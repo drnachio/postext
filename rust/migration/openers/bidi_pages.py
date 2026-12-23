@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+import re
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -11,7 +12,7 @@ from bidi_reviews import CASES
 from box_returns import same_map
 from exchange import check, digest
 from figure_fields import fingerprint, timing
-from proof_fit import BODY, FILES, geometry
+from proof_fit import BODY, BOX, FILES, geometry
 
 
 def properties(p):
@@ -45,7 +46,46 @@ def compare(a, b):
     return sorted(differences)
 
 
-def document_matrix(root, label):
+def locale(path, expected):
+    with ZipFile(path) as book:
+        xml = ET.fromstring(book.read(BODY))
+    languages = {v for lang in xml.findall('.//{*}lang') for v in lang.attrib.values()}
+    check(languages == {expected}, path, languages, expected)
+
+
+def placement(box):
+    # Only horizontal extents, logical indents and the marker's
+    # position and direction can change in this set.
+    if b'name="ptx marker ' in box:
+        box = re.sub(rb'(<wp:positionH[^>]*><wp:posOffset>)-?\d+', rb'\1#', box)
+        box = box.replace(b'<w:bidi/>', b'')
+        box = box.replace(b'<w:rtl/>', b'').replace(b' w:bidi="en"', b'')
+        # A numeral and its dot can now share the same run.
+        box = re.sub(rb'(<w:r><w:rPr>(?:(?!</w:rPr>).)*</w:rPr><w:t xml:space="preserve">)'
+                     rb'([12])</w:t></w:r>\1\.', rb'\1\2.', box)
+    box = re.sub(rb'(<(?:wp:extent|a:ext) cx=")\d+', rb'\1#', box)
+    return re.sub(rb'<w:ind w:left="-?\d+" w:right="-?\d+" w:(?:firstLine|hanging)="-?\d+"/>',
+                  b'<w:ind/>', box)
+
+
+def placement_change(before, after):
+    if before.read_bytes() == after.read_bytes():
+        return 0
+    with ZipFile(before) as a, ZipFile(after) as b:
+        check(a.namelist() == b.namelist(), after)
+        check([n for n in a.namelist() if a.read(n) != b.read(n)] == [BODY], after, 'non-story change')
+        x, y = a.read(BODY), b.read(BODY)
+    check(BOX.sub(b'', x) == BOX.sub(b'', y), after, 'non-frame change')
+    count = 0
+    for old, new in zip(BOX.findall(x), BOX.findall(y), strict=True):
+        if old != new:
+            check(placement(old) == placement(new), after, 'unrelated change in frame')
+            count += 1
+    check(count, after, 'no explanation')
+    return count
+
+
+def document_matrix(root, label, check_locale=False, older=None):
     results, times = dict(inputs=fingerprint(CASES)), {}
     for host, subdir in [('wasm', 'wasm'), ('native', 'native'), ('direct', label), ('bare', label+'w')]:
         d = root / subdir
@@ -58,6 +98,14 @@ def document_matrix(root, label):
             continue
         primary = hashes
         groups = {k: inspect(p) for k,p in paths.items()}
+        if older:
+            delta = {k: n for k,v in paths.items() if (n := placement_change(older/subdir/k, v))}
+            results.setdefault('placements', {})[host] = delta
+            print('changed documents and boxes', host, len(delta), sum(delta.values()))
+        if check_locale:
+            for k, path in paths.items():
+                locale(path, CASES[k.split('/')[0]]['config'].get('locale', 'en'))
+            results['sourceLocale'] = True
         for name in CASES:
             faces = groups[name + '/' + FILES[1]]['fonts']
             plex = CASES[name]['config']['bodyText']['fontFamily'].startswith('IBM Plex Sans')
@@ -118,10 +166,11 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--direct', default='direct')
-    for key in ('office','check','output'):
+    parser.add_argument('--locale', action='store_true', help='verify language on all Word runs')
+    for key in ('office','check','output','older'):
         parser.add_argument('--'+key, type=Path)
     args = parser.parse_args()
-    evidence, medians = document_matrix(args.folder, args.direct)
+    evidence, medians = document_matrix(args.folder, args.direct, args.locale, args.older)
     if args.office:
         evidence['office'] = prints(args.office, args.folder)
     if args.check:

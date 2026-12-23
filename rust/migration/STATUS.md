@@ -144,6 +144,11 @@ A middle edit with two columns takes 6.130 ms in Rust and
   Treat [`unfitted-line-prefix`](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
   as a reason to check generated prefixes and hyphenated lines.
   Supply true bold metrics and embed the fonts where licensed.
+  [Mirrored body frames](CONFORMANCE.md#right-to-left-measures-on-paper-after-2666)
+  now honor the right inset. Eleven of 33 controls print fewer
+  characters with substituted fonts even when the review file
+  imports cleanly. Check the target application's print output
+  before publication ([#2668](https://github.com/drnachio/postext/issues/2668)).
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

@@ -14953,3 +14953,62 @@ Arabic signs in left-to-right frames and 14 are below
 6e−14 px. Two states also differ in the title origin and
 four in a word division warning. The complete comparison
 passes in 60 states. All recorded differences are retained.
+
+### Right-to-left measures on paper after #2666
+
+A [language control](results/word/bidi-locale-before.json)
+separates the choice of proofing language from the position
+of the paragraph. This corrects the native test setup. The
+older English override is still reproducible. Matching
+language first changes three parts of each of twelve native
+packages (`docProps/core.xml`, `word/document.xml` and
+`word/styles.xml`). With substituted faces this changes pen
+origins and fonts in three Arabic controls and the extracted
+text in one. All embedded print measurements and all 1.x
+files are unchanged. The two sets have the same aggregate
+counts of layout disagreements.
+
+[After placement](results/word/bidi-placed.json), compute the
+right edge as the line origin before alignment plus the
+available measure. Derive a first or hanging indent from the
+difference with the next line. Logical end and center account
+for the physical edges they use. A reflected list marker
+sits in a separate right-aligned paragraph, with direction on
+the run. 1.x now updates the left coordinate when the actual
+marker advance becomes available. The former 12.1 pt estimate
+for `1.` became 7.81 pt, moving the printed number 4.3 pt
+left when its right edge should have stayed fixed.
+
+Only the main story changed in 54 of 66 native packages and
+two embedded JS packages. The scope check accounts for all
+72 and four changed shapes respectively, including splitting
+or merging the numeral and dot. The review maps and all other
+parts stay byte-identical after decompression. No differences
+remain in paragraph direction, alignment or indentation across
+writers. Two physical box comparisons still differ, both from
+the proof line in `title` (#2655). The 1.x hosts match each
+other byte for byte, as do the native and bare Rust runs.
+Another 318 earlier documents per host retain every byte
+except four native `rightToLeft` documents where only placement
+outside the title changed.
+
+With LibreOffice 26.8.2.2 all 66 pairs agree on non-space
+text, faces and page count. In `single` the final stop now
+prints at 353.0 pt without embedding and 354.65 pt with
+embedding on both writers, recovering the 16.5 pt indent.
+Pen differences fall from 27 to three without embedding
+(`startHang`, `endHang` and `centredHang`, letter spacing
+on blanks) and from 26 to one with embedding (`title`).
+[The original review procedure](#protecting-a-continued-word-paragraph-2667)
+passes on both groups of new saves in each reader, 396 and
+64 inputs per group.
+
+**Print risk.** Physical edges can match even where a
+substitute hides more text. The `many` example loses a further
+four characters on the native path, falling from 61 to 57.
+The embedded pair prints 83. Eleven of 33 controls yield
+fewer non-space characters without embedding. This includes
+a left-to-right example, an Arabic paragraph, a split across
+columns and a page continuation (#2668). Exact agreement
+between the writers can reproduce a defect. Re-importing all
+the text does not establish that it was visible on paper.

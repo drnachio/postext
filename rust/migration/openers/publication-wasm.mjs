@@ -15,7 +15,7 @@ const tabs = proofs || pages || args.includes('--tabs');
 const bidi = args.includes('--bidi');
 const fit = bidi || args.includes('--word-fit');
 const words = fit || tabs || sections || boxes || args.includes('--figure-words');
-assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs', '--tab-pages', '--proofs', '--word-fit', '--true-bold', '--bidi'].includes(x)));
+assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs', '--tab-pages', '--proofs', '--word-fit', '--true-bold', '--bidi', '--source-locale'].includes(x)));
 const bytes = readFileSync(modulePath);
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
@@ -30,7 +30,7 @@ const inputs = words ? Object.keys(JSON.parse(readFileSync(new URL(bidi ? './wor
 for (const [variant, span] of inputs.entries()) {
   const dir = join(out, span);
   mkdirSync(dir);
-  assert.equal(title_load(variant + (words ? 2 : 0), bidi ? 7 : fit ? (args.includes('--true-bold') ? 6 : 5) : proofs ? 4 : tabs ? 3 : sections ? 2 : Number(boxes)), names.length);
+  assert.equal(title_load(variant + (words ? 2 : 0), bidi ? (args.includes('--source-locale') ? 8 : 7) : fit ? (args.includes('--true-bold') ? 6 : 5) : proofs ? 4 : tabs ? 3 : sections ? 2 : Number(boxes)), names.length);
   for (const [index, file] of names.entries()) {
     if (fit ? !['facsimile.docx','embedded.docx'].includes(file) :
         pages ? !['ua1.pdf','fixed.epub','flow.epub','fixed.html','book.idml'].includes(file) :

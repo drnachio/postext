@@ -1,0 +1,600 @@
+{
+  "evidence": {
+    "inputs": "daf0cd540ddb26ae87c056b23193ea501a580245761422fe018fa3fa165f8097",
+    "placements": {
+      "wasm": {
+        "list/embedded.docx": 2,
+        "bullet/embedded.docx": 2
+      },
+      "direct": {
+        "single/facsimile.docx": 1,
+        "single/embedded.docx": 1,
+        "large/facsimile.docx": 1,
+        "large/embedded.docx": 1,
+        "many/facsimile.docx": 1,
+        "many/embedded.docx": 1,
+        "hanging/facsimile.docx": 1,
+        "hanging/embedded.docx": 1,
+        "start/facsimile.docx": 1,
+        "start/embedded.docx": 1,
+        "startWrap/facsimile.docx": 1,
+        "startWrap/embedded.docx": 1,
+        "startHang/facsimile.docx": 1,
+        "startHang/embedded.docx": 1,
+        "end/facsimile.docx": 1,
+        "end/embedded.docx": 1,
+        "centred/facsimile.docx": 1,
+        "centred/embedded.docx": 1,
+        "centredWrap/facsimile.docx": 1,
+        "centredWrap/embedded.docx": 1,
+        "centredHang/facsimile.docx": 1,
+        "centredHang/embedded.docx": 1,
+        "continued/facsimile.docx": 1,
+        "continued/embedded.docx": 1,
+        "columns/facsimile.docx": 1,
+        "columns/embedded.docx": 1,
+        "hardBreak/facsimile.docx": 1,
+        "hardBreak/embedded.docx": 1,
+        "pageBreak/facsimile.docx": 2,
+        "pageBreak/embedded.docx": 2,
+        "link/facsimile.docx": 1,
+        "link/embedded.docx": 1,
+        "stop/facsimile.docx": 1,
+        "stop/embedded.docx": 1,
+        "list/facsimile.docx": 4,
+        "list/embedded.docx": 4,
+        "bullet/facsimile.docx": 4,
+        "bullet/embedded.docx": 4,
+        "quote/facsimile.docx": 1,
+        "quote/embedded.docx": 1,
+        "title/facsimile.docx": 3,
+        "title/embedded.docx": 3,
+        "arabic/facsimile.docx": 1,
+        "arabic/embedded.docx": 1,
+        "hebrew/facsimile.docx": 1,
+        "hebrew/embedded.docx": 1,
+        "mixed/facsimile.docx": 1,
+        "mixed/embedded.docx": 1,
+        "mixedHebrew/facsimile.docx": 1,
+        "mixedHebrew/embedded.docx": 1,
+        "longArabic/facsimile.docx": 1,
+        "longArabic/embedded.docx": 1,
+        "longHebrew/facsimile.docx": 1,
+        "longHebrew/embedded.docx": 1
+      }
+    },
+    "sourceLocale": true,
+    "wasm": {
+      "archives": "af9cf67838cc965661f485bfac9f7961904b5dfca5a79e7cebf5e05935a9ece8",
+      "frames": "d7d1af5f17360ec6fd82c030a53dd3a99d2a31cd140f1f4df87e65a804d8bc14",
+      "count": 66,
+      "boxes": 90
+    },
+    "direct": {
+      "archives": "a0392241dbac484287be192b6eed5e880011160385c8744d83e6de9daf982b84",
+      "frames": "b812ab9fc8ae4959ea1dd689c7dbad3db0cc4c1074532f734a9a03734386f169",
+      "count": 66,
+      "boxes": 90
+    },
+    "different": {
+      "title/facsimile.docx": [
+        "box"
+      ],
+      "title/embedded.docx": [
+        "box"
+      ]
+    },
+    "office": {
+      "office": "26.8.2.2",
+      "pymupdf": "1.27.2.3",
+      "facsimile.docx": {
+        "inputs": "f1d7ca7ee44d709114b64b2b49a325b49a992da047a72d43c2f65211396723c3",
+        "printed": "22d258f10c20e3c0f9b8c0fb1065e846295a61c54879d226a67f3060d6a218e6",
+        "different": {
+          "text": [],
+          "pen": [
+            "startHang",
+            "endHang",
+            "centredHang"
+          ],
+          "faces": [],
+          "pages": []
+        },
+        "last": {
+          "wasm": {
+            "single": [
+              ".",
+              0,
+              353.0,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "large": [
+              ".",
+              0,
+              342.5,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "arabic": [
+              "ئ",
+              0,
+              323.27,
+              32.0009,
+              "DejaVuSans"
+            ],
+            "hebrew": [
+              "ם",
+              0,
+              333.909,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "mixed": [
+              "ا",
+              0,
+              281.437,
+              32.0009,
+              "DejaVuSans"
+            ]
+          },
+          "direct": {
+            "single": [
+              ".",
+              0,
+              353.0,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "large": [
+              ".",
+              0,
+              342.5,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "arabic": [
+              "ئ",
+              0,
+              323.27,
+              32.0009,
+              "DejaVuSans"
+            ],
+            "hebrew": [
+              "ם",
+              0,
+              333.909,
+              32.0009,
+              "LinuxLibertineG"
+            ],
+            "mixed": [
+              "ا",
+              0,
+              281.437,
+              32.0009,
+              "DejaVuSans"
+            ]
+          }
+        },
+        "count": {
+          "single": [
+            6,
+            6
+          ],
+          "flush": [
+            6,
+            6
+          ],
+          "large": [
+            6,
+            6
+          ],
+          "many": [
+            57,
+            57
+          ],
+          "hanging": [
+            84,
+            84
+          ],
+          "start": [
+            6,
+            6
+          ],
+          "startWrap": [
+            57,
+            57
+          ],
+          "startHang": [
+            57,
+            57
+          ],
+          "end": [
+            6,
+            6
+          ],
+          "endWrap": [
+            57,
+            57
+          ],
+          "endHang": [
+            83,
+            83
+          ],
+          "centred": [
+            6,
+            6
+          ],
+          "centredWrap": [
+            57,
+            57
+          ],
+          "centredHang": [
+            57,
+            57
+          ],
+          "continued": [
+            154,
+            154
+          ],
+          "columns": [
+            126,
+            126
+          ],
+          "hardBreak": [
+            11,
+            11
+          ],
+          "pageBreak": [
+            11,
+            11
+          ],
+          "link": [
+            6,
+            6
+          ],
+          "stop": [
+            10,
+            10
+          ],
+          "list": [
+            15,
+            15
+          ],
+          "bullet": [
+            70,
+            70
+          ],
+          "quote": [
+            6,
+            6
+          ],
+          "title": [
+            33,
+            33
+          ],
+          "arabic": [
+            10,
+            10
+          ],
+          "hebrew": [
+            10,
+            10
+          ],
+          "mixed": [
+            16,
+            16
+          ],
+          "mixedHebrew": [
+            20,
+            20
+          ],
+          "longArabic": [
+            45,
+            45
+          ],
+          "longHebrew": [
+            53,
+            53
+          ],
+          "leftToRight": [
+            6,
+            6
+          ],
+          "leftHanging": [
+            58,
+            58
+          ],
+          "vertical": [
+            6,
+            6
+          ]
+        }
+      },
+      "embedded.docx": {
+        "inputs": "3eb3f7fabba886612789e6811961dd3a531e975e23d39617ea64b13771d37a8b",
+        "printed": "a9d2ab73451a6b046c14f2e6dd953be0de314285beb9ffd9622a6ae19ffb797f",
+        "different": {
+          "text": [],
+          "pen": [
+            "title"
+          ],
+          "faces": [],
+          "pages": []
+        },
+        "last": {
+          "wasm": {
+            "single": [
+              ".",
+              0,
+              354.65,
+              31.9509,
+              "EBGaramondPTX-Regular"
+            ],
+            "large": [
+              ".",
+              0,
+              344.15,
+              31.9509,
+              "EBGaramondPTX-Regular"
+            ],
+            "arabic": [
+              "ئ",
+              0,
+              332.353,
+              32.0009,
+              "IBMPlexSansArabicPTX-Reg"
+            ],
+            "hebrew": [
+              "ם",
+              0,
+              327.17,
+              31.9509,
+              "IBMPlexSansHebrewPTX-Reg"
+            ],
+            "mixed": [
+              "ا",
+              0,
+              286.77,
+              32.0009,
+              "IBMPlexSansArabicPTX-Reg"
+            ]
+          },
+          "direct": {
+            "single": [
+              ".",
+              0,
+              354.65,
+              31.9509,
+              "EBGaramondPTX-Regular"
+            ],
+            "large": [
+              ".",
+              0,
+              344.15,
+              31.9509,
+              "EBGaramondPTX-Regular"
+            ],
+            "arabic": [
+              "ئ",
+              0,
+              332.353,
+              32.0009,
+              "IBMPlexSansArabicPTX-Reg"
+            ],
+            "hebrew": [
+              "ם",
+              0,
+              327.17,
+              31.9509,
+              "IBMPlexSansHebrewPTX-Reg"
+            ],
+            "mixed": [
+              "ا",
+              0,
+              286.77,
+              32.0009,
+              "IBMPlexSansArabicPTX-Reg"
+            ]
+          }
+        },
+        "count": {
+          "single": [
+            6,
+            6
+          ],
+          "flush": [
+            6,
+            6
+          ],
+          "large": [
+            6,
+            6
+          ],
+          "many": [
+            83,
+            83
+          ],
+          "hanging": [
+            84,
+            84
+          ],
+          "start": [
+            6,
+            6
+          ],
+          "startWrap": [
+            83,
+            83
+          ],
+          "startHang": [
+            83,
+            83
+          ],
+          "end": [
+            6,
+            6
+          ],
+          "endWrap": [
+            83,
+            83
+          ],
+          "endHang": [
+            83,
+            83
+          ],
+          "centred": [
+            6,
+            6
+          ],
+          "centredWrap": [
+            83,
+            83
+          ],
+          "centredHang": [
+            83,
+            83
+          ],
+          "continued": [
+            249,
+            249
+          ],
+          "columns": [
+            168,
+            168
+          ],
+          "hardBreak": [
+            11,
+            11
+          ],
+          "pageBreak": [
+            11,
+            11
+          ],
+          "link": [
+            6,
+            6
+          ],
+          "stop": [
+            10,
+            10
+          ],
+          "list": [
+            15,
+            15
+          ],
+          "bullet": [
+            92,
+            92
+          ],
+          "quote": [
+            6,
+            6
+          ],
+          "title": [
+            33,
+            33
+          ],
+          "arabic": [
+            10,
+            10
+          ],
+          "hebrew": [
+            10,
+            10
+          ],
+          "mixed": [
+            16,
+            16
+          ],
+          "mixedHebrew": [
+            20,
+            20
+          ],
+          "longArabic": [
+            61,
+            61
+          ],
+          "longHebrew": [
+            53,
+            53
+          ],
+          "leftToRight": [
+            6,
+            6
+          ],
+          "leftHanging": [
+            84,
+            84
+          ],
+          "vertical": [
+            6,
+            6
+          ]
+        }
+      }
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile.docx": {
+        "p50": 1.555792,
+        "p95": 4.54225,
+        "p99": 6.360292,
+        "bytes": 7648
+      },
+      "embedded.docx": {
+        "p50": 40.10525,
+        "p95": 64.940291,
+        "p99": 105.334542,
+        "bytes": 189578
+      }
+    },
+    "native": {
+      "facsimile.docx": {
+        "p50": 0.791167,
+        "p95": 2.319708,
+        "p99": 3.141959,
+        "bytes": 7648
+      },
+      "embedded.docx": {
+        "p50": 22.446166,
+        "p95": 30.086958,
+        "p99": 37.890166,
+        "bytes": 189578
+      }
+    },
+    "direct": {
+      "facsimile.docx": {
+        "p50": 0.611875,
+        "p95": 2.304333,
+        "p99": 4.962625,
+        "bytes": 7742,
+        "allocations": 912,
+        "allocatedBytes": 1157294
+      },
+      "embedded.docx": {
+        "p50": 31.004834,
+        "p95": 55.303083,
+        "p99": 74.019,
+        "bytes": 189699,
+        "allocations": 1497,
+        "allocatedBytes": 2598467
+      }
+    },
+    "bare": {
+      "facsimile.docx": {
+        "p50": 0.685667,
+        "p95": 1.850833,
+        "p99": 3.003042,
+        "bytes": 7742
+      },
+      "embedded.docx": {
+        "p50": 27.160292,
+        "p95": 37.881167,
+        "p99": 52.587791,
+        "bytes": 189699
+      }
+    }
+  }
+}

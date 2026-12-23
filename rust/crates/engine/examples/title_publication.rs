@@ -17,7 +17,7 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
         return vec![("page".into(), base.clone()), ("column".into(), base)];
     }
     let input = match suite {
-        7 => include_str!("../../../migration/openers/word-bidi.json"),
+        7 | 8 => include_str!("../../../migration/openers/word-bidi.json"),
         5 | 6 => include_str!("../../../migration/openers/word-fit.json"),
         4 => include_str!("../../../migration/openers/word-proofs.json"),
         3 => include_str!("../../../migration/openers/word-tabs.json"),
@@ -36,6 +36,11 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
             }
             if let Some(config) = row["config"].as_object() {
                 v["config"].as_object_mut().unwrap().extend(config.clone());
+            }
+            if suite == 8 {
+                // Word 1.x takes its publication language from the
+                // document config. Keep suite 7 as the English override.
+                v["outputLocale"] = v["config"]["locale"].clone();
             }
             if let Some(first) = row["first"].as_object() {
                 let level = &mut v["config"]["headings"]["levels"][0];
@@ -94,7 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bidi = env::args_os().any(|a| a == "--bidi");
     let fit = bidi || env::args_os().any(|a| a == "--word-fit");
     let suite = if bidi {
-        7
+        if env::args_os().any(|a| a == "--source-locale") { 8 } else { 7 }
     } else if fit {
         if env::args_os().any(|a| a == "--true-bold") { 6 } else { 5 }
     } else if env::args_os().any(|a| a == "--proofs") {

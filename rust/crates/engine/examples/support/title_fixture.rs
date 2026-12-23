@@ -62,7 +62,7 @@ pub fn options(v: &Value, file: &str) -> ExportOptions {
         metadata: Metadata {
             title: field("title"),
             identifier: field("identifier"),
-            language: field("language"),
+            language: v["outputLocale"].as_str().map_or_else(|| field("language"), String::from),
             creators: vec![field("author")],
             modified: field("date"),
             ..Default::default()

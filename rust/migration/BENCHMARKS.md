@@ -21136,3 +21136,52 @@ This run includes pronounced scheduling delays.
 Median native requests and bytes are 1,147 and 189,395.5 B
 for composition, 666 and 64,829 B for editing. Native and
 bare harnesses are 10,898,528 and 11,745,312 bytes.
+
+### Word paragraph measures on mirrored pages after #2666
+
+Repeat [the original measurement](#word-bidi-paragraphs-before-2666)
+with `--source-config` on the original hosts and
+`--source-locale` alongside `--bidi` on **both** Rust targets.
+The Rust fixture used an explicit English publication language
+even in six Arabic or Hebrew cases. Keep that experiment as
+suite 7. Suite 8 uses the language in the input in those cases
+and checks its value on the Word runs. To isolate paragraph
+placement, use the same test harness on the engine at 2df257f3f
+and again after 7113bfd08. `D0` and `R0` are the earlier exports
+and office results with matched language.
+
+```sh
+o=migration/openers
+p=migration/results/word/bidi
+python3 -B "$o/bidi_pages.py" "$D0" --locale --office "$R0" --check "$p-locale-before.json"
+python3 -B "$o/bidi_pages.py" "$D" --locale --older "$D0" --office "$R" --check "$p-placed.json"
+```
+
+Median input p50 / p95 / p99 in ms, M4, five warm-ups
+and 101 exports per file. [Matched language](results/word/bidi-locale-before.json)
+and [new layout](results/word/bidi-placed.json). The same
+1.x recordings as the first baseline are reused before
+the JS list marker correction. Both Rust cohorts and the
+new JS timings overlapped builds, tests and large-book
+replays. In particular, the p95 penalty in the unpaired JS
+timings includes substantial contention. Do not infer the
+cost of measuring markers from these figures.
+
+| Host | Ordinary | Embedded | RSS bytes |
+| --- | --- | --- | ---: |
+| 1.x WASM before | .301833 / .349583 / .431709 | 13.722667 / 13.999000 / 14.272791 | 302743552 |
+| 1.x WASM after | 1.555792 / 4.542250 / 6.360292 | 40.105250 / 64.940291 / 105.334542 | 294273024 |
+| 1.x Node before | .265333 / .284875 / .377000 | 11.529750 / 11.958791 / 12.237125 | 297484288 |
+| 1.x Node after | .791167 / 2.319708 / 3.141959 | 22.446166 / 30.086958 / 37.890166 | 250249216 |
+| Rust before | .588750 / 2.093125 / 4.080666 | 30.776667 / 52.638042 / 75.559375 | 17055744 |
+| Rust after | .611875 / 2.304333 / 4.962625 | 31.004834 / 55.303083 / 74.019000 | 16629760 |
+| Rust WASM before | .696458 / 1.955917 / 2.719083 | 28.245083 / 52.029292 / 75.431959 | 142229504 |
+| Rust WASM after | .685667 / 1.850833 / 3.003042 | 27.160292 / 37.881167 / 52.587791 | 145965056 |
+
+Native median requests stayed at 912 and 1,497.
+Bytes requested went from 1,157,350 to 1,157,294 without
+embedding and 2,598,459 to 2,598,467 with embedding.
+The two harnesses went from 16,170,336 and 18,023,451 B
+to 16,170,048 and 18,025,389 B. They include all fixture
+groups. These figures measure the whole export including
+font preparation.
