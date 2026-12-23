@@ -1,0 +1,427 @@
+{
+  "control": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "first": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "both": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004. Pier005. Pier006. Pier007. Pier008. Pier009. Pier010. Pier011. Pier012. Pier013. Pier014. Pier015. Pier016. Pier017. Pier018. Pier019. Pier020. Pier021. Pier022. Pier023. Pier024. Pier025. Pier026. Pier027. Pier028. Pier029. Pier030. Pier031. Pier032. Pier033. Pier034. Pier035. Pier036. Pier037. Pier038. Pier039. Pier040. Pier041. Pier042. Pier043. Pier044. Pier045. Pier046. Pier047. Pier048. Pier049. Pier050. Pier051. Pier052. Pier053. Pier054. Pier055. Pier056. Pier057. Pier058. Pier059. Pier060. Pier061. Pier062. Pier063. Pier064. Pier065. Pier066. Pier067. Pier068. Pier069. Pier070. Pier071. Pier072. Pier073. Pier074. Pier075. Pier076. Pier077. Pier078. Pier079. Pier080. Pier081. Pier082. Pier083. Pier084. Pier085. Pier086. Pier087. Pier088. Pier089. Pier090. Pier091. Pier092. Pier093. Pier094. Pier095. Pier096.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "direct": {
+    "markdown": "Foreword.\n\nShore[^n].\n\nRoad[^m].\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "double": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "double"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "vertical": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single",
+        "writingMode": "vertical-rl"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "following": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n].\n\nRoad[^m].\n:::\n\nAfter.\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  },
+  "shared": {
+    "markdown": "Foreword.\n\n:::columns{count=2}\nShore[^n]. Road[^m].\n:::\n\n[^n]: Cape001. Cape002. Cape003. Cape004. Cape005. Cape006. Cape007. Cape008. Cape009. Cape010. Cape011. Cape012. Cape013. Cape014. Cape015. Cape016. Cape017. Cape018. Cape019. Cape020. Cape021. Cape022. Cape023. Cape024. Cape025. Cape026. Cape027. Cape028. Cape029. Cape030. Cape031. Cape032. Cape033. Cape034. Cape035. Cape036. Cape037. Cape038. Cape039. Cape040. Cape041. Cape042. Cape043. Cape044. Cape045. Cape046. Cape047. Cape048. Cape049. Cape050. Cape051. Cape052. Cape053. Cape054. Cape055. Cape056. Cape057. Cape058. Cape059. Cape060. Cape061. Cape062. Cape063. Cape064. Cape065. Cape066. Cape067. Cape068. Cape069. Cape070. Cape071. Cape072. Cape073. Cape074. Cape075. Cape076. Cape077. Cape078. Cape079. Cape080. Cape081. Cape082. Cape083. Cape084. Cape085. Cape086. Cape087. Cape088. Cape089. Cape090. Cape091. Cape092. Cape093. Cape094. Cape095. Cape096. Cape097. Cape098. Cape099. Cape100. Cape101. Cape102. Cape103. Cape104. Cape105. Cape106. Cape107. Cape108. Cape109. Cape110. Cape111. Cape112. Cape113. Cape114. Cape115. Cape116. Cape117. Cape118. Cape119. Cape120. Cape121. Cape122. Cape123. Cape124. Cape125. Cape126. Cape127. Cape128. Cape129. Cape130. Cape131. Cape132. Cape133. Cape134. Cape135. Cape136. Cape137. Cape138. Cape139. Cape140. Cape141. Cape142. Cape143. Cape144. Cape145. Cape146. Cape147. Cape148. Cape149. Cape150.\n\n[^m]: Pier001. Pier002. Pier003. Pier004.",
+    "position": "here",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 191,
+          "unit": "pt"
+        },
+        "margins": {
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          }
+        }
+      },
+      "layout": {
+        "layoutType": "single"
+      },
+      "bodyText": {
+        "fontFamily": "EB Garamond",
+        "fontSize": {
+          "value": 11,
+          "unit": "pt"
+        },
+        "lineHeight": {
+          "value": 15,
+          "unit": "pt"
+        },
+        "hyphenation": {
+          "enabled": false
+        },
+        "paragraphSpacing": false
+      }
+    }
+  }
+}

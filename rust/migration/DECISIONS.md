@@ -8404,3 +8404,35 @@ reference. Keep #1369 controls for a box with enough room.
 Retain first-caller ordinals and authored definition ranges
 through each move. Recheck both the earlier inset projection
 and the note surface, including note-only pages.
+
+## 307 — Continue definitions in source order within printable frames (#2674)
+
+The same group that exhausts its body frame can also cite a set
+larger than a fresh column. The old 1.x reservation takes the full
+height from a single bottom edge. Clamping remaining body height
+at zero leaves the note above the top edge of the sheet. Two
+[publication controls](openers/note-publications.json) lose visible
+words while still passing structural validation.
+
+Count whole lines against the actual remaining depth. Include the
+separator once per occupied frame and the gap only between
+definitions in that frame. Use the same fit tolerance and line
+budget in the native solver and in the layout bridge. Keep a
+compatibility path for consumers that have no loaded kernel.
+A receiving body row needs its own space. A free terminal frame
+does not. Stop with a layout error if even a fresh frame cannot
+hold the separator and one line. Avoid retrying identical frames.
+
+Every piece keeps the first caller and its own line range. Move
+the placed lines as a unit without reintroducing a prefix at
+the start of a continuation. A note remains one logical target,
+including when two notes share a caller. The first piece controls
+the number for page, column and spread scopes. A later piece
+does not consume another number. Maintain distinct physical block
+identifiers and a single logical target in fixed documents.
+
+Check actual printed words, link destinations and accessible
+structure together. Reading outside the trim, counting ZIP
+entries or passing a PDF validator alone cannot establish
+that the printed note is complete. Compare both hosts within
+each generation before making claims across implementations.

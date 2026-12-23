@@ -15490,3 +15490,44 @@ native and bare results. The older 256-state column projection
 still treats notes asymmetrically in four states. Keep that
 record too. These checks cover short notes. Oversized
 definitions have their own run in #2674.
+
+### Long definitions before #2674
+
+[Sixteen cases](openers/tall-notes.mjs) in four writing and
+placement modes give 128 original and edited states. Use
+[the source and geometry checks](openers/tall_notes.py)
+with [the original recording](results/typography/tall-notes-before.json).
+Each host has 256 definitions and 3,608 lines. The two 1.x
+hosts put 1,772 lines beyond a text margin, including 1,568
+that start above the sheet. In 114 areas the separator zone
+starts above the top margin. Sixteen areas contain at least
+one intersection between body and note lines. In
+`tall/single/first` the first note starts at y = −79 on
+the second sheet. Its area begins at −88.5.
+
+Rust already produces 186 continuations. All lines are in
+bounds, and the original source ranges and first callers
+are intact on all four hosts. The printed definition differs
+in 12 states. A later note starts a fresh spread in Rust
+and takes a new number. Only eight states agree in full.
+Rust has 493 sheets, compared with 344 in the 1.x run.
+In `tall/single/almost` the current Rust solver holds back
+13 px for a paragraph on the final note-only sheet, so it
+sends the last 10 px line to a third sheet.
+
+[Eight separate publication inputs](openers/note-publications.json)
+use EB Garamond at 72 dpi. Inspect 40 files per host across
+tagged PDF, fixed HTML, fixed and reflowable EPUB, and IDML.
+[Check the numbered words](openers/tall_publications.py)
+in sequence, both inside the PDF page and without clipping.
+The [original files by digest](results/typography/tall-publications-before.json)
+agree byte for byte within each pair of hosts. On both 1.x
+clients `both` starts the visible note at Cape067 and `double`
+at Cape076. The programs emit Cape001 through Cape150 but
+141 words are outside the PDF page. Two of 16 links land
+above the sheet at y = −71 and −170 pt. All 16 Note tags are
+present. Rust keeps all words visible and all 16 links on the
+target page. In both sets veraPDF accepts 8/8 for UA-1 and
+8/8 for A-2u, and EPUBCheck accepts 16/16. The counted tokens
+are present in all other tested formats. The check of editable
+IDML concerns story text, without a desktop layout pass.

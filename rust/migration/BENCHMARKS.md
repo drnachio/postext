@@ -21846,3 +21846,57 @@ python3 -B migration/openers/paired_mixed.py "$pairs" "$p/note-cuts-before.json"
 python3 -B migration/openers/paired_mixed.py "$endPairs" "$p/last-notes-moved-reference.json" "$p/last-notes-reserved.json"
 cargo test --locked -p postext-engine --no-default-features --test callouts columns::
 ```
+
+### Oversized footnotes before #2674
+
+Use the [column capture](#flowing-columns-before-2622) at
+b8be72b68 with the additional harness below. Replace
+`--columns` by `--tall-notes`. Compare both 1.x clients and
+the isolated optimized native and bare executables. Use
+[the publication procedure](#word-figure-fields-before-2643)
+with `--tall-pages` in all four publication commands. Use
+independent smoke runs to check outputs, then five warm-ups
+and 101 timed samples. These measurements on the 32 GiB M4
+overlap release builds and tests. The original reference
+loses printed lines. The output sizes and page counts differ.
+
+[Composition](results/typography/tall-notes-before.json)
+in ms, medians of p50 / p95 / p99 across 64 inputs.
+1.x rebuilds for the edit. The two Rust probes reuse the
+session and verify the edit against fresh composition.
+
+| Work | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 4.219 / 15.841 / 29.872 | 2.723 / 7.246 / 9.757 | 1.107 / 2.037 / 2.727 | 1.169 / 1.959 / 2.887 |
+| Changed | 5.675 / 20.802 / 34.767 | 3.253 / 7.570 / 11.395 | 0.530 / 1.884 / 2.611 | 0.764 / 1.183 / 1.483 |
+
+Peak RSS in the same order was 602324992 / 706822144 /
+183582720 / 441860096 B. Native composition requested
+1871200.5 B over 2820.5 calls at the median. An edit
+requested 726765 B over 1992.5 calls.
+
+[Publication](results/typography/tall-publications-before.json)
+in ms from an existing layout, same percentile convention
+across eight inputs. Optimized probes weigh 16240624 /
+18107425 B. Full-run RSS was 556105728 / 519176192 /
+14761984 / 177438720 B. Median native PDF allocation volume
+was 809910 B over 691.5 requests.
+
+| Output | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| PDF | 23.0796 / 43.4479 / 63.1128 | 35.2265 / 87.6148 / 116.9354 | 0.3981 / 0.4969 / 0.5955 | 0.5735 / 0.6963 / 0.7867 |
+| Fixed HTML | 0.3354 / 0.9897 / 1.1124 | 0.3430 / 1.8048 / 8.1548 | 0.4072 / 0.4468 / 0.5438 | 0.7883 / 0.8199 / 0.8990 |
+| Fixed EPUB | 1.9767 / 4.1105 / 5.3094 | 3.3324 / 13.1603 / 33.9359 | 2.3022 / 2.6122 / 2.7448 | 3.0545 / 3.3229 / 3.4402 |
+| Reflowable EPUB | 1.3459 / 2.7529 / 4.8787 | 1.8524 / 10.6117 / 23.8901 | 0.0855 / 0.1039 / 0.1365 | 0.1052 / 0.1101 / 0.1416 |
+| IDML | 2.4659 / 7.4411 / 10.4977 | 3.7337 / 12.2027 / 21.7535 | 0.4793 / 0.6663 / 0.8066 | 0.6030 / 0.7226 / 0.8819 |
+
+Run the PDF and EPUB validators as in the other publication
+captures. Use `--validated "$smoke"` instead of `--validators`
+if the external validation reports reside in the independent
+smoke directory. It must contain byte-identical samples.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/tall_notes.py "$d" "$native" "$bare" --check "$p/tall-notes-before.json"
+python3 -B migration/openers/tall_publications.py "$books" previous --validators --check "$p/tall-publications-before.json"
+```

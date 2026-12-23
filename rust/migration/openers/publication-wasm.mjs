@@ -9,13 +9,14 @@ const [, , modulePath, out, ...args] = process.argv;
 const smoke = args.includes('--smoke');
 const boxes = args.includes('--callouts');
 const sections = args.includes('--sections');
-const pages = args.includes('--tab-pages');
+const tall = args.includes('--tall-pages');
+const pages = tall || args.includes('--tab-pages');
 const proofs = args.includes('--proofs');
 const tabs = proofs || pages || args.includes('--tabs');
 const bidi = args.includes('--bidi');
 const fit = bidi || args.includes('--word-fit');
 const words = fit || tabs || sections || boxes || args.includes('--figure-words');
-assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs', '--tab-pages', '--proofs', '--word-fit', '--true-bold', '--bidi', '--source-locale'].includes(x)));
+assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs', '--tab-pages', '--proofs', '--word-fit', '--true-bold', '--bidi', '--source-locale', '--tall-pages'].includes(x)));
 const bytes = readFileSync(modulePath);
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
@@ -26,11 +27,11 @@ const names = [
 ];
 const results = [];
 mkdirSync(out);
-const inputs = words ? Object.keys(JSON.parse(readFileSync(new URL(bidi ? './word-bidi.json' : fit ? './word-fit.json' : proofs ? './word-proofs.json' : tabs ? './word-tabs.json' : sections ? './word-sections.json' : boxes ? './word-boxes.json' : './figure-words.json',import.meta.url)))).sort() : ['page','column'];
+const inputs = words ? Object.keys(JSON.parse(readFileSync(new URL(tall ? './note-publications.json' : bidi ? './word-bidi.json' : fit ? './word-fit.json' : proofs ? './word-proofs.json' : tabs ? './word-tabs.json' : sections ? './word-sections.json' : boxes ? './word-boxes.json' : './figure-words.json',import.meta.url)))).sort() : ['page','column'];
 for (const [variant, span] of inputs.entries()) {
   const dir = join(out, span);
   mkdirSync(dir);
-  assert.equal(title_load(variant + (words ? 2 : 0), bidi ? (args.includes('--source-locale') ? 8 : 7) : fit ? (args.includes('--true-bold') ? 6 : 5) : proofs ? 4 : tabs ? 3 : sections ? 2 : Number(boxes)), names.length);
+  assert.equal(title_load(variant + (words ? 2 : 0), tall ? 9 : bidi ? (args.includes('--source-locale') ? 8 : 7) : fit ? (args.includes('--true-bold') ? 6 : 5) : proofs ? 4 : tabs ? 3 : sections ? 2 : Number(boxes)), names.length);
   for (const [index, file] of names.entries()) {
     if (fit ? !['facsimile.docx','embedded.docx'].includes(file) :
         pages ? !['ua1.pdf','fixed.epub','flow.epub','fixed.html','book.idml'].includes(file) :

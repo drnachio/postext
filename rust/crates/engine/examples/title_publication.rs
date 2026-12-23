@@ -17,6 +17,7 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
         return vec![("page".into(), base.clone()), ("column".into(), base)];
     }
     let input = match suite {
+        9 => include_str!("../../../migration/openers/note-publications.json"),
         7 | 8 => include_str!("../../../migration/openers/word-bidi.json"),
         5 | 6 => include_str!("../../../migration/openers/word-fit.json"),
         4 => include_str!("../../../migration/openers/word-proofs.json"),
@@ -95,10 +96,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
-    let pages = env::args_os().any(|a| a == "--tab-pages");
+    let tall = env::args_os().any(|a| a == "--tall-pages");
+    let pages = tall || env::args_os().any(|a| a == "--tab-pages");
     let bidi = env::args_os().any(|a| a == "--bidi");
     let fit = bidi || env::args_os().any(|a| a == "--word-fit");
-    let suite = if bidi {
+    let suite = if tall {
+        9
+    } else if bidi {
         if env::args_os().any(|a| a == "--source-locale") { 8 } else { 7 }
     } else if fit {
         if env::args_os().any(|a| a == "--true-bold") { 6 } else { 5 }
