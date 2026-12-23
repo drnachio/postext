@@ -13887,3 +13887,32 @@ are scripted edits to package XML. Office save tests are separate.
   Both tests preserve the source on the attempted replacement.
   The four readers can report different reasons for unmapped or
   generated fields.
+
+### Placed titles and labels (#2647)
+
+[Placement and timing](BENCHMARKS.md#callout-positions-with-addressable-fields-2647)
+compare both states of 40 documents against the original exchange,
+including UTF-16 title addresses, repeated titles and collapsed
+line separators. The 92 pages comprise 94 frames, 82 title groups
+with 86 lines, 72 declared titles, 40 visible tabs and two rules.
+The six fully matching states before this change rise to 80.
+The reference omits an editable label address. The compatibility
+probe retains that omission. The direct Rust API also exposes the
+label, verified separately by [field tests](../crates/engine/tests/callouts/fields.rs).
+
+[Query an authored field](../crates/engine/README.md#query-an-authored-callout-field)
+through the current snapshot. The tests cover the last of duplicate
+properties, selection across wraps, reassignment after a prefix
+edit, the earlier immutable snapshot, continuation headings and
+generated numbers. They also check region painting, fixed HTML
+copy text, a low contrast diagnostic and IDML field counts.
+[Fixed Word](BENCHMARKS.md#word-callout-title-returns-after-2651)
+keeps the original title and an unowned printed label. A generated
+title has no editable bookmark. The tests distinguish the space
+carried at a soft wrap from the generated paragraph break.
+
+This is a geometry and exchange comparison. Follow #2652 for
+independent reader, PDF and IDML checks and #2653 for the punctuation
+of a run-in statement before a list. A filled text tab and a rule
+are covered. Icon positioning, a joined outline's curves and
+custom-painted box designs require separate visual comparisons.

@@ -19495,3 +19495,37 @@ from the guarded run.
 | 1.x Node | .334750 / .456125 / .607666 | .432917 / .571958 / .848250 | .278209 / .358584 / .452917 |
 | Cargo | .407542 / .460000 / .508375 | .402125 / .437084 / .489666 | .223250 / .244250 / .299750 |
 | Bare WASM | .467250 / .550000 / .637583 | .463708 / .527958 / .614583 | .262417 / .287666 / .363333 |
+
+### Callout positions with addressable fields (#2647)
+
+Use `5d28dd903` for the native example and the original host
+files in [the baseline](#callout-positions-before-2647). Keep
+those inputs fixed for this replay. Compare from the root with
+the following commands. Repeat with the smoke files.
+
+```sh
+p=rust/migration/results/word/callout-pages
+python3 -B rust/migration/openers/callout_pages.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --before "$p-before.json" --require --check "$p-placed.json"
+```
+
+[80 states](results/word/callout-pages-placed.json) agree across
+the four implementations. Same M4, 32 GiB. Median per-input
+p50 / p95 / p99 time in ms. The host measurements are the same
+full rebuilds as before. Changed Rust measurements apply an edit
+to the existing session.
+
+| Operation | 1.x WASM | 1.x Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Full | .072396 / .098271 / .200229 | .073687 / .095645 / .226146 | .059625 / .060125 / .063125 | .072709 / .076459 / .080000 |
+| Changed | .067625 / .096458 / .191438 | .069375 / .098229 / .326604 | .025375 / .025542 / .026105 | .031333 / .032896 / .035333 |
+
+At the median, Cargo requests 157,383 bytes in 1,159.5 calls
+per composition and 70,586 bytes in 705.5 calls per edit. Compared
+with the missing labels and incomplete source metadata in the
+baseline the changes cost 2,236 and 3,504 requested bytes,
+respectively. The full p95 increased by 9.0%, the edit p95 by
+13.2%. Peak RSS in column order was 799,965,184 / 722,157,568 /
+181,190,656 / 460,996,608 bytes. The two example binaries are
+10,762,352 and 11,580,817 bytes. These short synthetic probes
+cannot establish latency targets on books.
