@@ -78,6 +78,13 @@ fn with_layout<R>(f: impl FnOnce(&mut LayoutState) -> R) -> R {
 }
 
 // ---------------------------------------------------------------------------
+// A footnote arrives as already measured rows in the host's column.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn layout_note_rows(available: f64, keep: f64, before: f64, leading: f64, remaining: usize) -> usize {
+    postext_layout::paginate::note_rows(available, keep, before, leading, remaining)
+}
+
 // Single-block orphan/widow split
 // ---------------------------------------------------------------------------
 

@@ -10,6 +10,10 @@ use postext_layout::{
 use crate::engine::NativeEngine;
 
 impl NativeEngine {
+    pub fn layout_note_rows(&self, available: f64, keep: f64, before: f64, leading: f64, remaining: usize) -> u32 {
+        postext_layout::paginate::note_rows(available, keep, before, leading, remaining) as u32
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn layout_choose_split(
         &self,

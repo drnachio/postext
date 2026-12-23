@@ -473,6 +473,7 @@ define_callbacks! {
     prs_out_meta_ptr() -> u32;
 
     // Layout / pagination / VDT
+    layout_note_rows(0: f64, 1: f64, 2: f64, 3: f64, 4: usize) -> u32;
     layout_choose_split(0: u32, 1: u32, 2: u32, 3: u32, 4: f64, 5: u32, 6: f64, 7: f64) -> u32;
     layout_flow_blocks_u32_buf(0: usize) -> u32;
     layout_flow_blocks_f64_buf(0: usize) -> u32;

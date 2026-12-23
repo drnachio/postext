@@ -13,6 +13,7 @@ import type { OrphanWidowConfig } from '../blocks/orphanWidow.js';
 
 interface LayoutWasmExports {
   memory: WebAssembly.Memory;
+  layout_note_rows?(available: number, keep: number, before: number, leading: number, remaining: number): number;
   layout_choose_split(
     totalLines: number,
     spaceRemaining: number,
@@ -105,6 +106,12 @@ function syncViews(exp: LayoutWasmExports): void {
   heapI32 = new Int32Array(buf);
   heapU32 = new Uint32Array(buf);
   heapF64 = new Float64Array(buf);
+}
+
+/** Whole definition lines in a frame. Older add-ons and hosts which have
+ * not loaded the layout kernel can still build documents synchronously. */
+export function noteRowsWasm(available: number, keep: number, before: number, leading: number, remaining: number): number | undefined {
+  return getLayoutExports()?.layout_note_rows?.(available, keep, before, leading, remaining);
 }
 
 function getLayoutExports(): LayoutWasmExports | null {

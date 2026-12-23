@@ -27,6 +27,29 @@ pub use vdt::{
 mod tests {
     use super::*;
 
+    #[test]
+    fn note_budget_charges_the_caller_once_and_never_overspends() {
+        use paginate::note_rows;
+        assert_eq!(note_rows(151., 13., 9.5, 10., 24), 12);
+        assert_eq!(note_rows(151., 0., 9.5, 10., 24), 14);
+        assert_eq!(note_rows(151., 0., 9.5, 10., 4), 4);
+        assert_eq!(note_rows(19.49, 0., 9.5, 10., 4), 1);
+        assert_eq!(note_rows(19.48, 0., 9.5, 10., 4), 0);
+        for bad in [0., -1., f64::NAN, f64::INFINITY] {
+            assert_eq!(note_rows(100., 0., 0., bad, usize::MAX), 0);
+        }
+        for half in 0..400 {
+            let room = f64::from(half) / 2.;
+            for remaining in 0..24 {
+                let k = note_rows(room, 13., 9.5, 10., remaining);
+                assert!(k <= remaining);
+                let cost = 22.5 + k as f64 * 10.;
+                assert!(k == 0 || cost <= room + FIT_EPS);
+                assert!(k == remaining || cost + 10. > room + FIT_EPS);
+            }
+        }
+    }
+
     fn default_ow() -> OrphanWidowConfig {
         OrphanWidowConfig {
             avoid_orphans: true,

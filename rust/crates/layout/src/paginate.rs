@@ -7,6 +7,21 @@
 /// Fit tolerance in pixels (`FIT_EPS` in `placement.ts`).
 pub const FIT_EPS: f64 = 0.01;
 
+/// Number of whole definition lines payable from this frame. The first
+/// piece can owe a line of body text. Continuations and empty terminal
+/// frames can use the full depth. `before` includes the separator, any
+/// prior note lines and the gap before this definition, all in pixels.
+pub fn note_rows(available: f64, keep: f64, before: f64, leading: f64, remaining: usize) -> usize {
+    if !available.is_finite() || !(leading.is_finite() && leading > 0.) || !keep.is_finite() || !before.is_finite() {
+        return 0;
+    }
+    // Compare the entire charge with the tolerated frame edge.
+    // Subtracting the separator before adding the tolerance would
+    // reject a 19.49 px frame with a 9.5 px head and a 10 px line.
+    let free = available + FIT_EPS - keep.max(0.) - before.max(0.);
+    remaining.min((free / leading) as usize)
+}
+
 /// Configuration for orphan/widow-aware paragraph splitting.
 #[derive(Clone, Copy, Debug)]
 pub struct OrphanWidowConfig {

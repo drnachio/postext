@@ -20,6 +20,7 @@ import {
   BLOCK_U32_STRIDE,
   balanceColumnHeightWasm,
   chooseParagraphSplitWasm,
+  noteRowsWasm,
   orientMirroredLinesBatchWasm,
   paginateFlowRunWasm,
   vdtDeltaDecodeI32Wasm,
@@ -320,6 +321,10 @@ describe('compact VDT codec (PVDT v1)', () => {
 
     // 3. Column balancing height
     expect(balanceColumnHeightWasm([48, 32, 64, 48], 2, 16, 320)).toBe(112);
+    expect(noteRowsWasm(151, 13, 9.5, 10, 24)).toBe(12);
+    expect(noteRowsWasm(151, 0, 9.5, 10, 24)).toBe(14);
+    expect(noteRowsWasm(19.49, 0, 9.5, 10, 4)).toBe(1);
+    expect(noteRowsWasm(19.48, 0, 9.5, 10, 4)).toBe(0);
 
     // 4. Mirrored line orientation batch
     const mockLines = [
