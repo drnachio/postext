@@ -12548,3 +12548,39 @@ just before ending the previous one. All 60 office returns passed in
 JS. The [test](openers/hidden.py) checks complete Markdown, edit
 details, changes, errors, diagnostics and the two pairs of hosts. The
 saved packages can acquire fresh dates and identifiers on a later save.
+
+## Facsimile extents and duplicate fields across books (#2631, #2632)
+
+Use the [whole-book procedure](#whole-book-review-after-protecting-heading-fields-2629-2630)
+with two input roots. Keep `old` from a844ddd00. For `new`,
+record the formatted variant with the JS writer from 479b3d0a8.
+The semantic inputs are unchanged. Replay the new formatted
+packages through the first reader and both current variants with
+the 559cf88b9 reader, keeping each recording in a separate directory.
+Run the following checks from `rust/`, using `repeat` for the second
+reader's inputs and reports.
+
+~~~sh
+p=migration/results/heading-word
+python3 -B migration/word-anchors.py "$old/formatted/wasm" "$new/formatted/wasm" \
+  --check "$p-widths.json"
+python3 -B migration/word-corpus.py --formatted "$new/formatted" --check "$p-corpus-fitted.json"
+python3 -B migration/word-corpus.py --formatted "$repeat/formatted" --check "$p-corpus-copies-fitted.json"
+python3 -B migration/word-corpus.py --semantic "$repeat/semantic" --check "$p-corpus-copies-semantic.json"
+~~~
+
+The [extent audit](results/heading-word-widths.json) found 160 wider
+opener boxes in 44 of 664 original books. For each change it requires
+a left-aligned frame without bidi paragraph direction and the same
+positive increase at the anchor and shape. All other expanded bytes
+must match, including images, unrelated geometry, bookmarks and
+embedded source maps. The 620 other books retain all their parts.
+The paired recordings check the current writer's packages on both JS backends through
+the [first](results/heading-word-corpus-fitted.json) and
+[second](results/heading-word-corpus-copies-fitted.json) readers.
+Both readers accept the same 3,156 formatted returns. The additional
+[3,172 semantic returns](results/heading-word-corpus-copies-semantic.json)
+match the semantic evidence before #2632. These are native reader
+checks against JS producers. The original host comparisons use the
+same underlying JS writer. The test corpus still substitutes boxes
+for equations and music where the integration suite requests them.

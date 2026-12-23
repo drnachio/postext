@@ -17711,3 +17711,26 @@ The Rust executable was 1,377,712 bytes and its WASM counterpart was
 1,238,405 bytes. The median of direct per-file medians was 639
 allocation requests and 243,638 requested bytes. Preserve the incorrect
 results when comparing a later implementation.
+
+## Reading full books after #2631 and #2632
+
+[Procedure and scope](CONFORMANCE.md#facsimile-extents-and-duplicate-fields-across-books-2631-2632).
+Wall time in ms for one direct Rust open and review per file, across
+all files in a recording, on Apple M4 with 32 GiB. The producer
+column identifies which JS backend made the package. Runs include
+concurrent jobs on this computer. The tails can vary significantly
+between two sets with identical expanded contents.
+
+| Reader | Input | Producer | p50 | p95 | p99 | Maximum |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| a844ddd00 | [Formatted](results/heading-word-corpus-fitted.json) | WASM | 6.477 | 1667.637 | 2640.042 | 3121.550 |
+| a844ddd00 | Formatted | Node addon | 5.823 | 1698.880 | 5063.384 | 6635.502 |
+| 559cf88b9 | [Formatted](results/heading-word-corpus-copies-fitted.json) | WASM | 5.400 | 1652.498 | 3209.193 | 5222.744 |
+| 559cf88b9 | Formatted | Node addon | 5.462 | 1683.740 | 4844.498 | 6206.642 |
+| 559cf88b9 | [Semantic](results/heading-word-corpus-copies-semantic.json) | WASM | 0.664 | 120.791 | 239.549 | 271.152 |
+| 559cf88b9 | Semantic | Node addon | 0.684 | 119.549 | 237.264 | 267.150 |
+
+The formatted input accounts for 2,705,910,399 bytes per producer
+including 914 review copies. The semantic packages have 1,553,961,815
+bytes including 922 review copies. The reader probes were 1,378,288
+and 1,379,216 bytes respectively in commit order.

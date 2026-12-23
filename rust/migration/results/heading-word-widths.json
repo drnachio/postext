@@ -1,0 +1,185 @@
+{
+  "summary": {
+    "books": 664,
+    "changed": 44,
+    "opener": 160
+  },
+  "books": [
+    {
+      "name": "apps/web/public/presets/alf-layla/chapters/ar",
+      "opener": 6
+    },
+    {
+      "name": "apps/web/public/presets/bioquimica-feduchi/chapters/en",
+      "opener": 1
+    },
+    {
+      "name": "apps/web/public/presets/bioquimica-feduchi/chapters/es",
+      "opener": 1
+    },
+    {
+      "name": "apps/web/public/presets/deep-sky/chapters/en",
+      "opener": 4
+    },
+    {
+      "name": "apps/web/public/presets/deep-sky/chapters/es",
+      "opener": 4
+    },
+    {
+      "name": "apps/web/public/presets/don-quijote/chapters/en",
+      "opener": 1
+    },
+    {
+      "name": "apps/web/public/presets/don-quijote/chapters/es",
+      "opener": 1
+    },
+    {
+      "name": "apps/web/public/presets/hongloumeng/chapters/en",
+      "opener": 2
+    },
+    {
+      "name": "apps/web/public/presets/kokoro/chapters/ja",
+      "opener": 3
+    },
+    {
+      "name": "apps/web/public/presets/pintura-espanola/chapters/en",
+      "opener": 7
+    },
+    {
+      "name": "apps/web/public/presets/pintura-espanola/chapters/es",
+      "opener": 7
+    },
+    {
+      "name": "guide/ar",
+      "opener": 5
+    },
+    {
+      "name": "guide/ca",
+      "opener": 5
+    },
+    {
+      "name": "guide/de",
+      "opener": 5
+    },
+    {
+      "name": "guide/el",
+      "opener": 5
+    },
+    {
+      "name": "guide/en",
+      "opener": 5
+    },
+    {
+      "name": "guide/es",
+      "opener": 5
+    },
+    {
+      "name": "guide/fr",
+      "opener": 5
+    },
+    {
+      "name": "guide/it",
+      "opener": 5
+    },
+    {
+      "name": "guide/ja",
+      "opener": 5
+    },
+    {
+      "name": "guide/pt-BR",
+      "opener": 5
+    },
+    {
+      "name": "guide/ru",
+      "opener": 5
+    },
+    {
+      "name": "guide/zh-Hans",
+      "opener": 5
+    },
+    {
+      "name": "cookbook/annual-report-flush-columns/en",
+      "opener": 3
+    },
+    {
+      "name": "cookbook/appendices-in-two-columns/en",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/appendices-in-two-columns/es",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/ar",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/ca",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/de",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/en",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/es",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/fr",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/it",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/ja",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/pt",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/children-textbook-pages/zh",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/magazine-cover-and-contents/en",
+      "opener": 3
+    },
+    {
+      "name": "cookbook/magazine-cover-and-contents/es",
+      "opener": 3
+    },
+    {
+      "name": "cookbook/parts-in-colour/en",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/parts-in-colour/es",
+      "opener": 2
+    },
+    {
+      "name": "cookbook/print-and-screen-editions/en",
+      "opener": 1
+    },
+    {
+      "name": "cookbook/print-and-screen-editions/es",
+      "opener": 1
+    },
+    {
+      "name": "apps/web/public/presets/hongloumeng/chapters/zh-Hans",
+      "opener": 12
+    },
+    {
+      "name": "apps/web/public/presets/hongloumeng/chapters/zh-Hant",
+      "opener": 12
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "evidence": {
+    "formatted": {
+      "books": 664,
+      "chapters": 1664,
+      "edits": 914,
+      "returns": 1578,
+      "bytes": 2705910399,
+      "recoveredReturns": 0,
+      "recoveredOnOriginals": 0,
+      "groups": {
+        "alf-layla": {
+          "books": 1,
+          "chapters": 68,
+          "edits": 45,
+          "returns": 46,
+          "bytes": 780034715,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "bioquimica-feduchi": {
+          "books": 2,
+          "chapters": 2,
+          "edits": 2,
+          "returns": 4,
+          "bytes": 898598,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "deep-sky": {
+          "books": 2,
+          "chapters": 18,
+          "edits": 6,
+          "returns": 8,
+          "bytes": 1609526,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "don-quijote": {
+          "books": 2,
+          "chapters": 38,
+          "edits": 25,
+          "returns": 27,
+          "bytes": 22021824,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "en": {
+          "books": 1,
+          "chapters": 63,
+          "edits": 57,
+          "returns": 58,
+          "bytes": 543969487,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "kokoro": {
+          "books": 1,
+          "chapters": 11,
+          "edits": 6,
+          "returns": 7,
+          "bytes": 7331413,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "openstax-fisica": {
+          "books": 2,
+          "chapters": 12,
+          "edits": 4,
+          "returns": 6,
+          "bytes": 4222288,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "paradise-lost": {
+          "books": 1,
+          "chapters": 17,
+          "edits": 12,
+          "returns": 13,
+          "bytes": 37308473,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "pepper-carrot": {
+          "books": 12,
+          "chapters": 36,
+          "edits": 11,
+          "returns": 23,
+          "bytes": 1003301,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "pintura-espanola": {
+          "books": 2,
+          "chapters": 38,
+          "edits": 10,
+          "returns": 12,
+          "bytes": 1377482,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "senales": {
+          "books": 2,
+          "chapters": 28,
+          "edits": 18,
+          "returns": 20,
+          "bytes": 7127626,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "small": {
+          "books": 634,
+          "chapters": 1075,
+          "edits": 474,
+          "returns": 1108,
+          "bytes": 108312242,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "zh-Hans": {
+          "books": 1,
+          "chapters": 129,
+          "edits": 119,
+          "returns": 120,
+          "bytes": 579362698,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        },
+        "zh-Hant": {
+          "books": 1,
+          "chapters": 129,
+          "edits": 125,
+          "returns": 126,
+          "bytes": 611330726,
+          "recoveredReturns": 0,
+          "recoveredOnOriginals": 0
+        }
+      },
+      "pairing": {
+        "identicalZip": 664,
+        "sameMembers": 914
+      },
+      "manifests": "073ec58ef40b36e7e9ee916dd871f55449dc936f26fe6cab17dd1d0db76a3ddc",
+      "uneditedPackages": "384a81fa75e21969aeffafbe989ed93da5876c611df4574a38fde9b19441e52c",
+      "reviews": "5ace3eb842a9161daac69cbcf882616ddee861848e3eff44260eaad4028cbacc"
+    }
+  },
+  "percentiles": [
+    50,
+    95,
+    99,
+    100
+  ],
+  "measurements": {
+    "formatted": {
+      "wasm": {
+        "readUs": [
+          6340,
+          1643727,
+          2591204,
+          3058079
+        ],
+        "applyUs": [
+          140,
+          23988,
+          50855,
+          66963
+        ],
+        "totalUs": [
+          6477,
+          1667637,
+          2640042,
+          3121550
+        ]
+      },
+      "native": {
+        "readUs": [
+          5694,
+          1675167,
+          4974577,
+          6514104
+        ],
+        "applyUs": [
+          124,
+          28507,
+          91205,
+          147060
+        ],
+        "totalUs": [
+          5823,
+          1698880,
+          5063384,
+          6635502
+        ]
+      }
+    }
+  }
+}
