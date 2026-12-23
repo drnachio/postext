@@ -8464,3 +8464,60 @@ cuts are known. Compare the available and occupied depth of
 each column, the caller, the line order within each stream,
 and the printed note targets separately. Include controls with
 balancing disabled.
+
+## 309 — Carry the measured column cursor between adjacent insets (#2622, #2637)
+
+The second set in ADR 308 exposes four kinds of prefix
+information missing at an inset boundary. Keep the existing
+body solver responsible for line decisions. A heading has
+a next item even when the next item belongs to the inset
+solver. Use its normal minimum-line test. Track the bottom
+of the last line separately from the space charged after a
+list. A final list gap may consume the remaining frame and
+more. Always require the line itself to fit. Retain the full
+debit in the VDT so a following item cannot use that space.
+
+A note on the preceding text can leave one column shorter.
+Only try a common cut when it fits above the actual note
+and float reservations. A caller held back by a previous
+pass keeps its prior limit. Preserve the separate rule for
+the last inset's own notes, placed after the cuts.
+
+For more than one group, pass a borrowed slice of measured
+items. Track completed columns and the active column, using
+the same collapsed margins, grid rounding, minimum cuts and
+parallel stream cursors as final placement. Try consecutive
+groups only at the end of the band. Stop at a span, a forced
+break, a non-inset or the existing 4,096-item work limit.
+Advance only the trial cursor during a proposal. Commit one
+cap on success and let the normal placement path construct
+the visible fragments, continuations and source maps once.
+Failure leaves the uncapped pagination available.
+
+## 310 — Separate a side frame's physical slot from text flow (#2670)
+
+A one-and-a-half layout always has two physical rectangles.
+The principal frame has logical index zero, even when the
+other frame is on its left. Give the side frame index one
+in that band. If the role is `text` it also participates
+in pagination. If the role is `floats` it remains visible
+to placement, paint and hit testing, but cannot take a
+paragraph, count towards text capacity or consume a body
+line. Keep both meanings separate in the API.
+
+Calculate the side share on the complete logical measure.
+Subtract this width and one gutter to obtain the principal
+width. Convert character-grid overrides to the same basis.
+For a physical left or right side, keep that side across
+pages. Resolve inner and outer positions on each sheet using
+the same binding and mirrored-margin rules as the compositor.
+Measure from the logical inline edge before conversion to
+physical coordinates in vertical flow.
+
+A line break uses the measure of the column that actually
+receives the line. Moving an entire paragraph may change
+its tracking and opener. When a paragraph continues at a new
+width, preserve its committed lines, source map, markers and
+first indent and break only its outstanding text. Retain the
+single-measure fast path for equal columns. Reject cycles
+and respect cancellation when testing candidate cuts.

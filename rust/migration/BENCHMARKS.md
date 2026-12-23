@@ -22052,3 +22052,51 @@ python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --before "
 python3 -B migration/openers/closing_insets.py "$other" "$other_native" "$other_bare" --before "$p/closing-prose-before.json" --check "$p/closing-prose-fitted.json"
 python3 -B migration/openers/tall_publications.py "$books" balanced --validators --verify --same-pages --check "$p/tall-publications-balanced.json"
 ```
+
+### Consecutive groups before #2622 and #2637
+
+Use `--closing-sequences` with the [last-inset procedure](#a-last-inset-after-regular-text-before-2622)
+and engine d3f11e1ca. [The third capture](results/typography/closing-sequences-before.json)
+uses the same 128-document, 101-sample protocol and hardware.
+Medians of p50 / p95 / p99 are in microseconds. The side
+column run, other replays and debug builds overlap these
+measurements.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 276.459 / 622.854 / 2384.667 | 298.813 / 686.916 / 2423.250 | 125.167 / 139.583 / 165.208 | 150.896 / 179.834 / 222.687 |
+| Changed | 291.791 / 612.792 / 2476.750 | 313.291 / 714.458 / 2497.625 | 42.562 / 44.520 / 46.395 | 53.938 / 57.834 / 64.751 |
+
+Native median requests and bytes were 1358.5 and 259674
+for composition, 752 and 127167 for edits. Maximum RSS in
+column order was 709476352 / 741851136 / 182599680 / 461144064 B.
+Peak footprint was 753693176 / 736571920 / 178078248 / 417450888 B.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --check "$p/closing-sequences-before.json"
+```
+
+### Unequal page columns before #2670
+
+Run `--side-columns` with the [last-inset procedure](#a-last-inset-after-regular-text-before-2622)
+and d3f11e1ca. [The initial capture](results/typography/side-columns-before.json)
+uses the same 128-document, 101-sample protocol and M4,
+overlapping the preceding set, debug builds and other replays.
+Medians of p50 / p95 / p99 are in microseconds. The original
+clients rebuild the changed document. Rust retains it.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 167.916 / 370.917 / 774.812 | 172.541 / 442.896 / 722.188 | 200.146 / 237.938 / 289.041 | 268.605 / 276.896 / 296.270 |
+| Changed | 172.875 / 333.333 / 703.167 | 179.562 / 435.646 / 762.354 | 80.499 / 133.209 / 158.583 | 106.146 / 110.229 / 125.854 |
+
+Native median requests and bytes were 1498.5 and 341199.5
+for composition, 999 and 218861 for edits. Maximum RSS in
+column order was 1221476352 / 723795968 / 187285504 / 447004672 B.
+Peak footprint was 1349271848 / 718582504 / 182845992 / 403344312 B.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/side_columns.py "$d" "$native" "$bare" --check "$p/side-columns-before.json"
+```

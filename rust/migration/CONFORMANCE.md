@@ -15667,3 +15667,48 @@ lost from the visible page in the original 1.x output.
 Each writer again passes 8/8 PDF/UA-1 checks, 8/8 PDF/A-2u
 checks and 16/16 EPUBCheck runs. The page and destination
 test is independent of these validators.
+
+### Consecutive groups before #2622 and #2637
+
+The [third set](openers/closing-sequences.mjs) ends the page
+with two or three frames, sometimes after ordinary text. It
+varies the preceding group independently of the final one.
+Cover explicit stream starts, a bottom margin, continuation
+from a previous sheet, vertical writing, a three-column page,
+an earlier note, a kept heading, a box and manual boundaries.
+[Before carrying the cursor between groups](results/typography/closing-sequences-before.json)
+Rust matches 30/128 balanced and 128/128 open states on
+d3f11e1ca. The 1.x clients agree with each other, as do
+Cargo and bare WASM. The clients use 760 frames and Rust
+uses 730. All four place the same 16 notes. All page counts
+and diagnostic payloads agree. In 17 states line order and
+source intervals differ. Check the full stream projection
+even when all paragraphs stay on the same page.
+
+### Unequal page columns before #2670
+
+The [side column cases](openers/side-columns.mjs) use 16
+page settings, two roles and four stories, with and without
+an insertion. [Compare](openers/side_columns.py) all columns
+in order, their occupied depths, the reading sequence, line
+geometry and source intervals, notes and warnings. On the
+[initial comparison](results/typography/side-columns-before.json)
+the two historical hosts agree and the native and bare Rust
+builds agree. Between pairs only 7/256 states match. Page
+counts match in 228. The 1.x clients place 5,231 lines on
+577 pages with 1,154 columns. Rust emits 608 pages with 888
+columns. None of the 128 float-only cases exposes both frames
+in Rust. Both writers keep text out of the reserved column.
+
+The default text role is correctly supplied before Rust
+reads the layout. Omitting it is equivalent to an explicit
+right-hand text column in both implementations. At 72 dpi
+on a 500 pt measure with a 12 pt gutter the default share
+gives 323 and 165 px. Rust gives 326.96 and 161.04 px.
+A left side moves logical column zero to x = 197 px in
+1.x. Rust sends the opening paragraph to x = 20 px in the
+narrow column. The numeric string `"27.5"` gives widths
+350.5 and 137.5 px in 1.x and the default widths in Rust.
+The discrepancy includes 63 states with different text
+breaks or source ranges. All 64 notes have the right caller,
+but only 196/256 layouts also agree on note placement.

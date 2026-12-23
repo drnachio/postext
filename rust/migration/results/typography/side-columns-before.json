@@ -1,0 +1,1678 @@
+{
+  "inputs": "53dcac5cc460a2bc13cf6a750c8a661497bb1152c14b8aaa8c6d49d895774518",
+  "reference": "00cef20a89101c82ab9186009855973b39dca3e907efa18ddefd9fe1aeadd8b1",
+  "direct": "b5bef15ea0724bca1b4177a88642c901846e98bc0c1370ad701c801e6a1792cc",
+  "totals": {
+    "states": 256,
+    "pages": 577,
+    "boxes": 0,
+    "blocks": 3975,
+    "lines": 5231,
+    "markers": 0
+  },
+  "equal": {
+    "all": 7,
+    "pages": 228,
+    "frames": 256,
+    "headings": 256,
+    "order": 170,
+    "generated": 256,
+    "markers": 256,
+    "text": 193,
+    "sources": 193,
+    "positions": 65,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 196,
+    "anchors": 256,
+    "placementOfNotes": 196,
+    "noteLines": 218,
+    "columns": 8,
+    "used": 58
+  },
+  "different": {
+    "side/default/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/default/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/default/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/default/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/default/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/default/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/default/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/default/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/default/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/split/open": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/split/edit": [
+      "columns",
+      "used"
+    ],
+    "side/default/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/default/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/left/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/left/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/left/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/left/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/left/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/left/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/right/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/right/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/right/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/right/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/right/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/right/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/right/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/right/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/right/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/split/open": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/split/edit": [
+      "columns",
+      "used"
+    ],
+    "side/right/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/right/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/small/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/small/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/small/text/wrap/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/text/wrap/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/small/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/small/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/small/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/small/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/small/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/small/floats/split/open": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/floats/split/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/small/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/large/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/large/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/large/text/wrap/open": [
+      "positions",
+      "columns"
+    ],
+    "side/large/text/wrap/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/large/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/large/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/large/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/large/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/large/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/floats/split/open": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/floats/split/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/large/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/string/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/string/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/string/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/string/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/string/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/string/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/string/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/string/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/string/floats/split/open": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/floats/split/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/string/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/half/text/note/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "side/half/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/split/open": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/split/edit": [
+      "columns",
+      "used"
+    ],
+    "side/half/floats/note/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/half/floats/note/edit": [
+      "columns",
+      "used"
+    ],
+    "side/equal/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/wrap/open": [
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/wrap/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/split/open": [
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/split/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns"
+    ],
+    "side/equal/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/equal/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/equal/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/split/open": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/split/edit": [
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/equal/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/fraction/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/fraction/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/fraction/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/split/open": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/split/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/fraction/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/outer/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/outer/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/outer/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/outer/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/outer/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/inner/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/inner/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/inner/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/inner/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/inner/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/rightBook/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/rightBook/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/rightBook/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/rightBook/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/fixedLeft/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/fixedLeft/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/fixedLeft/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/fixedLeft/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/fixedRight/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/fixedRight/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/fixedRight/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/split/open": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/split/edit": [
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/fixedRight/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/vertical/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/vertical/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/vertical/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/vertical/floats/short/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/short/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/wrap/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/wrap/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/vertical/floats/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/short/open": [
+      "positions",
+      "columns"
+    ],
+    "side/verticalBook/text/short/edit": [
+      "positions",
+      "columns"
+    ],
+    "side/verticalBook/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/text/note/edit": [
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines",
+      "columns"
+    ],
+    "side/verticalBook/floats/short/open": [
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/short/edit": [
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/wrap/open": [
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/wrap/edit": [
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/split/open": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/split/edit": [
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/note/open": [
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ],
+    "side/verticalBook/floats/note/edit": [
+      "areas",
+      "placementOfNotes",
+      "columns",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 577,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 608,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "textEqual": 7,
+    "shortStories": 64,
+    "shortMatched": 2,
+    "referenceColumns": 1154,
+    "referenceNotes": 64,
+    "referenceSecondaryRows": 679,
+    "directColumns": 888,
+    "directNotes": 64,
+    "directSecondaryRows": 765,
+    "wrapStories": 64,
+    "wrapMatched": 2,
+    "splitStories": 64,
+    "splitMatched": 2,
+    "noteStories": 64,
+    "noteMatched": 1,
+    "floatsEqual": 0
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1679165,
+          0.370917,
+          0.7748125
+        ],
+        "changed": [
+          0.1728755,
+          0.333333,
+          0.7031665
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.1725415,
+          0.44289599999999996,
+          0.7221875
+        ],
+        "changed": [
+          0.1795625,
+          0.435646,
+          0.762354
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.200146,
+          0.2379375,
+          0.28904149999999995
+        ],
+        "edit": [
+          0.0804995,
+          0.1332085,
+          0.1585835
+        ]
+      },
+      "requests": {
+        "compose": [
+          1498.5,
+          1498.5,
+          1498.5
+        ],
+        "edit": [
+          999.0,
+          999.0,
+          999.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          341199.5,
+          341199.5,
+          341199.5
+        ],
+        "edit": [
+          218861.0,
+          218861.0,
+          218861.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.2686045,
+          0.27689600000000003,
+          0.2962705
+        ],
+        "edit": [
+          0.10614599999999999,
+          0.11022850000000001,
+          0.12585449999999998
+        ]
+      }
+    }
+  }
+}

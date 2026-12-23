@@ -68,7 +68,9 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const tabs=process.argv.includes('--closing-prose')?await import('./closing-prose.mjs'):
+const tabs=process.argv.includes('--closing-sequences')?await import('./closing-sequences.mjs'):
+  process.argv.includes('--side-columns')?await import('./side-columns.mjs'):
+  process.argv.includes('--closing-prose')?await import('./closing-prose.mjs'):
   process.argv.includes('--closing-insets')?await import('./closing-insets.mjs'):
   process.argv.includes('--tall-notes')?await import('./tall-notes.mjs'):
   process.argv.includes('--last-notes')?await import('./last-notes.mjs'):

@@ -58,7 +58,12 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
     counts, matched, changes = Counter(), Counter(), {}
     actual = Counter()
     for key, row in cases.items():
-        selected = row['inspectMixed']['inspectContent'] if group in ('cuts', 'nested', 'columns') else row['inspect' + group.title()]
+        if group in ('cuts', 'nested', 'columns'):
+            selected = row['inspectMixed']['inspectContent']
+        elif group == 'side':
+            selected = row['inspectTailbands']
+        else:
+            selected = row['inspect' + group.title()]
         check(key.startswith(group + '/') and selected, key)
         left = row['markdown'].encode('utf-16-le')[:2 * row['at']].decode('utf-16-le')
         check(len(left.encode()) == row['inspectMixed']['start'], (key, 'edit offset'))
