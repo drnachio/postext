@@ -2,6 +2,7 @@
 // heading grammar decides which boxes share a field, including cases
 // where the title and two attributes have the same visible value.
 import { HEADING_ATTRS_RE, headingAttrTokens } from '../../parse/attrs.js';
+import { headingIsHidden } from '../../pipeline/sections/headingStyles.js';
 import type { MapFragment } from '../anchors/types.js';
 import type { BlockView } from './blocks.js';
 import type { SourceEdit } from './edits.js';
@@ -10,6 +11,7 @@ export interface HeadingField {
   start: number;
   end: number;
   title?: true;
+  hidden?: true;
   marker?: number;
   protected?: boolean;
   delimiter?: string;
@@ -37,8 +39,10 @@ export function headingFields() {
       const tokens = m && headingAttrTokens(m[1]!, m[0][0] !== '{');
       if (!tokens) return;
       const blob = from + open + 1;
-      fields.push({ start: from, end: blob - 1, title: true });
+      const title: HeadingField = { start: from, end: blob - 1, title: true };
+      fields.push(title);
       for (const token of tokens) {
+        if (token.key === 'hidden' && headingIsHidden({ attrs: { hidden: token.value } }, undefined)) title.hidden = true;
         const start = blob + (token.valueStart ?? token.start);
         fields.push({
           marker: blob + token.start,

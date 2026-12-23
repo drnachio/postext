@@ -2847,6 +2847,19 @@ to unrelated text remain available. Earlier readers could concatenate
 two insertions or apply part of a conflicting replacement. Review
 affected imports against the manuscript saved before those edits.
 
+Hidden Word runs are omitted from visible conversion. They can still
+belong to an editable heading. Applying a review reads their mapped
+text. An empty surviving bookmark can erase the value. Losing a
+bookmark is different. Inspect `docxLostBookmarks` before accepting
+the result. The application can leave the chapter untouched and ask
+the reviewer about the missing address. Some office saves start a
+second bookmark immediately before closing the first. The reader
+accepts this order only at a shared boundary with no intervening run.
+See the [hidden heading returns](../../migration/CONFORMANCE.md#return-hidden-text-without-printing-it-2633).
+If an older Rust preview processed a hidden title or an older JS reader
+processed missing bookmarks, compare the result with your original
+source before saving it.
+
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
 bytes. It keeps enclosing directories and attachments. A regular

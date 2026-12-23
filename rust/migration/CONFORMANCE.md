@@ -12584,3 +12584,31 @@ match the semantic evidence before #2632. These are native reader
 checks against JS producers. The original host comparisons use the
 same underlying JS writer. The test corpus still substitutes boxes
 for equations and music where the integration suite requests them.
+
+### Return hidden text without printing it (#2633)
+
+Run the [same recordings](#keep-mapped-hidden-text-during-word-review-2633)
+with the new readers. Use the same input directory for both
+measurements when running `--before`. That option compares all 346
+input hashes including office saves and preserves each previously
+correct report. A fresh office profile can produce different archive
+identifiers. The separate `--check` comparison allows this on saved
+files while still requiring all document inputs and answers.
+
+~~~sh
+python3 -B migration/openers/hidden.py "$d/edits" --saved "$d/saves" \
+  --before "$p-before.json" --require --check "$p-direct.json"
+cargo test --locked --all-features -p postext-engine --test word_review --test word_heading
+~~~
+
+Both JS hosts, native Rust and bare WASM returned [346 correct
+chapters each](results/heading-hidden-direct.json). This includes
+all 228 untouched packages and all 60 returns involving LibreOffice.
+The two missing-bookmark cases still produce `docxLostBookmarks`
+in Rust. JS has no corresponding diagnostic in this projection.
+Both retain the text. A surviving empty bookmark records a real
+deletion. Both Rust targets refuse malformed overlaps. The Rust
+integration test checks duplicate identities, an intervening run,
+a missing bookmark with a separate body edit and the visible import.
+The [JS controls](../../packages/postext/src/word/roundtrip/headingMap.test.ts)
+also try stray hidden runs on both sides of the title.

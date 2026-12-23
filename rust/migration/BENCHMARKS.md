@@ -17734,3 +17734,25 @@ The formatted input accounts for 2,705,910,399 bytes per producer
 including 914 review copies. The semantic packages have 1,553,961,815
 bytes including 922 review copies. The reader probes were 1,378,288
 and 1,379,216 bytes respectively in commit order.
+
+### Reader with hidden text support (#2633)
+
+[Same 346 requests](results/heading-hidden-direct.json), identical
+packages including office saves, machine, sampling and units as the
+[initial comparison](#word-visibility-and-revisions-before-2633). This
+run overlapped compilation, the test suite and three large-book jobs.
+All changed medians include the cost of completing the previously
+refused inputs. Do not infer the cost of the new branch from these
+two runs.
+
+| Reader | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| JS with WASM | 0.967896 | 3.659584 | 8.086334 |
+| JS with Node addon | 0.900313 | 3.535959 | 8.247084 |
+| Native Rust | 0.254042 | 0.857833 | 2.928458 |
+| Bare WASM | 0.493729 | 1.261917 | 2.406958 |
+
+The direct probe was 1,378,368 bytes and the bare module 1,240,760
+bytes. The median of direct file medians was 647 allocation requests
+and 245,264.5 bytes. See the [outcome comparison](CONFORMANCE.md#return-hidden-text-without-printing-it-2633)
+for visibility and diagnostic differences.

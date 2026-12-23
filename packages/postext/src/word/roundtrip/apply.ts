@@ -381,6 +381,9 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     // figure stays is still read as that field emptied.
     const unmarked = bookmarksLost(blocks, read);
     for (const v of aside) unmarked.add(v);
+    // A word processor can drop a hidden title and its bookmark on
+    // save. An explicitly emptied surviving bookmark is still an edit.
+    for (const v of blocks) if (v.missing && v.field?.hidden) unmarked.add(v);
     if (rebuilt) dropFurniture(read.added, rebuilt.furniture);
     // A file that comes back with no code at all, from a book that had
     // some, went through an editor that keeps no character styles: code is

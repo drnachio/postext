@@ -40,7 +40,19 @@ impl Review {
             let Some(name) = attr(n, "name").and_then(|v| v.strip_prefix("_ptx_")) else {
                 return;
             };
-            if !self.active.is_empty() || self.records.contains_key(name) || name.is_empty() || name.len() > 40 {
+            // LibreOffice can start B just before ending A at a shared
+            // boundary. No record may own a character in common. Require
+            // the next element to close the sole active bookmark.
+            let shared = self.active.len() == 1
+                && !self.active.contains_key(id)
+                && n.next_siblings().skip(1).find(Node::is_element).is_some_and(|end| {
+                    w(end, "bookmarkEnd") && attr(end, "id").is_some_and(|other| self.active.contains_key(other))
+                });
+            if (!self.active.is_empty() && !shared)
+                || self.records.contains_key(name)
+                || name.is_empty()
+                || name.len() > 40
+            {
                 self.damaged = true;
                 return;
             }
@@ -262,6 +274,13 @@ impl Reader<'_, '_> {
                 let mut flags = p.map(props::flags).unwrap_or_default();
                 flags.href.clone_from(&f.href);
                 if p.is_some_and(|pr| enabled(pr, "vanish")) {
+                    // Inspection and visible conversion have separate
+                    // requirements from source review. Reuse normal run
+                    // decoding for mapped characters, fields and offsets
+                    // without appending anything to the visible paragraph.
+                    if !self.out.review.active.is_empty() {
+                        self.inline(n, &mut Vec::new(), &flags, depth + 1)?;
+                    }
                     let text: String = n.children().filter(|v| w(*v, "t")).filter_map(|v| v.text()).collect();
                     if !text.is_empty() {
                         items.push(Item::Hidden(text, flags));

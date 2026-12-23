@@ -24,7 +24,7 @@ export const PARA_CHAR = ' ';
 export const isHolderChar = (ch: string | undefined): boolean => ch === '\u00a0' || ch === '\u2060';
 
 export type Token =
-  | { t: 'char'; ch: string; flags: string; href?: string; tex?: string; mathHash?: string; tracked?: boolean; holder?: true; note?: string; para: number; look?: string }
+  | { t: 'char'; ch: string; flags: string; href?: string; tex?: string; mathHash?: string; tracked?: boolean; hidden?: true; holder?: true; note?: string; para: number; look?: string }
   | { t: 'para'; para: number; depth: number; box: number; props?: ParaProps; tbl?: number }
   | { t: 'bmStart'; wid: string; fid: string; para: number; depth: number; box: number; renamed?: true; tbl?: number }
   | { t: 'bmEnd'; wid: string; para: number }
@@ -65,6 +65,7 @@ function paraProps(p: XmlElement): ParaProps | undefined {
 }
 
 interface RunCtx {
+  hidden?: true;
   /** Inside a contents list or an index (their content control). */
   listing?: boolean;
   href?: string;
@@ -192,12 +193,14 @@ function emit(s: WalkState, ch: string, flags: string, ctx: RunCtx, tex?: string
   if (tex !== undefined) tok.tex = tex;
   if (mathHash !== undefined) tok.mathHash = mathHash;
   if (ctx.tracked) tok.tracked = true;
+  if (ctx.hidden) tok.hidden = true;
   s.out.push(tok);
 }
 
 function walkRun(s: WalkState, r: XmlElement, ctx: RunCtx): void {
   const rPr = child(r, 'rPr');
   const flags = runFlags(rPr);
+  if (rPr && onOff(child(rPr, 'vanish')) === true) ctx = { ...ctx, hidden: true };
   // The formatted writer marks an atom's holder run w:noProof.
   const held = rPr !== undefined && onOff(child(rPr, 'noProof')) === true;
   if (held) s.noProof = true;

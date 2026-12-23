@@ -544,3 +544,62 @@ fn arbitrate_repeated_heading_values_before_merging_word_and_local_changes() {
     assert_eq!(review.changes.len(), 2);
     assert_eq!(review.changes[0].reason, Some("changed-since-export"));
 }
+
+const HIDDEN: &[u8] = include_bytes!("../../../migration/openers/preview/hidden.docx");
+const AFTER_NUMBER: &str = r#"<w:bookmarkEnd w:id="3"/>"#;
+const BEFORE_TITLE: &str = r#"<w:bookmarkStart w:id="4" w:name="_ptx_1"/>"#;
+
+fn hidden_document() -> Document {
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap().replace("lantern\"}", "lantern\" hidden=\"true\"}");
+    Document::book("Review", "en", vec![Chapter::new("body.md", "", source)], json!({})).unwrap()
+}
+
+#[test]
+fn hidden_text_is_reviewable_and_stays_out_of_visible_imports() {
+    let original = hidden_document();
+    let doc = WordDocument::open(HIDDEN).unwrap();
+    let unchanged = doc.apply(&original).unwrap();
+    assert!(!unchanged.changed());
+    assert!(unchanged.changes.is_empty() && unchanged.diagnostics.is_empty());
+    let imports = doc.import(&ImportOptions::default()).unwrap();
+    assert!(imports.chapters.iter().all(|chapter| !chapter.source.text().contains("# First light")));
+    for word in ["🌊 Dawn", "", "Dusk"] {
+        let revised = visible(HIDDEN, |xml| xml.replacen("First light", word, 1));
+        let result = revised.apply(&original).unwrap();
+        assert_eq!(text(&result.document), text(&original).replacen("First light", word, 1));
+        assert_eq!(result.changes.len(), if word == "🌊 Dawn" { 2 } else { 1 });
+        assert!(result.changes.iter().all(|edit| edit.status == ChangeStatus::Applied));
+        assert!(result.diagnostics.is_empty());
+    }
+    let missing = visible(HIDDEN, |xml| {
+        let (head, rest) = xml.split_once(BEFORE_TITLE).unwrap();
+        let (_, tail) = rest.split_once(r#"<w:bookmarkEnd w:id="4"/>"#).unwrap();
+        format!("{head}{tail}").replace("Study the diagram.", "Study the map.")
+    });
+    let changes = missing.apply(&original).unwrap();
+    assert_eq!(text(&changes.document), text(&original).replace("diagram", "map"));
+    assert_eq!(changes.diagnostics[0].code, "docxLostBookmarks");
+}
+
+#[test]
+fn only_empty_office_bookmark_intersections_are_unambiguous() {
+    let original = hidden_document();
+    let cross = |middle: &str| {
+        visible(HIDDEN, |xml| {
+            xml.replace(&format!("{AFTER_NUMBER}{BEFORE_TITLE}"), &format!("{BEFORE_TITLE}{middle}{AFTER_NUMBER}"))
+                .replacen("First light", "Dusk", 1)
+        })
+    };
+    let result = cross("\n  ").apply(&original).unwrap();
+    assert_eq!(text(&result.document), text(&original).replacen("First light", "Dusk", 1));
+    for content in ["<w:r><w:t>bad</w:t></w:r>", "<w:r/>", BEFORE_TITLE] {
+        assert!(cross(content).apply(&original).is_err());
+    }
+    for bad in [BEFORE_TITLE.replace("_ptx_1", "_ptx_0"), BEFORE_TITLE.replace("\"4\"", "\"3\"")] {
+        let doc = visible(HIDDEN, |xml| {
+            xml.replace(&format!("{AFTER_NUMBER}{BEFORE_TITLE}"), &format!("{bad}{AFTER_NUMBER}"))
+        });
+        assert!(doc.apply(&original).is_err());
+    }
+}

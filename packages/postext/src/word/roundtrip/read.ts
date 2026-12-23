@@ -302,6 +302,9 @@ export function assign(tokens: Token[], map: ExportMap, foreign?: ReadonlySet<st
       case 'char':
       case 'del': {
         const top = open[open.length - 1]?.fid;
+        // Hidden characters can carry mapped source text. Outside a
+        // bookmark they supply no evidence of an adjacent source edit.
+        if (top === undefined && tok.t === 'char' && tok.hidden) break;
         const closed = top === undefined ? lastClosedIn.get(tok.para) : undefined;
         if (closed !== undefined && generated.has(closed)) {
           if (!pending || pending.para !== tok.para || pending.after !== closed) pending = { para: tok.para, chars: [], dels: 0, after: closed, at: [] };

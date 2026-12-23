@@ -129,3 +129,34 @@ describe('multiple prints of one heading attribute in a logical story', () => {
     expect(review.edits.filter(e => e.reason === 'changed-since-export')).toHaveLength(1);
   });
 });
+
+describe('hidden titles in Word review (#2633)', () => {
+  const file = new Uint8Array(readFileSync(new URL('preview/hidden.docx', dir)));
+  const source = markdown.replace('lantern"}', 'lantern" hidden="true"}');
+  const input = { chapters: [{ id: 'body.md', title: '', markdown: source }] };
+  const start = '<w:bookmarkStart w:id="4" w:name="_ptx_1"/>';
+  const end = '<w:bookmarkEnd w:id="4"/>';
+
+  it.each(['🌊 Dawn', 'Dusk', '', 'First light'])('reads mapped hidden text as "%s"', value => {
+    const changed = editDocx(file, xml => xml.replace('First light', value));
+    const review = applyDocxEdits(changed, input);
+    expect(review.chapters[0]?.markdown).toBe(source.replace('First light', value));
+    expect(review.changed).toBe(value !== 'First light');
+  });
+
+  it('keeps stray hidden runs out of both adjacent source fields', () => {
+    const extra = '<w:r><w:rPr><w:vanish/></w:rPr><w:t>Outside</w:t></w:r>';
+    const changed = editDocx(file, xml => xml.replace(start, extra + start).replace(end, end + extra));
+    const review = applyDocxEdits(changed, input);
+    expect(review.chapters[0]?.markdown).toBe(source);
+    expect(review.edits).toEqual([]);
+  });
+
+  it('preserves a lost hidden title while applying a body edit', () => {
+    const changed = editDocx(file, xml => (xml.slice(0, xml.indexOf(start)) +
+      xml.slice(xml.indexOf(end) + end.length)).replace('Study the diagram.', 'Study the map.'));
+    const review = applyDocxEdits(changed, input);
+    expect(review.chapters[0]?.markdown).toBe(source.replace('diagram', 'map'));
+    expect(review.edits).toHaveLength(1);
+  });
+});
