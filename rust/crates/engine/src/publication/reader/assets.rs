@@ -22,6 +22,7 @@ pub(super) struct Assets {
     pub has_alt: bool,
     pub has_fields: bool,
     pub labels: super::objects::Names,
+    pub directives: super::directives::Directives,
 }
 pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
@@ -74,10 +75,16 @@ impl Assets {
         let mut has_fields = false;
         let mut has_objects = false;
         let mut labels = super::objects::Names::default();
+        let mut directives = super::directives::Directives::default();
+        let mut previous = None;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
             if included.is_some_and(|set| !set.contains(&i)) {
                 continue;
+            }
+            if !fixed {
+                directives.record(book, i, previous);
+                previous = Some(i);
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
             let obj = item.read.first.object.as_deref();
@@ -237,6 +244,7 @@ impl Assets {
                 }
             }
             css.push_str(include_str!("flow.css"));
+            directives.css(&mut css, &styles.body)?;
             if has_objects {
                 labels.write(&mut css, &styles.body)?;
                 book.validate_size(css.len(), options)?;
@@ -292,6 +300,6 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels })
+        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels, directives })
     }
 }

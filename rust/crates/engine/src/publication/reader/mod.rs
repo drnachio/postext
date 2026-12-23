@@ -3,6 +3,7 @@
 mod assets;
 #[cfg(feature = "course")]
 pub(super) mod course;
+mod directives;
 mod epub;
 mod fields;
 mod fixed;

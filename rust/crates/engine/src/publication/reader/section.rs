@@ -12,8 +12,7 @@ impl Reader<'_> {
         let item = &self.book.items[i];
         let mut seen = BTreeSet::new();
         if !self.fixed {
-            let page_break = item.breaks.iter().any(|&(at, page)| at == 0 && page > 0);
-            out.push_str(if page_break { "<div class=\"page-break\">" } else { "<div>" });
+            out.push_str("<div>");
             for &(_, page) in &item.breaks {
                 self.page_mark(out, page)?;
             }

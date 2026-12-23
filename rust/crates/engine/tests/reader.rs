@@ -417,3 +417,102 @@ fn a_part_groups_chapters_across_files_in_the_publication_outline() {
         );
     }
 }
+fn reading_flow(source: &str) -> Snapshot {
+    compose(
+        &[source],
+        json!({
+            "page":{"dpi":72,"width":280,"height":224,
+                "margins":{"top":20,"bottom":20,"left":20,"right":20}},
+            "layout":{"layoutType":"single"},
+            "header":{"elements":[]},"footer":{"elements":[]},
+            "bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},
+            "lineHeight":{"value":15,"unit":"pt"},"hyphenation":{"enabled":false}},
+            "calloutStyles":[{"id":"verse","title":"","keepTogether":false}]
+        }),
+    )
+}
+
+#[test]
+fn reflow_uses_the_author_break_and_keeps_all_paper_anchors() {
+    let lines = ["Sea."; 32].join("\\\n");
+    let s = reading_flow(&format!(
+        ":::space\n\nDawn.\n\n:::space{{lines=3}}\n\n:::pagebreak\n\n:::space{{lines=١.٥}}\n\n{lines}\n\nSunset.\n\n:::space"
+    ));
+    assert!(s.page_count() >= 4);
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let chapter = std::str::from_utf8(&book["OEBPS/text/chapter-001.xhtml"]).unwrap();
+    let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+    let web = String::from_utf8(s.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    for content in [chapter, web.as_str()] {
+        assert_eq!(content.matches("role=\"doc-pagebreak\"").count(), s.page_count());
+        assert_eq!(content.matches("class=\"pt-break-before pt-space-2\"").count(), 1);
+        assert!(!content.contains("class=\"page-break\""));
+    }
+    for style in [css, web.as_str()] {
+        assert!(style.contains(".chapter .pt-space-2{margin-block-start:3rem}"));
+        assert!(!style.contains(".pt-space-1") && !style.contains(".pt-space-3"));
+        assert!(
+            style.contains(
+                ".chapter .pt-break-before{page-break-before:always;break-before:page;margin-block-start:3rem}"
+            )
+        );
+    }
+}
+
+#[test]
+fn a_callout_carries_its_first_boundary_without_duplicating_internal_space() {
+    for gap in [
+        ":::space{lines=2}\n\n:::callout{type=\"verse\" title=\"Sea\"}\n",
+        ":::callout{type=\"verse\" title=\"Sea\"}\n:::space{lines=2}\n\n",
+    ] {
+        let s = reading_flow(&format!(
+            "Morning.\n\n{gap}Dawn.\n\n:::space{{lines=2}}\n\n:::space{{lines=۰.۵}}\n\nDay.\n:::"
+        ));
+        let book = archive(&s, Format::Epub);
+        graph(&book, s.page_count());
+        let doc = xml(&book["OEBPS/text/chapter-001.xhtml"]);
+        let items: Vec<_> = doc
+            .descendants()
+            .filter_map(|n| {
+                n.attribute("class").filter(|c| c.starts_with("pt-space")).map(|c| (n.tag_name().name(), c))
+            })
+            .collect();
+        assert_eq!(items, [("aside", "pt-space-2"), ("p", "pt-space-3")]);
+        let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+        assert!(css.contains(".pt-space-3{margin-block-start:4.5rem}"));
+        assert!(!css.contains("pt-break-before"));
+    }
+}
+
+#[test]
+fn implicit_pagination_and_list_metadata_do_not_add_forced_css() {
+    let lines = ["Sea."; 12].join("\\\n");
+    let s = reading_flow(&format!("{lines}\n\nNext.\n\n:::space\n\n- North\n- South"));
+    assert!(s.page_count() >= 2);
+    let [edge] = s.chapter(0).unwrap().authored_boundaries() else { panic!("list boundary") };
+    assert_eq!(edge.space_lines, 1.);
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+    assert!(!css.contains("pt-space-") && !css.contains("pt-break-before"));
+    assert!(!css.contains(".page-break{"));
+    assert!(css.contains(".chapter+.chapter{break-before:page}"));
+}
+#[test]
+fn the_first_child_on_the_sheet_carries_the_callout_milestone() {
+    let s =
+        reading_flow("Prelude.\n\n:::pagebreak\n\n:::callout{type=\"verse\" title=\"Sea\"}\nMorning.\n\nEvening.\n:::");
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let src = &book["OEBPS/text/chapter-001.xhtml"];
+    let doc = xml(src);
+    let note = doc.descendants().find(|n| n.has_tag_name("aside")).unwrap();
+    assert_eq!(note.attribute("class"), Some("pt-break-before"));
+    let mut paragraphs = note.children().filter(|n| n.has_tag_name("p"));
+    let title = paragraphs.next().unwrap();
+    let first = paragraphs.next().unwrap();
+    let anchor = note.descendants().find(|n| n.attribute("id") == Some("page-2")).unwrap();
+    assert_eq!(anchor.parent(), Some(first));
+    assert_eq!(title.next_sibling().unwrap().text(), Some("\n"));
+}

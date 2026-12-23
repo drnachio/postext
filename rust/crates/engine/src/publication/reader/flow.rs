@@ -250,20 +250,20 @@ impl Reader<'_> {
         if let Some(dir) = b.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto")) {
             write!(out, " dir=\"{dir}\"")?
         }
-        let page_break = item.breaks.iter().any(|&(at, page)| at == 0 && page > 0);
-        if b.verse {
-            out.push_str(" class=\"verse\"")
-        } else if let Some(cap) = item.read.initial() {
-            out.push_str(" class=\"pt-has-dropcap");
-            if cap.lines > cap.sink {
-                write!(out, " pt-rise-{}-{}", cap.lines, cap.sink)?;
+        let classes = self.assets.directives.at(i);
+        let cap = item.read.initial();
+        if b.verse || cap.is_some() || classes.any() {
+            out.push_str(" class=\"");
+            if b.verse {
+                out.push_str("verse");
+            } else if let Some(cap) = cap {
+                out.push_str("pt-has-dropcap");
+                if cap.lines > cap.sink {
+                    write!(out, " pt-rise-{}-{}", cap.lines, cap.sink)?;
+                }
             }
-            if page_break {
-                out.push_str(" page-break");
-            }
+            classes.write(out, b.verse || cap.is_some())?;
             out.push('"');
-        } else if page_break {
-            out.push_str(" class=\"page-break\"")
         }
         Ok(())
     }
@@ -354,7 +354,7 @@ impl Reader<'_> {
                 }
                 self.inline(out, i, t, &item.breaks, true)?;
                 if !t.value.is_empty() {
-                    out.push_str("</strong></p>");
+                    out.push_str("</strong></p>\n");
                 }
                 frames.push(item.read.id);
                 continue;

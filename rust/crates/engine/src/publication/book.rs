@@ -143,8 +143,19 @@ impl<'a> Book<'a> {
         let mut pages = vec![0; first.len()];
         let mut next = None;
         for (page, f) in first.into_iter().enumerate().rev() {
-            if f.is_some() {
-                next = f
+            if let Some((mut index, mut offset)) = f {
+                // In reading order a callout's title names the group.
+                // Attach a page milestone to its first child on this
+                // sheet. An empty group still owns its own milestone.
+                while items[index].read.first.callout.is_some() {
+                    let Some(child) = items.get(index + 1) else { break };
+                    if child.read.parent != Some(items[index].read.id) || child.read.location.page != page {
+                        break;
+                    }
+                    index += 1;
+                    offset = 0;
+                }
+                next = Some((index, offset));
             }
             if let Some((n, at)) = next.or_else(|| (!items.is_empty()).then(|| (items.len() - 1, 0))) {
                 let item = &mut items[n];

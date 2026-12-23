@@ -12,6 +12,5 @@ pre,.verse{white-space:pre-wrap}
 sup,sub{font-size:.75em}
 .footnote{font-size:.9em;margin:.5em 0}
 .chapter+.chapter{break-before:page}
-.page-break{break-before:page}
 nav a{text-decoration:none}
 a{color:inherit;text-decoration:underline}
