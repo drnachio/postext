@@ -1,0 +1,537 @@
+{
+  "inputs": "53dcac5cc460a2bc13cf6a750c8a661497bb1152c14b8aaa8c6d49d895774518",
+  "reference": "00cef20a89101c82ab9186009855973b39dca3e907efa18ddefd9fe1aeadd8b1",
+  "direct": "ad722e2ccf0dec887f926ecf6bfcc2c879fa197d1513cb860fb8465ac196f1e8",
+  "totals": {
+    "states": 256,
+    "pages": 577,
+    "boxes": 0,
+    "blocks": 3975,
+    "lines": 5231,
+    "markers": 0
+  },
+  "equal": {
+    "all": 200,
+    "pages": 252,
+    "frames": 256,
+    "headings": 256,
+    "order": 202,
+    "generated": 256,
+    "markers": 256,
+    "text": 202,
+    "sources": 202,
+    "positions": 200,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 256,
+    "anchors": 256,
+    "placementOfNotes": 256,
+    "noteLines": 256,
+    "columns": 252,
+    "used": 202
+  },
+  "different": {
+    "side/default/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/default/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/default/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/default/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/left/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/left/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/left/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/left/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/right/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/right/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/right/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/right/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/small/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/small/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/small/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/small/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/large/text/wrap/open": [
+      "positions"
+    ],
+    "side/large/text/wrap/edit": [
+      "positions"
+    ],
+    "side/large/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/large/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/string/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/string/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/string/text/split/open": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/string/text/split/edit": [
+      "pages",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "side/fraction/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fraction/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fraction/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fraction/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/outer/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/outer/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/outer/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/outer/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/inner/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/inner/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/inner/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/inner/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/rightBook/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/rightBook/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/rightBook/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/rightBook/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedLeft/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedLeft/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedLeft/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedLeft/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedRight/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedRight/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedRight/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/fixedRight/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/vertical/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/vertical/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/vertical/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/vertical/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/verticalBook/text/wrap/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/verticalBook/text/wrap/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/verticalBook/text/split/open": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "side/verticalBook/text/split/edit": [
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 577,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 584,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "textEqual": 72,
+    "shortStories": 64,
+    "shortMatched": 64,
+    "referenceColumns": 1154,
+    "referenceNotes": 64,
+    "referenceSecondaryRows": 679,
+    "directColumns": 1168,
+    "directNotes": 64,
+    "directSecondaryRows": 767,
+    "wrapStories": 64,
+    "wrapMatched": 36,
+    "splitStories": 64,
+    "splitMatched": 36,
+    "noteStories": 64,
+    "noteMatched": 64,
+    "floatsEqual": 128
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1679165,
+          0.370917,
+          0.7748125
+        ],
+        "changed": [
+          0.1728755,
+          0.333333,
+          0.7031665
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.1725415,
+          0.44289599999999996,
+          0.7221875
+        ],
+        "changed": [
+          0.1795625,
+          0.435646,
+          0.762354
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.160771,
+          0.1948955,
+          0.22339599999999998
+        ],
+        "edit": [
+          0.0805,
+          0.11599999999999999,
+          0.133187
+        ]
+      },
+      "requests": {
+        "compose": [
+          1508.0,
+          1508.0,
+          1508.0
+        ],
+        "edit": [
+          1010.0,
+          1010.0,
+          1010.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          333922.0,
+          333922.0,
+          333922.0
+        ],
+        "edit": [
+          230939.0,
+          230939.0,
+          230939.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.2078545,
+          0.216167,
+          0.226396
+        ],
+        "edit": [
+          0.1052495,
+          0.10864599999999999,
+          0.1143335
+        ]
+      }
+    }
+  }
+}

@@ -22355,3 +22355,28 @@ field. The indexed lookup now returns 271 B instead of four.
 Node selection latency increases by 49.5% at p95. This
 comparison includes the intervening engine changes since
 #2622. It cannot isolate the cost of the new field.
+
+### Preserve the text before a direct note (#2676)
+
+Run the [same test](#direct-notes-before-2676) on 4ef579cc2.
+Use `--before "$p/direct-notes-before.json" --require` with
+`--check "$p/direct-notes-prefix.json"`. Repeat with
+`--side-columns` for [the side cases](#unequal-page-columns-before-2670)
+and `side_columns.py --before "$p/side-columns-before.json" --check "$p/side-columns-prefix.json"`.
+The 1.x captures stay fixed. These single runs include other
+build and test activity. Values in µs are the median document
+p50 / p95 / p99, with 101 samples after five warm-ups.
+
+| Corpus and operation | Native | Bare WASM |
+| --- | --- | --- |
+| [Direct notes](results/typography/direct-notes-prefix.json) compose | 213.605 / 578.625 / 752.916 | 262.271 / 759.146 / 936.438 |
+| Direct notes edit | 82.103 / 241.938 / 326.666 | 110.792 / 327.334 / 433.709 |
+| [Side columns](results/typography/side-columns-prefix.json) compose | 160.771 / 194.895 / 223.396 | 207.855 / 216.167 / 226.396 |
+| Side columns edit | 80.500 / 116.000 / 133.187 | 105.249 / 108.646 / 114.334 |
+
+Native median requests and requested bytes were 1657.5 /
+333148.5 for notes and 1508 / 333922 for side columns.
+Edits used 1142 / 207169.5 and 1010 / 230939 respectively.
+Native and bare peak RSS in bytes were 182059008 / 422920192
+and 185614336 / 470384640. Peak footprints were 177603088 /
+379816792 and 181109264 / 427232136.

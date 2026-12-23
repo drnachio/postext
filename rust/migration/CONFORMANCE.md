@@ -15886,3 +15886,41 @@ All 40 Rust protocol tests and 69 Python tests pass. Both
 1.x hosts pass the eight TypeScript session tests. This
 checks the transport and published geometry. Different
 text measures still require their own layout comparison.
+
+### Preserve the text before a direct note (#2676)
+
+[The same 128 books](results/typography/direct-notes-prefix.json)
+now agree in 256/256 states, up from 167. This covers all 490
+pages, 892 columns, 5,540 body lines and 304 notes. The eight
+earlier paragraphs occupy 104 px and the ninth moves with
+its definition. A direct, unsplit note restricts the height
+of its own column in the closing trial. The trial can still
+reach 104 px in the two outer columns with a 102.5 px limit
+over a note in the middle one. The regression checks both
+the occupied depth and the available height.
+
+When resetting a vertical continuation, the exchange baseline
+retains the original row's addition and subtraction order.
+The difference for the affected line is one floating-point
+rounding step. An initial fix ran only on a full layout.
+An insertion before a vertical cut caught a different result
+on the local edit path. Both now place the row through the
+same function. The test compares every edited page against
+fresh composition and checks the reported baseline.
+
+[Unequal columns](results/typography/side-columns-prefix.json)
+improve from 164 to 200 of 256 states. Every short story
+and every story with a note now agrees. The remaining 28
+whole-block moves and 28 splits concern the text measure.
+All 128 share and 120 capacity checks pass. The 1,524 states
+for modes, callers, deferred cuts, final and long notes,
+closing frames, prose and adjacent sequences retain their
+prior results. Rechecking the original four mixed continuations
+with both projections confirms their full note and body rows.
+
+The optimized replay, the independent smoke run, 1,010
+minimal and 1,402 all-feature Rust tests pass, including
+the doctest in each suite. The separate IDML check passes
+against 433 captured operations. Both feature sets pass
+Clippy on all targets with warnings denied. Formatting and
+all-feature rustdoc with warnings denied pass.

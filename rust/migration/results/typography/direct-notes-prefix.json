@@ -1,0 +1,173 @@
+{
+  "inputs": "e4ddc9b43fc12c87470e349d42b0ead19c84353e1f651c78ae4cd06b7de90e15",
+  "reference": "d05233ba217c1f73ff6dae809e1a5df0e5a197735b19bbfc59a571edd067286d",
+  "direct": "fd50766965b57c50276a29c85051925bdf436a059128a16d7083d9cb7dd5c158",
+  "totals": {
+    "states": 256,
+    "pages": 490,
+    "boxes": 0,
+    "blocks": 5484,
+    "lines": 5540,
+    "markers": 0
+  },
+  "equal": {
+    "all": 256,
+    "pages": 256,
+    "frames": 256,
+    "headings": 256,
+    "order": 256,
+    "generated": 256,
+    "markers": 256,
+    "text": 256,
+    "sources": 256,
+    "positions": 256,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 256,
+    "anchors": 256,
+    "placementOfNotes": 256,
+    "noteLines": 256,
+    "columns": 256,
+    "used": 256,
+    "definitions": 256
+  },
+  "different": {},
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 490,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 490,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "oneEqual": 32,
+    "earlyStories": 16,
+    "earlyMatched": 16,
+    "referenceColumns": 892,
+    "referenceNotes": 304,
+    "directColumns": 892,
+    "directNotes": 304,
+    "sixStories": 16,
+    "sixMatched": 16,
+    "sevenStories": 16,
+    "sevenMatched": 16,
+    "eightStories": 16,
+    "eightMatched": 16,
+    "nineStories": 16,
+    "nineMatched": 16,
+    "againStories": 16,
+    "againMatched": 16,
+    "thirdStories": 16,
+    "thirdMatched": 16,
+    "lastStories": 16,
+    "lastMatched": 16,
+    "longStories": 16,
+    "longMatched": 16,
+    "lateStories": 16,
+    "lateMatched": 16,
+    "previousStories": 16,
+    "previousMatched": 16,
+    "pairStories": 16,
+    "pairMatched": 16,
+    "nextStories": 16,
+    "nextMatched": 16,
+    "lineStories": 16,
+    "lineMatched": 16,
+    "paragraphStories": 16,
+    "paragraphMatched": 16,
+    "repeatedStories": 16,
+    "repeatedMatched": 16,
+    "twoEqual": 32,
+    "threeEqual": 32,
+    "turnedEqual": 32,
+    "turnedTwoEqual": 32,
+    "turnedThreeEqual": 32,
+    "balancedEqual": 32,
+    "balancedThreeEqual": 32
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.19727050000000002,
+          0.33547899999999997,
+          0.8195
+        ],
+        "changed": [
+          0.1988335,
+          0.3254585,
+          0.72975
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.19495800000000002,
+          0.3486875,
+          0.8536245
+        ],
+        "changed": [
+          0.199646,
+          0.328792,
+          0.849979
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.2136045,
+          0.578625,
+          0.752916
+        ],
+        "edit": [
+          0.0821035,
+          0.2419375,
+          0.32666649999999997
+        ]
+      },
+      "requests": {
+        "compose": [
+          1657.5,
+          1657.5,
+          1657.5
+        ],
+        "edit": [
+          1142.0,
+          1142.0,
+          1142.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          333148.5,
+          333148.5,
+          333148.5
+        ],
+        "edit": [
+          207169.5,
+          207169.5,
+          207169.5
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.26227100000000003,
+          0.759146,
+          0.9364375
+        ],
+        "edit": [
+          0.110792,
+          0.3273335,
+          0.43370850000000005
+        ]
+      }
+    }
+  }
+}
