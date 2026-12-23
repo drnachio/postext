@@ -1294,7 +1294,13 @@ pub(super) fn paginate(
                 };
                 if let Some((code, message)) = code {
                     let mut finding = Diagnostic::warning(code, message);
-                    finding.source = plan.chapters[item.id.chapter].range(item.id.index);
+                    finding.source = crate::vdt::placement_source(
+                        plan.doc,
+                        &plan.chapters[item.id.chapter],
+                        item.id.index,
+                        &item.role,
+                        item.anchor.as_deref(),
+                    );
                     finding.page = Some(index);
                     if let Some(key) = &item.anchor {
                         work.media.push((diagnostics.len(), key.clone()));
@@ -1305,7 +1311,13 @@ pub(super) fn paginate(
             if (s.floating && s.y < -FIT_EPS) || s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);
-                d.source = plan.chapters[item.id.chapter].range(item.id.index);
+                d.source = crate::vdt::placement_source(
+                    plan.doc,
+                    &plan.chapters[item.id.chapter],
+                    item.id.index,
+                    &item.role,
+                    item.anchor.as_deref(),
+                );
                 diagnostics.push(d)
             }
             if let Content::Designed(prepared) = &item.content {

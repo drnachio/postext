@@ -108,9 +108,9 @@ impl Snapshot {
             for f in p.fragments.iter().filter(|f| f.first_line == 0 && f.object.is_some()) {
                 let Some(resource) = f.anchor.as_ref() else { continue };
                 let Some(b) = self.block(f.block) else { continue };
-                let Some(source) = self.source(f.block) else { continue };
+                let Some(source) = self.fragment_source(f) else { continue };
                 let event = |change| ContentNotice { change, resource: resource.clone(), source, page: p.index };
-                if matches!(b.kind, BlockKind::Resource(_))
+                if matches!(&b.kind,BlockKind::Resource(k) if k == resource)
                     && let Some(model) = &b.model
                     && converted.insert(f.block)
                 {

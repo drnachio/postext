@@ -257,14 +257,21 @@ impl Snapshot {
                     || f.first_line != 0
                     || origin.index == page.index && last.column == f.column
                     || last.block.chapter != f.block.chapter
-                    || last.block.index + 1 != f.block.index
                 {
                     continue;
                 }
                 let Some(resource) = &f.anchor else { continue };
-                let Some(source) = self.source(f.block) else { continue };
+                let Some(source) = self.fragment_source(f) else { continue };
+                // A zero-width placement immediately follows its
+                // paragraph or box and has no separate source index.
+                if source.start != source.end
+                    && (last.block.index + 1 != f.block.index
+                        || !self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))))
+                {
+                    continue;
+                }
                 let Some(column) = origin.columns.get(last.column) else { continue };
-                if column.spanning || !self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))) {
+                if column.spanning {
                     continue;
                 }
                 let style = self.styles();

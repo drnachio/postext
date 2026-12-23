@@ -9,6 +9,7 @@ use super::{
     map::{Fragment, Origin},
     twips,
 };
+use crate::layout::BodyBlock;
 use crate::{
     Block, BlockId, BlockKind, CancellationToken, SourceRange,
     markup::{ListKind, Text},
@@ -85,7 +86,16 @@ impl Writer<'_> {
             let name = self.reserve(&format!("chapter_{}", chapter.file));
             self.anchors.insert(chapter.file.to_string(), name.clone());
             chapter_names.push(name);
-            for (index, b) in source.chapters[c].blocks().enumerate() {
+            for (index, step) in source.outline.body(&source.chapters[c]) {
+                let b = match step {
+                    BodyBlock::Authored(b) => b,
+                    BodyBlock::Picture(key) => {
+                        if source.document.resource(key).is_some_and(can_place) {
+                            self.reserve_figure(key);
+                        }
+                        continue;
+                    }
+                };
                 if b.footnote.is_some() {
                     continue;
                 }
@@ -152,14 +162,27 @@ impl Writer<'_> {
                 wide: None,
                 continued: false,
             };
-            for (index, b) in chapter.blocks().enumerate() {
+            for (index, step) in source.outline.body(chapter) {
                 if index % 128 == 0 {
                     s.cancel.check()?;
                 }
+                let id = BlockId { chapter: c, index };
+                let b = match step {
+                    BodyBlock::Authored(b) => b,
+                    BodyBlock::Picture(key) => {
+                        if let Some(resource) = source.document.resource(key)
+                            && can_place(resource)
+                            && placed.insert(key.clone())
+                        {
+                            s.last_list = None;
+                            self.figure(&mut s, id, resource, false)?;
+                        }
+                        continue;
+                    }
+                };
                 if b.footnote.is_some() {
                     continue;
                 }
-                let id = BlockId { chapter: c, index };
                 let r = chapter.range(index).unwrap();
                 if b.is_markdown_table() {
                     self.band(&mut s, false)?;

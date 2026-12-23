@@ -188,7 +188,7 @@ pub(super) fn all(
     work: &mut Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Item>> {
-    let total: usize = plan.chapters.iter().map(|c| c.len()).sum();
+    let total = plan.outline.body_len(plan.chapters);
     // A template can collapse thousands of source blocks into a few
     // sheet controls. Bound the initial reservation in that case.
     let capacity = if plan
@@ -202,7 +202,7 @@ pub(super) fn all(
         total
     };
     let mut list = Vec::with_capacity(capacity);
-    let mut part_scope = None;
+    let mut part_scope: Option<(crate::Styles, Arc<crate::PageStyle>)> = None;
     let mut pages = super::flow::Pages::new(plan);
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
@@ -244,7 +244,7 @@ pub(super) fn all(
             }
             items.append(notes);
         };
-        for (index, b) in c.blocks().enumerate() {
+        for (index, step) in plan.outline.body(c) {
             count += 1;
             if count % 32 == 1 {
                 job.send(Stage::Measure, count - 1, Some(total))?
@@ -255,6 +255,29 @@ pub(super) fn all(
             if hidden_through.is_some_and(|end| index <= end) {
                 continue;
             }
+            let scoped;
+            let (story, width) = if part_end.is_some() && active.is_none() {
+                let (styles, sheet) = part_scope.as_ref().unwrap();
+                scoped = Plan { styles, ..*plan };
+                (&scoped, sheet.writing.measure(sheet.content_area(0)))
+            } else {
+                (plan, measure)
+            };
+            let b = match step {
+                super::BodyBlock::Authored(b) => b,
+                super::BodyBlock::Picture(key) => {
+                    if let Some(resource) = plan.doc.resource(key)
+                        && seen.insert(key.clone())
+                    {
+                        let frame = active.as_ref().and_then(|p| p.format(index));
+                        let width = frame.map_or(width, |f| f.measure);
+                        let width = scopes.last().map_or(width, |(s, _)| s.frame.inner);
+                        list.extend(objects::cited(story, worker, id, key, resource, width, frame)?);
+                        lists.active = None;
+                    }
+                    continue;
+                }
+            };
             if matches!(&b.kind,BlockKind::Begin(s) if &**s=="part")
                 && let Some(&end) = plan.outline.parts.get(&id)
             {
@@ -317,15 +340,8 @@ pub(super) fn all(
                 lists.active = None;
             }
             let frame = active.as_ref().and_then(|p| p.format(index));
-            let scoped;
-            let (plan, measure) = if part_end.is_some() && active.is_none() {
-                let (styles, sheet) = part_scope.as_ref().unwrap();
-                scoped = Plan { styles, ..*plan };
-                (&scoped, sheet.writing.measure(sheet.content_area(0)))
-            } else {
-                (plan, measure)
-            };
-            let measure = frame.map_or(measure, |f| f.measure);
+            let plan = story;
+            let measure = frame.map_or(width, |f| f.measure);
             if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
             {
                 flush(&mut list, &mut notes);
@@ -668,16 +684,7 @@ pub(super) fn all(
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
                             && seen.insert(key.clone())
                         {
-                            let entry = resource.with_figure_words(c.figure_words(resource.id()));
-                            list.extend(objects::build(
-                                plan,
-                                worker,
-                                id,
-                                key,
-                                &entry,
-                                objects::Measure::Column(measure),
-                                frame,
-                            )?);
+                            list.extend(objects::cited(plan, worker, id, key, resource, measure, frame)?);
                         }
                     }
                     Inline::Footnote(_) | Inline::Citation(_) => {

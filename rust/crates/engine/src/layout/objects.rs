@@ -218,6 +218,21 @@ impl Measure {
     }
 }
 
+/// An ordinary float and a picture inserted after a paragraph both
+/// inherit any authored words for that resource in the current chapter.
+pub(super) fn cited(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    id: BlockId,
+    key: &Arc<str>,
+    resource: &crate::Resource,
+    measure: f64,
+    fixed: Option<&super::flow::fixed::Format>,
+) -> Result<Vec<Item>> {
+    let entry = resource.with_figure_words(plan.chapters[id.chapter].figure_words(resource.id()));
+    build(plan, worker, id, key, &entry, Measure::Column(measure), fixed)
+}
+
 pub(super) fn build(
     plan: &Plan<'_>,
     worker: &mut Composer,

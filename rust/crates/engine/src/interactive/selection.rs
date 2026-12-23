@@ -151,7 +151,8 @@ impl Span {
         out: &mut Vec<Highlight>,
     ) -> Result<()> {
         let f = view.fragment(loc).ok_or(Error::InvalidPosition)?;
-        let r = view.source(f.block).ok_or(Error::InvalidPosition)?;
+        let r = if f.object.is_some() { view.fragment_source(f) } else { view.source(f.block) }
+            .ok_or(Error::InvalidPosition)?;
         if f.object.is_some() {
             // A selection wholly inside an authored legend addresses
             // the text in each placement. Selecting the entire fence

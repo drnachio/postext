@@ -1,5 +1,8 @@
 //! Counters and destinations are resolved in logical order before line
 //! measurement. Page labels are supplied by the previous pass.
+mod pictures;
+pub(crate) use pictures::BodyBlock;
+
 use crate::math::numbering::{self, Numbering};
 use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
 use crate::{Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text};
@@ -124,6 +127,7 @@ pub(crate) struct Outline {
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
     pub strip_labels: BTreeMap<BlockId, ResourceLabel>,
+    pictures: pictures::Pictures,
     pub explicit: BTreeSet<Arc<str>>,
     // Text block to subsequent declarations and inline reference order.
     pub(super) cited_declarations: BTreeMap<BlockId, Vec<(BlockId, usize)>>,
@@ -176,6 +180,7 @@ impl Outline {
         let mut counters = [0u32; 6];
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
+        let mut in_notes = pictures::InNotes::default();
         for (c, chapter) in chapters.iter().enumerate() {
             let article = &chapter.front.metadata["article"];
             if scope != Some("chapter") && !article.is_null() && article != false {
@@ -190,7 +195,11 @@ impl Outline {
             let mut part_depth = 0usize;
             let mut outer_part = None;
             let mut cited = BTreeMap::new();
+            let mut groups = None;
             for (index, b) in chapter.blocks().enumerate() {
+                if out.pictures.drop_directive(b) {
+                    continue;
+                }
                 let id = BlockId { chapter: c, index };
                 // A strip id is a resource citation only when a valid
                 // type and caption assign a number. It never creates an
@@ -349,11 +358,31 @@ impl Outline {
                             {
                                 let resolved =
                                     if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
-                                if !key.starts_with('#') && !out.explicit.contains(&resolved) {
+                                let mut destination = id;
+                                if !out.explicit.contains(&resolved)
+                                    && resource.placement(doc, "position") == "paragraph"
+                                {
+                                    // Only a body reference can consume a paragraph placement.
+                                    if key.starts_with('#') {
+                                        continue;
+                                    }
+                                    if b.footnote.is_some() {
+                                        in_notes.record(doc, &resolved, b, n, chapter.range(index).unwrap());
+                                        continue;
+                                    }
+                                    let Some(site) = out.pictures.add(&resolved, || {
+                                        groups
+                                            .get_or_insert_with(|| pictures::Groups::new(chapter))
+                                            .anchor(chapter, index)
+                                    }) else {
+                                        continue;
+                                    };
+                                    destination = site;
+                                } else if !key.starts_with('#') && !out.explicit.contains(&resolved) {
                                     cited.entry(resource.id()).or_insert((id, n));
                                 }
                                 out.register_resource(
-                                    id,
+                                    destination,
                                     &resolved,
                                     doc,
                                     Some(&resource.with_figure_words(chapter.figure_words(resource.id()))),
@@ -378,6 +407,7 @@ impl Outline {
                 }
             }
         }
+        in_notes.finish(&mut out);
         // Project the numbered destinations into the same index used for
         // anchors, page references, editor navigation and preflight.
         for (key, t) in out.numbering.targets() {
@@ -438,7 +468,7 @@ impl Outline {
             return None;
         }
         let resource = doc.resource(key)?;
-        if resource.placement(doc, "position") == "here" {
+        if matches!(resource.placement(doc, "position").as_str(), Some("here" | "paragraph")) {
             return None;
         }
         Some((key, resource))

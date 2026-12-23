@@ -34,7 +34,7 @@ use crate::{
     vdt::{ChapterIndex, Entry, LineRole, Location, Object, PlacedLine, Role},
 };
 use outline::Labels;
-pub(crate) use outline::{Outline, number};
+pub(crate) use outline::{BodyBlock, Outline, number};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

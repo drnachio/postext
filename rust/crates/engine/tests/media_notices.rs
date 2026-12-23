@@ -256,3 +256,34 @@ fn legacy_diagnostics_keep_their_codes_at_the_first_mention_or_vacated_column() 
     assert_eq!(reports[0].source, Some(moves[0].source));
     Ok(())
 }
+
+#[test]
+fn a_paragraph_picture_reports_the_unused_space_at_its_insertion_point() -> Result<()> {
+    let mut art = picture();
+    art["placement"]["position"] = "paragraph".into();
+    for columns in [1, 2] {
+        let start = format!("{}See :ref{{id=ship}}.", "Mar.\n\n".repeat(6));
+        let text = format!("{start}\n\nSur.\n\n{ART}");
+        let mut session = book(&text, art.clone(), columns, false)?;
+        let before = session.compose()?;
+        let prefix = "Ó ";
+        let after = session.edit(Edit::new(&before, 0, 0..0, prefix))?.snapshot;
+        for (v, p) in [(&before, ""), (&after, prefix)] {
+            let end = p.len() + start.len();
+            let notices = v.media_notices();
+            assert_eq!(notices.len(), 1);
+            let n = &notices[0];
+            assert_eq!(n.change, MediaChange::ResourceMoved { empty_px: 80, empty_mm: 28.2 });
+            assert_eq!(n.page, Some(0));
+            assert_eq!(n.source.bytes(), end..end);
+            assert_eq!(n.source.start.utf16, p.encode_utf16().count() + start.encode_utf16().count());
+            let loc = v.reference_location("ship").unwrap();
+            assert_eq!(loc.page, usize::from(columns == 1));
+            assert_eq!(v.fragment_source(v.fragment(loc).unwrap()), Some(n.source));
+            for d in v.diagnostics().iter().filter(|d| d.code == "resourceMoved") {
+                assert_eq!((d.source, d.page), (Some(n.source), n.page));
+            }
+        }
+    }
+    Ok(())
+}

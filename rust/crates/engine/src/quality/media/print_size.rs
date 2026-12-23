@@ -47,7 +47,7 @@ impl Snapshot {
                 if scale >= 0.5 || !seen.insert((f.block.chapter, key.as_ref())) {
                     continue;
                 }
-                let Some(source) = self.source(f.block) else {
+                let Some(source) = self.fragment_source(f) else {
                     continue;
                 };
                 out.push(MediaNotice {

@@ -229,12 +229,20 @@ impl VisualDocument {
     }
     /// Resolve a fragment's own span in the original document. Generated
     /// bibliography paragraphs map to insertion points, including when
-    /// several entries share an authored block.
+    /// several entries share an authored block. An inserted paragraph
+    /// picture has an empty range just after its entire anchor. The
+    /// original paragraph or closing delimiter keeps its own range.
     pub fn fragment_source(&self, fragment: &Fragment) -> Option<SourceRange> {
         if let Some(g) = &fragment.generated {
             self.source_units(fragment.block, g.source.clone())
         } else {
-            self.source(fragment.block)
+            placement_source(
+                &self.document,
+                self.chapter(fragment.block.chapter)?,
+                fragment.block.index,
+                &fragment.role,
+                fragment.anchor.as_deref(),
+            )
         }
     }
     /// Locate the Markdown field supplying a placed figure's caption,
@@ -266,7 +274,23 @@ impl VisualDocument {
         self.figure_word(fragment, field)
     }
     pub(crate) fn text_locations(&self, id: BlockId) -> impl Iterator<Item = Location> + '_ {
-        let repeats = self.chapter(id.chapter).map_or(&[][..], |c| c.figure_repeats(id));
+        let figure = self.chapter(id.chapter).and_then(|c| c.figure_repeats(id));
+        let repeats = figure.map_or(&[][..], |(_, r)| r);
+        // A later figure fence can supply the words of a picture
+        // inserted after a citing paragraph. That occurrence has no
+        // authored resource block in the parser's list of repeats.
+        let inserted = figure.and_then(|(key, _)| {
+            let site = self.reference_target(key)?.block;
+            (site.chapter == id.chapter
+                && site != id
+                && !matches!(&self.block(site)?.kind,crate::BlockKind::Resource(k) if k.as_ref()==key))
+            .then_some((key, site))
+        });
+        let extra = inserted.into_iter().flat_map(move |(key, site)| {
+            self.locations(site).iter().copied().filter(move |&loc| {
+                self.fragment(loc).is_some_and(|f| f.object.is_some() && f.anchor.as_deref() == Some(key))
+            })
+        });
         let cut = repeats.partition_point(|other| other.index < id.index);
         repeats[..cut]
             .iter()
@@ -275,6 +299,7 @@ impl VisualDocument {
             .chain(repeats[cut..].iter().copied())
             .flat_map(|other| self.locations(other))
             .copied()
+            .chain(extra)
     }
     /// String carried in a 1.x exchange line. A plain greedy wrap can
     /// consume one collapsed separator. It has no glyph or caret stop
@@ -480,6 +505,26 @@ impl Fragment {
             _ => None,
         }
     }
+}
+
+/// Diagnostics and the public VDT must resolve insertions against
+/// the same revision. Never retain absolute source offsets in a page.
+pub(crate) fn placement_source(
+    doc: &Document,
+    chapter: &ParsedChapter,
+    index: usize,
+    role: &Role,
+    anchor: Option<&str>,
+) -> Option<SourceRange> {
+    let mut range = chapter.range(index)?;
+    if matches!(role, Role::Figure | Role::Table)
+        && let Some(key) = anchor
+        && doc.resource(key).is_some_and(|r| r.placement(doc, "position") == "paragraph")
+        && !matches!(&chapter.block(index)?.kind,crate::BlockKind::Resource(k) if k.as_ref()==key)
+    {
+        range.start = range.end;
+    }
+    Some(range)
 }
 
 impl Snapshot {

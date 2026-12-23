@@ -211,12 +211,12 @@ impl ParsedChapter {
         self.figures.as_ref()?.get(key).map(|v| v.shown.as_ref())
     }
 
-    pub(crate) fn figure_repeats(&self, id: BlockId) -> &[BlockId] {
-        let Some(map) = self.figures.as_ref() else { return &[] };
-        let Some(BlockKind::Resource(key)) = self.block(id.index).map(|b| &b.kind) else { return &[] };
-        match map.get(key) {
-            Some(b) if b.shown.owner == id => &b.repeats,
-            _ => &[],
-        }
+    pub(crate) fn figure_repeats(&self, id: BlockId) -> Option<(&str, &[BlockId])> {
+        let map = self.figures.as_ref()?;
+        let BlockKind::Resource(key) = &self.block(id.index)?.kind else {
+            return None;
+        };
+        let binding = map.get(key)?;
+        (binding.shown.owner == id).then_some((key.as_ref(), binding.repeats.as_slice()))
     }
 }
