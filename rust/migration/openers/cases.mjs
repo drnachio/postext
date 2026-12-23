@@ -29,7 +29,7 @@ export function* designs(sample,group="design"){
     const advancedDesign={enabled,slot:{elements},...(minimum!==undefined?{minHeight:pt(minimum)}:{})};
     const settings={span,advancedDesign,breakBefore:{enabled:forced,parity:'any'},...overrides};
     const config={
-      locale:'en',page:{dpi:72,width:pt(400),height:pt(500),
+      ...options.config,locale:'en',page:{dpi:72,width:pt(400),height:pt(500),
         margins:{top:pt(20),bottom:pt(20),left:pt(20),right:pt(20)}},
       bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
         firstLineIndent:pt(0),hyphenation:{enabled:false}},
@@ -45,6 +45,44 @@ export function* designs(sample,group="design"){
     const resources=elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
       createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
     return sample({key:(group==='design'?'slot':group)+'/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
+  }
+  if(group==='labels'){
+    for(const align of ['left','center','right'])for(const width of ['auto','fill']){
+      const tag=align+'/'+width+'/';
+      const box={backgroundColor:color('#fff4e0'),borderRadius:pt(2),
+        padding:{top:pt(2),right:pt(7),bottom:pt(5),left:pt(4)}};
+      for(const [name,letterSpacing]of [['normal',0],['open',1.25],['tight',-.375]]){
+        const label=text('label','{titleText}',pos(width,'auto'),14,{letterSpacing:pt(letterSpacing),align});
+        yield make(tag+name,[label]);
+        yield make(tag+name+'/pad',[{...label,box}],{span:'page',double:true});
+      }
+      yield make(tag+'middle',[text('stamp','{attr.lead}',pos(width,pt(55)),11,{verticalAlign:'middle',align,box})]);
+      yield make(tag+'bottom',[text('stamp','{attr.lead}',pos(width,pt(55)),11,{verticalAlign:'bottom',align,box})]);
+    }
+    const nums='N={number}|D={numberDecimal}|R={numberRoman}|r={numberRomanLower}|A={numberAlpha}|a={numberAlphaLower}|C={chapterNumber}';
+    for(const span of ['page','column']){
+      const count=text('label',nums,pos(),10);
+      yield make(span+'/roman',[count],{span,overrides:{numberingTemplate:'{1:I}'},
+        after:ordinary+'\n\n# Second\n\n'+ordinary+'\n\n# Third\n\n'+ordinary});
+      yield make(span+'/roman-low',[count],{span,level:2,before:'# Coast',after:ordinary+'\n\n## Next\n\n'+ordinary});
+      yield make(span+'/none',[count],{span,named:true,overrides:{numbered:false}});
+      for(const [place,edge]of [['below','below'],['above','above'],['beside','after']]){
+        for(const at of ['start','center','end']){
+          const main=text('main','{titleText}',pos(pt(153),pt(38),20,20));
+          const placement=pos(pt(32),pt(2),0,0,'#main',edge);
+          placement.anchor.at=at;
+          yield make(span+'/'+place+'/'+at,[main,{...rule,placement}],{span});
+        }
+      }
+      for(const field of ['title','subtitle','author','publishDate']){
+        const before='---\ntitle: "Atlas at sea"\nsubtitle: "The long way home"\nauthor: "Ana Perez"\npublishDate: "2026-03-04"\n---';
+        yield make(span+'/meta/'+field,[text('value','{'+field+'}',pos(),11)],{span,before});
+      }
+      yield make(span+'/edition',[text('value','{var.edition}',pos(),11,{textTransform:'uppercase'})],{span,
+        config:{conditions:{axes:{audience:{values:['student','teacher']}},variants:{proof:{audience:'teacher'}},active:'proof'},
+          variables:{edition:{$by:'audience',teacher:'Teacher book',student:'Student book'}}}});
+    }
+    return;
   }
   if(group==='limits'){
     for(const span of ['page','column'])for(const double of [false,true]){

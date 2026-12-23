@@ -43,6 +43,7 @@ function* mixed(){
 const input=process.argv.includes('--projects')?await (await import('./projects.mjs')).projects(sample):
   process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
   process.argv.includes('--trims')?await (await import('./trims.mjs')).trims(sample):
+  process.argv.includes('--labels')?(await import('./cases.mjs')).designs(sample,'labels'):
   process.argv.includes('--limits')?(await import('./cases.mjs')).designs(sample,'limits'):
   process.argv.includes('--design')?(await import('./cases.mjs')).designs(sample):mixed();
 capture('mixed',input,(_,row,time)=>{

@@ -17124,3 +17124,23 @@ bytes. The release probes were 10,510,336 / 11,258,056 bytes.
 These costs are comparable with the baseline. See [the corpus
 comparison](CONFORMANCE.md#preset-resolution-through-opening-and-export-2620)
 for the scope of the geometry change.
+
+### Heading labels before substitution (#2617)
+
+Use [the four paths](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in labels`. The [capture](results/heading-labels-before.json)
+uses the engine at 706616c27 and the same release probes as the
+[named trim run](#named-trims-at-physical-placement-2620). Five
+warmups and 101 samples per chapter. Medians of the individual
+p50 / p95 / p99 in ms on M4 follow. Only the two direct targets
+use retained editing.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .0895 / .2490 / .4911 | .0854 / .2871 / .4522 | .0837 / .1926 / .2406 | .1062 / .1833 / .2851 |
+| Changed | .0921 / .2119 / .4873 | .0934 / .2771 / .4969 | .0172 / .0226 / .0314 | .0236 / .0284 / .0412 |
+
+Peak RSS was 742,834,176 / 709,574,656 / 182,042,624 / 458,424,320
+bytes. At p50 a direct build requested 197,840 bytes in 845 calls
+and the retained edit 36,981 bytes in 231. The [missing labels](CONFORMANCE.md#placed-heading-labels-before-substitution-2617)
+make this an incomplete editorial workload.

@@ -11554,3 +11554,24 @@ names and custom at all four combinations of supplied dimensions.
 inherited width, reopens the other language and checks saved bytes.
 [The template tests](../crates/engine/tests/fixed_templates.rs)
 verify each sheet independently and inspect exported geometry.
+
+### Placed heading labels before substitution (#2617)
+
+The [labels group](openers/cases.mjs) covers both revisions of
+82 chapters with known faces. Test left, center and right alignment,
+intrinsic and filled widths, positive and negative tracking, four
+independent insets, baselines within fixed-height boxes, upper and
+lower Roman and alphabetic counters, implicit decimal counters,
+unnumbered headings, chapter identity, and four editable front
+matter fields. The active teacher edition supplies another label.
+The rule cases include offsets along the previous element's top
+and bottom. The unsupported edge `after` in `beside` exercises
+the original top-left fallback. It does not cover `right-of`.
+
+[At 706616c27](results/heading-labels-before.json), the originals
+contain 76 openers, 100 overlays, 176 text elements and 36 rules.
+The Rust and bare WASM builds agree with one another but omit all
+slots. Both have the right ordinary heading lines in 158 states,
+height in 98, page labels and count in 160 and body text and ranges
+in all 164. Only 64 match body placement. Verify the input and
+original geometry digests with [the same benchmark](BENCHMARKS.md#heading-labels-before-substitution-2617).
