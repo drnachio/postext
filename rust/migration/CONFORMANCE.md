@@ -13515,3 +13515,20 @@ See [ADR 278](DECISIONS.md#278--preserve-the-structure-of-a-word-callout-2644-26
 [ADR 279](DECISIONS.md#279--treat-code-listings-as-literal-text-on-return-2648),
 the [callout measurements](BENCHMARKS.md#word-callouts-before-2644-2646-and-2647)
 and the [listing measurements](BENCHMARKS.md#literal-word-listings-before-2648).
+
+### Return a literal Word listing (#2648)
+
+The [288 archived results](results/word/listing-returns-literal.json)
+now pass on both JS readers as well as native Rust and bare WASM.
+There are 144 clean results, including second imports, and 144
+successful edits. The JS path previously passed 112 in total.
+All 132 unchanged files in the callout set also pass before any
+callout-specific change. [Replay and costs](BENCHMARKS.md#literal-word-listings-after-2648).
+
+The reader uses the explicit listing role to keep a monospace
+face from becoming inline markup and to preserve typed punctuation
+and line breaks. A monospaced word in ordinary prose can still
+acquire an inline code span. The regression test exercises both
+roles in the same file. Check listings in older imports for
+unintended additional backticks or escapes, including documents
+returned without a manual change.

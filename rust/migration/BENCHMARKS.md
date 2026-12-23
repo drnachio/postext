@@ -18846,3 +18846,27 @@ allocations at the median.
 | 1.x Node | .252750 / .322479 / .406896 | .232479 / .271146 / .364271 | .298375 / .362146 / .429500 |
 | Cargo | .102438 / .106542 / .110209 | .094875 / .099416 / .103125 | .122000 / .127333 / .130958 |
 | Bare WASM | .174666 / .192458 / .215583 | .158709 / .170249 / .187521 | .198230 / .208521 / .219667 |
+
+### Literal Word listings after #2648
+
+Repeat the [same four reviews](#literal-word-listings-before-2648)
+with the corrected JS reader, preserving all the same returned
+documents. Set a new prefix `literal`. Validate it with
+
+```sh
+python3 -B migration/openers/box_checks.py "$r" "$r/literal" --require \
+  --before "$p/listing-returns-before.json" --check "$p/listing-returns-literal.json"
+```
+
+Medians of per-input p50 / p95 / p99 in ms on the same M4.
+Peak RSS for the four processes in table order is 183,091,200 /
+175,210,496 / 5,341,184 / 122,912,768 bytes. The two Rust targets
+are unchanged controls. The number of JS format operations changes
+because a listing no longer creates inline marks.
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .262437 / .306375 / .376604 | .244646 / .293937 / .354709 | .310625 / .378312 / .435855 |
+| 1.x Node | .246438 / .288792 / .355521 | .228604 / .266104 / .339625 | .294354 / .350292 / .406896 |
+| Cargo | .102333 / .111479 / .125375 | .095167 / .105520 / .118125 | .121979 / .133375 / .158229 |
+| Bare WASM | .175896 / .206229 / .246875 | .159562 / .185146 / .224166 | .199041 / .223958 / .263709 |

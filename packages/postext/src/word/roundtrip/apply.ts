@@ -105,10 +105,10 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
   }
   // A citation's own note emptied: its reference speaks for the citation.
   if (emptied(v) && isCitationNote(v)) return { edits: [], hunks: [] };
-  if (emptied(v) && !v.field && !v.figure) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
+  if (emptied(v) && !v.field && !v.figure && !v.listing) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
   const hunks = blockHunks(v, base);
   const edits = hunks.flatMap((h) => hunkEdits(v, base, h));
-  edits.push(...formatEdits(v, base, hunks));
+  if (!v.listing) edits.push(...formatEdits(v, base, hunks));
   if (v.field && !v.field.title && !safeHeadingEdits(v.field, edits)) {
     const at = v.range[0];
     return { edits: [{ target: v.target, start: at, end: at, text: v.N,
@@ -382,7 +382,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     for (const v of blocks) {
       if (v.target.kind === 'generated') continue;
       withLineSpaces(v, baseOf(v));
-      if (v.target.kind === 'markdown' && !v.field && !v.figure) withMarker(v, baseOf(v));
+      if (v.target.kind === 'markdown' && !v.field && !v.figure && !v.listing) withMarker(v, baseOf(v));
     }
     // A figure deleted whole in Word leaves every block of its resource
     // without a bookmark. The resource still stands in the book (a :ref
@@ -400,7 +400,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     // some, went through an editor that keeps no character styles: code is
     // then no longer told from text, and none of it counts as changed.
     const codeChars = (keys: readonly string[]): number => keys.reduce((n, k) => n + (splitKey(k).flags.includes('k') ? 1 : 0), 0);
-    if (blocks.reduce((n, v) => n + (v.missing ? 0 : codeChars(v.OK)), 0) >= 12 && !blocks.some((v) => codeChars(v.NK) > 0)) {
+    if (blocks.reduce((n, v) => n + (v.missing || v.listing ? 0 : codeChars(v.OK)), 0) >= 12 && !blocks.some((v) => !v.listing && codeChars(v.NK) > 0)) {
       for (const v of blocks) v.OK = v.OK.map(withoutCode);
     }
     const copies = fieldCopies(blocks, unmarked, map.variant === 'formatted');

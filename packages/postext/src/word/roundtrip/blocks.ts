@@ -27,6 +27,8 @@ export interface BlockView {
   id: string;
   field?: HeadingField;
   figure?: FigureField;
+  /** Text inside a code block already has a literal grammar. */
+  listing?: true;
   target: FragmentTarget;
   frags: MapFragment[];
   /** Exported text, source offset per code unit, format key per code unit. */
@@ -221,6 +223,8 @@ function buildBlock(
   return {
     id, target: frags[0]!.target, frags, O, M, OK, atomOf, atoms, N, NK, NT, NH, ...(holders ? { NHeld } : {}), NTracked, NNote, dels, starts,
     ...(OL ? { OL, NL } : {}),
+    ...(frags[0]!.target.kind === 'markdown' && frags.every(f => f.role === 'code' || f.role?.startsWith('code:'))
+      ? { listing: true as const } : {}),
     missing: found === 0, startPara, endPara, range: [r0, r1],
     ...(frags.length === 1 && read.get(frags[0]!.id)?.replaced ? { replaced: true as const } : {}),
   };

@@ -234,7 +234,7 @@ const isVerse = (v: BlockView): boolean => v.frags.some((f) => f.role === 'verse
 /** What a paragraph break typed in this block writes: a blank line, a new
  *  item of the same list, or a new line of verse. */
 function paragraphBreak(v: BlockView, base: string): string {
-  if (isVerse(v)) return '\n';
+  if (v.listing || isVerse(v)) return '\n';
   const head = base.slice(v.range[0], v.range[0] + 40);
   const m = /^([ \t]*)(?:([-*+])|(\d+)([.)]))[ \t]+/.exec(head);
   if (m) return `\n${m[1]}${m[2] ?? `${Number(m[3]) + 1}${m[4]}`} `;
@@ -304,7 +304,7 @@ function insertText(v: BlockView, base: string, h: Hunk, contextKey: string, dis
         newlines--;
         continue;
       }
-      piece = '\\\n';
+      piece = v.listing ? '\n' : '\\\n';
       plain = false;
     } else if ((ch === '-' || ch === '‐') && hyphens > 0) {
       hyphens--;
@@ -329,8 +329,8 @@ function insertText(v: BlockView, base: string, h: Hunk, contextKey: string, dis
       // typographic one stands for it.
       const opens = j === 0 || /[\s([{\u2014\u2013-]/.test(v.N[j - 1] ?? ' ');
       piece = quote === '"' ? (opens ? '\u201C' : '\u201D') : opens ? '\u2018' : '\u2019';
-    } else piece = escapeTyped(ch);
-    if (!plain) {
+    } else piece = v.listing ? ch : escapeTyped(ch);
+    if (!plain || v.listing) {
       flush();
       out += piece;
       continue;
@@ -377,10 +377,10 @@ function deletedRanges(v: BlockView, base: string, h: Hunk): [number, number][] 
     if (v.M[i]! < 0) continue;
     let e = v.M[i]! + 1;
     // The backslash that escapes the character goes with it.
-    const s = escapeBefore(base, v.M[i]!) && !mapped().has(v.M[i]! - 1) ? v.M[i]! - 1 : v.M[i]!;
+    const s = !v.listing && escapeBefore(base, v.M[i]!) && !mapped().has(v.M[i]! - 1) ? v.M[i]! - 1 : v.M[i]!;
     // A space stands for a run of source whitespace (a line end and the
     // next line's indent): it goes whole.
-    if (isSpace(v.O[i])) {
+    if (!v.listing && isSpace(v.O[i])) {
       let limit = v.range[1];
       for (let j = i + 1; j < v.O.length; j++) if (v.M[j]! >= 0) { limit = v.M[j]!; break; }
       while (e < limit && /[ \t\r\n]/.test(base[e]!)) e++;
@@ -512,7 +512,7 @@ export function hunkEdits(v: BlockView, base: string, h: Hunk): SourceEdit[] {
     const { pos } = insertionPoint(v, base, h);
     return [{ target: v.target, start: pos, end: pos, text: v.N.slice(h.b0, h.b1), kind, reject: 'generated', before: v.O.slice(h.a0, h.a1) }];
   }
-  const whole = v.replaced && h.a0 === 0 && h.a1 === v.O.length ? wholeRange(v, base) : undefined;
+  const whole = !v.listing && v.replaced && h.a0 === 0 && h.a1 === v.O.length ? wholeRange(v, base) : undefined;
   if (whole) return [{ target: v.target, start: whole[0], end: whole[1], text: insertText(v, base, h, ''), kind }];
   const ranges = deletedRanges(v, base, h);
   if (!ranges.length) {
@@ -522,14 +522,14 @@ export function hunkEdits(v: BlockView, base: string, h: Hunk): SourceEdit[] {
     let s = pos;
     let e = pos;
     // A paragraph break leaves no trailing or leading spaces behind.
-    if (/^\n/.test(text)) while (s > 0 && (base[s - 1] === ' ' || base[s - 1] === '\t')) s--;
-    if (/\n$/.test(text) || /\n\n$/.test(text)) while (base[e] === ' ' || base[e] === '\t') e++;
+    if (!v.listing && /^\n/.test(text)) while (s > 0 && (base[s - 1] === ' ' || base[s - 1] === '\t')) s--;
+    if (!v.listing && /\n$/.test(text)) while (base[e] === ' ' || base[e] === '\t') e++;
     return [{ target: v.target, start: s, end: e, text, kind }];
   }
   let firstMapped = -1;
   for (let i = h.a0; i < h.a1; i++) if (v.M[i]! >= 0 || v.atomOf[i]! >= 0) { firstMapped = i; break; }
   const display = base.startsWith('$$', ranges[0]![0]);
   const text = insertText(v, base, h, v.OK[firstMapped] ?? '', display);
-  if (!text && ranges.length === 1) ranges[0] = widenOverDelimiters(base, ranges[0]![0], ranges[0]![1]);
+  if (!v.listing && !text && ranges.length === 1) ranges[0] = widenOverDelimiters(base, ranges[0]![0], ranges[0]![1]);
   return ranges.map(([s, e], k) => ({ target: v.target, start: s, end: e, text: k === 0 ? text : '', kind }));
 }
