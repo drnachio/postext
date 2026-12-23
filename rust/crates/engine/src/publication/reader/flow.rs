@@ -240,7 +240,7 @@ impl Reader<'_> {
         }
         Ok(())
     }
-    fn attributes(&self, out: &mut String, i: usize) -> Result<()> {
+    pub(super) fn attributes(&self, out: &mut String, i: usize) -> Result<()> {
         let item = &self.book.items[i];
         write!(out, " id=\"{}\"", item.key)?;
         let b = item.read.block;
@@ -251,8 +251,9 @@ impl Reader<'_> {
             write!(out, " dir=\"{dir}\"")?
         }
         let classes = self.assets.directives.at(i);
+        let heading = self.assets.outline.classes(i, &self.book);
         let cap = item.read.initial();
-        if b.verse || cap.is_some() || classes.any() {
+        if b.verse || cap.is_some() || classes.any() || heading.any() {
             out.push_str(" class=\"");
             if b.verse {
                 out.push_str("verse");
@@ -262,7 +263,9 @@ impl Reader<'_> {
                     write!(out, " pt-rise-{}-{}", cap.lines, cap.sink)?;
                 }
             }
-            classes.write(out, b.verse || cap.is_some())?;
+            let more = b.verse || cap.is_some();
+            heading.write(out, more)?;
+            classes.write(out, more || heading.any())?;
             out.push('"');
         }
         Ok(())
@@ -361,7 +364,7 @@ impl Reader<'_> {
             }
             let mut end = "";
             let tag = match f.role {
-                Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],
+                Role::Heading(level) => self.assets.outline.tag(i, level),
                 Role::Quote => {
                     out.push_str("<blockquote>");
                     end = "</blockquote>";

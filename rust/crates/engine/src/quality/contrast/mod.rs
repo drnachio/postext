@@ -8,7 +8,7 @@ use crate::{CancellationToken, Color, Result, Snapshot, color::srgb_to_linear, s
 use serde_json::Value;
 use std::collections::HashMap;
 
-fn luminance(c: Color) -> f64 {
+pub(crate) fn luminance(c: Color) -> f64 {
     let [r, g, b] = c.channels().map(srgb_to_linear);
     0.2126 * r + 0.7152 * g + 0.0722 * b
 }

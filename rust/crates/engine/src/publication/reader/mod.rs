@@ -13,6 +13,7 @@ mod inline;
 mod nav;
 mod objects;
 mod opening;
+mod outline;
 mod section;
 
 use super::{

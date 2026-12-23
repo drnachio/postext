@@ -23,6 +23,7 @@ pub(super) struct Assets {
     pub has_fields: bool,
     pub labels: super::objects::Names,
     pub directives: super::directives::Directives,
+    pub outline: super::outline::Outline,
 }
 pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
@@ -76,6 +77,7 @@ impl Assets {
         let mut has_objects = false;
         let mut labels = super::objects::Names::default();
         let mut directives = super::directives::Directives::default();
+        let mut outline = super::outline::Outline::default();
         let mut previous = None;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
@@ -84,6 +86,7 @@ impl Assets {
             }
             if !fixed {
                 directives.record(book, i, previous);
+                outline.record(book, i);
                 previous = Some(i);
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
@@ -282,17 +285,8 @@ impl Assets {
                 family(&body.family),
                 N(body.leading / body.size)
             )?;
-            for (i, h) in styles.headings.iter().enumerate() {
-                writeln!(
-                    css,
-                    "h{}{{font-family:\"{}\",sans-serif;font-weight:{};font-size:{}em;color:{}}}",
-                    i + 1,
-                    family(&h.text.family),
-                    h.text.weight,
-                    N(h.text.size / body.size),
-                    h.text.color.hex()
-                )?;
-            }
+            outline.css(&mut css, book, options, cancel)?;
+            book.validate_size(css.len(), options)?;
             let writing = match styles.page.writing {
                 WritingMode::Horizontal => "horizontal-tb",
                 WritingMode::VerticalRl => "vertical-rl",
@@ -300,6 +294,6 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels, directives })
+        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels, directives, outline })
     }
 }

@@ -21,21 +21,26 @@ impl Reader<'_> {
             self.book.validate_size(out.len(), self.options)?;
             let (tag, text) = match content {
                 SectionContent::Heading(level, text) => {
-                    let tag = ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from((*level).clamp(1, 6)) - 1];
+                    let tag = self.assets.outline.tag(i, *level);
                     (tag, Some(text))
                 }
                 SectionContent::Paragraph(text) => ("p", Some(text)),
                 SectionContent::Figure(_) => ("figure", None),
             };
             write!(out, "<{tag}")?;
-            if matches!(content, SectionContent::Heading(..)) {
-                write!(out, " id=\"{}\"", item.key)?;
-            }
-            if let Some(lang) = &item.read.block.language {
-                write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?;
-            }
-            if let Some(dir) = item.read.block.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto")) {
-                write!(out, " dir=\"{dir}\"")?;
+            if !self.fixed && matches!(content, SectionContent::Heading(..)) {
+                self.attributes(out, i)?;
+            } else {
+                if matches!(content, SectionContent::Heading(..)) {
+                    write!(out, " id=\"{}\"", item.key)?;
+                }
+                if let Some(lang) = &item.read.block.language {
+                    write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?;
+                }
+                if let Some(dir) = item.read.block.direction.as_deref().filter(|s| matches!(*s, "rtl" | "ltr" | "auto"))
+                {
+                    write!(out, " dir=\"{dir}\"")?;
+                }
             }
             out.push('>');
             if let Some(text) = text {

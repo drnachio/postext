@@ -27,12 +27,31 @@ impl Reader<'_> {
     pub(super) fn toc(&self) -> Vec<Target> {
         let mut out = vec![];
         let mut under_part = false;
+        let mut stack = vec![];
+        // The reading outline is continuous across files. The semantic
+        // h1..h6 sequence starts again in each chapter.
+        let settings = &self.book.view.styles().settings;
+        let depth = settings["toc"]["levels"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v["level"].as_u64())
+            .fold(3, u64::max);
+        let excluded: std::collections::BTreeSet<_> = settings["headingStyles"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|v| v["toc"] == false)
+            .filter_map(|v| v["id"].as_str())
+            .collect();
         for (c, range) in self.book.chapters.iter().enumerate() {
             let mut found = false;
             // A part may introduce a run of separate Markdown chapters.
-            let mut stack = vec![];
-            if under_part {
-                stack.push(0);
+            if self.fixed {
+                stack.clear();
+                if under_part {
+                    stack.push(0);
+                }
             }
             for i in range.clone() {
                 let item = &self.book.items[i];
@@ -41,12 +60,19 @@ impl Reader<'_> {
                 if t.value.trim().is_empty() {
                     continue;
                 }
+                found = true;
+                if !self.fixed
+                    && level > 0
+                    && (u64::from(level) > depth
+                        || item.read.block.attrs.get("style").is_some_and(|name| excluded.contains(name.as_str())))
+                {
+                    continue;
+                }
                 while stack.last().is_some_and(|&n| n >= level) {
                     stack.pop();
                 }
                 under_part |= level == 0;
                 stack.push(level);
-                found = true;
                 out.push(Target {
                     level: stack.len(),
                     title: t.value.split_whitespace().collect::<Vec<_>>().join(" "),
@@ -55,12 +81,20 @@ impl Reader<'_> {
             }
             if !found && !range.is_empty() {
                 let i = range.start;
+                stack.truncate(usize::from(under_part));
                 out.push(Target {
                     level: 1 + usize::from(under_part),
                     title: self.book.titles[c].clone(),
                     href: self.nav_link(self.part(i), &self.book.items[i].key),
                 })
             }
+        }
+        if out.is_empty() && !self.fixed && !self.book.items.is_empty() {
+            out.push(Target {
+                title: self.book.meta.title.clone(),
+                level: 1,
+                href: if self.epub { self.path(0) } else { "#chapter-1".into() },
+            });
         }
         out
     }

@@ -7,6 +7,8 @@ pub use content::{ContentChange, ContentNotice, FaceSubstitution};
 pub use media::{MediaChange, MediaNotice, ResourceReview};
 pub use syntax::{MarkupKind, MarkupNotice};
 mod contrast;
+#[cfg(feature = "publication")]
+pub(crate) use contrast::luminance;
 pub use contrast::{
     AcceptedContrast, ContrastIssue, ContrastLevel, ContrastMedia, ContrastOptions, ContrastPair, ContrastProblem,
     ContrastReport, Reversal, screen_contrast,

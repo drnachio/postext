@@ -1912,6 +1912,24 @@ page breaks, reading order, notes and hyperlinks. The HTML output does
 not include the interactive TypeScript viewer. See the [comparison and
 remaining gaps](../../migration/CONFORMANCE.md#reading-formats).
 
+In reflowable HTML and EPUB, the first heading of each chapter is
+an `h1`. A later heading may increase the preceding rank by at most
+one. For instance, source levels 2, 5, 5, 1 give reading ranks
+1, 2, 3, 1. The source level still determines typography. A named
+style can override that appearance. Light title ink intended for a
+dark print surface can change on the plain reading background.
+Use `Role::Heading(level)` on the original fragment to inspect the
+authored level. The print VDT remains unchanged.
+
+The reading table of contents follows the source levels across
+chapters, to at least level three or the deepest configured
+`toc.levels` entry. A named heading style with `toc: false` can
+exclude an entry without removing its heading from the text. An
+empty reading index links to the start of the book. Follow the
+published links to resolve destinations. CSS class names and
+generated IDs are internal to the exported publication.
+See the [outline comparison](../../migration/CONFORMANCE.md#comparing-authored-and-exported-heading-levels-2639).
+
 ### Assessment, numbering and the character grid
 
 `snapshot.exercises().chapter(0)` borrows the ordered assessment records.

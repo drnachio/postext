@@ -516,3 +516,132 @@ fn the_first_child_on_the_sheet_carries_the_callout_milestone() {
     assert_eq!(anchor.parent(), Some(first));
     assert_eq!(title.next_sibling().unwrap().text(), Some("\n"));
 }
+#[test]
+fn the_reading_rank_resets_per_chapter_and_never_replaces_the_author_level() {
+    let s = compose(
+        &[
+            "## Opening\n\n:::space{lines=2}\n\n##### East {style=\"kicker\"}\n\n##### North\n\n# Bay\n\n#### West",
+            "#### Dawn\n\n##### Ocean\n\n## Sea",
+        ],
+        json!({"layout":{"layoutType":"single"},
+        "bodyText":{"fontSize":{"value":10,"unit":"pt"}},
+        "headings":{"levels":[{"level":5,"fontSize":{"value":15,"unit":"pt"},"fontWeight":700,
+          "marginTop":{"value":12,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"}}]},
+        "headingStyles":[{"id":"kicker","name":"Overline","fontWeight":400,"color":{"model":"hex","hex":"#733220"}}]}),
+    );
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    for (n, tags) in [vec!["h1", "h2", "h3", "h1", "h2"], vec!["h1", "h2", "h2"]].iter().enumerate() {
+        let path = format!("OEBPS/text/chapter-{:03}.xhtml", n + 1);
+        let doc = xml(&book[&path]);
+        let actual: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.is_element() && matches!(n.tag_name().name(), "h1" | "h2" | "h3" | "h4" | "h5" | "h6"))
+            .collect();
+        assert_eq!(actual.iter().map(|n| n.tag_name().name()).collect::<Vec<_>>(), *tags);
+        if n == 0 {
+            assert_eq!(actual[0].attribute("class"), Some("pt-hl-2"));
+            assert_eq!(actual[1].attribute("class"), Some("pt-hl-5 hs-kicker pt-space-2"));
+        } else {
+            assert_eq!(actual[0].attribute("class"), Some("pt-hl-4"));
+            assert_eq!(actual[2].attribute("class"), None);
+        }
+    }
+    let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+    let class = css.lines().find(|line| line.starts_with(".pt-hl-5{")).unwrap();
+    assert!(class.contains("font-size:1.5em;") && class.contains("font-weight:700;"));
+    assert!(class.contains("margin:0.8em 0 0.4em;"));
+    assert!(css.find(".hs-kicker{").unwrap() > css.find(".pt-hl-5{").unwrap());
+    assert!(!css.contains(".pt-hl-6{"));
+    let html = String::from_utf8(s.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert!(html.contains("class=\"pt-hl-5 hs-kicker pt-space-2\""));
+    let fixed = archive(&s, Format::EpubFixed);
+    graph(&fixed, s.page_count());
+    let original: Vec<_> = s
+        .reading_order()
+        .filter_map(|r| match r.first.role {
+            postext_engine::vdt::Role::Heading(n) => Some(n),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(original, [2, 5, 5, 1, 4, 4, 5, 2]);
+}
+
+#[test]
+fn the_reading_index_respects_the_configured_depth_and_named_exclusions() {
+    let source = "## Opening\n\n##### A\n\n###### B\n\n## C {style=\"hidden\"}\n\n### D";
+    for depth in [3u8, 5, 6] {
+        let s = compose(
+            &[source],
+            json!({"toc":{"levels":[{"level":depth}]},
+           "headingStyles":[{"id":"hidden","name":"Omitted from index","toc":false}]}),
+        );
+        let book = archive(&s, Format::Epub);
+        graph(&book, s.page_count());
+        let doc = xml(&book["OEBPS/nav.xhtml"]);
+        let nav = doc.descendants().find(|n| n.attribute("id") == Some("toc")).unwrap();
+        let actual: Vec<_> = nav.descendants().filter(|n| n.has_tag_name("a")).map(|n| n.text().unwrap()).collect();
+        let expected = match depth {
+            3 => vec!["Opening", "D"],
+            5 => vec!["Opening", "A", "D"],
+            _ => vec!["Opening", "A", "B", "D"],
+        };
+        assert_eq!(actual, expected);
+    }
+    let s = compose(&["###### Deep"], json!({}));
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let nav = xml(&book["OEBPS/nav.xhtml"]);
+    let link = nav.descendants().find(|n| n.has_tag_name("a")).unwrap();
+    assert_eq!(link.attribute("href"), Some("text/chapter-001.xhtml"));
+    assert_eq!(link.text(), Some("Test & <reader>"));
+}
+
+#[test]
+fn title_ink_remains_visible_when_flow_drops_the_print_background() {
+    let s = compose(
+        &["#### Light"],
+        json!({
+            "page":{"backgroundColor":{"model":"hex","hex":"#141020"}},
+            "headings":{"color":{"model":"hex","hex":"#ffffff"},"levels":[{"level":4,
+            "color":{"model":"hex","hex":"#fff7d1"},"textTransform":"uppercase",
+            "letterSpacing":{"value":0.05,"unit":"em"}}]},
+            "bodyText":{"color":{"model":"hex","hex":"#ffffff"}}
+        }),
+    );
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+    let class = css.lines().find(|line| line.starts_with(".pt-hl-4{")).unwrap();
+    assert!(class.contains("color:#141020;"), "{class}");
+    assert!(class.contains("text-transform:uppercase;") && class.contains("letter-spacing:0.05em;"));
+    assert!(class.contains("'liga' 1,'clig' 1"));
+}
+
+#[test]
+fn reading_styles_escape_xml_and_css_and_name_the_base_face() {
+    let source = "##### Red {style=\"é</style>\"}\n\n#### Blue\n\n### Green\n\n## Black";
+    let config = json!({
+        "headings":{"levels":[
+        {"level":5,"fontFamily":"\"Noto Sans, Test@onum+tnum+wght=611.3\", Last","fontSize":{"value":2,"unit":"em"},"indent":{"value":2,"unit":"em"}},
+        {"level":4,"fontFamily":"Literary@book"},
+        {"level":3,"fontFamily":"Mono@#Regular+wdth=-1.25"},
+        {"level":2,"fontFamily":"Face</style><script>attack</script>"}]},
+        "headingStyles":[{"id":"é</style>","name":"Reading","italic":true}]
+    });
+    let s = compose(&[source], config.clone());
+    let book = archive(&s, Format::Epub);
+    graph(&book, s.page_count());
+    let css = std::str::from_utf8(&book["OEBPS/styles/book.css"]).unwrap();
+    let html = String::from_utf8(s.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert!(css.contains(".hs-_e9_3c_2fstyle_3e{font-style:italic;"), "{css}");
+    assert!(html.contains("class=\"pt-hl-5 hs-_e9_3c_2fstyle_3e\""));
+    assert!(!html.contains("<script>attack") && !css.contains("</style>"));
+    assert!(css.contains(r#"font-family:"Noto Sans, Test","#) && css.contains(",sans-serif;"));
+    assert!(css.contains("margin-inline-start:1em;"));
+    assert!(css.contains(r#"font-family:"Literary@book","#));
+    assert!(css.contains(r#"font-family:"Mono","#) && css.contains(",monospace;"));
+    let plain = compose(&["Plain text."], config);
+    let css = String::from_utf8(archive(&plain, Format::Epub).remove("OEBPS/styles/book.css").unwrap()).unwrap();
+    assert!(!css.contains(".hs-") && !css.contains("font-family:\"Noto Sans, Test\""));
+}
