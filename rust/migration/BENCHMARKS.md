@@ -21640,3 +21640,51 @@ made with concurrent work separate. The updated addon is
 17857488 B, WASM 18731181 B and Python's shared library
 17418976 B on this host. Direct Rust can borrow the slot
 and page slices without serializing them.
+
+### Balanced and parallel column groups after #2622
+
+[First optimized capture](results/typography/columns-groups.json)
+on the original 128 documents. With simultaneous compilation
+the M4 gives native p50 / p95 / p99 of 155.417 / 1380.417 /
+3146.062 µs for composition and 47.313 / 443.605 / 1142.209 µs
+for a retained edit. Bare WASM gives 287.063 / 1833.917 /
+3226.771 and 56.771 / 651.834 / 1282.667 µs. Peak RSS is
+182550528 / 483459072 B for the two probes. Their sizes grow
+from 10898528 / 11745306 B to 10950928 / 11790465 B.
+
+Use the same [original inputs](#flowing-columns-before-2622)
+from 1.x for both implementations. Alternate A (3a2780a3f)
+and B (1f11d798e) in the order `ABBAABBAABBA`, swapping the
+order of the native and bare probes on odd runs. The newer
+build includes the independent principal column correction in
+566055796. Each pass must reproduce its original control hash.
+The output names are `A0-direct.jsonl`, `A0-bare.jsonl`,
+`B1-bare.jsonl`, `B1-direct.jsonl` and so on through `A11`.
+
+```sh
+p=migration/results/typography/columns
+python3 -B migration/openers/box_cuts.py --columns "$d" "$native" "$bare" \
+  --before "$p-before.json" --check "$p-groups.json"
+python3 -B migration/openers/paired_mixed.py "$runs" "$p-before.json" "$p-groups.json"
+cargo test --locked --no-default-features -p postext-engine --test callouts columns::
+```
+
+[All 3,072 document replays](results/typography/columns-cost.json)
+match their expected states. Median of six p50 / p95 / p99
+values in µs, no concurrent build or suite. Each input has five
+warm-ups and 101 samples per pass. The original implementation
+skipped most group work. These are costs for two different
+sets of placements.
+
+| Host | Operation | Before | With groups |
+| --- | --- | --- | --- |
+| Native | Compose | 104.302 / 233.792 / 336.250 | 103.886 / 189.938 / 318.573 |
+| Native | Edit | 32.573 / 68.219 / 136.156 | 32.688 / 60.052 / 105.698 |
+| Bare WASM | Compose | 132.886 / 289.448 / 492.948 | 133.000 / 277.271 / 488.448 |
+| Bare WASM | Edit | 44.083 / 101.677 / 198.031 | 45.386 / 102.407 / 186.521 |
+
+Median native requests and volume go from 893 / 194481 B
+to 908 / 203320.5 B on compose and from 468 / 82238 B to
+475.5 / 85286 B on edit. The native edit p95 fell 12.0%.
+The bare edit p95 rose 0.7%. Check the [four note controls](CONFORMANCE.md#read-and-edit-an-authored-column-group-2622)
+separately before attributing any difference to line breaking.
