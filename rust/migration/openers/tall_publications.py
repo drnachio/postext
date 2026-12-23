@@ -114,6 +114,7 @@ def main():
     parser.add_argument('--validators', action='store_true')
     parser.add_argument('--validated', type=Path, help='independently validated copy with identical bytes')
     parser.add_argument('--verify', action='store_true')
+    parser.add_argument('--same-pages', action='store_true', help='require the same pagination and PDF destinations')
     parser.add_argument('--check', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -132,6 +133,11 @@ def main():
             check(all(summary[file + 'Complete'] == len(CASES) for file in FILES), entry['detail'])
             check(summary['outsideLinks'] == summary['wrongPage'] == summary.get('repeated', 0) == 0, name)
             check(all(v['noteTags'] == len(v['targets']) == 2 for v in entry['detail'].values()), entry['detail'])
+    if args.same_pages:
+        for case in CASES:
+            for field in ('pages', 'targets'):
+                left, right = (results[name]['detail'][case][field] for name in ('legacy', 'rust'))
+                check(left == right, (case, field, left, right))
     if args.check:
         expected = json.loads(args.check.read_text())
         for name, result in results.items():

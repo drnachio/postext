@@ -1,0 +1,291 @@
+{
+  "inputs": "91b0393307a3cdc625200b2b6bbdd469b9afcdaab25c8e35a61df63265f02253",
+  "reference": "713774ecdcd531e01fb52ccda3273e60cde0bf2e11178d90dd3d0595d500bdbe",
+  "direct": "f8d674d3e537a200a5f9e27d2967426f660518a3c2cb762cffe14d322ec28f13",
+  "totals": {
+    "states": 256,
+    "pages": 316,
+    "boxes": 414,
+    "blocks": 4485,
+    "lines": 5120,
+    "markers": 64
+  },
+  "equal": {
+    "all": 234,
+    "pages": 256,
+    "frames": 238,
+    "headings": 247,
+    "order": 238,
+    "generated": 256,
+    "markers": 256,
+    "text": 252,
+    "sources": 252,
+    "positions": 238,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 256,
+    "anchors": 256,
+    "placementOfNotes": 256,
+    "noteLines": 256,
+    "columns": 235,
+    "used": 238
+  },
+  "different": {
+    "tailbands/balanced/kept/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "used"
+    ],
+    "tailbands/balanced/kept/parallel/edit": [
+      "frames",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/numbered/pair/open": [
+      "columns"
+    ],
+    "tailbands/balanced/numbered/pair/edit": [
+      "columns"
+    ],
+    "tailbands/balanced/numbered/eight/open": [
+      "columns"
+    ],
+    "tailbands/balanced/numbered/eight/edit": [
+      "columns"
+    ],
+    "tailbands/balanced/previous/pair/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/pair/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/eight/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/eight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/parallel/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/cut/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/previous/cut/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/pair/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/pair/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/eight/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/eight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/parallel/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/cut/open": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "tailbands/balanced/cited/cut/edit": [
+      "frames",
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 414,
+    "referencePages": 316,
+    "referenceObjects": 0,
+    "directBoxes": 407,
+    "directPages": 316,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "balancedEqual": 106,
+    "balancedStates": 128,
+    "referenceColumns": 648,
+    "referenceNotes": 16,
+    "directColumns": 648,
+    "directNotes": 16,
+    "openEqual": 128,
+    "openStates": 128
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.323146,
+          1.107354,
+          2.7746459999999997
+        ],
+        "changed": [
+          0.334979,
+          1.086396,
+          3.2033125
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.3335005,
+          0.8955215000000001,
+          2.960354
+        ],
+        "changed": [
+          0.31937499999999996,
+          0.9228544999999999,
+          2.8439164999999997
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.154416,
+          0.346312,
+          0.43416699999999997
+        ],
+        "edit": [
+          0.040687,
+          0.0859165,
+          0.1084995
+        ]
+      },
+      "requests": {
+        "compose": [
+          1249.0,
+          1249.0,
+          1249.0
+        ],
+        "edit": [
+          641.0,
+          641.0,
+          641.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          305311.0,
+          305311.0,
+          305311.0
+        ],
+        "edit": [
+          101979.5,
+          101979.5,
+          101979.5
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.1860415,
+          0.357979,
+          0.540583
+        ],
+        "edit": [
+          0.0504585,
+          0.0829375,
+          0.1543335
+        ]
+      }
+    }
+  }
+}

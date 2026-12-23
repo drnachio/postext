@@ -22012,3 +22012,43 @@ Peak footprint was 727690784 / 739046696 / 179454480 / 425380960 B.
 p=migration/results/typography
 python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --check "$p/closing-prose-before.json"
 ```
+
+### Fitting the last inset with its preceding text (#2622, #2637)
+
+Repeat the two preceding sets with d3f11e1ca and the same
+inputs and clients. The [first](results/typography/closing-insets-fitted.json)
+and [second](results/typography/closing-prose-fitted.json)
+measurements below use median p50 / p95 / p99 in microseconds
+for the same 101-sample protocol. These runs overlapped one
+another and publication checks. Keep the timings separate
+from the controls for column equality.
+
+| Set | Operation | Native | Bare WASM | Native requests | Requested B |
+| --- | --- | --- | --- | --- | --- |
+| Insets | Compose | 101.417 / 121.292 / 151.188 | 127.458 / 338.876 / 440.521 | 998 | 194658 |
+| Insets | Edit | 30.896 / 33.771 / 37.834 | 40.813 / 93.104 / 128.417 | 520 | 80839 |
+| Prose | Compose | 154.416 / 346.312 / 434.167 | 186.042 / 357.979 / 540.583 | 1249 | 305311 |
+| Prose | Edit | 40.687 / 85.917 / 108.500 | 50.458 / 82.938 / 154.334 | 641 | 101979.5 |
+
+Native / bare maximum RSS was 184745984 / 482541568 B and
+183992320 / 467861504 B respectively. Peak footprint was
+180208144 / 439028808 B and 179487248 / 424152160 B. Probe
+executables were 10,986,208 and 11,844,526 B.
+
+Repeat the `--tall-pages` procedure from #2674 with
+`balanced` for native and `balancedw` for bare WASM.
+[The new timings](results/typography/tall-publications-balanced.json)
+include p50, p95 and p99 for each writer in milliseconds.
+Only one title has new bytes. The earlier 1.x captures
+remain in the comparison. PDF export p95 is 0.4430 ms
+native and 1.5971 ms through bare WASM. Fixed EPUB still
+takes 2.2768 / 4.3636 / 4.4944 ms through Cargo and
+3.8703 / 7.1664 / 8.5591 ms through bare WASM. Both medians
+are higher than the 1.x medians on these inputs.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/closing_insets.py "$d" "$native" "$bare" --before "$p/closing-insets-before.json" --check "$p/closing-insets-fitted.json" --require
+python3 -B migration/openers/closing_insets.py "$other" "$other_native" "$other_bare" --before "$p/closing-prose-before.json" --check "$p/closing-prose-fitted.json"
+python3 -B migration/openers/tall_publications.py "$books" balanced --validators --verify --same-pages --check "$p/tall-publications-balanced.json"
+```

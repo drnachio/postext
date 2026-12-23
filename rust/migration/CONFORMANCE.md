@@ -15632,3 +15632,38 @@ column has 52 px of ink-bearing rows and a 26 px gap after
 the last one. 1.x reports a 52 px frame with −26 px still
 available. Rust reports a 78 px frame with nothing left.
 Check the bounds and used depth separately from printed text.
+
+### Fit the prefix and closing inset together (#2622, #2637, #2674)
+
+The [first set after fitting](results/typography/closing-insets-fitted.json)
+agrees on all 256 states through both 1.x clients and both
+Rust builds, up from 167. This covers 295 pages, 590 principal
+columns, 376 frames, 3,296 lines and 96 note pieces. Disabled
+balancing retains the existing cuts. In particular a nine-row
+group with two short notes occupies 117 px when balancing is
+off. With the default settings the pieces occupy 52 and 65 px
+on the same sheet. The notes still start at 141.5 px.
+
+In [the second set](results/typography/closing-prose-fitted.json),
+234/256 match, up from 149. All former matches survive. A
+previous group and an earlier caller account for eight
+differences each, a numbered list for four differences in
+column limits only, and the heading before a parallel group
+for two. Both clients and the native and bare Rust builds
+agree on all page counts, all 16 notes and all warnings.
+The original 256 column cases retain their 252 complete
+matches. The 756 note states and 704 independent probes
+retain their projections.
+
+The [eight publication controls](results/typography/tall-publications-balanced.json)
+now have the same individual page counts and the same 16
+first-piece link targets to 0.001 pt. Only `double` changes
+in Rust, in all five exports. Its two PDF destinations move
+from column two on pages 1 and 2 at x = 220.63 pt to column
+one on pages 2 and 3 at x = 20 pt. The paragraphs remain on
+page 1. Both writers now use 22 pages in all. All the words
+are present, including the first 75 words of the long note
+lost from the visible page in the original 1.x output.
+Each writer again passes 8/8 PDF/UA-1 checks, 8/8 PDF/A-2u
+checks and 16/16 EPUBCheck runs. The page and destination
+test is independent of these validators.
