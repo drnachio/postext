@@ -2814,6 +2814,18 @@ blocks can still supply valid edits. Recover the heading from the
 original project and compare its fields by hand before transferring
 changes. Avoid importing an affected review through older readers.
 
+The guard for old ambiguous projections is separate from edit ownership
+in other Word files. A heading property and its title can share the same
+facsimile block. A review is diffed per original field, so inserting a
+word at the start of a lead cannot extend its title. Deleting the value
+of a quoted property preserves the quotes and adjacent properties.
+A straight delimiter typed inside its own quotes becomes typographic
+punctuation. A new line, braces or a change that would break attribute
+syntax causes a `heading-attribute` rejection. Inspect conflicts if
+the current project already changed the attribute name or its opening
+delimiter. Check the original source manually when recovering reviews
+already imported by older readers.
+
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
 bytes. It keeps enclosing directories and attachments. A regular

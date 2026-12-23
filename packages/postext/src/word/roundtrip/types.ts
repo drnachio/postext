@@ -30,6 +30,9 @@ export interface DocxEdit {
   status: 'applied' | 'conflict' | 'rejected';
   /** Why an edit did not apply. `ambiguous-heading-map` rejects edits to a
    *  heading with overlapping source claims in an early preview facsimile.
+   *  `heading-attribute` protects the property when an edit would break
+   *  its Markdown delimiters. A changed property name or delimiter in the
+   *  live chapter can cause a `changed-since-export` conflict.
    *  On an edit that did apply, something to know about
    *  it: `bookmark-unpaired`, a passage whose bookmark the editor took
    *  away, read as deleted because the text that stands around its place

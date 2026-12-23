@@ -5,6 +5,7 @@
 // are applied from the end backwards.
 
 import { diffText, mapThrough, type Hunk } from './diff.js';
+import { headingFields } from './headingField.js';
 import type { SourceEdit } from './edits.js';
 
 export interface PlacedEdit {
@@ -104,6 +105,7 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
     return { text: ours, placed };
   }
   const hunks = ours === base ? [] : diffText(base, ours);
+  const fieldOf = hunks.length ? headingFields() : undefined;
   const there = hunks.length ? alreadyThere(base, ours, hunks, edits) : new Set<SourceEdit>();
   for (const edit of edits) {
     if (there.has(edit)) continue;
@@ -113,7 +115,12 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
       continue;
     }
     const at = transform(hunks, edit.start, edit.end);
-    if (!at || ours.slice(at[0], at[1]) !== before) {
+    // The substring can still match after a local rename or a change
+    // of delimiters that would make this insertion unsafe.
+    const marker = edit.headingMarker;
+    const field = fieldOf && at && marker !== undefined ? fieldOf({ range: at, target: edit.target }, ours) : undefined;
+    if (!at || ours.slice(at[0], at[1]) !== before ||
+        (fieldOf && marker !== undefined && (field?.marker === undefined || ours.slice(field.marker, field.start) !== marker))) {
       placed.push({ edit, start: edit.start, end: edit.end, before, status: 'conflict', reason: 'changed-since-export' });
       continue;
     }

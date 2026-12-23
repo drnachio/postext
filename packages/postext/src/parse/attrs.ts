@@ -211,3 +211,26 @@ export function spaceDirectiveLines(attrs: DirectiveAttrs | undefined): number |
   if (raw.trim() === '' || !Number.isFinite(n) || n <= 0 || n > MAX_SPACE_LINES) return undefined;
   return n;
 }
+
+/** Trailing `{key="value" …}` attribute block on a heading line, e.g.
+ *  `# Title {author="I. Zango"}`. The braces must be balanced (no nested
+ *  braces) and be the last thing on the line, after a space — or right
+ *  after a Chinese or Japanese character, since those titles are written
+ *  without one (`# 回目{style="x"}`, #181). The block is taken only when
+ *  the attribute grammar reads all of it (see `headingAttrTokens`);
+ *  anything else is left in the heading text verbatim. */
+export const HEADING_ATTRS_RE = /(?:\s+|(?<=[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\u3000-\u303F\uFF00-\uFFEF]))\{([^{}]*)\}\s*$/u;
+
+/** The attributes of a heading's trailing `{…}` block, or `undefined` when
+ *  the braces stay in the title: the grammar must read the whole blob
+ *  (`{x, y}` and `{紅樓|hóng lóu}` stay text), and it must set a value —
+ *  flags alone count only after a space (`# Title {draft}`), not glued to
+ *  the title (`# 第一回{draft}` stays text). A key written outside ASCII
+ *  (`作者=曹雪芹`) is read, so the block still leaves the title and its
+ *  other keys apply, and then dropped (`attributeKeyInvalid`). */
+export function headingAttrTokens(blob: string, spaced: boolean): ReturnType<typeof parseAttrBlobStrict> {
+  const tokens = parseAttrBlobStrict(blob);
+  if (!tokens || tokens.length === 0) return undefined;
+  if (!spaced && tokens.every((t) => t.flag)) return undefined;
+  return tokens;
+}

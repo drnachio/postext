@@ -7,6 +7,7 @@ import type { FragmentTarget, MapFragment } from '../anchors/types.js';
 import type { ReadChar, ReadFragment } from './read.js';
 import { markdownOf } from './added.js';
 import { makeKey } from './markup.js';
+import { headingFields, type HeadingField } from './headingField.js';
 import { PARA_CHAR } from './walk.js';
 
 export interface BlockAtom {
@@ -23,6 +24,7 @@ export interface BlockAtom {
 
 export interface BlockView {
   id: string;
+  field?: HeadingField;
   target: FragmentTarget;
   frags: MapFragment[];
   /** Exported text, source offset per code unit, format key per code unit. */
@@ -77,7 +79,9 @@ export function buildBlocks(
   holders = false,
   newNotes?: ReadonlyMap<string, readonly ReadChar[]>,
   looks?: ReadonlyMap<string, readonly string[]>,
+  source?: (f: MapFragment) => string | undefined,
 ): BlockView[] {
+  const fieldOf = headingFields();
   const groups = new Map<string, MapFragment[]>();
   for (const f of fragments) {
     let g = groups.get(f.block);
@@ -94,7 +98,29 @@ export function buildBlocks(
       if (last && sameTarget(last[0]!.target, f.target)) last.push(f);
       else runs.push([f]);
     }
-    runs.forEach((run, k) => out.push(buildBlock(runs.length > 1 ? `${id}#${k}` : id, run, read, holders, newNotes, looks)));
+    runs.forEach((run, k) => {
+      const key = runs.length > 1 ? `${id}#${k}` : id;
+      const view = buildBlock(key, run, read, holders, newNotes, looks);
+      // Keep suspect projections together for the original overlap check.
+      const candidate = run.some((f) => /^(?:opener$|heading|attr:heading:)/.test(f.role ?? ''));
+      const base = candidate && source?.(run[0]!);
+      if (!base || (run.length > 1 && ambiguousHeading(view))) {
+        out.push(view);
+        return;
+      }
+      const fields = run.map((f) => fieldOf(f, base));
+      let i = 0;
+      while (i < run.length) {
+        const field = fields[i];
+        let end = i + 1;
+        while (end < run.length && fields[end] === field) end++;
+        const part = !i && end === run.length ? view
+          : buildBlock(`${key}:${i}`, run.slice(i, end), read, holders, newNotes, looks);
+        if (field) part.field = field;
+        out.push(part);
+        i = end;
+      }
+    });
   }
   return out;
 }

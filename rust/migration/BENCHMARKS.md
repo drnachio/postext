@@ -17553,3 +17553,13 @@ Rust and .265 / .276 / .286 in bare WASM. Rust requested 694 allocations
 for 443,877 bytes. Peak RSS across all cases in the same order was
 179,847,168 / 172,277,760 / 5,308,416 / 122,126,336 bytes. All four
 paths changed the wrong field for this insertion.
+[After field separation](results/heading-field-review-protected.json)
+the same prefix edit took 1.299 / 4.050 / 5.729 in JS on WASM,
+.532 / 1.500 / 2.621 in JS on the addon, .154 / .382 / .848 in
+Rust and .482 / .776 / .888 in bare WASM. Rust requested 696
+allocations for 444,526 bytes. Peak RSS was 160,579,584 / 161,497,088 /
+5,406,720 / 122,552,320 bytes. The native and WASM probes were
+1,394,864 and 1,225,109 bytes. The complete package and large book
+suites were active during this run. The higher tails are recorded
+without attributing them to the code change. These measurements do
+not establish a latency budget for Word reviews.

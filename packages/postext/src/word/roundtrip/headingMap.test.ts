@@ -48,3 +48,44 @@ describe('reviews of legacy designed facsimiles (#2629)', () => {
     expect(review.edits).toContainEqual(expect.objectContaining({ status: 'rejected', reason: 'ambiguous-heading-map' }));
   });
 });
+describe('field boundaries in a released Word facsimile', () => {
+  const file = new Uint8Array(readFileSync(new URL('preview/original.docx', dir)));
+  it.each([
+    ['A Cape Verde', 'A Cape Verde'],
+    ['🌊 Cape Verde', '🌊 Cape Verde'],
+    ['Cape "Verde"', 'Cape “Verde”'],
+    ['"Cape Verde"', '“Cape Verde”'],
+    ['First light', 'First light'],
+    ['', ''],
+  ])('keeps edits to the lead inside its own quotes (%s)', (returned, expected) => {
+    const changed = editDocx(file, xml => xml.replace('Cape Verde', returned).replace('First light', 'Nightfall'));
+    const review = applyDocxEdits(changed, { chapters });
+    expect(review.chapters[0]?.markdown).toBe(markdown.replace('Cape Verde', expected).replace('First light', 'Nightfall'));
+    expect(review.edits.every(e => e.status === 'applied')).toBe(true);
+  });
+
+  it.each(['Cape }', 'Cape</w:t><w:br/><w:t>Verde'])('rejects an unsafe property (%s) and keeps the body edit', (lead) => {
+    const changed = editDocx(file, xml => xml.replace('Cape Verde', lead).replace('Study the diagram.', 'Study the map.'));
+    const review = applyDocxEdits(changed, { chapters });
+    expect(review.chapters[0]?.markdown).toBe(markdown.replace('Study the diagram.', 'Study the map.'));
+    expect(review.edits).toContainEqual(expect.objectContaining({ status: 'rejected', reason: 'heading-attribute' }));
+  });
+
+  it('keeps the ID and lead when the title text alone is removed', () => {
+    const changed = editDocx(file, xml => xml.replace('First light', ''));
+    expect(applyDocxEdits(changed, { chapters }).chapters[0]?.markdown).toBe(markdown.replace('First light', ''));
+  });
+});
+it('requires the same property and quoting after concurrent changes to the chapter', () => {
+  const file = new Uint8Array(readFileSync(new URL('preview/original.docx', dir)));
+  const changed = editDocx(file, xml => xml.replace('Cape Verde', "Cape d'Verde"));
+  for (const prop of ["lead='Cape Verde'", 'credit="Cape Verde"', 'Cape Verde']) {
+    const local = markdown.replace('lead="Cape Verde"', prop);
+    const review = applyDocxEdits(changed, { chapters: [{ id: 'body.md', markdown: local }] });
+    expect(review.chapters[0]?.markdown).toBe(local);
+    expect(review.edits.some(e => e.status === 'conflict')).toBe(true);
+  }
+  const local = markdown.replace('First light', 'Another 🌊');
+  const review = applyDocxEdits(changed, { chapters: [{ id: 'body.md', markdown: local }] });
+  expect(review.chapters[0]?.markdown).toBe(local.replace('Cape Verde', "Cape d'Verde"));
+});

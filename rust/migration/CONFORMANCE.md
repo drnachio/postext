@@ -12105,3 +12105,23 @@ and manuscript removes the rest of the heading line through JS. The
 test requires a rejection for an added break or braces, verifies the
 source of an unrelated body edit, and checks quoted and non-BMP text,
 duplicate visible strings and simultaneous title and lead edits.
+To check both readers after the change, use the same inputs and replace
+the last command with
+
+```sh
+python3 -B migration/openers/field-review.py "$d/fields" --before "$p-before.json" --check "$p-protected.json" --require
+```
+
+The [protected results](results/heading-field-review-protected.json)
+cover the same 78 cases. All expected chapters, flags, edit positions,
+reasons and reports agree. The checked-in [released facsimile](openers/preview/original.docx)
+is the exact page-wide control from 1.149.1. Both integration suites
+also apply it to a newer chapter. Changing the property key or delimiter
+produces a conflict even when the visible substring is unchanged.
+For instance changing the outer quotes to single quotes while the
+return introduces an apostrophe in *Cape d'Verde* used to close the
+value early. Editing the title elsewhere, including changing its
+UTF-16 length, still permits the lead correction. The two suites
+also check deleting only the title, preserving its identifier and lead.
+The older #2629 rejection policy and the uncorrected #2628 writer
+failures still replay against their own separate controls.

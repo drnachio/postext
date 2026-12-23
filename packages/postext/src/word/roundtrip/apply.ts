@@ -3,6 +3,7 @@
 // the current book and report each one.
 
 import type { Resource } from '../../types/resources/resources.js';
+import { safeHeadingEdits } from './headingField.js';
 import { addedEdits } from './added.js';
 import { ambiguousHeading, buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
 import { splitKey, withoutCode } from './markup.js';
@@ -102,10 +103,19 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
   }
   // A citation's own note emptied: its reference speaks for the citation.
   if (emptied(v) && isCitationNote(v)) return { edits: [], hunks: [] };
-  if (emptied(v)) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
+  if (emptied(v) && !v.field) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
   const hunks = blockHunks(v, base);
   const edits = hunks.flatMap((h) => hunkEdits(v, base, h));
   edits.push(...formatEdits(v, base, hunks));
+  if (v.field && !v.field.title && !safeHeadingEdits(v.field, edits)) {
+    const at = v.range[0];
+    return { edits: [{ target: v.target, start: at, end: at, text: v.N,
+      before: v.O, kind: 'text', reject: 'heading-attribute' }], hunks };
+  }
+  if (v.field?.marker !== undefined) {
+    const marker = base.slice(v.field.marker, v.field.start);
+    for (const edit of edits) edit.headingMarker = marker;
+  }
   return { edits, hunks };
 }
 
@@ -299,7 +309,16 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
   rejoinSplits(read);
   // The file's own map when it has one.
   const rebuilt = given && map === given.map ? given : undefined;
-  const blocks = buildBlocks(map.fragments, read.fragments, read.holders, read.newNotes, rebuilt?.looks);
+  // Texts per target, once (a chapter without a snapshot is hashed).
+  const texts = new Map<string, { base?: string; ours?: string }>();
+  const textsFor = (t: TextTarget): { base?: string; ours?: string } => {
+    const key = targetKey(t);
+    let got = texts.get(key);
+    if (!got) texts.set(key, (got = textsOf(t, map, current)));
+    return got;
+  };
+  const blocks = buildBlocks(map.fragments, read.fragments, read.holders, read.newNotes, rebuilt?.looks,
+    (f) => f.target.kind === 'markdown' ? textsFor(f.target).base : undefined);
   // Passages left alone whatever the file holds for them: text the book
   // gained since the export, and text the writer hid, which an editor
   // that keeps no hidden text drops.
@@ -347,20 +366,12 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     g.edits.push(e);
   };
   const lost = map.fragments.length > 0 && read.fragments.size === 0;
-  // Texts per target, once (a chapter without a snapshot is hashed).
-  const texts = new Map<string, { base?: string; ours?: string }>();
-  const textsFor = (t: TextTarget): { base?: string; ours?: string } => {
-    const key = targetKey(t);
-    let got = texts.get(key);
-    if (!got) texts.set(key, (got = textsOf(t, map, current)));
-    return got;
-  };
   const baseOf = (v: BlockView): string => (v.target.kind === 'generated' ? '' : textsFor(v.target).base ?? '');
   if (!lost) {
     for (const v of blocks) {
       if (v.target.kind === 'generated') continue;
       withLineSpaces(v, baseOf(v));
-      if (v.target.kind === 'markdown') withMarker(v, baseOf(v));
+      if (v.target.kind === 'markdown' && !v.field) withMarker(v, baseOf(v));
     }
     // A figure deleted whole in Word leaves every block of its resource
     // without a bookmark. The resource still stands in the book (a :ref
@@ -411,8 +422,8 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
       }
       // A paragraph merged into the next one in Word, the paragraphs
       // deleted between the two going with the join.
-      if (v.target.kind !== 'markdown' || emptied(v) || v.endPara < 0) continue;
-      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
+      if (v.target.kind !== 'markdown' || v.field || emptied(v) || v.endPara < 0) continue;
+      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
       let n = k + 1;
       while (sameChapter(blocks[n]) && emptied(blocks[n]!) && !unmarked.has(blocks[n]!) && blocks[n]!.range[0] >= v.range[1]) n++;
       const next = blocks[n];

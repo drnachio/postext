@@ -3,6 +3,7 @@
 //! visible paragraph number is a source address.
 mod diff;
 mod equation;
+mod field;
 mod fragment;
 mod heading;
 mod marks;
@@ -269,6 +270,7 @@ fn utf16(v: &[u16]) -> Result<String> {
 
 #[derive(Default)]
 struct Plans {
+    fields: Vec<field::Field>,
     recovered: usize,
     original: Vec<u16>,
     edits: Vec<Edit>,

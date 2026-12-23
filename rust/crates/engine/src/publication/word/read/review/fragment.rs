@@ -358,10 +358,10 @@ impl<'a> View<'a> {
         }
         Ok(())
     }
-    fn edit(&self, h: Hunk) -> Result<Edit> {
+    fn edit(&self, h: Hunk, field: Option<&super::field::Field>) -> Result<Edit> {
         let from = h.a..h.end;
         let old = utf16(&self.before[from.clone()])?;
-        let text = utf16(&self.after()[h.b..h.to])?;
+        let mut text = utf16(&self.after()[h.b..h.to])?;
         let tracked = self.rec.tracked.iter().any(|&(s, e)| s < h.to && e > h.b || (s == e && s >= h.b && s <= h.to));
         let kind = if tracked {
             ChangeKind::Tracked
@@ -399,6 +399,9 @@ impl<'a> View<'a> {
         }
         if text.is_empty() && !at.is_empty() && !self.code {
             at = marks::enclosing(self.original, at);
+        }
+        if let Some(field) = field {
+            field.quote(&mut text, h.b.checked_sub(1).map(|p| self.after()[p]));
         }
         let text = if self.code {
             text.replace('\u{2029}', "\n")
@@ -468,15 +471,18 @@ pub(super) fn plan(
     let mut plans = Plans::default();
     let fixed = variant == WordVariant::Facsimile;
     let sorted = ordered(base, fixed);
+    let mut fields = super::field::Fields::default();
     let mut parts = sorted.iter().copied().peekable();
     while let Some((f, rec)) = parts.next() {
         cancel.check()?;
         let mut v = View::new(f, rec, &original, fixed)?;
         plans.recovered += usize::from(v.recovered);
+        let field = fields.at(f, &original)?;
         let mut previous = f;
         while fixed
             && let Some(&(raw, record)) = parts.peek()
             && follows(previous, raw)
+            && (protected.contains(string(&f["id"])?) || fields.at(raw, &original)? == field)
         {
             cancel.check()?;
             let next = View::new(raw, record, &original, true)?;
@@ -520,9 +526,10 @@ pub(super) fn plan(
         } else {
             vec![]
         };
+        let begin = plans.edits.len();
         let edits = v.widened(&changes);
         for h in &edits {
-            let edit = v.edit(*h)?;
+            let edit = v.edit(*h, field.as_ref())?;
             if edit.reject.is_some() || !edit.at.is_empty() || !edit.text.is_empty() {
                 plans.edits.push(edit);
             }
@@ -531,6 +538,19 @@ pub(super) fn plan(
         v.comments(&changes, &mut plans);
         if variant != WordVariant::Facsimile && !v.code {
             marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
+        }
+        if field.as_ref().is_some_and(|field| !field.safe(&plans.edits[begin..])) {
+            plans.edits.truncate(begin);
+            plans.edits.push(Edit {
+                at: v.range.start..v.range.start,
+                kind: ChangeKind::Text,
+                text: utf16(v.after())?,
+                reject: Some(("heading-attribute", utf16(&v.before)?)),
+            });
+        } else if let Some(field) = field
+            && begin < plans.edits.len()
+        {
+            plans.fields.push(field);
         }
     }
     plans.edits.sort_by_key(|e| (e.at.start, e.at.end));

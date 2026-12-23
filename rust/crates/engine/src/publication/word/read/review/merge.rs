@@ -48,10 +48,12 @@ struct Inputs<'a> {
     base: &'a [u16],
     live: Option<&'a Source>,
     local: &'a [Hunk],
+    fields: &'a [super::field::Field],
+    active: super::field::Fields,
     ours: &'a [u16],
 }
 impl Inputs<'_> {
-    fn place(&self, edit: Edit, id: &str, exported: &Source) -> Result<Option<Change>> {
+    fn place(&mut self, edit: Edit, id: &str, exported: &Source) -> Result<Option<Change>> {
         let at = edit.at;
         let before = utf16(self.base.get(at.clone()).ok_or_else(|| invalid("review range outside chapter"))?)?;
         let (start, end) = bounds(exported, &at)?;
@@ -75,7 +77,8 @@ impl Inputs<'_> {
                 return Ok(None);
             }
             if let Some(pos) = translated(self.local, &at)
-                && self.ours.get(pos.clone()) == Some(&self.base[at])
+                && self.ours.get(pos.clone()) == Some(&self.base[at.clone()])
+                && (self.local.is_empty() || self.active.compatible(self.base, self.fields, &at, self.ours, &pos)?)
             {
                 (change.start, change.end) = bounds(source, &pos)?;
                 change.status = ChangeStatus::Applied;
@@ -124,7 +127,9 @@ pub(super) fn place(
     };
     let ours = changed.as_deref().unwrap_or(&original);
     let local = diff::difference(&original, ours, cancel)?;
-    let inputs = Inputs { base: &original, live, local: &local, ours };
+    let mut fields = plans.fields;
+    fields.sort_unstable_by_key(super::field::Field::start);
+    let mut inputs = Inputs { base: &original, live, local: &local, ours, fields: &fields, active: Default::default() };
     let mut order = vec![];
     for edit in plans.edits {
         cancel.check()?;

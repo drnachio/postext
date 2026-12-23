@@ -440,3 +440,51 @@ fn preview_protection_does_not_hide_a_structurally_invalid_map() {
     let invalid = alter(archive, |m| m["fragments"][1]["m"] = json!([42, 170]));
     assert!(WordDocument::open(invalid).and_then(|w| w.apply(&doc)).is_err());
 }
+#[test]
+fn separate_the_title_and_the_lead_before_calculating_insertions_and_deletions() {
+    let archive = include_bytes!("../../../migration/openers/preview/original.docx");
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap();
+    let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", source)], json!({})).unwrap();
+    for (returned, expected) in [
+        ("A Cape Verde", "A Cape Verde"),
+        ("🌊 Cape Verde", "🌊 Cape Verde"),
+        ("Cape \"Verde\"", "Cape “Verde”"),
+        ("\"Cape Verde\"", "“Cape Verde”"),
+        ("First light", "First light"),
+        ("", ""),
+    ] {
+        let revised =
+            visible(archive, |xml| xml.replacen("First light", "Nightfall", 1).replace("Cape Verde", returned));
+        let out = revised.apply(&doc).unwrap();
+        assert_eq!(text(&out.document), source.replacen("First light", "Nightfall", 1).replace("Cape Verde", expected));
+        assert!(out.changes.iter().all(|edit| edit.status == ChangeStatus::Applied));
+    }
+    let revised = visible(archive, |xml| xml.replacen("First light", "", 1));
+    assert_eq!(text(&revised.apply(&doc).unwrap().document), source.replacen("First light", "", 1));
+    for returned in ["Cape }", "Cape</w:t><w:br/><w:t>Verde"] {
+        let revised =
+            visible(archive, |xml| xml.replace("Cape Verde", returned).replace("Study the diagram.", "Study the map."));
+        let review = revised.apply(&doc).unwrap();
+        assert_eq!(text(&review.document), source.replace("Study the diagram.", "Study the map."));
+        assert!(review.changes.iter().any(|edit| edit.reason == Some("heading-attribute")));
+    }
+}
+#[test]
+fn heading_revisions_require_the_same_property_and_quoting_in_the_live_chapter() {
+    let archive = include_bytes!("../../../migration/openers/preview/original.docx");
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap();
+    let updated = visible(archive, |xml| xml.replace("Cape Verde", "Cape d'Verde"));
+    for line in ["lead='Cape Verde'", "credit=\"Cape Verde\"", "Cape Verde"] {
+        let local = source.replace("lead=\"Cape Verde\"", line);
+        let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", local.as_str())], json!({})).unwrap();
+        let review = updated.apply(&doc).unwrap();
+        assert_eq!(text(&review.document), local);
+        assert!(review.changes.iter().any(|e| e.status == ChangeStatus::Conflict));
+    }
+    let local = source.replace("First light", "Another 🌊");
+    let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", local.as_str())], json!({})).unwrap();
+    let review = updated.apply(&doc).unwrap();
+    assert_eq!(text(&review.document), local.replace("Cape Verde", "Cape d'Verde"));
+}

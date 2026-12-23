@@ -8,7 +8,7 @@
 import type { ArticlePartName, BlockSlot, CodeBlockInfo, ContainerName, ContentBlock, DirectiveAttrs, DirectiveName, ParseIssue, ParseOptions } from './types.js';
 import type { SourceRange } from '../composed/types.js';
 import { attachEquationAnchors } from './equationLabels.js';
-import { parseAttrBlobStrict, parseDirectiveAttrs, scanDirectiveAttrs } from './attrs.js';
+import { parseDirectiveAttrs, scanDirectiveAttrs } from './attrs.js';
 import { fixMathSourceMap } from './inlineMath.js';
 import { buildBlockMapping } from './sourceMapping.js';
 import { extractIndexMarks, conditionsPass, finishRead } from './indexMarks.js';
@@ -66,28 +66,7 @@ export const KNOWN_DIRECTIVES: ReadonlySet<DirectiveName> = new Set(['pagebreak'
 /** The directives that are one line, with no body and no closing fence
  *  (a bare `:::` after one is a stray fence, #1125). */
 export const ONE_LINE_DIRECTIVES: ReadonlySet<DirectiveName> = new Set(['pagebreak', 'numbering', 'columnbreak', 'space', 'toc', 'index', 'bibliography', 'solutions']);
-/** Trailing `{key="value" …}` attribute block on a heading line, e.g.
- *  `# Title {author="I. Zango"}`. The braces must be balanced (no nested
- *  braces) and be the last thing on the line, after a space — or right
- *  after a Chinese or Japanese character, since those titles are written
- *  without one (`# 回目{style="x"}`, #181). The block is taken only when
- *  the attribute grammar reads all of it (see `headingAttrTokens`);
- *  anything else is left in the heading text verbatim. */
-export const HEADING_ATTRS_RE = /(?:\s+|(?<=[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\u3000-\u303F\uFF00-\uFFEF]))\{([^{}]*)\}\s*$/u;
-
-/** The attributes of a heading's trailing `{…}` block, or `undefined` when
- *  the braces stay in the title: the grammar must read the whole blob
- *  (`{x, y}` and `{紅樓|hóng lóu}` stay text), and it must set a value —
- *  flags alone count only after a space (`# Title {draft}`), not glued to
- *  the title (`# 第一回{draft}` stays text). A key written outside ASCII
- *  (`作者=曹雪芹`) is read, so the block still leaves the title and its
- *  other keys apply, and then dropped (`attributeKeyInvalid`). */
-export function headingAttrTokens(blob: string, spaced: boolean): ReturnType<typeof parseAttrBlobStrict> {
-  const tokens = parseAttrBlobStrict(blob);
-  if (!tokens || tokens.length === 0) return undefined;
-  if (!spaced && tokens.every((t) => t.flag)) return undefined;
-  return tokens;
-}
+export { HEADING_ATTRS_RE, headingAttrTokens } from './attrs.js';
 /** Fenced-container names (a `:::name` line opens a block a bare `:::` closes); the layout sets a journal article's parts (#1964) as the text around them. */
 export const ARTICLE_PARTS: ReadonlySet<ArticlePartName> = new Set(['abstract', 'acknowledgments', 'acknowledgements', 'data-availability', 'conflict', 'supplementary']);
 export const KNOWN_CONTAINERS: ReadonlySet<ContainerName> = new Set(['callout', 'paragraphs', 'part', 'columns', 'paper', 'diecut', 'frame', 'module', 'exercise', 'solution', 'hint', ...ARTICLE_PARTS]);
