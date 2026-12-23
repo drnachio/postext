@@ -152,11 +152,25 @@ impl PlacedLine {
     // measure. Each column translates that stack to the group's top
     // before the surrounding frame moves onto the sheet. Preserve
     // this addition order without copying the shared shaped lines.
-    pub(crate) fn in_column(&mut self, child: f64, shift: f64, sheet: f64, nested: f64, depth: f64) {
-        if !self.line.writing.vertical() {
-            let at = (depth + self.line.baseline + nested) + child;
-            let y = (at + shift) + sheet;
-            self.baseline_shift = y - (self.bounds.y + self.line.baseline);
+    pub(crate) fn in_column(
+        &mut self,
+        axes: crate::Transform,
+        child: f64,
+        shift: f64,
+        sheet: f64,
+        nested: f64,
+        depth: f64,
+    ) {
+        let vertical = self.line.writing.vertical();
+        let base = if vertical { self.line.alphabetic_baseline() } else { self.line.baseline };
+        let at = (depth + base + nested) + child;
+        let y = (at + shift) + sheet;
+        if vertical {
+            // Only the exchange offset uses the alphabetic baseline.
+            // Upright glyphs remain on the physical central axis.
+            self.baseline_shift = (y - axes.bounds(self.bounds).y) - base;
+        } else {
+            self.baseline_shift = y - (self.bounds.y + base);
         }
     }
 
@@ -191,8 +205,8 @@ impl PlacedLine {
     /// [Line::alphabetic_baseline] returns the paragraph-local value.
     /// The font argument remains for compatibility.
     pub fn exchange_baseline(&self, _fonts: &crate::FontLibrary) -> f64 {
-        if self.baseline_shift == 0. {
-            self.line.alphabetic_baseline()
+        if self.baseline_shift == 0. || self.line.writing.vertical() {
+            self.line.alphabetic_baseline() + self.baseline_shift
         } else {
             self.baseline() - self.bounds.y + self.line.alphabetic_offset
         }

@@ -15,7 +15,9 @@ pub(super) struct Children<'a, 'p> {
 impl Children<'_, '_> {
     pub fn place(&mut self, item: &Item, s: &Slice, body: Rect, span: Span) {
         let Content::Inset(frame) = &item.content else { return };
-        let writing = self.plan.styles.page.writing;
+        let page = &self.plan.styles.page;
+        let writing = page.writing;
+        let axes = page.page_to_flow(page.trim());
         let mut group = frame.column_group(item.id, writing, body, s.lines.start > 0);
         let first = self.fragments.len();
         for piece in frame.pieces(span) {
@@ -33,22 +35,22 @@ impl Children<'_, '_> {
             let owner = &self.fragments[self.owner];
             f.parent = Some(self.owner);
             f.column = owner.column;
-            let sheet = owner.bounds.y;
-            let root = f.bounds.y;
+            let sheet = axes.bounds(owner.bounds).y;
+            let root = axes.bounds(f.bounds).y;
             let start = self.fragments.len();
             append(self.plan, child, &local, f, self.ids, self.fragments, Some(&piece.rows));
-            if group.is_some() && !writing.vertical() {
+            if group.is_some() {
                 let stack = piece.start + piece.y;
-                let shift = (body.y - sheet) - piece.start;
+                let shift = (axes.bounds(body).y - sheet) - piece.start;
                 // The enclosing child box and the stack have separate
                 // translations, including when a whole box moves to the
                 // next slot. A direct paragraph has zero nested offset.
                 for part in &mut self.fragments[start..] {
-                    let nested = part.bounds.y - root;
+                    let nested = axes.bounds(part.bounds).y - root;
                     let mut offset = 0.;
                     for line in Arc::make_mut(&mut part.lines) {
                         if matches!(line.role, crate::vdt::LineRole::Body | crate::vdt::LineRole::Generated) {
-                            line.in_column(stack, shift, sheet, nested, offset);
+                            line.in_column(axes, stack, shift, sheet, nested, offset);
                             offset += line.line.height;
                         }
                     }

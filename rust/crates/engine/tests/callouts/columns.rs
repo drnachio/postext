@@ -176,3 +176,116 @@ fn the_group_frame_has_a_source_but_adds_no_text_to_reading_order() {
     assert_eq!(group.columns[1].children, 5..8);
     assert_eq!(snap.reading_order().map(|r| r.id).collect::<Vec<_>>(), [0, 2, 3, 4, 5, 6, 7, 9].map(id));
 }
+
+fn noted(before: usize, after: usize, tail: bool) -> String {
+    let end = if tail { "\n\nAfter." } else { "" };
+    format!(
+        "Marée.\n\n:::columns{{count=2}}\n{}\n\nShore[^n].\n\nRoad[^m].\n\n{}\n:::{end}\n\n[^n]: At the coast.\n\n[^m]: Next to the road.",
+        rows(before),
+        rows(after)
+    )
+}
+
+#[test]
+fn pending_notes_after_a_cut_keep_the_group_height_and_the_first_caller() {
+    let e = engine();
+    let src = noted(14, 12, true);
+    let at = src.find("Shore[^").unwrap();
+    let mut session = e.session(book(&src, style(191))).unwrap();
+    let original = session.compose().unwrap();
+    let update = session.edit(Edit::new(&original, 0, at..at, "New context.\n\n")).unwrap();
+    let mut edited = src.clone();
+    edited.insert_str(at, "New context.\n\n");
+    let clean = e.compose(&book(&edited, style(191))).unwrap();
+    for (view, source, first) in [(&original, &src, 17), (&update.snapshot, &edited, 18), (&clean, &edited, 18)] {
+        assert_eq!(view.page_count(), 2);
+        assert!(view.statistics().converged);
+        assert!(view.diagnostics().iter().all(|d| d.code != "float-convergence"));
+        let start = view.page(0).unwrap();
+        assert_eq!(start.fragments[1].bounds, Rect::new(20., 33., 360., 130.));
+        assert_eq!(start.notes().count(), 0);
+        let last = view.page(1).unwrap();
+        assert_eq!(last.note_areas.len(), 1);
+        assert_eq!(last.note_areas[0].bounds, Rect::new(20., 141.5, 360., 29.5));
+        assert_eq!(last.notes().count(), 2);
+        for (i, n) in last.notes().enumerate() {
+            assert_eq!(view.interchange_index(n), first + i);
+            let line = &n.lines[0];
+            let range = view.line_source(n, line).unwrap();
+            assert_eq!(&source[range.bytes()], ["At the coast.", "Next to the road."][i]);
+            let hit = view.hit_test(1, line.bounds.center()).unwrap();
+            assert_eq!(hit.source.chapter, range.chapter);
+            assert!(range.start.utf8 <= hit.source.start.utf8 && hit.source.end.utf8 <= range.end.utf8);
+        }
+    }
+    for i in 0..2 {
+        assert_eq!(update.snapshot.page(i).unwrap().fragments, clean.page(i).unwrap().fragments);
+    }
+}
+
+#[test]
+fn terminal_notes_use_a_free_slot_only_when_the_last_group_needs_it() {
+    for (layout, height, destination, col) in
+        [("single", 191., 1, 0), ("double", 191., 0, 1), ("single", 199.5, 0, 0), ("single", 199.48, 1, 0)]
+    {
+        let mut cfg = style(191);
+        cfg["layout"]["layoutType"] = layout.into();
+        cfg["page"]["height"]["value"] = height.into();
+        if layout == "double" {
+            cfg["page"]["width"]["value"] = 540.into();
+        }
+        let src = noted(8, 8, false);
+        let view = engine().compose(&book(&src, cfg)).unwrap();
+        assert_eq!(view.page_count(), destination + 1, "{layout} {height}");
+        let group = &view.page(0).unwrap().fragments[1];
+        assert_eq!(group.bounds.height, 117.);
+        let last = view.page(destination).unwrap();
+        let area = &last.note_areas[0];
+        assert_eq!(last.notes().map(|n| n.column).collect::<Vec<_>>(), [col, col]);
+        if destination == 0 && col == 0 {
+            assert_eq!(group.bounds.bottom(), area.bounds.y);
+        }
+        assert!(view.statistics().converged);
+    }
+}
+
+#[test]
+fn the_receiving_row_follows_a_pending_set_past_an_already_chosen_cut() {
+    // A row on its own fits under the group, the two notes do not.
+    let src = noted(8, 8, true);
+    for (layout, destination, column) in [("single", 1, 0), ("double", 0, 1)] {
+        let mut cfg = style(191);
+        cfg["layout"]["layoutType"] = layout.into();
+        if layout == "double" {
+            cfg["page"]["width"]["value"] = 540.into();
+        }
+        let view = engine().compose(&book(&src, cfg)).unwrap();
+        assert!(view.statistics().converged);
+        assert_eq!(view.page_count(), destination + 1);
+        assert_eq!(view.page(0).unwrap().fragments[1].bounds.height, 117.);
+        let last = view.page(destination).unwrap();
+        let receiver = last.fragments.iter().find(|f| f.lines.iter().any(|l| l.text() == "After.")).unwrap();
+        assert_eq!(receiver.column, column);
+        assert_eq!(receiver.bounds.y, 20.);
+        assert_eq!(last.notes().map(|n| n.column).collect::<Vec<_>>(), [column, column]);
+    }
+}
+
+#[test]
+fn the_second_vertical_stack_translates_its_alphabetic_axis_without_moving_glyphs() {
+    let mut cfg = style(400);
+    cfg["page"]["width"]["value"] = 191.into();
+    cfg["layout"]["writingMode"] = "vertical-rl".into();
+    let view = engine().compose(&book(&noted(10, 8, false), cfg)).unwrap();
+    let first = view.page(0).unwrap();
+    let axes = view.styles().page.page_to_flow(first.trim);
+    let at = |i: usize| {
+        let l = &first.fragments[i].lines[0];
+        let b = l.exchange_bounds(axes);
+        assert_eq!(b.y, 33.);
+        assert_eq!(l.baseline(), l.bounds.x + l.bounds.width * 0.5);
+        b.y + l.exchange_baseline(view.fonts())
+    };
+    assert_eq!(at(2), 33. + 10.3);
+    assert_eq!(at(12), ((10.3 + 130.) - 130.) + 33.);
+}

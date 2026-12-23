@@ -1,6 +1,7 @@
 //! Anchor column notes to the slice containing their first citation.
 //! An earlier column may need to stay short when reserving a note
 //! moves its marker onto the next page.
+mod pending;
 use super::super::fixed::Sheet;
 use super::{BTreeMap, Content, Geometry, Item, Pagination, Slice, Space};
 use crate::{
@@ -25,6 +26,28 @@ pub(super) struct Citation {
     owner: BlockId,
     offset: usize,
     pub item: usize,
+}
+
+#[derive(Clone, Copy)]
+struct Location {
+    frame: Frame,
+    from: usize,
+    inset: Option<usize>,
+}
+
+struct Trace(BTreeMap<BlockId, Vec<Location>>);
+
+impl Trace {
+    fn first(&self, note: &Citation) -> Result<Location> {
+        let slices = self.0.get(&note.owner).map_or(&[][..], Vec::as_slice);
+        slices
+            .iter()
+            .rev()
+            .find(|at| at.from <= note.offset)
+            .or_else(|| slices.first())
+            .copied()
+            .ok_or_else(|| Error::Layout("a note lost its citing text during pagination".into()))
+    }
 }
 
 #[derive(Default)]
@@ -118,18 +141,21 @@ pub(super) fn reserve(
     let count = frames.len() as u32;
     // Keep slice history only for actual citing blocks. On a long
     // publication one note must not allocate a row for every paragraph.
-    let mut anchors = notes.iter().map(|n| (n.owner, Vec::<(Frame, usize)>::new())).collect::<BTreeMap<_, _>>();
-    let mut visit = |frame: Frame, id: BlockId, from: usize| {
-        if let Some(places) = anchors.get_mut(&id) {
-            places.push((frame, from));
+    let mut trace = Trace(notes.iter().map(|n| (n.owner, Vec::new())).collect());
+    let mut has_pending = false;
+    let mut visit = |frame: Frame, id: BlockId, from: usize, inset: Option<usize>| {
+        if let Some(places) = trace.0.get_mut(&id) {
+            has_pending |= inset.is_some();
+            places.push(Location { frame, from, inset });
         }
     };
     let mut last_page = 0;
-    for s in &flow.slices {
+    for (index, s) in flow.slices.iter().enumerate() {
         let item = &items[s.item];
         let frame = (s.page as u32, s.column as u32);
         let span = flow.stream(s).copied().unwrap_or_else(|| s.lines.clone().into());
-        passages(item, Some(span), &mut |id, from| visit(frame, id, from));
+        let inset = matches!(item.content, Content::Inset(_)).then_some(index);
+        passages(item, Some(span), &mut |id, from| visit(frame, id, from, inset));
         last_page = last_page.max(s.page as u32);
     }
     // A fixed page has no ordinary solver slices. Its actual fragments
@@ -143,7 +169,7 @@ pub(super) fn reserve(
         let Content::Control(Control::Sheets(set)) = &items[item].content else { return Err(Error::InvalidPosition) };
         let leaf = &set.pages[k];
         let frame = (page as u32, 0);
-        sheet_passages(leaf, &mut |id, from| visit(frame, id, from));
+        sheet_passages(leaf, &mut |id, from| visit(frame, id, from, None));
         last_page = last_page.max(frame.0);
     }
     let depth_at = |page: u32| {
@@ -153,15 +179,24 @@ pub(super) fn reserve(
         let style = &set.pages[k].style;
         style.writing.depth(style.content_area(index))
     };
-    let mut stacks = BTreeMap::<Frame, Stack>::new();
     space.notes.limits.clone_from(&prior.notes.limits);
+    let destinations = if has_pending {
+        pending::Settings { capacity, head, columns: count, spread, prior }.routes(
+            notes,
+            items,
+            flow,
+            &trace,
+            &mut space.notes,
+            job,
+        )?
+    } else {
+        BTreeMap::new()
+    };
+    let mut stacks = BTreeMap::<Frame, Stack>::new();
     for note in notes {
         job.cancel.check()?;
-        let Some(slices) = anchors.get(&note.owner).filter(|v| !v.is_empty()) else {
-            return Err(Error::Layout("a note lost its citing text during pagination".into()));
-        };
-        let selected = slices.iter().rev().find(|(_, from)| *from <= note.offset).unwrap_or(&slices[0]).0;
-        let (mut page, mut column) = selected;
+        let site = trace.first(note)?;
+        let (mut page, mut column) = destinations.get(&note.item).copied().unwrap_or(site.frame);
         if spread && page % 2 == 1 && page < last_page {
             page += 1;
             column = 0;
