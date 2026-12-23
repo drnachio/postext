@@ -336,7 +336,7 @@ impl Floats {
         let frames = style.frames(0, plan.styles.body.rtl);
         let height = style.writing.depth(frames[0]);
         let origin = style.page_to_flow(style.trim()).bounds(style.content_area(0)).y;
-        let cols = if style.flow { frames.len() as u32 } else { 1 };
+        let cols = frames.len() as u32;
         let fraction = plan.styles.settings["layout"]["maxTopFraction"].as_f64().unwrap_or(0.7).clamp(0.0, 1.0);
         debug_assert!(flow.slices.is_sorted_by_key(|s| s.item));
         let mut chapters = BTreeMap::new();

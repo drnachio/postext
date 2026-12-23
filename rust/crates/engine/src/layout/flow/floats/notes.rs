@@ -112,9 +112,10 @@ pub(super) fn reserve(
         } else {
             dim(&settings["separator"]["lineWidth"], style.dpi, size, 0.).max(0.)
         };
-    let frame = style.frames(0, plan.styles.body.rtl)[0];
+    let frames = style.frames(0, plan.styles.body.rtl);
+    let frame = frames[0];
     let capacity = style.writing.depth(frame);
-    let count = if style.flow { style.columns as u32 } else { 1 };
+    let count = frames.len() as u32;
     // Keep slice history only for actual citing blocks. On a long
     // publication one note must not allocate a row for every paragraph.
     let mut anchors = notes.iter().map(|n| (n.owner, Vec::<(Frame, usize)>::new())).collect::<BTreeMap<_, _>>();

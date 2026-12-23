@@ -45,7 +45,6 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
     if !work.unreserved
         || !work.sheets.is_empty()
         || !work.sensitive.is_empty()
-        || !page.flow
         || page.side.is_some()
         || page.columns > 1 && page.balance
         || plan.outline.dependent

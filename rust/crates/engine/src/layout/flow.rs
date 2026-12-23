@@ -694,7 +694,7 @@ fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagin
 fn run_config(plan: &Geometry<'_>) -> FlowRunConfig {
     let page = &plan.styles.page;
     let frames = page.frames(0, plan.styles.body.rtl);
-    let columns = if page.flow { frames.len() as u32 } else { 1 };
+    let columns = frames.len() as u32;
     let grid = plan.styles.body.text.leading;
     FlowRunConfig {
         col_height: page.writing.depth(frames[0]),

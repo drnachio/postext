@@ -165,7 +165,7 @@ impl Window<'_> {
 }
 
 pub(super) fn boundary(old: &Snapshot, id: BlockId) -> Option<(usize, BlockId)> {
-    if !old.unreserved || !old.styles().page.flow || old.styles().page.side.is_some() {
+    if !old.unreserved || old.styles().page.side.is_some() {
         return None;
     }
     let loc = old.locations(id).first()?;

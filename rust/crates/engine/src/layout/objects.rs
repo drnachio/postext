@@ -260,7 +260,7 @@ pub(super) fn build(
     let placement = |key: &str| place.get(key);
     let writing = fixed.map_or(page.writing, |f| f.body.writing);
     let vertical = writing.vertical();
-    let columns = if page.side.is_some() || !page.flow { 1 } else { page.columns };
+    let columns = if page.side.is_some() { 1 } else { page.columns };
     let plate = if fixed.is_none() && !vertical { place.plate_area() } else { None };
     style.span = plate.is_some() || place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {

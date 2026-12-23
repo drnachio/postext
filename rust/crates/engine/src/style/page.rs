@@ -49,7 +49,8 @@ pub struct PageStyle {
     pub mirrored_flow: bool,
     /// Balance the final column band.
     pub balance: bool,
-    /// Continue the text into later columns.
+    /// Enable local Markdown column groups and cuts inside boxed groups.
+    /// A historical opt-out leaves ordinary page columns available.
     pub flow: bool,
     /// Starting page number.
     pub first_number: i64,
