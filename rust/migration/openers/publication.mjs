@@ -29,8 +29,38 @@ for(const family of ['EB Garamond','Open Sans','serif','monospace',...(listings?
 const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
+const pages=process.argv.includes('--tab-pages');
+async function capture(doc,name,span,dir,resources){
+  const jobs=[[name,()=>pdf.renderToPdf(doc,{fontProvider:async()=>face.slice(),date,resourceBytes:bytes})]];
+  if(name==='ua1.pdf'){
+    jobs.push(['flow.epub',()=>renderToEpub([doc],{metadata,layout:'reflowable',resourceBytes})],
+      ['fixed.epub',()=>renderToEpub([doc],{metadata,layout:'fixed',resourceBytes})],
+      ['fixed.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:id=>id==='lamp.png'?uri:undefined})]);
+  }
+  if(pages){
+    const idml=await load('postext-idml');
+    jobs.push(['book.idml',()=>idml.idmlDocument({
+      docs:[doc],title,resources,images:'embed',resourceBytes:bytes
+    }).bytes]);
+  }
+  for(const [file,run] of jobs){
+    const samples=[];
+    let first;
+    for(let n=smoke?0:-5;n<(smoke?1:101);n++){
+      const start=performance.now();
+      const value=await run();
+      const elapsed=performance.now()-start;
+      if(n>=0)samples.push(elapsed);
+      const b=Buffer.from(value);
+      if(!first){first=b;writeFileSync(join(dir,file),b,{flag:'wx'})}
+      assert(first.equals(b),'non-deterministic '+span+' '+file);
+    }
+    samples.sort((a,b)=>a-b);
+    results.push({span,file,bytes:first.length,...(smoke?{}:{p50:samples[50],p95:samples[95],p99:samples[99]})});
+  }
+}
 const fields=listings?JSON.parse(read('./listing-words.json')):
-  process.argv.includes('--tabs')?JSON.parse(read('./word-tabs.json')):
+  pages||process.argv.includes('--tabs')?JSON.parse(read('./word-tabs.json')):
   process.argv.includes('--sections')?JSON.parse(read('./word-sections.json')):
   process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
   process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
@@ -48,8 +78,13 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
     Object.assign(art,{caption:'Catalog entry.',note:'Catalog note.',placement:{position}});
     art.bitmap.height=64;
     const resources=[art];
+    if(pages)config.pdfGeneration={conformance:['pdfa-2u','pdfua-1']};
     const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},config);
     assert(doc.converged,span);
+    if(pages){
+      await capture(doc,'ua1.pdf',span,dir,resources);
+      continue;
+    }
     // The logical writer takes PostextConfig. Keep the historical
     // resolved-input experiment separately reproducible.
     const flowConfig=process.argv.includes('--source-config')?config:doc.config;
@@ -68,27 +103,7 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
       {...config,pdfGeneration:{conformance}});
     assert(doc.converged);
     assert.equal(doc.pages.length,2);
-    const jobs=[[name,()=>pdf.renderToPdf(doc,{fontProvider:async()=>face.slice(),date,resourceBytes:bytes})]];
-    if(name==='ua1.pdf'){
-      jobs.push(['flow.epub',()=>renderToEpub([doc],{metadata,layout:'reflowable',resourceBytes})],
-        ['fixed.epub',()=>renderToEpub([doc],{metadata,layout:'fixed',resourceBytes})],
-        ['fixed.html',()=>p.renderHtmlBook([doc],{title,lang:language,mode:'multi',faces:[],pictureUrl:id=>id==='lamp.png'?uri:undefined})]);
-    }
-    for(const [file,run] of jobs){
-      const samples=[];
-      let first;
-      for(let n=smoke?0:-5;n<(smoke?1:101);n++){
-        const start=performance.now();
-        const value=await run();
-        const elapsed=performance.now()-start;
-        if(n>=0)samples.push(elapsed);
-        const b=Buffer.from(value);
-        if(!first){first=b;writeFileSync(join(dir,file),b,{flag:'wx'})}
-        assert(first.equals(b),'non-deterministic '+span+' '+file);
-      }
-      samples.sort((a,b)=>a-b);
-      results.push({span,file,bytes:first.length,...(smoke?{}:{p50:samples[50],p95:samples[95],p99:samples[99]})});
-    }
+    await capture(doc,name,span,dir,resources);
   }
 }
 // The PDF writer asks for this impossible face to distinguish

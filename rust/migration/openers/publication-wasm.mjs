@@ -9,9 +9,10 @@ const [, , modulePath, out, ...args] = process.argv;
 const smoke = args.includes('--smoke');
 const boxes = args.includes('--callouts');
 const sections = args.includes('--sections');
-const tabs = args.includes('--tabs');
+const pages = args.includes('--tab-pages');
+const tabs = pages || args.includes('--tabs');
 const words = tabs || sections || boxes || args.includes('--figure-words');
-assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs'].includes(x)));
+assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections', '--tabs', '--tab-pages'].includes(x)));
 const bytes = readFileSync(modulePath);
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
@@ -28,7 +29,8 @@ for (const [variant, span] of inputs.entries()) {
   mkdirSync(dir);
   assert.equal(title_load(variant + (words ? 2 : 0), tabs ? 3 : sections ? 2 : Number(boxes)), names.length);
   for (const [index, file] of names.entries()) {
-    if (words && !['book.docx','manuscript.docx','facsimile.docx'].includes(file)) continue;
+    if (pages ? !['ua1.pdf','fixed.epub','flow.epub','fixed.html','book.idml'].includes(file) :
+        words && !['book.docx','manuscript.docx','facsimile.docx'].includes(file)) continue;
     const samples = [];
     let first;
     for (let n = smoke ? 0 : -5; n < (smoke ? 1 : 101); n++) {

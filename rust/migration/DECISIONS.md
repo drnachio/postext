@@ -7852,3 +7852,32 @@ of a newly typed letter or apply a default lowercase transform.
 Preserve the existing typed field, syntax and concurrent edit
 checks. Treat an unverified projection conservatively. Do not use
 the current live Markdown as evidence of what was exported.
+
+## 284 — Order a callout's reading fields before its children (#2652)
+
+Resolve the order once from the first placed frame. Its title
+precedes its label, then the nested blocks. Their vertical positions
+and the order of the paint commands can differ. The first tab may
+be physically higher than its title. A continuation can paint the
+heading again without adding it to the logical outline or granting
+it another source address.
+
+Reserve the paragraph that owns a PDF heading's marked content
+when constructing the logical group. Add its children afterwards.
+A late marked-content id on a Div with existing children makes a
+reader encounter the label after the body. The file may still pass
+a validator. Check the reachable structure in child order and map
+each marked-content reference back to one page and one id. Measure
+physical glyph origins and rendered pages separately.
+
+Use the resolved spelling of both fields in a reflowable reader.
+Retain real list items. Preserve painted wraps and hyphens in the
+artwork. Keep discretionary breaks out of a selectable word. For
+IDML, check the declared stories in the design map. An independent
+text frame can preserve its physical location and still be out of
+order. Keep story boundaries visible in the report.
+
+An absent character in the supplied font is an independent failure.
+Report font diagnostics and validation failures as such. A Unicode
+value recovered through an extraction map does not prove that the
+font contains the corresponding glyph.

@@ -142,11 +142,11 @@ def compare(actual, target):
     return dict(counts=dict(counts), differences=differences)
 
 
-def timing(folder, cases=CASES):
+def timing(folder, cases=CASES, files=FILES):
     run = json.loads((folder / 'report.json').read_text())
     check(run['samples'] == 101 and run['warmups'] == 5, folder, 'incomplete timing')
     result = {}
-    for file in FILES:
+    for file in files:
         rows = [r for r in run['results'] if r['file'] == file]
         check(len(rows) == len(cases) and {r['span'] for r in rows} == set(cases), folder, file)
         for row in rows:

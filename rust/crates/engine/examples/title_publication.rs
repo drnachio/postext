@@ -84,7 +84,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
-    let suite = if env::args_os().any(|a| a == "--tabs") {
+    let pages = env::args_os().any(|a| a == "--tab-pages");
+    let suite = if pages || env::args_os().any(|a| a == "--tabs") {
         3
     } else if env::args_os().any(|a| a == "--sections") {
         2
@@ -102,7 +103,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dir = out.join(&span);
         fs::create_dir(&dir)?;
         for (file, format) in outputs() {
-            if words && !matches!(file, "book.docx" | "manuscript.docx" | "facsimile.docx") {
+            if pages {
+                if !matches!(file, "ua1.pdf" | "fixed.epub" | "flow.epub" | "fixed.html" | "book.idml") {
+                    continue;
+                }
+            } else if words && !matches!(file, "book.docx" | "manuscript.docx" | "facsimile.docx") {
                 continue;
             }
             let options = input::options(&sample, file);
