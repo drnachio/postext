@@ -7280,3 +7280,29 @@ page pipeline.
 * Verify whole stories and emitted ZIPs in addition to round trips.
   Treat visual fidelity of a renderer that repaginates a document as
   a distinct question from reading order and safe source recovery.
+
+## 267 — Resolve conflicting projections before merging Word revisions (#2632)
+
+The same property of the same heading can appear in more than one
+logical paragraph. Each is a view of one exported value. Paragraph
+identity, text equality and the absence of a hunk overlap are all
+insufficient to decide ownership. Two insertions at the same offset
+can silently concatenate. Two changes to opposite ends of a value can
+silently construct a third one.
+
+Use the validated source chapter and exact UTF-16 interval of a typed
+heading attribute. Restrict arbitration to edited copies. Unchanged
+copies carry no proposal. Coalesce equal returned text once, retaining
+the ordinary syntax and local-source checks. When distinct new readings
+compete, emit one `heading-copies` conflict per distinct reading in
+projection order. Keep the current source, even if a reading is invalid
+or happens to match a local edit. Preserve edits to other fields and
+body text. Comments retain their own bookmark mappings.
+
+This decision covers repeated text values in logical Word stories.
+Do not collapse different portions of a wrapped label, equally named
+fields in other chapters, or equal strings in independent properties.
+The separate overlapping facsimile guard of decision 262 remains in
+effect. Reuse the 1.x map. Old importers still need the reader fix
+when more than one copy is changed. Publishing every copy as a generated
+label would take away the existing edit path.

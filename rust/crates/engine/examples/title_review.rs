@@ -1,5 +1,5 @@
-//! Retain one original chapter and review independently edited Word files.
-//! The caller supplies only the bytes. No expected text enters the engine.
+//! Review independent Word files against the supplied current chapters.
+//! No expected changes or results enter the engine.
 #[cfg(all(feature = "publication", not(target_arch = "wasm32")))]
 #[path = "support/allocations.rs"]
 mod allocations;
@@ -15,12 +15,6 @@ use postext_engine::{
 use serde_json::{Value, json};
 #[cfg(feature = "publication")]
 use std::sync::Arc;
-
-#[cfg(feature = "publication")]
-fn source() -> Document {
-    let v: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
-    shared::project(&[json!({"id":"body.md","markdown":v["markdown"]})]).unwrap()
-}
 
 #[cfg(feature = "publication")]
 fn apply(bytes: &Arc<[u8]>, source: &Document) -> postext_engine::Result<Revision> {
@@ -46,13 +40,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     use std::{env, fs, path::PathBuf, time::Instant};
     let root = PathBuf::from(env::args_os().nth(1).ok_or("missing input directory")?);
     let smoke = env::args_os().any(|a| a == "--smoke");
-    let source = source();
-    let mut files = fs::read_dir(root)?.map(|p| p.map(|e| e.path())).collect::<std::io::Result<Vec<_>>>()?;
-    files.sort();
-    for file in files.iter().filter(|p| p.extension().is_some_and(|s| s == "docx")) {
-        let bytes: Arc<[u8]> = fs::read(file)?.into();
+    let requests = fs::read_to_string(root.join("requests"))?;
+    for line in requests.lines() {
+        let req: Value = serde_json::from_str(line)?;
+        let id = req["id"].as_str().ok_or("missing id")?;
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')) {
+            return Err("invalid review id".into());
+        }
+        let source = shared::project(req["chapters"].as_array().ok_or("missing chapters")?)?;
+        let bytes: Arc<[u8]> = fs::read(root.join(format!("{id}.docx")))?.into();
         let data = observed(&apply(&bytes, &source)?);
-        let mut row = json!({"id":file.file_stem().unwrap().to_string_lossy(),"result":data});
+        let mut row = json!({"id":id,"result":data});
         if !smoke {
             let mut times = Vec::with_capacity(101);
             let mut requests = Vec::with_capacity(101);

@@ -17648,3 +17648,23 @@ can take several seconds and require a larger resource budget. An
 Alf Layla group reached 734,085,120 bytes maximum RSS. The combined
 historical process took 420.29 s wall time and reached 679,772,160
 bytes maximum RSS. Use retained editing tests for keystroke latency.
+
+## Duplicate Word attributes before arbitration (#2632)
+
+[Corpus and controls](CONFORMANCE.md#competing-word-heading-copies-2632).
+Release, M4, five warm-ups, 101 samples per DOCX. Median of each input's
+p50/p95/p99 in ms across 42 inputs including no-ops, local revisions and
+invalid edits. This times opening and applying a review with the current
+chapter ready, excluding setup and output inspection.
+
+| Reader | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| JS with WASM | 0.335333 | 0.412417 | 0.450605 |
+| JS with Node addon | 0.312646 | 0.379625 | 0.423375 |
+| Native Rust | 0.123438 | 0.130021 | 0.142937 |
+| Bare WASM | 0.220875 | 0.230354 | 0.253396 |
+
+Median of native per-input medians was 726.5 allocation requests and
+279,014 requested bytes. The two Rust probes were 1,376,880 and
+1,224,976 bytes respectively. [Individual observations and incorrect
+results](results/heading-copies-before.json) remain the baseline.

@@ -29,11 +29,16 @@ async function replay() {
   assert.equal(engine, 'bare');
   const module = new WebAssembly.Module(readFileSync(args[0]));
   assert.deepEqual(WebAssembly.Module.imports(module), []);
-  const { memory, review_buffer, review_load, review_run, review_result } = new WebAssembly.Instance(module).exports;
-  return bytes => {
+  const { memory, review_buffer, review_source, review_load, review_run, review_result } = new WebAssembly.Instance(module).exports;
+  const load = bytes => {
     const put = review_buffer(bytes.length);
     assert(put);
     new Uint8Array(memory.buffer, put, bytes.length).set(bytes);
+  };
+  return (bytes, chapters) => {
+    load(Buffer.from(JSON.stringify(chapters)));
+    review_source();
+    load(bytes);
     review_load();
     return {
       run: review_run,

@@ -1,0 +1,2835 @@
+{
+  "source": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3",
+  "inputs": {
+    "original-formatted-idle": {
+      "package": "31544c0d93642dfbef3a087d2f882c1dfb16acbc4cc0804aa6184b9065209abc",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-first": {
+      "package": "c0d048c9573a344db253385047368e02bebaf14ccaaf94ec7ba9d9ecc1b6ef1b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-last": {
+      "package": "1f9a8576ae384e3dc7a6f7286151fa045164497a570d73b0d8970757884d62a6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-both": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-phrase": {
+      "package": "c0064ee2a481c364eb7082f53dcb43b61eb7074327a9a553350fff36e3a463c2",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-delete": {
+      "package": "d376cbf2bba675b67f22c32f7bcbca9a8322f64ff6f67cb1ac2e738fffb8bfc3",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-empty": {
+      "package": "45d80365bb97c1ec719f4aa6f665a2867e1886f50476f13973149a007770d35a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-prefix": {
+      "package": "14b9edba9a324ec6bd2cf417e1c5681948cdb93c7f5485884ea6cbe0438eefc1",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-reverse": {
+      "package": "3818faabe532d4326d124b680afec468a224ec29be6528b0e4efc89ba2a597a6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-equal": {
+      "package": "839b2776a89eaa71989061365548297a2f260ee4cc5e8b168852bfde43a071c7",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-opposite": {
+      "package": "8047bc0539aafcdd7b25ff0f7a1a624214113937696468a148a75cbd6fe95fea",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-different": {
+      "package": "07f5a229dcde8ffe7697bbdcb406170d914d76bc6e9ae37f94f68df5dfc5386c",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-erase": {
+      "package": "76ddd55dabf7281e216ed3a1239203cbfbd960aac2e3388aa6591d672744acfa",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-words": {
+      "package": "9cf3cd01bf086e61c17778b898b2134f6684617a48470e5a9dec9a4b847cc85f",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-body": {
+      "package": "9136611420d9106bdf88e876e22c309c48347ddd6bd4da2ebfb6aff5acbcc32b",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-astral": {
+      "package": "6b158e2021795bfca52bbb5e5d818ba06fcfeaafebdd6e52103de32ff4a2efb4",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-unicode": {
+      "package": "9c7bb196c92ca7788c319aff9f07f346ab1f5106de3a6292db47b138a873f87a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-unsafe": {
+      "package": "b5592d63443d2020e4e524c49778eeb8eafb08c865aece85979a06823ef4eb9e",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-formatted-local": {
+      "package": "5e98e055c7fa20cbced60d08676bf0413566c185ece365969406ca3002e71f9c",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "original-formatted-rename": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "original-formatted-unrelated": {
+      "package": "b5e4ab52552103412123e06094757ef007126bb214e06be55b0751656f35c17e",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    },
+    "original-semantic-idle": {
+      "package": "1411e9412029a0d7a836d131ae616cc90b5c75ead5d6a67149299eba64f57c87",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-first": {
+      "package": "4b1dbb89761c0cb3b52bc620de0c6a4348e7cff9463b59b8897618beb45fc6df",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-last": {
+      "package": "353aefad739171563dfbfce5a204000055152927815ee85d17ed801214abd3a0",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-both": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-phrase": {
+      "package": "40a8fdc1968d6c8c648d741a01a50fddea315d9fec2b98327f403a363025695a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-delete": {
+      "package": "c112b81e18eb535dfa48667ea8c496e750ee9885c56bb125db40e7da04a2b132",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-empty": {
+      "package": "e386bf605aa2d0c5d2003ed236821ae55b79e39961addf53448889aebf0e47c8",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-prefix": {
+      "package": "178147e7921518d91736ede7a66a8b8154ba36f74175d58718f820e51e8f1ece",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-reverse": {
+      "package": "7c50d8fac41f9b7fd9ef2373a843bf75154360ceadd9eb4c9453144ce0bcdcc5",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-equal": {
+      "package": "f70fcb1b8f0120167291c79e5a81f93fb289b7d162ba9883629cff6beb94ffba",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-opposite": {
+      "package": "eb6c79f3c8267845061dca7f595ff41a836f0b14ba1932604b5e4f4f02dae247",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-different": {
+      "package": "8d6f07a26e9cab489110878c8976f4d33dc012b3a64ca9aaaca038201a4a3c73",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-erase": {
+      "package": "183e55c8b7b3051c9bb3e445405cc7932405c57049463ca039b4877e84b59c27",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-words": {
+      "package": "56ede6e28cee52fdb6d67fcfd6606356bc8b319588eff80db7eaa7e9d63f3203",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-body": {
+      "package": "eb2747528337c8d83a7f3a57acd5d758b54680b5a7d998f89066da67d8856ce6",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-astral": {
+      "package": "962df99e9dce9820935609216dd15d71ff52b5b6d28285883aa6258acd664d1f",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-unicode": {
+      "package": "1d15617eca8013a64249028e1922fdd707857c5d3257ce78a64faa7fde96da0a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-unsafe": {
+      "package": "f81e62c57f7f7ffb7949b459822a66a4c0cd49ddf7c3c21b492c989c53f8452a",
+      "current": "b27616d4e6f4899b6fc7eba59e1abaf36d0a495640985e91ba624dcf31ec54b3"
+    },
+    "original-semantic-local": {
+      "package": "4f8d19291cb8c2f5b49c68efa6691e6c1baa73c6e23661a116a2737dc59d272e",
+      "current": "530e8258391e012cb8218207acfbcce2e9d21d9f1b65ed9fea4aaf830037c202"
+    },
+    "original-semantic-rename": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "d87cb593b005daa8ea4b3931223256996918cb2ee991c8e9430f4cb70be14201"
+    },
+    "original-semantic-unrelated": {
+      "package": "18ec01a294bebd574b1c83dbf2311c8d2e546c7cb9ebdd86b4c42c5ca71323b6",
+      "current": "6aebf223936f5117c55da93b1c5627e4748fc6fbe9426f3fa07e636eedbc3f6a"
+    }
+  },
+  "results": {
+    "original-formatted-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "original-formatted-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-formatted-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-formatted-both": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-phrase": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "conflict",
+            "reason": "overlap",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "conflict",
+            "reason": "overlap",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "conflict",
+            "chapter": "body.md",
+            "reason": "overlap"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "conflict",
+            "chapter": "body.md",
+            "reason": "overlap"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-formatted-delete": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-formatted-prefix": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A B Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-reverse": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"B A Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-equal": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A A Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-opposite": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A Cape Verde B\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 78,
+          "end": 78,
+          "before": "",
+          "after": " B",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-different": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Santa Luzia\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Santa",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Luzia",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-erase": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"New\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "New",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-words": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Cod\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Cod",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-body": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A B Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 107,
+          "end": 114,
+          "before": "diagram",
+          "after": "map",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-astral": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"🌊 🌊 Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-unicode": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"🌊 🌅 Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌅 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-unsafe": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "Cape Verde",
+          "after": "Cape }",
+          "kind": "text",
+          "status": "rejected",
+          "reason": "heading-attribute",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-local": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Santiago\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": false,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "São",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Vicente",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-rename": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light region=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": false,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-formatted-unrelated": {
+      "markdown": "Local preface\n\n---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 83,
+          "end": 87,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 83,
+          "end": 87,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-idle": "805e562192f139b3706abd80448126ed6d823e20dad8b3316212662c250da33c",
+    "original-semantic-first": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-semantic-last": "a4a42cf4380849787d95e12caf2f7ebeae0ddc1d66e0586931157a8558f08030",
+    "original-semantic-both": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-phrase": {
+      "js": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "changed": true,
+        "edits": [
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "conflict",
+            "reason": "overlap",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "conflict",
+            "reason": "overlap",
+            "chapter": "body.md"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": []
+      },
+      "rust": {
+        "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"São Vicente\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+        "edits": [
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "conflict",
+            "chapter": "body.md",
+            "reason": "overlap"
+          },
+          {
+            "start": 68,
+            "end": 72,
+            "before": "Cape",
+            "after": "São",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "conflict",
+            "chapter": "body.md",
+            "reason": "overlap"
+          },
+          {
+            "start": 73,
+            "end": 78,
+            "before": "Verde",
+            "after": "Vicente",
+            "kind": "text",
+            "status": "applied",
+            "chapter": "body.md"
+          }
+        ],
+        "diagnostics": [],
+        "changed": true
+      }
+    },
+    "original-semantic-delete": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-empty": "b41c110ed5106d79064b3c39fad41f34538f7f718a911b92804adecf4eba3fdc",
+    "original-semantic-prefix": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A B Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-reverse": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"B A Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-equal": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A A Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-opposite": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A Cape Verde B\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 78,
+          "end": 78,
+          "before": "",
+          "after": " B",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-different": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Santa Luzia\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Santa",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Luzia",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-erase": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"New\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 78,
+          "before": "Cape Verde",
+          "after": "New",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-words": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Cod\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Cod",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-body": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"A B Cape Verde\" slug=\"lantern\"}\n\nStudy the map.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "A ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "B ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 107,
+          "end": 114,
+          "before": "diagram",
+          "after": "map",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-astral": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"🌊 🌊 Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-unicode": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"🌊 🌅 Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌊 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 68,
+          "before": "",
+          "after": "🌅 ",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-unsafe": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 68,
+          "end": 68,
+          "before": "Cape Verde",
+          "after": "Cape }",
+          "kind": "text",
+          "status": "rejected",
+          "reason": "heading-attribute",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-local": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Santiago\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": false,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "São",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 73,
+          "end": 78,
+          "before": "Verde",
+          "after": "Vicente",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-rename": {
+      "markdown": "---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light region=\"Cape Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": false,
+      "edits": [
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        },
+        {
+          "start": 68,
+          "end": 72,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "changed-since-export",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    },
+    "original-semantic-unrelated": {
+      "markdown": "Local preface\n\n---\ntitle: At sea\nauthor: A. Green\n---\n\n# First light {#light lead=\"Cabo Verde\" slug=\"lantern\"}\n\nStudy the diagram.\n\n:::pagebreak\n\n## A signal {#signal}\n\nLook back at [First light](#light).",
+      "changed": true,
+      "edits": [
+        {
+          "start": 83,
+          "end": 87,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "conflict",
+          "reason": "overlap",
+          "chapter": "body.md"
+        },
+        {
+          "start": 83,
+          "end": 87,
+          "before": "Cape",
+          "after": "Cabo",
+          "kind": "text",
+          "status": "applied",
+          "chapter": "body.md"
+        }
+      ],
+      "diagnostics": []
+    }
+  },
+  "errors": {
+    "original-formatted-both": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-formatted-phrase": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-formatted-delete": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-formatted-prefix": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-reverse": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-equal": {
+      "js": [
+        "chapter"
+      ],
+      "rust": [
+        "chapter"
+      ]
+    },
+    "original-formatted-opposite": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-different": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-erase": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-words": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-body": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-astral": {
+      "js": [
+        "chapter"
+      ],
+      "rust": [
+        "chapter"
+      ]
+    },
+    "original-formatted-unicode": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-unsafe": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-formatted-local": {
+      "js": [
+        "copies"
+      ],
+      "rust": [
+        "copies"
+      ]
+    },
+    "original-formatted-rename": {
+      "js": [
+        "rename"
+      ],
+      "rust": [
+        "rename"
+      ]
+    },
+    "original-formatted-unrelated": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-semantic-both": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-semantic-phrase": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-semantic-delete": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    },
+    "original-semantic-prefix": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-reverse": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-equal": {
+      "js": [
+        "chapter"
+      ],
+      "rust": [
+        "chapter"
+      ]
+    },
+    "original-semantic-opposite": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-different": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-erase": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-words": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-body": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-astral": {
+      "js": [
+        "chapter"
+      ],
+      "rust": [
+        "chapter"
+      ]
+    },
+    "original-semantic-unicode": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-unsafe": {
+      "js": [
+        "chapter",
+        "copies"
+      ],
+      "rust": [
+        "chapter",
+        "copies"
+      ]
+    },
+    "original-semantic-local": {
+      "js": [
+        "copies"
+      ],
+      "rust": [
+        "copies"
+      ]
+    },
+    "original-semantic-rename": {
+      "js": [
+        "rename"
+      ],
+      "rust": [
+        "rename"
+      ]
+    },
+    "original-semantic-unrelated": {
+      "js": [
+        "duplicate"
+      ],
+      "rust": [
+        "duplicate"
+      ]
+    }
+  },
+  "differences": [
+    "original-formatted-phrase",
+    "original-semantic-phrase"
+  ],
+  "unit": "ms",
+  "samples": 101,
+  "warmups": 5,
+  "percentiles": [
+    50,
+    95,
+    99
+  ],
+  "timings": {
+    "wasm": {
+      "original-formatted-idle": {
+        "ms": [
+          0.41712499999999864,
+          0.679916999999989,
+          0.8445419999999899
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.38479200000000446,
+          0.47854199999997604,
+          0.5335839999999905
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.38562500000000455,
+          0.5985000000000014,
+          0.927250000000015
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.3784999999999741,
+          0.47800000000000864,
+          0.5217079999999896
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.3879999999999768,
+          0.5164159999999924,
+          1.3409580000000005
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.3668749999999932,
+          0.4701660000000061,
+          0.9517079999999964
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.3716670000000022,
+          0.5513750000000073,
+          0.7470420000000217
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.3612089999999739,
+          0.44537500000001273,
+          0.5041249999999877
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.35933399999998983,
+          0.429958000000056,
+          0.49870799999996507
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.35983299999998053,
+          0.4454170000000204,
+          0.48287500000003547
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.3602499999999509,
+          0.43125000000009095,
+          0.45337500000005093
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.3668329999999287,
+          0.4346249999999827,
+          0.44783400000005713
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.3602499999999509,
+          0.41245900000001257,
+          0.43587500000001
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.35837500000002365,
+          0.41237499999999727,
+          0.45583299999998417
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.36512500000003456,
+          0.43266700000003766,
+          0.49012500000003456
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.3689160000000129,
+          0.418166000000042,
+          0.45375000000001364
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.37075000000004366,
+          0.4435829999999896,
+          0.5211669999999913
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.3636670000000777,
+          0.45191699999998036,
+          0.5664579999998978
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.37733400000001893,
+          0.4535409999999729,
+          0.5230830000000424
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.36620799999991505,
+          0.4399580000000469,
+          0.47916699999996126
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.3607090000000426,
+          0.4393750000000409,
+          0.4842079999999669
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.28254100000003746,
+          0.33045900000001893,
+          0.36495799999988776
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.2851660000001175,
+          0.3133749999999509,
+          0.34316599999988284
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.2847500000000309,
+          0.34341600000016115,
+          0.3742500000000746
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.2848750000000564,
+          0.3102919999998903,
+          0.3585419999999431
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.2950419999999667,
+          0.333625000000211,
+          0.36504200000013043
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.280666999999994,
+          0.316291000000092,
+          0.3427090000000135
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.28158299999995506,
+          0.2951250000000982,
+          0.3520410000000993
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.2839999999998781,
+          0.29475000000002183,
+          0.3435829999998532
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.2826669999999467,
+          0.2949590000000626,
+          0.3451660000000629
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.2821670000000722,
+          0.29349999999999454,
+          0.3319589999998698
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.2843329999998332,
+          0.31741699999997763,
+          0.3680420000000595
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.29749999999989996,
+          0.38220799999999144,
+          0.4101670000000013
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.28808299999991505,
+          0.31091700000001765,
+          0.3757499999999254
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.2925830000001497,
+          0.3637499999999818,
+          0.38495800000009694
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.2882079999999405,
+          0.35875000000010004,
+          0.39695800000004056
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.2882080000001679,
+          0.3469169999998485,
+          0.3992909999999483
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.2885830000000169,
+          0.31808299999988776,
+          0.36333300000001145
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.28670800000008967,
+          0.3174589999998716,
+          0.3595420000001468
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.31229099999995924,
+          0.37220800000000054,
+          0.45962499999996
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.2956249999999727,
+          0.8833340000001044,
+          0.9509580000001279
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.28566699999987577,
+          0.3687090000000808,
+          0.4045000000000982
+        ]
+      }
+    },
+    "native": {
+      "original-formatted-idle": {
+        "ms": [
+          0.4175000000000182,
+          1.0365419999999972,
+          1.5928749999999923
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.37237500000000523,
+          0.5283750000000111,
+          1.0422080000000165
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.3599169999999958,
+          0.49858299999999645,
+          0.9623750000000086
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.35204100000004246,
+          0.4348340000000235,
+          0.8663339999999948
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.3662500000000364,
+          0.44745899999998073,
+          0.4755000000000109
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.3493750000000091,
+          0.49320799999998144,
+          0.7349169999999958
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.33995799999996734,
+          0.4040409999999497,
+          0.4734579999999937
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.34045900000000984,
+          0.40687500000001364,
+          0.454166999999984
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.338374999999985,
+          0.3985829999999737,
+          0.4234169999999722
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.34066599999994196,
+          0.39820799999995415,
+          0.4489579999999478
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.34037499999999454,
+          0.3995840000000044,
+          0.4582500000000209
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.3490830000000642,
+          0.3972919999999931,
+          0.43775000000005093
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.3439579999999296,
+          0.413167000000044,
+          0.49262500000008913
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.3410829999999123,
+          0.41191700000001674,
+          0.445041999999944
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.34808399999997164,
+          0.41962499999999636,
+          0.4696670000000722
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.3510409999998956,
+          0.421416000000022,
+          0.4718749999999545
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.3541249999999536,
+          0.40945799999997234,
+          0.4959999999999809
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.34924999999998363,
+          0.422333999999978,
+          0.46325000000001637
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.364832999999976,
+          0.49958300000002964,
+          0.9626250000000027
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.35187500000006366,
+          0.4617079999999305,
+          0.7826659999999492
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.33941700000002584,
+          0.4452079999999796,
+          0.6187499999999773
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.27341599999999744,
+          0.33962499999995543,
+          0.39658399999996163
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.26841699999999946,
+          0.30545900000004167,
+          0.3714159999999538
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.27312499999993634,
+          0.3115419999999176,
+          0.38079100000004473
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.2745840000000044,
+          0.29750000000012733,
+          0.36474999999995816
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.2823750000000018,
+          0.35370899999998073,
+          0.36504100000001927
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.2698750000001837,
+          0.3114590000000135,
+          0.36704199999985576
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.27270900000007714,
+          0.29320800000004965,
+          0.36475000000018554
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.2724160000000211,
+          0.3293750000000273,
+          0.36808399999995345
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.26824999999985266,
+          0.2906249999998636,
+          0.34933299999988776
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.26908400000002075,
+          0.32037499999978536,
+          0.39441599999986465
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.26929199999995035,
+          0.31237499999997453,
+          0.35520900000005895
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.27662500000019463,
+          0.3322499999999309,
+          0.3704999999999927
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.2764999999999418,
+          0.33370800000011513,
+          0.39000000000010004
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.27891699999986486,
+          0.3391660000002048,
+          0.38295799999991686
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.2790420000001177,
+          0.3498329999999896,
+          0.40629200000012133
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.2767919999998867,
+          0.3230829999999969,
+          0.3758749999999509
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.27616699999998673,
+          0.34145799999987503,
+          0.3829169999999067
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.26979199999982484,
+          0.28341599999998834,
+          0.34312499999987267
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.28691600000001927,
+          0.3619579999999587,
+          0.4233329999999569
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.27650000000016917,
+          0.2955409999999574,
+          0.37716699999987213
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.27387500000008913,
+          0.2970419999999194,
+          0.36962500000004184
+        ]
+      }
+    },
+    "direct": {
+      "original-formatted-idle": {
+        "ms": [
+          0.133083,
+          0.13725,
+          0.14125
+        ],
+        "allocations": 696,
+        "requestedBytes": 320205
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.137375,
+          0.142792,
+          0.15087499999999998
+        ],
+        "allocations": 729,
+        "requestedBytes": 323368
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.137875,
+          0.143375,
+          0.20466700000000002
+        ],
+        "allocations": 729,
+        "requestedBytes": 323382
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.13808399999999998,
+          0.141375,
+          0.15225
+        ],
+        "allocations": 750,
+        "requestedBytes": 324501
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.139667,
+          0.14341700000000002,
+          0.14650000000000002
+        ],
+        "allocations": 796,
+        "requestedBytes": 330406
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.13683299999999998,
+          0.137875,
+          0.141458
+        ],
+        "allocations": 711,
+        "requestedBytes": 321004
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.136,
+          0.139416,
+          0.142708
+        ],
+        "allocations": 709,
+        "requestedBytes": 321533
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.1375,
+          0.14108400000000001,
+          0.14387499999999998
+        ],
+        "allocations": 738,
+        "requestedBytes": 324207
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.1375,
+          0.141291,
+          0.145709
+        ],
+        "allocations": 738,
+        "requestedBytes": 324207
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.13774999999999998,
+          0.140667,
+          0.142125
+        ],
+        "allocations": 738,
+        "requestedBytes": 324165
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.137584,
+          0.140666,
+          0.14333400000000002
+        ],
+        "allocations": 738,
+        "requestedBytes": 324319
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.13920800000000003,
+          0.1425,
+          0.143292
+        ],
+        "allocations": 781,
+        "requestedBytes": 329911
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.13799999999999998,
+          0.14091700000000001,
+          0.143667
+        ],
+        "allocations": 738,
+        "requestedBytes": 324610
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.138333,
+          0.141291,
+          0.14316700000000002
+        ],
+        "allocations": 760,
+        "requestedBytes": 326036
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.138417,
+          0.14024999999999999,
+          0.142375
+        ],
+        "allocations": 771,
+        "requestedBytes": 326987
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.138208,
+          0.141417,
+          0.14354099999999997
+        ],
+        "allocations": 740,
+        "requestedBytes": 324441
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.138208,
+          0.141042,
+          0.144958
+        ],
+        "allocations": 740,
+        "requestedBytes": 324497
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.13825,
+          0.143583,
+          0.16525
+        ],
+        "allocations": 753,
+        "requestedBytes": 325008
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.140208,
+          0.143458,
+          0.147291
+        ],
+        "allocations": 789,
+        "requestedBytes": 331109
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.138584,
+          0.14125,
+          0.145375
+        ],
+        "allocations": 764,
+        "requestedBytes": 326632
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.140166,
+          0.142333,
+          0.146458
+        ],
+        "allocations": 760,
+        "requestedBytes": 326347
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.109291,
+          0.11225,
+          0.114
+        ],
+        "allocations": 649,
+        "requestedBytes": 226925
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.11045899999999999,
+          0.111209,
+          0.11887500000000001
+        ],
+        "allocations": 682,
+        "requestedBytes": 230190
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.110625,
+          0.11591699999999999,
+          0.11916700000000001
+        ],
+        "allocations": 682,
+        "requestedBytes": 230190
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.110917,
+          0.113625,
+          0.116458
+        ],
+        "allocations": 703,
+        "requestedBytes": 231347
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.112917,
+          0.12279200000000001,
+          0.160667
+        ],
+        "allocations": 749,
+        "requestedBytes": 237190
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.111917,
+          0.11699999999999999,
+          0.121291
+        ],
+        "allocations": 664,
+        "requestedBytes": 227886
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.11175,
+          0.11637499999999999,
+          0.117208
+        ],
+        "allocations": 662,
+        "requestedBytes": 228357
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.11266599999999999,
+          0.11333299999999999,
+          0.11825000000000001
+        ],
+        "allocations": 691,
+        "requestedBytes": 231035
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.112708,
+          0.11808300000000001,
+          0.165083
+        ],
+        "allocations": 691,
+        "requestedBytes": 231035
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.1115,
+          0.11225,
+          0.11479199999999999
+        ],
+        "allocations": 691,
+        "requestedBytes": 231017
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.111208,
+          0.11225,
+          0.112708
+        ],
+        "allocations": 691,
+        "requestedBytes": 231117
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.112916,
+          0.11375,
+          0.115375
+        ],
+        "allocations": 734,
+        "requestedBytes": 236679
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.111708,
+          0.117375,
+          0.176625
+        ],
+        "allocations": 691,
+        "requestedBytes": 231460
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.113042,
+          0.114333,
+          0.126208
+        ],
+        "allocations": 713,
+        "requestedBytes": 232834
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.113792,
+          0.11675,
+          0.14675
+        ],
+        "allocations": 724,
+        "requestedBytes": 233825
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.11275,
+          0.113542,
+          0.11441599999999999
+        ],
+        "allocations": 693,
+        "requestedBytes": 231175
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.112625,
+          0.11325,
+          0.11725000000000001
+        ],
+        "allocations": 693,
+        "requestedBytes": 231205
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.112667,
+          0.11729200000000001,
+          0.186042
+        ],
+        "allocations": 706,
+        "requestedBytes": 231792
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.11270899999999999,
+          0.114417,
+          0.11904200000000001
+        ],
+        "allocations": 742,
+        "requestedBytes": 237823
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.111791,
+          0.1125,
+          0.115375
+        ],
+        "allocations": 717,
+        "requestedBytes": 233478
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.111625,
+          0.112667,
+          0.113666
+        ],
+        "allocations": 713,
+        "requestedBytes": 233193
+      }
+    },
+    "bare": {
+      "original-formatted-idle": {
+        "ms": [
+          0.34241600000000005,
+          0.7923749999999998,
+          0.8630840000000006
+        ]
+      },
+      "original-formatted-first": {
+        "ms": [
+          0.25233299999999304,
+          0.2632910000000095,
+          0.2708329999999961
+        ]
+      },
+      "original-formatted-last": {
+        "ms": [
+          0.2503329999999977,
+          0.2601669999999956,
+          0.266208000000006
+        ]
+      },
+      "original-formatted-both": {
+        "ms": [
+          0.25241700000000833,
+          0.2727079999999944,
+          0.3390409999999804
+        ]
+      },
+      "original-formatted-phrase": {
+        "ms": [
+          0.25520899999997937,
+          0.27387500000000387,
+          0.32320799999999394
+        ]
+      },
+      "original-formatted-delete": {
+        "ms": [
+          0.24791600000000358,
+          0.2507500000000107,
+          0.25533300000000736
+        ]
+      },
+      "original-formatted-empty": {
+        "ms": [
+          0.24679199999999923,
+          0.2535829999999919,
+          0.28241699999998104
+        ]
+      },
+      "original-formatted-prefix": {
+        "ms": [
+          0.24816599999996924,
+          0.25395799999998303,
+          0.26395800000000236
+        ]
+      },
+      "original-formatted-reverse": {
+        "ms": [
+          0.24795900000003712,
+          0.2621249999999691,
+          0.30687500000004775
+        ]
+      },
+      "original-formatted-equal": {
+        "ms": [
+          0.24908300000004147,
+          0.25629199999997354,
+          0.26729199999999764
+        ]
+      },
+      "original-formatted-opposite": {
+        "ms": [
+          0.24720800000000054,
+          0.25241599999998243,
+          0.2588749999999891
+        ]
+      },
+      "original-formatted-different": {
+        "ms": [
+          0.24995799999999235,
+          0.2588749999999891,
+          0.26291700000001583
+        ]
+      },
+      "original-formatted-erase": {
+        "ms": [
+          0.24745799999999463,
+          0.2523339999999621,
+          0.2585409999999797
+        ]
+      },
+      "original-formatted-words": {
+        "ms": [
+          0.24787500000002183,
+          0.25362499999999955,
+          0.26495800000003555
+        ]
+      },
+      "original-formatted-body": {
+        "ms": [
+          0.248833999999988,
+          0.252125000000035,
+          0.2567500000000109
+        ]
+      },
+      "original-formatted-astral": {
+        "ms": [
+          0.24916699999999992,
+          0.27300000000002456,
+          0.32829100000003564
+        ]
+      },
+      "original-formatted-unicode": {
+        "ms": [
+          0.24774999999999636,
+          0.26108399999998255,
+          0.30549999999993815
+        ]
+      },
+      "original-formatted-unsafe": {
+        "ms": [
+          0.24741599999993014,
+          0.2511250000000018,
+          0.2590420000000222
+        ]
+      },
+      "original-formatted-local": {
+        "ms": [
+          0.24987499999997453,
+          0.2642909999999574,
+          0.2817919999999958
+        ]
+      },
+      "original-formatted-rename": {
+        "ms": [
+          0.2480839999999489,
+          0.25250000000005457,
+          0.2635840000000371
+        ]
+      },
+      "original-formatted-unrelated": {
+        "ms": [
+          0.24787500000002183,
+          0.25020900000004076,
+          0.2530419999999367
+        ]
+      },
+      "original-semantic-idle": {
+        "ms": [
+          0.18837500000006457,
+          0.19295799999997598,
+          0.2005419999999276
+        ]
+      },
+      "original-semantic-first": {
+        "ms": [
+          0.19158300000003692,
+          0.19662499999992633,
+          0.20145800000000236
+        ]
+      },
+      "original-semantic-last": {
+        "ms": [
+          0.19129099999997834,
+          0.19425000000001091,
+          0.19729100000006383
+        ]
+      },
+      "original-semantic-both": {
+        "ms": [
+          0.19241699999997763,
+          0.1967499999999518,
+          0.19904200000007677
+        ]
+      },
+      "original-semantic-phrase": {
+        "ms": [
+          0.1944579999999405,
+          0.19679199999995944,
+          0.20487500000001546
+        ]
+      },
+      "original-semantic-delete": {
+        "ms": [
+          0.19079099999999016,
+          0.19987500000002,
+          0.20929200000000492
+        ]
+      },
+      "original-semantic-empty": {
+        "ms": [
+          0.19070799999997234,
+          0.20558299999993324,
+          0.25374999999996817
+        ]
+      },
+      "original-semantic-prefix": {
+        "ms": [
+          0.19220899999993435,
+          0.19591700000000856,
+          0.19737500000007913
+        ]
+      },
+      "original-semantic-reverse": {
+        "ms": [
+          0.19124999999996817,
+          0.19362499999999727,
+          0.21104099999990922
+        ]
+      },
+      "original-semantic-equal": {
+        "ms": [
+          0.19108400000004622,
+          0.19737499999996544,
+          0.2068330000000742
+        ]
+      },
+      "original-semantic-opposite": {
+        "ms": [
+          0.19295799999997598,
+          0.20358299999998053,
+          0.23820899999998346
+        ]
+      },
+      "original-semantic-different": {
+        "ms": [
+          0.19495800000004238,
+          0.19804099999998925,
+          0.20058400000004895
+        ]
+      },
+      "original-semantic-erase": {
+        "ms": [
+          0.19245899999998528,
+          0.19470799999999144,
+          0.19724999999993997
+        ]
+      },
+      "original-semantic-words": {
+        "ms": [
+          0.1938750000000482,
+          0.20212500000002365,
+          0.22591699999998127
+        ]
+      },
+      "original-semantic-body": {
+        "ms": [
+          0.1934999999999718,
+          0.1982909999999265,
+          0.20670799999993505
+        ]
+      },
+      "original-semantic-astral": {
+        "ms": [
+          0.19362499999999727,
+          0.21049999999991087,
+          0.25108299999999417
+        ]
+      },
+      "original-semantic-unicode": {
+        "ms": [
+          0.1927090000000362,
+          0.20441700000003493,
+          0.24958299999991596
+        ]
+      },
+      "original-semantic-unsafe": {
+        "ms": [
+          0.19070899999996982,
+          0.19316700000001674,
+          0.1951249999999618
+        ]
+      },
+      "original-semantic-local": {
+        "ms": [
+          0.19279099999994287,
+          0.19645799999989322,
+          0.19945800000004965
+        ]
+      },
+      "original-semantic-rename": {
+        "ms": [
+          0.1912080000001879,
+          0.20291699999984303,
+          0.23754200000007586
+        ]
+      },
+      "original-semantic-unrelated": {
+        "ms": [
+          0.19404099999997015,
+          0.20637499999998,
+          0.22574999999983447
+        ]
+      }
+    }
+  }
+}

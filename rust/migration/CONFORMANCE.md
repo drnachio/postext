@@ -12377,3 +12377,40 @@ The opt-in `--large` profile applies to this controlled test. It allows
 512 MiB input and 24 million XML nodes. The default profile rejected
 the 13 formatted Paradise Lost returns. Keep resource limits explicit
 for untrusted documents.
+
+## Competing Word heading copies (#2632)
+
+The two logical exports of `duplicate` in [the story
+controls](#word-heading-stories-without-layout-2628) print one property
+twice. The [frozen styled example](openers/preview/repeated.docx)
+contains two distinct bookmarks with the same typed source range
+[68, 78). Use the same JS producers in `$d/wasm` and `$d/native`.
+Use 78436d1a6 readers with the probes from this change for the
+[initial comparison](results/heading-copies-before.json).
+Rebuild the example in both targets with the default features.
+Both Rust probes now consume each request's current chapters, as the
+JS harness does. Only actual inputs enter the readers. The earlier
+probe embedded the one fixture shared by all previous review cases
+and could not measure concurrent changes.
+
+~~~sh
+cargo build --locked --release -p postext-engine --example title_review
+cargo build --locked --release -p postext-engine --example title_review --target wasm32-unknown-unknown
+python3 -B migration/openers/copies.py "$d/edits" --prepare "$d/wasm"
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$d/edits" "$h" > "$d/edits/$h.jsonl"
+done
+env PATH="" "$t/release/examples/title_review" "$d/edits" > "$d/edits/direct.jsonl"
+node migration/openers/review.mjs "$d/edits" bare "$t/wasm32-unknown-unknown/release/examples/title_review.wasm" > "$d/edits/bare.jsonl"
+python3 -B migration/openers/copies.py "$d/edits" --check migration/results/heading-copies-before.json
+~~~
+
+Of 42 cases per reader, the original readers both returned the wrong
+chapter in 22 and missed at least one source or report requirement in
+34. Two reports differed only in hunk order when both occurrences
+changed to “São Vicente”. Multiple prefixes, distant edits, deletions
+and partially valid changes can silently alter the result. A single
+changed copy must remain writable. Compare imported reviews against
+the original manuscript when recovering files processed by an older
+reader. The regression never edits the embedded export map.
