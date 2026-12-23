@@ -80,6 +80,14 @@ impl PageWriter<'_, '_> {
         (ascent > 0.).then(|| twips(ascent + descent, self.dpi))
     }
 
+    fn has_advances(&self, placed: &PlacedLine) -> bool {
+        placed.line.runs.iter().filter(|r| !r.space && !r.text.is_empty() && r.chip.is_none()).all(|r| {
+            self.view.fonts().get(r.font).is_some_and(|face| {
+                self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source.is_some()
+            })
+        })
+    }
+
     // A wider substitute can break before a hyphenated word that
     // shares a line with an unowned prefix. That costs a whole row
     // in the fixed box even if every character survived the save.
@@ -96,12 +104,7 @@ impl PageWriter<'_, '_> {
         {
             return;
         }
-        let fitted = line.runs.iter().filter(|r| !r.space && !r.text.is_empty() && r.chip.is_none()).all(|r| {
-            self.view.fonts().get(r.font).is_some_and(|face| {
-                self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source.is_some()
-            })
-        });
-        if !fitted {
+        if !self.has_advances(first) {
             let mut d = crate::Diagnostic::warning(
                 "unfitted-line-prefix",
                 "A generated prefix shares a line with a hyphenated word. Font substitution can hide the next line. Embed the measured faces where permitted and check the printed page.",
@@ -228,9 +231,20 @@ impl PageWriter<'_, '_> {
             let at = if vertical { l.bounds.y } else { l.bounds.x };
             if slot.is_some() || role == "label" { at + l.line.alignment } else { at }
         };
-        let start = lines.iter().map(inline).fold(f64::INFINITY, f64::min);
+        use super::groups::Edges;
+        let edges = Edges::of(first, role, slot.is_some());
+        let start = match edges {
+            Edges::RtlBody => lines.iter().map(Edges::left).fold(f64::INFINITY, f64::min),
+            Edges::RtlMarker if first.bounds.width > 0. && self.has_advances(first) => first.bounds.x,
+            Edges::RtlMarker => first.bounds.right() - bounds.width,
+            Edges::Frame => lines.iter().map(inline).fold(f64::INFINITY, f64::min),
+        };
         let limit = if vertical { bounds.bottom() } else { bounds.right() };
-        let end = if matches!(role, "marker" | "label") || slot.is_some() {
+        let end = if edges == Edges::RtlBody {
+            lines.iter().map(Edges::right).fold(start, f64::max)
+        } else if edges == Edges::RtlMarker {
+            first.bounds.right()
+        } else if matches!(role, "marker" | "label") || slot.is_some() {
             limit
         } else {
             lines.iter().map(|l| inline(l) + l.line.alignment + l.line.advance).fold(limit, f64::max)
@@ -311,12 +325,14 @@ impl PageWriter<'_, '_> {
             // Callout titles are composed at the logical start. On
             // an RTL line this is the physical right side of the box.
             Alignment::Start
+        } else if edges == Edges::RtlMarker {
+            Alignment::Right
         } else if role == "marker" || role == "footer" || role == "header" {
             Alignment::Left
         } else {
             style.map_or(Alignment::Left, |p| p.align)
         };
-        let plan = super::groups::Measure { name: &name, pitch, align, start, rect, slack };
+        let plan = super::groups::Measure { edges, name: &name, pitch, align, start, rect, slack };
         let super::groups::Groups { head: mut xml, tabs, split, justify_last: force_end } =
             self.groups(lines, text, plan, inline)?;
         let ctx = Content { text, offset, note_prefix, size: base, role, justify_last: force_end };

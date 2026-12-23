@@ -57,6 +57,20 @@ const item = (role: TextItem['role'], lines: DisplayLine[]): TextItem => ({ kind
 const spacings = (xml: string): number[] => [...xml.matchAll(/<w:spacing w:val="(-?\d+)"\/>/g)].map((m) => Number(m[1]));
 
 describe('formatted Word display lines (#1444)', () => {
+  it('pins the right edge of each reflected marker part when the face becomes available', () => {
+    const parts = [run('ii', 100, 13.2), run(')', 92, 6.6)];
+    const mirror = item('marker', [lineOf(parts, { align: 'right', x: 92, width: 21.2 })]);
+    const measured = measuredMarker(context(), mirror);
+    const line = measured.lines[0]!;
+    expect(line.x + line.width).toBeCloseTo(113.2, 12);
+    expect(line.runs.map(r => r.width)).toEqual([12, 6]);
+    for (const [i, r] of line.runs.entries()) {
+      expect(r.x + r.width).toBeCloseTo(parts[i]!.x + parts[i]!.width, 12);
+    }
+    const vertical = item('marker', [lineOf(parts, { align: 'right', vertical: true })]);
+    expect(measuredMarker(context(), vertical).lines).toEqual(vertical.lines);
+  });
+
   it('sets a list marker at its face\'s widths, not letter-spaced to an estimate', () => {
     const ctx = context();
     // The display list gives a marker's runs 0.55 em a character, wider

@@ -137,6 +137,72 @@ fn the_bidi_title_is_pinned_to_the_logical_start_of_its_measure() {
     assert!(review(pkg, &doc, &[]).changes.is_empty());
 }
 
+fn bidi_page(name: &str) -> String {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-bidi.json")).unwrap();
+    let (doc, pkg, _) = print_case(&v[name], false);
+    let xml = pkg.story().to_owned();
+    assert!(review(pkg, &doc, &[]).changes.is_empty(), "{name}");
+    xml
+}
+
+#[test]
+fn an_rtl_line_uses_its_own_measure_and_logical_start_indent() {
+    // At 72 dpi the 380 pt frame loses 16.5 pt on its right, then
+    // receives two points of room on each side for Word.
+    for (name, width) in [("single", 367.5), ("large", 357.), ("flush", 384.), ("end", 357.)] {
+        let xml = bidi_page(name);
+        let width = (width * 12700.) as i64;
+        assert!(xml.contains(&format!(r#"<wp:extent cx="{width}" "#)), "{name}");
+    }
+    let xml = bidi_page("pageBreak");
+    assert_eq!(xml.matches(r#"<wp:extent cx="4533900" "#).count(), 2);
+    // The title and inset body have their own measures.
+    let xml = bidi_page("title");
+    assert!(xml.contains(r#"<wp:extent cx="4457700" "#));
+}
+
+#[test]
+fn bidi_first_line_and_hanging_indents_follow_right_edges_only_on_pinned_lines() {
+    for (name, first, left, right, align) in [
+        ("many", 540, 40, 40, "both"),
+        ("hanging", -540, 580, 40, "both"),
+        ("startWrap", 540, 40, 0, "left"),
+        ("startHang", -540, 580, 0, "left"),
+        ("endWrap", 0, 0, 40, "right"),
+        ("endHang", 0, 0, 40, "right"),
+        ("centredWrap", 540, 0, 0, "center"),
+        ("centredHang", -540, 540, 0, "center"),
+        ("hardBreak", 540, 40, 0, "left"),
+    ] {
+        let xml = bidi_page(name);
+        let (attr, n) = if first < 0 { ("hanging", -first) } else { ("firstLine", first) };
+        let props = format!(r#"<w:ind w:left="{left}" w:right="{right}" w:{attr}="{n}"/><w:jc w:val="{align}"/>"#);
+        assert!(xml.contains(&props), "{name} {props}");
+    }
+    for name in ["continued", "columns"] {
+        let xml = bidi_page(name);
+        assert_eq!(xml.matches(r#"w:firstLine="540""#).count(), 1);
+    }
+}
+
+#[test]
+fn list_numbers_have_their_own_direction_and_right_edge() {
+    let xml = bidi_page("list");
+    let mark = xml.split_once("<w:txbxContent>").unwrap().1.split_once("</w:txbxContent>").unwrap().0;
+    assert!(!mark.contains("<w:bidi/>"));
+    assert!(mark.contains("<w:rtl/>"));
+    assert!(mark.contains(">1.</w:t>"));
+    assert!(xml.contains("<wp:posOffset>4900930</wp:posOffset>"));
+    assert!(xml.contains(r#"<wp:extent cx="4707763" "#));
+
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-bidi.json")).unwrap();
+    let (_, pkg, _) = print_case(&v["list"], true);
+    // The marker narrows from the 12.1 pt estimate to 7.81 pt.
+    // Including the 2 pt start and end insets, it still ends at 402 pt.
+    assert!(pkg.story().contains(r#"<wp:extent cx="149987" "#));
+    assert!(pkg.story().contains("<wp:posOffset>4955413</wp:posOffset>"));
+}
+
 #[test]
 fn a_hyphen_after_an_unmeasured_number_calls_for_a_print_check() {
     let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-fit.json")).unwrap();

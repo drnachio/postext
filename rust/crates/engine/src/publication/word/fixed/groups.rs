@@ -4,7 +4,68 @@
 use super::{PageWriter, Result, tabs::Tabs, text::paragraph, twips};
 use crate::{Alignment, PlacedLine, Rect, markup::Text};
 
+/// A body line occupies its logical measure. The marker beside it
+/// has its own physical edge and sets direction on the run instead.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Edges {
+    Frame,
+    RtlBody,
+    RtlMarker,
+}
+
+impl Edges {
+    pub fn of(first: &PlacedLine, role: &str, slot: bool) -> Self {
+        if slot || !first.line.rtl || first.line.writing.vertical() {
+            return Self::Frame;
+        }
+        match role {
+            "body" | "list" | "quote" | "footnote" => Self::RtlBody,
+            "marker" => Self::RtlMarker,
+            _ => Self::Frame,
+        }
+    }
+
+    pub fn right(line: &PlacedLine) -> f64 {
+        line.bounds.x + line.line.measure
+    }
+
+    pub fn left(placed: &PlacedLine) -> f64 {
+        let start = placed.bounds.x;
+        let line = &placed.line;
+        let ink = line
+            .runs
+            .iter()
+            .filter(|r| !r.text.is_empty())
+            .map(|r| start + line.alignment + r.start)
+            .fold(start, f64::min);
+        if ink < start - 0.05 { ink } else { start }
+    }
+}
+
+// Word reads left/right as start/end in a bidi paragraph. Derive
+// both the first-line displacement and a hanging indent from the
+// physical right edges of the actual lines in this fragment.
+fn bidi_indents(group: &[PlacedLine], jc: &str, rect: Rect, dpi: f64) -> [i64; 3] {
+    let first = &group[0];
+    let regular = Edges::right(group.get(1).unwrap_or(first));
+    let mut start = 0;
+    let mut extra = 0;
+    if jc != "right" {
+        start = twips(rect.right() - regular, dpi);
+        extra = twips(regular - Edges::right(first), dpi);
+    }
+    let mut end = if jc == "left" { 0 } else { twips(Edges::left(first) - rect.x, dpi) };
+    if jc == "center" {
+        // Remove equal inset on both sides without moving either axis.
+        let room = start.min(start + extra).min(end).max(0);
+        start -= room;
+        end -= room;
+    }
+    [start, end, extra]
+}
+
 pub(super) struct Measure<'a> {
+    pub edges: Edges,
     pub name: &'a str,
     pub pitch: i64,
     pub align: Alignment,
@@ -64,11 +125,11 @@ impl PageWriter<'_, '_> {
         measure: Measure<'_>,
         inline: impl Fn(&PlacedLine) -> f64,
     ) -> Result<Groups> {
-        let Measure { name, pitch, align, start, rect, slack } = measure;
+        let Measure { edges, name, pitch, align, start, rect, slack } = measure;
         let dpi = self.dpi;
         let first = &lines[0];
         let tail = &lines[lines.len() - 1];
-        let rtl = first.line.rtl;
+        let rtl = first.line.rtl && edges != Edges::RtlMarker;
         let vertical = first.line.writing.vertical();
         let end = ending(tail, align, text);
         let force_end = end == Ending::Justify;
@@ -100,7 +161,9 @@ impl PageWriter<'_, '_> {
         if jc == "right" {
             indent = [0, margin, 0];
         }
-        if group.len() == 1 && split_at < lines.len() {
+        if edges == Edges::RtlBody {
+            indent = bidi_indents(group, jc, rect, dpi);
+        } else if group.len() == 1 && split_at < lines.len() {
             indent[0] += twips(inline(first) - start, dpi);
         } else if group.len() > 1 {
             let normal = inline(&lines[1]);

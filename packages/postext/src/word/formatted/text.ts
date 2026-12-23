@@ -207,7 +207,11 @@ export function measuredMarker(ctx: WriterContext, item: TextItem): TextItem {
       const nat = r.text ? naturalTwips(ctx, r.fontString, wordText(r.text)) : undefined;
       if (nat === undefined) return r;
       const tracking = (r.tracking ?? 0) * Array.from(r.text).length;
-      return { ...r, width: twipsToPx(nat, ctx.dpi) + tracking };
+      const width = twipsToPx(nat, ctx.dpi) + tracking;
+      // The display list mirrors the estimate in a right-to-left frame.
+      // Keep that right edge when using the actual advance (#2666).
+      const x = l.align === 'right' ? r.x + (r.width - width) : r.x;
+      return { ...r, x, width };
     });
     if (runs.length === 0) return l;
     const left = Math.min(...runs.map((r) => r.x));

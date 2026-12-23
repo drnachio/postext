@@ -72,6 +72,7 @@ struct Face<'a> {
     span: Option<&'a Span>,
     preceding: Option<&'a GlyphRun>,
     caption: bool,
+    rtl_marker: bool,
     base: f64,
     adjustment: Adjustment,
 }
@@ -163,12 +164,13 @@ impl PageWriter<'_, '_> {
         if r.underline {
             props.push_str(r#"<w:u w:val="single"/>"#);
         }
-        if r.rtl() {
+        let rtl = f.rtl_marker || r.rtl();
+        if rtl {
             props.push_str("<w:rtl/>");
         }
         let lang = &self.writer.meta.language;
         if self.writer.explicit_language {
-            if r.rtl() {
+            if rtl {
                 write!(props, r#"<w:lang w:val="{0}" w:bidi="{0}"/>"#, Xml(lang))?;
             } else {
                 write!(props, r#"<w:lang w:val="{}"/>"#, Xml(lang))?;
@@ -228,6 +230,7 @@ impl PageWriter<'_, '_> {
                     span,
                     preceding: None,
                     caption: false,
+                    rtl_marker: false,
                     base: ctx.size,
                     adjustment: fit.holder(r, self.dpi, face)?,
                 })?;
@@ -295,6 +298,7 @@ impl PageWriter<'_, '_> {
                             span: None,
                             preceding: None,
                             caption: false,
+                            rtl_marker: false,
                             base: chip.size,
                             adjustment: Adjustment { spacing: extra, ..Default::default() },
                         })?;
@@ -330,6 +334,7 @@ impl PageWriter<'_, '_> {
                         .flatten()
                 }),
                 caption: ctx.role == "caption",
+                rtl_marker: ctx.role == "marker" && l.rtl && !l.writing.vertical(),
                 base: ctx.size,
                 adjustment: Adjustment::default(),
             };
