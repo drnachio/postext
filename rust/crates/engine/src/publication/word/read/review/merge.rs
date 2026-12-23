@@ -68,10 +68,15 @@ impl Inputs<'_> {
             status: ChangeStatus::Conflict,
             reason: None,
         };
-        if let Some((reason, before)) = edit.reject {
-            change.before = before;
-            change.reason = Some(reason);
-            change.status = ChangeStatus::Rejected;
+        if let Some(issue) = edit.issue {
+            match issue {
+                super::Issue::Rejected(reason, before) => {
+                    change.before = before;
+                    change.reason = Some(reason);
+                    change.status = ChangeStatus::Rejected;
+                }
+                super::Issue::HeadingCopies => change.reason = Some("heading-copies"),
+            }
         } else if let Some(source) = self.live {
             if already(self.local, &at, self.ours, &change.after) {
                 return Ok(None);

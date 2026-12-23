@@ -3,7 +3,7 @@
 // the current book and report each one.
 
 import type { Resource } from '../../types/resources/resources.js';
-import { safeHeadingEdits } from './headingField.js';
+import { headingCopies, safeHeadingEdits } from './headingField.js';
 import { addedEdits } from './added.js';
 import { ambiguousHeading, buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
 import { splitKey, withoutCode } from './markup.js';
@@ -389,6 +389,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     if (blocks.reduce((n, v) => n + (v.missing ? 0 : codeChars(v.OK)), 0) >= 12 && !blocks.some((v) => codeChars(v.NK) > 0)) {
       for (const v of blocks) v.OK = v.OK.map(withoutCode);
     }
+    const copies = map.variant === 'formatted' ? undefined : headingCopies(blocks, unmarked);
     const absorbed = new Set<BlockView>();
     const typedNotes = new Map<string, { v: BlockView; base: string; defs: string[] }>();
     const kept = new Set(blocks.filter((v) => v.target.kind === 'resource' && (!v.missing || unmarked.has(v))).map((v) => (v.target as { resourceId: string }).resourceId));
@@ -403,6 +404,16 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
         if (!removed.has(v.target.resourceId)) {
           removed.add(v.target.resourceId);
           add({ target: v.target, start: -1, end: -1, text: '', kind: 'paragraph', reject: 'resource-removed', before: v.O });
+        }
+        continue;
+      }
+      const decision = copies?.get(v);
+      if (decision) {
+        // Comments still belong to the bookmark that carries them.
+        hunksOf.set(v, blockHunks(v, base));
+        if (decision === 'conflict') {
+          add({ target: v.target, start: v.range[0], end: v.range[1], text: v.N,
+            kind: 'text', conflict: 'heading-copies' });
         }
         continue;
       }

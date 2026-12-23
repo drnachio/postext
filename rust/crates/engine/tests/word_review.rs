@@ -488,3 +488,59 @@ fn heading_revisions_require_the_same_property_and_quoting_in_the_live_chapter()
     let review = updated.apply(&doc).unwrap();
     assert_eq!(text(&review.document), local.replace("Cape Verde", "Cape d'Verde"));
 }
+
+#[test]
+fn arbitrate_repeated_heading_values_before_merging_word_and_local_changes() {
+    let archive = include_bytes!("../../../migration/openers/preview/repeated.docx");
+    let fixture: Value = serde_json::from_str(include_str!("../../../migration/openers/publication.json")).unwrap();
+    let source = fixture["markdown"].as_str().unwrap();
+    let revise = |a: &str, b: &str, current: &str| {
+        let doc = Document::book("Review", "en", vec![Chapter::new("body.md", "", current)], json!({})).unwrap();
+        visible(archive, |xml| {
+            xml.replacen("Cape Verde", "reserved text", 1)
+                .replacen("Cape Verde", b, 1)
+                .replace("reserved text", a)
+                .replace("Study the diagram.", "Study the map.")
+        })
+        .apply(&doc)
+        .unwrap()
+    };
+    for (a, b) in [
+        ("Cabo Verde", "Cape Verde"),
+        ("Cape Verde", "Cabo Verde"),
+        ("Cabo Verde", "Cabo Verde"),
+        ("🌊 Cape Verde", "🌊 Cape Verde"),
+        ("", ""),
+    ] {
+        let review = revise(a, b, source);
+        let value = if a == "Cape Verde" { b } else { a };
+        assert_eq!(text(&review.document), source.replace("diagram", "map").replace("Cape Verde", value));
+        assert_eq!(review.changes.len(), 2);
+        assert!(review.changes.iter().all(|e| e.status == ChangeStatus::Applied));
+    }
+    let changed = source.replace("Cape Verde", "Santiago");
+    for (a, b) in [
+        ("A Cape Verde", "B Cape Verde"),
+        ("B Cape Verde", "A Cape Verde"),
+        ("Cabo Verde", "Cape Cod"),
+        ("", "New"),
+        ("Cape }", "Cabo Verde"),
+    ] {
+        for current in [source, &changed] {
+            let review = revise(a, b, current);
+            assert_eq!(text(&review.document), current.replace("diagram", "map"));
+            assert_eq!(review.changes.len(), 3);
+            for (edit, proposed) in review.changes.iter().zip([a, b]) {
+                assert_eq!(edit.status, ChangeStatus::Conflict);
+                assert_eq!(edit.reason, Some("heading-copies"));
+                assert_eq!(edit.before, "Cape Verde");
+                assert_eq!(edit.after, proposed);
+            }
+        }
+    }
+    let renamed = source.replace("lead=", "region=");
+    let review = revise("Cabo Verde", "Cabo Verde", &renamed);
+    assert_eq!(text(&review.document), renamed.replace("diagram", "map"));
+    assert_eq!(review.changes.len(), 2);
+    assert_eq!(review.changes[0].reason, Some("changed-since-export"));
+}

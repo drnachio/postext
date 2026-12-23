@@ -120,7 +120,7 @@ impl Field {
     /// partial quote conversion must never strand a malformed property.
     pub fn safe(&self, edits: &[Edit]) -> bool {
         let mut len = self.range.len();
-        for e in edits.iter().filter(|e| e.reject.is_none()) {
+        for e in edits.iter().filter(|e| e.issue.is_none()) {
             if self.flag_or_id
                 || e.at.start < self.range.start
                 || e.at.end > self.range.end
@@ -170,7 +170,7 @@ mod tests {
         assert!(field("p lead").unwrap().flag_or_id);
         let bare = field("unquoted").unwrap();
         let accepts = |f: &Field, value: &str| {
-            f.safe(&[Edit { at: f.range.clone(), text: value.into(), kind: ChangeKind::Text, reject: None }])
+            f.safe(&[Edit { at: f.range.clone(), text: value.into(), kind: ChangeKind::Text, issue: None }])
         };
         assert!(!accepts(&bare, ""));
         assert!(!accepts(&bare, "a b"));

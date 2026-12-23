@@ -17668,3 +17668,22 @@ Median of native per-input medians was 726.5 allocation requests and
 279,014 requested bytes. The two Rust probes were 1,376,880 and
 1,224,976 bytes respectively. [Individual observations and incorrect
 results](results/heading-copies-before.json) remain the baseline.
+
+### Competing Word copies after arbitration (#2632)
+
+[Same 42 inputs and timing protocol](results/heading-copies-protected.json).
+These samples were taken with other CPU-intensive tasks running.
+Latency rose in this run, especially at the tail. Isolate the workload
+before attributing any change to the guard.
+
+| Reader | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: |
+| JS with WASM | 0.376104 | 0.869624 | 1.025646 |
+| JS with Node addon | 0.363834 | 0.910480 | 1.016188 |
+| Native Rust | 0.141853 | 0.303729 | 0.354521 |
+| Bare WASM | 0.251896 | 0.598709 | 0.716541 |
+
+Native median requests went from 726.5 to 722, median bytes from 279,014
+to 279,765.5. The native and bare probes were 1,377,520 and 1,237,711
+bytes. The Rust probes in this run also include the evolving story
+writer in the build tree. No writer executes in the timed loop.

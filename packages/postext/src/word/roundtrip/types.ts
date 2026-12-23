@@ -33,6 +33,9 @@ export interface DocxEdit {
    *  `heading-attribute` protects the property when an edit would break
    *  its Markdown delimiters. A changed property name or delimiter in the
    *  live chapter can cause a `changed-since-export` conflict.
+   *  `heading-copies` reports incompatible readings of one attribute
+   *  in repeated logical paragraphs. Each distinct alternative is a
+   *  conflict on the same exported range. The current value stays intact.
    *  On an edit that did apply, something to know about
    *  it: `bookmark-unpaired`, a passage whose bookmark the editor took
    *  away, read as deleted because the text that stands around its place

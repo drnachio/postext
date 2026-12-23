@@ -51,7 +51,7 @@ const meets = (h: Hunk, s: number, e: number): boolean => touches(h, s, e) || (h
 function alreadyThere(base: string, ours: string, hunks: readonly Hunk[], edits: readonly SourceEdit[]): Set<SourceEdit> {
   const same = new Set<SourceEdit>();
   const seen = new Set<SourceEdit>();
-  const live = edits.filter((x) => !x.reject && x.start >= 0);
+  const live = edits.filter((x) => !x.reject && !x.conflict && x.start >= 0);
   for (const first of live) {
     if (seen.has(first) || !hunks.some((h) => meets(h, first.start, first.end))) continue;
     const mine = new Set<SourceEdit>([first]);
@@ -100,7 +100,7 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
   const placed: PlacedEdit[] = [];
   if (ours === undefined || base === undefined) {
     for (const edit of edits) {
-      placed.push({ edit, start: edit.start, end: edit.end, before: edit.before ?? base?.slice(edit.start, edit.end) ?? '', status: edit.reject ? 'rejected' : 'conflict', reason: edit.reject ?? (ours === undefined ? 'target-missing' : 'no-snapshot') });
+      placed.push({ edit, start: edit.start, end: edit.end, before: edit.before ?? base?.slice(edit.start, edit.end) ?? '', status: edit.reject ? 'rejected' : 'conflict', reason: edit.reject ?? edit.conflict ?? (ours === undefined ? 'target-missing' : 'no-snapshot') });
     }
     return { text: ours, placed };
   }
@@ -110,6 +110,10 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
   for (const edit of edits) {
     if (there.has(edit)) continue;
     const before = base.slice(edit.start, edit.end);
+    if (edit.conflict) {
+      placed.push({ edit, start: edit.start, end: edit.end, before, status: 'conflict', reason: edit.conflict });
+      continue;
+    }
     if (edit.reject) {
       placed.push({ edit, start: edit.start, end: edit.end, before: edit.before ?? before, status: 'rejected', reason: edit.reject });
       continue;

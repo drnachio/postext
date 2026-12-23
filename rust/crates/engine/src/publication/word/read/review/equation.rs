@@ -79,7 +79,7 @@ pub(super) fn contribution(at: Range<usize>, source: &str, tex: &str) -> Option<
             at: at.clone(),
             text: tex.into(),
             kind: ChangeKind::Text,
-            reject: Some(("unsupported-math", source.into())),
+            issue: Some(super::Issue::Rejected("unsupported-math", source.into())),
         })
     };
     let Some((inner, display)) = parts
@@ -110,7 +110,7 @@ pub(super) fn contribution(at: Range<usize>, source: &str, tex: &str) -> Option<
         text.push_str(part);
     }
     text.push_str(fence);
-    Some(Edit { at, text, kind: ChangeKind::Text, reject: None })
+    Some(Edit { at, text, kind: ChangeKind::Text, issue: None })
 }
 
 #[cfg(test)]
@@ -121,6 +121,6 @@ mod tests {
         assert!(contribution(0..10, "$x^2 + 1$", "x^{2}+1").is_none());
         let next = contribution(0..10, r"\[ x^2 \tag*{A_{1}}\label{key}\]", "x^{3}").unwrap();
         assert_eq!(next.text, r"$$x^{3} \tag*{A_{1}} \label{key}$$");
-        assert!(contribution(0..10, "$x$", "a$b").unwrap().reject.is_some());
+        assert!(contribution(0..10, "$x$", "a$b").unwrap().issue.is_some());
     }
 }

@@ -1,6 +1,7 @@
 //! Apply a mapped Word review to an immutable project. The primary key is
 //! the chapter file id, independent of order. Neither a Word style nor a
 //! visible paragraph number is a source address.
+mod copies;
 mod diff;
 mod equation;
 mod field;
@@ -69,6 +70,8 @@ pub struct Change {
     /// Whether the contribution is included in the returned book.
     pub status: ChangeStatus,
     /// Machine-readable explanation for unresolved changes.
+    /// `heading-copies` preserves the current source and reports each
+    /// distinct reading of the same original attribute range.
     pub reason: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.
@@ -276,9 +279,14 @@ struct Plans {
     edits: Vec<Edit>,
     comments: Vec<(String, Range<usize>)>,
 }
+enum Issue {
+    Rejected(&'static str, String),
+    HeadingCopies,
+}
+
 struct Edit {
     at: Range<usize>,
     text: String,
     kind: ChangeKind,
-    reject: Option<(&'static str, String)>,
+    issue: Option<Issue>,
 }

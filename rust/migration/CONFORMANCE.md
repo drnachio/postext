@@ -12414,3 +12414,29 @@ and partially valid changes can silently alter the result. A single
 changed copy must remain writable. Compare imported reviews against
 the original manuscript when recovering files processed by an older
 reader. The regression never edits the embedded export map.
+
+### Resolve repeated prints as one source field (#2632)
+
+The [protected result](results/heading-copies-protected.json) matches
+all 42 independent expectations in all four readers, including the
+current chapter, changed flag, reported edit intervals, alternatives
+and reasons. One edit in either print is accepted, identical readings
+apply once, and distinct proposals are presented in projection order.
+In the local-source case the current value “Santiago” survives. In the
+independent body case “diagram” becomes “map” while the heading stays
+unchanged. A renamed property causes one local conflict even when both
+reviewers agreed on the value.
+
+Repeat the preceding commands with the rebuilt readers in a fresh
+directory and substitute this final command. The source and input
+hashes and all previously correct results stay fixed.
+
+~~~sh
+p=migration/results/heading-copies
+python3 -B migration/openers/copies.py "$d/edits" --before "$p-before.json" \
+  --require --check "$p-protected.json"
+~~~
+
+The 156 single-field returns, 72 returns after an external save and
+28 early overlapping-map controls still satisfy their respective gates.
+The last group retains the ten previously recorded diagnostic differences.

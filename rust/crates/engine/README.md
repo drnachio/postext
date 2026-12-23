@@ -2826,6 +2826,15 @@ the current project already changed the attribute name or its opening
 delimiter. Check the original source manually when recovering reviews
 already imported by older readers.
 
+A flowing design can print one heading property several times. Change
+any one copy, or make the same correction in all copies. Two different
+new values give a `heading-copies` conflict for each reading. All refer
+to the same original UTF-16 range and leave the project's current value
+in place. Reconcile those alternatives before adopting a value. Edits
+to unrelated text remain available. Earlier readers could concatenate
+two insertions or apply part of a conflicting replacement. Review
+affected imports against the manuscript saved before those edits.
+
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
 bytes. It keeps enclosing directories and attachments. A regular

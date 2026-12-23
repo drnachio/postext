@@ -89,3 +89,43 @@ it('requires the same property and quoting after concurrent changes to the chapt
   const review = applyDocxEdits(changed, { chapters: [{ id: 'body.md', markdown: local }] });
   expect(review.chapters[0]?.markdown).toBe(local.replace('Cape Verde', "Cape d'Verde"));
 });
+
+describe('multiple prints of one heading attribute in a logical story', () => {
+  const archive = new Uint8Array(readFileSync(new URL('preview/repeated.docx', dir)));
+  function revise(a: string, b: string, current = markdown) {
+    const changed = editDocx(archive, xml => xml.replace('Cape Verde', 'reserved text')
+      .replace('Cape Verde', b).replace('reserved text', a).replace('Study the diagram.', 'Study the map.'));
+    return applyDocxEdits(changed, { chapters: [{ ...chapters[0]!, markdown: current }] });
+  }
+
+  it.each([
+    ['Cabo Verde', 'Cape Verde'], ['Cape Verde', 'Cabo Verde'], ['Cabo Verde', 'Cabo Verde'],
+    ['🌊 Cape Verde', '🌊 Cape Verde'], ['', ''],
+  ])('merges %j and %j once', (a, b) => {
+    const review = revise(a, b);
+    const value = a === 'Cape Verde' ? b : a;
+    expect(review.chapters[0]?.markdown).toBe(markdown.replace('diagram', 'map').replace('Cape Verde', value));
+    expect(review.edits.map(e => e.status)).toEqual(['applied', 'applied']);
+  });
+
+  it.each([
+    ['A Cape Verde', 'B Cape Verde'], ['B Cape Verde', 'A Cape Verde'],
+    ['Cabo Verde', 'Cape Cod'], ['', 'New'], ['Cape }', 'Cabo Verde'],
+  ])('keeps competing returns %j and %j out of the source', (a, b) => {
+    for (const local of [markdown, markdown.replace('Cape Verde', 'Santiago')]) {
+      const review = revise(a, b, local);
+      expect(review.chapters[0]?.markdown).toBe(local.replace('diagram', 'map'));
+      expect(review.edits.filter(e => e.status === 'conflict')).toEqual([a, b].map(after => ({
+        chapter: 'body.md', start: 68, end: 78, before: 'Cape Verde', after,
+        kind: 'text', status: 'conflict', reason: 'heading-copies',
+      })));
+    }
+  });
+
+  it('still checks local ownership after coalescing two equal readings', () => {
+    const local = markdown.replace('lead=', 'region=');
+    const review = revise('Cabo Verde', 'Cabo Verde', local);
+    expect(review.chapters[0]?.markdown).toBe(local.replace('diagram', 'map'));
+    expect(review.edits.filter(e => e.reason === 'changed-since-export')).toHaveLength(1);
+  });
+});

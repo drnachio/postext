@@ -87,7 +87,7 @@ fn edit(s: &[u16], mut at: Range<usize>, before: u8, after: u8) -> Result<Edit> 
                 at: at.clone(),
                 text,
                 kind: ChangeKind::Format,
-                reject: Some(("format-partial", utf16(&s[at])?)),
+                issue: Some(super::Issue::Rejected("format-partial", utf16(&s[at])?)),
             });
         }
     }
@@ -98,7 +98,7 @@ fn edit(s: &[u16], mut at: Range<usize>, before: u8, after: u8) -> Result<Edit> 
             text = format!("{l}{text}{r}");
         }
     }
-    Ok(Edit { at, text, kind: ChangeKind::Format, reject: None })
+    Ok(Edit { at, text, kind: ChangeKind::Format, issue: None })
 }
 pub(super) fn plan(
     v: &View<'_>,

@@ -374,7 +374,7 @@ impl<'a> View<'a> {
             at: pos..pos,
             text: text.clone(),
             kind,
-            reject: Some((reason, old.clone())),
+            issue: Some(super::Issue::Rejected(reason, old.clone())),
         };
         let mut at = if from.is_empty() {
             let pos = self.insertion(h);
@@ -408,7 +408,7 @@ impl<'a> View<'a> {
         } else {
             inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', "\n\n")
         };
-        Ok(Edit { at, text, kind, reject: None })
+        Ok(Edit { at, text, kind, issue: None })
     }
     fn comments(&self, raw: &[Hunk], out: &mut Plans) {
         if self.rec.comments.is_empty() {
@@ -472,6 +472,7 @@ pub(super) fn plan(
     let fixed = variant == WordVariant::Facsimile;
     let sorted = ordered(base, fixed);
     let mut fields = super::field::Fields::default();
+    let mut copies = super::copies::Copies::default();
     let mut parts = sorted.iter().copied().peekable();
     while let Some((f, rec)) = parts.next() {
         cancel.check()?;
@@ -499,7 +500,7 @@ pub(super) fn plan(
                     at: v.range.start..v.range.start,
                     kind: ChangeKind::Text,
                     text: utf16(after)?,
-                    reject: Some(("ambiguous-heading-map", utf16(&v.before)?)),
+                    issue: Some(super::Issue::Rejected("ambiguous-heading-map", utf16(&v.before)?)),
                 });
             }
             if v.updated.is_some() || !v.rec.comments.is_empty() || !v.rec.equations.is_empty() {
@@ -530,7 +531,7 @@ pub(super) fn plan(
         let edits = v.widened(&changes);
         for h in &edits {
             let edit = v.edit(*h, field.as_ref())?;
-            if edit.reject.is_some() || !edit.at.is_empty() || !edit.text.is_empty() {
+            if edit.issue.is_some() || !edit.at.is_empty() || !edit.text.is_empty() {
                 plans.edits.push(edit);
             }
         }
@@ -539,20 +540,28 @@ pub(super) fn plan(
         if variant != WordVariant::Facsimile && !v.code {
             marks::plan(&v, &changes, &edits, &mut plans, diagnostics)?;
         }
+        let printed_attribute =
+            !fixed && field.is_some() && f["role"].as_str().is_some_and(|role| role.starts_with("attr:heading:"));
         if field.as_ref().is_some_and(|field| !field.safe(&plans.edits[begin..])) {
             plans.edits.truncate(begin);
             plans.edits.push(Edit {
                 at: v.range.start..v.range.start,
                 kind: ChangeKind::Text,
                 text: utf16(v.after())?,
-                reject: Some(("heading-attribute", utf16(&v.before)?)),
+                issue: Some(super::Issue::Rejected("heading-attribute", utf16(&v.before)?)),
             });
         } else if let Some(field) = field
             && begin < plans.edits.len()
         {
             plans.fields.push(field);
         }
+        // Unchanged prints are silent. Comments on every bookmark were
+        // mapped above, including the ones that share a source interval.
+        if printed_attribute && let Some(updated) = &v.updated {
+            copies.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
+        }
     }
+    copies.finish(&mut plans.edits);
     plans.edits.sort_by_key(|e| (e.at.start, e.at.end));
     plans.original = original;
     Ok(plans)
@@ -590,7 +599,7 @@ mod tests {
             let edit = &out.edits[0];
             assert_eq!(edit.at, 0..src.encode_utf16().count(), "{src}");
             assert_eq!(edit.text, format!("{returned}{other}"));
-            assert!(edit.reject.is_none());
+            assert!(edit.issue.is_none());
         }
     }
     #[test]
