@@ -219,7 +219,7 @@ def main():
     parser = ArgumentParser()
     for arg in ['hosts', 'direct']:
         parser.add_argument(arg, type=Path)
-    for arg in ['before', 'check', 'output', 'bare']:
+    for arg in ['before', 'check', 'output', 'bare', 'reading']:
         parser.add_argument('--' + arg, type=Path)
     parser.add_argument('--require', action='store_true')
     args = parser.parse_args()
@@ -246,6 +246,15 @@ def main():
         old = json.loads(args.before.read_text())
         for field in ('input', 'reference'):
             check(record[field] == old[field], field)
+    if args.reading:
+        old = json.loads(args.reading.read_text())
+        for field in ('input', 'reference', 'differences'):
+            check(record[field] == old[field], field)
+        for span in ('page', 'column'):
+            for field, proof in old['native'][span].items():
+                for file, value in proof.items():
+                    if not file.endswith(('.idml', '.docx')):
+                        check(direct[span][field][file] == value, (span, file, field))
     if args.check:
         old = json.loads(args.check.read_text())
         for field in record:

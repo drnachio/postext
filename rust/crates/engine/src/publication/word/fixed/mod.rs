@@ -2,6 +2,7 @@
 //! page-sized section. Only the anchor paragraph participates in Word flow.
 mod equations;
 mod fit;
+mod heading;
 mod runs;
 mod shape;
 pub(super) mod styles;
@@ -98,7 +99,11 @@ impl PageWriter<'_, '_> {
         for (i, f) in self.page.fragments.iter().enumerate() {
             job.cancel.check()?;
             let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
-            self.fragment(f, next)?;
+            if let Some(band) = self.page.heading_band(i).filter(|b| b.advanced) {
+                self.heading(f, band, next)?;
+            } else {
+                self.fragment(f, next)?;
+            }
         }
         self.decorations()?;
         self.writer.body.push_str("</w:p>");

@@ -7221,3 +7221,30 @@ attribute edit as a unit, including a new physical line or braces in
 the trailing attribute blob. The heading grammar cannot preserve nested
 braces. Preserve other edits in the return and explain the rejection
 in both reader APIs. Test new and existing writers independently.
+
+## 265 — Keep the designed measure available to office readers (#2631)
+
+The first corrected facsimile writer reproduces a fault of 1.149.1.
+When the recipient substitutes a wider face, editable text can be
+present in OOXML and absent from the printed page. The control in
+LibreOffice 26.8.2.2 prints *First* for *First light* in both writers.
+Embedding the actual approved EB Garamond face restores the full line.
+Requiring embedding is incompatible with private faces and manuscripts
+intended for environments that already have a copy of the typeface.
+
+* Preserve the left indent, baseline, review projection, stacking,
+  existing overhang allowance and paragraph breaks. For a horizontal
+  label pinned to the left of its allocated slot, allow the ragged
+  right side to occupy unused space up to the slot edge. Never borrow
+  space occupied by another control on the same row. Apply the same
+  rule in the compatibility writer. Keep alignment, vertical, RTL,
+  justified and rotated layouts outside the change.
+* The fallback pitch for a single design line follows the display
+  list's 1.2 em convention. A measured embedded face takes precedence.
+  The gap to the next overlapping shape still limits vertical growth.
+* Keep review mapping independent of the visible width. Splitting a
+  run to adjust character spacing must leave a field editable. Retain
+  the narrow and joined controls. Test embedded and substituted faces
+  with an independent renderer as well as package inspection. Treat
+  arbitrary replacement metrics, Microsoft Word and Google Docs as
+  separate compatibility questions.

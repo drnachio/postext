@@ -14,7 +14,7 @@ assert.deepEqual(WebAssembly.Module.imports(module), []);
 const { memory, title_load, title_export, title_bytes } = new WebAssembly.Instance(module).exports;
 const names = [
   'ua1.pdf', 'ua2.pdf', 'basic.pdf', 'flow.epub', 'fixed.epub', 'fixed.html',
-  'flow.html', 'page.svg', 'page.png', 'book.idml', 'book.docx', 'facsimile.docx', 'manuscript.docx',
+  'flow.html', 'page.svg', 'page.png', 'book.idml', 'book.docx', 'facsimile.docx', 'manuscript.docx', 'embedded.docx',
 ];
 const results = [];
 mkdirSync(out);

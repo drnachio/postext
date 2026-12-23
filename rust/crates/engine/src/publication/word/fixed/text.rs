@@ -126,6 +126,18 @@ impl PageWriter<'_, '_> {
         bounds: Rect,
         next: Option<f64>,
     ) -> Result<()> {
+        self.content_box(f, lines, role, bounds, next, None)
+    }
+
+    pub(super) fn content_box(
+        &mut self,
+        f: Option<&Fragment>,
+        lines: &[PlacedLine],
+        role: &str,
+        bounds: Rect,
+        next: Option<f64>,
+        slot: Option<super::heading::Slot<'_>>,
+    ) -> Result<()> {
         let Some(first) = lines.first() else { return Ok(()) };
         let dpi = self.dpi;
         let level = match f.map(|f| &f.role) {
@@ -133,7 +145,7 @@ impl PageWriter<'_, '_> {
             _ => 1,
         };
         let name = style(role, level);
-        let style = f.and_then(|f| self.view.paragraph_style(f.block));
+        let style = f.filter(|_| slot.is_none()).and_then(|f| self.view.paragraph_style(f.block));
         let vertical = first.line.writing.vertical();
         let rtl = first.line.rtl;
         let pitch = match lines {
@@ -145,11 +157,19 @@ impl PageWriter<'_, '_> {
         }
         .unwrap_or_else(|| twips(first.line.height, dpi))
         .clamp(20, 31680);
-        let slack = dpi / 36.;
-        let inline = |l: &PlacedLine| if vertical { l.bounds.y } else { l.bounds.x };
+        let mut slack = dpi / 36.;
+        if slot.is_some() {
+            for r in lines.iter().flat_map(|l| l.line.runs.iter()).filter(|r| r.italic && !r.space) {
+                slack = slack.max(0.25 * r.size);
+            }
+        }
+        let inline = |l: &PlacedLine| {
+            let at = if vertical { l.bounds.y } else { l.bounds.x };
+            if slot.is_some() { at + l.line.alignment } else { at }
+        };
         let start = lines.iter().map(inline).fold(f64::INFINITY, f64::min);
         let limit = if vertical { bounds.bottom() } else { bounds.right() };
-        let end = if role == "marker" {
+        let end = if role == "marker" || slot.is_some() {
             limit
         } else {
             lines.iter().map(|l| inline(l) + l.line.alignment + l.line.advance).fold(limit, f64::max)
@@ -157,7 +177,7 @@ impl PageWriter<'_, '_> {
         let top = first.baseline() - 0.8 * pitch as f64 * dpi / 1440.;
         let depth = (pitch * lines.len() as i64 + 60.min(pitch / 2 - 1)) as f64 * dpi / 1440.;
         let text_style = style.map_or(&self.view.styles().body.text, |p| &p.text);
-        let base = text_style.size;
+        let base = slot.as_ref().and_then(|_| first.line.runs.first().map(|r| r.size)).unwrap_or(text_style.size);
         let mut rect = if vertical {
             // The VDT records the vertical axis of the glyphs. Word
             // positions the box from the alphabetic baseline in the
@@ -174,7 +194,7 @@ impl PageWriter<'_, '_> {
             Rect::new(start - slack, top, end - start + 2. * slack, depth)
         };
         if !vertical
-            && role == "heading"
+            && matches!(role, "heading" | "opener")
             && let Some(y) = next
         {
             rect.height = rect.height.max((y - top).min(depth * 2.));
@@ -186,7 +206,9 @@ impl PageWriter<'_, '_> {
         });
         let caption = f.filter(|_| matches!(role, "caption" | "note"));
         let text = caption.and_then(|f| f.resource_text(first.role)).or_else(|| {
-            mapped.and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
+            mapped
+                .filter(|_| slot.is_none())
+                .and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
         });
         let offset = mapped.and_then(|f| self.view.source(f.block)).map_or(0, |r| r.start.utf16);
         let note_prefix = if role == "footnote" {
@@ -211,12 +233,22 @@ impl PageWriter<'_, '_> {
         }
         let (open, close) = if let Some(f) = mapped {
             let chapter = f.block.chapter + self.chapter_base;
-            let block = if let Role::Note(key) = &f.role {
+            let block = if let Some(slot) = &slot {
+                slot.project(self.view, self.page.index, lines, &mut log)?;
+                format!("c{chapter}:b{}:design{}", self.view.interchange_index(f), slot.index)
+            } else if let Role::Note(key) = &f.role {
                 format!("c{chapter}:fn{key}")
             } else {
                 format!("c{chapter}:b{}", self.view.interchange_index(f))
             };
-            let map_role = if role == "heading" { format!("heading{level}") } else { role.to_owned() };
+            let map_role = match slot.as_ref().map(|s| &s.element.content) {
+                Some(crate::vdt::HeadingContent::Text {
+                    origin: crate::vdt::HeadingText::Attribute { key, .. },
+                    ..
+                }) => format!("attr:heading:{key}"),
+                _ if role == "heading" => format!("heading{level}"),
+                _ => role.to_owned(),
+            };
             self.bookmark(log, block, chapter, &map_role, None)?
         } else if let Some(f) = caption
             && log.extent().is_some()

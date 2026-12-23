@@ -94,6 +94,16 @@ impl Fragment {
         }
         (start < end).then_some(start..end)
     }
+    /// Replace the placeholder units of a positioned design label. Inline
+    /// formatting still uses the original visible offsets.
+    pub fn project(&mut self, positions: Vec<Option<usize>>) {
+        debug_assert_eq!(positions.len(), self.units);
+        self.units = 0;
+        self.runs.clear();
+        for pos in positions {
+            self.unit(pos);
+        }
+    }
     pub fn format(&mut self, start: usize, flags: &str, href: Option<&str>) {
         if start == self.units || (flags.is_empty() && href.is_none()) {
             return;

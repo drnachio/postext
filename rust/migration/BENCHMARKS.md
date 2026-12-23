@@ -17563,3 +17563,33 @@ allocations for 444,526 bytes. Peak RSS was 160,579,584 / 161,497,088 /
 suites were active during this run. The higher tails are recorded
 without attributing them to the code change. These measurements do
 not establish a latency budget for Word reviews.
+
+### Fixed Word fields and the cost of an embedded face (#2628, #2631)
+
+The [first separated run](results/heading-exchange-separated.json)
+has the original four outputs per span. The page-wide native facsimile
+now takes .291 / .631 / .726 ms for 9,521 bytes, including art. The
+concurrent corpus run affects scheduling. The [extended measurement](results/heading-exchange-plates.json)
+repeats all four and adds a fifth file for a separate experiment with
+the actual registered regular face. It reproduces the same bytes on
+the original cases. On the same M4, five warmups, 101 samples and
+p50 / p95 / p99 ms, excluding initial JS face planning, file I/O and
+host transfer, before adjusting the free space in a title box
+
+| Page-wide facsimile | JS with WASM | JS with addon | Direct Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| No font payload | .511 / .813 / .971 | .394 / .533 / .781 | .265 / .274 / .279 | .343 / .491 / .886 |
+| EB Garamond regular | 14.647 / 20.512 / 22.203 | 12.236 / 12.638 / 12.849 | 10.618 / 10.955 / 11.154 | 13.010 / 14.440 / 15.988 |
+
+Rust requested 1,218 allocations and 1,269,900 bytes without the
+font, 1,693 and 2,687,272 with it. The latter file occupies 191,404
+bytes. Peak RSS over the full runs was 287,555,584 / 273,022,976 /
+16,236,544 / 183,058,432 bytes. The two Rust probes weigh 14,984,288
+and 16,798,422 bytes. The bare module ended at 10,747,904 bytes of
+linear memory. Rust writes nine additional controls per span.
+[Editing the first word](results/heading-field-review-plates.json)
+of the embedded native lead took 2.838 / 4.267 / 4.921 ms in JS with
+WASM, 2.117 / 3.700 / 3.959 with the addon, .162 / .163 / .171 in
+Rust and .285 / .291 / .294 in bare WASM. The native reader requested
+701 allocations and 466,170 bytes. Only the book and its actual review
+are timed. No external office process or rasterization is timed.

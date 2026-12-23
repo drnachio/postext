@@ -1,0 +1,3150 @@
+{
+  "office": "LibreOffice 26.8.2.2 9dea406ab7695df6325b11b0e19fdca8db4b7276",
+  "pymupdf": "1.27.2.3",
+  "writers": {
+    "reference": {
+      "page/book": {
+        "sha256": "012be2cec751be250948034c0da80f9e4857247d93c18357a7759afa9dcb1374",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "generated",
+            "role": "design:mark",
+            "source": [
+              0,
+              0
+            ],
+            "m": [
+              -1,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.051
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  111.251
+                ]
+              ],
+              [
+                "Navigation",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  130.451
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  155.901
+                ]
+              ]
+            ],
+            "images": [
+              [
+                184.8,
+                39.151,
+                234.8,
+                99.151
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  138.101,
+                  399.55,
+                  138.101
+                ],
+                1.0
+              ],
+              [
+                [
+                  20.0,
+                  138.101,
+                  399.55,
+                  138.101
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  32.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  32.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  32.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  33.801,
+                  340.65,
+                  33.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/manuscript": {
+        "sha256": "bbcfb3a89203f17aee5547a76f25199cecb4403e59a60515246a9cd00fcf944b",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  133.751
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/facsimile": {
+        "sha256": "76e2fadbe5aae124a2fbe3ac3388c06b26b7f6f0a9788cf23bbaecc1f27e5588",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              260096,
+              611175,
+              222504
+            ],
+            "text": "First light",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              488696,
+              722884,
+              222504
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              717296,
+              701548,
+              349504
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          false,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  31.951
+                ]
+              ],
+              [
+                "Cape ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  49.951
+                ]
+              ],
+              [
+                "Navigatio",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  67.951
+                ]
+              ],
+              [
+                "n",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  82.351
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [
+              [
+                350.0,
+                19.951,
+                400.0,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  400.0,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "page/embedded": {
+        "sha256": "a5bb05408ded14cac5f705d83626ac5213ea8b45949397a636737b125b18bc35",
+        "fonts": {
+          "word/fonts/font1.odttf": "96c521fb75647265940788da7d862d5e90fbc5112f942fce9c6cb032dbc7193e"
+        },
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              231140,
+              611175,
+              257175
+            ],
+            "text": "First light",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              459740,
+              722884,
+              257175
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null,
+              null
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              688340,
+              701548,
+              378460
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  121.951
+                ]
+              ]
+            ],
+            "images": [
+              [
+                350.0,
+                19.951,
+                400.0,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  400.0,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  61.951
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "column/book": {
+        "sha256": "bb0d243a31e087f738819b8c6e9b9d82340dad155a89abd336466344edb076fb",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "generated",
+            "role": "design:mark",
+            "source": [
+              0,
+              0
+            ],
+            "m": [
+              -1,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.051
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  111.251
+                ]
+              ],
+              [
+                "Navigation",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  130.451
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  155.901
+                ]
+              ]
+            ],
+            "images": [
+              [
+                184.8,
+                39.151,
+                234.8,
+                99.151
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  138.101,
+                  399.55,
+                  138.101
+                ],
+                1.0
+              ],
+              [
+                [
+                  20.0,
+                  138.101,
+                  399.55,
+                  138.101
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  32.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  32.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  32.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  33.801,
+                  340.65,
+                  33.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/manuscript": {
+        "sha256": "46f31697ae80a3b2c239f453d4ced6ca691f9356a1db0ad599415b956c08abda",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  133.751
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/facsimile": {
+        "sha256": "0b4d8402f905707a374a1596bbf22eda9c3985a9a18167dd62316ced49545582",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              260096,
+              611175,
+              222504
+            ],
+            "text": "First light",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              488696,
+              722884,
+              222504
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              717296,
+              701548,
+              349504
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "288"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          false,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  31.951
+                ]
+              ],
+              [
+                "Cape ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  49.951
+                ]
+              ],
+              [
+                "Navigatio",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  67.951
+                ]
+              ],
+              [
+                "n",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  82.351
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [
+              [
+                149.35,
+                19.951,
+                199.35,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  199.4,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "column/embedded": {
+        "sha256": "26f0f3872ce378f52d6638b20a27a84b2daf41e2f294a2338c65a76488069a90",
+        "fonts": {
+          "word/fonts/font1.odttf": "96c521fb75647265940788da7d862d5e90fbc5112f942fce9c6cb032dbc7193e"
+        },
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              231140,
+              611175,
+              257175
+            ],
+            "text": "First light",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              459740,
+              722884,
+              257175
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null,
+              null
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              688340,
+              701548,
+              378460
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  121.951
+                ]
+              ]
+            ],
+            "images": [
+              [
+                149.35,
+                19.951,
+                199.35,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  199.4,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  61.951
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      }
+    },
+    "separated": {
+      "page/book": {
+        "sha256": "fdaae29df94b9a5d006ee28f8ba64494cb9f0fc5d4d4523c7cd7bb4e89c7cfc2",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  42.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  69.551
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  39.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  37.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  37.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  37.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  38.801,
+                  340.65,
+                  38.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/manuscript": {
+        "sha256": "ae95079c3c9c70f3f2ac578f91e2682dec625c1374646ad705504cf4012b421e",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/facsimile": {
+        "sha256": "4549f1451887f9bff65862deea1e928679d3fd6d7e9f0042bacba027c9b8f13f",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              254000,
+              611175,
+              228600
+            ],
+            "text": "First light",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              482600,
+              722884,
+              228600
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              711200,
+              701548,
+              355600
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          false,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigatio",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "n",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  83.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [
+              [
+                350.0,
+                19.951,
+                400.0,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  400.0,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "page/embedded": {
+        "sha256": "056c6a47f4a38ff0a1308d58d04294f5a094681f1139db6db30561879d4573f6",
+        "fonts": {
+          "word/fonts/font1.odttf": "96c521fb75647265940788da7d862d5e90fbc5112f942fce9c6cb032dbc7193e"
+        },
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              231140,
+              611175,
+              257175
+            ],
+            "text": "First light",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              459740,
+              722884,
+              257175
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null,
+              null
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              688340,
+              701548,
+              378460
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextOpener"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "opener",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  121.951
+                ]
+              ]
+            ],
+            "images": [
+              [
+                350.0,
+                19.951,
+                400.0,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  400.0,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  61.951
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "column/book": {
+        "sha256": "7269696b8acf279296de3ead8742c7e265f6a0ff4f2cdf8c7fd579ead5eac05c",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  42.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  69.551
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  39.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  37.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  37.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  37.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  38.801,
+                  340.65,
+                  38.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/manuscript": {
+        "sha256": "4d316803f5c500dc00360be362c70bb30abf8fc2a9c41de7426344d879d68dcb",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/facsimile": {
+        "sha256": "b383686a5d21b090d32d21e765e6616f080cc126707bade0c07c2ce41ad9db3b",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              254000,
+              611175,
+              228600
+            ],
+            "text": "First light",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              482600,
+              722884,
+              228600
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              711200,
+              701548,
+              355600
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          false,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape ",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigatio",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "n",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  83.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [
+              [
+                149.35,
+                19.951,
+                199.35,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  199.4,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "column/embedded": {
+        "sha256": "87cb8060075ef6667d4e35f694b6d29524236eadf0911a1806e9ba691d3791ad",
+        "fonts": {
+          "word/fonts/font1.odttf": "96c521fb75647265940788da7d862d5e90fbc5112f942fce9c6cb032dbc7193e"
+        },
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              231140,
+              611175,
+              257175
+            ],
+            "text": "First light",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345"
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              459740,
+              722884,
+              257175
+            ],
+            "text": "Cape Verde",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null,
+              null
+            ]
+          },
+          {
+            "emu": [
+              228600,
+              688340,
+              701548,
+              378460
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond PTX"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "345",
+              null
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          },
+          {
+            "text": "Cape Verde",
+            "kind": "markdown",
+            "role": "attr:heading:lead",
+            "source": [
+              68,
+              78
+            ],
+            "m": [
+              68,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  121.951
+                ]
+              ]
+            ],
+            "images": [
+              [
+                149.35,
+                19.951,
+                199.35,
+                79.951
+              ]
+            ],
+            "strokes": [
+              [
+                [
+                  20.0,
+                  84.501,
+                  199.4,
+                  84.501
+                ],
+                1.0
+              ]
+            ],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "EBGaramondPTX-Regular",
+                [
+                  20.1,
+                  34.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "EBGaramondPTX-Regular",
+                [
+                  36.6,
+                  61.951
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      }
+    },
+    "joined": {
+      "page/book": {
+        "sha256": "fdaae29df94b9a5d006ee28f8ba64494cb9f0fc5d4d4523c7cd7bb4e89c7cfc2",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  42.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  69.551
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  39.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  37.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  37.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  37.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  38.801,
+                  340.65,
+                  38.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/manuscript": {
+        "sha256": "ae95079c3c9c70f3f2ac578f91e2682dec625c1374646ad705504cf4012b421e",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "page/facsimile": {
+        "sha256": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              711200,
+              2328800,
+              457200
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light\nCape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11,
+              -1,
+              1,
+              42,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              52
+            ],
+            "m": [
+              42,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      },
+      "column/book": {
+        "sha256": "7269696b8acf279296de3ead8742c7e265f6a0ff4f2cdf8c7fd579ead5eac05c",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  42.251
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  69.551
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  39.351
+                ]
+              ],
+              [
+                "Look back at ",
+                "LinuxLibertineG",
+                [
+                  237.0,
+                  37.301
+                ]
+              ],
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  297.05,
+                  37.301
+                ]
+              ],
+              [
+                ".",
+                "LinuxLibertineG",
+                [
+                  340.65,
+                  37.301
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  297.05,
+                  38.801,
+                  340.65,
+                  38.801
+                ],
+                0.5
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/manuscript": {
+        "sha256": "4d316803f5c500dc00360be362c70bb30abf8fc2a9c41de7426344d879d68dcb",
+        "fonts": {},
+        "boxes": [],
+        "fields": [
+          {
+            "text": "First light",
+            "kind": "markdown",
+            "role": "heading:1",
+            "source": [
+              40,
+              53
+            ],
+            "m": [
+              42,
+              11
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          false,
+          false
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "1",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "First light",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  88.951
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LiberationSans",
+                [
+                  70.95,
+                  113.251
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "2",
+                "LiberationSans",
+                [
+                  295.15,
+                  796.551
+                ]
+              ],
+              [
+                "A signal",
+                "LiberationSans-Bold",
+                [
+                  70.95,
+                  85.351
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LiberationSans",
+                [
+                  70.95,
+                  108.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [
+              [
+                [
+                  136.35,
+                  109.201,
+                  180.95,
+                  109.201
+                ],
+                0.6000000238418579
+              ]
+            ],
+            "links": 1
+          }
+        ]
+      },
+      "column/facsimile": {
+        "sha256": "d34f20526a1749a45014803a761e011a880db6e14beb892ddc6afb4052115a02",
+        "fonts": {},
+        "boxes": [
+          {
+            "emu": [
+              228600,
+              711200,
+              2328800,
+              457200
+            ],
+            "text": "Navigation",
+            "style": [
+              "PostextHeading1"
+            ],
+            "font": [
+              "EB Garamond"
+            ],
+            "size": [
+              "24"
+            ],
+            "line": [
+              "300"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "text": "First light\nCape Verde",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              53
+            ],
+            "m": [
+              42,
+              11,
+              -1,
+              1,
+              42,
+              10
+            ]
+          },
+          {
+            "text": "Navigation",
+            "kind": "markdown",
+            "role": "heading1",
+            "source": [
+              42,
+              52
+            ],
+            "m": [
+              42,
+              10
+            ]
+          }
+        ],
+        "labels": [
+          true,
+          true,
+          true
+        ],
+        "pages": [
+          {
+            "lines": [
+              [
+                "First light",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  32.001
+                ]
+              ],
+              [
+                "Cape Verde",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  50.001
+                ]
+              ],
+              [
+                "Navigation",
+                "LinuxLibertineG",
+                [
+                  20.1,
+                  68.001
+                ]
+              ],
+              [
+                "Study the diagram.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  122.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          },
+          {
+            "lines": [
+              [
+                "A signal",
+                "FrankRuhlHofshi-Bold",
+                [
+                  20.1,
+                  34.401
+                ]
+              ],
+              [
+                "Look back at First light.",
+                "LinuxLibertineG",
+                [
+                  36.6,
+                  62.001
+                ]
+              ]
+            ],
+            "images": [],
+            "strokes": [],
+            "links": 0
+          }
+        ]
+      }
+    }
+  }
+}

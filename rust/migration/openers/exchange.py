@@ -150,10 +150,10 @@ def idml(z):
     return dict(stories=len(stories), design=labels, body=body, links=links)
 
 
-def inspect(root):
+def inspect(root, files=FILES):
     result = {}
     for span in ('page', 'column'):
-        for file in FILES:
+        for file in files:
             path = root / span / file
             with ZipFile(path) as z:
                 check(z.testzip() is None, path)
@@ -171,18 +171,49 @@ def changes(js, rust):
     return issues
 
 
+def sizing(old, current):
+    """Only enlarge the three designed text boxes and correct their pitch."""
+    check(current['input'] == old['input'], 'changed fixture')
+    for host in ('reference', 'native'):
+        check(current[host].keys() == old[host].keys(), host, 'changed case count')
+        for pair, before in old[host].items():
+            after = current[host][pair]
+            if not pair.endswith(('/facsimile.docx', '/embedded.docx')):
+                check(after == before, host, pair, 'unrelated output')
+                continue
+            left, right = before['data'], after['data']
+            for field in left:
+                if field != 'drawing':
+                    check(left[field] == right[field], host, pair, field)
+            check(len(left['drawing']) == len(right['drawing']) == 5, host, pair, 'layers')
+            for a, b in zip(left['drawing'], right['drawing']):
+                if a.get('text') not in LABELS:
+                    check(a == b, host, pair, 'artwork changed')
+                    continue
+                for field in a:
+                    if field not in ('emu', 'line'):
+                        check(a[field] == b[field], host, pair, field)
+                # Origin at 20 pt inside a 96 pt slot with a 2 pt start margin.
+                check(b['emu'][0] == a['emu'][0] == 18 * 12700 and
+                      a['emu'][2] < b['emu'][2] == 98 * 12700, host, pair, 'width', b)
+            check(right['drawing'] == current['reference'][pair]['data']['drawing'], pair, 'placements')
+
+
 def main():
     parser = ArgumentParser()
     for arg in ('hosts', 'direct', 'bare'):
         parser.add_argument(arg, type=Path)
     for arg in ('output', 'before', 'check'):
         parser.add_argument('--' + arg, type=Path)
+    parser.add_argument('--plates', action='store_true')
+    parser.add_argument('--sizing', type=Path)
     args = parser.parse_args()
+    files = FILES + ('embedded.docx',) if args.plates else FILES
     hosts = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
-    reference = inspect(hosts['wasm'])
-    check(inspect(hosts['native']) == reference, 'JS interchange artifacts changed across backends')
-    actual = inspect(hosts['direct'])
-    check(inspect(hosts['bare']) == actual, 'Rust interchange artifacts changed across targets')
+    reference = inspect(hosts['wasm'], files)
+    check(inspect(hosts['native'], files) == reference, 'JS interchange artifacts changed across backends')
+    actual = inspect(hosts['direct'], files)
+    check(inspect(hosts['bare'], files) == actual, 'Rust interchange artifacts changed across targets')
     differences = changes(reference, actual)
     record = dict(input=digest((HERE / 'publication.json').read_bytes()), reference=reference,
                   native=actual, differences=differences)
@@ -190,6 +221,8 @@ def main():
         old = json.loads(args.before.read_text())
         for field in ('input', 'reference'):
             check(record[field] == old[field], field)
+    if args.sizing:
+        sizing(json.loads(args.sizing.read_text()), record)
     if args.check:
         old = json.loads(args.check.read_text())
         for field in record:
@@ -199,8 +232,8 @@ def main():
         for name, folder in hosts.items():
             run = json.loads((folder / 'report.json').read_text())
             check(run['samples'] == 101 and run['warmups'] == 5, name, 'incomplete timing')
-            run['results'] = [r for r in run['results'] if r['file'] in FILES]
-            check(len(run['results']) == 8, name, 'missing file')
+            run['results'] = [r for r in run['results'] if r['file'] in files]
+            check(len(run['results']) == 2 * len(files), name, 'missing file')
             for result in run['results']:
                 key = result['span'] + '/' + result['file']
                 check(not result.get('warnings'), name, key, result.get('warnings'))
@@ -210,7 +243,7 @@ def main():
         with args.output.open('x') as out:
             json.dump(record, out, ensure_ascii=False, indent=2)
             out.write('\n')
-    print('Compared eight files on four paths.', differences)
+    print('Compared', len(reference), 'files on four paths.', differences)
 
 
 if __name__ == '__main__':

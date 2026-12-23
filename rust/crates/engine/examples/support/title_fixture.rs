@@ -14,7 +14,10 @@ pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
     for family in ["EB Garamond", "Open Sans", "serif", "monospace"] {
         for weight in [400, 600, 700] {
             for italic in [false, true] {
-                e.register_font(FontDescriptor::new(family).style(weight, italic), face.clone())?;
+                let mut descriptor = FontDescriptor::new(family).style(weight, italic);
+                // Only grant redistribution to the actual OFL face, never a metric alias.
+                descriptor.redistributable = family == "EB Garamond" && weight == 400 && !italic;
+                e.register_font(descriptor, face.clone())?;
             }
         }
     }
@@ -34,7 +37,7 @@ pub fn options(v: &Value, file: &str) -> ExportOptions {
     let mut o = ExportOptions {
         page: 0,
         dpi: 72.,
-        embed_fonts: file.ends_with(".pdf"),
+        embed_fonts: file.ends_with(".pdf") || file == "embedded.docx",
         metadata: Metadata {
             title: field("title"),
             identifier: field("identifier"),

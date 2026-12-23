@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export async function exchange({ load, fixture, doc, bytes, dir, span, results, smoke }) {
+export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke }) {
   const word = await load('postext/word');
   const idml = await load('postext-idml');
   const { title, author, date, markdown, resources } = fixture;
@@ -13,6 +13,8 @@ export async function exchange({ load, fixture, doc, bytes, dir, span, results, 
     title, author, date, resources, resourceBytes: bytes,
     exportId: 'title-interchange-' + span, chapters: [{ id: 'body.md', title: '', markdown }],
   };
+  const fonts = await word.planWordFonts([{ family: 'EB Garamond', weight: 400, style: 'normal', files: [face] }]);
+  assert.equal(fonts.warnings?.length ?? 0, 0);
   const jobs = [
     ['book.idml', onWarning => idml.idmlDocument({
       docs, title, resources, images: 'embed', resourceBytes: bytes, onWarning,
@@ -20,6 +22,7 @@ export async function exchange({ load, fixture, doc, bytes, dir, span, results, 
     ['book.docx', onWarning => word.semanticDocx({ ...common, config: doc.config, design: 'book', onWarning })],
     ['manuscript.docx', onWarning => word.semanticDocx({ ...common, config: doc.config, design: 'plain', onWarning })],
     ['facsimile.docx', onWarning => word.facsimileDocx({ ...common, docs, onWarning })],
+    ['embedded.docx', onWarning => word.facsimileDocx({ ...common, docs, fonts, onWarning })],
   ];
   for (const [file, run] of jobs) {
     const samples = [], warnings = [];

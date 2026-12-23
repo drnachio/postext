@@ -18,6 +18,31 @@ CHANGES = {
 }
 
 
+def replace_runs(xml, old, new):
+    # Embedded faces can split a word into several runs to adjust spacing.
+    # Require whole text nodes within one paragraph. Preserve run properties,
+    # export maps, bookmarks and any unaffected text exactly.
+    parts = list(re.finditer(r'<w:t\b[^>]*>([^<]*)</w:t>', xml))
+    for i, p in enumerate(parts):
+        if not p[1] or not old.startswith(p[1]):
+            continue
+        value = p[1]
+        end = p.end()
+        for j in range(i + 1, len(parts)):
+            q = parts[j]
+            if re.search(r'</w:p>|<w:(?:br|tab|drawing|bookmarkEnd)\b', xml[end:q.start()]):
+                break
+            value += q[1]
+            if value == old:
+                for t in reversed(parts[i + 1:j + 1]):
+                    xml = xml[:t.start(1)] + xml[t.end(1):]
+                return xml[:p.start(1)] + new + xml[p.end(1):]
+            if not old.startswith(value):
+                break
+            end = q.end()
+    return None
+
+
 def rewrite(archive, changes):
     if not changes:
         return archive.read_bytes()
@@ -31,7 +56,9 @@ def rewrite(archive, changes):
                     text, count = re.subn(r'(<w:t\b[^>]*>)' + re.escape(old) + r'(?=</w:t>)',
                                           lambda m: m[1]+new, text, count=1)
                     if count != 1:
-                        return None
+                        text = replace_runs(text, old, new)
+                        if text is None:
+                            return None
                 data = text.encode()
             out.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
     return buffer.getvalue()
@@ -47,7 +74,7 @@ def prepare(hosts, direct, folder, preview=False):
                     plate = Path(__file__).with_name('preview') if host == 'preview' else root / span
                     paths = [plate / 'facsimile.docx']
                 else:
-                    paths = sorted((root / span).glob('*.docx'))
+                    paths = sorted(p for p in (root / span).glob('*.docx') if p.name != 'embedded.docx')
                 for path in paths:
                     for key, changes in CHANGES.items():
                         archive = rewrite(path, changes)

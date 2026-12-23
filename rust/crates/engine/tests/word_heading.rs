@@ -1,0 +1,163 @@
+//! Verify actual DOCX parts and returned source, independently of the VDT.
+#![cfg(all(feature = "pdf", feature = "raster"))]
+#[path = "../examples/support/title_fixture.rs"]
+mod input;
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use postext_compress::{ZipEntryInput, inflate_raw, unzip, zip};
+use postext_engine::{
+    CancellationToken, Document, Format, Result,
+    publication::word::{ChangeStatus, WordDocument},
+};
+use serde_json::{Value, json};
+
+fn export(span: &str, v: &Value, mode: Format) -> Result<(Document, Vec<u8>)> {
+    let (engine, doc) = input::book(span, v)?;
+    let result =
+        engine.compose(&doc)?.export_with(mode, &input::options(v, "book.docx"), &CancellationToken::new(), |_| {})?;
+    assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+    Ok((doc, result.bytes))
+}
+
+fn read(bytes: &[u8]) -> (String, Value) {
+    let entries = unzip(bytes, 16 << 20).unwrap();
+    let part = |n: &str| std::str::from_utf8(&entries.iter().find(|e| e.name == n.as_bytes()).unwrap().data).unwrap();
+    let root = roxmltree::Document::parse(part("customXml/item1.xml")).unwrap();
+    let buf = STANDARD.decode(root.root_element().text().unwrap()).unwrap();
+    let data = inflate_raw(&buf, 1 << 20).unwrap();
+    (part("word/document.xml").to_owned(), serde_json::from_slice(&data).unwrap())
+}
+
+fn modify(bytes: &[u8], changes: &[(&str, &str)]) -> WordDocument {
+    let mut entries = unzip(bytes, 16 << 20).unwrap();
+    let story = &mut entries.iter_mut().find(|e| e.name == b"word/document.xml").unwrap().data;
+    let mut text = std::str::from_utf8(story).unwrap().to_string();
+    for &(before, after) in changes {
+        let next = text.replacen(&format!(">{before}</w:t>"), &format!(">{after}</w:t>"), 1);
+        assert_ne!(text, next, "{before}");
+        text = next;
+    }
+    *story = text.into_bytes();
+    WordDocument::open(zip(&entries
+        .iter()
+        .map(|e| ZipEntryInput { name: &e.name, data: &e.data, level: 0, dos_time: 0, dos_date: 0 })
+        .collect::<Vec<_>>()))
+    .unwrap()
+}
+
+#[test]
+fn the_facsimile_has_distinct_editable_fields_and_a_read_only_mark() -> Result<()> {
+    for span in ["page", "column"] {
+        let v = input::fixture();
+        let (doc, bytes) = export(span, &v, Format::DocxFacsimile)?;
+        let (xml, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        assert_eq!(parts[0]["text"], "First light");
+        assert_eq!(parts[0]["m"], json!([42, 11]));
+        assert_eq!(parts[1]["text"], "Cape Verde");
+        assert_eq!(parts[1]["m"], json!([68, 10]));
+        assert_ne!(parts[0]["block"], parts[1]["block"]);
+        assert!(!parts.iter().any(|f| f["text"] == "Navigation"));
+        assert!(xml.contains("Brass lantern") && xml.contains("112233"));
+        assert_eq!(xml.matches("<wp:anchor ").count(), 8);
+        let initial = WordDocument::open(&bytes[..])?.apply(&doc)?;
+        assert!(!initial.changed() && initial.changes.is_empty() && initial.diagnostics.is_empty());
+        let revised = modify(
+            &bytes,
+            &[
+                ("First light", "By day"),
+                ("Cape Verde", "🌊 Cape Verde"),
+                ("Navigation", "New text"),
+                ("Study the diagram.", "Study the map."),
+            ],
+        );
+        let result = revised.apply(&doc)?;
+        assert!(result.changes.iter().all(|edit| edit.status == ChangeStatus::Applied));
+        let expected = v["markdown"]
+            .as_str()
+            .unwrap()
+            .replacen("First light", "By day", 1)
+            .replace("Cape Verde", "🌊 Cape Verde")
+            .replace("Study the diagram.", "Study the map.");
+        assert_eq!(result.document.chapter(0).unwrap().source.text(), expected);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_mirrored_field_cannot_claim_the_same_units_twice() -> Result<()> {
+    let mut v = input::fixture();
+    let elements = v["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"].as_array_mut().unwrap();
+    elements[2]["content"] = json!("{attr.lead}");
+    let (doc, bytes) = export("page", &v, Format::DocxFacsimile)?;
+    let (xml, map) = read(&bytes);
+    assert_eq!(xml.matches("Cape Verde").count(), 2);
+    assert_eq!(map["fragments"].as_array().unwrap().iter().filter(|f| f["text"] == "Cape Verde").count(), 1);
+    let revised = modify(&bytes, &[("Cape Verde", "Cabo Verde")]).apply(&doc)?;
+    assert_eq!(
+        revised.document.chapter(0).unwrap().source.text(),
+        v["markdown"].as_str().unwrap().replace("Cape Verde", "Cabo Verde")
+    );
+    Ok(())
+}
+#[test]
+fn facsimile_projections_follow_clusters_and_preexisting_breaks() -> Result<()> {
+    for name in [
+        "Café offing",
+        "🌊 Ligature",
+        "Cafe\u{301} Island",
+        "Cape\\nVerde",
+        "Cape\\n\\nVerde",
+        "A very long and very bright harbour entrance",
+    ] {
+        let mut v = input::fixture();
+        let source =
+            v["markdown"].as_str().unwrap().replace("Cape Verde", name).replace("First light {", "First *light* {");
+        v["markdown"] = json!(source);
+        let (doc, bytes) = export("column", &v, Format::DocxFacsimile)?;
+        let (_, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        let lead = &parts[1];
+        assert_eq!(lead["role"], "attr:heading:lead", "{name:?}: {lead:?}");
+        let at = source[..source.find(name).unwrap()].encode_utf16().count();
+        let units: Vec<_> = source.encode_utf16().collect();
+        let written: Vec<_> = lead["text"].as_str().unwrap().encode_utf16().collect();
+        let mut pos = 0;
+        let (pairs, rest) = lead["m"].as_array().unwrap().as_chunks::<2>();
+        assert!(rest.is_empty());
+        for pair in pairs {
+            let from = pair[0].as_i64().unwrap();
+            let n = pair[1].as_u64().unwrap() as usize;
+            if let Ok(start) = usize::try_from(from) {
+                assert!(start >= at && start + n <= at + name.encode_utf16().count());
+                assert_eq!(&written[pos..pos + n], &units[start..start + n]);
+            } else {
+                assert!(written[pos..pos + n].iter().all(|u| matches!(*u, 10 | 45 | 0x2010)), "{name:?}: {lead:?}");
+            }
+            pos += n;
+        }
+        assert_eq!(pos, written.len());
+        let review = WordDocument::open(bytes)?.apply(&doc)?;
+        assert!(!review.changed() && review.diagnostics.is_empty(), "{name:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn clipped_or_mixed_attribute_text_does_not_claim_a_title() -> Result<()> {
+    for content in ["On {attr.lead}", "{attr.lead} · {attr.slug}", "{attr.lead}"] {
+        let mut v = input::fixture();
+        let label = &mut v["config"]["headings"]["levels"][0]["advancedDesign"]["slot"]["elements"][1];
+        label["content"] = content.into();
+        if content == "{attr.lead}" {
+            label["overflow"] = "ellipsis".into();
+            label["placement"]["size"]["width"]["value"] = 24.into();
+        }
+        let (_, bytes) = export("page", &v, Format::DocxFacsimile)?;
+        let (_, map) = read(&bytes);
+        let parts = map["fragments"].as_array().unwrap();
+        assert_eq!(parts[0]["text"], "First light");
+        assert_eq!(parts[1]["text"], "Study the diagram.", "{content} {:?}", parts[1]);
+    }
+    Ok(())
+}

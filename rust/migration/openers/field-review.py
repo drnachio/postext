@@ -29,15 +29,22 @@ def require(ok, *message):
         raise ValueError(message)
 
 
-def prepare(hosts, direct, folder, both):
+def sources(args):
+    flow = ('manuscript', 'book')
+    fixed = ('facsimile', 'embedded') if args.plates else ('facsimile',)
+    yield 'original', flow + fixed
+    if args.both or args.plates:
+        yield 'direct', flow + fixed if args.both else fixed
+
+
+def prepare(hosts, direct, folder, args):
     fixture = json.loads(Path(__file__).with_name('publication.json').read_text())
     folder.mkdir()
     with (folder / 'requests').open('x') as out:
-        for host, root in [('original', hosts / 'wasm'), ('direct', direct)]:
-            if host == 'direct' and not both:
-                continue
+        for host, names in sources(args):
+            root = hosts / 'wasm' if host == 'original' else direct
             for span in ('page', 'column'):
-                for name in ('manuscript', 'book', 'facsimile'):
+                for name in names:
                     for case, (new, _) in CASES.items():
                         key = '-'.join((host, span, name, case))
                         changes = [('Cape Verde', new)]
@@ -74,8 +81,8 @@ def check(args):
         lines = (folder / (host + '.jsonl')).read_text().splitlines()
         samples[host] = {r['id']: r for r in map(json.loads, lines)}
         require(len(lines) == len(samples[host]), host)
-    expected = {f'{edition}-{span}-{name}-{case}' for edition in (('original', 'direct') if args.both else ('original',))
-                for span in ('page', 'column') for name in ('manuscript', 'book', 'facsimile') for case in CASES}
+    expected = {f'{edition}-{span}-{name}-{case}' for edition, names in sources(args)
+                for span in ('page', 'column') for name in names for case in CASES}
     require(all(set(s) == expected for s in samples.values()), 'inputs')
     controls, results, times = {}, {}, {k:{} for k in hosts}
     faults = {'js':[], 'rust':[]}
@@ -132,11 +139,12 @@ if __name__ == '__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('--prepare', type=Path, nargs=2)
     parser.add_argument('--both', action='store_true')
+    parser.add_argument('--plates', action='store_true', help='include both writers and font embedding in fixed mode')
     for flag in ('output', 'before', 'check'):
         parser.add_argument('--' + flag, type=Path)
     parser.add_argument('--require', action='store_true')
     args = parser.parse_args()
     if args.prepare:
-        prepare(*args.prepare, args.folder, args.both)
+        prepare(*args.prepare, args.folder, args)
     else:
         check(args)

@@ -12125,3 +12125,83 @@ UTF-16 length, still permits the lead correction. The two suites
 also check deleting only the title, preserving its identifier and lead.
 The older #2629 rejection policy and the uncorrected #2628 writer
 failures still replay against their own separate controls.
+
+## Separate the facsimile fields and verify the printed result (#2628, #2631)
+
+At this checkpoint the direct facsimile keeps separate text shapes for
+the title, authored lead and generated mark. Only the first two have a
+writable bookmark. A typed attribute role and separate block keys
+protect their boundary on return. A duplicate projection, a clipped
+label, a composite template or a generated mark receives no writable
+range. [Integration cases](../crates/engine/tests/word_heading.rs)
+verify cluster offsets, ligatures, combining signs, markup, repeated
+hard breaks, UTF-16 pairs, pictures and actual source edits.
+
+The [separated projections](results/heading-exchange-separated.json)
+retain the exact 1.149.1 files. All [62 available reviews](results/heading-review-exchange-separated.json)
+now produce the intended Markdown. The six remaining reporting
+differences concern the original generated mark. Ten flow controls
+are still unavailable. The [extended run](results/heading-exchange-plates.json)
+adds one embedded facsimile in each span. Only the actual EB Garamond
+regular face is marked redistributable. Alias registrations serve
+composition only. Run the editable publication steps with a fresh
+directory and the original JS writers at `dd9523f50`. The Rust probe
+now produces 14 files per span. The original host takes `--exchange`
+and produces five per span. Keep the reading formats from the separate
+host run in `$reading`. From `rust/`, using the paths above
+
+```sh
+p=migration/results/heading
+python3 -B migration/openers/publication.py "$reading" "$d/direct" --bare "$d/bare" \
+  --require --before "$p-publication-before.json" --reading "$p-publication-direct.json"
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --before "$p-exchange-before.json" --check "$p-exchange-separated.json"
+python3 -B migration/openers/exchange.py "$d" "$d/direct" "$d/bare" --plates --check "$p-exchange-plates.json"
+python3 -B migration/openers/field-review.py "$d/plates" --plates --prepare "$d" "$d/direct"
+# Run the four review commands from #2628 for "$d/plates" in place of "$d/edits".
+python3 -B migration/openers/field-review.py "$d/plates" --plates --before "$p-field-review-before.json" --require --check "$p-field-review-plates.json"
+```
+
+The [156 returns per host](results/heading-field-review-plates.json)
+include both versions of the two facsimiles and the original flow
+controls. All four readers agree on chapters, flags and reports.
+When the runs are split for font spacing, the probe replaces only
+whole text nodes within one paragraph. It preserves the other runs,
+bookmarks and original map. The original 78 control digests still match.
+
+For the independent print test, use `$joined` for the retained output
+of the native writer before separation. It has no embedded control.
+Use a full path to `soffice`, three fresh output directories and a new
+profile for each conversion. For example, with absolute paths and
+one source per directory pair
+
+```sh
+render_titles() {
+  mkdir "$2" || return 1
+  for span in page column
+  do
+    mkdir "$2/$span" || return 1
+    profile=$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).as_uri())' "$2/profile-$span")
+    "$soffice" "-env:UserInstallation=$profile" --headless --norestore --convert-to pdf \
+      --outdir "$2/$span" "$1/$span/"*.docx || return 1
+  done
+}
+render_titles "$d/wasm" "$d/ref-pdf"
+render_titles "$d/direct" "$d/native-pdf"
+render_titles "$joined" "$d/old-pdf"
+python3 -B migration/openers/office.py --version "$("$soffice" --version)" \
+  --writer reference "$d/wasm" "$d/ref-pdf" --writer separated "$d/direct" "$d/native-pdf" \
+  --writer joined "$joined" "$d/old-pdf" --check "$p-office-before.json"
+```
+
+The [22 retained renderings](results/heading-office-before.json) use
+LibreOffice 26.8.2.2 on macOS and PyMuPDF 1.27.2.3. All packages pass
+CRC, content type, relationship, bookmark and review checks. These
+are application checks, without a full OOXML schema validator. The
+joined preview loses the image and rule. The original and separated
+narrow boxes lose *light* and *Verde* and break the final letter of
+*Navigation* onto a second line with Linux Libertine G. Both embedded
+files keep all three labels in place. The missing generated label in
+a plain manuscript is intentional. The office check records each
+writer independently and requires an unchanged body, second page and
+artwork when checking a width correction. Microsoft Word and Google
+Docs were not exercised.
