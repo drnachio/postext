@@ -19026,6 +19026,10 @@ Medians of per-input p50 / p95 / p99 in ms on the same M4.
 
 ### Word section costs before #2649
 
+The return tables in this section and the next two use the
+[corrected timing groups](#section-review-timing-groups-2649).
+All earlier receipts are preserved.
+
 Use the parent of the section implementation and the
 [Word measurement environment](#word-figure-fields-before-2643).
 Run the [33 inputs](openers/word-sections.json) in a new absolute
@@ -19066,13 +19070,13 @@ sections are incomplete at this baseline.
 
 | Return | Book | Manuscript | Facsimile |
 | --- | --- | --- | --- |
-| 1.x WASM | .316021 / .384937 / .462208 | .248605 / .289895 / .348645 | .359458 / .451354 / .512104 |
-| 1.x Node | .299709 / .345917 / .413063 | .232125 / .264916 / .331021 | .339937 / .403605 / .484604 |
-| Cargo | .122812 / .128875 / .139083 | .096895 / .101500 / .107604 | .136188 / .142646 / .153875 |
-| Bare WASM | .206958 / .229146 / .258229 | .161583 / .175228 / .197583 | .220958 / .243499 / .269083 |
+| 1.x WASM | .314521 / .383521 / .453833 | .248605 / .289895 / .348645 | .359458 / .451354 / .512104 |
+| 1.x Node | .299562 / .344667 / .413063 | .232125 / .264916 / .331021 | .339937 / .403605 / .484604 |
+| Cargo | .120479 / .127896 / .136958 | .096895 / .101500 / .107604 | .136188 / .142646 / .153875 |
+| Bare WASM | .205292 / .228708 / .254209 | .161583 / .175228 / .197583 | .220958 / .243499 / .269083 |
 
 At the median, native book export requests 1,555,376 bytes in
-5,056 allocations. Its return requests 314,334.5 bytes in 650
+5,056 allocations. Its return requests 314,334.5 bytes in 649
 allocations. The binaries for export / return weigh 15,305,360 /
 2,067,104 bytes for Cargo and 17,151,574 / 2,057,628 for bare WASM.
 
@@ -19106,10 +19110,10 @@ python3 -B migration/openers/word_sections.py "$D" "$D/direct" "$D/bare" \
 
 | Return | Book | Manuscript | Facsimile |
 | --- | --- | --- | --- |
-| 1.x WASM | .317001 / .369042 / .441208 | .248709 / .288396 / .353875 | .356917 / .430917 / .523250 |
-| 1.x Node | .304292 / .349354 / .405834 | .235417 / .263021 / .319687 | .346333 / .388541 / .469125 |
-| Cargo | .121833 / .126667 / .137750 | .096542 / .100833 / .107666 | .136375 / .141063 / .149041 |
-| Bare WASM | .207563 / .221437 / .249542 | .161541 / .174750 / .191125 | .225458 / .239416 / .280187 |
+| 1.x WASM | .317001 / .365021 / .438791 | .248709 / .288396 / .353875 | .356917 / .430917 / .523250 |
+| 1.x Node | .303750 / .347980 / .401563 | .235417 / .263021 / .319687 | .346333 / .388541 / .469125 |
+| Cargo | .119917 / .126124 / .137000 | .096542 / .100833 / .107666 | .136375 / .141063 / .149041 |
+| Bare WASM | .206708 / .220417 / .248437 | .161541 / .174750 / .191125 | .225458 / .239416 / .280187 |
 
 The call shape materially affects the 1.x timings. Median
 per-input p95 for Node book export is .418084 ms with source
@@ -19146,7 +19150,7 @@ with 32 GiB. Five warm-ups and 101 timed samples. The native
 book takes longer to write than 1.x on Node on these inputs.
 Reading a book return takes less time. The native book requests
 1,524,677 bytes in 4,954 allocations at the median. Its return
-requests 308,681.5 bytes in 637 allocations. The export / review
+requests 308,681.5 bytes in 634.5 allocations. The export / review
 binaries are 15,305,568 / 2,067,104 bytes native and 17,157,205 /
 2,057,628 bytes on bare WASM.
 
@@ -19159,10 +19163,10 @@ binaries are 15,305,568 / 2,067,104 bytes native and 17,157,205 /
 
 | Return | Book | Manuscript | Facsimile |
 | --- | --- | --- | --- |
-| 1.x WASM | .313792 / .375188 / .445667 | .247667 / .284562 / .343687 | .358521 / .422396 / .497167 |
-| 1.x Node | .297125 / .355959 / .443667 | .232167 / .275479 / .334729 | .340333 / .408687 / .486083 |
-| Cargo | .123125 / .141458 / .165792 | .096979 / .105667 / .121813 | .136750 / .156042 / .181230 |
-| Bare WASM | .210209 / .239146 / .265750 | .162958 / .182354 / .209709 | .225646 / .267270 / .305938 |
+| 1.x WASM | .310958 / .366958 / .438250 | .247667 / .284562 / .343687 | .358521 / .422396 / .497167 |
+| 1.x Node | .294667 / .353333 / .439251 | .232167 / .275479 / .334729 | .340333 / .408687 / .486083 |
+| Cargo | .122646 / .141458 / .164792 | .096979 / .105667 / .121813 | .136750 / .156042 / .181230 |
+| Bare WASM | .210209 / .238625 / .265750 | .162958 / .182354 / .209709 | .225646 / .267270 / .305938 |
 
 | Process peak RSS in bytes | Export | Return |
 | --- | ---: | ---: |
@@ -20470,3 +20474,23 @@ different geometry. Native / bare peak RSS in bytes was
 184,172,544 / 463,339,520 for nested and 183,681,024 /
 460,865,536 for limits. The binaries measured 10,898,528 /
 11,745,312 bytes.
+
+### Section review timing groups (#2649)
+
+One fixture is called `book`. The earlier timing selector also
+counted its four manuscript and four facsimile returns in the
+book column. The three return tables now use exactly 130 of
+the original 390 observations per format. The [first run](results/word/section-returns-before-timing.json),
+[source settings](results/word/section-returns-source-timing.json)
+and [section-aware run](results/word/section-returns-bands-timing.json)
+use the very same samples as the preserved receipts. Repeat
+each `box_checks.py` check with the old `--check` and a fresh
+`--output` path on the timed data. The checker now reads the
+rightmost document variant in the trial name and also accepts
+a save-only corpus with a single variant.
+
+In the last run book review p95 in ms changes from 0.375188
+to 0.366958 on 1.x WASM, 0.355959 to 0.353333 on Node and
+0.239146 to 0.238625 on bare WASM. Native p95 remains 0.141458.
+The input digests, four readers' outcomes, both other timing
+columns and all export measurements are unchanged.

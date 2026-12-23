@@ -103,12 +103,21 @@ def inspect(cases, results, legacy):
 
 def timing(rows):
     results = {}
-    for word in ('book', 'manuscript', 'facsimile'):
-        batch = [row for row in rows if '-' + word + '-' in row['id']]
+    # The fixture itself can be called "book". Read the rightmost
+    # format component, after the fixture and before the optional edit.
+    batches = {file: [] for file in ('book', 'manuscript', 'facsimile')}
+    for row in rows:
+        kind = next((piece for piece in reversed(row['id'].split('-')) if piece in batches), None)
+        check(kind is not None, 'missing document variant', row['id'])
+        batches[kind].append(row)
+    for word, batch in batches.items():
+        if not batch:
+            continue
         times = [round(median(r['ms'][i] for r in batch), 6) for i in range(3)]
         extra = {key: median(r[key] for r in batch)
                  for key in ('allocations', 'requestedBytes') if key in batch[0]}
         results[word] = dict(inputs=len(batch), ms=times, **extra)
+    check(sum(v['inputs'] for v in results.values()) == len(rows), 'unclassified or ambiguous review timing')
     return results
 
 
