@@ -17939,3 +17939,29 @@ The direct allocation medians were 572 requests and 98,626.5 bytes
 for placement, 56 requests and 7,654 bytes for the edit. The valid
 and draft configurations have separate results. A fast edit with
 an incorrect following row is a failed case.
+
+### Heading sequences and inset continuations (#2493, #2626, #2637)
+
+Run the [ordinary page driver](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in runs panels`. The [checks](CONFORMANCE.md#children-and-heading-sequences-after-an-opener-2493-2626-2637)
+identify the earlier engine and projection. M4, five warmups,
+101 samples per input. Values are the medians across 192 documents
+of each p50 / p95 / p99 in ms. Both 1.x hosts rebuild the edited
+chapter. Direct runs apply one retained insertion. Some samples
+overlapped debug builds and verification. Use fresh runs of both
+versions on an idle machine to attribute small changes.
+
+| Group and operation | Packaged WASM | Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| [Runs](results/heading-runs-before.json), initial | .38690 / 1.36202 / 3.03919 | .25321 / .90906 / 1.34394 | .11556 / .32115 / .40879 | .14744 / .65246 / .89827 |
+| Runs, changed | .40702 / 1.41458 / 3.42673 | .27602 / 1.00794 / 1.41135 | .06350 / .17940 / .24644 | .08533 / .33713 / .55198 |
+| [Panels](results/heading-panels-before.json), initial | .44694 / 1.47577 / 3.21919 | .79183 / 1.80735 / 4.14273 | .14125 / .22060 / .29423 | .17342 / .26558 / .32000 |
+| Panels, changed | .47908 / 1.52385 / 2.35644 | .71300 / 1.87273 / 4.00946 | .07840 / .12369 / .17654 | .10396 / .15458 / .20442 |
+
+The native allocator recorded median requests and requested bytes
+of 1,208 / 217,435.5 then 722 / 131,333 for runs and 1,905.5 /
+340,295.5 then 1,145.5 / 177,035 for panels. Peak RSS in the
+column order above was 685,867,008 / 813,907,968 / 182,566,912 /
+472,891,392 bytes and 768,688,128 / 687,046,656 / 183,025,664 /
+486,440,960 bytes. The earlier native and bare test executables
+were 10,632,624 and 11,415,996 bytes.

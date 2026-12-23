@@ -12868,3 +12868,33 @@ band. The available trials then test 25, 26 and 27 lines, an
 insufficient height. Another trial would wrongly accept a 28-line
 frame. The existing [timing control](BENCHMARKS.md#the-paragraph-or-box-kept-below-a-later-title-2626)
 does not enable the observation hook.
+
+### Children and heading sequences after an opener (#2493, #2626, #2637)
+
+Two independent matrices extend the [keeper controls](#title-keeps-inset-children-and-pending-figures-2626).
+Run [the same driver](BENCHMARKS.md#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in runs panels`. The 1.x hosts compose every
+original and edit independently. The Rust probe checks each edit
+against a fresh composition. Preserve the two baseline files. Use
+`--check` with the respective result for an unmodified build of
+the earlier engine at 240e7b399. After a change, pass the same
+path to `--before` to check that the source and 1.x projections
+have stayed fixed. Use `--require` to require all four paths to agree.
+
+Each group has 192 documents, tested before and after extending the
+main title. The grid pitch is 12 pt. Vary one to three columns, a
+title starting a page or closing a preceding band, and balancing
+on or off. All fonts are provided. The two original hosts agree
+in every state, as do the direct and bare Rust builds.
+
+* [Runs](results/heading-runs-before.json) has two or four subsequent
+  headings of either one or two levels. Four title depths include
+  off-grid endings. The earlier engine matches 60 of 384 states.
+  All 3,456 body lines retain their text and source. Only 64 states
+  agree on their placement.
+* [Panels](results/heading-panels-before.json) changes the shortest
+  permitted part of a child, includes a 33-line paragraph, two
+  sets of mixed paragraph lengths and a repeated title. The earlier
+  engine preserves all 9,312 body lines and sources. None of the
+  384 states agrees in full. Page counts alone would pass in
+  380 states despite the differences in child coordinates.

@@ -76,6 +76,9 @@ def run(args):
         check(len(cases) == 192 and all(k.startswith("middle/") for k in cases), "page-wide headings later on a sheet")
     elif args.space:
         check(len(cases) == 128 and all(k.startswith("space/") for k in cases), "explicit spaces")
+    elif args.runs or args.panels:
+        group = "runs" if args.runs else "panels"
+        check(len(cases) == 192 and all(k.startswith(group + "/") for k in cases), group)
     elif args.keepers:
         check(len(cases) == 144 and all(k.startswith("keepers/") for k in cases), "heading keeps and earlier floats")
     elif args.titles:
@@ -145,6 +148,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "space", "titles", "labels", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "space", "titles", "labels", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())

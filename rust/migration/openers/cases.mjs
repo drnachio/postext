@@ -130,6 +130,39 @@ export function* designs(sample,group="design"){
     }
     return;
   }
+  if(group==='runs'||group==='panels'){
+    // Keep literal line lengths stable when an edit grows the first
+    // heading. Three different limits may then control a single cut.
+    const line='A short line';
+    const rows=n=>Array(n).fill(line).join('\\\n');
+    for(const columns of [1,2,3])for(const balance of [false,true]){
+      const layout=columns===1?{layoutType:'single'}:columns===2?{layoutType:'double'}:{layoutType:'multiple',columnCount:columns};
+      for(const mid of [false,true]){
+        const before=mid?Array(2*columns).fill(rows(3)).join('\n\n'):'';
+        const tag=[columns,balance?'balanced':'open',mid?'mid':'top'].join('/')+'/';
+        const common={span:'page',balance,before,layout,pageWidth:40+columns*180,
+          overrides:{spanBreak:false,marginBottom:pt(0),snapToGrid:true}};
+        if(group==='runs'){
+          for(const minimum of [82,173,244,292])for(const n of [2,4])for(const mixed of [false,true]){
+            const heads=Array.from({length:n},(_,i)=>
+              (mixed&&i%2?'### ':'## ')+(i%2?'East':'The ship sailed early on Tuesday'));
+            const after=[...heads,rows(3)].join('\n\n');
+            yield make(tag+[minimum,n,mixed?'mixed':'same'].join('/'),[title],{...common,minimum,after});
+          }
+        }else{
+          for(const minimum of [144,244])for(const child of [1,2])for(const kind of ['regular','short','long','repeat']){
+            const pieces=kind==='short'?[2,3,2,3,2]:kind==='long'?[33]:[3,6,5];
+            const style={id:'board',keepTogether:false,splitMinLines:2,
+              ...(kind==='repeat'?{repeatTitle:true,continuedSuffix:'again'}:{})};
+            const after=':::callout{type="board" title="Sailings"}\n'+pieces.map(rows).join('\n\n')+'\n:::';
+            yield make(tag+[minimum,child,kind].join('/'),[title],{...common,minimum,after,
+              layout:{...layout,boxChildSplitMinLines:child},config:{calloutStyles:[style]}});
+          }
+        }
+      }
+    }
+    return;
+  }
   if(group==='keepers'){
     // Keep a following heading, explicit gap or inset with an opener
     // near the foot. The active sheet and the previous cut can differ.

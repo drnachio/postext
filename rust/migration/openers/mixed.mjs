@@ -36,7 +36,7 @@ export function sample(row,at,insert){
   // The original column includes paragraphs inside an inset. Request
   // the full child projection from the outset for these controls.
   return {key,config,resources,markdown,at,inspectMixed:{start,insert},
-    ...(key.startsWith('keepers/')||key.startsWith('space/')?{includeChildren:true}:{})};
+    ...(key.startsWith('keepers/')||key.startsWith('panels/')||key.startsWith('space/')?{includeChildren:true}:{})};
 }
 function* mixed(){
   const raw=readFileSync(join(process.argv[3],'inputs.ndjson'));
@@ -71,6 +71,8 @@ const input=process.argv.includes('--projects')?await (await import('./projects.
   process.argv.includes('--short')?(await import('./cases.mjs')).designs(sample,'short'):
   process.argv.includes('--middle')?(await import('./cases.mjs')).designs(sample,'middle'):
   process.argv.includes('--space')?(await import('./space.mjs')).spaces(sample,process.argv.includes('--invalid')):
+  process.argv.includes('--runs')?(await import('./cases.mjs')).designs(sample,'runs'):
+  process.argv.includes('--panels')?(await import('./cases.mjs')).designs(sample,'panels'):
   process.argv.includes('--keepers')?(await import('./cases.mjs')).designs(sample,'keepers'):
   process.argv.includes('--titles')?(await import('./cases.mjs')).designs(sample,'titles'):
   process.argv.includes('--labels')?(await import('./cases.mjs')).designs(sample,'labels'):
