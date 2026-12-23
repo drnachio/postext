@@ -85,7 +85,12 @@ pub(super) fn set(
     };
     // A contextual word takes the formatted breaker even without
     // explicit markup. Its terminal space belongs to the source gap.
-    let contextual = !p.rtl && options.face_reads_script_mask != 0 && super::script::needs_context(&input.units);
+    let mut groups = input.groups.clone();
+    for (i, group) in groups.iter_mut().enumerate() {
+        group.reads_script = super::script::group_mask(worker, ctx, i + 1);
+    }
+    let reads = options.face_reads_script_mask != 0 || groups.iter().any(|g| g.reads_script != 0);
+    let contextual = !p.rtl && reads && super::script::needs_context(&input.units);
     if p.text.host_shaping
         && !contextual
         && super::plain_greedy(ctx.text, p)
@@ -127,7 +132,7 @@ pub(super) fn set(
             return Ok(None);
         }
     }
-    let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain };
+    let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain, groups: &groups };
     let mut fallback = false;
     let classes = input.break_classes();
     let measured = match rich.measure_classified(
@@ -343,7 +348,7 @@ fn exceptional_words(
             let with_cells = cells.split(worker, ink, ctx, &piece, &mut pieces)?;
             let quoted = if with_cells { None } else { super::cjk::quoted_width(worker, ink, ctx, &piece)? };
             if !with_cells && quoted.is_none() {
-                let tracking = opts.tracking_per_char > 0. || opts.letter_spacing_px != 0.;
+                let tracking = opts.tracking_per_char > 0. || ctx.spacing(slot).0 != 0.;
                 if raw.iter().all(|u| *u < 128)
                     || (!tracking || simple_grapheme_count(raw).is_some())
                         && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()

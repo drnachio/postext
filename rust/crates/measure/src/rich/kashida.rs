@@ -217,7 +217,7 @@ pub fn mark_kashida_capacity(
     max_length_px: f64,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut unit_cap = [-1.0_f64; super::tokenize::NATIVE_FONT_SLOTS];
+    let mut unit_cap = super::tokenize::PerSlot::new(-1.0_f64, fonts.len());
 
     for t in tokens.iter_mut() {
         if t.is_space {
@@ -232,10 +232,8 @@ pub fn mark_kashida_capacity(
             continue;
         }
         let fi = usize::from(t.font_slot);
-        if fi >= unit_cap.len() {
-            return false;
-        }
-        if unit_cap[fi] < 0.0 {
+        let Some(unit_cap) = unit_cap.at(fi) else { return false };
+        if *unit_cap < 0.0 {
             let Some(font) = fonts.get(fi) else {
                 return false;
             };
@@ -244,10 +242,10 @@ pub fn mark_kashida_capacity(
             };
             let tatweel_px = m.advance;
             let units = if tatweel_px > 0.0 { (max_length_px / tatweel_px + EPS).floor() } else { 0.0 };
-            unit_cap[fi] = if units > 0.0 { units * tatweel_px } else { 0.0 };
+            *unit_cap = if units > 0.0 { units * tatweel_px } else { 0.0 };
         }
-        if unit_cap[fi] > 0.0 {
-            t.kashida = (pts_len as f64) * unit_cap[fi];
+        if *unit_cap > 0.0 {
+            t.kashida = (pts_len as f64) * *unit_cap;
         }
     }
     true
@@ -307,8 +305,7 @@ pub fn justify_lines_with_kashida(
     scratch: &mut KashidaLineScratch,
 ) -> bool {
     let tatweel = [TATWEEL_U16];
-    let mut cached_unit = [-1.0_f64; super::tokenize::NATIVE_FONT_SLOTS];
-    let mut cached_max = [0_u32; super::tokenize::NATIVE_FONT_SLOTS];
+    let mut cached = super::tokenize::PerSlot::new((-1.0_f64, 0_u32), fonts.len());
 
     for (li, line) in lines.iter_mut().enumerate() {
         if line.is_last_line || line.seg_count == 0 {
@@ -350,21 +347,18 @@ pub fn justify_lines_with_kashida(
             let fi = usize::from(seg.font_slot);
             let use_rtl =
                 script_context_enabled && (has_measure_lang || ((face_reads_script_mask >> (fi & 7)) & 1) != 0);
-            if fi >= cached_unit.len() {
-                return false;
-            }
-            if cached_unit[fi] < 0.0 {
+            let Some(cached) = cached.at(fi) else { return false };
+            if cached.0 < 0.0 {
                 let Some(font) = fonts.get(fi) else {
                     return false;
                 };
                 let Some(m) = word_cache.measure(reg, font, &tatweel, use_rtl, false) else {
                     return false;
                 };
-                cached_unit[fi] = m.advance;
-                cached_max[fi] = if m.advance > 0.0 { (max_length_px / m.advance + EPS).floor() as u32 } else { 0 };
+                let max = if m.advance > 0.0 { (max_length_px / m.advance + EPS).floor() as u32 } else { 0 };
+                *cached = (m.advance, max);
             }
-            let unit = cached_unit[fi];
-            let max = cached_max[fi];
+            let (unit, max) = *cached;
             if max == 0 || unit > slack + EPS {
                 continue;
             }

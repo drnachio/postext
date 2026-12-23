@@ -751,7 +751,13 @@ impl Reader<'_, '_> {
                         return Some(n);
                     }
                     "ref" | "anchor" | "index" | "swatch" | "icon" => return None,
-                    _ => inner.role = Inline::Mark(name.into()),
+                    _ => {
+                        if name == "span" {
+                            let id = inner.attrs.get("style").map_or("", |s| s.trim());
+                            inner.marks.character = Some(id.into());
+                        }
+                        inner.role = Inline::Mark(name.into())
+                    }
                 }
                 let mark = if matches!(name, "rtl" | "ltr")
                     && let Some(spans) = self.isolates.as_deref_mut()

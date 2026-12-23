@@ -3,6 +3,8 @@ mod callouts;
 #[cfg(feature = "publication")]
 pub(crate) use callouts::CalloutLabel;
 mod caption;
+mod character;
+pub use character::CharacterStyle;
 mod grid;
 mod inline_code;
 mod kashida;
@@ -418,6 +420,7 @@ impl Styles {
         }
         main.palette = Arc::new(palette);
         main.inline_code = InlineCodeStyle::read(&full["codeStyle"], page.dpi)?;
+        main.characters = CharacterStyle::read(&config["characterStyles"], page.dpi);
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()
         } else {

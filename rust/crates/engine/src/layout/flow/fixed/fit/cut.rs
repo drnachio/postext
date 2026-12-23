@@ -1,7 +1,7 @@
 //! Apply frame cuts after reserving the continuation furniture. Look
 //! only as far as the minimum on each side, even for book-length stories.
 use super::{Content, Contents, Cursor, Item, count};
-use crate::vdt::Role;
+use crate::layout::cuts::Rules;
 use serde_json::Value;
 
 fn holds(mut pieces: impl Iterator<Item = (bool, usize)>, min: usize, between: bool) -> bool {
@@ -14,27 +14,6 @@ fn holds(mut pieces: impl Iterator<Item = (bool, usize)>, min: usize, between: b
 fn object(item: &Item) -> bool {
     matches!(item.content, Content::Inset(_) | Content::Display(_))
 }
-fn allowed(story: &[Item], start: usize, last: usize, settings: &Value) -> bool {
-    if matches!(story[last].role, Role::Heading(_)) && settings["headings"]["keepWithNext"] != false {
-        return false;
-    }
-    let list = |it: &Item| matches!(it.role, Role::ListItem(_));
-    if !list(&story[last]) || !story.get(last + 1).is_some_and(list) {
-        return true;
-    }
-    let body = &settings["bodyText"];
-    let left = if body["avoidOrphansInLists"] == false { 1 } else { 2 };
-    let right = if body["avoidWidowsInLists"] == false { 1 } else { 2 };
-    let whole = if body["shortListSplit"] == "avoid" {
-        body["shortListMaxItems"].as_u64().unwrap_or(3).min(1_000_000) as usize
-    } else {
-        0
-    };
-    let before = story[start..=last].iter().rev().take(whole.max(left) + 1).take_while(|it| list(it)).count();
-    let after = story[last + 1..].iter().take(whole.max(right) + 1).take_while(|it| list(it)).count();
-    before >= left && after >= right && before + after > whole
-}
-
 impl Contents {
     pub(super) fn guard(
         &mut self,
@@ -45,6 +24,7 @@ impl Contents {
         settings: &Value,
     ) {
         let min = format.min_lines;
+        let rules = Rules::read(settings);
         if at.item >= story.len() {
             return;
         }
@@ -55,7 +35,7 @@ impl Contents {
                 let skip = if i == 0 { at.line } else { 0 };
                 (object(it), count(it).saturating_sub(skip))
             });
-            if (!between || allowed(story, start.item, last.item, settings))
+            if (!between || rules.allow(story[start.item..=last.item].iter(), story[last.item + 1..].iter()))
                 && holds(left, min, between)
                 && holds(right, min, between)
             {

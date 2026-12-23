@@ -172,7 +172,7 @@ impl Cells {
             if start < cell.start {
                 sideways(worker, ink, out, start, cell.start)?;
             }
-            let width = ctx.faces.specs[word.slot].px * cell.ems + ctx.style.text.tracking;
+            let width = ctx.faces.specs[word.slot].px * cell.ems + ctx.spacing(word.slot).0;
             let mut part = Piece::new(cell.start..cell.end, word.slot, word.level, false, width);
             part.combined = cell.combined;
             if !ink.cell_pieces(worker, ctx, &mut part, out)? {

@@ -131,7 +131,7 @@ impl Composer {
             return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
         }
         let mut stacks = faces::Stacks::default();
-        let faces = Faces::new(&mut self.worker, style, &mut stacks)?;
+        let faces = Faces::new(&mut self.worker, style, &style.character_groups(text), &mut stacks)?;
         self.input.prepare(&mut self.languages, text, raw, 0, style, literal)?;
         if self.input.units.is_empty() {
             return Ok(None);

@@ -123,6 +123,8 @@ pub struct Marks {
     pub strike: bool,
     /// A small-cap lead-in can overlap a hyperlink or emphasis.
     pub small_caps: bool,
+    /// The innermost named character style, also around links and code.
+    pub character: Option<Arc<str>>,
 }
 
 /// A run covering a half-open range in the block's display text.

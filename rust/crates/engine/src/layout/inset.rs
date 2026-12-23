@@ -4,7 +4,7 @@ mod columns;
 pub(super) use columns::{Cursor, Span, length};
 mod nested;
 mod tab;
-use super::{Content, Control, Item, Plan, measure};
+use super::{Content, Control, Item, Plan, cuts::Rules, measure};
 use crate::{
     Alignment, Block, BlockId, Color, Composer, Diagnostic, Error, Line, ParagraphStyle, PlacedLine, Rect, Result,
     WritingMode,
@@ -66,6 +66,7 @@ pub(super) struct Frame {
     pub keep: bool,
     minimum: usize,
     child_minimum: usize,
+    rules: Rules,
     indivisible: Vec<usize>,
     left: f64,
     top: f64,
@@ -84,6 +85,8 @@ pub(super) struct Frame {
     monotone: bool,
     branches: Vec<nested::Branch>,
     group: Option<Box<columns::Group>>,
+    // A heading at any depth is drawn by its own design.
+    designed: bool,
 }
 
 pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
@@ -259,6 +262,7 @@ impl Scope {
                     .as_u64()
                     .unwrap_or(2)
                     .clamp(1, 1_000_000) as usize,
+                rules: Rules::read(&plan.styles.settings),
                 indivisible: Vec::new(),
                 snap_top: cfg["snapTopToGrid"] == true,
                 children: Vec::new(),
@@ -266,6 +270,7 @@ impl Scope {
                 monotone: true,
                 branches: Vec::new(),
                 group: None,
+                designed: false,
             },
         })
     }
@@ -328,6 +333,11 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.local_rows();
+            frame.designed |= match &child.content {
+                Content::Designed(_) => true,
+                Content::Inset(inner) => inner.designed,
+                _ => false,
+            };
             if frame.group.is_none()
                 && let Content::Inset(inner) = &child.content
             {
@@ -374,6 +384,29 @@ impl Scope {
     }
 }
 impl Frame {
+    /// The headings of the box that have a design, with their fragments.
+    pub fn titles<'a>(
+        &'a self,
+        fragments: &[crate::Fragment],
+        first: usize,
+        out: &mut Vec<super::headings::Entry<'a>>,
+    ) {
+        if !self.designed {
+            return;
+        }
+        for child in &self.children {
+            match &child.item.content {
+                Content::Inset(inner) => inner.titles(fragments, first, out),
+                Content::Designed(prepared) => {
+                    if let Some(i) = fragments[first..].iter().position(|f| f.block == child.item.id) {
+                        out.push(super::headings::Entry { index: first + i, style: &child.item.style, prepared });
+                    }
+                }
+                _ => (),
+            }
+        }
+    }
+
     fn local_rows(&self) -> usize {
         self.prefix.len() - 1
     }
@@ -409,6 +442,14 @@ impl Frame {
         }
     }
 
+    fn may_end_after(&self, last: usize, start: usize) -> bool {
+        let first = self.children[..=last].partition_point(|c| c.rows.end <= start);
+        self.rules.allow(
+            self.children[first..=last].iter().map(|c| &c.item),
+            self.children[last + 1..].iter().map(|c| &c.item),
+        )
+    }
+
     /// Largest legal head. Count the unplaced portion of the current
     /// child, including when a long paragraph spans several columns.
     /// A complete atomic object can stand alone at a child boundary.
@@ -428,6 +469,10 @@ impl Frame {
             }
             let i = self.children.partition_point(|c| c.rows.end < end);
             let child = &self.children[i];
+            if end == child.rows.end && !self.may_end_after(i, start) {
+                end -= 1;
+                continue;
+            }
             if end < child.rows.end {
                 let latest = child.rows.end.saturating_sub(child_min).min(rows.saturating_sub(min));
                 end = end.min(latest.max(child.rows.start));

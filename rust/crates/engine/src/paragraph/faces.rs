@@ -155,13 +155,31 @@ fn resolve(worker: &mut Typesetter, request: Request) -> Result<Arc<Cascade>> {
 #[derive(Default)]
 pub(super) struct Stacks {
     extended: [Option<Arc<Cascade>>; 4],
+    // The same four variants for each named character style.
+    more: Vec<[Option<Arc<Cascade>>; 4]>,
+}
+
+type Slots<'a> = [FontSpec<'a>; NATIVE_FONT_SLOTS];
+type Ids = [[FontId; MAX_FONT_STACK]; 4];
+
+/// All font slots in one slice. The paragraph's own need no allocation.
+pub(super) struct Specs<'a> {
+    own: Slots<'a>,
+    all: Vec<FontSpec<'a>>,
+}
+impl<'a> std::ops::Deref for Specs<'a> {
+    type Target = [FontSpec<'a>];
+    fn deref(&self) -> &Self::Target {
+        if self.all.is_empty() { &self.own } else { &self.all }
+    }
 }
 
 pub(super) struct Faces<'a> {
-    pub specs: [FontSpec<'a>; NATIVE_FONT_SLOTS],
+    pub specs: Specs<'a>,
     /// The family's perpendicular distance in ems, before emphasis or fallback.
     pub central_em: f64,
-    pub ids: [[FontId; MAX_FONT_STACK]; 4],
+    pub ids: Ids,
+    more: Vec<(Ids, Option<u16>)>,
     stacks: &'a Stacks,
     pub substituted: bool,
     pub space: f64,
@@ -204,38 +222,47 @@ fn stack(
     (n, primary.is_none())
 }
 
-impl<'a> Faces<'a> {
-    pub fn new(worker: &mut Typesetter, paragraph: &crate::ParagraphStyle, stacks: &'a mut Stacks) -> Result<Self> {
-        let style = &paragraph.text;
-        let first =
-            worker.fonts.iter().next().map(|(id, _)| id).ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
-        let mut ids = [[first; MAX_FONT_STACK]; 4];
-        let lang = worker.registry.intern_language(style.shaping_language());
-        let features = worker.intern_features(&style.features);
-        let mut specs = [FontSpec::new(&[], style.size, lang); NATIVE_FONT_SLOTS];
-        let mut substituted = false;
-        let wide = worker.cascades.wide(&worker.fonts);
-        if wide {
-            for (slot, extension) in stacks.extended.iter_mut().enumerate() {
-                let (weight, slant) = paragraph.variant(slot);
-                let request = Request {
-                    family: style.family.clone(),
-                    fallback: style.fallback.clone(),
-                    weight,
-                    italic: slant,
-                    features,
-                };
-                *extension = Some(resolve(worker, request)?);
-            }
+/// The four variants of one text style at each of its sizes.
+struct Family<'a> {
+    text: &'a TextStyle,
+    variants: [(u16, bool); 4],
+    lang: u32,
+    features: u32,
+}
+
+impl Family<'_> {
+    fn extend(&self, worker: &mut Typesetter, stacks: &mut [Option<Arc<Cascade>>; 4]) -> Result<()> {
+        for (extension, (weight, italic)) in stacks.iter_mut().zip(self.variants) {
+            let request = Request {
+                family: self.text.family.clone(),
+                fallback: self.text.fallback.clone(),
+                weight,
+                italic,
+                features: self.features,
+            };
+            *extension = Some(resolve(worker, request)?);
         }
-        for (slot, extension) in stacks.extended.iter().enumerate() {
+        Ok(())
+    }
+
+    /// Returns whether any variant falls back to another family.
+    fn fill<'a>(
+        &self,
+        worker: &mut Typesetter,
+        stacks: &'a [Option<Arc<Cascade>>; 4],
+        specs: &mut Slots<'a>,
+        ids: &mut Ids,
+    ) -> Result<bool> {
+        let style = self.text;
+        let mut substituted = false;
+        for (slot, extension) in stacks.iter().enumerate() {
             let base = if let Some(full) = extension {
                 substituted |= full.substituted;
                 let n = full.ids.len().min(MAX_FONT_STACK);
                 ids[slot][..n].copy_from_slice(&full.ids[..n]);
-                FontSpec::borrowed(&full.slots, style.size, lang)
+                FontSpec::borrowed(&full.slots, style.size, self.lang)
             } else {
-                let (weight, slant) = paragraph.variant(slot);
+                let (weight, slant) = self.variants[slot];
                 let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut ids[slot]);
                 if n == 0 {
                     return Err(Error::MissingFont(style.family.to_string()));
@@ -244,9 +271,9 @@ impl<'a> Faces<'a> {
                 let mut faces = [FaceSlot::default(); MAX_FONT_STACK];
                 for (dest, &id) in faces.iter_mut().zip(&ids[slot][..n]) {
                     *dest = worker.slot(id)?;
-                    dest.feat_id = features;
+                    dest.feat_id = self.features;
                 }
-                FontSpec::new(&faces[..n], style.size, lang)
+                FontSpec::new(&faces[..n], style.size, self.lang)
             };
             specs[slot] = base;
             specs[slot + 4] = base.with_size(style.size * 0.583);
@@ -255,18 +282,109 @@ impl<'a> Faces<'a> {
                 specs[scaled] = base.with_size(specs[size_slot].px * super::capitals::RATIO);
             }
         }
+        Ok(substituted)
+    }
+}
+
+impl<'a> Faces<'a> {
+    pub fn new(
+        worker: &mut Typesetter,
+        paragraph: &crate::ParagraphStyle,
+        groups: &[&crate::CharacterStyle],
+        stacks: &'a mut Stacks,
+    ) -> Result<Self> {
+        let style = &paragraph.text;
+        let first =
+            worker.fonts.iter().next().map(|(id, _)| id).ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
+        let none = [[first; MAX_FONT_STACK]; 4];
+        let mut ids = none;
+        let lang = worker.registry.intern_language(style.shaping_language());
+        let features = worker.intern_features(&style.features);
+        let blank = [FontSpec::new(&[], style.size, lang); NATIVE_FONT_SLOTS];
+        let mut own = blank;
+        let variants = std::array::from_fn(|slot| paragraph.variant(slot));
+        let texts = groups
+            .iter()
+            .map(|g| {
+                let mut text = style.clone();
+                if let Some(family) = &g.family {
+                    text.family = family.clone();
+                }
+                if let Some(size) = g.size {
+                    text.size = size.pixels(style.size).max(1.);
+                }
+                text
+            })
+            .collect::<Vec<_>>();
+        let family = Family { text: style, variants, lang, features };
+        let named = groups
+            .iter()
+            .zip(&texts)
+            .map(|(g, text)| {
+                let mut variants = variants;
+                // A strong word keeps the strong weight of the text.
+                for slot in [0, 2] {
+                    variants[slot].0 = g.weight.unwrap_or(variants[slot].0);
+                }
+                Family { text, variants, lang, features }
+            })
+            .collect::<Vec<_>>();
+        stacks.more.resize_with(groups.len(), Default::default);
+        if worker.cascades.wide(&worker.fonts) {
+            family.extend(worker, &mut stacks.extended)?;
+            for (family, extension) in named.iter().zip(&mut stacks.more) {
+                family.extend(worker, extension)?;
+            }
+        }
+        let stacks = &*stacks;
+        let mut substituted = family.fill(worker, &stacks.extended, &mut own, &mut ids)?;
+        let mut specs = Specs { own, all: vec![] };
+        let mut more = vec![];
+        if !groups.is_empty() {
+            specs.all.extend_from_slice(&own);
+        }
+        for ((family, extension), g) in named.iter().zip(&stacks.more).zip(groups) {
+            let (mut own, mut ids) = (blank, none);
+            substituted |= family.fill(worker, extension, &mut own, &mut ids)?;
+            specs.all.extend_from_slice(&own);
+            more.push((ids, g.weight));
+        }
         let m = worker
             .words
             .measure(&mut worker.registry, &specs[0], &[32], false, false)
             .ok_or_else(|| Error::Layout("cannot measure the word space".into()))?;
         let space = (m.advance + style.tracking + style.word_spacing).max(0.5);
         let central_em = if paragraph.writing.vertical() { worker.fonts.family_center(ids[0][0]) } else { 0. };
-        Ok(Self { specs, ids, stacks, substituted, space, central_em })
+        Ok(Self { specs, ids, more, stacks, substituted, space, central_em })
+    }
+
+    fn group(slot: usize) -> Option<usize> {
+        (slot / NATIVE_FONT_SLOTS).checked_sub(1)
+    }
+
+    /// The fonts of a slot, in the order of preference.
+    pub fn stack(&self, slot: usize) -> &[FontId] {
+        let variant = slot & 3;
+        let (extended, ids) = match Self::group(slot) {
+            Some(i) => (&self.stacks.more[i], &self.more[i].0),
+            None => (&self.stacks.extended, &self.ids),
+        };
+        extended[variant].as_ref().map_or(ids[variant].as_slice(), |s| s.ids.as_slice())
+    }
+
+    /// Weight and slant requested by a slot.
+    pub fn variant(&self, style: &crate::ParagraphStyle, slot: usize) -> (u16, bool) {
+        let (weight, italic) = style.variant(slot);
+        let own = Self::group(slot).filter(|_| slot & 1 == 0).and_then(|i| self.more[i].1);
+        (own.unwrap_or(weight), italic)
+    }
+
+    /// Size of the text that a raised run or a small capital belongs to.
+    pub fn size(&self, slot: usize) -> f64 {
+        self.specs[slot & !12].px
     }
 
     pub fn choose(&self, worker: &Typesetter, slot: usize, text: &str) -> FontId {
-        let spec = &self.specs[slot];
-        let ids = self.stacks.extended[slot & 3].as_ref().map_or(self.ids[slot & 3].as_slice(), |s| s.ids.as_slice());
-        ids[spec.cluster_face(&worker.registry, text.chars().map(u32::from))]
+        self.stack(slot)[self.specs[slot].cluster_face(&worker.registry, text.chars().map(u32::from))]
     }
 }

@@ -1,0 +1,103 @@
+//! Named character styles. A run keeps the line height of its paragraph.
+//! Relative lengths depend on the size of the text around the run.
+use super::{Color, TextLength, array, pixels};
+use crate::markup::Text;
+use serde_json::Value;
+use std::sync::Arc;
+
+/// A named style for a run of text, `:span[…]{style=id}` in Markdown.
+/// Every omitted property comes from the surrounding text.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct CharacterStyle {
+    /// Identifier used in the manuscript.
+    pub id: Arc<str>,
+    /// Font family.
+    pub family: Option<Arc<str>>,
+    /// Font size.
+    pub size: Option<TextLength>,
+    /// Weight outside strong emphasis.
+    pub weight: Option<u16>,
+    /// Add the slant of emphasis.
+    pub italic: bool,
+    /// Fill, including emphasized words. It never moves a line.
+    pub color: Option<Color>,
+    /// Added between grapheme clusters, except in joining scripts.
+    pub tracking: Option<TextLength>,
+    /// Added to each word space.
+    pub word_spacing: Option<TextLength>,
+    /// Apply length-preserving capitalization.
+    pub uppercase: bool,
+    /// Synthesize reduced capitals for lowercase letters.
+    pub small_caps: bool,
+}
+
+/// Font slots are one byte: the paragraph's own group and fifteen more.
+const MAX_GROUPS: usize = 15;
+
+impl CharacterStyle {
+    pub(super) fn read(list: &Value, dpi: f64) -> Arc<[Self]> {
+        array(list)
+            .iter()
+            .filter_map(|v| {
+                let id = match &v["id"] {
+                    Value::String(s) if !s.is_empty() => s.as_str().into(),
+                    Value::Number(n) => n.to_string().into(),
+                    _ => return None,
+                };
+                // As in 1.x an invalid length counts as absent.
+                let length = |key: &str| {
+                    let value = &v[key];
+                    let size = pixels(value, dpi, 1.).ok().filter(|_| value.is_object())?;
+                    Some(match value["unit"].as_str() {
+                        Some("em" | "rem") => TextLength::Em(size),
+                        _ => TextLength::Pixels(size),
+                    })
+                };
+                Some(Self {
+                    id,
+                    family: v["fontFamily"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(Arc::from),
+                    size: length("fontSize"),
+                    weight: v["fontWeight"].as_f64().map(|n| ((n / 100.).round() * 100.).clamp(100., 900.) as u16),
+                    italic: v["italic"] == true,
+                    color: v["color"]["hex"].as_str().and_then(Color::from_hex),
+                    tracking: length("letterSpacing"),
+                    word_spacing: length("wordSpacing"),
+                    uppercase: v["textTransform"] == "uppercase",
+                    small_caps: v["smallCaps"] == true,
+                })
+            })
+            .collect()
+    }
+
+    /// Whether its words need font slots of their own.
+    fn sets_type(&self) -> bool {
+        self.family.is_some()
+            || self.size.is_some()
+            || self.weight.is_some()
+            || self.tracking.is_some()
+            || self.word_spacing.is_some()
+    }
+}
+
+impl super::ParagraphStyle {
+    pub(crate) fn character(&self, span: &crate::markup::Span) -> Option<&CharacterStyle> {
+        let id = span.marks.character.as_ref()?;
+        self.characters.iter().find(|s| s.id == *id)
+    }
+
+    /// The styles that need their own type, by first use in the text. A
+    /// run past the limit keeps the type of its paragraph.
+    pub(crate) fn character_groups(&self, text: &Text) -> Vec<&CharacterStyle> {
+        let mut found: Vec<&CharacterStyle> = vec![];
+        if self.characters.is_empty() {
+            return found;
+        }
+        for style in text.spans.iter().filter_map(|s| self.character(s)).filter(|s| s.sets_type()) {
+            if found.len() < MAX_GROUPS && !found.iter().any(|f| std::ptr::eq(*f, style)) {
+                found.push(style);
+            }
+        }
+        found
+    }
+}

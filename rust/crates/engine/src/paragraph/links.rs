@@ -28,7 +28,7 @@ pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
         |s: &Span| matches!(s.role, Inline::Text) || plain_code && matches!(s.role, Inline::Code) || highlighted(s);
     let link = |s: &Span| matches!(s.role, Inline::Link(_));
     let code = matches!(one.role, Inline::Code) || matches!(two.role, Inline::Code);
-    let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps);
+    let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps, s.marks.character.clone());
     (word(one) && link(two) || link(one) && word(two) || (code || repainted(one, two)) && word(one) && word(two))
         && face(one) == face(two)
         && one.range.end == two.range.start

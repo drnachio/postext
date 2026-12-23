@@ -228,6 +228,8 @@ pub struct ParagraphStyle {
     pub dpi: f64,
     /// Equation presentation and book-specific macro definitions.
     pub math: Arc<super::MathStyle>,
+    /// Named styles for runs of text.
+    pub characters: Arc<[super::CharacterStyle]>,
     /// Shared style catalog for inline boxes. An empty array keeps bare text.
     pub chip_styles: Arc<Value>,
     /// Backtick span settings. Omission retains ordinary text styling.
@@ -463,6 +465,7 @@ impl ParagraphStyle {
             writing: page.writing,
             cjk: Arc::new(Value::Null),
             dpi: page.dpi,
+            characters: Arc::default(),
             chip_styles: Arc::new(Value::Null),
             inline_code: None,
             palette: Arc::default(),

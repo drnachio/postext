@@ -68,8 +68,8 @@ pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
 pub use style::{
-    Alignment, CharacterGrid, Color, CropMark, CutLines, Emphasis, InlineCodeStyle, PageStyle, ParagraphStyle, Styles,
-    TabAlign, TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
+    Alignment, CharacterGrid, CharacterStyle, Color, CropMark, CutLines, Emphasis, InlineCodeStyle, PageStyle,
+    ParagraphStyle, Styles, TabAlign, TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{
     Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment,

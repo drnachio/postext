@@ -398,20 +398,27 @@ pub(super) fn set(
     let region = region(p);
     let level = level(p);
     let composition = composition(p, vertical);
-    let mut metrics = [CjkDashMetrics::default(); postext_measure::rich::tokenize::NATIVE_FONT_SLOTS];
-    let mut present = 1u16;
+    let mut own = [CjkDashMetrics::default(); postext_measure::rich::tokenize::NATIVE_FONT_SLOTS];
+    let mut all = vec![];
+    let metrics = if ctx.faces.specs.len() > own.len() {
+        all.resize(ctx.faces.specs.len(), CjkDashMetrics::default());
+        all.as_mut_slice()
+    } else {
+        &mut own
+    };
+    let mut present = [1u64, 0, 0, 0];
     for span in &input.spans {
-        present |= 1u16 << span.font_slot;
+        present[usize::from(span.font_slot >> 6)] |= 1 << (span.font_slot & 63);
     }
     let center = if vertical { ctx.faces.central_em } else { worker.fonts.family_center(ctx.faces.ids[0][0]) };
     for (i, metric) in metrics.iter_mut().enumerate() {
-        if present & (1u16 << i) != 0 {
+        if present[i >> 6] & (1 << (i & 63)) != 0 {
             *metric = dash_metrics(worker, &ctx.faces.specs[i], center);
         }
     }
     let params = CjkParams {
         fonts: &ctx.faces.specs,
-        dash_metrics: &metrics,
+        dash_metrics: metrics,
         measures: &widths.sizes,
         indents: &widths.indents,
         raw_indent_0: widths.indents[0],

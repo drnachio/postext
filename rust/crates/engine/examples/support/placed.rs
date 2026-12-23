@@ -79,7 +79,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                             };
                             let mut mark = json!({"kind":kind,"id":m.id.as_ref(),"frame":rect(axes.bounds(m.bounds)),
                             "source":snapshot.heading_element_source(at,i).map(|r|[r.start.utf16,r.end.utf16]),
-                            "ink":m.ink.as_deref().or((kind=="text").then_some("#000000")),"lines":lines});
+                            "ink":m.ink.as_deref().or(matches!(kind, "text" | "rule").then_some("#000000")),"lines":lines});
                             if let Some(href) = &m.href {
                                 mark["href"] = json!(href.as_ref())
                             }

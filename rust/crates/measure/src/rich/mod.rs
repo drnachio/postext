@@ -82,6 +82,8 @@ pub struct NativeParagraph<'a> {
     /// Count a breakable character space (e.g. U+2003) as part of the
     /// preceding word when packing a plain greedy line.
     pub retain_spaces: bool,
+    /// Runs in another face. Each entry owns the next group of font slots.
+    pub groups: &'a [tokenize::SlotGroup],
 }
 
 impl<'a> NativeParagraph<'a> {
@@ -329,7 +331,7 @@ impl RichParagraphMeasurer {
             plain_text,
             spans,
             params,
-            NativeParagraph { breaks, words: &[], retain_spaces: false },
+            NativeParagraph { breaks, words: &[], retain_spaces: false, groups: &[] },
         )
     }
 
@@ -1768,7 +1770,7 @@ mod tests {
         let mut params = base_params(&fonts, &[48.], &[0.], 2.4);
         params.greedy = true;
         for retain_spaces in [true, false, true] {
-            let paragraph = NativeParagraph { breaks, words: &[], retain_spaces };
+            let paragraph = NativeParagraph { breaks, words: &[], retain_spaces, groups: &[] };
             let layout = NativeLayout { paragraph, boundaries: &[], inline: &[] };
             let r = m.measure_layout(&mut reg, &mut cache, &text, &spans, &params, layout).unwrap();
             let l = &r.lines[0];
@@ -1795,7 +1797,7 @@ mod tests {
         let spans = [SpanIn { start: 0, len: 6, bold: false, italic: false, font_slot: 0 }];
         let breaks =
             NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
-        let paragraph = NativeParagraph { breaks, words: &[], retain_spaces: false };
+        let paragraph = NativeParagraph { breaks, words: &[], retain_spaces: false, groups: &[] };
         let a = InlineWord { start: 0, len: 2, width: 20., join: Some(-4.) };
         let b = InlineWord { start: 3, len: 2, width: 20., join: Some(-6.) };
         let c = InlineWord { start: 5, len: 1, width: 20., join: None };
@@ -1865,7 +1867,7 @@ mod tests {
             WordAdvance { start: 0, len: 1, width: 10., graphemes: 1 },
             WordAdvance { start: 12, len: 4, width: 44., graphemes: 4 },
         ];
-        let paragraph = NativeParagraph { breaks, words: &words, retain_spaces: false };
+        let paragraph = NativeParagraph { breaks, words: &words, retain_spaces: false, groups: &[] };
         let inline = [
             InlineWord { start: 2, len: 7, width: 20., join: Some(-4.) },
             InlineWord { start: 10, len: 1, width: 12., join: None },
@@ -1898,7 +1900,7 @@ mod tests {
         let breaks =
             NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
         let words = [0, 1, 2].map(|start| WordAdvance { start, len: 1, width: 20., graphemes: 1 });
-        let native = NativeParagraph { breaks, words: &words, retain_spaces: false };
+        let native = NativeParagraph { breaks, words: &words, retain_spaces: false, groups: &[] };
         for greedy in [false, true] {
             params.greedy = greedy;
             let mut measure = |at: &[u32]| {
@@ -1934,7 +1936,7 @@ mod tests {
         let b = WordAdvance { start: 3, len: 3, width: 29., graphemes: 2 };
         assert_eq!(m.measure(&mut reg, &mut cache, &text, &spans, &params), 0);
         let mut run = |text: &[u16], words: &[WordAdvance], breaks: NativeBreaks<'_>| {
-            let native = NativeParagraph { breaks, words, retain_spaces: false };
+            let native = NativeParagraph { breaks, words, retain_spaces: false, groups: &[] };
             m.measure_prepared(&mut reg, &mut cache, text, &spans, &params, native).map(|r| {
                 r.segments
                     .iter()

@@ -68,12 +68,13 @@ pub(crate) fn capitalized(text: &str) -> crate::Result<String> {
 }
 
 impl Input {
-    pub(super) fn uppercase(&mut self) {
-        for value in &mut self.units {
+    pub(super) fn uppercase(&mut self, range: std::ops::Range<usize>) {
+        for value in &mut self.units[range] {
             *value = uppercase(*value, true);
         }
     }
-    pub(super) fn small_caps(&mut self, text: &Text, all: bool, labels: bool) {
+    pub(super) fn small_caps(&mut self, text: &Text, style: &crate::ParagraphStyle) {
+        let (all, labels) = (style.small_caps, style.inline_code.is_some());
         let spans = std::mem::take(&mut self.spans);
         self.spans.reserve(spans.len());
         for span in spans {
@@ -85,7 +86,9 @@ impl Input {
             if (labels && source.is_some_and(|s| matches!(s.role, Inline::Code)))
                 || (!all
                     && !source.is_some_and(|s| {
-                        s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps")
+                        s.marks.small_caps
+                            || style.character(s).is_some_and(|c| c.small_caps)
+                            || matches!(&s.role, Inline::Mark(name) if name.as_ref() == "smallcaps")
                     }))
             {
                 self.spans.push(span);

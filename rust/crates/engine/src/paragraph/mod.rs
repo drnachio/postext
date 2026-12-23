@@ -357,7 +357,7 @@ impl Composer {
         let chips = self.chips(text, style)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
-        let mut faces = Faces::new(&mut self.worker, style, &mut stacks)?;
+        let mut faces = Faces::new(&mut self.worker, style, &style.character_groups(text), &mut stacks)?;
         if strip {
             // The named snippet font supplies the alphabetic baseline
             // even when the centre probe uses its replacement glyph.
@@ -418,6 +418,10 @@ impl Composer {
                 } else {
                     cjk::route(raw, style, plain)
                 };
+                if route == cjk::Route::Cells {
+                    // Cells keep the spacing of the grid in any face.
+                    self.input.groups.fill(Default::default());
+                }
                 let wide_spaces = raw.contains('\u{3000}');
                 self.input.hang_spaces = route == cjk::Route::Words
                     && wide_spaces

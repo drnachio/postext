@@ -832,14 +832,22 @@ pub(super) fn all(
             }
             let marker = marker.map(|m| m.place(&paragraph));
             check(plan, id, &paragraph, &style, diagnostics)?;
+            // A box gives the design the measure of the heading, whatever
+            // its span.
+            let boxed = !scopes.is_empty();
             let content = if matches!(b.kind, BlockKind::Heading(_))
                 && frame.is_none()
-                && scopes.is_empty()
-                && part_end.is_none()
+                && (boxed || part_end.is_none())
                 && let Some(head) = super::headings::Head::resolve(&plan.styles.settings, b, &style)
             {
-                let prepared =
-                    head.prepare(plan, id, width, paragraph, work.heading_positions.get(&id).copied(), worker)?;
+                let prepared = head.prepare(
+                    plan,
+                    id,
+                    super::headings::Room { width, boxed },
+                    paragraph,
+                    work.heading_positions.get(&id).copied(),
+                    worker,
+                )?;
                 if prepared.start_page && style.break_before == PageBreak::Auto {
                     Arc::make_mut(&mut style).break_before = PageBreak::Page;
                 }

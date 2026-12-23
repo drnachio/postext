@@ -51,6 +51,7 @@ impl Word {
         // a complete run in the output line.
         let spec = &ctx.faces.specs[piece.slot];
         let cached = piece.level == 0
+            && piece.slot < postext_measure::rich::tokenize::NATIVE_FONT_SLOTS
             && !ctx.style.writing.vertical()
             && text.bytes().all(|c| c.is_ascii_alphabetic())
             && (spec.face_count == 1

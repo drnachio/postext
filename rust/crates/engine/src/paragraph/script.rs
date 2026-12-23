@@ -3,8 +3,8 @@
 use super::{Context, ink::Piece};
 use crate::Typesetter;
 use postext_measure::rich::tokenize::{
-    SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver, is_breaking_space_u16, is_letterless_u16,
-    measure_script_text_width, needs_bidi_u16, piece_script_u16, word_piece_script_u16,
+    NATIVE_FONT_SLOTS, SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver, is_breaking_space_u16,
+    is_letterless_u16, measure_script_text_width, needs_bidi_u16, piece_script_u16, word_piece_script_u16,
 };
 use postext_measure::{FaceSlot, FontSpec};
 
@@ -93,6 +93,11 @@ pub(super) fn needs_context(text: &[u16]) -> bool {
 }
 
 pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
+    group_mask(worker, ctx, 0)
+}
+
+/// The mask of one group of font slots.
+pub(super) fn group_mask(worker: &mut Typesetter, ctx: &Context<'_>, group: usize) -> u8 {
     if !ctx.style.script_context || ctx.style.writing.vertical() {
         return 0;
     }
@@ -101,6 +106,9 @@ pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {
     for span in &ctx.input.spans {
         if result == u8::MAX {
             break;
+        }
+        if usize::from(span.font_slot) / NATIVE_FONT_SLOTS != group {
+            continue;
         }
         let bit = 1 << (span.font_slot & 7);
         if seen & bit != 0 {

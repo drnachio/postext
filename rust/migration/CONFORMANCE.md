@@ -16051,14 +16051,14 @@ up from 8, and 16 of them to the last digit. By field:
 
 | Pages | Columns | Headings | Text lines | Design slots | Warnings |
 | --- | --- | --- | --- | --- | --- |
-| 108 | 64 | 94 | 64 | 118 | 132 |
+| 114 | 70 | 100 | 64 | 124 | 132 |
 
 The other states are open. [The issue](https://github.com/drnachio/postext/issues/2679)
 lists each cause, among them section and chapter styles, exercises,
 side floats and generated lists. Do not read this table as support
 for those features.
 
-[124 reduced chapters](openers/chapter-rules.json) hold the rules
+[155 reduced chapters](openers/chapter-rules.json) hold the rules
 that do agree, set in the two faces of the command-line package.
 `openers/chapter-rules.mjs` writes the reference from 1.x and
 `crates/engine/tests/chapter_rules.rs` composes the same input. At
@@ -16075,3 +16075,23 @@ In 1.x the source range of a heading ends one code unit short for
 each run of spaces that its text collapses. The two chapters of the
 APA thesis differ only in this, on four headings. Rust keeps the
 complete range, since an editor needs the last letter.
+
+A named character style (`:span[…]{style=id}`) sets the family, size,
+weight, slant, capitals, colour and spacing of its run. A paragraph can
+hold fifteen styles that change its type. Three parts are open: the
+band of a style's `mark`, which no mark paints natively yet, tracking in
+joining scripts, which Rust leaves out on purpose since it breaks the
+joins, and the look of the run in reflowable HTML, Word and JATS.
+
+A heading inside a box or a group of columns takes the design of its
+level and keeps the depth that design needs. A box is cut by the same
+rules as a composed frame: never after a heading, and with two items of
+a list on each side. Three differences remain:
+
+- 1.x takes a boxed heading whose level is page-wide for the opener of
+  the page and draws its design across the content area, over the text
+  around the box. Rust draws it in the box, as 1.x says it should.
+- 1.x levels the columns of a last page that opens with the end of a cut
+  box and goes on with text. Rust leaves them as they fell.
+- A designed heading inside a frame of a composed page is set as plain
+  text.

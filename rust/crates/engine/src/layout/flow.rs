@@ -1572,7 +1572,11 @@ pub(super) fn paginate(
             if let Content::Designed(prepared) = &item.content {
                 titles.push(super::headings::Entry { index: fragments.len(), style: &item.style, prepared });
             }
+            let first = fragments.len();
             bands.push(&geometry, item, s, piece, &mut fragments);
+            if let Content::Inset(inset) = &item.content {
+                inset.titles(&fragments, first, &mut titles);
+            }
         }
         let columns = bands.finish();
         let areas = notes::finish(plan.styles, &columns, &mut fragments);

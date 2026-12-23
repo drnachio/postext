@@ -1,7 +1,7 @@
 //! Measured body columns share the enclosing box's typography. At
 //! the top level the fence owns a transparent, splittable flow item.
 mod cuts;
-use super::{Block, BlockId, Color, Frame, Header, Plan, Scope, Text, dim};
+use super::{Block, BlockId, Color, Frame, Header, Plan, Rules, Scope, Text, dim};
 use crate::{ParagraphStyle, style::TextLength};
 use cuts::Breaks;
 pub(super) use cuts::Distribution;
@@ -175,6 +175,7 @@ impl Scope {
                 keep: false,
                 minimum,
                 child_minimum: layout["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
+                rules: Rules::read(&plan.styles.settings),
                 indivisible: vec![],
                 snap_top: false,
                 children: vec![],
@@ -182,6 +183,7 @@ impl Scope {
                 monotone: true,
                 branches: vec![],
                 group: Some(Box::new(group)),
+                designed: false,
             },
         }
     }

@@ -23,6 +23,30 @@ const GLUE: u16 = 0x00A0;
 /// small-cap bits. Only native callers can supply the extra slots.
 pub const NATIVE_FONT_SLOTS: usize = 16;
 
+/// What a further group of [NATIVE_FONT_SLOTS] slots adds to the text
+/// around it. The slot of a span is its group times that count plus the
+/// slot of its own weight, slant and size.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SlotGroup {
+    /// Added after every character, in layout pixels.
+    pub letter_spacing: f64,
+    /// Added to every word space, in layout pixels.
+    pub word_spacing: f64,
+    /// As `RichParams::face_reads_script_mask`, for the faces of this group.
+    pub reads_script: u8,
+}
+
+/// One value per font slot. The first group needs no allocation.
+pub(super) struct PerSlot<T>([T; NATIVE_FONT_SLOTS], Vec<T>);
+impl<T: Copy> PerSlot<T> {
+    pub fn new(unset: T, slots: usize) -> Self {
+        Self([unset; NATIVE_FONT_SLOTS], vec![unset; slots.saturating_sub(NATIVE_FONT_SLOTS)])
+    }
+    pub fn at(&mut self, slot: usize) -> Option<&mut T> {
+        if slot < NATIVE_FONT_SLOTS { self.0.get_mut(slot) } else { self.1.get_mut(slot - NATIVE_FONT_SLOTS) }
+    }
+}
+
 /// One input span: UTF-16 slice `[start..start+len]` in `plain_text`.
 #[derive(Clone, Copy)]
 pub struct SpanIn {
@@ -461,7 +485,7 @@ pub fn tokenize_spans(
         supplied.map(|breaks| {
             (
                 super::NativeLayout {
-                    paragraph: super::NativeParagraph { breaks, words: &[], retain_spaces: false },
+                    paragraph: super::NativeParagraph { breaks, words: &[], retain_spaces: false, groups: &[] },
                     boundaries: &[],
                     inline: &[],
                 },
@@ -512,8 +536,10 @@ pub(super) fn tokenize_prepared(
             }
         }
     }
-    let mut span_space_w = [-1.0_f64; NATIVE_FONT_SLOTS];
-    let mut span_hyphen_w = [-1.0_f64; NATIVE_FONT_SLOTS];
+    let groups = native.map_or(&[][..], |n| n.groups);
+    let slots = if native.is_some() { NATIVE_FONT_SLOTS * (groups.len() + 1) } else { 4 };
+    let mut span_space_w = PerSlot::new(-1.0_f64, slots);
+    let mut span_hyphen_w = PerSlot::new(-1.0_f64, slots);
     let space_u16 = [0x0020_u16];
     let hyphen_u16 = [0x002D_u16];
 
@@ -523,10 +549,7 @@ pub(super) fn tokenize_prepared(
         if s_len == 0 {
             continue;
         }
-        if s_start > text.len()
-            || s_len > text.len() - s_start
-            || usize::from(span.font_slot) >= if supplied.is_some() { NATIVE_FONT_SLOTS } else { 4 }
-        {
+        if s_start > text.len() || s_len > text.len() - s_start || usize::from(span.font_slot) >= slots {
             return false;
         }
         let s_end = s_start + s_len;
@@ -540,7 +563,13 @@ pub(super) fn tokenize_prepared(
             }
             continue;
         }
-        let span_reads_script = cfg.script_context_enabled && ((cfg.face_reads_script_mask >> (font_idx & 7)) & 1) != 0;
+        let group = (font_idx / NATIVE_FONT_SLOTS).checked_sub(1).map(|i| groups[i]);
+        let letter_spacing_px = cfg.letter_spacing_px + group.map_or(0., |g| g.letter_spacing);
+        let word_spacing_px = cfg.word_spacing_px + group.map_or(0., |g| g.word_spacing);
+        let reads_script = group.map_or(cfg.face_reads_script_mask, |g| g.reads_script);
+        let span_reads_script = cfg.script_context_enabled && ((reads_script >> (font_idx & 7)) & 1) != 0;
+        let Some(space_w) = span_space_w.at(font_idx) else { return false };
+        let Some(hyphen_base) = span_hyphen_w.at(font_idx) else { return false };
         let span_needs_context =
             cfg.script_context_enabled && (span_reads_script || (cfg.bidi_levels.is_some() && cfg.has_measure_lang));
 
@@ -609,30 +638,30 @@ pub(super) fn tokenize_prepared(
             }
 
             if is_sp && !supplied.is_some_and(|n| n.fixed.binary_search(&(p_start as u32)).is_ok()) {
-                let mut w = if part.len() == 1 && part[0] == 0x20 && cfg.letter_spacing_px == 0.0 {
-                    if span_space_w[font_idx] < 0.0 {
+                let mut w = if part.len() == 1 && part[0] == 0x20 && letter_spacing_px == 0.0 {
+                    if *space_w < 0.0 {
                         let Some(m) = cache.measure(reg, font, &space_u16, false, false) else {
                             return false;
                         };
-                        span_space_w[font_idx] = m.advance;
+                        *space_w = m.advance;
                     }
-                    span_space_w[font_idx]
+                    *space_w
                 } else {
                     let Some(m) = cache.measure(reg, font, part, false, false) else {
                         return false;
                     };
-                    let tr = if cfg.letter_spacing_px == 0.0 {
+                    let tr = if letter_spacing_px == 0.0 {
                         0.0
                     } else {
                         let Some(gc) = simple_grapheme_count(part) else {
                             return false;
                         };
-                        cfg.letter_spacing_px * (gc as f64)
+                        letter_spacing_px * (gc as f64)
                     };
                     m.advance + tr
                 };
-                if cfg.word_spacing_px != 0.0 {
-                    w = (w + cfg.word_spacing_px).max(0.0);
+                if word_spacing_px != 0.0 {
+                    w = (w + word_spacing_px).max(0.0);
                 }
                 sc.tokens.push(Token {
                     start: p_start as u32,
@@ -685,8 +714,7 @@ pub(super) fn tokenize_prepared(
 
             let untracked = word_sc == SC_ARAB;
             let joining = joining_script_in(part);
-            let word_spacing =
-                if untracked || cfg.letter_spacing_px == 0.0 || joining { 0.0 } else { cfg.letter_spacing_px };
+            let word_spacing = if untracked || letter_spacing_px == 0.0 || joining { 0.0 } else { letter_spacing_px };
 
             // Collect break points (hard hyphens + TeX/Liang dictionary syllables).
             sc.word_bps.clear();
@@ -816,16 +844,16 @@ pub(super) fn tokenize_prepared(
             let bp_start = sc.bps.len() as u32;
             let mut hyphen_w = 0.0;
             if !sc.word_bps.is_empty() {
-                if span_hyphen_w[font_idx] < 0.0 {
+                if *hyphen_base < 0.0 {
                     // Synthetic small capitals only scale converted letters.
                     // Punctuation uses the corresponding full-size face.
-                    let hyphen_font = &cfg.fonts[font_idx & 7];
+                    let hyphen_font = &cfg.fonts[font_idx & !8];
                     let Some(m) = cache.measure(reg, hyphen_font, &hyphen_u16, false, false) else {
                         return false;
                     };
-                    span_hyphen_w[font_idx] = m.advance;
+                    *hyphen_base = m.advance;
                 }
-                hyphen_w = span_hyphen_w[font_idx] + cfg.letter_spacing_px;
+                hyphen_w = *hyphen_base + letter_spacing_px;
 
                 let initial = if has_piece_script { word_piece_script_u16(part) } else { SC_NONE };
                 if initial != SC_NONE {

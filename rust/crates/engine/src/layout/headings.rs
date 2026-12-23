@@ -61,6 +61,13 @@ impl Prepared {
 
 const DEEP: f64 = 1_000_000.;
 
+/// The measure a design is set to, and whether a box owns it.
+#[derive(Clone, Copy)]
+pub(super) struct Room {
+    pub width: f64,
+    pub boxed: bool,
+}
+
 impl<'a> Head<'a> {
     pub fn resolve(settings: &'a Value, b: &Block, style: &'a ParagraphStyle) -> Option<Self> {
         let BlockKind::Heading(n) = b.kind else { return None };
@@ -104,7 +111,7 @@ impl<'a> Head<'a> {
         &self,
         plan: &Plan<'_>,
         id: BlockId,
-        width: f64,
+        Room { width, boxed }: Room,
         paragraph: Paragraph,
         previous: Option<Location>,
         worker: &mut Composer,
@@ -120,12 +127,11 @@ impl<'a> Head<'a> {
             r.y -= loc.origin.y;
             r
         };
-        let frames = Frames {
-            band: Rect::new(0., 0., width, DEEP),
-            page: shift(page.trim()),
-            bleed: shift(page.bleed()),
-            dpi: page.dpi,
-        };
+        let band = Rect::new(0., 0., width, DEEP);
+        // As in 1.x a box reserves the depth of its heading before it has
+        // a place on a sheet, so the page anchors measure from the heading.
+        let (trim, bleed) = if boxed { (band, band) } else { (shift(page.trim()), shift(page.bleed())) };
+        let frames = Frames { band, page: trim, bleed, dpi: page.dpi };
         let fields = Fields::new(plan, id, self, "1", 1, None)?;
         let order = self.order(loc.page);
         let mut layout = Layout { head: self, fields: &fields, plan, frames, projection: None };
@@ -159,7 +165,7 @@ impl<'a> Head<'a> {
             }
             depth = depth.max(r.bottom());
         }
-        let adjustment = if style.snap { style.after } else { 0. };
+        let adjustment = if style.snap && !boxed { style.after } else { 0. };
         depth = depth.max(floor - adjustment);
         let defs = self.elements();
         let depends_on_total = defs.iter().any(super::furniture::needs_total);

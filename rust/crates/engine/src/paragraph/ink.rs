@@ -9,7 +9,7 @@ use crate::{
     Alignment, Error, FontId, ParagraphStyle, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Typesetter,
     markup::{Inline, Text},
 };
-use postext_measure::rich::tokenize::joining_script_in;
+use postext_measure::rich::tokenize::{NATIVE_FONT_SLOTS, joining_script_in};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
@@ -190,7 +190,7 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         && (faces.specs[slot].face_count == 1
             || text.chars().all(|c| worker.registry.has_glyph(faces.specs[slot].faces[0].font_id, c as u32)))
     {
-        return vec![Part { text: 0..text.len(), unit: 0, font: faces.ids[slot & 3][0], script: script(text) }];
+        return vec![Part { text: 0..text.len(), unit: 0, font: faces.stack(slot)[0], script: script(text) }];
     }
     let mut unit = 0;
     for (i, g) in text.grapheme_indices(true) {
@@ -333,12 +333,13 @@ impl Ink {
                 }
             }
         }
-        if ctx.style.text.tracking != 0.0 && piece.context_script != super::script::ARABIC && !joining_script_in(raw) {
-            total += text.graphemes(true).filter(|s| !s.chars().all(super::direction::control)).count() as f64
-                * ctx.style.text.tracking;
+        let (tracking, word_spacing) = ctx.spacing(piece.slot);
+        if tracking != 0.0 && piece.context_script != super::script::ARABIC && !joining_script_in(raw) {
+            total +=
+                text.graphemes(true).filter(|s| !s.chars().all(super::direction::control)).count() as f64 * tracking;
         }
         if piece.space {
-            total += ctx.style.text.word_spacing
+            total += word_spacing
         }
         Ok(total.max(0.0))
     }
@@ -560,8 +561,8 @@ impl Ink {
                 let run_start = glyphs.len();
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
-                let shift =
-                    p.shift + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * style.text.size } else { 0. };
+                let shift = p.shift
+                    + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * ctx.faces.size(p.slot) } else { 0. };
                 let direction = p.direction(vertical);
                 let tracking = if p.combined
                     || p.context_script == super::script::ARABIC
@@ -569,7 +570,7 @@ impl Ink {
                 {
                     0.0
                 } else {
-                    style.text.tracking + spec.tracking + p.extra_tracking
+                    ctx.spacing(p.slot).0 + spec.tracking + p.extra_tracking
                 };
                 let unscaled = if p.combined && count == 1 {
                     shaped.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>()
@@ -698,6 +699,7 @@ impl Ink {
                         color
                     }
                     _ if p.space => font.color,
+                    Some(s) if let Some(color) = style.character(s).and_then(|c| c.color) => color,
                     Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
                     Some(s) if s.marks.bold || (s.marks.italic && style.emphasis == crate::Emphasis::Bold) => {
                         font.bold_color
@@ -705,7 +707,7 @@ impl Ink {
                     Some(s) if s.marks.italic => font.italic_color,
                     _ => font.color,
                 };
-                let (weight, italic) = style.variant(p.slot);
+                let (weight, italic) = ctx.faces.variant(style, p.slot);
                 let mut run = GlyphRun {
                     chip: ctx.input.chip(p.units.start).cloned(),
                     equation: ctx.input.equation(p.units.start).cloned(),
@@ -890,6 +892,14 @@ pub(super) struct Context<'a> {
     pub length: usize,
 }
 impl Context<'_> {
+    /// Tracking and extra word space in the type of a slot.
+    pub fn spacing(&self, slot: usize) -> (f64, f64) {
+        let text = &self.style.text;
+        let own = (slot / NATIVE_FONT_SLOTS).checked_sub(1).and_then(|i| self.input.groups.get(i));
+        own.map_or((text.tracking, text.word_spacing), |g| {
+            (text.tracking + g.letter_spacing, text.word_spacing + g.word_spacing)
+        })
+    }
     fn scale(&self, worker: &Typesetter, id: FontId, slot: usize) -> f64 {
         self.faces.specs[slot].px / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
     }

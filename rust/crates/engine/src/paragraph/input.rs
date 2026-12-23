@@ -2,7 +2,13 @@ use crate::{
     Error, Languages, ParagraphStyle, Result,
     markup::{Inline, Text},
 };
-use postext_measure::{SpanIn, rich::Opportunity};
+use postext_measure::{
+    SpanIn,
+    rich::{
+        Opportunity,
+        tokenize::{NATIVE_FONT_SLOTS, SlotGroup},
+    },
+};
 use std::borrow::Cow;
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation;
@@ -29,6 +35,8 @@ pub(super) struct Input {
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
     pub label: Option<(u32, bool)>,
+    /// Spacing of the named character styles, one per group of slots.
+    pub groups: Vec<SlotGroup>,
     pub chips: Vec<(u32, std::sync::Arc<super::Chip>)>,
     pub equations: Vec<(u32, std::sync::Arc<super::Equation>)>,
     pub advances: Vec<(u32, f64)>,
@@ -126,6 +134,14 @@ impl Input {
         self.fixed.clear();
         self.label = None;
         self.scripts.clear();
+        self.groups.clear();
+        let named = style.character_groups(text);
+        let em = |v: Option<crate::TextLength>| v.map_or(0., |v| v.pixels(style.text.size));
+        self.groups.extend(named.iter().map(|s| SlotGroup {
+            letter_spacing: em(s.tracking),
+            word_spacing: em(s.word_spacing),
+            reads_script: 0,
+        }));
         let mut original = offset;
         if raw.len() > 16 << 20 || text.units() > u32::MAX as usize {
             return Err(Error::Limit("paragraph length"));
@@ -245,6 +261,7 @@ impl Input {
         let mut previous_span = None;
         let mut linked = false;
         let mut small_caps = style.small_caps;
+        let mut capitals = vec![];
         for span in text.spans.iter().skip(text.spans.partition_point(|s| s.range.end <= offset)) {
             if span.range.start >= original {
                 break;
@@ -255,7 +272,11 @@ impl Input {
                 self.span(next..start, false, false)
             }
             if start < end {
-                small_caps |= span.marks.small_caps;
+                let character = style.character(span);
+                small_caps |= span.marks.small_caps || character.is_some_and(|c| c.small_caps);
+                if character.is_some_and(|c| c.uppercase) {
+                    capitals.push(start..end);
+                }
                 let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
                 let link = matches!(span.role, Inline::Link(_));
                 if start == next
@@ -271,7 +292,10 @@ impl Input {
                         self.link_edges.push(start as u32);
                     }
                 } else {
-                    self.span(start..end, bold, span.marks.italic);
+                    self.span(start..end, bold, span.marks.italic || character.is_some_and(|c| c.italic));
+                    if let Some(i) = character.and_then(|c| named.iter().position(|n| std::ptr::eq(*n, c))) {
+                        self.spans.last_mut().unwrap().font_slot += (NATIVE_FONT_SLOTS * (i + 1)) as u8;
+                    }
                     linked = link;
                 }
                 previous_span = Some(span);
@@ -353,10 +377,13 @@ impl Input {
             });
         }
         if style.uppercase {
-            self.uppercase();
+            self.uppercase(0..self.units.len());
+        }
+        for range in capitals {
+            self.uppercase(range);
         }
         if small_caps {
-            self.small_caps(text, style.small_caps, style.inline_code.is_some());
+            self.small_caps(text, style);
         }
         use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
         if self.fixed.is_empty()
