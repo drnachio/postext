@@ -19678,3 +19678,49 @@ WASM grew from 18,593,333 to 18,617,311 bytes. The addon grew
 from 17,733,328 to 17,750,864 bytes and the C library from
 17,294,816 to 17,312,320. These changes include the placed
 fields in the engine itself.
+
+### Callout publication with ordered fields (#2652)
+
+Compile with `534f2ca99` and follow the [earlier procedure](#callout-publication-before-2652).
+Preserve the outputs from `d8f32924e` at `$placed` and the
+original hosts at `$D/wasm` and `$D/native`. Run the new Rust
+pair in separate directories. Repeat with `--smoke` and omit
+`--validated` on this second check.
+
+```sh
+p=migration/results/word/callout-publication
+python3 -B migration/openers/callout_publication.py "$D" "$D/direct" "$D/bare" \
+  --before "$p-before.json" --placed "$placed" --require-reading --validated \
+  --check "$p-reading.json"
+```
+
+[M4 measurement](results/word/callout-publication-reading.json),
+32 GiB. Median of per-input p50 / p95 / p99 times in ms. The
+first two columns reuse the measurements on the unchanged hosts.
+The last column reports median allocation requests and requested
+bytes per direct export.
+
+| Format | 1.x WASM | 1.x Node | Cargo | Bare WASM | Cargo requests / bytes |
+| --- | --- | --- | --- | --- | --- |
+| `ua1.pdf` | 6.223583 / 7.316334 / 7.924042 | 6.168834 / 7.227625 / 7.745459 | .120875 / .125250 / .128375 | .162333 / .167875 / .170875 | 456 / 679504 |
+| `fixed.html` | .027083 / .031000 / .037666 | .025292 / .030417 / .036292 | .091250 / .094083 / .096250 | .189708 / .198208 / .200583 | 145 / 250314 |
+| `fixed.epub` | .247541 / .468375 / 1.532417 | .243250 / .449667 / 1.547250 | .464167 / .474375 / .491459 | .644709 / .658542 / .723458 | 431 / 726644 |
+| `flow.epub` | .565042 / .854041 / 1.981042 | .643917 / .795792 / 1.775292 | .055917 / .057500 / .058542 | .068000 / .069583 / .072625 | 294 / 488911 |
+| `book.idml` | .623167 / 1.359375 / 3.312541 | .610333 / 1.330958 / 3.267209 | .192667 / .197042 / .201125 | .240250 / .248084 / .252208 | 1203 / 746982 |
+
+Peak Rust process RSS was 15,007,744 / 218,464,256 bytes for
+Cargo / bare WASM. The examples weighed 15,339,760 / 17,198,190
+bytes. Relative to the **pre-placement** baseline, native PDF
+p95 went from .119625 to .125250 ms. Fixed HTML rose from
+.084750 to .094083 ms and remains slower than the original
+Node export (.030417 ms). The two Rust versions differ in
+content and completeness. Treat this as the cost of the new
+output on these fixtures.
+
+[Results and residuals](CONFORMANCE.md#callout-reading-fields-after-2652)
+include the physical rendering, tag traversal and IDML paragraph
+comparison. EPUBCheck passed 70/70 current Rust files and 70/70
+frozen originals. The 28 passes and seven negative font controls
+per PDF writer and profile remain unchanged. The earlier spanning
+title check also passes with `--require`. The 105 Word cases per
+build retain the `statement-writers-placed` result.

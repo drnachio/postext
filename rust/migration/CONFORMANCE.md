@@ -13981,3 +13981,52 @@ the Node addon, standalone WASM, Chromium, a Web Worker and Python
 through the C library. No differences. All 66 Python tests passed.
 A separate retained video replay covered 102 states and 55 exports
 each on the addon and WASM. See [request cost and sizes](BENCHMARKS.md#callout-requests-on-a-retained-session-2647-2450).
+
+### Callout reading fields after #2652
+
+Repeat the [publication check](BENCHMARKS.md#callout-publication-with-ordered-fields-2652)
+on the 35 retained documents. The checker opens all 175 files on
+each host and requires exact bytes within each pair. The two
+original host runs are pinned to the earlier measurement.
+
+- The only 20 changed PDFs are the ones where the structure
+  previously read a heading after its children. The final traversal
+  encounters all marked-content references in paint order in this
+  corpus. Page sizes, every recorded origin, extracted text and
+  PyMuPDF page rasters are identical to the placed Rust files.
+  Compare `repeat` across three pages. Both later headings still
+  paint and now count as artifacts. The unit test covers UA-2 as
+  well as UA-1.
+- All 12 changed reflowable EPUBs correct a missing or misordered
+  tab or an uppercase title. A dedicated test registers an
+  embeddable face used only by the label. It checks the font bytes
+  in the archive and the logical reading order of both the HTML
+  and EPUB across a split.
+- In fixed HTML and EPUB only `runWide` changes. The logical copy
+  now spells `considerably`, `Inside.` and `follows.` as whole
+  words. A new line flag records an actual inserted dash. It also
+  distinguishes a wrap at a free joint without an inserted glyph.
+  A literal dash stays in the word. The original HTML reader
+  separates fragments in distinct block elements.
+- The nine changed IDML files now list the title before the label.
+  A second comparison interprets `Br` inside an IDML story, the
+  Unicode line separator within a paragraph, and the boundary of
+  a physical text frame as word separators. This gives 34 of 35
+  matches. The old raw `Content` comparison remains in the report.
+
+The [remaining differences](results/word/callout-publication-reading.json)
+include the following.
+
+- `runList` still needs the generated full stop (#2653). The
+  reflowable reader retains real list items instead of repeating
+  the bullet as text. The fixed copy includes explicit markers.
+  Both affect `runList` and `markList`. The field check counts the
+  list items and records the exact unmodified copy first.
+- The PDF of `runQuote` lacks the additional paragraph inside
+  BlockQuote in 1.x. There are different numbers of marked
+  sequences in `joined`, `narrow` and `runWide`. Sixteen PDF
+  rasters differ between writers, including the seven with
+  missing characters, two tab designs and run-in statements.
+  The rendering and semantic checks are independent.
+- Rust retains 126 IDML stories against 86. Word order alone
+  does not establish how a later edit will reflow in InDesign.

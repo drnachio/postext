@@ -1,0 +1,634 @@
+{
+  "inputs": "d37915cad35a1d91408c530189c44043d7c6baca72bbb64e33b9ba2a344155a8",
+  "wasm": {
+    "artifacts": "2dbaff3c93e5ac1ece32077be3bbdd3cf185c87877022428ee46e320376871a1",
+    "projections": "b013838c43fac274eb52415b95277441dfd86b8def14f6acc908e934d21e7335",
+    "outOfOrder": [],
+    "nul": [
+      "emoji",
+      "mark",
+      "markBold",
+      "markEmoji",
+      "markList",
+      "runEmoji",
+      "runProof"
+    ],
+    "stories": 86
+  },
+  "direct": {
+    "artifacts": "6d7b566f0608caaa2708d61b301367c404a4b133aa69c4dd01fc055b615e1ac6",
+    "projections": "6fcef5e2653a576dcdfbfd8e532ce66598b9efde9c4b81fde3be896fe947fed3",
+    "outOfOrder": [],
+    "nul": [],
+    "stories": 126
+  },
+  "differences": {
+    "ua1.pdf": {
+      "nonSpace": [
+        "emoji",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "runEmoji",
+        "runList",
+        "runProof"
+      ],
+      "words": [
+        "emoji",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "runEmoji",
+        "runList",
+        "runProof"
+      ],
+      "parts": [
+        "emoji",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "narrow",
+        "runEmoji",
+        "runList",
+        "runProof"
+      ],
+      "tags": [
+        "runQuote"
+      ],
+      "order": [
+        "joined",
+        "narrow",
+        "runWide"
+      ],
+      "origins": [
+        "emoji",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "runList",
+        "runProof"
+      ],
+      "paint": [
+        "color",
+        "emoji",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runSimple",
+        "runWide"
+      ]
+    },
+    "fixed.html": {
+      "nonSpace": [
+        "markList",
+        "runList"
+      ],
+      "words": [
+        "markList",
+        "runList",
+        "runWide"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "navigationSummary": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "fixed.epub": {
+      "nonSpace": [
+        "markList",
+        "runList"
+      ],
+      "words": [
+        "markList",
+        "runList",
+        "runWide"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "flow.epub": {
+      "nonSpace": [
+        "markList",
+        "runList"
+      ],
+      "words": [
+        "markList",
+        "runList"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "book.idml": {
+      "nonSpace": [
+        "runList"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "runProof",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "stories": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    }
+  },
+  "reading": {
+    "idmlWords": 34,
+    "different": [
+      "runList"
+    ]
+  },
+  "validation": {
+    "wasm": {
+      "ua1": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "mark": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markBold": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markEmoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markList": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "runEmoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "runProof": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "mark": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markBold": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markEmoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markList": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "runEmoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "runProof": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 70
+    },
+    "direct": {
+      "ua1": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "7.21.8"
+          ],
+          "mark": [
+            "7.21.8"
+          ],
+          "markBold": [
+            "7.21.8"
+          ],
+          "markEmoji": [
+            "7.21.8"
+          ],
+          "markList": [
+            "7.21.8"
+          ],
+          "runEmoji": [
+            "7.21.8"
+          ],
+          "runProof": [
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "6.2.11.8"
+          ],
+          "mark": [
+            "6.2.11.8"
+          ],
+          "markBold": [
+            "6.2.11.8"
+          ],
+          "markEmoji": [
+            "6.2.11.8"
+          ],
+          "markList": [
+            "6.2.11.8"
+          ],
+          "runEmoji": [
+            "6.2.11.8"
+          ],
+          "runProof": [
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 70
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ua1.pdf": {
+        "p50": 6.223583,
+        "p95": 7.316334,
+        "p99": 7.924042,
+        "bytes": 11865
+      },
+      "fixed.html": {
+        "p50": 0.027083,
+        "p95": 0.031,
+        "p99": 0.037666,
+        "bytes": 4419
+      },
+      "fixed.epub": {
+        "p50": 0.247541,
+        "p95": 0.468375,
+        "p99": 1.532417,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.565042,
+        "p95": 0.854041,
+        "p99": 1.981042,
+        "bytes": 5666
+      },
+      "book.idml": {
+        "p50": 0.623167,
+        "p95": 1.359375,
+        "p99": 3.312541,
+        "bytes": 7654
+      }
+    },
+    "native": {
+      "ua1.pdf": {
+        "p50": 6.168834,
+        "p95": 7.227625,
+        "p99": 7.745459,
+        "bytes": 11865
+      },
+      "fixed.html": {
+        "p50": 0.025292,
+        "p95": 0.030417,
+        "p99": 0.036292,
+        "bytes": 4419
+      },
+      "fixed.epub": {
+        "p50": 0.24325,
+        "p95": 0.449667,
+        "p99": 1.54725,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.643917,
+        "p95": 0.795792,
+        "p99": 1.775292,
+        "bytes": 5666
+      },
+      "book.idml": {
+        "p50": 0.610333,
+        "p95": 1.330958,
+        "p99": 3.267209,
+        "bytes": 7654
+      }
+    },
+    "direct": {
+      "ua1.pdf": {
+        "p50": 0.120875,
+        "p95": 0.12525,
+        "p99": 0.128375,
+        "bytes": 12097,
+        "allocations": 456,
+        "allocatedBytes": 679504
+      },
+      "fixed.html": {
+        "p50": 0.09125,
+        "p95": 0.094083,
+        "p99": 0.09625,
+        "bytes": 21472,
+        "allocations": 145,
+        "allocatedBytes": 250314
+      },
+      "fixed.epub": {
+        "p50": 0.464167,
+        "p95": 0.474375,
+        "p99": 0.491459,
+        "bytes": 10821,
+        "allocations": 431,
+        "allocatedBytes": 726644
+      },
+      "flow.epub": {
+        "p50": 0.055917,
+        "p95": 0.0575,
+        "p99": 0.058542,
+        "bytes": 3137,
+        "allocations": 294,
+        "allocatedBytes": 488911
+      },
+      "book.idml": {
+        "p50": 0.192667,
+        "p95": 0.197042,
+        "p99": 0.201125,
+        "bytes": 7819,
+        "allocations": 1203,
+        "allocatedBytes": 746982
+      }
+    },
+    "bare": {
+      "ua1.pdf": {
+        "p50": 0.162333,
+        "p95": 0.167875,
+        "p99": 0.170875,
+        "bytes": 12097
+      },
+      "fixed.html": {
+        "p50": 0.189708,
+        "p95": 0.198208,
+        "p99": 0.200583,
+        "bytes": 21472
+      },
+      "fixed.epub": {
+        "p50": 0.644709,
+        "p95": 0.658542,
+        "p99": 0.723458,
+        "bytes": 10821
+      },
+      "flow.epub": {
+        "p50": 0.068,
+        "p95": 0.069583,
+        "p99": 0.072625,
+        "bytes": 3137
+      },
+      "book.idml": {
+        "p50": 0.24025,
+        "p95": 0.248084,
+        "p99": 0.252208,
+        "bytes": 7819
+      }
+    }
+  }
+}
