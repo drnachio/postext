@@ -43,6 +43,8 @@ export interface BlockView {
   OK: string[];
   atomOf: Int32Array;
   atoms: BlockAtom[];
+  /** Matching generated closing breaks in exported and returned UTF-16. */
+  closing?: [number, number][];
   /** Text read back, format key, TeX of equations, tracked insertion. */
   N: string;
   NK: string[];
@@ -171,6 +173,18 @@ export function buildBlocks(
   return out;
 }
 
+/** The writer can justify the last visible line with an unowned
+ *  closing break. An editor dropping it on save did not join the
+ *  two words across boxes. Restore only that virtual separator. */
+function closingBreak(f: MapFragment, next: MapFragment | undefined, read: ReadonlyMap<string, ReadFragment>): boolean {
+  if (!next?.text || f.target.kind !== 'markdown' || f.role !== next.role || f.part + 1 !== next.part ||
+      f.range[1] > next.range[0] || f.role === 'code' || f.role?.startsWith('code:') ||
+      !f.text.endsWith('\n') || f.map[f.text.length - 1] !== -1 ||
+      f.atoms?.some(a => a.at === f.text.length - 1)) return false;
+  const right = read.get(next.id);
+  return !!right && right.startPara >= 0 && right.chars.some(c => c.ch !== PARA_CHAR);
+}
+
 function buildBlock(
   id: string,
   frags: MapFragment[],
@@ -186,6 +200,7 @@ function buildBlock(
   const OK: string[] = [];
   const atoms: BlockAtom[] = [];
   let N = '';
+  let closing: [number, number][] | undefined;
   const NK: string[] = [];
   const NT: (string | undefined)[] = [];
   const NH: (string | undefined)[] = [];
@@ -201,7 +216,8 @@ function buildBlock(
   let endPara = -1;
   let r0 = Infinity;
   let r1 = -Infinity;
-  for (const f of frags) {
+  for (let part = 0; part < frags.length; part++) {
+    const f = frags[part]!;
     const base = O.length;
     O += f.text;
     for (let i = 0; i < f.text.length; i++) M.push(f.map[i] ?? -1);
@@ -240,7 +256,10 @@ function buildBlock(
     let c1 = got.chars.length;
     while (c0 < c1 && got.chars[c0]!.ch === PARA_CHAR) c0++;
     while (c1 > c0 && got.chars[c1 - 1]!.ch === PARA_CHAR) c1--;
-    for (const c of got.chars.slice(c0, c1)) {
+    const chars = got.chars.slice(c0, c1);
+    const closes = fixed && c1 > c0 && got.chars[c1 - 1]!.ch !== ' ' && closingBreak(f, frags[part + 1], read);
+    if (closes && got.chars[c1 - 1]!.ch !== '\n') chars.push({ ch: '\n', flags: '' });
+    for (const c of chars) {
       if (c.slant) emphasis?.returned(N.length, c.slant);
       N += c.ch;
       NK.push(makeKey(c.flags, c.href));
@@ -252,6 +271,7 @@ function buildBlock(
       const note = c.note ? newNotes?.get(c.note) : undefined;
       NNote.push(note ? { id: `w${c.note}`, text: markdownOf(note) } : undefined);
     }
+    if (closes) (closing ??= []).push([O.length - 1, N.length - 1]);
   }
   const atomOf = new Int32Array(O.length).fill(-1);
   atoms.forEach((a, k) => {
@@ -259,6 +279,7 @@ function buildBlock(
   });
   return {
     id, target: frags[0]!.target, frags, O, M, OK, atomOf, atoms, N, NK, NT, NH, ...(holders ? { NHeld } : {}), NTracked, NNote, dels, starts,
+    ...(closing ? { closing } : {}),
     ...(OL ? { OL, NL } : {}),
     ...(emphasis ? { emphasis } : {}),
     ...(frags[0]!.target.kind === 'markdown' && frags.every(f => f.role === 'code' || f.role?.startsWith('code:'))

@@ -171,6 +171,31 @@ impl<'a> View<'a> {
         }
         Ok(view)
     }
+    // A closing break forces justification up to a frame boundary.
+    // Office can drop it without the author joining the two words.
+    // Restore it in the returned stream before recording the next
+    // part's offsets. Never change the actual runs or source map.
+    fn keep_closing_break(&mut self, part: &Value, left: &Record, next: &Self) -> bool {
+        if self.code
+            || self.range.end > next.range.start
+            || !part["text"].as_str().is_some_and(|s| s.ends_with('\n'))
+            || self.location.last() != Some(&GENERATED)
+            || self.atom(self.before.len() - 1).is_some()
+            || left.text.is_empty()
+            || left.text.ends_with(['\u{2029}', ' '])
+            || next.after().is_empty()
+            || next.before.is_empty()
+        {
+            return false;
+        }
+        if !left.text.ends_with('\n')
+            && let Some(after) = &mut self.updated
+        {
+            after.push(10);
+        }
+        true
+    }
+
     // A block may continue on a different physical page in Word. The
     // old side, edited side and source use independent coordinates.
     // Append only validated maps. Do not copy visible runs or page XML.
@@ -552,6 +577,8 @@ pub(super) fn plan(
         plans.recovered += usize::from(v.recovered);
         let field = fields.at(f, &original)?;
         let mut previous = f;
+        let mut left = rec;
+        let mut breaks = Vec::new();
         let mut continuations = Vec::new();
         while fixed
             && let Some(&(raw, record)) = parts.peek()
@@ -561,6 +588,10 @@ pub(super) fn plan(
             cancel.check()?;
             let next = View::new(raw, record, &original, true, &mut fields)?;
             plans.recovered += usize::from(next.recovered);
+            if v.keep_closing_break(previous, left, &next) {
+                breaks.push((v.before.len() - 1, v.after().len() - 1));
+            }
+            left = record;
             continuations.push(marks::fixed::Part { before: v.before.len(), after: v.after().len(), raw, record });
             v.extend(next);
             previous = raw;
@@ -615,7 +646,7 @@ pub(super) fn plan(
             v.restore_spaces();
         }
         let changes = if let Some(updated) = &v.updated {
-            let seq = diff::difference(&v.before, updated, cancel)?;
+            let seq = diff::between_breaks(&v.before, updated, &breaks, cancel)?;
             if variant == WordVariant::Facsimile {
                 seq.into_iter().filter_map(|h| v.trim_breaks(h)).collect()
             } else {
@@ -743,6 +774,72 @@ mod tests {
         }
     }
 
+    fn closing_break(left: &str, gap: &str, right: &str, first: &str, second: &str) -> Plans {
+        let n = left.encode_utf16().count();
+        let mut a = part("body", 0, 0, &format!("{left}\n"));
+        a["range"] = json!([0, n]);
+        a["m"] = json!([0, n, -1, 1]);
+        let b = part("body", 1, n + gap.encode_utf16().count(), right);
+        let src = format!("{left}{gap}{right}");
+        let (r, mut s) = (seen(first), seen(second));
+        s.comments.push(("proof".into(), 0, second.encode_utf16().count()));
+        review(&Base { id: "book.md", text: &src, fragments: vec![(&b, &s), (&a, &r)] })
+    }
+    #[test]
+    fn closing_break_lost_between_frames_preserves_source_and_next_comment() {
+        for gap in [" ", "   ", "\u{a0}", "\t", "\n"] {
+            let out = closing_break("Sea🦉", gap, "land", "Sea🦉", "land");
+            assert!(out.edits.is_empty(), "{gap:?}");
+            let n = 5 + gap.encode_utf16().count();
+            assert_eq!(out.comments, [("proof".to_owned(), n..n + 4)], "{gap:?}");
+        }
+    }
+    #[test]
+    fn closing_break_lost_with_other_edits_preserves_both_words() {
+        for (first, second) in [("the", "shore"), ("our", "coast"), ("our", "shore")] {
+            let out = closing_break("the", " ", "coast", first, second);
+            let mut value = String::from("the coast");
+            for edit in out.edits.iter().rev() {
+                assert!(edit.issue.is_none());
+                value.replace_range(edit.at.clone(), &edit.text);
+            }
+            assert_eq!(value, format!("{first} {second}"));
+        }
+    }
+    #[test]
+    fn closing_break_preserves_a_split_word_without_adding_a_space() {
+        let mut a = part("body", 0, 0, "inter-\n");
+        a["range"] = json!([0, 5]);
+        a["m"] = json!([0, 5, -1, 2]);
+        let b = part("body", 1, 5, "national");
+        let (r, s) = (seen("inter-"), seen("national"));
+        let out = review(&Base { id: "book.md", text: "international", fragments: vec![(&a, &r), (&b, &s)] });
+        assert!(out.edits.is_empty());
+    }
+    #[test]
+    fn an_authored_break_still_belongs_to_the_source() {
+        let mut a = part("body", 0, 0, "day\n");
+        a["range"] = json!([0, 5]);
+        a["m"] = json!([0, 3, -1, 1]);
+        a["atoms"] = json!([{"at":3,"kind":"break","start":3,"end":5}]);
+        let b = part("body", 1, 5, "light");
+        let (r, s) = (seen("day"), seen("light"));
+        let out = review(&Base { id: "book.md", text: "day\\\nlight", fragments: vec![(&a, &r), (&b, &s)] });
+        assert_eq!(out.edits.len(), 1);
+        assert!(out.edits[0].issue.is_none());
+        assert_eq!(out.edits[0].at, 3..5);
+        assert!(out.edits[0].text.is_empty());
+    }
+    #[test]
+    fn an_inside_break_still_allows_a_word_join() {
+        let mut a = part("body", 0, 0, "day\nlight");
+        a["m"] = json!([0, 3, -1, 1, 4, 5]);
+        let r = seen("daylight");
+        let out = review(&Base { id: "book.md", text: "day light", fragments: vec![(&a, &r)] });
+        assert_eq!(out.edits.len(), 1);
+        assert_eq!(out.edits[0].at, 3..4);
+        assert!(out.edits[0].issue.is_none());
+    }
     #[test]
     fn widen_a_word_across_part_boundaries_in_either_direction() {
         for (left, right, returned, other) in [

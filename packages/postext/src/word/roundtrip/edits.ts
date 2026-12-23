@@ -43,6 +43,26 @@ const EN_SPACE = '\u2002';
 
 const isSpace = (ch: string | undefined): boolean => ch !== undefined && /\s/.test(ch) && ch !== PARA_CHAR;
 
+/** Corrections on opposite sides of a closing break can share
+ *  letters. Keep the break itself as the common point. */
+function betweenBreaks(v: BlockView): Hunk[] {
+  if (!v.closing || v.O === v.N) return diffText(v.O, v.N);
+  const out: Hunk[] = [];
+  let i = 0, j = 0;
+  const append = (x: number, y: number) => {
+    for (const h of diffText(v.O.slice(i, x), v.N.slice(j, y))) {
+      out.push({ a0: i + h.a0, a1: i + h.a1, b0: j + h.b0, b1: j + h.b1 });
+    }
+  };
+  for (const [x, y] of v.closing) {
+    append(x, y);
+    i = x + 1;
+    j = y + 1;
+  }
+  append(v.O.length, v.N.length);
+  return out;
+}
+
 /** Hunks of the block, atoms widened to whole atoms and changed equations
  *  added, merged where they meet. */
 export function blockHunks(v: BlockView, base: string): Hunk[] {
@@ -57,7 +77,7 @@ export function blockHunks(v: BlockView, base: string): Hunk[] {
   // reads back as a paragraph break where the map has a line break: the
   // same break, not a paragraph the user made. A hunk that also changes a
   // word beside such a break gives the break back first.
-  const raw = slideOffAtoms(v, diffText(v.O, v.N).map((h) => trimBreaks(v, base, h)).filter((h) => h.a1 > h.a0 || h.b1 > h.b0));
+  const raw = slideOffAtoms(v, betweenBreaks(v).map((h) => trimBreaks(v, base, h)).filter((h) => h.a1 > h.a0 || h.b1 > h.b0));
   // Equations in equal text whose TeX Word changed.
   const eq = equalPairs(v, raw);
   const extra: Hunk[] = [];

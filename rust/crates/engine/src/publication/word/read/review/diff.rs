@@ -192,6 +192,31 @@ pub(super) fn difference(a: &[u16], b: &[u16], cancel: &CancellationToken) -> Re
     Ok(out)
 }
 
+/// A shared letter in corrections on opposite pages is a weaker
+/// match than the same closing break in both versions. Compare
+/// independent stretches, then return to the block's UTF-16 offsets.
+pub(super) fn between_breaks(
+    a: &[u16],
+    b: &[u16],
+    breaks: &[(usize, usize)],
+    cancel: &CancellationToken,
+) -> Result<Vec<Hunk>> {
+    if breaks.is_empty() || a == b {
+        return difference(a, b, cancel);
+    }
+    let mut out = Vec::new();
+    let (mut i, mut j) = (0, 0);
+    for &(x, y) in breaks.iter().chain(std::iter::once(&(a.len(), b.len()))) {
+        cancel.check()?;
+        for h in difference(&a[i..x], &b[j..y], cancel)? {
+            out.push(Hunk { a: i + h.a, end: i + h.end, b: j + h.b, to: j + h.to });
+        }
+        i = x + 1;
+        j = y + 1;
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
