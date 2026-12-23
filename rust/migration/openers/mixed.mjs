@@ -70,6 +70,7 @@ const input=process.argv.includes('--projects')?await (await import('./projects.
   process.argv.includes('--breaks')?(await import('./cases.mjs')).designs(sample,'breaks'):
   process.argv.includes('--short')?(await import('./cases.mjs')).designs(sample,'short'):
   process.argv.includes('--middle')?(await import('./cases.mjs')).designs(sample,'middle'):
+  process.argv.includes('--grids')?(await import('./space.mjs')).grids(sample):
   process.argv.includes('--inside')?(await import('./space.mjs')).inside(sample):
   process.argv.includes('--space')?(await import('./space.mjs')).spaces(sample,process.argv.includes('--invalid')):
   process.argv.includes('--runs')?(await import('./cases.mjs')).designs(sample,'runs'):

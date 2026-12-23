@@ -18054,3 +18054,21 @@ SHA-256 `99fa9e8aea9405871757a46d46efdb71140bdce28c693af2eacc8d1a05cc028c`,
 1,368,420 raw and 567,013 compressed bytes. The native compute
 addon was 2,220,544 bytes. No existing packed stride or exported
 binding signature changed.
+
+### Independent heading grid rules before #2638
+
+[Full report](results/heading-grids-before.json) from the
+[per-style grid matrix](CONFORMANCE.md#the-heading-and-the-two-edges-of-the-grid-2635-2638).
+Median of per-document p50 / p95 / p99 in ms on the M4 with 32 GiB.
+The original hosts build a separate document for the edit. The
+session edits only the existing word. JS tests ran concurrently.
+
+| Host | Compose | Insert | Process peak RSS (bytes) |
+| --- | --- | --- | ---: |
+| 1.x WASM | .063666 / .272771 / .535667 | .063645 / .293208 / .579937 | 772620288 |
+| 1.x Node | .061833 / .233270 / .466229 | .061541 / .229500 / .464875 | 827146240 |
+| Direct | .050687 / .075354 / .160750 | .004125 / .004291 / .004417 | 181485568 |
+| Bare WASM | .060187 / .086020 / .170187 | .004834 / .005125 / .005333 | 476446720 |
+
+The direct medians were 681 requests for 121,773 bytes and 60 for
+8,328 bytes, respectively. Timing excludes font installation.

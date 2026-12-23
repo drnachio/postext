@@ -74,6 +74,8 @@ def run(args):
         check(len(cases) == 100 and all(k.startswith("short/") for k in cases), "short columns")
     elif args.middle:
         check(len(cases) == 192 and all(k.startswith("middle/") for k in cases), "page-wide headings later on a sheet")
+    elif args.grids:
+        check(len(cases) == 432 and all(k.startswith("grids/") for k in cases), "per-style grid rules")
     elif args.inside:
         check(len(cases) == 192 and all(k.startswith("inside/") for k in cases), "spaces inside insets")
     elif args.space:
@@ -150,6 +152,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "inside", "space", "titles", "labels", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "short", "middle", "keepers", "runs", "panels", "grids", "inside", "space", "titles", "labels", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())

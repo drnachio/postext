@@ -13024,3 +13024,23 @@ one-column group under an opening design with a free foot. The
 previous panel, preceding-band, short, limit and design runs all
 remain exact. The broader keeper series matches 268 of 288. The
 remaining controls contain explicit spaces or figures.
+
+### The heading and the two edges of the grid (#2635, #2638)
+
+Use `--grids` for both recorders and the checker in the
+[explicit space procedure](#explicit-body-space-before-physical-placement-2635).
+The [432 documents](openers/space.mjs) cover three layouts including
+vertical RL, global, level and named declarations, the two states of
+each body and heading top rule, and three treatments of the foot.
+The foot can remain free, snap or pass the next grid line to the
+following body. A first paragraph, a heading, and an edited word in
+the final paragraph occur with and without fractional spacing, a
+keep that relocates the heading, or another heading.
+
+At f52190bcb, before changing physical space or the heading's top,
+[152 of 864 states](results/heading-grids-before.json) agree. All
+1,728 body rows have the correct text and source, but only 282
+states agree in placement and 156 in heading lines. Both original
+paths agree on every state, as do the optimized native and bare
+engine probes with one another. Only 422 states agree after
+correcting the explicit spacing alone in an intermediate debug run.

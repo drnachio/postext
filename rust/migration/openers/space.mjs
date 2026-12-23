@@ -80,3 +80,37 @@ export function* inside(sample){
     }
   }
 }
+
+// Exercise the block above and below a heading independently. The edit
+// changes a word without changing the configured measures.
+export function* grids(sample){
+  const paths=['global','level','named'];
+  for(const mode of ['single','double','vertical']){
+    const double=mode==='double', vertical=mode==='vertical';
+    for(const path of paths)for(const body of [false,true])for(const top of [false,true]){
+      for(const foot of ['off','on','regain']){
+        const rule={snapTopToGrid:top,snapToGrid:foot==='on',regainGrid:foot==='regain'};
+        const base=path==='global'?rule:{snapTopToGrid:!top,snapToGrid:foot!=='on',regainGrid:foot!=='regain'};
+        const global={...base,fontFamily:'Open Sans',balancing:{enabled:false}};
+        const h=path==='named'?'## Port {style="harbour"}':'## Port';
+        for(const [name,parts]of [
+          ['plain',[a,h,b]],
+          ['fraction',[a,gap('١.٢٥'),h,gap('۰.۵'),b]],
+          ['keep',[a,h,gap(4),gap(3),b]],
+          ['pair',[a,h,'### East',b]],
+        ]){
+          const markdown=join(...parts);
+          const config={locale:'en',page:{dpi:72,width:pt(vertical?184:double?420:240),height:pt(vertical?240:184),
+            margins:{top:pt(20),bottom:pt(20),left:pt(20),right:pt(20)}},
+            layout:{layoutType:double?'double':'single',writingMode:vertical?'vertical-rl':'horizontal-tb'},
+            headings:path==='level'?{...global,levels:[{level:2,...rule}]}:global,
+            ...(path==='named'?{headingStyles:[{id:'harbour',name:'Harbour',...rule}]}:{}),
+            bodyText:{fontFamily:'Open Sans',fontSize:pt(10),lineHeight:pt(12),textAlign:'left',
+              firstLineIndent:pt(0),snapTopToGrid:body,hyphenation:{enabled:false}}};
+          const key=['grids',mode,path,+body,+top,foot,name].join('/');
+          yield sample({key,markdown,resources:[],config},markdown.indexOf(b),'Late ');
+        }
+      }
+    }
+  }
+}
