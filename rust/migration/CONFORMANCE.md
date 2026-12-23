@@ -13265,3 +13265,38 @@ quoted face names. The stylesheet uses the base family of an OpenType
 feature name. That check does not establish support for arbitrary
 variable-font instances or the behavior of any particular reading
 system. A book without headings needs no generated title styles.
+
+### The first reference to a paragraph picture (#2640, #2641)
+
+The first [paragraph controls](results/composed/float-growth-paragraph-before.json)
+keep an explicit placement as the first mention of the picture. Swap
+`--openers` for `--paragraph` in [the picture replay](BENCHMARKS.md#pictures-beside-spanning-titles-before-2640)
+and use the corresponding result file. The 72 states cover 90 sheets,
+304 columns and 414 body blocks. All four builds agree on the picture
+column, 64 of its frames, 52 complete pictures and 36 complete states.
+The old `inline` case is a separate invalid input. The [older matrix
+replayed without compilation](results/composed/float-growth-openers-idle.json)
+retains its hashes and all differences.
+
+Use `--cited` in both commands for [the second set](results/composed/float-growth-cited-before.json).
+These [19 documents](composed/paragraph-pictures.mjs) distinguish a
+directive before the first reference, immediately following it or
+one paragraph later. They cover aliases, implicit placement, repeat
+references, resource type defaults, a pair of pictures, lists, headings,
+containers, a display continuation and notes. Inserting `Modèle ` moves
+the anchors seven UTF-16 units and eight bytes. The original builders
+emit the same anchor list, warnings and page geometry. The math case
+compares placement beside the original placeholder, with no assertion
+of formula fidelity.
+
+Before the change only two states out of 38 match. Both are explicitly
+placed before the first citation. Four anchor lists agree, including
+the empty list in the note-only pair. The two missing warnings are
+`paragraphCitedInNote`. In the two-resource case with the late first
+directive, Rust puts the second picture first. For an implicit single
+picture even correct geometry has the wrong range. In the unedited
+case the original assigns [27, 27) while Rust assigns [7, 27).
+The check reads `Snapshot::fragment_source`, the placed art, actual
+captions, column frames, ordinary text and diagnostics. An extra
+`--require-anchors` on the checker can gate logical placement and
+warnings independently of the remaining physical differences.

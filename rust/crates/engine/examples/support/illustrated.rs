@@ -255,7 +255,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
     )?;
     let engine = Engine::with_fonts(faces.fonts().clone());
     if let Some(edit) = row.get("inspectGrowth") {
-        let project = if edit["ordinary"] == true {
+        let project = if edit["cited"] == true {
+            super::float_growth::cited
+        } else if edit["ordinary"] == true {
             super::float_growth::project::<true>
         } else {
             super::float_growth::project::<false>

@@ -2,9 +2,12 @@
 // uses the two published 1.x builders with the same registered font bytes.
 import {strict as assert} from 'node:assert';
 import {capture} from '../comics/capture.mjs';
+import {citations} from './paragraph-pictures.mjs';
 import {designs} from '../openers/cases.mjs';
 
-const openers=process.argv.includes('--openers');
+const paragraph=process.argv.includes('--paragraph');
+const cited=process.argv.includes('--cited');
+const openers=cited||paragraph||process.argv.includes('--openers');
 const faces=await import(openers?'../openers/faces.mjs':'../comics/faces.mjs');
 const {missing}=faces;
 const p=openers?faces.p:await faces.read('index');
@@ -106,15 +109,17 @@ function* chapters(){
 }
 
 // Match the existing keeper insertion. The legacy inline input stays
-// in the matrix alongside all four supported positions.
+// in the original matrix. Exercise paragraph placement separately
+// so the frozen reference and its invalid value remain unchanged.
 function* openerPictures(){
   function make(row,at,insert){
     return {...row,at,inspectGrowth:{ordinary:true,start:Buffer.byteLength(row.markdown.slice(0,at)),insert}};
   }
   for(const row of designs(make,'keepers')){
     if(!row.key.endsWith('/figure/top'))continue;
+    if(cited){yield* citations(row);return;}
     const [lamp]=row.resources;
-    for(const position of ['top','bottom','auto','here','inline']){
+    for(const position of paragraph?['paragraph']:['top','bottom','auto','here','inline']){
       for(const size of [1,2,'page'])for(const height of [80,240]){
         const placement=size==='page'?{position,span:'page'}:{position,span:'column',columns:size};
         const key=row.key.replace(/top$/,[position,size,height].join('/'));
@@ -144,7 +149,12 @@ function project(doc){
     }
     return page.columns.map(c=>({frame:c.bbox,used:c.bbox.height-c.availableHeight}));
   });
-  return {converged:doc.converged,figures,body,strips,pages};
+  const result={converged:doc.converged,figures,body,strips,pages};
+  if(cited){
+    result.anchors=doc.blocks.filter(b=>b.resourceBlock).map(b=>[b.resourceBlock.resource.id,b.sourceStart,b.sourceEnd]);
+    result.warnings=(doc.contentWarnings??[]).map(w=>[w.kind,w.sourceStart??null,w.sourceEnd??null]);
+  }
+  return result;
 }
 
 const books=process.argv.includes('--chapters');
@@ -160,6 +170,10 @@ capture('growth',openers?openerPictures():books?chapters():samples(),(_,row,time
     if(!a.converged)console.warn("unsettled",key,name,a.iterationCount);
     const expected=project(a);
     if(books)assert.equal(expected.figures.length,8,key);
+    else if(cited){
+      const expectedIds=key==='cite/note'?[]:key==='cite/pair'?['chart','lamp']:key==='cite/two'?['lamp','chart']:['lamp'];
+      assert.deepEqual(expected.anchors.map(a=>a[0]),expectedIds,key);
+    }
     else if(openers)assert.deepEqual(expected.figures.map(f=>f.id),['lamp'],key);
     else assert(expected.figures.some(f=>f.id==='wide'),key);
     assert.deepEqual(project(time(name,()=>build(text))),expected,key);

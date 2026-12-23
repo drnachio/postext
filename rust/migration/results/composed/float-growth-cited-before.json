@@ -1,0 +1,944 @@
+{
+  "reference": {
+    "inputs": "3836158616ec12c6cc3fc4be49d0c775376bacae7a36541ad95f17b183e57dd8",
+    "hosts": "c7f7955ad125a5321327d9be0e10ea599fbf71970efc32e761ece4a94e419110"
+  },
+  "native": "2c623b0d68b2c8feec0d47fc440c064578630feb7fa3f49a326136783a02cec2",
+  "counts": {
+    "states": 38,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 0,
+    "matched": 2,
+    "figures": 40,
+    "sheets": 38,
+    "columns": 42,
+    "strips": 0,
+    "textBlocks": 146,
+    "legends": 40,
+    "matched_converged": 38,
+    "matched_body": 12,
+    "matched_pages": 24,
+    "matched_strips": 38,
+    "matched_figures": 12,
+    "matched_figure_page": 38,
+    "matched_figure_column": 38,
+    "matched_figure_frame": 12,
+    "matched_figure_picture": 12,
+    "matched_figure_source": 38,
+    "matched_figure_lines": 12,
+    "matched_anchors": 4,
+    "matched_warnings": 36,
+    "matched_ids": 36,
+    "unequalFields": 286
+  },
+  "differences": {
+    "cite/implicit/original": {
+      "mismatches": 1,
+      "maxDelta": 20,
+      "first": [
+        [
+          "anchors.0.1",
+          "27",
+          "7"
+        ]
+      ]
+    },
+    "cite/implicit/edit": {
+      "mismatches": 1,
+      "maxDelta": 20,
+      "first": [
+        [
+          "anchors.0.1",
+          "34",
+          "14"
+        ]
+      ]
+    },
+    "cite/next/original": {
+      "mismatches": 2,
+      "maxDelta": 23,
+      "first": [
+        [
+          "anchors.0.1",
+          "27",
+          "29"
+        ],
+        [
+          "anchors.0.2",
+          "27",
+          "50"
+        ]
+      ]
+    },
+    "cite/next/edit": {
+      "mismatches": 2,
+      "maxDelta": 23,
+      "first": [
+        [
+          "anchors.0.1",
+          "34",
+          "36"
+        ],
+        [
+          "anchors.0.2",
+          "34",
+          "57"
+        ]
+      ]
+    },
+    "cite/late/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/late/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/repeat/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/repeat/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/alias/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/alias/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/list/original": {
+      "mismatches": 6,
+      "maxDelta": 33.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "150.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "160.1"
+        ]
+      ]
+    },
+    "cite/list/edit": {
+      "mismatches": 6,
+      "maxDelta": 33.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "150.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "160.1"
+        ]
+      ]
+    },
+    "cite/heading/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "195.5",
+          "183.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "205.1",
+          "193.1"
+        ]
+      ]
+    },
+    "cite/heading/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "116",
+          "104.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "195.5",
+          "183.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "205.1",
+          "193.1"
+        ]
+      ]
+    },
+    "cite/chain/original": {
+      "mismatches": 10,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "104.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "104.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "243.5",
+          "183.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "253.1",
+          "193.1"
+        ]
+      ]
+    },
+    "cite/chain/edit": {
+      "mismatches": 10,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "164",
+          "104.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "164",
+          "104.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "243.5",
+          "183.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "253.1",
+          "193.1"
+        ]
+      ]
+    },
+    "cite/box/original": {
+      "mismatches": 16,
+      "maxDelta": 97.5,
+      "first": [
+        [
+          "figures.0.frame.x",
+          "20",
+          "27.5"
+        ],
+        [
+          "figures.0.frame.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.frame.width",
+          "180",
+          "165.0"
+        ],
+        [
+          "figures.0.frame.height",
+          "91.5",
+          "85.5"
+        ]
+      ]
+    },
+    "cite/box/edit": {
+      "mismatches": 16,
+      "maxDelta": 97.5,
+      "first": [
+        [
+          "figures.0.frame.x",
+          "20",
+          "27.5"
+        ],
+        [
+          "figures.0.frame.y",
+          "104",
+          "71.0"
+        ],
+        [
+          "figures.0.frame.width",
+          "180",
+          "165.0"
+        ],
+        [
+          "figures.0.frame.height",
+          "91.5",
+          "85.5"
+        ]
+      ]
+    },
+    "cite/nested/original": {
+      "mismatches": 17,
+      "maxDelta": 91.5,
+      "first": [
+        [
+          "figures.0.frame.x",
+          "20",
+          "35.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "152",
+          "98.0"
+        ],
+        [
+          "figures.0.frame.width",
+          "180",
+          "150.0"
+        ],
+        [
+          "figures.0.frame.height",
+          "91.5",
+          "79.5"
+        ]
+      ]
+    },
+    "cite/nested/edit": {
+      "mismatches": 17,
+      "maxDelta": 91.5,
+      "first": [
+        [
+          "figures.0.frame.x",
+          "20",
+          "35.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "152",
+          "98.0"
+        ],
+        [
+          "figures.0.frame.width",
+          "180",
+          "150.0"
+        ],
+        [
+          "figures.0.frame.height",
+          "91.5",
+          "79.5"
+        ]
+      ]
+    },
+    "cite/group/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "68",
+          "56.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "56.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "147.5",
+          "135.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "157.1",
+          "145.1"
+        ]
+      ]
+    },
+    "cite/group/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "68",
+          "56.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "68",
+          "56.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "147.5",
+          "135.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "157.1",
+          "145.1"
+        ]
+      ]
+    },
+    "cite/columns/original": {
+      "mismatches": 5,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "body.2.2",
+          "32",
+          "164.0"
+        ],
+        [
+          "body.3.2",
+          "164",
+          "176.0"
+        ],
+        [
+          "pages.0.0.used",
+          "156",
+          "168.0"
+        ],
+        [
+          "anchors.0.1",
+          "58",
+          "27"
+        ]
+      ]
+    },
+    "cite/columns/edit": {
+      "mismatches": 5,
+      "maxDelta": 132.0,
+      "first": [
+        [
+          "body.2.2",
+          "32",
+          "164.0"
+        ],
+        [
+          "body.3.2",
+          "164",
+          "176.0"
+        ],
+        [
+          "pages.0.0.used",
+          "156",
+          "168.0"
+        ],
+        [
+          "anchors.0.1",
+          "65",
+          "34"
+        ]
+      ]
+    },
+    "cite/formula/original": {
+      "mismatches": 9,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "56.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "56.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "135.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "145.1"
+        ]
+      ]
+    },
+    "cite/formula/edit": {
+      "mismatches": 9,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "56.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "56.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "183.5",
+          "135.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "193.1",
+          "145.1"
+        ]
+      ]
+    },
+    "cite/pair/original": {
+      "mismatches": 10,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.1.frame.y",
+          "164",
+          "188.0"
+        ],
+        [
+          "figures.1.picture.y",
+          "164",
+          "188.0"
+        ],
+        [
+          "figures.1.lines.0.1.y",
+          "243.5",
+          "267.5"
+        ],
+        [
+          "figures.1.lines.0.2",
+          "253.1",
+          "277.1"
+        ]
+      ]
+    },
+    "cite/pair/edit": {
+      "mismatches": 10,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.1.frame.y",
+          "164",
+          "188.0"
+        ],
+        [
+          "figures.1.picture.y",
+          "164",
+          "188.0"
+        ],
+        [
+          "figures.1.lines.0.1.y",
+          "243.5",
+          "267.5"
+        ],
+        [
+          "figures.1.lines.0.2",
+          "253.1",
+          "277.1"
+        ]
+      ]
+    },
+    "cite/two/original": {
+      "mismatches": 23,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.id",
+          "lamp",
+          "chart"
+        ],
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.0",
+          "Figure 1. Lamp.",
+          "Figure 2. Chart."
+        ]
+      ]
+    },
+    "cite/two/edit": {
+      "mismatches": 23,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.id",
+          "lamp",
+          "chart"
+        ],
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.0",
+          "Figure 1. Lamp.",
+          "Figure 2. Chart."
+        ]
+      ]
+    },
+    "cite/note/original": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "warnings",
+          "[['paragraphCitedInNote', 28, 43]]",
+          "[]"
+        ]
+      ]
+    },
+    "cite/note/edit": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "warnings",
+          "[['paragraphCitedInNote', 35, 50]]",
+          "[]"
+        ]
+      ]
+    },
+    "cite/note-body/original": {
+      "mismatches": 1,
+      "maxDelta": 20,
+      "first": [
+        [
+          "anchors.0.1",
+          "38",
+          "18"
+        ]
+      ]
+    },
+    "cite/note-body/edit": {
+      "mismatches": 1,
+      "maxDelta": 20,
+      "first": [
+        [
+          "anchors.0.1",
+          "45",
+          "25"
+        ]
+      ]
+    },
+    "cite/default/original": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    },
+    "cite/default/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "56",
+          "68.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "135.5",
+          "147.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "145.1",
+          "157.1"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1955,
+          0.27475,
+          0.448125
+        ],
+        "changed": [
+          0.15175,
+          0.203042,
+          0.386125
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.189917,
+          0.232792,
+          0.362709
+        ],
+        "changed": [
+          0.149791,
+          0.202125,
+          0.434292
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.111375,
+          0.124083,
+          0.143083
+        ],
+        "edit": [
+          0.004,
+          0.004167,
+          0.004917
+        ]
+      },
+      "requests": {
+        "compose": [
+          989,
+          989,
+          989
+        ],
+        "edit": [
+          60,
+          60,
+          60
+        ]
+      },
+      "bytes": {
+        "compose": [
+          210541,
+          210541,
+          210541
+        ],
+        "edit": [
+          8555,
+          8555,
+          8555
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.170584,
+          0.204834,
+          0.258625
+        ],
+        "edit": [
+          0.005792,
+          0.00625,
+          0.007709
+        ]
+      }
+    }
+  }
+}

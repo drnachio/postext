@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "comics"))
 from audit import compare
 
 
-def evidence(a, b, counts):
+def evidence(a, b, counts, cited=False):
     counts["states"] += 1
     counts["hostUnsettled"] += int(not a["converged"])
     counts["nativeUnsettled"] += int(not b["converged"])
@@ -27,7 +27,12 @@ def evidence(a, b, counts):
     for field in ("page", "column", "frame", "picture", "source", "lines"):
         one, two = [[f[field] for f in v["figures"]] for v in (a, b)]
         counts["matched_figure_" + field] += int(one == two)
-    check(a["figures"], "missing picture")
+    if cited:
+        for field in ("anchors", "warnings"):
+            counts["matched_" + field] += int(a[field] == b[field])
+        counts["matched_ids"] += int([f["id"] for f in a["figures"]] == [f["id"] for f in b["figures"]])
+    else:
+        check(a["figures"], "missing picture")
     check(all(f["picture"][k] > 0 for f in a["figures"] for k in ("width", "height")), "empty art")
     diff = dict(mismatches=0, maxDelta=0, first=[])
     compare(a, b, [], diff)
@@ -86,6 +91,7 @@ def explain_legends(host, rust):
     return dict(data)
 
 def run(args):
+    check(not args.require_anchors or args.cited, "--require-anchors needs --cited")
     def source(host, suffix):
         return read(args.folder / host / ("growth-" + suffix + ".jsonl"))
     cases = source("wasm", "inputs")
@@ -93,10 +99,15 @@ def run(args):
     if args.chapters:
         expected = {f"sections/{p}/{m}" for p in ("bottom", "auto", "top", "here") for m in ("plain", "safe")}
         check(cases.keys() == expected, "section matrix")
-    elif args.openers:
+    elif args.cited:
+        names = ("implicit early next late repeat alias list heading chain box nested group "
+                 "columns formula pair two note note-body default")
+        check(cases.keys() == {"cite/" + key for key in names.split()}, "cited picture matrix")
+    elif args.openers or args.paragraph:
+        positions = ("paragraph",) if args.paragraph else ("bottom", "auto", "top", "here", "inline")
         expected = {f"keepers/{n}/{mode}/figure/{p}/{span}/{h}"
                     for n in (1, 2, 3) for mode in ("open", "balanced")
-                    for p in ("bottom", "auto", "top", "here", "inline")
+                    for p in positions
                     for span in (1, 2, "page") for h in (80, 240)}
         check(cases.keys() == expected, "opening picture matrix")
     else:
@@ -116,11 +127,23 @@ def run(args):
         for state, left, right in zip(("original", "edit"), a, b, strict=True):
             if args.chapters:
                 check(len(left["figures"]) == 8, key)
-            elif args.openers:
+            elif args.cited:
+                anchors = left["anchors"]
+                check(len(anchors) == (0 if key == "cite/note" else 2 if key in ("cite/pair", "cite/two") else 1), key)
+                check(all((end > start) == (key == "cite/early") for _, start, end in anchors), key)
+                check([f["id"] for f in left["figures"]] == [v[0] for v in anchors], key)
+                check([v[0] for v in left["warnings"]] == (["paragraphCitedInNote"] if key == "cite/note" else []), key)
+                if state == "edit":
+                    for field in ("anchors", "warnings"):
+                        check(left[field] == [[label, start + 7, end + 7] for label, start, end in a[0][field]], key)
+                if args.require_anchors:
+                    check(anchors == right["anchors"], (key, state, "anchors"))
+                    check(left["warnings"] == right["warnings"], (key, state, "warnings"))
+            elif args.openers or args.paragraph:
                 check([f["id"] for f in left["figures"]] == ["lamp"], key)
             else:
                 check(any(f["id"] == "wide" for f in left["figures"]), key)
-            diff = evidence(left, right, counts)
+            diff = evidence(left, right, counts, args.cited)
             if diff["mismatches"]:
                 differences[key + "/" + state] = diff
     reference = dict(inputs=digest(cases), hosts=digest(before))
@@ -130,7 +153,7 @@ def run(args):
     print(dict(counts))
     out = dict(reference=reference, native=digest(after), counts=counts, differences=differences)
     if args.explain_legends:
-        check(not args.chapters and not args.openers, "use the short controls for the legend proof")
+        check(not args.chapters and not args.openers and not args.paragraph and not args.cited, "use the short controls for the legend proof")
         out["legendArithmetic"] = explain_legends(hosts[0], direct)
         print(out["legendArithmetic"])
     if args.check:
@@ -157,6 +180,9 @@ if __name__ == "__main__":
     matrix = parser.add_mutually_exclusive_group()
     matrix.add_argument("--chapters", action="store_true")
     matrix.add_argument("--openers", action="store_true")
+    matrix.add_argument("--paragraph", action="store_true")
+    matrix.add_argument("--cited", action="store_true")
+    parser.add_argument("--require-anchors", action="store_true")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--check", type=Path)
     parser.add_argument("--output", type=Path)

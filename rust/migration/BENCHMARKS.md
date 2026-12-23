@@ -18295,3 +18295,27 @@ and 148 / 146,094. The direct reader executable, addon, shared
 library and session WASM module occupy 14,947,920, 17,606,464,
 17,184,432 and 18,458,868 bytes respectively. Timings include
 different representations and cover the retained export call only.
+
+### An explicit paragraph picture and a cited picture (#2640, #2641)
+
+Use [the two picture groups](CONFORMANCE.md#the-first-reference-to-a-paragraph-picture-2640-2641)
+with [the recorded setup](#pictures-beside-spanning-titles-before-2640).
+Run each host sequentially on the M4 with 32 GiB. Keep `--before` on
+the original output for that group. Add `--output` with a fresh file
+for timings. Each cell reports the median of each document's p50 /
+p95 / p99, in ms, for 101 samples. The original builders recompose
+the changed source, while the two direct targets edit a retained book.
+
+| Group | Original WASM | Original Node | Cargo | Bare WASM |
+| --- | --- | --- | --- | --- |
+| [Opener replay](results/composed/float-growth-openers-idle.json) | .215958 / .611042 / 1.260563 | .210291 / .456542 / .771167 | .066834 / .072854 / .081563 | .089500 / .098500 / .109041 |
+| [Paragraph](results/composed/float-growth-paragraph-before.json) | .265292 / .353249 / .570416 | .272188 / .377250 / 2.066667 | .063708 / .069604 / .075687 | .088416 / .101583 / .109500 |
+| [First citation](results/composed/float-growth-cited-before.json) | .151750 / .203042 / .386125 | .149791 / .202125 / .434292 | .004000 / .004167 / .004917 | .005792 / .006250 / .007709 |
+
+The opener replay reuses the recorded 1.x timings. All new runs had
+no concurrent builds. Initial native composition p50 was .159271,
+.154271 and .111375 ms respectively. Median native edit allocation
+requests / bytes were 774 / 150,147, 742.5 / 144,207 and 60 / 8,555.
+The direct examples occupy 10,670,816 and 11,468,749 bytes. The first
+citation edit precedes the figure and the existing incorrect ranges
+remain in its measurement.

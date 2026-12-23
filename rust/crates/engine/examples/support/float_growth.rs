@@ -39,6 +39,30 @@ pub(super) fn project<const ORDINARY: bool>(snapshot: &Snapshot) -> Value {
     json!({"figures":figures,"body":body,"strips":strips,"pages":pages,"converged":converged})
 }
 
+// A resource and its catalogue caption need not own the same source
+// span. Ask the public VDT for the range of the placed fragment.
+pub(super) fn cited(snapshot: &Snapshot) -> Value {
+    let mut value = project::<true>(snapshot);
+    let mut anchors = vec![];
+    for page in snapshot.pages() {
+        for f in page.fragments.iter() {
+            if let Some(Object::Image(pic)) = f.object.as_deref() {
+                let r = snapshot.fragment_source(f);
+                anchors.push(json!([pic.id.as_ref(), r.map(|r| r.start.utf16), r.map(|r| r.end.utf16)]));
+            }
+        }
+    }
+    value["anchors"] = Value::Array(anchors);
+    value["warnings"] = Value::Array(
+        snapshot
+            .diagnostics()
+            .iter()
+            .map(|d| json!([d.code, d.source.map(|r| r.start.utf16), d.source.map(|r| r.end.utf16)]))
+            .collect(),
+    );
+    value
+}
+
 struct Probe {
     engine: Engine,
     book: Document,
