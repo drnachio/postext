@@ -13120,3 +13120,28 @@ The subsequent text starts at 80 instead of 356. Changing the index
 alone cannot fix the overlap. In `keepers/2/open/figure/bottom/2/240`
 the picture stays on the correct sheet and column but starts at
 216.5 instead of 176. See [the reproduction](BENCHMARKS.md#pictures-beside-spanning-titles-before-2640).
+### Checking directive ownership without moving a line (#2566, #2636)
+
+The sparse [boundary index](../crates/engine/src/markup/boundary.rs)
+at 64b280d87 stores block numbers and effective lines on each parsed
+chapter. Query `Snapshot::boundary_before` in source order or
+`Snapshot::fragment_boundary` by location. Resolve the contributing
+directives against the same snapshot. The [edit checks](../crates/engine/tests/boundaries.rs)
+retain an earlier snapshot, move a boundary with non-ASCII input,
+replace the space with a break and check a paragraph across sheets.
+An unplaced source is still available in the logical index.
+
+The [body](results/heading-space-boundaries.json),
+[box](results/heading-inside-boundaries.json) and
+[grid](results/heading-grids-boundaries.json) comparisons retain
+all 1,504 exact states. The [invalid control](results/heading-space-unknown-direct.json)
+keeps the previous [original and direct results](results/heading-space-unknown.json)
+separate. At 7b56294f2 a top margin in `bodyText` no longer moves a
+line. A valid style overlay still accepts the same property. Reuse
+the `--space --invalid` recorder, then `--space` with the earlier
+`--before` and the new `--check`. The 256 views agree on every field
+except warnings. The native reader reports one `unknownConfigKey` in
+248 and three in eight. The original build reports none. The
+[edits test](../crates/engine/tests/edits.rs) checks that removing
+the invalid property keeps every page unchanged before and after a
+local edit. The discrepancy remains in the totals.

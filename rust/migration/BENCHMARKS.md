@@ -18159,3 +18159,21 @@ for composition and 774 / 150,147 for insertion. These are exploratory
 runs on a shared machine during other builds. Tail latency is sensitive
 to contention. [Most states differ](CONFORMANCE.md#picture-ownership-beside-a-spanning-title-2626-2640).
 Compare performance again after the missing placements are restored.
+### Recording the boundary sources (#2566, #2636)
+
+Use the [same four-build procedure](CONFORMANCE.md#checking-directive-ownership-without-moving-a-line-2566-2636).
+The first measurements with 64b280d87 overlap a workspace build.
+The links retain these runs including the unusually high tail.
+
+| Input | Rust compose p50 / p95 / p99 ms | Rust edit p50 / p95 / p99 ms | Bare edit p50 / p95 / p99 ms |
+| --- | --- | --- | --- |
+| [Body](results/heading-space-boundaries.json) | .042583 / .137875 / .219459 | .004083 / .004375 / .007437 | .004958 / .005709 / .015021 |
+| [Box](results/heading-inside-boundaries.json) | .072250 / .261771 / .350333 | .004083 / .007812 / .013833 | .004959 / .015959 / .041833 |
+| [Grid](results/heading-grids-boundaries.json) | .054333 / .229542 / .308021 | .004250 / .010625 / .022146 | .005000 / .014875 / .025813 |
+| [Invalid keys](results/heading-space-unknown-direct.json) | .056604 / .229083 / .351979 | .004291 / .011250 / .029687 | .005208 / .016604 / .044375 |
+
+A paragraph edit keeps the prior index by reference. The median
+requested size rises 16 bytes, with no change in call count. Initial
+composition allocates the list of effective boundaries and matching
+source IDs. The direct and bare examples are 10,670,640 and 11,465,862
+bytes including unrelated controls.
