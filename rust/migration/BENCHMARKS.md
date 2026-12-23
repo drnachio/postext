@@ -17965,3 +17965,23 @@ column order above was 685,867,008 / 813,907,968 / 182,566,912 /
 472,891,392 bytes and 768,688,128 / 687,046,656 / 183,025,664 /
 486,440,960 bytes. The earlier native and bare test executables
 were 10,632,624 and 11,415,996 bytes.
+
+### Placement with child minima and earlier cuts (#2493, #2626, #2637)
+
+Repeat [the inset run](#heading-sequences-and-inset-continuations-2493-2626-2637)
+at de77d1142 with the same 1.x measurements and `--before`. The
+[direct results](results/heading-panels-direct.json) give these
+medians of per-document p50 / p95 / p99 in ms on the M4.
+
+| Operation | Direct Rust | Bare WASM |
+| --- | ---: | ---: |
+| Full | .134896 / .149645 / .164770 | .174938 / .234333 / .285792 |
+| Edit | .075958 / .084875 / .093188 | .104854 / .137292 / .186834 |
+
+Median native allocation requests increased from 1,905.5 to 1,916
+for a full build and from 1,145.5 to 1,155.5 for the edit. The
+corresponding byte counts increased by 780 and 1,545. Peak RSS was
+183,582,720 / 482,541,568 bytes. The two test executables grew to
+10,650,464 and 11,439,952 bytes. The earlier series ran under
+more load. The meaningful change here is zero to 384 complete
+agreements, with extra storage and no demonstrated speedup.

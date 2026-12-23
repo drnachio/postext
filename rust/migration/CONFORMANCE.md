@@ -12898,3 +12898,29 @@ in every state, as do the direct and bare Rust builds.
   engine preserves all 9,312 body lines and sources. None of the
   384 states agrees in full. Page counts alone would pass in
   380 states despite the differences in child coordinates.
+
+### The first legal panel fragment and the last accepted cut (#2493, #2626, #2637)
+
+At de77d1142, [all 384 states](results/heading-panels-direct.json)
+agree across the original two hosts, Rust and bare WASM. The check
+covers 524 pages, 1,364 column frames, all 9,312 body rows with their
+sources, 384 heading bands, 384 title marks and every warning list.
+Use `--panels --before results/heading-panels-before.json --check
+results/heading-panels-direct.json --require` with the [driver](#children-and-heading-sequences-after-an-opener-2493-2626-2637).
+The [native tests](../crates/engine/tests/heading_bands.rs) additionally
+exercise a change inside a box and an undo.
+
+The body size in a custom style is 10 pt. A missing title size
+previously picked up 8 pt from the factory note, moving the first row
+by 2.4 pt. The first legal cut now protects the unplaced part of each
+child and the minimum on both sides of the box. In one two-column
+test, a 33-line paragraph leaves three lines in a continuation. A cut
+offered for this continuation still works after the previous band
+changes, at 108 pt. An attempted reduction to 36 pt loses the content.
+The last column stays at 108 pt. Under the deeper title the same first
+proposal and all retries fail, leaving the full 460 pt column.
+
+The broader 288-state keeper control at this revision improves from
+92 to 260 matches, including all 72 panel states. The other failures
+include later headings, explicit spaces and pending pictures. All 200
+short-frame, 64 limit and 384 preceding-band controls still agree.
