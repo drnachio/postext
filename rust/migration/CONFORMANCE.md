@@ -11647,3 +11647,23 @@ breaks have different syntax. Compare each reading, the source of
 each element and the final footprint separately. The projection
 records line text, offset, baseline and width. Its agreement alone
 cannot certify styled glyphs or fallback coverage.
+
+### Consecutive title breaks before mapping (#2623)
+
+[These 80 inputs](openers/cases.mjs) expand eight adjacent-break
+cases from the [authored title run](#authored-text-in-heading-slots-before-placement-2617).
+Each chapter contains a named title. Test two and three consecutive
+breaks with and without intervening spaces. Vary emphasis, wraps,
+non-BMP text, repeated groups, a single break elsewhere in the title,
+column versus page design and an edit before the group. The raw title
+ends immediately before the space that opens its attribute list. Count
+that boundary in UTF-16 on both versions of each input.
+
+Both original hosts [agree](results/heading-breaks-before.json).
+They cut the last line, heading and slot owner short in **112 of 160**
+states. Of the 112, 34 lose one code unit, 42 lose two, 20 lose three,
+14 lose four and two lose five. The title field itself remains mapped
+to the final letter. Emphasis next to the separator can keep both
+spaces visible and the source complete. Check those cases alongside
+the ordinary single break. Keep the captured spelling and geometry
+when restoring the missing offsets.

@@ -17240,3 +17240,22 @@ means the direct measurements exclude material editorial work.
 Peak RSS in bytes was 777,601,024 / 763,691,008 / 182,091,776 /
 480,804,864. The native medians are 869.5 allocation requests and
 198,932.5 bytes initially, then 241 requests and 38,066 bytes.
+
+### Adjacent title separators before source repair (#2623)
+
+Use [the heading comparison](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in breaks`. This [control](results/heading-breaks-before.json)
+uses d349caafd and 80 short chapters, 5 warmups and 101 samples
+per chapter on M4. Medians of chapter p50 / p95 / p99 are in ms.
+The original hosts fully rebuild changes. Native and bare WASM
+retain a session but still lack the designed headings.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .0886 / .1020 / .1784 | .0891 / .1011 / .1770 | .0848 / .0870 / .0905 | .1114 / .1140 / .1180 |
+| Changed | .1012 / .1195 / .2045 | .1038 / .1179 / .1815 | .0202 / .0209 / .0218 | .0277 / .0294 / .0310 |
+
+Peak RSS in bytes was 750,829,568 / 720,846,848 / 181,583,872 /
+462,241,792. Native p50 requests and bytes were 906 and 200,823.5
+initially and 269.5 and 41,462 on edit. The [source check](CONFORMANCE.md#consecutive-title-breaks-before-mapping-2623)
+compares both original results to the authored boundary independently.

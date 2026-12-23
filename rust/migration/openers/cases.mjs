@@ -46,6 +46,29 @@ export function* designs(sample,group="design"){
       createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
     return sample({key:(group==='design'?'slot':group)+'/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
   }
+  if(group==='breaks'){
+    // Projection of consecutive manual breaks at either side of a
+    // wrap and next to marks. Both spellings occur in author input.
+    for(const span of ['page','column'])for(const count of [2,3]){
+      for(const gap of ['','  ']){
+        const sep=Array(count).fill('\\\\').join(gap);
+        const options={span,named:true,double:true,overrides:{numbered:false}};
+        const tag=span+'/'+count+'/'+(gap?'spaces':'tight')+'/';
+        const label=text('title','{titleText}',pos('fill'),12,{inlineMarks:true});
+        for(const [name,heading]of [
+          ['short','A'+sep+'B'],['nonbmp','Argo'+sep+'🌊boat'],
+          ['before','*Sea*'+sep+'of August'],['after','Log of'+sep+'**June**'],
+          ['tail','An atlas of the eastern reaches of the river'+sep+'Delta'],
+          ['middle','Autumn rain'+sep+'and the chart of the hidden harbour'],
+          ['double','A'+sep+'pair of'+sep+'stars'],
+          ['mixed','Over the sea \\\\ A'+sep+'day at the harbour'],
+          ['end','Follow the course north'+sep+'by east.'],
+          ['control','Follow the course north \\\\ by east.']
+        ])yield make(tag+name,[label],{...options,heading});
+      }
+    }
+    return;
+  }
   if(group==='titles'){
     for(const span of ['page','column']){
       const base={span,double:span==='page',named:true};

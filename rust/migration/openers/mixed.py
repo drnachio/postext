@@ -68,6 +68,8 @@ def run(args):
         check(len(cases) == 56 and all(k.startswith("recover/") for k in cases), "recovery suite")
     elif args.trims:
         check(len(cases) == 75 and all(k.startswith("trim/") for k in cases), "page presets")
+    elif args.breaks:
+        check(len(cases) == 80 and all(k.startswith("breaks/") for k in cases), "consecutive title breaks")
     elif args.titles:
         check(len(cases) == 88 and all(k.startswith("titles/") for k in cases), "authored heading text")
     elif args.labels:
@@ -135,6 +137,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "projects", "limits", "trims", "titles", "labels", "require", "smoke"):
+    for name in ("design", "recover", "projects", "limits", "trims", "breaks", "titles", "labels", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())
