@@ -18177,3 +18177,36 @@ requested size rises 16 bytes, with no change in call count. Initial
 composition allocates the list of effective boundaries and matching
 source IDs. The direct and bare examples are 10,670,640 and 11,465,862
 bytes including unrelated controls.
+### Direct reading exports and heading levels (#2636, #2639)
+
+Use the [two replay groups](CONFORMANCE.md#comparing-authored-and-exported-heading-levels-2639)
+without `--smoke`. Use `--before` with the respective original control
+and `--output` with a fresh file. The M4 with 32 GiB ran one driver
+at a time with no concurrent build. Each row gives the medians of
+the per-state p50 / p95 / p99 in ms, using 101 exports after a
+checked result and four warm-ups. These measure exporting a retained
+layout. Direct Rust counts the requests and cumulative requested bytes
+within that interval. Both session hosts also include their call and
+result copy. The process RSS includes setup and the corpus. The JS
+multi-chapter fixed probe serializes the chapters sequentially.
+
+| Group and build | Reflowable EPUB | Reflowable HTML | Fixed HTML | Peak RSS (bytes) |
+| --- | --- | --- | --- | ---: |
+| [Spacing](results/heading-directives-direct.json), original WASM | .482000 / .856458 / 1.933333 | — | .019895 / .025645 / .033042 | 400719872 |
+| Spacing, original Node | .467625 / .786417 / 1.879771 | — | .019875 / .026042 / .034541 | 389414912 |
+| Spacing, Cargo | .059125 / .061750 / .064729 | .003417 / .003521 / .003625 | .048979 / .052812 / .054480 | 19120128 |
+| Spacing, addon | .061458 / .065125 / .067917 | .006666 / .007709 / .008083 | .053854 / .057354 / .062166 | 370376704 |
+| Spacing, session WASM | .076480 / .080667 / .084250 | .008542 / .008999 / .010375 | .098625 / .106355 / .120854 | 440991744 |
+| [Outline](results/heading-outline-before.json), original WASM | .605917 / .724792 / 1.612167 | — | .085479 / .093187 / .102833 | 401162240 |
+| Outline, original Node | .562917 / .677875 / 1.578645 | — | .085167 / .092083 / .103458 | 383483904 |
+| Outline, Cargo | .072980 / .076021 / .079354 | .007709 / .007854 / .008104 | .124312 / .129167 / .133312 | 15187968 |
+| Outline, addon | .074958 / .078375 / .081250 | .011520 / .012187 / .013521 | .131708 / .138125 / .141333 | 330612736 |
+| Outline, session WASM | .095354 / .099062 / .109604 | .015333 / .016062 / .018916 | .235479 / .249542 / .262625 | 412319744 |
+
+Median requests / bytes for spacing are 322 / 492,017.5, 71 / 9,494.5
+and 148 / 146,094 respectively. For the outline they are
+422 / 507,039.5, 134 / 19,783 and 349 / 392,802. The executable,
+addon and session module weigh 14,914,048, 17,589,104 and 18,438,220
+bytes. Styling and navigation coverage still differ and the original
+fixed HTML has a different representation. The fixed HTML results
+favor the original on both inputs.

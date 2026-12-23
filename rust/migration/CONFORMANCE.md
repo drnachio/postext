@@ -13145,3 +13145,83 @@ except warnings. The native reader reports one `unknownConfigKey` in
 [edits test](../crates/engine/tests/edits.rs) checks that removing
 the invalid property keeps every page unchanged before and after a
 local edit. The discrepancy remains in the totals.
+### Spacing and page anchors in reading editions (#2636)
+
+The [direct result](results/heading-directives-direct.json) at
+3d1edd4a7 reproduces all 61 original marks in the right place and
+on the same words, with the same ordered CSS rules. The 318 blocks,
+all URLs and page markers now match. The previous 28 forced physical
+breaks are gone. The first child's boundary can move a whole callout.
+A page mark at that title travels with its first child on the sheet.
+Markup keeps a separator between the title and the first word for
+plain text extraction. All 40 native EPUBs pass EPUBCheck 5.4.0
+without errors or warnings. The two session builds and direct
+Cargo agree byte for byte on all 120 files.
+
+Eight states still differ in heading ranks. In two states, 1.x
+links `chart.` including the glued punctuation per its
+[measured segment contract](#adjacent-link-destinations-2453).
+The native reading format links `chart` at the Markdown boundaries.
+Both destinations are the same. In two, 1.x emits a literal bullet
+on each list item. The Rust writer uses the native list marker.
+Both keep the ordered words and omit the first list item's spacing
+class, even though its boundary is queryable. Comparisons keep
+all these differences visible.
+
+### Comparing authored and exported heading levels (#2639)
+
+[The outline cases](openers/outline.mjs) exercise six sequences
+of ranks, plain and named titles, inline emphasis and links, page
+and space directives, two-chapter projects and edits to the first
+title. Some books extend the requested navigation depth to six.
+Others explicitly omit a style from navigation. The
+[checker](openers/outline.py) reads the actual XHTML and NCX, maps
+every contents link to the corresponding chapter and heading or
+chapter start and compares the nested trees. It also checks the
+standalone HTML content for the same ranks, link text, margins
+and style properties. Class order and source text are independent.
+A missing declaration differs from an explicit value, even if a
+particular reading system would default to that value.
+
+The [pre-change result](results/heading-outline-before.json)
+matches 480 blocks, 254 external anchors and the same page marker
+positions in all 36 states. It agrees on the ranks of 126 of 240
+headings, the full rank sequence of three states and 12 navigation
+trees. The 114 differences are precisely the ranks reduced for
+a continuous outline in 1.x. No complete visual tuple agrees.
+Each lacks at least some emitted CSS, including the authored
+margins and line-height. The full fixed HTML hash and native
+heading IDs are retained for every state.
+
+Use the [font and host setup](#a-physical-page-anchor-and-an-authored-break-2636)
+with the probe from 85440a636 and the original 1.x builds. The engine
+for both these results is 3d1edd4a7. Set `sdk` as before and `target`
+to the Cargo build directory. Use a fresh directory per group.
+The fixture files are local inputs and can include font bytes.
+Only reports without those files are checked in.
+
+```sh
+(cd rust && cargo build --release --locked -p postext-engine --features raster,pdf --example reader_publication)
+for group in directives outline
+do
+  d=$(mktemp -d)
+  case "$group" in outline) flags=--outline; run=before ;; *) flags=; run=direct ;; esac
+  driver=rust/migration/openers/directives.mjs
+  for host in wasm native
+  do
+    POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$driver" "$d/$host" reference --smoke $flags
+  done
+  POSTEXT_ENGINE=wasm node "$driver" "$d/addon" "$sdk/postext-session.node" --reader-input --smoke $flags
+  POSTEXT_ENGINE=wasm node "$driver" "$d/bare" "$sdk/postext_session.wasm" --smoke $flags
+  env PATH="" "$target/release/examples/reader_publication" "$d/addon" --smoke > "$d/cargo.json"
+  python3 -B "rust/migration/openers/$group.py" "$d" --rust "$d/cargo.json" --smoke \
+    --check "rust/migration/results/heading-$group-$run.json"
+done
+```
+
+The [native executable](../crates/engine/examples/reader_publication.rs)
+directly registers fonts and opens the Markdown or ZIP in memory.
+Its only file operations read the prepared fixtures. It checks every
+byte of the three formats. A separate fresh composition of the edit
+must match both the pages and diagnostics and all output files. This
+covers 228 publications across the two probes.
