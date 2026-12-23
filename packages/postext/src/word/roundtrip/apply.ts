@@ -3,7 +3,9 @@
 // the current book and report each one.
 
 import type { Resource } from '../../types/resources/resources.js';
-import { headingCopies, safeHeadingEdits } from './headingField.js';
+import { protectedFigures } from './figures.js';
+import { fieldCopies } from './copies.js';
+import { safeHeadingEdits } from './headingField.js';
 import { addedEdits } from './added.js';
 import { ambiguousHeading, buildBlocks, withLineSpaces, type BlockView } from './blocks.js';
 import { splitKey, withoutCode } from './markup.js';
@@ -325,17 +327,20 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
   const aside = new Set<BlockView>();
   const edits: DocxEdit[] = [];
   if (map.variant === 'formatted') {
+    const unsafeFigure = protectedFigures(map, chapter => textsFor({ kind: 'markdown', chapter }).base);
     for (const v of blocks) {
-      if (v.target.kind !== 'markdown' || !ambiguousHeading(v)) continue;
+      const figure = v.target.kind === 'resource' && unsafeFigure(v);
+      if (!figure && (v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
       // A zero-width location identifies the affected group without
       // claiming that any of its visible text owns that source range.
       if (!v.missing && v.O !== v.N) {
-        const at = v.range[0];
-        const chapter = map.chapters[v.target.chapter]?.id;
+        const at = figure ? 0 : v.range[0];
+        const chapter = v.target.kind === 'markdown' ? map.chapters[v.target.chapter]?.id : undefined;
         edits.push({
           ...(chapter !== undefined ? { chapter } : {}),
+          ...(v.target.kind === 'resource' ? { resourceId: v.target.resourceId, field: v.target.field } : {}),
           start: at, end: at, before: v.O, after: v.N,
-          kind: 'text', status: 'rejected', reason: 'ambiguous-heading-map',
+          kind: 'text', status: 'rejected', reason: figure ? 'ambiguous-figure-map' : 'ambiguous-heading-map',
         });
       }
       // Keep joins, additions and comments away from the affected group.
@@ -392,7 +397,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     if (blocks.reduce((n, v) => n + (v.missing ? 0 : codeChars(v.OK)), 0) >= 12 && !blocks.some((v) => codeChars(v.NK) > 0)) {
       for (const v of blocks) v.OK = v.OK.map(withoutCode);
     }
-    const copies = map.variant === 'formatted' ? undefined : headingCopies(blocks, unmarked);
+    const copies = fieldCopies(blocks, unmarked, map.variant === 'formatted');
     const absorbed = new Set<BlockView>();
     const typedNotes = new Map<string, { v: BlockView; base: string; defs: string[] }>();
     const kept = new Set(blocks.filter((v) => v.target.kind === 'resource' && (!v.missing || unmarked.has(v))).map((v) => (v.target as { resourceId: string }).resourceId));
@@ -410,13 +415,13 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
         }
         continue;
       }
-      const decision = copies?.get(v);
+      const decision = copies.get(v);
       if (decision) {
         // Comments still belong to the bookmark that carries them.
         hunksOf.set(v, blockHunks(v, base));
-        if (decision === 'conflict') {
+        if (decision !== 'repeat') {
           add({ target: v.target, start: v.range[0], end: v.range[1], text: v.N,
-            kind: 'text', conflict: 'heading-copies' });
+            kind: 'text', conflict: decision });
         }
         continue;
       }

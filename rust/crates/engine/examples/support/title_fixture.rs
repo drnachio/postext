@@ -8,30 +8,6 @@ const PNG: &[u8] = include_bytes!("../../../../../packages/postext-idml/corpus/p
 pub fn fixture() -> Value {
     serde_json::from_str(include_str!("../../../../migration/openers/publication.json")).unwrap()
 }
-/// Independent inputs for Word returns. No positions or exchange
-/// data from either original writer enter the composer.
-pub fn samples(words: bool) -> Vec<(String, Value)> {
-    let base = fixture();
-    if !words {
-        return vec![("page".into(), base.clone()), ("column".into(), base)];
-    }
-    let cases: std::collections::BTreeMap<String, Value> =
-        serde_json::from_str(include_str!("../../../../migration/openers/figure-words.json")).unwrap();
-    cases
-        .into_iter()
-        .map(|(name, row)| {
-            let mut v = base.clone();
-            v["markdown"] = row["markdown"].clone();
-            let art = &mut v["resources"][0];
-            art["caption"] = "Catalog entry.".into();
-            art["note"] = "Catalog note.".into();
-            art["bitmap"]["height"] = 64.into();
-            art["placement"] = json!({"position":row["position"]});
-            (name, v)
-        })
-        .collect()
-}
-
 pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
     let mut e = Engine::new();
     let face: Arc<[u8]> = Arc::from(FACE);

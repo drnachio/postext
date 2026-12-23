@@ -75,7 +75,7 @@ impl Inputs<'_> {
                     change.reason = Some(reason);
                     change.status = ChangeStatus::Rejected;
                 }
-                super::Issue::HeadingCopies => change.reason = Some("heading-copies"),
+                super::Issue::Copies(reason) => change.reason = Some(reason),
             }
         } else if let Some(source) = self.live {
             if already(self.local, &at, self.ours, &change.after) {

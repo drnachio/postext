@@ -5,6 +5,7 @@ mod copies;
 mod diff;
 mod equation;
 mod field;
+mod figures;
 mod fragment;
 mod heading;
 mod marks;
@@ -70,8 +71,9 @@ pub struct Change {
     /// Whether the contribution is included in the returned book.
     pub status: ChangeStatus,
     /// Machine-readable explanation for unresolved changes.
-    /// `heading-copies` preserves the current source and reports each
-    /// distinct reading of the same original attribute range.
+    /// `heading-copies` and `figure-copies` preserve the current source
+    /// and report each distinct reading of one original field. An
+    /// `ambiguous-figure-map` rejection has no reliable field offset.
     pub reason: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.
@@ -153,6 +155,8 @@ impl WordDocument {
             ));
         }
         let mut bases = chapters(source)?;
+        let fragments = array(&source["fragments"])?;
+        let figures = figures::Figures::from_snapshot(&bases, fragments, variant, cancel)?;
         let mut fields = resources::Fields::default();
         let mut ids = BTreeSet::new();
         let mut missing = 0;
@@ -170,7 +174,6 @@ impl WordDocument {
             }
         }
         let mut matched = 0;
-        let fragments = array(&source["fragments"])?;
         let protected =
             if variant == WordVariant::Facsimile { heading::protected(fragments, cancel)? } else { BTreeSet::new() };
         for f in fragments {
@@ -201,7 +204,7 @@ impl WordDocument {
                     }
                 }
                 Some("resource") => {
-                    fields.collect(source, f, record, variant, &mut result.diagnostics)?;
+                    fields.collect(source, f, record, &figures, &mut result)?;
                 }
                 _ => return Err(invalid("unknown review target")),
             }
@@ -281,7 +284,7 @@ struct Plans {
 }
 enum Issue {
     Rejected(&'static str, String),
-    HeadingCopies,
+    Copies(&'static str),
 }
 
 struct Edit {

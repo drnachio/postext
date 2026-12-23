@@ -18,7 +18,7 @@ thread_local! {
 #[unsafe(no_mangle)]
 pub extern "C" fn title_load(variant: usize) -> usize {
     let words = variant >= 2;
-    let Some((span, fixture)) = input::samples(words).into_iter().nth(if words { variant - 2 } else { variant }) else {
+    let Some((span, fixture)) = super::samples(words).into_iter().nth(if words { variant - 2 } else { variant }) else {
         return 0;
     };
     let (engine, doc) = input::book(if words { "column" } else { &span }, &fixture).unwrap();

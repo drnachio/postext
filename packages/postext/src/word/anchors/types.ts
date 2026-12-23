@@ -53,6 +53,9 @@ export interface MapFragment {
   /** Order of this fragment within its block. */
   part: number;
   target: FragmentTarget;
+  /** Chapter displaying a catalog caption or note in a facsimile.
+   *  Older resource targets can have no chapter information. */
+  figureChapter?: number;
   /** Plain text as exported (engine line breaks as '\n', added hyphens included). */
   text: string;
   /** Source offset per UTF-16 code unit of `text` (`map.length ===

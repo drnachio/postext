@@ -457,7 +457,15 @@ fn follows(a: &Value, b: &Value) -> bool {
         && a["block"] == b["block"]
         && a["target"] == b["target"]
         && a["role"] == b["role"]
+        // A second picture can print the same field again. Joining
+        // both bookmarks would manufacture a single long caption.
+        && !(figure_text(a) && a["range"] == b["range"])
         && a["part"].as_u64().and_then(|n| n.checked_add(1)).is_some_and(|n| b["part"].as_u64() == Some(n))
+}
+
+fn figure_text(f: &Value) -> bool {
+    matches!(f["role"].as_str(), Some("caption" | "note"))
+        && matches!(f["target"]["kind"].as_str(), Some("markdown" | "resource"))
 }
 
 pub(super) fn plan(
@@ -473,6 +481,7 @@ pub(super) fn plan(
     let sorted = ordered(base, fixed);
     let mut fields = super::field::Fields::default();
     let mut copies = super::copies::Copies::default();
+    let mut figures = super::copies::Copies::default();
     let mut parts = sorted.iter().copied().peekable();
     while let Some((f, rec)) = parts.next() {
         cancel.check()?;
@@ -557,11 +566,16 @@ pub(super) fn plan(
         }
         // Unchanged prints are silent. Comments on every bookmark were
         // mapped above, including the ones that share a source interval.
-        if printed_attribute && let Some(updated) = &v.updated {
-            copies.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
+        if let Some(updated) = &v.updated {
+            if printed_attribute {
+                copies.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
+            } else if figure_text(f) {
+                figures.record(&v.range, utf16(updated)?, plans.edits.split_off(begin));
+            }
         }
     }
-    copies.finish(&mut plans.edits);
+    copies.finish(&mut plans.edits, "heading-copies");
+    figures.finish(&mut plans.edits, "figure-copies");
     plans.edits.sort_by_key(|e| (e.at.start, e.at.end));
     plans.original = original;
     Ok(plans)

@@ -4,7 +4,6 @@
 import { HEADING_ATTRS_RE, headingAttrTokens } from '../../parse/attrs.js';
 import { headingIsHidden } from '../../pipeline/sections/headingStyles.js';
 import type { MapFragment } from '../anchors/types.js';
-import type { BlockView } from './blocks.js';
 import type { SourceEdit } from './edits.js';
 
 export interface HeadingField {
@@ -68,26 +67,4 @@ export function safeHeadingEdits(field: HeadingField, edits: readonly SourceEdit
     length += e.text.length - (e.end - e.start);
   }
   return length > 0 || field.delimiter !== undefined;
-}
-
-/** Distinct logical blocks can print one source value. Equal changed
- *  copies propose one edit. Different readings must never be merged hunk
- *  by hunk, even when their individual hunks do not overlap. */
-export function headingCopies(blocks: readonly BlockView[], skipped: ReadonlySet<BlockView>): Map<BlockView, 'repeat' | 'conflict'> {
-  const groups = new Map<string, Map<string, BlockView>>();
-  const decisions = new Map<BlockView, 'repeat' | 'conflict'>();
-  for (const v of blocks) {
-    if (v.field?.marker === undefined || v.target.kind !== 'markdown' || v.missing || skipped.has(v) ||
-        v.O === v.N || !v.frags.every(f => f.role?.startsWith('attr:heading:'))) continue;
-    // Manual line breaks create separate source ranges in one field.
-    const key = [v.target.chapter, ...v.range].join('/');
-    let group = groups.get(key);
-    if (!group) groups.set(key, (group = new Map()));
-    if (group.has(v.N)) decisions.set(v, 'repeat');
-    else group.set(v.N, v);
-  }
-  for (const group of groups.values()) {
-    if (group.size > 1) for (const v of group.values()) decisions.set(v, 'conflict');
-  }
-  return decisions;
 }

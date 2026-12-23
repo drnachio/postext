@@ -13,25 +13,32 @@ import type { Resource } from '../../types.js';
 /** What a figure says, by the resource field it replaces. */
 export type FigureWordOverride = Partial<Pick<Resource, 'altText' | 'caption' | 'note' | 'listCaption'>>;
 
+type Words = NonNullable<NonNullable<ContentBlock['figure']>['words']>;
+
 /**
  * The words of the `:::figure` blocks of `blocks`, by resource id. A
  * resource set by two figures takes the words of the first.
  */
-export function figureWordOverrides(blocks: readonly ContentBlock[]): Map<string, FigureWordOverride> {
-  const out = new Map<string, FigureWordOverride>();
+export function firstFigureWords<T>(blocks: readonly ContentBlock[], read: (words: Words) => T): Map<string, T> {
+  const out = new Map<string, T>();
   for (const block of blocks) {
     const words = block.figure?.words;
     const id = block.resourceId;
-    if (!words || !id || out.has(id)) continue;
+    if (words && id && !out.has(id) && (words.alt || words.caption || words.note)) out.set(id, read(words));
+  }
+  return out;
+}
+
+export function figureWordOverrides(blocks: readonly ContentBlock[]): Map<string, FigureWordOverride> {
+  return firstFigureWords(blocks, words => {
     const override: FigureWordOverride = {};
     if (words.alt) override.altText = words.alt.text;
     if (words.caption) override.caption = words.caption.text;
     // A caption's short form (#1949).
     if (words.caption?.short !== undefined) override.listCaption = words.caption.short;
     if (words.note) override.note = words.note.text;
-    if (Object.keys(override).length > 0) out.set(id, override);
-  }
-  return out;
+    return override;
+  });
 }
 
 /** A later figure of a resource that gives words the pages do not show. */

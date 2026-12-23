@@ -14,7 +14,7 @@ impl Copies {
         self.0.entry((at.start, at.end)).or_default().entry(value).or_insert(edits);
     }
 
-    pub fn finish(self, edits: &mut Vec<Edit>) {
+    pub fn finish(self, edits: &mut Vec<Edit>, reason: &'static str) {
         for ((start, end), alternatives) in self.0 {
             let competing = alternatives.len() > 1;
             for (text, proposal) in alternatives {
@@ -23,7 +23,7 @@ impl Copies {
                         at: start..end,
                         text,
                         kind: ChangeKind::Text,
-                        issue: Some(Issue::HeadingCopies),
+                        issue: Some(Issue::Copies(reason)),
                     });
                 } else {
                     edits.extend(proposal);

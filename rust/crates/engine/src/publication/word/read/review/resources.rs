@@ -2,8 +2,8 @@
 //! occurrences of one field must compete in the same merge.
 use super::super::Review;
 use super::{
-    Base, CancellationToken, Diagnostic, Document, Record, Result, Revision, Value, WordVariant, fragment, invalid,
-    merge, number, string,
+    Base, CancellationToken, Diagnostic, Document, Record, Result, Revision, Value, WordVariant, figures::Figures,
+    fragment, invalid, merge, number, string,
 };
 use crate::{ResourceField, ResourceTarget, Source};
 use std::collections::BTreeMap;
@@ -35,14 +35,17 @@ impl<'a> Fields<'a> {
         map: &'a Value,
         f: &'a Value,
         record: &'a Record,
-        variant: WordVariant,
-        diagnostics: &mut Vec<Diagnostic>,
+        figures: &Figures,
+        result: &mut Revision,
     ) -> Result<()> {
         let field = target(&f["target"])?;
         if let Some(key) = field {
             let item = &map["snapshot"]["resources"][key.id.as_ref()];
             if item.is_object() && item["id"].as_str().is_some_and(|id| id != key.id.as_ref()) {
                 return Err(invalid("inconsistent resource snapshot"));
+            }
+            if figures.protect(&key, f, record, result)? {
+                return Ok(());
             }
             if item.is_object()
                 && let Some(text) = key.field.value(item)
@@ -56,8 +59,8 @@ impl<'a> Fields<'a> {
                 return Ok(());
             }
         }
-        if !fragment::unchanged(string(&f["text"])?, &record.text, variant == WordVariant::Facsimile) {
-            diagnostics.push(Diagnostic::warning(
+        if !fragment::unchanged(string(&f["text"])?, &record.text, result.variant == WordVariant::Facsimile) {
+            result.diagnostics.push(Diagnostic::warning(
                 "docxResourceReview",
                 format!("Resource edit in fragment {} has no writable snapshot", string(&f["id"])?),
             ));

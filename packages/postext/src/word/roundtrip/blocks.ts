@@ -95,7 +95,12 @@ export function buildBlocks(
     const runs: MapFragment[][] = [];
     for (const f of group) {
       const last = runs[runs.length - 1];
-      if (last && sameTarget(last[0]!.target, f.target)) last.push(f);
+      // Two occurrences of one picture can print the same field.
+      // Keep them separate from a continuation on a second page.
+      const prev = last?.[last.length - 1];
+      const repeat = prev && (f.role === 'caption' || f.role === 'note') && prev.role === f.role &&
+        prev.range[0] === f.range[0] && prev.range[1] === f.range[1];
+      if (last && !repeat && sameTarget(last[0]!.target, f.target)) last.push(f);
       else runs.push([f]);
     }
     runs.forEach((run, k) => {

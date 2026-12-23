@@ -25,7 +25,7 @@ export interface SourceEdit {
   /** Not applied, and why. */
   reject?: string;
   /** Competing projections retain the export-time interval. */
-  conflict?: 'heading-copies';
+  conflict?: 'heading-copies' | 'figure-copies';
   /** Something to say about an edit that applies (`DocxEdit.reason`). */
   note?: string;
   /** For a rejected edit to text without a source: what Word holds. */

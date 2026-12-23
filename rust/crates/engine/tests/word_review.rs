@@ -1,4 +1,6 @@
 #![cfg(feature = "publication")]
+#[path = "word_review/figures.rs"]
+mod figures;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use postext_compress::{ZipEntryInput, deflate_raw, inflate_raw, unzip, zip};
 use postext_engine::{
