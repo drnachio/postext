@@ -18378,3 +18378,71 @@ Changed means a new 1.x build or a retained insertion on either
 direct target. Cargo requests 303,046 bytes in 1,342 allocations
 for composition and 136,757 bytes in 730 for the edit. A second
 untimed run reproduces the hashes and all 1,390 field differences.
+
+### Pictures beside spanning titles after #2640
+
+Repeat the [late-title run](#pictures-beside-spanning-titles-before-2640),
+the [paragraph run](#an-explicit-paragraph-picture-and-a-cited-picture-2640-2641),
+the [successive-title run](#a-picture-before-after-or-between-page-wide-titles-2640)
+and the [strip and section checks](#moving-captions-with-the-reserved-picture-before-2615-and-2640).
+Use `--before` with the respective earlier receipt, `--require` for
+`--openers`, `--paragraph`, `--bands` and `--chapters`, and
+`--translated-legends` for the short strips. Keep `--cited` as a
+separate control. Check a second run with `--smoke --check` against
+the corresponding result below. The checker recomputes the original
+projection and compares native and bare Rust before collecting timings.
+The inputs and both 1.x timing series are unchanged.
+
+Same M4 with 32 GiB. Median of the per-document p50 / p95 / p99
+in ms, 101 samples per document. The last column gives the native
+median request count and requested bytes for an edit. Fonts are
+resident. The release probes from `a9362388d` are 10,708,144 bytes
+for Cargo and 11,523,054 bytes for bare WASM. The earlier ones
+measured 10,670,816 and 11,468,749 bytes.
+
+| Control | Compose | Retained edit | Edit allocations |
+| --- | --- | --- | --- |
+| [Late title, Rust](results/composed/float-growth-openers-placed.json) | .158729 / .174729 / .191125 | .066146 / .073188 / .081813 | 782.5 / 150,077 |
+| Late title, WASM | .209084 / .235771 / .265751 | .090355 / .102854 / .117688 | |
+| [Explicit paragraph, Rust](results/composed/float-growth-paragraph-placed.json) | .158000 / .182479 / .198437 | .065062 / .071792 / .079708 | 741.5 / 143,599 |
+| Explicit paragraph, WASM | .210396 / .256292 / .285563 | .090729 / .100792 / .109813 | |
+| [Successive titles, Rust](results/composed/float-growth-bands-placed.json) | .136834 / .166334 / .194771 | .063354 / .074604 / .090187 | 732 / 138,691.5 |
+| Successive titles, WASM | .175896 / .201416 / .228604 | .086166 / .093646 / .103041 | |
+| [Short strips, Rust](results/composed/float-growth-legend-placed.json) | .100166 / .126083 / .174666 | .062750 / .074041 / .090542 | 710 / 179,335 |
+| Short strips, WASM | .131917 / .226458 / .281916 | .093583 / .152875 / .206708 | |
+| [Sections, Rust](results/composed/float-growth-legend-sections-placed.json) | 6.920312 / 7.899146 / 8.996729 | 3.998895 / 5.057271 / 5.536229 | 33,441.5 / 4,255,815 |
+| Sections, WASM | 8.852146 / 9.435709 / 9.729250 | 5.031417 / 5.432270 / 5.897250 | |
+| [First citation, Rust](results/composed/float-growth-cited-placed.json) | .111375 / .123667 / .137500 | .004000 / .004167 / .005125 | 60 / 8,555 |
+| First citation, WASM | .173709 / .221625 / .241959 | .005833 / .006292 / .007667 | |
+
+The [layout comparison](CONFORMANCE.md#pictures-above-and-below-a-spanning-title-2615-2626-2640)
+improves, with extra work in some cases. The native p95 edit time
+moves from .072854 to .073188 ms on the late title and from .062458
+to .074604 ms on the successive titles. The short strips show greater
+variation, particularly in the bare module. Keep the 5.057271 ms
+section p95 visible alongside the previous 4.025042 ms and the
+original raw measurements.
+
+To check the spread, keep the same input files. Run the two release
+probes built at `2a0f4a320` and `a9362388d` in A, B, B, A order,
+each time running successive titles, short strips and sections with
+Cargo and then bare WASM. Check every replay with `--check` against
+its own receipt. Keep `--explain-legends` for the older strips. All
+twelve repeats reproduced the earlier input, original-host, direct
+and difference records. There were no concurrent builds. Here each
+entry is the median of two per-run results for the same binary.
+
+| Edit p50 / p95 / p99, ms | A | B |
+| --- | --- | --- |
+| Successive titles, Rust | .062469 / .067052 / .072927 | .064156 / .070667 / .078396 |
+| Successive titles, WASM | .085437 / .093364 / .103708 | .086364 / .093698 / .103511 |
+| Short strips, Rust | .062729 / .068396 / .074937 | .061645 / .067521 / .075000 |
+| Short strips, WASM | .088646 / .099354 / .109146 | .088667 / .099145 / .109480 |
+| Sections, Rust | 3.890843 / 4.378198 / 5.069615 | 3.833104 / 4.247541 / 4.638365 |
+| Sections, WASM | 5.076177 / 5.686542 / 6.111031 | 5.315177 / 6.093802 / 6.567625 |
+
+The initial tail increase on the native sections did not repeat.
+The two B runs on the module still give 5.691520 and 6.496083 ms
+at p95 against 5.522167 and 5.850917 on A. The titles cost slightly
+more on the native target. These controls support a correctness
+change. They do not establish an overall speed improvement.

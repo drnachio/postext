@@ -13300,3 +13300,52 @@ The check reads `Snapshot::fragment_source`, the placed art, actual
 captions, column frames, ordinary text and diagnostics. An extra
 `--require-anchors` on the checker can gate logical placement and
 warnings independently of the remaining physical differences.
+
+### Pictures above and below a spanning title (#2615, #2626, #2640)
+
+[Decision 273](DECISIONS.md#273--retain-the-column-that-accepted-a-float-2615-2626-2640) separates the physical position at
+which a picture was accepted from the public column index. A spanning
+heading closes a set of columns. Keep the reservation attached to
+that set, including when a later heading is withdrawn or the text
+returns to an earlier column. The next group starts with its own
+available area. Finish the balance trial with the actual column
+edges. If their union changes the measure, use the picture builder
+again for the new slot. Captions and notes move with the object
+through local placement, foot alignment and the final upward shift.
+
+The [tests](../crates/engine/tests/heading_bands.rs) check both
+directions of ownership. A fragment points to a single column and
+that column lists the fragment exactly once. They exercise short
+closing text, a waiting picture, a picture spanning adjacent columns,
+the first heading after the break, and different caption measures.
+Each edited document is compared with a new composition.
+
+| Frozen control | Full matches before | Full matches now | Sheets | Columns | Visible text blocks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Late title](results/composed/float-growth-openers-placed.json) | 84 | 360/360 | 458 | 1,506 | 2,080 |
+| [Explicit paragraph placement](results/composed/float-growth-paragraph-placed.json) | 36 | 72/72 | 90 | 304 | 414 |
+| [Successive titles](results/composed/float-growth-bands-placed.json) | 102 | 288/288 | 296 | 1,408 | 1,144 |
+
+All 720 states settle on both Rust targets. The late-title matrix
+retains 72 negative controls with the unrecognised value `inline`.
+It remains invalid. The independent `--keepers` check agrees on
+288/288 states, up from 272 just before this change. It includes
+444 pages, 468 headings and 4,968 body lines with their original
+ranges. All 384 runs, 384 panel continuations, 200 short openings,
+64 edge cases, 384 mid-page openings, 84 design states, 256 spacing
+controls, 384 internal controls and 864 grid cases still agree.
+The separate label, title, explicit break, mixed, recovery and project
+checks stay at 152/164, 152/176, 144/160, 28/38, 48/112 and 6/142.
+
+On [the original short strips](results/composed/float-growth-legend-placed.json)
+all 188 lines of captions and notes on wide pictures agree on both
+origin and baseline, including the twelve upward shifts. The full
+projection improves from 62 to 180 out of 182. Exactly two fields
+remain different. Both 1.x hosts report non-convergence on the
+unedited `multi-close` bottom and automatic cases. Both direct
+targets settle with the same geometry. The [section control](results/composed/float-growth-legend-sections-placed.json)
+still agrees on 16/16 states, including all 128 pictures. The
+[first-mention control](results/composed/float-growth-cited-placed.json)
+retains 2/38 complete matches. This isolates #2641 from the column
+change. The checker verifies the original input and layout hashes,
+and a separate untimed run repeats each result.

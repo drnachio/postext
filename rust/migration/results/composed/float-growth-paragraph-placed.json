@@ -1,0 +1,114 @@
+{
+  "reference": {
+    "inputs": "d27706f98505789b0b1d5d5da095c10f490907606f28a9ac69a318a60d037650",
+    "hosts": "a512fb19b404e77f19242e0215cfdd0f300889f06ac25bc6979153e12b307a64"
+  },
+  "native": "7bc307ed14cd9032a0d67b9637f414da75ec2bf782e448fadeb2966d101cc7aa",
+  "counts": {
+    "states": 72,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 0,
+    "matched": 72,
+    "figures": 72,
+    "sheets": 90,
+    "columns": 304,
+    "strips": 0,
+    "textBlocks": 414,
+    "legends": 72,
+    "matched_converged": 72,
+    "matched_body": 72,
+    "matched_pages": 72,
+    "matched_strips": 72,
+    "matched_figures": 72,
+    "matched_figure_page": 72,
+    "matched_figure_column": 72,
+    "matched_figure_frame": 72,
+    "matched_figure_picture": 72,
+    "matched_figure_source": 72,
+    "matched_figure_lines": 72,
+    "unequalFields": 0
+  },
+  "differences": {},
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.2668745,
+          0.3777505,
+          0.690854
+        ],
+        "changed": [
+          0.265292,
+          0.3532495,
+          0.5704165
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.281,
+          0.35999950000000003,
+          0.6657915
+        ],
+        "changed": [
+          0.2721875,
+          0.3772505,
+          2.066667
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.15799999999999997,
+          0.182479,
+          0.1984375
+        ],
+        "edit": [
+          0.06506200000000001,
+          0.071792,
+          0.079708
+        ]
+      },
+      "requests": {
+        "compose": [
+          1507.5,
+          1507.5,
+          1507.5
+        ],
+        "edit": [
+          741.5,
+          741.5,
+          741.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          363393.0,
+          363393.0,
+          363393.0
+        ],
+        "edit": [
+          143599.0,
+          143599.0,
+          143599.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.210396,
+          0.2562915,
+          0.28556250000000005
+        ],
+        "edit": [
+          0.090729,
+          0.1007915,
+          0.10981250000000001
+        ]
+      }
+    }
+  }
+}
