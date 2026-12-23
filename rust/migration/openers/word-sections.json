@@ -1,0 +1,454 @@
+{
+  "lead": {
+    "markdown": "# Dawn {#dawn}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "pair": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "book": {
+    "markdown": "# Dawn {#dawn}\n\nMarée.\n\n:::callout{title=\"Shore\"}\nInside.\n:::\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "opening": {
+    "markdown": "Intro.\n\n# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "plain": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": true,
+        "parity": "odd"
+      }
+    },
+    "position": "here"
+  },
+  "even": {
+    "markdown": "Intro.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "layout": {
+        "layoutType": "single"
+      }
+    },
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": true,
+        "parity": "even"
+      }
+    },
+    "position": "here"
+  },
+  "forced": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "layout": {
+        "layoutType": "single"
+      }
+    },
+    "first": {
+      "breakBefore": {
+        "enabled": true,
+        "parity": "always-odd"
+      }
+    },
+    "position": "here"
+  },
+  "noBreak": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {
+      "breakBefore": {
+        "enabled": false
+      }
+    },
+    "position": "here"
+  },
+  "continuous": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": false
+      }
+    },
+    "position": "here"
+  },
+  "separate": {
+    "markdown": "Intro.\n\n# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": false
+      },
+      "span": "page"
+    },
+    "position": "here"
+  },
+  "following": {
+    "markdown": "Intro.\n\n## Noon\n\nMidpoint.\n\n## Dusk\n\nAfter.",
+    "config": {
+      "headings": {
+        "levels": [
+          {
+            "level": 1,
+            "span": "column"
+          },
+          {
+            "level": 2,
+            "breakBefore": {
+              "enabled": true,
+              "parity": "odd"
+            }
+          }
+        ]
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "inline": {
+    "markdown": "Intro.\n\n## Noon\n\nAfter.",
+    "config": {
+      "headings": {
+        "levels": [
+          {
+            "level": 1,
+            "span": "column"
+          },
+          {
+            "level": 2,
+            "breakBefore": {
+              "enabled": true,
+              "parity": "any"
+            }
+          }
+        ]
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "hidden": {
+    "markdown": "# Dawn {#dawn hidden=\"true\"}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "inside": {
+    "markdown": "Intro.\n\n:::callout\n# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.\n:::\n\nOutside.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "ending": {
+    "markdown": "Intro.\n\n:::callout{title=\"Shore\"}\nInside.\n:::",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "empty": {
+    "markdown": "",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "solo": {
+    "markdown": "Intro.\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "between": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n:::pagebreak\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "first": {
+    "markdown": ":::pagebreak\n\n# Dawn {#dawn}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "end": {
+    "markdown": "Intro.\n\n:::pagebreak",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "column": {
+    "markdown": "Intro.\n\n:::columnbreak\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "kept": {
+    "markdown": "Intro.\n\n:::pagebreak\n\nSecond.\n\n:::columnbreak\n\nAfter.",
+    "config": {},
+    "first": {},
+    "position": "here"
+  },
+  "close": {
+    "markdown": "Intro.\n\n:::callout{title=\"Shore\"}\nInside.\n:::\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {},
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": true,
+        "parity": "odd"
+      }
+    },
+    "position": "here"
+  },
+  "footnotes": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.[^a]\n\n# Dusk {#dusk}\n\nAfter.[^b]\n\n[^a]: One note.\n[^b]: Another note.",
+    "config": {
+      "footnotes": {
+        "numbering": "chapter"
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "roman": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "page": {
+        "dpi": 72,
+        "width": {
+          "value": 420,
+          "unit": "pt"
+        },
+        "height": {
+          "value": 490,
+          "unit": "pt"
+        },
+        "margins": {
+          "left": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "top": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "right": {
+            "value": 20,
+            "unit": "pt"
+          },
+          "bottom": {
+            "value": 20,
+            "unit": "pt"
+          }
+        },
+        "pageNumbering": {
+          "format": "lower-roman",
+          "startAt": 5
+        }
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "named": {
+    "markdown": "Intro.\n\n# Dusk {style=\"voyage\"}\n\nAfter.",
+    "config": {
+      "headingStyles": [
+        {
+          "id": "voyage",
+          "breakBefore": {
+            "enabled": true,
+            "parity": "any"
+          },
+          "span": "page"
+        }
+      ]
+    },
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      },
+      "breakBefore": {
+        "enabled": false
+      }
+    },
+    "position": "here"
+  },
+  "notesInBody": {
+    "markdown": "Intro.\n\n# Dusk {#dusk}\n\nAfter.[^a]\n\n[^a]: One note.",
+    "config": {
+      "footnotes": {
+        "numbering": "document"
+      }
+    },
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      }
+    },
+    "position": "here"
+  },
+  "furniture": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "header": {
+        "elements": [
+          {
+            "kind": "text",
+            "id": "rh",
+            "content": "{chapterTitle}",
+            "placement": {
+              "anchor": {
+                "to": "container",
+                "edge": "top-left"
+              }
+            }
+          }
+        ]
+      },
+      "footer": {
+        "elements": [
+          {
+            "kind": "text",
+            "id": "folio",
+            "content": "{pageNumber}",
+            "placement": {
+              "anchor": {
+                "to": "container",
+                "edge": "top-left"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "opener": {
+    "markdown": "Intro.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "header": {
+        "elements": [
+          {
+            "kind": "text",
+            "id": "later",
+            "content": "Later",
+            "placement": {
+              "anchor": {
+                "to": "container",
+                "edge": "top-left"
+              }
+            },
+            "hideOnFirstPage": true
+          },
+          {
+            "kind": "text",
+            "id": "first",
+            "content": "Opening",
+            "placement": {
+              "anchor": {
+                "to": "container",
+                "edge": "top-left"
+              }
+            },
+            "pages": "opener"
+          }
+        ]
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "spread": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "layout": {
+        "layoutType": "multiple",
+        "columns": 3
+      }
+    },
+    "first": {},
+    "position": "here"
+  },
+  "manual": {
+    "markdown": "# Dawn\n\nFirst.\n\n:::columnbreak\n\n## Dusk\n\nAfter.",
+    "config": {},
+    "first": {
+      "advancedDesign": {
+        "enabled": false
+      }
+    },
+    "position": "here"
+  },
+  "unbalanced": {
+    "markdown": "# Dawn {#dawn}\n\nFirst.\n\n# Dusk {#dusk}\n\nAfter.",
+    "config": {
+      "headings": {
+        "levels": [
+          {
+            "level": 1,
+            "span": "page",
+            "breakBefore": {
+              "enabled": true,
+              "parity": "odd"
+            }
+          }
+        ],
+        "balancing": {
+          "enabled": false
+        }
+      }
+    },
+    "first": {
+      "span": "page"
+    },
+    "position": "here"
+  },
+  "alternating": {
+    "markdown": "Intro.\n\n## Noon\n\nBetween.\n\n## Dusk\n\nAfter.",
+    "config": {
+      "headings": {
+        "levels": [
+          {
+            "level": 1
+          },
+          {
+            "level": 2,
+            "span": "page",
+            "breakBefore": {
+              "enabled": false
+            }
+          }
+        ]
+      }
+    },
+    "first": {},
+    "position": "here"
+  }
+}

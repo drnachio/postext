@@ -13663,3 +13663,31 @@ an exact check. Omit `--check` to verify the text in another
 environment and see the observed page divisions. The saved files
 can contain fresh timestamps and identifiers. Verify the original
 review payload and every revision against the live sources.
+
+### Word section boundaries before #2649
+
+The [independent projection](openers/word_sections.py) follows
+relationships to actual running parts, groups words by the
+section ending after them, and checks column widths, gutter,
+page area, breaks, numbering, field instructions, notes and
+first-page behavior. It rejects a section inside a table. The
+[33 inputs](openers/word-sections.json) exercise parity, design,
+hidden and named headings, trailing tables, manual breaks,
+balancing and first-page suppression.
+
+In the [baseline](results/word/sections-before.json), the
+reference pair and the native pair each agree byte for byte
+on 99 files. Across implementations, no book matches every
+projected property. All 33 differ in header and footer parts,
+24 in starts, 22 in column counts. In `pair` the original
+alternates 1, 2, 1, 1, 2, 1 columns with the fourth section on
+an odd page. Native writes just 2, 1. Two redundant break
+controls account for the two differences among 33 neutral
+manuscripts. Only one fixed control differs. `inside` omits
+the artwork and generated words on headings inside a box.
+
+The [return test](openers/section_returns.py) independently
+locates the marked words, including when a heading repeats in
+a field. All [390 outcomes](results/word/section-returns-before.json)
+per reader already match. They cover 198 clean documents and
+192 edits, with no change to unrelated source.

@@ -30,6 +30,7 @@ const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
 const fields=listings?JSON.parse(read('./listing-words.json')):
+  process.argv.includes('--sections')?JSON.parse(read('./word-sections.json')):
   process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
   process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
 for(const span of fields?Object.keys(fields).sort():['page','column']){
@@ -41,6 +42,7 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
     const {exchange}=await import('./exchange.mjs');
     const {markdown,position}=fields[span];
     Object.assign(config,fields[span].config);
+    if(fields[span].first) Object.assign(config.headings.levels[0],{span:'column'},fields[span].first);
     const art=structuredClone(fixture.resources[0]);
     Object.assign(art,{caption:'Catalog entry.',note:'Catalog note.',placement:{position}});
     art.bitmap.height=64;

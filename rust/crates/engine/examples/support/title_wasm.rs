@@ -16,10 +16,9 @@ thread_local! {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn title_load(variant: usize, boxes: u32) -> usize {
+pub extern "C" fn title_load(variant: usize, suite: u32) -> usize {
     let words = variant >= 2;
-    let Some((span, fixture)) =
-        super::samples(words, boxes != 0).into_iter().nth(if words { variant - 2 } else { variant })
+    let Some((span, fixture)) = super::samples(words, suite).into_iter().nth(if words { variant - 2 } else { variant })
     else {
         return 0;
     };

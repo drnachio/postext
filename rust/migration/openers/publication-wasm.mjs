@@ -8,8 +8,9 @@ import { join } from 'node:path';
 const [, , modulePath, out, ...args] = process.argv;
 const smoke = args.includes('--smoke');
 const boxes = args.includes('--callouts');
-const words = boxes || args.includes('--figure-words');
-assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts'].includes(x)));
+const sections = args.includes('--sections');
+const words = sections || boxes || args.includes('--figure-words');
+assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--callouts', '--sections'].includes(x)));
 const bytes = readFileSync(modulePath);
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
@@ -20,11 +21,11 @@ const names = [
 ];
 const results = [];
 mkdirSync(out);
-const inputs = words ? Object.keys(JSON.parse(readFileSync(new URL(boxes ? './word-boxes.json' : './figure-words.json',import.meta.url)))).sort() : ['page','column'];
+const inputs = words ? Object.keys(JSON.parse(readFileSync(new URL(sections ? './word-sections.json' : boxes ? './word-boxes.json' : './figure-words.json',import.meta.url)))).sort() : ['page','column'];
 for (const [variant, span] of inputs.entries()) {
   const dir = join(out, span);
   mkdirSync(dir);
-  assert.equal(title_load(variant + (words ? 2 : 0), Number(boxes)), names.length);
+  assert.equal(title_load(variant + (words ? 2 : 0), sections ? 2 : Number(boxes)), names.length);
   for (const [index, file] of names.entries()) {
     if (words && !['book.docx','manuscript.docx','facsimile.docx'].includes(file)) continue;
     const samples = [];

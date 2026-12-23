@@ -23,7 +23,7 @@ pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
     }
     let mut manifest = json!({"name":v["title"],"version":1,"id":"survey","locale":v["language"],
         "configVersion":postext_engine::CONFIG_VERSION, "markdown":"body.md","config":v["config"],"resources":v["resources"]});
-    manifest["config"]["headings"]["levels"][0]["span"] = span.into();
+    manifest["config"]["headings"]["levels"][0]["span"] = v["firstSpan"].as_str().unwrap_or(span).into();
     let doc = OpenOptions::default().from_parts(
         manifest,
         vec![Chapter::new("body.md", "", v["markdown"].as_str().unwrap())],

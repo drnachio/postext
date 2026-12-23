@@ -19023,3 +19023,62 @@ Medians of per-input p50 / p95 / p99 in ms on the same M4.
 | 1.x Node | 315,457,536 | 269,205,504 | 267,517,952 |
 | Cargo | 13,549,568 | 6,504,448 | 6,438,912 |
 | Bare WASM | 184,041,472 | 137,117,696 | 136,495,104 |
+
+### Word section costs before #2649
+
+Use the parent of the section implementation and the
+[Word measurement environment](#word-figure-fields-before-2643).
+Run the [33 inputs](openers/word-sections.json) in a new absolute
+`D`. Build both examples as above. The direct binary runs with
+an empty search path and the bare module has no imports.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --sections
+done
+env PATH="" "$n/title_publication" "$D/direct" --sections
+node migration/openers/publication-wasm.mjs "$w/title_publication.wasm" "$D/bare" --sections
+p=migration/results/word
+python3 -B migration/openers/word_sections.py "$D" "$D/direct" "$D/bare" --check "$p/sections-before.json"
+r="$D/returns"
+python3 -B migration/openers/section_returns.py "$D" "$D/direct" "$r"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/box_checks.py "$r" "$r/test" --check "$p/section-returns-before.json"
+```
+
+
+Repeat with `--smoke` on each producer for an untimed check.
+Five warm-ups and 101 samples on the M4 with 32 GiB. The tables
+show medians of the per-input p50 / p95 / p99 in ms. Native
+sections are incomplete at this baseline.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .721584 / .948209 / 1.133292 | .771709 / .972250 / 1.295084 | .322583 / .389042 / .536541 |
+| 1.x Node | .696750 / .912500 / 1.161500 | .753792 / .980166 / 1.295083 | .279750 / .342791 / .480625 |
+| Cargo | .434500 / .485625 / .557667 | .382666 / .415875 / .473208 | .224750 / .259750 / .308583 |
+| Bare WASM | .526458 / .616958 / .708917 | .441667 / .512084 / .591167 | .277292 / .347500 / .418833 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .316021 / .384937 / .462208 | .248605 / .289895 / .348645 | .359458 / .451354 / .512104 |
+| 1.x Node | .299709 / .345917 / .413063 | .232125 / .264916 / .331021 | .339937 / .403605 / .484604 |
+| Cargo | .122812 / .128875 / .139083 | .096895 / .101500 / .107604 | .136188 / .142646 / .153875 |
+| Bare WASM | .206958 / .229146 / .258229 | .161583 / .175228 / .197583 | .220958 / .243499 / .269083 |
+
+At the median, native book export requests 1,555,376 bytes in
+5,056 allocations. Its return requests 314,334.5 bytes in 650
+allocations. The binaries for export / return weigh 15,305,360 /
+2,067,104 bytes for Cargo and 17,151,574 / 2,057,628 for bare WASM.
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 436,781,056 | 273,301,504 |
+| 1.x Node | 413,777,920 | 266,616,832 |
+| Cargo | 14,860,288 | 6,684,672 |
+| Bare WASM | 195,919,872 | 130,449,408 |

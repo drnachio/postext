@@ -7728,3 +7728,38 @@ return to the updated chapter to catch a spurious second edit.
 Inspect the unchanged raw manuscript, fields, disposition and
 generated runs. Re-exporting the result and comparing appearance
 alone can hide newly inserted delimiters.
+
+## 280 — Write Word sections from the source story (#2649)
+
+A section's properties are written at its end. The decision to
+start it belongs to its first piece. Track its start, leading
+block, running chapter, width and trailing table while emitting
+the story. Resolve a heading using the same full-width and design
+selection as the page composer. For editable Word, an advanced
+design requests the page band even when the ordinary title is set
+in a column. Preserve the chapter start on the first piece. An
+explicit start on a later heading takes precedence over a simple
+width change. Map the supported odd parity to `oddPage`. Follow
+the 1.x writer for verso and unqualified starts with `nextPage`.
+Leave the neutral manuscript in one section per chapter.
+
+A control inside a cell cannot introduce a section. Keep page
+and column breaks as pending story items until a following piece
+or chapter end proves whether they are redundant. Avoid a second
+page break at a section start. Before a new page or at the end of
+the chapter, balance trailing columns only when requested. A
+trailing unsplittable table needs no empty balancing section.
+
+Keep running text and first-sheet suppression separate. The first
+physical page of the book is unique. Later openers may change
+the header without repeating that suppression. Carry a nondecimal
+folio format into each section and keep an explicit chapter start
+on its first section. A continuous width change cannot restart
+chapter footnotes.
+
+Compare actual section boundaries, text, column counts,
+running parts, folio format and note settings independent of the
+Word producer and reader. Include the separate neutral and
+facsimile controls, and replay edits against the original text.
+A page writer owns its own fixed pagination. A missing designed
+title inside a positioned box needs a separate layout check.

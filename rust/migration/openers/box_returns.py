@@ -14,15 +14,23 @@ from word_boxes import CASES, inspect
 RUN = re.compile(r'(<w:t\b[^>]*>)([^<]*)(</w:t>)')
 
 
-def patched(archive, changes):
+def patched(archive, changes, *, mapped=False):
     with ZipFile(BytesIO(archive)) as book:
         body = book.read('word/document.xml').decode()
         original = {p: book.read(p) for p in book.namelist() if p != 'word/document.xml'}
     for old, new in changes:
-        def change(m):
-            return m[1] + m[2].replace(old, new) + m[3]
-        check(sum(m[2].count(old) for m in RUN.finditer(body)) == 1, old)
-        body = RUN.sub(change, body)
+        # A positioned running title can repeat the heading. Limit
+        # that trial to the one run inside its review bookmark.
+        matches = [m for m in RUN.finditer(body) if old in m[2]]
+        if mapped:
+            def owns(m):
+                start = body.rfind('<w:bookmarkStart ', 0, m.start())
+                return (start >= 0 and 'w:name="_ptx_' in body[start:body.index('>', start)]
+                        and '<w:bookmarkEnd ' not in body[start:m.start()])
+            matches = [m for m in matches if owns(m)]
+        check(len(matches) == 1 and matches[0][2].count(old) == 1, old)
+        m = matches[0]
+        body = body[:m.start(2)] + m[2].replace(old, new) + body[m.end(2):]
     ET.fromstring(body)
     data = rewrite(archive, body)
     with ZipFile(BytesIO(data)) as book:
