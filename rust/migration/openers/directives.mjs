@@ -115,12 +115,21 @@ async function measure(dir,name,run){
   return {bytes:first.length,sha256:hash(first),ms:[0.5,0.95,0.99].map(q=>ms[Math.floor(q*(ms.length-1))])};
 }
 
-const results=[];
-for await(const {key,lang,archive,markdown,config} of examples()){
-  const edit=revision(markdown),next=markdown.slice(0,edit.start)+edit.text+markdown.slice(edit.end);
+const cases=flags.includes('--outline')?(await import('./outline.mjs')).outlines(plain,pt,(await load('bundle/index')).createBundle):examples();
+const results=[],fixtures=[];
+const files=flags.includes('--reader-input')&&!original;
+if(files)fonts.forEach(({data},i)=>writeFileSync(join(out,'font-'+i),data,{flag:'wx'}));
+for await(const {key,lang,archive,markdown,config,rest=[],edit:change} of cases){
+  const edit=change??revision(markdown),next=markdown.slice(0,edit.start)+edit.text+markdown.slice(edit.end);
   const title='Read '+key;
   const metadata={title,creators:['A. Writer'],language:lang,identifier:'urn:uuid:3b9b8a2c-7f5e-4d43-9a3e-6a1f1f0c2b11',
     modified:'2026-01-01T00:00:00Z'};
+  if(files){
+    writeFileSync(join(out,'source-'+fixtures.length),archive??markdown,{flag:'wx'});
+    const bytes=at=>Buffer.byteLength(markdown.slice(0,at));
+    fixtures.push({key,metadata,config,archive:!!archive,
+      edit:{start:bytes(edit.start),end:bytes(edit.end),text:edit.text}});
+  }
   const s=lib?.session();
   try{
     if(s){
@@ -145,19 +154,24 @@ for await(const {key,lang,archive,markdown,config} of examples()){
         }
       }else{
         missing.clear();
-        const doc=p.buildDocument({markdown:text},config);
-        assert(doc.converged,id);
+        const docs=[text,...rest].map(markdown=>p.buildDocument({markdown},config));
+        const [doc]=docs;
+        assert(docs.every(d=>d.converged),id);
         assert.equal(missing.size,0,[id,...missing].join(' '));
-        profile.pages=doc.pages.length;
-        profile.directives=doc.blocks.filter(b=>b.pageBreakBefore||b.spaceBefore)
+        profile.pages=docs.reduce((n,d)=>n+d.pages.length,0);
+        profile.directives=docs.flatMap(d=>d.blocks).filter(b=>b.pageBreakBefore||b.spaceBefore)
           .map(b=>[b.contentIndex,b.type,b.spaceBefore??0,!!b.pageBreakBefore]);
-        profile['flow.epub']=await measure(dir,'flow.epub',()=>renderToEpub([doc],{
+        profile['flow.epub']=await measure(dir,'flow.epub',()=>renderToEpub(docs,{
           layout:'reflowable',metadata:{...metadata,modified:new Date(metadata.modified)}}));
-        profile['fixed.html']=await measure(dir,'fixed.html',()=>p.renderToHtml(doc,{mode:'single'}));
+        profile['fixed.html']=await measure(dir,'fixed.html',()=>docs.map(d=>p.renderToHtml(d,{mode:'single'})).join(''));
       }
       results.push(profile);
     }
   }finally{s?.close();}
+}
+if(files){
+  const descriptors=fonts.map(({family,weight,italic})=>({family,weight,italic}));
+  writeFileSync(join(out,'reader.json'),JSON.stringify({descriptors,fixtures}),{flag:'wx'});
 }
 const report={iterations,faces:Object.fromEntries(fonts.map(f=>[f.file,hash(f.data)])),results};
 writeFileSync(join(out,'run.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});

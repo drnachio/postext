@@ -95,7 +95,7 @@ def projection(files, html=False):
     }
 
 
-def verify(host, data, iterations):
+def verify(host, data, iterations, count=40):
     seen = set()
     for r in data["results"]:
         assert r["id"] not in seen
@@ -109,13 +109,23 @@ def verify(host, data, iterations):
             assert (len(raw), sha(raw)) == (info["bytes"], info["sha256"]), (host, r["id"], name)
             assert len(info["ms"]) == 3 and info["ms"] == sorted(info["ms"])
         assert r["pages"] > 0
-    assert len(seen) == 40 and all(k[:-1] + "1" in seen for k in seen)
+    assert len(seen) == count and all(k[:-1] + "1" in seen for k in seen)
     assert data["iterations"] == iterations
 
 
 def stable(row):
     return {k: {n: v for n, v in info.items() if n != "ms"} if isinstance(info, dict) else info
             for k, info in row.items()}
+
+
+def cargo(file, n, inputs):
+    bench = json.loads(file.read_text())
+    assert bench["iterations"] == n
+    actual = {(r["id"], r["file"]): r["bytes"] for r in bench["results"]}
+    expected = {(key, name): val["bytes"] for key, row in inputs.items()
+                for name, val in row.items() if isinstance(val, dict)}
+    assert actual == expected and len(actual) == len(bench["results"])
+    return bench["results"]
 
 
 def run(args):
@@ -179,6 +189,10 @@ def run(args):
     if args.require:
         for name, diff in differences.items():
             assert not (set(diff) & {"body", "marks", "owners", "rules", "hrefs"}), (name, diff)
+    if args.rust:
+        rows = cargo(args.rust, iters, {r["id"]: r for r in records["addon"]})
+        if not args.smoke:
+            report["cargo"] = rows
     if not args.smoke:
         report["iterations"] = iters
         report["timings"] = {}
@@ -198,7 +212,7 @@ def run(args):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    for k in ("before", "check", "output"):
+    for k in ("before", "check", "output", "rust"):
         parser.add_argument("--" + k, type=Path)
     for k in ("require", "smoke", "details"):
         parser.add_argument("--" + k, action="store_true")
