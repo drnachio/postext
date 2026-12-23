@@ -64,7 +64,8 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const tabs=process.argv.includes('--callout-pages')?await import('./callout-pages.mjs'):undefined;
+const tabs=process.argv.includes('--statements')?await import('./statement-pages.mjs'):
+  process.argv.includes('--callout-pages')?await import('./callout-pages.mjs'):undefined;
 const input=tabs?tabs.callouts(sample):process.argv.includes('--projects')?await (await import('./projects.mjs')).projects(sample):
   process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
   process.argv.includes('--trims')?await (await import('./trims.mjs')).trims(sample):

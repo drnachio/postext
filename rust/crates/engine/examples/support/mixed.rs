@@ -153,3 +153,36 @@ pub(super) fn callouts(snapshot: &Snapshot) -> Value {
     }
     json!({"pages":pages,"boxes":boxes})
 }
+
+// Preserve each placed child and its exchange address. The statement
+// probe distinguishes an inserted paragraph from an inset heading.
+pub(super) fn statements(snapshot: &Snapshot) -> Value {
+    let mut result = callouts(snapshot);
+    let mut rows = Vec::new();
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            let kind = snapshot.interchange_kind(f);
+            if f.hidden || !matches!(kind, "paragraph" | "listItem" | "blockquote" | "heading") {
+                continue;
+            }
+            let lines = f
+                .lines
+                .iter()
+                .filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated))
+                .map(|l| {
+                    let r = l.exchange_bounds(axes);
+                    let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
+                    json!({"text":snapshot.exchange_line_text(f,l),"frame":rect(r),
+                           "baseline":r.y+l.exchange_baseline(snapshot.fonts()),"source":source})
+                })
+                .collect::<Vec<_>>();
+            let marker = f.lines.iter().find(|l| l.role == LineRole::Marker).map(|l| l.text());
+            rows.push(json!({"page":page.index,"column":f.column,"index":snapshot.interchange_index(f),
+                       "kind":kind,"generated":f.generated.is_some(),"marker":marker,"lines":lines}));
+        }
+    }
+    result["rows"] = json!(rows);
+    result["warnings"] = json!(snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>());
+    result
+}
