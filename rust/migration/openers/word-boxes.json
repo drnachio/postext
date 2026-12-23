@@ -1,0 +1,108 @@
+{
+  "box": {
+    "markdown": "Marée.\n\n:::callout\nInside.\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "title": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" title=\"At the bend\"}\nInside **bold** prose.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "quotes": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" title='It is 🦉 time'}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "duplicate": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" title=\"aside\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "headings": {
+    "markdown": "# Dawn {#dawn}\n\nMarée.\n\n:::callout{type=\"aside\" title=\"Shore\"}\nInside.\n:::\n\n# Dusk {#dusk}\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "list": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\"}\n- Inside.\n- Second.\n  - Younger.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "order": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\"}\n1. Inside.\n2. Second.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "link": {
+    "markdown": "Marée.\n\n:::callout{title=\"A harbour\"}\nInside [port](https://example.org/bay).\n:::\n\nAfter.",
+    "position": "here"
+  },
+  "nested": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" title=\"Outside\"}\nAbove.\n\n:::callout{type=\"info\" title=\"Inlet\"}\nInside.\n:::\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}},{"id":"info","title":"Information","keepTogether":true,"backgroundEnabled":false}]}
+  },
+  "pair": {
+    "markdown": "Marée.\n\n:::callout{type=\"info\"}\nInside.\n:::\n\n:::callout{type=\"info\" title=\"Later tide\"}\nAnother.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"info","title":"Information","keepTogether":true,"backgroundEnabled":false}]}
+  },
+  "style": {
+    "markdown": "Marée.\n\n:::callout{type=\"info\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"info","title":"Information","keepTogether":true,"backgroundEnabled":false}]}
+  },
+  "group": {
+    "markdown": "Marée.\n\n:::callout\nSee :ref{id=\"lamp\"}.\n\nLast.\n:::\n\nBetween.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n\nAfter.",
+    "position": "paragraph"
+  },
+  "figure": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\"}\nInside.\n\n:::figure{resource=\"lamp\" alt=\"Golden light\"}\n::caption[The **river** bends.]\n::note[By the island.]\n:::\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "empty": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\"}\n\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "literal": {
+    "markdown": "Marée.\n\n~~~\n:::callout{title=\"Literal\"}\nInside.\n:::\n~~~\n\nAfter.",
+    "position": "here",
+    "config": {"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "label": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" label=\"Plan A\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"card","border":{"enabled":true,"color":{"hex":"#1b6aa0","model":"hex"}},"label":{"position":"top-left","background":{"hex":"#1b6aa0","model":"hex"},"color":{"hex":"#ffffff","model":"hex"}}}]}
+  },
+  "long": {
+    "markdown": "Marée.\n\n:::callout{type=\"info\"}\nInside. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay. At the far end of the bay.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"info","title":"Information","keepTogether":true,"backgroundEnabled":false}]}
+  },
+  "name": {
+    "markdown": "Marée.\n\n:::callout{type=\"Aside\" title=\"Cave\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "span": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" span=\"page\" title=\"Shore\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "rtl": {
+    "markdown": "Marée.\n\n:::callout{type=\"aside\" title=\"Night\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}],"direction":"rtl"}
+  },
+  "around": {
+    "markdown": "1. Marée.\n2. First.\n\n:::callout{type=\"aside\"}\n1. Inside.\n2. Harbour.\n:::\n\n1. After.\n2. Next.",
+    "position": "here",
+    "config": {"calloutStyles":[{"id":"aside","name":"Aside","backgroundEnabled":true,"background":{"hex":"#f7fee8","model":"hex"},"padding":{"left":{"value":8,"unit":"pt"},"right":{"value":5,"unit":"pt"},"top":{"value":2,"unit":"pt"},"bottom":{"value":6,"unit":"pt"}},"marginTop":{"value":6,"unit":"pt"},"marginBottom":{"value":6,"unit":"pt"},"marker":{"kind":"shape","shape":"dot","color":{"hex":"#d8a21a","model":"hex"},"gap":{"value":12,"unit":"pt"},"rule":{"enabled":true,"color":{"hex":"#d8a21a","model":"hex"},"width":{"value":0.75,"unit":"pt"}}},"lists":{"bulletChar":"–"},"body":{"textAlign":"left"}}]}
+  },
+  "unknown": {
+    "markdown": "Marée.\n\n:::callout{type=\"tide\" title=\"Wild\"}\nInside.\n:::\n\nAfter.",
+    "position": "here"
+  }
+}

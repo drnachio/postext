@@ -28,7 +28,8 @@ for(const family of ['EB Garamond','Open Sans','serif','monospace'])
 const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
-const fields=process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
+const fields=process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
+  process.argv.includes('--figure-words')?JSON.parse(read('./figure-words.json')):undefined;
 for(const span of fields?Object.keys(fields).sort():['page','column']){
   const dir=join(out,span);
   mkdirSync(dir);
@@ -37,6 +38,7 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
   if(fields){
     const {exchange}=await import('./exchange.mjs');
     const {markdown,position}=fields[span];
+    Object.assign(config,fields[span].config);
     const art=structuredClone(fixture.resources[0]);
     Object.assign(art,{caption:'Catalog entry.',note:'Catalog note.',placement:{position}});
     art.bitmap.height=64;

@@ -10,19 +10,26 @@ mod input;
 /// Independent inputs for Word returns. No positions or exchange
 /// data from either original writer enter the composer.
 #[cfg(all(feature = "pdf", feature = "raster"))]
-fn samples(words: bool) -> Vec<(String, serde_json::Value)> {
+fn samples(words: bool, boxes: bool) -> Vec<(String, serde_json::Value)> {
     use serde_json::{Value, json};
     let base = input::fixture();
     if !words {
         return vec![("page".into(), base.clone()), ("column".into(), base)];
     }
-    let cases: std::collections::BTreeMap<String, Value> =
-        serde_json::from_str(include_str!("../../../migration/openers/figure-words.json")).unwrap();
+    let input = if boxes {
+        include_str!("../../../migration/openers/word-boxes.json")
+    } else {
+        include_str!("../../../migration/openers/figure-words.json")
+    };
+    let cases: std::collections::BTreeMap<String, Value> = serde_json::from_str(input).unwrap();
     cases
         .into_iter()
         .map(|(name, row)| {
             let mut v = base.clone();
             v["markdown"] = row["markdown"].clone();
+            if let Some(config) = row["config"].as_object() {
+                v["config"].as_object_mut().unwrap().extend(config.clone());
+            }
             let art = &mut v["resources"][0];
             art["caption"] = "Catalog entry.".into();
             art["note"] = "Catalog note.".into();
@@ -70,9 +77,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir(&out)?;
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
-    let words = env::args_os().any(|a| a == "--figure-words");
+    let boxes = env::args_os().any(|a| a == "--callouts");
+    let words = boxes || env::args_os().any(|a| a == "--figure-words");
     let mut results = vec![];
-    for (span, sample) in samples(words) {
+    for (span, sample) in samples(words, boxes) {
         let (engine, doc) = input::book(if words { "column" } else { &span }, &sample)?;
         let view = engine.compose(&doc)?;
         if !words {
