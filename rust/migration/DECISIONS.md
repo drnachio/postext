@@ -7795,3 +7795,37 @@ Report protected changes independently of a successful
 correction. Keep literal lookalikes, lists, emphasis, wrapping
 and concurrent edits in the regression suite. Freeze the old
 archives independently from the post-change writer trials.
+
+## 282 — Place callout text once and retain its origin (#2647)
+
+Use the shaped lines in the native frame for drawing, hit testing,
+selection and exchange. Keep child paragraphs as distinct page
+fragments. Use the existing fragment line indices for ordinary
+runs, followed by title lines and a label, if present. Expose a
+borrowed lookup to walk that address space without concatenating
+or serializing the lines. A new role on a line identifies which
+field to ask for. The role alone can never grant write access.
+
+Record the attribute's UTF-16 interval relative to the opener
+through the parser. Translate it through the current snapshot,
+including on an unchanged page reused after an earlier edit.
+A numbered heading may identify the declaration of its note
+without providing a one-to-one mapping for the number or the
+resulting line. A continued heading or a style-supplied title
+has no editable origin. Apply the same length-preserving letter
+transform as the paragraph shaper. Keep a label independently
+addressable in Rust, even when the exchange only paints it.
+
+Keep the occupied rectangle distinct from the filled box. The
+first piece reserves the positive protrusion of its label exactly
+once, even at the bottom of a split box. Keep the actual backing
+rectangle, tab, baseline, text advance and rule in the VDT. Include
+overhanging ink in culling. Placement, paint and fixed publication
+must share those bounds. Retain the existing separate text fields
+of editable Word. Only an unambiguous original title gets a
+facsimile bookmark. A projected case change is reversible only
+where each displayed unit still maps to the same source unit.
+
+The added frame members are part of the pre-1.0 Rust API. Match
+the struct with `..` when inspecting it. Preserve the existing
+serialized layout contracts and the old body line indices.
