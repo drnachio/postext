@@ -831,12 +831,7 @@ impl Ink {
 // Stretch the gap only after the final break has been chosen. A
 // reordered line or the last word of a longer phrase stays as set.
 fn proof_end(ctx: &Context<'_>, last: &Piece) -> bool {
-    ctx.text.spans.last().is_some_and(|s| {
-        s.replacement.as_ref().is_some_and(Range::is_empty)
-            && (matches!(&s.role, Inline::Mark(name) if name.as_ref() == "proof-end")
-                || matches!(s.role, Inline::Math(_)))
-            && ctx.input.plain(last.units.clone()) == s.range
-    })
+    ctx.text.spans.last().is_some_and(|s| s.proof_end() && ctx.input.plain(last.units.clone()) == s.range)
 }
 
 fn last_is_object(ctx: &Context<'_>, p: &Piece) -> bool {

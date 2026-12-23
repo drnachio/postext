@@ -7,6 +7,7 @@ mod runs;
 mod shape;
 pub(super) mod styles;
 mod table;
+mod tabs;
 mod text;
 use super::{Result, Writer, twips};
 use crate::{
@@ -180,6 +181,7 @@ impl PageWriter<'_, '_> {
                         "left",
                         [40, 0, 0],
                         0,
+                        "",
                     )?;
                     xml.push_str("</w:p>");
                     self.shape(r, 0., Shape::Text { role, xml: &xml, vertical: false })?;

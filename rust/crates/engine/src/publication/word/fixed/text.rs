@@ -13,6 +13,7 @@ pub(super) struct Content<'a> {
     pub note_prefix: usize,
     pub size: f64,
     pub role: &'a str,
+    pub justify_last: bool,
 }
 impl Content<'_> {
     pub fn original(&self, i: usize) -> Option<usize> {
@@ -43,9 +44,10 @@ pub(super) fn paragraph(
     align: &str,
     indent: [i64; 3],
     before: i64,
+    tabs: &str,
 ) -> Result<String> {
     let mut xml = format!(
-        r#"<w:p><w:pPr><w:pStyle w:val="Postext{name}"/><w:widowControl w:val="0"/><w:suppressAutoHyphens/><w:kinsoku w:val="0"/><w:overflowPunct w:val="0"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>"#
+        r#"<w:p><w:pPr><w:pStyle w:val="Postext{name}"/><w:widowControl w:val="0"/>{tabs}<w:suppressAutoHyphens/><w:kinsoku w:val="0"/><w:overflowPunct w:val="0"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>"#
     );
     if rtl {
         xml.push_str("<w:bidi/>");
@@ -78,7 +80,13 @@ impl PageWriter<'_, '_> {
         (ascent > 0.).then(|| twips(ascent + descent, self.dpi))
     }
 
-    pub(super) fn lines(&mut self, lines: &[PlacedLine], ctx: &Content<'_>) -> Result<(String, map::Fragment)> {
+    fn lines(
+        &mut self,
+        lines: &[PlacedLine],
+        ctx: &Content<'_>,
+        tabs: &super::tabs::Tabs,
+        split: Option<(usize, String)>,
+    ) -> Result<(String, map::Fragment)> {
         let mut xml = String::new();
         let mut log = map::Fragment::default();
         for (i, l) in lines.iter().enumerate() {
@@ -100,9 +108,16 @@ impl PageWriter<'_, '_> {
                 }
                 log.unit(None);
                 log.text.push('\n');
-                xml.push_str("<w:r><w:br/></w:r>");
+                if let Some((at, ref next)) = split
+                    && at == i
+                {
+                    xml.push_str("</w:p>");
+                    xml.push_str(next);
+                } else {
+                    xml.push_str("<w:r><w:br/></w:r>");
+                }
             }
-            self.line(&mut xml, &mut log, l, ctx)?;
+            self.line(&mut xml, &mut log, l, ctx, tabs.line(i))?;
         }
         Ok((xml, log))
     }
@@ -229,8 +244,14 @@ impl PageWriter<'_, '_> {
                 && f.generated.is_none()
         });
         let caption = f.filter(|_| matches!(role, "caption" | "note"));
-        let text =
-            title.map(|(text, _)| text).or_else(|| caption.and_then(|f| f.resource_text(first.role))).or_else(|| {
+        let statement = f
+            .and_then(|f| f.generated.as_ref())
+            .filter(|g| role == "body" && matches!(g.kind, crate::vdt::GeneratedKind::Statement));
+        let text = statement
+            .map(|g| &g.text)
+            .or_else(|| title.map(|(text, _)| text))
+            .or_else(|| caption.and_then(|f| f.resource_text(first.role)))
+            .or_else(|| {
                 mapped.filter(|_| slot.is_none()).and_then(|f| {
                     self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text))
                 })
@@ -249,14 +270,78 @@ impl PageWriter<'_, '_> {
         } else {
             0
         };
-        let ctx = Content { text, offset, note_prefix, size: base, role };
-        let (mut runs, mut log) = self.lines(lines, &ctx)?;
+        let align = if role == "marker" || role == "footer" || role == "header" {
+            Alignment::Left
+        } else {
+            style.map_or(Alignment::Left, |p| p.align)
+        };
+        // As in the display list, a proof line just wider than its
+        // measure is justified, even on the last line. Compare the
+        // placed advances including the space before the sign.
+        let tail = lines.last().unwrap();
+        let force_end = align == Alignment::Justify
+            && !rtl
+            && !vertical
+            && tail.line.last
+            && tail.line.advance > tail.line.measure
+            && text.and_then(|t| t.spans.last()).is_some_and(|s| s.proof_end())
+            && tail.line.runs.iter().any(|r| r.space);
+        let split_at =
+            if force_end && lines.len() > 1 && lines[..lines.len() - 1].iter().all(|l| l.line.space_ratio.is_none()) {
+                lines.len() - 1
+            } else {
+                lines.len()
+            };
+        let group = &lines[..split_at];
+        let jc = match align {
+            Alignment::Justify
+                if (force_end && split_at == lines.len()) || group.iter().any(|l| l.line.space_ratio.is_some()) =>
+            {
+                "both"
+            }
+            Alignment::Center => "center",
+            Alignment::Right if !rtl => "right",
+            Alignment::Left if rtl => "right",
+            Alignment::End => "right",
+            _ => "left",
+        };
+        let margin = twips(slack, dpi);
+        let mut indent = [margin, 0, 0];
+        if matches!(jc, "both" | "center") {
+            indent[1] = margin;
+        }
+        if jc == "right" {
+            indent = [0, margin, 0];
+        }
+        if group.len() == 1 && split_at < lines.len() {
+            indent[0] += twips(inline(first) - start, dpi);
+        } else if group.len() > 1 {
+            let normal = inline(&lines[1]);
+            indent[0] += twips(normal - start, dpi);
+            indent[2] = twips(inline(first) - normal, dpi);
+        }
+        let tabs = if (jc == "left" || jc == "both" && !force_end) && !rtl && !vertical {
+            self.tabs(group, rect.x, indent[0])?
+        } else {
+            super::tabs::Tabs::default()
+        };
+        let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0, tabs.xml())?;
+        let split = if split_at < lines.len() {
+            let at = twips(inline(tail) - rect.x, dpi);
+            let end = twips(rect.right() - inline(tail) - tail.line.measure, dpi);
+            Some((split_at, paragraph(&name, pitch, rtl, "both", [at, end, 0], 0, "")?))
+        } else {
+            None
+        };
+        let ctx = Content { text, offset, note_prefix, size: base, role, justify_last: force_end };
+        let (mut runs, mut log) = self.lines(lines, &ctx, &tabs, split)?;
         // A justified paragraph continued on the next page or column must
         // stay justified to the end of this text box. Word regards the last
         // line as ragged otherwise. The break is generated, not editable.
-        if mapped.is_some_and(|f| !f.last)
-            && style.is_some_and(|s| s.align == Alignment::Justify)
-            && lines.last().is_some_and(|l| !l.line.last)
+        if force_end
+            || mapped.is_some_and(|f| !f.last)
+                && style.is_some_and(|s| s.align == Alignment::Justify)
+                && lines.last().is_some_and(|l| !l.line.last)
         {
             runs.push_str("<w:r><w:br/></w:r>");
             log.unit(None);
@@ -282,8 +367,7 @@ impl PageWriter<'_, '_> {
             };
             self.bookmark(log, block, chapter, &map_role, None)?
         } else if let Some(f) = f
-            && role == "body"
-            && f.generated.as_ref().is_some_and(|g| matches!(g.kind, crate::vdt::GeneratedKind::Statement))
+            && statement.is_some()
         {
             let chapter = f.block.chapter + self.chapter_base;
             let block = format!("c{chapter}:b{}", self.view.interchange_index(f));
@@ -304,33 +388,7 @@ impl PageWriter<'_, '_> {
         } else {
             Default::default()
         };
-        let align = if role == "marker" || role == "footer" || role == "header" {
-            Alignment::Left
-        } else {
-            style.map_or(Alignment::Left, |p| p.align)
-        };
-        let jc = match align {
-            Alignment::Justify if lines.iter().any(|l| l.line.space_ratio.is_some()) => "both",
-            Alignment::Center => "center",
-            Alignment::Right if !rtl => "right",
-            Alignment::Left if rtl => "right",
-            Alignment::End => "right",
-            _ => "left",
-        };
-        let margin = twips(slack, dpi);
-        let mut indent = [margin, 0, 0];
-        if matches!(jc, "both" | "center") {
-            indent[1] = margin;
-        }
-        if jc == "right" {
-            indent = [0, margin, 0];
-        }
-        if lines.len() > 1 {
-            let normal = inline(&lines[1]);
-            indent[0] += twips(normal - start, dpi);
-            indent[2] = twips(inline(first) - normal, dpi);
-        }
-        let mut xml = paragraph(&name, pitch, rtl, jc, indent, 0)?;
+
         write!(xml, "{open}{runs}{close}</w:p>")?;
         let (rect, turn) = super::sheet_rect(rect, f.map(|f| f.transform).unwrap_or_default());
         self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })?;

@@ -141,6 +141,13 @@ pub struct Span {
 }
 
 impl Span {
+    /// An end mark appended to the block without a source interval.
+    pub(crate) fn proof_end(&self) -> bool {
+        self.replacement.as_ref().is_some_and(Range::is_empty)
+            && (matches!(&self.role, Inline::Mark(name) if name.as_ref() == "proof-end")
+                || matches!(self.role, Inline::Math(_)))
+    }
+
     /// Hyperlink on text, code, a label, a swatch or an annotated base. The returned
     /// value is authored data. A consumer must resolve internal targets
     /// and validate external destinations before activating them.

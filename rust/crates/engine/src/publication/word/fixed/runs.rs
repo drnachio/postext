@@ -184,11 +184,13 @@ impl PageWriter<'_, '_> {
         log: &mut Fragment,
         placed: &PlacedLine,
         ctx: &Content<'_>,
+        mut tabs: &[super::tabs::Stop],
     ) -> Result<()> {
         let l = &placed.line;
         let mut sorted = l.runs.iter().collect::<Vec<_>>();
         sorted.sort_unstable_by_key(|r| r.text.start);
         let mut index = l.plain.start;
+        let justified = l.space_ratio.is_some() || (ctx.justify_last && l.last);
         let mut previous = None;
         let mut pending = Pending::default();
         let mut fit = Fit::default();
@@ -251,7 +253,7 @@ impl PageWriter<'_, '_> {
                 }
             }
             let mut spacing = twips(l.letter_spacing + l.tracking, self.dpi);
-            if r.space && l.space_ratio.is_some() {
+            if r.space && justified {
                 spacing -= 2;
             }
             let following = sorted.get(i + 1).and_then(|r| r.chip.as_ref());
@@ -331,33 +333,50 @@ impl PageWriter<'_, '_> {
                 base: ctx.size,
                 adjustment: Adjustment::default(),
             };
-            let written = f.written();
-            let face = self.view.fonts().get(written.font).and_then(|face| {
-                self.writer.fonts.select(&face.descriptor().family, written.weight, written.italic).source
-            });
-            let gap = if gap > 0.5 { (gap * 1440. / self.dpi).floor() as i64 } else { 0 };
-            let small_caps =
-                span.is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if matches!(tag.as_ref(),"smallcaps"|"sc")));
-            let parts = fit.pieces(Target {
-                line: l,
-                run: r,
-                text: &text,
-                face,
-                px: written.size,
-                dpi: self.dpi,
-                flat: spacing,
-                gap,
-                small_caps,
-            })?;
             let mut flags = String::new();
             let mut slant = None;
-            for part in parts {
-                let (props, marks, source_italic) = self.properties(Face { adjustment: part.adjustment, ..f })?;
+            let tab = tabs.first().is_some_and(|s| s.byte == r.text.start);
+            if tab {
+                let (props, marks, source_italic) = self.properties(f)?;
                 flags = marks;
                 slant = source_italic;
-                pending.push(self.writer, xml, props, link, &text[part.bytes.clone()])?;
+                // Close text in the same link. A tab has neither
+                // character spacing nor a width adjustment.
+                pending.push(self.writer, xml, props, link, "")?;
+                pending.run(xml)?;
+                write!(xml, "<w:r>{}<w:tab/></w:r>", pending.props)?;
+                tabs = &tabs[1..];
+            } else {
+                let written = f.written();
+                let face = self.view.fonts().get(written.font).and_then(|face| {
+                    self.writer.fonts.select(&face.descriptor().family, written.weight, written.italic).source
+                });
+                let before_tab =
+                    tabs.first().is_some_and(|s| sorted.get(i + 1).is_some_and(|n| n.text.start == s.byte));
+                let gap = if gap > 0.5 && !before_tab { (gap * 1440. / self.dpi).floor() as i64 } else { 0 };
+                let small_caps = span
+                    .is_some_and(|s| matches!(&s.role,Inline::Mark(tag) if matches!(tag.as_ref(),"smallcaps"|"sc")));
+                let parts = fit.pieces(Target {
+                    line: l,
+                    justified,
+                    run: r,
+                    text: &text,
+                    face,
+                    px: written.size,
+                    dpi: self.dpi,
+                    flat: spacing,
+                    gap,
+                    small_caps,
+                })?;
+                for part in parts {
+                    let (props, marks, source_italic) = self.properties(Face { adjustment: part.adjustment, ..f })?;
+                    flags = marks;
+                    slant = source_italic;
+                    pending.push(self.writer, xml, props, link, &text[part.bytes.clone()])?;
+                }
             }
-            log.text.push_str(&text);
+            let text = if tab { "\t" } else { text.as_ref() };
+            log.text.push_str(text);
             for _ in text.encode_utf16() {
                 while hidden.peek().is_some_and(|h| ctx.text.and_then(|t| t.original(index)) == Some(h.start)) {
                     hidden.next();

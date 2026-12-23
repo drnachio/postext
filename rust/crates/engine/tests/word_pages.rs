@@ -3,6 +3,8 @@
 mod callouts;
 #[path = "word_pages/figures.rs"]
 mod figures;
+#[path = "word_pages/proofs.rs"]
+mod proofs;
 #[path = "word_pages/sections.rs"]
 mod sections;
 use base64::{Engine as _, engine::general_purpose::STANDARD};

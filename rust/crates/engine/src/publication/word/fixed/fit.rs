@@ -37,6 +37,7 @@ pub(super) struct Fit {
 }
 pub(super) struct Target<'a> {
     pub line: &'a Line,
+    pub justified: bool,
     pub run: &'a GlyphRun,
     pub text: &'a str,
     pub face: Option<&'a FontFace>,
@@ -51,10 +52,10 @@ fn complex(c: char) -> bool {
     matches!(c as u32,0x600..=0xdff|0xf00..=0x109f|0x1780..=0x17ff|0x1800..=0x18af|0x200c|0x200d|0xfb50..=0xfdff|0xfe70..=0xfeff)
         || c.general_category_group() == Group::Mark
 }
-fn blank(c: char) -> bool {
+pub(super) fn blank(c: char) -> bool {
     matches!(c as u32, 0x20 | 0xa0 | 0x2000..=0x200a | 0x202f | 0x205f | 0x3000)
 }
-fn ignorable(c: char) -> bool {
+pub(super) fn ignorable(c: char) -> bool {
     matches!(c as u32,0xad|0x34f|0x61c|0x115f|0x1160|0x17b4|0x17b5|0x180b..=0x180f|0x200b..=0x200f|0x202a..=0x202e|0x2060..=0x206f|0x3164|0xfe00..=0xfe0f|0xfeff|0xffa0|0xfff0..=0xfff8|0x1bca0..=0x1bca3|0x1d173..=0x1d17a|0xe0000..=0xe0fff)
 }
 fn fit(width: f64, natural: f64, carry: f64) -> (i64, f64) {
@@ -175,7 +176,7 @@ impl Fit {
             let natural = ems * em;
             // Keep one twip per nonblank character for the reader's
             // integer rounding on justified lines.
-            let room = if !space && t.line.space_ratio.is_some() { n as f64 } else { 0. };
+            let room = if !space && t.justified { n as f64 } else { 0. };
             let (mut total, mut carry) = fit(width, natural + room, self.carry);
             let mut narrowed = None;
             if (space || vertical) && total < 0 && natural > 0. {

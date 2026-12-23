@@ -157,7 +157,7 @@ impl PageWriter<'_, '_> {
             &plain
         };
         let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
-        let ctx = Content { text: Some(text), offset: 0, note_prefix: 0, size, role: "cell" };
+        let ctx = Content { text: Some(text), offset: 0, note_prefix: 0, size, role: "cell", justify_last: false };
         let mut log = super::super::map::Fragment::default();
         let mut open_at = 0;
         groups(lines, self.dpi, |from, to, pitch| {
@@ -175,7 +175,8 @@ impl PageWriter<'_, '_> {
                 0
             };
             let offsets = [twips(rest, self.dpi), 0, twips(start - rest, self.dpi)];
-            xml.push_str(&paragraph("Cell", pitch, rtl, "left", offsets, gap)?);
+            let tabs = self.tabs(&lines[from..to], c.bounds.x, offsets[0])?;
+            xml.push_str(&paragraph("Cell", pitch, rtl, "left", offsets, gap, tabs.xml())?);
             if from == 0 {
                 open_at = xml.len();
             }
@@ -187,7 +188,7 @@ impl PageWriter<'_, '_> {
                     log.unit(None);
                     log.text.push('\n');
                 }
-                self.line(xml, &mut log, l, &ctx)?;
+                self.line(xml, &mut log, l, &ctx, tabs.line(i))?;
             }
             Ok(())
         })?;

@@ -1,0 +1,95 @@
+//! Inspect real Word markup, including the distinction between an
+//! authored x and a generated x at the right side of the same line.
+use super::{
+    CancellationToken, Chapter, Document, Engine, ExportOptions, Format, Package, Value, figures::review, json,
+};
+use postext_engine::FontDescriptor;
+use std::sync::Arc;
+
+fn write(name: &str) -> (Document, Package) {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-proofs.json")).unwrap();
+    let mut base: Value = serde_json::from_str(include_str!("../../../../migration/openers/publication.json")).unwrap();
+    let sample = &v[name];
+    let cfg = &mut base["config"];
+    cfg.as_object_mut().unwrap().extend(sample["config"].as_object().unwrap().clone());
+    let chapter = Chapter::new("body.md", "", sample["markdown"].as_str().unwrap());
+    let doc = Document::book("Study", "en", vec![chapter], cfg.take()).unwrap();
+    let mut engine = Engine::new();
+    let bytes: Arc<[u8]> =
+        include_bytes!("../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice().into();
+    for family in ["EB Garamond", "Open Sans", "serif", "monospace"] {
+        for weight in [400, 600, 700] {
+            for italic in [false, true] {
+                engine.register_font(FontDescriptor::new(family).style(weight, italic), bytes.clone()).unwrap();
+            }
+        }
+    }
+    let opt = ExportOptions { embed_fonts: false, ..Default::default() };
+    let file = engine
+        .compose(&doc)
+        .unwrap()
+        .export_with(Format::DocxFacsimile, &opt, &CancellationToken::new(), |_| {})
+        .unwrap();
+    (doc, Package::new(&file.bytes))
+}
+
+#[test]
+fn the_exported_tab_is_unowned_and_never_steals_the_authored_letter() {
+    let (doc, pkg) = write("literal");
+    let story = pkg.story();
+    assert!(story.contains(r#"<w:tabs><w:tab w:val="right" w:pos="6980"/></w:tabs><w:suppressAutoHyphens/>"#));
+    let tab = story.split_once("<w:tab/>").unwrap().0.rsplit_once("<w:r>").unwrap().1;
+    assert!(!tab.contains("<w:spacing"));
+    let map = pkg.map();
+    let row = &map["fragments"][1];
+    assert_eq!(row["text"], "Lemma\u{a0}1. Inside x\tx");
+    assert_eq!(row["m"], json!([-1, 9, 32, 8, -1, 2]));
+    let rev = review(pkg, &doc, &[("Inside x", "Inside k"), (">x</w:t>", ">z</w:t>")]);
+    let original = doc.chapter(0).unwrap().source.text();
+    assert_eq!(rev.document.chapter(0).unwrap().source.text(), original.replace("Inside x", "Inside k"));
+    assert!(rev.changes.iter().any(|c| c.reason == Some("generated")));
+}
+
+#[test]
+fn an_overfull_final_line_justifies_without_an_early_tab_or_extra_source_unit() {
+    for (name, expected, ranges) in [
+        ("narrow", "Lemma\u{a0}1.\nInside. x\n", json!([-1, 9, 32, 7, -1, 3])),
+        ("wrapped", "Lemma\u{a0}1. In-\nside🦉 x\n", json!([-1, 9, 32, 2, -1, 2, 34, 6, -1, 3])),
+    ] {
+        let (doc, pkg) = write(name);
+        let xml = pkg.story();
+        assert!(!xml.contains("<w:tab/>"));
+        assert!(xml.contains(r#"<w:jc w:val="both"/>"#));
+        assert!(xml.contains(r#"<w:spacing w:val="-2"/>"#));
+        let map = pkg.map();
+        let row = &map["fragments"][1];
+        assert_eq!(row["text"], expected);
+        assert_eq!(row["m"], ranges);
+        assert!(review(pkg, &doc, &[]).changes.is_empty());
+    }
+}
+
+#[test]
+fn detached_numbering_keeps_its_face_without_acquiring_an_owner() {
+    let (doc, pkg) = write("list");
+    let map = pkg.map();
+    let label = &map["fragments"][1];
+    assert_eq!(label["target"]["kind"], "generated");
+    assert_eq!(label["formats"][0]["flags"], "b");
+    assert_eq!(label["m"], json!([-1, 8]));
+    assert!(pkg.story().contains(r#"<w:tab w:val="right" w:pos="7123"/>"#));
+    assert!(review(pkg, &doc, &[]).changes.is_empty());
+}
+
+#[test]
+fn a_link_survives_as_one_anchor_and_a_multiword_sign_stays_inline() {
+    let (doc, pkg) = write("link");
+    assert_eq!(pkg.story().matches("<w:hyperlink ").count(), 1);
+    let anchor = pkg.story().split_once("<w:hyperlink ").unwrap().1.split_once("</w:hyperlink>").unwrap().0;
+    assert!(anchor.contains("the") && anchor.contains("coast") && !anchor.contains("<w:tab/>"));
+    assert!(review(pkg, &doc, &[]).changes.is_empty());
+    let (doc, pkg) = write("phrase");
+    assert!(!pkg.story().contains("<w:tab/>"));
+    assert_eq!(pkg.map()["fragments"][1]["text"], "Lemma\u{a0}1. Inside. Done here");
+    assert!(review(pkg, &doc, &[]).changes.is_empty());
+}
