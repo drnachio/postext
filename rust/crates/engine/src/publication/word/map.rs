@@ -38,6 +38,21 @@ pub(super) fn base36(mut n: usize) -> String {
     buf.into_iter().rev().collect()
 }
 
+/// Only a verbatim slice of the exported chapter can own editable
+/// words. A transformed value may still be printed and protected.
+pub(super) fn figure_range(
+    doc: &crate::Document,
+    block: Option<crate::SourceRange>,
+    word: &crate::markup::FigureWord,
+) -> Option<crate::SourceRange> {
+    if !word.verbatim {
+        return None;
+    }
+    let at = block?.units(doc, word.source.clone())?;
+    let text = doc.chapter(at.chapter)?.source.slice(at.bytes()).ok()?;
+    (text.as_ref() == word.text.as_ref()).then_some(at)
+}
+
 #[derive(Default)]
 pub(super) struct Fragment {
     pub text: String,
@@ -135,6 +150,7 @@ pub(super) struct Origin<'a> {
 #[derive(Default)]
 pub(super) struct Log {
     enabled: bool,
+    pub qualify_figures: bool,
     bookmark: usize,
     main: Vec<Value>,
     notes: Vec<Value>,
@@ -189,6 +205,9 @@ impl Log {
         let close = format!(r#"<w:bookmarkEnd w:id="{i}"/>"#);
         let mut entry = json!({"id":id,"block":origin.block,"part":origin.part});
         entry["target"] = target.unwrap_or_else(|| json!({"kind":"markdown","chapter":origin.chapter}));
+        if self.qualify_figures && matches!(origin.role, "caption" | "note") && entry["target"]["kind"] == "resource" {
+            entry["figureChapter"] = origin.chapter.into();
+        }
         entry["text"] = Value::String(f.text);
         if !f.atoms.is_empty() {
             entry["atoms"] = Value::Array(f.atoms);

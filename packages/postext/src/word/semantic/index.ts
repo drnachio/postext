@@ -33,7 +33,7 @@ import { prepareMedia } from './media/figures.js';
 import { designMediaIds } from './design/pictures.js';
 import { composedMediaIds } from './media/pageOpener.js';
 import { prepareExercises } from './exercises/exercises.js';
-import { floatedResources } from './media/floated.js';
+import { floatedResources, paragraphFigures } from './media/floated.js';
 import { prepareScores } from './media/scores.js';
 import { prepareCitations } from './prose/citations.js';
 import { FragmentLog } from './fragments.js';
@@ -161,10 +161,11 @@ async function writeSemantic(options: SemanticDocxOptions): Promise<SemanticExpo
   const resourceTypes = plain ? plainResourceTypes(numbers.resourceTypes) : numbers.resourceTypes;
   // Resources shown as blocks or floated by a `:ref`, whose pictures go
   // into the package.
+  paragraphFigures(parsed, options.resources ?? [], numbers.resourceTypes);
   const floated = floatedResources(parsed, resources, resourceTypes);
   const shown = new Set<string>();
   for (const pc of parsed) {
-    for (const b of pc.blocks) {
+    for (const b of pc.flow ?? pc.blocks) {
       if (b.type !== 'resourceBlock' || !b.resourceId || !resources.has(b.resourceId)) continue;
       shown.add(b.resourceId);
     }

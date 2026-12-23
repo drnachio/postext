@@ -218,7 +218,9 @@ impl PageWriter<'_, '_> {
                 .filter(|_| slot.is_none())
                 .and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
         });
-        let offset = mapped.and_then(|f| self.view.source(f.block)).map_or(0, |r| r.start.utf16);
+        let own = caption.and_then(|f| self.view.figure_line(f, first.role));
+        let authored = own.and_then(|(id, word)| map::figure_range(self.view.document(), self.view.source(id), word));
+        let offset = authored.or_else(|| mapped.and_then(|f| self.view.source(f.block))).map_or(0, |r| r.start.utf16);
         let note_prefix = if role == "footnote" {
             text.and_then(|t| t.spans.get(1))
                 .filter(|s| matches!(&s.role,crate::Inline::Mark(name) if &**name=="fixed-gap"))
@@ -262,8 +264,15 @@ impl PageWriter<'_, '_> {
             && log.extent().is_some()
             && let Some(key) = self.review_resource(f)?
         {
-            let target = serde_json::json!({"kind":"resource","resourceId":key.as_ref(),"field":role});
-            self.bookmark(log, format!("r{key}:{role}"), f.block.chapter + self.chapter_base, role, Some(target))?
+            let chapter = f.block.chapter + self.chapter_base;
+            if own.is_some() {
+                let target = authored.is_none().then(|| serde_json::json!({"kind":"generated"}));
+                let block = format!("c{chapter}:b{}:{role}", self.view.interchange_index(f));
+                self.bookmark(log, block, chapter, role, target)?
+            } else {
+                let target = serde_json::json!({"kind":"resource","resourceId":key.as_ref(),"field":role});
+                self.bookmark(log, format!("r{key}:{role}"), chapter, role, Some(target))?
+            }
         } else {
             Default::default()
         };

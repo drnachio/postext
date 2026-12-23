@@ -134,6 +134,7 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
         }
     }
     let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
+    writer.review.qualify_figures = chapters.len() > 1;
     for view in volumes {
         writer.plan_fonts(view.document(), view.styles(), Some(view.fonts()), job.cancel)?;
     }

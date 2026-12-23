@@ -1,6 +1,7 @@
 // The formatted (page-faithful) Word export (#1392): options and the
 // state a page writer shares while the body is written.
 
+import type { FigureSources } from '../figureWords.js';
 import type { DisplayRect } from '../../paint/displayList/types.js';
 import type { VDTDocument } from '../../vdt/document.js';
 import type { Resource } from '../../types/resources/resources.js';
@@ -55,6 +56,9 @@ export interface WriterContext {
   nextFragment: number;
   /** Next part number per map block. */
   parts: Map<string, number>;
+  /** Effective Markdown words cached once per chapter. */
+  figureSources?: Map<number, FigureSources>;
+  figureItems?: WeakMap<object, string>;
   /** Resources the export references (snapshot). */
   referenced: Set<string>;
   /** Z-order counter (`wp:anchor relativeHeight`). */

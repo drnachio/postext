@@ -281,7 +281,7 @@ function resourceFigure(ctx: WriterContext, id: string, b: ContentBlock | undefi
   const { above } = captionPlace(ctx, res);
   // A note under a caption follows it directly and on the same page: the
   // caption keeps with it and leaves the space after the figure to it.
-  const noted = !above && !!(ownWord(ctx, b, 'note')?.text.trim() || res.note?.trim());
+  const noted = !above && !!(ownWord(ctx, b, 'note')?.text ?? res.note)?.trim();
   const caption = (): string => captionParagraph(ctx, b, res, 'caption', captionLabel(ctx, res), { ...(above ? { before: gapTwips(ctx) } : {}), ...(noted ? { keepNext: true, after: 0 } : {}) });
   let content: string;
   if (above) {
@@ -297,7 +297,7 @@ function resourceFigure(ctx: WriterContext, id: string, b: ContentBlock | undefi
   // A full-page plate (#1461) stands on a page of its own: a page break
   // before it and after it, as empty paragraphs the importer passes over.
   if (pictureSlot(ctx, res).plate) return thinParagraph({ pageBreakBefore: true, keepNext: true }) + figure + thinParagraph({ pageBreakBefore: true });
-  return figure + figureGap(ctx, !!b);
+  return figure + figureGap(ctx, !!b && b.sourceStart !== b.sourceEnd);
 }
 
 /** The room the engine keeps between a figure and the text after it (the

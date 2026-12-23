@@ -1,7 +1,8 @@
 //! Inline pictures and editable caption paragraphs. Reuse the manuscript
 //! counters and place the generated label outside the description bookmark.
-use super::super::{Xml, inline::text_run};
+use super::super::{Xml, inline::text_run, map::figure_range};
 use super::{Fragment, Result, Story, Writer, twips};
+use crate::markup::FigureWords;
 use crate::{BlockId, Document, Offset, Parser, Rect, Resource, SourceRange, Styles, style::dim, vdt::Image};
 use serde_json::{Value, json};
 use std::fmt::Write;
@@ -9,6 +10,23 @@ use std::fmt::Write;
 pub(super) fn range(chapter: usize, raw: &str) -> SourceRange {
     SourceRange { chapter, start: Offset::default(), end: Offset::len_of(raw) }
 }
+#[derive(Clone, Copy)]
+struct Figure<'a> {
+    resource: &'a Resource,
+    words: Option<&'a FigureWords>,
+}
+impl<'a> Figure<'a> {
+    fn text(self, field: &str) -> &'a str {
+        if let Some(words) = self.words
+            && let Some(word) = if field == "note" { &words.note } else { &words.caption }
+        {
+            return &word.text;
+        }
+        let v = &self.resource.metadata()[field];
+        v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default()
+    }
+}
+
 struct Slot {
     image: Image,
     align: Option<&'static str>,
@@ -143,14 +161,14 @@ impl Writer<'_> {
         &mut self,
         s: &mut Story<'_>,
         id: BlockId,
-        res: &Resource,
+        figure: Figure<'_>,
         field: &str,
         settings: &Value,
         above: bool,
     ) -> Result<()> {
+        let res = figure.resource;
         let key = res.id();
-        let v = &res.metadata()[field];
-        let raw = v.as_str().or_else(|| v["text"].as_str()).unwrap_or_default();
+        let raw = figure.text(field);
         let is_note = field == "note";
         let numbered = !is_note && s.source.outline.resources.get(key).is_some_and(|l| !l.caption.is_empty());
         if raw.is_empty() && !numbered {
@@ -160,7 +178,7 @@ impl Writer<'_> {
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>"#)?;
         if !is_note && above {
             write!(self.body, r#"<w:keepNext/><w:spacing w:before="{}"/>"#, self.figure_gap())?;
-        } else if !is_note && res.metadata()["note"].as_str().is_some_and(|s| !s.trim().is_empty()) {
+        } else if !is_note && !figure.text("note").trim().is_empty() {
             self.body.push_str(r#"<w:keepNext/><w:spacing w:after="0"/>"#);
         }
         self.body.push_str("</w:pPr>");
@@ -169,10 +187,21 @@ impl Writer<'_> {
         }
         if !raw.is_empty() {
             let snippet = Parser::snippet(raw, s.source.document.config());
-            let r = range(s.chapter, raw);
-            let (runs, log) = self.runs(s, id, r, &snippet, false)?;
-            let target = json!({"kind":"resource","resourceId":key,"field":field});
-            let (open, close) = self.review.delimit(log, s.origin(r, field, false), Some(target))?;
+            let own = figure.words.and_then(|words| {
+                let word = if is_note { &words.note } else { &words.caption };
+                word.as_ref().map(|word| (words.owner, word))
+            });
+            let (owner, r, target) = if let Some((owner, word)) = own {
+                let block = s.source.chapters[owner.chapter].range(owner.index);
+                match figure_range(s.source.document, block, word) {
+                    Some(r) => (owner, r, None),
+                    None => (owner, range(s.chapter, raw), Some(json!({"kind":"generated"}))),
+                }
+            } else {
+                (id, range(s.chapter, raw), Some(json!({"kind":"resource","resourceId":key,"field":field})))
+            };
+            let (runs, log) = self.runs(s, owner, r, &snippet, false)?;
+            let (open, close) = self.review.delimit(log, s.origin(r, field, false), target)?;
             self.body.push_str(&open);
             self.body.push_str(&runs);
             self.body.push_str(&close);
@@ -183,8 +212,12 @@ impl Writer<'_> {
     pub(in crate::publication::word) fn figure_gap(&self) -> i64 {
         if self.plain { 253 } else { twips(self.styles.body.text.leading, self.styles.page.dpi).max(120) }
     }
-    fn inline_picture(&mut self, doc: &Document, res: &Resource, above: bool) -> Result<()> {
-        let slot = Slot::new(doc, res, &self.styles, self.plain);
+    fn inline_picture(&mut self, doc: &Document, figure: Figure<'_>, above: bool) -> Result<()> {
+        let res = figure.resource;
+        let mut slot = Slot::new(doc, res, &self.styles, self.plain);
+        if let Some(alt) = figure.words.and_then(|words| words.alt.as_ref()) {
+            slot.image.alt = alt.text.clone();
+        }
         let run = self.picture_run(doc, res, &slot.image, None)?;
         if run.is_empty() {
             return Ok(());
@@ -257,6 +290,15 @@ impl Writer<'_> {
         self.review.resource(s.source.document, res)?;
         self.figures += 1;
         let doc = s.source.document;
+        let chapter = &s.source.chapters[id.chapter];
+        // An explicit fence keeps its own reading. A paragraph picture
+        // placed at an earlier reference has no fence at its anchor.
+        let words = if explicit {
+            chapter.block(id.index).and_then(|b| b.figure.as_ref()).and_then(|f| f.authored.as_deref())
+        } else {
+            chapter.figure_words(res.id())
+        };
+        let figure = Figure { resource: res, words };
         let styles = self.styles.clone();
         let settings = styles.caption_style(doc.type_for_resource(res.type_id()))?;
         let settings = settings.as_ref();
@@ -271,7 +313,7 @@ impl Writer<'_> {
         }
         if crossing
             && res.metadata()["table"]["model"]["rows"].is_array()
-            && (!above || res.metadata()["caption"].as_str().is_none_or(str::is_empty))
+            && (!above || figure.text("caption").is_empty())
         {
             self.gap_paragraph(((gap + 1) / 2).max(120))?;
         }
@@ -283,17 +325,17 @@ impl Writer<'_> {
         )?;
         let start = self.body.len();
         if above {
-            self.caption_paragraph(s, id, res, "caption", settings, above)?;
+            self.caption_paragraph(s, id, figure, "caption", settings, above)?;
         }
         if res.metadata()["table"]["model"]["rows"].is_array() {
             self.flow_table(s, id, res, above)?;
         } else {
-            self.inline_picture(doc, res, above)?;
+            self.inline_picture(doc, figure, above)?;
         }
         if !above {
-            self.caption_paragraph(s, id, res, "caption", settings, above)?;
+            self.caption_paragraph(s, id, figure, "caption", settings, above)?;
         }
-        self.caption_paragraph(s, id, res, "note", settings, above)?;
+        self.caption_paragraph(s, id, figure, "note", settings, above)?;
         if self.body.len() == start {
             self.body.push_str("<w:p/>");
         }

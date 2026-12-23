@@ -23,6 +23,8 @@ export interface ParsedChapter {
   /** Offset of the body (after the front matter). */
   offset: number;
   blocks: ContentBlock[];
+  /** Optional expanded body for paragraph pictures. */
+  flow?: ContentBlock[];
   issues: ParseIssue[];
 }
 
@@ -64,7 +66,7 @@ export function renderChapter(ctx: WriterContext, pc: ParsedChapter, index: numb
   // The front matter is not shown: its title and author go to the
   // document properties, and source no fragment covers is kept as it is
   // on re-import.
-  const pieces: Piece[] = renderPieces(ctx, bottomBoxesLast(buildTree(pc.blocks), ctx.resolved.calloutStyles), {}, (nodes) => floatedAfter(ctx, nodes));
+  const pieces: Piece[] = renderPieces(ctx, bottomBoxesLast(buildTree(pc.flow ?? pc.blocks), ctx.resolved.calloutStyles), {}, (nodes) => floatedAfter(ctx, nodes));
   pieces.push({ xml: chapterSolutions(ctx) });
   // A list of works nothing places goes after the text.
   for (const list of ctx.citations?.unplaced(index) ?? []) pieces.push({ xml: blockSdt(ctx.nextSdtId(), 'ptx:bibliography', undefined, renderWorksList(ctx, list)) });

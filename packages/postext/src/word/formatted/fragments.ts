@@ -11,6 +11,7 @@ import type { FragmentTarget, MapFormat, MapFragment } from '../anchors/types.js
 import { bookmarkEndXml, bookmarkName, bookmarkStartXml, newFragmentId } from '../anchors/bookmarks.js';
 import { mapRoleOf } from './styles.js';
 import type { TextOut } from './paragraphs.js';
+import { figureSources } from '../figureWords.js';
 import type { WriterContext } from './types.js';
 
 type TextItem = Extract<DisplayItem, { kind: 'text' }>;
@@ -69,8 +70,6 @@ export function recordFragment(ctx: WriterContext, slot: FragmentSlot, item: Tex
   const source = item.source;
   const target = targetOf(ctx, source);
   const block = blockOf(target, source);
-  const part = ctx.parts.get(block) ?? 0;
-  ctx.parts.set(block, part + 1);
   // Atoms of the lines written, shifted to this fragment's text.
   const atoms: NonNullable<MapFragment['atoms']> = [];
   for (const a of source.atoms ?? []) {
@@ -93,7 +92,7 @@ export function recordFragment(ctx: WriterContext, slot: FragmentSlot, item: Tex
   const fragment: MapFragment = {
     id: slot.id,
     block,
-    part,
+    part: 0,
     target,
     text: out.text,
     map: out.map,
@@ -103,5 +102,43 @@ export function recordFragment(ctx: WriterContext, slot: FragmentSlot, item: Tex
   if (atoms.length) fragment.atoms = atoms;
   const formats: MapFormat[] = out.formats;
   if (formats.length) fragment.formats = formats;
+  figureTarget(ctx, item, slot, fragment);
+  fragment.part = ctx.parts.get(fragment.block) ?? 0;
+  ctx.parts.set(fragment.block, fragment.part + 1);
   ctx.fragments.push(fragment);
+}
+
+/** Offsets in resource lines are local to the printed value. A
+ *  chapter can replace that value for every placement of a picture. */
+function figureTarget(ctx: WriterContext, item: TextItem & { source: DisplaySource }, slot: FragmentSlot, fragment: MapFragment): void {
+  const t = fragment.target;
+  if (t.kind !== 'resource' || (t.field !== 'caption' && t.field !== 'note')) return;
+  const chapter = chapterIndexOf(ctx, item.source);
+  const known = (ctx.figureSources ??= new Map());
+  let words = known.get(chapter);
+  if (!words) {
+    words = figureSources(ctx.chapters[chapter]?.markdown ?? '');
+    known.set(chapter, words);
+  }
+  const own = words.get(t.resourceId)?.[t.field];
+  if (!own) {
+    if (ctx.chapters.length > 1) fragment.figureChapter = chapter;
+    return;
+  }
+  // Distinguish two occurrences of the same words while keeping the
+  // chunks of one text box in the same logical block.
+  const ids = (ctx.figureItems ??= new WeakMap());
+  const id = ids.get(item) ?? slot.id;
+  ids.set(item, id);
+  fragment.block = `c${chapter}:picture${id}:${t.field}`;
+  if (own.start < 0 || fragment.range[1] > own.text.length) {
+    fragment.target = { kind: 'generated' };
+    return;
+  }
+  fragment.target = { kind: 'markdown', chapter };
+  fragment.range = [own.start + fragment.range[0], own.start + fragment.range[1]];
+  fragment.map = fragment.map.map(offset => offset < 0 ? offset : own.start + offset);
+  if (fragment.atoms) fragment.atoms = fragment.atoms.map(a => ({
+    ...a, start: own.start + a.start, end: own.start + a.end,
+  }));
 }

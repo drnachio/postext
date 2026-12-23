@@ -7,6 +7,7 @@
 
 import type { ContentBlock } from '../../../parse/types.js';
 import type { Resource, TextAlign } from '../../../types.js';
+import { wordSource } from '../../figureWords.js';
 import { abs, blockId, type WriterContext } from '../context.js';
 import { captionLabelParts, captionStyleOf } from '../engineNumbers.js';
 import { FragmentBuilder } from '../fragments.js';
@@ -25,13 +26,7 @@ const JC: Record<TextAlign, ParaProps['jc']> = { left: 'left', justify: 'both', 
  *  range, checked against the Markdown. */
 export function ownWord(ctx: WriterContext, b: ContentBlock | undefined, kind: 'caption' | 'note' | 'alt'): { text: string; start: number } | undefined {
   const w = b?.figure?.words?.[kind];
-  if (!b || !w) return undefined;
-  const md = ctx.chapter.markdown;
-  const start = abs(ctx, w.sourceStart);
-  if (md.startsWith(w.text, start)) return { text: w.text, start };
-  // Offsets read before marks were taken out: find the text in the block.
-  const at = md.indexOf(w.text, abs(ctx, b.sourceStart));
-  return at >= 0 && at < abs(ctx, b.sourceEnd) ? { text: w.text, start: at } : { text: w.text, start: -1 };
+  return w && wordSource(ctx.chapter.markdown, ctx.chapter.offset, w);
 }
 
 /** The paragraph style of a caption of `typeId`: the Caption style, in
