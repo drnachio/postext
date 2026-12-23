@@ -8572,3 +8572,23 @@ Include reserved slots, equal widths and same-width continuations
 as controls. Compare direct Rust with bare WASM and both 1.x
 hosts using real fonts. Check the complete text and source
 intervals even where the hosts have different line breaks.
+
+## 313 — Preserve tracking at a column turn (#2677)
+
+A placement can choose less tracking to avoid a short final
+line before placing the first line. Once any line is on a
+sheet, that decision is part of the accepted paragraph. A
+new width can change the number of unplaced lines. Keep the
+chosen tracking, including zero, through the change. Use
+ordinary looseness for the unplaced text. Do not retry the
+whole paragraph at tighter spacing to save a new final line.
+
+The 1.x guard requires the accepted prefix and tracking to
+match before it adopts a new measure. A failed trial silently
+kept a 398 px measure for a 90 px slot. Preserve the guard.
+Fix the trial input so it cannot change the spacing or switch
+measurement paths on behalf of already placed lines. Test
+both a narrower and a wider receiving column with actual
+font data. Check visible print independently of structural
+validation. Retain the original receipt even when the new
+output has a different number of sheets.

@@ -15956,3 +15956,55 @@ four more lines. Rust uses the 165 px measure throughout,
 reaching only 332 at the first cut and taking 32 lines
 instead of 22. Check each range independently of the
 unchanged page count.
+
+### Visible side-column text before #2677
+
+Run [the paper fixture](openers/side-pages.mjs) with the
+same real Open Sans face and environment as the
+[unequal-column cases](#unequal-page-columns-before-2670).
+At c2e64868c the original WASM and Node writers generate
+eight identical pairs. The printed sheets also match the
+earlier 1.x builds from #2674 byte for byte. Check the
+[receipt](results/typography/side-paper-before.json) using
+[the independent reader](openers/side_paper.py) with
+PyMuPDF 1.27.2.3 and veraPDF 1.28.0.
+
+```sh
+# In rust/migration/openers, with both release packages built.
+for host in wasm native
+do
+  POSTEXT_ENGINE="$host" node side-pages.mjs "$d/$host" --modules
+done
+mkdir -p "$d/wasm-validation"
+for profile in ua1 2u
+do
+  verapdf --format xml --flavour "$profile" "$d"/wasm/*.pdf > "$d/wasm-validation/$profile.xml"
+done
+python3 -B side_paper.py "$d" --check ../results/typography/side-paper-before.json
+```
+
+Seven PDFs retain all words within their page bounds. In
+`small-1` insert `New context. ` after six of 32 repetitions
+of `The last light shone across the bay. ` before trimming
+the final space. The accepted prefix occupies nine lines
+in a 398 px column. The next measurement proposes −0.05 px
+letter spacing to remove a short final line. This switches
+from plain to rich breaks and changes the fifth line. The
+guard rejects that result. The old 398 px lines then run
+into a 90 px slot starting at x = 430. All five extend past
+the right edge of the page at 540 pt. The painted trace
+reaches 821.926 pt.
+
+With normal clipping only 722 of 971 non-space characters
+are visible. Fully 52 word boxes start beyond the sheet.
+Reading the stream with both an unbounded rectangle and
+`TEXT_MEDIABOX_CLIP` disabled retrieves every character in
+order. All eight PDFs pass PDF/UA-1 and PDF/A-2u. Validation
+alone misses this print defect. Compare older one-and-a-half
+column publications with the original text at each change
+of width. The Markdown is unchanged.
+
+The independent [side timings](BENCHMARKS.md#preserve-the-text-before-a-direct-note-2676)
+and [additional paragraph timings](BENCHMARKS.md#paragraphs-crossing-unequal-measures-before-reflow-2670)
+pin the preceding layout costs. The print fixture checks
+page contents separately from those timings.
