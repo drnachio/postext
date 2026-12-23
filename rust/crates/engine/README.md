@@ -2100,15 +2100,52 @@ These weights are independent of pointer size. Excess expansion returns
 `Error::Limit("inherited callout styles")`. This check is separate
 from the compressed and decoded input budgets.
 
-A callout has a normal source address. Its `Fragment::callout` exposes
-the inner rectangle, title lines, accent strip, border and background.
+### Query an authored callout field
+
+A callout has a normal source address. `Fragment::bounds` covers
+the space reserved for this piece. `Callout::backing` is the painted
+box, `body` is its inner rectangle and `label` holds the positioned
+tab, line and optional rule. These are local rectangles. Apply
+`Fragment::transform` once. The outside part of a tab contributes
+to flow on the first piece. Repeated headings occupy their own
+space on later pages. The whitespace needed by the next paragraph
+to rejoin a baseline grid stays outside the frame.
+
+Use `Page::positioned_lines` for an iterator of identifiers and
+borrowed lines. `Fragment::positioned_line` addresses the existing
+body or caption lines, followed by any title lines and the label.
+`Fragment::lines` and `Page::lines` retain their previous scope.
 Index `page.fragments` with `frame.children.clone()` to visit its
 descendants. Direct children identify their enclosing fragment with
-`parent`. An item in `reading_order()` uses the parent's source address
-so a page break never duplicates the title or the paragraph. Hit testing
-identifies header furniture separately from editable child text.
-The physical frame excludes whitespace that a following paragraph
-needs to rejoin the baseline grid.
+`parent`. An item in `reading_order()` uses the parent's source
+address so a page break never duplicates the title or the paragraph.
+
+```rust
+use postext_engine::{Snapshot, vdt::LineRole};
+
+fn locate_fields(view: &Snapshot, page: usize) {
+    let Some(sheet) = view.page(page) else { return };
+    for (id, placed) in sheet.positioned_lines() {
+        if matches!(placed.role, LineRole::CalloutLabel | LineRole::CalloutTitle) {
+            let frame = view.fragment(id.location).unwrap();
+            let declared = view.callout_source(frame, placed.role);
+            let editable = view.line_range(id);
+            let bounds = frame.transform.bounds(placed.advance_bounds());
+            println!("{:?} {:?} {:?}", declared, editable, bounds);
+        }
+    }
+}
+```
+
+`callout_source` identifies the attribute as written, excluding its
+delimiters. A generated number can share a title with an authored
+note. Its declaration remains discoverable while `line_range`
+returns `None`. A continued or style-supplied title has no editable
+owner. Hit testing on an authored field now returns `Target::Text`
+with the field's caret. Generated titles remain auxiliary. Each
+selection uses the current chapter's byte and UTF-16 offsets,
+including when edits precede a reused fragment. Match the preview
+`Callout` struct with `..` to allow for additional frame metadata.
 
 The page column sequence keeps each band in reading order. An entry
 with `spanning` ends the current band. Text after it begins a new band.
@@ -2957,6 +2994,13 @@ and `ambiguous-callout-map` like an ambiguous figure address.
 Earlier readers could erase the closing punctuation and newline
 when clearing a title. Compare the opening line and the first body
 paragraph of old imports with the saved source before publishing.
+The page writer gives a bookmark to the original, directly mapped
+title. A printed tab has no Word bookmark in this format. Choose
+editable Word to revise the label separately. For a title set in
+capitals, unchanged letters retain their original spelling outside
+the edited part of a word. When importing corrections made before
+#2651, check mixed-case titles against the original too. A change
+to one letter could also capitalize its neighbors.
 See the [callout returns](../../migration/CONFORMANCE.md#return-a-callout-property-to-its-owner-2646).
 
 Hidden Word runs are omitted from visible conversion. They can still

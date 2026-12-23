@@ -1,0 +1,212 @@
+//! Public field geometry and editing, including generated continuations.
+use super::{Command, Edit, Target, Value, book, engine, id, json};
+use postext_engine::{Affinity, LineId, Motion, Position, Selection, Snapshot, vdt::LineRole};
+
+const SOURCE: &str = "Marée.\n\n:::callout{type=\"card\" label=\"First\" title=\"Straße coast\" label=\"Plan Á\"}\nInside.\n:::\n\nAfter.";
+
+fn config() -> Value {
+    json!({
+        "page":{"dpi":72,"width":{"value":320,"unit":"pt"},"height":{"value":220,"unit":"pt"},
+        "margins":{"top":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},
+            "left":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}},
+        "calloutStyles":[{"id":"card","keepTogether":false,"repeatTitle":true,"continuedSuffix":"(continued)",
+            "titleStyle":{"fontFamily":"EB Garamond","fontWeight":400,"fontSize":{"value":12,"unit":"pt"},
+            "textTransform":"uppercase","lineHeight":{"value":15,"unit":"pt"}},
+            "label":{"fontFamily":"EB Garamond","fontSize":{"value":10,"unit":"pt"},
+                "position":"top-right","offset":{"value":6,"unit":"pt"},"inset":{"value":8,"unit":"pt"},
+                "paddingX":{"value":4,"unit":"pt"},"height":{"value":16,"unit":"pt"},
+                "background":{"model":"hex","hex":"#205095"},"rule":{"enabled":true,"width":{"value":1,"unit":"pt"}}}}]
+    })
+}
+
+fn check(v: &Snapshot, input: &str, title: &str, label: &str) {
+    let (at, frame) = v.page(0).unwrap().fragments.iter().enumerate().find(|(_, f)| f.callout.is_some()).unwrap();
+    let location = v.locations(frame.block)[0];
+    assert_eq!(at, location.fragment);
+    assert_eq!(frame.line_count(), 2);
+    assert_eq!(frame.positioned_lines().count(), 2);
+    assert!(frame.positioned_line(usize::MAX).is_none());
+    assert_eq!(frame.lines.len(), 0);
+    for (line, word, role) in [(0, title, LineRole::CalloutTitle), (1, label, LineRole::CalloutLabel)] {
+        let handle = LineId { location, line };
+        let row = v.line(handle).unwrap();
+        assert_eq!(row.role, role);
+        assert!(v.page(0).unwrap().positioned_lines().any(|(i, l)| i == handle && std::ptr::eq(row, l)));
+        let start = input.find(word).unwrap();
+        let end = start + word.len();
+        let span = v.callout_source(frame, role).unwrap();
+        assert_eq!(span.start.utf8..span.end.utf8, start..end);
+        assert_eq!(span.start.utf16, input[..start].encode_utf16().count());
+        assert_eq!(v.line_range(handle), Some(span));
+        assert_eq!(v.line_text(frame, role).unwrap().value.as_ref(), word);
+        let hit = v.hit_test(location.page, row.advance_bounds().center()).unwrap();
+        let Target::Text(at) = hit.target else { panic!("missing caret in {role:?}") };
+        assert_eq!(at.line, handle);
+        assert_eq!(hit.source, span);
+        assert!((start..=end).contains(&at.offset.utf8));
+        let a = Position::new(0, start);
+        let b = Position::new(0, end);
+        let caret = v.caret(a, Affinity::Downstream).unwrap();
+        assert_eq!(caret.line, handle);
+        assert_eq!(caret.position(), a);
+        assert_eq!(v.move_caret(caret, Motion::Next).unwrap().caret.position(), Position::new(0, start + 1));
+        assert_eq!(v.caret(b, Affinity::Upstream).unwrap().position(), b);
+        let selected = Selection::new(a, b);
+        assert_eq!(v.selected_source(selected, "").unwrap(), word);
+        let cells = v.highlights(&[selected]).unwrap();
+        assert!(!cells.is_empty());
+        assert!(cells.iter().all(|cell| cell.location == location
+            && cell.line == Some(line)
+            && cell.source.start.utf8 >= start
+            && cell.source.end.utf8 <= end));
+        assert_eq!(v.visible_highlights(&[selected], 0..1).unwrap(), cells);
+    }
+    assert!(v.caret(Position::new(0, input.find("First").unwrap()), Affinity::Downstream).is_none());
+}
+
+#[test]
+fn each_authored_attribute_has_its_own_caret_and_selection_through_edits() {
+    let engine = engine();
+    let mut session = engine.session(book(SOURCE, config())).unwrap();
+    let old = session.compose().unwrap();
+    check(&old, SOURCE, "Straße coast", "Plan Á");
+    let start = SOURCE.find("Plan Á").unwrap();
+    let changed = session.edit(Edit::new(&old, 0, start..start + "Plan Á".len(), "Carte B")).unwrap().snapshot;
+    let input = SOURCE.replace("Plan Á", "Carte B");
+    check(&changed, &input, "Straße coast", "Carte B");
+    let prefix = "A 🦉. ";
+    let moved = session.edit(Edit::new(&changed, 0, 0..0, prefix)).unwrap().snapshot;
+    check(&moved, &format!("{prefix}{input}"), "Straße coast", "Carte B");
+    assert!(moved.pages().eq(engine.compose(moved.document()).unwrap().pages()));
+    check(&old, SOURCE, "Straße coast", "Plan Á");
+}
+
+#[test]
+fn tab_backing_rule_and_ink_use_the_same_geometry_for_region_paint() {
+    let v = engine().compose(&book(SOURCE, config())).unwrap();
+    let f = v.fragment(v.locations(id(1))[0]).unwrap();
+    let frame = f.callout.as_ref().unwrap();
+    let tab = frame.label.as_ref().unwrap();
+    let (rule, _) = tab.rule.unwrap();
+    assert_eq!(frame.backing.y, f.bounds.y + 6.);
+    assert_eq!(tab.bounds.y, f.bounds.y);
+    assert_eq!(tab.bounds.right(), frame.backing.right() - 8.);
+    assert!((tab.line.advance_bounds().x - tab.bounds.x - 4.).abs() < 1e-6);
+    assert_eq!(rule.right(), tab.bounds.x);
+    assert_eq!(rule.center().y, frame.backing.y);
+    assert_eq!(frame.header[0].text(), "STRAßE COAST");
+    let mut text = String::new();
+    v.paint(0, Some(tab.bounds), |command| {
+        if let Command::Glyphs(g) = command {
+            text.push_str(g.text);
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert!(text.contains("Plan Á"), "{text:?}");
+    assert!(!text.contains("Inside"));
+}
+
+#[test]
+fn repeated_headers_and_statement_numbers_never_claim_source_units() {
+    let input = SOURCE.replace("Inside.", &"The coast stretched out ahead of them. ".repeat(42));
+    let v = engine().compose(&book(&input, config())).unwrap();
+    let pieces = v.locations(id(1));
+    assert!(pieces.len() > 1);
+    for &at in &pieces[1..] {
+        let f = v.fragment(at).unwrap();
+        let c = f.callout.as_ref().unwrap();
+        assert!(c.label.is_none() && c.title_origin.is_none());
+        assert_eq!(c.backing, f.bounds);
+        let repeated = &c.header[0];
+        assert!(v.line_source(f, repeated).is_none());
+        assert!(matches!(
+            v.hit_test(at.page, repeated.advance_bounds().center()).unwrap().target,
+            Target::Auxiliary(LineRole::CalloutTitle)
+        ));
+    }
+    let mut cfg = config();
+    cfg["calloutStyles"][0]["numbering"] = json!({"placement":"title","label":"Theorem"});
+    let statement = engine().compose(&book(SOURCE, cfg)).unwrap();
+    let f = statement.fragment(statement.locations(id(1))[0]).unwrap();
+    let span = statement.callout_source(f, LineRole::CalloutTitle).unwrap();
+    assert_eq!(&SOURCE[span.start.utf8..span.end.utf8], "Straße coast");
+    let first = f.positioned_line(0).unwrap();
+    assert!(first.text().contains("THEOREM"), "{}", first.text());
+    assert!(statement.line_source(f, first).is_none());
+    assert!(statement.caret(Position::new(0, span.start.utf8), Affinity::Downstream).is_none());
+}
+
+#[test]
+fn every_wrapped_header_has_its_own_stops_and_borrowed_source() {
+    let title = "Three long walks around the coast and the bay";
+    let input = SOURCE.replace("Straße coast", title);
+    let mut cfg = config();
+    cfg["page"]["width"]["value"] = json!(180);
+    let v = engine().compose(&book(&input, cfg)).unwrap();
+    let location = v.locations(id(1))[0];
+    let f = v.fragment(location).unwrap();
+    let c = f.callout.as_ref().unwrap();
+    assert!(c.header.len() > 1);
+    let mut exchange = String::new();
+    for (line, l) in c.header.iter().enumerate() {
+        let handle = LineId { location, line };
+        let r = v.line_range(handle).unwrap();
+        assert_eq!(input[r.start.utf8..r.end.utf8].to_uppercase(), l.text());
+        let start = Position::new(0, r.start.utf8);
+        let end = Position::new(0, r.end.utf8);
+        assert_eq!(v.caret(start, Affinity::Downstream).unwrap().line, handle);
+        assert_eq!(v.caret(end, Affinity::Upstream).unwrap().line, handle);
+        let fields = v.highlights(&[Selection::new(start, end)]).unwrap();
+        assert!(!fields.is_empty());
+        assert!(fields.iter().all(|h| h.line == Some(line)));
+        exchange.push_str(&v.exchange_line_text(f, l));
+    }
+    assert_eq!(exchange, title.to_uppercase());
+    assert_eq!(c.label.as_ref().unwrap().line.text(), "Plan Á");
+}
+
+#[test]
+fn run_in_uses_no_header_but_keeps_an_independent_tab() {
+    let mut cfg = config();
+    cfg["calloutStyles"][0]["numbering"] = json!({"placement":"runIn","label":"Theorem"});
+    let v = engine().compose(&book(SOURCE, cfg)).unwrap();
+    let f = v.fragment(v.locations(id(1))[0]).unwrap();
+    assert!(f.callout.as_ref().unwrap().header.is_empty());
+    assert_eq!(f.line_count(), 1);
+    let label = f.positioned_line(0).unwrap();
+    assert_eq!(label.role, LineRole::CalloutLabel);
+    let span = v.line_source(f, label).unwrap();
+    assert_eq!(&SOURCE[span.start.utf8..span.end.utf8], "Plan Á");
+    assert!(v.callout_source(f, LineRole::CalloutTitle).is_none());
+}
+
+#[test]
+fn low_contrast_on_the_tab_points_only_to_the_label() {
+    let mut cfg = config();
+    cfg["contrast"] = json!({"mode":"screen","level":"AA"});
+    cfg["calloutStyles"][0]["label"]["color"] = json!({"model":"hex","hex":"#205095"});
+    let v = engine().compose(&book(SOURCE, cfg)).unwrap();
+    let report = v.contrast().unwrap();
+    let issue = report.issues.iter().find(|p| p.pair.text == "Plan Á").unwrap();
+    assert_eq!(issue.pair.screen, 1.);
+    let at = issue.pair.source.unwrap();
+    assert_eq!(&SOURCE[at.start.utf8..at.end.utf8], "Plan Á");
+}
+
+#[cfg(feature = "publication")]
+#[test]
+fn idml_and_fixed_html_expose_one_copy_of_each_field() {
+    use postext_engine::{Format, publication::idml};
+    let v = engine().compose(&book(SOURCE, config())).unwrap();
+    let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
+    let copy = html.split_once("<div class=\"copy\">").unwrap().1;
+    assert_eq!(copy.matches("Plan Á").count(), 1);
+    assert_eq!(copy.matches("STRAßE COAST").count(), 1);
+    let bytes = v.export(Format::Idml).unwrap().bytes;
+    let book = idml::Document::read(&bytes).unwrap();
+    let stories = book.stories.values().map(|s| s.plain_text()).collect::<Vec<_>>();
+    for word in ["Plan Á", "STRAßE COAST", "Inside."] {
+        assert_eq!(stories.iter().filter(|s| s.trim() == word).count(), 1, "{stories:?}");
+    }
+}

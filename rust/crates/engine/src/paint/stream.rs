@@ -349,7 +349,7 @@ impl<'a> Stream<'a, '_> {
         group.transform = mapping;
         (self.send)(Command::Push(group))?;
         if let Some(frame) = &f.callout {
-            self.fill(f.bounds, frame.background)?;
+            self.fill(frame.backing, frame.background)?;
             for &(area, color) in frame.highlights.iter() {
                 self.fill(area, color)?;
             }
@@ -357,10 +357,16 @@ impl<'a> Stream<'a, '_> {
                 self.fill(area, color)?;
             }
             if let Some((color, width)) = frame.border {
-                (self.send)(Command::Path(Path::Rect(f.bounds), Brush::Stroke(color, width)))?;
+                (self.send)(Command::Path(Path::Rect(frame.backing), Brush::Stroke(color, width)))?;
             }
-            for line in frame.header.iter() {
-                self.text(line, None, mapping)?;
+            if let Some(tab) = &frame.label {
+                if let Some((r, c)) = tab.rule {
+                    self.fill(r, c)?;
+                }
+                self.fill(tab.bounds, tab.background)?;
+            }
+            for (line, placed) in f.positioned_lines().enumerate().skip(f.lines.len()) {
+                self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
             }
         }
         match f.object.as_deref() {

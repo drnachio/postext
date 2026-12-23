@@ -55,6 +55,7 @@ fn line_text<'a>(
     use super::LineRole;
     match role {
         LineRole::Cell(..) | LineRole::Caption | LineRole::ResourceNote => fragment.resource_text(role),
+        LineRole::CalloutLabel => Some(fragment.callout.as_ref()?.label.as_ref()?.text.as_ref()),
         LineRole::Marker => None,
         _ => body(),
     }

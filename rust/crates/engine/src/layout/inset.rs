@@ -1,5 +1,6 @@
 //! A boxed passage is one flow item but retains the measured source
 //! paragraphs. Prefix depths make a cut independent of preceding pages.
+mod tab;
 use super::{Content, Control, Item, Plan, measure};
 use crate::{
     Alignment, Block, BlockId, Color, Composer, Diagnostic, Error, Line, ParagraphStyle, PlacedLine, Rect, Result,
@@ -60,6 +61,8 @@ pub(super) struct Frame {
     first: Header,
     next: Header,
     title: Arc<Text>,
+    title_origin: Option<crate::vdt::CalloutOrigin>,
+    tab: Option<tab::Tab>,
     background: Color,
     border: Option<(Color, f64)>,
     stripe: Option<(Side, Color, f64)>,
@@ -168,6 +171,12 @@ impl Scope {
         }
         let numbered = plan.outline.numbering.statement(id).map(|s| if s.run_in { String::new() } else { s.title() });
         let title = numbered.as_deref().or_else(|| attr("title")).or_else(|| cfg["title"].as_str()).unwrap_or("");
+        let title_origin = if attr("title").is_some() && !title.trim().is_empty() {
+            tab::origin(plan, id, "title", numbered.is_none())?
+        } else {
+            None
+        };
+        let tab = tab::Tab::measure(plan, worker, id, &cfg["label"], attr("label").unwrap_or(""), em, diagnostics)?;
         let t = &cfg["titleStyle"];
         let mut ts = body.overlay(t, page)?;
         ts.first_indent = dim(&t["indent"], page.dpi, ts.text.size, 0.);
@@ -179,20 +188,21 @@ impl Scope {
             if source.trim().is_empty() {
                 return Ok(Header::default());
             }
-            let shown = match t["textTransform"].as_str() {
-                Some("uppercase") => source.to_uppercase(),
-                Some("lowercase") => source.to_lowercase(),
-                _ => source.to_owned(),
-            };
-            let p = worker.plain(&shown, &ts, inner)?;
+            // The paragraph shaper applies length-preserving capitals.
+            let p = worker.plain(source, &ts, inner)?;
             measure::check(plan, id, &p, &ts, diagnostics)?;
             let height = p.lines.iter().map(|l| l.height).sum::<f64>() + px(&t["gap"]);
             Ok(Header { lines: p.lines, height })
         };
         let first = header(title)?;
         let next = if cfg["repeatTitle"] == true && !title.trim().is_empty() {
-            let suffix = cfg["continuedSuffix"].as_str().unwrap_or("");
-            header(format!("{title} {suffix}").trim_end())?
+            let suffix = cfg["continuedSuffix"].as_str().unwrap_or("").trim();
+            let gap = if suffix.is_empty() || suffix.chars().next().is_some_and(crate::markup::part::wide) {
+                ""
+            } else {
+                " "
+            };
+            header(&format!("{title}{gap}{suffix}"))?
         } else {
             Header::default()
         };
@@ -218,6 +228,8 @@ impl Scope {
                 first,
                 next,
                 title: Arc::new(Text::plain(title, 0)),
+                title_origin,
+                tab,
                 background: if cfg["backgroundEnabled"] == false {
                     Color::CLEAR
                 } else {
@@ -317,7 +329,8 @@ impl Frame {
         (self.prefix[rows.end] - self.prefix[rows.start] - self.skipped(rows.start) + tail).max(0.)
     }
     pub fn depth(&self, rows: Range<usize>) -> f64 {
-        self.top + self.header(rows.start).height + self.body_depth(rows) + self.bottom
+        let extra = if rows.start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
+        self.top + self.header(rows.start).height + self.body_depth(rows) + self.bottom + extra
     }
     pub fn fit(&self, start: usize, depth: f64) -> usize {
         let bottom = self.prefix[start] + self.skipped(start) + depth - self.depth(start..start);
@@ -380,6 +393,9 @@ impl Frame {
 
     pub fn placed(&self, mode: WritingMode, b: Rect, rows: Range<usize>) -> Callout {
         let header = self.header(rows.start);
+        let first = rows.start == 0;
+        let tab = self.tab.as_ref().filter(|_| first);
+        let b = tab.map_or(b, |tab| tab.backing(mode, b));
         let mut y = self.top;
         let lines = header
             .lines
@@ -387,7 +403,7 @@ impl Frame {
             .map(|line| {
                 let bounds = mode.physical(b, self.left + line.offset, y, line.natural, line.height);
                 y += line.height;
-                PlacedLine::new(bounds, line.clone(), LineRole::Generated)
+                PlacedLine::new(bounds, line.clone(), LineRole::CalloutTitle)
             })
             .collect();
         let body = mode.physical(b, self.left, self.top + header.height, self.inner, self.body_depth(rows));
@@ -401,6 +417,9 @@ impl Frame {
         });
         Callout {
             highlights: Arc::default(),
+            backing: b,
+            title_origin: self.title_origin.clone().filter(|_| first),
+            label: tab.map(|tab| tab.place(mode, b)),
             style: self.style.clone(),
             body,
             children: 0..0,

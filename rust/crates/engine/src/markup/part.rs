@@ -4,7 +4,7 @@ use super::{Text, text::Builder};
 use std::borrow::Cow;
 use unicode_script::{Script, UnicodeScript};
 
-fn wide(c: char) -> bool {
+pub(crate) fn wide(c: char) -> bool {
     matches!(c.script(), Script::Han | Script::Hiragana | Script::Katakana)
         || matches!(c, '\u{3000}'..='\u{303f}'|'\u{ff00}'..='\u{ffef}')
 }

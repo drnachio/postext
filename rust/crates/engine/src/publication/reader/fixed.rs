@@ -323,10 +323,8 @@ impl Reader<'_> {
                     _ => (),
                 }
             }
-            if let Some(frame) = &f.callout
-                && f.first_line == 0
-            {
-                for header in frame.header.iter() {
+            if f.callout.is_some() && f.first_line == 0 {
+                for header in f.positioned_lines().skip(f.lines.len()) {
                     self.line_copy(out, i, p, header.into(), &mut seen)?;
                 }
             }

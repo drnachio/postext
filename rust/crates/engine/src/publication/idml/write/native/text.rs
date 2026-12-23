@@ -121,7 +121,7 @@ impl Projection<'_> {
             lines = rest;
             let name = match role {
                 // Ruby annotations belong on the base character ranges.
-                LineRole::Annotation | LineRole::Cell(..) => continue,
+                LineRole::Annotation | LineRole::Cell(..) | LineRole::CalloutTitle | LineRole::CalloutLabel => continue,
                 LineRole::Caption => "caption",
                 LineRole::ResourceNote => "resourceNote",
                 LineRole::Marker => "marker",

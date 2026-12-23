@@ -41,7 +41,10 @@ fn frame_child_geometry_and_paint_are_source_addressable() {
     assert!(frame.body.contains(p.bounds.center()));
     let title = frame.header[0].bounds.center();
     let child = p.lines[0].bounds.center();
-    assert!(matches!(v.hit_test(0, title).unwrap().target, Target::Auxiliary(_)));
+    let hit = v.hit_test(0, title).unwrap();
+    let Target::Text(at) = hit.target else { panic!("authored title must have a caret") };
+    assert_eq!(v.line(at.line).unwrap().text(), "Stop");
+    assert_eq!(&SAMPLE[hit.source.start.utf8..hit.source.end.utf8], "Stop");
     assert!(matches!(v.hit_test(0, child).unwrap().target, Target::Text(_)));
     let mut labels = Vec::new();
     v.paint(0, None, |cmd| {
@@ -313,3 +316,6 @@ fn the_parser_resolves_the_selected_container_property_in_both_source_encodings(
         assert!(chapter.container_attribute(source, k + 1, "title").unwrap().is_none());
     }
 }
+
+#[path = "callouts/fields.rs"]
+mod fields;

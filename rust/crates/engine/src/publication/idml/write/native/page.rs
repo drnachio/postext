@@ -81,7 +81,7 @@ impl Projection<'_> {
                 continue;
             }
             if let Some(frame) = f.callout.as_ref() {
-                let (rect, rotate) = sheet_rect(f.bounds, f.transform);
+                let (rect, rotate) = sheet_rect(frame.backing, f.transform);
                 s.items.push(Item::Rect(Rectangle {
                     rect,
                     rotate,
@@ -93,6 +93,23 @@ impl Projection<'_> {
                 if let Some((r, c)) = frame.stripe {
                     let (rect, rotate) = sheet_rect(r, f.transform);
                     s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(c)), ..Default::default() }));
+                }
+                if let Some(tab) = &frame.label {
+                    for (r, c) in tab.rule.into_iter().chain([(tab.bounds, tab.background)]) {
+                        if c.a != 0 {
+                            let (rect, rotate) = sheet_rect(r, f.transform);
+                            s.items.push(Item::Rect(Rectangle {
+                                rect,
+                                rotate,
+                                fill: Some(ink(c)),
+                                ..Default::default()
+                            }));
+                        }
+                    }
+                    let mut t =
+                        self.text(std::slice::from_ref(&tab.line), Some(&tab.text), "calloutLabel", f.transform, None)?;
+                    t.source = Some(Source { block_key: Some(format!("{}-label", key(f))) });
+                    s.items.push(Item::Text(t));
                 }
                 if !frame.header.is_empty() {
                     let mut t = self.text(&frame.header, Some(&frame.title), "calloutTitle", f.transform, None)?;

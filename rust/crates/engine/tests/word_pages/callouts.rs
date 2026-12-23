@@ -181,3 +181,34 @@ fn a_box_keeps_its_inline_ink_without_changing_later_paragraphs() {
     assert!(!after.contains("E6AB15"));
     assert!(!write(&doc, Format::DocxSemantic).story().contains("E6AB15"));
 }
+
+#[test]
+fn a_fixed_box_can_only_return_the_original_title() {
+    let source = "Marée.\n\n:::callout{type=\"card\" label=\"Plan A\" title=\"Straße coast\"}\nInside.\n:::\n\nAfter.";
+    let doc = Document::markdown(source)
+        .with_config(json!({
+            "layout":{"layoutType":"single"},
+            "calloutStyles":[{"id":"card",
+                "label":{"fontFamily":"Lora","position":"top-right","offset":{"value":6,"unit":"pt"}},
+                "titleStyle":{"fontFamily":"Lora","textTransform":"uppercase"}}]
+        }))
+        .unwrap();
+    let v = compose(&doc);
+    let output = v.export(Format::DocxFacsimile).unwrap();
+    let pkg = Package::new(&output.bytes);
+    let map = pkg.map();
+    let fields = map["fragments"].as_array().unwrap();
+    let title = fields.iter().find(|f| f["role"] == "callout").unwrap();
+    let start = source[..source.find("Straße").unwrap()].encode_utf16().count();
+    assert_eq!(title["range"], json!([start, start + 12]));
+    assert_eq!(title["m"], json!([start, 12]));
+    assert_eq!(title["text"], "STRAßE COAST");
+    assert_eq!(fields.iter().filter(|f| f["role"] == "callout").count(), 1);
+    assert!(!fields.iter().any(|f| f["text"] == "Plan A"));
+    assert!(review(Package::new(&output.bytes), &doc, &[]).changes.is_empty());
+    let changed = review(pkg, &doc, &[("STRAßE", "STRAxE"), ("Plan A", "Plan B"), ("Inside.", "Within.")]);
+    assert_eq!(
+        changed.document.chapter(0).unwrap().source.text(),
+        source.replace("Straße", "Straxe").replace("Inside.", "Within.")
+    );
+}

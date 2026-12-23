@@ -53,7 +53,8 @@ pub enum Affinity {
 pub struct LineId {
     /// Page and fragment.
     pub location: Location,
-    /// Index in the fragment, including any marker or caption.
+    /// Index in [Fragment::positioned_lines], including any marker,
+    /// caption, callout title or label.
     pub line: usize,
 }
 
@@ -115,7 +116,13 @@ struct Row<'a> {
 impl<'a> Row<'a> {
     fn new(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
         let mut row = Self::placed(snapshot, id)?;
-        if !row.line.role.is_text() {
+        if let Some(frame) = &row.f.callout {
+            let origin = frame.origin(row.line.role)?;
+            if !origin.direct || row.line.line.source.end > origin.source.len() {
+                return None;
+            }
+            row.base = origin.source.start;
+        } else if !row.line.role.is_text() {
             let (owner, word) = snapshot.figure_line(row.f, row.line.role)?;
             // Generated prefixes have no editable clusters. A projected
             // expression can be selected as a unit via figure_source.
@@ -129,7 +136,7 @@ impl<'a> Row<'a> {
     }
     fn placed(snapshot: &'a Snapshot, id: LineId) -> Option<Self> {
         let f = snapshot.fragment(id.location)?;
-        Some(Self { id, f, line: f.lines.get(id.line)?, owner: f.block, base: 0 })
+        Some(Self { id, f, line: f.positioned_line(id.line)?, owner: f.block, base: 0 })
     }
     fn axis(self, p: Point) -> Option<f64> {
         let local = self.f.transform.inverse()?.apply(p) - self.line.origin();
@@ -165,12 +172,12 @@ impl<'a> Row<'a> {
 impl Snapshot {
     /// Borrow the painted line corresponding to an interaction result.
     pub fn line(&self, id: LineId) -> Option<&PlacedLine> {
-        self.fragment(id.location)?.lines.get(id.line)
+        self.fragment(id.location)?.positioned_line(id.line)
     }
 
     /// Convert a physical column and line to the original source.
     pub fn line_range(&self, id: LineId) -> Option<SourceRange> {
         let f = self.fragment(id.location)?;
-        self.line_source(f, f.lines.get(id.line)?)
+        self.line_source(f, f.positioned_line(id.line)?)
     }
 }

@@ -245,14 +245,21 @@ impl PageWriter<'_, '_> {
     }
     fn fragment(&mut self, f: &Fragment, next: Option<f64>) -> Result<()> {
         if let Some(c) = &f.callout {
-            self.shape(f.bounds, 0., Shape::Box { color: c.background, border: c.border, radius: 0. })?;
+            self.shape(c.backing, 0., Shape::Box { color: c.background, border: c.border, radius: 0. })?;
             for &(area, color) in c.highlights.iter() {
                 self.shape(area, 0., Shape::Box { color, border: None, radius: 0. })?;
             }
             if let Some((r, color)) = c.stripe {
                 self.shape(r, 0., Shape::Box { color, border: None, radius: 0. })?;
             }
-            self.text_box(None, &c.header, "callout", c.body, None)?;
+            self.text_box(Some(f), &c.header, "callout", c.body, None)?;
+            if let Some(tab) = &c.label {
+                for (rect, color) in tab.rule.into_iter().chain([(tab.bounds, tab.background)]) {
+                    self.shape(rect, 0., Shape::Box { color, border: None, radius: 0. })?;
+                }
+                // The fixed 1.x map only grants ownership to the title.
+                self.text_box(None, std::slice::from_ref(&tab.line), "label", tab.bounds, None)?;
+            }
         }
         match f.object.as_deref() {
             Some(Object::Comic(_)) => return Err(crate::Error::Unsupported("comic page in fixed Word".into())),

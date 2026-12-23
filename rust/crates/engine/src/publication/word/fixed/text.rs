@@ -84,7 +84,11 @@ impl PageWriter<'_, '_> {
         for (i, l) in lines.iter().enumerate() {
             if i != 0 {
                 let prev = &lines[i - 1].line;
-                if prev.plain.end > 0
+                if prev.plain.end > 0 && lines[i - 1].title_separator(l) {
+                    log.unit(ctx.original(prev.plain.end));
+                    log.text.push(' ');
+                    xml.push_str(r#"<w:r><w:t xml:space="preserve"> </w:t></w:r>"#);
+                } else if prev.plain.end > 0
                     && prev.plain.end < l.line.plain.start
                     && let (Some(a), Some(b)) = (ctx.original(prev.plain.end - 1), ctx.original(l.line.plain.start))
                     && a + 1 < b
@@ -145,7 +149,7 @@ impl PageWriter<'_, '_> {
             _ => 1,
         };
         let name = style(role, level);
-        let style = f.filter(|_| slot.is_none()).and_then(|f| self.view.paragraph_style(f.block));
+        let style = f.filter(|_| slot.is_none() && role != "callout").and_then(|f| self.view.paragraph_style(f.block));
         let vertical = first.line.writing.vertical();
         let rtl = first.line.rtl;
         let pitch = match lines {
@@ -170,11 +174,11 @@ impl PageWriter<'_, '_> {
         }
         let inline = |l: &PlacedLine| {
             let at = if vertical { l.bounds.y } else { l.bounds.x };
-            if slot.is_some() { at + l.line.alignment } else { at }
+            if slot.is_some() || role == "label" { at + l.line.alignment } else { at }
         };
         let start = lines.iter().map(inline).fold(f64::INFINITY, f64::min);
         let limit = if vertical { bounds.bottom() } else { bounds.right() };
-        let end = if role == "marker" || slot.is_some() {
+        let end = if matches!(role, "marker" | "label") || slot.is_some() {
             limit
         } else {
             lines.iter().map(|l| inline(l) + l.line.alignment + l.line.advance).fold(limit, f64::max)
@@ -207,20 +211,31 @@ impl PageWriter<'_, '_> {
         if let Some(slot) = &slot {
             slot.extend_right(lines, &mut rect);
         }
+        let title = f.filter(|_| role == "callout").and_then(|f| {
+            let frame = f.callout.as_ref()?;
+            frame.origin(first.role).filter(|o| o.direct)?;
+            self.view.callout_source(f, first.role).map(|range| (&*frame.title, range))
+        });
         let mapped = f.filter(|f| {
-            !matches!(role, "marker" | "label" | "callout" | "cell" | "caption" | "note")
+            (role != "callout" || title.is_some())
+                && !matches!(role, "marker" | "label" | "cell" | "caption" | "note")
                 && f.role != Role::Formula
                 && f.generated.is_none()
         });
         let caption = f.filter(|_| matches!(role, "caption" | "note"));
-        let text = caption.and_then(|f| f.resource_text(first.role)).or_else(|| {
-            mapped
-                .filter(|_| slot.is_none())
-                .and_then(|f| self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text)))
-        });
+        let text =
+            title.map(|(text, _)| text).or_else(|| caption.and_then(|f| f.resource_text(first.role))).or_else(|| {
+                mapped.filter(|_| slot.is_none()).and_then(|f| {
+                    self.view.resolved_text(f.block).or_else(|| self.view.block(f.block).map(|b| &b.text))
+                })
+            });
         let own = caption.and_then(|f| self.view.figure_line(f, first.role));
         let authored = own.and_then(|(id, word)| map::figure_range(self.view.document(), self.view.source(id), word));
-        let offset = authored.or_else(|| mapped.and_then(|f| self.view.source(f.block))).map_or(0, |r| r.start.utf16);
+        let offset = title
+            .map(|(_, range)| range)
+            .or(authored)
+            .or_else(|| mapped.and_then(|f| self.view.source(f.block)))
+            .map_or(0, |r| r.start.utf16);
         let note_prefix = if role == "footnote" {
             text.and_then(|t| t.spans.get(1))
                 .filter(|s| matches!(&s.role,crate::Inline::Mark(name) if &**name=="fixed-gap"))

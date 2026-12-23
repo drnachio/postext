@@ -25,10 +25,10 @@ pub use plate::{Plate, PlateArea};
 mod reading;
 pub(crate) mod reference;
 pub use model::{
-    BlankReason, Callout, Cell, Column, ContentsDesign, ContentsEntry, Decoration, DecorationSource, Fragment,
-    Generated, GeneratedKind, HeadingSection, Image, LineRole, Location, NoteArea, Object, Page, PageRole, Part,
-    PartBand, PartContent, PartElement, PartLeader, PlacedLine, Role, RunningBox, RunningElement, RunningKind,
-    RunningOwner, SectionContent, Spread, Table, TableRules, TaskBox,
+    BlankReason, Callout, CalloutOrigin, CalloutTab, Cell, Column, ContentsDesign, ContentsEntry, Decoration,
+    DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, LineRole, Location, NoteArea, Object,
+    Page, PageRole, Part, PartBand, PartContent, PartElement, PartLeader, PlacedLine, Role, RunningBox, RunningElement,
+    RunningKind, RunningOwner, SectionContent, Spread, Table, TableRules, TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;
@@ -212,6 +212,15 @@ impl VisualDocument {
     pub fn source_units(&self, id: BlockId, units: Range<usize>) -> Option<SourceRange> {
         self.source(id)?.units(&self.document, units)
     }
+    /// Resolve a title or label attribute on a box to its complete source
+    /// value. This excludes quotes, the enclosing declaration and suffixes
+    /// on later pages. A numbered title may still name its original note.
+    /// Use [Self::line_source] for direct line-level correspondence.
+    pub fn callout_source(&self, fragment: &Fragment, role: LineRole) -> Option<SourceRange> {
+        let origin = fragment.callout.as_ref()?.origin(role)?;
+        self.source_units(fragment.block, origin.source.clone())
+    }
+
     /// Locate the current part's title in the original chapter. This
     /// works from the divider, a parity blank or a later body page.
     pub fn part_title_source(&self, page: usize) -> Option<SourceRange> {
@@ -300,6 +309,9 @@ impl VisualDocument {
     pub fn exchange_line_text<'a>(&self, fragment: &Fragment, placed: &'a PlacedLine) -> std::borrow::Cow<'a, str> {
         let line = &placed.line;
         let mut out = std::borrow::Cow::Borrowed(line.text.as_ref());
+        if placed.role == LineRole::CalloutTitle && fragment.callout.as_ref().is_some_and(|c| c.wrapped_space(placed)) {
+            out.to_mut().push(' ');
+        }
         if placed.role == LineRole::Body
             && fragment.generated.is_none()
             && let Some(measured) = self.entry(fragment.block).and_then(|e| e.measured.as_ref())
@@ -367,6 +379,14 @@ impl VisualDocument {
         }
         match line.role {
             LineRole::Body => self.body_source_units(fragment, local),
+            role @ (LineRole::CalloutTitle | LineRole::CalloutLabel) => {
+                let origin = fragment.callout.as_ref()?.origin(role)?;
+                if !origin.direct || local.end > origin.source.len() {
+                    return None;
+                }
+                let base = origin.source.start;
+                self.source_units(fragment.block, base + local.start..base + local.end)
+            }
             role @ (LineRole::Caption | LineRole::ResourceNote) => {
                 let (id, word) = self.figure_line(fragment, role)?;
                 if !word.verbatim || local.end > word.source.len() {
@@ -407,6 +427,9 @@ impl VisualDocument {
             return self.fragment_source(fragment);
         }
         match line.role {
+            LineRole::CalloutTitle | LineRole::CalloutLabel => {
+                self.inline_source(fragment, line, line.line.source.clone())
+            }
             LineRole::Body | LineRole::Initial | LineRole::Hanging => {
                 self.body_source_units(fragment, line.line.source.clone())
             }

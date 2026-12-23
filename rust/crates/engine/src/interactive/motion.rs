@@ -85,7 +85,7 @@ impl Snapshot {
             for i in first..f_count {
                 let fragment = directed(i, f_count, forward);
                 let location = Location { page, fragment };
-                let lines = p.fragments[fragment].lines.len();
+                let lines = p.fragments[fragment].line_count();
                 let begin = same.filter(|r| r.location == location).map_or(0, |r| directed(r.line, lines, forward) + 1);
                 for k in begin..lines {
                     let line = directed(k, lines, forward);

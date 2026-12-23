@@ -124,7 +124,7 @@ impl Span {
     }
     fn push(&self, view: &Snapshot, row: Row<'_>, item: &Cell, out: &mut Vec<Highlight>) {
         let range = row.base + item.source.start..row.base + item.source.end;
-        let source = if row.owner == row.f.block {
+        let source = if row.owner == row.f.block && row.f.callout.is_none() {
             view.body_source_units(row.f, range)
         } else {
             view.source_units(row.owner, range)
@@ -207,8 +207,10 @@ impl Span {
         } else {
             usize::MAX
         };
-        for line in 0..f.lines.len() {
+        for line in 0..f.line_count() {
             let Some(row) = Row::new(view, LineId { location: loc, line }) else { continue };
+            let start = start.saturating_sub(row.base);
+            let end = end.saturating_sub(row.base);
             let content = &row.line.line;
             if content.source.start >= end || content.source.end <= start {
                 continue;
@@ -265,7 +267,7 @@ impl Snapshot {
                 && line.len() > 1
                 && item
                     .line
-                    .and_then(|i| self.fragment(item.location)?.lines.get(i))
+                    .and_then(|i| self.fragment(item.location)?.positioned_line(i))
                     .is_some_and(|l| !l.line.writing.vertical());
             let mut bands = Highlight::regions(line);
             std::iter::from_fn(move || if reverse { bands.next_back() } else { bands.next() })

@@ -55,6 +55,10 @@ pub enum LineRole {
     Marker,
     /// A row and column in a table, both zero-based.
     Cell(usize, usize),
+    /// A possibly numbered or repeated title on a boxed passage.
+    CalloutTitle,
+    /// The text printed on the label tab of a boxed passage.
+    CalloutLabel,
     /// An automatically generated label or index entry.
     Generated,
     /// An annotation displayed above or beside base text.
@@ -117,6 +121,16 @@ pub struct PlacedLine {
 }
 
 impl PlacedLine {
+    pub(crate) fn title_separator(&self, next: &Self) -> bool {
+        let line = &self.line;
+        self.role == LineRole::CalloutTitle
+            && next.role == self.role
+            && !line.last
+            && !line.hyphenated
+            && !line.text.ends_with(' ')
+            && next.line.plain.start > line.plain.end
+    }
+
     /// Place an independently positioned line in a sheet or frame.
     pub fn new(bounds: Rect, line: Arc<Line>, role: LineRole) -> Self {
         Self { bounds, line, role, baseline_shift: 0. }
@@ -448,11 +462,47 @@ pub enum Object {
     },
 }
 
+/// Source of a field printed on a callout, relative to its opening block.
+/// The absolute coordinates can change while a page remains shared.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CalloutOrigin {
+    /// UTF-16 interval of the original attribute, excluding its quotes.
+    pub source: Range<usize>,
+    /// Each UTF-16 boundary in the line directly addresses the field.
+    /// A composite numbered title can identify a note without mapping its
+    /// generated label to that note.
+    pub direct: bool,
+}
+
+/// A label tab attached to the first piece of a callout. Coordinates use
+/// the same pre-transform page space as [Fragment::bounds].
+#[derive(Clone, Debug, PartialEq)]
+pub struct CalloutTab {
+    /// Actual background rectangle, including horizontal padding.
+    pub bounds: Rect,
+    /// Solid backing paint.
+    pub background: Color,
+    /// Rule extending from the tab to the other edge of the frame.
+    pub rule: Option<(Rect, Color)>,
+    /// Unbroken label and its positioned glyphs.
+    pub line: PlacedLine,
+    /// Label before shaping.
+    pub text: Arc<crate::markup::Text>,
+    /// Address of the label in the opening fence, when available.
+    pub origin: Option<CalloutOrigin>,
+}
+
 /// One physical portion of a boxed passage. Child indexes are local to
 /// the page containing this frame. A continuation has its own bounds
 /// and title lines, while all parts share the opener's source block.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Callout {
+    /// Box fill and border, excluding the label's external rise.
+    pub backing: Rect,
+    /// Original title on the first piece. Repeated headings are generated.
+    pub title_origin: Option<CalloutOrigin>,
+    /// Label painted only on the first piece.
+    pub label: Option<CalloutTab>,
     /// Highlight bands extending through the frame's padding.
     pub highlights: Arc<[(Rect, Color)]>,
     /// Resolved style identifier.
@@ -471,6 +521,25 @@ pub struct Callout {
     pub border: Option<(Color, f64)>,
     /// Accent strip in physical coordinates and its paint.
     pub stripe: Option<(Rect, Color)>,
+}
+
+impl Callout {
+    /// A separator consumed by a title wrap belongs to the 1.x
+    /// text stream. A forced break inside a token has no separator.
+    pub(crate) fn wrapped_space(&self, placed: &PlacedLine) -> bool {
+        let next = self.header.partition_point(|p| p.line.plain.start <= placed.line.plain.start);
+        self.header.get(next).is_some_and(|p| placed.title_separator(p))
+    }
+
+    /// Origin of the requested display field. Other line roles have no
+    /// field on this frame. See [crate::Snapshot::callout_source].
+    pub fn origin(&self, role: LineRole) -> Option<&CalloutOrigin> {
+        match role {
+            LineRole::CalloutTitle => self.title_origin.as_ref(),
+            LineRole::CalloutLabel => self.label.as_ref()?.origin.as_ref(),
+            _ => None,
+        }
+    }
 }
 
 /// One entry of a generated table of contents. Source ownership stays
@@ -607,6 +676,33 @@ impl Fragment {
         }
     }
 
+    /// Number of addressable lines, including a frame's title and label.
+    pub fn line_count(&self) -> usize {
+        self.lines.len() + self.callout.as_ref().map_or(0, |c| c.header.len() + usize::from(c.label.is_some()))
+    }
+
+    /// Borrow a line by its local [crate::LineId] index.
+    /// Body indices are unchanged. Frame titles precede their label.
+    pub fn positioned_line(&self, index: usize) -> Option<&PlacedLine> {
+        if let Some(line) = self.lines.get(index) {
+            return Some(line);
+        }
+        let callout = self.callout.as_ref()?;
+        let i = index - self.lines.len();
+        if i == callout.header.len() {
+            return Some(&callout.label.as_ref()?.line);
+        }
+        callout.header.get(i)
+    }
+
+    /// Borrow all positioned lines in the order used for editing. Child
+    /// paragraphs have their own fragments and never appear twice.
+    pub fn positioned_lines(&self) -> impl DoubleEndedIterator<Item = &PlacedLine> {
+        self.lines.iter().chain(
+            self.callout.iter().flat_map(|frame| frame.header.iter().chain(frame.label.iter().map(|tab| &tab.line))),
+        )
+    }
+
     /// The graphic design of a generated part row. Ordinary contents
     /// entries use the regular paragraph lines directly.
     pub fn contents_design(&self) -> Option<&ContentsDesign> {
@@ -638,12 +734,18 @@ impl Fragment {
         let with_lines = self.painted_lines().iter().map(PlacedLine::paint_bounds).fold(base, Rect::union);
         let painted = self.callout.as_ref().map_or(with_lines, |frame| {
             let outer = if let Some((_, w)) = frame.border {
-                let b = self.bounds;
+                let b = frame.backing;
                 Rect::new(b.x - w / 2., b.y - w / 2., b.width + w, b.height + w).union(with_lines)
             } else {
                 with_lines
             };
-            frame.header.iter().map(PlacedLine::paint_bounds).fold(outer, Rect::union)
+            let header = frame.header.iter().map(PlacedLine::paint_bounds).fold(outer, Rect::union);
+            if let Some(tab) = &frame.label {
+                let raised = header.union(tab.bounds).union(tab.line.paint_bounds());
+                tab.rule.map_or(raised, |(rule, _)| raised.union(rule))
+            } else {
+                header
+            }
         });
         self.transform.bounds(painted)
     }
@@ -999,10 +1101,20 @@ impl Page {
     pub fn notes(&self) -> impl Iterator<Item = &Fragment> {
         self.fragments.iter().filter(|f| matches!(f.role, Role::Note(_)))
     }
-    /// Traverse the text in logical order, alongside its source fragment.
+    /// Traverse the original fragment lines in logical order. To also
+    /// include callout titles and labels, use [Self::positioned_lines].
     pub fn lines(&self) -> impl Iterator<Item = (&Fragment, &PlacedLine)> {
         self.reading_fragments().flat_map(|(_, f)| f.lines.iter().map(move |l| (f, l)))
     }
+    /// Iterate over the addressable text of this page, including callout
+    /// fields. The returned line identifiers index [crate::Snapshot::line].
+    pub fn positioned_lines(&self) -> impl Iterator<Item = (crate::LineId, &PlacedLine)> {
+        self.reading_fragments().flat_map(move |(fragment, f)| {
+            let location = crate::Location { page: self.index, fragment };
+            f.positioned_lines().enumerate().map(move |(line, placed)| (crate::LineId { location, line }, placed))
+        })
+    }
+
     /// Lines set with natural word spaces because the required justification
     /// would have exceeded three times the normal space. Includes the source
     /// fragment, placed line and required ratio in reading order.

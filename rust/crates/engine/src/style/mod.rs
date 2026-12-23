@@ -1,5 +1,6 @@
 //! Resolve dimensions, type and page geometry once per publication.
 mod callouts;
+#[cfg(feature = "publication")]
 pub(crate) use callouts::CalloutLabel;
 mod caption;
 mod grid;

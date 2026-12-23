@@ -194,11 +194,17 @@ impl Scan<'_> {
         for f in page.fragments.iter() {
             cancel.check()?;
             if let Some(frame) = &f.callout {
-                fills.areas.push((f.transform.bounds(f.bounds), Some(frame.background)));
+                fills.areas.push((f.transform.bounds(frame.backing), Some(frame.background)));
                 if let Some((r, c)) = frame.stripe {
                     fills.areas.push((f.transform.bounds(r), Some(c)));
                 }
-                for l in frame.header.iter() {
+                if let Some(tab) = &frame.label {
+                    if let Some((r, c)) = tab.rule {
+                        fills.areas.push((f.transform.bounds(r), Some(c)));
+                    }
+                    fills.areas.push((f.transform.bounds(tab.bounds), Some(tab.background)));
+                }
+                for l in f.positioned_lines().skip(f.lines.len()) {
                     let r = f.transform.bounds(l.advance_bounds());
                     self.line(page.index, Some(f), l, r, fills.at(r.center()));
                 }

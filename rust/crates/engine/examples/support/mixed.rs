@@ -125,16 +125,30 @@ pub(super) fn callouts(snapshot: &Snapshot) -> Value {
         for f in p.fragments.iter() {
             let Some(frame) = &f.callout else { continue };
             let mut title = Vec::new();
-            if let Some(first) = frame.header.first() {
-                let source = snapshot.line_source(f, first).map(|s| [s.start.utf16, s.end.utf16]);
+            if !frame.header.is_empty() {
+                // The exchange owns an entire declared field, even when
+                // the displayed title wraps or carries a generated counter.
+                let source = snapshot.callout_source(f, LineRole::CalloutTitle).map(|s| [s.start.utf16, s.end.utf16]);
                 let lines: Vec<_> = frame
                     .header
                     .iter()
-                    .map(|l| json!([l.line.text.as_ref(), l.origin().x, l.baseline(), l.line.natural]))
+                    .map(|l| json!([snapshot.exchange_line_text(f, l), l.origin().x, l.baseline(), l.line.natural]))
                     .collect();
                 title.push(json!({"source":source,"lines":lines}));
             }
-            boxes.push(json!({"page":p.index,"frame":rect(f.bounds),"title":title,"labels":[],"rules":[]}));
+            let mut labels = vec![];
+            let mut rules = vec![];
+            if let Some(tab) = &frame.label {
+                let l = &tab.line;
+                // 1.x exports no tab address. The direct Rust accessor
+                // retains it and is tested independently.
+                labels.push(json!({"lines":[[l.line.text.as_ref(), l.origin().x, l.baseline(),l.line.natural]],
+                    "source":null,"frame":rect(tab.bounds)}));
+                if let Some((r, _)) = tab.rule {
+                    rules.push(rect(r));
+                }
+            }
+            boxes.push(json!({"page":p.index,"frame":rect(f.bounds),"title":title,"labels":labels,"rules":rules}));
         }
     }
     json!({"pages":pages,"boxes":boxes})

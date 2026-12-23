@@ -139,17 +139,21 @@ impl Snapshot {
         let mut score = (usize::MAX, true);
         for location in self.text_locations(id) {
             let fragment = self.fragment(location)?;
-            for (line, placed) in fragment.lines.iter().enumerate() {
+            for (line, placed) in fragment.positioned_lines().enumerate() {
                 let Some(row) = Row::new(self, LineId { location, line }) else { continue };
                 if row.owner != id {
                     continue;
                 }
-                if !placed.role.is_text()
-                    && !self
-                        .figure_line(fragment, placed.role)
-                        .is_some_and(|(_, w)| (w.source.start..=w.source.end).contains(&unit))
-                {
-                    continue;
+                if !placed.role.is_text() {
+                    let field = fragment
+                        .callout
+                        .as_ref()
+                        .and_then(|frame| frame.origin(placed.role))
+                        .map(|w| &w.source)
+                        .or_else(|| self.figure_line(fragment, placed.role).map(|(_, w)| &w.source));
+                    if !field.is_some_and(|r| (r.start..=r.end).contains(&unit)) {
+                        continue;
+                    }
                 }
                 let range = &placed.line.source;
                 let bound =
@@ -226,7 +230,8 @@ impl Snapshot {
     // neighbouring character. Prefer a real reading hit to the neighbouring
     // line's whitespace and search only the edges of its own base.
     fn reading_hit(&self, f: &crate::Fragment, location: Location, point: Point, local: Point) -> Option<Hit> {
-        for (line, placed) in f.lines.iter().enumerate().rev() {
+        for line in (0..f.line_count()).rev() {
+            let placed = f.positioned_line(line)?;
             for (i, r) in placed.line.readings().iter().enumerate().rev() {
                 let Some(bounds) = placed.reading_bounds(i) else { continue };
                 if !bounds.contains(local)
@@ -271,7 +276,7 @@ impl Snapshot {
             let location = projected.location;
             let f = projected.fragment;
             let point = point - projected.offset;
-            if f.lines.iter().any(|l| !l.line.readings().is_empty())
+            if f.positioned_lines().any(|l| !l.line.readings().is_empty())
                 && let Some(local) = f.transform.inverse().map(|m| m.apply(point))
                 && let Some(Hit { target: Target::Text(caret), .. }) = self.reading_hit(f, location, point, local)
             {
@@ -283,6 +288,7 @@ impl Snapshot {
                 // Raised letters and hung opening punctuation can sit
                 // outside the column. Their advances remain editable.
                 if !f.bounds.contains(local)
+                    && !(f.callout.is_some() && f.positioned_lines().any(|l| l.advance_bounds().contains(local)))
                     && !p.heading_band(location.fragment).is_some_and(|band| {
                         band.bounds.contains(local) || f.lines.iter().any(|l| l.advance_bounds().contains(local))
                     })
@@ -314,7 +320,7 @@ impl Snapshot {
             } else {
                 None
             };
-            for (line, l) in f.lines.iter().enumerate() {
+            for (line, l) in f.positioned_lines().enumerate() {
                 if !l.role.is_text()
                     && (Row::new(self, LineId { location, line }).is_none()
                         || local.is_some_and(|p| !l.advance_bounds().contains(p)))
@@ -414,7 +420,8 @@ impl Snapshot {
                 found.bounds = found.bounds.translate(projected.offset);
                 return Some(found);
             }
-            for (line, placed) in f.lines.iter().enumerate().rev() {
+            for line in (0..f.line_count()).rev() {
+                let placed = f.positioned_line(line)?;
                 let bounds = placed.advance_bounds();
                 if !bounds.contains(local) {
                     continue;
@@ -438,11 +445,6 @@ impl Snapshot {
                 && image.bounds.contains(local)
             {
                 return Some(hit(Target::Image, image.bounds));
-            }
-            if let Some(frame) = &f.callout
-                && let Some(l) = frame.header.iter().find(|l| l.advance_bounds().contains(local))
-            {
-                return Some(hit(Target::Auxiliary(l.role), l.advance_bounds()));
             }
             if f.bounds.contains(local) {
                 return Some(hit(Target::Fragment, f.bounds));
