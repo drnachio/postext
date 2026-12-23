@@ -69,6 +69,7 @@ function* mixed(){
   assert.equal(extra,6);
 }
 const tabs=process.argv.includes('--closing-sequences')?await import('./closing-sequences.mjs'):
+  process.argv.includes('--direct-notes')?await import('./direct-notes.mjs'):
   process.argv.includes('--side-shares')?await import('./side-shares.mjs'):
   process.argv.includes('--side-columns')?await import('./side-columns.mjs'):
   process.argv.includes('--closing-prose')?await import('./closing-prose.mjs'):

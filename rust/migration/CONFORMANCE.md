@@ -15803,3 +15803,26 @@ and all 16 PDF links across 22 pages. On a fresh validation
 the native writer passes all eight checks per PDF profile
 and all 16 EPUBCheck runs. The two engine builds agree on
 all 40 publications.
+
+### Direct notes before #2676
+
+The [eight layouts](openers/direct-notes.mjs) combine
+one, two and three columns, horizontal and vertical text
+and two balanced endings. Vary the position of a direct
+caller, a repeated reference, the closing paragraph,
+multiple definitions, a hard or soft break and the length
+of a definition. Insert a paragraph at the beginning.
+[Compare the prefix as well as the note](openers/direct_notes.py).
+
+All four paths agree on 490 pages, 304 definitions, their
+callers, text, source, geometry and occupied areas. All 5,540
+lines in the ordinary flow agree on text and source too.
+The [original comparison](results/typography/direct-notes-before.json)
+matches in 167/256 complete states. The delivered body
+sequence and occupied depths differ in 68, and the column
+bounds differ in 33. These sets overlap. With 122 px
+available and eight single-line paragraphs before a
+ninth calling `Road`, 1.x leaves 104 px of body in the
+first column. Both Rust builds leave 91 px. Both deliver
+the 19.5 px note area in the next column. The difference
+also occurs in single-column text with no local group.

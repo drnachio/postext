@@ -22201,3 +22201,28 @@ continuation adds real layout work. The series disagree
 on the direction of several changes, so keep both series
 and avoid extrapolating these control medians to individual
 edits, cold starts or larger books.
+
+### Direct notes before #2676
+
+Use `--direct-notes` with the [last-inset procedure](#a-last-inset-after-regular-text-before-2622)
+and engine 08d725a27. The [first run](results/typography/direct-notes-before.json)
+on the same M4 overlaps other replays and Rust builds. Use
+five warm-ups and 101 samples on each of 128 books. Report
+the median of document p50 / p95 / p99 in microseconds.
+1.x rebuilds the edited book. Rust retains the session.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 197.271 / 335.479 / 819.500 | 194.958 / 348.688 / 853.625 | 213.125 / 358.291 / 444.583 | 267.146 / 837.020 / 1038.438 |
+| Changed | 198.833 / 325.458 / 729.750 | 199.646 / 328.792 / 849.979 | 85.104 / 194.395 / 233.145 | 114.605 / 315.729 / 389.604 |
+
+Native median requests and bytes were 1681.5 and 339575
+for composition, 1159.5 and 218557.5 for edits. Maximum
+RSS was 767983616 / 749682688 / 182927360 / 473169920 B
+in column order. Peak footprint was 763132880 / 744683248 /
+178422288 / 429509584 B.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/direct_notes.py "$d" "$native" "$bare" --check "$p/direct-notes-before.json"
+```

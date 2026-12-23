@@ -1,0 +1,593 @@
+{
+  "inputs": "e4ddc9b43fc12c87470e349d42b0ead19c84353e1f651c78ae4cd06b7de90e15",
+  "reference": "d05233ba217c1f73ff6dae809e1a5df0e5a197735b19bbfc59a571edd067286d",
+  "direct": "0a4755074dba9cf34228caaa6bb92a9b9365a0ca909f25d576950a73fe12ab77",
+  "totals": {
+    "states": 256,
+    "pages": 490,
+    "boxes": 0,
+    "blocks": 5484,
+    "lines": 5540,
+    "markers": 0
+  },
+  "equal": {
+    "all": 167,
+    "pages": 256,
+    "frames": 256,
+    "headings": 256,
+    "order": 188,
+    "generated": 256,
+    "markers": 256,
+    "text": 256,
+    "sources": 256,
+    "positions": 184,
+    "warnings": 256,
+    "objects": 256,
+    "content": 256,
+    "placement": 256,
+    "citers": 256,
+    "areas": 256,
+    "anchors": 256,
+    "placementOfNotes": 256,
+    "noteLines": 256,
+    "columns": 223,
+    "used": 188,
+    "definitions": 256
+  },
+  "different": {
+    "directnotes/one/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/one/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/two/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/long/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/three/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turned/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedTwo/paragraph/open": [
+      "positions"
+    ],
+    "directnotes/turnedTwo/paragraph/edit": [
+      "positions"
+    ],
+    "directnotes/turnedTwo/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/seven/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/eight/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/again/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/last/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/long/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/late/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/pair/edit": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/turnedThree/paragraph/open": [
+      "positions"
+    ],
+    "directnotes/turnedThree/paragraph/edit": [
+      "positions"
+    ],
+    "directnotes/turnedThree/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/balanced/early/open": [
+      "columns"
+    ],
+    "directnotes/balanced/early/edit": [
+      "columns"
+    ],
+    "directnotes/balanced/seven/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/eight/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/again/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/again/edit": [
+      "columns"
+    ],
+    "directnotes/balanced/third/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/late/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/pair/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balanced/repeated/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/balancedThree/six/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/seven/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/seven/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/eight/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/eight/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/nine/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/nine/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/again/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/third/open": [
+      "order",
+      "positions",
+      "used"
+    ],
+    "directnotes/balancedThree/long/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/long/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/late/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/late/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/previous/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/previous/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/pair/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/pair/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/next/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/next/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/line/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/line/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/paragraph/open": [
+      "columns"
+    ],
+    "directnotes/balancedThree/paragraph/edit": [
+      "columns"
+    ],
+    "directnotes/balancedThree/repeated/open": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ],
+    "directnotes/balancedThree/repeated/edit": [
+      "order",
+      "positions",
+      "columns",
+      "used"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 0,
+    "referencePages": 490,
+    "referenceObjects": 0,
+    "directBoxes": 0,
+    "directPages": 490,
+    "directObjects": 0,
+    "samePayloads": 256,
+    "oneEqual": 24,
+    "earlyStories": 16,
+    "earlyMatched": 14,
+    "referenceColumns": 892,
+    "referenceNotes": 304,
+    "directColumns": 892,
+    "directNotes": 304,
+    "sixStories": 16,
+    "sixMatched": 15,
+    "sevenStories": 16,
+    "sevenMatched": 7,
+    "eightStories": 16,
+    "eightMatched": 7,
+    "nineStories": 16,
+    "nineMatched": 14,
+    "againStories": 16,
+    "againMatched": 7,
+    "thirdStories": 16,
+    "thirdMatched": 8,
+    "lastStories": 16,
+    "lastMatched": 10,
+    "longStories": 16,
+    "longMatched": 12,
+    "lateStories": 16,
+    "lateMatched": 7,
+    "previousStories": 16,
+    "previousMatched": 14,
+    "pairStories": 16,
+    "pairMatched": 7,
+    "nextStories": 16,
+    "nextMatched": 14,
+    "lineStories": 16,
+    "lineMatched": 14,
+    "paragraphStories": 16,
+    "paragraphMatched": 10,
+    "repeatedStories": 16,
+    "repeatedMatched": 7,
+    "twoEqual": 24,
+    "threeEqual": 23,
+    "turnedEqual": 24,
+    "turnedTwoEqual": 22,
+    "turnedThreeEqual": 21,
+    "balancedEqual": 22,
+    "balancedThreeEqual": 7
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.19727050000000002,
+          0.33547899999999997,
+          0.8195
+        ],
+        "changed": [
+          0.1988335,
+          0.3254585,
+          0.72975
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.19495800000000002,
+          0.3486875,
+          0.8536245
+        ],
+        "changed": [
+          0.199646,
+          0.328792,
+          0.849979
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.213125,
+          0.3582915,
+          0.444583
+        ],
+        "edit": [
+          0.08510400000000001,
+          0.1943955,
+          0.2331455
+        ]
+      },
+      "requests": {
+        "compose": [
+          1681.5,
+          1681.5,
+          1681.5
+        ],
+        "edit": [
+          1159.5,
+          1159.5,
+          1159.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          339575.0,
+          339575.0,
+          339575.0
+        ],
+        "edit": [
+          218557.5,
+          218557.5,
+          218557.5
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.267146,
+          0.8370205,
+          1.0384375000000001
+        ],
+        "edit": [
+          0.1146045,
+          0.3157295,
+          0.38960399999999995
+        ]
+      }
+    }
+  }
+}

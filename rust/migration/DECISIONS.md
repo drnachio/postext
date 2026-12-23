@@ -8521,3 +8521,22 @@ width, preserve its committed lines, source map, markers and
 first indent and break only its outstanding text. Retain the
 single-measure fast path for equal columns. Reject cycles
 and respect cancellation when testing candidate cuts.
+
+## 311 — Reserve direct footnotes at the line that calls them (#2676)
+
+A reservation starts at a caller. The column before that
+caller can have unused space smaller than the combined
+cost of one more line and its definition. Retain the text
+the flow has already accepted. If a call cannot stay, use
+its cut as the effective limit of the previous frame. Do
+not charge that frame for a definition it no longer holds.
+
+Resolve the source offset against the delivered line slice.
+For a first line on an otherwise empty column, pass the
+cost to the continuation solver to guarantee progress.
+For successive calls on one line, keep their combined cost.
+Use the physical room after earlier notes, top and bottom
+reservations. Retain the distinction between ordinary calls,
+deferred groups, continuations and spread placement. Verify
+the earlier prefix independently of the already placed note
+and preserve the existing bounds on passes and pages.
