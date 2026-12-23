@@ -90,7 +90,7 @@ impl Projection<'_> {
                     stroke_width_px: frame.border.map_or(0., |(_, w)| w),
                     ..Default::default()
                 }));
-                if let Some((r, c)) = frame.stripe {
+                for (r, c) in frame.stripe.into_iter().chain(frame.column_rules().copied()) {
                     let (rect, rotate) = sheet_rect(r, f.transform);
                     s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(c)), ..Default::default() }));
                 }

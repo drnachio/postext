@@ -112,9 +112,11 @@ impl<'a> Bands<'a> {
     // Resolve the flow cursor once in the physical band. Keep the
     // solver's logical heights intact for remaining space and trials.
     pub fn fragment(&mut self, geometry: &Geometry<'_>, item: &Item, s: &Slice, frame: Rect) -> Fragment {
+        let selected = self.layout.stream(s);
+        let place = |slice: &Slice, area: Rect| super::placed_fragment(geometry, item, slice, area, None, selected);
         if s.wide || s.floating {
             let foot = self.layout.space.lifted.get(&s.item).map(|&y| frame.y + y);
-            return super::placed_fragment(geometry, item, s, frame, foot);
+            return super::placed_fragment(geometry, item, s, frame, foot, selected);
         }
         let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
         let top = self.head(s.column);
@@ -137,7 +139,7 @@ impl<'a> Bands<'a> {
             let mut placed =
                 position.place(cap.map_or(full, |h| h - origin), origin, geometry.styles.body.text.leading, s);
             placed.y += origin;
-            return super::fragment(geometry, item, &placed, frame);
+            return place(&placed, frame);
         }
         if self.start == 0. {
             let position = &mut self.used[s.column];
@@ -160,10 +162,10 @@ impl<'a> Bands<'a> {
                 } else {
                     self.mode.physical(frame, 0., top, self.mode.measure(frame), depth - top)
                 };
-                return super::fragment(geometry, item, &placed, column);
+                return place(&placed, column);
             }
             if top == 0. && cap.is_none() {
-                return super::fragment(geometry, item, s, frame);
+                return place(s, frame);
             }
         }
         let page = &geometry.styles.page;
@@ -178,7 +180,7 @@ impl<'a> Bands<'a> {
         });
         let row = (s.y - top) + cut;
         let y = if top == 0. { row } else { (base + top + row) - base };
-        super::fragment(geometry, item, &Slice { y, ..s.clone() }, frame)
+        place(&Slice { y, ..s.clone() }, frame)
     }
 
     fn head(&self, column: usize) -> f64 {
@@ -272,7 +274,7 @@ impl<'a> Bands<'a> {
             let full = self.mode.depth(self.frames[0]);
             self.opener = Some([s.y, head.min(full).max(s.y)]);
             piece.column = self.columns.len();
-            append(geometry, item, s, piece, &mut self.slots[0], fragments);
+            append(geometry, item, s, piece, &mut self.slots[0], fragments, self.layout.stream(s));
             self.band += 1;
             self.start = s.y + s.depth;
             self.used.fill(Position { bottom: self.start, ..Position::default() });
@@ -290,7 +292,7 @@ impl<'a> Bands<'a> {
             let bounds = page.flow_to_page(page.trim()).bounds(Rect::new(flow.x, flow.y + top, flow.width, full));
             let mut ids = Vec::new();
             piece.column = self.columns.len();
-            append(geometry, item, s, piece, &mut ids, fragments);
+            append(geometry, item, s, piece, &mut ids, fragments, self.layout.stream(s));
             self.columns.push(Column {
                 index: self.columns.len(),
                 band: self.columns.last().map_or(0, |c| c.band),
@@ -340,7 +342,7 @@ impl<'a> Bands<'a> {
                 // original list once. Keep the page fragment order intact.
                 self.extra.entry(piece.column).or_insert_with(|| self.columns[piece.column].fragments.to_vec())
             };
-            append(geometry, item, s, piece, ids, fragments);
+            append(geometry, item, s, piece, ids, fragments, self.layout.stream(s));
         }
         let gap = self.layout.gap(s);
         if gap > 0. {

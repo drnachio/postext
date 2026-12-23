@@ -250,7 +250,7 @@ impl PageWriter<'_, '_> {
     fn fragment(&mut self, f: &Fragment, next: Option<f64>) -> Result<()> {
         if let Some(c) = &f.callout {
             self.shape(c.backing, 0., Shape::Box { color: c.background, border: c.border, radius: 0. })?;
-            for &(area, color) in c.highlights.iter() {
+            for &(area, color) in c.highlights.iter().chain(c.column_rules()) {
                 self.shape(area, 0., Shape::Box { color, border: None, radius: 0. })?;
             }
             if let Some((r, color)) = c.stripe {

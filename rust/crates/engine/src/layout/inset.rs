@@ -1,5 +1,7 @@
 //! A boxed passage is one flow item but retains the measured source
 //! paragraphs. Prefix depths make a cut independent of preceding pages.
+mod columns;
+pub(super) use columns::{Cursor, Span};
 mod nested;
 mod tab;
 use super::{Content, Control, Item, Plan, measure};
@@ -22,6 +24,7 @@ pub(super) struct Scope {
     start: usize,
     style: Arc<ParagraphStyle>,
     anchor: Option<Arc<str>>,
+    column_gap: f64,
     pub body: Arc<ParagraphStyle>,
     pub lists: Value,
     pub frame: Frame,
@@ -37,6 +40,15 @@ enum Side {
     Left,
     Right,
     Top,
+}
+
+pub(super) struct Piece<'a> {
+    pub item: &'a Item,
+    pub rows: Span,
+    pub y: f64,
+    pub depth: f64,
+    pub column: usize,
+    pub start: f64,
 }
 
 struct Child {
@@ -71,6 +83,7 @@ pub(super) struct Frame {
     prefix: Vec<f64>,
     monotone: bool,
     branches: Vec<nested::Branch>,
+    group: Option<Box<columns::Group>>,
 }
 
 pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
@@ -215,6 +228,7 @@ impl Scope {
         Ok(Self {
             id,
             start,
+            column_gap: dim(&cfg["columnGap"], page.dpi, em, 1.5 * em).max(0.),
             body: Arc::new(body),
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
@@ -251,6 +265,7 @@ impl Scope {
                 prefix: vec![0.],
                 monotone: true,
                 branches: Vec::new(),
+                group: None,
             },
         })
     }
@@ -313,7 +328,9 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.local_rows();
-            if let Content::Inset(inner) = &child.content {
+            if frame.group.is_none()
+                && let Content::Inset(inner) = &child.content
+            {
                 frame.index_child(start, inner.rows());
             }
             if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
@@ -346,6 +363,7 @@ impl Scope {
         }
         // A trailing directive also sizes an otherwise empty answer box.
         frame.trailing = gap;
+        frame.finish_group();
         list.push(Item {
             id: self.id,
             role: Role::Callout,
@@ -376,8 +394,9 @@ impl Frame {
     fn local_depth(&self, rows: Range<usize>) -> f64 {
         self.decorated(rows.start, self.local_body(rows))
     }
-    pub fn depth(&self, rows: Range<usize>) -> f64 {
-        self.decorated(rows.start, self.body_depth(rows))
+    pub fn depth(&self, rows: impl Into<Span>) -> f64 {
+        let span = rows.into();
+        self.decorated(span.start.row, self.body_depth(span))
     }
     fn fit(&self, start: usize, depth: f64) -> usize {
         let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, 0.);
@@ -435,9 +454,9 @@ impl Frame {
         cap_split
     }
 
-    pub fn placed(&self, mode: WritingMode, b: Rect, rows: Range<usize>) -> Callout {
-        let header = self.header(rows.start);
-        let first = rows.start == 0;
+    pub fn placed(&self, mode: WritingMode, b: Rect, rows: Span) -> Callout {
+        let header = self.header(rows.start.row);
+        let first = rows.start.row == 0;
         let tab = self.tab.as_ref().filter(|_| first);
         let b = tab.map_or(b, |tab| tab.backing(mode, b));
         let mut y = self.top;
@@ -461,6 +480,7 @@ impl Frame {
         });
         Callout {
             highlights: Arc::default(),
+            groups: Arc::default(),
             backing: b,
             title_origin: self.title_origin.clone().filter(|_| first),
             label: tab.map(|tab| tab.place(mode, b)),

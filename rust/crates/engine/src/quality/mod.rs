@@ -1,8 +1,10 @@
 //! Editorial checks on the logical content and physical appearance of a
 //! retained revision. No export or second composition is needed.
+mod columns;
 mod content;
 mod media;
 mod syntax;
+pub use columns::{ColumnConcern, ColumnNotice};
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
 pub use media::{MediaChange, MediaNotice, ResourceReview};
 pub use syntax::{MarkupKind, MarkupNotice};

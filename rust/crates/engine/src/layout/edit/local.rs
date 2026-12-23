@@ -79,8 +79,9 @@ fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: u
     let empty = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n\n" | "\r\n\r\n"));
     let left = at == 0 || (at >= 2 && empty(at - 2, at)) || (at >= 4 && empty(at - 4, at));
     let right = end == s.len().utf8 || empty(end, end + 2) || empty(end, end + 4);
-    let fixed_boundary =
-        |name: &str| matches!(name, "frame" | "composedPage" | "paragraphs") || super::super::inset::boxed(name);
+    let fixed_boundary = |name: &str| {
+        matches!(name, "frame" | "composedPage" | "paragraphs" | "columns") || super::super::inset::boxed(name)
+    };
     let opens = || {
         index.checked_sub(1).is_some_and(|i| {
             chapter.block(i).is_some_and(|b| matches!(&b.kind,BlockKind::Begin(name) if fixed_boundary(name)))

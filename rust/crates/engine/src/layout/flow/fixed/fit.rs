@@ -15,7 +15,7 @@ mod cut;
 mod linked;
 mod unread;
 
-pub(super) const EPS: f64 = 0.01;
+pub(super) use crate::layout::galley::EPS;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Cursor {
     pub item: usize,
@@ -720,7 +720,7 @@ impl SheetBuilder<'_> {
                             floating: false,
                         };
                         let placement = fragment(self.geometry, item, &slice, bounds);
-                        append(self.geometry, item, &slice, placement, &mut ids, &mut fragments);
+                        append(self.geometry, item, &slice, placement, &mut ids, &mut fragments, None);
                     }
                 }
                 columns.push(Column {

@@ -35,7 +35,7 @@ pub(super) struct Reservations {
 
 // Associate each passage with the enclosing solver slice and the
 // source offset of its first line, including nested and split boxes.
-fn passages(item: &Item, rows: Option<std::ops::Range<usize>>, visit: &mut impl FnMut(BlockId, usize)) {
+fn passages(item: &Item, rows: Option<crate::layout::inset::Span>, visit: &mut impl FnMut(BlockId, usize)) {
     match &item.content {
         Content::Control(Control::Sheets(set)) => {
             for sheet in &set.pages {
@@ -43,12 +43,12 @@ fn passages(item: &Item, rows: Option<std::ops::Range<usize>>, visit: &mut impl 
             }
         }
         Content::Inset(frame) => {
-            for (child, rows, ..) in frame.pieces(rows.unwrap_or(0..frame.rows())) {
-                passages(child, Some(rows), visit);
+            for p in frame.pieces(rows.unwrap_or_else(|| (0..frame.rows()).into())) {
+                passages(p.item, Some(p.rows), visit);
             }
         }
         Content::Text { paragraph, .. } if !matches!(item.role, Role::Note(_)) => {
-            if let Some(line) = paragraph.lines.get(rows.map_or(0, |r| r.start)) {
+            if let Some(line) = paragraph.lines.get(rows.map_or(0, |r| r.start.row)) {
                 visit(item.id, line.source.start);
             }
         }
@@ -128,7 +128,8 @@ pub(super) fn reserve(
     for s in &flow.slices {
         let item = &items[s.item];
         let frame = (s.page as u32, s.column as u32);
-        passages(item, Some(s.lines.clone()), &mut |id, from| visit(frame, id, from));
+        let span = flow.stream(s).copied().unwrap_or_else(|| s.lines.clone().into());
+        passages(item, Some(span), &mut |id, from| visit(frame, id, from));
         last_page = last_page.max(s.page as u32);
     }
     // A fixed page has no ordinary solver slices. Its actual fragments

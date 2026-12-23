@@ -364,7 +364,7 @@ impl<'a> Stream<'a, '_> {
         (self.send)(Command::Push(group))?;
         if let Some(frame) = &f.callout {
             self.fill(frame.backing, frame.background)?;
-            for &(area, color) in frame.highlights.iter() {
+            for &(area, color) in frame.highlights.iter().chain(frame.column_rules()) {
                 self.fill(area, color)?;
             }
             if let Some((area, color)) = frame.stripe {

@@ -1,6 +1,6 @@
 //! A nested box contributes one row to its parent's minima. Only
 //! the slice cursor needs to address the cuts within that row.
-use super::{Child, Content, Frame, Item, Range};
+use super::{Child, Content, Cursor, Frame, Item, Range, Span};
 
 pub(super) struct Branch {
     child: usize,
@@ -94,15 +94,22 @@ impl Frame {
         (depth + tail).max(0.)
     }
 
-    fn origin(&self, a: Mark) -> Origin {
+    fn origin(&self, a: Mark, start: Cursor) -> Origin {
         if a.inner == 0 {
             return self.local_origin(a.row);
         }
         let frame = self.children[a.child].frame();
-        Origin { base: self.prefix[a.row + 1], lead: frame.depth(a.inner..frame.rows()) }
+        Origin {
+            base: self.prefix[a.row + 1],
+            lead: frame.depth(Span { start: start.shifted(a.inner), end: Cursor::at(frame.rows()) }),
+        }
     }
 
-    pub(super) fn body_depth(&self, rows: Range<usize>) -> f64 {
+    pub(super) fn body_depth(&self, span: Span) -> f64 {
+        if let Some(group) = &self.group {
+            return group.layout(self, span).height;
+        }
+        let rows = span.lines();
         if self.branches.is_empty() {
             return self.local_body(rows);
         }
@@ -114,41 +121,47 @@ impl Frame {
             return self.local_body(a.row..b.row);
         }
         if rows.start > 0 && a.row == b.row {
-            return self.children[b.child].frame().depth(a.inner..b.inner);
+            return self.children[b.child]
+                .frame()
+                .depth(Span { start: span.start.shifted(a.inner), end: span.end.shifted(b.inner) });
         }
-        let origin = self.origin(a);
+        let origin = self.origin(a, span.start);
         if b.inner > 0 {
             let child = &self.children[b.child];
             let y = origin.offset(self.prefix[b.row] + child.before);
-            (y + child.frame().depth(0..b.inner)).max(0.)
+            (y + child.frame().depth(Span { start: Cursor::default(), end: span.end.shifted(b.inner) })).max(0.)
         } else {
             let tail = if b.row == self.local_rows() { self.trailing } else { 0. };
             (origin.offset(self.prefix[b.row]) + tail).max(0.)
         }
     }
 
-    pub fn cut(&self, start: usize, room: f64, full: f64) -> Option<usize> {
-        if self.depth(start..self.rows()) <= room + 0.01 {
-            return Some(self.rows());
+    pub fn cut(&self, start: Cursor, room: f64, full: f64) -> Option<Cursor> {
+        let end = Cursor::at(self.rows());
+        if self.depth(Span { start, end }) <= room + 0.01 {
+            return Some(end);
         }
         self.partial_cut(start, room, full)
     }
 
     /// Strictly inside the current frame. The boundary just after an
     /// entire child belongs to its parent, even if that child fits.
-    fn partial_cut(&self, start: usize, room: f64, full: f64) -> Option<usize> {
-        if self.branches.is_empty() {
-            return self.local_cut(start, room, self.fit(start, room));
+    fn partial_cut(&self, start: Cursor, room: f64, full: f64) -> Option<Cursor> {
+        if let Some(group) = &self.group {
+            return group.partial_cut(self, start, room);
         }
-        let a = self.mark(start);
-        let origin = self.origin(a);
+        if self.branches.is_empty() {
+            return self.local_cut(start.row, room, self.fit(start.row, room)).map(Cursor::at);
+        }
+        let a = self.mark(start.row);
+        let origin = self.origin(a, start);
         // Price the consumed portion back into the original whole-row
         // prefix, including the first-only title or tab at local row 0.
         let local_room = if a.inner == 0 {
             room
         } else {
             let whole = self.prefix[a.row + 1] - self.prefix[a.row] - self.skipped(a.row);
-            room + (whole - origin.lead) + (self.decorated(a.row, 0.) - self.decorated(start, 0.))
+            room + (whole - origin.lead) + (self.decorated(a.row, 0.) - self.decorated(start.row, 0.))
         };
         let fit = self.fit(a.row, local_room);
         let direct = self.local_cut(a.row, local_room, fit);
@@ -157,38 +170,55 @@ impl Frame {
         for b in self.branches[first..last].iter().rev() {
             let child = &self.children[b.child];
             let frame = child.frame();
-            let from = if b.row == a.row { a.inner } else { 0 };
-            if frame.keep && frame.depth(from..frame.rows()) <= full + 0.01 {
+            let from = if b.row == a.row { start.shifted(a.inner) } else { Cursor::default() };
+            if frame.keep && frame.depth(Span { start: from, end: Cursor::at(frame.rows()) }) <= full + 0.01 {
                 continue;
             }
-            let y = if start > 0 && b.row == a.row { 0. } else { origin.offset(self.prefix[b.row] + child.before) };
-            let left = room - self.decorated(start, y);
+            let y = if start.row > 0 && b.row == a.row { 0. } else { origin.offset(self.prefix[b.row] + child.before) };
+            let left = room - self.decorated(start.row, y);
             if let Some(end) = frame.partial_cut(from, left, full) {
-                return Some(b.start + end);
+                return Some(end.shifted(b.start + end.row));
             }
         }
-        direct.map(|row| self.expanded(row))
+        direct.map(|row| Cursor::at(self.expanded(row)))
     }
 
-    pub fn pieces(&self, rows: Range<usize>) -> impl Iterator<Item = (&Item, Range<usize>, f64, f64)> {
+    pub fn pieces(&self, span: Span) -> impl Iterator<Item = super::Piece<'_>> {
+        let distribution = if let Some(g) = &self.group {
+            g.layout(self, span)
+        } else {
+            super::columns::Distribution::one(span.lines())
+        };
+        // Continued parallel streams are independently restacked from zero.
+        let group = self.group.as_deref().filter(|_| !span.parallel());
+        let base = group.map_or(0., |_| self.prefix[span.start.row] + self.skipped(span.start.row));
+        distribution.lanes().flat_map(move |(column, range)| {
+            let start = if group.is_some() { self.prefix[range.start] + self.skipped(range.start) - base } else { 0. };
+            let clipped = if self.group.is_some() { range.into() } else { span };
+            self.stack(clipped).map(move |(item, rows, y, depth)| super::Piece { item, rows, y, depth, column, start })
+        })
+    }
+
+    fn stack(&self, span: Span) -> impl Iterator<Item = (&Item, Span, f64, f64)> {
+        let rows = span.lines();
         let (a, b) = (self.mark(rows.start), self.mark(rows.end));
         let first = self.children.partition_point(|c| c.rows.end <= a.row);
         let stop = b.row + usize::from(b.inner > 0);
-        let origin = self.origin(a);
+        let origin = self.origin(a, span.start);
         self.children[first..].iter().take_while(move |c| c.rows.start < stop).map(move |c| {
             let from = a.row.max(c.rows.start);
             let to = stop.min(c.rows.end);
             let top = self.prefix[from] + if from == c.rows.start { c.before } else { 0. };
             let y = if rows.start > 0 && from == a.row { 0. } else { origin.offset(top) };
             if let Content::Inset(frame) = &c.item.content {
-                let start = if from == a.row { a.inner } else { 0 };
-                let end = if from == b.row { b.inner } else { frame.rows() };
-                let depth = frame.depth(start..end);
-                (&c.item, start..end, y, depth)
+                let start = if from == a.row { span.start.shifted(a.inner) } else { Cursor::default() };
+                let end = if from == b.row { span.end.shifted(b.inner) } else { Cursor::at(frame.rows()) };
+                let inner = Span { start, end };
+                (&c.item, inner, y, frame.depth(inner))
             } else {
                 let depth =
                     if matches!(c.item.content, Content::Display(_)) { c.item.height() } else { self.prefix[to] - top };
-                (&c.item, from - c.rows.start..to - c.rows.start, y, depth)
+                (&c.item, (from - c.rows.start..to - c.rows.start).into(), y, depth)
             }
         })
     }

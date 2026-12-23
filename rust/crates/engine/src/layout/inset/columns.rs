@@ -1,0 +1,234 @@
+//! Measured body columns share the enclosing box's typography. At
+//! the top level the fence owns a transparent, splittable flow item.
+mod cuts;
+use super::{Block, BlockId, Color, Frame, Header, Plan, Scope, Text, dim};
+use crate::{ParagraphStyle, style::TextLength};
+use cuts::Breaks;
+pub(super) use cuts::Distribution;
+use std::sync::Arc;
+
+const MAX: usize = 6;
+
+/// Row count stays monotone across a whole box. At a cut through
+/// parallel text retain each stream's progress too. At most one
+/// group on the path from the outer frame can own those positions.
+#[derive(Clone, Copy, Default)]
+pub(in crate::layout) struct Cursor {
+    pub row: usize,
+    positions: [usize; MAX],
+}
+
+impl Cursor {
+    pub fn at(row: usize) -> Self {
+        Self { row, ..Self::default() }
+    }
+
+    pub(super) fn shifted(self, row: usize) -> Self {
+        Self { row, ..self }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(in crate::layout) struct Span {
+    pub start: Cursor,
+    pub end: Cursor,
+}
+
+impl From<std::ops::Range<usize>> for Span {
+    fn from(rows: std::ops::Range<usize>) -> Self {
+        Self { start: Cursor::at(rows.start), end: Cursor::at(rows.end) }
+    }
+}
+
+impl Span {
+    pub fn lines(self) -> std::ops::Range<usize> {
+        self.start.row..self.end.row
+    }
+
+    pub fn parallel(self) -> bool {
+        self.start.positions != [0; MAX] || self.end.positions != [0; MAX]
+    }
+}
+
+pub(super) struct Group {
+    pub inside: bool,
+    pub count: usize,
+    pub gap: f64,
+    pub width: f64,
+    pub rule: Option<(Color, f64)>,
+    pub parallel: bool,
+    narrow: bool,
+    pub split: bool,
+    keep_heading: bool,
+    first: (usize, usize),
+    breaks: Vec<usize>,
+    cuts: Breaks,
+    whole: Distribution,
+}
+
+// The format follows parseInt for count and one-based block starts.
+// Saturate large counts before clamping to the supported interval.
+fn integer(input: &str) -> Option<usize> {
+    let s = input.trim_start();
+    let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+    let mut iter = digits.bytes().take_while(u8::is_ascii_digit).peekable();
+    iter.peek()?;
+    Some(if s.starts_with('-') {
+        0
+    } else {
+        iter.fold(0usize, |n, c| n.saturating_mul(10).saturating_add(usize::from(c - b'0')))
+    })
+}
+
+fn length(text: &str, dpi: f64, em: f64) -> Option<f64> {
+    let s = text.trim();
+    if s.starts_with('-') || s.trim_end_matches(|c: char| c.is_ascii_alphabetic() || c.is_whitespace()).ends_with('.') {
+        return None;
+    }
+    let value = TextLength::parse(s, dpi)?.pixels(em);
+    (value.is_finite() && value <= 1e8).then_some(value)
+}
+
+impl Scope {
+    pub(in crate::layout) fn columns(
+        plan: &Plan<'_>,
+        b: &Block,
+        id: BlockId,
+        available: f64,
+        start: usize,
+        parent: Option<&Self>,
+        nested: bool,
+    ) -> Self {
+        let attr = |k: &str| b.attrs.get(k).map(String::as_str);
+        let page = &plan.styles.page;
+        let inside = parent.is_some();
+        let body = parent.map_or(&plan.styles.body, |p| &p.body);
+        let em = body.text.size;
+        let len = |k: &str| attr(k).and_then(|s| length(s, page.dpi, em));
+        let span = !inside && attr("span") == Some("page");
+        let inner = if span { page.writing.measure(page.content_area(0)) } else { available };
+        let count = attr("count").and_then(integer).unwrap_or(2).clamp(1, MAX);
+        let default_gap = parent.map_or(if span { page.gutter } else { body.text.leading }, |p| p.column_gap);
+        let gap = len("gap").unwrap_or(default_gap);
+        let width = ((inner - gap * (count - 1) as f64) / count as f64).max(1.);
+        let breaks: Vec<_> = attr("breaks")
+            .unwrap_or("")
+            .split(',')
+            .filter_map(integer)
+            .filter(|&i| i > 1)
+            .map(|i| i - 1)
+            .take(count - 1)
+            .collect();
+        let parallel = !breaks.is_empty() && attr("flow") != Some("snake");
+        let layout = &plan.styles.settings["layout"];
+        let rule = attr("rule").filter(|&s| s != "false").map(|_| {
+            let spec = &layout["columnRule"];
+            (Color::read(&spec["color"], Color::BLACK), dim(&spec["lineWidth"], page.dpi, em, 1.).max(0.25))
+        });
+        let mut style: ParagraphStyle = body.as_ref().clone();
+        style.before = len("marginTop").unwrap_or(0.);
+        style.after = len("marginBottom").unwrap_or(if inside { 0. } else { body.after });
+        style.span = span;
+        style.snap = true;
+        let first = (plan.styles.body.widows, plan.styles.body.orphans);
+        let minimum = parent.map_or(first.0.max(first.1), |p| p.frame.minimum).max(1);
+        let group = Group {
+            inside,
+            count,
+            gap,
+            width,
+            rule,
+            parallel,
+            narrow: width < 6. * em,
+            breaks,
+            first,
+            split: !nested && layout["flowColumns"] != false,
+            keep_heading: plan.styles.settings["headings"]["keepWithNext"] != false,
+            cuts: Breaks::default(),
+            whole: Distribution::default(),
+        };
+        let name = if span { "__postext-flow-columns-page" } else { "__postext-flow-columns" };
+        Self {
+            id,
+            start,
+            style: Arc::new(style),
+            anchor: attr("id").map(Into::into),
+            body: body.clone(),
+            lists: parent.map(|p| p.lists.clone()).unwrap_or_default(),
+            column_gap: default_gap,
+            frame: Frame {
+                end: id.index,
+                style: Arc::from(name),
+                inner,
+                left: 0.,
+                top: 0.,
+                bottom: 0.,
+                trailing: 0.,
+                first: Header::default(),
+                next: Header::default(),
+                title: Arc::new(Text::plain("", 0)),
+                title_origin: None,
+                tab: None,
+                background: Color::CLEAR,
+                border: None,
+                stripe: None,
+                keep: false,
+                minimum,
+                child_minimum: layout["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
+                indivisible: vec![],
+                snap_top: false,
+                children: vec![],
+                prefix: vec![0.],
+                monotone: true,
+                branches: vec![],
+                group: Some(Box::new(group)),
+            },
+        }
+    }
+
+    pub(in crate::layout) fn measure(&self) -> f64 {
+        self.frame.group.as_ref().map_or(self.frame.inner, |g| g.width)
+    }
+
+    pub(in crate::layout) fn is_group(&self) -> bool {
+        self.frame.group.is_some()
+    }
+}
+
+impl Frame {
+    pub(in crate::layout) fn transparent_group(&self) -> bool {
+        self.group.as_ref().is_some_and(|g| g.inside)
+    }
+
+    pub(super) fn finish_group(&mut self) {
+        if let Some(mut group) = self.group.take() {
+            group.prepare(self);
+            self.group = Some(group);
+        }
+    }
+}
+
+impl Frame {
+    pub(in crate::layout) fn column_group(
+        &self,
+        id: BlockId,
+        writing: crate::WritingMode,
+        body: crate::Rect,
+        continued: bool,
+    ) -> Option<crate::vdt::ColumnGroup> {
+        use crate::vdt::{ColumnGroup, GroupColumn};
+        let g = self.group.as_ref()?;
+        let depth = writing.depth(body);
+        let x = |i: usize| i as f64 * (g.width + g.gap);
+        let columns = (0..g.count)
+            .map(|i| GroupColumn { bounds: writing.physical(body, x(i), 0., g.width, depth), children: 0..0 })
+            .collect();
+        let rules = if let Some((color, w)) = g.rule.filter(|_| depth > 0.) {
+            (1..g.count).map(|i| (writing.physical(body, x(i) - g.gap / 2. - w / 2., 0., w, depth), color)).collect()
+        } else {
+            Box::default()
+        };
+        let closing = (self.end > id.index).then_some(BlockId { chapter: id.chapter, index: self.end });
+        Some(ColumnGroup { block: id, closing, parallel: g.parallel, narrow: g.narrow, continued, columns, rules })
+    }
+}

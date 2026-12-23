@@ -141,7 +141,9 @@ impl Snapshot {
                         let block = block?;
                         // Synthetic listing frames decorate a single logical
                         // code block. Listing titles live on that block.
-                        if first.callout.is_some() && matches!(block.kind, crate::BlockKind::Code(_)) {
+                        if first.column_group().is_some()
+                            || (first.callout.is_some() && matches!(block.kind, crate::BlockKind::Code(_)))
+                        {
                             return None;
                         }
                         let text = if let Some(g) = first.generated.as_deref() {

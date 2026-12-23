@@ -95,7 +95,7 @@ use lists::Lists;
 // body typography, including for a figure inserted after a reference.
 fn resource_measure(scopes: &[(inset::Scope, Lists)], width: f64) -> objects::Measure<'_> {
     match scopes.last() {
-        Some((scope, _)) => objects::Measure::Inset(scope.frame.inner, &scope.body),
+        Some((scope, _)) => objects::Measure::Inset(scope.measure(), &scope.body),
         None => objects::Measure::Column(width),
     }
 }
@@ -355,7 +355,8 @@ pub(super) fn all(
             {
                 flush(&mut list, &mut notes);
             }
-            let measure = scopes.last().map_or(measure, |(s, _)| s.frame.inner);
+            let column_measure = measure;
+            let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]
             super::cited::append_list(plan, id, true, &mut list, worker, measure, job.cancel)?;
             let exercise = plan.exercises.blocks.get(&id);
@@ -387,6 +388,37 @@ pub(super) fn all(
             let mut semantic = role(b);
             let mut generated = None;
             match &b.kind {
+                BlockKind::Begin(name)
+                    if name.as_ref() == "columns"
+                        && active.is_none()
+                        && (!scopes.is_empty() || plan.styles.settings["layout"]["flowColumns"] != false) =>
+                {
+                    if scopes.len() >= 64 {
+                        return Err(Error::Limit("callout nesting"));
+                    }
+                    let scope = inset::Scope::columns(
+                        plan,
+                        b,
+                        id,
+                        measure,
+                        list.len(),
+                        scopes.last().map(|(s, _)| s),
+                        scopes.len() > 1,
+                    );
+                    scopes.push((scope, std::mem::take(&mut lists)));
+                    names.push(Passage::new(None));
+                    continue;
+                }
+                BlockKind::End(name)
+                    if name.as_ref() == "columns" && scopes.last().is_some_and(|(s, _)| s.is_group()) =>
+                {
+                    names.pop();
+                    if let Some((scope, outer)) = scopes.pop() {
+                        scope.close(&mut list, Some(index));
+                        lists = outer;
+                    }
+                    continue;
+                }
                 BlockKind::Begin(name) if boxes && inset::boxed(name) => {
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
@@ -705,6 +737,8 @@ pub(super) fn all(
                         let width = if plan.styles.settings["footnotes"]["placement"] != "chapterEnd" && frame.is_some()
                         {
                             active.as_ref().map_or(measure, |page| page.note_width())
+                        } else if scopes.iter().any(|(s, _)| s.is_group()) {
+                            column_measure
                         } else {
                             measure
                         };

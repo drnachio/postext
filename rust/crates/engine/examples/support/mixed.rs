@@ -148,6 +148,7 @@ pub(super) fn callouts(snapshot: &Snapshot) -> Value {
                     rules.push(rect(r));
                 }
             }
+            rules.extend(frame.column_rules().map(|(r, _)| rect(*r)));
             boxes.push(json!({"page":p.index,"frame":rect(f.bounds),"title":title,"labels":labels,"rules":rules}));
         }
     }
@@ -352,6 +353,23 @@ pub(super) fn quality(snapshot: &Snapshot) -> Value {
     use postext_engine::{quality::ContentChange, vdt::Object};
     let mut result = insets(snapshot);
     let mut content = vec![];
+    for notice in snapshot.column_notices() {
+        use postext_engine::quality::ColumnConcern;
+        let mut item = json!({"kind":notice.concern.code(), "sourceStart":notice.source.start.utf16,
+            "sourceEnd":notice.source.end.utf16});
+        if let Some(page) = notice.page {
+            item["pageIndex"] = page.into();
+        }
+        match notice.concern {
+            ColumnConcern::UnknownFlow { value } => item["value"] = value.as_ref().into(),
+            ColumnConcern::TooNarrow { columns, width_px } => {
+                item["columns"] = columns.into();
+                item["widthPx"] = width_px.into();
+            }
+            _ => panic!("missing column notice projection"),
+        }
+        content.push(item);
+    }
     for notice in snapshot.content_notices() {
         let mut item = json!({"resourceId":notice.resource.as_ref(), "sourceStart":notice.source.start.utf16,
             "sourceEnd":notice.source.end.utf16,"pageIndex":notice.page});

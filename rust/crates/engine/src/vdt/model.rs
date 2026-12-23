@@ -148,6 +148,18 @@ impl PlacedLine {
         self
     }
 
+    // A column group first places an entire stack at a narrow
+    // measure. Each column translates that stack to the group's top
+    // before the surrounding frame moves onto the sheet. Preserve
+    // this addition order without copying the shared shaped lines.
+    pub(crate) fn in_column(&mut self, child: f64, shift: f64, sheet: f64, nested: f64, depth: f64) {
+        if !self.line.writing.vertical() {
+            let at = (depth + self.line.baseline + nested) + child;
+            let y = (at + shift) + sheet;
+            self.baseline_shift = y - (self.bounds.y + self.line.baseline);
+        }
+    }
+
     // A caption's local origin and baseline each move once onto the
     // sheet, then once with a closing stack. Preserve the two additions
     // even when regrouping would change only the last bit.
@@ -506,6 +518,8 @@ pub struct Callout {
     pub label: Option<CalloutTab>,
     /// Highlight bands extending through the frame's padding.
     pub highlights: Arc<[(Rect, Color)]>,
+    /// Column groups directly owned by this portion of the frame.
+    pub groups: Arc<[super::ColumnGroup]>,
     /// Resolved style identifier.
     pub style: Arc<str>,
     /// Inner body rectangle after padding and title furniture.

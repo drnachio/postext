@@ -18,6 +18,8 @@ pub use findings::CalloutOverflow;
 pub(crate) use findings::Findings;
 mod heading;
 pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText};
+mod columns;
+pub use columns::{ColumnGroup, GroupColumn};
 mod model;
 mod video;
 pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};
@@ -233,7 +235,11 @@ impl VisualDocument {
     /// several entries share an authored block. An inserted paragraph
     /// picture has an empty range just after its entire anchor. The
     /// original paragraph or closing delimiter keeps its own range.
+    /// A physical column container addresses the complete fenced group.
     pub fn fragment_source(&self, fragment: &Fragment) -> Option<SourceRange> {
+        if let Some(group) = fragment.column_group() {
+            return self.column_source(group);
+        }
         if let Some(g) = &fragment.generated {
             self.source_units(fragment.block, g.source.clone())
         } else {

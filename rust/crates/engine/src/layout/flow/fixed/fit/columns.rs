@@ -3,6 +3,7 @@
 //! boundary. The original items and their paragraph-local line ordinals
 //! remain the source of every placement and continuation.
 use super::{Content, Contents, Control, Cursor, EPS, Item, depth, range};
+use crate::layout::galley::Cut;
 use crate::{layout::flow::fixed::Format, vdt::Role};
 
 // A suffix can be arbitrarily long. For a monotone stack, no column
@@ -72,15 +73,8 @@ impl<'a> Story<'a> {
     }
 }
 
-#[derive(Clone, Copy)]
-struct Cut {
-    at: Cursor,
-    bottom: f64,
-    resume: f64,
-}
-
 struct Galley {
-    allowed: Vec<Cut>,
+    allowed: Vec<Cut<Cursor>>,
     top: f64,
     bottom: f64,
 }
@@ -117,53 +111,15 @@ impl Galley {
     // Fill each column up to the furthest permitted break. Keep one
     // short scratch vector across all probes. The last break is the
     // continuation cursor if this is only a prefix of the story.
-    fn fill(&self, n: usize, room: f64, cuts: &mut Vec<Cursor>) -> Option<f64> {
-        cuts.clear();
-        let mut i = 0;
-        let mut y = self.top;
-        let mut used = 0.0_f64;
-        for _ in 0..n {
-            if self.bottom - y <= room + EPS {
-                return Some(used.max(self.bottom - y));
-            }
-            let from = i;
-            while i < self.allowed.len() && self.allowed[i].bottom - y <= room + EPS {
-                i += 1;
-            }
-            if i == from {
-                break;
-            }
-            let cut = self.allowed[i - 1];
-            used = used.max(cut.bottom - y);
-            cuts.push(cut.at);
-            y = cut.resume;
-        }
-        None
-    }
-
-    fn balanced(&self, n: usize, cuts: &mut Vec<Cursor>) -> f64 {
-        let mut upper = (self.bottom - self.top).max(0.);
-        let mut lower = upper / n as f64 - EPS;
-        for _ in 0..40 {
-            if upper - lower <= EPS {
-                break;
-            }
-            let mid = 0.5 * (lower + upper);
-            if self.fill(n, mid, cuts).is_some() {
-                upper = mid;
-            } else {
-                lower = mid;
-            }
-        }
-        // Return the occupied extent, never the estimate or the probe.
-        self.fill(n, upper, cuts).unwrap_or(upper)
+    fn view(&self) -> crate::layout::galley::Galley<'_, Cursor> {
+        crate::layout::galley::Galley { allowed: &self.allowed, extent: self.top..self.bottom }
     }
 }
 
 pub(super) fn height(story: &[Item], format: &Format, from: Cursor) -> f64 {
     let end = Cursor { item: story.len(), line: 0 };
     let stack = range(story, from, end);
-    Galley::new(story, &stack, format, false).balanced(format.count, &mut Vec::with_capacity(format.count))
+    Galley::new(story, &stack, format, false).view().balanced(format.count, &mut Vec::with_capacity(format.count))
 }
 
 fn divide(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bool) -> Vec<Cursor> {
@@ -174,19 +130,19 @@ fn divide(input: Story<'_>, start: Cursor, format: &Format, room: f64, force: bo
     let mut cuts = Vec::with_capacity(n);
     let partial = end.item < story.len();
     if partial || {
-        let used = Galley::new(story, &stack, format, false).balanced(n, &mut cuts);
+        let used = Galley::new(story, &stack, format, false).view().balanced(n, &mut cuts);
         !force && used > room + EPS
     } {
         if !format.split_columns {
             return vec![];
         }
         let fragments = Galley::new(story, &stack, format, true);
-        if fragments.fill(n, room, &mut cuts).is_none() {
+        if fragments.view().fill(n, room, &mut cuts).is_none() {
             let Some(&cut) = cuts.last() else { return vec![] };
             end = cut;
             let prefix = range(story, start, end);
             let galley = Galley::new(story, &prefix, format, true);
-            if galley.balanced(n, &mut cuts) > room + EPS {
+            if galley.view().balanced(n, &mut cuts) > room + EPS {
                 // A prefix that looked possible using the entire paragraph
                 // can lose its final legal cut when measured in isolation.
                 return vec![];

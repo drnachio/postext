@@ -4,7 +4,10 @@ use super::{
     Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Result, Slice,
     floats,
 };
-use crate::runtime::Job;
+use crate::{
+    layout::inset::{Cursor, Span},
+    runtime::Job,
+};
 
 pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
     matches!(&item.content, Content::Inset(frame) if frame.rows() > 1 &&
@@ -19,17 +22,17 @@ fn snap(y: f64, grid: f64) -> f64 {
 /// Advance with each sheet so a cap offered for continuation N cannot
 /// be applied to a different continuation after an earlier cut moves.
 pub(super) struct Offer {
-    row: usize,
+    cursor: Cursor,
     room: f64,
 }
 impl Offer {
     pub fn first(room: f64) -> Self {
-        Self { row: 0, room }
+        Self { cursor: Cursor::default(), room }
     }
 }
 
 struct Fit {
-    row: usize,
+    cursor: Cursor,
     mean: f64,
     tallest: f64,
     slack: f64,
@@ -40,7 +43,7 @@ struct Fit {
 // is bounded by the columns of one sheet and uses no layout buffers.
 fn closing_cut(
     item: &Item,
-    start: usize,
+    start: Cursor,
     y: f64,
     room: f64,
     cfg: FlowRunConfig,
@@ -50,37 +53,42 @@ fn closing_cut(
     let Content::Inset(frame) = &item.content else { return None };
     let grid = cfg.baseline_grid;
     let columns = f64::from(cfg.cols_per_page);
-    let try_columns = |mut row: usize, limit: f64| -> Option<Fit> {
+    let try_columns = |mut row: Cursor, limit: f64| -> Option<Fit> {
         let mut total = 0.;
         let mut tallest = 0_f64;
         let mut spare = 0.;
         for c in 0..cfg.cols_per_page {
             let at = if c == 0 { y } else { 0. };
             let end = frame.cut(row, limit - at, cfg.col_height)?;
-            let natural = at + frame.depth(row..end);
+            let natural = at + frame.depth(Span { start: row, end });
             let spent = if item.style.snap { snap(natural + item.style.after, grid).min(limit) } else { natural };
             total += spent;
             tallest = tallest.max(spent);
             spare += ((limit - natural + FIT_EPS) / grid).floor().max(0.);
             row = end;
-            if end == frame.rows() {
+            if end.row == frame.rows() {
                 spare += f64::from(cfg.cols_per_page - c - 1) * ((limit + FIT_EPS) / grid).floor();
                 break;
             }
         }
-        Some(Fit { row, mean: snap(total / columns, grid).max(grid), tallest, slack: (spare / columns).floor() * grid })
+        Some(Fit {
+            cursor: row,
+            mean: snap(total / columns, grid).max(grid),
+            tallest,
+            slack: (spare / columns).floor() * grid,
+        })
     };
-    let previous = earlier.take().and_then(|b| try_columns(b.row, b.room));
+    let previous = earlier.take().and_then(|b| try_columns(b.cursor, b.room));
     let current = try_columns(start, room)?;
-    if current.row != frame.rows() {
+    if current.cursor.row != frame.rows() {
         if let Some(old) = previous
-            && old.row < frame.rows()
+            && old.cursor.row < frame.rows()
         {
-            *earlier = Some(Offer { row: old.row, room: cfg.col_height });
+            *earlier = Some(Offer { cursor: old.cursor, room: cfg.col_height });
         }
         return None;
     }
-    let prior = previous.as_ref().filter(|v| !deferred && v.row == frame.rows() && v.mean < room - FIT_EPS);
+    let prior = previous.as_ref().filter(|v| !deferred && v.cursor.row == frame.rows() && v.mean < room - FIT_EPS);
     let lo = prior.map_or(current.mean, |v| v.mean);
     let delayed = deferred || previous.is_some() && prior.is_none();
     for step in 0..=3 - u32::from(delayed) {
@@ -89,14 +97,14 @@ fn closing_cut(
             break;
         }
         if let Some(fit) = try_columns(start, depth)
-            && fit.row == frame.rows()
+            && fit.cursor.row == frame.rows()
         {
             // A delivered first proposal can reclaim spare lines once.
             // If that fails, restore the actual delivered cut.
             if step == 0
                 && fit.slack > 0.
                 && fit.slack < depth
-                && try_columns(start, depth - fit.slack).is_some_and(|t| t.row == frame.rows())
+                && try_columns(start, depth - fit.slack).is_some_and(|t| t.cursor.row == frame.rows())
             {
                 depth -= fit.slack;
             }
@@ -142,9 +150,9 @@ impl Flow {
         let snap = |y| snap(y, grid);
         let deferred = std::mem::take(&mut self.deferred_cap);
         let mut earlier = self.earlier_panel.take();
-        let mut start = 0;
+        let mut start = Cursor::default();
         let mut attempts = 0;
-        while start < frame.rows() {
+        while start.row < frame.rows() {
             job.cancel.check()?;
             let cursor = self.cursor;
             if cursor.page_index as usize >= plan.max_pages {
@@ -172,7 +180,7 @@ impl Flow {
                 && space.can_balance(cursor.page_index, self.band)
                 && group.occupancy(cursor.page_index, cols).extra == 0.
                 && let Some(mut cut) =
-                    closing_cut(item, start, y, height - self.top, config, &mut earlier, deferred && start == 0)
+                    closing_cut(item, start, y, height - self.top, config, &mut earlier, deferred && start.row == 0)
             {
                 cut.depth += self.top;
                 cut.natural += self.top;
@@ -185,7 +193,7 @@ impl Flow {
             } else if occupied
                 || (self.top + config.col_height - height > grid
                     && attempts < 4
-                    && frame.depth(start..frame.rows()) <= config.col_height + FIT_EPS)
+                    && frame.depth(Span { start, end: Cursor::at(frame.rows()) }) <= config.col_height + FIT_EPS)
             {
                 attempts += 1;
                 self.page(PageBreak::Column, false, cols, out);
@@ -194,11 +202,15 @@ impl Flow {
                 // An arbitrary cut here could leave a single text line
                 // on either side or detach a child from its own frame.
                 // Keep all the remaining rows and warn on the final pass.
-                frame.rows()
+                Cursor::at(frame.rows())
             };
             attempts = 0;
-            let last = end == frame.rows();
-            let natural = frame.depth(start..end);
+            let last = end.row == frame.rows();
+            let span = Span { start, end };
+            let natural = frame.depth(span);
+            if span.parallel() {
+                out.streams.insert((index, start.row), span);
+            }
             if last && natural > room + FIT_EPS {
                 out.callout_excess.insert(index, natural - room);
             }
@@ -216,7 +228,7 @@ impl Flow {
                 before: y - cursor.used_height,
                 grid_end: item.style.snap && snapped == bottom,
                 floating: false,
-                lines: start..end,
+                lines: span.lines(),
             });
             self.cursor = FlowCursor {
                 page_index: cursor.page_index,

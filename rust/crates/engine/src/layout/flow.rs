@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
+mod children;
 pub(super) mod comic;
 mod fitting;
 pub(super) mod fixed;
@@ -19,6 +20,7 @@ pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
 
+use super::inset::Span;
 use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
 use crate::{
     Column, Composer, Diagnostic, Error, Fragment, Page, PlacedLine, Rect, Result, Stage, Statistics, Transform,
@@ -75,6 +77,9 @@ struct Pagination {
     // At most the final slice of a callout can have no legal cut.
     // Key by item so float retries and band ordering can move slices.
     callout_excess: BTreeMap<usize, f64>,
+    // Only simultaneous continuations need per-stream row positions.
+    // Key by item and ordinal so moving a slice preserves the cut.
+    streams: BTreeMap<(usize, usize), Span>,
     blanks: Vec<Padding>,
     requested_pages: usize,
     fixed: BTreeMap<usize, (usize, usize)>,
@@ -90,6 +95,10 @@ struct Padding {
 }
 
 impl Pagination {
+    fn stream(&self, s: &Slice) -> Option<&Span> {
+        self.streams.get(&(s.item, s.lines.start))
+    }
+
     fn gap(&self, s: &Slice) -> f64 {
         self.gaps.get(&(s.page, s.column, s.item)).copied().unwrap_or(0.)
     }
@@ -957,9 +966,17 @@ impl RowOrigin {
 }
 
 fn fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect) -> Fragment {
-    placed_fragment(plan, item, slice, frame, None)
+    placed_fragment(plan, item, slice, frame, None, None)
 }
-fn placed_fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect, foot: Option<f64>) -> Fragment {
+fn placed_fragment(
+    plan: &Geometry<'_>,
+    item: &Item,
+    slice: &Slice,
+    frame: Rect,
+    foot: Option<f64>,
+    selected: Option<&Span>,
+) -> Fragment {
+    let rows = || selected.copied().unwrap_or_else(|| slice.lines.clone().into());
     let writing = if matches!(item.content, Content::Text { .. } | Content::Designed(_))
         || matches!(item.role, Role::Figure | Role::Table)
     {
@@ -968,7 +985,7 @@ fn placed_fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect,
         plan.styles.page.writing
     };
     let (depth, count) = match &item.content {
-        Content::Inset(inset) => (inset.depth(slice.lines.clone()), inset.rows()),
+        Content::Inset(inset) => (inset.depth(rows()), inset.rows()),
         _ => (slice.depth, item.lines()),
     };
     let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
@@ -1066,7 +1083,7 @@ fn placed_fragment(plan: &Geometry<'_>, item: &Item, slice: &Slice, frame: Rect,
             }
         }
         Content::Inset(frame) => {
-            callout = Some(Arc::new(frame.placed(writing, bounds, slice.lines.clone())));
+            callout = Some(Arc::new(frame.placed(writing, bounds, rows())));
         }
         Content::Designed(design) => {
             let p = &design.paragraph;
@@ -1115,19 +1132,16 @@ fn append(
     piece: Fragment,
     ids: &mut Vec<usize>,
     fragments: &mut Vec<Fragment>,
+    selected: Option<&Span>,
 ) {
     let owner = fragments.len();
     ids.push(owner);
     fragments.push(piece);
-    let Content::Inset(inset) = &item.content else { return };
+    let Content::Inset(_) = &item.content else { return };
     let body = fragments[owner].callout.as_ref().unwrap().body;
-    for (child, lines, y, depth) in inset.pieces(s.lines.clone()) {
-        let local = Slice { lines, y, depth, ..*s };
-        let mut f = fragment(plan, child, &local, body);
-        f.parent = Some(owner);
-        f.column = fragments[owner].column;
-        append(plan, child, &local, f, ids, fragments);
-    }
+    let mut list = children::Children { plan, owner, ids, fragments, groups: vec![] };
+    list.place(item, s, body, selected.copied().unwrap_or_else(|| s.lines.clone().into()));
+    let groups = list.groups;
     let end = fragments.len();
     let bounds = fragments[owner].bounds;
     let highlights = fragments[owner + 1..end]
@@ -1147,6 +1161,9 @@ fn append(
     let frame = Arc::make_mut(fragments[owner].callout.as_mut().unwrap());
     frame.children = owner + 1..end;
     frame.highlights = highlights;
+    if !groups.is_empty() {
+        frame.groups = groups.into();
+    }
 }
 
 pub(super) fn paginate(

@@ -328,3 +328,6 @@ mod resources;
 
 #[path = "callouts/nested.rs"]
 mod nested;
+
+#[path = "callouts/columns.rs"]
+mod columns;

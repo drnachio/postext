@@ -62,7 +62,7 @@ impl TabLength {
         Some(if matches!(unit, "em" | "rem") { Self::Em(v) } else { Self::Pixels(v) })
     }
 
-    fn parse(text: &str, dpi: f64) -> Option<Self> {
+    pub(crate) fn parse(text: &str, dpi: f64) -> Option<Self> {
         let s = text.trim().to_ascii_lowercase();
         let k = s.find(|c: char| !c.is_ascii_digit() && !matches!(c, '.' | '-')).unwrap_or(s.len());
         let unit = s[k..].trim();

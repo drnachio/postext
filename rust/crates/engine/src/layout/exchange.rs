@@ -101,6 +101,7 @@ impl Exchange {
             }
             let mut wrap = false;
             let mut closes = false;
+            let mut outer_group = false;
             match &b.kind {
                 BlockKind::Begin(k) if matches!(k.as_ref(), "callout" | "composedPage") => boxes += 1,
                 BlockKind::End(k) if matches!(k.as_ref(), "callout" | "composedPage") => {
@@ -113,6 +114,7 @@ impl Exchange {
                 }
                 BlockKind::Begin(k) if k.as_ref() == "columns" && flow_columns && (boxes == 0 || columns > 0) => {
                     if columns == 0 {
+                        outer_group = true;
                         cursor += 1;
                     }
                     columns += 1;
@@ -125,7 +127,9 @@ impl Exchange {
                 BlockKind::Resource(key) if boxes == 0 && columns == 0 => wrap = spans_page(key),
                 _ => {}
             }
-            order.record(i, cursor);
+            // The physical frame has the inserted container's ordinal.
+            // Its opening fence still consumes a position before the children.
+            order.record(i, cursor - usize::from(outer_group));
             if !outline.notes.is_empty() {
                 for span in b.text.spans.iter() {
                     if let Inline::Footnote(key) = &span.role {
