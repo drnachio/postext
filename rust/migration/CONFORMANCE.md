@@ -14639,3 +14639,66 @@ italic links and a bold word nested in emphasis. Confirm a
 deliberate removal manually when its only evidence is a deleted
 tag in a legacy file. Reopening a saved manuscript cannot
 recover delimiters removed by an earlier import.
+
+### Position an inline sign in Word (#2661)
+
+The [earlier Rust story](results/word/proof-documents-upright.json)
+preserves visual emphasis but loses the unusually wide space
+between text and its proof sign. Substituting spaces or adding
+a stop at every run can both change the source delivered to a
+reviewer. In `eb19c29f2` the native Word writer collects eligible
+stops across a paragraph, checks that the first following
+stop will be the intended one on every line, and records the
+replacement tab as unowned. On a tight final line it preserves
+the justified break, separating a preceding ragged paragraph
+within the same bookmark where necessary. A detached number
+uses its own face even when there is no corresponding source.
+
+The [new projection](results/word/proof-documents-aligned.json)
+compares both JS hosts and both Rust targets on the same
+129 outputs. Among the 43 positioned files the unmatched
+counts for stories, faces, stops and breaks fall from
+30, 13, 28 and 30 to zero. One flag differs. The native
+hyperlink includes the space between `the` and `coast`.
+The JS writer uses separate links around the two words.
+Preserve the single navigation target including its space.
+Both editable designs still add a square to `formulaEnd`
+in Rust. Their full story, color and break checks remain open.
+
+| Printed origin in pt | Earlier Rust | Native with stops | 1.x |
+| --- | ---: | ---: | ---: |
+| Prose, closing x | 128.166 | 386.5 | 386.5 |
+| Narrow, closing x | 60.316 | 94.6 | 94.6 |
+| Literal, authored x | 125.867 | 125.867 | 125.867 |
+| Literal, closing x | 134.007 | 386.5 | 386.5 |
+
+The [earlier](results/word/proof-office-before.json) and
+[later](results/word/proof-office-aligned.json) independent
+prints use LibreOffice 26.8.2.2. Compare `firstn` to `gapped2`.
+All 43 pairs give the same visible x positions in the latter
+run. The two writers can still agree on a misplaced sign
+on its own line (#2664). One header loses the end of
+`Lemma 1 (Plan A)` in the JS output. Both can clip the end
+of `wrapped` under font substitution. Inspect the printed
+result before use. These are separate from recoverability
+of the manuscript. All four readers recover the expected
+source on the [802 revisions](results/word/proof-reviews-aligned.json)
+and [86 saves](results/word/proof-saved-aligned.json). The
+456 controls for longer numbered passages also pass.
+
+### Replay the book corpus after direct emphasis (#2633, #2663)
+
+Read the same 664 books in 1,664 chapters with no executable
+search path. In each of two JS recordings and the earlier
+private archive there are 1,578 positioned and 1,586 editable
+returns. All 9,492 still satisfy the [recorded
+source checks](results/heading-word-corpus-hidden.json) in the
+native reader built with `eb19c29f2`. Every original ZIP is
+identical across the two JS recordings. Each of the 914
+positioned and 922 editable corrections matches on expanded
+member names and contents, allowing different ZIP timestamps.
+The private originals are checked against their own earlier
+digests. Keep the existing opt-in limits for large trusted
+documents. This replay exercises the reader with previously
+exported inputs. It does not regenerate the books with a
+different writer.

@@ -20685,3 +20685,68 @@ Node and bare Wasm p95 rose by about 1.5% and 1.8%, with a
 3.1% rise in the JS host using Wasm. A focused test compile
 overlapped one pass. Repeat the series on an idle host before
 treating small deltas as stable.
+
+### Native stops and the full review replay (#2661, #2633)
+
+Reuse the [direct emphasis experiment](#review-costs-with-direct-emphasis-2663),
+including the earlier files from `U` and the two 1.x directories.
+Name the earlier Rust folders `upright` and `uprightw`. Generate
+`U/aligned` and `U/alignedw` using the native and WebAssembly
+publication examples from `eb19c29f2` with `--proofs`.
+Run the four readers on `U/aligned-reviews` with prefix `run`.
+
+```sh
+o=migration/openers
+p=migration/results/word/proof
+python3 -B "$o/proof_publication.py" "$U" "$U/aligned" "$U/alignedw" --before "$p-documents-upright.json" --check "$p-documents-aligned.json"
+python3 -B "$o/proof_positions.py" "$U" "$U/aligned" --check "$p-positions-before.json"
+python3 -B "$o/proof_returns.py" "$U" "$U/aligned" "$U/aligned-reviews"
+# After reading the requests on all four hosts
+python3 -B "$o/proof_checks.py" "$U/aligned-reviews" "$U/aligned-reviews/run" --require --check "$p-reviews-aligned.json"
+```
+
+Repeat the [office procedure](#word-proof-signs-and-emphasis-before-2661-and-2663)
+using `wasm` and `gapped2` for the new native output.
+The office reader used the debug files. The optimized
+build reproduces the same packages. Check `proof-office-aligned`
+and `proof-saved-aligned` with the recorded office files or
+check a fresh review for unchanged Markdown.
+
+With the corpus reader and compilation active, the [first
+export timing](results/word/proof-documents-aligned.json)
+for positioned pages was .256791 / .587917 / .691292 ms
+for Rust and .542042 / 1.197542 / 1.892250 ms for its
+WebAssembly build. Process maxima were 20,021,248 and
+184,631,296 bytes. The native median grew from 1,061 to
+1,063 allocation requests and from 1,220,612 to 1,223,540
+bytes requested. The publication probes occupy 15,409,264
+and 17,269,066 bytes. The [fixed reviews](results/word/proof-reviews-aligned.json)
+took .134479 / .157729 / .200980 ms in Rust and .225021 /
+.288124 / .361854 ms in WASM. Measure the writers again
+without these competing jobs before attributing changes.
+
+For the [book replay](results/word/proof-book-replay.json)
+repeat the existing `word-corpus.py` procedure using the new
+`word_corpus` binary. Use `--large` on these trusted recordings.
+Pass `--check migration/results/heading-word-corpus-hidden.json`
+with `--output` pointing to a fresh path. Retain the reference
+filename, `percentiles` and `measurements` once the hashes and
+expected imports pass. The three recordings ran concurrently.
+The table reports time in ms for one read and apply, including
+the slowest return. Each row describes the Rust reader. The
+first column identifies which writer made the inputs.
+
+| Inputs | p50 | p95 | p99 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Positioned, JS WASM | 6.591 | 1762.540 | 2735.223 | 3835.066 |
+| Positioned, JS Node | 6.706 | 1757.863 | 2707.567 | 3429.838 |
+| Positioned, older | 6.684 | 1733.569 | 2751.259 | 3490.373 |
+| Editable, JS WASM | .848 | 167.223 | 254.960 | 315.753 |
+| Editable, JS Node | .893 | 171.664 | 245.309 | 439.606 |
+| Editable, older | .914 | 143.320 | 339.250 | 516.822 |
+
+Summed elapsed times per recording were 395.41, 394.44 and
+394.16 seconds. Maximum RSS across processes was 1,021,018,112
+bytes. Concurrency and machine load differ from the earlier
+recording. Do not infer a speedup or an editing latency from
+these whole-book imports.

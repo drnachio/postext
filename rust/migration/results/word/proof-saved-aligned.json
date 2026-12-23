@@ -1,0 +1,73 @@
+{
+  "inputs": "1988f332948f2260af0fff9e695a07377de7177dbd0a0828e0f170c239316f43",
+  "requests": "69377c701096a4363d4b3437c07ead2be53d4be29cfa995212650962b34aeddd",
+  "expected": {
+    "clean": 86
+  },
+  "wasm": {
+    "counts": {
+      "clean": 86
+    },
+    "failures": {},
+    "hash": "c777e0916e8b362a1b906198abcd7524ef093be079f474aaeacfe6becc2dae4f",
+    "reasons": {},
+    "source": {
+      "exact": 86
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 86
+    },
+    "failures": {},
+    "hash": "c777e0916e8b362a1b906198abcd7524ef093be079f474aaeacfe6becc2dae4f",
+    "reasons": {},
+    "source": {
+      "exact": 86
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 86,
+        "ms": [
+          0.780688,
+          2.045146,
+          2.969167
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 86,
+        "ms": [
+          0.520729,
+          1.328104,
+          1.618271
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 86,
+        "ms": [
+          0.201167,
+          0.497666,
+          0.680917
+        ],
+        "allocations": 644.0,
+        "requestedBytes": 429027.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 86,
+        "ms": [
+          0.293291,
+          0.739417,
+          0.867958
+        ]
+      }
+    }
+  }
+}
