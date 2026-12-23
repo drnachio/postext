@@ -14309,3 +14309,20 @@ on every book pair changes only `mathMs` and `brailleMs`.
 All 1,040 book MathML results and 1,000 Nemeth results still
 match. 968 use directly supported Nemeth. The strict comparison
 still fails on 72 pairs under #2463.
+
+### Native geometry at a statement end before #2655
+
+The [direct check](openers/proof_caret.py) converts the authored
+boundaries through the chapter UTF-16 index and samples the actual
+terminal glyph on each layout. Each point goes through both
+`caret_at` and `hit_test`. Compare the upstream caret and every
+selection rectangle at full precision. Only the original manuscript,
+settings and two authored offsets are required. The fixture retains
+the original wrap flag for auditing.
+
+[Before changing the native path](results/typography/proof-caret-before.json)
+both Rust targets return 125 of 128 correct positions through each
+API. One click in the bold case lands before the closing markup and
+two clicks on a link return offset 40 instead of 56. The results
+match on only one caret and three selection geometries. None of the
+32 printed groups match the two hosts with #2657 applied.

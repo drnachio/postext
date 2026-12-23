@@ -1,0 +1,312 @@
+{
+  "inputs": "0ec3e05d652c66b55617d1143ba57cc1a833d72e0b512baa1c7c4dc746c4fa9f",
+  "reference": "b16539a0654ee9dec373eac90fa34007e8fb013482597f3367843c605b6b3e50",
+  "direct": "61a61e0ac265db5d6d548637392fe7eb572bdc2282f68e265cf61d11cd7eb899",
+  "totals": {
+    "hits": 125,
+    "textTargets": 125,
+    "print": 0,
+    "boundary": 17,
+    "offsets": 30,
+    "caret": 1,
+    "rects": 3,
+    "targets": 30,
+    "cases": 32,
+    "complete": 0
+  },
+  "different": {
+    "stop/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "stop/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "owl/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "owl/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "letter/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "letter/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "quote/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "quote/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "list/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "list/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "ordered/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "ordered/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "strong/wrapped": [
+      "print",
+      "boundary",
+      "offsets",
+      "caret",
+      "targets"
+    ],
+    "strong/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "link/wrapped": [
+      "print",
+      "boundary",
+      "offsets",
+      "caret",
+      "targets"
+    ],
+    "link/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "slant/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "slant/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "escape/wrapped": [
+      "print"
+    ],
+    "escape/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "inline/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "inline/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "formula/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "formula/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "trailing/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "trailing/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "combining/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "combining/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "joined/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "joined/wide": [
+      "print",
+      "caret",
+      "rects"
+    ],
+    "preamble/wrapped": [
+      "print",
+      "boundary",
+      "caret",
+      "rects"
+    ],
+    "preamble/wide": [
+      "print",
+      "caret",
+      "rects"
+    ]
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.126104,
+          0.5871044999999999,
+          0.8656874999999999
+        ],
+        "hit": [
+          0.0024375,
+          0.0032294999999999997,
+          0.0059375
+        ],
+        "caret": [
+          0.001083,
+          0.001375,
+          0.0022500000000000003
+        ],
+        "selection": [
+          0.002312,
+          0.0032500000000000003,
+          0.0055625
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.1255625,
+          0.47831250000000003,
+          0.8398955
+        ],
+        "hit": [
+          0.002604,
+          0.003042,
+          0.0066045
+        ],
+        "caret": [
+          0.0009165,
+          0.0011875,
+          0.0025625
+        ],
+        "selection": [
+          0.001917,
+          0.0025205,
+          0.006479
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "caret": [
+          0.000417,
+          0.000458,
+          0.000459
+        ],
+        "compose": [
+          0.1052295,
+          0.110708,
+          0.114625
+        ],
+        "hit": [
+          0.0003125,
+          0.000334,
+          0.000375
+        ],
+        "selection": [
+          0.0003545,
+          0.000396,
+          0.000396
+        ]
+      },
+      "requests": {
+        "caret": [
+          4.5,
+          4.5,
+          4.5
+        ],
+        "compose": [
+          1263.0,
+          1263.0,
+          1263.0
+        ],
+        "hit": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "selection": [
+          3.0,
+          3.0,
+          3.0
+        ]
+      },
+      "bytes": {
+        "caret": [
+          1648.0,
+          1648.0,
+          1648.0
+        ],
+        "compose": [
+          213103.5,
+          213103.5,
+          213103.5
+        ],
+        "hit": [
+          664.0,
+          664.0,
+          664.0
+        ],
+        "selection": [
+          1240.0,
+          1240.0,
+          1240.0
+        ]
+      }
+    }
+  }
+}

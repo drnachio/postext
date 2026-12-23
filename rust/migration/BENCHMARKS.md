@@ -20177,3 +20177,43 @@ The original native run shared CPU time with a test suite.
 The total p95 change from 48.646 to 21.958 µs describes this
 sample and says little about arbitrary mathematical input.
 The hot original cache still wins on an exact repeat.
+
+### Native geometry at a statement end before #2655
+
+Use [the updated original hosts](#proof-mark-geometry-after-2657)
+in `d` and `91ae1b115` for [the Cargo probe](../crates/engine/examples/support/mixed.rs).
+From `rust` set `target` to the Cargo target directory and
+`POSTEXT_NAMED_FONTS` to the same face set as the opening tests.
+Repeat with `--smoke` on the native binary in the smoke directory.
+
+```sh
+for f in "" "--target=wasm32-unknown-unknown"
+do
+  cargo build --locked --release --no-default-features -p postext-engine --example comic_dialogue $f
+done
+p=migration/results/typography/proof-caret
+test=migration/openers/proof_caret.py
+python3 -B "$test" "$d" > "$d/points"
+env PATH="" "$target/release/examples/comic_dialogue" --named "$POSTEXT_NAMED_FONTS" \
+  < "$d/points" > "$d/rust.jsonl"
+node migration/comics/wasm.mjs "$target/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  --named < "$d/points" > "$d/bare.jsonl"
+python3 -B "$test" "$d" "$d/rust.jsonl" "$d/bare.jsonl" --check "$p-before.json"
+```
+
+For timing use `--output` with a fresh file. The
+[baseline](results/typography/proof-caret-before.json) measures
+101 samples per input after five warm-ups. Median per-input
+p50 / p95 / p99 in µs on the M4 with 32 GiB. Fonts and inputs
+are in memory before timing. The bare probe validates the same
+geometry without timing it.
+
+| Cargo call | µs | Median requests | Requested bytes |
+| --- | --- | ---: | ---: |
+| Compose | 105.230 / 110.708 / 114.625 | 1,263 | 213,104 |
+| Click | .313 / .334 / .375 | 2 | 664 |
+| End caret | .417 / .458 / .459 | 4.5 | 1,648 |
+| Selection | .355 / .396 / .396 | 3 | 1,240 |
+
+Peak RSS was 182,255,616 and 426,065,920 bytes. The executables
+occupied 10,857,488 and 11,684,178 bytes.
