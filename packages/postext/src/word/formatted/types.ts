@@ -12,7 +12,7 @@ import type { WordChapterInput } from '../semantic/types.js';
 import type { MetricsCache } from './metrics.js';
 import type { CjkRegion } from '../../types/text/cjk.js';
 
-/** Something `formattedDocx` had to set differently from the page. */
+/** A change from the composed page or a risk to check in the target reader. */
 export interface FormattedWarning {
   code: string;
   message: string;
@@ -70,6 +70,8 @@ export interface WriterContext {
   /** The current page's pictures behind the text, in both forms, and
    *  whether a shape behind the text covers them (`shapesOverPictures`). */
   pictures?: { rect: DisplayRect; pic: string; shape: string; covered?: boolean }[];
+  /** The fixed body warning is emitted once per publication. */
+  warnedBodyLines?: boolean;
   warn: (code: string, message: string) => void;
   resourceBytes: FormattedDocxOptions['resourceBytes'];
   rasterizeSvg: FormattedDocxOptions['rasterizeSvg'];

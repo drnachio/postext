@@ -7,6 +7,7 @@ mod heading;
 mod runs;
 mod shape;
 pub(super) mod styles;
+mod substitution;
 mod table;
 mod tabs;
 mod text;

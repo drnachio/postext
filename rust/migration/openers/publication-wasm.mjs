@@ -19,7 +19,7 @@ assert(modulePath && out && args.every(x => ['--smoke', '--figure-words', '--cal
 const bytes = readFileSync(modulePath);
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
-const { memory, title_load, title_export, title_bytes } = new WebAssembly.Instance(module).exports;
+const { memory, title_load, title_export, title_bytes, title_diagnostics, title_diagnostic_bytes } = new WebAssembly.Instance(module).exports;
 const names = [
   'ua1.pdf', 'ua2.pdf', 'basic.pdf', 'flow.epub', 'fixed.epub', 'fixed.html',
   'flow.html', 'page.svg', 'page.png', 'book.idml', 'book.docx', 'facsimile.docx', 'manuscript.docx', 'embedded.docx',
@@ -36,7 +36,7 @@ for (const [variant, span] of inputs.entries()) {
         pages ? !['ua1.pdf','fixed.epub','flow.epub','fixed.html','book.idml'].includes(file) :
         words && !['book.docx','manuscript.docx','facsimile.docx'].includes(file)) continue;
     const samples = [];
-    let first;
+    let first, log;
     for (let n = smoke ? 0 : -5; n < (smoke ? 1 : 101); n++) {
       const start = performance.now();
       const size = title_export(index);
@@ -49,6 +49,18 @@ for (const [variant, span] of inputs.entries()) {
         writeFileSync(join(dir, file), first, { flag: 'wx' });
       }
       assert(first.equals(artifact), 'non-deterministic ' + span + ' ' + file);
+      // Older archived fixtures expose only the artifact. A diagnostic
+      // request can grow memory, so take a fresh view after the call.
+      if (title_diagnostics) {
+        const length = title_diagnostics();
+        assert(length > 0);
+        const messages = new Uint8Array(memory.buffer, title_diagnostic_bytes(), length);
+        if (!log) {
+          log = Buffer.from(messages);
+          writeFileSync(join(dir, file + '.log'), log, { flag: 'wx' });
+        }
+        assert(log.equals(messages), 'non-deterministic diagnostics ' + span + ' ' + file);
+      }
     }
     samples.sort((a, b) => a - b);
     results.push({ span, file, bytes: first.length, ...(smoke ? {} : {

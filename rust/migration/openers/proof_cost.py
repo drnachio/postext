@@ -18,27 +18,31 @@ def compare(folder, earlier, latest):
         'B': dict(direct=earlier/'aligned', bare=earlier/'alignedw'),
         'C': dict(direct=latest/'isolated', bare=latest/'isolatedw', wasm=latest/'wasm', native=latest/'native'),
     }
+    return balance(folder, controls, CASES, FILES, ORDER)
+
+
+def balance(folder, controls, cases, files, order):
     runs = {letter: {host: [] for host in roots} for letter, roots in controls.items()}
-    for n, letter in enumerate(ORDER):
+    for n, letter in enumerate(order):
         run = folder / f'{letter}{n}'
         for host, reference in controls[letter].items():
             result = run / host
-            for case in CASES:
-                for file in FILES:
+            for case in cases:
+                for file in files:
                     name = Path(case) / file
                     check((result / name).read_bytes() == (reference / name).read_bytes(),
                           run, host, name, 'archive changed')
-            runs[letter][host].append(timing(result, CASES, FILES))
+            runs[letter][host].append(timing(result, cases, files))
     medians = {}
     for letter, sets in runs.items():
         medians[letter] = {}
         for host, trials in sets.items():
-            check(len(trials) == 6, letter, host, 'incomplete')
+            check(len(trials) == order.count(letter) > 0, letter, host, 'incomplete')
             summary = {file: {key: round(median(row[file][key] for row in trials), 6)
-                              for key in trials[0][file]} for file in FILES}
+                              for key in trials[0][file]} for file in files}
             medians[letter][host] = summary
             print(letter, host, summary['facsimile.docx'])
-    return dict(order=ORDER, unit='ms', samples=101, warmups=5, runs=runs, medians=medians)
+    return dict(order=order, unit='ms', samples=101, warmups=5, runs=runs, medians=medians)
 
 
 if __name__ == '__main__':

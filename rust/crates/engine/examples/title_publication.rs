@@ -152,6 +152,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let ms = t.elapsed().as_secs_f64() * 1000.;
                     let end = allocations::totals();
                     assert!(first.bytes == output.bytes, "unstable {file} for {span}");
+                    assert_eq!(first.diagnostics, output.diagnostics, "unstable diagnostics for {file} for {span}");
                     if i >= 0 {
                         times.push(ms);
                         alloc.push(end.0 - before.0);

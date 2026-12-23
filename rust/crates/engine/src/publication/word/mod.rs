@@ -90,6 +90,7 @@ struct Writer<'a> {
     extra: BTreeSet<String>,
     review: map::Log,
     warnings: Vec<Diagnostic>,
+    warned_body_lines: bool,
 }
 
 pub(super) fn publish(
@@ -183,6 +184,7 @@ impl<'a> Writer<'a> {
             extra: BTreeSet::new(),
             review: map::Log::new(options.word.include_source),
             warnings: vec![],
+            warned_body_lines: false,
         })
     }
 }

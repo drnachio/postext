@@ -235,3 +235,36 @@ fn fallback_tracking_stays_on_letters_when_a_line_has_explicit_spaces() {
     // The small allowance on justified blanks is independent of tracking.
     assert!(first_space(&bidi_page("many")).contains(r#"<w:spacing w:val="-2"/>"#));
 }
+
+#[test]
+fn unmeasured_words_in_a_multiline_box_report_one_print_risk_per_document() {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-bidi.json")).unwrap();
+    for case in ["many", "continued", "columns", "bullet", "leftHanging", "endHang", "single", "hardBreak"] {
+        for embed in [false, true] {
+            let (doc, pkg, warnings) = print_case(&v[case], embed);
+            let mut notices = warnings.iter().filter(|w| w.code == "unfitted-body-lines");
+            if !embed && !matches!(case, "single" | "hardBreak") {
+                let w = notices.next().unwrap_or_else(|| panic!("{case}: {warnings:?}"));
+                assert_eq!(w.page, Some(0), "{case}");
+                let source = w.source.as_ref().unwrap();
+                assert!(source.end.utf16 > source.start.utf16);
+            }
+            assert!(notices.next().is_none(), "{case} {embed}");
+            assert!(review(pkg, &doc, &[]).changes.is_empty(), "{case} {embed}");
+        }
+    }
+}
+
+#[test]
+fn one_unavailable_family_still_needs_a_print_check_with_other_faces_embedded() {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-bidi.json")).unwrap();
+    let mut sample = v["many"].clone();
+    sample["config"]["codeStyle"] = json!({"inline":{"fontFamily":"monospace"}});
+    sample["markdown"] = json!(sample["markdown"].as_str().unwrap().replace("sun", "`sun`"));
+    let (doc, pkg, warnings) = print_case(&sample, true);
+    let story = pkg.story();
+    assert!(story.contains("EB Garamond PTX"));
+    assert!(story.contains("monospace"));
+    assert_eq!(warnings.iter().filter(|w| w.code == "unfitted-body-lines").count(), 1);
+    assert!(review(pkg, &doc, &[]).changes.is_empty());
+}

@@ -246,11 +246,16 @@ export async function textItemRuns(ctx: WriterContext, input: TextItem, opts: Te
   const vertical = item.lines.some((l) => l.vertical);
   if (vertical) ctx.warn('vertical-text', 'vertical text is set in East Asian (eaVert) text boxes; Word centres the glyphs on its own line axis, so positions across a column are approximate');
   const first = item.lines[0]!;
-  if (item.lines.length > 1 && first.addedHyphen &&
-      (item.role === 'body' || item.role === 'list' || item.role === 'quote') &&
+  const multilineBody = item.lines.length > 1 && (item.role === 'body' || item.role === 'list' || item.role === 'quote');
+  if (multilineBody && first.addedHyphen &&
       first.map[0] === -1 && first.map.some(n => n >= 0) &&
       first.runs.some(run => run.text.trim() && !ctx.metrics.faceAdvances(run.fontString))) {
     ctx.warn('unfitted-line-prefix', 'A generated prefix shares a line with a hyphenated word. Font substitution can hide the next line. Embed the measured faces where permitted and check the printed page.');
+  } else if (multilineBody && !vertical && !ctx.warnedBodyLines &&
+      item.lines.some(l => l.runs.some(r => r.text === ' ') && l.text.trim().includes(' ') &&
+        l.runs.some(r => !r.inline && r.text.trim() && !ctx.metrics.faceAdvances(r.fontString)))) {
+    ctx.warnedBodyLines = true;
+    ctx.warn('unfitted-body-lines', 'A fixed-height text box has several lines and lacks font advances for some words. Font substitution can hide lines. Embed the measured faces where permitted and check the printed pages.');
   }
   const plans = planLines(ctx, item.lines);
   const chunks = planChunks(item.lines, plans);

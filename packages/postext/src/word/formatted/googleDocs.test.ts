@@ -119,6 +119,40 @@ describe('Google Docs fidelity of the formatted writer (#1444)', () => {
     expect((await extent({ ...make(10), rotate: 12 }))[0]).toBe(54);
   });
 
+  it('reports the first multiline body that can rewrap under substitution (#2668)', async () => {
+    const warnings: string[] = [];
+    const ctx = { ...context(), warn: (code: string) => warnings.push(code) };
+    const words = lineOf([run('One', 10, 20), run(' ', 30, 3, { textStart: 3 }), run('two', 33, 18, { textStart: 4 })]);
+    const one = lineOf([run('One', 10, 20)]);
+    const tail = lineOf([run('three', 10, 28)], { baseline: 54, width: 51, last: true });
+    await textItemRuns(ctx, textItem([words]));
+    await textItemRuns(ctx, textItem([one, tail]));
+    await textItemRuns(ctx, textItem([words, tail], 'header'));
+    expect(warnings).toEqual([]);
+    await textItemRuns(ctx, textItem([words, tail]));
+    await textItemRuns(ctx, textItem([words, tail], 'quote'));
+    expect(warnings).toEqual(['unfitted-body-lines']);
+  });
+
+
+  it('checks individual faces in a partially embedded box (#2668)', async () => {
+    class PartialMetrics extends MetricsCache {
+      override faceAdvances(font: string) {
+        if (font !== SERIF) return undefined;
+        return { unitsPerEm: 1000, cmap: new Map([[97, 1], [32, 2]]), advances: [0, 500, 250] };
+      }
+    }
+    const warnings: string[] = [];
+    const ctx = { ...context(), metrics: new PartialMetrics(undefined), warn: (code: string) => warnings.push(code) };
+    const words = (fontString: string) => lineOf([
+      run('a', 10, 6), run(' ', 16, 3, { textStart: 1 }), run('a', 19, 6, { textStart: 2, fontString }),
+    ]);
+    const tail = lineOf([run('a', 10, 6)], { baseline: 54, width: 15, last: true });
+    await textItemRuns(ctx, textItem([words(SERIF), tail]));
+    expect(warnings).toEqual([]);
+    await textItemRuns(ctx, textItem([words('400 12px "Other"'), tail]));
+    expect(warnings).toEqual(['unfitted-body-lines']);
+  });
   it('warns about a hyphenated word next to an unfitted generated prefix (#2665)', async () => {
     const warnings: string[] = [];
     const ctx = { ...context(), warn: (code: string) => warnings.push(code) };
