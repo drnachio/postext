@@ -11625,3 +11625,25 @@ and transforms.
 a fractional origin, edit and undo. The public shaped row can be
 shared by multiple placements. Read `PlacedLine::baseline` for its
 physical position, including the paragraph-local correction.
+
+### Authored text in heading slots before placement (#2617)
+
+The [88 short chapters](openers/cases.mjs) in `--titles` cover page-wide
+and column-local artwork. A named style sets a title, an attribute,
+or both, with explicit breaks, touching delimiters, italic and bold
+spans, escapes, spare spaces, non-BMP characters, tracked Japanese
+text, alignment and five overflow modes. Each input changes once at
+a checked byte and UTF-16 boundary in the title or the attribute.
+Both original hosts resolve the same registered faces. A font that
+lacks a particular glyph can still be resolved.
+
+At d349caafd, [the native and bare results](results/heading-titles-before.json)
+preserve the body text and source ranges in all 176 states, the
+ordinary heading lines in 120 and body placement in 25. All 176
+designed slots are missing, including 352 text labels. A forced
+break in a heading can separate two lines on the page even when
+the ordinary reading joins those words. Attribute escapes and title
+breaks have different syntax. Compare each reading, the source of
+each element and the final footprint separately. The projection
+records line text, offset, baseline and width. Its agreement alone
+cannot certify styled glyphs or fallback coverage.

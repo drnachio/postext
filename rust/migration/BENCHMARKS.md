@@ -17220,3 +17220,23 @@ bytes respectively. Every edit retained 4,999 pages at that size.
 The test moves a line onto a new sheet or removes that sheet.
 Edits near the beginning, global totals and interactive display
 latency have different costs.
+
+### Heading text and manual breaks before placement (#2617)
+
+Repeat [the original four builds](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in titles` at d349caafd and this commit's
+[inputs](openers/cases.mjs). The [record](results/heading-titles-before.json)
+covers 88 chapters on M4, five warmups then 101 measurements of each
+operation. Entries give the median of chapter p50 / p95 / p99 in ms.
+The two original hosts rebuild the changed input. The direct engines
+reuse a session. [Missing artwork](CONFORMANCE.md#authored-text-in-heading-slots-before-placement-2617)
+means the direct measurements exclude material editorial work.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Full | .0916 / .1082 / .1747 | .0970 / .1217 / .2018 | .0824 / .0853 / .0897 | .1061 / .1079 / .1115 |
+| Changed | .1082 / .1280 / .2018 | .1106 / .1459 / .2573 | .0184 / .0188 / .0194 | .0245 / .0252 / .0269 |
+
+Peak RSS in bytes was 777,601,024 / 763,691,008 / 182,091,776 /
+480,804,864. The native medians are 869.5 allocation requests and
+198,932.5 bytes initially, then 241 requests and 38,066 bytes.

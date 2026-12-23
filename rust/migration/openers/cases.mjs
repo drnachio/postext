@@ -38,13 +38,52 @@ export function* designs(sample,group="design"){
         levels:[{level,...(named?{}:settings)}]},
       ...(named?{headingStyles:[{id:'survey',name:'Survey',...settings}]}:{})
     };
-    const attrs=['#coast',...(named?['style="survey"']:[]),
+    const attrs=['#coast',...(options.fields??[]),...(named?['style="survey"']:[]),
       ...(attributes?['lead="'+lead+'"','summary="'+summary+'"']:[])].join(' ');
     const markdown=[before,'#'.repeat(level)+' '+heading+' {'+attrs+'}',after].filter(Boolean).join('\n\n');
-    const at=markdown.indexOf(change==='lead'?lead:change==='summary'?summary:change==='body'?ordinary:heading);
+    const at=markdown.indexOf(options.value??(change==='lead'?lead:change==='summary'?summary:change==='body'?ordinary:heading));
     const resources=elements.some(e=>e.kind==='image')?[{id:'coast',kind:'bitmap',typeId:'figure',
       createdAt:0,updatedAt:0,altText:'A rocky coast',bitmap:{fileId:'coast.png',format:'png',width:90,height:30}}]:[];
     return sample({key:(group==='design'?'slot':group)+'/'+key,markdown,resources,config},at,change==='title'?'Maritime charts and soundings along ':edition);
+  }
+  if(group==='titles'){
+    for(const span of ['page','column']){
+      const base={span,double:span==='page',named:true};
+      const makeTitle=(name,heading,inlineMarks=false,other={})=>{
+        const element=text('main','{titleText}',pos(pt(153)),14,{inlineMarks,...other});
+        return make(span+'/'+name,[element,secondary('summary')],{...base,heading});
+      };
+      for(const [name,heading]of [
+        ['space','Say it \\\\ out \\\\ loud.'],['tight','Three\\\\Astrolabes'],
+        ['adjacent','Four\\\\\\\\seas'],['empty','\\\\The sea\\\\'],['escape','Coast\\* \\(May\\)'],
+        ['italic','The *northern* passage'],['bold','Early **modern** charts'],
+        ['pair','A *cold* \\\\ **morning**'],['astral','Atlas 🌊 of Ports']
+      ]){
+        yield makeTitle(name,heading);
+        yield makeTitle(name+'/rich',heading,true);
+      }
+      for(const [name,lines]of [
+        ['breaks','One\\nTwo\\nThree'],['pair','One\\\\Two\\\\Three'],
+        ['marks','The *coast* of **May**.'],['multiline','A *star*\\nThe **night**'],
+        ['nonlatin','Café 🌊 atlas'],['indent','  Some   wide   spaces.  ']
+      ])for(const inlineMarks of [false,true]){
+        const content=text('caption','{attr.lines}',pos(pt(132)),14,{inlineMarks});
+        yield make(span+'/attr/'+name+(inlineMarks?'/rich':''),
+          [content,{...title,placement:pos('fill','auto',0,3,'#caption','below')}],
+          {...base,attributes:false,fields:['lines="'+lines+'"'],change:'lines',value:lines});
+      }
+      for(const overflow of ['clip','ellipsis','ellipsis-start','ellipsis-middle','wrap']){
+        const h='Into the *open* sea';
+        yield makeTitle('overflow/'+overflow,h,false,{overflow,align:'right'});
+        yield makeTitle('overflow/'+overflow+'/rich',h,true,{overflow,align:'center'});
+      }
+      for(const [name,heading]of [['kana','うみのいきもの'],['mix','東京 \\\\ 港と波']]){
+        for(const letterSpacing of [0,1.25])
+          yield makeTitle(name+'/'+letterSpacing,heading,false,{fontFamily:'Noto Serif JP',
+            letterSpacing:pt(letterSpacing),align:'center'});
+      }
+    }
+    return;
   }
   if(group==='labels'){
     for(const align of ['left','center','right'])for(const width of ['auto','fill']){
