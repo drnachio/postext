@@ -125,6 +125,7 @@ impl Builder {
             first: self.first,
             jumps: self.jumps.into(),
             expansions: Default::default(),
+            label: 0,
             spans: self.spans.into(),
         }
     }
@@ -234,6 +235,7 @@ impl Text {
         text.set_map(map.into_iter());
         text.carry_boundaries(self);
         text.expansions = self.expansions.clone();
+        text.label = self.label;
         text
     }
     pub(crate) fn display_math(tex: &str, length: usize, enabled: bool) -> Self {
@@ -406,6 +408,7 @@ impl Text {
                 first,
                 jumps,
                 expansions: self.expansions.clone(),
+                label: self.label.saturating_sub(start),
                 spans,
             },
             skip,
@@ -547,6 +550,7 @@ impl Text {
                 first,
                 jumps: jumps.into(),
                 expansions: self.expansions.clone(),
+                label: 0,
             },
             indices,
         ))

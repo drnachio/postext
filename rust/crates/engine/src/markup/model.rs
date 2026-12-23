@@ -187,6 +187,10 @@ pub struct Text {
     pub(super) first: usize,
     pub(super) jumps: Arc<[Jump]>,
     pub(super) expansions: Arc<[Range<usize>]>,
+    /// UTF-16 length of a generated number that ends in an ideographic
+    /// comma or middle dot. The mark belongs to the number: a numeral that
+    /// opens the title does not close it up.
+    pub(crate) label: usize,
 }
 
 impl Text {
@@ -284,6 +288,7 @@ impl Text {
             first,
             jumps: Arc::default(),
             expansions: Arc::default(),
+            label: 0,
         }
     }
 }

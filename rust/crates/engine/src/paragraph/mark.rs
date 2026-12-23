@@ -48,6 +48,24 @@ fn whole_words(pieces: &[Piece], width: f64, rows: &mut Vec<std::ops::Range<usiz
     }
 }
 
+/// A marker down a column is a run of cells, not a line of text: every
+/// mark keeps its whole cell, wherever it stands in the run.
+fn uncompressed(style: &ParagraphStyle) -> ParagraphStyle {
+    let mut style = style.clone();
+    let cjk = Arc::make_mut(&mut style.cjk);
+    if !cjk.is_object() {
+        *cjk = serde_json::json!({});
+    }
+    cjk["punctuationWidth"] = "fullwidth".into();
+    cjk["compressAdjacent"] = false.into();
+    cjk["trimLineStart"] = false.into();
+    cjk["hangingPunctuation"] = "none".into();
+    cjk["paragraphStartBracket"] = "none".into();
+    cjk["spaceAfterQuestion"] = false.into();
+    cjk["latinSpacing"] = serde_json::json!({ "value": 0, "unit": "em" });
+    style
+}
+
 impl Composer {
     /// Label runs split at word separators and direction changes.
     /// Sum the font advances before scaling each run to pixels.
@@ -103,6 +121,13 @@ impl Composer {
             && super::cjk::route(raw, style, true) == super::cjk::Route::Cells;
         let width = if cells { width.max((raw.len() + 1) as f64 * style.text.size * 3.) } else { width };
         if cells || style.writing.vertical() || raw.contains(['\n', '\u{2028}', '\u{2029}']) || style.small_caps {
+            let plain;
+            let style = if measure == Measure::Word && style.writing.vertical() {
+                plain = uncompressed(style);
+                &plain
+            } else {
+                style
+            };
             return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
         }
         let mut stacks = faces::Stacks::default();

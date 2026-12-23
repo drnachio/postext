@@ -223,6 +223,19 @@ struct BodyRun<'a, 'b> {
     tail: Option<&'a [Item]>,
 }
 
+/// The heads of the columns beside the one that holds a spanning opener,
+/// when a heading follows that opener. Distances from the band's top.
+#[derive(Clone, Copy)]
+struct UnderOpener {
+    page: u32,
+    band: usize,
+    text: f64,
+    // The first visible heading. It counts once it stands in the first
+    // column.
+    level: Option<f64>,
+    placed: bool,
+}
+
 #[derive(Default)]
 struct Flow {
     cursor: FlowCursor,
@@ -232,6 +245,10 @@ struct Flow {
     external_next: bool,
     following_space: f64,
     heading_follows: bool,
+    // The item after the run is a box or a column group.
+    inset_follows: bool,
+    under_opener: Option<UnderOpener>,
+    opener_snaps: bool,
     deferred_cap: bool,
     after_drain: bool,
     would_shorten: bool,
@@ -323,7 +340,7 @@ impl Flow {
             // block for the other rules.
             let heading_run = matches!(item.role, Role::Heading(_))
                 && (next_heading
-                    || next.is_some_and(|n| matches!(n.content, Content::Inset(_)))
+                    || next.map_or(self.inset_follows, |n| matches!(n.content, Content::Inset(_)))
                         && plan.chapters.get(item.id.chapter).is_some_and(|c| {
                             (item.id.index + 1..)
                                 .map_while(|i| c.block(i))
@@ -353,6 +370,8 @@ impl Flow {
                 // one from the container above it.
                 (!running || style.before > 0., BLK_FLAG_COLLAPSE_TOP_MARGIN),
                 (spaced, BLK_FLAG_SPACED),
+                (matches!(item.content, Content::Text { .. }), BLK_FLAG_BAND_TEXT),
+                (matches!(item.role, Role::Formula), BLK_FLAG_BAND_LEVEL),
                 (
                     matches!(item.role, Role::Heading(_) | Role::Formula) || matches!(item.content, Content::Inset(_)),
                     BLK_FLAG_EXACT_GAP,
@@ -519,23 +538,34 @@ impl Flow {
         let limits = group.limits(section, self.top, config, wide);
         // At the head of another column under a design, a heading
         // takes the same top as the first visible one below the title.
-        let heading_start = (!wide
+        // Text starts below the margin of the design.
+        if !wide
             && begins.blocks_in_col == 1
             && begins.trailing_headings == 1
             && self.top > 0.
             && begins.col_index == 0
             && cfg.cols_per_page > 1
             && matches!(items[0].role, Role::Heading(_))
-            && !items[0].style.hidden
-            && group.occupancy(section, cfg.cols_per_page).extra == 0.)
-            .then(|| {
-                let at = begins.used_height + begins.owed(true).max(self.dimensions[1]);
-                if self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0 && cfg.baseline_grid > 0. {
+            && group.occupancy(section, cfg.cols_per_page).extra == 0.
+        {
+            let snapped = |at: f64, on: bool| {
+                if on && cfg.baseline_grid > 0. {
                     ((at - 0.01) / cfg.baseline_grid).ceil() * cfg.baseline_grid
                 } else {
                     at
                 }
+            };
+            let foot = begins.used_height;
+            let level = foot + begins.owed(true).max(self.dimensions[1]);
+            self.under_opener = Some(UnderOpener {
+                page: section,
+                band: self.band,
+                text: snapped(foot + begins.pending_spacing, self.opener_snaps),
+                level: (!items[0].style.hidden).then(|| snapped(level, self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0)),
+                placed: false,
             });
+        }
+        let under = self.under_opener.filter(|u| !wide && (u.page, u.band) == (section, self.band));
         let mut trials = fitting::Trials::default();
         let mut rewinds = Vec::new();
         let mut solve = |cap: f64, buf: &mut FlowRunOutput, record: bool| {
@@ -569,7 +599,9 @@ impl Flow {
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
                 FlowEdges {
-                    heading_start,
+                    heading_start: under.and_then(|u| u.level),
+                    text_start: under.map(|u| u.text),
+                    heading_placed: under.is_some_and(|u| u.placed),
                     following_space: self.following_space,
                     spaces: &self.spaces,
                     heads: &plan.levers.heads,
@@ -680,6 +712,12 @@ impl Flow {
             out.heading_space.insert((event.page as usize, band, event.column as usize), event.spacing);
         }
         let consumed = self.output.blocks_consumed as usize;
+        if let Some(u) = self.under_opener.as_mut().filter(|u| under.is_some() && !u.placed) {
+            u.placed = true;
+            if self.output.slices_u32.get(3) != Some(&0) {
+                u.level = None;
+            }
+        }
         let mut last_page = section as usize;
         for (loc, geo) in self
             .output
@@ -801,6 +839,7 @@ impl Flow {
             // before-space collapse in pack() cannot see across runs.
             self.top += embed_gap(plan, &items[0]);
             let designed = matches!(items[0].content, Content::Designed(_));
+            self.opener_snaps = items[0].style.snap;
             if designed && !self.heading_follows {
                 self.top += self.cursor.pending_spacing;
             }
@@ -1024,6 +1063,7 @@ fn placement_with(
         // adjacent headings. The first heading still belongs to the
         // heading run when computing its grid debit.
         flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
+        flow.inset_follows = items.get(end).is_some_and(|n| matches!(n.content, Content::Inset(_)));
         flow.external_next = items.get(end).is_some_and(|n| {
             panels::can_split(n, config) || matches!(n.content, Content::Control(Control::Break { manual: true, .. }))
         });

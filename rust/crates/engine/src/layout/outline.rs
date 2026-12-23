@@ -723,6 +723,9 @@ impl Outline {
         #[cfg(not(feature = "csl"))]
         let replacements = None;
         let mut text = b.text.decorated(prefix, &changes, statement, end, replacements);
+        if matches!(b.kind, BlockKind::Heading(_)) && prefix.ends_with(['、', '・']) {
+            text.label = prefix.encode_utf16().count();
+        }
         if matches!(b.kind, BlockKind::Heading(_)) && text.value.contains('\u{2028}') {
             if let std::borrow::Cow::Owned(compact) = crate::markup::part::printable(&text) {
                 text = compact;

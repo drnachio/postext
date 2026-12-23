@@ -427,7 +427,7 @@ pub(super) fn set(
         normal_space: ctx.faces.space,
         runt_penalty: p.runt.0,
         looseness: widths.looseness,
-        label_length: 0,
+        label_length: ctx.text.label,
     };
     // A word selected by an author can include ideographs, combining
     // marks and multiple faces. Keep its actual horizontal advance

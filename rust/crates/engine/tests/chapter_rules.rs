@@ -57,8 +57,10 @@ fn reduced_chapters_keep_the_places_of_the_original_engine() {
             .and_then(|doc| engine.compose(&doc))
             .map(|book| placed::chapters(&book));
         // Some cases set Chinese in Latin faces. Only this engine says so.
+        // 1.x lists loose lines with its content findings, which the
+        // replay of the proof findings compares.
         let placed = placed.map(|mut v| {
-            v["warnings"].as_array_mut().unwrap().retain(|code| code != "missing-glyphs");
+            v["warnings"].as_array_mut().unwrap().retain(|code| code != "missing-glyphs" && code != "raggedLine");
             v
         });
         match placed {

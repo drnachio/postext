@@ -68,6 +68,7 @@ impl Flow {
             return None;
         }
         self.heading_follows = false;
+        self.inset_follows = false;
         self.external_next = false;
         self.following_space = 0.;
         self.pack(plan, &following[..following.len().min(count + 1)], first + 1, cfg.baseline_grid);

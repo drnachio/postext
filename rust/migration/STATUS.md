@@ -95,7 +95,7 @@ A middle edit with two columns takes 6.130 ms in Rust and
   API](../crates/engine/README.md#query-and-edit-a-designed-heading)
   exposes slot geometry and editable text. [Short columns](CONFORMANCE.md#short-column-recovery-below-designed-titles-2625)
   agree in 264 states. The [full archive projection](CONFORMANCE.md#placed-heading-bands-and-source-ownership-2617-2623)
-  still differs in 136 of 142 states. [Mid-page bands](CONFORMANCE.md#two-sides-of-a-mid-page-cut-2626)
+  still differs in 86 of 142 states. [Mid-page bands](CONFORMANCE.md#two-sides-of-a-mid-page-cut-2626)
   match in 384 states. The [separate keep tests](CONFORMANCE.md#title-keeps-inset-children-and-pending-figures-2626)
   exercise subheadings, insets and nearby figures. Continue to verify
   the guide, variable styles and chapters with the actual font set.

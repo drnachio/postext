@@ -110,6 +110,12 @@ pub const BLK_FLAG_TRY_FIT: u32 = 1 << 14;
 pub const BLK_FLAG_EXACT_GAP: u32 = 1 << 15;
 /// This block has an entry in [FlowEdges::spaces].
 pub const BLK_FLAG_SPACED: u32 = 1 << 16;
+/// Text at the head of a column under a spanning opener starts at
+/// [FlowEdges::text_start].
+pub const BLK_FLAG_BAND_TEXT: u32 = 1 << 17;
+/// Like a heading, stands level with the first heading below a spanning
+/// opener when it heads another column of that sheet.
+pub const BLK_FLAG_BAND_LEVEL: u32 = 1 << 18;
 
 /// Per-block `u32` stride in flat staging buffer:
 /// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
@@ -455,6 +461,12 @@ pub struct FlowEdges<'a> {
     /// relative to the grid origin. Align heading starts in the other
     /// columns of this sheet when the first heading was placed here.
     pub heading_start: Option<f64>,
+    /// Where text starts at the head of the other columns of this sheet:
+    /// the foot of the spanning opener and the margin it leaves.
+    pub text_start: Option<f64>,
+    /// An earlier run placed that first heading. Otherwise it is the
+    /// first block of this run.
+    pub heading_placed: bool,
     /// Additional space in layout units between the last heading and
     /// the first text in the next run. This may be a fraction of a line.
     pub following_space: f64,
@@ -665,14 +677,14 @@ pub fn paginate_by_column(
                 edges.heads.binary_search_by_key(&(cursor.page_index, cursor.col_index), |h| (h.page, h.column))
             {
                 spacing_before = edges.heads[at].height;
-            } else if is_heading
-                && i > 0
-                && cursor.page_index == initial.page_index
-                && cursor.col_index > 0
-                && out.slices_u32.get(3) == Some(&0)
-                && let Some(at) = edges.heading_start.filter(|x| x.is_finite())
-            {
-                spacing_before = at;
+            } else if cursor.page_index == initial.page_index && cursor.col_index > 0 {
+                let level = is_heading || flags & BLK_FLAG_BAND_LEVEL != 0;
+                let placed = edges.heading_placed || i > 0 && out.slices_u32.get(3) == Some(&0);
+                let start = edges.heading_start.filter(|_| level && placed);
+                let text = edges.text_start.filter(|_| level || flags & BLK_FLAG_BAND_TEXT != 0);
+                if let Some(at) = start.or(text).filter(|x| x.is_finite()) {
+                    spacing_before = at;
+                }
             }
 
             let first_opening = if part_idx == 0 { opening } else { None };
