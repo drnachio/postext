@@ -21688,3 +21688,38 @@ to 908 / 203320.5 B on compose and from 468 / 82238 B to
 475.5 / 85286 B on edit. The native edit p95 fell 12.0%.
 The bare edit p95 rose 0.7%. Check the [four note controls](CONFORMANCE.md#read-and-edit-an-authored-column-group-2622)
 separately before attributing any difference to line breaking.
+
+### Pending and terminal notes before #2622 and #2673
+
+Use 1.x from 2966103e5 and Rust from bac9fd4b3. Repeat
+[the column capture](#flowing-columns-before-2622) with
+`--note-cuts` for the first 96 documents, `--last-notes`
+for the other 64. Use the same binaries as the resolved
+note-mode experiment. Each host has a separate smoke pass,
+then five warm-ups and 101 timed samples. Values in µs
+are the medians of the per-input p50 / p95 / p99 on
+an M4 with 32 GiB. Other builds ran at the same time.
+
+| Set | Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- | --- |
+| Cuts | Compose | 535.375 / 1817.583 / 3836.084 | 492.062 / 2100.229 / 3893.771 | 329.146 / 910.437 / 1324.772 | 356.125 / 817.188 / 1563.354 |
+| Cuts | Changed | 545.667 / 1858.833 / 3819.875 | 515.979 / 2042.646 / 3812.834 | 100.750 / 301.270 / 519.104 | 115.750 / 276.292 / 531.250 |
+| Terminal | Compose | 282.417 / 1321.397 / 3159.771 | 279.416 / 1113.521 / 2792.062 | 204.812 / 493.771 / 746.625 | 251.459 / 491.709 / 865.083 |
+| Terminal | Changed | 460.375 / 1752.937 / 4023.479 | 442.729 / 1540.500 / 3861.750 | 70.270 / 173.833 / 318.271 | 91.334 / 192.167 / 400.062 |
+
+Cuts peak RSS in column order was 605519872 / 677117952 /
+183779328 / 451756032 B. Terminal RSS was 701448192 /
+693321728 / 182566912 / 459259904 B. At the median native
+cuts require 2209 calls and 500127 B on compose, 1311.5
+and 253271.5 B on edit. Terminal requires 1780.5 and
+388383.5 B on compose, 1012.5 and 201755 B on edit.
+Native and bare edits use retained state and check the
+result against a fresh build. 1.x repeats the whole build.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/note_cuts.py "$cuts" "$native" "$bare" \
+  --check "$p/note-cuts-before.json"
+python3 -B migration/openers/last_notes.py "$last" "$lastNative" "$lastBare" \
+  --check "$p/last-notes-before.json"
+```

@@ -1,0 +1,843 @@
+{
+  "inputs": "59525b81e8535f9371c6c32fbcd930ec784efafe625f9edad985ada34e0270b0",
+  "reference": "e5078cb36184bedd688d04929c587b44c8cc04902c074ac52e3459fd55a90350",
+  "direct": "ff3708f0e9739603235a3b9d169ad4ad1852ee230e22ed21f3ca04aa95775808",
+  "totals": {
+    "states": 128,
+    "pages": 225,
+    "boxes": 191,
+    "blocks": 2752,
+    "lines": 2752,
+    "markers": 0
+  },
+  "equal": {
+    "all": 24,
+    "pages": 92,
+    "frames": 57,
+    "headings": 88,
+    "order": 57,
+    "generated": 128,
+    "markers": 128,
+    "text": 122,
+    "sources": 122,
+    "positions": 29,
+    "warnings": 101,
+    "objects": 128,
+    "content": 128,
+    "placement": 101,
+    "citers": 128,
+    "areas": 78,
+    "anchors": 127,
+    "placementOfNotes": 78,
+    "noteLines": 112
+  },
+  "different": {
+    "last/single/full/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/full/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/full/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/full/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/full/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/full/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/full/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/full/edit": [
+      "positions"
+    ],
+    "last/single/tight/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/tight/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/tight/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/tight/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/tight/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/tight/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/spread/tight/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/tight/edit": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/fit/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/fit/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/fit/open": [
+      "positions"
+    ],
+    "last/vertical/fit/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/spread/fit/open": [
+      "positions"
+    ],
+    "last/spread/fit/edit": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/shortByPoint02/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/shortByPoint02/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/shortByPoint02/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/shortByPoint02/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/shortByPoint02/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/shortByPoint02/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/spread/shortByPoint02/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/shortByPoint02/edit": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/box/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/box/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/box/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/box/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/box/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/box/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/box/open": [
+      "pages",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/continued/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/continued/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/double/continued/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/double/continued/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/continued/open": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/vertical/continued/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/spread/continued/open": [
+      "positions"
+    ],
+    "last/spread/continued/edit": [
+      "positions"
+    ],
+    "last/vertical/second/open": [
+      "positions"
+    ],
+    "last/vertical/second/edit": [
+      "positions"
+    ],
+    "last/spread/second/open": [
+      "positions"
+    ],
+    "last/spread/second/edit": [
+      "positions"
+    ],
+    "last/single/longBox/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/longBox/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/longBox/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/double/longBox/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/vertical/longBox/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/vertical/longBox/edit": [
+      "frames",
+      "order",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/longBox/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/longBox/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/nested/open": [
+      "warnings",
+      "placement"
+    ],
+    "last/single/nested/edit": [
+      "warnings",
+      "placement"
+    ],
+    "last/double/nested/open": [
+      "warnings",
+      "placement"
+    ],
+    "last/double/nested/edit": [
+      "warnings",
+      "placement"
+    ],
+    "last/vertical/nested/open": [
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "last/vertical/nested/edit": [
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "last/spread/nested/open": [
+      "positions"
+    ],
+    "last/spread/nested/edit": [
+      "positions"
+    ],
+    "last/single/parallel/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "last/single/parallel/edit": [
+      "frames",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/parallel/open": [
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "last/double/parallel/edit": [
+      "frames",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/parallel/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "text",
+      "sources",
+      "positions"
+    ],
+    "last/vertical/parallel/edit": [
+      "frames",
+      "order",
+      "text",
+      "sources",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/parallel/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/follows/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/single/follows/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/follows/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/double/follows/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/follows/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/vertical/follows/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/follows/open": [
+      "positions"
+    ],
+    "last/spread/follows/edit": [
+      "positions"
+    ],
+    "last/single/prior/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/prior/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/double/prior/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/prior/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/prior/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/prior/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/spread/prior/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/prior/edit": [
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "anchors",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/single/two/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/two/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/two/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/two/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/two/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/two/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/two/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/two/edit": [
+      "positions"
+    ],
+    "last/single/one/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/single/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/double/one/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/double/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes",
+      "noteLines"
+    ],
+    "last/vertical/one/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions"
+    ],
+    "last/vertical/one/edit": [
+      "frames",
+      "order",
+      "positions",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/one/open": [
+      "pages",
+      "positions",
+      "warnings",
+      "placement",
+      "areas",
+      "placementOfNotes"
+    ],
+    "last/spread/one/edit": [
+      "positions"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 191,
+    "referencePages": 225,
+    "referenceObjects": 0,
+    "directBoxes": 231,
+    "directPages": 261,
+    "directObjects": 0,
+    "samePayloads": 101,
+    "referenceNotes": 256,
+    "directNotes": 256,
+    "referenceOverlaps": 49,
+    "referenceLineOverlaps": 37,
+    "referenceBoxOverlaps": 49,
+    "referenceCarried": 107,
+    "direct/float-convergence": 27,
+    "directCarried": 73
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.2824165,
+          1.3213965,
+          3.1597705
+        ],
+        "changed": [
+          0.460375,
+          1.752937,
+          4.023479
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.2794165,
+          1.113521,
+          2.7920625
+        ],
+        "changed": [
+          0.44272900000000004,
+          1.5405,
+          3.86175
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.2048125,
+          0.4937705,
+          0.746625
+        ],
+        "edit": [
+          0.0702705,
+          0.173833,
+          0.3182705
+        ]
+      },
+      "requests": {
+        "compose": [
+          1780.5,
+          1780.5,
+          1780.5
+        ],
+        "edit": [
+          1012.5,
+          1012.5,
+          1012.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          388383.5,
+          388383.5,
+          388383.5
+        ],
+        "edit": [
+          201755.0,
+          201755.0,
+          201755.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.25145850000000003,
+          0.4917085,
+          0.8650835
+        ],
+        "edit": [
+          0.0913335,
+          0.19216650000000002,
+          0.4000625
+        ]
+      }
+    }
+  }
+}

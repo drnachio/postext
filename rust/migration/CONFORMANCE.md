@@ -15353,3 +15353,38 @@ addon, bare module hosted in Node, Chrome, a Web Worker and
 Python agree over 1,582 sessions, 14,503 replies and 3,959,234
 binary bytes each. A separate 102 retained states and 55
 publications pass in each of the two Node hosts.
+
+### Pending calls at a cut before #2622 and #2673
+
+[Notes across cuts](openers/note-cuts.mjs) expands the 191 pt
+case with a following line. The first 130 px piece of the
+group starts at y = 33. At the column foot, y = 171, just
+8 px remain. The notes require 29.5 px. In 1.x the two
+definitions appear on page 2. In Rust they force the group
+to 104 px and move four paragraphs forward. Inserting a
+paragraph in the group produces a `float-convergence` warning.
+
+The [192 states](results/typography/note-cuts-before.json)
+contain 384 notes. 1.x places 250 away from the calling
+column and native Rust 58. There are 44 native convergence
+warnings. Both Rust targets agree on 323 pages and both
+1.x hosts on 322 pages. 60 complete states coincide.
+All first callers are present. An order difference in four
+states still affects the ordered sequence of indices.
+
+[The terminal set](openers/last-notes.mjs) omits the next
+paragraph in the affected examples. In 1.x, 49 of 128 states
+have lines or frames in the note area, including 37 with
+intersecting body and note line rectangles. The simplest
+full group puts two lines at x = 20 with baselines 160.4
+and 159. The engine reports convergence. The exact-fit
+case has neither overlap before insertion. The 0.02 px
+shortfall reaches into the separator zone. These are
+rectangle checks with a 0.01 px tolerance, independent
+of a particular rasterizer.
+
+The [original recording](results/typography/last-notes-before.json)
+retains 256 notes, 225 reference pages and 261 Rust pages.
+No native note overlaps the tested lines. There are 27
+native convergence warnings and 24 states match in full.
+Check both comparisons against these records before changes.

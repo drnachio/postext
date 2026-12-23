@@ -8375,3 +8375,32 @@ non-numeric labels and disabled digit grouping distinct. Resolve
 the allowed digit counts (0, 2, 3 or 4) once, including numeric
 strings. The default is two. A value of one is an important
 control because it affects the first two-digit note.
+
+## 306 — Keep placed inset text clear of pending definitions (#2622, #2673)
+
+Ordinary text can pay for a note as part of testing the line
+that cites it. An inset has already selected its legal cuts
+when its first calls become visible. Keep those cuts. A
+collection of pending calls may stay at the foot of the
+column of origin if the whole collection fits under the
+placed text. Account for the separator, gaps, any earlier
+notes, the true column bottom under a band cap and the
+actual measure of the destination. Otherwise carry the
+pending calls to the point where body flow resumes.
+
+When there is no more body, test the actual space before
+placing notes. Prefer the next usable body column, skipping
+float-only side slots, then an additional page. Keep vertical
+spread reservations together and in citation order. Never
+reserve a terminal collection over the existing text. Treat
+a definition taller than an entire empty column as a separate
+splitting problem. Avoid a loop creating identical empty
+pages. Preserve the existing continuation machinery for
+long notes in Rust.
+
+The 1.x terminal case needs a correction. Record the original
+output and measure overlap directly before using any new
+reference. Keep #1369 controls for a box with enough room.
+Retain first-caller ordinals and authored definition ranges
+through each move. Recheck both the earlier inset projection
+and the note surface, including note-only pages.
