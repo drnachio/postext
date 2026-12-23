@@ -237,6 +237,50 @@ coverage. Raw BibTeX, notation, figure and comic payloads still require a
 specialized consumer. This parser does not execute front matter, recognize
 arbitrary YAML tags, fetch links or initiate a host fallback.
 
+### Inspect an authored boundary
+
+`ParsedChapter::authored_boundaries` is a sparse slice in source order.
+The same records are available on a composed revision. A boundary belongs
+to the next logical content block and appears only on its first placement.
+To list contributing source ranges without copying the chapter, use the
+IDs returned by `vdt::AuthoredBoundary` with that revision.
+
+```rust
+use postext_engine::{Document, Result, Snapshot, vdt::Location};
+
+fn inspect() -> Result<()> {
+    let source = "Opening.\n\n:::pagebreak\n\n:::space{lines=1.5}\n\nDawn.";
+    let parsed = Document::markdown(source).parse(0)?;
+    let edge = &parsed.authored_boundaries()[0];
+    assert!(edge.page_break());
+    assert_eq!(edge.space_lines, 1.5);
+    assert_eq!(parsed.boundary_before(edge.owner.index), Some(edge));
+    Ok(())
+}
+
+fn inspect_fragment(view: &Snapshot, loc: Location) {
+    if let Some(edge) = view.fragment_boundary(loc) {
+        assert_eq!(Some(edge), view.boundary_before(edge.owner));
+        for id in edge.page_breaks().chain(edge.spaces()) {
+            let at = view.source(id).unwrap().start;
+            println!("{} {} {}", id.chapter, at.utf8, at.utf16);
+        }
+    }
+}
+```
+
+An explicit page or column break discards earlier pending space.
+Consecutive page breaks contribute a single reading break with all
+their source IDs. A part boundary clears pending instructions. Leading
+and trailing directives without content on both sides produce no entry.
+Inspect the source blocks themselves to see discarded directives.
+A physical layout can spend only the space remaining in the column.
+Reflowable HTML and EPUB use up to three spacing tiers and keep a
+separate navigation marker for each printed page. The reading writer
+applies a first child's boundary to its callout and leaves list markers
+to the reader. These accessors are additive. The compact exchange format
+and the version of the project file stay unchanged.
+
 ### Fonts and languages
 
 `Typesetter` owns the shaping cache. Supply a `FontLibrary` and reuse the

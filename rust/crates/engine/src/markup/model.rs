@@ -371,6 +371,7 @@ pub struct ParsedChapter {
     pub(crate) glossary_uses: bool,
     pub(crate) figures: super::figure::Index,
     pub(crate) comics: crate::comics::Index,
+    pub(crate) boundaries: super::boundary::Index,
     pub(crate) leading: Offset,
     pub(crate) blocks: Sequence<Arc<Block>>,
 }

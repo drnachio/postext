@@ -1,4 +1,5 @@
 //! Native structured reading of Postext Markdown.
+mod boundary;
 mod callouts;
 #[cfg(feature = "csl")]
 mod cited;
@@ -21,6 +22,7 @@ mod text;
 
 use crate::sequence::Sequence;
 use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
+pub use boundary::AuthoredBoundary;
 pub use figure::{Figure, FigureWord, FigureWords};
 pub use front::FrontMatter;
 pub use model::{
@@ -272,6 +274,7 @@ impl Parser {
         let leading = blocks.first().map_or(source.len(), |entry| entry.0);
         let mut iter = blocks.into_iter().peekable();
         let mut parts = Vec::with_capacity(iter.len());
+        let mut boundaries = boundary::Collector::default();
         while let Some((at, mut b)) = iter.next() {
             let end = iter.peek().map_or(source.len(), |entry| entry.0);
             if end.utf8 < at.utf8 || end.utf16 < at.utf16 {
@@ -281,6 +284,7 @@ impl Parser {
                 let raw = text.get(at.utf8..at.utf8 + b.length.utf8).ok_or(Error::InvalidPosition)?;
                 b.text.mark_escapes(raw);
             }
+            boundaries.push(chapter, parts.len(), &b);
             parts.push((Arc::new(b), delta(at, end)));
         }
         Ok(ParsedChapter {
@@ -292,6 +296,7 @@ impl Parser {
             diagnostics: issues.into(),
             leading,
             blocks: Sequence::from_items(parts),
+            boundaries: boundaries.finish(),
         })
     }
 }

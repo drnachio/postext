@@ -2,6 +2,7 @@
 //! a single immutable revision. Tree and page clones share their storage.
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
+pub use crate::markup::AuthoredBoundary;
 mod comic;
 pub use comic::{Comic, ComicReading, StripLine, StripNumber, StripPlacement};
 mod composed;
@@ -421,6 +422,46 @@ impl VisualDocument {
     pub(crate) fn entry(&self, id: BlockId) -> Option<&Entry> {
         self.chapters.get(id.chapter)?.entries.get(id.index).map(AsRef::as_ref)
     }
+    /// Boundary before a source block, independently of physical flow.
+    /// Returned IDs and source offsets belong to this immutable revision.
+    pub fn boundary_before(&self, id: BlockId) -> Option<&AuthoredBoundary> {
+        self.chapter(id.chapter)?.boundary_before(id.index)
+    }
+
+    /// Authored boundary on the first fragment only. A callout's first
+    /// child keeps the source ownership even if a reading format applies
+    /// the presentation rule to the entire group.
+    pub fn fragment_boundary(&self, loc: Location) -> Option<&AuthoredBoundary> {
+        let f = self.fragment(loc)?;
+        let boundary = self.boundary_before(f.block)?;
+        // A cited picture or a generated list can share the logical
+        // address and even occur before the prose on the sheet.
+        let block = self.block(f.block)?;
+        let primary = |g: &Fragment| {
+            g.first_line == 0
+                && g.generated.is_none()
+                && !matches!(g.role, Role::Note(_))
+                && !(g.callout.is_some() && matches!(block.kind, crate::BlockKind::Code(_)))
+                && (g.object.is_none()
+                    || !matches!(
+                        block.kind,
+                        crate::BlockKind::Paragraph
+                            | crate::BlockKind::Heading(_)
+                            | crate::BlockKind::Quote
+                            | crate::BlockKind::ListItem(..)
+                    ))
+        };
+        if !primary(f) {
+            return None;
+        }
+        self.locations(f.block)
+            .iter()
+            .copied()
+            .find(|&at| self.fragment(at).is_some_and(primary))
+            .filter(|&at| at == loc)
+            .map(|_| boundary)
+    }
+
     /// Borrow a placed fragment.
     pub fn fragment(&self, loc: Location) -> Option<&Fragment> {
         self.page(loc.page)?.fragments.get(loc.fragment)
