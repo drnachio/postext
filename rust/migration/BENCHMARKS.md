@@ -19529,3 +19529,85 @@ respectively. The full p95 increased by 9.0%, the edit p95 by
 181,190,656 / 460,996,608 bytes. The two example binaries are
 10,762,352 and 11,580,817 bytes. These short synthetic probes
 cannot establish latency targets on books.
+
+### Callout publication before #2652
+
+Follow the [Word measurement environment](#word-figure-fields-before-2643)
+using the [35 cases](openers/word-tabs.json), one thread and an M4
+with 32 GiB. Use the probes at `d8f32924e`. For the pre-placement
+control, build the Rust example in an archive of `2f2a019eb` with
+only `examples/title_publication.rs` from the probe revision and
+its own target directory. The old bare build used its existing
+`title_load` and `title_export` entry points. Relative to the
+archive, the earlier `c08962259` build lacks the case review fix in
+#2651. The export path does not review documents. The direct and
+bare files must be identical. Use the current probe revision alone
+for the intermediate measurement after #2647.
+
+Compile as above with `pdf,raster` and use the same shell variables
+from `rust/`. The 1.x hosts use the same built packages for both
+comparisons. The results are retained exports after composition.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$D/$h" --tab-pages
+done
+env PATH="" "$n/title_publication" "$D/direct" --tab-pages
+node migration/openers/publication-wasm.mjs "$w/title_publication.wasm" "$D/bare" --tab-pages
+p=migration/results/word/callout-publication
+python3 -B migration/openers/callout_publication.py "$D" "$D/direct" "$D/bare" --check "$p-before.json"
+```
+
+Repeat in a new directory with `--smoke` on the three commands
+that generate files. For the intermediate revision use
+`--before "$p-before.json" --check "$p-placed.json"`. The check
+pins the original pair and the Rust pair independently, across
+all 175 files each. Use Python 3.14.3 and PyMuPDF 1.27.2.3.
+The rendering fingerprint depends on the rasterizer. Compare
+logical words and non-whitespace characters independently of
+text-node grouping, story boundaries, fonts, list items, the HTML
+navigation summary and the literal PDF marked-content order.
+
+[Before placement](results/word/callout-publication-before.json)
+median per-input p50 / p95 / p99 time in ms. Five warm-ups and
+101 timed samples. The last column is the median native allocation
+count and requested volume per export.
+
+| Format | 1.x WASM | 1.x Node | Cargo | Bare WASM | Cargo requests / bytes |
+| --- | --- | --- | --- | --- | --- |
+| `ua1.pdf` | 6.223583 / 7.316334 / 7.924042 | 6.168834 / 7.227625 / 7.745459 | .114834 / .119625 / .125083 | .156542 / .168208 / .173417 | 446 / 677349 |
+| `fixed.html` | .027083 / .031000 / .037666 | .025292 / .030417 / .036292 | .082375 / .084750 / .089750 | .178959 / .186250 / .191667 | 138 / 235280 |
+| `fixed.epub` | .247541 / .468375 / 1.532417 | .243250 / .449667 / 1.547250 | .427584 / .454584 / .523083 | .606125 / .625625 / .635542 | 424 / 714096 |
+| `flow.epub` | .565042 / .854041 / 1.981042 | .643917 / .795792 / 1.775292 | .055958 / .057250 / .060333 | .069084 / .071625 / .074708 | 294 / 488911 |
+| `book.idml` | .623167 / 1.359375 / 3.312541 | .610333 / 1.330958 / 3.267209 | .192875 / .198417 / .201166 | .242500 / .250875 / .258792 | 1203 / 746982 |
+
+Peak RSS in host order was 549,502,976 / 553,074,688 / 15,155,200 /
+220,577,792 bytes, including the harness. The example binaries
+were 15,322,528 / 17,180,963 bytes. [After placement](results/word/callout-publication-placed.json)
+the example sizes were 15,339,760 / 17,195,995 bytes. Its timing
+coincided with compilation in a separate archive. Use this
+intermediate observation for the correctness comparison only.
+
+For validation with veraPDF 1.28.0 (core 1.28.2) and EPUBCheck
+5.4.0, use the following loop before adding `--validated` to the
+pre-placement check. Keep the validation reports beside the files.
+The checker requires seven font failures on each profile. The
+validator's nonzero exit is followed by a check of every job.
+
+```sh
+for h in wasm direct
+do
+  v="$D/$h-validation"
+  mkdir "$v"
+  for profile in ua1 2u
+  do
+    verapdf --format xml --flavour "$profile" "$D/$h"/*/ua1.pdf > "$v/$profile.xml" || test -s "$v/$profile.xml"
+  done
+  for file in "$D/$h"/*/*.epub
+  do
+    dir=${file%/*}
+    epubcheck --locale en "$file" > "$v/${dir##*/}-${file##*/}.log" 2>&1 || exit 1
+  done
+done
+```

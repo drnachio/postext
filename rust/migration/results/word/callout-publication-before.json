@@ -1,0 +1,843 @@
+{
+  "inputs": "d37915cad35a1d91408c530189c44043d7c6baca72bbb64e33b9ba2a344155a8",
+  "wasm": {
+    "artifacts": "2dbaff3c93e5ac1ece32077be3bbdd3cf185c87877022428ee46e320376871a1",
+    "projections": "b013838c43fac274eb52415b95277441dfd86b8def14f6acc908e934d21e7335",
+    "outOfOrder": [],
+    "nul": [
+      "emoji",
+      "mark",
+      "markBold",
+      "markEmoji",
+      "markList",
+      "runEmoji",
+      "runProof"
+    ],
+    "stories": 86
+  },
+  "direct": {
+    "artifacts": "698f1d2e25d4c8fc8a509fed1f5a74384dcd2d4a8cda8487fbf62240731ee37f",
+    "projections": "776907f9ee865dfcea3fa5081b20d6e30821e9d9c2b8a917e462b2a39f7acace",
+    "outOfOrder": [
+      "both",
+      "bottom",
+      "cards",
+      "color",
+      "emoji",
+      "first",
+      "joined",
+      "missing",
+      "narrow",
+      "quotes",
+      "repeat",
+      "runList",
+      "same",
+      "sharp",
+      "split",
+      "statement",
+      "title",
+      "top",
+      "upper"
+    ],
+    "nul": [],
+    "stories": 115
+  },
+  "differences": {
+    "ua1.pdf": {
+      "nonSpace": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "repeat",
+        "runEmoji",
+        "runList",
+        "runProof",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "repeat",
+        "runEmoji",
+        "runList",
+        "runProof",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "narrow",
+        "repeat",
+        "runEmoji",
+        "runList",
+        "runProof",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "tags": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "runQuote",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "order": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "inPaintOrder": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "title",
+        "top",
+        "upper"
+      ],
+      "origins": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "repeat",
+        "runList",
+        "runProof",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "paint": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runSimple",
+        "runWide",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ]
+    },
+    "fixed.html": {
+      "nonSpace": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "runWide",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "runWide",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "navigationSummary": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "fixed.epub": {
+      "nonSpace": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "runWide",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "runWide",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "flow.epub": {
+      "nonSpace": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "sharp",
+        "split",
+        "tab",
+        "top",
+        "upper"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "markList",
+        "repeat",
+        "runList",
+        "sharp",
+        "split",
+        "tab",
+        "top",
+        "upper"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "empty",
+        "first",
+        "joined",
+        "literal",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "run",
+        "runBold",
+        "runEmoji",
+        "runList",
+        "runMatch",
+        "runPlain",
+        "runProof",
+        "runQuote",
+        "runSimple",
+        "runWide",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ]
+    },
+    "book.idml": {
+      "nonSpace": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "first",
+        "joined",
+        "repeat",
+        "runList",
+        "sharp",
+        "split",
+        "tab",
+        "top"
+      ],
+      "words": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "parts": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "mark",
+        "markBold",
+        "markEmoji",
+        "markList",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "runProof",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "tab",
+        "title",
+        "top",
+        "upper"
+      ],
+      "stories": [
+        "both",
+        "bottom",
+        "cards",
+        "color",
+        "emoji",
+        "first",
+        "joined",
+        "missing",
+        "narrow",
+        "quotes",
+        "repeat",
+        "runList",
+        "same",
+        "sharp",
+        "split",
+        "statement",
+        "title",
+        "top",
+        "upper"
+      ]
+    }
+  },
+  "validation": {
+    "wasm": {
+      "ua1": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "mark": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markBold": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markEmoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "markList": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "runEmoji": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "runProof": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "mark": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markBold": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markEmoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "markList": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "runEmoji": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "runProof": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 70
+    },
+    "direct": {
+      "ua1": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "7.21.8"
+          ],
+          "mark": [
+            "7.21.8"
+          ],
+          "markBold": [
+            "7.21.8"
+          ],
+          "markEmoji": [
+            "7.21.8"
+          ],
+          "markList": [
+            "7.21.8"
+          ],
+          "runEmoji": [
+            "7.21.8"
+          ],
+          "runProof": [
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 28,
+        "failed": {
+          "emoji": [
+            "6.2.11.8"
+          ],
+          "mark": [
+            "6.2.11.8"
+          ],
+          "markBold": [
+            "6.2.11.8"
+          ],
+          "markEmoji": [
+            "6.2.11.8"
+          ],
+          "markList": [
+            "6.2.11.8"
+          ],
+          "runEmoji": [
+            "6.2.11.8"
+          ],
+          "runProof": [
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 70
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ua1.pdf": {
+        "p50": 6.223583,
+        "p95": 7.316334,
+        "p99": 7.924042,
+        "bytes": 11865
+      },
+      "fixed.html": {
+        "p50": 0.027083,
+        "p95": 0.031,
+        "p99": 0.037666,
+        "bytes": 4419
+      },
+      "fixed.epub": {
+        "p50": 0.247541,
+        "p95": 0.468375,
+        "p99": 1.532417,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.565042,
+        "p95": 0.854041,
+        "p99": 1.981042,
+        "bytes": 5666
+      },
+      "book.idml": {
+        "p50": 0.623167,
+        "p95": 1.359375,
+        "p99": 3.312541,
+        "bytes": 7654
+      }
+    },
+    "native": {
+      "ua1.pdf": {
+        "p50": 6.168834,
+        "p95": 7.227625,
+        "p99": 7.745459,
+        "bytes": 11865
+      },
+      "fixed.html": {
+        "p50": 0.025292,
+        "p95": 0.030417,
+        "p99": 0.036292,
+        "bytes": 4419
+      },
+      "fixed.epub": {
+        "p50": 0.24325,
+        "p95": 0.449667,
+        "p99": 1.54725,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.643917,
+        "p95": 0.795792,
+        "p99": 1.775292,
+        "bytes": 5666
+      },
+      "book.idml": {
+        "p50": 0.610333,
+        "p95": 1.330958,
+        "p99": 3.267209,
+        "bytes": 7654
+      }
+    },
+    "direct": {
+      "ua1.pdf": {
+        "p50": 0.114834,
+        "p95": 0.119625,
+        "p99": 0.125083,
+        "bytes": 11707,
+        "allocations": 446,
+        "allocatedBytes": 677349
+      },
+      "fixed.html": {
+        "p50": 0.082375,
+        "p95": 0.08475,
+        "p99": 0.08975,
+        "bytes": 19483,
+        "allocations": 138,
+        "allocatedBytes": 235280
+      },
+      "fixed.epub": {
+        "p50": 0.427584,
+        "p95": 0.454584,
+        "p99": 0.523083,
+        "bytes": 10139,
+        "allocations": 424,
+        "allocatedBytes": 714096
+      },
+      "flow.epub": {
+        "p50": 0.055958,
+        "p95": 0.05725,
+        "p99": 0.060333,
+        "bytes": 3135,
+        "allocations": 294,
+        "allocatedBytes": 488911
+      },
+      "book.idml": {
+        "p50": 0.192875,
+        "p95": 0.198417,
+        "p99": 0.201166,
+        "bytes": 7819,
+        "allocations": 1203,
+        "allocatedBytes": 746982
+      }
+    },
+    "bare": {
+      "ua1.pdf": {
+        "p50": 0.156542,
+        "p95": 0.168208,
+        "p99": 0.173417,
+        "bytes": 11707
+      },
+      "fixed.html": {
+        "p50": 0.178959,
+        "p95": 0.18625,
+        "p99": 0.191667,
+        "bytes": 19483
+      },
+      "fixed.epub": {
+        "p50": 0.606125,
+        "p95": 0.625625,
+        "p99": 0.635542,
+        "bytes": 10139
+      },
+      "flow.epub": {
+        "p50": 0.069084,
+        "p95": 0.071625,
+        "p99": 0.074708,
+        "bytes": 3135
+      },
+      "book.idml": {
+        "p50": 0.2425,
+        "p95": 0.250875,
+        "p99": 0.258792,
+        "bytes": 7819
+      }
+    }
+  }
+}

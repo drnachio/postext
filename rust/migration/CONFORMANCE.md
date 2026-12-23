@@ -13916,3 +13916,49 @@ independent reader, PDF and IDML checks and #2653 for the punctuation
 of a run-in statement before a list. A filled text tab and a rule
 are covered. Icon positioning, a joined outline's curves and
 custom-painted box designs require separate visual comparisons.
+
+### Callout reading order before #2652
+
+The [independent readers](openers/callout_publication.py) check
+the [published files](BENCHMARKS.md#callout-publication-before-2652)
+before placement and then with #2647. A match below means that the
+sequence of non-whitespace characters agrees with the 1.x output.
+Each row covers 35 documents. The files retain the separate
+whitespace-sensitive and structural comparisons.
+
+| Projection | Before placement | With placed fields |
+| --- | --- | --- |
+| PDF text via MuPDF | 16 | 27 |
+| Fixed HTML copy | 21 | 32 |
+| Fixed EPUB copy in spine order | 21 | 32 |
+| Reflowable EPUB in spine order | 21 | 21 |
+| IDML content in declared story order | 23 | 25 |
+
+The original PDF structure matches physical marked-content order
+in all controls. In the first Rust version 19 title groups follow
+their children. With placement this grows to 20, including a tab
+without a title. The original creates a paragraph inside the
+group for the title and label. Rust appends their references
+to the group after the paragraph children. For `both`, the
+nominal ink origins agree at four decimals on both fields.
+Neither text extraction nor visual comparison detects the wrong
+order in the logical tree.
+
+The 140 pre-placement EPUB packages from the two writers pass
+EPUBCheck. Each PDF writer passes 28 of 35 files on each of UA-1
+and A-2u. The seven failures are `emoji`, `mark`, `markBold`,
+`markEmoji`, `markList`, `runEmoji` and `runProof`. The pinned
+EB Garamond face lacks the owl or check mark. MuPDF reads a NUL
+for the original and the intended character from Rust. Both use a
+missing glyph. These seven files are unsuitable for production.
+The proof checks the rule numbers in each report. It also checks
+the association between each file and its validation job.
+
+With placement, IDML writes the label story ahead of the title
+in nine cases. The tenth difference, `runList`, omits the stop
+between the statement and the first bullet (#2653). IDML uses
+126 independent stories compared with 86 in the original. Fixed
+readers retain list markers in the copy and line-end hyphens
+in `runWide`. Reflowable readers retain list items but omit
+10 labels and print two authored titles without their uppercase
+transformation.
