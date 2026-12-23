@@ -15050,3 +15050,29 @@ a 10.13 px isolated sign in a left-to-right frame. Reordered
 text retains the natural separator. Tests cover clicks,
 selection of an astral letter, the uneditable sign and
 equality of a new composition with the edited snapshot.
+
+### Printed spaces and title edges after #2655 and #2666
+
+The [spacing check](openers/bidi_spacing.py) expands runs
+to compare each character, all its properties and all other
+markup. Exactly 52 blank advances changed in four of the 66
+native documents. In the embedded `title` case the space
+before the closing sign now carries 6,237 twips. Without
+embedding, three hanging paragraphs stop applying the
+letter adjustment of −2 twips to each of 17 spaces. The
+justification allowance is separate. All 1.x packages are
+untouched. No review map changed.
+
+A correction to the earlier explanation matters for this
+comparison. The two remaining package differences in the
+`box` field are in the **title** of the callout. They arise
+from the extra 2 pt of left room in the native title box
+(#2665). Both writers pin the same right edge. The earlier
+difference in the body pen was in the spacing of the text
+inside equally sized boxes. Verify both observations
+separately. The 66 pairs now have matching non-space text,
+glyph origins to four decimal places, faces and page counts
+on LibreOffice 26.8.2.2. The 396 independent reviews and
+64 modified gaps again pass in each of the four readers.
+The print result still includes the shared substitution
+problem in #2668.

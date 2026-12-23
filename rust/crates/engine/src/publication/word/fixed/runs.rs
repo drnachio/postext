@@ -255,7 +255,9 @@ impl PageWriter<'_, '_> {
                     log.position(at, kind, range.clone());
                 }
             }
-            let mut spacing = twips(l.letter_spacing + l.tracking, self.dpi);
+            // The compositor applies tracking to text. A space has its
+            // own advance, even when the words beside it were tightened.
+            let mut spacing = if r.space { 0 } else { twips(l.letter_spacing + l.tracking, self.dpi) };
             if r.space && justified {
                 spacing -= 2;
             }

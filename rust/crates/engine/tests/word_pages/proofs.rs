@@ -220,3 +220,18 @@ fn a_hyphen_after_an_unmeasured_number_calls_for_a_print_check() {
         }
     }
 }
+
+#[test]
+fn fallback_tracking_stays_on_letters_when_a_line_has_explicit_spaces() {
+    fn first_space(xml: &str) -> &str {
+        let run = xml.split_once("> </w:t>").unwrap().0;
+        run.rsplit_once("<w:r>").unwrap().1
+    }
+    for case in ["startHang", "endHang", "centredHang"] {
+        let story = bidi_page(case);
+        assert!(story.contains(r#"<w:spacing w:val="-2"/>"#), "{case}");
+        assert!(!first_space(&story).contains("<w:spacing"), "{case}");
+    }
+    // The small allowance on justified blanks is independent of tracking.
+    assert!(first_space(&bidi_page("many")).contains(r#"<w:spacing w:val="-2"/>"#));
+}
