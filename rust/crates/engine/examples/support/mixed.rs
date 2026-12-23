@@ -241,3 +241,39 @@ pub(super) fn emphasis(snapshot: &Snapshot) -> Value {
     result["lines"] = Value::Array(lines);
     result
 }
+
+pub(super) fn closing(snapshot: &Snapshot) -> Value {
+    let mut result = statements(snapshot);
+    let mut tips = Vec::new();
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for f in page.fragments.iter() {
+            if f.hidden || !matches!(snapshot.interchange_kind(f), "paragraph" | "listItem" | "blockquote" | "heading")
+            {
+                continue;
+            }
+            for l in f.lines.iter().filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated)) {
+                let text = l.text();
+                let token = text.split_whitespace().next_back().unwrap_or("");
+                if !matches!(token, "x" | "end" | "here" | "س" | "\u{fffc}" | "□" | "∎") {
+                    tips.push(Value::Null);
+                    continue;
+                }
+                let start = text.strip_suffix(token).unwrap().encode_utf16().count() as u32;
+                let glyphs = l.line.glyphs.iter().filter(|g| g.cluster >= start);
+                let mut pen = f64::INFINITY;
+                let mut width = 0.;
+                for glyph in glyphs {
+                    pen = pen.min(glyph.pen);
+                    width += glyph.advance;
+                }
+                let tip = l.line.runs.iter().find(|r| r.text.end == text.len()).unwrap();
+                assert!(pen.is_finite());
+                let x = axes.bounds(postext_engine::Rect::new(l.origin().x + pen, l.origin().y, width, 0.)).x;
+                tips.push(json!([token, x, width, tip.italic]));
+            }
+        }
+    }
+    result["tips"] = Value::Array(tips);
+    result
+}
