@@ -6,7 +6,7 @@ import { resolveParagraphStyle, type BlockStyle } from '../../styles.js';
 import { footnoteParagraphStyle, noteContentBlock, noteNumberPositionOf, footnoteIdsOfLines, type FootnoteNumbering } from '../../references/footnotes.js';
 import { dimensionToPx } from '../../../units.js';
 import { type VDTColumn, type VDTPage, type VDTLine, type VDTBlock, createBoundingBox, createVDTBlock, type ResolvedConfig, type VDTDocument } from '../../../vdt.js';
-import { createPageWithColumns, resetLinePositions, type PlacementCursor } from '../../blocks/placement.js';
+import { createPageWithColumns, nextFlowColumn, resetLinePositions, type PlacementCursor } from '../../blocks/placement.js';
 import { trueBottom } from '../../floats/floatSlots.js';
 import { uncapBand } from '../../columns/bandCaps.js';
 import { applyStyleAttrs } from '../../blocks/buildHelpers.js';
@@ -198,6 +198,13 @@ export function createNotes(deps: NotesDeps) {
       }
     }
   };
+  // A column shortened by a band cap can use the space beneath
+  // the cut as well. Test the same limit for stranded and final notes.
+  const fitsUnderText = (col: VDTColumn, ids: readonly string[]): boolean => {
+    const capped = uncappedBottoms.get(col);
+    const underCut = capped === undefined ? 0 : Math.max(0, capped - (col.bbox.y + col.bbox.height));
+    return notesCost(col, ids) <= col.availableHeight + underCut + 0.01;
+  };
   /** The pending notes cited in a column of the body other than column
    *  `colIndex` of the page at `pageIndex`, where the flow sets its next
    *  text: a box's, when the box filled its column or a chapter boundary
@@ -218,10 +225,7 @@ export function createNotes(deps: NotesDeps) {
       groups.set(col, group);
     }
     for (const [col, group] of groups) {
-      // A column a band cap cut keeps its notes under the cut.
-      const capped = uncappedBottoms.get(col);
-      const underCut = capped === undefined ? 0 : Math.max(0, capped - (col.bbox.y + col.bbox.height));
-      if (notesCost(col, group.ids) > col.availableHeight + underCut + 0.01) continue;
+      if (!fitsUnderText(col, group.ids)) continue;
       for (const id of group.ids) pendingNotes.splice(pendingNotes.indexOf(id), 1);
       reserveNotes(group.page, col, group.ids, group.anchor);
     }
@@ -366,35 +370,32 @@ export function createNotes(deps: NotesDeps) {
   const shiftNotesUnder = (col: VDTColumn, y: number, dy: number): void => {
     for (const slot of columnNotesOf.get(col)?.slots ?? []) if (slot.top >= y - 0.5) slot.top += dy;
   };
-  /** Notes still pending when the flow ends (a box closes the document):
-   *  the foot of the column the flow ended in takes them. */
+  /** A final inset has already spent its column height. Keep the
+   *  chosen cuts and test the remaining space just as a following
+   *  body line would (#2673). Deferred sidenotes on the opening
+   *  page of a spread stay there if they fit (JLReq §4.2.6). */
   const reserveLeftoverNotes = (): void => {
     if (!columnNotes) return;
     collectPendingNotes();
-    reserveLeftoverSidenotes();
     settleStrandedNotes(cursor.pageIndex, cursor.columnIndex);
-    if (pendingNotes.length === 0) return;
+    if (pendingNotes.length === 0 && spreadDeferred.length === 0) return;
     const page = doc.pages[cursor.pageIndex];
-    const col = page?.columns[cursor.columnIndex];
-    if (page && col) reserveNotes(page, col, pendingNotes.splice(0), contentBlocks.length - 1);
-  };
-  /** Sidenotes still waiting when the flow ends on the even page of a
-   *  spread: they stay on it (JLReq §4.2.6), at the foot of the column the
-   *  flow ended in when they fit under its text, else on a page of their
-   *  own after it. */
-  const reserveLeftoverSidenotes = (): void => {
-    if (spreadDeferred.length === 0) return;
-    const ids = spreadDeferred.splice(0);
-    let page = doc.pages[cursor.pageIndex];
-    let col = page?.columns[cursor.columnIndex];
-    if (!page || !col) return;
-    if (notesCost(col, ids) > col.availableHeight + 0.01) {
-      page = createPageWithColumns(doc.pages.length, state.geomResolved, state.contentArea, pageWidthPx, pageHeightPx, pageIndexOffset);
-      doc.pages.push(page);
-      col = page.columns[0];
-      if (!col) return;
+    if (!page) return;
+    const ids = [...spreadDeferred.splice(0), ...pendingNotes.splice(0)];
+    const anchor = contentBlocks.length - 1;
+    for (let i = cursor.columnIndex; i >= 0; i = nextFlowColumn(page, i)) {
+      const col = page.columns[i];
+      if (col && col.kind !== 'side' && col.kind !== 'span' && fitsUnderText(col, ids)) {
+        reserveNotes(page, col, ids, anchor);
+        return;
+      }
+      if (spreadNotes) break;
     }
-    reserveNotes(page, col, ids, contentBlocks.length - 1);
+    // A spread carries the whole set to the next page. Keep the
+    // earlier deferred calls ahead of any that came from the box.
+    const next = createPageWithColumns(doc.pages.length, state.geomResolved, state.contentArea, pageWidthPx, pageHeightPx, pageIndexOffset);
+    doc.pages.push(next);
+    if (next.columns[0]) reserveNotes(next, next.columns[0], ids, anchor);
   };
   /** `chapterEnd`: move the run of note paragraphs that closes a column
    *  down to the column's true foot (under a band cap's cut, above any

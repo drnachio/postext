@@ -195,6 +195,38 @@ describe('main-flow :::columns (#634)', () => {
     }
   });
 
+  it.each([
+    ['single', 191, 1, 0],
+    ['double', 191, 0, 1],
+    ['single', 199.5, 0, 0],
+    ['single', 199.48, 1, 0],
+  ] as const)('checks the last group before reserving its notes on %s at %s pt (#2673)', (layoutType, height, sheet, column) => {
+    const cfg = page(layoutType, height);
+    const config: PostextConfig = {
+      ...cfg, page: { ...cfg.page, dpi: 72, width: pt(layoutType === 'double' ? 540 : 400) },
+      bodyText: { ...cfg.bodyText, firstLineIndent: pt(0), paragraphSpacing: false },
+    };
+    const rows = Array.from({ length: 8 }, (_, i) => `Row ${i}.`);
+    const words = [...rows, 'Shore[^n].', 'Road[^m].', ...rows].join('\n\n');
+    const doc = build(`Marée.\n\n:::columns{count=2}\n${words}\n:::\n\n[^n]: At sea.\n\n[^m]: On land.`, config);
+    expect(doc.converged).toBe(true);
+    expect(frames(doc)).toHaveLength(1);
+    expect(frames(doc)[0]!.block.bbox.height).toBeCloseTo(117, 6);
+    expect(doc.pages).toHaveLength(sheet + 1);
+    const notes = doc.blocks.filter((b) => b.footnoteNote !== undefined);
+    expect(notes.map((b) => b.footnoteNote)).toEqual(['n', 'm']);
+    const area = doc.pages[sheet]!.footnoteAreas![0]!;
+    expect(area.columnIndex).toBe(column);
+    for (const note of notes) {
+      expect([note.pageIndex, note.columnIndex]).toEqual([sheet, column]);
+      const first = doc.blocks.find((b) => b.lines.some((l) => l.segments?.some((s) => s.footnoteId === note.footnoteNote)));
+      expect(note.contentIndex).toBe(first!.contentIndex);
+    }
+    for (const b of doc.pages[sheet]!.columns[column]!.blocks) {
+      expect(b.bbox.y + b.bbox.height).toBeLessThanOrEqual(area.bbox.y + 0.01);
+    }
+  });
+
   it('gap and rule: sub-columns that far apart, a rule down each gutter', () => {
     const doc = build(`:::columns{count=3 gap=24pt rule}\n${items(6)}\n:::`, { ...page('single'), layout: { layoutType: 'single', columnRule: { color: { hex: '#ff0000', model: 'hex' }, lineWidth: pt(1) } } });
     const group = textBlocks(doc).map((t) => t.block);
