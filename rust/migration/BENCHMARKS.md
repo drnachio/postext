@@ -19923,3 +19923,41 @@ Direct medians were 833 requests and 206,326 bytes for composition,
 80 and 20,814 for editing. Maximum process RSS was 182,272,000
 and 465,862,656 bytes. The two examples occupied 10,781,472 and
 11,613,740 bytes.
+
+### Emphasis after #2654 and #2656
+
+Repeat [the original measurement](#emphasis-before-2654) with
+`d2630c2e4` on the M4 with 32 GiB. Keep the 1.x captures unchanged.
+Use the following from `rust` in both smoke and timed modes.
+
+```sh
+p=migration/results/typography/emphasis
+python3 -B migration/openers/emphasis.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --before "$p-before.json" --verify --check "$p-direct.json"
+```
+
+[Single pass](results/typography/emphasis-direct.json) p95 for
+composition and editing was 105.334 and 8.125 µs on Cargo, 134.896
+and 12.397 µs on bare WASM. The examples occupied 10,781,472 and
+11,617,610 bytes. Maximum RSS was 182,632,448 and 465,616,896
+bytes including fonts and harness.
+
+Use [the interleaved commands](#standalone-run-ins-after-2653)
+with `A` from `f9af28ee5` and `B` from `d2630c2e4`. Use the same
+`p` as above and replace `"$p-detached.json"` with `"$p-direct.json"`.
+[Six runs of each](results/typography/emphasis-direct-pairs.json),
+each checked against the matching captures. Medians of per-run
+medians of per-input p50 / p95 / p99 in µs, 101 samples after
+five warm-ups.
+
+| Operation | Previous Cargo | Current Cargo | Previous bare WASM | Current bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 107.208 / 108.292 / 113.344 | 99.917 / 104.365 / 108.927 | 131.479 / 137.896 / 142.489 | 129.073 / 134.865 / 139.469 |
+| Edit | 7.605 / 7.938 / 9.323 | 7.635 / 8.229 / 9.365 | 12.271 / 12.594 / 14.688 | 12.313 / 12.646 / 15.354 |
+
+The Cargo p95 for composing these small documents fell by 3.6%.
+The retained edit rose by 3.7%. Median requests and bytes went
+from 849 and 209,320 to 832 and 206,046 for composition, 80 and
+20,806 to 80 and 20,814 for editing. Full composition on this
+sample is still slower than either original host. Editing times
+exclude transport and drawing.

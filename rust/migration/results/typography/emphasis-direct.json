@@ -1,0 +1,163 @@
+{
+  "inputs": "38c0dc5142281640b8da4762db982fcd1a5afef5c92ea30a0ac695fb2342bfd8",
+  "reference": "9e13bccbe1ee70de1701c670621a0d24f8c8d6add3ef69917a18051a52255e1d",
+  "direct": "9aded47359ed5017c87aec8cc39833ac9e323b517a4a165e43d143992f33b48a",
+  "totals": {
+    "states": 132,
+    "pages": 132,
+    "boxes": 66,
+    "blocks": 140,
+    "lines": 147,
+    "markers": 24,
+    "detached": 8,
+    "detachedLines": 8
+  },
+  "equal": {
+    "all": 122,
+    "pages": 132,
+    "frames": 132,
+    "headings": 132,
+    "order": 132,
+    "generated": 132,
+    "markers": 132,
+    "text": 132,
+    "sources": 132,
+    "positions": 132,
+    "warnings": 132,
+    "spelling": 132,
+    "family": 132,
+    "weight": 132,
+    "slant": 132,
+    "sizes": 132,
+    "ink": 132,
+    "rules": 122
+  },
+  "different": {
+    "emphasis/serif-overline-prose/open": [
+      "rules"
+    ],
+    "emphasis/serif-overline-list/edit": [
+      "rules"
+    ],
+    "emphasis/serif-overline-quote/edit": [
+      "rules"
+    ],
+    "emphasis/serif-overline-roman/open": [
+      "rules"
+    ],
+    "emphasis/serif-overline-slanted/edit": [
+      "rules"
+    ],
+    "emphasis/wrap-rule/open": [
+      "rules"
+    ],
+    "emphasis/naskh-overline/open": [
+      "rules"
+    ],
+    "emphasis/naskh-overline/edit": [
+      "rules"
+    ],
+    "emphasis/kufi-overline/open": [
+      "rules"
+    ],
+    "emphasis/kufi-overline/edit": [
+      "rules"
+    ]
+  },
+  "coverage": {
+    "scalars": 3164,
+    "rules": 51,
+    "shapedScalars": 3164,
+    "placedRules": 51,
+    "identicalRules": 37,
+    "lengthDifferences": 8,
+    "largestRuleError": 2.842170943040401e-14,
+    "originDifferences": 8,
+    "missingSemiboldItalic": 4,
+    "reflectedLines": 16,
+    "physicalWidths": 16,
+    "logicalWidths": 16
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.0532295,
+          0.0671245,
+          0.1196045
+        ],
+        "changed": [
+          0.052479,
+          0.064167,
+          0.09514600000000001
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.053271,
+          0.068542,
+          0.1250625
+        ],
+        "changed": [
+          0.05275,
+          0.065687,
+          0.1079585
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1003335,
+          0.1053335,
+          0.1095
+        ],
+        "edit": [
+          0.007938,
+          0.0081245,
+          0.0090005
+        ]
+      },
+      "requests": {
+        "compose": [
+          832.0,
+          832.0,
+          832.0
+        ],
+        "edit": [
+          80.0,
+          80.0,
+          80.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          206045.5,
+          206045.5,
+          206045.5
+        ],
+        "edit": [
+          20814.0,
+          20814.0,
+          20814.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.129021,
+          0.13489600000000002,
+          0.14287499999999997
+        ],
+        "edit": [
+          0.0120835,
+          0.0123965,
+          0.0148125
+        ]
+      }
+    }
+  }
+}

@@ -14146,3 +14146,32 @@ retain that width. The [rectangle tests](../crates/engine/tests/geometry.rs)
 reproduce this independently of fonts and line breaking. Two of
 three fail against `848ae029a`. A width of 78.29 becomes
 78.29000000000002 and a width of 0.001 becomes 0.0009999999999994458.
+
+### Emphasis and reflected lines after #2654 and #2656
+
+In [the final projection](results/typography/emphasis-direct.json)
+the line positions, source intervals, reading order, frames, text,
+warnings and all 3,164 scalar requests agree with the 1.x hosts.
+Both Rust targets agree exactly. All 16 widths survive the inverse
+mapping. Three rectangle tests, including 160 combinations of
+signed axes, dimensions and offsets, pass. The four physical
+substitutions of 700 italic for the requested 600 italic remain.
+
+Complete projections agree in 122 of 132 states, up from 18.
+The 14 differing rules are the same as in the previous capture.
+The original accumulates widths starting at the line's page
+coordinate and subtracts page coordinates to get a length. Rust
+uses local run positions so moving a line cannot change the
+length. Offsets also go through the physical to logical axis
+conversion. All strokes have the same colors, thicknesses and
+baseline offsets. The checker retains all raw differences.
+`--verify` tests exact agreement outside rules and a 1e−12 px
+bound for their coordinates. `--require` still demands exact
+agreement throughout.
+
+The additional callout control remains at 80/80, designed
+openings at 84/84, mixed pages at 28/38 and recovery at 48/112.
+The detached statement control advances from 56 to 58 of 62
+complete states. Its two unloaded formula controls still agree
+when math is initialized on the original hosts. Two list
+endings remain under #2655.
