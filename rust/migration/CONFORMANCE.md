@@ -14129,3 +14129,20 @@ upright 600 and a 700 italic for Open Sans. A request for 600
 italic selects 700 italic for 27 scalars. The Arabic fixtures
 request an italic face for 152 scalars in Rust, which selects the
 regular face. Both supplied Arabic families include a bold face.
+
+### Reflected lines before #2656
+
+In [the second capture](results/typography/emphasis-reflected.json)
+all 132 states now match the original text, line breaks, source
+intervals, face requests and ink. Four scalars still use 700 italic
+for a 600 italic request. All 51 rules are placed. Fourteen
+have at least one different coordinate, by at most
+2.842170943040401e−14 px. Keep these differences separately from
+line frames. Complete projections agree in 114 states.
+
+All 16 reflected lines have exactly the requested physical
+width. After conversion back to flow coordinates only four
+retain that width. The [rectangle tests](../crates/engine/tests/geometry.rs)
+reproduce this independently of fonts and line breaking. Two of
+three fail against `848ae029a`. A width of 78.29 becomes
+78.29000000000002 and a width of 0.001 becomes 0.0009999999999994458.

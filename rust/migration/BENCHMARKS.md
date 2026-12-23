@@ -19906,3 +19906,20 @@ bytes. The two example sizes were 10,780,928 and 11,605,631
 bytes. Separate EPUB validation was running during the two
 Rust measurements. Use an interleaved comparison for a change
 estimate.
+
+### Emphasis after #2654 and before #2656
+
+Repeat the [emphasis procedure](#emphasis-before-2654) on `848ae029a`
+with `--before rust/migration/results/typography/emphasis-before.json`
+and check [the second capture](results/typography/emphasis-reflected.json).
+The original builds and inputs are unchanged.
+
+| Operation (µs, median p50 / p95 / p99) | Cargo | Bare WASM |
+| --- | --- | --- |
+| Compose | 94.125 / 101.542 / 107.417 | 124.833 / 133.729 / 141.000 |
+| Edit | 7.417 / 7.667 / 9.417 | 11.438 / 12.354 / 14.521 |
+
+Direct medians were 833 requests and 206,326 bytes for composition,
+80 and 20,814 for editing. Maximum process RSS was 182,272,000
+and 465,862,656 bytes. The two examples occupied 10,781,472 and
+11,613,740 bytes.

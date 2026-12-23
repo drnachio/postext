@@ -7926,3 +7926,14 @@ vocalized text, gaps between emphasized words and line breaks.
 Keep them out of source, caret and selection maps. Deliver them
 through the same backend-independent commands as other marks.
 Do not require a canvas or an external rasterizer for measurement.
+
+## 287 — Keep exact dimensions through unit reflections (#2656)
+
+Treat a signed permutation of page axes as a change of origin
+and possibly an exchange of width and height. For a rectangle
+with non-negative dimensions, choose the leading edges using
+the transformed corners and copy the dimensions directly.
+Preserve the translation shortcut and the existing four-corner
+path for scales, shears and general rotations. Do not quantize
+coordinates, widen equality tolerances or infer an angle from
+approximate coefficients.
