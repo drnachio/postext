@@ -115,7 +115,13 @@ impl PageWriter<'_, '_> {
         role: &str,
         target: Option<serde_json::Value>,
     ) -> Result<(String, String)> {
-        let Some(range) = log.extent() else { return Ok(Default::default()) };
+        let range = match log.extent() {
+            Some(range) => range,
+            // A standalone label has no Markdown units. Keep the
+            // bookmark so a reviewer can get a read-only diagnostic.
+            None if role == "body" && target.as_ref().is_some_and(|t| t["kind"] == "generated") => 0..0,
+            None => return Ok(Default::default()),
+        };
         let part = self.parts.entry(block.clone()).or_default();
         let origin = Origin { chapter, block, part: *part, role, range, note: false };
         *part += 1;
@@ -275,6 +281,13 @@ impl PageWriter<'_, '_> {
                 _ => role.to_owned(),
             };
             self.bookmark(log, block, chapter, &map_role, None)?
+        } else if let Some(f) = f
+            && role == "body"
+            && f.generated.as_ref().is_some_and(|g| matches!(g.kind, crate::vdt::GeneratedKind::Statement))
+        {
+            let chapter = f.block.chapter + self.chapter_base;
+            let block = format!("c{chapter}:b{}", self.view.interchange_index(f));
+            self.bookmark(log, block, chapter, role, Some(serde_json::json!({"kind":"generated"})))?
         } else if let Some(f) = caption
             && log.extent().is_some()
             && let Some(key) = self.review_resource(f)?

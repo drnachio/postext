@@ -27,7 +27,7 @@ pub(super) struct Citations {
     pub calls: BTreeMap<(BlockId, usize), Arc<str>>,
     pub(super) lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
     label_width: usize,
-    seq: usize,
+    pub(super) seq: usize,
 }
 #[derive(Default)]
 struct Read<'a> {

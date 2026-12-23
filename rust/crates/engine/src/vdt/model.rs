@@ -576,6 +576,8 @@ pub struct ContentsEntry {
 pub enum GeneratedKind {
     /// A contents row, including its independent navigation target.
     Contents(Arc<ContentsEntry>),
+    /// A run-in label on a separate line before a non-prose child.
+    Statement,
     /// Title of a bibliography.
     BibliographyHeading,
     /// Formatted entry with the original work identifier.

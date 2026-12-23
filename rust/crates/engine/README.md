@@ -2147,6 +2147,17 @@ selection uses the current chapter's byte and UTF-16 offsets,
 including when edits precede a reused fragment. Match the preview
 `Callout` struct with `..` to allow for additional frame metadata.
 
+A run-in belongs to the first ordinary paragraph or quote. When
+another kind of block comes first, look for a separate paragraph
+with `GeneratedKind::Statement` in `reading_order()`. Its
+`Generated::before` is true. Its `block` is the next source
+block, even the closing delimiter of an empty frame. Use
+`fragment_source` or `line_source` to obtain the insertion point.
+The range is empty. A hit returns `Target::Auxiliary` and grants
+no right to edit the following block. The subsequent list item,
+if present, keeps its own marker and editable text. Use
+`interchange_index` when comparing these two paragraphs to 1.x.
+
 The page column sequence keeps each band in reading order. An entry
 with `spanning` ends the current band. Text after it begins a new band.
 A page-spanning opener can leave zero-depth frames in the first band.

@@ -175,3 +175,27 @@ fn generated_and_authored_note_readings_use_their_own_resolved_prefix() {
         assert_eq!(aside.matches("role=\"doc-backlink\"").count(), 1);
     }
 }
+
+#[test]
+fn statement_and_bibliography_have_distinct_generated_ids_and_interchange_positions() {
+    let raw = ":::callout{type=\"card\"}\n- See [@a].\n:::\n\n::bibliography";
+    let doc = Document::book(
+        "Book",
+        "en",
+        vec![Chapter::new("one.md", "", format!("{raw}{BIB}"))],
+        json!({"citations": {}, "calloutStyles":[{"id":"card","numbering":{"label":"Lemma"}}]}),
+    )
+    .unwrap();
+    let view = engine().compose(&doc).unwrap();
+    let generated = view
+        .reading_order()
+        .filter_map(|r| r.first.generated.as_ref().map(|g| (g.ordinal, view.interchange_index(r.first), &g.kind)))
+        .collect::<Vec<_>>();
+    assert_eq!(generated.len(), 3);
+    assert!(matches!(generated[0].2, GeneratedKind::Statement));
+    assert!(matches!(generated[1].2, GeneratedKind::BibliographyHeading));
+    assert!(matches!(generated[2].2, GeneratedKind::BibliographyEntry(_)));
+    assert_eq!(generated[0].1, 1);
+    assert!(generated.windows(2).all(|p| p[0].1 < p[1].1));
+    assert_eq!(generated.iter().map(|p| p.0).collect::<std::collections::BTreeSet<_>>().len(), 3);
+}

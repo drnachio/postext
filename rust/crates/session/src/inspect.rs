@@ -196,6 +196,7 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
             GeneratedKind::BibliographyEntry(id) => ("bibliographyEntry", Some(id.as_ref())),
             GeneratedKind::CitationNote(id) => ("citationNote", Some(id.as_ref())),
             GeneratedKind::Contents(_) => ("contents", None),
+            GeneratedKind::Statement => ("statement", None),
             _ => ("other", None),
         };
         item["generated"] = json!({"ordinal":g.ordinal,"kind":kind,"key":key,"before":g.before});

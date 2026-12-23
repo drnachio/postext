@@ -142,6 +142,15 @@ pub(crate) struct Outline {
     pub(super) needs_citations: bool,
 }
 impl Outline {
+    /// Reserve a distinct generated identity after the citation paragraphs.
+    pub(super) fn detached_statement(&self, id: BlockId) -> Option<(usize, &numbering::CountedStatement)> {
+        let statement = self.numbering.counted(id)?;
+        let ordinal = statement.detached?;
+        #[cfg(feature = "csl")]
+        let ordinal = self.citation_pages.as_ref().map_or(0, |pages| pages.seq) + ordinal;
+        Some((ordinal, statement))
+    }
+
     /// Targets are appended in source order. A logical writer can query
     /// the same decision without walking the contents for each heading.
     #[cfg(feature = "publication")]
@@ -699,7 +708,7 @@ impl Outline {
                 _ => (),
             }
         }
-        let statement = self.numbering.run_ins.get(&id).and_then(|key| self.numbering.statement(*key));
+        let statement = self.numbering.run_ins.get(&id).and_then(|key| self.numbering.counted(*key));
         let end = self.numbering.end_marks.get(&id).map_or("", String::as_str);
         #[cfg(feature = "csl")]
         let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));

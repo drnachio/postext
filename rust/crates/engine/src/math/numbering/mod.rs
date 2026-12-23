@@ -36,7 +36,7 @@ pub struct Statement {
     pub head: String,
     /// Optional author-provided title.
     pub note: String,
-    /// A run-in label attaches to the first prose block.
+    /// A run-in label precedes prose or gets its own body paragraph.
     pub run_in: bool,
     /// Punctuation after a run-in heading.
     pub suffix: String,
@@ -52,6 +52,13 @@ impl Statement {
     }
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct CountedStatement {
+    pub label: Statement,
+    pub body_italic: bool,
+    pub detached: Option<usize>,
+}
+
 #[derive(Clone, Debug, Default)]
 struct Series {
     heading: [u32; 6],
@@ -65,7 +72,7 @@ pub struct Numbering {
     counters: BTreeMap<String, Series>,
     targets: BTreeMap<String, Target>,
     equations: BTreeMap<BlockId, String>,
-    statements: BTreeMap<BlockId, Statement>,
+    statements: BTreeMap<BlockId, CountedStatement>,
     pub(crate) run_ins: BTreeMap<BlockId, BlockId>,
     pub(crate) end_marks: BTreeMap<BlockId, String>,
 }
@@ -107,19 +114,20 @@ impl Numbering {
                     if let Some(style) = style
                         && style["numbering"].is_object()
                     {
-                        let mut statement = self.callout(id, b, style, styles);
-                        if statement.run_in {
-                            let child = BlockId { chapter, index: index + 1 };
-                            if c.block(child.index)
-                                .is_some_and(|b| matches!(b.kind, BlockKind::Paragraph | BlockKind::Quote))
-                            {
-                                self.run_ins.insert(child, id);
+                        let label = self.callout(id, b, style, styles);
+                        let body_italic = style["body"]["italic"] == true;
+                        let mut detached = None;
+                        if label.run_in
+                            && let Some(next) = c.block(index + 1)
+                        {
+                            if matches!(next.kind, BlockKind::Paragraph | BlockKind::Quote) {
+                                self.run_ins.insert(BlockId { chapter, index: index + 1 }, id);
                             } else {
-                                // A formula or nested box has no prose run to receive the head.
-                                statement.run_in = false;
+                                // Includes the closing delimiter of an empty callout.
+                                detached = Some(self.statements.len());
                             }
                         }
-                        self.statements.insert(id, statement);
+                        self.statements.insert(id, CountedStatement { label, body_italic, detached });
                     }
                     starts.push((id, style.and_then(|s| s["endMark"].as_str()).unwrap_or("")));
                 }
@@ -149,6 +157,9 @@ impl Numbering {
     }
     /// The counted heading at a callout boundary.
     pub fn statement(&self, block: BlockId) -> Option<&Statement> {
+        self.counted(block).map(|s| &s.label)
+    }
+    pub(crate) fn counted(&self, block: BlockId) -> Option<&CountedStatement> {
         self.statements.get(&block)
     }
     fn count(&mut self, key: &str, options: &Value, styles: &Styles) -> String {

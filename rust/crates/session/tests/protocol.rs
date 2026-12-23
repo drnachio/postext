@@ -1218,3 +1218,28 @@ fn title_and_tab_addresses_are_the_same_in_each_protocol_query() {
         assert_eq!(hit["source"], l["source"]);
     }
 }
+
+#[test]
+fn a_statement_is_a_generated_paragraph_at_the_start_of_the_first_list_item() {
+    let mut h = Host::default();
+    let cases: Value = serde_json::from_str(include_str!("../../../migration/openers/word-tabs.json")).unwrap();
+    let sample = &cases["runList"];
+    let source = sample["markdown"].as_str().unwrap();
+    let at = source.find("- Inside").unwrap();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    json(&mut h, json!({"op":"open","config":sample["config"]}), source.as_bytes());
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let row = json(&mut h, json!({"op":"fragment","page":0,"fragment":2}), &[]);
+    assert_eq!(row["generated"]["kind"], "statement");
+    assert_eq!(row["generated"]["before"], true);
+    assert_eq!(row["kind"], "paragraph");
+    assert_eq!(row["source"]["start"]["utf8"], at);
+    assert_eq!(row["source"]["start"], row["source"]["end"]);
+    let line = json(&mut h, json!({"op":"line","page":0,"fragment":2,"line":0}), &[]);
+    assert_eq!(line["role"], "generated");
+    assert_eq!(line["source"], row["source"]);
+    let body = json(&mut h, json!({"op":"fragment","page":0,"fragment":3}), &[]);
+    assert_eq!(row["block"], body["block"]);
+    assert!(body["generated"].is_null());
+    assert_ne!(body["source"]["start"], body["source"]["end"]);
+}

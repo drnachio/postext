@@ -7,7 +7,7 @@ use crate::{
     WritingMode,
     markup::Text,
     style::dim,
-    vdt::{Callout, LineRole, Role},
+    vdt::{Callout, Generated, GeneratedKind, LineRole, Role},
 };
 use serde_json::Value;
 use std::{ops::Range, sync::Arc};
@@ -250,6 +250,38 @@ impl Scope {
                 monotone: true,
             },
         })
+    }
+
+    pub fn append_statement(
+        &self,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        list: &mut Vec<Item>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Result<()> {
+        let Some((ordinal, statement)) = plan.outline.detached_statement(self.id) else { return Ok(()) };
+        let id = BlockId { index: self.id.index + 1, ..self.id };
+        let text = Text::plain("", 0).decorated("", &Default::default(), Some(statement), "", None);
+        let width = crate::Measures::uniform(&self.frame.inner);
+        let paragraph = worker.text(&text, text.units(), &self.body, &width)?;
+        measure::check(plan, id, &paragraph, &self.body, diagnostics)?;
+        if !paragraph.lines.is_empty() {
+            let generated =
+                Generated { ordinal, kind: GeneratedKind::Statement, design: None, text, before: true, source: 0..0 };
+            list.push(Item {
+                id,
+                role: Role::Paragraph,
+                anchor: None,
+                style: self.body.clone(),
+                content: Content::Text {
+                    paragraph,
+                    kind: LineRole::Generated,
+                    marker: None,
+                    generated: Some(Arc::new(generated)),
+                },
+            });
+        }
+        Ok(())
     }
 
     pub fn close(mut self, list: &mut Vec<Item>, end: Option<usize>) {

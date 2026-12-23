@@ -283,3 +283,71 @@ fn tagged_title_and_label_precede_the_body_without_repeating_continuations() {
         assert!(body.contains("/S /P ") && body.contains("/MCID 3 "), "{body}");
     }
 }
+
+#[test]
+fn the_detached_lead_is_inside_the_frame_but_cannot_select_the_list() {
+    use postext_engine::vdt::{GeneratedKind, Role};
+    let mut cfg = config();
+    cfg["calloutStyles"][0]["numbering"] = json!({"label":"Lemma", "suffix":"!"});
+    let source = SOURCE.replace("Inside.", "- [ ] Inside.\n- [x] Next.");
+    let start = source.find("- [ ]").unwrap();
+    let engine = engine();
+    let mut session = engine.session(book(&source, cfg)).unwrap();
+    let view = session.compose().unwrap();
+    let check = |v: &Snapshot| {
+        let mut order = v.reading_order().filter(|r| r.id == id(2));
+        let lead = order.next().unwrap();
+        let body = order.next().unwrap();
+        assert!(order.next().is_none());
+        assert_eq!(lead.parent, Some(id(1)));
+        assert_eq!(lead.first.role, Role::Paragraph);
+        let g = lead.first.generated.as_ref().unwrap();
+        assert!(g.before && matches!(g.kind, GeneratedKind::Statement));
+        assert_eq!(g.source, 0..0);
+        assert_eq!(lead.text.unwrap().value.as_ref(), "Lemma\u{a0}1 (Straße coast)!");
+        assert_eq!(v.interchange_index(lead.first), 2);
+        assert_eq!(v.interchange_index(body.first), 3);
+        assert!(matches!(body.first.role, Role::ListItem(_)));
+        assert!(body.first.generated.is_none());
+        for line in lead.first.lines.iter() {
+            assert_eq!(line.role, LineRole::Generated);
+            let range = v.line_source(lead.first, line).unwrap();
+            assert_eq!(range.bytes(), start..start);
+            assert_eq!(range.start.utf16, source[..start].encode_utf16().count());
+            let hit = v.hit_test(0, line.advance_bounds().center()).unwrap();
+            assert_eq!(hit.target, Target::Auxiliary(LineRole::Generated));
+            assert_eq!(hit.source, range);
+        }
+        let at = source.find("Inside").unwrap();
+        let c = v.caret(Position::new(0, at), Affinity::Downstream).unwrap();
+        assert!(v.fragment(c.line.location).unwrap().generated.is_none());
+    };
+    check(&view);
+    let insert = "New text.\n\n";
+    let prose = session.edit(Edit::new(&view, 0, start..start, insert)).unwrap().snapshot;
+    assert!(prose.reading_order().all(|i| i.first.generated.is_none()));
+    let first = prose.reading_order().find(|r| r.id == id(2)).unwrap();
+    assert_eq!(first.text.unwrap().value.as_ref(), "Lemma\u{a0}1 (Straße coast)! New text.");
+    let restored = session.edit(Edit::new(&prose, 0, start..start + insert.len(), "")).unwrap().snapshot;
+    check(&restored);
+    assert!(view.pages().eq(restored.pages()));
+    assert!(engine.compose(prose.document()).unwrap().pages().eq(prose.pages()));
+}
+
+#[test]
+fn empty_and_nested_boxes_anchor_to_the_next_delimiter() {
+    let mut cfg = config();
+    cfg["calloutStyles"][0]["numbering"] = json!({"label":"Lemma"});
+    let input = ":::callout{type=\"card\"}\n:::callout{type=\"card\"}\n:::\n:::";
+    let v = engine().compose(&book(input, cfg)).unwrap();
+    let rows = v.reading_order().filter(|r| r.first.generated.is_some()).collect::<Vec<_>>();
+    assert_eq!(rows.len(), 2);
+    for (i, row) in rows.iter().enumerate() {
+        let at = input.match_indices(":::").nth(i + 1).unwrap().0;
+        assert_eq!(row.parent, Some(id(i)));
+        assert_eq!(row.id, id(i + 1));
+        assert_eq!(row.first.generated.as_ref().unwrap().ordinal, i);
+        assert_eq!(v.interchange_index(row.first), 2 * i + 1);
+        assert_eq!(v.fragment_source(row.first).unwrap().bytes(), at..at);
+    }
+}

@@ -1077,3 +1077,11 @@ the row's source and caret results for editing. A repeated title
 or generated number does not grant another editable range. Resolve
 the indices again after a revision. The [native example](../engine/README.md#query-an-authored-callout-field)
 uses the same addresses without serializing them.
+
+When a run-in statement precedes a non-prose block, the fragment
+query returns a separate paragraph with `generated.kind` equal to
+`statement` and `generated.before` set. Its lines have role
+`generated`. Its source starts and ends at the next block's
+boundary. The next fragment can share the same source block id.
+Select a line by its physical address in the revision, and test
+the generated field before offering text editing.

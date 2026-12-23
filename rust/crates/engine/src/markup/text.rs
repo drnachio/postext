@@ -284,7 +284,7 @@ impl Text {
         &self,
         prefix: &str,
         changes: &std::collections::BTreeMap<usize, String>,
-        statement: Option<&crate::math::numbering::Statement>,
+        statement: Option<&crate::math::numbering::CountedStatement>,
         end_mark: &str,
         substitutions: Option<&std::collections::BTreeMap<usize, Text>>,
     ) -> Self {
@@ -302,17 +302,20 @@ impl Text {
             b.push(prefix, 0, &Marks::default(), Inline::Text, &Attributes::new(), Some(0..0));
             projection.resize(prefix.encode_utf16().count(), 0);
         }
-        if let Some(head) = statement {
+        if let Some(counted) = statement {
+            let head = &counted.label;
             let mut push = |s: &str, m: &Marks| {
                 b.push(s, 0, m, Inline::Text, &Attributes::new(), Some(0..0));
                 projection.resize(projection.len() + s.encode_utf16().count(), 0);
             };
             push(&head.head, &head.marks);
             if !head.note.is_empty() {
-                push(&format!(" ({})", head.note), &Marks::default());
+                push(&format!(" ({})", head.note), &Marks { italic: counted.body_italic, ..Default::default() });
             }
             push(&head.suffix, &head.marks);
-            push(" ", &Marks::default());
+            if counted.detached.is_none() {
+                push(" ", &Marks::default());
+            }
         }
         let mut source = self.value.chars();
         let mut start = 0;

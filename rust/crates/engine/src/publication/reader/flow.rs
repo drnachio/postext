@@ -419,7 +419,7 @@ impl Reader<'_> {
             };
             write!(out, "<{tag}")?;
             self.attributes(out, i)?;
-            if matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..)) {
+            if is_list && matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..)) {
                 out.push_str(r#" style="list-style-type:none""#);
             }
             if matches!(f.role, Role::Formula) && !t.spans.iter().any(|s| matches!(s.role, crate::Inline::Math(_))) {
@@ -427,11 +427,15 @@ impl Reader<'_> {
             }
             out.push('>');
             #[cfg(feature = "course")]
-            let has_control = self.unit.is_some() && self.exercise_marker(out, item.read.id)?;
+            let has_control =
+                f.generated.is_none() && self.unit.is_some() && self.exercise_marker(out, item.read.id)?;
             #[cfg(not(feature = "course"))]
             let has_control = false;
             let mut decorated = false;
-            if !has_control && let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind {
+            if is_list
+                && !has_control
+                && let BlockKind::ListItem(ListKind::Task(done), ..) = block.kind
+            {
                 if let Some(label) =
                     self.book.view.exercises().blocks.get(&item.read.id).and_then(|b| b.marker.as_deref())
                 {

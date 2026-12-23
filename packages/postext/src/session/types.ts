@@ -538,7 +538,7 @@ export interface Fragment {
   /** Generated paragraphs share the source owner and have their own ordinal per revision. */
   generated?: {
     ordinal: number;
-    kind: 'bibliographyHeading' | 'bibliographyEntry' | 'citationNote' | 'contents' | 'other';
+    kind: 'bibliographyHeading' | 'bibliographyEntry' | 'citationNote' | 'contents' | 'statement' | 'other';
     key: string | null;
     before: boolean;
   };

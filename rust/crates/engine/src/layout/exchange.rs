@@ -1,9 +1,7 @@
 //! Expanded block numbers for 1.x interchange. A chapter keeps only
 //! the changes in the relation between authored and expanded indices.
 use super::{BodyBlock, Outline};
-#[cfg(feature = "csl")]
-use crate::BlockId;
-use crate::{BlockKind, Document, Fragment, Inline, ParsedChapter, vdt::Role};
+use crate::{BlockId, BlockKind, Document, Fragment, Inline, ParsedChapter, vdt::Role};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -15,13 +13,11 @@ pub(crate) struct Exchange {
     inner: Vec<usize>,
     inserted: BTreeMap<Arc<str>, usize>,
     notes: BTreeMap<usize, usize>,
-    #[cfg(feature = "csl")]
     lists: BTreeMap<usize, usize>,
 }
 
 impl Exchange {
     pub(crate) fn ordinal(&self, f: &Fragment) -> usize {
-        #[cfg(feature = "csl")]
         if let Some(g) = &f.generated
             && f.contents_entry().is_none()
             && let Some(&i) = self.lists.get(&g.ordinal)
@@ -136,6 +132,12 @@ impl Exchange {
                 order.inner.push(i);
             }
             cursor += 1 + usize::from(closes) + 2 * usize::from(wrap);
+            if matches!(b.kind, BlockKind::Begin(_))
+                && let Some((ordinal, _)) = outline.detached_statement(BlockId { chapter: chapter.number, index: i })
+            {
+                order.lists.insert(ordinal, cursor);
+                cursor += 1;
+            }
         }
         #[cfg(feature = "csl")]
         if let Some(index) = chapter.len().checked_sub(1) {
@@ -146,11 +148,12 @@ impl Exchange {
                 order.notes.insert(index, n);
             }
         }
-        if order.bases.is_empty() && order.inner.is_empty() && order.inserted.is_empty() && order.notes.is_empty() {
-            #[cfg(feature = "csl")]
-            if !order.lists.is_empty() {
-                return Some(Arc::new(order));
-            }
+        if order.bases.is_empty()
+            && order.inner.is_empty()
+            && order.inserted.is_empty()
+            && order.notes.is_empty()
+            && order.lists.is_empty()
+        {
             return None;
         }
         Some(Arc::new(order))

@@ -388,6 +388,7 @@ pub(super) fn all(
                         measure.min(page.writing.measure(page.content_area(0)))
                     };
                     let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
+                    scope.append_statement(plan, worker, &mut list, diagnostics)?;
                     scopes.push((scope, std::mem::take(&mut lists)));
                     names.push(Passage::new(None));
                     continue;
