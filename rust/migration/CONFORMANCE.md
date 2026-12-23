@@ -15449,3 +15449,44 @@ their original 1.x projections on both hosts. This tests
 terminal collections which fit in a fresh body column.
 It does not establish how to divide a single definition
 taller than an empty column.
+
+### Native pending notes at chosen cuts (#2622, #2671, #2673)
+
+The [cut run](results/typography/note-cuts-reserved.json)
+now agrees for 192/192 open and edited states, up from
+60. The [terminal run](results/typography/last-notes-reserved.json)
+agrees for 128/128, up from 24. Both comparisons check the
+two compiled 1.x clients, the direct Rust executable with
+no search path, and the standalone module without imports.
+The two runs cover 587 pages, 537 frames, 8,144 body lines
+and 640 notes. Of these, 448 move beyond the column or
+page of the call. The 44 and 27 convergence warnings are
+gone. No line box intersects a tested area.
+
+Preserve [the corrected 1.x reference against the prior
+native binary](results/typography/last-notes-moved-reference.json)
+alongside [the first capture](results/typography/last-notes-before.json).
+The 53 changes to the terminal reference are identified
+[separately](results/typography/last-notes-moved.json). The
+cut reference, including its body after the group, did
+not change.
+
+The [reservation pass](../crates/engine/src/layout/flow/floats/notes/pending.rs)
+tracks the particular slice that first calls each note. It
+tries the origin after the last cut there, then the receiving
+frame. If a body row would fit alone and its pending calls
+would not, both move. A free column can take terminal calls
+without a body row. Grid steps are charged before testing
+fit. Column baselines on vertical pages translate in logical
+axes. The second stack in `last/vertical/full` starts at
+43.30000000000001 in exchange coordinates, with native
+glyphs still centred on their physical line.
+
+The [caller set](results/typography/column-notes-reserved.json)
+advances from 114 to 116/116 and all 192 writing-mode
+states still agree. Check the original 704 box, nested,
+closing-direction and inset states against their retained
+native and bare results. The older 256-state column projection
+still treats notes asymmetrically in four states. Keep that
+record too. These checks cover short notes. Oversized
+definitions have their own run in #2674.

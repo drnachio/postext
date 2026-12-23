@@ -21795,3 +21795,54 @@ compose p95 rises 8.6%, Node compose p95 falls 1.7% and
 both changed p95 values fall. The largest p99 increase is
 12.3% on Node compose. In a separate full run after the
 change, peak RSS is 708296704 / 700137472 B on WASM / Node.
+
+### Pending calls after choosing cuts (#2622, #2671, #2673)
+
+Repeat the [two runs](#pending-and-terminal-notes-before-2622-and-2673)
+with b8be72b68. Keep 1.x on 62b2d7b8d for terminal notes.
+The earlier Rust binary against those corrected inputs is
+[recorded separately](results/typography/last-notes-moved-reference.json).
+The native and bare executables are 10985504 and 11832096 B.
+On the first complete replay, peak RSS for native / bare
+was 182419456 / 449986560 B with cuts and 181911552 /
+451493888 B at the end. On a loaded machine the native
+compose p95 reached 2331.396 and 1220.395 µs respectively.
+
+Compare bac9fd4b3 and b8be72b68 using [alternating
+builds](#balanced-and-parallel-column-groups-after-2622)
+in three ABBA rounds on the same M4. Both targets must
+reproduce every projection on every pass. The [cuts](results/typography/note-cuts-cost.json)
+and [terminal](results/typography/last-notes-cargo-cost.json)
+series cover 3,840 document replays. Median per-pass
+p50 / p95 / p99 in µs. Some passes coincided with builds
+and validation. These are local observations.
+
+| Set | Host | Operation | Before | Reserved |
+| --- | --- | --- | --- | --- |
+| Cuts | Native | Compose | 272.292 / 370.625 / 514.229 | 268.677 / 292.812 / 356.604 |
+| Cuts | Native | Edit | 85.947 / 111.990 / 162.219 | 78.500 / 84.594 / 113.761 |
+| Cuts | Bare WASM | Compose | 332.292 / 450.792 / 668.281 | 326.979 / 400.927 / 546.198 |
+| Cuts | Bare WASM | Edit | 112.198 / 165.250 / 258.115 | 102.781 / 123.896 / 168.614 |
+| Terminal | Native | Compose | 185.948 / 199.937 / 231.781 | 178.333 / 198.261 / 236.750 |
+| Terminal | Native | Edit | 65.250 / 69.406 / 79.521 | 65.104 / 69.416 / 85.885 |
+| Terminal | Bare WASM | Compose | 223.729 / 254.416 / 306.937 | 216.958 / 257.135 / 329.635 |
+| Terminal | Bare WASM | Edit | 85.260 / 93.927 / 119.364 | 85.989 / 95.729 / 123.667 |
+
+Native edits with a cut used 73.5 fewer allocation requests
+and 11489 fewer requested bytes at the median. Terminal edits
+required seven more requests and 404 more bytes. Native
+terminal edit p99 increased 8.0%. The absence of that change
+at p95 does not bound an individual operation.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/note_cuts.py "$cuts" "$native" "$bare" \
+  --before "$p/note-cuts-before.json" --check "$p/note-cuts-reserved.json" --verify --require
+python3 -B migration/openers/last_notes.py "$last" "$lastNative" "$lastBare" \
+  --before "$p/last-notes-moved-reference.json" --check "$p/last-notes-reserved.json" --verify --require
+python3 -B migration/openers/column_notes.py "$calls" "$callsNative" "$callsBare" \
+  --before "$p/column-notes-resolved.json" --check "$p/column-notes-reserved.json" --verify --require
+python3 -B migration/openers/paired_mixed.py "$pairs" "$p/note-cuts-before.json" "$p/note-cuts-reserved.json"
+python3 -B migration/openers/paired_mixed.py "$endPairs" "$p/last-notes-moved-reference.json" "$p/last-notes-reserved.json"
+cargo test --locked -p postext-engine --no-default-features --test callouts columns::
+```
