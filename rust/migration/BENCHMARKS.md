@@ -19082,3 +19082,47 @@ allocations. The binaries for export / return weigh 15,305,360 /
 | 1.x Node | 413,777,920 | 266,616,832 |
 | Cargo | 14,860,288 | 6,684,672 |
 | Bare WASM | 195,919,872 | 130,449,408 |
+
+### Word sections with source settings before #2649
+
+Keep the previous output directory as `OLD`. Use the same
+binaries from `292d074e1`, a fresh `D` and the
+[previous commands](#word-section-costs-before-2649).
+Append `--source-config` only to the 1.x publication command.
+Use `section-returns-source.json` in the final check. Check the
+original and resolved inputs together after generating the files.
+
+```sh
+python3 -B migration/openers/word_sections.py "$D" "$D/direct" "$D/bare" \
+  --resolved "$OLD/wasm" "$p/sections-before.json" --check "$p/sections-source.json"
+```
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .367375 / .481459 / .642000 | .440958 / .568666 / .916000 | .323000 / .435583 / .552792 |
+| 1.x Node | .329625 / .418084 / .576166 | .404167 / .515500 / .697125 | .278167 / .343958 / .480208 |
+| Cargo | .433292 / .459083 / .521125 | .379416 / .399458 / .437042 | .223042 / .241459 / .289958 |
+| Bare WASM | .515708 / .617916 / .696958 | .448583 / .495084 / .589958 | .277042 / .318084 / .392125 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .317001 / .369042 / .441208 | .248709 / .288396 / .353875 | .356917 / .430917 / .523250 |
+| 1.x Node | .304292 / .349354 / .405834 | .235417 / .263021 / .319687 | .346333 / .388541 / .469125 |
+| Cargo | .121833 / .126667 / .137750 | .096542 / .100833 / .107666 | .136375 / .141063 / .149041 |
+| Bare WASM | .207563 / .221437 / .249542 | .161541 / .174750 / .191125 | .225458 / .239416 / .280187 |
+
+The call shape materially affects the 1.x timings. Median
+per-input p95 for Node book export is .418084 ms with source
+settings and .912500 ms when resolving the page settings again.
+Use the source run for the migration comparison. Earlier 1.x
+Word measurements from `openers/exchange.mjs` with the resolved
+settings describe that specific path. They overstate the cost of
+the source path on these 33 inputs. Compare running times only
+within the same configuration path.
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 444,235,776 | 272,334,848 |
+| 1.x Node | 417,071,104 | 266,747,904 |
+| Cargo | 14,303,232 | 6,520,832 |
+| Bare WASM | 192,806,912 | 130,695,168 |

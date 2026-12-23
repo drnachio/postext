@@ -101,6 +101,7 @@ def main():
     for key in ('output', 'check', 'before'):
         parser.add_argument('--' + key, type=Path)
     parser.add_argument('--require', action='store_true')
+    parser.add_argument('--resolved', nargs=2, type=Path, metavar=('HOST', 'BASELINE'))
     args = parser.parse_args()
     roots = dict(wasm=args.hosts/'wasm', native=args.hosts/'native', direct=args.direct, bare=args.bare)
     host, direct = read(roots['wasm']), read(roots['direct'])
@@ -111,6 +112,18 @@ def main():
                   reference=fingerprint(host), direct=fingerprint(direct), comparison=compare(host, direct),
                   fixed=fingerprint({k: row for k, row in direct.items() if k.endswith('facsimile.docx')}))
     print(result['comparison']['matches'], result['comparison']['different'])
+    if args.resolved:
+        folder, report = args.resolved
+        previous = read(folder)
+        old = json.loads(report.read_text())
+        check(fingerprint(previous) == old['reference'], 'resolved-input controls changed')
+        for key in ('inputs', 'direct', 'fixed'):
+            check(result[key] == old[key], key, 'unrelated change')
+        delta = compare(previous, host)
+        check(list(delta['files']) == ['named/book.docx'], delta)
+        check(previous['named/book.docx']['width'] == [2, 1, 2, 1], 'resolved style')
+        check(host['named/book.docx']['width'] == [2, 1, 1, 2, 1], 'original style')
+        result['fromResolved'] = delta
     if args.before:
         old = json.loads(args.before.read_text())
         for key in ('inputs', 'reference', 'fixed'):

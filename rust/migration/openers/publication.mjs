@@ -49,7 +49,10 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
     const resources=[art];
     const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},config);
     assert(doc.converged,span);
-    await exchange({load,fixture:{...fixture,markdown,resources},doc,face,bytes,dir,span,results,smoke,wordsOnly:true});
+    // The logical writer takes PostextConfig. Keep the historical
+    // resolved-input experiment separately reproducible.
+    const flowConfig=process.argv.includes('--source-config')?config:doc.config;
+    await exchange({load,fixture:{...fixture,markdown,resources},doc,face,bytes,dir,span,results,smoke,wordsOnly:true,flowConfig});
     continue;
   }
   if(process.argv.includes('--exchange')){

@@ -1,0 +1,484 @@
+{
+  "inputs": "b42d863d1db6c0479f959946f691037c60524c9e8ddf757b5c7d37b517806e03",
+  "reference": "0741a9be471e5434189b420872b1dbeab5579ba0f1e9f9751b404856d116c6b4",
+  "direct": "202777fe21be449dd0cb90c44311552b4b80fcc499fcaae260bdfdbbd287ba97",
+  "comparison": {
+    "matches": {
+      "manuscript.docx": 31,
+      "facsimile.docx": 32
+    },
+    "different": {
+      "start": 24,
+      "width": 23,
+      "gutter": 23,
+      "area": 23,
+      "numbering": 23,
+      "notes": 23,
+      "titlePage": 25,
+      "header": 33,
+      "footer": 33,
+      "words": 24,
+      "story": 1,
+      "figures": 1,
+      "breaks": 6
+    },
+    "files": {
+      "lead/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "pair/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "book/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "opening/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "plain/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "even/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "forced/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "noBreak/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "continuous/book.docx": [
+        "header",
+        "footer"
+      ],
+      "separate/book.docx": [
+        "header",
+        "footer"
+      ],
+      "following/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "inline/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "hidden/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "inside/book.docx": [
+        "header",
+        "footer"
+      ],
+      "inside/facsimile.docx": [
+        "words",
+        "story",
+        "figures"
+      ],
+      "ending/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "empty/book.docx": [
+        "header",
+        "footer"
+      ],
+      "solo/book.docx": [
+        "header",
+        "footer"
+      ],
+      "between/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words",
+        "breaks"
+      ],
+      "first/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words",
+        "breaks"
+      ],
+      "first/manuscript.docx": [
+        "breaks"
+      ],
+      "end/book.docx": [
+        "header",
+        "footer",
+        "breaks"
+      ],
+      "end/manuscript.docx": [
+        "breaks"
+      ],
+      "column/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words",
+        "breaks"
+      ],
+      "kept/book.docx": [
+        "header",
+        "footer"
+      ],
+      "close/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "footnotes/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "roman/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "named/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "notesInBody/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "furniture/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "opener/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "spread/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ],
+      "manual/book.docx": [
+        "titlePage",
+        "header",
+        "footer"
+      ],
+      "unbalanced/book.docx": [
+        "start",
+        "titlePage",
+        "header",
+        "footer"
+      ],
+      "alternating/book.docx": [
+        "header",
+        "footer"
+      ]
+    }
+  },
+  "fixed": "f529011fd5c5285eea64ea64b539330903bb57ef20ee63acfa63ea0ac61d6e1a",
+  "fromResolved": {
+    "matches": {
+      "book.docx": 32,
+      "manuscript.docx": 33,
+      "facsimile.docx": 33
+    },
+    "different": {
+      "start": 1,
+      "width": 1,
+      "gutter": 1,
+      "area": 1,
+      "numbering": 1,
+      "notes": 1,
+      "titlePage": 1,
+      "header": 1,
+      "footer": 1,
+      "words": 1
+    },
+    "files": {
+      "named/book.docx": [
+        "start",
+        "width",
+        "gutter",
+        "area",
+        "numbering",
+        "notes",
+        "titlePage",
+        "header",
+        "footer",
+        "words"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.367375,
+        "p95": 0.481459,
+        "p99": 0.642,
+        "bytes": 8387
+      },
+      "manuscript.docx": {
+        "p50": 0.440958,
+        "p95": 0.568666,
+        "p99": 0.916,
+        "bytes": 7880
+      },
+      "facsimile.docx": {
+        "p50": 0.323,
+        "p95": 0.435583,
+        "p99": 0.552792,
+        "bytes": 8138
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.329625,
+        "p95": 0.418084,
+        "p99": 0.576166,
+        "bytes": 8387
+      },
+      "manuscript.docx": {
+        "p50": 0.404167,
+        "p95": 0.5155,
+        "p99": 0.697125,
+        "bytes": 7880
+      },
+      "facsimile.docx": {
+        "p50": 0.278167,
+        "p95": 0.343958,
+        "p99": 0.480208,
+        "bytes": 8138
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.433292,
+        "p95": 0.459083,
+        "p99": 0.521125,
+        "bytes": 9373,
+        "allocations": 5056,
+        "allocatedBytes": 1555376
+      },
+      "manuscript.docx": {
+        "p50": 0.379416,
+        "p95": 0.399458,
+        "p99": 0.437042,
+        "bytes": 7874,
+        "allocations": 4867,
+        "allocatedBytes": 1483991
+      },
+      "facsimile.docx": {
+        "p50": 0.223042,
+        "p95": 0.241459,
+        "p99": 0.289958,
+        "bytes": 8224,
+        "allocations": 1021,
+        "allocatedBytes": 1198332
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.515708,
+        "p95": 0.617916,
+        "p99": 0.696958,
+        "bytes": 9373
+      },
+      "manuscript.docx": {
+        "p50": 0.448583,
+        "p95": 0.495084,
+        "p99": 0.589958,
+        "bytes": 7874
+      },
+      "facsimile.docx": {
+        "p50": 0.277042,
+        "p95": 0.318084,
+        "p99": 0.392125,
+        "bytes": 8224
+      }
+    }
+  }
+}

@@ -13691,3 +13691,21 @@ locates the marked words, including when a heading repeats in
 a field. All [390 outcomes](results/word/section-returns-before.json)
 per reader already match. They cover 198 clean documents and
 192 edits, with no change to unrelated source.
+
+### Source settings for Word sections (#2649)
+
+There are two distinct calls into the 1.x writer.
+`SemanticDocxOptions.config` takes the source `PostextConfig`.
+The earlier experiment passed the resolved page tree's
+`doc.config`. That moves the named style's `span` into
+`overrides`. Resolving a second time keeps the page break but
+loses the page-wide band in `named/book.docx`. The
+[source-input baseline](results/word/sections-source.json)
+checks the previous projection's hash before comparing.
+Exactly one of the 99 projections changes. The reference now
+puts Dusk in one column and After in two. The original Rust
+binary, its projection and the fixed control are held constant.
+Column counts now differ in 23 of the 33 styled stories.
+All [390 returns](results/word/section-returns-source.json)
+still pass on each path. The historical results remain available
+with their original call shape.
