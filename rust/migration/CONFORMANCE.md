@@ -14702,3 +14702,47 @@ digests. Keep the existing opt-in limits for large trusted
 documents. This replay exercises the reader with previously
 exported inputs. It does not regenerate the books with a
 different writer.
+
+### A proof mark alone on its line in Word (#2664)
+
+Both writers previously placed a generated letter at 44.75 pt
+when the only thing preceding it was an advance with zero
+text. The right edge of the measure was 391.75 pt, with a
+4.73 pt glyph starting at 387.02 pt. See the [earlier
+coordinates](results/word/proof-positions-before.json).
+Matching the two writers alone had missed this error.
+
+With `88924cff0`, the fixed Word export pins the isolated
+sign to the end of the line, without adding a tab or any
+new text. Rust uses the generated span and the actual pen.
+The JS integration uses the empty leading run, the physical
+end and a wholly unowned line. Neither change alters the VDT.
+When the sign wraps off an authored line, the preceding line
+keeps its own alignment and its source. Tests exercise a
+rotated box, RTL and vertical exclusions in JS, and a real
+two-line paragraph ending in `Inside🦉` in Rust.
+
+The [package comparison](results/word/proof-positions-isolated.json)
+identifies exactly eight changes in 129 outputs from each
+writer. Only the alignment and the side of the two-point inset
+change in one paragraph in `word/document.xml`. Bookmarks,
+positions of all drawing anchors, hyperlinks, revision maps
+and all other expanded bytes are unchanged. Of these eight
+changes, one affects the unowned, nonbreaking placeholder
+for a separate equation. The seven visible x signs are
+in `code`, `table`, `heading`, `formula`, `both`, `nested` and
+`emptyPlain`. The [full comparison](results/word/proof-documents-isolated.json)
+includes both targets of each implementation.
+
+In [LibreOffice 26.8.2.2](results/word/proof-office-isolated.json)
+the seven signs move from 44.85 to 386.6 pt with Linux
+Libertine G on both sides. The remaining 0.42 pt difference
+from the composed origin includes substitution and office
+rounding. The authored x in `literal` remains at 125.867 pt,
+the inner sign in `both` at 378.25 pt. Each reader matches
+[802 expected returns](results/word/proof-reviews-isolated.json)
+and all [86 independent saves](results/word/proof-saved-isolated.json).
+The 35 numbered examples retain their 105 packages and all
+456 review outcomes. Font substitution can still hide text
+in `wrapped` and `header` even after a successful review.
+See [#2665](https://github.com/drnachio/postext/issues/2665).

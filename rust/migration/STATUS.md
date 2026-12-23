@@ -133,6 +133,10 @@ A middle edit with two columns takes 6.130 ms in Rust and
   [Editable section checks](CONFORMANCE.md#editable-word-sections-after-92c69bad0-2649)
   cover 66 printed pairs in LibreOffice. A styled heading
   inside a box still loses its artwork on fixed Word pages.
+  [Closing signs](CONFORMANCE.md#a-proof-mark-alone-on-its-line-in-word-2664)
+  retain their measured edge in horizontal text. Inspect the printed
+  output when fonts are substituted. A re-saved DOCX can preserve
+  all the text while a page hides the end of a paragraph.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

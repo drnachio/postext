@@ -20750,3 +20750,49 @@ Summed elapsed times per recording were 395.41, 394.44 and
 bytes. Concurrency and machine load differ from the earlier
 recording. Do not infer a speedup or an editing latency from
 these whole-book imports.
+
+### Measure empty advances in DOCX (#2664)
+
+Use both sets of files in the [native stops
+run](#native-stops-and-the-full-review-replay-2661-2633).
+Before updating either writer run the positions check with
+`U`. For the new run use `88924cff0` on all four targets.
+Repeat the procedure with a fresh `I`, naming its native Rust
+and WASM directories `isolated` and `isolatedw`.
+
+```sh
+o=migration/openers
+p=migration/results/word/proof
+python3 -B "$o/proof_positions.py" "$U" "$U/aligned" --check "$p-positions-before.json"
+python3 -B "$o/proof_publication.py" "$I" "$I/isolated" "$I/isolatedw" --check "$p-documents-isolated.json"
+python3 -B "$o/proof_positions.py" "$I" "$I/isolated" --older "$U" "$U/aligned" --check "$p-positions-isolated.json"
+python3 -B "$o/proof_returns.py" "$I" "$I/isolated" "$I/returns"
+# Replay the four readers on I/returns with prefix run.
+python3 -B "$o/proof_checks.py" "$I/returns" "$I/returns/run" --require --check "$p-reviews-isolated.json"
+```
+
+Repeat the [office procedure](#word-proof-signs-and-emphasis-before-2661-and-2663)
+using `wasm` and `test-iso` as file prefixes. The debug and
+release native files match. Check `proof-office-isolated`
+and `proof-saved-isolated` on the original recordings.
+For newly written ZIPs check the actual printed letters,
+map and restored source independently of timestamps.
+
+The first run included concurrent workloads. The table gives
+the median of file p50 / p95 / p99 in ms, with 43 positioned
+exports and 298 review inputs. RSS is in bytes for the
+whole process including the other two designs.
+
+| Host | Export | Review | Export RSS | Review RSS |
+| --- | --- | --- | ---: | ---: |
+| 1.x WASM | .356708 / .916292 / 1.112458 | .335083 / .392500 / .476833 | 417726464 | 281083904 |
+| 1.x Node | .312208 / .802125 / 1.009500 | .325500 / .381146 / .470083 | 420085760 | 277921792 |
+| Rust | .230833 / .263334 / .332583 | .131208 / .141604 / .155833 | 18759680 | 6586368 |
+| Rust WASM | .282291 / .331125 / .407584 | .219166 / .236938 / .271250 | 183271424 | 138379264 |
+
+The native writer requests a median 1,223,540 bytes in
+1,063 allocations. The native reader requests 332,139.5
+bytes in 660 allocations. The two publication examples
+occupy 15,409,024 and 17,268,774 bytes. Review probes
+occupy 2,222,192 and 2,212,092 bytes. These include the
+test entry points and their inputs.

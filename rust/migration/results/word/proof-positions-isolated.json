@@ -1,0 +1,113 @@
+{
+  "inputs": "5e8954bcbb3ec94793290c5f610b4b3c2c3de0c4eab7e5f77f5627b9511a4e4e",
+  "wasm": {
+    "files": "5d9d35d18b34da6ee6ba4fd43b1055517084943141e30dd17190d927e14b4cf0",
+    "signs": {
+      "both": [
+        "x",
+        "right",
+        391.75
+      ],
+      "code": [
+        "x",
+        "right",
+        391.75
+      ],
+      "emptyPlain": [
+        "x",
+        "right",
+        391.75
+      ],
+      "formula": [
+        "x",
+        "right",
+        391.75
+      ],
+      "formulaTag": [
+        " ",
+        "right",
+        391.75
+      ],
+      "heading": [
+        "x",
+        "right",
+        391.75
+      ],
+      "nested": [
+        "x",
+        "right",
+        391.75
+      ],
+      "table": [
+        "x",
+        "right",
+        391.75
+      ]
+    },
+    "changed": [
+      "both",
+      "code",
+      "emptyPlain",
+      "formula",
+      "formulaTag",
+      "heading",
+      "nested",
+      "table"
+    ]
+  },
+  "direct": {
+    "files": "da4d7bc72117cbf0e68cb0dffb93f470be37910e1f3f7db6b54aaf8704ec9306",
+    "signs": {
+      "both": [
+        "x",
+        "right",
+        391.75
+      ],
+      "code": [
+        "x",
+        "right",
+        391.75
+      ],
+      "emptyPlain": [
+        "x",
+        "right",
+        391.75
+      ],
+      "formula": [
+        "x",
+        "right",
+        391.75
+      ],
+      "formulaTag": [
+        " ",
+        "right",
+        391.75
+      ],
+      "heading": [
+        "x",
+        "right",
+        391.75
+      ],
+      "nested": [
+        "x",
+        "right",
+        391.75
+      ],
+      "table": [
+        "x",
+        "right",
+        391.75
+      ]
+    },
+    "changed": [
+      "both",
+      "code",
+      "emptyPlain",
+      "formula",
+      "formulaTag",
+      "heading",
+      "nested",
+      "table"
+    ]
+  }
+}
