@@ -1,0 +1,138 @@
+{
+  "legacy": false,
+  "inputs": "12fbde6ff970dd121c8854bdacf276095da50559ef1bb8443240203878606bf4",
+  "expected": {
+    "clean": 96,
+    "applied": 296,
+    "changed-since-export": 60,
+    "figure-copies": 20
+  },
+  "wasm": {
+    "counts": {
+      "inputs": 472,
+      "matched": 472
+    },
+    "differences": {},
+    "hash": "a255bde3872637499f48258fb83fbf1e134000f18529a4408ce44ff758fa1096"
+  },
+  "direct": {
+    "counts": {
+      "inputs": 472,
+      "matched": 472
+    },
+    "differences": {},
+    "hash": "0f1caa62a8390dcbaf1f5b6acdca48535aa037087dfe670ea4429a55a8b74664"
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 150,
+        "ms": [
+          0.382812,
+          0.430771,
+          0.506541
+        ]
+      },
+      "manuscript": {
+        "inputs": 150,
+        "ms": [
+          0.361375,
+          0.393271,
+          0.470562
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.482334,
+          0.529729,
+          0.624229
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 150,
+        "ms": [
+          0.362,
+          0.409104,
+          0.491459
+        ]
+      },
+      "manuscript": {
+        "inputs": 150,
+        "ms": [
+          0.339333,
+          0.36625,
+          0.441374
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.460437,
+          0.502146,
+          0.582146
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 150,
+        "ms": [
+          0.157459,
+          0.164875,
+          0.173187
+        ],
+        "allocations": 975.5,
+        "requestedBytes": 387428.5
+      },
+      "manuscript": {
+        "inputs": 150,
+        "ms": [
+          0.149125,
+          0.156374,
+          0.165125
+        ],
+        "allocations": 979.0,
+        "requestedBytes": 359458.5
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.187125,
+          0.194562,
+          0.201625
+        ],
+        "allocations": 953.5,
+        "requestedBytes": 525920.0
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 150,
+        "ms": [
+          0.265729,
+          0.28275,
+          0.303959
+        ]
+      },
+      "manuscript": {
+        "inputs": 150,
+        "ms": [
+          0.247041,
+          0.260271,
+          0.275333
+        ]
+      },
+      "facsimile": {
+        "inputs": 172,
+        "ms": [
+          0.315437,
+          0.332125,
+          0.350896
+        ]
+      }
+    }
+  }
+}

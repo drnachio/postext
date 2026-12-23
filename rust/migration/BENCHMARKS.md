@@ -18901,3 +18901,125 @@ small chapters and the distribution includes rejected edits.
 | 1.x Node | .314625 / .351750 / .431042 | .278541 / .295708 / .355958 | .354000 / .381959 / .465791 |
 | Cargo | .124541 / .128167 / .132041 | .116208 / .118625 / .123125 | .142500 / .145584 / .150625 |
 | Bare WASM | .216917 / .225209 / .231375 | .193750 / .202458 / .206000 | .237417 / .244708 / .249167 |
+
+### Editable Word callouts after #2644
+
+Use `6a7d3b758` and repeat the [22-document measurement](#word-callouts-before-2644-2646-and-2647)
+in a fresh `D`, writing returns to `$D/returns`. Run these checks
+instead of the two `--check` commands on the original documents.
+
+```sh
+p=migration/results/word
+python3 -B migration/openers/word_boxes.py "$D" "$D/direct" "$D/bare" \
+  --before "$p/boxes-before.json" --require --check "$p/boxes-flow.json"
+python3 -B migration/openers/box_checks.py "$r" "$r/test" \
+  --require --check "$p/box-returns-flow.json"
+```
+
+M4 with 32 GiB. Median of per-input p50 / p95 / p99 in ms, five
+warm-ups and 101 timed samples. Each host repeats the results
+untimed. The native book now needs 5,293.5 allocation requests
+and 1,588,695.5 requested bytes at the median, up by 404 requests
+and 64,865 bytes. The review set grows from 459 to 597. The new
+native book return takes 730.5 requests and 337,977 bytes.
+The release writer / reader binaries are 15,288,560 / 2,067,104
+bytes natively and 17,141,185 / 2,057,628 bytes on bare WASM.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .788834 / 1.024626 / 1.194188 | .884333 / 1.179833 / 1.351646 | .340708 / .420125 / .575479 |
+| 1.x Node | .747833 / 1.000480 / 1.187583 | .818500 / 1.073167 / 1.322666 | .303250 / .378437 / .502313 |
+| Cargo | .467167 / .630896 / .711938 | .423625 / .543521 / .630313 | .233166 / .314855 / .373812 |
+| Bare WASM | .546541 / .731750 / .844396 | .491229 / .629667 / .739771 | .273917 / .399958 / .456895 |
+
+| Return | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .335604 / .395938 / .489875 | .297145 / .343500 / .423041 | .371209 / .444416 / .531375 |
+| 1.x Node | .319188 / .366750 / .443437 | .280500 / .310229 / .367646 | .353083 / .404125 / .489708 |
+| Cargo | .129229 / .138771 / .146750 | .117875 / .124417 / .132563 | .144500 / .154334 / .169792 |
+| Bare WASM | .219292 / .236375 / .259499 | .196688 / .209333 / .226604 | .234833 / .250334 / .280250 |
+
+| Process peak RSS in bytes | Export | Return |
+| --- | ---: | ---: |
+| 1.x WASM | 394,477,568 | 315,654,144 |
+| 1.x Node | 386,056,192 | 309,641,216 |
+| Cargo | 16,908,288 | 9,158,656 |
+| Bare WASM | 189,382,656 | 138,952,704 |
+
+#### Interleaved native writer check
+
+The original single-run book p95 of .430416 becomes .630896 ms.
+Even the separate facsimile rises from .239250 to .314855 ms.
+Repeat with `A` pointing to the release example from `1cb90adfb`
+and `B` to the one from `6a7d3b758`, both absolute paths. Use a
+fresh directory `P`, then compare the medians printed by the tool.
+The tool checks every archive and projection against that producer's
+own prior record before reading the timers.
+
+```sh
+i=0
+for k in A B B A A B B A A B B A
+do
+  exe="$A"
+  if [ "$k" = B ]
+  then
+    exe="$B"
+  fi
+  env PATH="" "$exe" "$P/$k$i" --callouts
+  i=$((i+1))
+done
+python3 -B migration/openers/box_cost.py "$P"
+```
+
+These are [medians of six independent runs per binary](results/word/boxes-paired.json).
+Each run takes the median of the 22 input percentiles. The paired
+book increase is .045261 ms at p95 (9.6%). The extra work preserves
+the editable box and its design at the cost of 461.5 bytes in the
+median package. The unchanged page path moves by less than .003 ms
+at p95. Use the paired observations when attributing costs to the
+new writer.
+
+| Cargo | Earlier p50 / p95 / p99 ms | With controls p50 / p95 / p99 ms |
+| --- | --- | --- |
+| Book | .412656 / .472708 / .538563 | .451728 / .517969 / .580531 |
+| Manuscript | .384386 / .428021 / .482386 | .416053 / .469136 / .523448 |
+| Facsimile | .225927 / .251854 / .302959 | .225646 / .249083 / .304386 |
+
+#### Figure controls after #2644
+
+Run the [figure replay](#word-figure-fields-after-2643) on
+`6a7d3b758` using a new directory and prefix. Use the export,
+fresh and legacy steps only. The syntax trials have their own
+record under #2645. For the fresh and
+old returns, compare with `figure-returns-boxes.json` and
+`figure-returns-legacy-boxes.json` respectively. Pass `--require`
+and `--check "$p-fields-boxes.json"` to `figure_fields.py`.
+Medians of per-input p50 / p95 / p99 in ms on the same M4.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .816979 / 1.073688 / 1.243792 | .906813 / 1.154396 / 1.333354 | .434042 / .554042 / .719166 |
+| 1.x Node | .786354 / 1.044333 / 1.172833 | .857458 / 1.092250 / 1.206396 | .385021 / .503937 / .671041 |
+| Cargo | .463583 / .525146 / .619667 | .434688 / .477688 / .536750 | .266729 / .290604 / .361437 |
+| Bare WASM | .553792 / .695875 / .815667 | .513104 / .578020 / .648959 | .330895 / .361313 / .418605 |
+
+| New returns | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .382812 / .430771 / .506541 | .361375 / .393271 / .470562 | .482334 / .529729 / .624229 |
+| 1.x Node | .362000 / .409104 / .491459 | .339333 / .366250 / .441374 | .460437 / .502146 / .582146 |
+| Cargo | .157459 / .164875 / .173187 | .149125 / .156374 / .165125 | .187125 / .194562 / .201625 |
+| Bare WASM | .265729 / .282750 / .303959 | .247041 / .260271 / .275333 | .315437 / .332125 / .350896 |
+
+| Legacy returns | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .382416 / .424125 / .503667 | .352083 / .388375 / .459125 | .472188 / .524541 / .612917 |
+| 1.x Node | .363750 / .405750 / .499750 | .333834 / .378416 / .451167 | .452584 / .511896 / .600999 |
+| Cargo | .154917 / .164625 / .176750 | .144833 / .153917 / .165250 | .184000 / .193000 / .204667 |
+| Bare WASM | .262416 / .277500 / .302417 | .243541 / .255709 / .276084 | .313541 / .327854 / .348917 |
+
+| Process peak RSS in bytes | Export | New returns | Legacy returns |
+| --- | ---: | ---: | ---: |
+| 1.x WASM | 355,205,120 | 275,660,800 | 273,596,416 |
+| 1.x Node | 315,457,536 | 269,205,504 | 267,517,952 |
+| Cargo | 13,549,568 | 6,504,448 | 6,438,912 |
+| Bare WASM | 184,041,472 | 137,117,696 | 136,495,104 |

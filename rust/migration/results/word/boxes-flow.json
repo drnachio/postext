@@ -1,0 +1,207 @@
+{
+  "cases": "a1152c1451b3b4b1ed8b44c85bda938df6d7e08cb077fdcc7dadabd76e6f5242",
+  "wasm": {
+    "files": "a7a1c8cef6b0d71c9a7b436bfd3ae2e78523351f7ea4f515986c5e028d94a0fb",
+    "projection": "c5688ced50d851db8b17ede150f943766191f39edb1a101e6d8d1f420369c493",
+    "matched": {
+      "flow": 44,
+      "words": 66,
+      "fields": 66,
+      "controls": 44,
+      "geometry": 44,
+      "lists": 44,
+      "resources": 44,
+      "fixed": 22
+    },
+    "failures": {}
+  },
+  "direct": {
+    "files": "11a73b6876d0698db654aa538d966b68e4ecf9bf6870d6dcd9ad2b026fc323fc",
+    "projection": "bcd0bfacb78073f6f9c6da77d24a35007aade88bf302351953ca4bc1aabe9ceb",
+    "matched": {
+      "flow": 44,
+      "words": 65,
+      "fields": 54,
+      "controls": 44,
+      "geometry": 44,
+      "lists": 44,
+      "resources": 44,
+      "fixed": 10
+    },
+    "failures": {
+      "title/facsimile.docx": [
+        "fields"
+      ],
+      "quotes/facsimile.docx": [
+        "fields"
+      ],
+      "duplicate/facsimile.docx": [
+        "fields"
+      ],
+      "headings/facsimile.docx": [
+        "fields"
+      ],
+      "link/facsimile.docx": [
+        "fields"
+      ],
+      "nested/facsimile.docx": [
+        "fields"
+      ],
+      "pair/facsimile.docx": [
+        "fields"
+      ],
+      "label/facsimile.docx": [
+        "words",
+        "fields"
+      ],
+      "name/facsimile.docx": [
+        "fields"
+      ],
+      "span/facsimile.docx": [
+        "fields"
+      ],
+      "rtl/facsimile.docx": [
+        "fields"
+      ],
+      "unknown/facsimile.docx": [
+        "fields"
+      ]
+    }
+  },
+  "differences": {
+    "title/facsimile.docx": [
+      "fields"
+    ],
+    "quotes/facsimile.docx": [
+      "fields"
+    ],
+    "duplicate/facsimile.docx": [
+      "fields"
+    ],
+    "headings/book.docx": [
+      "sections"
+    ],
+    "headings/facsimile.docx": [
+      "fields"
+    ],
+    "link/facsimile.docx": [
+      "fields"
+    ],
+    "nested/facsimile.docx": [
+      "fields"
+    ],
+    "pair/facsimile.docx": [
+      "fields"
+    ],
+    "group/book.docx": [
+      "anchors"
+    ],
+    "group/manuscript.docx": [
+      "anchors"
+    ],
+    "label/facsimile.docx": [
+      "words",
+      "fields"
+    ],
+    "name/facsimile.docx": [
+      "fields"
+    ],
+    "span/facsimile.docx": [
+      "fields"
+    ],
+    "rtl/facsimile.docx": [
+      "fields"
+    ],
+    "unknown/facsimile.docx": [
+      "fields"
+    ]
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.788834,
+        "p95": 1.024626,
+        "p99": 1.194188,
+        "bytes": 8038.5
+      },
+      "manuscript.docx": {
+        "p50": 0.884333,
+        "p95": 1.179833,
+        "p99": 1.351646,
+        "bytes": 8411.5
+      },
+      "facsimile.docx": {
+        "p50": 0.340708,
+        "p95": 0.420125,
+        "p99": 0.575479,
+        "bytes": 8247.0
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.747833,
+        "p95": 1.00048,
+        "p99": 1.187583,
+        "bytes": 8038.5
+      },
+      "manuscript.docx": {
+        "p50": 0.8185,
+        "p95": 1.073167,
+        "p99": 1.322666,
+        "bytes": 8411.5
+      },
+      "facsimile.docx": {
+        "p50": 0.30325,
+        "p95": 0.378437,
+        "p99": 0.502313,
+        "bytes": 8247.0
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.467167,
+        "p95": 0.630896,
+        "p99": 0.711938,
+        "bytes": 9167.0,
+        "allocations": 5293.5,
+        "allocatedBytes": 1588695.5
+      },
+      "manuscript.docx": {
+        "p50": 0.423625,
+        "p95": 0.543521,
+        "p99": 0.630313,
+        "bytes": 8453.0,
+        "allocations": 5183.0,
+        "allocatedBytes": 1535173.5
+      },
+      "facsimile.docx": {
+        "p50": 0.233166,
+        "p95": 0.314855,
+        "p99": 0.373812,
+        "bytes": 8093.0,
+        "allocations": 1013.5,
+        "allocatedBytes": 1186928.5
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.546541,
+        "p95": 0.73175,
+        "p99": 0.844396,
+        "bytes": 9167.0
+      },
+      "manuscript.docx": {
+        "p50": 0.491229,
+        "p95": 0.629667,
+        "p99": 0.739771,
+        "bytes": 8453.0
+      },
+      "facsimile.docx": {
+        "p50": 0.273917,
+        "p95": 0.399958,
+        "p99": 0.456895,
+        "bytes": 8093.0
+      }
+    }
+  }
+}

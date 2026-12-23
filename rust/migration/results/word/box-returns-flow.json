@@ -1,0 +1,154 @@
+{
+  "inputs": "0c6001bbbbff9cd2111f99f265c27b990568071f45d22d4c8c4d9c37d1f905be",
+  "requests": "5804cc40bd497dec7e9eebe09ed8ad71a500e54d6e8eb855323ee4bee9cb3dc1",
+  "expected": {
+    "clean": 132,
+    "applied": 308,
+    "callout-syntax": 69,
+    "changed-since-export": 76,
+    "generated": 12
+  },
+  "wasm": {
+    "counts": {
+      "clean": 132,
+      "applied": 308,
+      "callout-syntax": 69,
+      "changed-since-export": 76,
+      "generated": 12
+    },
+    "failures": {},
+    "hash": "f5a8ac4cdc0896c288be3666a2a2cd3fdac5e0cb55bdb8255a64272f007d16ae",
+    "reasons": {
+      "callout-syntax": 69,
+      "changed-since-export": 76,
+      "generated": 12
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 132,
+      "applied": 308,
+      "callout-syntax": 69,
+      "changed-since-export": 76,
+      "generated": 12
+    },
+    "failures": {},
+    "hash": "e19c720d2e5cc1035580078f4d7741ac857666fd35dd1dec6a37f51c74001981",
+    "reasons": {
+      "callout-syntax": 69,
+      "changed-since-export": 76
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 226,
+        "ms": [
+          0.335604,
+          0.395938,
+          0.489875
+        ]
+      },
+      "manuscript": {
+        "inputs": 226,
+        "ms": [
+          0.297145,
+          0.3435,
+          0.423041
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.371209,
+          0.444416,
+          0.531375
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 226,
+        "ms": [
+          0.319188,
+          0.36675,
+          0.443437
+        ]
+      },
+      "manuscript": {
+        "inputs": 226,
+        "ms": [
+          0.2805,
+          0.310229,
+          0.367646
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.353083,
+          0.404125,
+          0.489708
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 226,
+        "ms": [
+          0.129229,
+          0.138771,
+          0.14675
+        ],
+        "allocations": 730.5,
+        "requestedBytes": 337977.0
+      },
+      "manuscript": {
+        "inputs": 226,
+        "ms": [
+          0.117875,
+          0.124417,
+          0.132563
+        ],
+        "allocations": 721.0,
+        "requestedBytes": 283148.5
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.1445,
+          0.154334,
+          0.169792
+        ],
+        "allocations": 716,
+        "requestedBytes": 386876
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 226,
+        "ms": [
+          0.219292,
+          0.236375,
+          0.259499
+        ]
+      },
+      "manuscript": {
+        "inputs": 226,
+        "ms": [
+          0.196688,
+          0.209333,
+          0.226604
+        ]
+      },
+      "facsimile": {
+        "inputs": 145,
+        "ms": [
+          0.234833,
+          0.250334,
+          0.28025
+        ]
+      }
+    }
+  }
+}

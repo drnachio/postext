@@ -112,6 +112,13 @@ A middle edit with two columns takes 6.130 ms in Rust and
   An early Rust preview also lost text under some hidden bookmarks.
   [The replay after the fix](CONFORMANCE.md#reader-replay-after-the-hidden-title-fix-2633)
   covers 9,492 submissions. It does not repair previously saved edits.
+- Keep both the manuscript and the resource catalog from before a Word
+  review. Older facsimiles could route a local caption change to a
+  [different source](CONFORMANCE.md#review-a-figure-in-its-original-chapter-2643).
+  Verify [punctuation in listings](CONFORMANCE.md#return-a-literal-word-listing-2648)
+  and the [first line after a callout title](CONFORMANCE.md#return-a-callout-property-to-its-owner-2646)
+  in prior imports. Native [editable callouts](CONFORMANCE.md#editable-word-callouts-2644)
+  have separate evidence from the positioned page writer.
 - Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
   including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
   [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)

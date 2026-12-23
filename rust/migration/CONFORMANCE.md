@@ -13567,3 +13567,99 @@ The existing 478 legacy and 472 current figure returns, 156
 figure syntax checks and 288 literal listing cases still match
 their recorded results on each reader. These checks cover readers
 independently of the flowing and fixed writers in #2644 and #2647.
+
+### Editable Word callouts (#2644)
+
+[6a7d3b758](https://github.com/drnachio/postext/commit/6a7d3b758)
+writes the controls directly from the manuscript. A second path
+uses a composed snapshot. Each box holds a single cell, limited
+to the width of its parent. The style and list settings come from
+the same Rust resolvers used in layout. Matched fences consume
+neither review text nor a separate paragraph. A synthetic closure
+at end of file does not convert an unmatched fence. A styled
+label and an explicit title have independent verification. A name
+inherited from the style has a generated target. Numbering restarts
+are scoped to the list, even on either side of a nested box.
+
+* [All 44 editable documents](results/word/boxes-flow.json) pass
+  in each implementation. Rust previously passed two. The checks
+  compare the actual controls, aliases, paragraph style identifiers,
+  text, title and label maps, cell insets, borders, shading, widths,
+  nested lists and media. Both Rust designs also carry an internal
+  figure destination for the group. One book has different section
+  boundaries around the designed headings (#2649). The facsimile
+  still passes ten of 22. Twelve outputs need a title address and
+  one of them also needs a tab label (#2647).
+* [597 returns](results/word/box-returns-flow.json) now include
+  138 additional cases from the new native properties. All four
+  readers meet 132 clean, 308 edited, 69 syntax, 76 concurrent
+  and 12 generated expectations. A generated change is still
+  skipped in Rust and reported in JS. The old 459 cases have a
+  separate [record](results/word/box-returns-protected.json).
+* The external check reads all 88 editable files, validates the
+  package relationships, checks 540 XML parts for property order
+  and passes isolated copies through LibreOffice 26.8.2.2. All
+  44 pairs match the expected text after stripping whitespace and
+  accounting for manuscript folios and list markers. This checks
+  visible content independently of bitmap and typography parity.
+  A long row divides differently. On the first page there are
+  786 normalized UTF-16 units in the original book and 757 in
+  the native book. Both retain all 1,290 units. LibreOffice adds
+  an empty third page to the original. Neither result predicts
+  Microsoft Word pagination.
+* After another save from LibreOffice, every compressed source map
+  survives. Each reader meets 452 expectations, comprising 88 clean,
+  232 applicable, 56 syntax, 64 concurrent and 12 generated cases.
+  The unit tests additionally check a malformed fence, a colliding
+  style name, inline colour inside and outside a list, reviewing a
+  caption and its surrounding paragraphs together, title erasure,
+  a paired nested box and literal fences.
+
+See [costs and replay](BENCHMARKS.md#editable-word-callouts-after-2644)
+and [ADR 278](DECISIONS.md#278--preserve-the-structure-of-a-word-callout-2644-2646-2647).
+
+The [separate figure check](results/word/figure-fields-boxes.json)
+now passes 48/48 for every writer, up from 46/48 for Rust. The
+group with a paragraph-positioned picture no longer exposes
+either fence. All readers match [472 new returns](results/word/figure-returns-boxes.json)
+and [478 original returns](results/word/figure-returns-legacy-boxes.json),
+including the 128 ambiguous old facsimiles. This validates the
+outside picture together with the text of the citing group.
+
+#### Save and print the two editable designs in LibreOffice
+
+The optional independent check needs LibreOffice, PyMuPDF and
+the existing TypeScript property-order helper. Use the same `D`
+as for the exports, a fresh absolute `L` and the full path to
+the LibreOffice executable in `SOFFICE`. Only the test invokes
+these external tools. Run from `rust`.
+
+```sh
+p=migration/results/word
+o=migration/openers
+python3 -B "$o/office_boxes.py" "$L" --prepare "$D/wasm" "$D/direct"
+bun "$o/office-order.mjs" < "$L/parts"
+profile=$(python3 -c 'from pathlib import Path;import sys;print(Path(sys.argv[1]).resolve().as_uri())' "$L/profile")
+for fmt in pdf docx
+do
+  "$SOFFICE" -env:UserInstallation="$profile" --headless --norestore \
+    --convert-to "$fmt" --outdir "$L/$fmt" "$L"/in/*.docx
+done
+python3 -B "$o/office_boxes.py" "$L" --version "$("$SOFFICE" --version)" --check "$p/boxes-office.json"
+r="$L/returns"
+python3 -B "$o/box_returns.py" "$D" "$D/direct" "$r" --saved "$L/docx"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node "$o/review.mjs" "$r" "$h" "$w/title_review.wasm" --smoke > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" --smoke > "$r/test-direct.jsonl"
+python3 -B "$o/box_checks.py" "$r" "$r/test" --require
+```
+
+The [page record](results/word/boxes-office.json) captures
+the Office build, extractor version, input hashes and normalized
+text per PDF page. Match the environment and installed fonts for
+an exact check. Omit `--check` to verify the text in another
+environment and see the observed page divisions. The saved files
+can contain fresh timestamps and identifiers. Verify the original
+review payload and every revision against the live sources.
