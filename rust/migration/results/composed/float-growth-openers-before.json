@@ -1,0 +1,5151 @@
+{
+  "reference": {
+    "inputs": "825f5b14870aec72ad1670b422b9fd5bec0e532d69e0724350750882e5f43c43",
+    "hosts": "08295efa5fb9197a5e0a8ca85a7520b0b677b646c53c54118bb0a38e4084bcb1"
+  },
+  "native": "749d5bd16801b720dd8209254011a3d9462e910bb17da1fc5eff7553caa7ec9b",
+  "counts": {
+    "states": 360,
+    "hostUnsettled": 0,
+    "nativeUnsettled": 10,
+    "matched": 84,
+    "figures": 360,
+    "sheets": 458,
+    "columns": 1506,
+    "strips": 0,
+    "textBlocks": 2080,
+    "legends": 360,
+    "matched_converged": 350,
+    "matched_body": 276,
+    "matched_pages": 248,
+    "matched_strips": 360,
+    "matched_figures": 102,
+    "matched_figure_page": 332,
+    "matched_figure_column": 166,
+    "matched_figure_frame": 270,
+    "matched_figure_picture": 270,
+    "matched_figure_source": 360,
+    "matched_figure_lines": 258,
+    "unequalFields": 1308
+  },
+  "differences": {
+    "keepers/1/open/figure/bottom/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/bottom/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/auto/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/here/page/80/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "248",
+          "236.0"
+        ],
+        [
+          "body.3.2",
+          "296",
+          "284.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "192",
+          "180.0"
+        ],
+        [
+          "pages.0.0.used",
+          "192",
+          "180.0"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/here/page/80/edit": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "248",
+          "236.0"
+        ],
+        [
+          "body.3.2",
+          "344",
+          "332.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "192",
+          "180.0"
+        ],
+        [
+          "pages.0.0.used",
+          "192",
+          "180.0"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/here/page/240/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "392",
+          "380.0"
+        ],
+        [
+          "body.3.2",
+          "440",
+          "428.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "336",
+          "324.0"
+        ],
+        [
+          "pages.0.0.used",
+          "336",
+          "324.0"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/here/page/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "pages.0.0.used",
+          "336",
+          "324.0"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/open/figure/inline/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/bottom/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/auto/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/here/page/80/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "248",
+          "236.0"
+        ],
+        [
+          "body.3.2",
+          "296",
+          "284.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "192",
+          "180.0"
+        ],
+        [
+          "pages.0.0.used",
+          "192",
+          "180.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/here/page/80/edit": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "248",
+          "236.0"
+        ],
+        [
+          "body.3.2",
+          "344",
+          "332.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "192",
+          "180.0"
+        ],
+        [
+          "pages.0.0.used",
+          "192",
+          "180.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/here/page/240/original": {
+      "mismatches": 6,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "body.2.2",
+          "392",
+          "380.0"
+        ],
+        [
+          "body.3.2",
+          "440",
+          "428.0"
+        ],
+        [
+          "pages.0.0.frame.height",
+          "336",
+          "324.0"
+        ],
+        [
+          "pages.0.0.used",
+          "336",
+          "324.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/here/page/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "pages.0.0.used",
+          "336",
+          "324.0"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/1/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 1,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "keepers/1/balanced/figure/inline/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 136.50000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "240.50000000000003"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "327.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "337.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/top/1/80/original": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "body.5.2",
+          "224",
+          "116.0"
+        ],
+        [
+          "pages.0.2.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/top/1/80/edit": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "body.5.2",
+          "248",
+          "140.0"
+        ],
+        [
+          "pages.0.2.used",
+          "84",
+          "48.0"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/top/1/240/original": {
+      "mismatches": 3,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "body.5.2",
+          "320",
+          "80.0"
+        ],
+        [
+          "pages.0.2.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/top/1/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "body.5.2",
+          "344",
+          "104.0"
+        ],
+        [
+          "pages.0.2.used",
+          "84",
+          "48.0"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/1/80/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/1/80/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/2/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/page/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/bottom/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/1/80/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/1/80/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/2/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/page/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/auto/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "260.84803149606296",
+          "260.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "260.84803149606296",
+          "260.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/1/240/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "396.34409448818894",
+          "396.344094488189"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/1/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "396.34409448818894",
+          "396.344094488189"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "260.84803149606296",
+          "260.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "260.84803149606296",
+          "260.848031496063"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "396.34409448818894",
+          "396.344094488189"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/2/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "396.34409448818894",
+          "396.344094488189"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/page/80/original": {
+      "mismatches": 13,
+      "maxDelta": 72.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "201.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/page/80/edit": {
+      "mismatches": 13,
+      "maxDelta": 72.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.5",
+          "263.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "201.1",
+          "273.1"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/page/240/original": {
+      "mismatches": 14,
+      "maxDelta": 384.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "351.5",
+          "423.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "361.1",
+          "433.1"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/here/page/240/edit": {
+      "mismatches": 6,
+      "maxDelta": 72.0,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "176.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "351.5",
+          "423.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "361.1",
+          "433.1"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/1/80/original": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/1/80/edit": {
+      "mismatches": 2,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/2/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/2/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/page/240/original": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/open/figure/inline/page/240/edit": {
+      "mismatches": 4,
+      "maxDelta": 40.5,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "464.0"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "433.1",
+          "473.6"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/1/80/original": {
+      "mismatches": 20,
+      "maxDelta": 368.75196850393706,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "388.75196850393706"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "388.75196850393706"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "95.24803149606299",
+          "464.00000000000006"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/1/80/edit": {
+      "mismatches": 20,
+      "maxDelta": 368.75196850393706,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "388.75196850393706"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "388.75196850393706"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "95.24803149606299",
+          "464.00000000000006"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/1/240/original": {
+      "mismatches": 20,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "253.25590551181105"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "253.25590551181105"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "230.74409448818898",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/1/240/edit": {
+      "mismatches": 20,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "253.25590551181105"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "253.25590551181105"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "230.74409448818898",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/2/80/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "272.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "272.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "263.5",
+          "359.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/2/80/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "296.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "296.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "263.5",
+          "383.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/2/240/original": {
+      "mismatches": 13,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/2/240/edit": {
+      "mismatches": 12,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "267.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/page/80/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "272.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "272.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "263.5",
+          "359.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/page/80/edit": {
+      "mismatches": 7,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "296.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "296.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "263.5",
+          "383.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/page/240/original": {
+      "mismatches": 13,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/top/page/240/edit": {
+      "mismatches": 12,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "176",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "423.5",
+          "267.5"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/1/80/original": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "96.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/1/80/edit": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "120.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/1/240/original": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "168.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "89.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/1/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "192.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "65.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/2/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/bottom/page/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/1/80/original": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "96.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/1/80/edit": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "120.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/1/240/original": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "168.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "89.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/1/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "192.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "65.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/2/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/auto/page/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/here/page/80/original": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.4.1",
+          "3",
+          "5"
+        ],
+        [
+          "body.5.1",
+          "3",
+          "5"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/here/page/80/edit": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.4.1",
+          "3",
+          "5"
+        ],
+        [
+          "body.5.1",
+          "3",
+          "5"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/here/page/240/original": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.4.1",
+          "3",
+          "5"
+        ],
+        [
+          "body.5.1",
+          "3",
+          "5"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/here/page/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 2,
+      "first": [
+        [
+          "body.4.1",
+          "3",
+          "5"
+        ],
+        [
+          "body.5.1",
+          "3",
+          "5"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 169.37007874015748, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 169.37007874015748, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/1/80/original": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "96.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/1/80/edit": {
+      "mismatches": 4,
+      "maxDelta": 36.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "473.6",
+          "473.6000000000001"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "120.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "72.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/1/240/original": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "60",
+          "168.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "89.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/1/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "3"
+        ],
+        [
+          "pages.0.2.frame.height",
+          "84",
+          "192.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "36",
+          "65.25590551181105"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/2/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 2,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ]
+      ]
+    },
+    "keepers/2/balanced/figure/inline/page/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "2"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0.2.used",
+          "0",
+          "48.0"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "84",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/1/80/original": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "296",
+          "188.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/1/80/edit": {
+      "mismatches": 3,
+      "maxDelta": 108.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "296",
+          "188.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/1/240/original": {
+      "mismatches": 3,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "320",
+          "80.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/1/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "320",
+          "80.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/2/80/original": {
+      "mismatches": 3,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "296",
+          "176.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/2/80/edit": {
+      "mismatches": 3,
+      "maxDelta": 120.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "296",
+          "176.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/2/240/original": {
+      "mismatches": 3,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "356",
+          "80.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/top/2/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "356",
+          "80.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/2/240/original": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/2/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/page/240/original": {
+      "mismatches": 9,
+      "maxDelta": 275.5,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 'used': 216}, {'frame",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 184.5}, 'used': 180.0},"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "184.5",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/bottom/page/240/edit": {
+      "mismatches": 9,
+      "maxDelta": 275.5,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 'used': 216}, {'frame",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 184.5}, 'used': 180.0},"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "184.5",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/2/240/original": {
+      "mismatches": 7,
+      "maxDelta": 196.5,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/2/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 196.5,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/page/240/original": {
+      "mismatches": 14,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/auto/page/240/edit": {
+      "mismatches": 14,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "331.4307086614173",
+          "331.4307086614174"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "331.4307086614173",
+          "331.4307086614174"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "331.4307086614173",
+          "331.4307086614174"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "331.4307086614173",
+          "331.4307086614174"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/page/80/original": {
+      "mismatches": 17,
+      "maxDelta": 144.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "248.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "248.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.5",
+          "335.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "201.1",
+          "345.1"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/page/80/edit": {
+      "mismatches": 17,
+      "maxDelta": 144.00000000000003,
+      "first": [
+        [
+          "figures.0.frame.y",
+          "104",
+          "248.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "248.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "191.5",
+          "335.5"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "201.1",
+          "345.1"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/page/240/original": {
+      "mismatches": 20,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "104",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "351.5",
+          "267.5"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/here/page/240/edit": {
+      "mismatches": 20,
+      "maxDelta": 144.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.frame.y",
+          "104",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "104",
+          "20.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "351.5",
+          "267.5"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/1/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/1/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/2/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/2/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/2/240/original": {
+      "mismatches": 7,
+      "maxDelta": 196.5,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/2/240/edit": {
+      "mismatches": 7,
+      "maxDelta": 196.5,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.picture.y",
+          "20",
+          "216.5"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "267.5",
+          "464.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/page/240/original": {
+      "mismatches": 9,
+      "maxDelta": 275.5,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 'used': 216}, {'frame",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 184.5}, 'used': 180.0},"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "184.5",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/3/open/figure/inline/page/240/edit": {
+      "mismatches": 9,
+      "maxDelta": 275.5,
+      "first": [
+        [
+          "figures.0.page",
+          "1",
+          "0"
+        ],
+        [
+          "body",
+          "[[0, 0, 20, 36, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'filled",
+          "[[0, 0, 20.0, 36.0, ['The harbour changed every winter.', 'Notes on the tide and the ships', 'fi"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 216}, 'used': 216}, {'frame",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 184.5}, 'used': 180.0},"
+        ],
+        [
+          "pages.1.0.frame.height",
+          "184.5",
+          "460.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/1/80/original": {
+      "mismatches": 31,
+      "maxDelta": 370.1692913385827,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "390.1692913385827"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/1/80/edit": {
+      "mismatches": 31,
+      "maxDelta": 370.1692913385827,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "390.1692913385827"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/1/240/original": {
+      "mismatches": 31,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "5"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "394.1732283464567"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "394.1732283464567"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/1/240/edit": {
+      "mismatches": 31,
+      "maxDelta": 240.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "5"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "394.1732283464567"
+        ],
+        [
+          "figures.0.frame.y",
+          "20",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "394.1732283464567"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/2/80/original": {
+      "mismatches": 16,
+      "maxDelta": 187.08661417322836,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/2/80/edit": {
+      "mismatches": 16,
+      "maxDelta": 187.08661417322836,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/2/240/original": {
+      "mismatches": 6,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "356",
+          "80.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "60",
+          "24.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/2/240/edit": {
+      "mismatches": 6,
+      "maxDelta": 276.0,
+      "first": [
+        [
+          "figures.0.column",
+          "1",
+          "4"
+        ],
+        [
+          "body.7.2",
+          "356",
+          "80.0"
+        ],
+        [
+          "pages.0.3.frame.height",
+          "60",
+          "24.0"
+        ],
+        [
+          "pages.0.3.used",
+          "60",
+          "24.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/page/80/original": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "248",
+          "344.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "248",
+          "344.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "335.5",
+          "431.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/page/80/edit": {
+      "mismatches": 7,
+      "maxDelta": 96.0,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ],
+        [
+          "figures.0.frame.y",
+          "248",
+          "344.0"
+        ],
+        [
+          "figures.0.picture.y",
+          "248",
+          "344.0"
+        ],
+        [
+          "figures.0.lines.0.1.y",
+          "335.5",
+          "431.5"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/page/240/original": {
+      "mismatches": 8,
+      "maxDelta": 180.0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "3",
+          "0"
+        ],
+        [
+          "figures.0.frame.y",
+          "200",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/top/page/240/edit": {
+      "mismatches": 8,
+      "maxDelta": 180.0,
+      "first": [
+        [
+          "converged",
+          "True",
+          "False"
+        ],
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "3",
+          "0"
+        ],
+        [
+          "figures.0.frame.y",
+          "200",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/1/80/original": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/1/80/edit": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/1/240/original": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/1/240/edit": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/2/80/original": {
+      "mismatches": 14,
+      "maxDelta": 187.08661417322836,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/2/80/edit": {
+      "mismatches": 14,
+      "maxDelta": 187.08661417322836,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/2/240/original": {
+      "mismatches": 13,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/2/240/edit": {
+      "mismatches": 13,
+      "maxDelta": 424.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/bottom/page/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/1/80/original": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/1/80/edit": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/1/240/original": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/1/240/edit": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/2/80/original": {
+      "mismatches": 18,
+      "maxDelta": 356.5,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "376.5",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/2/80/edit": {
+      "mismatches": 18,
+      "maxDelta": 356.5,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "376.5",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/2/240/original": {
+      "mismatches": 16,
+      "maxDelta": 204.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/2/240/edit": {
+      "mismatches": 16,
+      "maxDelta": 204.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/auto/page/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/here/page/80/original": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.6.1",
+          "4",
+          "7"
+        ],
+        [
+          "body.7.1",
+          "4",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/here/page/80/edit": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.6.1",
+          "4",
+          "7"
+        ],
+        [
+          "body.7.1",
+          "4",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/here/page/240/original": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.6.1",
+          "4",
+          "7"
+        ],
+        [
+          "body.7.1",
+          "4",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/here/page/240/edit": {
+      "mismatches": 3,
+      "maxDelta": 3,
+      "first": [
+        [
+          "body.6.1",
+          "4",
+          "7"
+        ],
+        [
+          "body.7.1",
+          "4",
+          "7"
+        ],
+        [
+          "pages.0",
+          "[{'frame': {'x': 20, 'y': 20, 'width': 165.82677165354332, 'height': 72}, 'used': 72}, {'frame':",
+          "[{'frame': {'x': 20.0, 'y': 20.0, 'width': 165.82677165354332, 'height': 72.0}, 'used': 72.0}, {"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/1/80/original": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/1/80/edit": {
+      "mismatches": 8,
+      "maxDelta": 12.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "85.83070866141732",
+          "85.83070866141733"
+        ],
+        [
+          "figures.0.picture.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/1/240/original": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/1/240/edit": {
+      "mismatches": 10,
+      "maxDelta": 60.0,
+      "first": [
+        [
+          "figures.0.column",
+          "2",
+          "5"
+        ],
+        [
+          "figures.0.frame.y",
+          "257.5078740157481",
+          "257.50787401574803"
+        ],
+        [
+          "figures.0.frame.width",
+          "165.8267716535433",
+          "165.82677165354332"
+        ],
+        [
+          "figures.0.frame.height",
+          "218.49212598425194",
+          "218.49212598425197"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/2/80/original": {
+      "mismatches": 18,
+      "maxDelta": 356.5,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "376.5",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/2/80/edit": {
+      "mismatches": 18,
+      "maxDelta": 356.5,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.frame.y",
+          "376.5",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/2/240/original": {
+      "mismatches": 16,
+      "maxDelta": 204.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/2/240/edit": {
+      "mismatches": 16,
+      "maxDelta": 204.0,
+      "first": [
+        [
+          "figures.0.page",
+          "0",
+          "1"
+        ],
+        [
+          "figures.0.column",
+          "1",
+          "0"
+        ],
+        [
+          "figures.0.frame.x",
+          "207.08661417322836",
+          "20.0"
+        ],
+        [
+          "figures.0.picture.x",
+          "207.08661417322836",
+          "20.0"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/page/80/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/page/80/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/page/240/original": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    },
+    "keepers/3/balanced/figure/inline/page/240/edit": {
+      "mismatches": 1,
+      "maxDelta": 3,
+      "first": [
+        [
+          "figures.0.column",
+          "0",
+          "3"
+        ]
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.2032915,
+          0.594417,
+          1.0992915
+        ],
+        "changed": [
+          0.21595799999999998,
+          0.611042,
+          1.2605625
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.192917,
+          0.463958,
+          0.9567289999999999
+        ],
+        "changed": [
+          0.2102915,
+          0.45654150000000004,
+          0.7711665000000001
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.243479,
+          0.6645835,
+          0.8241045
+        ],
+        "edit": [
+          0.0934165,
+          0.30556249999999996,
+          0.41202099999999997
+        ]
+      },
+      "requests": {
+        "compose": [
+          1550.0,
+          1550.0,
+          1550.0
+        ],
+        "edit": [
+          774.0,
+          774.0,
+          774.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          370185.0,
+          370185.0,
+          370185.0
+        ],
+        "edit": [
+          150147.0,
+          150147.0,
+          150147.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.293771,
+          0.947146,
+          1.155583
+        ],
+        "edit": [
+          0.109917,
+          0.4406875,
+          0.599104
+        ]
+      }
+    }
+  }
+}

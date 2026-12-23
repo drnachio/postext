@@ -2,9 +2,12 @@
 // uses the two published 1.x builders with the same registered font bytes.
 import {strict as assert} from 'node:assert';
 import {capture} from '../comics/capture.mjs';
-import {read,missing} from '../comics/faces.mjs';
+import {designs} from '../openers/cases.mjs';
 
-const p=await read('index');
+const openers=process.argv.includes('--openers');
+const faces=await import(openers?'../openers/faces.mjs':'../comics/faces.mjs');
+const {missing}=faces;
+const p=openers?faces.p:await faces.read('index');
 const face='Comic Neue';
 const base={
   bodyText:{fontFamily:face,hyphenation:{enabled:false}},
@@ -102,10 +105,31 @@ function* chapters(){
   }
 }
 
+// Match the existing keeper insertion. The legacy inline input stays
+// in the matrix alongside all four supported positions.
+function* openerPictures(){
+  function make(row,at,insert){
+    return {...row,at,inspectGrowth:{ordinary:true,start:Buffer.byteLength(row.markdown.slice(0,at)),insert}};
+  }
+  for(const row of designs(make,'keepers')){
+    if(!row.key.endsWith('/figure/top'))continue;
+    const [lamp]=row.resources;
+    for(const position of ['top','bottom','auto','here','inline']){
+      for(const size of [1,2,'page'])for(const height of [80,240]){
+        const placement=size==='page'?{position,span:'page'}:{position,span:'column',columns:size};
+        const key=row.key.replace(/top$/,[position,size,height].join('/'));
+        const resources=[{...lamp,bitmap:{...lamp.bitmap,height},placement}];
+        yield {...row,key,resources};
+      }
+    }
+  }
+}
+
 function project(doc){
   const figures=[],body=[],strips=[];
   const pages=doc.pages.map(page=>{
     for(const c of page.columns)for(const b of c.blocks){
+      if(openers&&b.hidden)continue; // Hidden title anchors are captured by the keeper probe.
       if(b.comic)strips.push([page.index,b.columnIndex,b.bbox]);
       else if(b.type==='paragraph'||b.type==='heading')
         body.push([page.index,b.columnIndex,b.bbox.y,b.bbox.height,b.lines.map(l=>l.text)]);
@@ -124,7 +148,8 @@ function project(doc){
 }
 
 const books=process.argv.includes('--chapters');
-capture('growth',books?chapters():samples(),(_,row,time)=>{
+assert(!(books&&openers));
+capture('growth',openers?openerPictures():books?chapters():samples(),(_,row,time)=>{
   const {markdown,resources,config,inspectGrowth:{start,insert},key}=row;
   const at=row.at??start;
   assert.equal(Buffer.byteLength(markdown.slice(0,at)),start);
@@ -135,6 +160,7 @@ capture('growth',books?chapters():samples(),(_,row,time)=>{
     if(!a.converged)console.warn("unsettled",key,name,a.iterationCount);
     const expected=project(a);
     if(books)assert.equal(expected.figures.length,8,key);
+    else if(openers)assert.deepEqual(expected.figures.map(f=>f.id),['lamp'],key);
     else assert(expected.figures.some(f=>f.id==='wide'),key);
     assert.deepEqual(project(time(name,()=>build(text))),expected,key);
     assert.deepEqual([...missing],[],key);

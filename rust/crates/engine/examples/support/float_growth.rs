@@ -7,14 +7,14 @@ use postext_engine::{
 };
 use serde_json::{Value, json};
 
-pub(super) fn project(snapshot: &Snapshot) -> Value {
+pub(super) fn project<const ORDINARY: bool>(snapshot: &Snapshot) -> Value {
     let mut figures = vec![];
     let mut body = vec![];
     let mut strips = vec![];
     let mut pages = vec![];
     for p in snapshot.pages() {
         pages.push(p.columns.iter().map(|c| json!({"frame":rect(c.flow_bounds),"used":c.used})).collect::<Vec<_>>());
-        for f in p.fragments.iter() {
+        for (index, f) in p.fragments.iter().enumerate() {
             if let Some(Object::Image(pic)) = f.object.as_deref() {
                 let lines = f.lines.iter().map(|l| json!([l.text(), rect(l.bounds), l.baseline()])).collect::<Vec<_>>();
                 figures.push(json!({"id":pic.id.as_ref(),"page":p.index,"column":f.column,
@@ -22,7 +22,15 @@ pub(super) fn project(snapshot: &Snapshot) -> Value {
             } else if f.comic().is_some() {
                 strips.push(json!([p.index, f.column, rect(f.bounds)]));
             } else if matches!(f.role, Role::Paragraph | Role::Heading(_)) && !f.hidden {
-                let rows = f.lines.iter().map(|l| snapshot.exchange_line_text(f, l)).collect::<Vec<_>>();
+                // The ordinary block and the separately drawn title slot
+                // have different line breaks. Compare the same block as
+                // the 1.x column walk, including its hidden opener flag.
+                let band = if ORDINARY { p.heading_band(index) } else { None };
+                if band.is_some_and(|b| b.opener) {
+                    continue;
+                }
+                let lines = band.map_or(f.lines.as_ref(), |b| b.ordinary.as_ref());
+                let rows = lines.iter().map(|l| snapshot.exchange_line_text(f, l)).collect::<Vec<_>>();
                 body.push(json!([p.index, f.column, f.bounds.y, f.bounds.height, rows]));
             }
         }

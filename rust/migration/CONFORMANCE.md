@@ -13086,3 +13086,37 @@ separate [invalid body settings](results/heading-space-unknown.json)
 all 256 states retain the unknown
 key warning. Eight still use the invalid top margin and move a
 body row 6 pt. See #2566.
+### Picture ownership beside a spanning title (#2626, #2640)
+
+The [picture recorder](composed/float-growth.mjs) starts with
+the figure from the [keeper controls](openers/cases.mjs). It keeps
+the same input text and insertion, tests bitmap heights of 80 and 240,
+one column, two columns or the page, one to three columns on the sheet,
+and both balance settings. The unrecognised `inline` control is retained
+separately from `here`. Comparing a column heading uses its ordinary
+lines. An opener that only anchors a drawn slot contributes no visible
+prose there. The existing keeper comparison continues to check the
+hidden anchor and the separate title slot.
+
+[The initial comparison](results/composed/float-growth-openers-before.json)
+covers 458 sheets, 1,506 column frames, 2,080 visible text blocks and 360
+pictures with captions. The two original hosts agree and settle every
+time. Native and bare WASM agree, including ten unsettled states. Each
+direct edit also matches fresh pages and diagnostics.
+
+| Position | States | Exact | Text blocks | Columns | Entire picture | Settled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| top | 72 | 36 | 38 | 36 | 36 | 68 |
+| bottom | 72 | 4 | 64 | 56 | 6 | 70 |
+| auto | 72 | 4 | 62 | 54 | 4 | 70 |
+| here | 72 | 36 | 50 | 48 | 52 | 72 |
+| inline (invalid) | 72 | 4 | 62 | 54 | 4 | 70 |
+
+The 84 exact states include four invalid inputs. Another 114 differ
+only in the column number on the picture. The 360 source windows and
+270 picture frames agree. In `keepers/3/open/figure/top/2/240` the frame
+is correct, but the picture is assigned to column four instead of one.
+The subsequent text starts at 80 instead of 356. Changing the index
+alone cannot fix the overlap. In `keepers/2/open/figure/bottom/2/240`
+the picture stays on the correct sheet and column but starts at
+216.5 instead of 176. See [the reproduction](BENCHMARKS.md#pictures-beside-spanning-titles-before-2640).

@@ -18113,3 +18113,49 @@ are 581 / 100,426 and 57 / 7,702. Bare WASM takes
 .076874 / .312333 / .574708 and .005541 / .016105 / .038604 ms.
 Peak RSS is 181,911,552 and 448,905,216 bytes including each host.
 The extra warning and the eight shifted layouts count as differences.
+### Pictures beside spanning titles before #2640
+
+Use the [named face pins](CONFORMANCE.md#advanced-heading-use-in-projects-2617),
+the original 1.x build used by the keeper comparison and both release
+`comic_dialogue` probes as for [the earlier title measurements](#direct-composition-with-named-faces-2482).
+Set `target` to the Rust target directory. The [checker](composed/float-growth.py)
+verifies both pairs of hosts, inputs, and the original projection. A
+correctness run adds `--smoke` to capture, direct and checker, omits
+`--bench-book` and replaces `--before` with `--check` at the measured revision.
+
+```sh
+d=$(mktemp -d)
+src=rust/migration
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" node "$src/composed/float-growth.mjs" \
+    "$d/$host" --modules --openers
+done
+input="$d/wasm/growth-inputs.jsonl"
+env PATH="" "$target/release/examples/comic_dialogue" --named "$POSTEXT_NAMED_FONTS" \
+  < "$input" > "$d/direct.jsonl"
+node "$src/comics/wasm.mjs" "$target/wasm32-unknown-unknown/release/examples/comic_dialogue.wasm" \
+  --named --bench-book < "$input" > "$d/bare.jsonl"
+python3 -B "$src/composed/float-growth.py" "$d" "$d/direct.jsonl" "$d/bare.jsonl" \
+  --openers --before "$src/results/composed/float-growth-openers-before.json"
+```
+
+[The 180 documents](results/composed/float-growth-openers-before.json)
+use the M4, 32 GiB and Node 24.22.1. The entries are medians of
+each input's p50 / p95 / p99 in ms, 101 samples. The original builders
+recompose the new source. The direct engines time an insertion in
+a retained session and undo it outside the timer.
+
+| Build | Compose | Changed | Process peak RSS (bytes) |
+| --- | --- | --- | ---: |
+| Original WASM | .203292 / .594417 / 1.099292 | .215958 / .611042 / 1.260563 | 743227392 |
+| Original Node | .192917 / .463958 / .956729 | .210292 / .456542 / .771167 | 742031360 |
+| Rust | .243479 / .664584 / .824105 | .093417 / .305562 / .412021 | 182812672 |
+| Bare WASM | .293771 / .947146 / 1.155583 | .109917 / .440688 / .599104 | 480149504 |
+
+The native executable occupies 10,670,640 bytes, the module
+11,465,862 bytes. Median native requests / bytes are 1,550 / 370,185
+for composition and 774 / 150,147 for insertion. These are exploratory
+runs on a shared machine during other builds. Tail latency is sensitive
+to contention. [Most states differ](CONFORMANCE.md#picture-ownership-beside-a-spanning-title-2626-2640).
+Compare performance again after the missing placements are restored.

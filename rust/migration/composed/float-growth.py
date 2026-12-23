@@ -93,6 +93,12 @@ def run(args):
     if args.chapters:
         expected = {f"sections/{p}/{m}" for p in ("bottom", "auto", "top", "here") for m in ("plain", "safe")}
         check(cases.keys() == expected, "section matrix")
+    elif args.openers:
+        expected = {f"keepers/{n}/{mode}/figure/{p}/{span}/{h}"
+                    for n in (1, 2, 3) for mode in ("open", "balanced")
+                    for p in ("bottom", "auto", "top", "here", "inline")
+                    for span in (1, 2, "page") for h in (80, 240)}
+        check(cases.keys() == expected, "opening picture matrix")
     else:
         check(len(cases) == 91 and "strips/numbers" in cases, "gap matrix")
     hosts = [source(name, "results") for name in ("wasm", "native")]
@@ -110,6 +116,8 @@ def run(args):
         for state, left, right in zip(("original", "edit"), a, b, strict=True):
             if args.chapters:
                 check(len(left["figures"]) == 8, key)
+            elif args.openers:
+                check([f["id"] for f in left["figures"]] == ["lamp"], key)
             else:
                 check(any(f["id"] == "wide" for f in left["figures"]), key)
             diff = evidence(left, right, counts)
@@ -122,9 +130,13 @@ def run(args):
     print(dict(counts))
     out = dict(reference=reference, native=digest(after), counts=counts, differences=differences)
     if args.explain_legends:
-        check(not args.chapters, "use the short controls for the legend proof")
+        check(not args.chapters and not args.openers, "use the short controls for the legend proof")
         out["legendArithmetic"] = explain_legends(hosts[0], direct)
         print(out["legendArithmetic"])
+    if args.check:
+        expected = json.loads(args.check.read_text())
+        for field, value in out.items():
+            check(value == expected[field], ("recorded result", field))
     if not args.smoke:
         out["medians"] = {name: timed(src) for name, src in
                           zip(("wasm", "node", "direct", "bare"), [*hosts, direct, bare])}
@@ -142,8 +154,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("folder", "direct", "bare"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--chapters", action="store_true")
+    matrix = parser.add_mutually_exclusive_group()
+    matrix.add_argument("--chapters", action="store_true")
+    matrix.add_argument("--openers", action="store_true")
     parser.add_argument("--before", type=Path)
+    parser.add_argument("--check", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--explain-legends", action="store_true")
     parser.add_argument("--require", action="store_true")
