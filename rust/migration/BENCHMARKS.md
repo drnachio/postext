@@ -18718,3 +18718,35 @@ native facsimile uses 733.5 requests for 362,818 bytes at the median.
 | 1.x Node | .317667 / .391333 / .452500 | .288041 / .356479 / .404458 | .345562 / .445854 / .508396 |
 | Cargo | .137250 / .151938 / .189959 | .128562 / .139479 / .164771 | .146354 / .165521 / .198250 |
 | Bare WASM | .227625 / .247416 / .257041 | .206021 / .221605 / .229812 | .239458 / .254354 / .273625 |
+
+### Figure delimiters after #2645
+
+Use the [same 156 inputs](#figure-delimiters-before-2645),
+the same hardware, and the readers at `d41d2f923`. Repeat the
+review loop on `D/syntax` with a fresh prefix `protected`.
+The checker compares every archive and the request digest with
+the frozen set before comparing the [new results](results/word/figure-syntax-protected.json).
+
+```sh
+python3 -B migration/openers/figure_syntax.py "$D/syntax" --prefix "$D/syntax/protected" \
+  --before "$p-syntax-before.json" --check "$p-syntax-protected.json" --require
+```
+
+Medians of per-input p50 / p95 / p99 in ms.
+
+| Syntax after | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .343938 / .401104 / .460478 | .311188 / .351770 / .417000 | .368146 / .429374 / .495770 |
+| 1.x Node | .329125 / .411062 / .475250 | .295333 / .331833 / .404813 | .348458 / .415667 / .487083 |
+| Cargo | .140583 / .150354 / .161979 | .131188 / .135542 / .141520 | .150791 / .163271 / .183167 |
+| Bare WASM | .235062 / .250417 / .262187 | .213250 / .224167 / .232730 | .244500 / .255979 / .278583 |
+
+The native facsimile p50 rises from .146354 to .150791 ms.
+The p95 is .163271 versus .165521 ms. This single run provides
+no evidence of a tail latency improvement. Verifying the
+surrounding grammar costs 133 additional allocation requests and
+10,030 more requested bytes at the median (866.5 and 372,848).
+The review executable is 2,066,176 bytes and its bare module
+2,042,203 bytes. Process peak RSS in bytes for 1.x WASM, 1.x
+Node, Cargo and bare WASM respectively is 191,070,208, 180,535,296,
+5,865,472 and 145,276,928.

@@ -13441,3 +13441,29 @@ syntax and 42 address a field whose owner, key or delimiter has
 changed. The other 72 include a shifted chapter, legal punctuation
 and brackets, empty edits and ordinary prose. Preserve this
 baseline separately from the ownership test.
+
+### Accept only a revision that still fits the figure (#2645)
+
+The [156 returns](results/word/figure-syntax-protected.json) pass
+on each of Cargo, bare WASM and both JS hosts. They include 78
+accepted values, 36 `figure-syntax` rejections and 42
+`changed-since-export` conflicts. Each reader still applies the
+independent paragraph correction. The frozen 478 historical and
+472 current outcomes for #2643 are unchanged, including diagnostic
+counts. See the [measurements](BENCHMARKS.md#figure-delimiters-after-2645).
+
+At `d41d2f923` both readers locate each property through the
+chapter parser, compare resource, key and delimiter with the live
+source, and test the complete proposed bracketed word with the
+same escape and nesting rules used for opening the manuscript.
+The merge accepts a moved field after an astral prefix. A
+fragment that addresses prose under a caption role has no safe
+owner. It is rejected with `ambiguous-figure-map`.
+
+The integration tests reopen the returned manuscript and check
+the actual word and adjacent field. They cover straight single
+and double quotes, curly and Japanese closing delimiters,
+unquoted deletion, complete quoted deletion, balanced punctuation
+and a pair of brackets that closes early. The untouched catalog
+remains absent from the JS resource update. For recovery of earlier
+returns see the [SDK guidance](../crates/engine/README.md#review-a-word-return-against-an-existing-project).
