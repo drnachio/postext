@@ -181,7 +181,7 @@ impl Flow {
                     let first = if never_entered { 0. } else { old };
                     let old_room = limit - first - below;
                     let gap = if frame.snap_top { snap(next.style.before) } else { next.style.before };
-                    self.deferred_cap = !never_entered && frame.cut(0, old_room - gap).is_none();
+                    self.deferred_cap = !never_entered && frame.cut(0, old_room - gap, cfg.col_height).is_none();
                     // Rewinding the title changes this visit. A later
                     // continuation still owns its own first visit.
                     let available = if self.deferred_cap { cfg.col_height - below } else { old_room };
@@ -190,7 +190,7 @@ impl Flow {
                 let at = top + below + next.style.before;
                 let room = limit - if frame.snap_top { snap(at) } else { at };
                 if next.height() > room + FIT_EPS
-                    && (!super::panels::can_split(next, cfg) || frame.cut(0, room).is_none())
+                    && (!super::panels::can_split(next, cfg) || frame.cut(0, room, cfg.col_height).is_none())
                 {
                     self.earlier_panel = None;
                     self.deferred_cap = false;

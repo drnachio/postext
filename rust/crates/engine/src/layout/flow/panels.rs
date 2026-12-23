@@ -56,7 +56,7 @@ fn closing_cut(
         let mut spare = 0.;
         for c in 0..cfg.cols_per_page {
             let at = if c == 0 { y } else { 0. };
-            let end = frame.cut(row, limit - at)?;
+            let end = frame.cut(row, limit - at, cfg.col_height)?;
             let natural = at + frame.depth(row..end);
             let spent = if item.style.snap { snap(natural + item.style.after, grid).min(limit) } else { natural };
             total += spent;
@@ -180,7 +180,7 @@ impl Flow {
             }
             let height = out.caps.get(&key).map_or(height, |cut| height.min(cut.depth));
             let room = height - y - self.top;
-            let end = if let Some(end) = frame.cut(start, room) {
+            let end = if let Some(end) = frame.cut(start, room, config.col_height) {
                 end
             } else if occupied
                 || (self.top + config.col_height - height > grid

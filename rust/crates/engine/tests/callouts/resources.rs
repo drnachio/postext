@@ -7,7 +7,7 @@ use postext_engine::{Snapshot, vdt::Object};
 
 const GRID: &str = "| East | West |\n| --- | --- |\n| Bay | Bar |";
 
-fn settings() -> Value {
+pub(super) fn settings() -> Value {
     let mut cfg = config(400, "");
     let style = cfg["calloutStyles"][0].as_object_mut().unwrap();
     style.remove("numbering");

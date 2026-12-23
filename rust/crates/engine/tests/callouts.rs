@@ -325,3 +325,6 @@ mod proofs;
 
 #[path = "callouts/resources.rs"]
 mod resources;
+
+#[path = "callouts/nested.rs"]
+mod nested;

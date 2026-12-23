@@ -1,5 +1,6 @@
 //! A boxed passage is one flow item but retains the measured source
 //! paragraphs. Prefix depths make a cut independent of preceding pages.
+mod nested;
 mod tab;
 use super::{Content, Control, Item, Plan, measure};
 use crate::{
@@ -69,6 +70,7 @@ pub(super) struct Frame {
     children: Vec<Child>,
     prefix: Vec<f64>,
     monotone: bool,
+    branches: Vec<nested::Branch>,
 }
 
 pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
@@ -248,6 +250,7 @@ impl Scope {
                 children: Vec::new(),
                 prefix: vec![0.],
                 monotone: true,
+                branches: Vec::new(),
             },
         })
     }
@@ -309,7 +312,10 @@ impl Scope {
             if let Content::Display(d) = &mut child.content {
                 d.floating = None
             }
-            let start = frame.rows();
+            let start = frame.local_rows();
+            if let Content::Inset(inner) = &child.content {
+                frame.index_child(start, inner.rows());
+            }
             if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
                 frame.indivisible.push(start);
             }
@@ -336,7 +342,7 @@ impl Scope {
                 frame.monotone &= bottom >= *frame.prefix.last().unwrap();
                 frame.prefix.push(bottom);
             }
-            frame.children.push(Child { item: child, rows: start..frame.rows(), before });
+            frame.children.push(Child { item: child, rows: start..frame.local_rows(), before });
         }
         // A trailing directive also sizes an otherwise empty answer box.
         frame.trailing = gap;
@@ -350,7 +356,7 @@ impl Scope {
     }
 }
 impl Frame {
-    pub fn rows(&self) -> usize {
+    fn local_rows(&self) -> usize {
         self.prefix.len() - 1
     }
     fn header(&self, start: usize) -> &Header {
@@ -363,16 +369,18 @@ impl Frame {
         let i = self.children.partition_point(|c| c.rows.end <= start);
         self.children.get(i).filter(|c| c.rows.start == start).map_or(0., |c| c.before)
     }
-    fn body_depth(&self, rows: Range<usize>) -> f64 {
-        let tail = if rows.end == self.rows() { self.trailing } else { 0. };
-        (self.prefix[rows.end] - self.prefix[rows.start] - self.skipped(rows.start) + tail).max(0.)
+    fn decorated(&self, start: usize, body: f64) -> f64 {
+        let extra = if start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
+        self.top + self.header(start).height + body + self.bottom + extra
+    }
+    fn local_depth(&self, rows: Range<usize>) -> f64 {
+        self.decorated(rows.start, self.local_body(rows))
     }
     pub fn depth(&self, rows: Range<usize>) -> f64 {
-        let extra = if rows.start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
-        self.top + self.header(rows.start).height + self.body_depth(rows) + self.bottom + extra
+        self.decorated(rows.start, self.body_depth(rows))
     }
-    pub fn fit(&self, start: usize, depth: f64) -> usize {
-        let bottom = self.prefix[start] + self.skipped(start) + depth - self.depth(start..start);
+    fn fit(&self, start: usize, depth: f64) -> usize {
+        let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, 0.);
         if self.monotone {
             self.prefix.partition_point(|v| *v <= bottom + 0.01).saturating_sub(1).max(start)
         } else {
@@ -385,12 +393,9 @@ impl Frame {
     /// Largest legal head. Count the unplaced portion of the current
     /// child, including when a long paragraph spans several columns.
     /// A complete atomic object can stand alone at a child boundary.
-    pub fn cut(&self, start: usize, room: f64) -> Option<usize> {
-        let rows = self.rows();
-        if self.depth(start..rows) <= room + 0.01 {
-            return Some(rows);
-        }
-        let mut end = self.fit(start, room).min(rows.saturating_sub(1));
+    fn local_cut(&self, start: usize, room: f64, fit: usize) -> Option<usize> {
+        let rows = self.local_rows();
+        let mut end = fit.min(rows.saturating_sub(1));
         let min = self.minimum;
         let child_min = self.child_minimum.min(min);
         let last = self.indivisible.last().copied().unwrap_or(0);
@@ -414,14 +419,14 @@ impl Frame {
                 if start <= child.rows.start
                     && child.item.initial().is_some_and(|cap| end - child.rows.start < cap.sink)
                 {
-                    if cap_split.is_none() && self.depth(start..end) <= room + 0.01 {
+                    if cap_split.is_none() && self.local_depth(start..end) <= room + 0.01 {
                         cap_split = Some(end);
                     }
                     end = child.rows.start;
                     continue;
                 }
             }
-            if self.depth(start..end) <= room + 0.01 {
+            if self.local_depth(start..end) <= room + 0.01 {
                 return Some(end);
             }
             // Overlapping children can leave an earlier boundary deeper.
@@ -468,20 +473,5 @@ impl Frame {
             border: self.border,
             stripe,
         }
-    }
-
-    pub fn pieces(&self, rows: Range<usize>) -> impl Iterator<Item = (&Item, Range<usize>, f64, f64)> {
-        let first = self.children.partition_point(|c| c.rows.end <= rows.start);
-        let base = self.prefix[rows.start] + self.skipped(rows.start);
-        self.children[first..].iter().take_while(move |c| c.rows.start < rows.end).map(move |c| {
-            let from = rows.start.max(c.rows.start);
-            let to = rows.end.min(c.rows.end);
-            let top = self.prefix[from] + if from == c.rows.start { c.before } else { 0. };
-            let lines = match &c.item.content {
-                Content::Inset(frame) => 0..frame.rows(),
-                _ => from - c.rows.start..to - c.rows.start,
-            };
-            (&c.item, lines, top - base, self.prefix[to] - top)
-        })
     }
 }

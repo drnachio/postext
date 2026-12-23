@@ -14496,7 +14496,7 @@ and two columns, and a line edit. The [baseline](results/typography/nested-cuts-
 agrees on all 4,304 lines of text and their sources across
 3,916 blocks. Only 52/256 states match completely and only 140
 agree on page count. Rust produces 712 sheets against 840 and
-78 excess notices against 220. Both runs identify 32 empty
+220 excess notices against 78. Both runs identify 32 empty
 captions. Only 54 states agree on all notices. A seven-line
 child that permits a split should have heights 81 and 45 px
 inside 102 and 66 px frames. Keeping it together should move

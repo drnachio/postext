@@ -2134,6 +2134,24 @@ These weights are independent of pointer size. Excess expansion returns
 `Error::Limit("inherited callout styles")`. This check is separate
 from the compressed and decoded input budgets.
 
+### Follow the contents of a split box
+
+Use `book.locations(id)` and `book.fragment(location)` to
+visit successive pieces. `fragment.first_line == 0` identifies
+the beginning and `fragment.last` the end. On a callout the
+cursor counts rows through nested boxes. Treat it as a position
+within that layout. For editable source use the text child's
+own line and source, or `book.callout_source` for an authored
+title. Opening, editing or measuring can change the cuts.
+
+On each page, `callout.children` covers all descendants in
+that piece. Filter by `child.parent == Some(location.fragment)`
+for the immediate children. A cut through an inner box closes
+and reopens all enclosing frames. The inner box applies its
+own line minima. A kept child taller than a column can split
+until its remainder fits a complete column. Its parent may
+then be too tall even on an empty page.
+
 ### Check a callout that exceeds its column
 
 When no legal cut fits on an empty column, the last frame can

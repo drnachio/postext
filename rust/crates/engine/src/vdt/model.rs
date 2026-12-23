@@ -651,7 +651,9 @@ pub struct Fragment {
     pub lines: Arc<[PlacedLine]>,
     /// An optional nontext object.
     pub object: Option<Arc<Object>>,
-    /// First source line within the original shaped block.
+    /// First source line within the original shaped block. On a callout
+    /// this counts layout rows, including rows inside nested frames.
+    /// Use a child's own source range to address editable text.
     pub first_line: usize,
     /// True if this includes the last line of the logical block.
     pub last: bool,
