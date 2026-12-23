@@ -8249,3 +8249,30 @@ the existing order on mixed lines and let every output use
 the resulting native layout. Compare logical and physical
 coordinates separately. A difference in flow coordinates may
 have a different sign after mirroring.
+
+## 301 — Signal a Word reflow risk before delivering a fixed document (#2668)
+
+A positioned Word paragraph has an explicit height, a line
+pitch and breaks from composition. A reader substituting
+a wider face can insert more breaks and conceal the bottom
+of the paragraph. Saving such a file still preserves all its
+text. Expanding the shape can place ink outside the column
+or across the bottom of a page. Forcing a different scale or
+shrinking the text changes typography. We cannot predict the
+metrics of an arbitrary reader's substitute.
+
+Report `unfitted-body-lines` once per fixed document when
+a horizontal multiline body, list or quote has a line with
+words separated by a space and unavailable face advances.
+Prefer the existing, more specific `unfitted-line-prefix`
+for a generated lead on a hyphenated first line. Preserve
+each XML part, the intended measure and all review data.
+Include the first affected page and source in native diagnostics
+and use the existing warning callback in the JS writer.
+This is a risk report. It neither asserts clipping on every
+system nor rules it out in other types of content.
+
+Keep embedding under caller control. Supply the actual faces
+where embedding is permitted, then check the target print.
+Fixed-layout PDF is also available for reviewing placement.
+A proof of the text alone cannot replace that check.

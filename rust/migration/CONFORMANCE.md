@@ -15076,3 +15076,57 @@ on LibreOffice 26.8.2.2. The 396 independent reviews and
 64 modified gaps again pass in each of the four readers.
 The print result still includes the shared substitution
 problem in #2668.
+
+### Substitution in multi-line Word text boxes before #2668
+
+The [independent print](results/word/body-substitution.json)
+covers all 15 of the 33 documents containing a multi-line
+body or list. Repeat both original exports and the office
+run. The test compares character **counts by code point**
+between Word text boxes and the PDF after NFKC and removal
+of whitespace, allowing changes in extraction order. It also
+hashes the pixels at 144 dpi and counts dark RGB components
+below or to the right of the original enclosing boxes with
+half a point of tolerance. These pages have white margins
+and no running text. The counts apply only to these controls.
+Generated hyphens are part of the comparison. A complete
+count alone is insufficient to prove spelling, visibility
+or reading order.
+
+Try one change at a time in copies of the 15 unembedded
+documents from both writers. Verify the modified XML and
+all other members before reading each print. There are 120
+experimental copies. The table counts examples per writer.
+Both writers yield identical results on this set.
+
+| Treatment | Incomplete text | Ink below | Ink beyond right edge |
+| --- | ---: | ---: | ---: |
+| Original without embedding | 11 | 0 | 0 |
+| Embedded | 0 | 0 | 0 |
+| Disable automatic wrapping | 6 | 0 | 6 |
+| Add one 15 pt line of height | 4 | 11 | 0 |
+| Add 12 pt of width | 3 | 0 | 13 |
+| Ask the reader for normal autofit | 11 | 0 | 0 |
+
+All eleven affected cases reveal ink below the original
+frame when granted one more line. In `many` the added height
+recovers only four of 26 missing characters. Turning wrapping
+off recovers all 26 but exceeds the original right edge.
+Extending the width moves even the short `hardBreak` control.
+The embedded versions use the measured faces and fit here.
+These are LibreOffice 26.8.2.2 observations. The same font
+policy in another application may give different results.
+
+Use the `--bidi --source-locale` outputs and office directory
+`R` from [the mirrored paragraph check](BENCHMARKS.md#word-paragraph-measures-on-mirrored-pages-after-2666)
+with the corrected proof sign and blank spacing. Set `T` to
+a fresh temporary directory. Convert the copies under `T/in`
+with the same private office profile and fonts.
+
+```sh
+o=migration/openers
+python3 -B "$o/body_substitution.py" "$R" "$T" --prepare
+mkdir "$T/pdf"
+"$soffice" "-env:UserInstallation=$profile" --headless --convert-to pdf --outdir "$T/pdf" "$T/in/"*.docx
+python3 -B "$o/body_substitution.py" "$R" "$T" --check migration/results/word/body-substitution.json
+```
