@@ -35,11 +35,21 @@ def structure(doc):
         if tag == '/StructElem':
             tags.append((depth, doc.xref_get_key(i, 'S')[1]))
         children = doc.xref_get_key(i, 'K')[1].strip('[]')
+        if children == 'null':
+            check(tag == '/StructElem' and doc.xref_get_key(i, 'S')[1] == '/Div', i, tag)
+            return
         for child in re.finditer(r'<<[^>]*>>|\d+ \d+ R', children):
             value = child.group()
             if value.startswith('<<'):
-                check('/Type/MCR' in value, value)
                 page = int(re.search(r'/Pg\s+(\d+)', value)[1])
+                if '/Type/OBJR' in value:
+                    annotation = int(re.search(r'/Obj\s+(\d+) \d+ R', value)[1])
+                    check(page in pages and doc.xref_get_key(i, 'S')[1] == '/Link', value)
+                    check(doc.xref_get_key(annotation, 'Subtype')[1] == '/Link', value)
+                    check(doc.xref_get_key(annotation, 'StructParent')[0] == 'int', value)
+                    check(re.search(rf'\b{annotation} \d+ R', doc.xref_get_key(page, 'Annots')[1]), value)
+                    continue
+                check('/Type/MCR' in value, value)
                 ident = int(re.search(r'/MCID\s+(\d+)', value)[1])
                 order.append((pages[page], ident))
             else:

@@ -1,0 +1,217 @@
+{
+  "prose": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "plain": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x"}]}
+  },
+  "word": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"end","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "phrase": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"Done here","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "literal": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside x\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "touch": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInsidex\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "repeated": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nx x x\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "astral": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside🦉\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "joined": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside👩‍🔬\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "narrow": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"page":{"dpi":72,"width":{"value":128,"unit":"pt"},"height":{"value":490,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "wrapped": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside🦉\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"page":{"dpi":72,"width":{"value":130,"unit":"pt"},"height":{"value":490,"unit":"pt"},"margins":{"top":{"value":20,"unit":"pt"},"left":{"value":20,"unit":"pt"},"bottom":{"value":20,"unit":"pt"},"right":{"value":20,"unit":"pt"}}}}
+  },
+  "title": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"The coast\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "header": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\" title=\"Plan A\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"title"}}]}
+  },
+  "bold": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n**Inside.**\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "italic": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n*Inside.*\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "quote": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n> Inside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "ordered": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n1. Inside.\n2. Next.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "list": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n- Inside.\n- Next.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "task": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n- [ ] Inside.\n- [x] Next.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "code": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n~~~js\nconst Inside = 1;\n~~~\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"codeStyle":{"fontFamily":"monospace"}}
+  },
+  "empty": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "emptyPlain": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x"}]}
+  },
+  "heading": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n## Inside\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "nested": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n:::callout{type=\"plain\"}\nInside.\n:::\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}},{"id":"plain","placement":"here"}]}
+  },
+  "both": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n:::callout{type=\"card\"}\nInside.\n:::\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "table": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n| A | B |\n| --- | --- |\n| Inside | Two |\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "square": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"□","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "solid": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"∎","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "noMath": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nInside.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"□","numbering":{"label":"Lemma","placement":"runIn"}}],"math":{"enabled":false}}
+  },
+  "formula": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n$$\na+1\n$$\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "formulaEnd": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n$$\na+1\n$$\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"□","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "formulaTag": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n$$\na+1\\tag{3}\n$$\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"□","numbering":{"label":"Lemma","placement":"runIn"}}]}
+  },
+  "link": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nFollow [the *coast*](https://example.com) here.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "slantedList": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n- A *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn","italic":true}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "slantedQuote": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\n> A *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "italicBody": {
+    "markdown": "Marée.\n\nA *coast at sea* **Bold** ***Both***.\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "italicBox": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nA *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn","italic":true}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"italic"}}
+  },
+  "boldBody": {
+    "markdown": "Marée.\n\nA *coast at sea* **Bold** ***Both***.\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"bold"}}
+  },
+  "boldBox": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nA *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn","italic":true}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"bold"}}
+  },
+  "colorBody": {
+    "markdown": "Marée.\n\nA *coast at sea* **Bold** ***Both***.\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"color"}}
+  },
+  "colorBox": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nA *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn","italic":true}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"color"}}
+  },
+  "overlineBody": {
+    "markdown": "Marée.\n\nA *coast at sea* **Bold** ***Both***.\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":false},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn"}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"overline"}}
+  },
+  "overlineBox": {
+    "markdown": "Marée.\n\n:::callout{type=\"card\"}\nA *coast at sea* **Bold** ***Both***.\n:::\n\nAfter.",
+    "position": "here",
+    "config": {"layout":{"layoutType":"single"},"calloutStyles":[{"id":"card","placement":"here","body":{"italic":true},"endMark":"x","numbering":{"label":"Lemma","placement":"runIn","italic":true}}],"bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":11,"unit":"pt"},"lineHeight":{"value":15,"unit":"pt"},"italicColor":{"hex":"#247435","model":"hex"},"boldColor":{"hex":"#133659","model":"hex"},"emphasis":"overline"}}
+  }
+}

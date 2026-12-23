@@ -30,6 +30,8 @@ const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
 const pages=process.argv.includes('--tab-pages');
+const proofs=process.argv.includes('--proofs');
+if(proofs)await p.initMathEngine();
 async function capture(doc,name,span,dir,resources){
   const jobs=[[name,()=>pdf.renderToPdf(doc,{fontProvider:async()=>face.slice(),date,resourceBytes:bytes})]];
   if(name==='ua1.pdf'){
@@ -59,7 +61,8 @@ async function capture(doc,name,span,dir,resources){
     results.push({span,file,bytes:first.length,...(smoke?{}:{p50:samples[50],p95:samples[95],p99:samples[99]})});
   }
 }
-const fields=listings?JSON.parse(read('./listing-words.json')):
+const fields=proofs?JSON.parse(read('./word-proofs.json')):
+  listings?JSON.parse(read('./listing-words.json')):
   pages||process.argv.includes('--tabs')?JSON.parse(read('./word-tabs.json')):
   process.argv.includes('--sections')?JSON.parse(read('./word-sections.json')):
   process.argv.includes('--callouts')?JSON.parse(read('./word-boxes.json')):
