@@ -13,7 +13,7 @@ from figure_returns import FILES, resource, rewrite
 CASES = json.loads(Path(__file__).with_name('word-proofs.json').read_text())
 
 
-def change_run(archive, token, update):
+def change_run(archive, token, update, *, whole=False):
     """Preserve the other parts, in particular the original map and source."""
     with ZipFile(BytesIO(archive)) as z:
         xml = z.read('word/document.xml').decode()
@@ -21,10 +21,11 @@ def change_run(archive, token, update):
     match = next(m for m in reversed(list(RUN.finditer(xml))) if token in m[2])
     start = xml.rfind('<w:r>', 0, match.start())
     check(start >= 0 and '</w:r>' not in xml[start:match.start()], token)
-    before = xml[start:match.end()]
+    end = xml.index('</w:r>', match.end()) + len('</w:r>') if whole else match.end()
+    before = xml[start:end]
     after = update(before)
     check(after != before, token)
-    body = xml[:start] + after + xml[match.end():]
+    body = xml[:start] + after + xml[end:]
     ET.fromstring(body)
     result = rewrite(archive, body)
     with ZipFile(BytesIO(result)) as z:
@@ -88,12 +89,46 @@ def trials(book, case, source, fixed, legacy):
         yield 'absent', change_run(book, 'Both', without), source if legacy else plain, 'clean' if legacy else 'body'
 
 
+def tracked(book, case, source, fixed, _legacy):
+    if not fixed:
+        return
+    stamp = 'w:author="Reader" w:date="2026-01-03T14:00:00Z"'
+
+    def history(run, actual, prior):
+        old = f'<w:rPrChange w:id="11" {stamp}><w:rPr>{prior}</w:rPr></w:rPrChange>'
+        return run.replace('</w:rPr>', actual + old + '</w:rPr>')
+
+    if case == 'prose':
+        for flag, stars in [('i', '*'), ('b', '**')]:
+            on = f'<w:{flag}/><w:{flag}Cs/>'
+            # Only the previous state has emphasis.
+            clean = change_run(book, 'Inside.', lambda r: history(r, '', on))
+            yield flag + '-history', clean, source, 'clean'
+            added = change_run(book, 'Inside.', lambda r: history(r, on, ''))
+            yield flag + '-added', added, source.replace('Inside.', stars + 'Inside.' + stars), 'body'
+    if case == 'italicBody':
+        def clear(run):
+            return history(run.replace('<w:i/>', '').replace('<w:iCs/>', ''), '<w:i w:val="0"/>', '<w:i/>')
+        cleared = change_run(book, 'Both', clear)
+        yield 'clear', cleared, source.replace('***Both***', '**Both**'), 'body'
+    if case in ('italicBody', 'italicBox', 'link', 'overlineBody', 'boldBody', 'colorBody'):
+        def replace(run):
+            previous = run.replace('w:t>', 'w:delText>').replace('<w:t ', '<w:delText ')
+            check('>coast</w:delText>' in previous, previous)
+            return (f'<w:del w:id="12" {stamp}>' + previous + '</w:del>'
+                    + f'<w:ins w:id="13" {stamp}>' + run.replace('coast', 'shore') + '</w:ins>')
+        revised = change_run(book, 'coast', replace, whole=True)
+        yield 'tracked', revised, source.replace('coast', 'shore'), 'body'
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for key in ('hosts', 'direct', 'dest'):
         parser.add_argument(key, type=Path)
     parser.add_argument('--legacy', action='store_true')
+    parser.add_argument('--tracked', action='store_true', help='replay tracked changes in fixed layout')
     args = parser.parse_args()
+    generate = tracked if args.tracked else trials
     args.dest.mkdir()
     wanted = {}
     with (args.dest / 'requests').open('x') as out:
@@ -102,7 +137,7 @@ def main():
                 source = row['markdown']
                 for file in FILES:
                     book = (root / case / file).read_bytes()
-                    for key, archive, after, status in trials(book, case, source, file == FILES[2], args.legacy):
+                    for key, archive, after, status in generate(book, case, source, file == FILES[2], args.legacy):
                         name = '-'.join([writer, case, file[:-5], key])
                         (args.dest / (name + '.docx')).write_bytes(archive)
                         picture = resource('catalog')

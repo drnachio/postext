@@ -20581,3 +20581,107 @@ were 2,222,112 / 2,204,754.
 | Word | 412,123,136 | 417,529,856 | 18,792,448 / 187,351,040 | 21,626,880 / 193,691,648 |
 | Pages | 589,611,008 | 607,338,496 | 16,646,144 / 221,036,544 | 17,301,504 / 195,395,584 |
 | Returns | 281,444,352 | 278,282,240 | — | 6,832,128 / 138,821,632 |
+
+### Review costs with direct emphasis (#2663)
+
+Keep `D` and `r` from the [previous run](#word-proof-signs-and-emphasis-before-2661-and-2663).
+Preserve the older readers and their full `before` outputs.
+Use the same 43 inputs with `d4ccc40d8` on both JS hosts and
+both Rust targets to generate new files in `U`. For each
+review folder run the [four readers](#word-statements-before-2650)
+with the stated prefix. Each prefix identifies four JSONL
+files ending in `-wasm`, `-native`, `-direct` and `-bare`.
+Re-run the unchanged original requests on the new readers
+under the prefix `guarded` before comparing any new files.
+
+```sh
+o=migration/openers
+p=migration/results/word/proof
+python3 -B "$o/proof_checks.py" "$r" "$r/guarded" --require --before "$p-reviews-before.json" --check "$p-reviews-guarded.json"
+python3 -B "$o/proof_publication.py" "$U" "$U/direct" "$U/bare" --check "$p-documents-upright.json"
+python3 -B "$o/proof_returns.py" "$U" "$U/direct" "$U/reviews"
+python3 -B "$o/proof_returns.py" "$D" "$D/direct" "$D/tracked" --legacy --tracked
+python3 -B "$o/proof_returns.py" "$U" "$U/direct" "$U/tracked" --tracked
+# Run before and guarded on D/tracked and guarded on both U folders.
+python3 -B "$o/proof_checks.py" "$D/tracked" "$D/tracked/before" --check "$p-tracked-before.json"
+python3 -B "$o/proof_checks.py" "$D/tracked" "$D/tracked/guarded" --require --before "$p-tracked-before.json" --check "$p-tracked-guarded.json"
+for group in tracked reviews
+do
+  python3 -B "$o/proof_checks.py" "$U/$group" "$U/$group/guarded" --require --check "$p-$group-upright.json"
+done
+```
+
+Repeat the [office procedure](#word-proof-signs-and-emphasis-before-2661-and-2663)
+on the 43 new 1.x files and the 43 native files, using `wasm`
+and `face` as filename prefixes. Compare `proof-office-upright`.
+Apply `guarded` to the previous and current saved folders.
+Use `proof_checks.py --require` with `proof-saved-guarded` and
+`proof-saved-upright` respectively on the original machine.
+Office timestamps can affect the ZIP digests on another run.
+Check the recorded save controls on new bytes separately.
+
+The spot measurements use the same M4 and sampling procedure
+as the original run. Times below are medians of file p50 /
+p95 / p99 in ms. The two fixed review batches have 298
+requests each, including unchanged and changed documents.
+These runs include periods with other local builds.
+
+| Operation | 1.x WASM | 1.x Node | Native Rust | Bare Rust WASM |
+| --- | --- | --- | --- | --- |
+| New fixed writer | .340000 / .373250 / .469041 | .295916 / .330167 / .399208 | .220167 / .229416 / .239958 | .267125 / .287458 / .294875 |
+| Return earlier fixed | .338104 / .378125 / .462937 | .323396 / .361354 / .442125 | .123417 / .126584 / .131666 | .214291 / .222605 / .229521 |
+| Return new fixed | .338875 / .370250 / .450730 | .321104 / .352750 / .428709 | .134188 / .157084 / .185791 | .216833 / .226187 / .234563 |
+
+Native export requested 1,061 allocations and 1,220,612
+bytes at the median. Native return on the old fixed files
+requested 657 allocations and 329,545.5 bytes. On new files
+the same count requested 330,681 bytes. The median 1.x
+package grew from 8,001 to 8,009 bytes. The Rust median was
+8,078 before and after. Native / bare writer sizes were
+15,392,032 / 17,253,756 bytes. Readers were 2,222,192 /
+2,212,092 bytes. Peak RSS includes the harness and, where
+applicable, the Node host.
+
+| RSS in bytes | 1.x WASM | 1.x Node | Native Rust | Bare Rust WASM |
+| --- | ---: | ---: | ---: | ---: |
+| New publication | 414,564,352 | 417,021,952 | 19,316,736 | 185,548,800 |
+| All earlier returns | 279,887,872 | 276,168,704 | 6,733,824 | 137,887,744 |
+| All new returns | 284,295,168 | 276,611,072 | 6,471,680 | 142,524,416 |
+
+For the paired check use `paired_emphasis.py` to extract
+the old fixed files in request order. Launch all four
+readers in the same order as above on `C` for each pass.
+Use the earlier code at `bf17e9a18` for A and `d4ccc40d8`
+for B with independent targets. Use prefixes `passA0`,
+`passB1`, `passB2` and `passA3`, continuing through `passA11`
+for three ABBA cycles. The comparison checks the original
+source, documents, order, original revision digests and
+every returned correction on every pass.
+
+```sh
+C="$D/paired"
+python3 -B "$o/paired_emphasis.py" "$r" "$C" --prepare
+# Perform ABBA three times using the four review commands.
+python3 -B "$o/paired_emphasis.py" "$r" "$C" --compare pass before guarded
+```
+
+The [12-pass results](results/word/proof-paired-returns.json)
+reproduce each side's own complete revisions on all 14,304
+host, case and pass combinations. Comparing the medians of
+six passes per side gives the following p50 / p95 / p99 in
+ms. They quantify the cost of extra checks on identical
+documents. They do not measure interactive paragraph edits.
+
+| Reader | Earlier | Protected |
+| --- | --- | --- |
+| 1.x WASM | .326114 / .371177 / .424687 | .330844 / .382729 / .439823 |
+| 1.x Node | .310322 / .353313 / .404552 | .314167 / .358490 / .417208 |
+| Native Rust | .129115 / .135657 / .142271 | .129562 / .136218 / .145032 |
+| Bare Rust WASM | .216207 / .227458 / .240511 | .217709 / .231448 / .251052 |
+
+The native p95 increase was 0.561 µs. The median allocation
+count rose from 655.5 to 657 and requested bytes rose by 50.
+Node and bare Wasm p95 rose by about 1.5% and 1.8%, with a
+3.1% rise in the JS host using Wasm. A focused test compile
+overlapped one pass. Repeat the series on an idle host before
+treating small deltas as stable.

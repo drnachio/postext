@@ -14589,3 +14589,53 @@ reproduce the eight losses. Two more links gain unwanted
 stars in the compatibility reader when a face style becomes
 direct italic on save. All 129 saved sources survive the
 Rust reader, which skips fixed format edits at this point.
+
+### Direct and inherited italic in a Word return (#2663)
+
+Use `d4ccc40d8` for the first protected reader and the writer
+that records direct italic separately from the source. The
+[fixed layout comparison](results/word/proof-documents-upright.json)
+checks all 129 packages from each writer. The 1.x pair agrees
+and so do the two Rust targets. Across implementations, the
+number of different fixed face sequences falls from 20 to 13.
+These 13 are detached bold statement labels using a character
+style in Rust. The link still covers a space between two
+words in Rust. Its two 1.x anchors leave the space out.
+The [independent print](results/word/proof-office-upright.json)
+now agrees on the face used for `coast` in every case.
+
+All four readers satisfy all 802 expectations on the same
+[previous files](results/word/proof-reviews-guarded.json),
+up from 774 on either JS host and 794 on either Rust target.
+This includes 260 unchanged results, 508 corrections, 32
+protected generated edits and two unmapped resource cells.
+The [new packages](results/word/proof-reviews-upright.json)
+also pass 802/802 on every reader. Two cases change category.
+Only new maps prove that an absent tag means the writer's
+ordinary italic really was removed. A missing `w:i` in an
+old file alone is ambiguous. Explicit `w:val="0"` can still
+represent intentional removal. The optional `sourceItalic`
+on a fixed format run distinguishes an authored italic from
+one inherited from a style. It grants no source address.
+
+The [tracked corrections](results/word/proof-tracked-before.json)
+add 22 requests with `w:del`, `w:ins` and `w:rPrChange`.
+The former JS reader can change `coast` to `shore` but also
+turn `***Both***` into `**Both**`, removing emphasis from a
+different word. Four source checks fail. The earlier Rust reader
+misses six format corrections. Now both the [earlier](results/word/proof-tracked-guarded.json)
+and [new files](results/word/proof-tracked-upright.json) give
+18 corrections and four clean controls on all four readers.
+The history inside `w:rPrChange` cannot apply itself.
+
+The [129 earlier saves](results/word/proof-saved-guarded.json)
+and [86 new saves](results/word/proof-saved-upright.json) from
+LibreOffice 26.8.2.2 return without edits on all four readers.
+The 5,299 earlier revisions of boxes, sections, figures, labels,
+headings and listings replay with their original results on each.
+For previous imports check the original Markdown even when the
+reviewer edited only a different paragraph. This includes
+italic links and a bold word nested in emphasis. Confirm a
+deliberate removal manually when its only evidence is a deleted
+tag in a legacy file. Reopening a saved manuscript cannot
+recover delimiters removed by an earlier import.

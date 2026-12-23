@@ -1,0 +1,108 @@
+{
+  "inputs": "77938285c9ac43cc98f4cdad1c15a78d0d25267b05c9ae4926ce59012d646972",
+  "requests": "9d8cbb1b9aaf44e62a00e4ad54a935cadddb9e00df5737210a2ff2d7e5a20070",
+  "expected": {
+    "clean": 4,
+    "body": 18
+  },
+  "wasm": {
+    "counts": {
+      "clean": 4,
+      "body": 14
+    },
+    "failures": {
+      "host-italicBox-facsimile-tracked": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-boldBody-facsimile-tracked": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-colorBody-facsimile-tracked": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-overlineBody-facsimile-tracked": [
+        "applied",
+        "format-partial",
+        "applied"
+      ]
+    },
+    "hash": "f431f7272e83b47e49149ff7bf51f3faa72acf9fad33755a1da67b2ff2c40d73",
+    "reasons": {
+      "format-partial": 4
+    },
+    "source": {
+      "exact": 18,
+      "unexpected": 4
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 4,
+      "body": 12
+    },
+    "failures": {
+      "host-prose-facsimile-i-added": [],
+      "host-prose-facsimile-b-added": [],
+      "host-italicBody-facsimile-clear": [],
+      "direct-prose-facsimile-i-added": [],
+      "direct-prose-facsimile-b-added": [],
+      "direct-italicBody-facsimile-clear": []
+    },
+    "hash": "08bf731a8dab2d0c2aa8e8048011fadea7243ae0137b58d1acaf4b6f6bec1f48",
+    "reasons": {},
+    "source": {
+      "exact": 16,
+      "unexpected": 6
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 22,
+        "ms": [
+          0.35775,
+          0.446792,
+          0.480125
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 22,
+        "ms": [
+          0.331542,
+          0.403417,
+          0.442604
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 22,
+        "ms": [
+          0.13402,
+          0.137313,
+          0.146334
+        ],
+        "allocations": 628.0,
+        "requestedBytes": 334280.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 22,
+        "ms": [
+          0.229416,
+          0.236688,
+          0.255958
+        ]
+      }
+    }
+  }
+}

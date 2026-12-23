@@ -123,6 +123,11 @@ A middle edit with two columns takes 6.130 ms in Rust and
   paragraphs and adjacent list markers in saved returns. Check
   [mixed-case titles](CONFORMANCE.md#word-corrections-in-capitals-2651)
   for unintended capitals around a corrected letter too.
+  Check the [italic markup](CONFORMANCE.md#direct-and-inherited-italic-in-a-word-return-2663)
+  of links, lists, quotes and words in slanted paragraphs. Applying
+  even an untouched old facsimile could remove stars or add new
+  ones. If an editor removed only the italic tag in a legacy file,
+  confirm that removal against the original before publishing.
   Native [editable callouts](CONFORMANCE.md#editable-word-callouts-2644)
   have separate evidence from the positioned page writer.
   [Editable section checks](CONFORMANCE.md#editable-word-sections-after-92c69bad0-2649)
