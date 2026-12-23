@@ -1,0 +1,1514 @@
+{
+  "office": "26.8.2.2",
+  "pymupdf": "1.27.2.3",
+  "inputs": {
+    "wasm-facsimile": "6b95abf4317df261eb29ce0c26d436a3a1653afd3f9da5359b1dff9d8336df9c",
+    "wasm-embedded": "07a013afcfe80c9925b27e3c6c9a7a14b9f6d690e1eacefde31ee95ce06d0087",
+    "direct-facsimile": "13b065d6a28d57f431bb0d4620e35117db6131b2c22f4eb01a15192eb99b3a8c",
+    "direct-embedded": "be22bebd94c3a3ef851ad486ee09516bb8e4257668774b14448837cbd4d2363e"
+  },
+  "printed": {
+    "wasm-facsimile": {
+      "header": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "898f035c4186c55bae47127e9cb40e83a274c65c2caba530faaf56b70ed2b393"
+      },
+      "prose": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "5c6fcd7f9f9cda29d9c5d0df7ad611602b938eed1d8f2af53a494822ffdf517a"
+      },
+      "narrow": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            94.6,
+            78.5009
+          ]
+        ],
+        "positions": "d91018da7ccbdc2427ad239883b72dce87d0c9e902bc11c1c11aa96391c1a6e6"
+      },
+      "wrapped": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "title": {
+        "pages": 1,
+        "text": "Marée.Lemma1(Thecoast).Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "a479cbc59ec2722b38bf768624347600c67159eb329b5df8104e62df6ba25069"
+      },
+      "literal": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexxAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            125.867,
+            63.5009
+          ],
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "bac06af9a6c21bd058049d0be1a1c464cc5122e8bd1034e555db378e4100137f"
+      },
+      "heading": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.6,
+            126.5009
+          ]
+        ],
+        "positions": "50ae40bc702cd30afb66b64c72077904de09bef22198f0edf2a5ce2e6c3a9a15"
+      },
+      "ascii": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "plain": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "break": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "ordinary": {
+        "pages": 1,
+        "text": "Marée.Inside!xAfter.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            96.5,
+            63.5009
+          ]
+        ],
+        "positions": "b874643f4a4e7e903129e1ad6c276d8fc2427086597a2d86e279458515d9d81d"
+      },
+      "noNumber": {
+        "pages": 1,
+        "text": "Marée.PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "e35ef918224ab64cac5d1cd8db656fb01aeebb9e9d6abdb173e98d70bddd2d37"
+      },
+      "adjacent": {
+        "pages": 1,
+        "text": "Marée.Lemma1(ThesmallportofSandéInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "fb9cf35998fa44b81fa16bbb7b8b24f36af057130039217a7d76bf3b0c83f7a7"
+      },
+      "rightToLeft": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          316.7,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            369.816,
+            82.2009
+          ]
+        ],
+        "positions": "d841cbe0ccf5ee9aa5d0c64aaad073e4c3590f5e4ffcc7d7952483734c90c9a8"
+      },
+      "vertical": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          360.5,
+          28.3509
+        ],
+        "visibleX": [
+          [
+            0,
+            340.75,
+            76.8509
+          ]
+        ],
+        "positions": "e3d1030d8266cf93085f527eef07130808b63f4752c06f1dc527cbc75c14da7e"
+      },
+      "twoColumns": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          63.6009
+        ],
+        "visibleX": [
+          [
+            0,
+            185.85,
+            83.7509
+          ]
+        ],
+        "positions": "cffe59008880002bc8b100c96f8b67a7cb5dd3673ae6169399c5f69e054884ea"
+      },
+      "linked": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "898f035c4186c55bae47127e9cb40e83a274c65c2caba530faaf56b70ed2b393"
+      },
+      "top": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "0f952f1d56b4f4cc746b41d2b6c8734cb56c737f1e05dae4c81509c24ad1fcb2"
+      },
+      "bottom": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "3e77e52d20516b8f88dba472f44a7a4087536efd35b6a78d92a650db33b74bde"
+      },
+      "joined": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "3c894dbd34653fc89fdf3e53ea9c4a381c4f19857851e5b96240f68ba00f1e1d"
+      },
+      "tab": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "edea05fa7de611ef1f609263d3337de5e098664a3a621ff234cf2254f252579c"
+      }
+    },
+    "wasm-embedded": {
+      "header": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "fb4942313a1631d56be5a70fad750e8639f4f596a2628747da80af244527edb2"
+      },
+      "prose": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "736790fd499e4e61a15adabc646fa9662942e4671fc46ffe009ce8d86aed3c2a"
+      },
+      "narrow": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            95.25,
+            78.5009
+          ]
+        ],
+        "positions": "4c20c508e02673f4b085cae10b2c779cff968193bc434225bf92064b784c1216"
+      },
+      "wrapped": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side🦉xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "5ebe6557d451812863bdf4e7df5226bff848cf2e6f178a0f18220bafc180de44"
+      },
+      "title": {
+        "pages": 1,
+        "text": "Marée.Lemma1(Thecoast).Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "224ebce59cbf479d4756b91e4a62f70b9c0998dfc26d540eedf93ad8a36545b3"
+      },
+      "literal": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexxAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            117.058,
+            63.4509
+          ],
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "474d46651ac20803e9a849f76b63be07a05d86584e6dba04fe622682d768bc59"
+      },
+      "heading": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.25,
+            126.4509
+          ]
+        ],
+        "positions": "c3b3dd6ff8b94a8573505021fa725a5181d75f95d7082cdff8fa55f75b1f5650"
+      },
+      "ascii": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side!xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "f552f070de62b6742d00fd56fd0bd2e29808eb304996308acb52f709311f07ae"
+      },
+      "plain": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "8a1916d1d43751d37a309e621e632944f6abe5c543f93860c1c1269ebdc845cd"
+      },
+      "break": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-teriorsigns.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.15,
+            78.5009
+          ]
+        ],
+        "positions": "17bd5c5ceb8e148db99359195a9855cf362ba178813e68d96d7f7eb0f6175a68"
+      },
+      "ordinary": {
+        "pages": 1,
+        "text": "Marée.Inside!xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            97.15,
+            63.4509
+          ]
+        ],
+        "positions": "7684679d2ba3d4eadc0b7d79ba24aa53667ff30e2a0bbc6a9382b62ea71e75b7"
+      },
+      "noNumber": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "e6d064f4d226515694bb4741b818a7cc2cbc2045480d77a426f781f58b69b546"
+      },
+      "adjacent": {
+        "pages": 1,
+        "text": "Marée.Lemma1(ThesmallportofSanAndrés)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "2d569828d9ab61d738404a638bc4d76c60c09c0851c257404c5964729905bfe7"
+      },
+      "rightToLeft": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          314.25,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            370.55,
+            82.1508
+          ]
+        ],
+        "positions": "ca94443faa33d076696db3eec9b0aad87de9fd35ce1aa0b5cd2ca4ee389c335a"
+      },
+      "vertical": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          360.0,
+          28.3509
+        ],
+        "visibleX": [
+          [
+            0,
+            340.4,
+            457.0508
+          ]
+        ],
+        "positions": "83e2d0f40552ff7506d2174cd15edcf67148892d2c6a3ec83093b881a15e697d"
+      },
+      "twoColumns": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          63.5508
+        ],
+        "visibleX": [
+          [
+            0,
+            186.5,
+            83.7009
+          ]
+        ],
+        "positions": "ffaa0eb46ffb5177e4a7edcbd4cb5e2fd3f02eb5ebd785ff01152a8af79901b9"
+      },
+      "linked": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "fb4942313a1631d56be5a70fad750e8639f4f596a2628747da80af244527edb2"
+      },
+      "top": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "0e7a20b00d6f8b13d60f17e64f421e039190a60ae9fadba795ba7245f5cf4bba"
+      },
+      "bottom": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "5e301e58064b54897a75cf803e679d5771d8402d4d229725a7a7a422ce947d99"
+      },
+      "joined": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "46a9f552935eed6596fba13de89f19abbefab26e8c6e5a0748b8695beb82fbc0"
+      },
+      "tab": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "d093eef02f6239b8e5778be00c3823d4ceef8b33a3dae8e25f4b743446c4e883"
+      }
+    },
+    "direct-facsimile": {
+      "header": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "a64692ae278b714073c89c6265c25f60f9bc1ccb22e9b0981329a219212212b1"
+      },
+      "prose": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "5c6fcd7f9f9cda29d9c5d0df7ad611602b938eed1d8f2af53a494822ffdf517a"
+      },
+      "narrow": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            94.6,
+            78.5009
+          ]
+        ],
+        "positions": "d91018da7ccbdc2427ad239883b72dce87d0c9e902bc11c1c11aa96391c1a6e6"
+      },
+      "wrapped": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "title": {
+        "pages": 1,
+        "text": "Marée.Lemma1(Thecoast).Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "a479cbc59ec2722b38bf768624347600c67159eb329b5df8104e62df6ba25069"
+      },
+      "literal": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexxAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            125.867,
+            63.5009
+          ],
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "positions": "bac06af9a6c21bd058049d0be1a1c464cc5122e8bd1034e555db378e4100137f"
+      },
+      "heading": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.6,
+            126.5009
+          ]
+        ],
+        "positions": "50ae40bc702cd30afb66b64c72077904de09bef22198f0edf2a5ce2e6c3a9a15"
+      },
+      "ascii": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "plain": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "break": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-After.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [],
+        "positions": "753c2660ced0d7358512a7a211de9ac40ac4363af88adde29193af24e3f54173"
+      },
+      "ordinary": {
+        "pages": 1,
+        "text": "Marée.Inside!xAfter.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            96.5,
+            63.5009
+          ]
+        ],
+        "positions": "b874643f4a4e7e903129e1ad6c276d8fc2427086597a2d86e279458515d9d81d"
+      },
+      "noNumber": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "2c962705c2f8b1375bf1363bc0bae8674bf15646e0004344c42b431648276c1b"
+      },
+      "adjacent": {
+        "pages": 1,
+        "text": "Marée.Lemma1(ThesmallportofSanAndrés)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "decc1cda18eb0a647904d284c60767188cff63ff2330f44da5cc0ff1d7b447f7"
+      },
+      "rightToLeft": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.15,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.316,
+            82.2009
+          ]
+        ],
+        "positions": "8af2204e83c8f9b01555794a36a926918ab768b7ee1156bb93bb48a93f267c1e"
+      },
+      "vertical": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          360.5,
+          28.3509
+        ],
+        "visibleX": [
+          [
+            0,
+            340.75,
+            76.8509
+          ]
+        ],
+        "positions": "209f672947ab108b720c397a0fe54fee9474c98442f88740223e4a187433365e"
+      },
+      "twoColumns": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          63.6009
+        ],
+        "visibleX": [
+          [
+            0,
+            185.85,
+            83.7509
+          ]
+        ],
+        "positions": "bcf37784f4c9dac3a451e964522668f0c9e16ddcb214d9496ee66738a903090c"
+      },
+      "linked": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "FrankRuhlHofshi-Bold",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0508
+        ],
+        "visibleX": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "positions": "a64692ae278b714073c89c6265c25f60f9bc1ccb22e9b0981329a219212212b1"
+      },
+      "top": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "3dc8ef2bc2b4073e5a97effa583d41a7bb5638a5c9c6dd113851cc484cc762ff"
+      },
+      "bottom": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "56947c8bf85cd56c3db2a226f2f1a8b51dac8a7283ee41e193dd6b43a006e887"
+      },
+      "joined": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "3c894dbd34653fc89fdf3e53ea9c4a381c4f19857851e5b96240f68ba00f1e1d"
+      },
+      "tab": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.After.",
+        "faces": [
+          "LinuxLibertineG"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "edea05fa7de611ef1f609263d3337de5e098664a3a621ff234cf2254f252579c"
+      }
+    },
+    "direct-embedded": {
+      "header": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "fb4942313a1631d56be5a70fad750e8639f4f596a2628747da80af244527edb2"
+      },
+      "prose": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "736790fd499e4e61a15adabc646fa9662942e4671fc46ffe009ce8d86aed3c2a"
+      },
+      "narrow": {
+        "pages": 1,
+        "text": "Marée.Lemma1.Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            95.25,
+            78.5009
+          ]
+        ],
+        "positions": "4c20c508e02673f4b085cae10b2c779cff968193bc434225bf92064b784c1216"
+      },
+      "wrapped": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side🦉xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular",
+          "LinuxLibertineG"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "8d308b3b5086d68ebe0960a9395767b73d6d81654fcfcf604852ae55853100a4"
+      },
+      "title": {
+        "pages": 1,
+        "text": "Marée.Lemma1(Thecoast).Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "224ebce59cbf479d4756b91e4a62f70b9c0998dfc26d540eedf93ad8a36545b3"
+      },
+      "literal": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexxAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            117.058,
+            63.4509
+          ],
+          [
+            0,
+            387.15,
+            63.4509
+          ]
+        ],
+        "positions": "474d46651ac20803e9a849f76b63be07a05d86584e6dba04fe622682d768bc59"
+      },
+      "heading": {
+        "pages": 1,
+        "text": "Marée.Lemma1.InsidexAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.4509
+        ],
+        "visibleX": [
+          [
+            0,
+            387.25,
+            126.4509
+          ]
+        ],
+        "positions": "c3b3dd6ff8b94a8573505021fa725a5181d75f95d7082cdff8fa55f75b1f5650"
+      },
+      "ascii": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side!xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "f552f070de62b6742d00fd56fd0bd2e29808eb304996308acb52f709311f07ae"
+      },
+      "plain": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-side.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.25,
+            78.5009
+          ]
+        ],
+        "positions": "8a1916d1d43751d37a309e621e632944f6abe5c543f93860c1c1269ebdc845cd"
+      },
+      "break": {
+        "pages": 1,
+        "text": "Marée.Lemma1.In-teriorsigns.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          44.85,
+          63.5009
+        ],
+        "visibleX": [
+          [
+            0,
+            97.15,
+            78.5009
+          ]
+        ],
+        "positions": "17bd5c5ceb8e148db99359195a9855cf362ba178813e68d96d7f7eb0f6175a68"
+      },
+      "ordinary": {
+        "pages": 1,
+        "text": "Marée.Inside!xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            97.15,
+            63.4509
+          ]
+        ],
+        "positions": "7684679d2ba3d4eadc0b7d79ba24aa53667ff30e2a0bbc6a9382b62ea71e75b7"
+      },
+      "noNumber": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "e6d064f4d226515694bb4741b818a7cc2cbc2045480d77a426f781f58b69b546"
+      },
+      "adjacent": {
+        "pages": 1,
+        "text": "Marée.Lemma1(ThesmallportofSanAndrés)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "2d569828d9ab61d738404a638bc4d76c60c09c0851c257404c5964729905bfe7"
+      },
+      "rightToLeft": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.15,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            386.955,
+            82.1508
+          ]
+        ],
+        "positions": "bfc3504238866dc90dc0433800162a60b38d0fec803f609e7aa61444bfa2c06d"
+      },
+      "vertical": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          360.0,
+          28.3509
+        ],
+        "visibleX": [
+          [
+            0,
+            340.4,
+            457.0508
+          ]
+        ],
+        "positions": "83e2d0f40552ff7506d2174cd15edcf67148892d2c6a3ec83093b881a15e697d"
+      },
+      "twoColumns": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          63.5508
+        ],
+        "visibleX": [
+          [
+            0,
+            186.5,
+            83.7009
+          ]
+        ],
+        "positions": "ffaa0eb46ffb5177e4a7edcbd4cb5e2fd3f02eb5ebd785ff01152a8af79901b9"
+      },
+      "linked": {
+        "pages": 1,
+        "text": "Marée.Lemma1(PlanA)Inside.xAfter.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": [
+          0,
+          28.35,
+          62.0009
+        ],
+        "visibleX": [
+          [
+            0,
+            387.15,
+            82.1508
+          ]
+        ],
+        "positions": "fb4942313a1631d56be5a70fad750e8639f4f596a2628747da80af244527edb2"
+      },
+      "top": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "404a12f14f7021008b12c713b84c0b7f46641f262e594edce47a2028ce8579ec"
+      },
+      "bottom": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "9bdc75355d0a47714cd9b0ab3412c81f4277d0effb94b34393bbc4f0d2359881"
+      },
+      "joined": {
+        "pages": 1,
+        "text": "Marée.ThecoastPlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "99262ebaab5e21a0254dc632621072526dad73033702791bdbd0d2a003544ce7"
+      },
+      "tab": {
+        "pages": 1,
+        "text": "Marée.PlanAInside.After.",
+        "faces": [
+          "EBGaramondPTX-Regular"
+        ],
+        "start": null,
+        "visibleX": [],
+        "positions": "d093eef02f6239b8e5778be00c3823d4ceef8b33a3dae8e25f4b743446c4e883"
+      }
+    }
+  }
+}

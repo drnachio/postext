@@ -30,14 +30,14 @@ def printed(path):
                     coast=letters[coast][4:] if coast >= 0 else None)
 
 
-def reviews(folder, trials):
+def reviews(folder, trials, cases=CASES):
     folder.mkdir()
     wanted = {}
     with (folder / 'requests').open('x') as out:
         for key, case, path in trials:
             art = resource('catalog')
             art['placement'] = dict(position='here')
-            md = CASES[case]['markdown']
+            md = cases[case]['markdown']
             chapter = dict(id='body.md', title='', markdown=md, resources=[art])
             archive = path.read_bytes()
             (folder / (key + '.docx')).write_bytes(archive)

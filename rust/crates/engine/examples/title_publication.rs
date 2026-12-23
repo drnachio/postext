@@ -17,6 +17,7 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
         return vec![("page".into(), base.clone()), ("column".into(), base)];
     }
     let input = match suite {
+        5 | 6 => include_str!("../../../migration/openers/word-fit.json"),
         4 => include_str!("../../../migration/openers/word-proofs.json"),
         3 => include_str!("../../../migration/openers/word-tabs.json"),
         2 => include_str!("../../../migration/openers/word-sections.json"),
@@ -29,6 +30,9 @@ fn samples(words: bool, suite: u32) -> Vec<(String, serde_json::Value)> {
         .map(|(name, row)| {
             let mut v = base.clone();
             v["markdown"] = row["markdown"].clone();
+            if suite == 6 {
+                v["trueBold"] = true.into();
+            }
             if let Some(config) = row["config"].as_object() {
                 v["config"].as_object_mut().unwrap().extend(config.clone());
             }
@@ -86,7 +90,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let smoke = env::args_os().any(|a| a == "--smoke");
     let cancel = CancellationToken::new();
     let pages = env::args_os().any(|a| a == "--tab-pages");
-    let suite = if env::args_os().any(|a| a == "--proofs") {
+    let fit = env::args_os().any(|a| a == "--word-fit");
+    let suite = if fit {
+        if env::args_os().any(|a| a == "--true-bold") { 6 } else { 5 }
+    } else if env::args_os().any(|a| a == "--proofs") {
         4
     } else if pages || env::args_os().any(|a| a == "--tabs") {
         3
@@ -106,7 +113,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dir = out.join(&span);
         fs::create_dir(&dir)?;
         for (file, format) in outputs() {
-            if pages {
+            if fit {
+                if !matches!(file, "facsimile.docx" | "embedded.docx") {
+                    continue;
+                }
+            } else if pages {
                 if !matches!(file, "ua1.pdf" | "fixed.epub" | "flow.epub" | "fixed.html" | "book.idml") {
                     continue;
                 }

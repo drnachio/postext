@@ -23,9 +23,11 @@ const uri='data:image/png;base64,'+png.toString('base64');
 const missing=new Set();
 await shaping.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
 const listings=process.argv.includes('--listings');
+const fit=process.argv.includes('--word-fit');
+const boldFace=fit && process.argv.includes('--true-bold') ? new Uint8Array(read('../../../packages/postext-cli/fonts/EBGaramond-700.ttf')) : undefined;
 for(const family of ['EB Garamond','Open Sans','serif','monospace',...(listings?['Courier New']:[])])
   for(const weight of [400,600,700])for(const style of ['normal','italic'])
-    shaping.noteMeasuredFace(family,weight,style,face);
+    shaping.noteMeasuredFace(family,weight,style,boldFace && family==='EB Garamond' && weight===700 && style==='normal' ? boldFace : face);
 const out=process.argv[2],smoke=process.argv.includes('--smoke');
 mkdirSync(out);
 const results=[];
@@ -61,7 +63,8 @@ async function capture(doc,name,span,dir,resources){
     results.push({span,file,bytes:first.length,...(smoke?{}:{p50:samples[50],p95:samples[95],p99:samples[99]})});
   }
 }
-const fields=proofs?JSON.parse(read('./word-proofs.json')):
+const fields=fit?JSON.parse(read('./word-fit.json')):
+  proofs?JSON.parse(read('./word-proofs.json')):
   listings?JSON.parse(read('./listing-words.json')):
   pages||process.argv.includes('--tabs')?JSON.parse(read('./word-tabs.json')):
   process.argv.includes('--sections')?JSON.parse(read('./word-sections.json')):
@@ -91,7 +94,7 @@ for(const span of fields?Object.keys(fields).sort():['page','column']){
     // The logical writer takes PostextConfig. Keep the historical
     // resolved-input experiment separately reproducible.
     const flowConfig=process.argv.includes('--source-config')?config:doc.config;
-    await exchange({load,fixture:{...fixture,markdown,resources},doc,face,bytes,dir,span,results,smoke,wordsOnly:true,flowConfig});
+    await exchange({load,fixture:{...fixture,markdown,resources},doc,face,bytes,dir,span,results,smoke,wordsOnly:true,fit,boldFace,flowConfig});
     continue;
   }
   if(process.argv.includes('--exchange')){

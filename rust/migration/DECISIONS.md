@@ -8150,3 +8150,33 @@ edge against a sign set with the same substitute face. Keep
 the earlier DOCX controls and check every expanded part of
 each new package. A publisher that requires the measured font
 must supply a licensed face or use the placed page output.
+
+## 297 — Preserve the free side of a Word callout title (#2665, #2666)
+
+A composed line and its allotted title area have different
+widths. LibreOffice substitutes available fonts when the
+document lacks the requested face. A Word text box that hugs
+the measured word can clip a longer substitute even with a
+wide area available. Retain the logical start of a ragged
+title. Allow the other edge to use empty room within the
+title's own slot. Limit that room by the next overlapping
+object. A right-to-left title keeps its physical right edge.
+A vertical title grows downwards on the sheet. Do not expand
+an inset label inside a colored tab, an arbitrary turn, a
+justified line, or a box beyond its own allocation.
+
+The native writer already uses the full callout measure.
+Pass the title's actual `Start` alignment through the Word
+adapter. In a bidi paragraph, Word interprets the left
+indent as the start indent. The body and its independent
+first-line displacement are measured separately in #2666.
+
+A justified line that already fills its measure cannot get
+the same extension. In a print experiment, adding 8 pt of
+width restored the words but moved the following sign by 8 pt.
+An extra line of height put text below the callout. Retain
+the placed dimensions. Warn when a generated prefix shares
+a hyphenated first line with authored text and its font cannot
+be fitted. Carry source and page where available. Recommend
+the actual font files and an independent print check. Keep
+the caller's font licensing and embedding decisions intact.

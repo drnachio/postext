@@ -20845,3 +20845,69 @@ larger. The two JS p95 changes are −.543 µs and −10.979 µs
 respectively. This compares repeated exports from retained
 snapshots of small inputs, without the cost of opening or
 composing them.
+
+### Word font substitution before #2665
+
+Use the [previous M4 procedure](#measure-empty-advances-in-docx-2664)
+with the source and probes in this revision. Earlier measurements
+on protected signs used a different embedded fixture. The extra
+bold test font is in the test harness only. The publication
+binaries are 15,805,952 and 17,670,196 bytes. They are separate
+from the engine library.
+
+From `rust` generate all four directories in `D` with
+`--word-fit` in place of `--proofs`, keeping `--source-config`
+on JS. Name the Rust directories `direct` and `directw`.
+Repeat in `B` with `--true-bold` on all four commands.
+Repeat in two new directories with `--smoke` and compare
+against the same records. The input file specifies both
+manuscript and configuration.
+
+```sh
+o=migration/openers
+p=migration/results/word/fit
+python3 -B "$o/proof_fit.py" "$D" direct --check "$p-before-regular.json"
+python3 -B "$o/proof_fit.py" "$B" direct --true-bold --check "$p-before-bold.json"
+```
+
+Use the [independent print procedure](#word-proof-signs-and-emphasis-before-2661-and-2663)
+twice. In each office directory copy the two designs from
+`wasm` and `direct` under `in` using filenames
+`HOST-CASE-facsimile.docx` and `HOST-CASE-embedded.docx`.
+Export every file to PDF and re-save as DOCX into separate
+`pdf` and `docx` directories. The two office inputs below
+are `R` and `T`. Use each original or saved directory as the
+input for the earlier four review commands and check each
+with `proof_checks.py --require`. PDF origin checks depend
+on the fonts and office version. ZIP dates may change.
+
+```sh
+python3 -B "$o/proof_print.py" "$R" --office 26.8.2.2 --originals "$D/original" --reviews "$D/saved" --check "$p-prints-before-regular.json"
+python3 -B "$o/proof_print.py" "$T" --office 26.8.2.2 --originals "$B/original" --reviews "$B/saved" --check "$p-prints-before-bold.json"
+```
+
+The [regular](results/word/fit-before-regular.json) and
+[bold](results/word/fit-before-bold.json) measurements take
+medians over 21 inputs after five warm-ups and 101 samples
+per export. The columns give p50 / p95 / p99 in ms, with
+maximum resident process size in bytes across both designs.
+Other host and preparation jobs were active.
+
+| Metrics | Host | Ordinary | Embedded | RSS |
+| --- | --- | --- | --- | ---: |
+| Regular | 1.x WASM | .329166 / .504041 / .676084 | 14.107625 / 15.614250 / 16.614125 | 288980992 |
+| Regular | 1.x Node | .290583 / .457917 / .554750 | 12.153375 / 13.151375 / 15.681333 | 248102912 |
+| Regular | Rust | .229792 / .286333 / .366541 | 10.892167 / 11.505000 / 14.348000 | 16220160 |
+| Regular | Rust WASM | .273041 / .385875 / .449375 | 12.930000 / 14.639875 / 16.326375 | 169951232 |
+| Bold | 1.x WASM | .332125 / .482792 / .607792 | 27.259542 / 28.934500 / 32.617750 | 294731776 |
+| Bold | 1.x Node | .290084 / .387458 / .528834 | 23.585000 / 24.802542 / 27.283000 | 346292224 |
+| Bold | Rust | .227500 / .272334 / .366208 | 21.616917 / 22.387750 / 25.225708 | 18743296 |
+| Bold | Rust WASM | .270750 / .314833 / .400292 | 25.097791 / 25.879667 / 26.872292 | 169426944 |
+
+The native regular run uses a median 1,017 requests and
+1,188,883 bytes without embedding, 1,459 and 2,592,652
+with it. True bold uses 1,017 and 1,186,317 without
+embedding, 1,756 and 4,548,903 with both files. The two
+embedded native archives have median lengths of 189,903
+and 389,691 bytes. Keep font choice and the reader's
+ability to display all the words in the comparison.

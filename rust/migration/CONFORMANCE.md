@@ -14746,3 +14746,40 @@ The 35 numbered examples retain their 105 packages and all
 456 review outcomes. Font substitution can still hide text
 in `wrapped` and `header` even after a successful review.
 See [#2665](https://github.com/drnachio/postext/issues/2665).
+
+### Substituted faces in callout boxes before #2665
+
+The [21 controls](openers/word-fit.json) include one and two
+columns, RTL and vertical titles, tabs, links and numbered
+text on a very tight line. The first run measures all weights
+with regular EB Garamond as in the earlier tests. The second
+measures the bold face with the CLI's actual 700 file.
+For each set, compare the ordinary fixed DOCX to an export
+with those authorized faces embedded. All 42 packages in
+each set agree within each of the two host pairs. The
+[regular](results/word/fit-prints-before-regular.json) and
+[bold](results/word/fit-prints-before-bold.json) results
+include text and origin digests from 168 independent prints.
+The same 168 files saved again with LibreOffice 26.8.2.2
+passed the original map check. The four readers restored
+all 168 originals and all 168 saves without edits.
+
+With a 363.5 pt title slot, the original JS writer gives
+`Lemma 1 (Plan A)` a box of 81.55 pt or 86.885 pt depending
+on weight. Without embedding, the end of the label is
+invisible on this machine in seven of the first set and
+six of the second, including vertical and RTL controls.
+The native box is 367.5 pt. In RTL the native title starts
+near 28.15 pt. The composed origin is
+314.2 pt for regular metrics. The neighboring RTL body
+also loses its 16.5 pt indent (#2666). These are separate
+alignment defects.
+
+Both unembedded writers lose the second line of `wrapped`,
+`ascii`, `plain` and `break` with regular metrics. In `ascii`
+the reader prints only `In-` of `Inside!`. This reproduces
+without a missing glyph. Embedding regular restores the
+line. Providing the true bold metrics changes the first
+break and restores the text even without embedding on this
+machine. The manual check covers this renderer and its fonts.
+It leaves Microsoft Word and other environments open.

@@ -1,0 +1,114 @@
+{
+  "evidence": {
+    "inputs": "c01f8280bfb19317ecbf55add75a31701422fc75c5f51fdd7b5c88d5788b9ae4",
+    "faces": 2,
+    "wasm": {
+      "files": "034fa77045f495badb17c785fffd59beaf16b45b5abd9bce3e6b611f11591315",
+      "frames": "031ba07eb20531d3fdb8df8205b6232e58ba858f2e83c819106bb3b9249e40b5",
+      "count": 42,
+      "headers": {
+        "header/facsimile.docx": [
+          [
+            26.25,
+            51.5,
+            86.885,
+            16.2
+          ]
+        ],
+        "header/embedded.docx": [
+          [
+            26.25,
+            49.42,
+            86.885,
+            18.8
+          ]
+        ]
+      }
+    },
+    "direct": {
+      "files": "9f41c80357c8502db0037bfa2dcd14a385ee569e3bedae73e36ac0ee3bde4edb",
+      "frames": "6818f0d3dedeae65519d6cc57b6b72e5d8168a18073dc4ac6a9d45ee9ef01022",
+      "count": 42,
+      "headers": {
+        "header/facsimile.docx": [
+          [
+            26.25,
+            51.5,
+            367.5,
+            16.2
+          ]
+        ],
+        "header/embedded.docx": [
+          [
+            26.25,
+            49.42,
+            367.5,
+            18.8
+          ]
+        ]
+      }
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile.docx": {
+        "p50": 0.332125,
+        "p95": 0.482792,
+        "p99": 0.607792,
+        "bytes": 8001
+      },
+      "embedded.docx": {
+        "p50": 27.259542,
+        "p95": 28.9345,
+        "p99": 32.61775,
+        "bytes": 389591
+      }
+    },
+    "native": {
+      "facsimile.docx": {
+        "p50": 0.290084,
+        "p95": 0.387458,
+        "p99": 0.528834,
+        "bytes": 8001
+      },
+      "embedded.docx": {
+        "p50": 23.585,
+        "p95": 24.802542,
+        "p99": 27.283,
+        "bytes": 389591
+      }
+    },
+    "direct": {
+      "facsimile.docx": {
+        "p50": 0.2275,
+        "p95": 0.272334,
+        "p99": 0.366208,
+        "bytes": 8087,
+        "allocations": 1017,
+        "allocatedBytes": 1186317
+      },
+      "embedded.docx": {
+        "p50": 21.616917,
+        "p95": 22.38775,
+        "p99": 25.225708,
+        "bytes": 389691,
+        "allocations": 1756,
+        "allocatedBytes": 4548903
+      }
+    },
+    "bare": {
+      "facsimile.docx": {
+        "p50": 0.27075,
+        "p95": 0.314833,
+        "p99": 0.400292,
+        "bytes": 8087
+      },
+      "embedded.docx": {
+        "p50": 25.097791,
+        "p95": 25.879667,
+        "p99": 26.872292,
+        "bytes": 389691
+      }
+    }
+  }
+}

@@ -11,13 +11,18 @@ pub fn fixture() -> Value {
 pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
     let mut e = Engine::new();
     let face: Arc<[u8]> = Arc::from(FACE);
+    // The title benchmark uses regular metrics for every weight.
+    // The print check can also use and embed the actual OFL bold face.
+    let bold: Option<Arc<[u8]>> = (v["trueBold"] == true)
+        .then(|| Arc::from(include_bytes!("../../../../../packages/postext-cli/fonts/EBGaramond-700.ttf").as_slice()));
     for family in ["EB Garamond", "Open Sans", "serif", "monospace"] {
         for weight in [400, 600, 700] {
             for italic in [false, true] {
                 let mut descriptor = FontDescriptor::new(family).style(weight, italic);
                 // Only grant redistribution to the actual OFL face, never a metric alias.
-                descriptor.redistributable = family == "EB Garamond" && weight == 400 && !italic;
-                e.register_font(descriptor, face.clone())?;
+                let variant = bold.as_ref().filter(|_| family == "EB Garamond" && weight == 700 && !italic);
+                descriptor.redistributable = (family == "EB Garamond" && weight == 400 && !italic) || variant.is_some();
+                e.register_font(descriptor, variant.unwrap_or(&face).clone())?;
             }
         }
     }

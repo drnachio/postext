@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke, wordsOnly = false, flowConfig = doc.config }) {
+export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke, wordsOnly = false, fit = false, boldFace, flowConfig = doc.config }) {
   const word = await load('postext/word');
   const idml = await load('postext-idml');
   const { title, author, date, markdown, resources } = fixture;
@@ -13,7 +13,9 @@ export async function exchange({ load, fixture, doc, face, bytes, dir, span, res
     title, author, date, resources, resourceBytes: bytes,
     exportId: 'title-interchange-' + span, chapters: [{ id: 'body.md', title: '', markdown }],
   };
-  const fonts = await word.planWordFonts([{ family: 'EB Garamond', weight: 400, style: 'normal', files: [face] }]);
+  const faces = [{ family: 'EB Garamond', weight: 400, style: 'normal', files: [face] }];
+  if (boldFace) faces.push({ family: 'EB Garamond', weight: 700, style: 'normal', files: [boldFace] });
+  const fonts = await word.planWordFonts(faces);
   assert.equal(fonts.warnings?.length ?? 0, 0);
   const jobs = [
     ['book.idml', onWarning => idml.idmlDocument({
@@ -25,7 +27,8 @@ export async function exchange({ load, fixture, doc, face, bytes, dir, span, res
     ['embedded.docx', onWarning => word.facsimileDocx({ ...common, docs, fonts, onWarning })],
   ];
   for (const [file, run] of jobs) {
-    if (wordsOnly && (file === 'book.idml' || file === 'embedded.docx')) continue;
+    if (fit ? file !== 'facsimile.docx' && file !== 'embedded.docx' :
+        wordsOnly && (file === 'book.idml' || file === 'embedded.docx')) continue;
     const samples = [], warnings = [];
     const first = Buffer.from(await run(w => warnings.push(w.code)));
     writeFileSync(join(dir, file), first, { flag: 'wx' });
