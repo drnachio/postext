@@ -66,6 +66,9 @@ def run(args):
     guides = [k for k in cases if k.endswith("/postext-guide.postext#10")]
     if args.recover:
         check(len(cases) == 56 and all(k.startswith("recover/") for k in cases), "recovery suite")
+    elif args.projects:
+        check(len(cases) == 71 and len({k.rsplit("#", 1)[0] for k in cases}) == 61,
+              "complete isolated archives")
     elif args.design:
         check(len(cases) == 42 and all(k.startswith("slot/") for k in cases), "design suite")
     else:
@@ -124,6 +127,6 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     for name in ("before", "output", "check"):
         parser.add_argument("--" + name, type=Path)
-    for name in ("design", "recover", "require", "smoke"):
+    for name in ("design", "recover", "projects", "require", "smoke"):
         parser.add_argument("--" + name, action="store_true")
     run(parser.parse_args())

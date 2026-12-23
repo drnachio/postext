@@ -1,0 +1,7283 @@
+{
+  "reference": {
+    "inputs": "fc83ddec1c5d0f3b0e8ae8b9f949a0fff7c5a88d6854f4f000b2339b2b74db54",
+    "control": "88fe501ec7016528d31fae1744c87212f0aaed0c4a75d1038844b249f763123e"
+  },
+  "native": "0db40a10d778b121b315aa1796e1e7d17c4532cbf87dc64c0aeaf8d3c6ce857a",
+  "counts": {
+    "states": 142,
+    "exact": 0,
+    "ordinaryPages": 550,
+    "body": 9592,
+    "heads": 646,
+    "slots": 358,
+    "columns": 646,
+    "pages": 550,
+    "advanced": 358,
+    "overlay": 282,
+    "box": 234,
+    "text": 1032,
+    "equal_headingHeights": 0,
+    "equal_headingLines": 50,
+    "equal_headingSpans": 138,
+    "equal_reservations": 0,
+    "equal_artwork": 0,
+    "equal_bodyText": 36,
+    "equal_bodySources": 32,
+    "equal_bodyPlacement": 0,
+    "equal_columnFrames": 92,
+    "equal_pages": 114,
+    "equal_columns": 0,
+    "equal_heads": 0,
+    "equal_body": 0,
+    "equal_slots": 0,
+    "equal_warnings": 120,
+    "rule": 204,
+    "opener": 76,
+    "image": 96
+  },
+  "differences": {
+    "apps/web/public/cookbook/amendment-redline/en/amendment-redline.postext#0/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 116.66666666666674,
+        "first": [
+          "columns.0.3",
+          "1079.1666666666667",
+          "1068.9144520997377"
+        ]
+      },
+      "heads": {
+        "mismatches": 22,
+        "maxDelta": 204.16666666666669,
+        "first": [
+          "heads.0.frame.height",
+          "291.6666666666667",
+          "87.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Coding: words struck through are deletions; words underlined are ",
+          "[[0, 0, 'paragraph', {'text': 'The Sonny Bono Copyright Term Extension Act was signed on Oc-', '"
+        ],
+        "lengths": [
+          130,
+          78
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/amendment-redline/en/amendment-redline.postext#0/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 104.16666666666674,
+        "first": [
+          "columns.0.3",
+          "1079.1666666666667",
+          "1073.0811187664044"
+        ]
+      },
+      "heads": {
+        "mismatches": 23,
+        "maxDelta": 145.83333333333337,
+        "first": [
+          "heads.0.frame.height",
+          "291.6666666666667",
+          "145.83333333333334"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Coding: words struck through are deletions; words underlined are ",
+          "[[0, 0, 'paragraph', {'text': 'The Sonny Bono Copyright Term Extension Act was signed on Oc-', '"
+        ],
+        "lengths": [
+          130,
+          78
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/amendment-redline/es/amendment-redline.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 375.0,
+        "first": [
+          "columns.1.3",
+          "933.3333333333334",
+          "1079.1666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 22,
+        "maxDelta": 950.0,
+        "first": [
+          "heads.0.frame.height",
+          "291.6666666666667",
+          "87.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Clave: las palabras tachadas se suprimen; las palabras subrayadas",
+          "[[0, 0, 'paragraph', {'text': 'La Constitución de 1978 se ha reformado tres veces, siempre por',"
+        ],
+        "lengths": [
+          132,
+          79
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/amendment-redline/es/amendment-redline.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 375.0,
+        "first": [
+          "columns.1.3",
+          "933.3333333333334",
+          "1079.1666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 22,
+        "maxDelta": 950.0,
+        "first": [
+          "heads.0.frame.height",
+          "291.6666666666667",
+          "87.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Clave: las palabras tachadas se suprimen; las palabras subrayadas",
+          "[[0, 0, 'paragraph', {'text': 'La Constitución de 1978 se ha reformado tres veces, siempre por',"
+        ],
+        "lengths": [
+          132,
+          79
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/en/apa-thesis-with-bibtex.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 299.9999999999999,
+        "first": [
+          "columns.0.3",
+          "1400",
+          "1399.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 1099.9999999999998,
+        "first": [
+          "heads.0.frame.height",
+          "466.66666666666663",
+          "133.33333333333331"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The question this thesis takes up is older than the screens it is",
+          "[[0, 0, 'paragraph', {'text': 'The question this thesis takes up is older than the screens it is"
+        ],
+        "lengths": [
+          55,
+          56
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'specialized-source', 'specialized-source', 'specia"
+        ],
+        "lengths": [
+          0,
+          9
+        ]
+      }
+    },
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/en/apa-thesis-with-bibtex.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 299.9999999999999,
+        "first": [
+          "columns.0.3",
+          "1400",
+          "1399.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 1099.9999999999998,
+        "first": [
+          "heads.0.frame.height",
+          "466.66666666666663",
+          "133.33333333333331"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The question this thesis takes up is older than the screens it is",
+          "[[0, 0, 'paragraph', {'text': 'The question this thesis takes up is older than the screens it is"
+        ],
+        "lengths": [
+          55,
+          56
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'specialized-source', 'specialized-source', 'specia"
+        ],
+        "lengths": [
+          0,
+          9
+        ]
+      }
+    },
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/es/apa-thesis-with-bibtex.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 333.33333333333326,
+        "first": [
+          "columns.1.3",
+          "1233.3333333333333",
+          "900.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 1066.6666666666665,
+        "first": [
+          "heads.0.frame.height",
+          "466.66666666666663",
+          "133.33333333333331"
+        ]
+      },
+      "body": {
+        "mismatches": 127,
+        "maxDelta": 1066.6666666666665,
+        "first": [
+          "body.0.3.frame.y",
+          "632.0209973753281",
+          "298.6876640419947"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'specialized-source', 'specialized-source', 'specia"
+        ],
+        "lengths": [
+          0,
+          9
+        ]
+      }
+    },
+    "apps/web/public/cookbook/apa-thesis-with-bibtex/es/apa-thesis-with-bibtex.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 333.33333333333326,
+        "first": [
+          "columns.1.3",
+          "1233.3333333333333",
+          "900.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 25,
+        "maxDelta": 1066.6666666666665,
+        "first": [
+          "heads.0.frame.height",
+          "466.66666666666663",
+          "133.33333333333331"
+        ]
+      },
+      "body": {
+        "mismatches": 127,
+        "maxDelta": 1066.6666666666665,
+        "first": [
+          "body.0.3.frame.y",
+          "632.0209973753281",
+          "298.6876640419947"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'specialized-source', 'specialized-source', 'specia"
+        ],
+        "lengths": [
+          0,
+          9
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 204.16666666666652,
+        "first": [
+          "columns.2.3",
+          "495.83333333333326",
+          "291.66666666666674"
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 816.6666666666665,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 82,
+        "maxDelta": 816.6666666666667,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 204.16666666666652,
+        "first": [
+          "columns.2.3",
+          "495.83333333333326",
+          "291.66666666666674"
+        ]
+      },
+      "heads": {
+        "mismatches": 17,
+        "maxDelta": 816.6666666666665,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 82,
+        "maxDelta": 816.6666666666667,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#1/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 262.5000000000001,
+        "first": [
+          "columns.1.3",
+          "437.5000000000001",
+          "175.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 20,
+        "maxDelta": 787.5000000000002,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 76,
+        "maxDelta": 787.5000000000002,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#1/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 262.5000000000001,
+        "first": [
+          "columns.1.3",
+          "437.5000000000001",
+          "175.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 20,
+        "maxDelta": 787.5000000000002,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 76,
+        "maxDelta": 787.5000000000002,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#2/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 10,
+        "maxDelta": 622.4999999999999,
+        "first": [
+          "columns.1.2.width",
+          "324.80314960629926",
+          "685.0393700787403"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 360.236220472441,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Heights are those of a mature tree', 'source': [101, 135], 'frame",
+          "[[1, 0, 'paragraph', {'text': 'Heights are those of a mature tree on average soil, kept by ordin"
+        ],
+        "lengths": [
+          56,
+          33
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#2/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 10,
+        "maxDelta": 622.4999999999999,
+        "first": [
+          "columns.1.2.width",
+          "324.80314960629926",
+          "685.0393700787403"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 360.236220472441,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Heights are those of a mature tree', 'source': [103, 137], 'frame",
+          "[[1, 0, 'paragraph', {'text': 'Heights are those of a mature tree on average soil, kept by ordin"
+        ],
+        "lengths": [
+          56,
+          33
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#3/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 204.16666666666674,
+        "first": [
+          "columns.0.3",
+          "991.6666666666666",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 82,
+        "maxDelta": 816.6666666666667,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#3/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 204.16666666666674,
+        "first": [
+          "columns.0.3",
+          "991.6666666666666",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 82,
+        "maxDelta": 816.6666666666667,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#4/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 210.62992125984258, 'height'",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 685.0393700787403, 'height':"
+        ],
+        "lengths": [
+          3,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 474.40944881889766,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Varieties that ripen before', 'source': [80, 107], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'Varieties that ripen before the first hard frost and stand a vall"
+        ],
+        "lengths": [
+          62,
+          30
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#4/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 210.62992125984258, 'height'",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 685.0393700787403, 'height':"
+        ],
+        "lengths": [
+          3,
+          1
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 474.40944881889766,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Varieties that ripen before', 'source': [82, 109], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'Varieties that ripen before the first hard frost and stand a vall"
+        ],
+        "lengths": [
+          62,
+          30
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#5/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 183.33333333333326,
+        "first": [
+          "columns.0.3",
+          "787.5",
+          "604.1666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 34,
+        "maxDelta": 175.00000000000006,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/en/appendices-in-two-columns.postext#5/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 183.33333333333326,
+        "first": [
+          "columns.0.3",
+          "787.5",
+          "604.1666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 34,
+        "maxDelta": 175.00000000000006,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 145.83333333333348,
+        "first": [
+          "columns.1.3",
+          "1020.8333333333334",
+          "991.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 13,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Un manzano que se planta hoy seguirá dando fruto cuando quien lo'",
+          "[[1, 0, 'paragraph', {'text': 'Un manzano que se planta hoy seguirá dando fruto cuando quien lo'"
+        ],
+        "lengths": [
+          40,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 145.83333333333348,
+        "first": [
+          "columns.1.3",
+          "1020.8333333333334",
+          "991.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 13,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Un manzano que se planta hoy seguirá dando fruto cuando quien lo'",
+          "[[1, 0, 'paragraph', {'text': 'Un manzano que se planta hoy seguirá dando fruto cuando quien lo'"
+        ],
+        "lengths": [
+          40,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#1/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "1020.8333333333335",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 21,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 80,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#1/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "1020.8333333333335",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 21,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 80,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#2/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 10,
+        "maxDelta": 631.6666666666666,
+        "first": [
+          "columns.1.2.width",
+          "324.80314960629926",
+          "685.0393700787403"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 360.236220472441,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Las alturas son las de un árbol adulto', 'source': [104, 142], 'f",
+          "[[1, 0, 'paragraph', {'text': 'Las alturas son las de un árbol adulto en un suelo medio, con una"
+        ],
+        "lengths": [
+          64,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#2/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          2,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 10,
+        "maxDelta": 631.6666666666666,
+        "first": [
+          "columns.1.2.width",
+          "324.80314960629926",
+          "685.0393700787403"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 360.236220472441,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Las alturas son las de un árbol adulto', 'source': [106, 144], 'f",
+          "[[1, 0, 'paragraph', {'text': 'Las alturas son las de un árbol adulto en un suelo medio, con una"
+        ],
+        "lengths": [
+          64,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 1, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#3/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 204.16666666666663,
+        "first": [
+          "columns.0.3",
+          "991.6666666666666",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 96,
+        "maxDelta": 816.6666666666669,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#3/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 204.16666666666663,
+        "first": [
+          "columns.0.3",
+          "991.6666666666666",
+          "1020.8333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 96,
+        "maxDelta": 816.6666666666669,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#4/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 210.62992125984258, 'height'",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 685.0393700787403, 'height':"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 474.40944881889766,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Variedades que maduran antes', 'source': [77, 105], 'frame': {'x'",
+          "[[0, 0, 'paragraph', {'text': 'Variedades que maduran antes de la primera helada fuerte y aguan-"
+        ],
+        "lengths": [
+          71,
+          35
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#4/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False]]",
+          "[[0, '1', False], [1, '2', False]]"
+        ],
+        "lengths": [
+          1,
+          2
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 210.62992125984258, 'height'",
+          "[[0, 0, {'x': 112.20472440944881, 'y': 129.92125984251967, 'width': 685.0393700787403, 'height':"
+        ],
+        "lengths": [
+          3,
+          2
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 474.40944881889766,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Variedades que maduran antes', 'source': [79, 107], 'frame': {'x'",
+          "[[0, 0, 'paragraph', {'text': 'Variedades que maduran antes de la primera helada fuerte y aguan-"
+        ],
+        "lengths": [
+          71,
+          35
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#5/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 183.33333333333337,
+        "first": [
+          "columns.0.3",
+          "845.8333333333334",
+          "662.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 38,
+        "maxDelta": 175.00000000000006,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/appendices-in-two-columns/es/appendices-in-two-columns.postext#5/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 183.33333333333337,
+        "first": [
+          "columns.0.3",
+          "845.8333333333334",
+          "662.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 2,
+        "maxDelta": 175.0,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 38,
+        "maxDelta": 175.00000000000006,
+        "first": [
+          "body.0.3.frame.y",
+          "392.4212598425197",
+          "217.42125984251967"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/arabic-workbook-rtl/ar/arabic-workbook-rtl.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 220.41666666666652,
+        "first": [
+          "columns.0.3",
+          "1172.1875",
+          "1160.2083333333335"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 320.83333333333337,
+        "first": [
+          "heads.0.frame.height",
+          "412.5",
+          "91.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'الاسم: \\ue1a0\\u2003\\u2003الصف: \\ue1a0\\u2003\\u2003التاريخ: \\ue1a0'",
+          "[[0, 0, 'paragraph', {'text': 'الاسم: \\ue1a0\\u2003\\u2003الصف: \\ue1a0\\u2003\\u2003التاريخ: \\ue1a0'"
+        ],
+        "lengths": [
+          33,
+          36
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/arabic-workbook-rtl/ar/arabic-workbook-rtl.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 220.41666666666652,
+        "first": [
+          "columns.0.3",
+          "1172.1875",
+          "1160.2083333333335"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 320.83333333333337,
+        "first": [
+          "heads.0.frame.height",
+          "412.5",
+          "91.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'الاسم: \\ue1a0\\u2003\\u2003الصف: \\ue1a0\\u2003\\u2003التاريخ: \\ue1a0'",
+          "[[0, 0, 'paragraph', {'text': 'الاسم: \\ue1a0\\u2003\\u2003الصف: \\ue1a0\\u2003\\u2003التاريخ: \\ue1a0'"
+        ],
+        "lengths": [
+          33,
+          36
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/colour-coded-study-highlights/en/colour-coded-study-highlights.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 653.125,
+        "first": [
+          "columns.1.3",
+          "1147.9166666666667",
+          "1087.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 34,
+        "maxDelta": 664.5833333333335,
+        "first": [
+          "heads.0.frame.height",
+          "785.4166666666667",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The editors have marked three kinds of words in this reading. Use",
+          "[[0, 0, 'paragraph', {'text': 'Around 1450 a goldsmith named Johannes Gutenberg was running a pr"
+        ],
+        "lengths": [
+          94,
+          90
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/colour-coded-study-highlights/en/colour-coded-study-highlights.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 653.125,
+        "first": [
+          "columns.1.3",
+          "1147.9166666666667",
+          "1087.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 34,
+        "maxDelta": 664.5833333333335,
+        "first": [
+          "heads.0.frame.height",
+          "785.4166666666667",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The editors have marked three kinds of words in this reading. Use",
+          "[[0, 0, 'paragraph', {'text': 'Around 1450 a goldsmith named Johannes Gutenberg was running a pr"
+        ],
+        "lengths": [
+          94,
+          90
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/colour-coded-study-highlights/es/colour-coded-study-highlights.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 629.1666666666665,
+        "first": [
+          "columns.2.3",
+          "1147.9166666666667",
+          "1140.6250000000002"
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 634.3750000000002,
+        "first": [
+          "heads.0.frame.height",
+          "785.4166666666667",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Los editores han marcado tres clases de palabras en esta lectura.",
+          "[[0, 0, 'paragraph', {'text': 'Hacia 1450, un orfebre llamado Johannes Gutenberg dirigía un tall"
+        ],
+        "lengths": [
+          98,
+          93
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/colour-coded-study-highlights/es/colour-coded-study-highlights.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 629.1666666666665,
+        "first": [
+          "columns.2.3",
+          "1147.9166666666667",
+          "1140.6250000000002"
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 634.3750000000002,
+        "first": [
+          "heads.0.frame.height",
+          "785.4166666666667",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Los editores han marcado tres clases de palabras en esta lectura.",
+          "[[0, 0, 'paragraph', {'text': 'Hacia 1450, un orfebre llamado Johannes Gutenberg dirigía un tall"
+        ],
+        "lengths": [
+          98,
+          93
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/course-notes-accessible-maths/en/course-notes-accessible-maths.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 285.0000000000001,
+        "first": [
+          "columns.0.3",
+          "1088.75",
+          "1116.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 884.1666666666667,
+        "first": [
+          "heads.0.frame.height",
+          "195.41666666666669",
+          "111.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'These notes accompany the fourth unit of the course. They are wri",
+          "[[0, 0, 'paragraph', {'text': 'These notes accompany the fourth unit of the course. They are wri"
+        ],
+        "lengths": [
+          49,
+          45
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/course-notes-accessible-maths/en/course-notes-accessible-maths.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 285.0000000000001,
+        "first": [
+          "columns.0.3",
+          "1088.75",
+          "1116.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 884.1666666666667,
+        "first": [
+          "heads.0.frame.height",
+          "195.41666666666669",
+          "111.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'These notes accompany the fourth unit of the course. They are wri",
+          "[[0, 0, 'paragraph', {'text': 'These notes accompany the fourth unit of the course. They are wri"
+        ],
+        "lengths": [
+          49,
+          45
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/course-notes-accessible-maths/es/course-notes-accessible-maths.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 176.66666666666674,
+        "first": [
+          "columns.0.3",
+          "1116.6666666666667",
+          "940.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 21,
+        "maxDelta": 167.50000000000023,
+        "first": [
+          "heads.0.frame.height",
+          "195.41666666666669",
+          "111.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Estos apuntes acompañan la cuarta unidad del curso. Están pensado",
+          "[[0, 0, 'paragraph', {'text': 'Estos apuntes acompañan la cuarta unidad del curso. Están pensado"
+        ],
+        "lengths": [
+          54,
+          51
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/course-notes-accessible-maths/es/course-notes-accessible-maths.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 176.66666666666674,
+        "first": [
+          "columns.0.3",
+          "1116.6666666666667",
+          "940.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 21,
+        "maxDelta": 167.50000000000023,
+        "first": [
+          "heads.0.frame.height",
+          "195.41666666666669",
+          "111.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Estos apuntes acompañan la cuarta unidad del curso. Están pensado",
+          "[[0, 0, 'paragraph', {'text': 'Estos apuntes acompañan la cuarta unidad del curso. Están pensado"
+        ],
+        "lengths": [
+          54,
+          51
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1228.1217191601052,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [500, 525], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          109
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/en/cyrillic-specimen-twelve-languages.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1241.2401574803152,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [502, 527], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          109
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1228.1217191601052,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [500, 525], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          110
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/es/cyrillic-specimen-twelve-languages.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1241.2401574803152,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [502, 527], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          110
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1228.1217191601052,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [500, 525], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          110
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/cyrillic-specimen-twelve-languages/ru/cyrillic-specimen-twelve-languages.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 1033.4645669291338, 'height':",
+          "[[0, 0, {'x': 88.58267716535434, 'y': 106.29921259842521, 'width': 826.771653543307, 'height': 1"
+        ],
+        "lengths": [
+          4,
+          8
+        ]
+      },
+      "heads": {
+        "mismatches": 138,
+        "maxDelta": 1241.2401574803152,
+        "first": [
+          "heads.0.frame.width",
+          "1033.4645669291338",
+          "826.771653543307"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свобод-', 'source': [502, 527], 'frame': {'x':",
+          "[[1, 0, 'paragraph', {'text': 'Все люди рождаются свободными и равными в своем достоинстве и пра"
+        ],
+        "lengths": [
+          165,
+          110
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          16,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/five-chapter-openers/en/five-chapter-openers.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':"
+        ],
+        "lengths": [
+          8,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 47,
+        "maxDelta": 604.1666666666667,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'ost books begin quietly. A novel opens', 'source': [142, 180], 'f",
+          "[[0, 0, 'paragraph', {'text': 'ost books begin quietly. A novel opens', 'source': [142, 180], 'f"
+        ],
+        "lengths": [
+          164,
+          142
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          5,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/five-chapter-openers/en/five-chapter-openers.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':"
+        ],
+        "lengths": [
+          8,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 47,
+        "maxDelta": 604.1666666666667,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'ost books begin quietly. A novel opens', 'source': [144, 182], 'f",
+          "[[0, 0, 'paragraph', {'text': 'ost books begin quietly. A novel opens', 'source': [144, 182], 'f"
+        ],
+        "lengths": [
+          164,
+          142
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          5,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/five-chapter-openers/es/five-chapter-openers.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':"
+        ],
+        "lengths": [
+          8,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 48,
+        "maxDelta": 604.1666666666667,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'uchos libros empiezan en voz baja. Una', 'source': [154, 192], 'f",
+          "[[0, 0, 'paragraph', {'text': 'uchos libros empiezan en voz baja. Una', 'source': [154, 192], 'f"
+        ],
+        "lengths": [
+          166,
+          142
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          5,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/five-chapter-openers/es/five-chapter-openers.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':",
+          "[[0, 0, {'x': 118.11023622047244, 'y': 129.92125984251967, 'width': 732.2834645669291, 'height':"
+        ],
+        "lengths": [
+          8,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 48,
+        "maxDelta": 604.1666666666667,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'uchos libros empiezan en voz baja. Una', 'source': [156, 194], 'f",
+          "[[0, 0, 'paragraph', {'text': 'uchos libros empiezan en voz baja. Una', 'source': [156, 194], 'f"
+        ],
+        "lengths": [
+          166,
+          142
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          5,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/gojuon-index/en/gojuon-index.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]"
+        ],
+        "lengths": [
+          3,
+          4
+        ]
+      },
+      "columns": {
+        "mismatches": 11,
+        "maxDelta": 552.0833333333333,
+        "first": [
+          "columns.0.3",
+          "933.3333333333333",
+          "899.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 356.25,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333331",
+          "66.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [50, 85], 'frame'",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [50, 85], 'frame'"
+        ],
+        "lengths": [
+          84,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/gojuon-index/en/gojuon-index.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]"
+        ],
+        "lengths": [
+          3,
+          4
+        ]
+      },
+      "columns": {
+        "mismatches": 11,
+        "maxDelta": 552.0833333333333,
+        "first": [
+          "columns.0.3",
+          "933.3333333333333",
+          "899.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 356.25,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333331",
+          "66.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [52, 87], 'frame'",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [52, 87], 'frame'"
+        ],
+        "lengths": [
+          84,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/gojuon-index/es/gojuon-index.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]"
+        ],
+        "lengths": [
+          3,
+          4
+        ]
+      },
+      "columns": {
+        "mismatches": 11,
+        "maxDelta": 552.0833333333333,
+        "first": [
+          "columns.0.3",
+          "933.3333333333333",
+          "899.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 356.25,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333331",
+          "66.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [50, 85], 'frame'",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [50, 85], 'frame'"
+        ],
+        "lengths": [
+          84,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/gojuon-index/es/gojuon-index.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]"
+        ],
+        "lengths": [
+          3,
+          4
+        ]
+      },
+      "columns": {
+        "mismatches": 11,
+        "maxDelta": 552.0833333333333,
+        "first": [
+          "columns.0.3",
+          "933.3333333333333",
+          "899.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 356.25,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333331",
+          "66.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [52, 87], 'frame'",
+          "[[0, 0, 'paragraph', {'text': '本を作る現場には、紙面のあちこちを呼び分ける言葉がある。編集者と組版者', 'source': [52, 87], 'frame'"
+        ],
+        "lengths": [
+          84,
+          41
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/handwriting-workbook/ja/handwriting-workbook.postext#0/0": {
+      "columns": {
+        "mismatches": 12,
+        "maxDelta": 1416.666666666667,
+        "first": [
+          "columns.0.3",
+          "1473.172572178478",
+          "83.33333333333326"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 1416.666666666667,
+        "first": [
+          "heads.0.frame.height",
+          "1473.172572178478",
+          "83.33333333333334"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'せなかを のばして、りょうあしを ゆかに つけて すわります。えんぴつは おやゆ', 'source': [253, 293], ",
+          "[[1, 0, 'paragraph', {'text': 'せなかを のばして、りょうあしを ゆかに つけて すわります。えんぴつは おやゆ', 'source': [253, 293], "
+        ],
+        "lengths": [
+          26,
+          19
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'portada', 'owner': False, 'advanced': True, 'sou",
+          "[]"
+        ],
+        "lengths": [
+          12,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/handwriting-workbook/ja/handwriting-workbook.postext#0/1": {
+      "columns": {
+        "mismatches": 12,
+        "maxDelta": 1416.666666666667,
+        "first": [
+          "columns.0.3",
+          "1473.172572178478",
+          "83.33333333333326"
+        ]
+      },
+      "heads": {
+        "mismatches": 12,
+        "maxDelta": 1416.666666666667,
+        "first": [
+          "heads.0.frame.height",
+          "1473.172572178478",
+          "83.33333333333334"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'せなかを のばして、りょうあしを ゆかに つけて すわります。えんぴつは おやゆ', 'source': [255, 295], ",
+          "[[1, 0, 'paragraph', {'text': 'せなかを のばして、りょうあしを ゆかに つけて すわります。えんぴつは おやゆ', 'source': [255, 295], "
+        ],
+        "lengths": [
+          26,
+          19
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'portada', 'owner': False, 'advanced': True, 'sou",
+          "[]"
+        ],
+        "lengths": [
+          12,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/hiragana-picture-book/en/hiragana-picture-book.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          10,
+          16
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 751.3123359580052, 'y': 165.6496062992128, 'width': 333.3333333333335, 'height': 1",
+          "[[0, 0, {'x': 751.3123359580053, 'y': 165.6496062992128, 'width': 333.33333333333337, 'height': "
+        ],
+        "lengths": [
+          20,
+          16
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 1199.9999999999998,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 291,
+        "maxDelta": 825.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/hiragana-picture-book/en/hiragana-picture-book.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          10,
+          16
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 751.3123359580052, 'y': 165.6496062992128, 'width': 333.3333333333335, 'height': 1",
+          "[[0, 0, {'x': 751.3123359580053, 'y': 165.6496062992128, 'width': 333.33333333333337, 'height': "
+        ],
+        "lengths": [
+          20,
+          16
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 1199.9999999999998,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 291,
+        "maxDelta": 825.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/hiragana-picture-book/es/hiragana-picture-book.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          10,
+          16
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 751.3123359580052, 'y': 165.6496062992128, 'width': 333.3333333333335, 'height': 1",
+          "[[0, 0, {'x': 751.3123359580053, 'y': 165.6496062992128, 'width': 333.33333333333337, 'height': "
+        ],
+        "lengths": [
+          20,
+          16
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 1199.9999999999998,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 291,
+        "maxDelta": 825.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/hiragana-picture-book/es/hiragana-picture-book.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False], [4, '5', False], [5, '6', F"
+        ],
+        "lengths": [
+          10,
+          16
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 751.3123359580052, 'y': 165.6496062992128, 'width': 333.3333333333335, 'height': 1",
+          "[[0, 0, {'x': 751.3123359580053, 'y': 165.6496062992128, 'width': 333.33333333333337, 'height': "
+        ],
+        "lengths": [
+          20,
+          16
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 1199.9999999999998,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 291,
+        "maxDelta": 825.0,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/japanese-drill-upside-down-answers/ja/japanese-drill-upside-down-answers.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 99.1751968503936,
+        "first": [
+          "columns.0.3",
+          "1213.3248031496064",
+          "1312.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 131.25,
+        "first": [
+          "heads.0.frame.height",
+          "218.75",
+          "87.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '名前\\ue1a0\\u3000\\u3000\\ue1a0点', 'source': [106, 154], 'frame': {'x'",
+          "[[0, 0, 'paragraph', {'text': '名前\\ue1a0\\u3000\\u3000\\ue1a0点', 'source': [106, 154], 'frame': {'x'"
+        ],
+        "lengths": [
+          29,
+          27
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/japanese-drill-upside-down-answers/ja/japanese-drill-upside-down-answers.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 99.1751968503936,
+        "first": [
+          "columns.0.3",
+          "1213.3248031496064",
+          "1312.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 131.25,
+        "first": [
+          "heads.0.frame.height",
+          "218.75",
+          "87.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '名前\\ue1a0\\u3000\\u3000\\ue1a0点', 'source': [108, 156], 'frame': {'x'",
+          "[[0, 0, 'paragraph', {'text': '名前\\ue1a0\\u3000\\u3000\\ue1a0点', 'source': [108, 156], 'frame': {'x'"
+        ],
+        "lengths": [
+          29,
+          27
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/jukugo-furigana-textbook/en/jukugo-furigana-textbook.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 363.7811679790027,
+        "first": [
+          "columns.0.3",
+          "1225",
+          "1224.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 359.45000000000005,
+        "first": [
+          "heads.0.frame.height",
+          "350",
+          "45.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [82, 132], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [82, 132], 'frame': {'x':"
+        ],
+        "lengths": [
+          47,
+          44
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/jukugo-furigana-textbook/en/jukugo-furigana-textbook.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 363.7811679790027,
+        "first": [
+          "columns.0.3",
+          "1225",
+          "1224.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 359.45000000000005,
+        "first": [
+          "heads.0.frame.height",
+          "350",
+          "45.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [84, 134], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [84, 134], 'frame': {'x':"
+        ],
+        "lengths": [
+          47,
+          44
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/jukugo-furigana-textbook/es/jukugo-furigana-textbook.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 403.3645013123361,
+        "first": [
+          "columns.0.3",
+          "1225",
+          "1224.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 359.45000000000005,
+        "first": [
+          "heads.0.frame.height",
+          "350",
+          "45.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [82, 132], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [82, 132], 'frame': {'x':"
+        ],
+        "lengths": [
+          48,
+          45
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/jukugo-furigana-textbook/es/jukugo-furigana-textbook.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 403.3645013123361,
+        "first": [
+          "columns.0.3",
+          "1225",
+          "1224.9999999999998"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 359.45000000000005,
+        "first": [
+          "heads.0.frame.height",
+          "350",
+          "45.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [84, 134], 'frame': {'x':",
+          "[[0, 0, 'paragraph', {'text': 'これは、私が小さいときに、村の茂平というおじいさんから', 'source': [84, 134], 'frame': {'x':"
+        ],
+        "lengths": [
+          48,
+          45
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/kanji-numerals-and-dates/en/kanji-numerals-and-dates.postext#0/0": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 98.48484848484861,
+        "first": [
+          "columns.0.2.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 23,
+        "maxDelta": 125.0,
+        "first": [
+          "heads.0.frame.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [168, 211",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [168, 211"
+        ],
+        "lengths": [
+          41,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'masthead', 'owner': False, 'advanced': True, 'so",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/kanji-numerals-and-dates/en/kanji-numerals-and-dates.postext#0/1": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 98.48484848484861,
+        "first": [
+          "columns.0.2.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 125.0,
+        "first": [
+          "heads.0.frame.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [170, 213",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [170, 213"
+        ],
+        "lengths": [
+          41,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'masthead', 'owner': False, 'advanced': True, 'so",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/kanji-numerals-and-dates/es/kanji-numerals-and-dates.postext#0/0": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 98.48484848484861,
+        "first": [
+          "columns.0.2.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 23,
+        "maxDelta": 125.0,
+        "first": [
+          "heads.0.frame.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [166, 209",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [166, 209"
+        ],
+        "lengths": [
+          41,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'masthead', 'owner': False, 'advanced': True, 'so",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/kanji-numerals-and-dates/es/kanji-numerals-and-dates.postext#0/1": {
+      "columns": {
+        "mismatches": 7,
+        "maxDelta": 98.48484848484861,
+        "first": [
+          "columns.0.2.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 24,
+        "maxDelta": 125.0,
+        "first": [
+          "heads.0.frame.width",
+          "1008.3333333333334",
+          "1008.3333333333333"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [168, 211",
+          "[[0, 0, 'paragraph', {'text': '暑い日が続いています。今号は夏祭りの案内を中心に、八月の行事、町会費と協賛金のお願い、', 'source': [168, 211"
+        ],
+        "lengths": [
+          41,
+          37
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'masthead', 'owner': False, 'advanced': True, 'so",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-cover-three-printers/en/one-cover-three-printers.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "columns.0.3",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "heads.0.frame.height",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Marianela was published in Madrid in 1878. Clara Bell’s translati",
+          "[[1, 0, 'paragraph', {'text': 'Marianela was published in Madrid in 1878. Clara Bell’s translati"
+        ],
+        "lengths": [
+          194,
+          192
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title-page', 'owner': False, 'advanced': True, '",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-cover-three-printers/en/one-cover-three-printers.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "columns.0.3",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "heads.0.frame.height",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Marianela was published in Madrid in 1878. Clara Bell’s translati",
+          "[[1, 0, 'paragraph', {'text': 'Marianela was published in Madrid in 1878. Clara Bell’s translati"
+        ],
+        "lengths": [
+          194,
+          192
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title-page', 'owner': False, 'advanced': True, '",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-cover-three-printers/es/one-cover-three-printers.postext#0/0": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "columns.0.3",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "heads.0.frame.height",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Marianela se publicó en Madrid en 1878 en la imprenta de La Guirn",
+          "[[1, 0, 'paragraph', {'text': 'Marianela se publicó en Madrid en 1878 en la imprenta de La Guirn"
+        ],
+        "lengths": [
+          187,
+          188
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title-page', 'owner': False, 'advanced': True, '",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-cover-three-printers/es/one-cover-three-printers.postext#0/1": {
+      "columns": {
+        "mismatches": 5,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "columns.0.3",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 1992.8149606299212,
+        "first": [
+          "heads.0.frame.height",
+          "2180.314960629921",
+          "187.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Marianela se publicó en Madrid en 1878 en la imprenta de La Guirn",
+          "[[1, 0, 'paragraph', {'text': 'Marianela se publicó en Madrid en 1878 en la imprenta de La Guirn"
+        ],
+        "lengths": [
+          187,
+          188
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title-page', 'owner': False, 'advanced': True, '",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-text-four-citation-styles/en/one-text-four-citation-styles.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "816.6666666666667",
+          "641.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333334",
+          "58.333333333333336"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 175.00000000000023,
+        "first": [
+          "body.0.3.frame.y",
+          "363.2545931758531",
+          "188.25459317585302"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'unsupported-directive', 'unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-text-four-citation-styles/en/one-text-four-citation-styles.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "816.6666666666667",
+          "641.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333334",
+          "58.333333333333336"
+        ]
+      },
+      "body": {
+        "mismatches": 40,
+        "maxDelta": 175.00000000000023,
+        "first": [
+          "body.0.3.frame.y",
+          "363.2545931758531",
+          "188.25459317585302"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'unsupported-directive', 'unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-text-four-citation-styles/es/one-text-four-citation-styles.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "816.6666666666667",
+          "641.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333334",
+          "58.333333333333336"
+        ]
+      },
+      "body": {
+        "mismatches": 39,
+        "maxDelta": 175.00000000000023,
+        "first": [
+          "body.0.3.frame.y",
+          "363.2545931758531",
+          "188.25459317585302"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'unsupported-directive', 'unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/one-text-four-citation-styles/es/one-text-four-citation-styles.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 175.0,
+        "first": [
+          "columns.0.3",
+          "816.6666666666667",
+          "641.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 5,
+        "maxDelta": 175.0000000000001,
+        "first": [
+          "heads.0.frame.height",
+          "233.33333333333334",
+          "58.333333333333336"
+        ]
+      },
+      "body": {
+        "mismatches": 39,
+        "maxDelta": 175.00000000000023,
+        "first": [
+          "body.0.3.frame.y",
+          "363.2545931758531",
+          "188.25459317585302"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['specialized-source', 'specialized-source', 'unsupported-directive', 'unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/peek-a-boo-board-book/en/peek-a-boo-board-book.postext#0/0": {
+      "columns": {
+        "mismatches": 27,
+        "maxDelta": 581.2500000000001,
+        "first": [
+          "columns.0.2.height",
+          "685.0393700787401",
+          "590.5511811023622"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "heads.0.frame.y",
+          "602.3622047244094",
+          "259.84251968503935"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'What’s behind', 'source': [98, 111], 'frame': {'x': 475.695783124",
+          "[[0, 0, 'paragraph', {'text': 'What’s behind the hedge? Peep', 'source': [98, 127], 'frame': {'x"
+        ],
+        "lengths": [
+          32,
+          26
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          7,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/peek-a-boo-board-book/en/peek-a-boo-board-book.postext#0/1": {
+      "columns": {
+        "mismatches": 27,
+        "maxDelta": 581.2500000000001,
+        "first": [
+          "columns.0.2.height",
+          "685.0393700787401",
+          "590.5511811023622"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "heads.0.frame.y",
+          "602.3622047244094",
+          "259.84251968503935"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'What’s behind', 'source': [100, 113], 'frame': {'x': 475.69578312",
+          "[[0, 0, 'paragraph', {'text': 'What’s behind the hedge? Peep', 'source': [100, 129], 'frame': {'"
+        ],
+        "lengths": [
+          32,
+          26
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          7,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/peek-a-boo-board-book/es/peek-a-boo-board-book.postext#0/0": {
+      "columns": {
+        "mismatches": 27,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "columns.0.2.height",
+          "685.0393700787401",
+          "590.5511811023622"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "heads.0.frame.y",
+          "602.3622047244094",
+          "259.84251968503935"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': '¿Qué hay', 'source': [92, 100], 'frame': {'x': 475.6957831240145,",
+          "[[0, 0, 'paragraph', {'text': '¿Qué hay detrás del seto?', 'source': [92, 117], 'frame': {'x': 1"
+        ],
+        "lengths": [
+          31,
+          26
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          7,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/peek-a-boo-board-book/es/peek-a-boo-board-book.postext#0/1": {
+      "columns": {
+        "mismatches": 27,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "columns.0.2.height",
+          "685.0393700787401",
+          "590.5511811023622"
+        ]
+      },
+      "heads": {
+        "mismatches": 16,
+        "maxDelta": 555.8727034120734,
+        "first": [
+          "heads.0.frame.y",
+          "602.3622047244094",
+          "259.84251968503935"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': '¿Qué hay', 'source': [94, 102], 'frame': {'x': 475.6957831240145,",
+          "[[0, 0, 'paragraph', {'text': '¿Qué hay detrás del seto?', 'source': [94, 119], 'frame': {'x': 1"
+        ],
+        "lengths": [
+          31,
+          26
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': False, 'advanced': True, 'sourc",
+          "[]"
+        ],
+        "lengths": [
+          7,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/en/process-manual-mermaid-diagrams.postext#0/0": {
+      "columns": {
+        "mismatches": 16,
+        "maxDelta": 1087.5,
+        "first": [
+          "columns.0.3",
+          "1057.2916666666667",
+          "1087.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 966.6666666666669,
+        "first": [
+          "heads.0.frame.height",
+          "362.5",
+          "120.83333333333334"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'This handbook is for the volunteers who keep the lending desk of'",
+          "[[0, 0, 'paragraph', {'text': 'This handbook is for the volunteers who keep the lending desk of'"
+        ],
+        "lengths": [
+          56,
+          55
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/en/process-manual-mermaid-diagrams.postext#0/1": {
+      "columns": {
+        "mismatches": 16,
+        "maxDelta": 1087.5,
+        "first": [
+          "columns.0.3",
+          "1057.2916666666667",
+          "1087.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 966.6666666666669,
+        "first": [
+          "heads.0.frame.height",
+          "362.5",
+          "120.83333333333334"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'This handbook is for the volunteers who keep the lending desk of'",
+          "[[0, 0, 'paragraph', {'text': 'This handbook is for the volunteers who keep the lending desk of'"
+        ],
+        "lengths": [
+          56,
+          55
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/es/process-manual-mermaid-diagrams.postext#0/0": {
+      "columns": {
+        "mismatches": 15,
+        "maxDelta": 1087.5,
+        "first": [
+          "columns.1.2.y",
+          "129.92125984251967",
+          "643.4629265091864"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 966.6666666666669,
+        "first": [
+          "heads.0.frame.height",
+          "362.5",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Este manual es para los voluntarios que atienden el mostrador de'",
+          "[[0, 0, 'paragraph', {'text': 'Este manual es para los voluntarios que atienden el mostrador de'"
+        ],
+        "lengths": [
+          58,
+          57
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/process-manual-mermaid-diagrams/es/process-manual-mermaid-diagrams.postext#0/1": {
+      "columns": {
+        "mismatches": 15,
+        "maxDelta": 1087.5,
+        "first": [
+          "columns.1.2.y",
+          "129.92125984251967",
+          "643.4629265091864"
+        ]
+      },
+      "heads": {
+        "mismatches": 32,
+        "maxDelta": 966.6666666666669,
+        "first": [
+          "heads.0.frame.height",
+          "362.5",
+          "181.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Este manual es para los voluntarios que atienden el mostrador de'",
+          "[[0, 0, 'paragraph', {'text': 'Este manual es para los voluntarios que atienden el mostrador de'"
+        ],
+        "lengths": [
+          58,
+          57
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/en/puzzle-page-upside-down-answers.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 14",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 0."
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 558.0708661417323,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '\\ue1a0 Sea-creature crossword', 'source': [159, 159], 'frame': {'",
+          "[[0, 3, 'paragraph', {'text': '1 Sea-creature crossword', 'source': [187, 213], 'frame': {'x': 8"
+        ],
+        "lengths": [
+          74,
+          62
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/en/puzzle-page-upside-down-answers.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 14",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 0."
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 558.0708661417323,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '\\ue1a0 Sea-creature crossword', 'source': [161, 161], 'frame': {'",
+          "[[0, 3, 'paragraph', {'text': '1 Sea-creature crossword', 'source': [189, 215], 'frame': {'x': 8"
+        ],
+        "lengths": [
+          74,
+          62
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/es/puzzle-page-upside-down-answers.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 14",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 0."
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 558.0708661417323,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '\\ue1a0 Crucigrama marino', 'source': [172, 172], 'frame': {'x': 1",
+          "[[0, 3, 'paragraph', {'text': '1 Crucigrama marino', 'source': [200, 221], 'frame': {'x': 82.677"
+        ],
+        "lengths": [
+          76,
+          66
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/puzzle-page-upside-down-answers/es/puzzle-page-upside-down-answers.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 14",
+          "[[0, 0, {'x': 82.67716535433071, 'y': 94.48818897637796, 'width': 516.732283464567, 'height': 0."
+        ],
+        "lengths": [
+          4,
+          7
+        ]
+      },
+      "heads": {
+        "mismatches": 4,
+        "maxDelta": 558.0708661417323,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '\\ue1a0 Crucigrama marino', 'source': [174, 174], 'frame': {'x': 1",
+          "[[0, 3, 'paragraph', {'text': '1 Crucigrama marino', 'source': [202, 223], 'frame': {'x': 82.677"
+        ],
+        "lengths": [
+          76,
+          66
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/quotation-marks-by-language/en/quotation-marks-by-language.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 152.08333333333337,
+        "first": [
+          "columns.0.3",
+          "583.3333333333334",
+          "431.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 145.83333333333331,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "116.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 22,
+        "maxDelta": 145.83333333333343,
+        "first": [
+          "body.0.3.frame.y",
+          "333.3661417322835",
+          "187.53280839895012"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/quotation-marks-by-language/en/quotation-marks-by-language.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 152.08333333333337,
+        "first": [
+          "columns.0.3",
+          "583.3333333333334",
+          "431.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 145.83333333333331,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "116.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 22,
+        "maxDelta": 145.83333333333343,
+        "first": [
+          "body.0.3.frame.y",
+          "333.3661417322835",
+          "187.53280839895012"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/quotation-marks-by-language/es/quotation-marks-by-language.postext#0/0": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 152.08333333333343,
+        "first": [
+          "columns.0.3",
+          "554.1666666666667",
+          "402.0833333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 145.83333333333331,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "116.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 20,
+        "maxDelta": 145.83333333333343,
+        "first": [
+          "body.0.3.frame.y",
+          "333.3661417322835",
+          "187.53280839895012"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/quotation-marks-by-language/es/quotation-marks-by-language.postext#0/1": {
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 152.08333333333343,
+        "first": [
+          "columns.0.3",
+          "554.1666666666667",
+          "402.0833333333333"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 145.83333333333331,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "116.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 20,
+        "maxDelta": 145.83333333333343,
+        "first": [
+          "body.0.3.frame.y",
+          "333.3661417322835",
+          "187.53280839895012"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/romaji-nikki/en/romaji-nikki.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': ",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': "
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 9,
+        "maxDelta": 923.5039370078742,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 281,
+        "maxDelta": 915.8333333333335,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/romaji-nikki/en/romaji-nikki.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': ",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': "
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 9,
+        "maxDelta": 923.5039370078742,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 281,
+        "maxDelta": 915.8333333333335,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/romaji-nikki/es/romaji-nikki.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': ",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': "
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 9,
+        "maxDelta": 923.5039370078742,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 280,
+        "maxDelta": 915.8333333333335,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/romaji-nikki/es/romaji-nikki.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '1', False], [1, '2', False], [2, '3', False], [3, '4', False]]",
+          "[[0, '1', False], [1, '2', False], [2, '3', False]]"
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': ",
+          "[[0, 0, {'x': 91.53543307086615, 'y': 124.01574803149607, 'width': 690.9448818897638, 'height': "
+        ],
+        "lengths": [
+          4,
+          3
+        ]
+      },
+      "heads": {
+        "mismatches": 9,
+        "maxDelta": 923.5039370078742,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 280,
+        "maxDelta": 915.8333333333335,
+        "first": [
+          "body.0.0",
+          "1",
+          "0"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'title', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ar/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 474.9179790026244,
+        "first": [
+          "columns.0.3",
+          "1501.3074146981628",
+          "1528.7499999999995"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 183.33333333333334,
+        "first": [
+          "heads.0.frame.height",
+          "275",
+          "91.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'الماء على الأرض لا يتوقف عن الحركة. تُسخِّن الشمسُ البحرَ، فيصعد ",
+          "[[0, 0, 'paragraph', {'text': 'الماء على الأرض لا يتوقف عن الحركة. تُسخِّن الشمسُ البحرَ، فيصعد "
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ar/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 474.9179790026244,
+        "first": [
+          "columns.0.3",
+          "1501.3074146981628",
+          "1528.7499999999995"
+        ]
+      },
+      "heads": {
+        "mismatches": 3,
+        "maxDelta": 183.33333333333334,
+        "first": [
+          "heads.0.frame.height",
+          "275",
+          "91.66666666666666"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'الماء على الأرض لا يتوقف عن الحركة. تُسخِّن الشمسُ البحرَ، فيصعد ",
+          "[[0, 0, 'paragraph', {'text': 'الماء على الأرض لا يتوقف عن الحركة. تُسخِّن الشمسُ البحرَ، فيصعد "
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ca/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"L'aigua de la Terra no para de moure's. El sol escalfa el mar, l'",
+          "[[0, 0, 'paragraph', {'text': \"L'aigua de la Terra no para de moure's. El sol escalfa el mar, l'"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ca/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"L'aigua de la Terra no para de moure's. El sol escalfa el mar, l'",
+          "[[0, 0, 'paragraph', {'text': \"L'aigua de la Terra no para de moure's. El sol escalfa el mar, l'"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/de/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 582.7837926509185,
+        "first": [
+          "columns.0.3",
+          "1376.515748031496",
+          "1462.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Das Wasser auf der Erde ist immer unterwegs. Die Sonne erwärmt da",
+          "[[0, 0, 'paragraph', {'text': 'Das Wasser auf der Erde ist immer unterwegs. Die Sonne erwärmt da"
+        ],
+        "lengths": [
+          31,
+          29
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/de/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 582.7837926509185,
+        "first": [
+          "columns.0.3",
+          "1376.515748031496",
+          "1462.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Das Wasser auf der Erde ist immer unterwegs. Die Sonne erwärmt da",
+          "[[0, 0, 'paragraph', {'text': 'Das Wasser auf der Erde ist immer unterwegs. Die Sonne erwärmt da"
+        ],
+        "lengths": [
+          31,
+          29
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/en/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 580.1263123359578,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The water on Earth is always moving. The Sun warms the sea, the w",
+          "[[0, 0, 'paragraph', {'text': 'The water on Earth is always moving. The Sun warms the sea, the w"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/en/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 580.1263123359578,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'The water on Earth is always moving. The Sun warms the sea, the w",
+          "[[0, 0, 'paragraph', {'text': 'The water on Earth is always moving. The Sun warms the sea, the w"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/es/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'El agua de la Tierra no para de moverse. El sol calienta el mar, ",
+          "[[0, 0, 'paragraph', {'text': 'El agua de la Tierra no para de moverse. El sol calienta el mar, "
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/es/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'El agua de la Tierra no para de moverse. El sol calienta el mar, ",
+          "[[0, 0, 'paragraph', {'text': 'El agua de la Tierra no para de moverse. El sol calienta el mar, "
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/fr/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 622.0554461942256,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1462.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"Sur la Terre, l'eau ne cesse de bouger. Le soleil chauffe la mer,",
+          "[[0, 0, 'paragraph', {'text': \"Sur la Terre, l'eau ne cesse de bouger. Le soleil chauffe la mer,"
+        ],
+        "lengths": [
+          30,
+          29
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/fr/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 622.0554461942256,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1462.5"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"Sur la Terre, l'eau ne cesse de bouger. Le soleil chauffe la mer,",
+          "[[0, 0, 'paragraph', {'text': \"Sur la Terre, l'eau ne cesse de bouger. Le soleil chauffe la mer,"
+        ],
+        "lengths": [
+          30,
+          29
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/it/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"L'acqua sulla Terra è sempre in movimento. Il sole scalda il mare",
+          "[[0, 0, 'paragraph', {'text': \"L'acqua sulla Terra è sempre in movimento. Il sole scalda il mare"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/it/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 590.7562335958004,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': \"L'acqua sulla Terra è sempre in movimento. Il sole scalda il mare",
+          "[[0, 0, 'paragraph', {'text': \"L'acqua sulla Terra è sempre in movimento. Il sole scalda il mare"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ja/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 317.6263123359578,
+        "first": [
+          "columns.0.3",
+          "1430.3543307086613",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '地球の水は、いつも動いています。太陽が海をあたためると、水は空にのぼり、雨や雪になっ', 'source': [81, 123],",
+          "[[0, 0, 'paragraph', {'text': '地球の水は、いつも動いています。太陽が海をあたためると、水は空にのぼり、雨や雪になっ', 'source': [81, 123],"
+        ],
+        "lengths": [
+          26,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/ja/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 317.6263123359578,
+        "first": [
+          "columns.0.3",
+          "1430.3543307086613",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': '地球の水は、いつも動いています。太陽が海をあたためると、水は空にのぼり、雨や雪になっ', 'source': [83, 125],",
+          "[[0, 0, 'paragraph', {'text': '地球の水は、いつも動いています。太陽が海をあたためると、水は空にのぼり、雨や雪になっ', 'source': [83, 125],"
+        ],
+        "lengths": [
+          26,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/pt/school-traditions-worksheet.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 582.7837926509185,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A água da Terra está sempre em movimento. O Sol aquece o mar, a á",
+          "[[0, 0, 'paragraph', {'text': 'A água da Terra está sempre em movimento. O Sol aquece o mar, a á"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/school-traditions-worksheet/pt/school-traditions-worksheet.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 582.7837926509185,
+        "first": [
+          "columns.0.3",
+          "1301.515748031496",
+          "1425.0"
+        ]
+      },
+      "heads": {
+        "mismatches": 1,
+        "maxDelta": 187.5,
+        "first": [
+          "heads.0.frame.height",
+          "262.5",
+          "75.0"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'A água da Terra está sempre em movimento. O Sol aquece o mar, a á",
+          "[[0, 0, 'paragraph', {'text': 'A água da Terra está sempre em movimento. O Sol aquece o mar, a á"
+        ],
+        "lengths": [
+          29,
+          28
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/self-checking-course-module/en/self-checking-course-module.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 576.5511811023622,
+        "first": [
+          "columns.0.3",
+          "785.3333333333333",
+          "785.3333333333335"
+        ]
+      },
+      "heads": {
+        "mismatches": 30,
+        "maxDelta": 434.0,
+        "first": [
+          "heads.0.frame.height",
+          "454.6666666666667",
+          "82.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Most of the time the rocks under our feet seem perfectly still. T",
+          "[[0, 0, 'paragraph', {'text': 'Most of the time the rocks under our feet seem perfectly still. T"
+        ],
+        "lengths": [
+          93,
+          90
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/self-checking-course-module/en/self-checking-course-module.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 576.5511811023622,
+        "first": [
+          "columns.0.3",
+          "785.3333333333333",
+          "785.3333333333335"
+        ]
+      },
+      "heads": {
+        "mismatches": 30,
+        "maxDelta": 434.0,
+        "first": [
+          "heads.0.frame.height",
+          "454.6666666666667",
+          "82.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Most of the time the rocks under our feet seem perfectly still. T",
+          "[[0, 0, 'paragraph', {'text': 'Most of the time the rocks under our feet seem perfectly still. T"
+        ],
+        "lengths": [
+          93,
+          90
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive']"
+        ],
+        "lengths": [
+          0,
+          1
+        ]
+      }
+    },
+    "apps/web/public/cookbook/self-checking-course-module/es/self-checking-course-module.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 597.2178477690288,
+        "first": [
+          "columns.0.3",
+          "785.3333333333335",
+          "785.3333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 30,
+        "maxDelta": 413.33333333333337,
+        "first": [
+          "heads.0.frame.height",
+          "454.6666666666667",
+          "82.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Casi siempre, las rocas que pisamos parecen inmóviles. No lo está",
+          "[[0, 0, 'paragraph', {'text': 'Casi siempre, las rocas que pisamos parecen inmóviles. No lo está"
+        ],
+        "lengths": [
+          93,
+          91
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "apps/web/public/cookbook/self-checking-course-module/es/self-checking-course-module.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 597.2178477690288,
+        "first": [
+          "columns.0.3",
+          "785.3333333333335",
+          "785.3333333333334"
+        ]
+      },
+      "heads": {
+        "mismatches": 30,
+        "maxDelta": 413.33333333333337,
+        "first": [
+          "heads.0.frame.height",
+          "454.6666666666667",
+          "82.66666666666667"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Casi siempre, las rocas que pisamos parecen inmóviles. No lo está",
+          "[[0, 0, 'paragraph', {'text': 'Casi siempre, las rocas que pisamos parecen inmóviles. No lo está"
+        ],
+        "lengths": [
+          93,
+          91
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'frame-overflow']"
+        ],
+        "lengths": [
+          0,
+          2
+        ]
+      }
+    },
+    "apps/web/public/cookbook/shared-design-per-language/en/shared-design-per-language.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 374.99999999999994,
+        "first": [
+          "columns.0.3",
+          "998.0314960629923",
+          "991.6666666666666"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 908.0314960629923,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'An astrolabe is the night sky pressed flat. Its maker projects th",
+          "[[0, 0, 'paragraph', {'text': 'An astrolabe is the night sky pressed flat. Its maker projects th"
+        ],
+        "lengths": [
+          69,
+          52
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/shared-design-per-language/en/shared-design-per-language.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 374.99999999999994,
+        "first": [
+          "columns.0.3",
+          "998.0314960629923",
+          "991.6666666666666"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 908.0314960629923,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'An astrolabe is the night sky pressed flat. Its maker projects th",
+          "[[0, 0, 'paragraph', {'text': 'An astrolabe is the night sky pressed flat. Its maker projects th"
+        ],
+        "lengths": [
+          69,
+          52
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/shared-design-per-language/es/shared-design-per-language.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 345.83333333333337,
+        "first": [
+          "columns.0.3",
+          "998.0314960629923",
+          "991.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 908.0314960629923,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Un astrolabio es el cielo nocturno aplanado. Quien lo construye p",
+          "[[0, 0, 'paragraph', {'text': 'Un astrolabio es el cielo nocturno aplanado. Quien lo construye p"
+        ],
+        "lengths": [
+          71,
+          54
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/shared-design-per-language/es/shared-design-per-language.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 345.83333333333337,
+        "first": [
+          "columns.0.3",
+          "998.0314960629923",
+          "991.6666666666667"
+        ]
+      },
+      "heads": {
+        "mismatches": 28,
+        "maxDelta": 908.0314960629923,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[1, 0, 'paragraph', {'text': 'Un astrolabio es el cielo nocturno aplanado. Quien lo construye p",
+          "[[0, 0, 'paragraph', {'text': 'Un astrolabio es el cielo nocturno aplanado. Quien lo construye p"
+        ],
+        "lengths": [
+          71,
+          54
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'cover', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/teacher-and-student-textbook/en/teacher-and-student-textbook.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 217.70833333333348,
+        "first": [
+          "columns.0.3",
+          "1295.8333333333335",
+          "1323.5900590551182"
+        ]
+      },
+      "heads": {
+        "mismatches": 10,
+        "maxDelta": 160.04839238845148,
+        "first": [
+          "heads.0.frame.height",
+          "206.69291338582678",
+          "67.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Drop a brass coin and a wooden spoon into a bowl of water. The co",
+          "[[0, 0, 'paragraph', {'text': 'Drop a brass coin and a wooden spoon into a bowl of water. The co"
+        ],
+        "lengths": [
+          45,
+          39
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/teacher-and-student-textbook/en/teacher-and-student-textbook.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 217.70833333333348,
+        "first": [
+          "columns.0.3",
+          "1295.8333333333335",
+          "1323.5900590551182"
+        ]
+      },
+      "heads": {
+        "mismatches": 10,
+        "maxDelta": 160.04839238845148,
+        "first": [
+          "heads.0.frame.height",
+          "206.69291338582678",
+          "67.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Drop a brass coin and a wooden spoon into a bowl of water. The co",
+          "[[0, 0, 'paragraph', {'text': 'Drop a brass coin and a wooden spoon into a bowl of water. The co"
+        ],
+        "lengths": [
+          45,
+          39
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/teacher-and-student-textbook/es/teacher-and-student-textbook.postext#0/0": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 217.70833333333348,
+        "first": [
+          "columns.0.3",
+          "1326.0416666666667",
+          "1353.7983923884517"
+        ]
+      },
+      "heads": {
+        "mismatches": 10,
+        "maxDelta": 160.04839238845148,
+        "first": [
+          "heads.0.frame.height",
+          "206.69291338582678",
+          "67.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Echa una moneda de latón y una cuchara de madera en un cuenco con",
+          "[[0, 0, 'paragraph', {'text': 'Echa una moneda de latón y una cuchara de madera en un cuenco con"
+        ],
+        "lengths": [
+          46,
+          40
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/teacher-and-student-textbook/es/teacher-and-student-textbook.postext#0/1": {
+      "columns": {
+        "mismatches": 2,
+        "maxDelta": 217.70833333333348,
+        "first": [
+          "columns.0.3",
+          "1326.0416666666667",
+          "1353.7983923884517"
+        ]
+      },
+      "heads": {
+        "mismatches": 10,
+        "maxDelta": 160.04839238845148,
+        "first": [
+          "heads.0.frame.height",
+          "206.69291338582678",
+          "67.5"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Echa una moneda de latón y una cuchara de madera en un cuenco con",
+          "[[0, 0, 'paragraph', {'text': 'Echa una moneda de latón y una cuchara de madera en un cuenco con"
+        ],
+        "lengths": [
+          46,
+          40
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          1,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/en/thesis-abbreviations-and-glossary.postext#0/0": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "columns.0.3",
+          "1027.0833333333335",
+          "181.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 551.0416666666667,
+        "first": [
+          "heads.0.frame.height",
+          "248.03149606299215",
+          "56.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'ANOVA\\u2002analysis of variance, 3', 'source': [2921, 2952], 'fra",
+          "[[1, 0, 'paragraph', {'text': 'Shade-grown foliage invests more chlorophyll per unit leaf mass t"
+        ],
+        "lengths": [
+          87,
+          50
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'unsupported-directive', 'unsupported-directive', 'unsupported-directi"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/en/thesis-abbreviations-and-glossary.postext#0/1": {
+      "columns": {
+        "mismatches": 3,
+        "maxDelta": 845.8333333333335,
+        "first": [
+          "columns.0.3",
+          "1027.0833333333335",
+          "181.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 551.0416666666667,
+        "first": [
+          "heads.0.frame.height",
+          "248.03149606299215",
+          "56.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'ANOVA\\u2002analysis of variance, 3', 'source': [2923, 2954], 'fra",
+          "[[1, 0, 'paragraph', {'text': 'Shade-grown foliage invests more chlorophyll per unit leaf mass t"
+        ],
+        "lengths": [
+          87,
+          50
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'unsupported-directive', 'unsupported-directive', 'unsupported-directi"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/es/thesis-abbreviations-and-glossary.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 876.0416666666667,
+        "first": [
+          "columns.0.3",
+          "1027.0833333333335",
+          "181.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 29,
+        "maxDelta": 842.7083333333334,
+        "first": [
+          "heads.0.frame.height",
+          "248.03149606299215",
+          "56.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'AFE\\u2002área foliar específica. Cociente entre la superficie fol",
+          "[[1, 0, 'paragraph', {'text': 'El follaje criado en sombra invierte más clorofila por unidad de "
+        ],
+        "lengths": [
+          90,
+          51
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'unsupported-directive', 'unsupported-directive', 'unsupported-directi"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/thesis-abbreviations-and-glossary/es/thesis-abbreviations-and-glossary.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 876.0416666666667,
+        "first": [
+          "columns.0.3",
+          "1027.0833333333335",
+          "181.25"
+        ]
+      },
+      "heads": {
+        "mismatches": 29,
+        "maxDelta": 842.7083333333334,
+        "first": [
+          "heads.0.frame.height",
+          "248.03149606299215",
+          "56.25"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'AFE\\u2002área foliar específica. Cociente entre la superficie fol",
+          "[[1, 0, 'paragraph', {'text': 'El follaje criado en sombra invierte más clorofila por unidad de "
+        ],
+        "lengths": [
+          90,
+          51
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': False, 'advanced': True, 'source':",
+          "[]"
+        ],
+        "lengths": [
+          3,
+          0
+        ]
+      },
+      "warnings": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "warnings",
+          "[]",
+          "['unsupported-directive', 'unsupported-directive', 'unsupported-directive', 'unsupported-directi"
+        ],
+        "lengths": [
+          0,
+          4
+        ]
+      }
+    },
+    "apps/web/public/cookbook/two-tier-tankobon/en/two-tier-tankobon.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], ",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], "
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75000000000006, 'height':",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75, 'height': 0.0}, 0.0],"
+        ],
+        "lengths": [
+          14,
+          18
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 506.25,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 674,
+        "maxDelta": 618.75,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'first', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/two-tier-tankobon/en/two-tier-tankobon.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], ",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], "
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75000000000006, 'height':",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75, 'height': 0.0}, 0.0],"
+        ],
+        "lengths": [
+          14,
+          18
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 506.25,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 674,
+        "maxDelta": 618.75,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'first', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/two-tier-tankobon/es/two-tier-tankobon.postext#0/0": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], ",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], "
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75000000000006, 'height':",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75, 'height': 0.0}, 0.0],"
+        ],
+        "lengths": [
+          14,
+          18
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 506.25,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 674,
+        "maxDelta": 618.75,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'first', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/two-tier-tankobon/es/two-tier-tankobon.postext#0/1": {
+      "pages": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "pages",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], ",
+          "[[0, '211', False], [1, '212', False], [2, '213', False], [3, '214', False], [4, '215', False], "
+        ],
+        "lengths": [
+          7,
+          6
+        ]
+      },
+      "columns": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "columns",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75000000000006, 'height':",
+          "[[0, 0, {'x': 150.29527559055123, 'y': 86.57111220472439, 'width': 468.75, 'height': 0.0}, 0.0],"
+        ],
+        "lengths": [
+          14,
+          18
+        ]
+      },
+      "heads": {
+        "mismatches": 33,
+        "maxDelta": 506.25,
+        "first": [
+          "heads.0.column",
+          "0",
+          "2"
+        ]
+      },
+      "body": {
+        "mismatches": 674,
+        "maxDelta": 618.75,
+        "first": [
+          "body.0.1",
+          "0",
+          "3"
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': 'first', 'owner': True, 'advanced': True, 'source",
+          "[]"
+        ],
+        "lengths": [
+          2,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/worksheet-answer-boxes/en/worksheet-answer-boxes.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 441.0433070866144,
+        "first": [
+          "columns.0.3",
+          "1286.9586614173227",
+          "1246.003937007874"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 649.2683727034121,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Every part of a plant has a job to do. In this worksheet you will",
+          "[[0, 0, 'paragraph', {'text': 'Every part of a plant has a job to do. In this worksheet you will"
+        ],
+        "lengths": [
+          42,
+          7
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          8,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/worksheet-answer-boxes/en/worksheet-answer-boxes.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 441.0433070866144,
+        "first": [
+          "columns.0.3",
+          "1286.9586614173227",
+          "1246.003937007874"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 649.2683727034121,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Every part of a plant has a job to do. In this worksheet you will",
+          "[[0, 0, 'paragraph', {'text': 'Every part of a plant has a job to do. In this worksheet you will"
+        ],
+        "lengths": [
+          42,
+          7
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          8,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/worksheet-answer-boxes/es/worksheet-answer-boxes.postext#0/0": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 441.0433070866144,
+        "first": [
+          "columns.0.3",
+          "1286.9586614173227",
+          "1246.003937007874"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 649.2683727034121,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Cada parte de una planta cumple una función. En esta ficha vas a'",
+          "[[0, 0, 'paragraph', {'text': 'Cada parte de una planta cumple una función. En esta ficha vas a'"
+        ],
+        "lengths": [
+          42,
+          7
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          8,
+          0
+        ]
+      }
+    },
+    "apps/web/public/cookbook/worksheet-answer-boxes/es/worksheet-answer-boxes.postext#0/1": {
+      "columns": {
+        "mismatches": 4,
+        "maxDelta": 441.0433070866144,
+        "first": [
+          "columns.0.3",
+          "1286.9586614173227",
+          "1246.003937007874"
+        ]
+      },
+      "heads": {
+        "mismatches": 26,
+        "maxDelta": 649.2683727034121,
+        "first": [
+          "heads.0.hidden",
+          "True",
+          "False"
+        ]
+      },
+      "body": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "body",
+          "[[0, 0, 'paragraph', {'text': 'Cada parte de una planta cumple una función. En esta ficha vas a'",
+          "[[0, 0, 'paragraph', {'text': 'Cada parte de una planta cumple una función. En esta ficha vas a'"
+        ],
+        "lengths": [
+          42,
+          7
+        ]
+      },
+      "slots": {
+        "mismatches": 1,
+        "maxDelta": 0,
+        "first": [
+          "slots",
+          "[{'page': 0, 'column': 0, 'level': 1, 'style': None, 'owner': True, 'advanced': True, 'source': ",
+          "[]"
+        ],
+        "lengths": [
+          8,
+          0
+        ]
+      }
+    }
+  },
+  "medians": {
+    "all": {
+      "wasm": {
+        "ms": {
+          "compose": [
+            3.883625,
+            7.382,
+            9.275
+          ],
+          "changed": [
+            3.876708,
+            7.369083,
+            8.5675
+          ]
+        }
+      },
+      "node": {
+        "ms": {
+          "compose": [
+            2.222417,
+            3.281833,
+            4.763625
+          ],
+          "changed": [
+            2.180333,
+            3.284167,
+            4.5425
+          ]
+        }
+      },
+      "direct": {
+        "ms": {
+          "compose": [
+            2.191,
+            5.524917,
+            6.608167
+          ],
+          "edit": [
+            0.270375,
+            0.75625,
+            0.972833
+          ]
+        },
+        "requests": {
+          "compose": [
+            10452,
+            10452,
+            10452
+          ],
+          "edit": [
+            3102,
+            3102,
+            3102
+          ]
+        },
+        "bytes": {
+          "compose": [
+            2609929,
+            2609929,
+            2609929
+          ],
+          "edit": [
+            487615,
+            487615,
+            487615
+          ]
+        }
+      },
+      "bare": {
+        "ms": {
+          "compose": [
+            2.821292,
+            5.097708,
+            5.821584
+          ],
+          "edit": [
+            0.335583,
+            0.37075,
+            0.435
+          ]
+        }
+      }
+    }
+  }
+}

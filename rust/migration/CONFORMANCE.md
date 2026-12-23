@@ -11432,3 +11432,42 @@ diagnostic codes and source intervals. The native frame solver
 additionally reports `frame-overflow` at 44..653 and `raggedLine`
 at 44..76 on both revisions of the overset story. The slot validator
 does not measure text. Neither code is removed from the comparison.
+
+### Standalone chapters with designed headings (#2617)
+
+[Extract](openers/projects.mjs) all default-language chapters
+with an advanced heading on an ordinary page from the 61 archives
+with complete isolated heading coverage. Preserve archive paths,
+chapter indices, configuration, resource bytes and Markdown. Drop
+only the synthetic resource creation and update timestamps that
+the reader generates at import. Insert `2 ` after the first such
+heading's ATX marker and check the position independently in bytes
+and UTF-16. The 71 chapters have 275 ordinary pages, 179 designed
+headings, 516 text elements, 117 boxes, 102 rules and 48 images
+before editing. This tests each chapter as a separate document.
+Book numbering and convergence across chapters have their own
+controls. Formulae here use the host's default placeholder path.
+
+The [pre-change report](results/heading-projects-before.json)
+requires identity within each pair of hosts. Of 142 states, the
+two implementations agree on all heading source spans in 138,
+ordinary heading lines in 50, column frames in 92, body line text
+in 36 and body source ranges in 32. No state agrees on every
+heading height, reserved rectangle, painted element or body line
+position. Preserve the 142 records of differences alongside the
+reference digests. A missing slot counts as a difference.
+
+Use [the four paths](BENCHMARKS.md#standalone-heading-chapters-before-native-placement-2617)
+and then run each revision once more in its own process. Both
+original hosts converged without an unmeasured family and produced
+the same control as in the multi-chapter capture for each state.
+
+```sh
+for host in wasm native
+do
+  POSTEXT_THREADS=1 POSTEXT_ENGINE="$host" python3 -B rust/migration/openers/isolated.py \
+    --verify "$out/projects/$host" > "$out/projects/isolated-$host"
+done
+cmp "$out/projects/isolated-wasm" "$out/projects/isolated-native"
+echo "299adc4f721ca8ef434a5a76cac86e3031abe3400bafab73b4f7cfe0db95e79d  $out/projects/isolated-wasm" | shasum -a 256 -c -
+```

@@ -40,7 +40,8 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const input=process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
+const input=process.argv.includes('--projects')?await (await import('./projects.mjs')).projects(sample):
+  process.argv.includes('--recover')?(await import('./recover.mjs')).recoveries(sample):
   process.argv.includes('--design')?(await import('./cases.mjs')).designs(sample):mixed();
 capture('mixed',input,(_,row,time)=>{
   missing.clear();

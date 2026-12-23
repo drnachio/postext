@@ -17052,3 +17052,27 @@ moves from three to 48 exact states. The [child and diagnostic
 audit](CONFORMANCE.md#recovered-prose-keeps-its-own-pages-2618)
 retains the remaining strict differences and checks the origins and
 source intervals independently.
+
+### Standalone heading chapters before native placement (#2617)
+
+Repeat [the mixed-sheet commands](#mixed-sheets-recovery-and-designed-headings-before-native-changes-2614-2617-2618)
+with `for group in projects`. The JS driver reads the archives
+directly in this mode. The [baseline](results/heading-projects-before.json)
+uses the release probe with the recovery fix at 4cc2eb03e, before
+the engine placed any authored heading elements. The [71 chapters](CONFORMANCE.md#standalone-chapters-with-designed-headings-2617)
+each contribute one p50 / p95 / p99 triplet per operation. Medians
+across chapters are in ms, using five warmups and 101 samples.
+
+| Operation | 1.x WASM | 1.x Node native | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 3.884 / 7.382 / 9.275 | 2.222 / 3.282 / 4.764 | 2.191 / 5.525 / 6.608 | 2.821 / 5.098 / 5.822 |
+| Changed | 3.877 / 7.369 / 8.568 | 2.180 / 3.284 / 4.543 | .270 / .756 / .973 | .336 / .371 / .435 |
+
+Peak RSS was 1,014,415,360 / 1,109,344,256 / 208,683,008 /
+480,526,336 bytes in the same order. Rust requested 2,609,929 bytes
+in 10,452 calls for a full composition and 487,615 bytes in 3,102
+calls for the retained edit at the median. The test applications
+weighed 10,510,320 bytes native and 11,252,235 as bare WASM. The
+original hosts fully rebuild the changed document. Treat these
+results as costs at the measured coverage, with the missing
+artwork and flow differences explicitly counted.
