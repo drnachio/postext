@@ -18446,3 +18446,34 @@ The two B runs on the module still give 5.691520 and 6.496083 ms
 at p95 against 5.522167 and 5.850917 on A. The titles cost slightly
 more on the native target. These controls support a correctness
 change. They do not establish an overall speed improvement.
+
+### Expanded block indices before #2641 and #2642
+
+Add `--order` to both the capture and checker of the [cited-picture
+comparison](#an-explicit-paragraph-picture-and-a-cited-picture-2640-2641).
+Use the probes from `933f14bcc` and the same two 1.x builders.
+Compare the original and the edited pictures in logical order and
+the ordinal of the next paragraph. The [frozen report](results/composed/float-growth-order-before.json)
+retains 2/38 complete matches. Only the earlier and immediately
+following declarations have matching index sequences, in four
+states total. An implicit placement after the second paragraph
+should receive index 2 and the following text index 3. Rust returns
+1 and 2. A note without an image also changes the following index
+because the definition has been separated from the body.
+
+Medians of the per-input p50 / p95 / p99 in ms on the M4 with 32 GiB.
+Each of 19 documents has 101 samples. Changed means a second build
+on the original hosts and a retained edit on the direct targets.
+The reader compares the outputs outside the timed interval.
+
+| Target | Compose | Changed |
+| --- | --- | --- |
+| 1.x WASM | .196583 / .317459 / .551375 | .150292 / .213167 / .366917 |
+| 1.x Node | .193250 / .295333 / .511458 | .159667 / .222083 / .378042 |
+| Cargo | .110667 / .123333 / .130875 | .004000 / .004125 / .004291 |
+| Bare WASM | .170833 / .241125 / .285792 | .005709 / .006416 / .007791 |
+
+Cargo requests 210,541 bytes in 989 allocations for composition
+and 8,555 bytes in 60 for the edit. The two example binaries are
+10,725,728 and 11,529,477 bytes. A separate `--smoke --check`
+against the receipt reproduces all 346 field differences.
