@@ -166,56 +166,6 @@ pub(super) fn resolve(list: &mut Value) -> Result<Vec<Issue>> {
     issues.sort_unstable_by_key(|(k, _)| *k);
     Ok(issues.into_iter().map(|(_, i)| i).collect())
 }
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn inheritance_replaces_lengths_colors_and_arrays_as_units() {
-        let mut styles = json!([
-            {"id":"base","name":"Original","background":{"hex":"#aaaaaa","paletteId":"gray"},
-             "padding":{"left":{"value":1,"unit":"em","extra":0},"top":{"value":2,"unit":"mm"}},
-             "body":{"tabStops":[{"id":"a","x":18}],"paragraphSpacing":true}},
-            {"id":"base","title":"Ignored"},
-            {"id":"new","extends":"base","background":{"hex":"#abcdef"},
-              "padding":{"left":{"value":0,"unit":"px"}},
-              "body":{"tabStops":[],"paragraphSpacing":false}}
-        ]);
-        assert_eq!(resolve(&mut styles).unwrap(), []);
-        assert_eq!(
-            styles[2],
-            json!({"id":"new","background":{"hex":"#abcdef"},
-              "padding":{"left":{"value":0,"unit":"px"},"top":{"value":2,"unit":"mm"}},
-              "body":{"tabStops":[],"paragraphSpacing":false}})
-        );
-    }
-
-    #[test]
-    fn reading_a_deep_chain_uses_no_recursion_on_the_parent_graph() {
-        let mut list = Value::Array(
-            (0..10_000)
-                .map(|k| {
-                    if k == 9999 {
-                        json!({"id":k.to_string(),"title":"River"})
-                    } else {
-                        json!({"id":k.to_string(),"extends":(k+1).to_string()})
-                    }
-                })
-                .collect(),
-        );
-        assert!(resolve(&mut list).unwrap().is_empty());
-        assert_eq!(list[0], json!({"id":"0","title":"River"}));
-    }
-
-    #[test]
-    fn a_repeated_parent_cannot_expand_past_the_owned_value_budget() {
-        let mut child = json!({"id":"side"});
-        let parent = json!({"id":"parent","body":{"tabStops":[{"key":"example"}]}});
-        assert!(matches!(inherit(&mut child, &parent, true, &mut Budget(64)), Err(Error::Limit(_))));
-        assert_eq!(child, json!({"id":"side"}));
-    }
-}
 
 impl super::Styles {
     /// Complete a selected declaration against this edition. The book
@@ -287,5 +237,56 @@ impl super::Styles {
             padding: px("paddingX", 0.6 * em),
             inset: px("inset", 0.),
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn inheritance_replaces_lengths_colors_and_arrays_as_units() {
+        let mut styles = json!([
+            {"id":"base","name":"Original","background":{"hex":"#aaaaaa","paletteId":"gray"},
+             "padding":{"left":{"value":1,"unit":"em","extra":0},"top":{"value":2,"unit":"mm"}},
+             "body":{"tabStops":[{"id":"a","x":18}],"paragraphSpacing":true}},
+            {"id":"base","title":"Ignored"},
+            {"id":"new","extends":"base","background":{"hex":"#abcdef"},
+              "padding":{"left":{"value":0,"unit":"px"}},
+              "body":{"tabStops":[],"paragraphSpacing":false}}
+        ]);
+        assert_eq!(resolve(&mut styles).unwrap(), []);
+        assert_eq!(
+            styles[2],
+            json!({"id":"new","background":{"hex":"#abcdef"},
+              "padding":{"left":{"value":0,"unit":"px"},"top":{"value":2,"unit":"mm"}},
+              "body":{"tabStops":[],"paragraphSpacing":false}})
+        );
+    }
+
+    #[test]
+    fn reading_a_deep_chain_uses_no_recursion_on_the_parent_graph() {
+        let mut list = Value::Array(
+            (0..10_000)
+                .map(|k| {
+                    if k == 9999 {
+                        json!({"id":k.to_string(),"title":"River"})
+                    } else {
+                        json!({"id":k.to_string(),"extends":(k+1).to_string()})
+                    }
+                })
+                .collect(),
+        );
+        assert!(resolve(&mut list).unwrap().is_empty());
+        assert_eq!(list[0], json!({"id":"0","title":"River"}));
+    }
+
+    #[test]
+    fn a_repeated_parent_cannot_expand_past_the_owned_value_budget() {
+        let mut child = json!({"id":"side"});
+        let parent = json!({"id":"parent","body":{"tabStops":[{"key":"example"}]}});
+        assert!(matches!(inherit(&mut child, &parent, true, &mut Budget(64)), Err(Error::Limit(_))));
+        assert_eq!(child, json!({"id":"side"}));
     }
 }
