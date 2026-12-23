@@ -136,6 +136,20 @@ impl<'a> Stream<'a, '_> {
                 }
             }
         }
+        for rule in line.line.overlines() {
+            let cross = line.baseline() + rule.offset;
+            let point = |at| {
+                if line.line.writing.vertical() {
+                    Point::new(cross, origin.y + at)
+                } else {
+                    Point::new(origin.x + at, cross)
+                }
+            };
+            let path = Path::Rule(point(rule.start), point(rule.start + rule.length));
+            (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+            (self.send)(Command::Path(path, Brush::Stroke(rule.color, rule.thickness)))?;
+            (self.send)(Command::Pop)?;
+        }
         // Draw the annotation layer once per attached base, independent of
         // the number or visual order of fallback runs in the base.
         for (i, reading) in line.line.readings().iter().enumerate() {

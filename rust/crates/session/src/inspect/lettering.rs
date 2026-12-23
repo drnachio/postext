@@ -18,6 +18,18 @@ pub(super) fn detail(
         value["alphabeticBaseline"] = json!(origin.x + l.alphabetic_baseline() * scale);
     }
     let map = Transform::scale(scale, scale).then(Transform::translation(origin));
+    let mut rules = l.overlines().peekable();
+    if rules.peek().is_some() {
+        value["overlines"] = Value::Array(
+            rules
+                .map(|r| {
+                    json!({
+                        "bounds":rect(map.bounds(r.bounds(l))),"color":color(r.color)
+                    })
+                })
+                .collect(),
+        );
+    }
     if !l.code_boxes().is_empty() {
         value["codeBoxes"] = Value::Array(
             l.code_boxes()

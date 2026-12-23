@@ -677,11 +677,13 @@ impl Ink {
                     }
                     _ if p.space => font.color,
                     Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
-                    Some(s) if s.marks.bold => font.bold_color,
+                    Some(s) if s.marks.bold || (s.marks.italic && style.emphasis == crate::Emphasis::Bold) => {
+                        font.bold_color
+                    }
                     Some(s) if s.marks.italic => font.italic_color,
                     _ => font.color,
                 };
-                let (weight, italic) = font.variant(p.slot);
+                let (weight, italic) = style.variant(p.slot);
                 let mut run = GlyphRun {
                     chip: ctx.input.chip(p.units.start).cloned(),
                     equation: ctx.input.equation(p.units.start).cloned(),
@@ -700,6 +702,11 @@ impl Ink {
                     combined: p.combined,
                     scale: Point::new(horizontal, 1.0),
                     space: p.space,
+                    overline: style.emphasis == crate::Emphasis::Overline
+                        && !p.space
+                        && span.is_some_and(|s| s.marks.italic)
+                        && ctx.input.chip(p.units.start).is_none()
+                        && ctx.input.equation(p.units.start).is_none(),
                     underline: span.is_some_and(|s| s.marks.underline),
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
@@ -770,6 +777,7 @@ impl Ink {
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,
+            overline_color: (style.emphasis == crate::Emphasis::Overline).then_some(style.text.italic_color),
             number_overflow,
             word_overflow,
             word_divided: None,

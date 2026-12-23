@@ -172,11 +172,41 @@ impl TextStyle {
     }
 }
 
+/// How a Markdown emphasis span changes this paragraph's type.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Emphasis {
+    /// Switch the slant of the base face.
+    #[default]
+    Italic,
+    /// Use the strong weight and ink.
+    Bold,
+    /// Use the emphasis ink in the base face.
+    Color,
+    /// Use the emphasis ink and draw a rule above the words.
+    Overline,
+}
+
+impl Emphasis {
+    fn read(value: &Value, script: &str) -> Self {
+        match value.as_str() {
+            Some("italic") => Self::Italic,
+            Some("bold") => Self::Bold,
+            Some("color") => Self::Color,
+            Some("overline") => Self::Overline,
+            _ if script == "arab" => Self::Bold,
+            _ => Self::Italic,
+        }
+    }
+}
+
 /// Rules specific to one paragraph. All distances are in document pixels.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ParagraphStyle {
     /// Font and shaping properties.
     pub text: TextStyle,
+    /// Requested treatment of emphasis, resolved against the publication language.
+    pub emphasis: Emphasis,
     /// Direction of the paragraph embedding level.
     pub rtl: bool,
     /// Treat the start of an RTL sequence as Arabic for European
@@ -378,6 +408,7 @@ impl ParagraphStyle {
             _ => 0.0,
         };
         Ok(Self {
+            emphasis: Emphasis::read(&v["emphasis"], script),
             tabs: super::TabSettings::inherit(None, v, page.dpi),
             decimal: super::tabs::decimal(locale),
             note_inline: false,
@@ -612,8 +643,11 @@ impl super::Styles {
             p.align = Alignment::Start;
         }
         p.local_breaks(base, v, &self.locale);
-        p.text.bold_color = Color::read(&v["boldColor"], p.text.color);
-        p.text.italic_color = Color::read(&v["italicColor"], p.text.color);
+        // A missing emphasis color inherits the publication override.
+        // Where neither level specifies one, use the local text fill.
+        let ink = |field: &str| Color::read(&v[field], Color::read(&base[field], p.text.color));
+        p.text.bold_color = ink("boldColor");
+        p.text.italic_color = ink("italicColor");
         p.box_spacing(&v["paragraphSpacing"], &base["paragraphSpacing"]);
         p.snap = false;
         Ok(p)

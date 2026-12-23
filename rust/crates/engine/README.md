@@ -490,6 +490,40 @@ Khmer and Myanmar. `Languages::line_breaks` adds Unicode line opportunities
 without splitting extended graphemes. [Language notices](data/LANGUAGE_NOTICES.txt)
 travel with the embedded data.
 
+### Query an emphasis rule
+
+Paragraphs resolve `ParagraphStyle::emphasis` against the
+publication language. `Emphasis::Italic` switches the slant, so
+an emphasized word in an italic quotation takes the upright face.
+`Bold` uses the stronger face. `Color` and `Overline` retain the
+base face. The default for an Arabic script locale is bold.
+A font substitution can change the face actually selected. Query
+`run.font` against the font library to distinguish the selected
+face from the requested `weight` and `italic`.
+
+Use the display list to include all the rules automatically. A
+consumer drawing its own annotations can also query the exact
+rectangles without copying glyphs or creating a display list.
+
+```rust
+use postext_engine::{Color, PlacedLine, Rect, Transform};
+
+fn emphasis(line: &PlacedLine, frame: Transform, mut visit: impl FnMut(Rect, Color)) {
+    for rule in line.line.overlines() {
+        let local = rule.bounds(&line.line).translate(line.origin());
+        visit(frame.bounds(local), rule.color);
+    }
+}
+```
+
+An overline belongs to one physical line and can span several
+visual runs, including gaps between emphasized words. It contributes
+to `ink_bounds` and has no separate text address. The preview
+`ParagraphStyle` type now has a public `emphasis` field. Clients
+building it from a literal should set the field or start from an
+existing resolved paragraph style. An existing `TextStyle` literal
+continues to work.
+
 ### Standalone paragraph measurement
 
 ```rust

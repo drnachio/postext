@@ -1243,3 +1243,28 @@ fn a_statement_is_a_generated_paragraph_at_the_start_of_the_first_list_item() {
     assert!(body["generated"].is_null());
     assert_ne!(body["source"]["start"], body["source"]["end"]);
 }
+
+#[test]
+fn overline_bounds_are_local_in_prediction_and_placed_on_the_page() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let cfg = json!({"bodyText":{"emphasis":"overline","italicColor":{"model":"hex","hex":"#385978"}}});
+    json(&mut h, json!({"op":"open","config":cfg}), b"A *quiet coast*.");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let req = json!({"op":"line","page":0,"fragment":0,"line":0,"glyphs":true});
+    let current = json(&mut h, req.clone(), &[]);
+    assert_eq!(current["overlines"][0]["color"], json!([56, 89, 120, 255]));
+    let mut change = json!({"op":"preview","chapter":0,"revision":0,"unit":"utf8",
+        "start":3,"end":8,"glyphs":true});
+    let predicted = json(&mut h, change.clone(), b"sunny");
+    assert_eq!(json(&mut h, req.clone(), &[]), current);
+    change["op"] = json!("edit");
+    json(&mut h, change, b"sunny");
+    let actual = json(&mut h, req, &[]);
+    let a = &actual["overlines"][0]["bounds"];
+    let b = &predicted["lines"][0]["overlines"][0]["bounds"];
+    for i in 0..4 {
+        let shift = if i < 2 { actual["origin"][i].as_f64().unwrap() } else { 0. };
+        assert_eq!(a[i].as_f64().unwrap(), b[i].as_f64().unwrap() + shift);
+    }
+}

@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -> ParagraphStyle {
     let mut p = base.clone();
+    p.emphasis = crate::Emphasis::Italic;
     let prefix = if header { "header" } else { "body" };
     let field = |k: &str| &settings[format!("{prefix}{k}")];
     if let Some(f) = field("FontFamily").as_str() {

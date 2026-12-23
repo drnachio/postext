@@ -167,10 +167,14 @@ pub(super) struct Faces<'a> {
     pub space: f64,
 }
 
-impl TextStyle {
-    /// Requested variant before installed faces or fallback scripts are chosen.
+impl crate::ParagraphStyle {
+    /// Slots represent author marks. The two high slant slots may
+    /// request the upright face when the paragraph is already italic.
     pub(super) fn variant(&self, slot: usize) -> (u16, bool) {
-        (if slot & 1 == 1 { self.bold_weight } else { self.weight }, slot & 2 != 0 || self.italic)
+        let emphasized = slot & 2 != 0;
+        let strong = slot & 1 != 0 || (emphasized && self.emphasis == crate::Emphasis::Bold);
+        let italic = self.text.italic ^ (emphasized && self.emphasis == crate::Emphasis::Italic);
+        (if strong { self.text.bold_weight } else { self.text.weight }, italic)
     }
 }
 
@@ -213,7 +217,7 @@ impl<'a> Faces<'a> {
         let wide = worker.cascades.wide(&worker.fonts);
         if wide {
             for (slot, extension) in stacks.extended.iter_mut().enumerate() {
-                let (weight, slant) = style.variant(slot);
+                let (weight, slant) = paragraph.variant(slot);
                 let request = Request {
                     family: style.family.clone(),
                     fallback: style.fallback.clone(),
@@ -231,7 +235,7 @@ impl<'a> Faces<'a> {
                 ids[slot][..n].copy_from_slice(&full.ids[..n]);
                 FontSpec::borrowed(&full.slots, style.size, lang)
             } else {
-                let (weight, slant) = style.variant(slot);
+                let (weight, slant) = paragraph.variant(slot);
                 let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut ids[slot]);
                 if n == 0 {
                     return Err(Error::MissingFont(style.family.to_string()));

@@ -278,6 +278,8 @@ export interface LineDetail {
   runs?: Run[];
   /** Vertical lines only. Same coordinate space as baseline, which remains the central axis. */
   alphabeticBaseline?: number;
+  /** Stroke rectangles in fragment coordinates, or local coordinates for a preview. */
+  overlines?: { bounds: Rect; color: Color }[];
   /** One decoration per visible part of a backtick span, in paint order. */
   codeBoxes?: CodeBox[];
 }

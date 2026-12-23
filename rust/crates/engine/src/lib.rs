@@ -52,9 +52,9 @@ pub use paint::{
     QrInk, Winding,
 };
 pub use paragraph::{
-    Chip, CodeBox, Composer, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line, ListingLine,
-    MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader, TabLeaderKind,
-    TabPlacement, TaskMark, WordDivision,
+    Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line,
+    ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader,
+    TabLeaderKind, TabPlacement, TaskMark, WordDivision,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
@@ -68,8 +68,8 @@ pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
 pub use style::{
-    Alignment, CharacterGrid, Color, CropMark, CutLines, InlineCodeStyle, PageStyle, ParagraphStyle, Styles, TabAlign,
-    TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
+    Alignment, CharacterGrid, Color, CropMark, CutLines, Emphasis, InlineCodeStyle, PageStyle, ParagraphStyle, Styles,
+    TabAlign, TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{
     Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment,

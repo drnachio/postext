@@ -61,6 +61,7 @@ impl<'a> Format<'a> {
     pub fn new(settings: &'a Value, styles: &'a Styles, at: &ParagraphStyle) -> Result<Self> {
         let levels = settings["levels"].as_array().map(Vec::as_slice).unwrap_or_default();
         let mut body = (*styles.body).clone();
+        body.emphasis = crate::Emphasis::Italic;
         prepare(&mut body);
         let b = &styles.settings["bodyText"];
         let avoid = |rule: &str, cost: &str| b[rule] == "avoid" && b[cost].as_f64().is_some_and(|n| n > 0.);

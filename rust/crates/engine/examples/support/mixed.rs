@@ -193,6 +193,7 @@ pub(super) fn emphasis(snapshot: &Snapshot) -> Value {
     let mut result = statements(snapshot);
     let mut lines = Vec::new();
     for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
         for f in page.fragments.iter() {
             if f.hidden || !matches!(snapshot.interchange_kind(f), "paragraph" | "listItem" | "blockquote" | "heading")
             {
@@ -212,7 +213,28 @@ pub(super) fn emphasis(snapshot: &Snapshot) -> Value {
                         selected.push(json!([d.weight, d.italic]));
                     }
                 }
-                lines.push(json!({"faces":faces,"selected":selected,"rules":[]}));
+                let flow = line.exchange_bounds(axes);
+                let rules = line
+                    .line
+                    .overlines()
+                    .map(|r| {
+                        let c = r.color;
+                        // The reference stores a logical offset from the line box.
+                        let bounds = axes.bounds(r.bounds(&line.line).translate(line.origin()));
+                        json!([
+                            bounds.x - flow.x,
+                            r.offset,
+                            r.length,
+                            r.thickness,
+                            format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)
+                        ])
+                    })
+                    .collect::<Vec<_>>();
+                let mut detail = json!({"faces":faces,"selected":selected,"rules":rules});
+                if axes.0[0] < 0. {
+                    detail["widths"] = json!([line.line.natural, line.bounds.width, flow.width]);
+                }
+                lines.push(detail);
             }
         }
     }

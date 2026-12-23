@@ -1085,3 +1085,13 @@ query returns a separate paragraph with `generated.kind` equal to
 boundary. The next fragment can share the same source block id.
 Select a line by its physical address in the revision, and test
 the generated field before offering text editing.
+
+### Emphasis in placed and predicted lines
+
+With glyph detail enabled, a line can also include `overlines`.
+Each entry has a `bounds` rectangle and an RGBA `color`. The
+rectangle is the complete painted stroke, including its thickness.
+Placed lines use the same frame coordinates as `origin`. Apply
+the fragment transform once. Preview lines return local rectangles.
+The field is absent if a line has no emphasis rule. It is also
+absent on older protocol 1 engines.

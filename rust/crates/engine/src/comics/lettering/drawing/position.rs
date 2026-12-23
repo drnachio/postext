@@ -133,6 +133,7 @@ impl Buffer {
             space: !text.is_empty() && text.chars().all(char::is_whitespace),
             underline: false,
             strike: false,
+            overline: false,
             span: None,
             leader: false,
             continuation: false,

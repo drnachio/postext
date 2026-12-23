@@ -258,6 +258,7 @@ impl PlacedLine {
                     .map(crate::CodeBox::bounds),
             )
             .chain(self.line.readings().iter().filter_map(crate::Reading::ink_bounds))
+            .chain(self.line.overlines().map(|r| r.bounds(&self.line)))
             .reduce(Rect::union)
             .map(|r| r.translate(self.origin()));
         if self.line.tabs().is_empty() {

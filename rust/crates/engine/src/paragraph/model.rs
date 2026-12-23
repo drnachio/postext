@@ -78,6 +78,7 @@ pub struct GlyphRun {
     pub underline: bool,
     /// Strike through this run.
     pub strike: bool,
+    pub(crate) overline: bool,
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
     pub(crate) leader: bool,
@@ -197,6 +198,7 @@ impl Line {
             listing: None,
             task: None,
             base_color: style.text.color,
+            overline_color: None,
             text: "".into(),
             source: 0..0,
             plain: 0..0,
@@ -258,6 +260,7 @@ pub struct Line {
     pub task: Option<TaskMark>,
     /// Color of the enclosing paragraph before emphasis paint overrides.
     pub base_color: Color,
+    pub(crate) overline_color: Option<Color>,
     /// Display string in logical order.
     pub text: Arc<str>,
     /// UTF-16 range in the original block, including delimiters at its edges.

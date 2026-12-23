@@ -126,6 +126,7 @@ impl Legend {
         {
             let settings = cs.as_ref();
             let mut c = style.overlay(settings, page)?;
+            c.emphasis = crate::Emphasis::Italic;
             c.align = alignment(&settings["align"]);
             c.hyphenate = settings["hyphenation"] == true;
             c.text.bold_color = c.text.color;
@@ -175,6 +176,7 @@ impl Legend {
         } else {
             let settings = &cs["note"];
             let mut c = style.overlay(settings, page)?;
+            c.emphasis = crate::Emphasis::Italic;
             if let Some(f) = cs["fontFamily"].as_str() {
                 c.text.family = f.into();
             }

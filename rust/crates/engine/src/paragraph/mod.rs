@@ -30,6 +30,8 @@ mod links;
 pub(crate) mod listing;
 mod mark;
 mod model;
+mod overline;
+pub use overline::EmphasisRule;
 mod number;
 mod rich;
 mod ruby;

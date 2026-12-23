@@ -39,13 +39,15 @@ def count(state, totals):
                 totals['detachedLines'] += 1
 
 
-def main(group='statements', expected=31, fields_of=channels, coverage=None, description=__doc__):
+def main(group='statements', expected=31, fields_of=channels, coverage=None, description=__doc__, verify=None):
     parser = ArgumentParser(description=description)
     for name in ('folder', 'direct', 'bare'):
         parser.add_argument(name, type=Path)
     for name in ('before', 'output', 'check'):
         parser.add_argument('--' + name, type=Path)
     parser.add_argument('--require', action='store_true')
+    if verify:
+        parser.add_argument('--verify', action='store_true')
     parser.add_argument('--math', type=Path, help='same 1.x inputs composed with the math engine ready')
     args = parser.parse_args()
     cases, other = (read(args.folder / h / 'mixed-inputs.jsonl') for h in ('wasm', 'native'))
@@ -111,6 +113,8 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
             check(old[field] == result[field], field)
     if args.require:
         check(not changes, changes)
+    if verify and args.verify:
+        verify(result)
     if args.check:
         old = json.loads(args.check.read_text())
         for field in result:
