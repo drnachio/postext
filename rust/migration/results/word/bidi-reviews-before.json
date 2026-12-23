@@ -1,0 +1,138 @@
+{
+  "inputs": "256ee5737f30f7013f73947eccd0a6d98ffb369091d43733c1aa73646fa48025",
+  "requests": "b94f2c70169a83fdd41fb95bae59f9d6ad11ba2c1a306a9eca2af8ba94fadc40",
+  "expected": {
+    "clean": 264,
+    "body": 132
+  },
+  "wasm": {
+    "counts": {
+      "clean": 260,
+      "body": 132
+    },
+    "failures": {
+      "wasm-continued-facsimile-saved": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved": [
+        "applied"
+      ]
+    },
+    "hash": "997b9705b645d21e0a04e8d2b74a017da86c5c65f65534a900c56c2df6c68169",
+    "reasons": {},
+    "source": {
+      "exact": 392,
+      "unexpected": 4
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 260,
+      "body": 132
+    },
+    "failures": {
+      "wasm-continued-facsimile-saved": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved": [
+        "applied"
+      ]
+    },
+    "hash": "997b9705b645d21e0a04e8d2b74a017da86c5c65f65534a900c56c2df6c68169",
+    "reasons": {},
+    "source": {
+      "exact": 392,
+      "unexpected": 4
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.28302,
+          0.416271,
+          0.50602
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          2.597396,
+          3.271604,
+          3.723688
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.328188,
+          0.721292,
+          1.04198
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          2.358312,
+          3.497375,
+          4.370875
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.128375,
+          0.272125,
+          0.357916
+        ],
+        "allocations": 487.0,
+        "requestedBytes": 258598.5
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          0.130979,
+          0.283521,
+          0.394187
+        ],
+        "allocations": 496.0,
+        "requestedBytes": 268522.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 198,
+        "ms": [
+          0.200812,
+          0.484708,
+          0.656896
+        ]
+      },
+      "embedded": {
+        "inputs": 198,
+        "ms": [
+          0.212625,
+          0.462104,
+          0.646667
+        ]
+      }
+    }
+  }
+}

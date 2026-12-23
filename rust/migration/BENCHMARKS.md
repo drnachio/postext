@@ -20955,3 +20955,89 @@ embedded sizes remain 189,903 and 389,691 B. The regular
 Neither that increase nor the lower native times isolate
 the effect of this change. Compare the [printed words](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
 alongside timing.
+
+### Word bidi paragraphs before #2666
+
+Repeat the [font measurement procedure](#word-font-substitution-before-2665)
+using `--bidi` in place of `--word-fit` and one set of
+documents. Keep both `wasm` and `native` JS outputs in `D`
+alongside `direct` and `directw`. Use the existing Plex
+fixtures in `packages/postext-pdf/src/__tests__/fixtures/bidi`.
+The script cases have two faces available for embedding.
+Supply the two office cohorts as `wasm` and `direct`.
+Keep the 132 original documents in `R/in`, with the
+corresponding PDFs in `R/pdf` and re-saves in `R/docx`.
+Save `soffice --version` to `R/version`. For a repeat
+without LibreOffice omit `--office`.
+
+```sh
+o=migration/openers
+p=migration/results/word/bidi
+python3 -B "$o/bidi_pages.py" "$D" --office "$R" --check "$p-before.json"
+```
+
+Median p50 / p95 / p99 in ms across 33 controls on the
+same M4 with concurrent work. Process RSS in bytes.
+[The results](results/word/bidi-before.json) include
+comparison and print digests. The measured publication
+examples including the two new test faces were 16,170,336
+and 18,034,876 B before removing indentation from the JSON
+fixture. The compact examples occupy 16,153,824 and
+18,022,972 B. A separate replay of all four hosts verifies
+the input objects and the printed files are unchanged.
+
+| Host | Ordinary | Embedded | RSS |
+| --- | --- | --- | ---: |
+| 1.x WASM | .301833 / .349583 / .431709 | 13.722667 / 13.999000 / 14.272791 | 302743552 |
+| 1.x Node | .265333 / .284875 / .377000 | 11.529750 / 11.958791 / 12.237125 | 297484288 |
+| Rust | .206834 / .223083 / .268583 | 10.784416 / 11.198750 / 12.045584 | 17235968 |
+| Rust WASM | .249458 / .264041 / .280917 | 12.673959 / 13.029834 / 13.484458 | 167084032 |
+
+Native median requests and bytes were 912 and 1,157,332
+without embedding, 1,497 and 2,598,459 with embedding.
+Median package sizes were 7,648 / 189,577 B on JS and
+7,739 / 189,701 B in Rust.
+
+### Word continuation returns before #2667
+
+Starting with the [independent print set](#word-bidi-paragraphs-before-2666)
+prepare both cohorts. Use the four [Word review commands](#word-statements-before-2650)
+on each output directory. Set `A` and `B` to the two prefixes
+of the resulting JSONL files. Use the same copies before
+and after a reader change, including the ZIP metadata.
+For a fresh office export verify the sources with `--require`
+on a fixed reader. The exact archive digests require the
+same save. The failed cases here are part of the baseline.
+
+```sh
+o=migration/openers
+p=migration/results/word/bidi-reviews
+python3 -B "$o/bidi_reviews.py" "$R" "$D/review"
+python3 -B "$o/bidi_reviews.py" "$R" "$D/edges" --edges
+# Run the four readers on each directory.
+python3 -B "$o/proof_checks.py" "$D/review" "$A" --check "$p-before.json"
+python3 -B "$o/proof_checks.py" "$D/edges" "$B" --check "$p-edges-before.json"
+```
+
+Median p50 / p95 / p99 in ms, four warm-ups and 101
+applications per input. The [first cohort](results/word/bidi-reviews-before.json)
+has 198 returns per embedding mode. The [second](results/word/bidi-reviews-edges-before.json)
+has 32. RSS in bytes. Other work was active on the same M4.
+The harness checks all outputs, including the two groups of
+failures. The Rust reader can leave unused font parts compressed.
+
+| Cohort | Reader | Ordinary | Embedded | RSS |
+| --- | --- | --- | --- | ---: |
+| Full | 1.x WASM | .283020 / .416271 / .506020 | 2.597396 / 3.271604 / 3.723688 | 329826304 |
+| Full | 1.x Node | .328188 / .721292 / 1.041980 | 2.358312 / 3.497375 / 4.370875 | 324993024 |
+| Full | Rust | .128375 / .272125 / .357916 | .130979 / .283521 / .394187 | 7634944 |
+| Full | Rust WASM | .200812 / .484708 / .656896 | .212625 / .462104 / .646667 | 136577024 |
+| Edges | 1.x WASM | 1.330375 / 2.696730 / 3.658313 | 3.958458 / 5.694813 / 6.975729 | 247709696 |
+| Edges | 1.x Node | 1.157772 / 1.980875 / 2.673229 | 3.179750 / 4.591270 / 5.558188 | 255508480 |
+| Edges | Rust | .343500 / .579646 / .853979 | .399292 / .781542 / 1.091896 | 7012352 |
+| Edges | Rust WASM | .869855 / 1.549021 / 2.201604 | .916771 / 1.667000 / 2.490438 | 121896960 |
+
+Median native requests and bytes in each mode are 487 and
+258,598.5 B then 496 and 268,522.5 B in the first cohort.
+At the two boundaries they are 597 and 909,758.5 B then
+606.5 and 991,516.5 B.

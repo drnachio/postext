@@ -14827,3 +14827,71 @@ below the box ending at 89.75 pt. Disabling wrapping pushed
 a mark outside its slot and lost it on a narrower page.
 `w:fitText` did not repair the print. Preserve the composed
 positions. Supply the actual faces and check the final print.
+
+### Word paragraph measures and continuations before #2666 and #2667
+
+[Thirty-three inputs](openers/word-bidi.json) exercise
+single lines, first and hanging indents, start, end,
+justification and centring, hard breaks, a tab in prose,
+a link, lists, quotes, callouts, pages and columns.
+Arabic and Hebrew use the existing OFL IBM Plex Sans
+fixtures. The mixed paragraphs contain digits and Latin text.
+The tab in Markdown becomes a space in both exports.
+Include an LTR paragraph, an LTR hanging indent and
+vertical text. Use regular metrics and both embedding modes.
+The Arabic and Hebrew packages with embedding also include
+EB Garamond for the other configured styles.
+
+The [original comparison](results/word/bidi-before.json)
+checks 66 packages and 90 text boxes per host. Native and
+bare Rust agree, as do the two original hosts. Across
+writers, every box agrees on the visible story, role,
+turn, tab and break counts. The packages differ in physical
+boxes in 32 of 66 cases and in paragraph direction,
+alignment or indentation in 28. With a 380 pt frame and
+a 363.5 pt first line in RTL, the unembedded native file
+prints the full stop at 369.5 pt while 1.x prints it at
+353 pt in LibreOffice 26.8.2.2. A wrapped paragraph loses
+its 540 twip first-line indent. A hanging paragraph loses
+the corresponding displacement on the following lines.
+
+Compare the PDF character origins separately from the Word
+files. With embedded faces all 33 pairs have equal visible
+non-space text, with different pen positions in 26.
+With substitution, 27 pairs differ in positions and
+six in text. In `many` the embedded files each print
+83 non-space characters. The unembedded versions yield
+57 in 1.x and 61 in Rust. Extracted Arabic and Hebrew
+text order is specific to the reader. These comparisons
+do not establish logical reading order or Microsoft Word
+behavior.
+
+### A closing break removed in an independent save before #2667
+
+[Import checks](results/word/bidi-reviews-before.json)
+use the same 132 DOCX files. Preserve the map through the
+independent save and test originals, re-saves and real
+edits separately. The four readers restore all 132 originals
+and apply the expected 132 corrections, including changes
+in Arabic, Hebrew and at the end of multi-page paragraphs.
+Only 128 of the 132 independent saves return the exact
+source. The older 1.x JS readers reproduce the same four
+failures.
+
+In `continued` the first part ends at UTF-16 195 and the
+next begins at 196. A generated line break justifies the
+last line. LibreOffice drops the final `w:br` while keeping
+the words. In both embedding modes and for both writers
+the readers then report deletion of the space at 195..196
+as an applied correction. `the headland` becomes
+`theheadland`. The next column in `columns` retains its
+preceding break in this reader.
+
+In a [second experiment](results/word/bidi-reviews-edges-before.json)
+remove that one break explicitly on both layouts when still
+present, using both the originals and saved copies. Preserve
+the map. Correct either word, both words or neither. All 64
+trials per reader lose the space, including `overthat` for
+the intended `over that`. This simulated loss concerns a
+separator at the end of a fragment. A join inside a single
+text box is tested separately.

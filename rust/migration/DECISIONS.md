@@ -8180,3 +8180,51 @@ a hyphenated first line with authored text and its font cannot
 be fitted. Carry source and page where available. Recommend
 the actual font files and an independent print check. Keep
 the caller's font licensing and embedding decisions intact.
+
+## 298 — Make the inline measure authoritative for a bidi paragraph (#2666)
+
+Place the horizontal text box around the physical union of
+the measures assigned to its lines. The enclosing frame can
+extend beyond a line by a first-line indent, list gutter or
+hanging indent. Keep the two-point allowance for an italic
+or substituted face. Encode start and end logically in
+Word. In a right-to-left paragraph, the difference between
+the **right** edges of the second and first lines supplies
+the first-line indent. The first line of a continuation
+uses its own measure. A physical left-aligned line in an
+RTL paragraph pins the logical end. Equal slack can be
+removed from both indents of a centred paragraph without
+moving its axis.
+
+Preserve a list marker's physical right edge when changing
+its width to the Word marker allowance. Carry the direction
+of a right-to-left marker on its text, as in the original
+writer. Leave the following item's paragraph independent.
+Keep the document coordinates, VDT, run order and bookmark
+targets. Test printed positions independently of recovery
+from the XML. Substituted fonts can still cause overflow
+even in an accurately positioned box.
+
+## 299 — Separate a generated closing break from a source join (#2667)
+
+A fixed writer can append a generated line break so the
+last visible line remains justified when a paragraph
+continues in another box. A reader can lose this final
+break on save. Concatenating the returned fragments
+immediately then suggests that a user deleted the space
+between the words. Both readers applied that edit in the
+independent save experiment.
+
+Recover a virtual line separator between consecutive,
+present parts of one fixed Markdown block when the old
+part ends in an unowned newline and the returned part
+has lost it. Use the original map and each part's own
+boundaries. Exclude authored breaks, fields without a
+matching target, missing parts, whole deleted fragments
+and ordinary joins within a box. Keep maps and XML intact.
+Include the virtual separator in the **returned** offsets
+used for later changes, formatting runs and comments.
+The same rule applies to old files. Removing a generated
+closing break alone in a separate text box cannot express
+an intent to concatenate the last and first words. Make
+such joins in the source or edit the words together.

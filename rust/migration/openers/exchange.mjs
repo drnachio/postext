@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export async function exchange({ load, fixture, doc, face, bytes, dir, span, results, smoke, wordsOnly = false, fit = false, boldFace, flowConfig = doc.config }) {
+export async function exchange({ load, fixture, doc, face, scriptFace, bytes, dir, span, results, smoke, wordsOnly = false, fit = false, boldFace, flowConfig = doc.config }) {
   const word = await load('postext/word');
   const idml = await load('postext-idml');
   const { title, author, date, markdown, resources } = fixture;
@@ -14,6 +14,7 @@ export async function exchange({ load, fixture, doc, face, bytes, dir, span, res
     exportId: 'title-interchange-' + span, chapters: [{ id: 'body.md', title: '', markdown }],
   };
   const faces = [{ family: 'EB Garamond', weight: 400, style: 'normal', files: [face] }];
+  if (scriptFace) faces.push({ family: scriptFace.family, weight: 400, style: 'normal', files: [scriptFace.data] });
   if (boldFace) faces.push({ family: 'EB Garamond', weight: 700, style: 'normal', files: [boldFace] });
   const fonts = await word.planWordFonts(faces);
   assert.equal(fonts.warnings?.length ?? 0, 0);

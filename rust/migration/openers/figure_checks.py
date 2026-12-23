@@ -105,7 +105,7 @@ def timing(rows):
     results = {}
     # The fixture itself can be called "book". Read the rightmost
     # format component, after the fixture and before the optional edit.
-    batches = {file: [] for file in ('book', 'manuscript', 'facsimile')}
+    batches = {file: [] for file in ('book', 'manuscript', 'facsimile', 'embedded')}
     for row in rows:
         kind = next((piece for piece in reversed(row['id'].split('-')) if piece in batches), None)
         check(kind is not None, 'missing document variant', row['id'])

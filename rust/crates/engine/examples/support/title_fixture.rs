@@ -26,6 +26,22 @@ pub fn book(span: &str, v: &Value) -> Result<(Engine, Document)> {
             }
         }
     }
+    if let Some(family) = v["config"]["bodyText"]["fontFamily"].as_str() {
+        let data: Option<&[u8]> = match family {
+            "IBM Plex Sans Arabic" => Some(include_bytes!(
+                "../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf"
+            )),
+            "IBM Plex Sans Hebrew" => Some(include_bytes!(
+                "../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansHebrew-Regular.ttf"
+            )),
+            _ => None,
+        };
+        if let Some(face) = data {
+            let mut descriptor = FontDescriptor::new(family);
+            descriptor.redistributable = true;
+            e.register_font(descriptor, face)?;
+        }
+    }
     let mut manifest = json!({"name":v["title"],"version":1,"id":"survey","locale":v["language"],
         "configVersion":postext_engine::CONFIG_VERSION, "markdown":"body.md","config":v["config"],"resources":v["resources"]});
     manifest["config"]["headings"]["levels"][0]["span"] = v["firstSpan"].as_str().unwrap_or(span).into();

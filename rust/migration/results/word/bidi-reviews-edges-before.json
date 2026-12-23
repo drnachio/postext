@@ -1,0 +1,490 @@
+{
+  "inputs": "60fa4b7fc76e8edd44f3f4669b39c74f8293a05f8e5c0e291c33327044ecc17d",
+  "requests": "bee1e1d5518f726a6a24a2fdca20779b6b9f1f8f50d2260f99887094ab0f0bae",
+  "expected": {
+    "clean": 16,
+    "body": 48
+  },
+  "wasm": {
+    "counts": {},
+    "failures": {
+      "wasm-continued-facsimile-original-00": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-10": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-01": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-11": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-00": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-10": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-01": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-11": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-00": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-10": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-01": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-11": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-00": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-10": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-01": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-11": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-00": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-10": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-01": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-11": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-00": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-10": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-01": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-11": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-00": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-10": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-01": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-11": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-00": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-10": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-01": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-11": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-00": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-10": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-01": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-11": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-00": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-10": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-01": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-11": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-00": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-10": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-01": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-11": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-00": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-10": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-01": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-11": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-00": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-10": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-01": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-11": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-00": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-10": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-01": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-11": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-00": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-10": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-01": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-11": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-00": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-10": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-01": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-11": [
+        "applied"
+      ]
+    },
+    "hash": "5db15186a5ab7835355e23230a0e7381f53fe7ac3ec646dce3d0e56e7c664cea",
+    "reasons": {},
+    "source": {
+      "unexpected": 64
+    }
+  },
+  "direct": {
+    "counts": {},
+    "failures": {
+      "wasm-continued-facsimile-original-00": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-10": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-01": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-original-11": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-00": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-10": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-01": [
+        "applied"
+      ],
+      "wasm-continued-facsimile-saved-11": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-00": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-10": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-01": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-original-11": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-00": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-10": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-01": [
+        "applied"
+      ],
+      "wasm-columns-facsimile-saved-11": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-00": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-10": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-01": [
+        "applied"
+      ],
+      "wasm-continued-embedded-original-11": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-00": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-10": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-01": [
+        "applied"
+      ],
+      "wasm-continued-embedded-saved-11": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-00": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-10": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-01": [
+        "applied"
+      ],
+      "wasm-columns-embedded-original-11": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-00": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-10": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-01": [
+        "applied"
+      ],
+      "wasm-columns-embedded-saved-11": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-00": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-10": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-01": [
+        "applied"
+      ],
+      "direct-continued-facsimile-original-11": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-00": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-10": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-01": [
+        "applied"
+      ],
+      "direct-continued-facsimile-saved-11": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-00": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-10": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-01": [
+        "applied"
+      ],
+      "direct-columns-facsimile-original-11": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-00": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-10": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-01": [
+        "applied"
+      ],
+      "direct-columns-facsimile-saved-11": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-00": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-10": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-01": [
+        "applied"
+      ],
+      "direct-continued-embedded-original-11": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-00": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-10": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-01": [
+        "applied"
+      ],
+      "direct-continued-embedded-saved-11": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-00": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-10": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-01": [
+        "applied"
+      ],
+      "direct-columns-embedded-original-11": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-00": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-10": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-01": [
+        "applied"
+      ],
+      "direct-columns-embedded-saved-11": [
+        "applied"
+      ]
+    },
+    "hash": "5db15186a5ab7835355e23230a0e7381f53fe7ac3ec646dce3d0e56e7c664cea",
+    "reasons": {},
+    "source": {
+      "unexpected": 64
+    }
+  },
+  "medians": {
+    "wasm": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          1.330375,
+          2.69673,
+          3.658313
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          3.958458,
+          5.694813,
+          6.975729
+        ]
+      }
+    },
+    "native": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          1.157772,
+          1.980875,
+          2.673229
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          3.17975,
+          4.59127,
+          5.558188
+        ]
+      }
+    },
+    "direct": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          0.3435,
+          0.579646,
+          0.853979
+        ],
+        "allocations": 597.0,
+        "requestedBytes": 909758.5
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          0.399292,
+          0.781542,
+          1.091896
+        ],
+        "allocations": 606.5,
+        "requestedBytes": 991516.5
+      }
+    },
+    "bare": {
+      "facsimile": {
+        "inputs": 32,
+        "ms": [
+          0.869855,
+          1.549021,
+          2.201604
+        ]
+      },
+      "embedded": {
+        "inputs": 32,
+        "ms": [
+          0.916771,
+          1.667,
+          2.490438
+        ]
+      }
+    }
+  }
+}
