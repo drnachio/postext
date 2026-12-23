@@ -47,6 +47,8 @@ pub(super) fn cap(
     items: &[Item],
     solve: &mut impl FnMut(f64, &mut FlowRunOutput) -> u32,
     space: &super::floats::Space,
+    first_offset: f64,
+    deferred: bool,
 ) -> Option<f64> {
     let page = initial.cursor.page_index;
     let reservations = space.occupancy(page, config.cols_per_page);
@@ -55,7 +57,9 @@ pub(super) fn cap(
     let columns = config.cols_per_page as usize;
     // Each slice starts *after* its collapsed before-space. Include
     // that space in the first estimate, just as the flow cursor does.
-    let occupied = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
+    // The title ends between grid lines only in the first column.
+    let occupied =
+        first_offset + initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
     // A trailing cut must leave the entire foot reservation
     // below it, even in a column with room left under the last line.
     let max = ((config.col_height - reservations.foot + 0.01) / grid).floor() as usize;
@@ -105,13 +109,17 @@ pub(super) fn cap(
             })
     };
     if items.iter().any(Item::is_strip)
-        || reserved == 0. && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure))
+        || reserved == 0.
+            && items.iter().any(|i| matches!(i.role, Role::Heading(_) | Role::Table | Role::Figure | Role::Callout))
     {
         // Heading keeps and unsplit objects make fit non-monotone. As in the trailing-band
         // coordinator, retry at most three grid rows below the mean.
         // Leave the original flow intact when no legal cut is found.
         let lo = lo.max((((occupied + reserved) / columns as f64 - 0.01) / grid).ceil() as usize);
-        for lines in lo..=max.min(lo.saturating_add(3)) {
+        // A cap proposed in a different band needs one pass to
+        // acquire its new origin before it can be tried there.
+        let retries = 3 - usize::from(deferred);
+        for lines in lo..=max.min(lo.saturating_add(retries)) {
             let target = lines as f64 * grid;
             solve(target, &mut probe);
             if probe.cursor.page_index == initial.cursor.page_index

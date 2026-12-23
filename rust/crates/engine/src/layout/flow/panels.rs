@@ -11,6 +11,101 @@ pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
         (!frame.keep || item.height() > config.col_height + FIT_EPS))
 }
 
+fn snap(y: f64, grid: f64) -> f64 {
+    if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y }
+}
+
+/// The first, unbalanced visit to a band may have a different depth.
+/// Advance with each sheet so a cap offered for continuation N cannot
+/// be applied to a different continuation after an earlier cut moves.
+pub(super) struct Offer {
+    row: usize,
+    room: f64,
+}
+impl Offer {
+    pub fn first(room: f64) -> Self {
+        Self { row: 0, room }
+    }
+}
+
+struct Fit {
+    row: usize,
+    mean: f64,
+    tallest: f64,
+    slack: f64,
+}
+
+// A box is one item in the body solver. For its closing band consult
+// the source rows, including the continuation's own header. Each trial
+// is bounded by the columns of one sheet and uses no layout buffers.
+fn closing_cut(
+    item: &Item,
+    start: usize,
+    y: f64,
+    room: f64,
+    cfg: FlowRunConfig,
+    earlier: &mut Option<Offer>,
+    deferred: bool,
+) -> Option<super::Cut> {
+    let Content::Inset(frame) = &item.content else { return None };
+    let grid = cfg.baseline_grid;
+    let columns = f64::from(cfg.cols_per_page);
+    let try_columns = |mut row: usize, limit: f64| -> Option<Fit> {
+        let mut total = 0.;
+        let mut tallest = 0_f64;
+        let mut spare = 0.;
+        for c in 0..cfg.cols_per_page {
+            let at = if c == 0 { y } else { 0. };
+            let end = frame.cut(row, limit - at)?;
+            let natural = at + frame.depth(row..end);
+            let spent = if item.style.snap { snap(natural + item.style.after, grid).min(limit) } else { natural };
+            total += spent;
+            tallest = tallest.max(spent);
+            spare += ((limit - natural + FIT_EPS) / grid).floor().max(0.);
+            row = end;
+            if end == frame.rows() {
+                spare += f64::from(cfg.cols_per_page - c - 1) * ((limit + FIT_EPS) / grid).floor();
+                break;
+            }
+        }
+        Some(Fit { row, mean: snap(total / columns, grid).max(grid), tallest, slack: (spare / columns).floor() * grid })
+    };
+    let previous = earlier.take().and_then(|b| try_columns(b.row, b.room));
+    let current = try_columns(start, room)?;
+    if current.row != frame.rows() {
+        if let Some(old) = previous
+            && old.row < frame.rows()
+        {
+            *earlier = Some(Offer { row: old.row, room: cfg.col_height });
+        }
+        return None;
+    }
+    let prior = previous.as_ref().filter(|v| !deferred && v.row == frame.rows() && v.mean < room - FIT_EPS);
+    let lo = prior.map_or(current.mean, |v| v.mean);
+    let delayed = deferred || previous.is_some() && prior.is_none();
+    for step in 0..=3 - u32::from(delayed) {
+        let mut depth = lo + f64::from(step) * grid;
+        if depth >= room - FIT_EPS {
+            break;
+        }
+        if let Some(fit) = try_columns(start, depth)
+            && fit.row == frame.rows()
+        {
+            // A delivered first proposal can reclaim spare lines once.
+            // If that fails, restore the actual delivered cut.
+            if step == 0
+                && fit.slack > 0.
+                && fit.slack < depth
+                && try_columns(start, depth - fit.slack).is_some_and(|t| t.row == frame.rows())
+            {
+                depth -= fit.slack;
+            }
+            return Some(super::Cut { depth, natural: current.tallest, after_layout: false });
+        }
+    }
+    None
+}
+
 impl Flow {
     pub(super) fn split_panel(
         &mut self,
@@ -44,7 +139,9 @@ impl Flow {
             };
         }
         let grid = config.baseline_grid;
-        let snap = |y: f64| if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y };
+        let snap = |y| snap(y, grid);
+        let deferred = std::mem::take(&mut self.deferred_cap);
+        let mut earlier = self.earlier_panel.take();
         let mut start = 0;
         let mut attempts = 0;
         while start < frame.rows() {
@@ -63,27 +160,47 @@ impl Flow {
                     y = snap(y);
                 }
             }
-            let room = height - y - self.top;
-            let mut end = frame.fit(start, room);
-            if end < frame.rows() {
-                let min = frame.minimum.min(frame.rows() - start);
-                end = end.min(frame.rows() - min).max(start);
-                if end - start < min {
-                    if occupied || (self.top + config.col_height - height > FIT_EPS && attempts < 4) {
-                        attempts += 1;
-                        self.page(PageBreak::Column, false, cols, out);
-                        continue;
-                    }
-                    // If the minimum itself cannot fit in a full column,
-                    // consume at least one indivisible child and report
-                    // its overflow. This also guarantees forward progress.
-                    end = frame.fit(start, room).max(start + 1);
-                }
+            let key = (cursor.page_index as usize, self.band);
+            if cols > 1
+                && self.closing
+                && plan.styles.page.balance
+                && grid > 0.
+                && cursor.col_index == 0
+                && cursor.used_height <= 0.
+                && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
+                && space.can_balance(cursor.page_index)
+                && space.occupancy(cursor.page_index, cols).extra == 0.
+                && let Some(mut cut) =
+                    closing_cut(item, start, y, height - self.top, config, &mut earlier, deferred && start == 0)
+            {
+                cut.depth += self.top;
+                cut.natural += self.top;
+                out.caps.insert(key, cut);
             }
+            let height = out.caps.get(&key).map_or(height, |cut| height.min(cut.depth));
+            let room = height - y - self.top;
+            let end = if let Some(end) = frame.cut(start, room) {
+                end
+            } else if occupied
+                || (self.top + config.col_height - height > grid
+                    && attempts < 4
+                    && frame.depth(start..frame.rows()) <= config.col_height + FIT_EPS)
+            {
+                attempts += 1;
+                self.page(PageBreak::Column, false, cols, out);
+                continue;
+            } else {
+                // No legal cut even on an empty column. Force progress
+                // and let preflight report any overflow.
+                frame.fit(start, room).max(start + 1)
+            };
             attempts = 0;
             let last = end == frame.rows();
             let natural = frame.depth(start..end);
-            let bottom = if last && item.style.snap { snap(y + natural + item.style.after) } else { y + natural };
+            // Each fragment pays the bottom margin. Grid space may
+            // consume the last fraction of a line, never the ink.
+            let snapped = snap(y + natural + item.style.after);
+            let bottom = if item.style.snap { snapped.min((height - self.top).max(y + natural)) } else { y + natural };
             out.slices.push(Slice {
                 item: index,
                 page: cursor.page_index as usize,
@@ -92,7 +209,7 @@ impl Flow {
                 depth: bottom - y,
                 wide,
                 before: y - cursor.used_height,
-                grid_end: last && item.style.snap,
+                grid_end: item.style.snap && snapped == bottom,
                 floating: false,
                 lines: start..end,
             });
@@ -125,15 +242,37 @@ pub(super) fn balance_tails(plan: &Geometry<'_>, items: &[Item], out: &mut Pagin
     if config.cols_per_page < 2 || grid <= 0. || policy["enabled"] == false || policy["closingBox"] == "off" {
         return;
     }
+    let mut page = 0;
+    let mut band = 0;
     for i in 0..out.slices.len() {
         let s = &out.slices[i];
+        if page != s.page {
+            page = s.page;
+            band = 0;
+        }
+        if s.wide && !s.floating {
+            band += 1;
+        }
         let Content::Inset(frame) = &items[s.item].content else { continue };
         if s.wide
             || !out.slices.get(i + 1).is_some_and(|next| !next.wide && (next.page, next.column) != (s.page, s.column))
         {
             continue;
         }
-        let bottom = out.last_cut(s.page).unwrap_or_else(|| (config.col_height / grid).floor() * grid);
+        // A continuation at the head has no space above it to
+        // stretch. A decorative opening on a new sheet is hidden
+        // in text flow. The same heading mid-page is visible.
+        if s.lines.start != 0 || i == 0 {
+            continue;
+        }
+        let prev = &out.slices[i - 1];
+        if (prev.page, prev.column) != (s.page, s.column)
+            || prev.wide && (prev.y <= FIT_EPS || !matches!(items[prev.item].content, Content::Designed(_)))
+        {
+            continue;
+        }
+        let limit = out.caps.get(&(page, band)).map_or(config.col_height, |cut| cut.depth);
+        let bottom = ((limit + FIT_EPS) / grid).floor() * grid;
         let height = frame.depth(s.lines.clone());
         let delta = bottom - s.y - height;
         if delta < -FIT_EPS {
@@ -145,7 +284,11 @@ pub(super) fn balance_tails(plan: &Geometry<'_>, items: &[Item], out: &mut Pagin
             s.y += shift;
             s.before += shift;
         }
-        s.depth = height;
+        s.depth = if items[s.item].style.snap && s.lines.end < frame.rows() {
+            snap(s.y + height + items[s.item].style.after, grid).min(limit) - s.y
+        } else {
+            height
+        };
         s.grid_end = false;
     }
 }

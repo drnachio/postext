@@ -47,6 +47,7 @@ struct Slice {
 #[derive(Clone, Copy)]
 struct Cut {
     depth: f64,
+    natural: f64,
     // A band that was already level only loses the space below its
     // text. A balanced band receives the limit before placing text.
     after_layout: bool,
@@ -181,6 +182,8 @@ struct Flow {
     balance: bool,
     manual_end: bool,
     heading_follows: bool,
+    deferred_cap: bool,
+    earlier_panel: Option<panels::Offer>,
     closing: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
@@ -359,6 +362,7 @@ impl Flow {
         let wide = items[0].style.span
             && opening.is_none()
             && (config.cols_per_page > 1 || out.boundaries.contains_key(&(section as usize, self.band)));
+        let deferred = !wide && std::mem::take(&mut self.deferred_cap);
         self.pack(plan, items, config.baseline_grid);
         if continuation > 0 {
             self.ints[0] -= continuation as u32;
@@ -440,21 +444,31 @@ impl Flow {
             && cfg.cols_per_page > 1
             && self.balance
             && space.can_balance(section)
-            && begins.used_height == 0.
+            && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
             && begins.col_index == 0
             && self.output.cursor.page_index == section
             && !items.is_empty()
         {
             let key = (section as usize, self.band);
+            let natural =
+                self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|s| s[0] + s[3]).fold(0., f64::max)
+                    + self.top;
             if self.closing
                 && let Some(cap) = balance::level(&self.output, cfg, space)
             {
-                out.caps.insert(key, Cut { depth: cap + self.top, after_layout: true });
-            } else if let Some(cap) = balance::cap(&self.output, cfg, items, &mut |h, buf| solve(h, buf, false), space)
-            {
+                out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true });
+            } else if let Some(cap) = balance::cap(
+                &self.output,
+                cfg,
+                items,
+                &mut |h, buf| solve(h, buf, false),
+                space,
+                begins.used_height,
+                deferred,
+            ) {
                 solve(cap, &mut self.output, true);
-                out.caps.insert(key, Cut { depth: cap + self.top, after_layout: false });
+                out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: false });
             }
         }
         trials.check()?;
@@ -519,6 +533,11 @@ impl Flow {
                     let free = space.available(loc[2], loc[3], wide, cfg.col_height);
                     head.claimed_depth(geo[3], (free - top - geo[0]).max(0.))
                 }
+                Content::Inset(_) if items[index].style.snap => {
+                    let free = space.available(loc[2], loc[3], wide, cfg.col_height);
+                    // The ink owns its full depth. Only trim grid padding.
+                    geo[3].min((free - top - geo[0]).max(geo[2]))
+                }
                 _ if isolated => items[index].height(),
                 _ => geo[3],
             };
@@ -569,12 +588,24 @@ impl Flow {
             if designed && !self.heading_follows {
                 self.top += self.cursor.pending_spacing;
             }
+            // The first heading in a run has no bottom grid debit.
+            // Keep the following heading on the page grid, and the
+            // residual distance only in the first column's cursor.
+            let mut residual = 0.;
+            if designed && self.heading_follows && config.baseline_grid > 0. {
+                let grid = config.baseline_grid;
+                let start = ((self.top - 0.01) / grid).ceil() * grid;
+                residual = self.top - start;
+                self.top = start;
+            }
             // The first column holds the heading. The remaining ones
             // have only a reservation. Only an empty column spends
             // one of the four moves allowed before an emergency cut.
             self.cursor = FlowCursor {
                 page_index: self.cursor.page_index,
                 blocks_in_col: u32::from(designed),
+                used_height: residual,
+                trailing_headings: u32::from(designed && self.heading_follows),
                 pending_spacing: if designed && self.heading_follows { self.cursor.pending_spacing } else { 0. },
                 ..FlowCursor::default()
             };
@@ -712,6 +743,12 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         }
         let mut end = i + 1;
         if panels::can_split(item, config) {
+            flow.closing = items.get(end).is_none_or(|next| {
+                matches!(
+                    next.content,
+                    Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
+                )
+            });
             flow.split_panel(plan, (item, i), config, space, &mut out, job)?;
             i += 1;
             continue;

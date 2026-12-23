@@ -503,3 +503,79 @@ fn the_last_empty_band_distinguishes_a_keep_from_a_failed_initial_fit() -> Resul
     }
     Ok(())
 }
+
+fn inset_title(columns: usize, depth: f64, balance: bool, keep: bool) -> Value {
+    let mut cfg = later_title(columns, depth);
+    cfg["page"]["height"] = json!({"value":500,"unit":"pt"});
+    cfg["headings"]["balancing"]["enabled"] = json!(balance);
+    cfg["calloutStyles"] = json!([{"id":"board","keepTogether":keep}]);
+    cfg
+}
+
+fn rows(n: usize) -> String {
+    vec!["Shore"; n].join("\\\n")
+}
+
+fn departure(columns: usize, children: &[usize]) -> String {
+    let before = vec![rows(3); columns * 2].join("\n\n");
+    let inside = children.iter().copied().map(rows).collect::<Vec<_>>().join("\n\n");
+    format!("{before}\n\n# Wind {{#wind}}\n\n:::callout{{type=\"board\" title=\"Sailings\"}}\n{inside}\n:::")
+}
+
+#[test]
+fn the_first_legal_panel_cut_owns_the_heading_keep_and_both_column_margins() -> Result<()> {
+    let engine = engine()?;
+    let raw = departure(2, &[2; 6]);
+    for keep in [false, true] {
+        let cfg = inset_title(2, 180., false, keep);
+        let mut session = engine.session(Document::markdown(raw.as_str()).with_config(cfg)?)?;
+        let v = session.compose()?;
+        let at = v.reference_location("wind").unwrap();
+        assert_eq!(at.page, usize::from(keep));
+        let p = v.page(at.page).unwrap();
+        let box_at = p.fragments.iter().position(|f| f.callout.is_some()).unwrap();
+        let frame = &p.fragments[box_at];
+        let note = frame.callout.as_ref().unwrap();
+        assert_eq!(note.header[0].bounds.height, 12.);
+        assert_eq!(note.body.y - frame.bounds.y, 24.5);
+        assert_eq!(frame.bounds.height, if keep { 176. } else { 80. });
+        assert_eq!(note.children.len(), if keep { 6 } else { 2 });
+        if keep {
+            let receivers = &v.page(0).unwrap().columns[2..];
+            assert_eq!(receivers.len(), 2);
+            assert!(receivers.iter().all(|c| c.used == 0. && c.fragments.is_empty()));
+            assert_eq!(receivers[1].flow_bounds.y - receivers[0].flow_bounds.y, 180.);
+        } else {
+            assert_eq!(p.columns[2].used, 276.);
+            assert_eq!(p.columns[3].used, 96.);
+            assert_eq!(v.page(1).unwrap().columns[0].used, 48.);
+        }
+        let edit = raw.rfind("Shore").unwrap();
+        let changed = session.edit(Edit::new(&v, 0, edit..edit, "North\\\n"))?.snapshot;
+        assert!(changed.pages().eq(engine.compose(changed.document())?.pages()));
+        let undone = session.edit(Edit::new(&changed, 0, edit..edit + "North\\\n".len(), ""))?.snapshot;
+        assert!(undone.pages().eq(v.pages()));
+    }
+    Ok(())
+}
+
+#[test]
+fn only_the_matching_continuation_can_reuse_a_cut_proposed_before_balancing() -> Result<()> {
+    let engine = engine()?;
+    let raw = departure(2, &[33]);
+    for (depth, expected) in [(144., 108.), (244., 460.)] {
+        let v = engine.compose(&Document::markdown(raw.as_str()).with_config(inset_title(2, depth, true, false))?)?;
+        assert_eq!(v.page_count(), 2);
+        let tail = v.page(1).unwrap();
+        assert_eq!(tail.columns[0].flow_bounds.height, expected);
+        assert_eq!(tail.columns[1].used, 0.);
+        let count = v
+            .pages()
+            .flat_map(|p| p.fragments.iter())
+            .filter(|f| f.parent.is_some())
+            .map(|f| f.lines.len())
+            .sum::<usize>();
+        assert_eq!(count, 33);
+    }
+    Ok(())
+}

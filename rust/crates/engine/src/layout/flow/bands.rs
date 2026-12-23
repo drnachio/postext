@@ -302,7 +302,7 @@ impl<'a> Bands<'a> {
             self.emit(Some(cut.bottom));
             self.band += 1;
             self.start = cut.top;
-            self.opener = None;
+            self.opener = cut.reservation.map(|v| [cut.top, v]);
             self.used.fill(Position { bottom: self.start, ..Position::default() });
         }
         self.emit(None);

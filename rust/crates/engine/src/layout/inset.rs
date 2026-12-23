@@ -51,7 +51,9 @@ pub(super) struct Frame {
     pub inner: f64,
     pub snap_top: bool,
     pub keep: bool,
-    pub minimum: usize,
+    minimum: usize,
+    child_minimum: usize,
+    indivisible: Vec<usize>,
     left: f64,
     top: f64,
     bottom: f64,
@@ -80,6 +82,14 @@ fn configuration(plan: &Plan<'_>, style: Option<&str>) -> (Value, Value) {
     let mut resolved = choice.map_or_else(|| base.clone(), |v| merge_config(base, v));
     // The factory example is already resolved for its own edition.
     // Reuse its decoration. Text and lists inherit from this publication.
+    if !resolved["titleStyle"].is_object() {
+        resolved["titleStyle"] = base["titleStyle"].clone();
+    }
+    for (field, parent) in [("fontFamily", "headings"), ("fontSize", "bodyText")] {
+        if choice.is_none_or(|v| v["titleStyle"][field].is_null()) {
+            resolved["titleStyle"][field] = plan.styles.settings[parent][field].clone();
+        }
+    }
     resolved["body"] = choice.map_or(Value::Null, |v| v["body"].clone());
     (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
 }
@@ -229,6 +239,11 @@ impl Scope {
                 stripe,
                 keep: cfg["keepTogether"] != false,
                 minimum: cfg["splitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
+                child_minimum: plan.styles.settings["layout"]["boxChildSplitMinLines"]
+                    .as_u64()
+                    .unwrap_or(2)
+                    .clamp(1, 1_000_000) as usize,
+                indivisible: Vec::new(),
                 snap_top: cfg["snapTopToGrid"] == true,
                 children: Vec::new(),
                 prefix: vec![0.],
@@ -255,6 +270,9 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.rows();
+            if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
+                frame.indivisible.push(start);
+            }
             let before = if start == 0 {
                 0.
             } else if child.style.before < 0. || pending < 0. {
@@ -309,6 +327,54 @@ impl Frame {
             // Avoid binary search on a non-monotone prefix.
             self.prefix[start..].iter().rposition(|v| *v <= bottom + 0.01).map_or(start, |i| start + i)
         }
+    }
+
+    /// Largest legal head. Count the unplaced portion of the current
+    /// child, including when a long paragraph spans several columns.
+    /// A complete atomic object can stand alone at a child boundary.
+    pub fn cut(&self, start: usize, room: f64) -> Option<usize> {
+        let rows = self.rows();
+        if self.depth(start..rows) <= room + 0.01 {
+            return Some(rows);
+        }
+        let mut end = self.fit(start, room).min(rows.saturating_sub(1));
+        let min = self.minimum;
+        let child_min = self.child_minimum.min(min);
+        let last = self.indivisible.last().copied().unwrap_or(0);
+        end = end.min(rows.saturating_sub(min).max(last));
+        let first_atom =
+            self.indivisible.get(self.indivisible.partition_point(|&row| row < start)).copied().unwrap_or(rows);
+        let mut cap_split = None;
+        while end > start {
+            if end - start < min && first_atom >= end {
+                break;
+            }
+            let i = self.children.partition_point(|c| c.rows.end < end);
+            let child = &self.children[i];
+            if end < child.rows.end {
+                let latest = child.rows.end.saturating_sub(child_min).min(rows.saturating_sub(min));
+                end = end.min(latest.max(child.rows.start));
+                if end.saturating_sub(child.rows.start.max(start)) < child_min || end.saturating_sub(start) < min {
+                    end = child.rows.start;
+                    continue;
+                }
+                if start <= child.rows.start
+                    && child.item.initial().is_some_and(|cap| end - child.rows.start < cap.sink)
+                {
+                    if cap_split.is_none() && self.depth(start..end) <= room + 0.01 {
+                        cap_split = Some(end);
+                    }
+                    end = child.rows.start;
+                    continue;
+                }
+            }
+            if self.depth(start..end) <= room + 0.01 {
+                return Some(end);
+            }
+            // Overlapping children can leave an earlier boundary deeper.
+            end -= 1;
+        }
+        cap_split
     }
 
     pub fn placed(&self, mode: WritingMode, b: Rect, rows: Range<usize>) -> Callout {
