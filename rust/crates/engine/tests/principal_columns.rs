@@ -63,3 +63,6 @@ fn a_note_keeps_its_anchor_in_the_second_column_under_either_setting() {
         assert!(note.bounds.x >= p.columns[1].bounds.x);
     }
 }
+
+#[path = "principal_columns/side.rs"]
+mod side;

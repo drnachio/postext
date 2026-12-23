@@ -1,3 +1,4 @@
+pub(super) mod side;
 use super::{Color, WritingMode, flag, number, pixels, string};
 use crate::{Diagnostic, Error, Rect, Result};
 use serde_json::Value;
@@ -34,10 +35,12 @@ pub struct PageStyle {
     pub columns: usize,
     /// Inter-column gap in pixels.
     pub gutter: f64,
-    /// Optional side column fraction of the available space.
+    /// Side column share of the full inline extent before deducting the gutter.
     pub side: Option<f64>,
-    /// Place the side frame on the left.
+    /// Place the side frame at the leading edge of an unmirrored flow.
     pub side_left: bool,
+    /// Swap inner and outer positions when the binding and margins mirror the flow.
+    pub side_mirrored: bool,
     /// Whether the side frame takes part in the main text flow.
     pub side_text: bool,
     /// Stack and advance directions.
@@ -123,22 +126,27 @@ impl PageStyle {
             left: dim(&m["left"])?,
         };
         let gutter = dim(&layout["gutterWidth"])?;
+        let writing = match string(&layout["writingMode"], "horizontal-tb") {
+            "vertical-rl" => WritingMode::VerticalRl,
+            "vertical-lr" => WritingMode::VerticalLr,
+            "horizontal-tb" => WritingMode::Horizontal,
+            name => return Err(Error::Configuration(format!("unknown writing mode {name}"))),
+        };
         let mut side = None;
         let columns = match string(&layout["layoutType"], "double") {
             "single" => 1,
             "double" => 2,
             "multiple" => column_count(&layout["columnCount"]),
             "oneAndHalf" => {
-                side = Some(number(&layout["sideColumnPercent"], 33.0) / 100.0);
+                let measure = if writing.vertical() {
+                    height - margins.top - margins.bottom
+                } else {
+                    width - margins.left - margins.right
+                };
+                side = Some(side::share(&layout["sideColumnPercent"], measure, gutter) / 100.);
                 2
             }
             name => return Err(Error::Configuration(format!("unknown page layout {name}"))),
-        };
-        let writing = match string(&layout["writingMode"], "horizontal-tb") {
-            "vertical-rl" => WritingMode::VerticalRl,
-            "vertical-lr" => WritingMode::VerticalLr,
-            "horizontal-tb" => WritingMode::Horizontal,
-            name => return Err(Error::Configuration(format!("unknown writing mode {name}"))),
         };
         let balance = &config["headings"]["balancing"];
         let result = Self {
@@ -151,8 +159,9 @@ impl PageStyle {
             columns,
             gutter,
             side,
-            side_left: layout["sideColumnSide"] == "left",
-            side_text: layout["sideColumnRole"] == "text",
+            side_left: matches!(layout["sideColumnSide"].as_str(), Some("left" | "inner")),
+            side_mirrored: matches!(layout["sideColumnSide"].as_str(), Some("inner" | "outer")),
+            side_text: layout["sideColumnRole"] != "floats",
             writing,
             right_binding: p["binding"] == "right",
             mirrored_flow: !writing.vertical() && config["direction"] == "rtl",
@@ -177,7 +186,7 @@ impl PageStyle {
             || !self.gutter.is_finite()
             || self.gutter < 0.0
             || self.side.is_some_and(|s| !(0.01..=0.99).contains(&s))
-            || self.frames(0, false).iter().any(|r| !r.is_valid() || r.width < 1.0 || r.height < 1.0)
+            || self.slots(0, false).iter().any(|r| !r.is_valid() || r.width < 1.0 || r.height < 1.0)
         {
             return Err(Error::Configuration("page margins, columns and gutter leave no usable frame".into()));
         }
@@ -237,25 +246,10 @@ impl PageStyle {
     /// Text frames in reading order. Vertical columns of lines can stack
     /// into multiple bands separated by horizontal gutters.
     pub fn frames(&self, page: usize, rtl: bool) -> Vec<Rect> {
-        let r = self.content_area(page);
-        let n = self.columns.clamp(1, 64);
-        let width = self.writing.measure(r) - self.gutter * (n - 1) as f64;
-        let mut rects = Vec::with_capacity(n);
-        let mut x = 0.0;
-        for i in 0..n {
-            let side = (i == 0) == self.side_left;
-            let w = match self.side {
-                Some(frac) if n == 2 => width * (if side { frac } else { 1.0 - frac }),
-                _ => width / n as f64,
-            };
-            if self.side.is_none() || !side || self.side_text {
-                rects.push(self.writing.physical(r, x, 0.0, w, self.writing.depth(r)));
-            }
-            x += w + self.gutter;
+        let mut slots = self.slots(page, rtl);
+        if self.has_float_side() {
+            slots.pop();
         }
-        if rtl && !self.writing.vertical() {
-            rects.reverse()
-        }
-        rects
+        slots
     }
 }

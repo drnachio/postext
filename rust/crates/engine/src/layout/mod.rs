@@ -239,6 +239,7 @@ fn compose_reusing(
     let mut chapters = Vec::with_capacity(doc.chapter_count());
     let mut initial = doc.diagnostics().to_vec();
     initial.extend_from_slice(&session.initial);
+    initial.extend(session.styles.side_warnings());
     crate::style::PageStyle::column_warnings(doc.config(), &mut initial);
     folios::settings(doc, &session.styles, &mut initial);
     for c in 0..doc.chapter_count() {

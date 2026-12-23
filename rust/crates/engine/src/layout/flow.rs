@@ -1318,7 +1318,7 @@ pub(super) fn paginate(
         }
         let opening = placed.parts.get(&index);
         let style = opening.map_or(style, |(_, sheet)| sheet.as_ref());
-        let frames = style.frames(index, plan.styles.body.rtl);
+        let frames = style.slots(index, plan.styles.body.rtl);
         let mut fragments = vec![];
         let mut divider = None;
         if let Some((id, _)) = opening {
@@ -1332,7 +1332,7 @@ pub(super) fn paginate(
         }
         let content = style.content_area(index);
         let mut titles = Vec::new();
-        let mut bands = bands::Bands::new(&placed, index, content, style.writing, frames);
+        let mut bands = bands::Bands::new(&placed, index, content, style, frames);
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;

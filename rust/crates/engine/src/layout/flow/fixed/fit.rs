@@ -726,6 +726,7 @@ impl SheetBuilder<'_> {
                 columns.push(Column {
                     band: frames.len(),
                     spanning: false,
+                    reserved_for_floats: false,
                     index,
                     bounds,
                     flow_bounds: bounds,

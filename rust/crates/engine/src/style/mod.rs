@@ -195,6 +195,7 @@ pub struct Styles {
     part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
     footnote_fallback: Option<Box<crate::composed::Issue>>,
+    side_issues: Box<[crate::composed::Issue]>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
@@ -236,6 +237,16 @@ impl Styles {
     /// The effective styles are in `settings["calloutStyles"]`.
     pub fn callout_issues(&self) -> &[crate::composed::Issue] {
         &self.callout_issues
+    }
+
+    /// Clamped side shares on the document and its named section styles.
+    /// Each issue retains the original value and the percentage printed in the warning.
+    pub fn side_column_issues(&self) -> &[crate::composed::Issue] {
+        &self.side_issues
+    }
+
+    pub(crate) fn side_warnings(&self) -> impl Iterator<Item = crate::Diagnostic> + '_ {
+        self.side_issues.iter().map(page::side::warning)
     }
 
     /// A spread requested on a horizontal page resolves to column notes.
@@ -363,6 +374,7 @@ impl Styles {
             full["numerals"] = numerals.name().into();
         }
         let mut page = PageStyle::read(&full)?;
+        let side_issues = page.side_issues(&full);
         page.numbering = crate::parse_number_format(&page.numbering, locale).unwrap_or("decimal").to_owned();
         if let Some(settings) =
             full.get_mut("page").and_then(|p| p.get_mut("pageNumbering")).and_then(Value::as_object_mut)
@@ -501,6 +513,7 @@ impl Styles {
             part_lists: None,
             callout_issues,
             footnote_fallback,
+            side_issues,
             print: OnceLock::new(),
             templates: OnceLock::new(),
         })

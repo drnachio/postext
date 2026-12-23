@@ -105,6 +105,7 @@ pub(super) fn on_sheet(
     columns.push(Column {
         band: columns.last().map_or(0, |c| c.band + 1),
         spanning: true,
+        reserved_for_floats: false,
         index: column,
         bounds,
         flow_bounds: page.content,

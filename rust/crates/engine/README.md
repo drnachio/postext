@@ -281,6 +281,42 @@ applies a first child's boundary to its callout and leaves list markers
 to the reader. These accessors are additive. The compact exchange format
 and the version of the project file stay unchanged.
 
+### Page slots and text columns
+
+Use `PageStyle::slots(page_index, rtl)` for all the physical
+slots of a standard band. Pass the same direction as
+`snapshot.styles().body.rtl`. Use `PageStyle::frames` for
+the slots that participate in body pagination. On a
+`oneAndHalf` page, the first is always the main column,
+even when the side column is physically to its left. The
+side percentage applies to the full inline extent. The
+main column receives the remainder after one gutter.
+Inner and outer sides follow the binding on mirrored
+horizontal pages. In vertical writing the side is measured
+along the logical inline axis.
+
+Inspect `page.columns` for the actual bands after headings,
+limits, notes and other reservations. An entry with
+`reserved_for_floats` cannot accept a body paragraph.
+Use the column's own `index` and `band` to address it.
+A text side column is a normal flow column. The local
+`:::columns` groups inside a fragment have their own
+geometry and indices.
+
+`Styles::side_column_issues()` gives the configuration
+path, original value and reported percentage for each
+clamped share, including named sections. The exact resolved
+fraction is `PageStyle::side`. For a finding in a particular
+revision, use `Snapshot::diagnostic_side_column(index)`.
+The caller's document keeps the original configuration.
+
+In the 0.1 preview, literal construction of `PageStyle` and
+`Column` needs the new `side_mirrored` and `reserved_for_floats`
+fields respectively. Prefer resolving a style and reading
+the immutable columns from a snapshot. Older native output
+omitted float-only columns. Clients using the number of
+columns as a text capacity must now skip those slots.
+
 ### Fonts and languages
 
 `Typesetter` owns the shaping cache. Supply a `FontLibrary` and reuse the

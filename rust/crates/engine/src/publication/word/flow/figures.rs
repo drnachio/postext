@@ -44,7 +44,7 @@ impl Slot {
         let column = page.frames(0, false).first().map_or(page_width, |r| r.width);
         let width = match placement("span").as_str() {
             _ if place.spans_page(page.columns, true) => page_width,
-            Some("side") => page.side.map_or(column, |frac| (page_width - page.gutter) * frac),
+            Some("side") => page.side.map_or(column, |frac| page_width * frac),
             _ => column,
         }
         .max(1.);

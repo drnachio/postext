@@ -803,6 +803,9 @@ pub struct Column {
     pub band: usize,
     /// True if this frame spans the full measure of the page's text area.
     pub spanning: bool,
+    /// This slot accepts side floats only. The principal text never
+    /// advances into it. A side column with role `text` remains false.
+    pub reserved_for_floats: bool,
     /// Zero-based index within the page.
     pub index: usize,
     /// Maximum area on this page.

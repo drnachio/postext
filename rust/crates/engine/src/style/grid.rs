@@ -71,9 +71,10 @@ impl CharacterGrid {
             0
         };
         let gutter = gutter_em as f64 * em;
-        let side_chars = page.side.map_or(0, |p| {
+        let side_chars = page.side.map_or(0, |_| {
+            let percent = super::page::side::grid_share(&full["layout"]["sideColumnPercent"]);
             let max = ((width / em + EPS).floor() - gutter_em as f64 - 1.).max(1.);
-            (width * p.clamp(0.01, 0.99) / em).round().clamp(1., max) as usize
+            (width * percent / 100. / em).round().clamp(1., max) as usize
         });
         let primary = if side_chars == 0 { columns } else { 1 };
         let used = gutter * (columns - 1) as f64 + side_chars as f64 * em;
@@ -114,10 +115,9 @@ impl CharacterGrid {
             full["layout"]["gutterWidth"] = px(gutter);
         }
         if side_chars > 0 {
-            // PageStyle stores a fraction of the available text width. The
-            // configuration expresses the share of the full measure.
-            page.side = Some(side_chars as f64 * em / (inline - gutter));
-            full["layout"]["sideColumnPercent"] = json!(100. * side_chars as f64 * em / inline);
+            let fraction = side_chars as f64 * em / inline;
+            page.side = Some(fraction);
+            full["layout"]["sideColumnPercent"] = json!(fraction * 100.);
         }
         full["cjk"]["grid"]["charsPerLine"] = json!(chars_per_line);
         full["cjk"]["grid"]["linesPerPage"] = json!(lines_per_page);

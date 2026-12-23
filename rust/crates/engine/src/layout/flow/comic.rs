@@ -150,6 +150,7 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
     let columns = Arc::from([Column {
         band: 0,
         spanning: false,
+        reserved_for_floats: false,
         index: 0,
         bounds: area,
         flow_bounds: area,

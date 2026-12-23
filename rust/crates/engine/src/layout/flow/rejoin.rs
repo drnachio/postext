@@ -121,7 +121,7 @@ impl Window<'_> {
             let relative = index - self.first;
             let style = &plan.styles.page;
             let frames = style.frames(index, plan.styles.body.rtl);
-            let mut bands = Bands::new(placement, relative, previous.content, style.writing, frames);
+            let mut bands = Bands::new(placement, relative, previous.content, style, frames);
             let mut fragments = Vec::with_capacity(previous.fragments.len());
             while from < cut && slices[from].page == relative {
                 let s = &slices[from];

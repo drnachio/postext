@@ -29,6 +29,8 @@ struct Index {
     protected: Vec<(BlockId, usize)>,
     pages: Vec<usize>,
     callouts: Vec<(usize, CalloutOverflow)>,
+    // The configuration pass emits all clamped side shares as one run.
+    first_side_issue: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -46,7 +48,11 @@ impl Findings {
         let mut protected = vec![];
         let mut pages = vec![];
         let mut anchors = Vec::with_capacity(original.len());
-        for d in &original {
+        let mut first_side_issue = original.len();
+        for (i, d) in original.iter().enumerate() {
+            if d.code == "sideColumnPercentClamped" {
+                first_side_issue = first_side_issue.min(i);
+            }
             if let Some(page) = d.page {
                 pages.push(page);
             }
@@ -71,7 +77,7 @@ impl Findings {
         }
         pages.sort_unstable();
         pages.dedup();
-        Index { original, anchors, protected, pages, callouts: Vec::new() }
+        Index { original, anchors, protected, pages, callouts: Vec::new(), first_side_issue }
     }
 
     /// A newly appended sheet can add static page-only findings after
@@ -279,6 +285,17 @@ impl super::VisualDocument {
         let offset = index.checked_sub(self.diagnostics.index.original.len())?;
         let (_, start, page) = self.pages.locate(|_, total| offset < total)?;
         page.placement_findings().nth(offset - start)
+    }
+
+    /// Typed configuration path, original value and effective percentage
+    /// for a `sideColumnPercentClamped` finding in this snapshot. No other
+    /// findings are resolved. Returns `None` if the index is unrelated.
+    pub fn diagnostic_side_column(&self, index: usize) -> Option<&crate::composed::Issue> {
+        let findings = &self.diagnostics.index;
+        if findings.original.get(index)?.code != "sideColumnPercentClamped" {
+            return None;
+        }
+        self.styles().side_column_issues().get(index.checked_sub(findings.first_side_issue)?)
     }
 
     /// Extra geometry for a `calloutOverflow` returned by

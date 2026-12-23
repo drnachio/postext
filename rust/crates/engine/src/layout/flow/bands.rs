@@ -60,6 +60,7 @@ pub(super) struct Bands<'a> {
     frames: Vec<Rect>,
     content: Rect,
     mode: WritingMode,
+    float_side: bool,
     page: usize,
     band: usize,
     start: f64,
@@ -76,14 +77,21 @@ pub(super) struct Bands<'a> {
 }
 
 impl<'a> Bands<'a> {
-    pub fn new(layout: &'a Pagination, page: usize, content: Rect, mode: WritingMode, frames: Vec<Rect>) -> Self {
+    pub fn new(
+        layout: &'a Pagination,
+        page: usize,
+        content: Rect,
+        style: &crate::PageStyle,
+        frames: Vec<Rect>,
+    ) -> Self {
         let n = frames.len();
         Self {
             layout,
             page,
             frames,
             content,
-            mode,
+            mode: style.writing,
+            float_side: style.has_float_side(),
             band: 0,
             start: 0.,
             opener: None,
@@ -226,6 +234,7 @@ impl<'a> Bands<'a> {
                 index: self.columns.len(),
                 band,
                 spanning: false,
+                reserved_for_floats: self.float_side && c == 1,
                 bounds,
                 flow_bounds,
                 used: {
@@ -297,6 +306,7 @@ impl<'a> Bands<'a> {
                 index: self.columns.len(),
                 band: self.columns.last().map_or(0, |c| c.band),
                 spanning: true,
+                reserved_for_floats: false,
                 bounds,
                 flow_bounds: bounds,
                 fragments: ids.into(),

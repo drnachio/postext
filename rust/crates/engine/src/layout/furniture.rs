@@ -321,7 +321,7 @@ impl Cache {
                 let a = pair[0].bounds;
                 let b = pair[1].bounds;
                 let line = if styles.page.writing.vertical() {
-                    Rect::new(a.x, (a.bottom() + b.y - thickness) / 2.0, a.width, thickness)
+                    Rect::new(a.x, (a.bottom().min(b.bottom()) + a.y.max(b.y) - thickness) / 2.0, a.width, thickness)
                 } else {
                     Rect::new((a.right().min(b.right()) + a.x.max(b.x) - thickness) / 2.0, a.y, thickness, a.height)
                 };

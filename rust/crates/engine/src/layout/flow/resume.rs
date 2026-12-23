@@ -201,7 +201,7 @@ pub(in crate::layout) fn resume(
     let mut output = Pagination::default();
     let empty = Pagination::default();
     let style = &styles.page;
-    let frames = |n| Bands::new(&empty, n, style.content_area(n), style.writing, style.frames(n, styles.body.rtl));
+    let frames = |n| Bands::new(&empty, n, style.content_area(n), style, style.frames(n, styles.body.rtl));
     let mut bands = frames(first);
     let mut sheets = Sheets {
         old,

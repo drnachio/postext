@@ -538,7 +538,16 @@ pub(super) fn side_shares(snapshot: &Snapshot) -> Value {
         let axes = snapshot.styles().page.page_to_flow(page.trim);
         for c in page.columns.iter() {
             frames.push(json!([page.index, c.index, rect(axes.bounds(c.flow_bounds)), c.used]));
-            columns.push(json!([c.index, if c.spanning { "span" } else { "text" }]));
+            columns.push(json!([
+                c.index,
+                if c.spanning {
+                    "span"
+                } else if c.reserved_for_floats {
+                    "side"
+                } else {
+                    "text"
+                }
+            ]));
         }
     }
     let messages: Vec<_> = snapshot
@@ -547,5 +556,16 @@ pub(super) fn side_shares(snapshot: &Snapshot) -> Value {
         .filter(|d| d.code == "sideColumnPercentClamped")
         .map(|d| (d.code, &d.message))
         .collect();
-    json!({"frames":frames,"columns":columns,"messages":messages})
+    let issues: Vec<_> = snapshot
+        .styles()
+        .side_column_issues()
+        .iter()
+        .map(|x| json!({"kind":x.kind,"path":x.path,"value":x.value,"used":x.used}))
+        .collect();
+    let indexed: Vec<_> = (0..snapshot.diagnostic_count()).filter_map(|i| snapshot.diagnostic_side_column(i)).collect();
+    assert_eq!(indexed.len(), issues.len());
+    for (a, b) in indexed.iter().zip(snapshot.styles().side_column_issues()) {
+        assert!(std::ptr::eq(*a, b));
+    }
+    json!({"frames":frames,"columns":columns,"issues":issues,"messages":messages})
 }
