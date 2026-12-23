@@ -96,3 +96,101 @@ fn early_and_late_fields_stay_with_their_own_occurrence() {
         assert_eq!(r.document.resource("a").unwrap().metadata(), doc.resource("a").unwrap().metadata());
     }
 }
+
+#[test]
+fn the_complete_word_must_close_at_its_original_bracket() {
+    let source =
+        "Before 🕯️.\n\n:::figure{resource=\"a\"}\n::caption[The **river** bends.]\n::note[Credit.]\n:::\n\nAfter.";
+    let original = project_text(Some(PNG), false, source);
+    let pages = compose(&original);
+    for design in DESIGNS {
+        let bytes = pages.export(design).unwrap().bytes;
+        for (next, valid) in
+            [("ocean]", false), ("river [", false), ("in] [a", false), ("[fjord]", true), ("coast}", true)]
+        {
+            let r =
+                review(Package::new(&bytes), &original, &[("river", next), ("Credit", "Source"), ("After.", "Later.")]);
+            let expected = source.replace("After.", "Later.").replace("Credit", "Source");
+            let expected = if valid { expected.replace("river", next) } else { expected };
+            assert_eq!(r.document.chapter(0).unwrap().source.text(), expected, "{design:?} {next} {:?}", r.changes);
+            let chapter = postext_engine::Parser::new().chapter(&r.document, 0).unwrap();
+            let words = chapter.figure_words("a").unwrap();
+            assert_eq!(
+                &*words.caption.as_ref().unwrap().text,
+                format!("The **{}** bends.", if valid { next } else { "river" })
+            );
+            assert_eq!(&*words.note.as_ref().unwrap().text, "Source.");
+            assert_eq!(r.changes.iter().any(|e| e.reason == Some("figure-syntax")), !valid);
+            assert_eq!(r.document.resource("a").unwrap().metadata(), original.resource("a").unwrap().metadata());
+        }
+    }
+}
+
+#[test]
+fn a_moved_field_must_still_belong_to_the_same_picture_and_property() {
+    let source = ":::figure{resource=\"a\" caption=\"Hillside.\"}\n::note[Credit.]\n:::\n\nAfter.";
+    let original = project_text(Some(PNG), false, source);
+    let pages = compose(&original);
+    for design in DESIGNS {
+        let bytes = pages.export(design).unwrap().bytes;
+        for (live, valid) in [
+            (format!("Local 🦉.\n\n{source}"), true),
+            (source.replace("resource=\"a\"", "resource=\"another\""), false),
+            (source.replace("caption=", "alt="), false),
+            (source.replace("\"Hillside.\"", "'Hillside.'"), false),
+        ] {
+            let doc = project_text(Some(PNG), false, &live);
+            let r =
+                review(Package::new(&bytes), &doc, &[("Hillside", "Day &quot;over&quot; sea"), ("After.", "Later.")]);
+            let expected = live.replace("After.", "Later.");
+            assert_eq!(
+                r.document.chapter(0).unwrap().source.text(),
+                if valid { expected.replace("Hillside", "Day “over” sea") } else { expected },
+                "{design:?} {:?}",
+                r.changes
+            );
+            assert_eq!(r.changes.iter().any(|e| e.reason == Some("changed-since-export")), !valid);
+        }
+        let r = review(Package::new(&bytes), &original, &[("Hillside.", "")]);
+        assert_eq!(
+            r.document.chapter(0).unwrap().source.text(),
+            source.replace("Hillside.", ""),
+            "{design:?} {:?}",
+            r.changes
+        );
+        let chapter = postext_engine::Parser::new().chapter(&r.document, 0).unwrap();
+        assert_eq!(&*chapter.figure_words("a").unwrap().caption.as_ref().unwrap().text, "");
+    }
+}
+
+#[test]
+fn the_parser_can_read_the_complete_caption_after_typing_a_delimiter() {
+    for (open, close, typed, safe) in [
+        ("「", "」", "Far」away", None),
+        ("“", "”", "Far”away", None),
+        ("'", "'", "A &apos;bay&apos;", Some("A ‘bay’")),
+        ("", "", "Two peaks", None),
+        ("", "", "", None),
+        ("", "", "(Hill)", Some("(Hill)")),
+    ] {
+        let source = format!(":::figure{{resource=\"a\" caption={open}Hillside{close} note=\"Island.\"}}\n:::");
+        let original = project_text(Some(PNG), false, &source);
+        let pages = compose(&original);
+        for design in DESIGNS {
+            let bytes = pages.export(design).unwrap().bytes;
+            let r = review(Package::new(&bytes), &original, &[("Hillside", typed)]);
+            let expected = safe.unwrap_or("Hillside");
+            assert_eq!(
+                r.document.chapter(0).unwrap().source.text(),
+                source.replace("Hillside", expected),
+                "{design:?} {typed} {:?}",
+                r.changes
+            );
+            let chapter = postext_engine::Parser::new().chapter(&r.document, 0).unwrap();
+            let words = chapter.figure_words("a").unwrap();
+            assert_eq!(&*words.caption.as_ref().unwrap().text, expected);
+            assert_eq!(&*words.note.as_ref().unwrap().text, "Island.");
+            assert_eq!(r.changes.iter().any(|e| e.reason == Some("figure-syntax")), safe.is_none());
+        }
+    }
+}

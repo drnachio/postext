@@ -74,6 +74,7 @@ pub struct Change {
     /// `heading-copies` and `figure-copies` preserve the current source
     /// and report each distinct reading of one original field. An
     /// `ambiguous-figure-map` rejection has no reliable field offset.
+    /// A `figure-syntax` rejection preserves the enclosing caption or note.
     pub reason: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.

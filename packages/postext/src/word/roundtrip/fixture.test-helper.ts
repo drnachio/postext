@@ -83,6 +83,7 @@ export function plainOf(src: string, start = 0, end = src.length): Plain {
 }
 
 export interface FragSpec {
+  role?: string;
   plain: Plain;
   block: string;
   part: number;
@@ -193,6 +194,7 @@ export function buildFixture(options: {
 }): Fixture {
   const pkg = createDocxPackage();
   const fragments: MapFragment[] = options.frags.map((f, k) => ({
+    ...(f.role ? { role: f.role } : {}),
     id: newFragmentId(k), block: f.block, part: f.part, target: f.target, text: f.plain.text, map: f.plain.map,
     ...(f.plain.atoms.length ? { atoms: f.plain.atoms } : {}), formats: formatsOf(f.plain), range: f.range,
   }));

@@ -4,6 +4,7 @@
 // region changed on both sides is a conflict. Then the edits of one text
 // are applied from the end backwards.
 
+import { checkFigureEdits, figureFields, sameFigure, type FigureField } from './figures.js';
 import { diffText, mapThrough, type Hunk } from './diff.js';
 import { headingFields } from './headingField.js';
 import type { SourceEdit } from './edits.js';
@@ -106,6 +107,8 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
   }
   const hunks = ours === base ? [] : diffText(base, ours);
   const fieldOf = hunks.length ? headingFields() : undefined;
+  const figureAt = hunks.length ? figureFields() : undefined;
+  const figures = new Map<SourceEdit, FigureField>();
   const there = hunks.length ? alreadyThere(base, ours, hunks, edits) : new Set<SourceEdit>();
   for (const edit of edits) {
     if (there.has(edit)) continue;
@@ -123,11 +126,13 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
     // of delimiters that would make this insertion unsafe.
     const marker = edit.headingMarker;
     const field = fieldOf && at && marker !== undefined ? fieldOf({ range: at, target: edit.target }, ours) : undefined;
-    if (!at || ours.slice(at[0], at[1]) !== before ||
+    const word = edit.figure && at && figureAt ? figureAt(ours, edit.figure.role, at) : edit.figure;
+    if (!at || ours.slice(at[0], at[1]) !== before || (edit.figure && !sameFigure(edit.figure, word)) ||
         (fieldOf && marker !== undefined && (field?.marker === undefined || ours.slice(field.marker, field.start) !== marker))) {
       placed.push({ edit, start: edit.start, end: edit.end, before, status: 'conflict', reason: 'changed-since-export' });
       continue;
     }
+    if (word) figures.set(edit, word);
     placed.push({ edit, start: at[0], end: at[1], before, status: 'applied', ...(edit.note ? { reason: edit.note } : {}) });
   }
   // Apply from the end backwards; for one start, a range before an
@@ -136,9 +141,21 @@ export function mergeText(base: string | undefined, ours: string | undefined, ed
     .map((p, k) => ({ p, k }))
     .filter(({ p }) => p.status === 'applied')
     .sort((x, y) => y.p.start - x.p.start || y.p.end - x.p.end || y.k - x.k);
+  if (figures.size) {
+    const groups = new Map<FigureField, PlacedEdit[]>();
+    for (const { p } of order) {
+      const word = figures.get(p.edit);
+      if (!word) continue;
+      let group = groups.get(word);
+      if (!group) groups.set(word, (group = []));
+      group.push(p);
+    }
+    for (const [word, edits] of groups) checkFigureEdits(ours, word, edits);
+  }
   let text = ours;
   let floor = Infinity;
   for (const { p } of order) {
+    if (p.status !== 'applied') continue;
     if (p.end > floor) {
       p.status = 'conflict';
       p.reason = 'overlap';

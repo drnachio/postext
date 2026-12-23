@@ -105,7 +105,7 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
   }
   // A citation's own note emptied: its reference speaks for the citation.
   if (emptied(v) && isCitationNote(v)) return { edits: [], hunks: [] };
-  if (emptied(v) && !v.field) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
+  if (emptied(v) && !v.field && !v.figure) return { edits: v.O.trim() || v.O.includes(OBJECT_CHAR) ? [blockDeletion(v, base)] : [], hunks: [] };
   const hunks = blockHunks(v, base);
   const edits = hunks.flatMap((h) => hunkEdits(v, base, h));
   edits.push(...formatEdits(v, base, hunks));
@@ -114,6 +114,7 @@ function editsOfBlock(v: BlockView, base: string): BlockResult {
     return { edits: [{ target: v.target, start: at, end: at, text: v.N,
       before: v.O, kind: 'text', reject: 'heading-attribute' }], hunks };
   }
+  if (v.figure) for (const edit of edits) edit.figure = v.figure;
   if (v.field?.marker !== undefined) {
     const marker = base.slice(v.field.marker, v.field.start);
     for (const edit of edits) edit.headingMarker = marker;
@@ -326,11 +327,16 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
   // that keeps no hidden text drops.
   const aside = new Set<BlockView>();
   const edits: DocxEdit[] = [];
-  if (map.variant === 'formatted') {
-    const unsafeFigure = protectedFigures(map, chapter => textsFor({ kind: 'markdown', chapter }).base);
+  {
+    const fixed = map.variant === 'formatted';
+    const unsafeFigure = fixed && protectedFigures(map, chapter => textsFor({ kind: 'markdown', chapter }).base);
     for (const v of blocks) {
-      const figure = v.target.kind === 'resource' && unsafeFigure(v);
-      if (!figure && (v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
+      // A stale or inaccurate source map can land in ordinary body text.
+      // Only parsed words can own an editable figure range.
+      const fragment = v.frags[0]!;
+      const figure = v.target.kind === 'resource' ? unsafeFigure && unsafeFigure(v) :
+        v.target.kind === 'markdown' && !v.figure && (fragment.role === 'caption' || fragment.role === 'note');
+      if (!figure && (!fixed || v.target.kind !== 'markdown' || !ambiguousHeading(v))) continue;
       // A zero-width location identifies the affected group without
       // claiming that any of its visible text owns that source range.
       if (!v.missing && v.O !== v.N) {
@@ -376,7 +382,7 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
     for (const v of blocks) {
       if (v.target.kind === 'generated') continue;
       withLineSpaces(v, baseOf(v));
-      if (v.target.kind === 'markdown' && !v.field) withMarker(v, baseOf(v));
+      if (v.target.kind === 'markdown' && !v.field && !v.figure) withMarker(v, baseOf(v));
     }
     // A figure deleted whole in Word leaves every block of its resource
     // without a bookmark. The resource still stands in the book (a :ref
@@ -441,8 +447,8 @@ export function applyDocxEdits(bytes: Uint8Array, current: DocxEditSource, optio
       }
       // A paragraph merged into the next one in Word, the paragraphs
       // deleted between the two going with the join.
-      if (v.target.kind !== 'markdown' || v.field || emptied(v) || v.endPara < 0) continue;
-      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
+      if (v.target.kind !== 'markdown' || v.field || v.figure || emptied(v) || v.endPara < 0) continue;
+      const sameChapter = (b: BlockView | undefined): b is BlockView => !!b && !b.field && !b.figure && b.target.kind === 'markdown' && b.target.chapter === (v.target as { chapter: number }).chapter;
       let n = k + 1;
       while (sameChapter(blocks[n]) && emptied(blocks[n]!) && !unmarked.has(blocks[n]!) && blocks[n]!.range[0] >= v.range[1]) n++;
       const next = blocks[n];

@@ -174,11 +174,16 @@ pub(super) fn place(
         let e = &result.changes[i];
         (e.start.utf8, e.end.utf8, i)
     });
+    let current = if local.is_empty() { fields.as_slice() } else { inputs.active.live_figures() };
+    super::field::check_lines(current, ours, &mut result.changes, &order)?;
     let mut floor = usize::MAX;
     let mut edited: Option<Source> = None;
     for i in order.into_iter().rev() {
         cancel.check()?;
         let change = &mut result.changes[i];
+        if change.status != ChangeStatus::Applied {
+            continue;
+        }
         if change.end.utf8 > floor {
             change.status = ChangeStatus::Conflict;
             change.reason = Some("overlap");

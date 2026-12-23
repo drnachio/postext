@@ -18,6 +18,20 @@ pub struct FigureWord {
     pub verbatim: bool,
 }
 
+#[cfg(feature = "publication")]
+impl FigureWord {
+    /// Check the entire bracketed value using the same escape and
+    /// nesting rules as the figure reader.
+    pub(crate) fn valid_line(text: &str) -> bool {
+        if text.contains(['\n', '\r', '\u{2028}', '\u{2029}']) {
+            return false;
+        }
+        let line = format!("[{text}]");
+        let mut fuel = line.len();
+        inline::close(&line, '[', ']', &mut fuel) == Some(line.len() - 1)
+    }
+}
+
 /// Words supplied together by one figure. An omitted word inherits
 /// the catalog value, whereas an explicit empty word clears it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

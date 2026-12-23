@@ -38,7 +38,8 @@ export interface DocxEdit {
    *  conflict on the same exported range. The current value stays intact.
    *  `ambiguous-figure-map` protects a caption or note whose catalog
    *  address may refer to a Markdown override. `figure-copies` reports
-   *  competing changes to a repeated caption or note.
+   *  competing changes to a repeated caption or note. `figure-syntax`
+   *  protects a caption or note whose enclosing markup would break.
    *  On an edit that did apply, something to know about
    *  it: `bookmark-unpaired`, a passage whose bookmark the editor took
    *  away, read as deleted because the text that stands around its place

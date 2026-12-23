@@ -2909,6 +2909,26 @@ to unrelated text remain available. Earlier readers could concatenate
 two insertions or apply part of a conflicting replacement. Review
 affected imports against the manuscript saved before those edits.
 
+An editable figure caption or note can come from its Markdown
+declaration or from a catalog field. Review the returned document
+and both sources before saving. For a chapter with several prints
+of the same caption, apply one common change or resolve a
+`figure-copies` conflict. A `changed-since-export` conflict can
+also mean the resource id, word or quote changed around the
+reviewed text. An unsafe delimiter gives `figure-syntax`. In a
+bracketed caption, `[bay]` is valid but `bay]` would close the
+field early. A straight quote inside a value with the same delimiter
+becomes a typographic quote. Other fields can still be applied.
+
+An old facsimile may have recorded the wrong catalog target for a
+Markdown override. A declared caption with no corresponding word at
+its recorded location is also unsafe. Inspect `docxAmbiguousFigure`
+and `ambiguous-figure-map`. For these rejections zero is a placeholder
+and carries no writable address. Recover changes from the original
+document manually or export a fresh review. For returns imported by
+earlier readers, compare **both the Markdown and the catalog** against
+their pre-import values. See the [checked files](../../migration/CONFORMANCE.md#review-a-figure-in-its-original-chapter-2643).
+
 Hidden Word runs are omitted from visible conversion. They can still
 belong to an editable heading. Applying a review reads their mapped
 text. An empty surviving bookmark can erase the value. Losing a

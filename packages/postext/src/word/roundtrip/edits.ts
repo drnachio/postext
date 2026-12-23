@@ -7,6 +7,7 @@
 
 import type { FragmentTarget } from '../anchors/types.js';
 import { diffText, type Hunk } from './diff.js';
+import type { FigureField } from './figures.js';
 import type { BlockView } from './blocks.js';
 import { escapeTyped, markupDeletable, splitKey, widenOverDelimiters, wrapFlags } from './markup.js';
 import { keepTag, mathUnchanged, mathSource } from './math.js';
@@ -17,6 +18,7 @@ export interface SourceEdit {
   target: FragmentTarget;
   /** Attribute key and opening delimiter as written at export time. */
   headingMarker?: string;
+  figure?: FigureField;
   /** Range in the export-time text of the target. */
   start: number;
   end: number;
@@ -264,7 +266,7 @@ function insertText(v: BlockView, base: string, h: Hunk, contextKey: string, dis
   }
   const ctx = splitKey(contextKey);
   // Text that lives in an attribute (`title="…"`): the quote it stands in.
-  const opener = v.field?.delimiter ?? (v.frags[0]?.role?.startsWith('attr:') ? base[v.range[0] - 1] : undefined);
+  const opener = v.figure?.delimiter ?? v.field?.delimiter ?? (v.frags[0]?.role?.startsWith('attr:') ? base[v.range[0] - 1] : undefined);
   const quote = opener === '"' || opener === "'" ? opener : undefined;
   // An equation the hunk replaces keeps its number (`\tag`) in the source.
   const at = h.a1 - h.a0 === 1 && v.O[h.a0] === OBJECT_CHAR ? v.atomOf[h.a0]! : -1;

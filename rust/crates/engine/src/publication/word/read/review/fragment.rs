@@ -501,6 +501,23 @@ pub(super) fn plan(
             previous = raw;
             parts.next();
         }
+        if figure_text(f) && f["target"]["kind"] == "markdown" && field.is_none() {
+            if let Some(after) = v.updated.as_ref() {
+                plans.edits.push(Edit {
+                    at: 0..0,
+                    kind: ChangeKind::Text,
+                    text: utf16(after)?,
+                    issue: Some(super::Issue::Rejected("ambiguous-figure-map", utf16(&v.before)?)),
+                });
+            }
+            if v.updated.is_some() || !v.rec.comments.is_empty() || !v.rec.equations.is_empty() {
+                diagnostics.push(Diagnostic::warning(
+                    "docxAmbiguousFigure",
+                    format!("Fragment {} has no matching caption or note in the exported Markdown.", f["id"]),
+                ));
+            }
+            continue;
+        }
         if fixed && protected.contains(string(&f["id"])?) {
             // Validate the entire view above even if its contribution is
             // rejected. Neither comments nor equations have a safe owner.
@@ -551,13 +568,13 @@ pub(super) fn plan(
         }
         let printed_attribute =
             !fixed && field.is_some() && f["role"].as_str().is_some_and(|role| role.starts_with("attr:heading:"));
-        if field.as_ref().is_some_and(|field| !field.safe(&plans.edits[begin..])) {
+        if let Some(field) = field.as_ref().filter(|field| !field.safe(&plans.edits[begin..])) {
             plans.edits.truncate(begin);
             plans.edits.push(Edit {
                 at: v.range.start..v.range.start,
                 kind: ChangeKind::Text,
                 text: utf16(v.after())?,
-                issue: Some(super::Issue::Rejected("heading-attribute", utf16(&v.before)?)),
+                issue: Some(super::Issue::Rejected(field.syntax(), utf16(&v.before)?)),
             });
         } else if let Some(field) = field
             && begin < plans.edits.len()
@@ -596,6 +613,19 @@ mod tests {
     fn review(base: &Base<'_>) -> Plans {
         plan(base, WordVariant::Facsimile, &CancellationToken::new(), &mut vec![], &Default::default()).unwrap()
     }
+    #[test]
+    fn prose_cannot_own_a_figure_even_with_an_in_range_address() {
+        let mut a = part("a", 0, 0, "River.");
+        a["role"] = "caption".into();
+        let b = part("b", 0, 8, "After.");
+        let (r, s) = (seen("Ocean."), seen("Later."));
+        let base = Base { id: "book.md", text: "River.\n\nAfter.", fragments: vec![(&a, &r), (&b, &s)] };
+        let out = review(&base);
+        assert!(matches!(out.edits[0].issue, Some(super::super::Issue::Rejected("ambiguous-figure-map", _))));
+        assert!(out.edits[1..].iter().all(|edit| edit.at.start >= 8 && edit.issue.is_none()));
+        assert!(out.edits.len() > 1);
+    }
+
     #[test]
     fn widen_a_word_across_part_boundaries_in_either_direction() {
         for (left, right, returned, other) in [
