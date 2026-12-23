@@ -19301,3 +19301,71 @@ At the median the native fixed writer requests 1,176,415 bytes
 in 978 allocations and its reader 321,654 in 595. The export
 and review executables are 15,322,080 and 2,067,104 bytes native,
 17,180,963 and 2,057,628 bytes on bare WASM.
+
+### Word statements with protected edges (#2650)
+
+The reader is `82edb2c59`, the compatibility writer `05ebcaaf2`.
+Use the [original procedure](#word-statements-before-2650) to keep
+the historical outputs in `OLD`. With the new readers, rerun the
+four review commands on `r="$OLD/returns"`, using a distinct
+prefix `again` in place of `test`. Replay the export commands
+in a fresh `D`. Then use the commands below. The archive comparison
+is in the checker accompanying these results.
+
+```sh
+p=migration/results/word
+python3 -B migration/openers/run_checks.py "$r" "$r/again" --require \
+  --before "$p/statement-reviews-before.json" --check "$p/statement-reviews-guarded.json"
+python3 -B migration/openers/word_tabs.py "$D" "$D/direct" "$D/bare" \
+  --original "$OLD" "$OLD/direct" "$OLD/bare" --require-statements \
+  --before "$p/statement-writers-before.json" --check "$p/statement-writers-guarded.json"
+r="$D/fresh"
+python3 -B migration/openers/run_returns.py "$D" "$D/direct" "$r" --detached
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/run_checks.py "$r" "$r/test" --require --check "$p/statement-reviews-fresh.json"
+```
+
+Same 35 exports per variant and same 456 trials for each generation.
+Five warm-ups and 101 samples per input on M4, 32 GiB. Median
+p50 / p95 / p99 in ms. The untimed replay agrees on all outputs.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .367875 / .400167 / .573208 | .470500 / .526042 / .827542 | .311542 / .335834 / .407250 |
+| 1.x Node | .334750 / .456125 / .607666 | .432917 / .571958 / .848250 | .278209 / .358584 / .452917 |
+| Cargo | .407958 / .426375 / .440583 | .402458 / .418625 / .439584 | .218917 / .228375 / .241625 |
+| Bare WASM | .470792 / .527250 / .580166 | .463708 / .496708 / .530250 | .258042 / .277250 / .310292 |
+
+| Original files | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .301416 / .325771 / .400958 | .283896 / .301521 / .372208 | .328563 / .348916 / .424855 |
+| 1.x Node | .286312 / .305104 / .381979 | .267292 / .282084 / .348542 | .312604 / .335208 / .412687 |
+| Cargo | .120313 / .123292 / .128062 | .113312 / .116167 / .121000 | .129833 / .134250 / .138292 |
+| Bare WASM | .205708 / .217917 / .246208 | .187542 / .197063 / .203187 | .212354 / .221937 / .228604 |
+
+| Fresh files | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .304500 / .351646 / .426812 | .286125 / .324480 / .401125 | .329708 / .373125 / .450208 |
+| 1.x Node | .287667 / .341500 / .407417 | .269958 / .306958 / .376438 | .315375 / .362791 / .427229 |
+| Cargo | .121000 / .128312 / .139708 | .113792 / .121396 / .139249 | .129625 / .137979 / .152708 |
+| Bare WASM | .205834 / .223041 / .247208 | .191208 / .204771 / .225208 | .216375 / .229853 / .254792 |
+
+| Peak process RSS in bytes | Export | Original files | Fresh files |
+| --- | ---: | ---: | ---: |
+| 1.x WASM | 386,138,112 | 274,776,064 | 276,250,624 |
+| 1.x Node | 368,427,008 | 263,880,704 | 265,388,032 |
+| Cargo | 15,695,872 | 6,111,232 | 6,258,688 |
+| Bare WASM | 181,370,880 | 156,073,984 | 163,659,776 |
+
+Median direct fixed review of the original files rises from
+595 to 669 allocations, 321,654 to 330,276 requested bytes,
+and .133146 to .134250 ms p95. This includes recovery of twelve
+previously unreadable files. On fresh files it takes 662.5
+allocations and 329,122 bytes. The fixed export is unchanged at
+978 requests and 1,176,415 bytes. Export binaries retain their
+sizes. Reader binaries are 2,084,848 bytes native and 2,065,550
+on bare WASM. Small timing deltas on unrelated paths can be noise.

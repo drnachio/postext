@@ -13813,3 +13813,43 @@ first probe asks the old native line API for a title source,
 which can yield the enclosing declaration. A header can own
 only the specific attribute that it displays. See the [page
 baseline](BENCHMARKS.md#callout-positions-before-2647).
+
+### Statement corrections after #2650
+
+Use [the recovery and export checks](BENCHMARKS.md#word-statements-with-protected-edges-2650).
+Both original hosts with the compatibility fixes and both Rust
+targets pass all [456 historical returns](results/word/statement-reviews-guarded.json)
+and all [456 fresh returns](results/word/statement-reviews-fresh.json)
+per reader. All five formerly broken surrogate pairs are intact.
+The 90 unchanged controls, 194 body trials, 32 title trials and
+two concurrent conflicts keep their expected outcomes. There
+are 102 protected changes and 31 protected changes with a body
+correction on the original mapped files. Another five trials
+use a detached label without a bookmark on Rust output. It
+provides no address or change to report.
+
+In [new exports](results/word/statement-writers-guarded.json)
+all 105 Rust files stay byte-identical on each target. On each
+JavaScript host, exactly 14 fixed files change, exclusively
+`customXml/item1.xml`. There are no repeated addresses in
+these specimens. Compare the mapped UTF-16 sequence with every
+authored body unit, excluding syntax. Of 456 returns, 119
+archives change. The expected Markdown is identical for every
+trial. For the five edits to a detached label with an explicit
+generated target, JS returns a rejection at −1 and Rust emits
+`docxGeneratedReview`. Require that signal separately from any
+independent body edit. The historical targets still require
+a rejection. The old files also cover a label before a list,
+a note in parentheses and a check mark after an astral scalar.
+
+The VDT keeps its proximity anchors. The optional
+`statementEdges` counts on a block tell the display list which
+leading and trailing units cannot own a source correction.
+Existing producers can omit the member. Use a corrected reader
+for old and new reviews. In particular, a generated map value
+alone cannot prevent an old reader from routing an adjacent
+insertion into the body. Seven remaining statement story
+differences include a positioned tab versus a nonbreaking
+space, continuation whitespace and the separate label before
+a list. They stay visible in the report alongside the outstanding
+title and tab work in #2647.

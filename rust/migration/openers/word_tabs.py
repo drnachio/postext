@@ -104,16 +104,40 @@ def read(folder):
                       fields=sum(len(v['titles']) for v in fixed.values()), repeated=repeated)
 
 
+def original_controls(old, new):
+    """Sample all parts. Only the embedded map may differ in 14 facsimiles."""
+    for host in old:
+        changed = []
+        for case in CASES:
+            for file in FILES:
+                left, right = old[host] / case / file, new[host] / case / file
+                if left.read_bytes() == right.read_bytes():
+                    continue
+                check(file == FILES[2] and host in ('wasm', 'native'), case, file, host)
+                with ZipFile(left) as before, ZipFile(right) as after:
+                    check(before.namelist() == after.namelist(), case)
+                    parts = [k for k in before.namelist() if before.read(k) != after.read(k)]
+                    check(parts == ['customXml/item1.xml'], case, parts)
+                changed.append(case)
+        expected = set(STATEMENTS) - {'literal'} if host in ('wasm', 'native') else set()
+        check(set(changed) == expected, host, changed)
+        print(host, 'map-only changes', len(changed))
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for key in ('hosts', 'direct', 'bare'):
         parser.add_argument(key, type=Path)
     for key in ('output', 'before', 'check'):
         parser.add_argument('--' + key, type=Path)
+    parser.add_argument('--original', nargs=3, type=Path, metavar=('HOSTS', 'DIRECT', 'BARE'))
     parser.add_argument('--require-statements', action='store_true')
     parser.add_argument('--require-titles', action='store_true')
     args = parser.parse_args()
     roots = dict(wasm=args.hosts / 'wasm', native=args.hosts / 'native', direct=args.direct, bare=args.bare)
+    if args.original:
+        old, direct_dir, bare_dir = args.original
+        original_controls(dict(wasm=old / 'wasm', native=old / 'native', direct=direct_dir, bare=bare_dir), roots)
     result = dict(inputs=fingerprint(CASES))
     host, result['wasm'] = read(roots['wasm'])
     direct, result['direct'] = read(roots['direct'])
