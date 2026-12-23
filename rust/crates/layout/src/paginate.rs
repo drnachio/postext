@@ -638,7 +638,9 @@ pub fn paginate_by_column(
                 let mut snapped_flag = 0_u32;
                 let mut next_pending = margin_bottom;
 
-                if snap_to_grid && cfg.baseline_grid > 0.0 {
+                // Only an unsplit block takes its margin to the grid. The end
+                // of a split one leaves the margin pending, as in 1.x (#2670).
+                if snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0 {
                     let natural_bottom = y + total_remain_height + margin_bottom;
                     let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
                     block_height = snapped_bottom - y;
@@ -805,7 +807,7 @@ pub fn paginate_by_column(
             let mut block_height = total_remain_height;
             let mut snapped_flag = 0_u32;
             let mut next_pending = margin_bottom;
-            if snap_to_grid && cfg.baseline_grid > 0.0 {
+            if snap_to_grid && part_idx == 0 && cfg.baseline_grid > 0.0 {
                 let natural_bottom = y + total_remain_height + margin_bottom;
                 let snapped_bottom = snap_up(natural_bottom, cfg.baseline_grid);
                 block_height = snapped_bottom - y;

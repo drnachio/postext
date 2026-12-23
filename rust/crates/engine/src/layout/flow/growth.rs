@@ -144,7 +144,7 @@ pub(super) fn fill(
         let mut warnings = Vec::new();
         // A growth trial preserves the chosen measures. Discard it
         // below if a picture would switch to a different receiver.
-        let mut trial = floats.place(plan, items, job, &mut warnings, |_, _| Ok(false))?;
+        let mut trial = floats.place(plan, items, job, &mut warnings, None)?;
         if warnings.is_empty() && same_breaks(flow, &trial) {
             // The accepted cuts precede the stretch pass. With unchanged
             // text assignments the extra ink cannot create a new cut.

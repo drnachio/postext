@@ -234,8 +234,14 @@ pub(in crate::layout) fn resume(
         }
         // A body-only run has no keep-with-next, lookahead or closing
         // rebalance. Splitting the input here never splits an input item.
-        let consumed =
-            flow.run(&plan, super::BodyRun { items: &items, tail: None }, (0, 0), config, &space, &mut output)?;
+        let consumed = flow.run(
+            &plan,
+            super::BodyRun { items: &items, tail: None, turns: None },
+            (0, 0),
+            config,
+            &space,
+            &mut output,
+        )?;
         if consumed != items.len() || consumed == 0 {
             return Err(Error::Layout("incomplete body run".into()));
         }

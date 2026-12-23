@@ -4,7 +4,7 @@ mod groups;
 mod notes;
 pub(super) mod widths;
 
-use super::{FlowFrame, Geometry, Item, Pagination, Slice, placement_with};
+use super::{FlowFrame, Geometry, Item, Pagination, Slice, turns};
 use super::{FlowRunConfig, objects::Frame};
 use crate::{
     Diagnostic, Error, Result,
@@ -710,7 +710,7 @@ impl Floats {
         items: &mut [Item],
         job: &Job<'_>,
         diagnostics: &mut Vec<Diagnostic>,
-        mut fit: impl FnMut(&mut [Item], &[Slice]) -> Result<bool>,
+        mut fit: Option<turns::Fitting<'_, '_>>,
     ) -> Result<Pagination> {
         // Find initial head slots before a trial cut can push the
         // citation into a later column and occupy the slot itself.
@@ -734,7 +734,7 @@ impl Floats {
             }),
             ..Space::default()
         };
-        let mut body = placement_with(plan, &items[..self.regular], &space, job)?;
+        let mut body = turns::place(plan, &mut items[..self.regular], &space, job, fit.as_mut())?;
         if self.is_empty() {
             self.isolated(plan, items, &mut body, &mut space);
             body.space = space;
@@ -743,7 +743,9 @@ impl Floats {
         let mut stable = false;
         for _ in 0..8 {
             let mut next = self.reserve(plan, items, &body, &space, job)?;
-            if fit(items, &next.placed[..self.queue.len()])? {
+            if let Some(f) = &mut fit
+                && f.fit(items, &next.placed[..self.queue.len()])?
+            {
                 next = self.reserve(plan, items, &body, &space, job)?;
             }
             if next.bands == space.bands
@@ -760,7 +762,7 @@ impl Floats {
                 stable = true;
                 break;
             }
-            body = placement_with(plan, &items[..self.regular], &next, job)?;
+            body = turns::place(plan, &mut items[..self.regular], &next, job, fit.as_mut())?;
             space = next;
         }
         if !stable {

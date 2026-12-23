@@ -545,7 +545,7 @@ impl Trials<'_, '_> {
 
 // Preserve every line and cluster that has already been issued. A new
 // measure can be rectangular or vary by line beside an obstacle.
-pub(super) fn tail(
+pub(in crate::layout::flow) fn tail(
     worker: &mut Composer,
     record: &crate::layout::Measured,
     base: &crate::ParagraphStyle,
@@ -564,9 +564,12 @@ pub(super) fn tail(
     let mut style = base.clone();
     // The leading lines are already placed. A runt in the
     // suffix cannot change their tracking or their first indent.
+    // Keep the tracking that shortened them (#2677).
     style.first_indent = style.indent;
     style.tighten = None;
+    style.text.tracking -= paragraph.tightened.unwrap_or(0.) / 1000. * style.text.size;
     let mut rest = worker.text(&tail, record.length, &style, measures)?;
+    rest.tightened = paragraph.tightened;
     let mut lines = paragraph.lines[..cut].to_vec();
     for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {
         let line = Arc::make_mut(next);

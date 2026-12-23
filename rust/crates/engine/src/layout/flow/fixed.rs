@@ -23,6 +23,7 @@ pub(in crate::layout) use routes::Routes;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
+pub(super) use trials::tail;
 
 // The physical owner is known only after flow has inserted parity
 // blanks and resolved facing sheets. Reuse the public frame extent,

@@ -16,6 +16,7 @@ pub(super) use pages::Pages;
 mod region;
 mod rejoin;
 mod resume;
+pub(super) mod turns;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
@@ -212,7 +213,8 @@ fn ends_band(next: Option<&Item>) -> bool {
 /// Regular blocks in the flow kernel, plus optional final frames.
 /// Only the kernel owns the regular slices. A closing trial also asks
 /// each frame how much of its measured content fits at the same cut.
-struct BodyRun<'a> {
+struct BodyRun<'a, 'b> {
+    turns: Option<&'a mut turns::Turns<'b>>,
     items: &'a [Item],
     tail: Option<&'a [Item]>,
 }
@@ -411,13 +413,13 @@ impl Flow {
     fn run(
         &mut self,
         plan: &Geometry<'_>,
-        run: BodyRun<'_>,
+        run: BodyRun<'_, '_>,
         (offset, continuation): (usize, usize),
         config: FlowRunConfig,
         space: &floats::Space,
         out: &mut Pagination,
     ) -> Result<usize> {
-        let BodyRun { items, tail } = run;
+        let BodyRun { items, tail, mut turns } = run;
         let section = self.cursor.page_index;
         let group = space.group(section, self.band);
         let opening =
@@ -436,7 +438,11 @@ impl Flow {
         };
         self.pack(plan, items, config.baseline_grid);
         if continuation > 0 {
-            self.ints[0] -= continuation as u32;
+            let total = turns.as_ref().and_then(|v| v.length(offset)).unwrap_or(self.ints[0] as usize);
+            self.ints[0] = total.checked_sub(continuation).filter(|n| *n > 0).ok_or(Error::InvalidPosition)? as u32;
+            // The kernel sees a first part here. The snap of a list tail
+            // belongs to a block that was never split.
+            self.ints[1] &= !BLK_FLAG_SNAP_TO_GRID;
             // Do not invoke the kernel's emergency first-block split
             // when only an indivisible widow/orphan tail remains.
             let first = &items[0].style;
@@ -509,7 +515,10 @@ impl Flow {
             let following = FlowRunConfig { col_height: cap, ..cfg };
             let first =
                 opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
-            paginate_in_band(
+            if let Some(t) = turns.as_deref_mut() {
+                t.begin();
+            }
+            paginate_by_column(
                 FlowBlocks { count: items.len(), ints: &self.ints, dimensions: &self.dimensions },
                 FlowPages { first, following },
                 begins,
@@ -519,16 +528,22 @@ impl Flow {
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
                 FlowEdges { heading_start, following_space: self.following_space },
-                |event| {
-                    if record && event.spacing > 0. {
-                        rewinds.push(event);
-                    }
+                ColumnEvents {
+                    rewind: |event: HeadingRewind| {
+                        if record && event.spacing > 0. {
+                            rewinds.push(event);
+                        }
+                    },
+                    lines: |turn| turns.as_deref_mut()?.lines(items, offset, continuation, record, turn),
                 },
             )
         };
         self.would_shorten = false;
         solve(cfg.col_height, &mut self.output, true);
         if self.output.blocks_consumed == 0 {
+            if let Some(t) = turns.as_deref_mut() {
+                t.check()?;
+            }
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
         if !wide
@@ -586,6 +601,9 @@ impl Flow {
             }
         }
         trials.check()?;
+        if let Some(t) = turns.as_deref_mut() {
+            t.check()?;
+        }
         for event in rewinds {
             let band = if event.page == section { self.band } else { 0 };
             out.heading_space.insert((event.page as usize, band, event.column as usize), event.spacing);
@@ -630,7 +648,7 @@ impl Flow {
                 }
                 let count = self.run(
                     plan,
-                    BodyRun { items: &items[index..], tail },
+                    BodyRun { items: &items[index..], tail, turns },
                     (offset + index, start),
                     config,
                     space,
@@ -742,7 +760,7 @@ impl Flow {
 }
 
 fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
-    placement_with(plan, items, &floats::Space::default(), job)
+    placement_with(plan, items, &floats::Space::default(), job, None)
 }
 
 fn run_config(plan: &Geometry<'_>) -> FlowRunConfig {
@@ -772,7 +790,13 @@ fn embed_gap(plan: &Geometry<'_>, item: &Item) -> f64 {
     }
 }
 
-fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, job: &Job<'_>) -> Result<Pagination> {
+fn placement_with(
+    plan: &Geometry<'_>,
+    items: &[Item],
+    space: &floats::Space,
+    job: &Job<'_>,
+    mut turns: Option<&mut turns::Turns<'_>>,
+) -> Result<Pagination> {
     let page = &plan.styles.page;
     let config = run_config(plan);
     let columns = config.cols_per_page;
@@ -952,7 +976,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         } else {
             None
         };
-        let run = BodyRun { items: &items[i..end], tail };
+        let run = BodyRun { items: &items[i..end], tail, turns: turns.as_deref_mut() };
         i += flow.run(plan, run, (i, 0), config, space, &mut out)?;
         // In one column the page-span resource stays in the flow.
         // Its invisible box still includes the bottom gap before a
@@ -1236,22 +1260,32 @@ pub(super) fn paginate(
     };
     let floats = floats::Floats::collect(&mut items, plan);
     let mut widths = floats::widths::Widths::default();
-    let mut placed = floats.place(&geometry, &mut items, job, diagnostics, |items, proposals| {
-        widths.fit(plan, worker, items, proposals)
-    })?;
+    let mut original = BTreeMap::new();
+    work.sensitive.clear();
+    let mut placed = floats.place(
+        &geometry,
+        &mut items,
+        job,
+        diagnostics,
+        Some(turns::Fitting { plan, worker, work, figures: &mut widths, stats, original: &mut original }),
+    )?;
     if floats.growth && plan.styles.settings["headings"]["balancing"]["enabled"] != false {
         growth::fill(&geometry, &floats, &mut items, &mut placed, job)?;
     }
     work.unreserved = floats.is_empty();
-    work.sensitive.clear();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false
         && balance::loosen(plan, worker, &mut items, &placed, stats, &mut work.sensitive, job)?
     {
         work.unreserved = false;
-        placed = floats.place(&geometry, &mut items, job, diagnostics, |items, proposals| {
-            widths.fit(plan, worker, items, proposals)
-        })?;
+        placed = floats.place(
+            &geometry,
+            &mut items,
+            job,
+            diagnostics,
+            Some(turns::Fitting { plan, worker, work, figures: &mut widths, stats, original: &mut original }),
+        )?;
     }
+    work.sensitive.extend(original.keys().map(|&i| items[i].id));
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
         .slices

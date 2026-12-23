@@ -127,3 +127,113 @@ fn an_edit_before_a_vertical_cut_preserves_the_next_pages_exchange_baselines() {
     let line = &changed.page(1).unwrap().fragments[0].lines[0];
     assert_eq!(20. + line.exchange_baseline(changed.fonts()), 30.299999999999997);
 }
+
+#[test]
+fn the_next_measure_keeps_the_accepted_text_and_first_line_offset() {
+    let source = "The last light shone across the bay. ".repeat(32);
+    let source = source.trim_end();
+    let e = engine();
+    for side in ["right", "left", "inner", "outer"] {
+        let cfg = config("text", side, json!(33));
+        let v = e.compose(&doc(source, cfg)).unwrap();
+        let mut seen = Vec::new();
+        let mut used = String::new();
+        for (page, p) in v.pages().enumerate() {
+            for f in p.fragments.iter() {
+                let col = f.column;
+                let rows = &f.lines;
+                seen.push((
+                    page,
+                    col,
+                    f.first_line,
+                    rows.len(),
+                    rows.first().unwrap().line.plain.start,
+                    rows.last().unwrap().line.plain.end,
+                ));
+                for placed in rows.iter() {
+                    let line = &placed.line;
+                    assert!(line.advance <= p.columns[col].bounds.width + 0.5);
+                    assert_eq!(&source[line.plain.clone()], line.text.as_ref());
+                    if !used.is_empty() {
+                        used.push(' ');
+                    }
+                    used.push_str(&line.text);
+                }
+            }
+        }
+        assert_eq!(seen, [(0, 0, 0, 9, 0, 619), (0, 1, 9, 9, 620, 952), (1, 0, 18, 4, 953, 1183)]);
+        assert_eq!(used, source);
+    }
+}
+
+#[test]
+fn a_whole_moved_paragraph_remeasures_and_an_edit_uses_its_receiving_column() {
+    use postext_engine::Edit;
+    let unit = "The last light shone across the bay.";
+    let mut source = (1..=14).map(|i| format!("{unit} {i}.")).collect::<Vec<_>>().join("\n\n");
+    let e = engine();
+    let cfg = config("text", "right", json!(33));
+    let mut session = e.session(doc(&source, cfg.clone())).unwrap();
+    let v = session.compose().unwrap();
+    let p = v.page(0).unwrap();
+    assert_eq!(p.fragments[8].column, 0);
+    assert_eq!(p.fragments[8].lines.len(), 1);
+    assert_eq!(p.fragments[9].column, 1);
+    assert_eq!(p.fragments[9].lines.len(), 2);
+    let pos = source.find("10.").unwrap();
+    let after = session.edit(Edit::new(&v, 0, pos..pos, "Number ")).unwrap().snapshot;
+    source.insert_str(pos, "Number ");
+    let fresh = e.compose(&doc(&source, cfg)).unwrap();
+    assert!(after.pages().eq(fresh.pages()));
+    assert_eq!(v.page(0).unwrap().fragments[9].lines[1].text(), "10.");
+}
+
+#[test]
+fn a_tightened_paragraph_keeps_its_tracking_after_the_turn() {
+    let e = engine();
+    let mut plain = config("text", "right", json!(33));
+    plain["layout"] = json!({"layoutType": "single"});
+    let natural = |text: &str| {
+        let v = e.compose(&doc(text, plain.clone())).unwrap();
+        v.page(0).unwrap().fragments[0].lines[0].line.advance
+    };
+    let mut tightened = 0;
+    let starts = ["A", "New context"];
+    for (start, repeats, share) in
+        starts.iter().flat_map(|s| (26..32).flat_map(move |n| [22, 62].map(|share| (s, n, share))))
+    {
+        let source = format!("{start}. ") + &"The last light shone across the bay. ".repeat(repeats);
+        let v = e.compose(&doc(source.trim_end(), config("text", "right", json!(share)))).unwrap();
+        let mut seen = Vec::new();
+        for f in v.pages().flat_map(|p| p.fragments.iter()) {
+            for l in f.lines.iter().map(|l| &l.line) {
+                // The last advance of a line may carry no tracking.
+                let lost = (natural(&l.text) - l.advance) / l.text.chars().count() as f64;
+                seen.push((f.column, lost));
+            }
+        }
+        let chosen = seen[0].1;
+        for (column, lost) in &seen {
+            assert!((lost - chosen).abs() < 0.011, "share {share} column {column}: {lost} after {chosen}");
+        }
+        tightened += usize::from(chosen > 0.04);
+    }
+    assert!(tightened > 0, "no share tightened the paragraph");
+}
+
+#[test]
+fn a_split_list_tail_leaves_its_margin_out_of_the_occupied_depth() {
+    let text = "The last light shone across the bay. ".repeat(26);
+    let e = engine();
+    // 48.8% gives two equal columns. The rule does not depend on a new measure.
+    for share in [33., 48.8] {
+        for marker in ["1. ", "- "] {
+            let source = format!("{marker}{}", text.trim_end());
+            let v = e.compose(&doc(&source, config("text", "right", json!(share)))).unwrap();
+            let last = v.pages().last().unwrap();
+            let f = last.fragments.last().unwrap();
+            assert!(f.first_line > 0, "the item must arrive split");
+            assert_eq!(last.columns[f.column].used, 13. * f.lines.len() as f64, "{share} {marker}");
+        }
+    }
+}

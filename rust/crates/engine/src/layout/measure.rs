@@ -637,7 +637,21 @@ pub(super) fn all(
                 None
             };
             let width = listing.as_ref().map_or_else(
-                || if style.span { page.writing.measure(page.content_area(0)) } else { measure },
+                || {
+                    if style.span {
+                        page.writing.measure(page.content_area(0))
+                    } else if frame.is_none()
+                        && scopes.is_empty()
+                        && part_end.is_none()
+                        && page.side.is_some()
+                        && page.side_text
+                        && super::flow::turns::eligible(&semantic)
+                    {
+                        page.writing.measure(frames[0])
+                    } else {
+                        measure
+                    }
+                },
                 |s| s.frame.inner,
             );
             let text = if let Some(value) = generated {
