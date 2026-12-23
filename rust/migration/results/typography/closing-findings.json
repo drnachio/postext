@@ -1,0 +1,64 @@
+{
+  "counts": {
+    "states": 126,
+    "regular": 0,
+    "content": 3,
+    "rust": 1,
+    "equal": 124
+  },
+  "notes": {
+    "closing/justify-new-line/1": {
+      "regular": [],
+      "content": [
+        "raggedLine"
+      ],
+      "rust": [
+        "raggedLine"
+      ],
+      "findings": [
+        {
+          "kind": "raggedLine",
+          "text": "Lemma 1. New",
+          "ratio": 6.815037593984963,
+          "sourceStart": 32,
+          "sourceEnd": 35,
+          "pageIndex": 0
+        }
+      ]
+    },
+    "closing/table/0": {
+      "regular": [],
+      "content": [
+        "gfmConverted"
+      ],
+      "rust": [],
+      "findings": [
+        {
+          "kind": "gfmConverted",
+          "construct": "table",
+          "resourceId": "gfm-table-2a77531c28",
+          "sourceStart": 32,
+          "sourceEnd": 72,
+          "pageIndex": 0
+        }
+      ]
+    },
+    "closing/table/1": {
+      "regular": [],
+      "content": [
+        "gfmConverted"
+      ],
+      "rust": [],
+      "findings": [
+        {
+          "kind": "gfmConverted",
+          "construct": "table",
+          "resourceId": "gfm-table-7a8dae462c",
+          "sourceStart": 32,
+          "sourceEnd": 76,
+          "pageIndex": 0
+        }
+      ]
+    }
+  }
+}

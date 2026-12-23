@@ -14357,3 +14357,47 @@ warnings in 1.x. None of those findings appear in direct Rust.
 Keep source ranges, generated resource identifiers, labels,
 pages, columns and distances. Even when the geometries match,
 the full warning comparison is separate under #2660.
+
+### Placed proof signs and native carets after #2655
+
+[53c0cf7ef](../crates/engine/tests/callouts/proofs.rs) exercises
+the last glyph, empty intervals, complete character selection,
+linked text, equation aliases, numbered displays, nested and empty
+boxes and retained edits. Both direct Rust builds agree across
+[126 states](results/typography/closing-direct.json). All 483 line
+texts and sources, all page counts, expanded indices, final token
+classes, advances and slants match both original hosts. Rust now
+places the same 124 end tokens, 26 isolated marks and 12 inline
+math objects. The initialized original formula frames in the
+previous standalone group also match, giving 62 of 62 there.
+
+Complete agreement rises from two states to 116. Keep all ten
+raw differences.
+
+- In seven states the last pen differs by at most
+  2.85e−14 px. The original sums absolute segment positions.
+  The native pen is local to the line. This includes three
+  tightly tracked lines and both revisions of the two RTL controls.
+- The two table states need a 12 px gap under #2659.
+- The historical comparison of `warnings` alone misses one
+  `raggedLine`. [Checking both streams](results/typography/closing-findings.json)
+  confirms a ratio of 6.815037593984963 in the original host and
+  the same warning kind in Rust. It also exposes two missing
+  `gfmConverted` findings in Rust under #2660.
+
+All 128 clicks through each of `caret_at` and `hit_test`
+reach the authored end. [30 of 32 complete projections](results/typography/proof-caret-direct.json)
+agree across direct and original builds. A generated mark no
+longer extends the selection of an adjacent grapheme. At 400 pt
+`Inside🦉` ends with a 6.0009765625 px selection. The two
+remaining differences occur only on narrow lines. The original
+ordered-list label leaves an empty line after its suffix, moving
+the next paragraph down by 12 px. At 98 pt the direct line
+breaks between `Inside` and `👩‍🔬`, while 1.x moves the whole
+word. The grapheme itself stays intact. The direct click resolves
+to offset 43 on both layouts.
+
+The [emphasis](results/typography/emphasis-direct.json) and
+[tab](results/word/callout-pages-placed.json) controls retain
+their hashes. The extra generated paragraph and its gap are
+read-only. Publication output is checked separately.

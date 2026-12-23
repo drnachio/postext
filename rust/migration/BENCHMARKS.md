@@ -20254,3 +20254,55 @@ process RSS was 772,587,520 / 779,878,400 / 181,911,552 /
 1,299 allocations and 178,930 bytes at the median. Changes
 requested 938.5 allocations and 100,332 bytes. The workspace
 tests and part of an interleaved trial ran concurrently.
+
+### Placed proof signs and native carets after #2655
+
+Repeat [the original measurement](#proof-marks-before-2655)
+with the corrected 1.x hosts from `834a2d6c6` and the direct
+probes from `53c0cf7ef`. For both timed and smoke cases check
+`--before "$p-anchors.json" --check "$p-direct.json"`. On the
+same files, use the additional diagnostic capture from `3ad725d6b`.
+
+```sh
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/proof-findings.mjs \
+    "$d" "$d/rust.jsonl" "$d/bare.jsonl" closing | cmp - "$p-findings.json"
+done
+```
+
+The [single pass](results/typography/closing-direct.json) on
+the M4 with 32 GiB used 182,321,152 / 471,678,976 bytes peak
+process RSS. Binaries occupied 10,858,800 and 11,695,684 bytes.
+The bare p95 for composition reached 344.042 µs. The workspace
+tests were active. The [interleaved comparison](results/typography/closing-direct-pairs.json)
+uses [the earlier procedure](#standalone-run-ins-after-2653)
+with `A` from `1d65763e0` and `B` from `53c0cf7ef`. Use the same
+`p` as above and pass `"$p-anchors.json" "$p-direct.json"` as
+the two controls. The workspace tests overlapped part of the
+comparison as well. Six runs per build, 101 samples after five
+warm-ups. Medians of per-run medians of per-input p50 / p95 / p99
+in µs.
+
+| Operation | Previous Cargo | Updated Cargo | Previous bare WASM | Updated bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 102.084 / 124.438 / 151.188 | 102.958 / 115.376 / 142.584 | 123.666 / 165.458 / 247.480 | 124.083 / 155.208 / 198.813 |
+| Edit | 28.334 / 31.188 / 41.188 | 29.625 / 31.271 / 34.188 | 36.000 / 43.792 / 65.563 | 37.750 / 42.480 / 54.563 |
+
+Native p95 for composition falls 7.3%. Edit p50 rises 4.6%.
+At the median, composition adds seven requests and 2,705 bytes,
+an edit one request and 1,106 bytes. Bare WASM edit p95 falls
+3.0%. The largest effect is on what the final line contains.
+
+Use [the direct caret procedure](#native-geometry-at-a-statement-end-before-2655)
+with `--before "$p-before.json" --require --check "$p-direct.json"`.
+[Direct measurements](results/typography/proof-caret-direct.json)
+in µs, same machine and executable. Process peaks were
+181,583,872 / 421,019,648 bytes.
+
+| Cargo call | p50 | p95 | p99 | Median requests | Requested bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Compose | 106.355 | 110.292 | 140.708 | 1,271 | 213,300 |
+| Click | .271 | .292 | .334 | 2 | 520 |
+| End caret | .396 | .417 | .438 | 3 | 1,648 |
+| Selection | .417 | .417 | .458 | 3 | 1,744 |

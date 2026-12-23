@@ -1,0 +1,161 @@
+{
+  "inputs": "9a2bbae2ce19383ca256a7ebdb73bc25e5826a6395b49410204d637de711cb57",
+  "reference": "d0e7ca19cd10118041b1a382bf75c8c8f46b38225cbc81a661acee493adf1f78",
+  "direct": "23743238330a6fe729899c226d979e2b07024f16f346df81cf00da768790a3ed",
+  "totals": {
+    "states": 126,
+    "pages": 130,
+    "boxes": 134,
+    "blocks": 463,
+    "lines": 483,
+    "markers": 62,
+    "detached": 58,
+    "detachedLines": 58
+  },
+  "equal": {
+    "all": 116,
+    "pages": 126,
+    "frames": 124,
+    "headings": 126,
+    "order": 126,
+    "generated": 124,
+    "markers": 126,
+    "text": 126,
+    "sources": 126,
+    "positions": 124,
+    "warnings": 125,
+    "closing": 126,
+    "origins": 119,
+    "advances": 126,
+    "slants": 126
+  },
+  "different": {
+    "closing/wrap-146/open": [
+      "origins"
+    ],
+    "closing/wrap-169/edit": [
+      "origins"
+    ],
+    "closing/edit-wrap/open": [
+      "origins"
+    ],
+    "closing/justify-new-line/edit": [
+      "warnings"
+    ],
+    "closing/rtl/open": [
+      "origins"
+    ],
+    "closing/rtl/edit": [
+      "origins"
+    ],
+    "closing/bidi/open": [
+      "origins"
+    ],
+    "closing/bidi/edit": [
+      "origins"
+    ],
+    "closing/table/open": [
+      "frames",
+      "generated",
+      "positions"
+    ],
+    "closing/table/edit": [
+      "frames",
+      "generated",
+      "positions"
+    ]
+  },
+  "coverage": {
+    "originalTips": 124,
+    "originalSquares": 12,
+    "originalIsolated": 26,
+    "originalAtLineEnd": 116,
+    "directTips": 124,
+    "directSquares": 12,
+    "directIsolated": 26,
+    "directAtLineEnd": 122,
+    "sameTips": 117
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.09175,
+          0.349875,
+          0.658625
+        ],
+        "changed": [
+          0.089834,
+          0.265375,
+          0.703167
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.094375,
+          0.123167,
+          0.234625
+        ],
+        "changed": [
+          0.08975,
+          0.126083,
+          0.2465
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.100667,
+          0.105292,
+          0.111875
+        ],
+        "edit": [
+          0.027958,
+          0.030209,
+          0.033
+        ]
+      },
+      "requests": {
+        "compose": [
+          1232,
+          1232,
+          1232
+        ],
+        "edit": [
+          707,
+          707,
+          707
+        ]
+      },
+      "bytes": {
+        "compose": [
+          212003,
+          212003,
+          212003
+        ],
+        "edit": [
+          72981,
+          72981,
+          72981
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.123708,
+          0.344042,
+          0.406916
+        ],
+        "edit": [
+          0.037917,
+          0.081958,
+          0.097083
+        ]
+      }
+    }
+  }
+}
