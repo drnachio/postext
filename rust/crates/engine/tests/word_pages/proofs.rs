@@ -8,8 +8,12 @@ use std::sync::Arc;
 
 fn write(name: &str) -> (Document, Package) {
     let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-proofs.json")).unwrap();
+    let (doc, pkg, _) = print_case(&v[name], false);
+    (doc, pkg)
+}
+
+fn print_case(sample: &Value, embed_fonts: bool) -> (Document, Package, Vec<postext_engine::Diagnostic>) {
     let mut base: Value = serde_json::from_str(include_str!("../../../../migration/openers/publication.json")).unwrap();
-    let sample = &v[name];
     let cfg = &mut base["config"];
     cfg.as_object_mut().unwrap().extend(sample["config"].as_object().unwrap().clone());
     let chapter = Chapter::new("body.md", "", sample["markdown"].as_str().unwrap());
@@ -20,17 +24,20 @@ fn write(name: &str) -> (Document, Package) {
     for family in ["EB Garamond", "Open Sans", "serif", "monospace"] {
         for weight in [400, 600, 700] {
             for italic in [false, true] {
-                engine.register_font(FontDescriptor::new(family).style(weight, italic), bytes.clone()).unwrap();
+                let mut descriptor = FontDescriptor::new(family).style(weight, italic);
+                // Only the actual OFL face can be included in this package.
+                descriptor.redistributable = family == "EB Garamond" && weight == 400 && !italic;
+                engine.register_font(descriptor, bytes.clone()).unwrap();
             }
         }
     }
-    let opt = ExportOptions { embed_fonts: false, ..Default::default() };
+    let opt = ExportOptions { embed_fonts, ..Default::default() };
     let file = engine
         .compose(&doc)
         .unwrap()
         .export_with(Format::DocxFacsimile, &opt, &CancellationToken::new(), |_| {})
         .unwrap();
-    (doc, Package::new(&file.bytes))
+    (doc, Package::new(&file.bytes), file.diagnostics)
 }
 
 #[test]
@@ -116,5 +123,34 @@ fn an_empty_advance_needs_its_own_alignment_and_no_extra_character() {
         );
         assert!(!props.contains("<w:tabs>"));
         assert!(review(pkg, &doc, &[]).changes.is_empty(), "{case}");
+    }
+}
+
+#[test]
+fn the_bidi_title_is_pinned_to_the_logical_start_of_its_measure() {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-fit.json")).unwrap();
+    let (doc, pkg, _) = print_case(&v["rightToLeft"], false);
+    let before = pkg.story().split_once(">Lemma").unwrap().0;
+    let props = before.rsplit_once("<w:p>").unwrap().1;
+    assert!(props.contains("<w:bidi/>"));
+    assert!(props.contains(r#"<w:ind w:left="40" w:right="0" w:firstLine="0"/><w:jc w:val="left"/>"#));
+    assert!(review(pkg, &doc, &[]).changes.is_empty());
+}
+
+#[test]
+fn a_hyphen_after_an_unmeasured_number_calls_for_a_print_check() {
+    let v: Value = serde_json::from_str(include_str!("../../../../migration/openers/word-fit.json")).unwrap();
+    for case in ["plain", "wrapped", "ascii", "break", "ordinary", "header", "narrow"] {
+        for embed in [false, true] {
+            let (doc, pkg, warnings) = print_case(&v[case], embed);
+            let mut notices = warnings.iter().filter(|w| w.code == "unfitted-line-prefix");
+            if !embed && matches!(case, "plain" | "wrapped" | "ascii" | "break") {
+                let w = notices.next().unwrap_or_else(|| panic!("{case}: {warnings:?}"));
+                assert_eq!(w.page, Some(0));
+                assert_eq!(w.source.as_ref().unwrap().start.utf16, 32);
+            }
+            assert!(notices.next().is_none(), "{case} {embed}");
+            assert!(review(pkg, &doc, &[]).changes.is_empty());
+        }
     }
 }

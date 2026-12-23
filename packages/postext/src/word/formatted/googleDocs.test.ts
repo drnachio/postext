@@ -95,6 +95,44 @@ describe('Google Docs fidelity of the formatted writer (#1444)', () => {
     expect(await width({ ...make(), rotate: 180 })).toBe(54);
   });
 
+  it('keeps the start of a callout title fixed as its free edge grows (#2665)', async () => {
+    const make = (x: number, over: Partial<DisplayLine> = {}) =>
+      textItem([lineOf([run('First light', x, 50)], { x, width: 50, ...over })], 'callout');
+    const extent = async (item: TextItem, ...more: DisplayItem[]) => {
+      const page: DisplayPage = { index: 0, width: 400, height: 600, dpi: 72, items: [item, ...more] };
+      const xml = await pageXml(context(), page, false);
+      const box = xml.split('<wp:anchor ').find((r) => r.includes('name="ptx callout'))!;
+      const size = /<wp:extent cx="(\d+)" cy="(\d+)"/.exec(box)!;
+      return [Number(size[1]) / 12700, Number(size[2]) / 12700];
+    };
+    expect((await extent(make(10)))[0]).toBe(202);
+    expect((await extent(make(10), table({ x: 80, y: 30, width: 40, height: 20 })))[0]).toBe(72);
+    const rtl = make(160, { rtl: true, align: 'right' });
+    expect((await extent(rtl))[0]).toBe(202);
+    expect((await extent(rtl, table({ x: 80, y: 30, width: 40, height: 20 })))[0]).toBe(92);
+    const vertical = { ...make(10, { vertical: true }), rotate: 90 };
+    expect((await extent(vertical))[1]).toBe(202);
+    expect((await extent(vertical, table({ x: 100, y: 30, width: 40, height: 20 })))[1]).toBe(97);
+    // A colored tab has its own internal padding. Its text cannot
+    // expand across the frame. An arbitrary turn has no safe axis.
+    expect((await extent(make(15)))[0]).toBe(54);
+    expect((await extent({ ...make(10), rotate: 12 }))[0]).toBe(54);
+  });
+
+  it('warns about a hyphenated word next to an unfitted generated prefix (#2665)', async () => {
+    const warnings: string[] = [];
+    const ctx = { ...context(), warn: (code: string) => warnings.push(code) };
+    const first = lineOf([run('1. ', 10, 15), run('In-', 25, 16, { textStart: 3 })],
+      { map: [-1, -1, -1, 0, 1, -1], width: 31, addedHyphen: true });
+    const tail = lineOf([run('side!', 10, 28)], { baseline: 54, width: 31, last: true });
+    await textItemRuns(ctx, textItem([first, tail]));
+    expect(warnings).toEqual(['unfitted-line-prefix']);
+    warnings.length = 0;
+    await textItemRuns(ctx, textItem([{ ...first, map: [0, 1, 2, 3, 4, -1] }, tail]));
+    await textItemRuns(ctx, textItem([{ ...first, addedHyphen: false }, tail]));
+    expect(warnings).toEqual([]);
+  });
+
   it('grows a title box only into the free room under it (F3)', async () => {
     const line = lineOf([run('Title', 10, 50)]);
     const cy = async (growRoom?: number): Promise<number> => {

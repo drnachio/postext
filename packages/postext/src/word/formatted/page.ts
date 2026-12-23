@@ -13,6 +13,7 @@ import { itemRect, layerRuns, roomBelow, type Layer } from './layers.js';
 import { imageRun } from './pictures.js';
 import { pathRun, rectRuns, ruleRun } from './shapes.js';
 import { tableParts } from './tables.js';
+import { sheetRects } from './titleRoom.js';
 import { textItemRuns } from './text.js';
 import { solidFill, twips, wordColor } from './units.js';
 import type { WriterContext } from './types.js';
@@ -71,6 +72,7 @@ export async function pageParts(ctx: WriterContext, page: DisplayPage, floating:
     });
   }
   const rects = page.items.map(itemRect);
+  let calloutRects: typeof rects | undefined;
   for (const [i, item] of page.items.entries()) {
     const rect = rects[i]!;
     switch (item.kind) {
@@ -79,7 +81,8 @@ export async function pageParts(ctx: WriterContext, page: DisplayPage, floating:
         // halo with its boxes (text.ts).
         const halo = item.rotate ? '' : haloRun(ctx, item);
         if (halo) layers.push({ runs: [halo], rect });
-        layers.push({ runs: await textItemRuns(ctx, item, { growRoom: roomBelow(rect, rects, page.height), pageRects: rects }), rect, text: true });
+        const pageRects = item.role === 'callout' ? (calloutRects ??= sheetRects(page.items, rects)) : rects;
+        layers.push({ runs: await textItemRuns(ctx, item, { growRoom: roomBelow(rect, rects, page.height), pageRects }), rect, text: true });
         break;
       }
       case 'rule':

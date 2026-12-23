@@ -80,6 +80,38 @@ impl PageWriter<'_, '_> {
         (ascent > 0.).then(|| twips(ascent + descent, self.dpi))
     }
 
+    // A wider substitute can break before a hyphenated word that
+    // shares a line with an unowned prefix. That costs a whole row
+    // in the fixed box even if every character survived the save.
+    fn check_prefix(&mut self, f: &Fragment, first: &PlacedLine, text: &Text) {
+        let line = &first.line;
+        if !line.inserted_hyphen
+            || line.plain.start != 0
+            || !text.spans.first().is_some_and(|s| s.replacement.as_ref().is_some_and(|r| r.is_empty() && r.start == 0))
+            || !text
+                .spans
+                .iter()
+                .take_while(|s| s.range.start < line.plain.end)
+                .any(|s| s.replacement.as_ref().is_none_or(|r| !r.is_empty()))
+        {
+            return;
+        }
+        let fitted = line.runs.iter().filter(|r| !r.space && !r.text.is_empty() && r.chip.is_none()).all(|r| {
+            self.view.fonts().get(r.font).is_some_and(|face| {
+                self.writer.fonts.select(&face.descriptor().family, r.weight, r.italic).source.is_some()
+            })
+        });
+        if !fitted {
+            let mut d = crate::Diagnostic::warning(
+                "unfitted-line-prefix",
+                "A generated prefix shares a line with a hyphenated word. Font substitution can hide the next line. Embed the measured faces where permitted and check the printed page.",
+            );
+            d.page = Some(self.page.index);
+            d.source = self.view.source(f.block);
+            self.writer.warnings.push(d);
+        }
+    }
+
     fn lines(
         &mut self,
         lines: &[PlacedLine],
@@ -269,7 +301,17 @@ impl PageWriter<'_, '_> {
         } else {
             0
         };
-        let align = if role == "marker" || role == "footer" || role == "header" {
+        if lines.len() > 1
+            && matches!(role, "body" | "quote" | "list")
+            && let (Some(f), Some(text)) = (mapped, text)
+        {
+            self.check_prefix(f, first, text);
+        }
+        let align = if role == "callout" {
+            // Callout titles are composed at the logical start. On
+            // an RTL line this is the physical right side of the box.
+            Alignment::Start
+        } else if role == "marker" || role == "footer" || role == "header" {
             Alignment::Left
         } else {
             style.map_or(Alignment::Left, |p| p.align)

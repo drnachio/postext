@@ -15,6 +15,7 @@ import { naturalTwips, runProps, wordText, writtenFace } from './runs.js';
 import { rectRuns, ruleRun } from './shapes.js';
 import { hasFragment, recordFragment, reserveFragment } from './fragments.js';
 import { chunkBox, emitGroups, MAX_PITCH, MIN_PITCH, planChunks, planLines, type Chunk, type Group, type LinePlan, type TextOut } from './paragraphs.js';
+import { extendTitle } from './titleRoom.js';
 import { inlineSvgRun } from './pictures.js';
 import { chipBoxRuns, swatchShapeRuns } from './inlineShapes.js';
 import { twips, twipsToPx } from './units.js';
@@ -193,22 +194,6 @@ export interface TextItemOptions {
   pageRects?: readonly DisplayRect[];
 }
 
-/** Free space within a left-pinned heading's own measure. A wider
- *  substitute face may use this space without moving the first glyph
- *  or stealing clicks from a control beside the box. */
-function extendTitle(box: DisplayRect, item: TextItem, rects: readonly DisplayRect[]): void {
-  if ((item.role !== 'heading' && item.role !== 'opener') || item.rotate) return;
-  const slot = item.bbox;
-  let right = slot.x + slot.width;
-  if (right <= box.x + box.width) return;
-  if (item.lines.some((l) => l.rtl || l.vertical || l.align !== 'left' || Math.abs(l.x - slot.x) > 0.01)) return;
-  for (const r of rects) {
-    if (r.x <= slot.x + 0.01 || r.x >= right) continue;
-    if (Math.min(box.y + box.height, r.y + r.height) - Math.max(box.y, r.y) > 0.01) right = r.x;
-  }
-  box.width = Math.max(box.width, right - box.x);
-}
-
 /** A list marker with its runs as wide as the face sets them. The display
  *  list places a marker's parts (prefix, number, separator) where the PDF
  *  draws them but, unmeasured, gives each a width of 0.55 em a character:
@@ -256,6 +241,13 @@ export async function textItemRuns(ctx: WriterContext, input: TextItem, opts: Te
   const item = endAlignedSign(measuredMarker(ctx, input));
   const vertical = item.lines.some((l) => l.vertical);
   if (vertical) ctx.warn('vertical-text', 'vertical text is set in East Asian (eaVert) text boxes; Word centres the glyphs on its own line axis, so positions across a column are approximate');
+  const first = item.lines[0]!;
+  if (item.lines.length > 1 && first.addedHyphen &&
+      (item.role === 'body' || item.role === 'list' || item.role === 'quote') &&
+      first.map[0] === -1 && first.map.some(n => n >= 0) &&
+      first.runs.some(run => run.text.trim() && !ctx.metrics.faceAdvances(run.fontString))) {
+    ctx.warn('unfitted-line-prefix', 'A generated prefix shares a line with a hyphenated word. Font substitution can hide the next line. Embed the measured faces where permitted and check the printed page.');
+  }
   const plans = planLines(ctx, item.lines);
   const chunks = planChunks(item.lines, plans);
   for (const c of chunks) {
