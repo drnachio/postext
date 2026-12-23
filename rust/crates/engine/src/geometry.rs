@@ -169,14 +169,17 @@ impl Transform {
         if self.0[..4] == [1.0, 0.0, 0.0, 1.0] {
             return Rect::new(p.x, p.y, r.width, r.height);
         }
-        // Vertical page axes exchange the two dimensions exactly.
+        // Signed unit axes preserve or exchange the dimensions exactly.
         // Transform the opposite corner only to find the leading
         // edges. Subtracting the corners loses part of a fractional
         // line height, and can even round a thin rule to zero.
         let [a, b, c, d, _, _] = self.0;
-        if a == 0. && d == 0. && b.abs() == 1. && c.abs() == 1. && r.width >= 0. && r.height >= 0. {
+        let straight = a.abs() == 1. && b == 0. && c == 0. && d.abs() == 1.;
+        let swapped = a == 0. && d == 0. && b.abs() == 1. && c.abs() == 1.;
+        if (straight || swapped) && r.width >= 0. && r.height >= 0. {
             let other = self.apply(Point::new(r.right(), r.bottom()));
-            return Rect::new(p.x.min(other.x), p.y.min(other.y), r.height, r.width);
+            let (width, height) = if swapped { (r.height, r.width) } else { (r.width, r.height) };
+            return Rect::new(p.x.min(other.x), p.y.min(other.y), width, height);
         }
         [Point::new(r.right(), r.y), Point::new(r.x, r.bottom()), Point::new(r.right(), r.bottom())]
             .into_iter()
