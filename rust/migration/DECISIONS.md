@@ -8124,3 +8124,29 @@ variant. Check actual files with and without a save. Measure
 individual printed origins, the style of the letters and
 the mapping back to Markdown separately. Keep the independent
 office reader outside the engine and its dependency tree.
+
+## 296 — Preserve empty advances before a detached proof sign (#2664)
+
+Both fixed Word writers drop a leading run with width but no
+characters. This can move a closing sign to the opposite side
+of its line. For example, the figure of 342.27 pt in `code`
+is a real advance. The x starts at 387.02 pt in both layouts.
+An independent reader puts it at 44.85 pt in both packages.
+
+When the entire visible content of a horizontal, left-to-right
+line is a generated closing sign at the measured end, align
+that paragraph to its right edge. Use the actual measure and
+the text box's right inset. Keep a following or preceding
+authored paragraph independent. An inline equation's separate
+drawing retains its measured position. Leave other lines and
+the page model unchanged. In particular, avoid creating a tab
+or an editable character to represent an empty advance.
+Preserve the complete source map byte for byte.
+
+Measure alignment separately from selection and substitution.
+The visible glyph can have a different advance in an office
+reader without the requested fonts. Compare the printed right
+edge against a sign set with the same substitute face. Keep
+the earlier DOCX controls and check every expanded part of
+each new package. A publisher that requires the measured font
+must supply a licensed face or use the placed page output.
