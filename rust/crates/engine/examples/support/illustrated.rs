@@ -270,6 +270,16 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         return super::float_growth::measure(&engine, doc, edit, rec, project);
     }
     if let Some(edit) = row.get("inspectMixed") {
+        if row["inspectShares"] == true {
+            return match super::float_growth::measure(&engine, doc, edit, rec, super::mixed::side_shares) {
+                Err(postext_engine::Error::Configuration(message))
+                    if message == "page margins, columns and gutter leave no usable frame" =>
+                {
+                    Ok(json!({"error":message}))
+                }
+                result => result,
+            };
+        }
         if row["inspectModes"] == true {
             return super::float_growth::measure(&engine, doc, edit, rec, super::mixed::note_modes);
         }

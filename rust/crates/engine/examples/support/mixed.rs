@@ -528,3 +528,24 @@ pub(super) fn note_modes(snapshot: &Snapshot) -> Value {
     );
     result
 }
+
+// Configuration-only boundaries. The previous native reader rejected
+// shares that the clients clamp. Record that error separately.
+pub(super) fn side_shares(snapshot: &Snapshot) -> Value {
+    let mut frames = vec![];
+    let mut columns = vec![];
+    for page in snapshot.pages() {
+        let axes = snapshot.styles().page.page_to_flow(page.trim);
+        for c in page.columns.iter() {
+            frames.push(json!([page.index, c.index, rect(axes.bounds(c.flow_bounds)), c.used]));
+            columns.push(json!([c.index, if c.spanning { "span" } else { "text" }]));
+        }
+    }
+    let messages: Vec<_> = snapshot
+        .diagnostics()
+        .iter()
+        .filter(|d| d.code == "sideColumnPercentClamped")
+        .map(|d| (d.code, &d.message))
+        .collect();
+    json!({"frames":frames,"columns":columns,"messages":messages})
+}

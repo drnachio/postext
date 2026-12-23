@@ -15712,3 +15712,36 @@ narrow column. The numeric string `"27.5"` gives widths
 The discrepancy includes 63 states with different text
 breaks or source ranges. All 64 notes have the right caller,
 but only 196/256 layouts also agree on note placement.
+
+### Shares at the edge of a usable measure (#2670)
+
+Exercise [32 inputs](openers/side-shares.mjs) with each
+side role on a 400 pt content area. Use `--side-shares` on
+the mixed host and `--smoke` on each engine. A single
+`i` fits even in the 4 pt minimum. Insert a second one as
+a separate paragraph. Inspect both slots, order, reservation
+kind and depth, the exact typed warning including its path
+and the English message. Check the named section's settings
+without requiring it to occur in the body. The main and
+section warnings can coexist.
+
+On the [first capture](results/typography/side-shares-before.json)
+both 1.x clients accept all 64 inputs. They emit 40 warnings
+across 36 inputs, counted once at open. At a gutter of 30 pt
+the usable range is 1% to 91.5%. A nonnumeric string uses
+33%. A numeric string including an exponent or unsigned
+hexadecimal notation reads as a number. Settings on single
+and double layouts have no effect. Both Rust builds reject
+14 inputs before composition. Of 100 remaining states, 16
+agree on geometry and 12 on all fields. The initial Rust
+probe has no typed side diagnostics. Treat their absence
+as an empty list when comparing, retain the original digest
+and record an opening error once without inventing an edit.
+
+Use the [checker](openers/side_shares.py) separately from
+the timed `--side-columns` series, which has no rejected inputs.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/side_shares.py "$d" "$native" "$bare" --check "$p/side-shares-before.json"
+```

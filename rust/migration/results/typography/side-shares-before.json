@@ -1,0 +1,540 @@
+{
+  "coverage": {
+    "acceptedInputs": 50,
+    "columns": 58,
+    "completeStates": 12,
+    "frames": 16,
+    "inputs": 64,
+    "issues": 56,
+    "messages": 56,
+    "referenceWarnings": 40,
+    "rejectedInputs": 14,
+    "states": 100,
+    "warnedInputs": 36
+  },
+  "different": {
+    "shares/above/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/above/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/atMax/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/atMax/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/blank/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/blank/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/both/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/both/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/clamped/floats": {
+      "edit": [
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/clamped/text": {
+      "edit": [
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/close/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/close/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/decimal/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/decimal/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/default/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/default/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/empty/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/empty/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/exact/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/exact/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/exp/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/exp/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/half/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/half/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/hex/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/hex/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/high/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/high/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/hundred/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/hundred/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/invalid/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/invalid/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/large/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/large/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/nearMax/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/nearMax/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/negative/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/negative/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/noGutter/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/noGutter/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/nonfinite/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/nonfinite/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/percent/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/percent/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/rounded/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/rounded/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/smallGutter/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/smallGutter/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/spaces/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/spaces/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/text/floats": {
+      "edit": [
+        "frames",
+        "columns"
+      ],
+      "open": [
+        "frames",
+        "columns"
+      ]
+    },
+    "shares/text/text": {
+      "edit": [
+        "frames"
+      ],
+      "open": [
+        "frames"
+      ]
+    },
+    "shares/word/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/word/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/zero/floats": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/zero/text": {
+      "error": "page margins, columns and gutter leave no usable frame"
+    },
+    "shares/zeroText/floats": {
+      "edit": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "columns",
+        "issues",
+        "messages"
+      ]
+    },
+    "shares/zeroText/text": {
+      "edit": [
+        "frames",
+        "issues",
+        "messages"
+      ],
+      "open": [
+        "frames",
+        "issues",
+        "messages"
+      ]
+    }
+  },
+  "direct": "480a2128121aced82218f417b2c0625c24cbbaa6d2abe90d3a2c84ee66501590",
+  "inputs": "b91d3a9bb0ec3bbf3837a2d42b5c05501dc87de8298e637883dc4cd9858aa8e8",
+  "reference": "353e48f2f69fbd6370043935bbcd5b3cdf0f202d043befcd3609dc6b97d43091"
+}
