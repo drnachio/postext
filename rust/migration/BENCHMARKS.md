@@ -18319,3 +18319,29 @@ requests / bytes were 774 / 150,147, 742.5 / 144,207 and 60 / 8,555.
 The direct examples occupy 10,670,816 and 11,468,749 bytes. The first
 citation edit precedes the figure and the existing incorrect ranges
 remain in its measurement.
+
+### Moving captions with the reserved picture before #2615 and #2640
+
+Repeat [the original release check](#protected-floats-before-growth-2615)
+with the binaries used for [the paragraph controls](#an-explicit-paragraph-picture-and-a-cited-picture-2640-2641).
+On the short set include `--explain-legends` and `--check` with
+[the earlier result](results/composed/float-growth-direct.json).
+For the long set include `--chapters --require` and check
+[the earlier section result](results/composed/float-growth-sections-placed.json).
+All hashes and differences repeat. These are medians of 101-sample
+p50 / p95 / p99 values on the same M4, in ms. Both 1.x measurements
+are reused. The direct runs had no concurrent builds.
+
+| Direct target | Compose | Edit |
+| --- | --- | --- |
+| [91 short, Rust](results/composed/float-growth-legend-before.json) | .096750 / .105125 / .114500 | .062708 / .067750 / .074333 |
+| 91 short, bare WASM | .123625 / .138791 / .167500 | .087250 / .096958 / .105084 |
+| [Eight sections, Rust](results/composed/float-growth-legend-sections-before.json) | 6.586646 / 6.851750 / 6.994542 | 3.830166 / 4.025042 / 4.102188 |
+| Eight sections, bare WASM | 8.855521 / 9.203126 / 9.411708 | 5.084396 / 5.376250 / 5.519875 |
+
+The median edit requests 179,274 bytes in 709 allocations and
+4,258,131 bytes in 33,452.5 allocations respectively. Of 188 caption
+and note lines on the short controls, six origins and 124 baselines
+differ. Twelve pictures are lifted after placement at the foot.
+The original builder alone fails to settle on two unedited cases.
+All 16 section states agree.

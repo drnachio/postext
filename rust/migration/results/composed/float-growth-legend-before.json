@@ -1,0 +1,1501 @@
+{
+  "reference": {
+    "inputs": "9a817dbcd3cf9bba11139f5bedb13bb61c3193c8f7926fd1cbccc9efb660c79d",
+    "hosts": "fc2252dbdf4e99ef9416fd92112c811e65c45cc15ad39f5a935f2dc50a52635d"
+  },
+  "native": "499f02b6bd2a4bac3cdc46968d9ce5094d139fa30ee0bbbee5170c0f7fbac717",
+  "counts": {
+    "states": 182,
+    "hostUnsettled": 2,
+    "nativeUnsettled": 0,
+    "matched": 62,
+    "figures": 184,
+    "sheets": 342,
+    "columns": 366,
+    "strips": 336,
+    "textBlocks": 386,
+    "legends": 190,
+    "matched_converged": 180,
+    "matched_body": 182,
+    "matched_pages": 182,
+    "matched_strips": 182,
+    "matched_figures": 64,
+    "matched_figure_page": 182,
+    "matched_figure_column": 182,
+    "matched_figure_frame": 182,
+    "matched_figure_picture": 182,
+    "matched_figure_source": 182,
+    "matched_figure_lines": 64,
+    "unequalFields": 132
+  },
+  "differences": {
+    "room/bottom/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/bottom/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/bottom/9/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/9/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/10/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/10/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/11/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/11/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/12/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/bottom/12/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/none/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/author/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/note/original": {
+      "mismatches": 2,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1210.7058267716534",
+          "1210.7058267716536"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "1236.5858267716535",
+          "1236.5858267716533"
+        ]
+      ]
+    },
+    "area/bottom/note/edit": {
+      "mismatches": 2,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1210.7058267716534",
+          "1210.7058267716536"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "1236.5858267716535",
+          "1236.5858267716533"
+        ]
+      ]
+    },
+    "area/bottom/off/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/bottom/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "closing/bottom/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/bottom/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "explicit/bottom/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/bottom/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "multi-close/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "converged",
+          "False",
+          "True"
+        ]
+      ]
+    },
+    "multi-span/bottom/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "multi-span/bottom/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/top/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/top/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/top/3/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/3/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/5/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/5/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/7/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/7/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/9/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/9/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/10/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/10/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/11/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/11/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/12/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/top/12/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/left/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/left/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/right/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/right/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/center/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/center/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/none/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/author/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/nested/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/nested/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "453.2472440944881",
+          "453.24724409448817"
+        ]
+      ]
+    },
+    "area/top/bar/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "414.7527559055118",
+          "414.75275590551183"
+        ]
+      ]
+    },
+    "area/top/bar/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "414.7527559055118",
+          "414.75275590551183"
+        ]
+      ]
+    },
+    "area/top/note/original": {
+      "mismatches": 2,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "435.03275590551175",
+          "435.0327559055118"
+        ]
+      ]
+    },
+    "area/top/note/edit": {
+      "mismatches": 2,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "435.03275590551175",
+          "435.0327559055118"
+        ]
+      ]
+    },
+    "area/top/off/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/fit/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/fit/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "area/top/end/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "276.8692913385827",
+          "276.8692913385826"
+        ]
+      ]
+    },
+    "area/top/end/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "276.8692913385827",
+          "276.8692913385826"
+        ]
+      ]
+    },
+    "closing/top/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/top/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "explicit/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "text/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "text/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "paragraphs/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "paragraphs/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "rewind/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "rewind/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "multi/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi-close/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi-close/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "269.78267716535436",
+          "269.7826771653543"
+        ]
+      ]
+    },
+    "multi-span/top/original": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "multi-span/top/edit": {
+      "mismatches": 1,
+      "maxDelta": 5.684341886080802e-14,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "409.15275590551175",
+          "409.1527559055118"
+        ]
+      ]
+    },
+    "room/auto/1/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1201.1527559055116",
+          "1201.1527559055119"
+        ]
+      ]
+    },
+    "room/auto/1/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1225.1527559055116",
+          "1225.1527559055119"
+        ]
+      ]
+    },
+    "room/auto/9/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/9/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/10/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/10/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/11/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/11/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/12/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "room/auto/12/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/tight/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/tight/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/whole/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/whole/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/none/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/none/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/author/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/author/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/note/original": {
+      "mismatches": 2,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1210.7058267716534",
+          "1210.7058267716536"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "1236.5858267716535",
+          "1236.5858267716533"
+        ]
+      ]
+    },
+    "area/auto/note/edit": {
+      "mismatches": 2,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1210.7058267716534",
+          "1210.7058267716536"
+        ],
+        [
+          "figures.0.lines.1.2",
+          "1236.5858267716535",
+          "1236.5858267716533"
+        ]
+      ]
+    },
+    "area/auto/off/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "area/auto/off/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "closing/auto/original": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "821.9527559055119",
+          "821.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "841.1527559055118",
+          "841.1527559055119"
+        ]
+      ]
+    },
+    "closing/auto/edit": {
+      "mismatches": 2,
+      "maxDelta": 1.1368683772161603e-13,
+      "first": [
+        [
+          "figures.0.lines.0.1.y",
+          "845.9527559055119",
+          "845.9527559055118"
+        ],
+        [
+          "figures.0.lines.0.2",
+          "865.1527559055118",
+          "865.1527559055119"
+        ]
+      ]
+    },
+    "explicit/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "explicit/auto/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "text/auto/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "multi-close/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 0,
+      "first": [
+        [
+          "converged",
+          "False",
+          "True"
+        ]
+      ]
+    },
+    "multi-span/auto/original": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    },
+    "multi-span/auto/edit": {
+      "mismatches": 1,
+      "maxDelta": 2.2737367544323206e-13,
+      "first": [
+        [
+          "figures.0.lines.0.2",
+          "1236.5858267716535",
+          "1236.5858267716537"
+        ]
+      ]
+    }
+  },
+  "legendArithmetic": {
+    "closingShifts": 12,
+    "rows": 188,
+    "differentOrigins": 6,
+    "differentBaselines": 124
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.173416,
+          0.202708,
+          0.470584
+        ],
+        "changed": [
+          0.263542,
+          0.296542,
+          0.568625
+        ]
+      }
+    },
+    "node": {
+      "ms": {
+        "compose": [
+          0.164875,
+          0.191667,
+          0.409292
+        ],
+        "changed": [
+          0.255459,
+          0.313959,
+          2.434042
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.09675,
+          0.105125,
+          0.1145
+        ],
+        "edit": [
+          0.062708,
+          0.06775,
+          0.074333
+        ]
+      },
+      "requests": {
+        "compose": [
+          998,
+          998,
+          998
+        ],
+        "edit": [
+          709,
+          709,
+          709
+        ]
+      },
+      "bytes": {
+        "compose": [
+          207546,
+          207546,
+          207546
+        ],
+        "edit": [
+          179274,
+          179274,
+          179274
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.123625,
+          0.138791,
+          0.1675
+        ],
+        "edit": [
+          0.08725,
+          0.096958,
+          0.105084
+        ]
+      }
+    }
+  }
+}
