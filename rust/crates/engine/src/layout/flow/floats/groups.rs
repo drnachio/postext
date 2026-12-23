@@ -1,6 +1,7 @@
 //! A spanning item starts a new group at a common depth. Head pictures
 //! consume room only in their group. Feet constrain subsequent groups,
 //! with each placement contributing to the balance of its own group.
+use super::super::FIT_EPS;
 use super::{
     Band, Content, FloatPosition, FlowFrame, FlowRunConfig, Geometry, Item, Pending, Reservations, Slice, Space,
     Trailing,
@@ -64,6 +65,18 @@ impl Group<'_> {
     // They can stand below a shorter cut even in just one column.
     pub fn allows_inset(&self, page: u32, columns: u32, item: usize) -> bool {
         self.space.notes.terminal == Some((page, item)) || self.occupancy(page, columns).extra == 0.
+    }
+    // A previous caller may shorten just one column. A shared cut
+    // above every reservation still has the same physical origin and
+    // the same room in each column. Respect earlier caller limits too.
+    pub fn fits_above(&self, page: u32, cfg: FlowRunConfig, depth: f64) -> bool {
+        !self.has_slot()
+            && (0..cfg.cols_per_page).all(|c| {
+                let b = self.slot(page, c, false);
+                b.head == 0.
+                    && depth <= cfg.col_height - b.foot + FIT_EPS
+                    && self.space.notes.limits.get(&(page, c)).is_none_or(|&h| depth <= h + FIT_EPS)
+            })
     }
     pub fn occupancy(&self, page: u32, columns: u32) -> Reservations {
         let group = self.lower.filter(|&(p, _)| p == page).map_or(0, |(_, band)| band);

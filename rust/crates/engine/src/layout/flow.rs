@@ -198,12 +198,23 @@ struct Geometry<'a> {
     max_pages: usize,
 }
 
-/// Regular blocks in the flow kernel, plus an optional final frame.
+const RUN_LIMIT: usize = 4096;
+
+fn ends_band(next: Option<&Item>) -> bool {
+    next.is_none_or(|next| {
+        matches!(
+            next.content,
+            Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
+        )
+    })
+}
+
+/// Regular blocks in the flow kernel, plus optional final frames.
 /// Only the kernel owns the regular slices. A closing trial also asks
-/// the frame how much of its measured content fits at the same cut.
+/// each frame how much of its measured content fits at the same cut.
 struct BodyRun<'a> {
     items: &'a [Item],
-    tail: Option<&'a Item>,
+    tail: Option<&'a [Item]>,
 }
 
 #[derive(Default)]
@@ -212,7 +223,7 @@ struct Flow {
     top: f64,
     band: usize,
     balance: bool,
-    manual_end: bool,
+    external_next: bool,
     following_space: f64,
     heading_follows: bool,
     deferred_cap: bool,
@@ -335,7 +346,7 @@ impl Flow {
                         && next.is_some_and(|n| matches!(n.role, Role::Paragraph | Role::Quote)),
                     BLK_FLAG_NEXT_SNAPS_TOP,
                 ),
-                (next.is_some() || self.manual_end || self.following_space > 0., BLK_FLAG_HAS_NEXT),
+                (next.is_some() || self.external_next || self.following_space > 0., BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
                 (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
@@ -538,7 +549,6 @@ impl Flow {
             if let Some(inset) = tail {
                 if cfg.baseline_grid > 0.
                     && self.top == 0.
-                    && group.allows_inset(section, cfg.cols_per_page, offset + items.len())
                     && !space.pending_after(offset + items.len() - 1)
                     && let Some(cut) = panels::after_text(
                         inset,
@@ -548,6 +558,8 @@ impl Flow {
                         &mut |h, buf| solve(h, buf, false),
                         deferred,
                     )
+                    && (group.allows_inset(section, cfg.cols_per_page, offset + items.len() + inset.len() - 1)
+                        || group.fits_above(section, cfg, cut.depth))
                 {
                     solve(cut.depth, &mut self.output, true);
                     out.caps.insert(key, cut);
@@ -889,25 +901,16 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             // cut. A tall atomic block can defeat every trial cut.
             flow.page(PageBreak::Page, false, columns, &mut out);
         }
-        let closes = |end: usize| {
-            items.get(end).is_none_or(|next| {
-                matches!(
-                    next.content,
-                    Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
-                )
-            })
-        };
         let mut end = i + 1;
         if panels::can_split(item, config) {
-            flow.closing = closes(end);
-            flow.split_panel(plan, (item, i), config, space, &mut out, job)?;
+            flow.split_panel(plan, (&items[i..], i), config, space, &mut out, job)?;
             i += 1;
             continue;
         }
         if !wide {
             while end < items.len()
                 && !panels::can_split(&items[end], config)
-                && end - i < 4096
+                && end - i < RUN_LIMIT
                 && items[end].style.break_before == PageBreak::Auto
                 && !items[end].style.span
                 && items[end].lines() > 0
@@ -920,37 +923,35 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
         }
         // A manual page or column break freezes the current flow.
         // Generated chapter boundaries still close a balanced band.
-        // A manual separator ends this native run but is still the next
-        // authored block for a heading's minimum-space test.
+        // A manual separator or splittable inset ends this kernel run
+        // but counts in a preceding heading's minimum-space test.
         // A span or a forced separator can end a kernel run between
         // adjacent headings. The first heading still belongs to the
         // heading run when computing its grid debit.
         flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
-        flow.manual_end =
-            matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
+        flow.external_next = items.get(end).is_some_and(|n| {
+            panels::can_split(n, config) || matches!(n.content, Content::Control(Control::Break { manual: true, .. }))
+        });
         flow.following_space =
             if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
-        flow.closing = closes(end);
+        flow.closing = ends_band(items.get(end));
         // An inline page-width resource closes a level band even when
         // ordinary trailing columns are left open.
         let span_embed = items.get(end).is_some_and(page_embed);
         flow.balance = (page.balance || span_embed)
             && !items.get(end).is_some_and(|next| {
-                panels::can_split(next, config)
-                    || flow.manual_end
-                    || next.style.break_before == PageBreak::Column
-                    || end - i == 4096
+                flow.external_next || next.style.break_before == PageBreak::Column || end - i == RUN_LIMIT
             });
-        let tail = items.get(end).filter(|next| {
-            page.balance
-                && columns > 1
-                && !wide
-                && end - i < 4096
-                && !next.style.span
-                && next.style.break_before == PageBreak::Auto
-                && panels::can_split(next, config)
-                && closes(end + 1)
-        });
+        let tail = if page.balance
+            && columns > 1
+            && !wide
+            && flow.external_next
+            && items.get(end).is_some_and(|next| next.style.break_before == PageBreak::Auto)
+        {
+            panels::tail(&items[end..], config, RUN_LIMIT - (end - i))
+        } else {
+            None
+        };
         let run = BodyRun { items: &items[i..end], tail };
         i += flow.run(plan, run, (i, 0), config, space, &mut out)?;
         // In one column the page-span resource stays in the flow.

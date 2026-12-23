@@ -14,6 +14,20 @@ pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
         (!frame.keep || item.height() > config.col_height + FIT_EPS))
 }
 
+// Only a consecutive run of local splittable frames can share this
+// trial cursor. The first frame may already have taken a forced break.
+pub(super) fn tail(items: &[Item], cfg: FlowRunConfig, limit: usize) -> Option<&[Item]> {
+    let count = items
+        .iter()
+        .take(limit)
+        .enumerate()
+        .take_while(|(i, item)| {
+            (*i == 0 || item.style.break_before == PageBreak::Auto) && !item.style.span && can_split(item, cfg)
+        })
+        .count();
+    (count > 0 && super::ends_band(items.get(count))).then_some(&items[..count])
+}
+
 fn snap(y: f64, grid: f64) -> f64 {
     if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y }
 }
@@ -38,13 +52,14 @@ impl Flow {
     pub(super) fn split_panel(
         &mut self,
         plan: &Geometry<'_>,
-        source: (&Item, usize),
+        source: (&[Item], usize),
         config: FlowRunConfig,
         space: &floats::Space,
         out: &mut Pagination,
         job: &Job<'_>,
     ) -> Result<()> {
-        let (item, index) = source;
+        let (items, index) = source;
+        let item = &items[0];
         let Content::Inset(frame) = &item.content else { unreachable!() };
         let wide = item.style.span && config.cols_per_page > 1;
         let cols = if wide { 1 } else { config.cols_per_page };
@@ -67,7 +82,6 @@ impl Flow {
             };
         }
         let grid = config.baseline_grid;
-        let snap = |y| snap(y, grid);
         let deferred = std::mem::take(&mut self.deferred_cap);
         let mut earlier = self.earlier_panel.take();
         let mut start = Cursor::default();
@@ -85,16 +99,16 @@ impl Flow {
             let y = closing::origin(cursor, item.style.before, frame.snap_top, grid);
             let key = (cursor.page_index as usize, self.band);
             if cols > 1
-                && self.closing
                 && plan.styles.page.balance
                 && grid > 0.
                 && cursor.col_index == 0
                 && cursor.used_height <= 0.
                 && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
                 && space.can_balance(cursor.page_index, self.band)
-                && group.allows_inset(cursor.page_index, cols, index)
+                && let Some(insets) = tail(items, config, super::RUN_LIMIT)
+                && group.allows_inset(cursor.page_index, cols, index + insets.len() - 1)
                 && let Some(mut cut) = closing::standalone(
-                    item,
+                    insets,
                     start,
                     y,
                     height - self.top,
@@ -135,10 +149,8 @@ impl Flow {
             if last && natural > room + FIT_EPS {
                 out.callout_excess.insert(index, natural - room);
             }
-            // Each fragment pays the bottom margin. Grid space may
-            // consume the last fraction of a line, never the ink.
-            let snapped = snap(y + natural + item.style.after);
-            let bottom = if item.style.snap { snapped.min((height - self.top).max(y + natural)) } else { y + natural };
+            let (next, grid_end) = closing::after(cursor, item, y + natural, grid, height - self.top);
+            let bottom = next.used_height;
             out.slices.push(Slice {
                 item: index,
                 page: cursor.page_index as usize,
@@ -147,18 +159,11 @@ impl Flow {
                 depth: bottom - y,
                 wide,
                 before: y - cursor.used_height,
-                grid_end: item.style.snap && snapped == bottom,
+                grid_end,
                 floating: false,
                 lines: span.lines(),
             });
-            self.cursor = FlowCursor {
-                page_index: cursor.page_index,
-                col_index: cursor.col_index,
-                used_height: bottom,
-                blocks_in_col: cursor.blocks_in_col + 1,
-                pending_spacing: if item.style.snap { 0. } else { item.style.after },
-                ..FlowCursor::default()
-            };
+            self.cursor = next;
             if !last {
                 self.page(PageBreak::Column, false, cols, out)
             } else if wide {

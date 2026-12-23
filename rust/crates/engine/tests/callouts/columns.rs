@@ -432,3 +432,6 @@ fn the_closing_cut_precedes_the_reservation_of_a_long_pending_note() {
     let parts: Vec<_> = view.pages().flat_map(|p| p.notes().map(|n| (p.index, n.column, n.lines.len()))).collect();
     assert_eq!(parts, [(1, 0, 14), (1, 1, 14), (2, 0, 6), (2, 0, 1)]);
 }
+
+#[path = "columns/closing.rs"]
+mod closing;

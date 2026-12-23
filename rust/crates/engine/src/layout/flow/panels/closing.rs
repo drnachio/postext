@@ -1,7 +1,7 @@
-//! Try one closing depth for the ordinary text and its last inset.
+//! Try one closing depth for the ordinary text and the insets that follow.
 //! Only the winning prefix is committed to the pagination. Inset trials
 //! advance measured cursor ranges without placing fragments or glyphs.
-use super::super::{Cut, FlowRunOutput, SLICE_F64_STRIDE, SLICE_U32_STRIDE, balance::protects};
+use super::super::{Cut, FlowRunOutput, Role, SLICE_F64_STRIDE, SLICE_U32_STRIDE, balance::protects};
 use super::{Content, Cursor, FIT_EPS, FlowCursor, FlowRunConfig, Item, Offer, Span, snap};
 
 #[derive(Default)]
@@ -12,7 +12,7 @@ struct Prefix {
     spare: f64,
     cursor: FlowCursor,
     keep: bool,
-    y: f64,
+    ink: f64,
 }
 
 impl Prefix {
@@ -21,6 +21,59 @@ impl Prefix {
         self.tallest = self.tallest.max(used);
         self.spare += ((limit - ink + FIT_EPS) / grid).floor().max(0.);
     }
+
+    // Close only finished columns. Consecutive groups can share the
+    // current column, including the space owed after an off-grid box.
+    fn turn(&mut self, limit: f64, cfg: FlowRunConfig) -> bool {
+        let next = self.cursor.col_index + 1;
+        if next >= cfg.cols_per_page {
+            return false;
+        }
+        self.charge(self.ink, self.cursor.used_height, limit, cfg.baseline_grid);
+        self.cursor = FlowCursor { col_index: next, ..FlowCursor::default() };
+        self.ink = 0.;
+        true
+    }
+
+    fn place(&mut self, item: &Item, mut start: Cursor, limit: f64, cfg: FlowRunConfig) -> Option<Cursor> {
+        let Content::Inset(frame) = &item.content else { return None };
+        let grid = cfg.baseline_grid;
+        loop {
+            let at = origin(self.cursor, item.style.before, frame.snap_top, grid);
+            let Some(end) = frame.cut(start, limit - at, cfg.col_height) else {
+                // Moving the whole group to a fresh column drops
+                // the margin it would owe below preceding text.
+                if self.cursor.blocks_in_col == 0 || self.keep || !self.turn(limit, cfg) {
+                    return None;
+                }
+                continue;
+            };
+            self.ink = at + frame.depth(Span { start, end });
+            self.cursor = after(self.cursor, item, self.ink, grid, limit).0;
+            self.keep = false;
+            if end.row == frame.rows() || !self.turn(limit, cfg) {
+                return Some(end);
+            }
+            start = end;
+        }
+    }
+}
+
+pub(super) fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (FlowCursor, bool) {
+    // Limit only the grid space and bottom margin, never the ink.
+    let snapped = snap(ink + item.style.after, grid);
+    let used_height = if item.style.snap { snapped.min(limit.max(ink)) } else { ink };
+    (
+        FlowCursor {
+            page_index: cursor.page_index,
+            col_index: cursor.col_index,
+            used_height,
+            blocks_in_col: cursor.blocks_in_col + 1,
+            pending_spacing: if item.style.snap { 0. } else { item.style.after },
+            ..FlowCursor::default()
+        },
+        item.style.snap && used_height == snapped,
+    )
 }
 
 pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64) -> f64 {
@@ -32,14 +85,13 @@ pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64)
 }
 
 pub(in crate::layout::flow) fn after_text(
-    item: &Item,
+    tail: &[Item],
     body: &[Item],
     initial: &FlowRunOutput,
     cfg: FlowRunConfig,
     solve: &mut impl FnMut(f64, &mut FlowRunOutput) -> u32,
     deferred: bool,
 ) -> Option<Cut> {
-    let Content::Inset(frame) = &item.content else { return None };
     let mut trial = FlowRunOutput::default();
     let prefix = |limit: f64| {
         let placed = if limit == cfg.col_height {
@@ -54,16 +106,15 @@ pub(in crate::layout::flow) fn after_text(
         }
         let rows = placed.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
         let sizes = placed.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
-        let mut lead = Prefix {
-            cursor,
-            keep: protects(body.last()?, false, true),
-            y: origin(cursor, item.style.before, frame.snap_top, cfg.baseline_grid),
-            ..Prefix::default()
-        };
+        let mut lead = Prefix { cursor, keep: protects(body.last()?, false, true), ..Prefix::default() };
         for (i, (row, d)) in rows.iter().zip(sizes).enumerate() {
             let block = &body[row[0] as usize];
             let bottom = d[0] + d[3];
-            if bottom > limit + FIT_EPS {
+            lead.ink = d[0] + d[2];
+            // The final list gap is a full debit, even where it
+            // exceeds the cap. Only the line itself needs room.
+            let fitting = if matches!(block.role, Role::ListItem(_)) { lead.ink } else { bottom };
+            if fitting > limit + FIT_EPS {
                 return None;
             }
             if let Some(next) = rows.get(i + 1)
@@ -72,16 +123,16 @@ pub(in crate::layout::flow) fn after_text(
                 if protects(block, next[0] == row[0], true) {
                     return None;
                 }
-                lead.charge(d[0] + d[2], bottom, limit, cfg.baseline_grid);
+                lead.charge(lead.ink, bottom, limit, cfg.baseline_grid);
             }
         }
         Some(lead)
     };
-    find(item, Cursor::default(), prefix, cfg.col_height, cfg, &mut None, deferred)
+    find(tail, Cursor::default(), prefix, cfg.col_height, cfg, &mut None, deferred)
 }
 
 pub(super) fn standalone(
-    item: &Item,
+    tail: &[Item],
     start: Cursor,
     y: f64,
     room: f64,
@@ -89,7 +140,8 @@ pub(super) fn standalone(
     earlier: &mut Option<Offer>,
     deferred: bool,
 ) -> Option<Cut> {
-    find(item, start, |_| Some(Prefix { y, ..Prefix::default() }), room, cfg, earlier, deferred)
+    let cursor = FlowCursor { used_height: y, ..FlowCursor::default() };
+    find(tail, start, |_| Some(Prefix { cursor, ..Prefix::default() }), room, cfg, earlier, deferred)
 }
 
 struct Fit {
@@ -100,7 +152,7 @@ struct Fit {
 }
 
 fn find(
-    item: &Item,
+    tail: &[Item],
     start: Cursor,
     mut prefix: impl FnMut(f64) -> Option<Prefix>,
     room: f64,
@@ -108,35 +160,24 @@ fn find(
     earlier: &mut Option<Offer>,
     deferred: bool,
 ) -> Option<Cut> {
-    let Content::Inset(frame) = &item.content else { return None };
+    let (last, before) = tail.split_last()?;
+    let Content::Inset(frame) = &last.content else { return None };
     let grid = cfg.baseline_grid;
     let columns = f64::from(cfg.cols_per_page);
     let mut try_columns = |mut row: Cursor, limit: f64| -> Option<Fit> {
         let mut lead = prefix(limit)?;
-        for c in lead.cursor.col_index..cfg.cols_per_page {
-            let first = c == lead.cursor.col_index;
-            let at = if first { lead.y } else { 0. };
-            let Some(end) = frame.cut(row, limit - at, cfg.col_height) else {
-                if first && lead.cursor.blocks_in_col > 0 && !lead.keep {
-                    // Moving the whole group to a fresh column drops
-                    // the margin it would owe below preceding text.
-                    let used = lead.cursor.used_height;
-                    lead.charge(used, used, limit, grid);
-                    continue;
-                }
+        for item in before {
+            let Content::Inset(group) = &item.content else { return None };
+            if lead.place(item, row, limit, cfg)?.row != group.rows() {
                 return None;
-            };
-            let natural = at + frame.depth(Span { start: row, end });
-            let spent = if item.style.snap { snap(natural + item.style.after, grid).min(limit) } else { natural };
-            lead.charge(natural, spent, limit, grid);
-            row = end;
-            if end.row == frame.rows() {
-                lead.spare += f64::from(cfg.cols_per_page - c - 1) * ((limit + FIT_EPS) / grid).floor();
-                break;
             }
+            row = Cursor::default();
         }
+        let end = lead.place(last, row, limit, cfg)?;
+        lead.charge(lead.ink, lead.cursor.used_height, limit, grid);
+        lead.spare += f64::from(cfg.cols_per_page - lead.cursor.col_index - 1) * ((limit + FIT_EPS) / grid).floor();
         Some(Fit {
-            cursor: row,
+            cursor: end,
             mean: snap(lead.total / columns, grid).max(grid),
             tallest: lead.tallest,
             slack: (lead.spare / columns).floor() * grid,

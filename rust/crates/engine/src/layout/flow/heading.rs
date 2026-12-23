@@ -68,7 +68,7 @@ impl Flow {
             return None;
         }
         self.heading_follows = false;
-        self.manual_end = false;
+        self.external_next = false;
         self.following_space = 0.;
         self.pack(plan, &following[..following.len().min(count + 1)], cfg.baseline_grid);
         // The spanning title lives in the preceding run. Pass its keep
