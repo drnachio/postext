@@ -12814,3 +12814,31 @@ Both runs require 14,966 dark runs and 24 links. The 19 prior
 display-list inputs still produce 3,394 stories and 13,287
 paragraphs on 6,618 pages. Both 1.x readers verify all 33,997,384
 bytes of these packages.
+
+## Explicit body space before physical placement (#2635)
+
+The single-column [keep example](#title-keeps-inset-children-and-pending-figures-2626)
+reports a five-line shift of the body after the opening title. Run
+the [standalone cases](openers/space.mjs) using the same build and
+measurement environment as that group. Use `--space` with the host
+recorder on each backend and the checker. The native and bare runners
+read the resulting `mixed-inputs.jsonl` as usual.
+
+The [original placements](results/heading-space-before.json) cover
+128 documents, each with a one-word insertion. Both 1.x hosts agree
+in every state, and both direct builds agree with one another. Across
+the pairs the first recording has 40/256 complete matches. All 496
+body rows agree in text and source, but only 96/256 states agree in
+line position and 48/256 in occupied column height. All warnings
+match. There are four modes, with a single column, two columns,
+vertical flow and a free top edge. A pair of successive spaces, a
+trailing space, an explicit break, fractional or invalid inputs,
+Arabic-Indic digits, a pending paragraph margin, a subheading and
+a box are independent controls.
+
+The [draft inputs](results/heading-space-invalid.json) used
+`bodyText.snapToGrid` plus two unsupported margin keys for one case.
+Use `--space --invalid` when recording those inputs and `--space` in
+the checker. All 256 states retain a configuration diagnostic on both
+direct paths that the JS builder omits. Keep this as separate evidence
+for #2566. The valid inputs use `snapTopToGrid` and `paragraphSpacing`.

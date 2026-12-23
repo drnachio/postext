@@ -17919,3 +17919,23 @@ The checker requires identical output across repetitions and both
 targets. Only the two IDML archives may change among the 28 files.
 [All changed members](CONFORMANCE.md#the-paragraph-frame-keeps-its-measure-2634)
 are checked separately.
+
+### Placing explicit body space before #2635
+
+[Raw timings](results/heading-space-before.json) for the [space
+controls](CONFORMANCE.md#explicit-body-space-before-physical-placement-2635)
+on the M4 with 32 GiB. Median of per-case p50, p95 and p99 in ms.
+The first two hosts build a second document. The last two apply a
+retained edit. A release build ran concurrently.
+
+| Host | Compose | Insert |
+| --- | --- | --- |
+| 1.x WASM | 0.069271 / 0.417104 / 0.627709 | 0.070792 / 0.390729 / 0.648917 |
+| 1.x Node | 0.063000 / 0.238000 / 0.430292 | 0.062770 / 0.211875 / 0.479479 |
+| Direct | 0.042000 / 0.136771 / 0.199438 | 0.004042 / 0.004313 / 0.006730 |
+| Bare WASM | 0.054062 / 0.213770 / 0.292834 | 0.005146 / 0.017522 / 0.032375 |
+
+The direct allocation medians were 572 requests and 98,626.5 bytes
+for placement, 56 requests and 7,654 bytes for the edit. The valid
+and draft configurations have separate results. A fast edit with
+an incorrect following row is a failed case.
