@@ -66,3 +66,6 @@ fn a_note_keeps_its_anchor_in_the_second_column_under_either_setting() {
 
 #[path = "principal_columns/side.rs"]
 mod side;
+
+#[path = "principal_columns/direct_notes.rs"]
+mod direct_notes;

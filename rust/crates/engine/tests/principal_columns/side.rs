@@ -105,3 +105,25 @@ fn section_warning_uses_the_named_sections_own_margins_and_gutter() {
     assert_eq!(warnings[0].path, "headingStyles[1].layout.sideColumnPercent");
     assert_eq!(warnings[0].used, "89");
 }
+
+#[test]
+fn an_edit_before_a_vertical_cut_preserves_the_next_pages_exchange_baselines() {
+    use postext_engine::Edit;
+    let mut cfg = config("floats", "left", json!(33));
+    cfg["page"]["height"] = json!({"value":540,"unit":"pt"});
+    cfg["page"]["width"] = json!({"value":162,"unit":"pt"});
+    cfg["layout"]["writingMode"] = "vertical-rl".into();
+    let unit = "The last light shone across the bay. ";
+    let mut text = unit.repeat(32);
+    text.pop();
+    let e = engine();
+    let mut session = e.session(doc(&text, cfg.clone())).unwrap();
+    let old = session.compose().unwrap();
+    let at = unit.len() * 6;
+    let changed = session.edit(Edit::new(&old, 0, at..at, "New context. ")).unwrap().snapshot;
+    text.insert_str(at, "New context. ");
+    let whole = e.compose(&doc(&text, cfg)).unwrap();
+    assert!(changed.pages().eq(whole.pages()));
+    let line = &changed.page(1).unwrap().fragments[0].lines[0];
+    assert_eq!(20. + line.exchange_baseline(changed.fonts()), 30.299999999999997);
+}

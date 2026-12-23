@@ -19,6 +19,8 @@ use std::collections::BTreeMap;
 struct Band {
     head: f64,
     foot: f64,
+    // Only normal, single-frame definitions can sit under a closing cut.
+    direct_notes: bool,
 }
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
 pub(super) struct Reservations {
@@ -426,7 +428,7 @@ impl Floats {
                 }
                 occupied.end = page + 1;
                 for c in 0..cols {
-                    space.bands.insert((page, c), Band { head: height, foot: 0. });
+                    space.bands.insert((page, c), Band { head: height, ..Band::default() });
                 }
                 let y = if upright && entry.position == FloatPosition::Bottom {
                     (height - depth).max(0.)
@@ -555,10 +557,10 @@ impl Floats {
                                 || (depth + grid) <= height * fraction));
                 let (at, band) = if top {
                     let need = ((depth + grid - 0.01) / grid).ceil() * grid;
-                    (origin_y + head, Band { head: head + need, foot })
+                    (origin_y + head, Band { head: head + need, foot, ..Band::default() })
                 } else {
                     let at = at_foot(d, height - foot, depth, grid, origin);
-                    (at, Band { head, foot: height - at + grid })
+                    (at, Band { head, foot: height - at + grid, ..Band::default() })
                 };
                 // The queue was released by an already placed paragraph.
                 // Its own figure cannot evict that anchor to find room.

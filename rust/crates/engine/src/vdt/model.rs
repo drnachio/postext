@@ -148,6 +148,16 @@ impl PlacedLine {
         self
     }
 
+    // A split in vertical flow resets a measured line to the head
+    // of its new column. Preserve the subtraction performed on the
+    // original row by the exchange format. This offset is independent
+    // of the vertical glyphs' central axis.
+    pub(crate) fn reset_vertical_row(&mut self, measured: usize) {
+        let y = measured as f64 * self.line.height;
+        let base = self.line.alphabetic_baseline();
+        self.baseline_shift = ((y + base) - y) - base;
+    }
+
     // A column group first places an entire stack at a narrow
     // measure. Each column translates that stack to the group's top
     // before the surrounding frame moves onto the sheet. Preserve

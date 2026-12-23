@@ -995,13 +995,19 @@ impl RowOrigin {
             Self::Paragraph => row.at_row(bounds.y, d),
             Self::Frame => row,
         };
-        for line in &paragraph.lines[range] {
+        let reset = writing.vertical() && range.start > 0 && matches!(self, Self::Paragraph) && kind == LineRole::Body;
+        let start = range.start;
+        for (i, line) in paragraph.lines[range].iter().enumerate() {
             if let Some(label) = line.listing.as_ref().and_then(|s| s.label.as_ref()) {
                 let b = writing.physical(bounds, label.offset, depth, label.natural, label.height);
                 lines.push(place(PlacedLine::new(b, label.clone(), LineRole::Marker), depth));
             }
             let b = writing.physical(bounds, line.offset, depth, line.natural, line.height);
-            lines.push(place(PlacedLine::new(b, line.clone(), kind), depth));
+            let mut placed = place(PlacedLine::new(b, line.clone(), kind), depth);
+            if reset {
+                placed.reset_vertical_row(start + i);
+            }
+            lines.push(placed);
             depth += line.height;
         }
         opening
@@ -1053,7 +1059,10 @@ fn placed_fragment(
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine::new(area, line.clone(), LineRole::Marker));
             }
-            opening = plan.rows.place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
+            // A vertical footnote continuation uses the unshifted
+            // baseline offset of each placed line, like a fixed frame.
+            let origin = if writing.vertical() && slice.floating { RowOrigin::Frame } else { plan.rows };
+            opening = origin.place_text(&mut lines, paragraph, &item.style, slice.lines.clone(), bounds, *kind);
         }
         Content::Display(d) => {
             // The inline reservation can include a grid adjustment.

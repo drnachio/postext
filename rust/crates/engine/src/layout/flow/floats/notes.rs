@@ -150,6 +150,7 @@ pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>
 
 struct Stack {
     depth: f64,
+    direct: bool,
     parts: Vec<(usize, std::ops::Range<usize>, f64)>,
 }
 
@@ -264,12 +265,26 @@ pub(super) fn reserve(
         let body = plan.styles.body.text.leading;
         let oversized =
             postext_layout::paginate::note_rows(depth_at(page), body, head, leading, item.lines()) < item.lines();
-        // Keep the text before an oversized direct citation. Waiting
-        // until after reserving a continuation can displace an earlier
-        // paragraph or even the caller on the next page.
-        if oversized
+        // The text before the citing line has already been accepted.
+        // Price the definition against the space left at that line.
+        // Otherwise removing its full height from the old column first
+        // can also evict an unrelated paragraph. Deferred insets and
+        // spread halves have their own reservation policy.
+        if (oversized || !spread)
             && let Some(stop) = site.preceding(note, flow, items, prior)
             && stop > 0.
+            && (oversized || {
+                let frame = (page, column);
+                let band = space.slot(page, column);
+                let before = stacks.get(&frame).map_or(head, |s| s.depth + item.style.after.max(0.));
+                postext_layout::paginate::note_rows(
+                    depth_at(page) - band.head - band.foot,
+                    stop + body,
+                    before,
+                    leading,
+                    item.lines(),
+                ) < item.lines()
+            })
         {
             space.notes.cap((page, column), stop);
             if column + 1 < count {
@@ -334,7 +349,8 @@ pub(super) fn reserve(
                     terminal = None;
                 }
                 let end = start + fit;
-                let stack = stacks.entry(frame).or_insert_with(|| Stack { depth: 0., parts: Vec::new() });
+                let stack = stacks.entry(frame).or_insert_with(|| Stack { depth: 0., parts: Vec::new(), direct: true });
+                stack.direct &= !spread && matches!(site.site, Site::Body(_)) && start == 0 && end == item.lines();
                 stack.parts.push((note.item, start..end, before));
                 stack.depth = before + (end - start) as f64 * leading;
                 start = end;
@@ -350,6 +366,7 @@ pub(super) fn reserve(
     space.notes.terminal = terminal;
     for ((page, column), stack) in stacks {
         let band = space.bands.entry((page, column)).or_default();
+        band.direct_notes = stack.direct && band.foot == 0.;
         band.foot += stack.depth;
         let top = depth_at(page) - band.foot;
         for (item, lines, offset) in stack.parts {

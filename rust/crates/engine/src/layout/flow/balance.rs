@@ -66,7 +66,7 @@ pub(super) fn cap(
     visit: Visit,
 ) -> Option<f64> {
     let page = initial.cursor.page_index;
-    let reservations = space.occupancy(page, config.cols_per_page);
+    let reservations = space.closing_occupancy(page, config.cols_per_page);
     let reserved = reservations.extra;
     let grid = config.baseline_grid;
     let columns = config.cols_per_page as usize;

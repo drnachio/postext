@@ -78,6 +78,24 @@ impl Group<'_> {
                     && self.space.notes.limits.get(&(page, c)).is_none_or(|&h| depth <= h + FIT_EPS)
             })
     }
+    // A direct note occupies its own frame's foot. The trial already
+    // limits that column to the room above the note. Other columns
+    // can still reach a common cut below that physical limit.
+    pub fn closing_occupancy(&self, page: u32, columns: u32) -> Reservations {
+        let mut r = self.occupancy(page, columns);
+        if r.foot > 0.
+            && !self.has_slot()
+            && self.lower.is_none()
+            && (0..columns).all(|c| {
+                let b = self.space.slot(page, c);
+                b.head == 0. && (b.foot == 0. || b.direct_notes)
+            })
+        {
+            r.extra = 0.;
+            r.foot = 0.;
+        }
+        r
+    }
     pub fn occupancy(&self, page: u32, columns: u32) -> Reservations {
         let group = self.lower.filter(|&(p, _)| p == page).map_or(0, |(_, band)| band);
         self.space.occupancy(page, group, columns)
