@@ -29,7 +29,7 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool) -> Resu
         Inline::Code => tags.push("code"),
         Inline::Mark(name) if name.as_ref() == "sup" => tags.push("sup"),
         Inline::Mark(name) if name.as_ref() == "sub" => tags.push("sub"),
-        Inline::Mark(name) if name.as_ref() == "highlight" => tags.push("mark"),
+        Inline::Mark(name) if name.as_ref() == "mark" => tags.push("mark"),
         Inline::Mark(name) if matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
         _ => (),
     }

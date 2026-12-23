@@ -7,15 +7,30 @@ use crate::{
 };
 use std::num::NonZeroU32;
 
+/// Whether a highlight, an underline or a strike differs. They are painted
+/// over the letters and leave their positions alone.
+pub(super) fn repainted(one: &Span, two: &Span) -> bool {
+    highlighted(one) != highlighted(two)
+        || one.marks.underline != two.marks.underline
+        || one.marks.strike != two.marks.strike
+}
+
+fn highlighted(span: &Span) -> bool {
+    matches!(&span.role, Inline::Mark(name) if &**name == "mark")
+}
+
 /// A change of hyperlink alone must not disable kerning around a word.
-/// Neither does inline code that has no style of its own.
-/// Authored styling and adjacent distinct targets retain their boundaries.
+/// Neither does inline code that has no style of its own, or paint over
+/// the same letters. Other authored styling and adjacent distinct targets
+/// retain their boundaries.
 pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
-    let word = |s: &Span| matches!(s.role, Inline::Text) || plain_code && matches!(s.role, Inline::Code);
+    let word =
+        |s: &Span| matches!(s.role, Inline::Text) || plain_code && matches!(s.role, Inline::Code) || highlighted(s);
     let link = |s: &Span| matches!(s.role, Inline::Link(_));
     let code = matches!(one.role, Inline::Code) || matches!(two.role, Inline::Code);
-    (word(one) && link(two) || link(one) && word(two) || code && word(one) && word(two))
-        && one.marks == two.marks
+    let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps);
+    (word(one) && link(two) || link(one) && word(two) || (code || repainted(one, two)) && word(one) && word(two))
+        && face(one) == face(two)
         && one.range.end == two.range.start
 }
 

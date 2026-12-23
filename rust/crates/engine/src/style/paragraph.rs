@@ -380,7 +380,7 @@ impl Breaks {
 }
 
 impl ParagraphStyle {
-    pub(super) fn local_breaks(&mut self, body: &Value, local: &Value, locale: &str) {
+    pub(crate) fn local_breaks(&mut self, body: &Value, local: &Value, locale: &str) {
         let override_hyp = &local["hyphenation"];
         let enabled = override_hyp
             .as_bool()

@@ -153,6 +153,26 @@ fn carry(ctx: &Context<'_>, tokens: &[Unit], from: usize, end: usize) -> usize {
     }
 }
 
+/// What each unit gains or loses by following the one before it. A word is
+/// divided at its hyphens, dashes and syllables, and the kerning across
+/// those places belongs to it for as long as the line does not end there.
+fn seams(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, tokens: &mut [Unit]) -> Result<Vec<f64>> {
+    let mut seams = vec![0.; tokens.len()];
+    let mut before = tokens.first().map_or(0., |u| u.piece.width);
+    for i in 1..tokens.len() {
+        let (one, two) = (&tokens[i - 1].piece, &tokens[i].piece);
+        let own = two.width;
+        if one.joins(two, ctx.input) && !is_tab(ctx, &tokens[i]) && !is_tab(ctx, &tokens[i - 1]) {
+            let mut pair = one.clone();
+            pair.units.end = two.units.end;
+            seams[i] = ink.measure(worker, ctx, &pair)? - before - own;
+            tokens[i].piece.width += seams[i];
+        }
+        before = own;
+    }
+    Ok(seams)
+}
+
 // A dangling start stop can end a line. Non-start stops can instead
 // carry one preceding word, but never cross an earlier aligned field.
 pub(super) fn set(
@@ -168,6 +188,7 @@ pub(super) fn set(
         return Ok(false);
     }
     let mut tokens = general::units(worker, &mut segmentation, ink, ctx, false)?;
+    let mut seams = seams(worker, ink, ctx, &mut tokens)?;
     let mut pieces = vec![];
     let mut start = 0;
     let mut n = 0;
@@ -177,6 +198,8 @@ pub(super) fn set(
             start += 1;
             continue;
         }
+        // Nothing stands before the first unit of a line.
+        tokens[start].piece.width -= std::mem::take(&mut seams[start]);
         let (width, indent) = widths.at(n);
         let mut stops = None;
         let mut placements = vec![];

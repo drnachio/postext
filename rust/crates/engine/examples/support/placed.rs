@@ -2,13 +2,18 @@
 //! All positions are in the logical 1.x exchange frame and source offsets
 //! refer to UTF-16 code units within the original Markdown chapter.
 use postext_engine::{
-    Rect, Snapshot,
-    vdt::{HeadingContent, LineRole, Role},
+    Fragment, Rect, Snapshot,
+    vdt::{GeneratedKind, HeadingContent, LineRole, Role},
 };
 use serde_json::{Value, json};
 
 fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
+}
+
+fn works(f: &Fragment) -> bool {
+    use GeneratedKind::{BibliographyEntry, BibliographyHeading};
+    f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading))
 }
 
 pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
@@ -33,6 +38,8 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     Role::Paragraph => "paragraph",
                     Role::Heading(_) => "heading",
                     Role::ListItem(_) => "listItem",
+                    // 1.x lists the entries of a bibliography as paragraphs.
+                    _ if works(f) => "paragraph",
                     _ => continue,
                 };
                 if !INCLUDE_CHILDREN && f.parent.is_some() {
@@ -90,7 +97,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                         "owner":band.opener,"advanced":band.advanced,"source":span,"frame":rect(axes.bounds(band.bounds)),"marks":marks}));
                 }
                 let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
-                let rows = lines.iter().filter(|l| l.role == LineRole::Body).map(|l| {
+                let rows = lines.iter().filter(|l| l.role == LineRole::Body || works(f)).map(|l| {
                     let r = l.exchange_bounds(axes);
                     let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
                     json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),

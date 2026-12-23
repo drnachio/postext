@@ -147,6 +147,8 @@ impl Citations {
         }
         p.text.italic = false;
         p.align = Alignment::Left;
+        // Ragged entries divide words only where ragged text may.
+        p.local_breaks(&settings["bodyText"], &serde_json::Value::Null, &styles.locale);
         p.first_indent = 0.;
         p.indent = if self.label_width > 0 {
             dim(&b["labelWidth"], page.dpi, em, (self.label_width as f64 * 0.6 + 0.8) * em)

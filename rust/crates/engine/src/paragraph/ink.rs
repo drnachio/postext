@@ -1,6 +1,7 @@
 mod edges;
 mod marks;
 pub(crate) mod orientation;
+mod painted;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -753,6 +754,14 @@ impl Ink {
                     run.color = style.math.color.unwrap_or(color);
                     run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
+                    if painted::crosses(ctx.text, i, ctx.input.plain(p.units.clone()).end) {
+                        let word = painted::Word { units: p.units.start, unit, part: &part, text: logical_part };
+                        for mut run in word.split(ctx, run, &glyphs) {
+                            run.measure_ink(worker, &glyphs, metrics.units_per_em)?;
+                            runs.push(run);
+                        }
+                        continue;
+                    }
                     run.measure_ink(worker, &glyphs, metrics.units_per_em)?;
                 }
                 marks::append_cell(&mut runs, run, p.cell_tail && j == 0, pen);

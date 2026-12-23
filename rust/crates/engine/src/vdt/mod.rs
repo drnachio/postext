@@ -404,12 +404,35 @@ impl VisualDocument {
             _ => None,
         }
     }
+    /// Where the citation that this line leaves unfinished begins.
+    fn divided_citation(&self, fragment: &Fragment, placed: &PlacedLine) -> Option<usize> {
+        let authored = &self.block(fragment.block)?.text;
+        let cited = |s: &&crate::markup::Span| matches!(s.role, crate::Inline::Citation(_));
+        if placed.line.last || !authored.spans.iter().any(|s| cited(&s)) {
+            return None;
+        }
+        let text = self.line_text(fragment, placed.role)?;
+        let end = placed.line.plain.end;
+        let before = text.original_range(end.checked_sub(1)?..end)?;
+        let after = text.original_range(end..end + 1)?;
+        let found = authored.spans.iter().filter(cited).any(|s| s.replacement.as_ref() == Some(&before));
+        (found && before == after).then_some(before.start)
+    }
+
     /// Source interval paired with [Self::exchange_line_text] in the
     /// 1.x format. A trailing unprinted soft hyphen ends that interval
     /// before the control, even if a closing backtick follows it.
+    /// A citation that continues on the next line belongs to that line.
     /// Use [Self::line_source] for native editing, including the control.
     pub fn exchange_line_source(&self, fragment: &Fragment, placed: &PlacedLine) -> Option<SourceRange> {
         let line = &placed.line;
+        if let Some(end) = self.divided_citation(fragment, placed)
+            && end >= line.source.start
+            && end < line.source.end
+            && let Some(source) = self.inline_source(fragment, placed, line.source.start..end)
+        {
+            return Some(source);
+        }
         if !line.code_boxes().is_empty() && line.text.ends_with('\u{ad}') {
             let removed = line.text.chars().rev().take_while(|&ch| ch == '\u{ad}').count();
             if let Some(at) = line.plain.end.checked_sub(removed)

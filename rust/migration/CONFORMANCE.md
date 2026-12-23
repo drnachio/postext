@@ -16046,26 +16046,31 @@ after. The 63 stories of `--closing --math` are unchanged too.
 `mixed.mjs --projects` composes the 71 ordinary chapters with a
 designed heading from the public books, and each one again after an
 insertion. Build the probe with `--features csl`, since 1.x formats
-the citations. Every field agrees to 1e-6 px in 38 of 142 states,
+the citations. Every field agrees to 1e-6 px in 48 of 142 states,
 up from 8, and 16 of them to the last digit. By field:
 
 | Pages | Columns | Headings | Text lines | Design slots | Warnings |
 | --- | --- | --- | --- | --- | --- |
-| 108 | 60 | 86 | 42 | 118 | 132 |
+| 108 | 60 | 86 | 56 | 118 | 132 |
 
 The other states are open. [The issue](https://github.com/drnachio/postext/issues/2679)
 lists each cause, among them section and chapter styles, exercises,
 side floats and generated lists. Do not read this table as support
 for those features.
 
-[110 reduced chapters](openers/chapter-rules.json) hold the rules
+[112 reduced chapters](openers/chapter-rules.json) hold the rules
 that do agree, set in the two faces of the command-line package.
 `openers/chapter-rules.mjs` writes the reference from 1.x and
 `crates/engine/tests/chapter_rules.rs` composes the same input. At
-4431dd49f 50 of them differ. The comparison leaves out the
+4431dd49f 50 of the first 110 differ. The comparison leaves out the
 `missing-glyphs` notice, which only the native engine reports.
 
 The stored replay sets agree in 7,434 of 7,700 states, as before,
 and none that agreed stopped doing so. Bare WASM returns the same
 result as native Rust for the 71 chapters and for 1,813 reductions,
 opened and edited.
+
+In 1.x the source range of a heading ends one code unit short for
+each run of spaces that its text collapses. The two chapters of the
+APA thesis differ only in this, on four headings. Rust keeps the
+complete range, since an editor needs the last letter.

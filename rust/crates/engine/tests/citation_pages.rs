@@ -199,3 +199,20 @@ fn statement_and_bibliography_have_distinct_generated_ids_and_interchange_positi
     assert!(generated.windows(2).all(|p| p[0].1 < p[1].1));
     assert_eq!(generated.iter().map(|p| p.0).collect::<std::collections::BTreeSet<_>>().len(), 3);
 }
+#[test]
+fn ragged_entries_divide_words_only_with_permission() {
+    let raw = "Read [@a; @b].";
+    for (ragged, expected) in [(false, false), (true, true)] {
+        let config = json!({"citations":{"bibliography":{"fontSize":{"value":14,"unit":"pt"}}},
+            "page":{"sizePreset":"custom","width":{"value":64,"unit":"mm"},"height":{"value":200,"unit":"mm"},
+              "margins":{"left":{"value":8,"unit":"mm"},"right":{"value":8,"unit":"mm"}}},
+            "layout":{"layoutType":"single"},
+            "bodyText":{"hyphenation":{"enabled":true,"ragged":ragged,"zone":{"value":0,"unit":"pt"}}}});
+        let chapters =
+            vec![Chapter::new("source.md", "", raw.to_owned() + &BIB.replace("useful", "comprehensive typographical"))];
+        let v = engine().compose(&Document::book("Book", "en", chapters, config).unwrap()).unwrap();
+        let entries = v.pages().flat_map(|p| p.lines()).filter(|(f, _)| f.generated.is_some());
+        let lines: Vec<_> = entries.map(|(_, l)| l.text()).collect();
+        assert_eq!(lines.iter().any(|t| t.ends_with('-')), expected, "{lines:?}");
+    }
+}

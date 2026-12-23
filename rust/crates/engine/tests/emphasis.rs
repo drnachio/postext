@@ -119,3 +119,25 @@ fn rules_span_intervening_spaces_and_are_included_in_a_cropped_paint() {
     assert_ne!(first.length, updated.length);
     assert_eq!(line.line.overlines().next(), Some(first));
 }
+
+#[test]
+fn paint_over_some_letters_keeps_the_kerning_of_the_word() {
+    let e = engine();
+    let width = |v: &Snapshot| v.page(0).unwrap().lines().next().unwrap().1.line.advance;
+    let plain = width(&e.compose(&book("AVATAR, To.", "italic", false)).unwrap());
+    for (input, expected) in [
+        ("A:underline[VAT]AR, ~~T~~o.", vec![("A", 0), ("VAT", 1), ("AR,", 0), ("T", 2), ("o.", 0)]),
+        ("AV:mark[AT]AR, :mark[To].", vec![("AV", 0), ("AT", 0), ("AR,", 0), ("To", 0), (".", 0)]),
+    ] {
+        let v = e.compose(&book(input, "italic", false)).unwrap();
+        assert!((width(&v) - plain).abs() < 1e-9, "{input}");
+        let (_, l) = v.page(0).unwrap().lines().next().unwrap();
+        let runs: Vec<_> = l.line.runs.iter().filter(|r| !r.space).collect();
+        let found: Vec<_> =
+            runs.iter().map(|r| (&l.text()[r.text.clone()], u8::from(r.underline) + 2 * u8::from(r.strike))).collect();
+        assert_eq!(found, expected);
+        for pair in l.line.runs.windows(2) {
+            assert!((pair[0].start + pair[0].advance - pair[1].start).abs() < 1e-9);
+        }
+    }
+}
