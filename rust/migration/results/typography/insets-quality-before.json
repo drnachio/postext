@@ -1,0 +1,88 @@
+{
+  "reference": "d139984833af1a3ef20a123087ccdeeec2d49d13eb341e790fe4027f07b4ce6b",
+  "findings": "181c357d2943ea3dfb1085228d71e0581f2e490ca02b5503aad7778e70213f82",
+  "structured": "22a9db3b0120d1c804fd429047ce494a64348b5b695b54f9611a5064a3cc4472",
+  "counts": {
+    "gfmConverted": 104,
+    "tables": 104,
+    "tallerFragments": 8,
+    "emptyCaption": 104
+  },
+  "equal": 190,
+  "differences": {
+    "insets/image/current/split/0": {
+      "expected": {
+        "content": [
+          {
+            "kind": "emptyCaption",
+            "resourceId": "lamp",
+            "label": "Figure 1.",
+            "sourceStart": 41,
+            "sourceEnd": 62,
+            "pageIndex": 1
+          }
+        ],
+        "placement": [
+          {
+            "kind": "calloutOverflow",
+            "pageIndex": 1,
+            "columnIndex": 0,
+            "sourceStart": 8,
+            "sourceEnd": 75,
+            "overflowPx": 7.5
+          }
+        ]
+      },
+      "observed": {
+        "content": [
+          {
+            "resourceId": "lamp",
+            "sourceStart": 41,
+            "sourceEnd": 62,
+            "pageIndex": 1,
+            "kind": "emptyCaption",
+            "label": "Figure 1."
+          }
+        ],
+        "placement": []
+      }
+    },
+    "insets/image/around/split/0": {
+      "expected": {
+        "content": [
+          {
+            "kind": "emptyCaption",
+            "resourceId": "lamp",
+            "label": "Figure 1.",
+            "sourceStart": 41,
+            "sourceEnd": 62,
+            "pageIndex": 1
+          }
+        ],
+        "placement": [
+          {
+            "kind": "calloutOverflow",
+            "pageIndex": 1,
+            "columnIndex": 0,
+            "sourceStart": 8,
+            "sourceEnd": 75,
+            "overflowPx": 7.5
+          }
+        ]
+      },
+      "observed": {
+        "content": [
+          {
+            "resourceId": "lamp",
+            "sourceStart": 41,
+            "sourceEnd": 62,
+            "pageIndex": 1,
+            "kind": "emptyCaption",
+            "label": "Figure 1."
+          }
+        ],
+        "placement": []
+      }
+    }
+  }
+}

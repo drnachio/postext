@@ -20335,3 +20335,49 @@ Native allocation counts and volumes stayed at the earlier
 medians for both operations. Bare WASM p95 rose by about 1.9%
 and 1.2% respectively. The smaller native p95 in this paired
 run does not imply a general speedup.
+
+### Minimum callout cuts before #2660
+
+On the M4 with 32 GiB use [the inline object procedure](#inline-object-gaps-before-2659)
+with the probe from `28d0912c0`. Replace `--insets` with
+`--box-cuts` for the new inputs. Keep each variant's original
+`mixed-inputs.jsonl`. Compare both optimized timed binaries
+and separate smoke runs with the following from `rust`.
+
+```sh
+p=migration/results/typography
+python3 -B migration/openers/box_cuts.py "$d" "$d/rust.jsonl" "$d/bare.jsonl" \
+  --check "$p/cuts-before.json"
+```
+
+For the additional [insets](results/typography/insets-quality-before.json)
+and [closing](results/typography/closing-quality.json) checks,
+`d` points to the original `--insets` and `--closing --math`
+directories respectively. Generate the same source, config and
+edits with the content query enabled. Pass the resulting `input`
+to the existing native executable and WASM driver to produce
+`quality.jsonl` and `quality-bare.jsonl`.
+
+```sh
+python3 -B migration/openers/proof_quality.py "$d" > "$d/input"
+python3 -B migration/openers/proof_quality.py "$d" "$d/quality.jsonl" \
+  "$d/quality-bare.jsonl" --check "$p/insets-quality-before.json"
+# For closing use --group closing --require --check "$p/closing-quality.json"
+```
+
+[Cut timing](results/typography/cuts-before.json) is the median
+of per-case p50 / p95 / p99 in µs. Five warm-ups followed by 101
+samples. 1.x recomposes the edited input. Both direct variants
+check retained composition against fresh, including the content
+and geometry queries outside timed regions. Compilation and
+publication checks ran concurrently.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Compose | 154.334 / 605.542 / 1072.000 | 153.521 / 552.958 / 871.938 | 70.334 / 178.042 / 228.896 | 89.605 / 312.896 / 406.459 |
+| Changed | 159.792 / 542.687 / 962.125 | 162.146 / 649.854 / 890.896 | 35.292 / 76.479 / 94.292 | 46.542 / 124.334 / 160.896 |
+
+Peak RSS in bytes was 727,269,376 / 721,813,504 / 185,270,272 /
+465,289,216. The Rust probes occupied 10,897,856 / 11,735,083
+bytes. Native compose requested 1,184 allocations and 166,793.5
+bytes at the median. An edit requested 837.5 and 86,884.

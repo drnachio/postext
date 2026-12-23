@@ -14429,3 +14429,30 @@ sub-pixel pen differences and the single-channel warning projection
 remain visible. The 80 field states, 62 standalone states, 132
 emphasis states and 32 caret controls reproduce their earlier
 results. The paired compiled variants agree throughout.
+
+### Structured content and minimum callout cuts before #2660
+
+The first page probe missed the Rust content channel. The
+[additional probe](openers/proof_quality.py) verifies both
+`content_notices()` and `diagnostics()` and counts every
+indexed diagnostic against the bulk view. It checks Unicode
+offsets and page indices, the generated resource id and kind,
+labels and the required space ratio. All 104 conversions and
+104 empty captions match, including order. The 104 physical
+table boxes match, including the eight rows where the outer
+fragment reserves grid space. In the proof samples both GFM
+conversions and the loose line match. Two image cases still
+lack `calloutOverflow`.
+
+[64 additional inputs](openers/box-cuts.mjs) test the cut with
+both keep policies, text and atomic children, captions, empty
+columns, continuations, title strips, a nested box, two columns
+and a 0.01 px tolerance boundary. Only [58/128 complete states](results/typography/cuts-before.json)
+match. The reference reports 70 callout overflows. Rust reports
+42 generic frame overflows. 56 states differ in frame geometry
+and 30 in page count. In an empty column the old emergency cut
+can leave a one-line continuation even when the minimum is two.
+An oversized first image followed by 17 repeated sentences can
+also move text to later sheets while 1.x keeps the entire
+remainder in the overflow area. Preserve the warning, its
+location and the number of excess pixels in both cases.

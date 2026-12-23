@@ -1,0 +1,692 @@
+{
+  "inputs": "04c1e6c7c5c9739564810149acad282a94d04d0df350d7df851089c02c0343af",
+  "reference": "04b38747e54cd5a52e8fc5fd0e6cca79debc8083b4a2dc4aa9111ed6fb89f9f5",
+  "direct": "8d578b477dc0ecc0701e47f67ced7deb162a8f22b6f5249c0853d5f0eae9470a",
+  "totals": {
+    "states": 128,
+    "pages": 402,
+    "boxes": 250,
+    "blocks": 960,
+    "lines": 1168,
+    "markers": 0
+  },
+  "equal": {
+    "all": 58,
+    "pages": 98,
+    "frames": 72,
+    "headings": 72,
+    "order": 72,
+    "generated": 128,
+    "markers": 128,
+    "text": 128,
+    "sources": 128,
+    "positions": 78,
+    "warnings": 58,
+    "objects": 108,
+    "content": 110,
+    "placement": 58
+  },
+  "different": {
+    "cuts/flow/alone/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/alone/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/alone/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/alone/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/first/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/first/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/first/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/last/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/last/edit": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/last/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/last/edit": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/middle/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/middle/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/caption/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/caption/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/title/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/empty/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/giant/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/giant/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/giant/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/giant/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/emptyGiant/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/emptyGiant/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/emptyGiant/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/emptyGiant/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/nested/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/nested/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "placement"
+    ],
+    "cuts/kept/nested/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/nested/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "placement"
+    ],
+    "cuts/flow/twoLines/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/twoLines/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/twoLines/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/twoLines/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/threeLines/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/threeLines/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/oneLine/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/oneLine/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/oneLine/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/oneLine/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/emptyText/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/emptyText/edit": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/emptyText/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/emptyText/edit": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/before/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/minThree/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/minThree/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/minFive/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/minFive/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/minFive/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/minFive/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/below/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/below/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/double/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/double/open": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/continued/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/continued/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/continued/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/continued/edit": [
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/longAfter/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/longAfter/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/longAfter/open": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/longAfter/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "positions",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/flow/longBefore/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/flow/longBefore/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ],
+    "cuts/kept/longBefore/open": [
+      "warnings",
+      "placement"
+    ],
+    "cuts/kept/longBefore/edit": [
+      "pages",
+      "frames",
+      "headings",
+      "order",
+      "warnings",
+      "objects",
+      "content",
+      "placement"
+    ]
+  },
+  "coverage": {
+    "referenceBoxes": 250,
+    "referencePages": 402,
+    "referenceObjects": 100,
+    "reference/emptyCaption": 92,
+    "reference/calloutOverflow": 70,
+    "directBoxes": 316,
+    "directPages": 440,
+    "directObjects": 100,
+    "direct/emptyCaption": 92,
+    "direct/frame-overflow": 42,
+    "samePayloads": 58
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.1543335,
+          0.605542,
+          1.0719995
+        ],
+        "changed": [
+          0.15979149999999998,
+          0.542687,
+          0.9621249999999999
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.15352100000000002,
+          0.5529580000000001,
+          0.8719375
+        ],
+        "changed": [
+          0.1621455,
+          0.6498535,
+          0.8908959999999999
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.0703335,
+          0.1780415,
+          0.228896
+        ],
+        "edit": [
+          0.035292,
+          0.07647899999999999,
+          0.0942915
+        ]
+      },
+      "requests": {
+        "compose": [
+          1184.0,
+          1184.0,
+          1184.0
+        ],
+        "edit": [
+          837.5,
+          837.5,
+          837.5
+        ]
+      },
+      "bytes": {
+        "compose": [
+          166793.5,
+          166793.5,
+          166793.5
+        ],
+        "edit": [
+          86884.0,
+          86884.0,
+          86884.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.0896045,
+          0.312896,
+          0.4064585
+        ],
+        "edit": [
+          0.046542,
+          0.12433349999999999,
+          0.16089599999999998
+        ]
+      }
+    }
+  }
+}

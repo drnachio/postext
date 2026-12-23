@@ -8013,3 +8013,31 @@ manual and generated children on open and after editing.
 Keep the placement and content warning streams separate in the
 evidence. The combined code comparison in #2660 must verify both
 and retain the original locations and payloads.
+
+## 292 — Report the last indivisible callout fragment once (#2660)
+
+A line cut has to satisfy the child and frame minima on both
+sides. On an occupied column a box with no cut moves on. The
+same applies to the bounded retries of a short column. When an
+empty column still offers no legal cut, keep the remaining frame
+intact, record its excess over the available room and resume
+with the next block. This matches the placement rule of
+`pipeline/build/pass/callouts/calloutInline.ts`. An oversized
+first child can therefore keep later text in the overflow area.
+Retain all rows and warn explicitly, even in this case.
+
+Use the same 0.01 px fit tolerance as `Frame::cut`. Measure the
+excess at placement, before the baseline grid rounds the cursor,
+and retain it only for the chosen pass. Map the source to the
+entire callout, including its closing fence. Keep the extra
+column and distance data in a sparse index alongside the current
+findings. The existing diagnostic API and its inexpensive count
+stay available. An indexed query exposes the typed geometry.
+One excess gets one code, `calloutOverflow`. Preserve the existing
+`frame-overflow` code for unrelated objects and composed frames.
+
+Keep the separately requested content inventory. It includes
+GFM conversions and empty captions, and the media inventory
+already includes the latter. Never add duplicate messages to
+the composition diagnostic index. Expose both channels to
+session clients with capability discovery and revision checks.

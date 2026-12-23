@@ -1,0 +1,11 @@
+{
+  "reference": "e4fc2ad6847ba671dd16d28e3efc47c8b97cb08a86648308bbb8f1408ae54815",
+  "findings": "575a5e0706a7c2d94f5243604a2e9685a1f99b4d36b091d9f704424cf2960a31",
+  "structured": "24cfdaab7e3be3a33f3951a6b5340742d3ad3eaae4a7efb7224a50d80a84c351",
+  "counts": {
+    "raggedLine": 1,
+    "gfmConverted": 2
+  },
+  "equal": 126,
+  "differences": {}
+}

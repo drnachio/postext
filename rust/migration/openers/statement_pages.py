@@ -58,7 +58,8 @@ def main(group='statements', expected=31, fields_of=channels, coverage=None, des
     counts, matched, changes = Counter(), Counter(), {}
     actual = Counter()
     for key, row in cases.items():
-        check(key.startswith(group + '/') and row['inspect' + group.title()], key)
+        selected = row['inspectMixed']['inspectContent'] if group == 'cuts' else row['inspect' + group.title()]
+        check(key.startswith(group + '/') and selected, key)
         left = row['markdown'].encode('utf-16-le')[:2 * row['at']].decode('utf-16-le')
         check(len(left.encode()) == row['inspectMixed']['start'], (key, 'edit offset'))
         for h in ('wasm', 'native'):
