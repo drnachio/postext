@@ -14502,3 +14502,35 @@ child that permits a split should have heights 81 and 45 px
 inside 102 and 66 px frames. Keeping it together should move
 the whole 105 px child to the second sheet. A much longer
 kept child may split until the remainder fits a full column.
+
+### Nested callout continuations with local geometry (#2662, #2660)
+
+At `e6124dd1b` both Rust targets match the two 1.x hosts in
+[256/256 states](results/typography/nested-cuts-nested.json),
+up from 52. This covers 840 physical pages, 1,470 frames, 40
+objects and 4,304 lines, including origins and source ranges.
+The 78 overflows and 32 empty captions match exactly. The
+older [128 limit states](results/typography/cuts-nested.json)
+now match too. In the two edited nested limits, overflow drops
+from 37.65789473684211 to 1.6578947368421098 px with the same
+source and the missing pieces restored. The preceding baseline
+text originally transposed the counts of excess notices. The
+[preserved receipt](results/typography/nested-cuts-before.json)
+has 220 in the earlier Rust build and 78 in 1.x.
+
+After an earlier run of 21 verses, subtracting two cumulative
+heights lost 2.84e−14 px of a scaled picture. A continuation
+starting with an object now takes its measured height, then
+uses the prefix for the remaining siblings. All eight states
+match without rounding the output. [Native tests](../crates/engine/tests/callouts/nested.rs)
+check the parent chain, ranges, continuation flags, minima,
+undo, retained snapshots and a footnote in the last piece
+through three levels. See [SDK traversal](../crates/engine/README.md#follow-the-contents-of-a-split-box).
+
+The two Rust targets reproduce the previous controls for 192
+inset, 126 proof, 80 title and tab, 62 standalone statement,
+132 emphasis and 234 isolated chapter states. The typed
+inventories for insets and proof signs also pass. Earlier open
+differences in those controls stay visible. This comparison
+covers running boxes. It does not establish parity for the
+separate threading rules of composed frames.

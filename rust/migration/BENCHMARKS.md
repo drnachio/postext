@@ -20434,3 +20434,39 @@ Peak RSS was 761,479,168 / 751,583,232 / 183,992,320 /
 edit used 1,698.5 and 210,492 bytes. Compare the output
 work as well as time. Rust only builds 544 of the 1,470
 reference frames at this point.
+
+### Nested callout continuations with local geometry (#2662)
+
+Repeat [the original measurement](#nested-callout-continuations-before-2662)
+with `e6124dd1b`. Use `--before "$p/nested-cuts-before.json"
+--require --check "$p/nested-cuts-nested.json"` and repeat
+without `--nested` on the `--box-cuts` corpus with
+`--before "$p/cuts-overflow.json" --require --check
+"$p/cuts-nested.json"`. Run [the twelve-pass comparison](#inline-object-gaps-in-the-enclosing-style-2659)
+on each pair. The [nested](results/typography/nested-cuts-nested-pairs.json)
+and [limit](results/typography/cuts-nested-pairs.json)
+medians in µs use p50 / p95 / p99. The workspace tests ran
+concurrently and Word checks overlapped some runs.
+
+| Corpus and host | Operation | Previous | With child cuts |
+| --- | --- | --- | --- |
+| Nested native | Compose | 153.229 / 170.563 / 192.646 | 151.698 / 157.261 / 168.750 |
+| Nested native | Edit | 74.782 / 85.448 / 93.979 | 75.396 / 77.907 / 81.614 |
+| Nested bare | Compose | 186.469 / 202.282 / 222.771 | 187.167 / 224.167 / 247.823 |
+| Nested bare | Edit | 94.459 / 105.948 / 114.781 | 97.687 / 115.198 / 130.719 |
+| Limit native | Compose | 66.771 / 70.406 / 80.761 | 65.709 / 69.646 / 74.625 |
+| Limit native | Edit | 34.385 / 35.500 / 36.646 | 34.094 / 35.532 / 37.594 |
+| Limit bare | Compose | 86.771 / 106.042 / 132.583 | 86.990 / 99.375 / 119.896 |
+| Limit bare | Edit | 45.375 / 50.854 / 61.584 | 45.521 / 49.636 / 59.458 |
+
+The nested runs now construct 1,470 frames against the previous
+544. Bare WASM p95 rose 10.8% on compose and 8.7% on edit.
+Native edit p50 rose 0.8%. Nested native medians moved from
+2,222.5 to 2,231.5 requests and 340,029 to 339,508 bytes for
+composition and 1,698.5 to 1,730 requests and 210,492 to
+214,689 bytes for edits. The limit medians kept the same counts
+and added 48 bytes per operation. Two of those states now have
+different geometry. Native / bare peak RSS in bytes was
+184,172,544 / 463,339,520 for nested and 183,681,024 /
+460,865,536 for limits. The binaries measured 10,898,528 /
+11,745,312 bytes.
