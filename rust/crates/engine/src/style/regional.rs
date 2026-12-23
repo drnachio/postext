@@ -43,6 +43,23 @@ fn cjk_defaults(tag: &Parts<'_>, authored: &Value, full: &mut Value) -> &'static
     if named.is_none() && matches!(area, "mainland" | "korea") && !authored["region"].is_null() {
         full["region"] = "mainland".into();
     }
+    // The configuration accepts 0 (off) or a two-, three- or
+    // four-digit limit. In particular 1 falls back to 2, just as
+    // in the original resolver, for both body text and notes.
+    if !authored["uprightDigits"].is_null() {
+        let v = &authored["uprightDigits"];
+        let requested = v.as_f64().or_else(|| {
+            let raw = v.as_str()?.trim();
+            if raw.is_empty() { Some(0.) } else { raw.parse().ok() }
+        });
+        let digits = match requested {
+            Some(0.) => 0,
+            Some(3.) => 3,
+            Some(4.) => 4,
+            _ => 2,
+        };
+        full["uprightDigits"] = digits.into();
+    }
     // Language sets the emphasis and word break policy independently
     // of a named punctuation region.
     if !matches!(authored["emphasis"].as_str(), Some("italic" | "dots")) {

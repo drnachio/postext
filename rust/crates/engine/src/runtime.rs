@@ -242,6 +242,12 @@ impl Engine {
                 .iter()
                 .map(|issue| Diagnostic::warning("unknownConfigKey", issue.to_string())),
         );
+        if let Some(issue) = styles.footnote_placement_issue() {
+            diagnostics.push(Diagnostic::warning(
+                issue.kind,
+                format!("{} cannot use '{}' in horizontal writing. Using '{}'.", issue.path, issue.value, issue.used),
+            ));
+        }
         for issue in styles.callout_issues() {
             let path = &issue.path;
             let name = &issue.value;

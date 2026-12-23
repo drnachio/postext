@@ -34,3 +34,23 @@ fn the_resolved_note_marker_is_printed_once_even_when_the_first_digit_matches() 
         graph(&archive(&v, Format::EpubFixed), v.page_count());
     }
 }
+
+#[test]
+fn horizontal_spread_notes_export_the_same_reading_graph_as_explicit_column_notes() {
+    let source = "One[^a].\n\n:::pagebreak\n\nShore[^b].\n\n:::pagebreak\n\nAfter.\n\n[^a]: First.\n\n[^b]: Second.";
+    let build = |settings| compose(&[source], json!({"footnotes":settings,"layout":{"layoutType":"single"}}));
+    let fallback = build(json!({"placement":"spread"}));
+    let columns = build(json!({"placement":"column","numbering":"page"}));
+    for fmt in [Format::Html, Format::HtmlReflowable, Format::Epub, Format::EpubFixed] {
+        let a = fallback.export(fmt).unwrap();
+        let b = columns.export(fmt).unwrap();
+        assert!(a.bytes == b.bytes, "{fmt:?}");
+    }
+    for fmt in [Format::Epub, Format::EpubFixed] {
+        graph(&archive(&fallback, fmt), 3);
+    }
+    let html = String::from_utf8(fallback.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    for role in ["doc-noteref", "doc-footnote", "doc-backlink"] {
+        assert_eq!(html.matches(&format!("role=\"{role}\"")).count(), 2);
+    }
+}

@@ -267,7 +267,7 @@ impl Tags {
                 write!(t.nodes[node].attrs, " /ID {}", string(&id))?;
                 t.ids.insert(id, node);
                 if kind == "FENote" {
-                    let placement = &book.view.document().config()["footnotes"]["placement"];
+                    let placement = &book.view.styles().settings["footnotes"]["placement"];
                     let ty = if placement == "chapterEnd" || placement == "bookEnd" { "Endnote" } else { "Footnote" };
                     write!(t.nodes[node].attrs, " /A << /O /FENote /NoteType /{ty} >>")?;
                 }

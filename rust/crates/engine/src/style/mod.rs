@@ -194,6 +194,7 @@ pub struct Styles {
     heading_grid: [HeadingGrid; 6],
     part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
+    footnote_fallback: Option<Box<crate::composed::Issue>>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
@@ -235,6 +236,13 @@ impl Styles {
     /// The effective styles are in `settings["calloutStyles"]`.
     pub fn callout_issues(&self) -> &[crate::composed::Issue] {
         &self.callout_issues
+    }
+
+    /// A spread requested on a horizontal page resolves to column notes.
+    /// The issue retains the written value and its dotted configuration path.
+    /// The effective placement and numbering are in `settings["footnotes"]`.
+    pub fn footnote_placement_issue(&self) -> Option<&crate::composed::Issue> {
+        self.footnote_fallback.as_deref()
     }
 
     /// The page designs of this edition. Both the index and individual variants are lazy.
@@ -361,8 +369,20 @@ impl Styles {
         {
             settings.insert("format".into(), page.numbering.as_str().into());
         }
-        if config["footnotes"]["numbering"].is_null() {
-            if full["footnotes"]["placement"] == "spread" {
+        // A spread belongs to a vertical book. Resolve the fallback
+        // before any pass reserves space or renumbers a call (#2672).
+        let horizontal_spread = full["footnotes"]["placement"] == "spread" && !page.writing.vertical();
+        let footnote_fallback = horizontal_spread.then(|| {
+            full["footnotes"]["placement"] = "column".into();
+            Box::new(crate::composed::Issue::new("unknownConfigValue", "footnotes.placement", "spread", "column"))
+        });
+        if !matches!(
+            config["footnotes"]["numbering"].as_str(),
+            Some("chapter" | "document" | "book" | "column" | "page" | "spread")
+        ) {
+            if horizontal_spread {
+                full["footnotes"]["numbering"] = "page".into();
+            } else if full["footnotes"]["placement"] == "spread" {
                 full["footnotes"]["numbering"] = "spread".into();
             } else if full["footnotes"]["numberFormat"] == "symbols" && full["footnotes"]["placement"] == "column" {
                 full["footnotes"]["numbering"] = "page".into();
@@ -480,6 +500,7 @@ impl Styles {
             settings: Arc::new(full),
             part_lists: None,
             callout_issues,
+            footnote_fallback,
             print: OnceLock::new(),
             templates: OnceLock::new(),
         })

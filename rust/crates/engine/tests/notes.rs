@@ -154,3 +154,85 @@ fn definitions_follow_their_first_exchange_call_and_keep_their_source() {
     let order = view.reading_order().map(|r| (r.id.index, view.interchange_index(r.first))).collect::<Vec<_>>();
     assert_eq!(order, [(0, 0), (1, 1), (2, 1), (3, 2)]);
 }
+
+#[test]
+fn mode_spread_is_vertical_and_horizontal_fallback_keeps_explicit_numbering() {
+    let source = "One[^a].\n\n:::pagebreak\n\nShore[^b].\n\n:::pagebreak\n\nAfter.\n\n[^a]: First.\n\n[^b]: Second.";
+    for (axis, placement, default, destination) in [
+        ("horizontal-tb", "column", "page", 1),
+        ("vertical-rl", "spread", "spread", 2),
+        ("vertical-lr", "spread", "spread", 2),
+    ] {
+        for requested in [None, Some("chapter"), Some("spread")] {
+            let mut cfg =
+                json!({"footnotes":{"placement":"spread"},"layout":{"layoutType":"single","writingMode":axis}});
+            if let Some(value) = requested {
+                cfg["footnotes"]["numbering"] = value.into();
+            }
+            let doc = book(source, cfg);
+            let view = engine().compose(&doc).unwrap();
+            let settings = &view.styles().settings["footnotes"];
+            assert_eq!(settings["placement"], placement, "{axis}");
+            assert_eq!(settings["numbering"], requested.unwrap_or(default));
+            assert_eq!(view.document().config()["footnotes"]["placement"], "spread");
+            let issues = view.diagnostics().iter().filter(|d| d.code == "unknownConfigValue").collect::<Vec<_>>();
+            assert_eq!(issues.len(), usize::from(placement == "column"));
+            assert_eq!(view.styles().footnote_placement_issue().is_some(), !issues.is_empty());
+            if let Some(issue) = issues.first() {
+                assert!(issue.message.contains("footnotes.placement"));
+                assert!(issue.page.is_none() && issue.source.is_none());
+            }
+            assert!(view.statistics().converged);
+            assert_eq!(view.page_count(), 3);
+            let n = if requested == Some("chapter") { 2 } else { 1 };
+            assert_eq!(view.page(1).unwrap().fragments[0].lines[0].text(), format!("Shore{n}."));
+            let second = view.page(destination).unwrap().notes().next().unwrap();
+            assert_eq!(second.lines[0].text(), format!("{n}\u{2002}Second."));
+            assert_eq!(&source[view.line_source(second, &second.lines[0]).unwrap().bytes()], "Second.");
+        }
+    }
+}
+
+#[test]
+fn mode_vertical_digit_limit_applies_to_the_call_independently_of_the_citing_word() {
+    for inline in [false, true] {
+        let position = if inline { "inline" } else { "superscript" };
+        for limit in 0..=2 {
+            let cfg = json!({"cjk":{"uprightDigits":limit},"footnotes":{"markerPosition":position},
+                "layout":{"layoutType":"single","writingMode":"vertical-rl"}});
+            for base in ["Shore", "Shore7"] {
+                let source = format!("{base}[^a].\n\n[^a]: First.");
+                let view = engine().compose(&book(&source, cfg.clone())).unwrap();
+                let line = &view.page(0).unwrap().fragments[0].lines[0].line;
+                assert_eq!(line.text.as_ref(), format!("{base}1."));
+                let combined = line.runs.iter().filter(|r| r.combined).collect::<Vec<_>>();
+                assert_eq!(combined.len(), usize::from(limit > 0), "{base} {limit} {position}");
+                if let Some(run) = combined.first() {
+                    assert_eq!(&line.text[run.text.clone()], "1");
+                    assert_eq!(run.script_size, !inline);
+                    near(run.size, view.styles().body.text.size * if inline { 1. } else { 0.583 });
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn mode_upright_digit_limits_are_shared_by_text_and_notes() {
+    for (input, expected) in [
+        (json!(0), 0),
+        (json!("0"), 0),
+        (json!(1), 2),
+        (json!(2), 2),
+        (json!("3"), 3),
+        (json!(4.0), 4),
+        (json!(5), 2),
+        (json!("unknown"), 2),
+    ] {
+        let cfg = json!({"cjk":{"uprightDigits":input},"layout":{"writingMode":"vertical-rl"}});
+        let styles = postext_engine::Styles::resolve(&cfg, "en").unwrap();
+        assert_eq!(styles.settings["cjk"]["uprightDigits"], expected);
+        assert_eq!(styles.body.cjk["uprightDigits"], expected);
+        assert_eq!(styles.note.cjk["uprightDigits"], expected);
+    }
+}

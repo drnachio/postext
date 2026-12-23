@@ -435,6 +435,15 @@ pub(super) fn quality(snapshot: &Snapshot) -> Value {
 pub(super) fn note_positions(snapshot: &Snapshot) -> Value {
     use postext_engine::Inline;
     let mut result = quality(snapshot);
+    // 1.x exposes configuration warnings separately from layout
+    // findings. Check the code here and the typed payload in note_modes.
+    if let Some(issue) = snapshot.styles().footnote_placement_issue() {
+        let codes = result["warnings"].as_array_mut().unwrap();
+        assert_eq!(codes.iter().filter(|c| *c == issue.kind).count(), 1);
+        codes.retain(|c| c != issue.kind);
+        let placement = result["placement"].as_array_mut().unwrap();
+        placement.retain(|v| v["kind"] != issue.kind || !v["pageIndex"].is_null());
+    }
     let mut projected = std::mem::take(result["rows"].as_array_mut().unwrap()).into_iter();
     let mut body = Vec::new();
     let mut notes = Vec::new();
@@ -494,8 +503,13 @@ pub(super) fn note_modes(snapshot: &Snapshot) -> Value {
     let mut result = note_positions(snapshot);
     let notes = &snapshot.styles().settings["footnotes"];
     result["resolved"] = json!([notes["placement"], notes["numbering"]]);
-    // No structured note settings diagnostics in this initial engine.
-    assert!(snapshot.diagnostics().iter().all(|d| d.code != "unknownConfigValue"));
-    result["configWarnings"] = json!([]);
+    result["configWarnings"] = Value::Array(
+        snapshot
+            .styles()
+            .footnote_placement_issue()
+            .into_iter()
+            .map(|x| json!({"kind":x.kind,"path":x.path,"value":x.value,"used":x.used}))
+            .collect(),
+    );
     result
 }

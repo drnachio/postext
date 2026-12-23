@@ -662,3 +662,32 @@ fn swatches_own_a_figure_and_outer_links_own_the_box_without_claiming_inner_text
         assert!(!pdf.contains("/URI (javascript:") && !pdf.contains("/URI (https://example.net/widget)"));
     }
 }
+
+#[test]
+#[cfg(feature = "pdf")]
+fn spread_notes_keep_footnote_semantics_in_both_pdf_generations() {
+    let source = "One[^a].\n\n:::pagebreak\n\nShore[^b].\n\n:::pagebreak\n\nAfter.\n\n[^a]: First.\n\n[^b]: Second.";
+    for mode in ["horizontal-tb", "vertical-rl"] {
+        for (profile, modern) in [(json!(["pdfa-2u", "pdfua-1"]), false), (json!(["pdfa-4", "pdfua-2"]), true)] {
+            let build = |settings| {
+                view(
+                    source,
+                    json!({"footnotes":settings,
+                "layout":{"layoutType":"single","writingMode":mode},"pdfGeneration":{"conformance":profile}}),
+                )
+            };
+            let v = build(json!({"placement":"spread"}));
+            let bytes = v.export(Format::Pdf).unwrap().bytes;
+            let pdf = inspect(&bytes);
+            assert_eq!(pdf.matches("/Type /Page ").count(), 3);
+            let name = if modern { "/S /FENote " } else { "/S /Note " };
+            assert_eq!(pdf.matches(name).count(), 2);
+            assert_eq!(pdf.matches("/NoteType /Footnote").count(), if modern { 2 } else { 0 });
+            assert!(!pdf.contains("/NoteType /Endnote"));
+            if mode == "horizontal-tb" {
+                let explicit = build(json!({"placement":"column","numbering":"page"}));
+                assert!(bytes == explicit.export(Format::Pdf).unwrap().bytes);
+            }
+        }
+    }
+}

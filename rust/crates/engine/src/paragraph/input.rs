@@ -275,14 +275,25 @@ impl Input {
                     linked = link;
                 }
                 previous_span = Some(span);
-                if style.writing.vertical()
-                    && let Inline::Mark(name) = &span.role
-                {
+                if style.writing.vertical() {
                     use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT};
-                    let orient = match &**name {
-                        "tcy" => Some(ORIENT_TCY),
-                        "upright" => Some(ORIENT_UPRIGHT),
-                        "sideways" => Some(ORIENT_SIDEWAYS),
+                    let orient = match &span.role {
+                        Inline::Mark(name) => match &**name {
+                            "tcy" => Some(ORIENT_TCY),
+                            "upright" => Some(ORIENT_UPRIGHT),
+                            "sideways" => Some(ORIENT_SIDEWAYS),
+                            _ => None,
+                        },
+                        // The formatted call is a distinct number even
+                        // beside a sideways word ending in a digit.
+                        Inline::Footnote(_) => {
+                            let units = &self.units[start..end];
+                            let limit = super::cjk::upright_digits(style);
+                            postext_measure::cjk::classes::upright_digit_candidates(units, limit)
+                                .next()
+                                .filter(|&(at, len)| at == 0 && usize::from(len) == units.len())
+                                .map(|_| ORIENT_TCY)
+                        }
                         _ => None,
                     };
                     if let Some(value) = orient {
