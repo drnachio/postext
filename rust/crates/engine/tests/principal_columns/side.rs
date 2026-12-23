@@ -237,3 +237,29 @@ fn a_split_list_tail_leaves_its_margin_out_of_the_occupied_depth() {
         }
     }
 }
+
+#[test]
+fn only_paragraphs_and_selected_lists_avoid_a_short_last_line() {
+    let body = "The last light shone across the bay. ".repeat(26);
+    let body = body.trim_end();
+    let e = engine();
+    let tight = |source: &str, lists: bool, width: f64| {
+        let mut cfg = config("text", "right", json!(33));
+        cfg["layout"] = json!({"layoutType": "single"});
+        cfg["page"]["width"]["value"] = json!(width);
+        cfg["page"]["height"]["value"] = json!(900);
+        cfg["bodyText"]["avoidRuntsInLists"] = json!(lists);
+        let v = e.compose(&doc(source, cfg)).unwrap();
+        v.page(0).unwrap().fragments[0].lines.iter().map(|l| l.text().to_string()).collect::<Vec<_>>()
+    };
+    let (mut paragraphs, mut lists) = (0, 0);
+    for width in (200..420).step_by(3) {
+        let width = f64::from(width);
+        let quote = tight(&format!("> {body}"), true, width);
+        assert_eq!(quote, tight(&format!("> {body}"), false, width));
+        paragraphs += usize::from(quote != tight(body, true, width));
+        let item = format!("- {body}");
+        lists += usize::from(tight(&item, true, width) != tight(&item, false, width));
+    }
+    assert!(paragraphs > 0 && lists > 0, "{paragraphs} {lists}");
+}

@@ -577,6 +577,16 @@ impl Styles {
         if let Some(dir) = &b.direction {
             Arc::make_mut(&mut result).rtl = dir.as_ref() == "rtl"
         }
+        // A short final line is a fault of a paragraph. In a list it
+        // depends on the setting and a quotation is left alone.
+        let keeps_runt = match b.kind {
+            BlockKind::Quote => true,
+            BlockKind::ListItem(..) => self.settings["bodyText"]["avoidRuntsInLists"] == false,
+            _ => false,
+        };
+        if keeps_runt && result.runt.0 != 0. {
+            Arc::make_mut(&mut result).runt.0 = 0.;
+        }
         if b.continues || b.verse || matches!(b.kind, BlockKind::ListItem(..)) {
             let p = Arc::make_mut(&mut result);
             p.first_indent = 0.0;
