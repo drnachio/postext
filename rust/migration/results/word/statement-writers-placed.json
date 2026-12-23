@@ -1,0 +1,144 @@
+{
+  "inputs": "d37915cad35a1d91408c530189c44043d7c6baca72bbb64e33b9ba2a344155a8",
+  "wasm": {
+    "files": "ea05c25ce08323fbc79f392fd0d1c7b9e3338369e0ab361040e2bae7b2406c5a",
+    "logical": "d8097f128be31530fe49ab4cb5a77eb0eb9b4bf8abee2c3c445434b48a3d3aa5",
+    "statements": "b6f135b2aa590547baa874da3512a3f2e19522a4ef7f042faf72108901f23f11",
+    "callouts": "de16aa99891386c151f05c30f1d601d9cabce033ebf1ea8ef4886645fe4d8f07",
+    "visible": "3ceacb8b9c7251f5d51b9e64a1f425390e8c9316bff2602fb78bad9c5e6011a7",
+    "fields": 17,
+    "repeated": {}
+  },
+  "direct": {
+    "files": "e6e3d705ac9a160cb7e5c9fe1b3bd28173679fc0e8769161dcafdb77e1c55d60",
+    "logical": "d8097f128be31530fe49ab4cb5a77eb0eb9b4bf8abee2c3c445434b48a3d3aa5",
+    "statements": "202d8a95c58853437a4d59cb9180dc970e6c70da9851136e57bb7c2ba99a578a",
+    "callouts": "de16aa99891386c151f05c30f1d601d9cabce033ebf1ea8ef4886645fe4d8f07",
+    "visible": "a1f77a338f958d62f232aa567b98ac3183a0c993e135378cfc68f4941d0ae199",
+    "fields": 17,
+    "repeated": {}
+  },
+  "comparison": {
+    "matches": {
+      "book.docx": 35,
+      "manuscript.docx": 35,
+      "facsimile.docx": 28
+    },
+    "different": {
+      "words": 1,
+      "stories": 7
+    },
+    "files": {
+      "runList/facsimile.docx": [
+        "words",
+        "stories"
+      ],
+      "runWide/facsimile.docx": [
+        "stories"
+      ],
+      "runProof/facsimile.docx": [
+        "stories"
+      ],
+      "mark/facsimile.docx": [
+        "stories"
+      ],
+      "markEmoji/facsimile.docx": [
+        "stories"
+      ],
+      "markBold/facsimile.docx": [
+        "stories"
+      ],
+      "markList/facsimile.docx": [
+        "stories"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.367875,
+        "p95": 0.400167,
+        "p99": 0.573208,
+        "bytes": 7948
+      },
+      "manuscript.docx": {
+        "p50": 0.4705,
+        "p95": 0.526042,
+        "p99": 0.827542,
+        "bytes": 8364
+      },
+      "facsimile.docx": {
+        "p50": 0.311542,
+        "p95": 0.335834,
+        "p99": 0.40725,
+        "bytes": 7991
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.33475,
+        "p95": 0.456125,
+        "p99": 0.607666,
+        "bytes": 7948
+      },
+      "manuscript.docx": {
+        "p50": 0.432917,
+        "p95": 0.571958,
+        "p99": 0.84825,
+        "bytes": 8364
+      },
+      "facsimile.docx": {
+        "p50": 0.278209,
+        "p95": 0.358584,
+        "p99": 0.452917,
+        "bytes": 7991
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.407542,
+        "p95": 0.46,
+        "p99": 0.508375,
+        "bytes": 8026,
+        "allocations": 5141,
+        "allocatedBytes": 1523275
+      },
+      "manuscript.docx": {
+        "p50": 0.402125,
+        "p95": 0.437084,
+        "p99": 0.489666,
+        "bytes": 8425,
+        "allocations": 5142,
+        "allocatedBytes": 1529634
+      },
+      "facsimile.docx": {
+        "p50": 0.22325,
+        "p95": 0.24425,
+        "p99": 0.29975,
+        "bytes": 8066,
+        "allocations": 1015,
+        "allocatedBytes": 1188659
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.46725,
+        "p95": 0.55,
+        "p99": 0.637583,
+        "bytes": 8026
+      },
+      "manuscript.docx": {
+        "p50": 0.463708,
+        "p95": 0.527958,
+        "p99": 0.614583,
+        "bytes": 8425
+      },
+      "facsimile.docx": {
+        "p50": 0.262417,
+        "p95": 0.287666,
+        "p99": 0.363333,
+        "bytes": 8066
+      }
+    }
+  }
+}

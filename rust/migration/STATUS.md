@@ -120,7 +120,9 @@ A middle edit with two columns takes 6.130 ms in Rust and
   in prior imports. Older readers could also replace the first or last
   character of a [run-in statement or proof](CONFORMANCE.md#statement-corrections-after-2650)
   when only a generated label changed. Check both ends of those
-  paragraphs and adjacent list markers in saved returns.
+  paragraphs and adjacent list markers in saved returns. Check
+  [mixed-case titles](CONFORMANCE.md#word-corrections-in-capitals-2651)
+  for unintended capitals around a corrected letter too.
   Native [editable callouts](CONFORMANCE.md#editable-word-callouts-2644)
   have separate evidence from the positioned page writer.
   [Editable section checks](CONFORMANCE.md#editable-word-sections-after-92c69bad0-2649)

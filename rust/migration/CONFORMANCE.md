@@ -13853,3 +13853,37 @@ differences include a positioned tab versus a nonbreaking
 space, continuation whitespace and the separate label before
 a list. They stay visible in the report alongside the outstanding
 title and tab work in #2647.
+
+### Word corrections in capitals (#2651)
+
+[Decision 283](DECISIONS.md#283--review-a-case-transform-against-its-source-2651)
+covers fixed titles. A pre-fix 1.x reader changed **Straße** to
+**STRAxE** in the source when a reviewer substituted x for ß in
+the printed **STRAßE**. Check capitalization on earlier imports
+against the authored title. An early Rust reader rejected valid
+changes to other words at the same time. Neither issue requires
+resaving a document to exercise the newer checks.
+
+Use [the 443 frozen returns](BENCHMARKS.md#word-callout-title-returns-before-2651)
+and the [same fields from both writers](BENCHMARKS.md#word-callout-title-returns-after-2651).
+The inputs come from [tab_returns.py](openers/tab_returns.py).
+Each copy preserves the original review map. Apart from the clean
+cases every test includes an independent change in the following
+paragraph. The checker compares the entire updated Markdown,
+unchanged catalog, status and rejection or conflict category. These
+are scripted edits to package XML. Office save tests are separate.
+
+- The original 443 cases meet all expectations per reader, up from
+  442 for each JS host and 430 for each Rust target.
+- Including the new Rust writer gives 886 cases per reader. There
+  are 120 clean documents, 514 successful edits, 150 unsafe values,
+  74 stale fields and 28 protected decorations. The tests include
+  leading text added after export, nested properties, repeated
+  titles, soft wraps and an emoji. The native tests also read an
+  [original fixed copy](openers/preview/callout-caps.docx).
+- A deliberately mixed, inconsistent display map cannot establish
+  a capital transform. JS reports `ambiguous-callout-map`. Rust
+  checks individual addresses under the existing fixed-map rules.
+  Both tests preserve the source on the attempted replacement.
+  The four readers can report different reasons for unmapped or
+  generated fields.

@@ -19417,3 +19417,81 @@ in a paired run before drawing conclusions.
 
 Cargo requested 370,391 bytes in 716 calls for the median fixed
 return. The comparison retains failures and counts all checks.
+
+### Word callout title returns after #2651
+
+The readers are `2f2a019eb`. The placed page writer is
+`5d28dd903`. Use [the frozen inputs](#word-callout-title-returns-before-2651),
+then repeat the four review commands, replacing the `test` prefix
+with `again`. Use [the writer commands](#word-statements-before-2650)
+with `--source-config` on both hosts to prepare another `D`.
+Use a fresh destination in both runs.
+
+```sh
+p=migration/results/word
+python3 -B migration/openers/box_checks.py "$r" "$r/again" --require \
+  --before "$p/tab-reviews-before.json" --check "$p/tab-reviews-checked.json"
+python3 -B migration/openers/word_tabs.py "$D" "$D/direct" "$D/bare" \
+  --require-titles --require-statements --before "$p/statement-writers-guarded.json" \
+  --check "$p/statement-writers-placed.json"
+r="$D/caps"
+python3 -B migration/openers/tab_returns.py "$D" "$D/direct" "$r"
+for h in wasm native bare
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$r" "$h" "$w/title_review.wasm" > "$r/test-$h.jsonl"
+done
+env PATH="" "$n/title_review" "$r" > "$r/test-direct.jsonl"
+python3 -B migration/openers/box_checks.py "$r" "$r/test" \
+  --require --check "$p/tab-reviews-fresh.json"
+```
+
+M4, 32 GiB. Five warm-ups and 101 samples after loading each input.
+Medians of per-input p50 / p95 / p99 in ms. The smoke repeat checks
+all hashes, statuses and changes again. No output references were
+regenerated. The mixed reader test reuses the 1.x inputs from the
+guarded writer. [Scope and limitations](CONFORMANCE.md#word-corrections-in-capitals-2651).
+
+[443 original files](results/word/tab-reviews-checked.json) per
+reader. The median Cargo facsimile still requested 370,391 bytes
+in 716 calls. Process peak RSS was 271,679,488 / 260,898,816 /
+6,668,288 / 154,992,640 bytes in table order.
+
+| Historical | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .313375 / .366709 / .436084 | .292854 / .343626 / .414750 | .360000 / .423875 / .508333 |
+| 1.x Node | .291375 / .334625 / .413000 | .273249 / .324083 / .380625 | .338500 / .390000 / .473208 |
+| Cargo | .125104 / .131458 / .140167 | .117480 / .124062 / .132709 | .139666 / .146625 / .154500 |
+| Bare WASM | .213750 / .225021 / .244645 | .196854 / .208313 / .228458 | .225500 / .239791 / .259000 |
+
+[886 returns](results/word/tab-reviews-fresh.json) per reader.
+The median Cargo fixed import requested 369,526 bytes in 718
+calls. Peak RSS was 278,069,248 / 269,926,400 / 7,340,032 /
+160,464,896 bytes. This is a different mix of documents. The
+last WASM run overlapped the start of separate publication smoke
+tests. These are engineering measurements on short documents.
+
+| Both writers | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .309271 / .344166 / .422854 | .288667 / .320729 / .389813 | .352583 / .396688 / .485750 |
+| 1.x Node | .293875 / .325396 / .397562 | .273563 / .305042 / .362104 | .339417 / .377354 / .467334 |
+| Cargo | .126334 / .137583 / .168083 | .117292 / .127604 / .155104 | .139833 / .151438 / .185584 |
+| Bare WASM | .218354 / .259187 / .313250 | .199437 / .238874 / .292021 | .231729 / .279604 / .341479 |
+
+[35 cases per writer](results/word/statement-writers-placed.json).
+All editable book and manuscript projections match. In the 20
+cases outside the statement suite all fixed projections now
+agree, including 17 documents with mapped titles. Seven of the
+other 15 facsimiles still differ in their story maps and one of
+these also differs in visible text. The 456 statement returns
+from [the guarded check](#word-statements-with-protected-edges-2650)
+pass unchanged. Median Cargo facsimile requests rose from 978 to
+1,015 and requested bytes from 1,176,415 to 1,188,659. Output
+grew from 8,017 to 8,066 bytes. 1.x rows retain their measurements
+from the guarded run.
+
+| Export | Book | Manuscript | Facsimile |
+| --- | --- | --- | --- |
+| 1.x WASM | .367875 / .400167 / .573208 | .470500 / .526042 / .827542 | .311542 / .335834 / .407250 |
+| 1.x Node | .334750 / .456125 / .607666 | .432917 / .571958 / .848250 | .278209 / .358584 / .452917 |
+| Cargo | .407542 / .460000 / .508375 | .402125 / .437084 / .489666 | .223250 / .244250 / .299750 |
+| Bare WASM | .467250 / .550000 / .637583 | .463708 / .527958 / .614583 | .262417 / .287666 / .363333 |
