@@ -7488,3 +7488,36 @@ nesting. The two writers already use different stable
 IDs. Against each writer's own earlier output, require unchanged
 destination IDs. Keep differences in the underlying heading content,
 link text, navigation, CSS and page anchors independently visible.
+
+## 273 — Retain the column that accepted a float (#2615, #2626, #2640)
+
+In [the picture comparison](CONFORMANCE.md#picture-ownership-beside-a-spanning-title-2626-2640),
+a late declaration can occupy the foot of a column. Then a spanning
+heading closes that group of columns. Once all the text is set we
+publish the pictures and notes in paint order. The latest column
+at that point may have opened a full band later.
+
+* Identify the releasing body slice before appending the out-of-flow
+  slices. Use the actual page and column that accepted the float. A
+  citation and a later declaration can have different positions.
+  A delayed picture on the next sheet need not have an anchor there.
+  Resolve the band from the accepted run, never from a rejected cut.
+* Store a single page fragment. Its `column` and the reverse list
+  `Column::fragments` must agree. Keep the existing paint order, the
+  source block and the caption's relative geometry. Preserve logical
+  reading order separately. Keep the extra work sparse on pages with
+  no interaction between a spanning block and a float.
+* Distinguish the page origin, the top consumed by a head reservation
+  in one column, and the common origin after the title. A column head
+  above a spanning title has already spent that height. A foot still
+  limits text that can reach it. Check the first band and the new
+  frames separately, even in an empty receiving column.
+* A proposed cut can move the anchor and remove the very slot that
+  justified the cut. Retain the previous feasible arrangement when
+  those trials fail. Never hide a convergence warning or change the
+  accepted position by editing a serialized projection.
+
+Compare the same controls with and without balancing, before and after
+an edit and in fresh sessions. Include the older protected picture
+window tests, two-column groups, late inline resources, explicit
+paragraph placement and the original unknown-position control.
