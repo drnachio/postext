@@ -17481,3 +17481,24 @@ The UA-1 median changed by less than .001 ms while gaining 62 allocation
 requests and 6,334 bytes. The fixed reading outputs remain slower than
 the reference on this case. Publication timings exclude composition and
 do not establish an interactive edit bound.
+
+## Review an old designed facsimile (#2629)
+
+[Before protection](results/heading-review-before.json) on the same
+M4. One case per span, writer and edit. With fixed input bytes in memory,
+time Word parse and apply to the retained original chapter, including the
+review result. Verification, file I/O, fixture setup and WASM transfer
+are outside the timer. Five warmups and 101 samples per case. The 1.x
+Word code is JS under both kernel choices. The two Rust targets execute
+the same Word reader. The old native file is identical for both spans.
+
+| Page-wide edit | 1.x WASM | 1.x addon | Rust | Bare WASM |
+| --- | ---: | ---: | ---: | ---: |
+| Preview mark | .358 / .407 / .419 | .344 / .402 / .439 | .131 / .135 / .137 | .228 / .240 / .250 |
+| Original lead | .414 / .538 / .570 | .394 / .490 / .510 | .149 / .152 / .156 | .263 / .274 / .278 |
+
+Cells are p50 / p95 / p99 ms. Peak process RSS for all 28 cases per host
+was 137,216,000 / 130,842,624 / 4,947,968 / 113,672,192 bytes. The Rust
+mark edit had median 717 allocation requests for 363,687 bytes. Binaries
+including the fixture were 1,357,232 and 1,178,624 bytes. Both readers
+changed the wrong source for this particular edit.

@@ -11977,3 +11977,47 @@ annotations, decorative and undescribed figures, repeated plates, title
 fragments, composite attributes, emphasis and a retained URL edit with
 a full build and undo across six formats. Word and IDML files here remain
 the independent pre-change controls for #2628.
+
+## Review old heading maps (#2629)
+
+Keep the original sample, input digests and pre-change outcomes.
+`openers/preview/facsimile.docx` is a synthetic two-page document,
+without external content. The reference producers use the same local
+measurements and document inputs as `openers/publication.mjs`. Use the
+built packages and set `POSTEXT_NATIVE_PATH` to the matching addon.
+Run in `rust/`, with the same tool versions as the publication test.
+
+```sh
+set -eu
+d=$(mktemp -d)
+export POSTEXT_THREADS=1
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/publication.mjs "$d/$h" --smoke --exchange
+done
+python3 -B migration/openers/review.py "$d" "$d" "$d/edits" --preview
+cargo build --locked --release -p postext-engine --features pdf,raster --example title_review
+cargo build --locked --release -p postext-engine --features pdf,raster --example title_review --target wasm32-unknown-unknown
+t=${CARGO_TARGET_DIR:-target}
+for h in wasm native
+do
+  POSTEXT_ENGINE="$h" node migration/openers/review.mjs "$d/edits" "$h" --smoke > "$d/edits/$h.jsonl"
+done
+env PATH="" "$t/release/examples/title_review" "$d/edits" --smoke > "$d/edits/direct.jsonl"
+node migration/openers/review.mjs "$d/edits" bare "$t/wasm32-unknown-unknown/release/examples/title_review.wasm" --smoke > "$d/edits/bare.jsonl"
+python3 -B migration/openers/review-evidence.py "$d/edits" --check migration/results/heading-review-before.json
+```
+
+Remove `--smoke` from the review runners to time. Use `--output` with
+a fresh path to record. The control edits only Word text nodes and
+keeps the original source, relationships, export map and bookmark ids.
+There are seven cases per file including an unchanged review and a
+neighboring paragraph edit. All 14 original writer cases agree in
+the original and Rust readers. Across the remaining 14 inputs the two
+readers disagree on eight resulting chapters. In particular, changing
+only *Navigation* to *Orienteering* produces *Orienteeringt* in JS and
+*First ligghteer* in Rust. Both results are wrong. The fault counts in
+the baseline include two previously successful title-only edits per
+reader that fail the new conservative rejection policy. The conformance
+gate covers preservation of unrelated edits as well as preventing an
+unverified assignment.

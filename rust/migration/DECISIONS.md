@@ -7128,3 +7128,34 @@ resolved destinations, geometric probes and accessibility validation.
 Retain all prior bytes as independent digests. Cross-target tests use
 the same face, artwork, epochs and source. No PDF, XML, ZIP or image
 reader is required by the production engine for these comparisons.
+
+## 262 — Protect a heading with conflicting Word source claims (#2629)
+
+The [saved facsimile](openers/preview/facsimile.docx) is the unmodified
+output of the direct preview for both spans of the publication control
+at `da714a8e4`. Its digest is recorded in the previous publication runs.
+The first bookmark says that *First light* and *Cape Verde* both start
+at offset 42. A second bookmark in the same block places the generated
+*Navigation* there too. A per-character test can retain coincidental
+matches. Applying the surviving fragments can corrupt the book even
+when no edit to the source heading was intended.
+
+In a numbered heading of a page-anchored file, different projected
+lines or consecutive boxes claiming overlapping source units cannot be
+safely assigned to independent editorial fields. Inspect the original
+projection before attempting the edit diff. Keep the affected heading
+read-only and return explicit rejections for edits. Never derive new
+source positions by looking for matching words elsewhere. Preserve
+ordinary paragraphs, distinct source ranges across lines, and the
+separate opener maps of the original writer. Keep existing structural
+validation. Run the same archive mutations through the native and bare
+Rust implementation and the existing public JS reader. The latter is a
+compatibility boundary for files already in circulation.
+
+This policy deliberately rejects a title-only change to the ambiguous
+legacy group, even when that change happened to work in isolation.
+Users should regenerate an affected file from its original Markdown
+with corrected mappings and transfer the edits deliberately. A fresh
+export needs an independent owner for each writable field and no
+writable range for generated artwork. Do not repair a review by
+rewriting its embedded source or deleting the recorded bookmarks.

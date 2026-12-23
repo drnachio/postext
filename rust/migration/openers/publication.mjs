@@ -33,6 +33,13 @@ for(const span of ['page','column']){
   mkdirSync(dir);
   const config=structuredClone(fixture.config);
   config.headings.levels[0].span=span;
+  if(process.argv.includes('--exchange')){
+    const {exchange}=await import('./exchange.mjs');
+    const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},config);
+    assert(doc.converged && doc.pages.length===2);
+    await exchange({load,fixture,doc,bytes,dir,span,results,smoke});
+    continue;
+  }
   for(const [name,conformance]of [['ua1.pdf',['pdfa-2u','pdfua-1']],['ua2.pdf',['pdfa-4','pdfua-2']]]){
     const doc=p.buildDocument({markdown,resources,metadata:{title,identifier}},
       {...config,pdfGeneration:{conformance}});
