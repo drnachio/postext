@@ -20494,3 +20494,90 @@ to 0.366958 on 1.x WASM, 0.355959 to 0.353333 on Node and
 0.239146 to 0.238625 on bare WASM. Native p95 remains 0.141458.
 The input digests, four readers' outcomes, both other timing
 columns and all export measurements are unchanged.
+
+### Word proof signs and emphasis before #2661 and #2663
+
+Use the [Word measurement environment](#word-figure-fields-before-2643)
+and [statement commands](#word-statements-before-2650) on
+the M4 with 32 GiB. Keep `bf17e9a18`'s inputs, JS writer
+and readers before #2663. Use `1de5b70ae` for the comparisons.
+For the earlier native writer use a separate archive and
+target tree at `2e5a4054f`. Copy only the publication example
+and its fixtures from the newer probe. For the later native
+writer use the engine from `760f54241` with the same example.
+Build `title_publication` with `pdf,raster` and use the same
+`title_review` binary as the [title check](#word-callout-title-returns-after-2651).
+
+From `rust` generate Word artifacts in a new absolute directory
+`D`. Replace `--tabs` with `--proofs`, keeping `--source-config`
+on both JS producers. Keep the 1.x directories intact. Use
+`prev` and `prevw` for earlier Rust binaries and `direct` and
+`bare` for newer ones. Generate a second directory `P` the
+same way, adding `--tab-pages` to each producer. Run the
+[validator loop](#callout-publication-before-2652) for
+`wasm`, `prev` and `direct` there. Each validator must check
+the actual output files.
+
+```sh
+p=migration/results/word/proof
+o=migration/openers
+python3 -B "$o/proof_publication.py" "$D" "$D/prev" "$D/prevw" --previous --check "$p-documents-before.json"
+python3 -B "$o/proof_publication.py" "$D" "$D/direct" "$D/bare" --before "$p-documents-before.json" --check "$p-documents-placed.json"
+python3 -B "$o/proof_publication.py" "$P" "$P/prev" "$P/prevw" --pages --validated --previous --check "$p-pages-before.json"
+python3 -B "$o/proof_publication.py" "$P" "$P/direct" "$P/bare" --pages --validated --before "$p-pages-before.json" --check "$p-pages-placed.json"
+r="$D/reviews"
+python3 -B "$o/proof_returns.py" "$D" "$D/direct" "$r" --legacy
+# Run the four statement review commands on r, then
+python3 -B "$o/proof_checks.py" "$r" "$r/test" --check "$p-reviews-before.json"
+```
+
+Repeat with `--smoke` on the file producers and readers and
+without `--validated`. The 1.x host pair and both direct
+pairs must still match bytes, document projections and
+revisions. To print independently copy the three generations
+of `facsimile.docx` to `$F/in/WRITER-CASE-facsimile.docx`
+using `wasm`, `prev` and `firstn` respectively. Use the
+[isolated office procedure](#word-section-costs-before-2649)
+to convert every file to PDF and DOCX in `$F/pdf` and
+`$F/docx`. Use the same fonts and versions for comparisons.
+
+```sh
+python3 -B "$o/proof_office.py" "$F" wasm prev firstn --office 26.8.2.2 \
+  --check "$p-office-before.json" --reviews "$F/returns"
+r="$F/returns"
+# Run the four statement review commands on this r, then
+python3 -B "$o/proof_checks.py" "$r" "$r/test" --output "$F/saved.json"
+```
+
+New office saves can have different zip metadata. The
+[original returns](results/word/proof-saved-before.json)
+pin their own inputs. Check the original map on every save.
+
+Single runs, medians of per-input p50 / p95 / p99 in ms,
+five warm-ups and 101 measurements. Publication excludes
+composition. Rust writes bytes directly from the snapshot.
+The 1.x PDF run exercises its production adapter. Compilation
+and other probes overlapped this work. The elevated tail
+percentiles need paired measurement.
+
+| Operation | 1.x WASM | 1.x Node | Native | Bare WASM |
+| --- | --- | --- | --- | --- |
+| Earlier facsimile | .345084 / .404834 / .569042 | .296209 / .350792 / .471000 | .224250 / .234375 / .246875 | .275458 / .320292 / .431875 |
+| Current facsimile | same | same | .242667 / .580292 / .643834 | .288708 / .718000 / .800416 |
+| Earlier PDF | 6.577083 / 8.218042 / 9.056542 | 6.785083 / 8.607458 / 9.354625 | .121750 / .135334 / .181209 | .163833 / .197375 / .276542 |
+| Current PDF | same | same | .129834 / .310459 / .368375 | .164875 / .309000 / .511000 |
+| Facsimile review | .344750 / .465125 / .581458 | .321438 / .359646 / .435542 | .133209 / .140000 / .144270 | .218729 / .227521 / .235979 |
+
+Native facsimile requests rose from 1,015 and 1,186,862 bytes
+to 1,056 and 1,214,522. Native PDF requests rose from 450 and
+678,918 bytes to 452 and 680,817. Each review requests 655.5
+allocations and 329,495.5 bytes at the median. Artifact sizes
+in bytes for native / bare were 15,373,568 / 17,229,149 before
+and 15,374,880 / 17,243,160 after placement. For reviews they
+were 2,222,112 / 2,204,754.
+
+| Peak RSS in bytes | 1.x WASM | 1.x Node | Earlier native / bare | Current native / bare |
+| --- | ---: | ---: | --- | --- |
+| Word | 412,123,136 | 417,529,856 | 18,792,448 / 187,351,040 | 21,626,880 / 193,691,648 |
+| Pages | 589,611,008 | 607,338,496 | 16,646,144 / 221,036,544 | 17,301,504 / 195,395,584 |
+| Returns | 281,444,352 | 278,282,240 | — | 6,832,128 / 138,821,632 |

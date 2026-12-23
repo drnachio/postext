@@ -1,0 +1,290 @@
+{
+  "inputs": "f893570d8d1bdd5ec93da3ef28a8e8118a6a0ad72920a4324d2ecfc8a9805b92",
+  "requests": "6c07a6e662e3d8520008b09ce613a5f3f954ba937a6ed4bd07b4f3e8c8a52ebb",
+  "expected": {
+    "clean": 260,
+    "body": 508,
+    "generated": 32,
+    "absent": 2
+  },
+  "wasm": {
+    "counts": {
+      "clean": 250,
+      "body": 493,
+      "generated": 29,
+      "absent": 2
+    },
+    "failures": {
+      "host-italic-facsimile-clean": [
+        "applied"
+      ],
+      "host-italic-facsimile-after": [
+        "applied",
+        "applied"
+      ],
+      "host-italic-facsimile-body": [
+        "applied",
+        "format-partial"
+      ],
+      "host-italic-facsimile-mark": [
+        "generated",
+        "applied"
+      ],
+      "host-link-facsimile-clean": [
+        "applied"
+      ],
+      "host-link-facsimile-after": [
+        "applied",
+        "applied"
+      ],
+      "host-link-facsimile-mark": [
+        "generated",
+        "applied"
+      ],
+      "host-slantedList-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-slantedList-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-slantedList-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-slantedQuote-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-slantedQuote-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-slantedQuote-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-italicBody-facsimile-absent": [
+        "applied"
+      ],
+      "host-italicBox-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-italicBox-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-italicBox-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-italicBox-facsimile-mark": [
+        "generated",
+        "applied",
+        "applied"
+      ],
+      "host-boldBody-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-boldBody-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-boldBody-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-colorBody-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-colorBody-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-colorBody-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "host-overlineBody-facsimile-clean": [
+        "applied",
+        "applied"
+      ],
+      "host-overlineBody-facsimile-after": [
+        "applied",
+        "applied",
+        "applied"
+      ],
+      "host-overlineBody-facsimile-em": [
+        "applied",
+        "format-partial",
+        "applied"
+      ],
+      "direct-italicBody-facsimile-absent": [
+        "applied"
+      ]
+    },
+    "hash": "3f4a25d83d879d1f62d8e7394ccfef7a0b27e8e51cfaa7bb63d1538fef975f67",
+    "reasons": {
+      "generated": 34,
+      "format-partial": 7,
+      "target-missing": 2
+    },
+    "source": {
+      "exact": 775,
+      "unexpected": 27,
+      "changedByLabel": 3
+    }
+  },
+  "direct": {
+    "counts": {
+      "clean": 260,
+      "body": 500,
+      "generated": 32,
+      "absent": 2
+    },
+    "failures": {
+      "host-prose-facsimile-addi": [],
+      "host-prose-facsimile-addb": [],
+      "host-bold-facsimile-plain": [],
+      "host-italicBody-facsimile-clear": [],
+      "direct-prose-facsimile-addi": [],
+      "direct-prose-facsimile-addb": [],
+      "direct-bold-facsimile-plain": [],
+      "direct-italicBody-facsimile-clear": []
+    },
+    "hash": "64af86ac0cd357b75b8f2843403ea375d8b6f857758e5e8a6829c5d2bfd4876a",
+    "reasons": {
+      "generated": 34
+    },
+    "source": {
+      "exact": 794,
+      "unexpected": 8
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book": {
+        "inputs": 252,
+        "ms": [
+          0.296145,
+          0.397021,
+          0.513354
+        ]
+      },
+      "manuscript": {
+        "inputs": 252,
+        "ms": [
+          0.280437,
+          0.372312,
+          0.463958
+        ]
+      },
+      "facsimile": {
+        "inputs": 298,
+        "ms": [
+          0.34475,
+          0.465125,
+          0.581458
+        ]
+      }
+    },
+    "native": {
+      "book": {
+        "inputs": 252,
+        "ms": [
+          0.27525,
+          0.291187,
+          0.359646
+        ]
+      },
+      "manuscript": {
+        "inputs": 252,
+        "ms": [
+          0.25848,
+          0.274979,
+          0.323667
+        ]
+      },
+      "facsimile": {
+        "inputs": 298,
+        "ms": [
+          0.321438,
+          0.359646,
+          0.435542
+        ]
+      }
+    },
+    "direct": {
+      "book": {
+        "inputs": 252,
+        "ms": [
+          0.114,
+          0.120229,
+          0.123396
+        ],
+        "allocations": 549.0,
+        "requestedBytes": 291956.5
+      },
+      "manuscript": {
+        "inputs": 252,
+        "ms": [
+          0.107063,
+          0.112896,
+          0.116417
+        ],
+        "allocations": 553.5,
+        "requestedBytes": 249966.0
+      },
+      "facsimile": {
+        "inputs": 298,
+        "ms": [
+          0.133209,
+          0.14,
+          0.14427
+        ],
+        "allocations": 655.5,
+        "requestedBytes": 329495.5
+      }
+    },
+    "bare": {
+      "book": {
+        "inputs": 252,
+        "ms": [
+          0.194333,
+          0.202958,
+          0.206833
+        ]
+      },
+      "manuscript": {
+        "inputs": 252,
+        "ms": [
+          0.178584,
+          0.186,
+          0.190459
+        ]
+      },
+      "facsimile": {
+        "inputs": 298,
+        "ms": [
+          0.218729,
+          0.227521,
+          0.235979
+        ]
+      }
+    }
+  }
+}

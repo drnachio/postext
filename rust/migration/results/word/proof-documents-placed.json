@@ -1,0 +1,541 @@
+{
+  "inputs": "5e8954bcbb3ec94793290c5f610b4b3c2c3de0c4eab7e5f77f5627b9511a4e4e",
+  "outputs": 129,
+  "wasm": {
+    "files": "e17c06efb61060d4c756caf6a37b217af929728d0ad092a2fad5f95bb7d7add1",
+    "projections": "09e01064c24a5e446bbeb79d97f5d7fc5167dba977573bdb444a3050f4913444",
+    "stops": {
+      "prose": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "plain": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "word": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "literal": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "touch": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "repeated": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "astral": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "joined": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "title": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "header": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "bold": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "italic": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "quote": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "ordered": [
+        {
+          "val": "right",
+          "pos": "7044"
+        }
+      ],
+      "list": [
+        {
+          "val": "right",
+          "pos": "7123"
+        }
+      ],
+      "task": [
+        {
+          "val": "right",
+          "pos": "7068"
+        }
+      ],
+      "empty": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "both": [
+        {
+          "val": "right",
+          "pos": "6650"
+        }
+      ],
+      "square": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "solid": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "noMath": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "link": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "slantedList": [
+        {
+          "val": "right",
+          "pos": "7123"
+        }
+      ],
+      "slantedQuote": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "italicBox": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "boldBox": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "colorBox": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ],
+      "overlineBox": [
+        {
+          "val": "right",
+          "pos": "6980"
+        }
+      ]
+    },
+    "hardBreaks": 3,
+    "tabs": 28,
+    "overlaps": 0,
+    "storiesWithX": [
+      "prose",
+      "plain",
+      "literal",
+      "touch",
+      "repeated",
+      "astral",
+      "joined",
+      "narrow",
+      "wrapped",
+      "title",
+      "header",
+      "bold",
+      "italic",
+      "quote",
+      "ordered",
+      "list",
+      "task",
+      "code",
+      "empty",
+      "emptyPlain",
+      "heading",
+      "nested",
+      "both",
+      "table",
+      "formula",
+      "link",
+      "slantedList",
+      "slantedQuote",
+      "italicBox",
+      "boldBox",
+      "colorBox",
+      "overlineBox"
+    ]
+  },
+  "direct": {
+    "files": "dcad2393f35a1be1524a8a77ba345cac70a75ce4f28e58543fe93fbec8146330",
+    "projections": "e6acce161905718086006cbf3a6fadf44dc0ce2fc9727916884c2542439ff1d2",
+    "stops": {},
+    "hardBreaks": 2,
+    "tabs": 0,
+    "overlaps": 0,
+    "storiesWithX": [
+      "prose",
+      "plain",
+      "literal",
+      "touch",
+      "repeated",
+      "astral",
+      "joined",
+      "narrow",
+      "wrapped",
+      "title",
+      "header",
+      "bold",
+      "italic",
+      "quote",
+      "ordered",
+      "list",
+      "task",
+      "code",
+      "empty",
+      "emptyPlain",
+      "heading",
+      "nested",
+      "both",
+      "table",
+      "formula",
+      "link",
+      "slantedList",
+      "slantedQuote",
+      "italicBox",
+      "boldBox",
+      "colorBox",
+      "overlineBox"
+    ]
+  },
+  "differences": {
+    "book.docx": {
+      "words": [
+        "formulaEnd"
+      ],
+      "stories": [
+        "task",
+        "formulaEnd"
+      ],
+      "nonSpace": [
+        "formulaEnd"
+      ],
+      "faces": [
+        "formulaEnd"
+      ],
+      "ink": [
+        "formulaEnd",
+        "link",
+        "slantedList",
+        "italicBody",
+        "italicBox",
+        "boldBody",
+        "boldBox",
+        "colorBody",
+        "colorBox",
+        "overlineBody",
+        "overlineBox"
+      ],
+      "stops": [
+        "formulaEnd",
+        "formulaTag"
+      ],
+      "breaks": [
+        "formulaEnd"
+      ]
+    },
+    "manuscript.docx": {
+      "words": [
+        "formulaEnd"
+      ],
+      "stories": [
+        "task",
+        "formulaEnd"
+      ],
+      "nonSpace": [
+        "formulaEnd"
+      ],
+      "faces": [
+        "formulaEnd"
+      ],
+      "ink": [
+        "formulaEnd"
+      ],
+      "stops": [
+        "formulaEnd",
+        "formulaTag"
+      ],
+      "breaks": [
+        "formulaEnd"
+      ]
+    },
+    "facsimile.docx": {
+      "stories": [
+        "prose",
+        "plain",
+        "word",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "wrapped",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "empty",
+        "both",
+        "square",
+        "solid",
+        "noMath",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBox",
+        "colorBox",
+        "overlineBox"
+      ],
+      "faces": [
+        "italic",
+        "ordered",
+        "list",
+        "task",
+        "code",
+        "empty",
+        "heading",
+        "nested",
+        "both",
+        "table",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "colorBody",
+        "overlineBody"
+      ],
+      "stops": [
+        "prose",
+        "plain",
+        "word",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "empty",
+        "both",
+        "square",
+        "solid",
+        "noMath",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBox",
+        "colorBox",
+        "overlineBox"
+      ],
+      "breaks": [
+        "prose",
+        "plain",
+        "word",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "wrapped",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "empty",
+        "both",
+        "square",
+        "solid",
+        "noMath",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBox",
+        "colorBox",
+        "overlineBox"
+      ],
+      "flags": [
+        "ordered",
+        "list",
+        "task",
+        "code",
+        "empty",
+        "heading",
+        "nested",
+        "both",
+        "table",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "link",
+        "slantedList"
+      ]
+    }
+  },
+  "medians": {
+    "wasm": {
+      "book.docx": {
+        "p50": 0.365291,
+        "p95": 0.467833,
+        "p99": 0.660583,
+        "bytes": 7846
+      },
+      "manuscript.docx": {
+        "p50": 0.476833,
+        "p95": 0.624417,
+        "p99": 0.868292,
+        "bytes": 8267
+      },
+      "facsimile.docx": {
+        "p50": 0.345084,
+        "p95": 0.404834,
+        "p99": 0.569042,
+        "bytes": 8001
+      }
+    },
+    "native": {
+      "book.docx": {
+        "p50": 0.327083,
+        "p95": 0.391959,
+        "p99": 0.565458,
+        "bytes": 7846
+      },
+      "manuscript.docx": {
+        "p50": 0.431542,
+        "p95": 0.584667,
+        "p99": 0.831291,
+        "bytes": 8267
+      },
+      "facsimile.docx": {
+        "p50": 0.296209,
+        "p95": 0.350792,
+        "p99": 0.471,
+        "bytes": 8001
+      }
+    },
+    "direct": {
+      "book.docx": {
+        "p50": 0.437875,
+        "p95": 1.012875,
+        "p99": 1.104625,
+        "bytes": 7918,
+        "allocations": 5001,
+        "allocatedBytes": 1507684
+      },
+      "manuscript.docx": {
+        "p50": 0.436,
+        "p95": 0.971375,
+        "p99": 1.061958,
+        "bytes": 8303,
+        "allocations": 5006,
+        "allocatedBytes": 1515153
+      },
+      "facsimile.docx": {
+        "p50": 0.242667,
+        "p95": 0.580292,
+        "p99": 0.643834,
+        "bytes": 8078,
+        "allocations": 1056,
+        "allocatedBytes": 1214522
+      }
+    },
+    "bare": {
+      "book.docx": {
+        "p50": 0.484459,
+        "p95": 1.197125,
+        "p99": 1.302458,
+        "bytes": 7918
+      },
+      "manuscript.docx": {
+        "p50": 0.48675,
+        "p95": 1.166666,
+        "p99": 1.266291,
+        "bytes": 8303
+      },
+      "facsimile.docx": {
+        "p50": 0.288708,
+        "p95": 0.718,
+        "p99": 0.800416,
+        "bytes": 8078
+      }
+    }
+  }
+}

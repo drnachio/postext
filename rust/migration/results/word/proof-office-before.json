@@ -1,0 +1,1127 @@
+{
+  "office": "26.8.2.2",
+  "pymupdf": "1.27.2.3",
+  "writers": {
+    "wasm": {
+      "inputs": "1a9461172db93c04dee7c473b14e03d0324ce0a793c79736aff34a2e941f3c37",
+      "printed": "4ebde4affc5fccd1442d4b6140deb60ea1d4503a719cfe95851a634963f6516e",
+      "origins": {
+        "prose": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "plain": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "literal": [
+          [
+            0,
+            125.867,
+            63.5009
+          ],
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "touch": [
+          [
+            0,
+            123.018,
+            63.5009
+          ],
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "repeated": [
+          [
+            0,
+            96.2,
+            63.5009
+          ],
+          [
+            0,
+            104.296,
+            63.5009
+          ],
+          [
+            0,
+            112.436,
+            63.5009
+          ],
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "astral": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "joined": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "narrow": [
+          [
+            0,
+            94.6,
+            78.5009
+          ]
+        ],
+        "title": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "header": [
+          [
+            0,
+            386.5,
+            82.2009
+          ]
+        ],
+        "bold": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "italic": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "quote": [
+          [
+            0,
+            385.65,
+            63.5009
+          ]
+        ],
+        "ordered": [
+          [
+            0,
+            54.146,
+            110.0009
+          ],
+          [
+            0,
+            386.5,
+            110.0009
+          ]
+        ],
+        "list": [
+          [
+            0,
+            50.146,
+            110.0009
+          ],
+          [
+            0,
+            386.45,
+            110.0009
+          ]
+        ],
+        "task": [
+          [
+            0,
+            52.946,
+            110.0009
+          ],
+          [
+            0,
+            386.5,
+            110.0009
+          ]
+        ],
+        "code": [
+          [
+            0,
+            44.85,
+            118.7509
+          ]
+        ],
+        "empty": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "emptyPlain": [
+          [
+            0,
+            44.85,
+            63.5009
+          ]
+        ],
+        "heading": [
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "nested": [
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "both": [
+          [
+            0,
+            378.25,
+            95.0009
+          ],
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "table": [
+          [
+            0,
+            44.85,
+            155.0009
+          ]
+        ],
+        "formula": [
+          [
+            0,
+            44.85,
+            104.3008
+          ]
+        ],
+        "link": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "slantedList": [
+          [
+            0,
+            386.45,
+            95.0009
+          ]
+        ],
+        "slantedQuote": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "italicBox": [
+          [
+            0,
+            386.5,
+            63.5009
+          ]
+        ],
+        "boldBox": [
+          [
+            0,
+            385.2,
+            63.5009
+          ]
+        ],
+        "colorBox": [
+          [
+            0,
+            385.65,
+            63.5009
+          ]
+        ],
+        "overlineBox": [
+          [
+            0,
+            385.65,
+            63.5009
+          ]
+        ]
+      },
+      "coast": {
+        "title": [
+          "LinuxLibertineG",
+          4
+        ],
+        "link": [
+          "LinuxLibertineG",
+          4
+        ],
+        "slantedList": [
+          "LinuxLibertineG",
+          4
+        ],
+        "slantedQuote": [
+          "LinuxLibertineG",
+          4
+        ],
+        "italicBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "italicBox": [
+          "LinuxLibertineG",
+          4
+        ],
+        "boldBody": [
+          "FrankRuhlHofshi-Bold",
+          20
+        ],
+        "boldBox": [
+          "LinuxLibertineGBI",
+          22
+        ],
+        "colorBody": [
+          "LinuxLibertineG",
+          4
+        ],
+        "colorBox": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "overlineBody": [
+          "LinuxLibertineG",
+          4
+        ],
+        "overlineBox": [
+          "LinuxLibertineGI",
+          6
+        ]
+      }
+    },
+    "prev": {
+      "inputs": "2b6d5d477c427ed64ca6a69cf2ed81dc76f5b8434f5f24aed7b9fb12a9bda7d6",
+      "printed": "4b0237fa3f9318807c33fd4f222e74f4f393f6cd1a45e2da3dc0c1ad41403f56",
+      "origins": {
+        "prose": [
+          [
+            0,
+            128.2,
+            63.5009
+          ]
+        ],
+        "plain": [
+          [
+            0,
+            76.85,
+            63.5009
+          ]
+        ],
+        "literal": [
+          [
+            0,
+            125.867,
+            63.5009
+          ],
+          [
+            0,
+            134.05,
+            63.5009
+          ]
+        ],
+        "touch": [
+          [
+            0,
+            123.018,
+            63.5009
+          ],
+          [
+            0,
+            131.2,
+            63.5009
+          ]
+        ],
+        "repeated": [
+          [
+            0,
+            96.2,
+            63.5009
+          ],
+          [
+            0,
+            104.296,
+            63.5009
+          ],
+          [
+            0,
+            112.436,
+            63.5009
+          ],
+          [
+            0,
+            120.6,
+            63.5009
+          ]
+        ],
+        "astral": [
+          [
+            0,
+            131.4,
+            63.5009
+          ]
+        ],
+        "joined": [
+          [
+            0,
+            125.9,
+            63.5009
+          ]
+        ],
+        "narrow": [
+          [
+            0,
+            60.35,
+            78.5009
+          ]
+        ],
+        "title": [
+          [
+            0,
+            179.4,
+            63.5009
+          ]
+        ],
+        "header": [
+          [
+            0,
+            76.85,
+            82.2009
+          ]
+        ],
+        "bold": [
+          [
+            0,
+            133.3,
+            63.5009
+          ]
+        ],
+        "italic": [
+          [
+            0,
+            124.7,
+            63.5009
+          ]
+        ],
+        "quote": [
+          [
+            0,
+            125.05,
+            63.5009
+          ]
+        ],
+        "ordered": [
+          [
+            0,
+            54.146,
+            110.0009
+          ],
+          [
+            0,
+            68.2,
+            110.0009
+          ]
+        ],
+        "list": [
+          [
+            0,
+            50.146,
+            110.0009
+          ],
+          [
+            0,
+            64.2,
+            110.0009
+          ]
+        ],
+        "task": [
+          [
+            0,
+            52.946,
+            110.0009
+          ],
+          [
+            0,
+            67.0,
+            110.0009
+          ]
+        ],
+        "heading": [
+          [
+            0,
+            74.0,
+            103.4008
+          ]
+        ],
+        "both": [
+          [
+            0,
+            137.3,
+            95.0009
+          ]
+        ],
+        "link": [
+          [
+            0,
+            189.25,
+            63.5009
+          ]
+        ],
+        "slantedList": [
+          [
+            0,
+            152.6,
+            95.0009
+          ]
+        ],
+        "slantedQuote": [
+          [
+            0,
+            208.1,
+            63.5009
+          ]
+        ],
+        "italicBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ],
+        "boldBox": [
+          [
+            0,
+            215.45,
+            63.5009
+          ]
+        ],
+        "colorBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ],
+        "overlineBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ]
+      },
+      "coast": {
+        "title": [
+          "LinuxLibertineG",
+          4
+        ],
+        "link": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "slantedList": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "slantedQuote": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "italicBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "italicBox": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "boldBody": [
+          "LinuxLibertineGBI",
+          22
+        ],
+        "boldBox": [
+          "LinuxLibertineGBI",
+          22
+        ],
+        "colorBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "colorBox": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "overlineBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "overlineBox": [
+          "LinuxLibertineGI",
+          6
+        ]
+      }
+    },
+    "firstn": {
+      "inputs": "8398c976919cc6d23ef349256baaf990410268a73378e9cd14ca22ccdf3a6142",
+      "printed": "96c5e4dd1983d301076233fd9ab354f00a408f191c9618e5b769947d63bd0848",
+      "origins": {
+        "prose": [
+          [
+            0,
+            128.166,
+            63.5009
+          ]
+        ],
+        "plain": [
+          [
+            0,
+            76.816,
+            63.5009
+          ]
+        ],
+        "literal": [
+          [
+            0,
+            125.867,
+            63.5009
+          ],
+          [
+            0,
+            134.007,
+            63.5009
+          ]
+        ],
+        "touch": [
+          [
+            0,
+            123.018,
+            63.5009
+          ],
+          [
+            0,
+            131.158,
+            63.5009
+          ]
+        ],
+        "repeated": [
+          [
+            0,
+            96.2,
+            63.5009
+          ],
+          [
+            0,
+            104.296,
+            63.5009
+          ],
+          [
+            0,
+            112.436,
+            63.5009
+          ],
+          [
+            0,
+            120.576,
+            63.5009
+          ]
+        ],
+        "astral": [
+          [
+            0,
+            131.367,
+            63.5009
+          ]
+        ],
+        "joined": [
+          [
+            0,
+            125.867,
+            63.5009
+          ]
+        ],
+        "narrow": [
+          [
+            0,
+            60.316,
+            78.5009
+          ]
+        ],
+        "title": [
+          [
+            0,
+            179.366,
+            63.5009
+          ]
+        ],
+        "header": [
+          [
+            0,
+            76.816,
+            82.2009
+          ]
+        ],
+        "bold": [
+          [
+            0,
+            132.95,
+            63.5009
+          ]
+        ],
+        "italic": [
+          [
+            0,
+            124.7,
+            63.5009
+          ]
+        ],
+        "quote": [
+          [
+            0,
+            125.008,
+            63.5009
+          ]
+        ],
+        "ordered": [
+          [
+            0,
+            54.146,
+            110.0009
+          ],
+          [
+            0,
+            68.182,
+            110.0009
+          ]
+        ],
+        "list": [
+          [
+            0,
+            50.146,
+            110.0009
+          ],
+          [
+            0,
+            64.182,
+            110.0009
+          ]
+        ],
+        "task": [
+          [
+            0,
+            52.946,
+            110.0009
+          ],
+          [
+            0,
+            66.982,
+            110.0009
+          ]
+        ],
+        "code": [
+          [
+            0,
+            44.85,
+            118.7509
+          ]
+        ],
+        "empty": [
+          [
+            0,
+            98.65,
+            63.5009
+          ]
+        ],
+        "emptyPlain": [
+          [
+            0,
+            44.85,
+            63.5009
+          ]
+        ],
+        "heading": [
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "nested": [
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "both": [
+          [
+            0,
+            137.266,
+            95.0009
+          ],
+          [
+            0,
+            44.85,
+            126.5009
+          ]
+        ],
+        "table": [
+          [
+            0,
+            44.85,
+            155.0009
+          ]
+        ],
+        "formula": [
+          [
+            0,
+            44.85,
+            104.3008
+          ]
+        ],
+        "link": [
+          [
+            0,
+            189.25,
+            63.5009
+          ]
+        ],
+        "slantedList": [
+          [
+            0,
+            152.6,
+            95.0009
+          ]
+        ],
+        "slantedQuote": [
+          [
+            0,
+            208.1,
+            63.5009
+          ]
+        ],
+        "italicBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ],
+        "boldBox": [
+          [
+            0,
+            215.45,
+            63.5009
+          ]
+        ],
+        "colorBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ],
+        "overlineBox": [
+          [
+            0,
+            209.4,
+            63.5009
+          ]
+        ]
+      },
+      "coast": {
+        "title": [
+          "LinuxLibertineG",
+          4
+        ],
+        "link": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "slantedList": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "slantedQuote": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "italicBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "italicBox": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "boldBody": [
+          "LinuxLibertineGBI",
+          22
+        ],
+        "boldBox": [
+          "LinuxLibertineGBI",
+          22
+        ],
+        "colorBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "colorBox": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "overlineBody": [
+          "LinuxLibertineGI",
+          6
+        ],
+        "overlineBox": [
+          "LinuxLibertineGI",
+          6
+        ]
+      }
+    }
+  },
+  "differences": {
+    "prev": {
+      "pages": [],
+      "words": [
+        "header",
+        "code",
+        "empty",
+        "emptyPlain",
+        "nested",
+        "both",
+        "table",
+        "square",
+        "solid",
+        "formula"
+      ],
+      "faces": [
+        "header",
+        "italic",
+        "code",
+        "empty",
+        "emptyPlain",
+        "heading",
+        "nested",
+        "both",
+        "table",
+        "square",
+        "solid",
+        "formula",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "boldBox",
+        "colorBody",
+        "overlineBody"
+      ],
+      "origins": [
+        "prose",
+        "plain",
+        "word",
+        "phrase",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "code",
+        "empty",
+        "emptyPlain",
+        "heading",
+        "nested",
+        "both",
+        "table",
+        "square",
+        "solid",
+        "noMath",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "boldBox",
+        "colorBody",
+        "colorBox",
+        "overlineBody",
+        "overlineBox"
+      ],
+      "x": [
+        "prose",
+        "plain",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "code",
+        "empty",
+        "emptyPlain",
+        "heading",
+        "nested",
+        "both",
+        "table",
+        "formula",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBox",
+        "colorBox",
+        "overlineBox"
+      ],
+      "coast": [
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "colorBody",
+        "overlineBody"
+      ]
+    },
+    "firstn": {
+      "pages": [],
+      "words": [
+        "joined",
+        "header"
+      ],
+      "faces": [
+        "joined",
+        "header",
+        "italic",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "colorBody",
+        "overlineBody"
+      ],
+      "origins": [
+        "prose",
+        "plain",
+        "word",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "empty",
+        "both",
+        "noMath",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "boldBox",
+        "colorBody",
+        "colorBox",
+        "overlineBody",
+        "overlineBox"
+      ],
+      "x": [
+        "prose",
+        "plain",
+        "literal",
+        "touch",
+        "repeated",
+        "astral",
+        "joined",
+        "narrow",
+        "title",
+        "header",
+        "bold",
+        "italic",
+        "quote",
+        "ordered",
+        "list",
+        "task",
+        "empty",
+        "both",
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBox",
+        "colorBox",
+        "overlineBox"
+      ],
+      "coast": [
+        "link",
+        "slantedList",
+        "slantedQuote",
+        "italicBox",
+        "boldBody",
+        "colorBody",
+        "overlineBody"
+      ]
+    }
+  }
+}

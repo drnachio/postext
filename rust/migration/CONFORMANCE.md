@@ -14534,3 +14534,58 @@ inventories for insets and proof signs also pass. Earlier open
 differences in those controls stay visible. This comparison
 covers running boxes. It does not establish parity for the
 separate threading rules of composed frames.
+
+### Proof signs before the Word corrections (#2661, #2663)
+
+Use the [43 sources](openers/word-proofs.json) and compare
+every member of each pair of 129 Word packages and 215 page
+exports across hosts. The [first Word run](results/word/proof-documents-before.json)
+misses nine normalized facsimile strings. The [current Word run](results/word/proof-documents-placed.json)
+matches all 43. There are still 30 different fixed stories
+and 20 different face sequences. The reference has 28 tabs
+and Rust has none. The two editable formats add a generated
+square after `formulaEnd`. The equation atom stays intact.
+
+[Before](results/word/proof-pages-before.json) and
+[after proof placement](results/word/proof-pages-placed.json),
+the two Rust targets agree byte for byte within a generation.
+PDF text differences ignoring spaces drop from 13 to four.
+Three are missing-glyph controls in `astral`, `joined` and
+`wrapped`. 1.x also omits a task check. Four page renders
+differ and three tag trees differ, including block quotes.
+Both current writers pass 40/43 PDF/UA-1 checks and 40/43
+PDF/A-2u checks. The old Rust writer failed `solid` too.
+Do not publish the missing-glyph samples as conforming PDFs.
+Each writer passes 86 EPUBCheck checks. Eight copy differences
+remain in each HTML or EPUB projection, including list markers
+and formula representations. IDML order differs in `table`,
+where the generated sign follows the cell stories in Rust.
+
+[LibreOffice 26.8.2.2](results/word/proof-office-before.json)
+opened, printed and re-saved 129 facsimiles. The original
+map survived in every archive. On the first prose control
+1.x printed the sign at 386.5 pt. The old and current Rust
+documents printed it at 128.2 and 128.166 pt. In `literal`
+the authored x stayed at 125.867 pt while the generated one
+moved from 386.5 to 134.007 pt. In `narrow` the desired x is
+94.6 and Rust has 60.316. Printed text still differs in
+`header` (a clipped title in 1.x) and `joined` (missing
+glyphs and reordered text). The test machine substitutes
+Linux Libertine and Frank Ruhl Hofshi. This does not establish
+Microsoft Word behavior.
+
+In the [802 returns](results/word/proof-reviews-before.json),
+both JavaScript readers satisfy 774 complete expectations.
+They produce 27 wrong sources, including eight unchanged
+facsimiles from 1.x. A correction elsewhere can cause the
+same problem. The 1.x writer marks `*Inside.*` as italic
+in the map even when it prints upright in an italic box.
+The compatibility reader applies an unwanted format edit to
+32..41 and writes `Inside.`. Rust leaves that source intact
+but skips eight genuine formatting changes. The test also
+covers the two resource cells without a catalog address and
+32 generated changes. [Saved copies](results/word/proof-saved-before.json)
+reproduce the eight losses. Two more links gain unwanted
+stars in the compatibility reader when a face style becomes
+direct italic on save. All 129 saved sources survive the
+Rust reader, which skips fixed format edits at this point.

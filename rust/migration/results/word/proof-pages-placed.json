@@ -1,0 +1,576 @@
+{
+  "inputs": "5e8954bcbb3ec94793290c5f610b4b3c2c3de0c4eab7e5f77f5627b9511a4e4e",
+  "outputs": 215,
+  "wasm": {
+    "artifacts": "cf8acde804518aa0d366f8b4bad50de16b493a92a5f2b982a9aaf89214ceafca",
+    "projections": "19565facdfb01bfea5f0ee705698d1b29f68713299107576dcff3f708e6d458e",
+    "outOfOrder": [],
+    "nul": [
+      "astral",
+      "joined",
+      "wrapped"
+    ],
+    "stories": 83
+  },
+  "direct": {
+    "artifacts": "37f41a988b29b1c45e5a90f9f7328db0b8933d4a65ca8488d1646690aa10a47e",
+    "projections": "fe75d54443db004b3bdee1c2535847389fc9dd6b91964d08541fc35d357c4bde",
+    "outOfOrder": [],
+    "nul": [],
+    "stories": 105
+  },
+  "differences": {
+    "ua1.pdf": {
+      "nonSpace": [
+        "astral",
+        "joined",
+        "task",
+        "wrapped"
+      ],
+      "words": [
+        "astral",
+        "joined",
+        "task",
+        "wrapped"
+      ],
+      "parts": [
+        "astral",
+        "joined",
+        "task",
+        "wrapped"
+      ],
+      "tags": [
+        "code",
+        "quote",
+        "slantedQuote"
+      ],
+      "order": [
+        "narrow",
+        "task",
+        "wrapped"
+      ],
+      "origins": [
+        "joined",
+        "task"
+      ],
+      "paint": [
+        "joined",
+        "overlineBody",
+        "table",
+        "task"
+      ]
+    },
+    "fixed.html": {
+      "nonSpace": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square"
+      ],
+      "words": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square",
+        "wrapped"
+      ],
+      "parts": [
+        "astral",
+        "bold",
+        "boldBody",
+        "boldBox",
+        "both",
+        "code",
+        "colorBody",
+        "colorBox",
+        "empty",
+        "emptyPlain",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "italic",
+        "italicBody",
+        "italicBox",
+        "joined",
+        "link",
+        "list",
+        "literal",
+        "narrow",
+        "nested",
+        "noMath",
+        "ordered",
+        "overlineBody",
+        "overlineBox",
+        "phrase",
+        "plain",
+        "prose",
+        "quote",
+        "repeated",
+        "slantedList",
+        "slantedQuote",
+        "solid",
+        "square",
+        "table",
+        "task",
+        "title",
+        "touch",
+        "word",
+        "wrapped"
+      ],
+      "navigationSummary": [
+        "astral",
+        "bold",
+        "boldBody",
+        "boldBox",
+        "both",
+        "code",
+        "colorBody",
+        "colorBox",
+        "empty",
+        "emptyPlain",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "italic",
+        "italicBody",
+        "italicBox",
+        "joined",
+        "link",
+        "list",
+        "literal",
+        "narrow",
+        "nested",
+        "noMath",
+        "ordered",
+        "overlineBody",
+        "overlineBox",
+        "phrase",
+        "plain",
+        "prose",
+        "quote",
+        "repeated",
+        "slantedList",
+        "slantedQuote",
+        "solid",
+        "square",
+        "table",
+        "task",
+        "title",
+        "touch",
+        "word",
+        "wrapped"
+      ]
+    },
+    "fixed.epub": {
+      "nonSpace": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square"
+      ],
+      "words": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square",
+        "wrapped"
+      ],
+      "parts": [
+        "astral",
+        "bold",
+        "boldBody",
+        "boldBox",
+        "both",
+        "code",
+        "colorBody",
+        "colorBox",
+        "empty",
+        "emptyPlain",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "italic",
+        "italicBody",
+        "italicBox",
+        "joined",
+        "link",
+        "list",
+        "literal",
+        "narrow",
+        "nested",
+        "noMath",
+        "ordered",
+        "overlineBody",
+        "overlineBox",
+        "phrase",
+        "plain",
+        "prose",
+        "quote",
+        "repeated",
+        "slantedList",
+        "slantedQuote",
+        "solid",
+        "square",
+        "table",
+        "task",
+        "title",
+        "touch",
+        "word",
+        "wrapped"
+      ]
+    },
+    "flow.epub": {
+      "nonSpace": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square"
+      ],
+      "words": [
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "list",
+        "ordered",
+        "slantedList",
+        "solid",
+        "square"
+      ],
+      "parts": [
+        "astral",
+        "bold",
+        "boldBody",
+        "boldBox",
+        "both",
+        "code",
+        "colorBody",
+        "colorBox",
+        "empty",
+        "emptyPlain",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "italic",
+        "italicBody",
+        "italicBox",
+        "joined",
+        "link",
+        "list",
+        "literal",
+        "narrow",
+        "nested",
+        "noMath",
+        "ordered",
+        "overlineBody",
+        "overlineBox",
+        "phrase",
+        "plain",
+        "prose",
+        "quote",
+        "repeated",
+        "slantedList",
+        "slantedQuote",
+        "solid",
+        "square",
+        "table",
+        "task",
+        "title",
+        "touch",
+        "word",
+        "wrapped"
+      ]
+    },
+    "book.idml": {
+      "nonSpace": [
+        "table"
+      ],
+      "words": [
+        "both",
+        "code",
+        "formula",
+        "header",
+        "heading",
+        "list",
+        "nested",
+        "ordered",
+        "slantedList",
+        "table",
+        "task"
+      ],
+      "parts": [
+        "both",
+        "code",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "list",
+        "nested",
+        "ordered",
+        "slantedList",
+        "table",
+        "task"
+      ],
+      "stories": [
+        "both",
+        "code",
+        "formula",
+        "formulaEnd",
+        "formulaTag",
+        "header",
+        "heading",
+        "list",
+        "nested",
+        "ordered",
+        "slantedList",
+        "table",
+        "task"
+      ]
+    }
+  },
+  "validation": {
+    "wasm": {
+      "ua1": {
+        "passed": 40,
+        "failed": {
+          "astral": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "joined": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ],
+          "wrapped": [
+            "7.21.5",
+            "7.21.7",
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 40,
+        "failed": {
+          "astral": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "joined": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ],
+          "wrapped": [
+            "6.2.11.5",
+            "6.2.11.7.2",
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 86
+    },
+    "direct": {
+      "ua1": {
+        "passed": 40,
+        "failed": {
+          "astral": [
+            "7.21.8"
+          ],
+          "joined": [
+            "7.21.8"
+          ],
+          "wrapped": [
+            "7.21.8"
+          ]
+        }
+      },
+      "2u": {
+        "passed": 40,
+        "failed": {
+          "astral": [
+            "6.2.11.8"
+          ],
+          "joined": [
+            "6.2.11.8"
+          ],
+          "wrapped": [
+            "6.2.11.8"
+          ]
+        }
+      },
+      "epubcheck": 86
+    }
+  },
+  "medians": {
+    "wasm": {
+      "ua1.pdf": {
+        "p50": 6.577083,
+        "p95": 8.218042,
+        "p99": 9.056542,
+        "bytes": 11808
+      },
+      "fixed.html": {
+        "p50": 0.029459,
+        "p95": 0.034125,
+        "p99": 0.041292,
+        "bytes": 4601
+      },
+      "fixed.epub": {
+        "p50": 0.268166,
+        "p95": 1.1625,
+        "p99": 2.359834,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.694375,
+        "p95": 0.95725,
+        "p99": 2.094875,
+        "bytes": 5656
+      },
+      "book.idml": {
+        "p50": 0.672458,
+        "p95": 1.929167,
+        "p99": 4.271875,
+        "bytes": 7675
+      }
+    },
+    "native": {
+      "ua1.pdf": {
+        "p50": 6.785083,
+        "p95": 8.607458,
+        "p99": 9.354625,
+        "bytes": 11808
+      },
+      "fixed.html": {
+        "p50": 0.029291,
+        "p95": 0.035959,
+        "p99": 0.04575,
+        "bytes": 4601
+      },
+      "fixed.epub": {
+        "p50": 0.262125,
+        "p95": 0.674458,
+        "p99": 2.625833,
+        "bytes": 3747
+      },
+      "flow.epub": {
+        "p50": 0.693083,
+        "p95": 1.004208,
+        "p99": 2.303667,
+        "bytes": 5656
+      },
+      "book.idml": {
+        "p50": 0.666291,
+        "p95": 2.008375,
+        "p99": 4.291333,
+        "bytes": 7675
+      }
+    },
+    "direct": {
+      "ua1.pdf": {
+        "p50": 0.129834,
+        "p95": 0.310459,
+        "p99": 0.368375,
+        "bytes": 11971,
+        "allocations": 452,
+        "allocatedBytes": 680817
+      },
+      "fixed.html": {
+        "p50": 0.103375,
+        "p95": 0.193333,
+        "p99": 0.230833,
+        "bytes": 22629,
+        "allocations": 151,
+        "allocatedBytes": 267778
+      },
+      "fixed.epub": {
+        "p50": 0.545875,
+        "p95": 1.012916,
+        "p99": 1.251334,
+        "bytes": 10671,
+        "allocations": 438,
+        "allocatedBytes": 741193
+      },
+      "flow.epub": {
+        "p50": 0.058541,
+        "p95": 0.061375,
+        "p99": 0.108542,
+        "bytes": 3152,
+        "allocations": 297,
+        "allocatedBytes": 489198
+      },
+      "book.idml": {
+        "p50": 0.196625,
+        "p95": 0.466292,
+        "p99": 0.579667,
+        "bytes": 7241,
+        "allocations": 1167,
+        "allocatedBytes": 711463
+      }
+    },
+    "bare": {
+      "ua1.pdf": {
+        "p50": 0.164875,
+        "p95": 0.309,
+        "p99": 0.511,
+        "bytes": 11971
+      },
+      "fixed.html": {
+        "p50": 0.2155,
+        "p95": 0.353375,
+        "p99": 0.451,
+        "bytes": 22629
+      },
+      "fixed.epub": {
+        "p50": 0.766792,
+        "p95": 1.574792,
+        "p99": 1.733958,
+        "bytes": 10671
+      },
+      "flow.epub": {
+        "p50": 0.071416,
+        "p95": 0.09575,
+        "p99": 0.173833,
+        "bytes": 3152
+      },
+      "book.idml": {
+        "p50": 0.2525,
+        "p95": 0.617459,
+        "p99": 0.740959,
+        "bytes": 7241
+      }
+    }
+  }
+}

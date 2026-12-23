@@ -8066,3 +8066,61 @@ This is internal layout state. Keep source positions, public
 fragment links and interchange formats independent of its row
 numbering. A truly unsplittable tail keeps the outer diagnostic
 and source from decision 292.
+
+## 294 — Separate direct emphasis from the visible face in Word returns (#2663, #2661)
+
+The facsimile records a Markdown italic even when the physical
+face is upright. For example `*Inside.*` in an italic box
+switches to roman. Color and overline can also represent
+authored emphasis. A reader comparing only `formats.flags`
+with the presence of `w:i` can delete the stars from an untouched
+document. Protect older Word packages and preserve independent
+text edits. The embedded source has the Markdown but a legacy
+facsimile does not record enough style information to infer the
+original slant in every case.
+
+Keep the version 1 map extensible. For new fixed text log what
+the writer emits as direct emphasis. Include an optional
+`sourceItalic` on affected format ranges. True identifies a
+source italic. False identifies a slant supplied only by the
+face. A true value together with a direct `i` records evidence
+that the file originally had that explicit property. When
+only the source had italic, or only the face supplied it,
+preserve the existing markup across a return. Keep character
+style flattening distinct from user emphasis. Retain the
+existing engine id. A reader ignoring the extension must still
+see a direct flag consistent with the XML.
+
+For a legacy fixed range the absence of `w:i` alone is
+ambiguous. Preserve its authored italic unless there is
+positive evidence of removal, such as an explicit off value.
+An old deletion of the tag alone can thus require a manual
+correction. Keep a rebuilt map's independent comparison of
+original and returned looks. Respect changes to ordinary
+bold and italic on mapped text while keeping generated edges,
+links, listings, field punctuation and equations protected.
+Preserve existing semantic Word behavior. Use a separate test
+for an office reader that flattens an inherited face into a
+direct link property on save.
+
+## 295 — Derive Word proof positions from the actual line (#2661)
+
+A large space and a closing sign may share a Word run. That
+run loses the wide gap in an independent reader. Use the same
+geometry rule as `word/formatted/tabs.ts`. An eligible
+flush-left line can use a tab with a stop relative to its
+box. The last run needs a right stop. Other runs can use a
+left stop. Avoid conflicting stops, including the paragraph
+indent. Leave narrow justified lines to the paragraph's
+alignment and terminal break when appropriate. Keep the
+fallback for directions and alignments where a tab would
+change position. Record the actual control in the map.
+Reserving a tab or break never grants source ownership.
+An authored `x` before the same generated sign stays editable.
+
+Select physical emphasis from the composed run. Keep author
+marks separate from the character style used for a font
+variant. Check actual files with and without a save. Measure
+individual printed origins, the style of the letters and
+the mapping back to Markdown separately. Keep the independent
+office reader outside the engine and its dependency tree.
