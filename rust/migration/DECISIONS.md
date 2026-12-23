@@ -8328,3 +8328,21 @@ restarts. Keep `PageStyle::flow` as the resolved compatibility
 setting for local passages and the expanded content index.
 Correct its public description. The role and geometry of
 a side frame are separate layout inputs (#2670).
+
+## 304 — Keep citation order separate from the page that accepts a note (#2671)
+
+A note belongs to its first visible citation. Several
+paragraphs of a box may reserve notes together. A vertical
+spread can deliver the notes on a later page. Use the
+original citing block for the note's exchange ordinal,
+including when a later paragraph pays the cost. The note's
+own text, source, reserved area and physical page stay at
+the delivered position.
+
+Keep the per-note origin across pass retries and deferred
+placement. Use the reservation's ordinal only when no
+mapped caller exists. The native exchange already keeps
+the first citation. Check original hosts against an
+independent transformation that changes **only** the
+affected indices. Keep the prior recordings. Do not equate
+an entry in the page's floats with an ordinary body block.

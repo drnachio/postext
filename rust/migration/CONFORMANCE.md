@@ -15225,3 +15225,32 @@ gains four matches, to 112 of 256, before any changes to
 the group layout itself. The native tests also check that
 a note anchored in the second column stays there and the
 45 existing retained-edit tests pass.
+
+### The citing index on a column note before #2671
+
+The original #2622 probe counts paragraph-like fragments
+in Rust, including notes, while reading the 1.x body from
+the principal columns. A separate [note probe](openers/column-notes.mjs)
+reads each note from the page's floats and checks its
+source, placement and occupied area separately. The
+`flow/note` and `legacy/note` documents retain their
+original source and insertion.
+
+Compare the first placed inline segment carrying the
+note ID with the note's exchange index. Both 1.x hosts
+give the wrong index to [122 of 200 notes in 74 of 116
+states](results/typography/note-anchors-before.json).
+`Shore[^n].` cites the note at index 3. The note takes
+index 12 from `After.`, which follows the group. After
+insertion it takes 13 instead of 4. The control with the
+historical opt-out has the correct 2 and 3. Vertical
+spreads can assign every note the index of the first
+paragraph on the receiving page. The difference concerns
+reading order. The note's source still addresses its
+definition.
+
+The [independent check](openers/note_anchors.py) computes
+a second hash at baseline, replacing only those 122
+indices with the first citing indices. It keeps both
+initial hashes. Repeating the control with the 1.x
+modules rebuilt at 12682f782 gives the same record.

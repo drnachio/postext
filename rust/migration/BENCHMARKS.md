@@ -21497,3 +21497,27 @@ python3 -B migration/openers/mixed.py --principal --capacity "$d" "$d/rust.jsonl
 python3 -B migration/openers/paired_mixed.py "$runs" "$p-before.json" "$p-capacity.json"
 cargo test --locked --no-default-features -p postext-engine --test principal_columns --test edits
 ```
+
+### Footnote ordinals before #2671
+
+Use the [column procedure](#flowing-columns-before-2622)
+with `--column-notes` replacing `--columns`. The 58
+documents include direct and deferred citations, several
+notes in the same reservation, terminal boxes, repeated
+calls, valid vertical spreads and horizontal fallback
+controls (#2672). M4 with concurrent compilation, five
+warm-ups and 101 samples. Median p50 / p95 / p99 in µs.
+
+| Operation | 1.x WASM | 1.x Node |
+| --- | --- | --- |
+| Compose | 213.834 / 1148.896 / 2349.646 | 176.729 / 559.812 / 1600.396 |
+| Changed | 187.500 / 1054.167 / 2064.771 | 174.521 / 510.584 / 1531.333 |
+
+Peak RSS was 705216512 / 700235776 B respectively.
+Check the recorded and predicted corrected states with
+both smoke and full inputs before changing the writer.
+
+```sh
+python3 -B migration/openers/note_anchors.py "$d" \
+  --check migration/results/typography/note-anchors-before.json
+```

@@ -68,7 +68,8 @@ function* mixed(){
   assert.equal(cases,13);
   assert.equal(extra,6);
 }
-const tabs=process.argv.includes('--columns')?await import('./columns.mjs'):
+const tabs=process.argv.includes('--column-notes')?await import('./column-notes.mjs'):
+  process.argv.includes('--columns')?await import('./columns.mjs'):
   process.argv.includes('--nested-cuts')?await import('./nested-cuts.mjs'):
   process.argv.includes('--box-cuts')?await import('./box-cuts.mjs'):
   process.argv.includes('--insets')?await import('./insets.mjs'):

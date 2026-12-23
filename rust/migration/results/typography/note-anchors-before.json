@@ -1,0 +1,775 @@
+{
+  "before": {
+    "inputs": "3ba955d41a22e60074370ff2998ded55742b325858ff7a4149a866efe07caf1c",
+    "output": "67d768e758dcde02d672bf67d5158da677c669e5d831901c8cf7daa647b2e587"
+  },
+  "corrected": {
+    "inputs": "3ba955d41a22e60074370ff2998ded55742b325858ff7a4149a866efe07caf1c",
+    "output": "cf068382338b0eb5dae0f7fb3a962ef9bf26fee58144173feacadbc5875eae75"
+  },
+  "counts": {
+    "states": 116,
+    "notes": 200,
+    "indices": 122
+  },
+  "changes": {
+    "notes/flow/note/open": [
+      [
+        "n",
+        12,
+        3
+      ]
+    ],
+    "notes/flow/note/edit": [
+      [
+        "n",
+        13,
+        4
+      ]
+    ],
+    "notes/flow/terminal/open": [
+      [
+        "n",
+        11,
+        3
+      ]
+    ],
+    "notes/flow/terminal/edit": [
+      [
+        "n",
+        12,
+        4
+      ]
+    ],
+    "notes/flow/same/open": [
+      [
+        "n",
+        10,
+        3
+      ],
+      [
+        "m",
+        10,
+        3
+      ]
+    ],
+    "notes/flow/same/edit": [
+      [
+        "n",
+        11,
+        4
+      ],
+      [
+        "m",
+        11,
+        4
+      ]
+    ],
+    "notes/flow/two/open": [
+      [
+        "n",
+        11,
+        3
+      ],
+      [
+        "m",
+        11,
+        4
+      ]
+    ],
+    "notes/flow/two/edit": [
+      [
+        "n",
+        12,
+        4
+      ],
+      [
+        "m",
+        12,
+        5
+      ]
+    ],
+    "notes/flow/twice/open": [
+      [
+        "n",
+        12,
+        3
+      ]
+    ],
+    "notes/flow/twice/edit": [
+      [
+        "n",
+        13,
+        4
+      ]
+    ],
+    "notes/flow/box/open": [
+      [
+        "n",
+        4,
+        2
+      ]
+    ],
+    "notes/flow/box/edit": [
+      [
+        "n",
+        5,
+        3
+      ]
+    ],
+    "notes/legacy/box/open": [
+      [
+        "n",
+        4,
+        2
+      ]
+    ],
+    "notes/legacy/box/edit": [
+      [
+        "n",
+        5,
+        3
+      ]
+    ],
+    "notes/flow/boxedPair/open": [
+      [
+        "n",
+        5,
+        2
+      ],
+      [
+        "m",
+        5,
+        3
+      ]
+    ],
+    "notes/flow/boxedPair/edit": [
+      [
+        "n",
+        6,
+        3
+      ],
+      [
+        "m",
+        6,
+        4
+      ]
+    ],
+    "notes/legacy/boxedPair/open": [
+      [
+        "n",
+        5,
+        2
+      ],
+      [
+        "m",
+        5,
+        3
+      ]
+    ],
+    "notes/legacy/boxedPair/edit": [
+      [
+        "n",
+        6,
+        3
+      ],
+      [
+        "m",
+        6,
+        4
+      ]
+    ],
+    "notes/flow/inside/open": [
+      [
+        "n",
+        11,
+        3
+      ],
+      [
+        "m",
+        11,
+        4
+      ]
+    ],
+    "notes/flow/inside/edit": [
+      [
+        "n",
+        12,
+        4
+      ],
+      [
+        "m",
+        12,
+        5
+      ]
+    ],
+    "notes/legacy/inside/open": [
+      [
+        "n",
+        11,
+        3
+      ],
+      [
+        "m",
+        11,
+        4
+      ]
+    ],
+    "notes/legacy/inside/edit": [
+      [
+        "n",
+        12,
+        4
+      ],
+      [
+        "m",
+        12,
+        5
+      ]
+    ],
+    "notes/flow/innerBox/open": [
+      [
+        "n",
+        12,
+        4
+      ]
+    ],
+    "notes/flow/innerBox/edit": [
+      [
+        "n",
+        13,
+        5
+      ]
+    ],
+    "notes/legacy/innerBox/open": [
+      [
+        "n",
+        5,
+        3
+      ]
+    ],
+    "notes/legacy/innerBox/edit": [
+      [
+        "n",
+        6,
+        4
+      ]
+    ],
+    "notes/flow/terminalBox/open": [
+      [
+        "n",
+        4,
+        2
+      ],
+      [
+        "m",
+        4,
+        3
+      ]
+    ],
+    "notes/flow/terminalBox/edit": [
+      [
+        "n",
+        5,
+        3
+      ],
+      [
+        "m",
+        5,
+        4
+      ]
+    ],
+    "notes/legacy/terminalBox/open": [
+      [
+        "n",
+        4,
+        2
+      ],
+      [
+        "m",
+        4,
+        3
+      ]
+    ],
+    "notes/legacy/terminalBox/edit": [
+      [
+        "n",
+        5,
+        3
+      ],
+      [
+        "m",
+        5,
+        4
+      ]
+    ],
+    "notes/flow/streams/open": [
+      [
+        "n",
+        13,
+        3
+      ],
+      [
+        "m",
+        13,
+        4
+      ]
+    ],
+    "notes/flow/streams/edit": [
+      [
+        "n",
+        14,
+        4
+      ],
+      [
+        "m",
+        14,
+        5
+      ]
+    ],
+    "notes/flow/twoGroups/open": [
+      [
+        "n",
+        20,
+        3
+      ],
+      [
+        "m",
+        20,
+        14
+      ]
+    ],
+    "notes/flow/twoGroups/edit": [
+      [
+        "n",
+        21,
+        4
+      ],
+      [
+        "m",
+        21,
+        15
+      ]
+    ],
+    "notes/flow/second/open": [
+      [
+        "n",
+        21,
+        12
+      ]
+    ],
+    "notes/flow/second/edit": [
+      [
+        "n",
+        22,
+        13
+      ]
+    ],
+    "notes/flow/long/open": [
+      [
+        "n",
+        33,
+        17
+      ],
+      [
+        "m",
+        33,
+        18
+      ]
+    ],
+    "notes/flow/long/edit": [
+      [
+        "n",
+        34,
+        18
+      ],
+      [
+        "m",
+        34,
+        19
+      ]
+    ],
+    "notes/flow/page/open": [
+      [
+        "n",
+        11,
+        3
+      ],
+      [
+        "m",
+        11,
+        4
+      ]
+    ],
+    "notes/flow/page/edit": [
+      [
+        "n",
+        12,
+        4
+      ],
+      [
+        "m",
+        12,
+        5
+      ]
+    ],
+    "notes/flow/mixed/open": [
+      [
+        "n",
+        12,
+        3
+      ]
+    ],
+    "notes/flow/mixed/edit": [
+      [
+        "n",
+        13,
+        4
+      ]
+    ],
+    "notes/flow/post/open": [
+      [
+        "n",
+        4,
+        2
+      ]
+    ],
+    "notes/flow/post/edit": [
+      [
+        "n",
+        5,
+        3
+      ]
+    ],
+    "notes/legacy/post/open": [
+      [
+        "n",
+        4,
+        2
+      ]
+    ],
+    "notes/legacy/post/edit": [
+      [
+        "n",
+        5,
+        3
+      ]
+    ],
+    "notes/flow/deferred/open": [
+      [
+        "n",
+        20,
+        11
+      ],
+      [
+        "m",
+        20,
+        12
+      ]
+    ],
+    "notes/flow/deferred/edit": [
+      [
+        "n",
+        20,
+        12
+      ],
+      [
+        "m",
+        20,
+        13
+      ]
+    ],
+    "notes/legacy/deferred/open": [
+      [
+        "n",
+        20,
+        11
+      ],
+      [
+        "m",
+        20,
+        12
+      ]
+    ],
+    "notes/legacy/deferred/edit": [
+      [
+        "n",
+        20,
+        12
+      ],
+      [
+        "m",
+        20,
+        13
+      ]
+    ],
+    "notes/flow/deferredBox/open": [
+      [
+        "n",
+        19,
+        12
+      ],
+      [
+        "m",
+        19,
+        13
+      ]
+    ],
+    "notes/flow/deferredBox/edit": [
+      [
+        "n",
+        19,
+        13
+      ],
+      [
+        "m",
+        19,
+        14
+      ]
+    ],
+    "notes/legacy/deferredBox/open": [
+      [
+        "n",
+        19,
+        12
+      ],
+      [
+        "m",
+        19,
+        13
+      ]
+    ],
+    "notes/legacy/deferredBox/edit": [
+      [
+        "n",
+        19,
+        13
+      ],
+      [
+        "m",
+        19,
+        14
+      ]
+    ],
+    "notes/flow/deferredGroup/open": [
+      [
+        "n",
+        27,
+        13
+      ],
+      [
+        "m",
+        27,
+        14
+      ]
+    ],
+    "notes/flow/deferredGroup/edit": [
+      [
+        "n",
+        27,
+        14
+      ],
+      [
+        "m",
+        27,
+        15
+      ]
+    ],
+    "notes/legacy/deferredGroup/open": [
+      [
+        "n",
+        22,
+        12
+      ],
+      [
+        "m",
+        22,
+        13
+      ]
+    ],
+    "notes/legacy/deferredGroup/edit": [
+      [
+        "n",
+        22,
+        13
+      ],
+      [
+        "m",
+        22,
+        14
+      ]
+    ],
+    "notes/flow/spreadEnd/open": [
+      [
+        "n",
+        12,
+        11
+      ]
+    ],
+    "notes/flow/spreadEnd/edit": [
+      [
+        "n",
+        13,
+        12
+      ]
+    ],
+    "notes/legacy/spreadEnd/open": [
+      [
+        "n",
+        12,
+        11
+      ]
+    ],
+    "notes/legacy/spreadEnd/edit": [
+      [
+        "n",
+        13,
+        12
+      ]
+    ],
+    "notes/flow/spreadTerminal/open": [
+      [
+        "n",
+        20,
+        13
+      ],
+      [
+        "m",
+        20,
+        14
+      ]
+    ],
+    "notes/flow/spreadTerminal/edit": [
+      [
+        "n",
+        21,
+        14
+      ],
+      [
+        "m",
+        21,
+        15
+      ]
+    ],
+    "notes/legacy/spreadTerminal/open": [
+      [
+        "n",
+        18,
+        12
+      ],
+      [
+        "m",
+        18,
+        13
+      ]
+    ],
+    "notes/legacy/spreadTerminal/edit": [
+      [
+        "n",
+        19,
+        13
+      ],
+      [
+        "m",
+        19,
+        14
+      ]
+    ],
+    "notes/flow/horizontal-deferredBox/open": [
+      [
+        "n",
+        15,
+        12
+      ],
+      [
+        "m",
+        15,
+        13
+      ]
+    ],
+    "notes/flow/horizontal-deferredBox/edit": [
+      [
+        "n",
+        16,
+        13
+      ],
+      [
+        "m",
+        16,
+        14
+      ]
+    ],
+    "notes/legacy/horizontal-deferredBox/open": [
+      [
+        "n",
+        15,
+        12
+      ],
+      [
+        "m",
+        15,
+        13
+      ]
+    ],
+    "notes/legacy/horizontal-deferredBox/edit": [
+      [
+        "n",
+        16,
+        13
+      ],
+      [
+        "m",
+        16,
+        14
+      ]
+    ],
+    "notes/flow/horizontal-deferredGroup/open": [
+      [
+        "n",
+        21,
+        13
+      ],
+      [
+        "m",
+        21,
+        14
+      ]
+    ],
+    "notes/flow/horizontal-deferredGroup/edit": [
+      [
+        "n",
+        22,
+        14
+      ],
+      [
+        "m",
+        22,
+        15
+      ]
+    ],
+    "notes/flow/horizontal-spreadTerminal/open": [
+      [
+        "n",
+        20,
+        13
+      ],
+      [
+        "m",
+        20,
+        14
+      ]
+    ],
+    "notes/flow/horizontal-spreadTerminal/edit": [
+      [
+        "n",
+        21,
+        14
+      ],
+      [
+        "m",
+        21,
+        15
+      ]
+    ]
+  }
+}
