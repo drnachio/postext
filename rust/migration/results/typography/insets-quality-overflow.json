@@ -1,0 +1,14 @@
+{
+  "reference": "d139984833af1a3ef20a123087ccdeeec2d49d13eb341e790fe4027f07b4ce6b",
+  "findings": "181c357d2943ea3dfb1085228d71e0581f2e490ca02b5503aad7778e70213f82",
+  "structured": "89c3e34fb59ec23f2066c778f9a70911858115c18af15672113e5fec586b0081",
+  "counts": {
+    "gfmConverted": 104,
+    "tables": 104,
+    "tallerFragments": 8,
+    "emptyCaption": 104,
+    "calloutOverflow": 2
+  },
+  "equal": 192,
+  "differences": {}
+}

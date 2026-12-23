@@ -20381,3 +20381,31 @@ Peak RSS in bytes was 727,269,376 / 721,813,504 / 185,270,272 /
 465,289,216. The Rust probes occupied 10,897,856 / 11,735,083
 bytes. Native compose requested 1,184 allocations and 166,793.5
 bytes at the median. An edit requested 837.5 and 86,884.
+
+### Minimum callout cuts and indexed overflow (#2660)
+
+Repeat [the original run](#minimum-callout-cuts-before-2660)
+with `553f78b25`, adding `--before "$p/cuts-before.json"` and
+changing the check to [cuts-overflow.json](results/typography/cuts-overflow.json).
+For the additional probes check [insets](results/typography/insets-overflow.json)
+and [content](results/typography/insets-quality-overflow.json) with
+the same input. Closing still reproduces the earlier receipt.
+Native and bare peak RSS was 183,517,184 / 465,682,432 bytes.
+Probe sizes were 10,897,856 / 11,737,777 bytes. Use the same
+[twelve-run procedure](#inline-object-gaps-in-the-enclosing-style-2659)
+with `cuts-before.json` and `cuts-overflow.json`. SDK builds
+ran concurrently. [Paired medians](results/typography/cuts-overflow-pairs.json)
+in µs are p50 / p95 / p99.
+
+| Operation | Previous | With overflow geometry |
+| --- | --- | --- |
+| Native compose | 65.032 / 66.292 / 70.969 | 64.563 / 66.312 / 69.073 |
+| Native edit | 33.792 / 34.188 / 35.969 | 33.302 / 33.625 / 35.438 |
+| Bare compose | 86.594 / 90.136 / 104.323 | 86.688 / 91.177 / 106.771 |
+| Bare edit | 44.531 / 48.219 / 51.375 | 44.886 / 48.115 / 53.677 |
+
+Median native composition requests rose from 1,184 to 1,185
+while volume fell from 166,793.5 to 165,319.5 bytes. Edits
+went from 837.5 to 828.5 requests and 86,884 to 86,187 bytes.
+The new cut can change how many fragments the engine must
+produce. Bare WASM compose p95 and edit p99 rose.

@@ -14456,3 +14456,33 @@ An oversized first image followed by 17 repeated sentences can
 also move text to later sheets while 1.x keeps the entire
 remainder in the overflow area. Preserve the warning, its
 location and the number of excess pixels in both cases.
+
+### Query the final callout fragment (#2660, #2450)
+
+The [cut corpus](results/typography/cuts-overflow.json) now
+matches in 126/128 states, up from 58. All 402 sheets agree
+in count. Two edited nested cases still have 37.65789473684211
+px of excess in place of 1.6578947368421098. Their source
+ranges agree at 8..118. The missing heads are 66 and 45 px
+high. Follow #2662 for the remaining four frames.
+
+All [192 inset states](results/typography/insets-quality-overflow.json)
+agree on structured content and placement warnings. All 198
+frames and 792 text rows in the [original projection](results/typography/insets-overflow.json)
+match. That projection keeps two generic `[object Object]`
+strings from 1.x and the eight grid reservations, leaving
+182/192 exact. The separate 126 closing states agree on all
+content notices. Use the typed counters for notice comparisons.
+
+In `348207449` the [session replay](session-diff.mjs) opens
+a [real overflow](openers/callout-warning.json), compares
+the typed inventory, diagnostic index and preflight, inserts
+a legal cut and checks the stale request and the fresh state.
+All 1,581 sessions, 14,486 replies and 3,959,234 binary bytes
+agree per host against the Node addon on WASM, Chromium, a
+worker and Python. The Rust protocol suite passed 38 checks
+and the Python client passed 67. Native tests cover removal,
+restoration and index shifts across an earlier glyph warning.
+The [SDK instructions](../crates/engine/README.md#check-a-callout-that-exceeds-its-column)
+explain the warning code change and the risk of text outside
+the printable area.
