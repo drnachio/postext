@@ -14986,7 +14986,9 @@ or merging the numeral and dot. The review maps and all other
 parts stay byte-identical after decompression. No differences
 remain in paragraph direction, alignment or indentation across
 writers. Two physical box comparisons still differ, both from
-the proof line in `title` (#2655). The 1.x hosts match each
+the additional left inset on the callout title (#2665).
+The body in the same example has a separate pen difference
+on its proof line (#2655). The 1.x hosts match each
 other byte for byte, as do the native and bare Rust runs.
 Another 318 earlier documents per host retain every byte
 except four native `rightToLeft` documents where only placement
@@ -15025,3 +15027,26 @@ corrected copies respectively agree in every expanded member.
 The [slowest correction](BENCHMARKS.md#book-review-after-retaining-continued-gaps-2633-2667)
 and its original were then read 12 times each by both native
 versions. No reference or manuscript was rewritten.
+
+### Visual order and closing gaps after #2655
+
+The updated [direction corpus](results/typography/closing-direction-visual.json)
+has identical line boxes and baselines on all 128 states
+(previously 76). The first and last source offsets, closing
+tokens, widths of signs, slants, generated text, markers, page
+frames and logical order still agree. Strict comparisons of
+all fields pass in 108 states, up from 60. The 14 remaining
+pen differences are below 6e−14 px when translating local
+positions through the reflected frame. Two states retain a
+different title origin, and four have a native word division
+notice absent from the reference channel. The 126 previous
+closing states are unchanged on both Rust targets.
+
+The Latin line now uses the full width in a mirrored frame.
+An isolated Arabic sign also receives the initial gap when
+its run order permits it. In a 24 px line starting at 29 px,
+the pen in flow coordinates moves from 29 to 42.87 px for
+a 10.13 px isolated sign in a left-to-right frame. Reordered
+text retains the natural separator. Tests cover clicks,
+selection of an astral letter, the uneditable sign and
+equality of a new composition with the edited snapshot.

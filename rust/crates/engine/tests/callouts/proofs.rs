@@ -224,3 +224,54 @@ fn the_closing_letter_wraps_alone_without_moving_the_authored_word_in_word() {
     let word = WordDocument::open(bytes).unwrap();
     assert!(word.apply(view.document()).unwrap().changes.is_empty());
 }
+
+#[test]
+fn latin_closing_lines_keep_their_full_measure_in_a_mirrored_frame() {
+    let engine = engine();
+    let src = input("Inside🦉");
+    for width in [143, 400] {
+        let mut cfg = config(width, "x");
+        cfg["direction"] = json!("rtl");
+        cfg["bodyText"]["textAlign"] = json!("start");
+        let mut session = engine.session(book(&src, cfg)).unwrap();
+        let initial = session.compose().unwrap();
+        check_end(&initial, &src, width == 143);
+        let start = src.find("Inside").unwrap();
+        let next = session.edit(Edit::new(&initial, 0, start..start + 6, "A")).unwrap().snapshot;
+        check_end(&next, &src.replace("Inside", "A"), false);
+        assert!(next.pages().eq(engine.compose(next.document()).unwrap().pages()));
+        check_end(&initial, &src, width == 143);
+    }
+}
+
+#[test]
+fn an_isolated_arabic_sign_can_fill_the_line_but_reordered_words_keep_their_spaces() {
+    let mut engine = engine();
+    let arabic =
+        include_bytes!("../../../../../packages/postext-pdf/src/__tests__/fixtures/bidi/IBMPlexSansArabic-Regular.ttf");
+    engine.register_font("IBM Plex Sans Arabic", arabic.as_slice()).unwrap();
+    let source = input("البيت");
+    for direction in ["ltr", "rtl"] {
+        for width in [88, 400] {
+            let mut cfg = config(width, "س");
+            cfg["direction"] = json!(direction);
+            cfg["locale"] = json!("ar");
+            cfg["bodyText"]["fontFamily"] = json!("IBM Plex Sans Arabic");
+            cfg["bodyText"]["textAlign"] = json!("start");
+            cfg["calloutStyles"][0].as_object_mut().unwrap().remove("numbering");
+            let view = engine.compose(&book(&source, cfg)).unwrap();
+            let body = view.reading_order().find(|r| r.id == id(2)).unwrap();
+            let last = body.first.lines.last().unwrap();
+            if width == 88 {
+                assert_eq!(last.text(), "س");
+                assert!((last.line.advance - last.line.measure).abs() < 1e-8);
+                let g = last.line.glyphs.last().unwrap();
+                assert!((g.pen + g.advance - last.line.measure).abs() < 1e-8);
+            } else {
+                assert_eq!(last.text(), "البيت س");
+                assert!(last.line.advance < last.line.measure / 2.);
+                assert_eq!(last.line.glyphs[0].pen, 0.);
+            }
+        }
+    }
+}

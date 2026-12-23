@@ -450,7 +450,13 @@ impl Ink {
         let capacity = if vertical { spec.pieces.iter().filter(|p| !p.cell_tail).count() } else { spec.pieces.len() };
         let mut runs = Vec::with_capacity(capacity);
         let proof = spec.last && proof_end(ctx, last);
-        let gap = if proof && !style.rtl && levels.iter().all(|l| *l == 0) && spec.width - spec.natural > 0.01 {
+        // A Latin line in an RTL frame can still be in logical order,
+        // as can an isolated sign. Only reordered pieces prevent the
+        // generated separator from filling the rest of the line.
+        let gap = if proof
+            && spec.width - spec.natural > 0.01
+            && order.iter().enumerate().all(|(i, &piece)| piece as usize == i)
+        {
             spec.width - spec.natural
         } else {
             0.

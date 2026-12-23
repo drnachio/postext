@@ -21258,3 +21258,37 @@ ran faster on the new version in the second sequence, at
 sequences peaked at 396,787,712 B. The 17 s outlier did not
 recur in the isolated recordings. Large Word import remains
 a background operation.
+
+### Visual order of proof signs after #2655
+
+Repeat the [two-direction procedure](#proof-signs-in-both-directions-before-2655)
+with `--before "$p-before.json" --check "$p-visual.json"`.
+[Unpaired observations](results/typography/closing-direction-visual.json)
+retain the same JS recordings. Native composition and edit
+p50 / p95 / p99 in µs were 111.917 / 660.375 / 1109.021
+and 26.417 / 140.209 / 253.042. Bare WASM was
+136.271 / 543.022 / 889.521 and 33.188 / 130.084 / 285.437.
+RSS was 182,501,376 B and 473,808,896 B. The native harness
+size stayed at 10,898,528 B and WASM decreased by six bytes
+to 11,745,306 B.
+
+Repeat [the original alternating sequence](#placed-proof-signs-and-native-carets-after-2655)
+using `closing-direction-before.json` and `closing-direction-visual.json`
+with the same 64 inputs. Each of the 12 passes runs both
+native and bare with 101 timed observations. [Medians of
+the six runs per version](results/typography/closing-direction-visual-pairs.json)
+in µs include concurrent work on the M4.
+
+| Host and operation | Before p50 / p95 / p99 | After p50 / p95 / p99 |
+| --- | --- | --- |
+| Rust compose | 103.063 / 316.084 / 488.709 | 110.084 / 389.042 / 629.510 |
+| Rust edit | 24.813 / 74.708 / 137.448 | 26.063 / 85.844 / 178.011 |
+| Rust WASM compose | 129.375 / 430.104 / 824.656 | 132.302 / 474.083 / 880.208 |
+| Rust WASM edit | 32.208 / 107.604 / 236.135 | 32.636 / 121.125 / 270.198 |
+
+Native edit p95 rose 14.9% and compose p95 23.1%.
+Median native requests for composition rose from 1,148
+to 1,148.5 and bytes from 189,675.5 to 189,815.5.
+Editing stayed at 666 requests and 64,829 B. These are
+short editing controls. The measured regression and large
+variance warrant another check before a performance claim.

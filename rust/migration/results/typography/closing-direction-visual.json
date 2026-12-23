@@ -1,0 +1,185 @@
+{
+  "inputs": "ae422916fc800a3f25fc90aac806f2ec85995f601df1d17f6e617514f1ee222f",
+  "reference": "5c463336885797091e9ebb2012f3a84905c4eb0b041b440ac7e899145edc7fe6",
+  "direct": "4f2f4907b8970d7a3c63d892003770974c5a1d3434a8662a63f32c5830f3236d",
+  "totals": {
+    "states": 128,
+    "pages": 128,
+    "boxes": 128,
+    "blocks": 324,
+    "lines": 350,
+    "markers": 8
+  },
+  "equal": {
+    "all": 108,
+    "pages": 128,
+    "frames": 128,
+    "headings": 126,
+    "order": 128,
+    "generated": 128,
+    "markers": 128,
+    "text": 128,
+    "sources": 128,
+    "positions": 128,
+    "warnings": 124,
+    "closing": 128,
+    "origins": 114,
+    "advances": 128,
+    "slants": 128
+  },
+  "different": {
+    "closing/ltr-width-88/open": [
+      "warnings"
+    ],
+    "closing/ltr-width-88/edit": [
+      "warnings"
+    ],
+    "closing/ltr-latin-end/open": [
+      "origins"
+    ],
+    "closing/ltr-number-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-title/open": [
+      "headings"
+    ],
+    "closing/rtl-title/edit": [
+      "headings"
+    ],
+    "closing/rtl-width-88/open": [
+      "warnings"
+    ],
+    "closing/rtl-width-88/edit": [
+      "warnings"
+    ],
+    "closing/rtl-arabic/open": [
+      "origins"
+    ],
+    "closing/rtl-arabic/edit": [
+      "origins"
+    ],
+    "closing/rtl-latin-end/open": [
+      "origins"
+    ],
+    "closing/rtl-latin-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-number/open": [
+      "origins"
+    ],
+    "closing/rtl-number/edit": [
+      "origins"
+    ],
+    "closing/rtl-number-end/open": [
+      "origins"
+    ],
+    "closing/rtl-number-end/edit": [
+      "origins"
+    ],
+    "closing/rtl-mixed/open": [
+      "origins"
+    ],
+    "closing/rtl-mixed/edit": [
+      "origins"
+    ],
+    "closing/rtl-mixed-end/open": [
+      "origins"
+    ],
+    "closing/rtl-mixed-end/edit": [
+      "origins"
+    ]
+  },
+  "coverage": {
+    "originalTips": 124,
+    "originalSquares": 4,
+    "originalIsolated": 8,
+    "originalAtLineEnd": 60,
+    "directTips": 124,
+    "directSquares": 4,
+    "directIsolated": 8,
+    "directAtLineEnd": 62,
+    "sameTips": 110
+  },
+  "medians": {
+    "wasm": {
+      "ms": {
+        "compose": [
+          0.252979,
+          2.1407084999999997,
+          3.4594579999999997
+        ],
+        "changed": [
+          0.215146,
+          2.303396,
+          3.4165205
+        ]
+      }
+    },
+    "native": {
+      "ms": {
+        "compose": [
+          0.15662500000000001,
+          1.887604,
+          2.9690835
+        ],
+        "changed": [
+          0.1396035,
+          1.7450204999999999,
+          3.308083
+        ]
+      }
+    },
+    "direct": {
+      "ms": {
+        "compose": [
+          0.1119165,
+          0.6603749999999999,
+          1.1090209999999998
+        ],
+        "edit": [
+          0.026417,
+          0.1402085,
+          0.253042
+        ]
+      },
+      "requests": {
+        "compose": [
+          1149.0,
+          1149.0,
+          1149.0
+        ],
+        "edit": [
+          666.0,
+          666.0,
+          666.0
+        ]
+      },
+      "bytes": {
+        "compose": [
+          189955.5,
+          189955.5,
+          189955.5
+        ],
+        "edit": [
+          64829.0,
+          64829.0,
+          64829.0
+        ]
+      }
+    },
+    "bare": {
+      "ms": {
+        "compose": [
+          0.136271,
+          0.5430215,
+          0.889521
+        ],
+        "edit": [
+          0.0331875,
+          0.13008350000000002,
+          0.285437
+        ]
+      }
+    }
+  }
+}
