@@ -198,6 +198,14 @@ struct Geometry<'a> {
     max_pages: usize,
 }
 
+/// Regular blocks in the flow kernel, plus an optional final frame.
+/// Only the kernel owns the regular slices. A closing trial also asks
+/// the frame how much of its measured content fits at the same cut.
+struct BodyRun<'a> {
+    items: &'a [Item],
+    tail: Option<&'a Item>,
+}
+
 #[derive(Default)]
 struct Flow {
     cursor: FlowCursor,
@@ -392,12 +400,13 @@ impl Flow {
     fn run(
         &mut self,
         plan: &Geometry<'_>,
-        items: &[Item],
+        run: BodyRun<'_>,
         (offset, continuation): (usize, usize),
         config: FlowRunConfig,
         space: &floats::Space,
         out: &mut Pagination,
     ) -> Result<usize> {
+        let BodyRun { items, tail } = run;
         let section = self.cursor.page_index;
         let group = space.group(section, self.band);
         let opening =
@@ -514,7 +523,7 @@ impl Flow {
         if !wide
             && opening.is_none()
             && cfg.cols_per_page > 1
-            && self.balance
+            && (self.balance || tail.is_some())
             && space.can_balance(section, self.band)
             && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
@@ -526,7 +535,24 @@ impl Flow {
             let natural =
                 self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|s| s[0] + s[3]).fold(0., f64::max)
                     + self.top;
-            if self.closing
+            if let Some(inset) = tail {
+                if cfg.baseline_grid > 0.
+                    && self.top == 0.
+                    && group.allows_inset(section, cfg.cols_per_page, offset + items.len())
+                    && !space.pending_after(offset + items.len() - 1)
+                    && let Some(cut) = panels::after_text(
+                        inset,
+                        items,
+                        &self.output,
+                        cfg,
+                        &mut |h, buf| solve(h, buf, false),
+                        deferred,
+                    )
+                {
+                    solve(cut.depth, &mut self.output, true);
+                    out.caps.insert(key, cut);
+                }
+            } else if self.closing
                 && let Some(cap) = balance::level(&self.output, cfg, group)
             {
                 out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true });
@@ -573,7 +599,7 @@ impl Flow {
             // on the previous sheet. Reconstruct the tail's source
             // ordinals after solving the closing band.
             if !wide
-                && self.balance
+                && (self.balance || tail.is_some())
                 && continuation == 0
                 && cfg.cols_per_page > 1
                 && p != last_page
@@ -590,7 +616,14 @@ impl Flow {
                 if start == 0 {
                     return Ok(index);
                 }
-                let count = self.run(plan, &items[index..], (offset + index, start), config, space, out)?;
+                let count = self.run(
+                    plan,
+                    BodyRun { items: &items[index..], tail },
+                    (offset + index, start),
+                    config,
+                    space,
+                    out,
+                )?;
                 return Ok(index + count);
             }
             if loc[6] & SLICE_FLAG_FITTED != 0 {
@@ -856,14 +889,17 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             // cut. A tall atomic block can defeat every trial cut.
             flow.page(PageBreak::Page, false, columns, &mut out);
         }
-        let mut end = i + 1;
-        if panels::can_split(item, config) {
-            flow.closing = items.get(end).is_none_or(|next| {
+        let closes = |end: usize| {
+            items.get(end).is_none_or(|next| {
                 matches!(
                     next.content,
                     Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
                 )
-            });
+            })
+        };
+        let mut end = i + 1;
+        if panels::can_split(item, config) {
+            flow.closing = closes(end);
             flow.split_panel(plan, (item, i), config, space, &mut out, job)?;
             i += 1;
             continue;
@@ -894,12 +930,7 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
             matches!(items.get(end).map(|i| &i.content), Some(Content::Control(Control::Break { manual: true, .. })));
         flow.following_space =
             if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
-        flow.closing = items.get(end).is_none_or(|next| {
-            matches!(
-                next.content,
-                Content::Control(Control::Sheets(_) | Control::PageFence | Control::Break { manual: false, .. })
-            )
-        });
+        flow.closing = closes(end);
         // An inline page-width resource closes a level band even when
         // ordinary trailing columns are left open.
         let span_embed = items.get(end).is_some_and(page_embed);
@@ -910,7 +941,18 @@ fn placement_with(plan: &Geometry<'_>, items: &[Item], space: &floats::Space, jo
                     || next.style.break_before == PageBreak::Column
                     || end - i == 4096
             });
-        i += flow.run(plan, &items[i..end], (i, 0), config, space, &mut out)?;
+        let tail = items.get(end).filter(|next| {
+            page.balance
+                && columns > 1
+                && !wide
+                && end - i < 4096
+                && !next.style.span
+                && next.style.break_before == PageBreak::Auto
+                && panels::can_split(next, config)
+                && closes(end + 1)
+        });
+        let run = BodyRun { items: &items[i..end], tail };
+        i += flow.run(plan, run, (i, 0), config, space, &mut out)?;
         // In one column the page-span resource stays in the flow.
         // Its invisible box still includes the bottom gap before a
         // spanning title. Keep this debit outside the art rectangle.

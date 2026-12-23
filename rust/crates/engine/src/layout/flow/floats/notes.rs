@@ -85,6 +85,9 @@ impl Trace {
 pub(super) struct Reservations {
     locations: BTreeMap<usize, Frame>,
     pub limits: BTreeMap<Frame, f64>,
+    // These are the only reservations on the closing sheet, and all
+    // are priced below the last inset after its cuts have been chosen.
+    pub(super) terminal: Option<(u32, usize)>,
 }
 
 impl Reservations {
@@ -242,6 +245,15 @@ pub(super) fn reserve(
         .last()
         .filter(|s| matches!(items[s.item].content, Content::Inset(_)))
         .map(|s| (s.page as u32, s.column as u32));
+    let mut terminal = last_inset.and_then(|(page, _)| {
+        let last = flow.slices.last()?;
+        (0..count)
+            .all(|c| {
+                let band = space.slot(page, c);
+                band.head == 0. && band.foot == 0.
+            })
+            .then_some((page, last.item))
+    });
     let mut stacks = BTreeMap::<Frame, Stack>::new();
     for note in notes {
         job.cancel.check()?;
@@ -297,8 +309,8 @@ pub(super) fn reserve(
             let before = current.map_or(head, |s| s.depth + item.style.after.max(0.));
             // Leave room for the citing line. A very long definition
             // continues in the next frame and keeps its source ranges.
-            let terminal = destinations.contains_key(&note.item) && last_inset.is_some_and(|end| frame > end);
-            let keep = if frame == anchor && !terminal { plan.styles.body.text.leading } else { 0. };
+            let note_only = destinations.contains_key(&note.item) && last_inset.is_some_and(|end| frame > end);
+            let keep = if frame == anchor && !note_only { plan.styles.body.text.leading } else { 0. };
             let room = depth_at(page) - band.head - band.foot;
             let fit = postext_layout::paginate::note_rows(room, keep, before, leading, item.lines() - start);
             if fit == 0
@@ -315,6 +327,12 @@ pub(super) fn reserve(
                 return Err(Error::Layout("note separator and one line exceed a full frame".into()));
             }
             if fit > 0 {
+                if let Some((sheet, last)) = terminal
+                    && page == sheet
+                    && !matches!(site.site, Site::Inset(i) if flow.slices[i].item == last)
+                {
+                    terminal = None;
+                }
                 let end = start + fit;
                 let stack = stacks.entry(frame).or_insert_with(|| Stack { depth: 0., parts: Vec::new() });
                 stack.parts.push((note.item, start..end, before));
@@ -329,6 +347,7 @@ pub(super) fn reserve(
             }
         }
     }
+    space.notes.terminal = terminal;
     for ((page, column), stack) in stacks {
         let band = space.bands.entry((page, column)).or_default();
         band.foot += stack.depth;

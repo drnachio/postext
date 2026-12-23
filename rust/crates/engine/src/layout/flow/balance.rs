@@ -49,6 +49,13 @@ pub(super) enum Visit {
 
 const RETRIES: usize = 3;
 
+// A trial depth cannot force the emergency split allowed on a full
+// page, or strand the first heading of an otherwise empty column.
+pub(super) fn protects(item: &Item, split: bool, changes_column: bool) -> bool {
+    split && item.splittable() && item.lines() < item.style.orphans.saturating_add(item.style.widows)
+        || changes_column && matches!(item.role, Role::Heading(_)) && item.style.keep_next && !item.style.hidden
+}
+
 pub(super) fn cap(
     initial: &FlowRunOutput,
     config: FlowRunConfig,
@@ -100,33 +107,16 @@ pub(super) fn cap(
         {
             return false;
         }
-        // A temporary cap is not an empty full-height column. Never
-        // force an emergency split of a paragraph too short to leave
-        // both its protected head and its protected tail.
-        if slices.windows(2).any(|s| {
-            let item = &items[s[0][0] as usize];
-            s[0][0] == s[1][0]
-                && item.splittable()
-                && item.lines() < item.style.orphans.saturating_add(item.style.widows)
-        }) {
-            return false;
-        }
         // A shorter closing band must not evict the opening text from
         // its column. Otherwise every following float moves with that
         // text and alternating reservations can undo each other.
         if !reservations.free_start && slices.first().map(|s| s[3]) != initial.slices_u32.get(3).copied() {
             return false;
         }
-        // A cap can force the first heading of an otherwise empty
-        // column to stay there. Reject the cut if text follows it in
-        // another column. An explicit break starts a new flow run.
-        if slices.windows(2).any(|pair| {
-            let item = &items[pair[0][0] as usize];
-            pair[0][3] != pair[1][3]
-                && matches!(item.role, Role::Heading(_))
-                && item.style.keep_next
-                && !item.style.hidden
-        }) {
+        if slices
+            .windows(2)
+            .any(|pair| protects(&items[pair[0][0] as usize], pair[0][0] == pair[1][0], pair[0][3] != pair[1][3]))
+        {
             return false;
         }
         buf.slices_f64

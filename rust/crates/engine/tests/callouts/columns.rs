@@ -235,6 +235,21 @@ fn terminal_notes_use_a_free_slot_only_when_the_last_group_needs_it() {
             cfg["page"]["width"]["value"] = 540.into();
         }
         let src = noted(8, 8, false);
+        if layout == "double" {
+            // The original last/double/tight control explicitly disables
+            // balancing. With default settings the same group splits and
+            // both columns finish above the very same note area.
+            let balanced = engine().compose(&book(&src, cfg.clone())).unwrap();
+            let page = balanced.page(0).unwrap();
+            assert!(balanced.statistics().converged);
+            assert_eq!(balanced.page_count(), 1);
+            let frames = page.fragments.iter().filter(|f| f.column_group().is_some()).map(|f| f.bounds.height);
+            assert_eq!(frames.collect::<Vec<_>>(), [52., 65.]);
+            assert!(page.columns.iter().all(|c| c.flow_bounds.height == 65. && c.used == 65.));
+            assert_eq!(page.note_areas[0].bounds.y, 141.5);
+            assert_eq!(page.notes().map(|n| n.column).collect::<Vec<_>>(), [1, 1]);
+            cfg["headings"]["balancing"]["enabled"] = false.into();
+        }
         let view = engine().compose(&book(&src, cfg)).unwrap();
         assert_eq!(view.page_count(), destination + 1, "{layout} {height}");
         let group = &view.page(0).unwrap().fragments[1];
@@ -357,4 +372,63 @@ fn an_impossible_separator_fails_instead_of_emitting_empty_pages() {
     cfg["footnotes"] = json!({"placement":"column","spaceAbove":{"value":300,"unit":"pt"}});
     let result = engine().compose(&book(&noted(10, 8, false), cfg));
     assert!(matches!(result, Err(postext_engine::Error::Layout(message)) if message.contains("note separator")));
+}
+
+fn balance() -> Value {
+    let mut cfg = style(191);
+    cfg["page"]["width"]["value"] = 540.into();
+    cfg["layout"]["layoutType"] = "double".into();
+    cfg["headings"]["balancing"]["enabled"] = true.into();
+    cfg
+}
+
+#[test]
+fn the_last_group_can_move_whole_or_break_with_its_preceding_paragraph() {
+    let src = "Foreword.\n\n:::columns{count=2}\nShore.\n\nRoad.\n:::";
+    let at = src.find("Shore").unwrap();
+    let mut session = engine().session(book(src, balance())).unwrap();
+    let before = session.compose().unwrap();
+    let after = session.edit(Edit::new(&before, 0, at..at, "New context.\n\n")).unwrap().snapshot;
+    let clean = engine().compose(&book(&src.replace("Shore.", "New context.\n\nShore."), balance())).unwrap();
+    for (view, height, count) in [(&before, 13., 1), (&after, 26., 2), (&clean, 26., 2)] {
+        let page = view.page(0).unwrap();
+        assert_eq!(view.page_count(), 1);
+        assert!(page.columns.iter().all(|c| c.flow_bounds.height == height));
+        let pieces = page.fragments.iter().filter(|f| f.column_group().is_some()).collect::<Vec<_>>();
+        assert_eq!(pieces.len(), count);
+        assert_eq!(pieces.last().unwrap().bounds, Rect::new(276., 20., 244., 13.));
+        if count == 2 {
+            assert_eq!(pieces[0].bounds, Rect::new(20., 33., 244., 13.));
+        }
+    }
+    assert_eq!(after.page(0).unwrap().fragments, clean.page(0).unwrap().fragments);
+}
+
+#[test]
+fn a_balanced_group_can_take_regular_paragraphs_into_its_last_column() {
+    let src = format!("{}\n\n:::columns{{count=2}}\nShore.\n\nRoad.\n:::", rows(7));
+    let view = engine().compose(&book(&src, balance())).unwrap();
+    let page = view.page(0).unwrap();
+    assert_eq!(page.columns[0].used, 52.);
+    assert_eq!(page.columns[1].used, 52.);
+    let frame = page.fragments.iter().find(|f| f.column_group().is_some()).unwrap();
+    assert_eq!(frame.bounds, Rect::new(276., 59., 244., 13.));
+    assert_eq!(page.fragments[4].bounds.y, 20.);
+    assert_eq!(page.fragments[4].column, 1);
+}
+
+#[test]
+fn the_closing_cut_precedes_the_reservation_of_a_long_pending_note() {
+    let src = format!(
+        "Foreword.\n\n:::columns{{count=2}}\nShore[^n].\n\nRoad[^m].\n:::\n\n[^n]: {}\n\n[^m]: Next.",
+        "Shore. ".repeat(300).trim()
+    );
+    let view = engine().compose(&book(&src, balance())).unwrap();
+    assert!(view.statistics().converged);
+    assert_eq!(view.page_count(), 3);
+    let first = view.page(0).unwrap();
+    assert!(first.note_areas.is_empty());
+    assert_eq!(first.columns[1].used, 13.);
+    let parts: Vec<_> = view.pages().flat_map(|p| p.notes().map(|n| (p.index, n.column, n.lines.len()))).collect();
+    assert_eq!(parts, [(1, 0, 14), (1, 1, 14), (2, 0, 6), (2, 0, 1)]);
 }

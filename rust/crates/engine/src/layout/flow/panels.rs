@@ -31,88 +31,8 @@ impl Offer {
     }
 }
 
-struct Fit {
-    cursor: Cursor,
-    mean: f64,
-    tallest: f64,
-    slack: f64,
-}
-
-// A box is one item in the body solver. For its closing band consult
-// the source rows, including the continuation's own header. Each trial
-// is bounded by the columns of one sheet and uses no layout buffers.
-fn closing_cut(
-    item: &Item,
-    start: Cursor,
-    y: f64,
-    room: f64,
-    cfg: FlowRunConfig,
-    earlier: &mut Option<Offer>,
-    deferred: bool,
-) -> Option<super::Cut> {
-    let Content::Inset(frame) = &item.content else { return None };
-    let grid = cfg.baseline_grid;
-    let columns = f64::from(cfg.cols_per_page);
-    let try_columns = |mut row: Cursor, limit: f64| -> Option<Fit> {
-        let mut total = 0.;
-        let mut tallest = 0_f64;
-        let mut spare = 0.;
-        for c in 0..cfg.cols_per_page {
-            let at = if c == 0 { y } else { 0. };
-            let end = frame.cut(row, limit - at, cfg.col_height)?;
-            let natural = at + frame.depth(Span { start: row, end });
-            let spent = if item.style.snap { snap(natural + item.style.after, grid).min(limit) } else { natural };
-            total += spent;
-            tallest = tallest.max(spent);
-            spare += ((limit - natural + FIT_EPS) / grid).floor().max(0.);
-            row = end;
-            if end.row == frame.rows() {
-                spare += f64::from(cfg.cols_per_page - c - 1) * ((limit + FIT_EPS) / grid).floor();
-                break;
-            }
-        }
-        Some(Fit {
-            cursor: row,
-            mean: snap(total / columns, grid).max(grid),
-            tallest,
-            slack: (spare / columns).floor() * grid,
-        })
-    };
-    let previous = earlier.take().and_then(|b| try_columns(b.cursor, b.room));
-    let current = try_columns(start, room)?;
-    if current.cursor.row != frame.rows() {
-        if let Some(old) = previous
-            && old.cursor.row < frame.rows()
-        {
-            *earlier = Some(Offer { cursor: old.cursor, room: cfg.col_height });
-        }
-        return None;
-    }
-    let prior = previous.as_ref().filter(|v| !deferred && v.cursor.row == frame.rows() && v.mean < room - FIT_EPS);
-    let lo = prior.map_or(current.mean, |v| v.mean);
-    let delayed = deferred || previous.is_some() && prior.is_none();
-    for step in 0..=3 - u32::from(delayed) {
-        let mut depth = lo + f64::from(step) * grid;
-        if depth >= room - FIT_EPS {
-            break;
-        }
-        if let Some(fit) = try_columns(start, depth)
-            && fit.cursor.row == frame.rows()
-        {
-            // A delivered first proposal can reclaim spare lines once.
-            // If that fails, restore the actual delivered cut.
-            if step == 0
-                && fit.slack > 0.
-                && fit.slack < depth
-                && try_columns(start, depth - fit.slack).is_some_and(|t| t.cursor.row == frame.rows())
-            {
-                depth -= fit.slack;
-            }
-            return Some(super::Cut { depth, natural: current.tallest, after_layout: false });
-        }
-    }
-    None
-}
+mod closing;
+pub(super) use closing::after_text;
 
 impl Flow {
     pub(super) fn split_panel(
@@ -162,13 +82,7 @@ impl Flow {
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
-            let mut y = cursor.used_height;
-            if occupied {
-                y += cursor.pending_spacing.max(item.style.before);
-                if frame.snap_top || cursor.regains_under {
-                    y = snap(y);
-                }
-            }
+            let y = closing::origin(cursor, item.style.before, frame.snap_top, grid);
             let key = (cursor.page_index as usize, self.band);
             if cols > 1
                 && self.closing
@@ -178,9 +92,16 @@ impl Flow {
                 && cursor.used_height <= 0.
                 && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
                 && space.can_balance(cursor.page_index, self.band)
-                && group.occupancy(cursor.page_index, cols).extra == 0.
-                && let Some(mut cut) =
-                    closing_cut(item, start, y, height - self.top, config, &mut earlier, deferred && start.row == 0)
+                && group.allows_inset(cursor.page_index, cols, index)
+                && let Some(mut cut) = closing::standalone(
+                    item,
+                    start,
+                    y,
+                    height - self.top,
+                    config,
+                    &mut earlier,
+                    deferred && start.row == 0,
+                )
             {
                 cut.depth += self.top;
                 cut.natural += self.top;

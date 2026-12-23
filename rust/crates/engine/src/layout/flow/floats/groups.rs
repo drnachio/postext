@@ -60,6 +60,11 @@ impl Group<'_> {
         let b = self.slot(page, column, wide);
         (depth - b.head - b.foot).max(0.)
     }
+    // A final inset's own notes were fitted only after that inset.
+    // They can stand below a shorter cut even in just one column.
+    pub fn allows_inset(&self, page: u32, columns: u32, item: usize) -> bool {
+        self.space.notes.terminal == Some((page, item)) || self.occupancy(page, columns).extra == 0.
+    }
     pub fn occupancy(&self, page: u32, columns: u32) -> Reservations {
         let group = self.lower.filter(|&(p, _)| p == page).map_or(0, |(_, band)| band);
         self.space.occupancy(page, group, columns)
