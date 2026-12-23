@@ -15745,3 +15745,61 @@ the timed `--side-columns` series, which has no rejected inputs.
 p=migration/results/typography
 python3 -B migration/openers/side_shares.py "$d" "$native" "$bare" --check "$p/side-shares-before.json"
 ```
+
+### Fit consecutive groups on the closing sheet (#2622, #2637)
+
+Carry an item's cursor, charged depth, visible depth and
+pending margin to the next item. A move to an empty column
+discards the preceding margin. Keep the final list debit
+even when only its ink needs to fit and check a heading's
+required space when a splittable group follows it. A common
+trial depth above all reserved footers remains usable when
+an earlier paragraph owns the note. Forced boundaries, a
+span, or the end of the bounded run stop the search.
+
+| Cases | Previous complete states | Current | Pages | Columns | Frames | Lines | Note pieces |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Single inset](results/typography/closing-insets-together.json) | 256 | 256 | 295 | 590 | 376 | 3,296 | 96 |
+| [Preceding prose](results/typography/closing-prose-together.json) | 234 | 256 | 316 | 648 | 414 | 5,120 | 16 |
+| [Consecutive groups](results/typography/closing-sequences-together.json) | 158 | 256 | 288 | 592 | 760 | 5,344 | 16 |
+
+Each row covers 128 opening and 128 edited states.
+The 1.x WASM and Node clients and optimized Cargo and bare
+WASM now agree in all 768 cases, including all 384 controls
+with balancing disabled. The 17 differing source projections
+in the third set now agree. Run `closing_insets.py` with
+`--require` and each `-together.json` as `--check`. The 756
+note states and 704 independent cases retain their control
+digests. The distinct `--columns` probe still has four
+differences in the projection of notes.
+
+The [overlap check](openers/column_overlap.py) isolates those
+four rows without changing either capture. Compare the
+`--columns` and `--column-notes` inputs after excluding only
+the probe keys and choices of output fields. In the first
+probe the 1.x clients traverse text columns, while Rust
+traverses all page fragments, including the final note. The
+second probe separates placed notes from the body on all
+four hosts. Require the complete extra Rust row to match the
+note's caller, sheet, column and every line, including source,
+text, baseline and bounds. Then compare every body field
+between the probes and every field of the second capture
+across the four hosts.
+
+[All four states](results/typography/columns-overlap.json)
+agree under that test. The definition starts at y = 270 px.
+The area starts at 260.5 px. The original flag still scores
+252/256. Those differences are confined to the inclusion
+of that row in the body projection. Keep both receipts.
+
+```sh
+python3 -B migration/openers/column_overlap.py "$columns" "$notes" \
+  "$native_file_name" "$bare_file_name" --check migration/results/typography/columns-overlap.json
+```
+
+The eight long-note publications retain the
+[previous results](results/typography/tall-publications-balanced.json)
+and all 16 PDF links across 22 pages. On a fresh validation
+the native writer passes all eight checks per PDF profile
+and all 16 EPUBCheck runs. The two engine builds agree on
+all 40 publications.

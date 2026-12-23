@@ -152,7 +152,11 @@ A middle edit with two columns takes 6.130 ms in Rust and
   imports cleanly. Check the target application's print output
   before publication ([#2668](https://github.com/drnachio/postext/issues/2668)).
 - [Local columns](CONFORMANCE.md#read-and-edit-an-authored-column-group-2622)
-  carry their own ranges, rules and child geometry. Preserve each
+  carry their own ranges, rules and child geometry. The
+  [closing sheet](CONFORMANCE.md#fit-consecutive-groups-on-the-closing-sheet-2622-2637)
+  compares 768 states with one or more groups. The separate
+  local-column set counts four note rows differently. The
+  independent note projection agrees on all four. Preserve each
   [first caller](CONFORMANCE.md#first-visible-caller-on-each-reserved-note-2671)
   when an inset splits. Older 1.x output could use the next
   paragraph's index, overlap notes with the last group or

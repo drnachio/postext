@@ -1,0 +1,178 @@
+{
+  "flow/note/edit": {
+    "area": [
+      0,
+      0,
+      {
+        "height": 19.5,
+        "width": 360,
+        "x": 20,
+        "y": 260.5
+      },
+      [
+        "n"
+      ]
+    ],
+    "complete": "9f43e3aa4542b4f49e11f1804b6d9b1b2c1c24ae7fa77589613f6cc9efaa093f",
+    "note": {
+      "column": 0,
+      "frame": {
+        "height": 10,
+        "width": 360,
+        "x": 20,
+        "y": 270
+      },
+      "id": "n",
+      "index": 4,
+      "lines": [
+        {
+          "baseline": 278,
+          "frame": {
+            "height": 10,
+            "width": 52.83864453125,
+            "x": 20,
+            "y": 270
+          },
+          "source": [
+            168,
+            181
+          ],
+          "text": "1\u2002At the coast."
+        }
+      ],
+      "page": 0
+    }
+  },
+  "flow/note/open": {
+    "area": [
+      0,
+      0,
+      {
+        "height": 19.5,
+        "width": 360,
+        "x": 20,
+        "y": 260.5
+      },
+      [
+        "n"
+      ]
+    ],
+    "complete": "b323194eec20a73b24273dea592027164bd5a6c5d1ac8675b184e2161552e0a5",
+    "note": {
+      "column": 0,
+      "frame": {
+        "height": 10,
+        "width": 360,
+        "x": 20,
+        "y": 270
+      },
+      "id": "n",
+      "index": 3,
+      "lines": [
+        {
+          "baseline": 278,
+          "frame": {
+            "height": 10,
+            "width": 52.83864453125,
+            "x": 20,
+            "y": 270
+          },
+          "source": [
+            154,
+            167
+          ],
+          "text": "1\u2002At the coast."
+        }
+      ],
+      "page": 0
+    }
+  },
+  "legacy/note/edit": {
+    "area": [
+      0,
+      0,
+      {
+        "height": 19.5,
+        "width": 360,
+        "x": 20,
+        "y": 260.5
+      },
+      [
+        "n"
+      ]
+    ],
+    "complete": "ad436ab5996827b45fca7417e10f4fd915f21efa6613f36f79c7e6ba12e7cbd4",
+    "note": {
+      "column": 0,
+      "frame": {
+        "height": 10,
+        "width": 360,
+        "x": 20,
+        "y": 270
+      },
+      "id": "n",
+      "index": 3,
+      "lines": [
+        {
+          "baseline": 278,
+          "frame": {
+            "height": 10,
+            "width": 52.83864453125,
+            "x": 20,
+            "y": 270
+          },
+          "source": [
+            168,
+            181
+          ],
+          "text": "1\u2002At the coast."
+        }
+      ],
+      "page": 0
+    }
+  },
+  "legacy/note/open": {
+    "area": [
+      0,
+      0,
+      {
+        "height": 19.5,
+        "width": 360,
+        "x": 20,
+        "y": 260.5
+      },
+      [
+        "n"
+      ]
+    ],
+    "complete": "3b2248257e2d910771d1b5985b312720e1870de271a2101c40e06b860d166419",
+    "note": {
+      "column": 0,
+      "frame": {
+        "height": 10,
+        "width": 360,
+        "x": 20,
+        "y": 270
+      },
+      "id": "n",
+      "index": 2,
+      "lines": [
+        {
+          "baseline": 278,
+          "frame": {
+            "height": 10,
+            "width": 52.83864453125,
+            "x": 20,
+            "y": 270
+          },
+          "source": [
+            154,
+            167
+          ],
+          "text": "1\u2002At the coast."
+        }
+      ],
+      "page": 0
+    }
+  }
+}
