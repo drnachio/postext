@@ -1,8 +1,34 @@
 //! Fit inside a grid band first. Extend an edge plate only after its
 //! physical page and the mirrored text margins are known.
+use super::legend::{Legend, Measured, Slot};
 use super::{Display, Image, Object, crop_rect, value};
-use crate::{Color, Document, Fragment, PageStyle, PlateArea, Rect, Resource};
+use crate::{Color, Composer, Document, Fragment, PageStyle, PlateArea, Rect, Resource, Result};
 use std::sync::Arc;
+
+/// Words as wide as the picture of the plate, for `captionMeasure: 'body'`.
+/// At another width they can take another height, so the width is followed
+/// down a few times. They keep the side that the figure names, as below any
+/// other picture, although a plate without a side stands in the middle.
+pub(super) fn narrowed(
+    worker: &mut Composer,
+    legend: &Legend,
+    body: Rect,
+    (width, band): (f64, f64),
+    edge: f64,
+    first: Measured,
+) -> Result<(Slot, Measured)> {
+    let (mut slot, mut words) = (Slot::full(width), first);
+    for _ in 0..3 {
+        let room = (band - words.depths.total(0.)).max(1.);
+        let picture = body.width * (width / body.width).min(room / body.height);
+        if picture.is_nan() || picture >= slot.width - 0.5 {
+            break;
+        }
+        slot = Slot { x: (width - picture) * edge, width: picture, beside: false };
+        words = legend.measure(worker, picture)?;
+    }
+    Ok((slot, words))
+}
 
 impl Display {
     pub(super) fn fit_plate(&mut self, doc: &Document, width: f64, band: f64, mirror: bool) {

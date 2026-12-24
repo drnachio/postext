@@ -134,7 +134,7 @@ fn shrinkable(line: &Line, floor: f64) -> f64 {
 }
 
 /// Separately shaped lines set side by side as one.
-struct Assembly {
+pub(super) struct Assembly {
     text: String,
     units: u32,
     runs: Vec<GlyphRun>,
@@ -143,10 +143,10 @@ struct Assembly {
     baseline: f64,
 }
 impl Assembly {
-    fn new(baseline: f64) -> Self {
+    pub(super) fn new(baseline: f64) -> Self {
         Self { text: String::new(), units: 0, runs: vec![], glyphs: vec![], edges: vec![], baseline }
     }
-    fn append(&mut self, line: &Line, start: f64, decoration: bool) {
+    pub(super) fn append(&mut self, line: &Line, start: f64, decoration: bool) {
         let dy = self.baseline - line.baseline;
         let delta = if line.writing.vertical() { Point::new(dy, start) } else { Point::new(start, dy) };
         let (base, bytes, units) = (self.glyphs.len(), self.text.len(), self.units);
@@ -181,8 +181,35 @@ impl Assembly {
             self.units += line.text.encode_utf16().count() as u32;
         }
     }
+    /// White space of a set width, in the look of a run beside it.
+    pub(super) fn gap(&mut self, text: &str, start: f64, advance: f64, beside: Option<&GlyphRun>, rtl: bool) {
+        let from = self.text.len();
+        self.text.push_str(text);
+        self.units += text.encode_utf16().count() as u32;
+        let Some(beside) = beside else { return };
+        self.runs.push(GlyphRun {
+            chip: None,
+            equation: None,
+            glyphs: self.glyphs.len()..self.glyphs.len(),
+            text: from..self.text.len(),
+            space: true,
+            underline: false,
+            strike: false,
+            overline: false,
+            decor: None,
+            span: None,
+            link_span: None,
+            linked: false,
+            continuation: false,
+            ink: None,
+            level: u8::from(rtl),
+            start,
+            advance,
+            ..beside.clone()
+        });
+    }
     /// Give the assembled content to `line`, whose own runs it replaces.
-    fn finish(mut self, line: &mut Line, advance: f64) {
+    pub(super) fn finish(mut self, line: &mut Line, advance: f64) {
         let start = |r: &GlyphRun| r.start;
         self.runs.sort_by(|a, b| start(a).total_cmp(&start(b)));
         self.edges.sort_unstable_by_key(|e| e.0);
@@ -215,20 +242,20 @@ impl Line {
 }
 
 /// The measure of the poem and the side it starts from.
-struct Frame {
-    measure: f64,
+pub(super) struct Frame {
+    pub measure: f64,
     /// Physical distance from the frame to the measure.
     inset: f64,
-    rtl: bool,
+    pub rtl: bool,
 }
 impl Frame {
-    fn new(style: &ParagraphStyle, width: f64) -> Self {
+    pub(super) fn new(style: &ParagraphStyle, width: f64) -> Self {
         let end = style.end_inset.unwrap_or(style.inset);
         let rtl = style.rtl && !style.writing.vertical();
         Self { measure: (width - style.inset - end).max(EPSILON), inset: if rtl { end } else { style.inset }, rtl }
     }
     /// Put a line `start` pixels from the start side of the measure.
-    fn place(&self, line: &mut Line, start: f64) {
+    pub(super) fn place(&self, line: &mut Line, start: f64) {
         let x = if self.rtl { self.measure - start - line.advance } else { start };
         line.offset = self.inset + x;
         line.alignment = 0.;
@@ -254,26 +281,10 @@ impl Poem<'_> {
         measures: &Measures<'_>,
         fill: Option<Fill>,
     ) -> Result<Paragraph> {
-        let end = part.start + part.text.units();
-        let whole = &stanza.text;
-        let length = if end == whole.units() { stanza.length } else { whole.original(end).unwrap_or(stanza.length) };
         self.worker.ink.fill = fill;
-        let result = self.worker.setting(&part.text, length, &self.style, measures, Setting::Verse);
+        let result = self.worker.cut((&stanza.text, stanza.length), part, &self.style, measures, Setting::Verse);
         self.worker.ink.fill = None;
-        let mut p = result?.ok_or_else(|| Error::Layout("unconditional line of verse declined".into()))?;
-        let first = if part.start == 0 {
-            0
-        } else {
-            whole.escape_at(part.start).or(whole.original(part.start)).ok_or(Error::InvalidPosition)?
-        };
-        for (n, line) in Arc::make_mut(&mut p.lines).iter_mut().enumerate() {
-            let line = Arc::make_mut(line);
-            if n == 0 {
-                line.source.start = first;
-            }
-            line.rebase(part.start, part.spans)?;
-        }
-        Ok(p)
+        result?.ok_or_else(|| Error::Layout("unconditional line of verse declined".into()))
     }
     fn natural(&mut self, stanza: &Stanza, part: &Fragment) -> Result<(Arc<Line>, bool)> {
         let p = self.set(stanza, part, &Measures::uniform(&ONE_LINE), None)?;
@@ -487,35 +498,11 @@ impl Poem<'_> {
         let mut all = Assembly::new(one.baseline);
         all.append(one, x(0., one.advance), false);
         let open = (total - one.advance - two.advance).max(0.);
-        let (byte, unit) = (all.text.len(), all.units);
-        if let Some(blank) = one.runs.iter().chain(two.runs.iter()).find(|r| r.space).or(one.runs.first()) {
-            let start = x(one.advance, open);
-            all.runs.push(GlyphRun {
-                chip: None,
-                equation: None,
-                glyphs: all.glyphs.len()..all.glyphs.len(),
-                text: byte..byte + 1,
-                space: true,
-                underline: false,
-                strike: false,
-                overline: false,
-                decor: None,
-                span: None,
-                link_span: None,
-                linked: false,
-                continuation: false,
-                ink: None,
-                level: u8::from(self.frame.rtl),
-                start,
-                advance: open,
-                ..blank.clone()
-            });
-        }
+        let blank = one.runs.iter().chain(two.runs.iter()).find(|r| r.space).or(one.runs.first());
+        all.gap("\t", x(one.advance, open), open, blank, self.frame.rtl);
         if let Some(sign) = ornament {
             all.append(sign, x(half + ((gap - sign.advance) / 2.).max(0.), sign.advance), true);
         }
-        all.text.push('\t');
-        all.units = unit + 1;
         all.append(two, x(total - two.advance, two.advance), false);
         let mut line = one.clone();
         line.source.end = two.source.end;
@@ -529,7 +516,7 @@ impl Poem<'_> {
     }
 }
 
-fn paragraph(mut lines: Vec<Arc<Line>>, substituted: bool) -> Paragraph {
+pub(super) fn paragraph(mut lines: Vec<Arc<Line>>, substituted: bool) -> Paragraph {
     if let Some(last) = lines.last_mut() {
         Arc::make_mut(last).last = true;
     }
@@ -545,6 +532,33 @@ fn paragraph(mut lines: Vec<Arc<Line>>, substituted: bool) -> Paragraph {
 }
 
 impl Composer {
+    /// Set one cut of a longer text, addressed in the whole of it.
+    pub(super) fn cut(
+        &mut self,
+        (whole, length): (&Text, usize),
+        part: &Fragment,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+        setting: Setting<'_>,
+    ) -> Result<Option<Paragraph>> {
+        let end = part.start + part.text.units();
+        let length = if end == whole.units() { length } else { whole.original(end).unwrap_or(length) };
+        let Some(mut p) = self.setting(&part.text, length, style, measures, setting)? else { return Ok(None) };
+        let first = if part.start == 0 {
+            0
+        } else {
+            whole.escape_at(part.start).or(whole.original(part.start)).ok_or(Error::InvalidPosition)?
+        };
+        for (n, line) in Arc::make_mut(&mut p.lines).iter_mut().enumerate() {
+            let line = Arc::make_mut(line);
+            if n == 0 {
+                line.source.start = first;
+            }
+            line.rebase(part.start, part.spans)?;
+        }
+        Ok(Some(p))
+    }
+
     /// Set all the paragraphs of a poem against one another.
     pub(crate) fn poem(
         &mut self,

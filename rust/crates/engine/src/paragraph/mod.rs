@@ -7,6 +7,7 @@ mod annotations;
 pub(crate) use annotations::titled;
 mod canvas;
 mod capitals;
+pub(crate) mod cell;
 pub(crate) use address::address;
 pub(crate) use capitals::{capitalized, uppercase as upper_unit};
 pub(crate) mod chip;

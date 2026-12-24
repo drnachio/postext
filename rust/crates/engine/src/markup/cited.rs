@@ -34,6 +34,18 @@ struct Setting<'a> {
     closed: bool,
     /// Formatted text stands beside them.
     formatted: bool,
+    /// The text around them reads from right to left.
+    rtl: bool,
+    /// What tells their passage from another.
+    at: usize,
+}
+
+/// The direction of the first letter, if there is one.
+fn reads(content: &Rich) -> Option<bool> {
+    content.runs().iter().flat_map(|run| run.text.chars()).find_map(|c| {
+        let rtl = matches!(postext_bidi::class_code(c.into()), postext_bidi::R | postext_bidi::AL);
+        (rtl || c.is_alphabetic()).then_some(rtl)
+    })
 }
 
 /// Adapt the runs of a citation.
@@ -42,6 +54,11 @@ fn rich(out: &mut Builder, content: &Rich, (original, outer): (&Marks, &Attribut
     match set.note {
         Some(id) => annotations::enclose("warichu", id, outer, &mut passages),
         None => passages = annotations::inherited(outer),
+    }
+    // A work in the other direction keeps its punctuation around it.
+    let around = passages.get(annotations::ISOLATE).map_or(set.rtl, |name| name.starts_with("rtl"));
+    if let Some(rtl) = reads(content).filter(|rtl| *rtl != around) {
+        passages.insert(annotations::ISOLATE.into(), format!("{}/{}", if rtl { "rtl" } else { "ltr" }, set.at));
     }
     let apart = set.formatted || *original != Marks::default() || addressed(content);
     let runs = content.runs();
@@ -97,7 +114,7 @@ impl Text {
         href: Option<&str>,
         missing: &str,
         note: Option<(&str, bool)>,
-        noted: bool,
+        (noted, rtl): (bool, bool),
     ) -> Self {
         let mut out = Builder::default();
         let at = span.replacement.as_ref().map_or(span.range.start, |r| r.start);
@@ -109,6 +126,8 @@ impl Text {
             note: note.map(|_| at),
             closed: note.is_some_and(|n| n.1),
             formatted: noted || !missing.is_empty(),
+            rtl,
+            at,
         };
         rich(&mut out, content, (&span.marks, &span.attrs), set);
         if !missing.is_empty() {
@@ -125,7 +144,7 @@ impl Text {
         out.finish()
     }
 
-    pub(crate) fn bibliography(entry: &Entry, right: bool) -> Self {
+    pub(crate) fn bibliography(entry: &Entry, right: bool, rtl: bool) -> Self {
         let mut out = Builder::default();
         let marks = Marks::default();
         let attrs = Attributes::new();
@@ -136,7 +155,7 @@ impl Text {
             push(&mut out, &entry.label.plain(), &marks, Inline::Text, &attrs);
             push(&mut out, "\u{2002}", &marks, Inline::Mark("label-gap".into()), &attrs);
         }
-        let set = Setting { formatted: !entry.label.is_empty(), ..Setting::default() };
+        let set = Setting { formatted: !entry.label.is_empty(), rtl, ..Setting::default() };
         rich(&mut out, &entry.body, (&marks, &attrs), set);
         out.finish()
     }

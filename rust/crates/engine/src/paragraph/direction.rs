@@ -1,7 +1,7 @@
 //! Resolve paragraph levels and the direction of generated marks and CJK lines.
 //! Preserve punctuation compression, spacing and the solver's breaks.
 use super::ink::{Context, Ink, Piece};
-use crate::{Result, Typesetter, markup::Inline};
+use crate::{Result, Typesetter, style::annotations::ISOLATE};
 use postext_bidi::{Isolate, WorkBuf, line_levels, resolve_paragraph};
 use postext_measure::rich::tokenize::needs_bidi_u16;
 
@@ -63,21 +63,25 @@ impl Cache {
     }
 }
 
-/// Passages with a direction of their own: `:ltr[…]`, `:rtl[…]` and the
+/// Passages with a direction of their own: `:ltr[…]`, `:rtl[…]`, a citation
+/// or an entry of the bibliography that reads against its paragraph, and the
 /// printed address of a link, whose slashes stay where they are written.
 pub(super) fn isolates(ctx: &Context<'_>) -> Vec<Isolate> {
     let map = &ctx.input.map;
     let at = |display: usize| map.partition_point(|&m| (m as usize) < display) as u32;
     let mut out: Vec<Isolate> = vec![];
+    let mut open = None;
     for span in ctx.text.spans.iter() {
-        let rtl = match &span.role {
-            Inline::Mark(name) if matches!(&**name, "ltr" | "rtl") => &**name == "rtl",
-            _ if span.address() => false,
-            _ => continue,
+        let passage = if span.address() { None } else { span.attrs.get(ISOLATE).map(String::as_str) };
+        let rtl = match passage {
+            Some(name) => name.starts_with("rtl"),
+            None if span.address() => false,
+            None => continue,
         };
+        let same = std::mem::replace(&mut open, passage) == passage;
         let (start, end) = (at(span.range.start), at(span.range.end).min(ctx.input.units.len() as u32));
         // Emphasis divides a passage into several runs.
-        match out.last_mut().filter(|last| last.end == start && last.rtl == rtl) {
+        match out.last_mut().filter(|last| same && last.end == start && last.rtl == rtl) {
             Some(last) => last.end = end,
             None => out.push(Isolate { start, end, rtl }),
         }

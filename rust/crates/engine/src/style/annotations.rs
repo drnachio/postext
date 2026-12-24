@@ -24,9 +24,11 @@ pub(crate) const DOTS: &str = "postext/dots";
 /// Position, shape and side of a line beside the text.
 pub(crate) const SIDE: &str = "postext/side";
 pub(crate) const NAME: &str = "postext/name";
+/// Direction of a passage that is ordered on its own, and where it opens.
+pub(crate) const ISOLATE: &str = "postext/isolate";
 
-const PASSAGES: [&str; 13] =
-    [FOLD, FOLD_OPEN, FOLD_CLOSE, BOOK, KUNTEN, KAERI, OKURI, TATE, MARK, MARK_STYLE, DOTS, SIDE, NAME];
+const PASSAGES: [&str; 14] =
+    [FOLD, FOLD_OPEN, FOLD_CLOSE, BOOK, KUNTEN, KAERI, OKURI, TATE, MARK, MARK_STYLE, DOTS, SIDE, NAME, ISOLATE];
 
 type Brackets = (Arc<str>, Arc<str>);
 
@@ -67,6 +69,9 @@ pub(crate) fn enclose(name: &str, at: usize, outer: &Attributes, own: &mut Attri
         }
         "mark" => replace(MARK, &[("style", MARK_STYLE)]),
         "name" => replace(NAME, &[]),
+        "ltr" | "rtl" => {
+            passages.insert(ISOLATE.into(), format!("{name}/{at}"));
+        }
         "dots" | "sideline" => {
             let field = |key: &str| own.get(key).map_or("", String::as_str);
             let side = own.get("pos").or(own.get("position")).map_or("", String::as_str);

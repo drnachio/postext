@@ -1,7 +1,7 @@
 //! Fit cells and their local content before placing the table in a frame.
 use super::{Plan, image, paragraph_lines, text, value};
 use crate::{
-    Alignment, Color, Composer, Error, Measures, Paragraph, ParagraphStyle, Point, Rect, Result,
+    Alignment, Color, Composer, Error, Paragraph, ParagraphStyle, Point, Rect, Result,
     markup::{Inline, Marks, Text},
     style::dim,
     vdt::{Cell, Image, LineRole, PlacedLine, Table, TableRules},
@@ -69,6 +69,8 @@ pub(super) struct Grid {
     /// Rows that open the table and stand over each of its parts.
     pub headers: usize,
     xs: Vec<f64>,
+    /// The first column stands on the right.
+    rtl: bool,
     width: f64,
     padding: f64,
     leading: f64,
@@ -133,11 +135,18 @@ pub(super) fn measure(
     for x in fractions {
         xs.push(xs.last().unwrap() + x * width / sum)
     }
+    let rtl = match spec["table"]["direction"].as_str() {
+        Some("ltr") => false,
+        Some("rtl") => true,
+        _ => plan.styles.body.rtl && !plan.styles.page.writing.vertical(),
+    };
     let dpi = plan.styles.page.dpi;
     let body = &plan.styles.settings["bodyText"];
     let normal = cell_style(base, settings, body, false, dpi);
     let bold = cell_style(base, settings, body, true, dpi);
     let padding = dim(&settings["cellPadding"], dpi, normal.text.size, normal.text.size * 0.3).max(0.0);
+    let gap =
+        dim(&plan.styles.settings["unorderedLists"]["gap"], dpi, normal.text.size, normal.text.size * 0.5).max(0.);
     let mut occupied = vec![0; cols];
     let mut prepared = Vec::new();
     for (r, row) in rows.iter().enumerate() {
@@ -159,8 +168,11 @@ pub(super) fn measure(
             occupied[col..col + colspan].fill(r + rowspan);
             let header = cell["isHeader"].as_bool().unwrap_or(r < declared);
             let mut style = if header { bold.clone() } else { normal.clone() };
+            style.rtl = rtl;
+            // The sides are those of the direction that the table reads in.
             style.align = match cell["align"].as_str() {
                 Some("center") => Alignment::Center,
+                Some("right" | "end") if rtl => Alignment::End,
                 Some("right" | "end") => Alignment::Right,
                 Some("justify") => Alignment::Justify,
                 _ => Alignment::Start,
@@ -172,7 +184,7 @@ pub(super) fn measure(
             let source = plan.outline.described(source, plan.labels);
             let capitals = (header && settings["headerTextTransform"] == "uppercase").then(|| source.in_capitals());
             let printed = capitals.as_ref().unwrap_or(&source);
-            let p = worker.text(printed, content.encode_utf16().count(), &style, &Measures::uniform(&measure))?;
+            let p = worker.cell(printed, content.encode_utf16().count(), &style, measure, gap)?;
             let attributed = source.value.as_ref() != content
                 || source.spans.iter().any(|s| {
                     s.marks != Marks::default()
@@ -180,7 +192,7 @@ pub(super) fn measure(
                         || s.replacement.is_some()
                         || !s.attrs.is_empty()
                 });
-            let picture = fit_image(plan, &cell["image"], measure, style.align);
+            let picture = fit_image(plan, &cell["image"], measure, (style.align, rtl));
             let text_y = picture.as_ref().map_or(0., |img| img.bounds.height + if p.depth > 0. { padding } else { 0. });
             let required = (text_y + p.depth).max(style.text.leading) + padding * 2.;
             let fill = if header && settings["headerBackgroundEnabled"] != false {
@@ -229,6 +241,7 @@ pub(super) fn measure(
         columns: cols,
         headers,
         xs,
+        rtl,
         width,
         padding,
         leading: normal.text.leading,
@@ -339,11 +352,12 @@ impl Grid {
         let mut cells = Vec::with_capacity(set.len());
         for (at, span, cell) in set {
             let c = cell.col;
-            let bounds = Rect::new(xs[c], ys[at], xs[c + cell.colspan] - xs[c], ys[at + span] - ys[at]);
+            let left = if self.rtl { self.width - xs[c + cell.colspan] } else { xs[c] };
+            let bounds = Rect::new(left, ys[at], xs[c + cell.colspan] - xs[c], ys[at + span] - ys[at]);
             let start = lines.len();
             let occupied = cell.text_y + cell.paragraph.depth;
             let y = ys[at] + padding + (bounds.height - 2. * padding - occupied).max(0.) * cell.vertical;
-            let x = xs[c] + padding;
+            let x = left + padding;
             let image = cell.picture.clone().map(|mut i| {
                 i.bounds = i.bounds.translate(Point::new(x, y));
                 Arc::new(i)
@@ -384,7 +398,7 @@ impl Grid {
     }
 }
 
-fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, align: Alignment) -> Option<Image> {
+fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, (align, rtl): (Alignment, bool)) -> Option<Image> {
     let key = value["resourceId"].as_str()?;
     let entry = plan.doc.resource(key)?.editorial(plan.doc);
     let spec = entry.as_ref();
@@ -400,9 +414,22 @@ fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, align: Alignment) -> Op
     }
     let slack = (width - img.bounds.width).max(0.);
     img.bounds.x = match align {
-        Alignment::Right | Alignment::End => slack,
         Alignment::Center => slack / 2.,
-        _ => 0.,
+        Alignment::Right => slack,
+        Alignment::End => {
+            if rtl {
+                0.
+            } else {
+                slack
+            }
+        }
+        _ => {
+            if rtl {
+                slack
+            } else {
+                0.
+            }
+        }
     };
     Some(img)
 }

@@ -449,7 +449,24 @@ pub(super) fn build(
         legend_slot = slot;
         measured
     } else {
-        legend.measure(worker, width)?
+        let measured = legend.measure(worker, width)?;
+        if plate.is_some()
+            && placement("captionMeasure") == "body"
+            && let Object::Image(img) = &object
+            && img.bounds.width > 0.
+            && img.bounds.height > 0.
+        {
+            let edge = match placement("align").as_str() {
+                Some("center") => 0.5,
+                Some("right" | "end") => 1.,
+                _ => 0.,
+            };
+            let (slot, measured) = plate::narrowed(worker, &legend, img.bounds, (width, band), edge, measured)?;
+            legend_slot = slot;
+            measured
+        } else {
+            measured
+        }
     };
     if spec["kind"] == "video"
         && let Object::Image(img) = &mut object

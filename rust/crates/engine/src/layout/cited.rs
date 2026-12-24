@@ -72,7 +72,7 @@ struct List<'a> {
     entries: Vec<&'a Entry>,
 }
 impl Citations {
-    fn append(&mut self, list: List<'_>, outline: &mut Outline, right: bool) -> Result<()> {
+    fn append(&mut self, list: List<'_>, outline: &mut Outline, (right, rtl): (bool, bool)) -> Result<()> {
         if list.entries.is_empty() {
             return Ok(());
         }
@@ -103,7 +103,7 @@ impl Citations {
         for e in list.entries {
             let label = e.label.plain();
             self.label_width = self.label_width.max(label.chars().count());
-            let text = Text::bibliography(e, right);
+            let text = Text::bibliography(e, right, rtl);
             outline.targets.entry(format!("ref-{}", e.id).into()).or_insert_with(|| ReferenceTarget {
                 block: list.owner,
                 kind: ReferenceKind::Anchor,
@@ -122,7 +122,7 @@ impl Citations {
         span: &Span,
         links: bool,
         note: Option<(&str, bool)>,
-        noted: bool,
+        noted: (bool, bool),
     ) -> Option<Text> {
         let marker = edition.output().citations.get(index).filter(|m| !m.is_empty())?;
         let cluster = &edition.context().clusters()[index];
@@ -203,6 +203,7 @@ impl Outline {
         let scope = bib["scope"].as_str().unwrap_or("book");
         let chapter_lists = scope == "chapter";
         let right = bib["labelAlign"] == "right";
+        let rtl = styles.settings["direction"] == "rtl";
         let ctx = data.context();
         let links = cfg["link"] != false && (automatic || ctx.placed());
         let foot = &styles.settings["footnotes"];
@@ -230,7 +231,7 @@ impl Outline {
                 for (i, s) in text.spans.iter().enumerate() {
                     if let Inline::Citation(_) = &s.role
                         && let Some(&index) = data.captions.get(&(r.id().into(), field.into(), i))
-                        && let Some(entry) = Citations::replacement(data, index, s, links, None, false)
+                        && let Some(entry) = Citations::replacement(data, index, s, links, None, (false, rtl))
                     {
                         replace.insert(i, entry);
                     }
@@ -264,7 +265,7 @@ impl Outline {
                     output.append(
                         List { owner: id, end: None, title, entries: active.select(data, which) },
                         self,
-                        right,
+                        (right, rtl),
                     )?;
                     active.listed = true;
                     continue;
@@ -274,7 +275,7 @@ impl Outline {
                         output.append(
                             List { owner: id, end: None, title: data.title(), entries: active.select(data, "chapter") },
                             self,
-                            right,
+                            (right, rtl),
                         )?;
                     }
                     active.here.clear();
@@ -295,6 +296,9 @@ impl Outline {
                     continue;
                 }
                 let folded = warichu && b.footnote.is_none();
+                // A note reads as the document does, whatever cites it.
+                let own = if data.notes() && b.footnote.is_none() && !warichu { None } else { b.direction.as_deref() };
+                let around = own.map_or(rtl, |dir| dir == "rtl");
                 let closings = if folded { b.text.closings() } else { vec![] };
                 for (j, span) in b.text.spans.iter().enumerate() {
                     if let Some(key) = self.links.call(id, j)
@@ -314,7 +318,9 @@ impl Outline {
                     let note = folded.then(|| (data.narrative(n), closings.get(j + 1) == Some(&true)));
                     let noted = data.notes() && b.footnote.is_none() && !warichu;
                     let raised = noted || b.footnote.is_some();
-                    let Some(mut text) = Citations::replacement(data, n, span, links, note, raised) else { continue };
+                    let Some(mut text) = Citations::replacement(data, n, span, links, note, (raised, around)) else {
+                        continue;
+                    };
                     if noted {
                         let mut key: Arc<str> = format!("__cite-{n}").into();
                         while self.notes.contains_key(&(chapter, key.clone())) {
@@ -358,7 +364,7 @@ impl Outline {
                 output.append(
                     List { owner, end: Some(n), title: data.title(), entries: active.select(data, scope) },
                     self,
-                    right,
+                    (right, rtl),
                 )?;
             }
         }

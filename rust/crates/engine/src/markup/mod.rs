@@ -158,7 +158,11 @@ impl Parser {
         for row in raw.split_inclusive('\n') {
             let line = row.strip_suffix('\n').unwrap_or(row);
             let line = line.strip_suffix('\r').unwrap_or(line);
-            inline::append(&mut builder, &mut annotations, line, start, &options);
+            // The level of an item shows in the white space before it.
+            let indent = crate::paragraph::cell::indent(line).unwrap_or(0);
+            builder.plain(&line[..indent], start);
+            let at = start + line[..indent].encode_utf16().count();
+            inline::append(&mut builder, &mut annotations, &line[indent..], at, &options);
             start += line.encode_utf16().count();
             if row.len() > line.len() {
                 builder.plain("\n", start);

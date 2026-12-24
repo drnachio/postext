@@ -1006,7 +1006,11 @@ impl Live {
             let mut seat = if own {
                 Seat {
                     y: 0.,
-                    need: if plate(item) { seats.height } else { self.seat_in(seats, item, slot, false).need },
+                    need: self.seat_in(seats, item, slot, false).need.min(if plate(item) {
+                        seats.height
+                    } else {
+                        f64::INFINITY
+                    }),
                     edge: 0.,
                 }
             } else {
@@ -1111,7 +1115,9 @@ impl Live {
             column.held = true;
             if own {
                 column.taken = true;
-                s.space.full.insert((page, c as u32));
+                if !plate(item) {
+                    s.space.full.insert((page, c as u32));
+                }
             }
             if slot.top {
                 column.head += seat.need;

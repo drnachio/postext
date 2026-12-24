@@ -188,7 +188,7 @@ impl Scope {
                 rules: Rules::read(&plan.styles.settings),
                 indivisible: vec![],
                 snap_top: false,
-                turned: false,
+                turned: plan.styles.body.rtl && !page.writing.vertical(),
                 children: vec![],
                 prefix: vec![0.],
                 monotone: true,
@@ -232,12 +232,17 @@ impl Frame {
         use crate::vdt::{ColumnGroup, GroupColumn};
         let g = self.group.as_ref()?;
         let depth = writing.depth(body);
-        let x = |i: usize| i as f64 * (g.width + g.gap);
+        // The first column stands where the lines of the document start.
+        let x = |i: usize| if self.turned { g.count - 1 - i } else { i } as f64 * (g.width + g.gap);
         let columns = (0..g.count)
             .map(|i| GroupColumn { bounds: writing.physical(body, x(i), 0., g.width, depth), children: 0..0 })
             .collect();
         let rules = if let Some((color, w)) = g.rule.filter(|_| depth > 0.) {
-            (1..g.count).map(|i| (writing.physical(body, x(i) - g.gap / 2. - w / 2., 0., w, depth), color)).collect()
+            (1..g.count)
+                .map(|i| {
+                    (writing.physical(body, i as f64 * (g.width + g.gap) - g.gap / 2. - w / 2., 0., w, depth), color)
+                })
+                .collect()
         } else {
             Box::default()
         };

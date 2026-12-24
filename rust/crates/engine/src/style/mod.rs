@@ -517,6 +517,8 @@ impl Styles {
             named_headings.entry(name.to_string()).or_insert(levels);
         }
         let mut note = main.overlay(&full["footnotes"], &page)?;
+        // Notes of their own alignment divide words as that alignment does.
+        note.local_breaks(body, &Value::Null, locale);
         note.before = dim(&full["footnotes"]["spaceAbove"], page.dpi, main.text.size, 0.)
             + dim(&full["footnotes"]["spaceBelowRule"], page.dpi, main.text.size, 0.);
         note.after = dim(&full["footnotes"]["spaceBetween"], page.dpi, note.text.size, 0.);

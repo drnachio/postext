@@ -9329,3 +9329,40 @@ Known differences from 1.x:
   first one. 1.x divides the second one again.
 - With notes at the foot, 1.x can set the end of a long box past the foot of
   its column. Here the box is cut.
+
+## 342 — Cells hold lists, and tables, groups and citations follow the direction of the page (#2680)
+
+The public chapters were laid out again in their own faces. This decision
+covers the causes found in that comparison.
+
+- **Lists in cells** (`paragraph/cell.rs`). A line of a table cell that starts
+  with a bullet, or with one to three digits and a point or a parenthesis, is
+  an item with a hanging indent. Two spaces before it add a level, up to five.
+- **Direction of a table**. `table.direction` decides on which side the first
+  column stands. Without it the table follows the text of the page. The first
+  column of a `:::columns` group also stands at the right when the text reads
+  from right to left. Both stood at the left before.
+- **Citations**. A citation or a bibliography entry that reads against its
+  surroundings is isolated, so its punctuation stays at its own side
+  (`postext/isolate`, also set by `:ltr[]` and `:rtl[]`).
+- **Notes**. Notes set ragged break and divide words by the rules of ragged
+  text, even when the body is justified.
+- **Plates**. With `captionMeasure: "body"`, the caption of a full-page plate
+  takes the width of the picture after the picture has been reduced to leave
+  room for that caption.
+
+Known differences from 1.x:
+
+- 1.x measures the runs of a line one by one. Here a pair of letters is kerned
+  across the edge of a run when both sides use the same face, so some lines
+  and highlights are between 0.05 and 2.6 px narrower. The breaks are the same.
+- In 1.x the source of a heading ends before its closing marks. Here it ends
+  after the last authored word.
+- 1.x keeps lines of no height for a hidden heading. Here a hidden heading has
+  its place in the outline and no lines.
+- On a narrow line, a word with several hard hyphens can move whole to the next
+  line where 1.x divides it at one of them. Three widths of a code such as
+  `SK-C-251` show it. The cause is still open.
+
+The comparison treats the second and third points as equal. It compares the
+text, the place and the start of every heading as before.
