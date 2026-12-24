@@ -27,6 +27,9 @@ assert.equal(faces.length,132);
 // Families of the published recipes. `postext fonts <family> --weights …
 // --cache-dir $POSTEXT_NAMED_FONTS/public` fetches them.
 const published=JSON.parse(readFileSync(new URL('public-faces.json',import.meta.url),'utf8'));
+// The other families of the recipes are many and large. The replay of every
+// public chapter asks for them.
+if(process.env.POSTEXT_RECIPE_FACES)published.push(...JSON.parse(readFileSync(new URL('recipe-faces.json',import.meta.url),'utf8')));
 // The stored chapters are set in the faces of the command-line package.
 const cli=process.env.POSTEXT_FACES==='cli';
 for(const face of cli?faces.filter(f=>f.origin==='cli'):[...faces,...published]){

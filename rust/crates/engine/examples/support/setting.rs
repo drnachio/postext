@@ -126,6 +126,14 @@ impl Replay {
             for face in serde_json::from_str::<Vec<Value>>(published)? {
                 replay.register(&face, &std::fs::read(root.join(string(&face["file"])))?)?;
             }
+            // The rest of them, for the replay of every public chapter.
+            if std::env::var_os("POSTEXT_RECIPE_FACES").is_some() {
+                let recipes = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+                let recipes = std::fs::read(recipes.join("../../migration/openers/recipe-faces.json"))?;
+                for face in serde_json::from_slice::<Vec<Value>>(&recipes)? {
+                    replay.register(&face, &std::fs::read(root.join(string(&face["file"])))?)?;
+                }
+            }
             // Lettering of the comics, from the files of the repository.
             let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
             let comics = include_str!("../../../../migration/openers/comic-faces.json");

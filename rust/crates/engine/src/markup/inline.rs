@@ -196,6 +196,24 @@ pub(super) fn close(s: &str, open: char, end: char, fuel: &mut usize) -> Option<
     None
 }
 
+/// Where a formula ends in a text that can also hold prices.
+fn formula(s: &str, fuel: &mut usize) -> Option<usize> {
+    let mut chars = s.char_indices().skip(1).peekable();
+    if chars.peek().is_none_or(|(_, c)| c.is_whitespace()) {
+        return None;
+    }
+    let (mut before, mut escaped) = ('$', false);
+    while let Some((i, c)) = chars.next() {
+        *fuel = fuel.checked_sub(1)?;
+        let digit = chars.peek().is_some_and(|(_, c)| c.is_ascii_digit());
+        if c == '$' && !escaped && !before.is_whitespace() && !digit {
+            return Some(i);
+        }
+        (before, escaped) = (c, c == '\\' && !escaped);
+    }
+    None
+}
+
 fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.chars().all(|c| c.is_alphanumeric() || "_.:-".contains(c))
 }
@@ -410,7 +428,12 @@ impl Reader<'_, '_> {
                         size = Some(2);
                     }
                     '$' => {
-                        if let Some(end) = close(tail, '$', '$', &mut self.fuel)
+                        let end = if self.opts.prices {
+                            formula(tail, &mut self.fuel)
+                        } else {
+                            close(tail, '$', '$', &mut self.fuel)
+                        };
+                        if let Some(end) = end
                             && end > 1
                             && !tail[..end].contains('\n')
                         {
@@ -845,7 +868,18 @@ impl Reader<'_, '_> {
 
 #[cfg(test)]
 mod tests {
-    use super::flanks;
+    use super::{super::Parser, flanks};
+    use serde_json::Value;
+
+    #[test]
+    fn prices_in_a_cell_are_text_and_formulas_are_not() {
+        let read = |raw: &str| Parser::snippet(raw, &Value::Null).value.to_string();
+        for text in ["Free on orders of $40 or more, otherwise $4.50", "$5 to $10", "a $ b $", "only $x"] {
+            assert_eq!(read(text), text);
+        }
+        assert_eq!(read("$x$ and $y$, or $5"), "\u{fffc} and \u{fffc}, or $5");
+        assert_eq!(Parser::cell("$4 or $5: $a$", &Value::Null).value.to_string(), "\u{fffc}");
+    }
 
     #[test]
     fn asterisks_beside_punctuation_need_an_open_side() {

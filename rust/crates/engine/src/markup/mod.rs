@@ -62,6 +62,9 @@ struct Options<'a> {
     fragment: bool,
     /// Read `:icon[…]{…}`, which the running text leaves as written.
     icons: bool,
+    /// A `$` opens a formula only before a letter or sign, and closes it only
+    /// after one and with no digit next, so that prices stay text.
+    prices: bool,
     exercise: usize,
     config: &'a Value,
     links: Links,
@@ -95,6 +98,7 @@ impl<'a> Options<'a> {
             balloon: false,
             fragment: false,
             icons: false,
+            prices: false,
             config,
             links: Links::new(),
             exercise: 0,
@@ -126,7 +130,7 @@ impl Parser {
     /// Source positions are relative to the beginning of the snippet.
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
-        inline::read_snippet(&mut item, raw, &Options { icons: true, ..Options::new(config) });
+        inline::read_snippet(&mut item, raw, &Options { icons: true, prices: true, ..Options::new(config) });
         item.text.mark_escapes(raw);
         item.text
     }
@@ -147,7 +151,7 @@ impl Parser {
     /// line break. Preserve whitespace and UTF-16 offsets, including
     /// indentation on list items and the second unit of CRLF.
     pub fn cell(raw: &str, config: &Value) -> Text {
-        let options = Options { icons: true, ..Options::new(config) };
+        let options = Options { icons: true, prices: true, ..Options::new(config) };
         let mut builder = text::Builder::new(raw.len());
         let mut start = 0;
         let mut annotations = Vec::new();

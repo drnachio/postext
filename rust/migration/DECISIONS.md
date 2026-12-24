@@ -9256,3 +9256,19 @@ Known differences from 1.x:
 - A lever at the head of a column under a float keeps its place when the band is
   cut again. In 1.x it belongs to the paragraph that was there, so a band that
   1.x cuts can stay whole here.
+
+## 339 — Prices in table cells, and chapters compared in their own faces (#2680)
+
+A cell of a price list such as `$4 · $5` holds two prices. 1.x reads table cells
+and figure captions with the rule of Pandoc: the opening dollar has no space
+after it, the closing one no space before it and no digit after it. The
+paragraph parser is more permissive, and the native engine used that rule
+everywhere. `Options::prices` selects the strict rule for cells and snippets.
+
+The chapters of the Cookbook used to be compared with EB Garamond in place of
+about 150 families that the pinned set does not hold. Both engines measured the
+same wrong face, but a book set for a display face often falls apart in a text
+face, and the differences found were not the ones a reader would see.
+`openers/recipe-faces.json` pins the published faces of the recipes by hash.
+Set `POSTEXT_RECIPE_FACES` to add them to a replay. 365 of the 431 chapters
+agree in their own faces.
