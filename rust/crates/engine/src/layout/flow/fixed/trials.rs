@@ -548,6 +548,19 @@ pub(in crate::layout::flow) fn tail(
     cut: usize,
     measures: &Measures<'_>,
 ) -> Result<()> {
+    rest(worker, record, base, paragraph, (cut, false), measures)
+}
+
+/// With `shorten` the lines after the cut take up a short last one, as those
+/// of a whole paragraph do.
+pub(in crate::layout::flow) fn rest(
+    worker: &mut Composer,
+    record: &crate::layout::Measured,
+    base: &crate::ParagraphStyle,
+    paragraph: &mut crate::Paragraph,
+    (cut, shorten): (usize, bool),
+    measures: &Measures<'_>,
+) -> Result<()> {
     use crate::Error;
     use std::sync::Arc;
     if record.poem.is_some() {
@@ -564,10 +577,10 @@ pub(in crate::layout::flow) fn tail(
     // suffix cannot change their tracking or their first indent.
     // Keep the tracking that shortened them (#2677).
     style.first_indent = style.indent;
-    style.tighten = None;
+    style.tighten = style.tighten.filter(|_| shorten);
     style.text.tracking -= paragraph.tightened.unwrap_or(0.) / 1000. * style.text.size;
     let mut rest = worker.text(&tail, record.length, &style, measures)?;
-    rest.tightened = paragraph.tightened;
+    rest.tightened = rest.tightened.or(paragraph.tightened);
     let mut lines = paragraph.lines[..cut].to_vec();
     for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {
         let line = Arc::make_mut(next);

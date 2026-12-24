@@ -76,6 +76,7 @@ pub(in crate::layout) fn build(
         divided: None,
         margin: None,
         floating,
+        wrap: None,
         aside: false,
         object: None,
         lines: lines.into(),

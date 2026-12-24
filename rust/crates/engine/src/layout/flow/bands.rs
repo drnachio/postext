@@ -52,6 +52,15 @@ impl Position {
         Slice { y, depth: block, ..s.clone() }
     }
 
+    /// The text went back up beside an object, or on under it: the next
+    /// block starts at `at` whatever stands above it.
+    fn resume(&mut self, at: f64, top: f64, depth: f64) {
+        if (at - self.bottom.max(top)).abs() > 0.01 {
+            (self.remaining, self.previous_depth) = (Some(depth - (at - top)), depth);
+            self.bottom = at;
+        }
+    }
+
     pub(super) fn used(self, depth: f64) -> f64 {
         if self.remaining.is_some() { depth - self.trim(depth) } else { occupied(depth, self.bottom) }
     }
@@ -179,6 +188,9 @@ impl<'a> Bands<'a> {
                 } else {
                     free
                 };
+                if self.layout.space.shaped.contains(&(s.page as u32, self.band, s.column as u32)) {
+                    position.resume(s.y - s.before, top, height);
+                }
                 let placed = position.place(height, top, geometry.styles.body.text.leading, s, item.boxed());
                 let column = if top == 0. {
                     frame
@@ -247,7 +259,14 @@ impl<'a> Bands<'a> {
             let visible = end.or(cap).unwrap_or(limit).min(physical + free);
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
-            let position = self.used[c];
+            let mut position = self.used[c];
+            let under = self.layout.space.under.get(&(self.page as u32, self.band, c as u32));
+            if let Some(foot) = under.map(|foot| foot.min(physical + free))
+                && foot > position.bottom
+            {
+                position.remaining = position.remaining.map(|left| left - (foot - position.bottom));
+                position.bottom = foot;
+            }
             let left = self.layout.heading_space.get(&(self.page, self.band, c)).copied().unwrap_or(0.);
             let spent = (position.bottom - begin).max(0.) + left;
             let full = depth - begin;
@@ -264,7 +283,10 @@ impl<'a> Bands<'a> {
                 height = height.max(occupied);
             }
             let bounds = self.mode.physical(frame, 0., start, measure, (limit - start).max(0.));
-            let flow_bounds = self.mode.physical(frame, 0., begin, measure, height);
+            // An object at the foot that the text went beside is part of the
+            // column, and used.
+            let beside = self.layout.space.ends.get(&(self.page as u32, self.band, c as u32)).copied().unwrap_or(0.);
+            let flow_bounds = self.mode.physical(frame, 0., begin, measure, height + beside);
             self.columns.push(Column {
                 index: self.columns.len(),
                 band,
@@ -289,7 +311,9 @@ impl<'a> Bands<'a> {
                     } else {
                         spent
                     }
-                },
+                }
+                .min(if beside > 0. { height } else { f64::INFINITY })
+                    + beside,
                 fragments: std::mem::take(&mut self.slots[c]).into(),
             });
         }

@@ -1,7 +1,7 @@
 //! Resolve pushing frames in page flow coordinates, before turning the
 //! receiving frame for paint. A push can depend on its own receiver's
 //! rectangle, so the first placement supplies the occupied areas.
-pub(super) mod contour;
+pub(in crate::layout) mod contour;
 use super::{
     Content, Control, Item, Job, Prepared, Trials,
     fit::{self, Cursor, EPS},
@@ -98,7 +98,7 @@ struct Rows {
 }
 impl Rows {
     fn measures(&self) -> Measures<'_> {
-        Measures { widths: &self.widths, indents: &self.indents, looseness: 0, avoid_hyphens: &[] }
+        Measures { widths: &self.widths, indents: &self.indents, looseness: 0, avoid_hyphens: &[], whole_words: false }
     }
 }
 impl Band<'_> {

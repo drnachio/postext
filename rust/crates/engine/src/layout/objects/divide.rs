@@ -154,6 +154,7 @@ impl Divided {
             picture_fit: None,
             margin: None,
             floating: whole.floating,
+            wrap: whole.wrap.clone(),
             aside: whole.aside,
             object: Some(Arc::new(object)),
             lines: lines.into(),

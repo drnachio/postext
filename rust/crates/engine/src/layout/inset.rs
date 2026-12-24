@@ -32,6 +32,8 @@ pub(super) struct Scope {
     pub text: Arc<Value>,
     pub lists: Value,
     pub frame: Frame,
+    /// Measure of the column or the box that holds it.
+    column: f64,
 }
 
 #[derive(Default, Clone)]
@@ -141,6 +143,10 @@ pub(super) struct Frame {
     pub floating: Option<Placement>,
     /// Set at page coordinates, over the text.
     pub pin: Option<Pin>,
+    /// The lines beside it leave it this room.
+    pub wrap: Option<Arc<super::beside::Wrap>>,
+    /// It asked for text beside it, and takes its share of the column.
+    pub asked: Option<Arc<super::beside::Request>>,
     /// Drawn round the title alone. The text of the box is not printed.
     label: bool,
     /// Its design prints the text, up to this closing fence.
@@ -285,6 +291,18 @@ impl Scope {
         } else {
             available
         };
+        // Lines may run beside it: then it takes its share of the column.
+        let alone = beside && !style.span && !aside && pin.is_none() && !page.writing.vertical();
+        let alongside = alone && span != "side" && floating.is_none_or(|p| p.columns == 1);
+        let asked = if alongside { super::beside::Request::framed(attr, plan.styles) } else { None };
+        let asked = asked.filter(|r| floating.is_some() || r.fits(available, r.share(available)));
+        if let Some(asked) = &asked {
+            width = asked.share(available);
+            if floating.is_none() {
+                // It stands level with the line that follows.
+                (style.before, style.after, style.snap) = (0., asked.gap, true);
+            }
+        }
         let stripe = &cfg["stripe"];
         // A negative side widens the text past the frame.
         let side = |k: &str| dim(&cfg["padding"][k], page.dpi, em, 0.);
@@ -420,6 +438,7 @@ impl Scope {
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
             lists,
+            column: available,
             frame: Frame {
                 end: id.index,
                 style: cfg["id"].as_str().unwrap_or("note").into(),
@@ -440,11 +459,13 @@ impl Scope {
                 },
                 border,
                 stripe,
-                keep: cfg["keepTogether"] != false,
+                keep: asked.is_some() || cfg["keepTogether"] != false,
                 barrier: cfg["floatBarrier"] == true,
                 aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
                 floating,
                 pin,
+                wrap: None,
+                asked: asked.map(Arc::new),
                 label,
                 printed,
                 marks,
@@ -561,6 +582,10 @@ impl Scope {
             frame.first.height -= frame.first.gap;
         }
         frame.finish_group();
+        if let Some(asked) = &frame.asked {
+            let size = (asked.share(self.column), frame.depth(0..frame.rows()));
+            frame.wrap = asked.granted(self.column, size, frame.floating.is_some()).map(Arc::new);
+        }
         list.push(Item {
             skip: 0.,
             id: self.id,
@@ -648,7 +673,7 @@ impl Frame {
 
     /// The measure of a box narrower than the column it stands in.
     pub fn narrow(&self) -> Option<f64> {
-        self.label.then_some(self.width)
+        (self.label || self.asked.is_some()).then_some(self.width)
     }
 
     /// The headings of the box that have a design, with their fragments.

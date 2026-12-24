@@ -5,6 +5,7 @@
 //!
 //! The state of the open page is small and can be copied, so a trial of a
 //! shorter closing band starts from a copy and seats the same objects again.
+mod beside;
 mod desk;
 
 use super::super::{FIT_EPS, FlowCursor};
@@ -25,6 +26,7 @@ const LEAST_TEXT: f64 = 3.;
 const PATIENCE: u8 = 3;
 
 /// What stays the same during a pass.
+pub(in crate::layout::flow) use beside::{Insets, runs};
 pub(in crate::layout::flow) use desk::Lines;
 
 pub(in crate::layout::flow) struct Seats<'a> {
@@ -46,6 +48,11 @@ pub(in crate::layout::flow) struct Seats<'a> {
     side: bool,
     under_opener: bool,
     hug: bool,
+    /// Lines run beside some object.
+    alongside: bool,
+    /// Measure of each column.
+    widths: Vec<f64>,
+    mirrored: bool,
 }
 
 static NOTHING: std::sync::LazyLock<Space> = std::sync::LazyLock::new(Space::default);
@@ -55,11 +62,18 @@ impl<'a> Seats<'a> {
     pub fn none(plan: &Geometry<'_>) -> Self {
         static EVEN: super::widths::Slots = super::widths::Slots::new();
         static SILENT: notes::Notes = notes::Notes::none();
-        Self::over(plan, (&[], &SILENT), &[], (0, &EVEN), &NOTHING)
+        Self::over(plan, (&[], &SILENT), &[], (0, &EVEN), &NOTHING, false)
     }
 
     pub(super) fn new(plan: &Geometry<'_>, floats: &'a Floats, objects: &'a [Item], base: &'a Space) -> Self {
-        Self::over(plan, (&floats.queue, &floats.notes), objects, (floats.regular, &floats.slots), base)
+        Self::over(
+            plan,
+            (&floats.queue, &floats.notes),
+            objects,
+            (floats.regular, &floats.slots),
+            base,
+            floats.alongside,
+        )
     }
 
     fn over(
@@ -68,11 +82,13 @@ impl<'a> Seats<'a> {
         objects: &'a [Item],
         (regular, slots): (usize, &'a super::widths::Slots),
         base: &'a Space,
+        alongside: bool,
     ) -> Self {
         let style = &plan.styles.page;
         let layout = &plan.styles.settings["layout"];
         let content = style.content_area(0);
-        let active = !queue.is_empty() || !base.bands.is_empty() || !notes.is_empty();
+        let active = alongside || !queue.is_empty() || !base.bands.is_empty() || !notes.is_empty();
+        let frames = if active { style.frames(0, plan.styles.body.rtl) } else { vec![] };
         Self {
             queue,
             objects,
@@ -81,13 +97,16 @@ impl<'a> Seats<'a> {
             notes,
             base,
             active,
-            columns: if active { style.frames(0, plan.styles.body.rtl).len() } else { 0 },
+            columns: frames.len(),
             height: style.writing.depth(content),
             grid: plan.styles.body.text.leading,
             origin: if active { style.page_to_flow(style.trim()).bounds(content).y } else { 0. },
             banded: style.banded(),
             side: style.has_float_side(),
             under_opener: layout["floatsUnderOpener"] != false,
+            alongside,
+            widths: frames.iter().map(|f| style.writing.measure(*f)).collect(),
+            mirrored: style.mirrored_flow,
             hug: layout["hugClosingFloats"] != false && !style.writing.vertical() && !style.has_float_side(),
         }
     }
@@ -250,6 +269,8 @@ struct Sheet {
     /// A floated box stands on the page.
     boxed: bool,
     stacks: Vec<Stack>,
+    /// Objects that lines run beside, or may.
+    beside: Vec<beside::Beside>,
     space: Space,
     waiting: Vec<Waiting>,
     /// Entries of the queue that already asked.
@@ -374,7 +395,8 @@ impl Sheet {
 pub(in crate::layout::flow) struct Outcome {
     /// Heads taken from each column.
     pub heads: Vec<f64>,
-    /// The cut sent away an object that this page had.
+    /// The cut sent away an object that this page had, or brought text
+    /// beside one.
     pub displaced: bool,
 }
 
@@ -453,6 +475,7 @@ impl Live {
     }
 
     pub fn finish_pass(mut self, seats: &Seats<'_>) -> Space {
+        self.leave_beside(None);
         let last = std::mem::take(&mut self.sheet.space);
         self.done.absorb(last);
         for (key, band) in &seats.base.bands {
@@ -472,6 +495,7 @@ impl Live {
             s.band = band;
             s.cut = None;
             s.stacks.clear();
+            s.beside.clear();
         }
         s.opener = opener && band > 0;
         for (c, column) in s.columns.iter_mut().enumerate() {
@@ -522,6 +546,7 @@ impl Live {
             return;
         }
         self.leave_notes(seats);
+        self.leave_beside(None);
         let first = self.sheet.page.is_none();
         let closed = std::mem::take(&mut self.sheet.space);
         self.done.absorb(closed);
@@ -535,6 +560,7 @@ impl Live {
         s.height = None;
         s.columns.clear();
         s.stacks.clear();
+        s.beside.clear();
         for c in 0..seats.columns as u32 {
             let band = seats.base.slot(page, c);
             if band != Band::default() {
@@ -633,6 +659,9 @@ impl Live {
                 c.before_headings = -1.;
             }
             c.used = part.used;
+        }
+        if item.wrap().is_some() && !wide {
+            self.stands(seats, item, part.column as usize, (part.top, part.used));
         }
         let end = part.lines.1 as usize + skip;
         self.cite(seats, (index, item), part, end, wide, lines);
@@ -1199,12 +1228,14 @@ impl Live {
             // Words beside a figure keep it where it is.
             let aside = side::margin(item).is_some() && !seats.base.captions.under.contains(&pending.item);
             let plain = !aside
+                && item.wrap().is_none()
                 && !item.is_strip()
                 && s.cut.is_none()
                 && !(s.opener && slot.has(0))
                 && !matches!(&item.content, Content::Display(d) if matches!(d.frame, Some(Frame::Upright { .. } | Frame::Turn { .. })));
             s.stack(seats, entry, slot, feet, plain);
         }
+        self.offer_beside(seats, item, slot, seat.y, seat.need);
         self.call(seats, seats.notes.held(pending.item), Some(slot.from));
         let Shown::Part { rows, rest: Some(item), .. } = shown else { return None };
         Some(Rest { item, start: rows.end, after: (page, slot.to - 1) })
@@ -1325,7 +1356,8 @@ impl Live {
         }
         Outcome {
             heads: self.sheet.columns.iter().map(|c| c.head).collect(),
-            displaced: self.sheet.waiting.iter().any(|w| homes.contains(&w.entry)),
+            displaced: self.sheet.waiting.iter().any(|w| homes.contains(&w.entry))
+                || self.sheet.page.is_some_and(|page| self.shaped(page, self.sheet.band)),
         }
     }
 
@@ -1384,6 +1416,9 @@ impl Space {
         self.foot_changes.split_off(&(page, 0));
         self.beside.split_off(&page);
         self.full.split_off(&(page, 0));
+        self.shaped.split_off(&(page, 0, 0));
+        self.under.split_off(&(page, 0, 0));
+        self.ends.split_off(&(page, 0, 0));
         while self.words.pop_if(|c| c.page >= page as usize).is_some() {}
     }
 
@@ -1394,6 +1429,9 @@ impl Space {
         self.foot_changes.append(&mut page.foot_changes);
         self.beside.append(&mut page.beside);
         self.full.append(&mut page.full);
+        self.shaped.append(&mut page.shaped);
+        self.under.append(&mut page.under);
+        self.ends.append(&mut page.ends);
         self.placed.append(&mut page.placed);
         self.words.append(&mut page.words);
         self.lifted.append(&mut page.lifted);

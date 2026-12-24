@@ -16,7 +16,7 @@ use crate::{
     vdt::{LineRole, Role},
 };
 pub(super) use groups::Group;
-pub(super) use seats::{Live, Mark, Outcome, Seats};
+pub(super) use seats::{Insets, Live, Mark, Outcome, Seats, runs};
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
@@ -75,6 +75,13 @@ pub(super) struct Space {
     sized: BTreeMap<usize, Arc<Item>>,
     /// Parts of the tables that were cut.
     parts: BTreeMap<super::Key, Arc<Item>>,
+    /// Columns whose lines run beside an object, by page, band and column.
+    pub(super) shaped: std::collections::BTreeSet<(u32, usize, u32)>,
+    /// Where the text went on under those objects, by page, band and column.
+    pub(super) under: BTreeMap<(u32, usize, u32), f64>,
+    /// Depth of the objects at the foot of those columns, which the text
+    /// went beside: it counts as used.
+    pub(super) ends: BTreeMap<(u32, usize, u32), f64>,
     /// Columns that keep no text under an object, whatever is left of them.
     full: std::collections::BTreeSet<(u32, u32)>,
 }
@@ -258,6 +265,8 @@ pub(super) struct Floats {
     /// Items whose words can stand in the side column.
     margins: Vec<usize>,
     slots: widths::Slots,
+    /// Lines run beside some object.
+    pub(super) alongside: bool,
 }
 impl Floats {
     /// Measure the objects for every column they can stand in, where the
@@ -277,7 +286,11 @@ impl Floats {
     }
 
     pub(super) fn is_empty(&self) -> bool {
-        self.queue.is_empty() && self.notes.is_empty() && self.asides.is_empty() && self.margins.is_empty()
+        !self.alongside
+            && self.queue.is_empty()
+            && self.notes.is_empty()
+            && self.asides.is_empty()
+            && self.margins.is_empty()
     }
 
     pub fn collect(items: &mut Vec<Item>, plan: &crate::layout::Plan<'_>) -> Self {
@@ -364,10 +377,11 @@ impl Floats {
             }
         }
         items.extend(extra);
+        let alongside = items.iter().any(|i| i.wrap().is_some());
         let gates = queue.iter().map(|f| (f.item, (f.anchor, false)));
         notes.settle(items, regular, &gates.chain(asides.iter().map(|a| (a.item, (a.at, true)))).collect());
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
-        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new() }
+        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new(), alongside }
     }
 
     /// What the pass must leave alone: boxes at a point of their page, and

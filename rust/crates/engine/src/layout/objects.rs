@@ -313,6 +313,20 @@ pub(super) fn build(
     } else {
         align
     };
+    // Lines may run beside it: then it takes its share of the column.
+    let alongside = !across
+        && !aside
+        && !style.span
+        && columns == 1
+        && plate.is_none()
+        && fixed.is_none()
+        && (floating.is_none() || matches!(placement("captionSide"), Value::Null | Value::Bool(false)));
+    let alongside = if alongside { super::beside::Request::resource(spec, place, plan.styles) } else { None };
+    let align = match &alongside {
+        Some(asked) => Some(if asked.end { "right" } else { "left" }),
+        None => align,
+    };
+    let own_width = alongside.as_ref().map_or(placement("width"), |asked| &asked.width);
     let is_table = spec["table"]["model"]["rows"].is_array();
     let picture =
         fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "diagram"));
@@ -324,7 +338,7 @@ pub(super) fn build(
         Some(area) => Some(Frame::Plate(area)),
         None => Frame::narrow(
             slot,
-            placement("width"),
+            own_width,
             page.dpi,
             align,
             floating.is_some(),
@@ -361,7 +375,7 @@ pub(super) fn build(
     let spec = drawing.as_ref();
     let place = crate::project::Placement::new(spec, kind);
     let placement = |key: &str| place.get(key);
-    let align = if drawn.is_some() { placement("align").as_str() } else { align };
+    let align = if drawn.is_some() && alongside.is_none() { placement("align").as_str() } else { align };
     let fits_page = diagram::Drawn::fits_page(drawn.as_ref());
     let mut lines = vec![];
     let maximum = width;
@@ -482,6 +496,7 @@ pub(super) fn build(
     // The words can stand in the column of floats instead, level with the
     // figure. The placer decides once it knows what that column holds.
     let margin = placement("captionSide") == true
+        && alongside.is_none()
         && page.has_float_side()
         && in_text
         && !(aside || across || style.span || inside)
@@ -530,11 +545,20 @@ pub(super) fn build(
         divided: None,
         margin: None,
         floating,
+        wrap: None,
         aside,
         object: Some(Arc::new(object)),
         lines: lines.into(),
         depth: depth.max(0.01),
     };
+    if let Some(asked) = alongside.filter(|_| in_text) {
+        let size = (slot_width, display.depth);
+        display.wrap = asked.granted(slot, size, floating.is_some()).map(Arc::new);
+        if let Some(wrap) = display.wrap.as_ref().filter(|_| floating.is_none()) {
+            // It stands level with the line that follows.
+            (style.before, style.after) = (0., wrap.gap);
+        }
+    }
     if let Some(alone) = alone {
         display.margin = margin::Margin::new(worker, &display, &legend, page.side_measure(), alone)?;
     }

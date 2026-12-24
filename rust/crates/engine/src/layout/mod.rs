@@ -1,5 +1,6 @@
 //! Document planning, measurement, flow, and bounded reference feedback.
 mod activities;
+mod beside;
 #[cfg(feature = "csl")]
 mod cited;
 mod contents;
@@ -77,6 +78,8 @@ struct Display {
     /// The words of the figure beside it and under it.
     margin: Option<Arc<objects::margin::Margin>>,
     floating: Option<FloatPosition>,
+    /// The lines beside it leave it this room.
+    wrap: Option<Arc<beside::Wrap>>,
     /// Set in the column of floats beside the text.
     aside: bool,
     object: Option<Arc<Object>>,
@@ -199,6 +202,14 @@ impl Item {
             Content::Display(d) => d.floating.map(|p| (p, d.columns)),
             Content::Inset(frame) if frame.pin.is_some() => Some((FloatPosition::Auto, 1)),
             Content::Inset(frame) => frame.floating.map(|p| (p.position, p.columns)),
+            _ => None,
+        }
+    }
+    /// What the lines beside the object leave to it.
+    fn wrap(&self) -> Option<&Arc<beside::Wrap>> {
+        match &self.content {
+            Content::Display(d) => d.wrap.as_ref(),
+            Content::Inset(frame) => frame.wrap.as_ref(),
             _ => None,
         }
     }

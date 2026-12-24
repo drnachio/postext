@@ -9366,3 +9366,47 @@ Known differences from 1.x:
 
 The comparison treats the second and third points as equal. It compares the
 text, the place and the start of every heading as before.
+
+## 343 — Text beside pictures, tables and boxes (#2680)
+
+A picture, a table or a box with `wrap` takes its place as any other object,
+with the whole band of its column. When the next text can run beside it, the
+column gets that band back and the lines that meet it are broken at their own
+measure (`layout/beside.rs`, `layout/flow/floats/seats/beside.rs`). The other
+blocks go on under the object. For an object at the foot, they end above it.
+
+- **The kernel** asks the host for the lines of a text once its place is known
+  (`ColumnEvents::beside`). The answer can be `AGAIN`: the text then goes under
+  the object, and the kernel asks for the room of the column once more.
+- **A paragraph that continues beside an object** goes under it when its rest
+  would need other letter spacing than the lines already placed. In a column
+  without objects, the rest is set at the whole measure without that spacing.
+- **Columns with text beside an object** are not levelled at the end of a
+  section and take no space from the balancing passes. A list there gives back
+  no space. A box holds its column even if no text comes beside it.
+- **Labels**. A box of `width: "auto"` takes the share that it asked for, and
+  its frame is as wide as its title.
+- **A line without room**, as one between two objects, keeps its words whole
+  (`Measures::whole_words`). Frames of a composed page keep the rule they had.
+- **Pages from right to left**. A narrow picture or box now stands on the side
+  that its `align` or `wrap` names. It stood on the opposite side before, also
+  without text beside it.
+
+In reduced chapters, 318 of 324 with pictures and 248 of 260 with boxes agree
+with 1.x. Known differences:
+
+- With a box at the foot and text beside it, 1.x moves the next block down by
+  the depth of the box when another box or a heading follows. This leaves an
+  empty space in the text. Here the text goes on without it.
+- Two objects side by side at the foot, with no room between them, give another
+  column height in three chapters.
+- An object taller than its page takes another number of pages.
+- 1.x does not lower the closing columns of one chapter with a picture and a
+  heading. The lines stand at the same places.
+- One chapter with a box taller than half its column has a paragraph that is a
+  line shorter.
+- When a box in the text is too short for lines beside it, 1.x sets it at the
+  whole width. Here it keeps the width that it asked for.
+
+Not done yet: text beside the holes of a die-cut page, the content warnings of
+`wrap`, and objects with text beside them on composed pages.

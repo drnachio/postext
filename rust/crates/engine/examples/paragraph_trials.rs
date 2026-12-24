@@ -53,7 +53,7 @@ fn main() -> Result<()> {
                 continue;
             }
             let sizes = widths.iter().map(|n| n + shift as f64).collect::<Vec<_>>();
-            let m = Measures { widths: &sizes, indents: &[], avoid_hyphens: &[], looseness: 0 };
+            let m = Measures { widths: &sizes, indents: &[], avoid_hyphens: &[], looseness: 0, whole_words: false };
             let (expected, attempts) = trials::control(&mut check, b, style, &m)?;
             let build = |c: &mut Composer| c.compose(b, style, &m);
             assert_eq!(build(&mut worker)?, expected, "{key} {shift}");

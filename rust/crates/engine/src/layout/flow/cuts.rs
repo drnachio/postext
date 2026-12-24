@@ -452,7 +452,7 @@ impl Flow {
                 }
                 return Verdict::Leaves;
             }
-            if !text && !self.opener_above || cut {
+            if !text && !self.opener_above || cut || self.live.shaped(page, self.band) {
                 return Verdict::Stands;
             }
             return self.even(plan, seats, &e, (index, end), out);

@@ -8,6 +8,7 @@ mod cuts;
 mod events;
 mod fitting;
 pub(super) mod fixed;
+pub(super) use fixed::exclusions::contour;
 mod floats;
 mod groups;
 mod growth;
@@ -368,6 +369,7 @@ impl Flow {
         self.clear(plan, seats, index, true)
     }
     fn clear(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize, hugs: bool) -> Result<()> {
+        self.live.clear_beside(seats, &mut self.cursor);
         if let Some(page) = self.live.close(seats, index, &mut self.cursor, plan.max_pages, hugs) {
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("float pages"));
@@ -458,7 +460,7 @@ impl Flow {
             };
             // The gap under an inline resource counts from its foot. The
             // grid snap spends part of it and the rest is owed below.
-            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none())
+            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none() && d.wrap.is_none())
                 && !matches!(item.role, Role::Score);
             let below = plan.styles.settings["layout"]["inlineResourceGap"] != "above";
             let carry = if inline && below { Some(grid) } else { style.carry_after.then_some(style.after) };
@@ -889,6 +891,7 @@ impl Flow {
             && plan.levers.caps.is_none()
             && !self.cutting.settled
             && !(plan.levers.open && self.closing)
+            && !live.shaped(section, self.band)
             && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
             && begins.col_index == 0
@@ -1363,6 +1366,9 @@ fn placement_with(
         let row = resumed.unwrap_or_default();
         flow.open_band(plan, seats, (i, row), &out);
         // Before the band can be cut: what heads it is not part of the cut.
+        if !floats::runs(item) {
+            flow.live.clear_beside(seats, &mut flow.cursor);
+        }
         flow.turn(seats, i, Some(item), &out);
         let exit = if resumed.is_none() && !across { flow.exit(plan, &items[i..], config) } else { None };
         let end = match &item.content {
@@ -1561,7 +1567,17 @@ fn placed_fragment(
     if let Content::Inset(inset) = &item.content
         && let Some(width) = inset.narrow()
     {
-        let start = if item.style.rtl && !writing.vertical() { writing.measure(frame) - width } else { 0. };
+        let column = writing.measure(frame);
+        let rtl = item.style.rtl && !writing.vertical();
+        // The share of the column it asked for. A label can take less.
+        let (from, room) = match &inset.asked {
+            Some(asked) => {
+                let share = asked.share(column);
+                (if asked.end != plan.styles.page.mirrored_flow { column - share } else { 0. }, share)
+            }
+            None => (0., column),
+        };
+        let start = if rtl { from + room - width } else { from };
         bounds = writing.physical(frame, start, slice.y, width, depth);
     }
     let mut transform = Transform::IDENTITY;
@@ -1609,7 +1625,9 @@ fn placed_fragment(
                     if full_slot {
                         slot_bounds = Some(bounds);
                     }
-                    bounds.x += offset;
+                    // The start of a page that reads from the right is its right.
+                    let mirrored = plan.styles.page.mirrored_flow;
+                    bounds.x += if mirrored { bounds.width - offset - width } else { offset };
                     bounds.width = width;
                 }
                 Some(objects::Frame::Upright { offset, width, height, .. }) => {
@@ -1695,7 +1713,8 @@ fn placed_fragment(
             _ => None,
         },
         block: item.id,
-        floating: slice.floating,
+        // Text runs beside a box as beside one that floats.
+        floating: slice.floating || matches!(&item.content, Content::Inset(frame) if frame.wrap.is_some()),
         role: item.role.clone(),
         column: slice.column,
         bounds: slot_bounds.unwrap_or(bounds),

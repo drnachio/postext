@@ -144,6 +144,7 @@ struct Widths<'a> {
     indents: Vec<f64>,
     avoid: &'a [u32],
     looseness: i32,
+    whole_words: bool,
 }
 impl<'a> Widths<'a> {
     fn new(style: &ParagraphStyle, measures: &Measures<'a>, start: usize) -> Result<Self> {
@@ -164,10 +165,16 @@ impl<'a> Widths<'a> {
             if !size.is_finite() || !indent.is_finite() || width <= 0.0 || width > 1e8 {
                 return Err(Error::Layout("invalid line measure".into()));
             }
-            sizes.push(size.max(0.01));
+            sizes.push(size.max(0.));
             indents.push(indent);
         }
-        Ok(Self { sizes, indents, avoid: measures.avoid_hyphens, looseness: measures.looseness })
+        Ok(Self {
+            sizes,
+            indents,
+            avoid: measures.avoid_hyphens,
+            looseness: measures.looseness,
+            whole_words: measures.whole_words,
+        })
     }
     fn at(&self, index: usize) -> (f64, f64) {
         let i = index.min(self.sizes.len() - 1);

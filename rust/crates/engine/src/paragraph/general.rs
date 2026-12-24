@@ -163,7 +163,8 @@ pub(super) fn emergency(
 ) -> Result<Option<Split>> {
     let piece = &token.piece;
     let raw = &ctx.input.units[piece.units.clone()];
-    if ctx.input.example(piece.units.start).is_some() {
+    // Nothing fits a line without room. Its words stay whole.
+    if width <= 0.01 || ctx.input.example(piece.units.start).is_some() {
         return Ok(None);
     }
     let initial = super::script::mixed(worker, ctx, piece);
@@ -456,13 +457,15 @@ pub(super) fn set(
     split_words: bool,
 ) -> Result<bool> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
-    let plain = ctx.input.addresses.is_empty()
+    let narrowest = widths.sizes.iter().copied().fold(f64::INFINITY, f64::min);
+    let plain = !(widths.whole_words && narrowest <= 0.01)
+        && ctx.input.addresses.is_empty()
         && ctx.input.costs.is_empty()
         && ctx.style.stacks.is_none()
         && super::plain_words(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
         && !tokens.iter().any(|t| {
-            t.piece.width > widths.at(0).0
+            t.piece.width > narrowest
                 && (t.number
                     || t.composite
                     || super::script::mixed(worker, ctx, &t.piece) != 0
@@ -647,6 +650,11 @@ pub(super) fn set(
                 } else {
                     forced |= z != start || !number;
                     z = z.max(start + 1);
+                    // The parts of a word stay together on a line without room.
+                    while width <= 0.01 && z < tokens.len() && !tokens[z].piece.space && tokens[z - 1].end == Some(true)
+                    {
+                        z += 1;
+                    }
                 }
                 if !hyphen && (!ctx.input.costs.is_empty() || above.is_some()) {
                     z = back_off(ctx, &tokens, start, z, width, stacks.as_ref().zip(above.as_ref()));

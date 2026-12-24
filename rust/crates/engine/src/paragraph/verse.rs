@@ -362,7 +362,13 @@ impl Poem<'_> {
                 }
                 .min(room / 2.);
                 let (widths, indents) = ([self.frame_width(room)], [0., rest]);
-                let measures = Measures { widths: &widths, indents: &indents, avoid_hyphens: &[], looseness: 0 };
+                let measures = Measures {
+                    widths: &widths,
+                    indents: &indents,
+                    avoid_hyphens: &[],
+                    looseness: 0,
+                    whole_words: false,
+                };
                 let lines = self.set(stanza, part, &measures, None)?.lines.to_vec();
                 let last = lines.last().map_or(0., |l| l.advance);
                 before = match settings.turnover {
@@ -471,7 +477,13 @@ impl Poem<'_> {
                     vec![h.line.clone()]
                 } else {
                     let width = [self.frame_width(measure)];
-                    let measures = Measures { widths: &width, indents: &[0.], avoid_hyphens: &[], looseness: 0 };
+                    let measures = Measures {
+                        widths: &width,
+                        indents: &[0.],
+                        avoid_hyphens: &[],
+                        looseness: 0,
+                        whole_words: false,
+                    };
                     self.set(stanza, &h.part, &measures, None)?.lines.to_vec()
                 };
                 for mut line in set {

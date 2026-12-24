@@ -77,6 +77,7 @@ pub(in crate::layout) fn systems(
                     divided: None,
                     margin: None,
                     floating: None,
+                    wrap: None,
                     aside: false,
                     object: Some(Arc::new(object)),
                     lines: Arc::new([]),

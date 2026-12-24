@@ -553,10 +553,13 @@ pub struct Measures<'a> {
     pub avoid_hyphens: &'a [u32],
     /// Requested difference from the natural line count.
     pub looseness: i32,
+    /// Keep a word whole on a line without any room, as one between two
+    /// objects. Otherwise a plain text gives it one letter.
+    pub whole_words: bool,
 }
 impl<'a> Measures<'a> {
     /// A rectangular frame of constant width.
     pub fn uniform(width: &'a f64) -> Self {
-        Self { widths: std::slice::from_ref(width), indents: &[], avoid_hyphens: &[], looseness: 0 }
+        Self { widths: std::slice::from_ref(width), indents: &[], avoid_hyphens: &[], looseness: 0, whole_words: false }
     }
 }

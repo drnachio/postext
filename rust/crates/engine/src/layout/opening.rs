@@ -171,6 +171,7 @@ pub(super) fn set(
             indents: &indents,
             avoid_hyphens: measures.avoid_hyphens,
             looseness: measures.looseness,
+            whole_words: measures.whole_words,
         };
         let lead = rule.lead.and_then(|l| words.map(|n| (n, l.small, l.upper)));
         let (stripped, indices) = text.beside_initial(parts.removed.clone(), lead)?;

@@ -116,7 +116,13 @@ fn variable_widths_fail_explicitly_and_respect_graphemes() {
     assert!(p.lines.iter().all(|l| l.text.graphemes(true).count() == 1));
     let doc = Document::markdown("The word again and again until it works.");
     let b = doc.parse(0).unwrap();
-    let m = Measures { widths: &[160.0, 300.0], indents: &[0.0, 10.0], avoid_hyphens: &[1], looseness: 0 };
+    let m = Measures {
+        widths: &[160.0, 300.0],
+        indents: &[0.0, 10.0],
+        avoid_hyphens: &[1],
+        looseness: 0,
+        whole_words: false,
+    };
     let p = c.compose(b.block(0).unwrap(), &styles.body, &m).unwrap();
     assert!(p.lines.len() >= 2);
     assert_eq!(p.lines[1].offset, 10.0);

@@ -5,7 +5,7 @@ use crate::{Document, Point, vdt::Object};
 use serde_json::Value;
 
 const ROWS: usize = 256;
-type Spans = Vec<[f64; 2]>;
+pub(in crate::layout) type Spans = Vec<[f64; 2]>;
 
 fn polygon(spec: &Value) -> Option<&[Value]> {
     let points = spec["contour"]["points"].as_array()?;
@@ -36,7 +36,7 @@ fn fraction(x: f64) -> f64 {
     (x.clamp(0., 1.) * 10_000.).round() / 10_000.
 }
 
-fn rows(spec: &Value) -> Option<Spans> {
+pub(in crate::layout) fn rows(spec: &Value) -> Option<Spans> {
     let Some(points) = polygon(spec) else {
         return trace(spec)?.as_chunks::<2>().0.iter().map(|p| Some([p[0].as_f64()?, p[1].as_f64()?])).collect();
     };
@@ -70,7 +70,7 @@ fn rows(spec: &Value) -> Option<Spans> {
 }
 
 #[derive(Default)]
-pub(super) struct Shape {
+pub(in crate::layout) struct Shape {
     pub spans: Vec<Rect>,
     pub area: Option<Rect>,
 }
@@ -88,7 +88,7 @@ impl Shape {
         }
     }
 
-    fn image(&mut self, spans: &Spans, body: Rect, bounds: Rect, crop: Rect, mirrored: bool) {
+    pub(in crate::layout) fn image(&mut self, spans: &Spans, body: Rect, bounds: Rect, crop: Rect, mirrored: bool) {
         if body.y > bounds.y + 0.5 {
             self.span(Rect::new(bounds.x, bounds.y, bounds.width, body.y - bounds.y));
         }

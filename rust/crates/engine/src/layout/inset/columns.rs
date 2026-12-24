@@ -157,6 +157,7 @@ impl Scope {
             body: body.clone(),
             text: parent.map(|p| p.text.clone()).unwrap_or_default(),
             lists: parent.map(|p| p.lists.clone()).unwrap_or_default(),
+            column: inner,
             column_gap: default_gap,
             frame: Frame {
                 end: id.index,
@@ -172,6 +173,8 @@ impl Scope {
                 title_origin: None,
                 aside: None,
                 floating: None,
+                wrap: None,
+                asked: None,
                 pin: None,
                 label: false,
                 printed: None,

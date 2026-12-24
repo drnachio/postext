@@ -7,7 +7,7 @@ use crate::{
     layout::{Measured, Working},
     vdt::{LineRole, Role},
 };
-use postext_layout::paginate::ColumnTurn;
+use postext_layout::paginate::{AGAIN, ColumnTurn};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -66,7 +66,7 @@ pub(super) fn place(
     let widths = slots.iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
     let uniform = widths.iter().all(|w| (w - widths[0]).abs() <= WIDTH_TOLERANCE);
     let uneven = page.side.is_some() && page.side_text && !uniform;
-    let Some(fit) = fit.filter(|_| uneven || guard.is_some()) else {
+    let Some(fit) = fit.filter(|_| uneven || guard.is_some() || seats.beside()) else {
         return placement_with(plan, items, seats, job, None);
     };
     for (index, prior) in std::mem::take(fit.original) {
@@ -92,7 +92,9 @@ pub(super) fn place(
         cancel: job.cancel,
         stats: fit.stats,
         proposals: fit.original,
+        shaped: BTreeMap::new(),
         active: None,
+        refused: None,
         failure: None,
     };
     let result = placement_with(plan, items, seats, job, Some(&mut turns))?;
@@ -113,6 +115,48 @@ struct Current {
     paragraph: Paragraph,
     /// Lines, counted from one, that were broken again to end on a word.
     guarded: Vec<usize>,
+    /// What each line loses beside an object.
+    insets: floats::Insets,
+}
+
+/// The measure of each line beside an object, up to the first whole one.
+struct Rows {
+    widths: Vec<f64>,
+    indents: Vec<f64>,
+}
+
+impl Rows {
+    /// `opens` tells whether the first line opens its paragraph.
+    fn new(insets: &[[f64; 2]], width: f64, style: &crate::ParagraphStyle, opens: bool) -> Self {
+        let mut rows = Self { widths: vec![], indents: vec![] };
+        if insets.is_empty() {
+            return rows;
+        }
+        for (n, [start, end]) in insets.iter().copied().chain([[0.; 2]]).enumerate() {
+            rows.widths.push((width - end).max(0.001));
+            rows.indents.push(start + if opens && n == 0 { style.first_indent } else { style.indent });
+        }
+        rows
+    }
+
+    fn measures<'a>(&'a self, whole: &'a f64) -> Measures<'a> {
+        if self.widths.is_empty() {
+            return Measures::uniform(whole);
+        }
+        Measures { widths: &self.widths, indents: &self.indents, looseness: 0, avoid_hyphens: &[], whole_words: true }
+    }
+
+    /// A line that reads from the right starts at the end of its own measure.
+    fn turn(&self, paragraph: &mut Paragraph, first: usize, whole: f64, style: &crate::ParagraphStyle) {
+        if !style.rtl || style.writing.vertical() {
+            return;
+        }
+        for (line, width) in Arc::make_mut(&mut paragraph.lines)[first..].iter_mut().zip(&self.widths) {
+            if *width < whole {
+                Arc::make_mut(line).offset += whole - width;
+            }
+        }
+    }
 }
 
 /// Which ends of a column keep a divided word off their last line.
@@ -156,7 +200,11 @@ pub(super) struct Turns<'a> {
     stats: &'a mut Statistics,
     cancel: &'a CancellationToken,
     proposals: &'a mut BTreeMap<usize, Paragraph>,
+    /// What the lines of a proposal lose beside an object.
+    shaped: BTreeMap<usize, floats::Insets>,
     active: Option<Current>,
+    /// The item and first line that go under an object, not beside it.
+    refused: Option<(usize, usize)>,
     failure: Option<Error>,
 }
 
@@ -173,6 +221,7 @@ impl<'a> Turns<'a> {
     /// The text from item `index` on is about to be set again.
     pub fn forget(&mut self, index: usize) {
         self.proposals.split_off(&index);
+        self.shaped.split_off(&index);
     }
 
     /// The item at the measure of the wide column, if it stands there.
@@ -187,6 +236,11 @@ impl<'a> Turns<'a> {
     /// The paragraph of an item as the open column breaks it.
     pub fn current(&self, index: usize) -> Option<&Paragraph> {
         self.active.as_ref().filter(|c| c.index == index).map(|c| &c.paragraph)
+    }
+
+    /// Whether the text goes under the objects of its column.
+    pub fn under(&mut self, index: usize, first: usize) -> bool {
+        self.refused.take_if(|at| *at == (index, first)).is_some()
     }
 
     /// The height of an object in the column that would receive it.
@@ -260,11 +314,18 @@ impl<'a> Turns<'a> {
             // Only a paragraph broken again for its ends has other lines.
             if skip > 0 && current.is_none() {
                 let set = self.proposals.get(&index).cloned();
-                current = set.map(|paragraph| Current { index, width, paragraph, guarded: vec![] });
+                current = set.map(|paragraph| Current {
+                    index,
+                    width,
+                    paragraph,
+                    guarded: vec![],
+                    insets: self.shape(index),
+                });
             }
             let count = current.as_ref().map(|c| (c.paragraph.lines.len() - skip) as u32);
             if first == 0 && count.is_none() && record {
                 self.proposals.remove(&index);
+                self.shaped.remove(&index);
             }
             self.active = current;
             return Ok(count);
@@ -276,12 +337,14 @@ impl<'a> Turns<'a> {
             self.active = current;
             return Ok(count);
         }
+        let mut kept = floats::Insets::new();
         let next = if first == 0 {
             // The whole paragraph can move back into its original
             // measure after a heading rewind or a tight reservation.
             if (width - base.width).abs() <= WIDTH_TOLERANCE {
                 if record {
                     self.proposals.remove(&index);
+                    self.shaped.remove(&index);
                 }
                 return Ok(Some(paragraph.lines.len() as u32));
             }
@@ -289,6 +352,9 @@ impl<'a> Turns<'a> {
             self.stats.measured += 1;
             base.reflow(self.worker, &base.style, &Measures::uniform(&width))?
         } else {
+            if let Some(c) = &current {
+                kept = c.insets.iter().take(first).copied().collect();
+            }
             let mut p = match current.take() {
                 Some(c) if (c.width - width).abs() <= WIDTH_TOLERANCE => {
                     self.active = Some(c);
@@ -313,9 +379,102 @@ impl<'a> Turns<'a> {
         let remaining = u32::try_from(count - skip).map_err(|_| Error::Limit("paragraph lines"))?;
         if record {
             self.proposals.insert(index, next.clone());
+            self.shaped.insert(index, kept.clone());
         }
-        self.active = Some(Current { index, width, paragraph: next, guarded: vec![] });
+        self.active = Some(Current { index, width, paragraph: next, guarded: vec![], insets: kept });
         Ok(Some(remaining))
+    }
+
+    fn shape(&self, index: usize) -> floats::Insets {
+        self.shaped.get(&index).cloned().unwrap_or_default()
+    }
+
+    /// Whether the lines of an item can be set again.
+    pub fn sets(&self, item: &Item, index: usize) -> bool {
+        self.others.wide(index).is_none() && self.source(item).is_some()
+    }
+
+    /// The lines from the first unplaced one on lose `insets` at their ends.
+    /// Set them again if they did not already.
+    pub fn beside(
+        &mut self,
+        items: &[Item],
+        offset: usize,
+        continuation: usize,
+        record: bool,
+        t: ColumnTurn,
+        insets: &[[f64; 2]],
+    ) -> Option<u32> {
+        if self.failure.is_some() {
+            return Some(0);
+        }
+        let skip = if t.block == 0 { continuation } else { 0 };
+        match self.shorten((&items[t.block], offset + t.block), (t, skip), record, insets) {
+            Ok(n) => n,
+            Err(e) => {
+                self.failure = Some(e);
+                Some(0)
+            }
+        }
+    }
+
+    fn shorten(
+        &mut self,
+        (item, index): (&Item, usize),
+        (t, skip): (ColumnTurn, usize),
+        record: bool,
+        insets: &[[f64; 2]],
+    ) -> Result<Option<u32>> {
+        let first = t.first_line as usize + skip;
+        let current = self.active.as_ref().filter(|c| c.index == index);
+        let before = current.map_or(&[][..], |c| &c.insets);
+        let at = |list: &[[f64; 2]], n: usize| list.get(n).copied().unwrap_or_default();
+        let lines = insets.len().max(before.len().saturating_sub(first));
+        let same = |n: usize| {
+            let (a, b) = (at(before, first + n), at(insets, n));
+            (a[0] - b[0]).abs() <= 0.01 && (a[1] - b[1]).abs() <= 0.01
+        };
+        if (0..lines).all(same) {
+            return Ok(None);
+        }
+        let Some((base, natural)) = self.source(item) else { return Ok(None) };
+        let width = self.widths[t.column as usize];
+        let mut shape = (0..first).map(|n| at(before, n)).collect::<Vec<_>>();
+        shape.extend_from_slice(insets);
+        self.cancel.check()?;
+        self.stats.measured += 1;
+        let rows = Rows::new(insets, width, &base.style, first == 0);
+        let mut next = if first == 0 {
+            base.reflow(self.worker, &base.style, &rows.measures(&width))?
+        } else {
+            let placed = current.map_or(natural, |c| &c.paragraph);
+            let tracked = placed.tightened.unwrap_or(0.) != 0.;
+            let mut set = |shorten| -> Result<Paragraph> {
+                let mut p = placed.clone();
+                fixed::rest(self.worker, base, &base.style, &mut p, (first, shorten), &rows.measures(&width))?;
+                Ok(p)
+            };
+            // Its placed lines cannot take the letters that the others need.
+            match (!tracked).then(|| set(true)).transpose()? {
+                Some(p) if p.tightened.unwrap_or(0.) == 0. => p,
+                _ if insets.is_empty() => set(false)?,
+                _ => {
+                    self.refused = Some((index, first));
+                    return Ok(Some(AGAIN));
+                }
+            }
+        };
+        rows.turn(&mut next, first, width, &base.style);
+        let count = next.lines.len();
+        if count <= first {
+            return Err(Error::Layout("column reflow lost the unplaced text".into()));
+        }
+        if record {
+            self.proposals.insert(index, next.clone());
+            self.shaped.insert(index, shape.clone());
+        }
+        self.active = Some(Current { index, width, paragraph: next, guarded: vec![], insets: shape });
+        Ok(Some((count - skip) as u32))
     }
 
     /// The measurement of a paragraph that can be set again, as it stands.
@@ -398,12 +557,15 @@ impl<'a> Turns<'a> {
         let before = current.map_or(&[][..], |c| &c.guarded).iter().copied().filter(|&n| n <= first);
         let kept = before.chain(later.iter().copied()).collect::<Vec<_>>();
         let avoid = |ends: &[usize], from: usize| ends.iter().map(|n| (n - from) as u32).collect::<Vec<_>>();
-        let whole = Measures { avoid_hyphens: &avoid(&kept, 0), ..Measures::uniform(&width) };
+        let insets = current.map_or_else(floats::Insets::new, |c| c.insets.clone());
+        let rows = Rows::new(&insets, width, &base.style, true);
+        let whole = Measures { avoid_hyphens: &avoid(&kept, 0), ..rows.measures(&width) };
         let mut next = base.reflow(self.worker, &base.style, &whole)?;
         let placed = |p: &Paragraph| p.lines.iter().take(first).map(|l| l.plain.clone()).collect::<Vec<_>>();
         if first > 0 && (!self.uniform || placed(&next) != placed(paragraph)) {
             next = paragraph.clone();
-            let rest = Measures { avoid_hyphens: &avoid(&later, first), ..Measures::uniform(&width) };
+            let rows = Rows::new(insets.get(first..).unwrap_or_default(), width, &base.style, false);
+            let rest = Measures { avoid_hyphens: &avoid(&later, first), ..rows.measures(&width) };
             fixed::tail(self.worker, base, &base.style, &mut next, first, &rest)?;
         }
         let still = divided(&next, here);
@@ -419,7 +581,7 @@ impl<'a> Turns<'a> {
         if record {
             self.proposals.insert(index, next.clone());
         }
-        self.active = Some(Current { index, width, paragraph: next, guarded: kept });
+        self.active = Some(Current { index, width, paragraph: next, guarded: kept, insets });
         Ok(Some(total))
     }
 }

@@ -38,7 +38,7 @@ fn the_same_complete_paragraph_wins_with_and_without_skipping_ink() {
     ] {
         let parsed = Document::markdown(markdown).parse(0).unwrap();
         let b = parsed.block(0).unwrap();
-        let m = Measures { widths: &widths, indents: &[], avoid_hyphens: &[], looseness: 0 };
+        let m = Measures { widths: &widths, indents: &[], avoid_hyphens: &[], looseness: 0, whole_words: false };
         let (expected, tried) = trials::control(&mut oracle, b, &style.body, &m).unwrap();
         assert_eq!((tried, expected.tightened), (attempts, chosen));
         assert_eq!(worker.compose(b, &style.body, &m).unwrap(), expected);
@@ -71,7 +71,13 @@ fn forced_retries_keep_the_same_insets_fallback_and_source() {
             for looseness in [-1, 0, 1] {
                 for width in [190., 228., 298., 312.] {
                     let widths = [140., 215., width];
-                    let m = Measures { widths: &widths, indents: &[14., 26., 0.], avoid_hyphens: &[1, 3], looseness };
+                    let m = Measures {
+                        widths: &widths,
+                        indents: &[14., 26., 0.],
+                        avoid_hyphens: &[1, 3],
+                        looseness,
+                        whole_words: false,
+                    };
                     let (expected, attempts) = trials::control(&mut oracle, b, &style, &m).unwrap();
                     if looseness != 0 {
                         assert_eq!(attempts, 0);

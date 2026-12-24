@@ -766,9 +766,14 @@ pub struct ColumnPart {
     pub last: bool,
     pub page: u32,
     pub column: u32,
+    /// Where the part starts, from the head of the column.
+    pub top: f64,
     /// Depth the column has used, up to the foot of the part.
     pub used: f64,
 }
+
+/// The answer of [`ColumnEvents::beside`] to a text that cannot run there.
+pub const AGAIN: u32 = u32::MAX;
 
 /// What a host sees and decides while a run is placed. Every call belongs
 /// to the current trial only.
@@ -790,6 +795,19 @@ pub trait ColumnEvents {
     /// depend on the receiving column. Otherwise [`FlowLimits::joined`] says.
     fn joins(&mut self, _turn: ColumnTurn, _line: u32) -> Option<bool> {
         None
+    }
+    /// The same as [`Self::lines`] once the first of the lines has its place,
+    /// `y` below the head of the column, for a text that runs beside an
+    /// object. The answer must settle when the question does not change.
+    /// With [`AGAIN`] the text goes under the object instead: the kernel
+    /// asks for the room of the column once more, from the first line.
+    fn beside(&mut self, _turn: ColumnTurn, _y: f64) -> Option<u32> {
+        None
+    }
+    /// Whether a list may give back space to win a line in its column. Not
+    /// where lines were broken for the place they stand at.
+    fn gives(&self, _turn: ColumnTurn) -> bool {
+        true
     }
     /// The depth of the receiving column, asked before each attempt. The
     /// host may reserve part of this column or of any later one here, and
@@ -955,7 +973,6 @@ pub fn paginate_by_column(
             if let Some(height) = events.height(turn) {
                 line_height = height;
             }
-            let remain_lines = total_lines - start_line;
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
             let mut remainder = space.kept.filter(|_| is_first && part_idx == 0);
@@ -998,13 +1015,9 @@ pub fn paginate_by_column(
             }
 
             let first_opening = if part_idx == 0 { opening } else { None };
-            let mut required = remain_lines;
-            if let Some(opener) = first_opening {
-                if opener.rise > 0.5 {
-                    let grid = cfg.baseline_grid;
-                    spacing_before += if grid > 0.0 { ((opener.rise - 0.5) / grid).ceil() * grid } else { opener.rise };
-                }
-                required = required.max(opener.reserve);
+            if let Some(opener) = first_opening.filter(|o| o.rise > 0.5) {
+                let grid = cfg.baseline_grid;
+                spacing_before += if grid > 0.0 { ((opener.rise - 0.5) / grid).ceil() * grid } else { opener.rise };
             }
             let height = frames
                 .binary_search_by_key(&(cursor.page_index, cursor.col_index), |entry| (entry.page, entry.column))
@@ -1014,12 +1027,25 @@ pub fn paginate_by_column(
             if let Some(remainder) = remainder {
                 spacing_before += remainder.kept(cursor.used_height, cfg.baseline_grid, height);
             }
+            if let Some(count) = events.beside(turn, cursor.used_height + spacing_before) {
+                if count == AGAIN {
+                    continue;
+                }
+                if count <= start_line {
+                    need_host_yield = true;
+                    break;
+                }
+                total_lines = count;
+            }
+            let remain_lines = total_lines - start_line;
+            let required = first_opening.map_or(remain_lines, |o| remain_lines.max(o.reserve));
             let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let mut owed = events.owed(turn, (i, total_lines));
             if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST
                 && !is_first
                 && part_idx == 0
                 && owed <= 0.
+                && events.gives(turn)
             {
                 let rules = OrphanWidowConfig {
                     avoid_orphans,
@@ -1160,6 +1186,7 @@ pub fn paginate_by_column(
                                 last: false,
                                 page: cursor.page_index,
                                 column: cursor.col_index,
+                                top: y,
                                 used: y + part_height,
                             });
                             start_line += keep;
@@ -1225,6 +1252,7 @@ pub fn paginate_by_column(
                     last: true,
                     page: cursor.page_index,
                     column: cursor.col_index,
+                    top: y,
                     used: cursor.used_height,
                 });
                 cursor.pending_spacing = close.pending;
@@ -1348,6 +1376,7 @@ pub fn paginate_by_column(
                     last: false,
                     page: cursor.page_index,
                     column: cursor.col_index,
+                    top: y,
                     used: y + part_height,
                 });
 
@@ -1422,6 +1451,7 @@ pub fn paginate_by_column(
                 last: true,
                 page: cursor.page_index,
                 column: cursor.col_index,
+                top: y,
                 used: cursor.used_height,
             });
             cursor.pending_spacing = close.pending;

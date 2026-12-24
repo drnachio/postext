@@ -2,7 +2,7 @@
 //! as flowing content. A frame's measure is known before shaping. The
 //! paginator reserves all sheets a story needs, including empty spreads.
 mod design;
-mod exclusions;
+pub(in crate::layout) mod exclusions;
 mod fit;
 mod groups;
 mod marks;
@@ -23,7 +23,7 @@ pub(in crate::layout) use routes::Routes;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
-pub(super) use trials::tail;
+pub(super) use trials::{rest, tail};
 
 // The physical owner is known only after flow has inserted parity
 // blanks and resolved facing sheets. Reuse the public frame extent,

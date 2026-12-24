@@ -271,6 +271,10 @@ impl Sheet<'_> {
                 // Such a band ends with its tallest column.
                 spare = spare.max(limit - c.used).min((level - c.used).max(0.));
             }
+            // Its lines are broken for the place where they stand.
+            if self.placed.space.shaped.contains(&(page as u32, c.band, c.index as u32)) {
+                continue;
+            }
             let mut gap = Gap {
                 page,
                 column: c.index,

@@ -37,6 +37,14 @@ fn lines<'l>(
     }
 }
 
+impl Events<'_, '_, '_> {
+    /// Whether the lines of a block may run beside an object.
+    fn runs(&self, block: usize) -> bool {
+        let set = |t: &turns::Turns<'_>| t.sets(&self.items[block], self.offset + block);
+        self.seats.beside() && floats::runs(&self.items[block]) && self.turns.as_deref().is_some_and(set)
+    }
+}
+
 impl ColumnEvents for Events<'_, '_, '_> {
     fn rewind(&mut self, event: HeadingRewind) {
         self.live.rewound(event);
@@ -48,6 +56,20 @@ impl ColumnEvents for Events<'_, '_, '_> {
     fn lines(&mut self, turn: ColumnTurn) -> Option<u32> {
         let record = self.rewinds.is_some();
         self.turns.as_deref_mut()?.lines(self.items, self.offset, self.continuation, record, turn)
+    }
+
+    fn beside(&mut self, turn: ColumnTurn, y: f64) -> Option<u32> {
+        if self.wide || !self.runs(turn.block) {
+            return None;
+        }
+        let item = &self.items[turn.block];
+        let insets = self.live.insets(self.seats, turn.column, y, item.style.text.leading);
+        let record = self.rewinds.is_some();
+        self.turns.as_deref_mut()?.beside(self.items, self.offset, self.continuation, record, turn, &insets)
+    }
+
+    fn gives(&self, turn: ColumnTurn) -> bool {
+        self.wide || !self.live.runs_beside(turn.column)
     }
 
     fn height(&mut self, turn: ColumnTurn) -> Option<f64> {
@@ -76,9 +98,22 @@ impl ColumnEvents for Events<'_, '_, '_> {
         let opens = matches!(&item.content, Content::Display(d) if d.floating.is_none()) && turn.first_line == 0;
         self.live.open(self.seats, turn.page, false, opens.then(|| item.height()));
         if !self.wide {
+            let first = turn.first_line as usize + if turn.block == 0 { self.continuation } else { 0 };
+            let under = self.turns.as_deref_mut().is_some_and(|t| t.under(self.offset + turn.block, first));
+            if under {
+                self.live.clear_beside(self.seats, cursor);
+            }
+            let text = self.runs(turn.block);
+            self.live.leave_beside(Some(turn.column as usize));
+            if turn.first_line == 0 {
+                self.live.alongside(self.seats, item, text, cursor);
+            }
             self.live.follow(cursor);
             if turn.first_line == 0 {
                 self.live.start(self.seats, self.offset + turn.block, Some(item), cursor);
+            }
+            if text {
+                self.live.open_beside(self.seats, cursor);
             }
         }
         self.live.depth(self.seats, turn.column, self.wide)
