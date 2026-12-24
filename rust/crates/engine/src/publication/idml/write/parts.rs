@@ -25,6 +25,8 @@ pub(super) struct Page {
     pub guides: Guides,
     pub master: Option<String>,
     pub items: String,
+    /// Bytes of the items that go below those of both pages of a spread.
+    pub under: usize,
 }
 impl Page {
     fn markup(&self, out: &mut String, n: usize) {
@@ -113,9 +115,17 @@ impl Book {
             .try_fold(out.len() + END.len(), |n, page| n.checked_add(page.items.len()))
             .ok_or(crate::Error::Limit("IDML spread"))?;
         items.try_reserve_exact(extra).map_err(|_| crate::Error::Limit("IDML spread"))?;
+        let mut below = pages[0].under;
         items.insert_str(0, &out);
+        below += out.len();
         for p in &mut pages[1..] {
-            items.push_str(&std::mem::take(&mut p.items));
+            let own = std::mem::take(&mut p.items);
+            let (under, over) = own.split_at(p.under);
+            if !under.is_empty() {
+                items.insert_str(below, under);
+                below += under.len();
+            }
+            items.push_str(over);
         }
         items.push_str(END);
         Ok(items)

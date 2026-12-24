@@ -86,6 +86,11 @@ pub(crate) enum Layer<'a> {
     Panel(&'a ComposedFrame, &'a FramePanel),
     /// Index in [Page::fragments].
     Fragment(usize),
+    /// The lines that say that the story of a frame goes on elsewhere.
+    Marks(&'a ComposedFrame),
+    /// The other half of a frame that crosses the spine. The page that
+    /// owns the frame has its words.
+    Facing(&'a ComposedFrame),
 }
 
 /// One frame on a composed sheet. A continuation has its own identity.
@@ -466,10 +471,17 @@ impl Page {
                 out.push(Layer::Template(false));
                 under = false;
             }
+            if frame.facing.is_some() {
+                out.push(Layer::Facing(frame));
+                continue;
+            }
             if let Some(panel) = &frame.panel {
                 out.push(Layer::Panel(frame, panel));
             }
             out.extend(frame.fragments.clone().map(Layer::Fragment));
+            if !frame.marks.is_empty() {
+                out.push(Layer::Marks(frame));
+            }
         }
         if under {
             out.push(Layer::Template(false));

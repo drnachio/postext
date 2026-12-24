@@ -56,8 +56,7 @@ fn aligned(t: &Text) -> Option<&'static str> {
     }
     alignment
 }
-fn scale(t: &mut Text, s: f64) {
-    let c = t.bbox.center();
+pub(super) fn scale(t: &mut Text, c: Point, s: f64) {
     let x = |x: f64| c.x + (x - c.x) * s;
     let y = |y: f64| c.y + (y - c.y) * s;
     let rect = |r: Rect| Rect::new(x(r.x), y(r.y), r.width * s, r.height * s);
@@ -113,7 +112,8 @@ pub(super) fn prepared<'a>(t: &'a Text, frame: Option<&Frame>, turned: bool) -> 
         e.style = Some(f.style_id.clone().unwrap_or_else(|| super::shapes::frame_name(&f.name).to_owned()));
         if let Some(s) = f.scale.filter(|s| s.is_finite() && *s > 0. && (s - 1.).abs() > 1e-9) {
             e.scale = s;
-            scale(e.text.to_mut(), s);
+            let t = e.text.to_mut();
+            scale(t, t.bbox.center(), s);
         }
         let vertical = f.writing_mode.as_deref().map_or(turned, |s| s == "vertical-rl");
         if !vertical && t.vertical() {

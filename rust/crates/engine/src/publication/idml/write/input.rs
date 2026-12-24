@@ -24,6 +24,14 @@ pub(super) struct Sheet {
     pub start: Option<usize>,
     pub blocks: Vec<Furniture>,
     pub items: Vec<Item>,
+    /// Items of the halves of frames that cross the spine. The page that
+    /// owns the frame holds its story.
+    #[serde(skip)]
+    pub copies: Vec<std::ops::Range<usize>>,
+    /// Items below the frames of a page that shares a frame with the
+    /// facing one.
+    #[serde(skip)]
+    pub under: Option<usize>,
     #[serde(skip)]
     pub die: Option<Arc<crate::vdt::DieCut>>,
 }
@@ -63,6 +71,10 @@ pub(super) struct Frame {
     pub rotate: f64,
     pub scale: Option<f64>,
     pub writing_mode: Option<String>,
+    /// The box is told on the axes of its lines, as the text is, and not
+    /// on those of a vertical page.
+    #[serde(skip)]
+    pub placed: bool,
     pub continued_from: Option<String>,
     pub continues_to: Option<String>,
 }

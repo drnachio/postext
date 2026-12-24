@@ -359,6 +359,24 @@ pub struct Image {
 }
 
 impl Image {
+    /// A decorative picture that a writer has drawn itself.
+    #[cfg(feature = "publication")]
+    pub(crate) fn drawing(svg: Arc<str>, bounds: Rect) -> Self {
+        Self {
+            id: "illustration".into(),
+            file: None,
+            svg: Some(svg),
+            bounds,
+            alt: "".into(),
+            decorative: true,
+            crop: None,
+            video: None,
+            diagram: None,
+            intrinsic: None,
+            slices: None,
+            tint: None,
+        }
+    }
     /// Accessible description, with an authored resource caption as a
     /// fallback. A decorative picture and an unlabelled picture both
     /// return an empty string. Check [Image::decorative] to distinguish them.

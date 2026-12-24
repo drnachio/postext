@@ -73,22 +73,47 @@ impl Projection<'_> {
             });
         }
         s.floats.extend(p.fragments.iter().enumerate().filter(|(_, f)| f.floating).map(|(i, f)| block(i, f)));
+        let stories = self.stories(p, &mut s);
+        let shared = p.composed.as_ref().is_some_and(|c| {
+            let facing = p.facing_page().and_then(|n| self.view.page(n)).and_then(|p| p.composed.as_ref());
+            c.frames.iter().chain(facing.iter().flat_map(|c| c.frames.iter())).any(|f| f.facing.is_some())
+        });
         for layer in p.layers() {
             self.cancel.check()?;
             let i = match layer {
                 Layer::Template(over) => {
                     self.template(&mut s, p, over)?;
+                    if shared && !over {
+                        s.under = Some(s.items.len());
+                    }
                     continue;
                 }
                 Layer::Panel(frame, panel) => {
                     self.frame(&mut s.items, frame, panel)?;
                     continue;
                 }
+                Layer::Marks(frame) => {
+                    let from = s.items.len();
+                    for line in frame.marks.iter() {
+                        let lines = std::slice::from_ref(line);
+                        s.items.push(Item::Text(self.text(lines, None, "label", frame.content_transform, None)?));
+                    }
+                    frames::shrink(&mut s.items[from..], frame.content_transform);
+                    continue;
+                }
+                Layer::Facing(frame) => {
+                    let from = s.items.len();
+                    self.facing(&mut s.items, p.index, frame)?;
+                    s.copies.push(from..s.items.len());
+                    continue;
+                }
                 Layer::Fragment(i) => i,
             };
             let f = &p.fragments[i];
+            let from = s.items.len();
             if let Some(band) = p.heading_band(i).filter(|b| b.advanced) {
                 self.heading(&mut s.items, f, band)?;
+                frames::shrink(&mut s.items[from..], f.transform);
                 continue;
             }
             if let Some(frame) = f.callout.as_ref() {
@@ -138,7 +163,8 @@ impl Projection<'_> {
             let clip = (!f.floating && f.parent.is_none() && f.callout.is_none() && f.transform == Transform::IDENTITY)
                 .then(|| p.columns.get(f.column).map(|c| c.flow_bounds))
                 .flatten();
-            self.fragment(&mut s.items, f, clip)?;
+            self.fragment(&mut s.items, f, clip, stories.get(&i).map(String::as_str))?;
+            frames::shrink(&mut s.items[from..], f.transform);
         }
         s.start = Some(s.items.len());
         for (i, source) in p.decoration_sources.iter().enumerate() {
@@ -154,11 +180,13 @@ impl Projection<'_> {
         for surface in panel.surfaces.iter() {
             heading::panel(out, surface.bounds, &surface.paint, None, frame.transform);
         }
+        let from = out.len();
         for (lines, role) in [(panel.label.as_slice(), "calloutLabel"), (&*panel.title, "calloutTitle")] {
             if !lines.is_empty() {
                 out.push(Item::Text(self.text(lines, None, role, frame.content_transform, None)?));
             }
         }
+        frames::shrink(&mut out[from..], frame.content_transform);
         Ok(())
     }
 

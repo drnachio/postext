@@ -39,7 +39,7 @@ fn frame_box<'a>(page: &Sheet, f: &'a Frame, entries: &[Entry<'_>]) -> Placement
     let mut rotate = f.rotate;
     if vertical || page.vertical {
         let mut c = b.center();
-        if page.vertical {
+        if page.vertical && !f.placed {
             c = Point::new(page.width - c.y, c.x);
             rotate += 90.
         }
@@ -111,7 +111,24 @@ impl Writer<'_> {
             self.chips(out, &item.text, true)
         }
     }
-    fn page_items(&mut self, page: &Sheet, n: usize, thread: &mut Thread<'_>, plan: &FurniturePlan) -> Result<String> {
+    /// Pages `n` and `other` lie side by side in one spread.
+    fn paired(&self, pages: &[Sheet], n: usize, other: usize) -> bool {
+        let recto = |n: usize| (pages[0].index % 2) == (n % 2);
+        let (a, b) = (n.min(other), n.max(other));
+        self.book.facing && b < pages.len() && b == a + 1 && !recto(a)
+    }
+    /// The items of a page, and the length of those below its frames.
+    fn page_items(
+        &mut self,
+        pages: &[Sheet],
+        n: usize,
+        thread: &mut Thread<'_>,
+        plan: &FurniturePlan,
+    ) -> Result<(String, usize)> {
+        let page = &pages[n];
+        // The frame itself reaches across the spine of a spread.
+        let whole = page.under.is_some() && (self.paired(pages, n, n + 1) || n > 0 && self.paired(pages, n, n - 1));
+        let mut under = 0;
         self.threaded = !thread.routes[n].columns.is_empty();
         let mut placed = false;
         let mut out = String::new();
@@ -160,7 +177,10 @@ impl Writer<'_> {
             if i.is_multiple_of(128) {
                 self.cancel.check()?
             }
-            if plan.taken[i] {
+            if whole && page.under == Some(i) {
+                under = out.len();
+            }
+            if plan.taken[i] || whole && page.copies.iter().any(|r| r.contains(&i)) {
                 continue;
             }
             if thread.routes[n].taken[i] {
@@ -208,7 +228,7 @@ impl Writer<'_> {
         if !placed {
             thread.frames(self, n, &mut out)
         }
-        Ok(out)
+        Ok((out, under))
     }
     pub(super) fn pages(&mut self, pages: &[Sheet], job: &mut Job<'_>) -> Result<()> {
         let mut thread = Thread::plan(pages, &mut self.ids, !self.options.frames());
@@ -235,10 +255,18 @@ impl Writer<'_> {
                     ),
                 );
             }
-            let mut items = self.page_items(page, n, &mut thread, &furniture[n])?;
+            let (mut items, under) = self.page_items(pages, n, &mut thread, &furniture[n])?;
             items.push_str(&self.dies(page));
             let guides = if self.threaded { Guides::new(page, s.k) } else { Guides::default() };
-            self.book.pages.push(Page { space: s, label: page.label.clone(), recto, guides, master: None, items });
+            self.book.pages.push(Page {
+                space: s,
+                label: page.label.clone(),
+                recto,
+                guides,
+                master: None,
+                items,
+                under,
+            });
         }
         if thread.active() {
             self.k = self.book.pages[0].space.k;

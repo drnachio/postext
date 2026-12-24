@@ -151,6 +151,15 @@ impl Transform {
         let [g, h, i, j, k, l] = next.0;
         Self([g * a + i * b, h * a + j * b, g * c + i * d, h * c + j * d, g * e + i * f + k, h * e + j * f + l])
     }
+    /// Size of a unit after this mapping, one when it only moves and turns.
+    pub fn factor(self) -> f64 {
+        let [a, b, c, d, _, _] = self.0;
+        if self.is_rigid() { 1. } else { (a * d - b * c).abs().sqrt() }
+    }
+    fn is_rigid(self) -> bool {
+        let [a, b, c, d, _, _] = self.0;
+        ((a * d - b * c).abs() - 1.).abs() < 1e-9
+    }
     /// Map a point.
     pub fn apply(self, p: Point) -> Point {
         let [a, b, c, d, e, f] = self.0;

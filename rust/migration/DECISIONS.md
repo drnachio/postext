@@ -9903,3 +9903,31 @@ vertical cells. It finds 326 of 431 equal: 311 of the 389 of decision 356 and
 - Bold and italic words in a named style or an index keep its ink, as in print.
 - An unknown highlight has the class of the first style, whose look it takes.
 - The notes of a chapter stand at its end, and only the first has a rule above.
+
+## 358. Word and IDML place a composed frame as its page does
+
+**A scale is a unit.** Word has no scale for a text box, and the sizes, the leading, the tracking, the tab stops and the
+inline objects of a box all pass through the resolution of the page. The Word writer therefore writes a frame whose text
+was made smaller to fit in a finer unit: `PageWriter::sized` divides the resolution by the factor of the map and leaves a
+map that only moves and turns. No measure has a rule of its own for a fitted frame.
+
+**A frame is a text frame.** The native IDML writer now tells the frames of a composed page to the shared writer, which
+already knew how to scale and to thread them from the display traces of 1.x. Each column of a frame is a text frame and
+the parts of a story are linked within the page. Before, the frames were taken for the columns of the book's own thread.
+As in 1.x, a paragraph style takes the name of the frame or of its style. Boxes, objects and headings with a design keep
+frames of their own, where 1.x puts all the text of a frame in its one story.
+
+**The other half of a spread.** The page that owns a frame has its fragments, and the facing page only a view of them.
+In InDesign two pages side by side are one spread, so the frame itself reaches across the spine and nothing is copied.
+What lies below the frames of both pages (paper and template decoration) is written before any frame of the spread, for the
+second page would otherwise cover it. In Word, and in IDML with one page a spread, the facing page gets a copy: its box as a
+shape, its pictures as pictures without a description, and its words as one drawing. The words can be found, edited and
+read aloud once. 1.x writes them twice in IDML, as a second set of text frames.
+
+**Continuation marks.** The lines that say where a story goes on were missing from both formats and are now labels.
+
+**Evidence.** `tests/composed_export.rs` compares the first baseline, the start of the line, the size, the leading and the
+turn with the native page in both formats, for a fitted frame that is upright, turned 90° and turned 30°, for its tab and
+its title, for words and pictures across a spread, for a story in two frames and for the four pairs of writing modes. A
+table with an SVG in a cell that crosses the spine is left out of the copy with a warning, since the formats refuse an SVG
+inside another.

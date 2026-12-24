@@ -26,7 +26,7 @@ impl Projection<'_> {
         }
         Some(id.into())
     }
-    fn vector(&mut self, svg: &str, alt: &str, bounds: Rect, transform: Transform) -> Picture {
+    pub(super) fn vector(&mut self, svg: &str, alt: &str, bounds: Rect, transform: Transform) -> Picture {
         let mut serial = self.assets.len() + 1;
         let file_id = loop {
             let name = format!("postext-vector-{serial}.svg");

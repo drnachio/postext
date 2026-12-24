@@ -12,6 +12,7 @@ use crate::{
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
 
+pub(super) mod facing;
 mod still;
 pub(super) use still::still;
 

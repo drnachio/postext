@@ -351,14 +351,21 @@ impl<'a> Stream<'a, '_> {
         }
         if frame.scale != 1. && (panel.label.is_some() || !panel.title.is_empty()) {
             (self.send)(Command::Pop)?;
-            let mut group = Group::new(Owner::Decoration);
-            group.transform = frame.content_transform;
-            (self.send)(Command::Push(group))?;
+            return self.lettering(frame, panel);
         }
-        for line in panel.label.iter().chain(panel.title.iter()) {
-            self.text(line, None, frame.content_transform)?;
-        }
+        self.panel_lines(frame, panel)?;
         (self.send)(Command::Pop)
+    }
+    /// The tab and the title of a frame, without its box.
+    fn lettering(&mut self, frame: &'a crate::ComposedFrame, panel: &'a crate::vdt::FramePanel) -> Result<()> {
+        let mut group = Group::new(Owner::Decoration);
+        group.transform = frame.content_transform;
+        (self.send)(Command::Push(group))?;
+        self.panel_lines(frame, panel)?;
+        (self.send)(Command::Pop)
+    }
+    fn panel_lines(&mut self, frame: &'a crate::ComposedFrame, panel: &'a crate::vdt::FramePanel) -> Result<()> {
+        panel.label.iter().chain(panel.title.iter()).try_for_each(|l| self.text(l, None, frame.content_transform))
     }
     fn painted_panel(&mut self, rect: Rect, panel: &'a crate::vdt::BoxPaint) -> Result<()> {
         if !panel.shapes.is_empty() {
@@ -578,6 +585,33 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
+    /// A frame of a composed page with its box, its story and its marks.
+    fn composed(&mut self, page: &'a crate::Page, frame: &'a crate::vdt::ComposedFrame) -> Result<()> {
+        self.panel(frame)?;
+        self.story(page, frame)
+    }
+    fn story(&mut self, page: &'a crate::Page, frame: &'a crate::vdt::ComposedFrame) -> Result<()> {
+        let (owner, original, by) = if frame.facing.is_some() {
+            self.view.frame_owner(page.index, &frame.name).ok_or(Error::InvalidPosition)?
+        } else {
+            (page, frame, Transform::IDENTITY)
+        };
+        for fragment in original.fragments.clone() {
+            let address = frame.facing.is_none().then_some(Location { page: page.index, fragment });
+            self.paint_fragment(&owner.fragments[fragment], address, by)?;
+        }
+        if !original.marks.is_empty() {
+            let mut group = Group::new(Owner::Decoration);
+            let mapping = original.content_transform.then(by);
+            group.transform = mapping;
+            (self.send)(Command::Push(group))?;
+            for line in original.marks.iter() {
+                self.text(line, None, mapping)?
+            }
+            (self.send)(Command::Pop)?;
+        }
+        Ok(())
+    }
     /// The decoration of a page template under or over its frames.
     fn template(&mut self, page: &'a crate::Page, over: bool) -> Result<()> {
         for element in page.running.iter().filter(|e| e.source.is_template(over)) {
@@ -643,6 +677,28 @@ impl Snapshot {
         self.paint_for(Medium::Screen, page, region, visit)
     }
 
+    /// What a frame of a composed page holds, without its box, cut at the
+    /// edge of the sheet.
+    #[cfg(feature = "publication")]
+    pub(crate) fn paint_story<'a>(
+        &'a self,
+        page: usize,
+        frame: &'a crate::vdt::ComposedFrame,
+        mut visit: impl FnMut(Command<'a>) -> Result<()>,
+    ) -> Result<()> {
+        let p = self.page(page).ok_or(Error::InvalidPosition)?;
+        let mut group = Group::new(Owner::Page(page));
+        group.clip = Some(p.bounds);
+        visit(Command::Push(group))?;
+        let links = LinkLook::read(&self.styles().settings, Medium::Screen);
+        let mut stream = Stream { view: self, visible: p.bounds, links, send: &mut visit };
+        if let Some(panel) = &frame.panel {
+            stream.lettering(frame, panel)?;
+        }
+        stream.story(p, frame)?;
+        visit(Command::Pop)
+    }
+
     /// [Self::paint] with the look that the links have in one output.
     pub fn paint_for<'a>(
         &'a self,
@@ -686,26 +742,7 @@ impl Snapshot {
                 {
                     stream.template(p, over)?;
                 }
-                stream.panel(frame)?;
-                let (owner, original, by) = if frame.facing.is_some() {
-                    self.frame_owner(page, &frame.name).ok_or(Error::InvalidPosition)?
-                } else {
-                    (p, frame, Transform::IDENTITY)
-                };
-                for fragment in original.fragments.clone() {
-                    let address = frame.facing.is_none().then_some(Location { page, fragment });
-                    stream.paint_fragment(&owner.fragments[fragment], address, by)?;
-                }
-                if !original.marks.is_empty() {
-                    let mut group = Group::new(Owner::Decoration);
-                    let mapping = original.content_transform.then(by);
-                    group.transform = mapping;
-                    (stream.send)(Command::Push(group))?;
-                    for line in original.marks.iter() {
-                        stream.text(line, None, mapping)?
-                    }
-                    (stream.send)(Command::Pop)?;
-                }
+                stream.composed(p, frame)?;
             }
             if let Some(over) = under {
                 stream.template(p, over)?;

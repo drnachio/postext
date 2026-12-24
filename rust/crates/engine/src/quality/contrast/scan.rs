@@ -2,7 +2,7 @@ use super::{ContrastPair, ContrastReport, Policy, luminance, ratio};
 use crate::{
     CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot,
     color::{D50, OutputTransform, Separation},
-    vdt::{Decoration, Layer, LineRole, Object},
+    vdt::{ComposedFrame, Decoration, Layer, LineRole, Object},
 };
 use std::collections::HashMap;
 
@@ -183,6 +183,18 @@ impl Scan<'_> {
         }
     }
 
+    /// The box of a frame of a composed page, its tab and its title.
+    fn panel(&mut self, page: &Page, frame: &ComposedFrame, fills: &mut Fills) {
+        let Some(panel) = &frame.panel else { return };
+        for s in panel.surfaces.iter() {
+            fills.areas.push((frame.transform.bounds(s.bounds), Some(s.paint.fill)));
+        }
+        for l in panel.label.iter().chain(panel.title.iter()) {
+            let r = frame.content_transform.bounds(l.advance_bounds());
+            self.line(page.index, None, l, r, fills.at(r.center()));
+        }
+    }
+
     fn page(&mut self, page: &Page, cancel: &CancellationToken) -> Result<()> {
         let paper = Ground { paint: blend(page.background, Color::WHITE), raw: page.background };
         let mut fills = Fills { paper, areas: vec![] };
@@ -200,15 +212,13 @@ impl Scan<'_> {
         for layer in page.layers() {
             cancel.check()?;
             let f = match layer {
-                Layer::Template(_) => continue,
-                Layer::Panel(frame, panel) => {
-                    for s in panel.surfaces.iter() {
-                        fills.areas.push((frame.transform.bounds(s.bounds), Some(s.paint.fill)));
-                    }
-                    for l in panel.label.iter().chain(panel.title.iter()) {
-                        let r = frame.content_transform.bounds(l.advance_bounds());
-                        self.line(page.index, None, l, r, fills.at(r.center()));
-                    }
+                Layer::Template(_) | Layer::Marks(_) => continue,
+                Layer::Facing(frame) => {
+                    self.panel(page, frame, &mut fills);
+                    continue;
+                }
+                Layer::Panel(frame, _) => {
+                    self.panel(page, frame, &mut fills);
                     continue;
                 }
                 Layer::Fragment(i) => &page.fragments[i],

@@ -27,6 +27,8 @@ struct PageWriter<'s, 'o> {
     view: &'s Snapshot,
     page: &'s Page,
     chapter_base: usize,
+    /// Units of the drawing in one inch. In a frame whose text was made
+    /// smaller to fit, more of them. See [PageWriter::sized].
     dpi: f64,
     tables: Vec<(Rect, String)>,
     foreground: Vec<Rect>,
@@ -111,14 +113,31 @@ impl PageWriter<'_, '_> {
                     self.frame(frame, panel)?;
                     continue;
                 }
+                Layer::Marks(frame) => {
+                    self.sized(frame.content_transform, |w, axes| {
+                        frame.marks.iter().try_for_each(|line| {
+                            w.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)
+                        })
+                    })?;
+                    continue;
+                }
+                Layer::Facing(frame) => {
+                    self.facing(frame)?;
+                    continue;
+                }
                 Layer::Fragment(i) => i,
             };
             let f = &page.fragments[i];
             let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
-            if let Some(band) = self.page.heading_band(i).filter(|b| b.advanced) {
-                self.heading(f, band, next)?;
+            let band = self.page.heading_band(i).filter(|b| b.advanced);
+            let place = |w: &mut Self, f: &Fragment| match band {
+                Some(band) => w.heading(f, band, next),
+                None => w.fragment(f, next),
+            };
+            if f.transform.factor() == 1. {
+                place(self, f)?;
             } else {
-                self.fragment(f, next)?;
+                self.sized(f.transform, |w, transform| place(w, &Fragment { transform, ..f.clone() }))?;
             }
         }
         self.decorations()?;
@@ -160,12 +179,54 @@ impl PageWriter<'_, '_> {
         for surface in panel.surfaces.iter() {
             self.panel(surface.bounds, &surface.paint, frame.transform)?;
         }
-        let axes = frame.content_transform;
-        if let Some(line) = &panel.label {
-            self.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)?;
+        self.sized(frame.content_transform, |w, axes| {
+            if let Some(line) = &panel.label {
+                w.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)?;
+            }
+            let bounds = panel.title.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
+            w.text_box(None, &panel.title, "callout", bounds, None, axes)
+        })
+    }
+
+    /// Write something that its place on the page makes smaller. Word has
+    /// no scale for a text box, so sizes, leading and positions are all
+    /// told in a unit of that size, and the rest of the map only moves
+    /// and turns.
+    fn sized(&mut self, axes: Transform, write: impl FnOnce(&mut Self, Transform) -> Result<()>) -> Result<()> {
+        let factor = axes.factor();
+        if factor == 1. {
+            return write(self, axes);
         }
-        let bounds = panel.title.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
-        self.text_box(None, &panel.title, "callout", bounds, None, axes)
+        let unit = |w: &mut Self, dpi: f64| {
+            let k = dpi / w.dpi;
+            for r in &mut w.foreground {
+                *r = Rect::new(r.x * k, r.y * k, r.width * k, r.height * k);
+            }
+            w.dpi = dpi;
+        };
+        let dpi = self.dpi;
+        unit(self, dpi / factor);
+        let result = write(self, axes.then(Transform::scale(1. / factor, 1. / factor)));
+        unit(self, dpi);
+        result
+    }
+
+    /// The other half of a frame that crosses the spine. Its words are a
+    /// picture: they can be edited, found and read aloud on one page only.
+    fn facing(&mut self, frame: &ComposedFrame) -> Result<()> {
+        for surface in frame.panel.iter().flat_map(|p| p.surfaces.iter()) {
+            self.panel(surface.bounds, &surface.paint, frame.transform)?;
+        }
+        let max = self.writer.options.max_bytes;
+        let copy = crate::publication::svg::facing::facing(self.view, self.page.index, frame, max)?;
+        for (image, axes) in copy.pictures {
+            let image = Image { decorative: true, ..image.clone() };
+            self.sized(axes, |w, axes| w.placed_image(&image, false, axes))?;
+        }
+        if let Some((svg, bounds)) = copy.words {
+            self.placed_image(&Image::drawing(svg.into(), bounds), false, Transform::IDENTITY)?;
+        }
+        Ok(())
     }
 
     fn decorations(&mut self) -> Result<()> {
@@ -326,24 +387,10 @@ impl PageWriter<'_, '_> {
             Some(Object::Comic(_)) => return Err(crate::Error::Unsupported("comic page in fixed Word".into())),
             Some(Object::Table(t)) => self.table(f, t)?,
             Some(Object::Image(img)) => self.placed_image(img, false, f.transform)?,
-            Some(Object::Vector { bounds, svg, alt }) => self.placed_image(
-                &Image {
-                    id: "illustration".into(),
-                    file: None,
-                    svg: Some(svg.clone()),
-                    bounds: *bounds,
-                    alt: alt.clone(),
-                    decorative: false,
-                    crop: None,
-                    video: None,
-                    diagram: None,
-                    intrinsic: None,
-                    slices: None,
-                    tint: None,
-                },
-                false,
-                f.transform,
-            )?,
+            Some(Object::Vector { bounds, svg, alt }) => {
+                let image = Image { alt: alt.clone(), decorative: false, ..Image::drawing(svg.clone(), *bounds) };
+                self.placed_image(&image, false, f.transform)?;
+            }
             None => {}
         }
         if let Some(&(bounds, color)) = f.caption_background.as_deref()
