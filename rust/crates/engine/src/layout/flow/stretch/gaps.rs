@@ -128,12 +128,11 @@ fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
 /// unless that band was cut level for it.
 fn leaves(plan: &Geometry<'_>, placed: &Pagination, band: usize, next: &Slice, items: &[Item], page: usize) -> bool {
     let item = &items[next.item];
-    item.style.span
+    crate::layout::flow::crosses(item)
         && next.lines.start == 0
-        && matches!(item.content, Content::Inset(_))
         && plan.styles.page.banded()
         && plan.styles.settings["headings"]["balancing"]["beforeSpan"] != false
-        && !placed.caps.contains_key(&(page, band))
+        && placed.caps.get(&(page, band)).is_none_or(|cut| cut.after_layout)
 }
 
 struct Column<'a> {
@@ -233,7 +232,7 @@ impl Sheet<'_> {
         for (at, c) in columns.iter().enumerate() {
             let last = at + 1 == columns.len();
             let cut = self.placed.caps.get(&(page, c.band)).filter(|cut| !cut.after_layout);
-            let closes = last && !self.flows && cut.is_none();
+            let closes = last && !self.flows && cut.is_none_or(|cut| cut.for_box);
             let beside = |used: &dyn Fn(&Column<'_>) -> f64| {
                 columns.iter().filter(|k| k.band == c.band && k.index != c.index).map(used).reduce(f64::max)
             };

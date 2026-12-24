@@ -93,11 +93,6 @@ impl<'a> Seats<'a> {
         (0..self.columns as u32).map(|c| self.base.slot(page, c).foot).fold(0., f64::max)
     }
 
-    /// What the notes and the boxes of a page leave settled.
-    pub fn base(&self) -> &'a Space {
-        self.base
-    }
-
     /// The consumed foot of the side column of a band.
     pub fn side_foot(&self, page: u32, band: usize) -> Option<f64> {
         self.base.side_foot(page, band)
@@ -340,6 +335,12 @@ impl Live {
     /// An object stands in the open band.
     pub fn crowded(&self) -> bool {
         self.sheet.columns.iter().any(|c| c.load > 0.)
+    }
+
+    /// Item `index` names the object at the head of a column.
+    pub fn head_named_by(&self, seats: &Seats<'_>, column: usize, index: usize) -> bool {
+        let named = |s: &Slice| seats.queue.iter().any(|e| e.item == s.item && e.cited() && e.gate == index);
+        self.sheet.space.placed.iter().any(|s| s.column == column && named(s))
     }
 
     /// The deepest head over a column that the text did not reach.

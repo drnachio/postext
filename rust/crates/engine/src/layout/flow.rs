@@ -4,6 +4,7 @@ mod balance;
 mod bands;
 mod children;
 pub(super) mod comic;
+mod cuts;
 mod events;
 mod fitting;
 pub(super) mod fixed;
@@ -59,6 +60,9 @@ struct Cut {
     after_layout: bool,
     // The band ends its section, and no wide block stands under it.
     closing: bool,
+    // The cut makes room for a box across the page. The last column may
+    // still end above it.
+    for_box: bool,
 }
 #[derive(Default)]
 struct Pagination {
@@ -203,6 +207,21 @@ struct Geometry<'a> {
 
 const RUN_LIMIT: usize = 4096;
 
+/// The section ends before this item.
+fn stops(item: &Item) -> bool {
+    match &item.content {
+        Content::Control(c) => matches!(
+            c,
+            Control::Part(_)
+                | Control::PageFence
+                | Control::Comic { .. }
+                | Control::Sheets(_)
+                | Control::Break { manual: false, .. }
+        ),
+        _ => !matches!(item.style.break_before, PageBreak::Auto | PageBreak::Column),
+    }
+}
+
 fn ends_band(rest: &[Item]) -> bool {
     let spaces = |i: &&Item| matches!(i.content, Content::Control(Control::Skip(_)));
     rest.iter().find(|i| !spaces(i)).is_none_or(|next| {
@@ -213,13 +232,10 @@ fn ends_band(rest: &[Item]) -> bool {
     })
 }
 
-/// Regular blocks in the flow kernel, plus optional final frames.
-/// Only the kernel owns the regular slices. A closing trial also asks
-/// each frame how much of its measured content fits at the same cut.
+/// Regular blocks for the flow kernel, and what follows them.
 struct BodyRun<'a, 'b> {
     turns: Option<&'a mut turns::Turns<'b>>,
     items: &'a [Item],
-    tail: Option<&'a [Item]>,
     next: Option<&'a Item>,
 }
 
@@ -252,7 +268,6 @@ struct Flow {
     /// The open band starts under a page-wide title.
     opener_above: bool,
     deferred_cap: bool,
-    earlier_panel: Option<panels::Offer>,
     closing: bool,
     ints: Vec<u32>,
     dimensions: Vec<f64>,
@@ -266,6 +281,9 @@ struct Flow {
     reentered: bool,
     /// The band where the author ended a column by hand.
     parted: Option<(usize, usize)>,
+    /// A band may have to be set again.
+    replays: bool,
+    cutting: cuts::Cutting,
 }
 impl Flow {
     fn reserve(&mut self, out: &mut Pagination, entry: (usize, usize), max_pages: usize) -> Result<()> {
@@ -316,14 +334,7 @@ impl Flow {
     }
 
     /// The flow stops before item `index`. No object crosses that point.
-    fn close(
-        &mut self,
-        plan: &Geometry<'_>,
-        seats: &floats::Seats<'_>,
-        index: usize,
-        out: &mut Pagination,
-    ) -> Result<()> {
-        self.close_level(plan, seats, index, out);
+    fn close(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize) -> Result<()> {
         if let Some(page) = self.live.close(seats, index, &mut self.cursor, plan.max_pages) {
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("float pages"));
@@ -332,44 +343,6 @@ impl Flow {
             (self.top, self.band) = (0., 0);
         }
         Ok(())
-    }
-
-    /// A band that a section leaves level ends at its text, whatever set it.
-    fn close_level(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize, out: &mut Pagination) {
-        let style = &plan.styles.page;
-        let page = self.cursor.page_index;
-        let key = (page as usize, self.band);
-        let columns = style.frames(key.0, plan.styles.body.rtl).len();
-        let grid = plan.styles.body.text.leading;
-        if !style.balance
-            || columns < 2
-            || grid <= 0.
-            || plan.levers.open
-            || self.parted == Some(key)
-            || out.caps.contains_key(&key)
-            || out.parts.contains_key(&key.0)
-            || out.fixed.contains_key(&key.0)
-        {
-            return;
-        }
-        let here = |s: &&Slice| s.page == key.0;
-        // An opener is the text of the band under it. A box is not.
-        if !out.slices.iter().rev().find(|s| !s.floating).filter(here).is_some_and(|s| !s.wide || self.opener_above) {
-            return;
-        }
-        self.live.end_run(seats, index, None, true, &mut self.cursor);
-        let group = self.group(page);
-        let mut bottoms = (0..columns as u32).map(|c| self.top + group.top(page, c)).collect::<Vec<_>>();
-        for s in out.slices.iter().rev().take_while(here).take_while(|s| !s.wide) {
-            bottoms[s.column] = bottoms[s.column].max(s.y + s.depth + out.gap(s));
-        }
-        let tallest = bottoms.iter().copied().fold(0., f64::max);
-        let smallest = bottoms.iter().copied().fold(f64::INFINITY, f64::min);
-        let depth = ((tallest - 0.01) / grid).ceil() * grid;
-        let height = style.writing.depth(style.content_area(key.0));
-        if tallest - smallest <= grid + 0.5 && depth > 0. && (self.live.crowded() || depth < height - 0.01) {
-            out.caps.insert(key, Cut { depth, natural: tallest, after_layout: true, closing: true });
-        }
     }
 
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
@@ -569,10 +542,27 @@ impl Flow {
         let body = &plan.styles.body;
         let lines = body.widows.max(1) as f64;
         let spacing = self.cursor.pending_spacing.max(item.style.before);
-        let end = up(foot) + up(spacing + item.height() + item.style.after.max(0.)) + lines * body.text.leading;
+        let after =
+            if matches!(item.content, Content::Display(_)) { embed_gap(plan, item) } else { item.style.after.max(0.) };
+        let end = up(foot) + up(spacing + item.height() + after) + lines * body.text.leading;
         // One that may be cut also stands flush with the foot.
         let flush = matches!(&item.content, Content::Inset(frame) if !frame.keep);
         end <= room + 0.01 || flush && up(foot) + up(spacing + item.height()) <= room + 0.01
+    }
+
+    /// The gap under a picture across the page, and the least text there.
+    fn least_below(&self, plan: &Geometry<'_>, item: &Item) -> f64 {
+        let body = &plan.styles.body;
+        embed_gap(plan, item) + body.widows.max(1) as f64 * body.text.leading
+    }
+
+    /// A picture with a safe area can lose what lies outside it to fit.
+    fn crops(&self, plan: &Geometry<'_>, item: &Item, foot: f64, floor: f64) -> bool {
+        let Content::Display(d) = &item.content else { return false };
+        let grid = plan.styles.body.text.leading;
+        let free = floor - panels::snap(foot, grid) - self.least_below(plan, item);
+        let room = ((free + 0.01) / grid).floor() * grid - self.cursor.pending_spacing.max(item.style.before);
+        d.picture_fit.as_ref().is_some_and(|p| matches!(p.trial(d, room), Ok(Some(_))))
     }
 
     fn run(
@@ -584,8 +574,9 @@ impl Flow {
         seats: &floats::Seats<'_>,
         out: &mut Pagination,
     ) -> Result<usize> {
-        let BodyRun { items, tail, next, mut turns } = run;
+        let BodyRun { items, next, mut turns } = run;
         let section = self.cursor.page_index;
+        self.open_band(plan, seats, (offset, cuts::Row::Line(continuation)), out);
         let opening =
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
         let wide = items[0].style.span
@@ -626,6 +617,8 @@ impl Flow {
         }
         let mut cfg = config;
         let mut begins = self.cursor;
+        // Depth kept under a picture that is cropped to stay here.
+        let mut below = 0.;
         if wide {
             // A spanning embed owes its gap to the band below it.
             self.ints[1] &= !BLK_FLAG_SPACED;
@@ -641,9 +634,11 @@ impl Flow {
                     .iter()
                     .rev()
                     .take_while(|s| s.page == section as usize)
-                    .map(|s| s.y + s.depth + out.gap(s) - group.top(section, s.column as u32))
+                    .map(|s| s.y + s.depth + out.gap(s))
+                    .chain((0..config.cols_per_page).map(|c| self.top + group.top(section, c)))
+                    .chain(beside)
                     .fold(self.top, f64::max)
-                    .max(beside.map_or(0., |foot| foot - group.offset(section, 0, true)));
+                    - group.offset(section, 0, true);
                 self.top = 0.;
                 begins = FlowCursor {
                     page_index: section,
@@ -654,13 +649,16 @@ impl Flow {
                     ..FlowCursor::default()
                 };
             }
-            if matches!(items[0].content, Content::Inset(_)) && begins.blocks_in_col > 0 {
+            if crosses(&items[0]) && begins.blocks_in_col > 0 {
                 let group = live.space(section).group(section, self.band);
                 let head = group.offset(section, 0, true);
                 // The band closes on the grid of the page.
                 begins.used_height = panels::snap(head + begins.used_height, config.baseline_grid) - head;
                 let room = head + group.available(section, 0, true, config.col_height);
-                if !self.frame_fits(plan, &items[0], head + begins.used_height, room, config.baseline_grid) {
+                if self.frame_fits(plan, &items[0], head + begins.used_height, room, config.baseline_grid) {
+                } else if self.crops(plan, &items[0], head + begins.used_height, room) {
+                    below = self.least_below(plan, &items[0]);
+                } else {
                     begins = FlowCursor { page_index: section + 1, ..FlowCursor::default() };
                 }
             }
@@ -765,38 +763,21 @@ impl Flow {
                 },
             );
         };
-        solve(cfg.col_height, &mut self.output, true, &mut live);
+        let limit = self.cutting.cut.filter(|_| !wide).map_or(cfg.col_height - below, |cut| cut - self.top);
+        solve(limit, &mut self.output, true, &mut live);
         if self.output.blocks_consumed == 0 {
             if let Some(t) = turns.as_deref_mut() {
                 t.check()?;
             }
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
-        if let Some(caps) = &plan.levers.caps {
-            // A balancing round keeps the cuts of the layout it improves.
-            // One that no longer holds its band is missing from the result.
-            if !wide
-                && begins.col_index == 0
-                && self.output.cursor.page_index == section
-                && let Some(&cut) = caps.get(&(section as usize, self.band))
-            {
-                if !cut.after_layout {
-                    solve(cut.depth - self.top, &mut self.output, true, &mut live);
-                } else {
-                    live.cut_at(Some(cut.depth), over_box);
-                }
-                let whole = self.output.blocks_consumed as usize == items.len();
-                if whole && self.output.cursor.page_index == section {
-                    out.caps.insert((section as usize, self.band), cut);
-                } else {
-                    solve(cfg.col_height, &mut self.output, true, &mut live);
-                }
-            }
-        } else if !wide
+        if !wide
             && opening.is_none()
             && cfg.cols_per_page > 1
-            && (self.balance || tail.is_some())
-            && !(plan.levers.open && (self.closing || tail.is_some()))
+            && self.balance
+            && plan.levers.caps.is_none()
+            && !self.cutting.settled
+            && !(plan.levers.open && self.closing)
             && begins.used_height <= 0.
             && (begins.blocks_in_col == 0 || (begins.blocks_in_col == 1 && self.top > 0.))
             && begins.col_index == 0
@@ -807,30 +788,8 @@ impl Flow {
             let natural =
                 self.output.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|s| s[0] + s[3]).fold(0., f64::max)
                     + self.top;
-            if let Some(inset) = tail {
-                let mut trial = floats::Live::default();
-                let group = live.space(section).group(section, self.band);
-                if cfg.baseline_grid > 0.
-                    && self.top == 0.
-                    && let Some(cut) = panels::after_text(
-                        inset,
-                        items,
-                        &self.output,
-                        cfg,
-                        &mut |h, buf| solve(h, buf, false, &mut trial),
-                        deferred,
-                    )
-                    && (group.allows_inset(
-                        section,
-                        cfg.cols_per_page,
-                        offset + items.len() + inset.len() - 1,
-                        seats.base(),
-                    ) || group.fits_above(section, cfg, cut.depth, seats.base()))
-                {
-                    solve(cut.depth, &mut self.output, true, &mut live);
-                    out.caps.insert(key, cut);
-                }
-            } else {
+            self.cutting.settled = true;
+            {
                 let index = offset + items.len();
                 let whole = self.output.blocks_consumed as usize == items.len();
                 if whole {
@@ -843,7 +802,10 @@ impl Flow {
                     && let Some(cap) = balance::level(&self.output, cfg, &heads, live.crowded())
                 {
                     live.cut_at(Some(cap + self.top), false);
-                    out.caps.insert(key, Cut { depth: cap + self.top, natural, after_layout: true, closing: true });
+                    out.caps.insert(
+                        key,
+                        Cut { depth: cap + self.top, natural, after_layout: true, closing: true, for_box: false },
+                    );
                 } else {
                     let mut reserved =
                         live.space(section).group(section, self.band).closing_occupancy(section, cfg.cols_per_page);
@@ -875,7 +837,13 @@ impl Flow {
                         live.end_run(seats, index, next, stops, &mut self.output.cursor);
                         out.caps.insert(
                             key,
-                            Cut { depth: cap + self.top, natural, after_layout: false, closing: self.closing },
+                            Cut {
+                                depth: cap + self.top,
+                                natural,
+                                after_layout: false,
+                                closing: self.closing,
+                                for_box: false,
+                            },
                         );
                     } else {
                         live.back(&settled);
@@ -886,6 +854,12 @@ impl Flow {
         trials.check()?;
         if let Some(t) = turns.as_deref_mut() {
             t.check()?;
+        }
+        if self.cutting.cut.is_some() && !wide && self.output.cursor.page_index != section {
+            // The cut does not hold the band.
+            self.live = live;
+            self.cursor = self.output.cursor;
+            return Ok(self.output.blocks_consumed as usize);
         }
         for event in rewinds {
             let band = if event.page == section { self.band } else { 0 };
@@ -919,8 +893,7 @@ impl Flow {
             // on the previous sheet. Reconstruct the tail's source
             // ordinals after solving the closing band.
             if !wide
-                && (self.balance || tail.is_some())
-                && continuation == 0
+                && self.replays
                 && cfg.cols_per_page > 1
                 && p != last_page
                 && loc[2] == self.output.cursor.page_index
@@ -931,6 +904,8 @@ impl Flow {
                 self.band = 0;
                 self.live.reopen();
                 self.reentered = true;
+                self.cutting = cuts::Cutting::default();
+                let start = if index == 0 { start + continuation } else { start };
                 // Discard observations for the sheet being replayed.
                 for c in 0..cfg.cols_per_page {
                     out.heading_space.remove(&(p, 0, c as usize));
@@ -941,7 +916,7 @@ impl Flow {
                 }
                 let count = self.run(
                     plan,
-                    BodyRun { items: &items[index..], tail, next, turns },
+                    BodyRun { items: &items[index..], next, turns },
                     (offset + index, start),
                     config,
                     seats,
@@ -995,8 +970,8 @@ impl Flow {
                 let group = self.live.space(sheet).group(section, self.band);
                 let mut foot = group.offset(sheet, column, wide) + group.available(sheet, column, wide, cfg.col_height);
                 if last.page == section as usize {
-                    let cut = out.caps.get(&(last.page, self.band)).map_or(f64::INFINITY, |c| c.depth);
-                    foot = foot.min(cut);
+                    let cut = out.caps.get(&(last.page, self.band)).map(|c| c.depth);
+                    foot = foot.min(cut.or(self.cutting.cut).unwrap_or(f64::INFINITY));
                 }
                 let charge = items[index].skip.min(foot - last.y - last.depth);
                 if charge > 0. {
@@ -1035,6 +1010,8 @@ impl Flow {
         if last_page != section as usize {
             self.top = 0.0;
             self.band = 0;
+            // The band began inside this run. Nothing can come back to it.
+            self.cutting = cuts::Cutting::unknown((self.cursor.page_index as usize, 0));
         }
         if wide {
             self.band += 1;
@@ -1098,6 +1075,11 @@ fn page_embed(item: &Item) -> bool {
     item.style.span && !item.is_strip() && matches!(&item.content, Content::Display(d) if d.floating.is_none())
 }
 
+/// A box or a picture across the page, in the text.
+fn crosses(item: &Item) -> bool {
+    page_embed(item) || item.style.span && (item.is_strip() || matches!(item.content, Content::Inset(_)))
+}
+
 fn embed_gap(plan: &Geometry<'_>, item: &Item) -> f64 {
     if matches!(&item.content, Content::Display(d) if d.floating.is_none())
         && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
@@ -1121,16 +1103,31 @@ fn placement_with(
     let mut out = Pagination::default();
     let mut flow =
         Flow { cursor: FlowCursor { page_index: plan.start as u32, ..FlowCursor::default() }, ..Flow::default() };
+    flow.replays = columns > 1 && cuts::replays(items, page.balance);
     let mut after_part = None;
     let mut skipped = None;
     let mut i = 0;
-    while i < items.len() {
+    // Where the item resumes when its band is set again.
+    let mut again = None;
+    loop {
         job.cancel.check()?;
-        let item = &items[i];
+        if flow.escaped() {
+            let (at, row) = flow.retry(plan, &mut out);
+            (i, again, skipped) = (at, Some(row), None);
+        }
+        if again.is_none() && items.get(i).is_none_or(stops) {
+            let verdict = flow.settle(plan, seats, items, (i, cuts::End::Stop), &mut out);
+            if matches!(verdict, cuts::Verdict::Again) {
+                let (at, row) = flow.restart(plan, &mut out);
+                (i, again, skipped) = (at, Some(row), None);
+            }
+        }
+        let Some(item) = items.get(i) else { break };
+        let resumed = again.take();
         if let Some((target, force)) = after_part.take()
             && !matches!(&item.content, Content::Control(Control::Part(_)))
         {
-            flow.close(plan, seats, i, &mut out)?;
+            flow.close(plan, seats, i)?;
             flow.page(target, force, columns, &mut out);
         }
         if let Content::Control(c) = &item.content {
@@ -1138,7 +1135,7 @@ fn placement_with(
                 Control::Part(sheet) => {
                     let parts = &plan.styles.settings["parts"];
                     let (target, force) = PageBreak::for_parity(parts["breakBefore"]["parity"].as_str());
-                    flow.close(plan, seats, i, &mut out)?;
+                    flow.close(plan, seats, i)?;
                     flow.page(target, force, columns, &mut out);
                     let destination = flow.cursor.page_index as usize;
                     if destination >= plan.max_pages {
@@ -1154,7 +1151,7 @@ fn placement_with(
                     }
                 }
                 Control::PageFence => {
-                    flow.close(plan, seats, i, &mut out)?;
+                    flow.close(plan, seats, i)?;
                     flow.page(PageBreak::Page, false, columns, &mut out);
                 }
                 Control::Break { target, force, manual } => {
@@ -1162,7 +1159,7 @@ fn placement_with(
                     if *manual {
                         flow.turn(seats, i, None, &out);
                     } else {
-                        flow.close(plan, seats, i, &mut out)?;
+                        flow.close(plan, seats, i)?;
                     }
                     if *target == PageBreak::Column && flow.cursor.blocks_in_col > 0 {
                         flow.parted = Some((before as usize, flow.band));
@@ -1182,7 +1179,7 @@ fn placement_with(
                     }
                 }
                 Control::Comic { spread, .. } => {
-                    flow.close(plan, seats, i, &mut out)?;
+                    flow.close(plan, seats, i)?;
                     flow.page(PageBreak::Page, false, columns, &mut out);
                     if *spread {
                         flow.pad(PageBreak::Even, &mut out);
@@ -1193,7 +1190,7 @@ fn placement_with(
                     }
                 }
                 Control::Sheets(set) => {
-                    flow.close(plan, seats, i, &mut out)?;
+                    flow.close(plan, seats, i)?;
                     flow.page(PageBreak::Page, false, columns, &mut out);
                     for (n, leaf) in set.pages.iter().enumerate() {
                         // A single continuation can itself lead to a facing
@@ -1218,35 +1215,45 @@ fn placement_with(
             i += 1;
             continue;
         }
-        if item.style.break_before != PageBreak::Auto {
+        if resumed.is_none() && item.style.break_before != PageBreak::Auto {
             if item.style.break_before != PageBreak::Column {
-                flow.close(plan, seats, i, &mut out)?;
+                flow.close(plan, seats, i)?;
             }
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
         }
-        if item.skip > 0. && skipped != Some(i) {
+        if resumed.is_none() && item.skip > 0. && skipped != Some(i) {
             skipped = Some(i);
             flow.skip(item.skip, config, &mut out);
         }
+        let row = resumed.unwrap_or_default();
+        flow.open_band(plan, seats, (i, row), &out);
         // Before the band can be cut: what heads it is not part of the cut.
         flow.turn(seats, i, Some(item), &out);
+        let across = item.style.span && plan.styles.page.banded();
+        let end = match &item.content {
+            _ if across && crosses(item) => Some(cuts::End::Box),
+            Content::Designed(head) if item.style.span && !head.start_page => Some(cuts::End::Title),
+            _ => None,
+        };
+        match end.map(|end| flow.settle(plan, seats, items, (i, end), &mut out)) {
+            Some(cuts::Verdict::Again) => {
+                let (at, row) = flow.restart(plan, &mut out);
+                (i, again, skipped) = (at, Some(row), None);
+                continue;
+            }
+            Some(cuts::Verdict::Leaves) => flow.page(PageBreak::Page, false, columns, &mut out),
+            _ => (),
+        }
         flow.heading_band(plan, &items[i..], i, config, seats, &mut out)?;
         let wide = item.style.span
             && (plan.styles.page.banded()
                 || out.boundaries.contains_key(&(flow.cursor.page_index as usize, flow.band)));
-        if wide
-            && item.is_strip()
-            && !out.caps.contains_key(&(flow.cursor.page_index as usize, flow.band))
-            && !flow.level(&out, columns, 0.5)
-        {
-            // A full-width strip follows a level band or a successful
-            // cut. A tall atomic block can defeat every trial cut.
-            flow.page(PageBreak::Page, false, columns, &mut out);
-        }
         let mut end = i + 1;
         if panels::can_split(item, config) {
-            flow.split_panel(plan, (&items[i..], i), config, seats, &mut out, job)?;
-            i += 1;
+            let start = if let cuts::Row::Part(at) = row { at } else { Default::default() };
+            if flow.split_panel(plan, (item, i, start), config, seats, &mut out, job)? {
+                i += 1;
+            }
             continue;
         }
         if !wide {
@@ -1278,25 +1285,16 @@ fn placement_with(
         flow.following_space =
             if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
         flow.closing = ends_band(&items[end..]);
-        // An inline page-width resource closes a level band even when
-        // ordinary trailing columns are left open.
-        let span_embed = items.get(end).is_some_and(page_embed);
-        flow.balance = (page.balance || span_embed)
+        flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
-                flow.external_next || next.style.break_before == PageBreak::Column || end - i == RUN_LIMIT
+                flow.external_next
+                    || crosses(next)
+                    || next.style.break_before == PageBreak::Column
+                    || end - i == RUN_LIMIT
             });
-        let tail = if page.balance
-            && columns > 1
-            && !wide
-            && flow.external_next
-            && items.get(end).is_some_and(|next| next.style.break_before == PageBreak::Auto)
-        {
-            panels::tail(&items[end..], config, RUN_LIMIT - (end - i))
-        } else {
-            None
-        };
-        let run = BodyRun { items: &items[i..end], tail, next: items.get(end), turns: turns.as_deref_mut() };
-        i += flow.run(plan, run, (i, 0), config, seats, &mut out)?;
+        let run = BodyRun { items: &items[i..end], next: items.get(end), turns: turns.as_deref_mut() };
+        let from = if let cuts::Row::Line(n) = row { n } else { 0 };
+        i += flow.run(plan, run, (i, from), config, seats, &mut out)?;
         // In one column the page-span resource stays in the flow.
         // Its invisible box still includes the bottom gap before a
         // spanning title. Keep this debit outside the art rectangle.
@@ -1315,7 +1313,7 @@ fn placement_with(
             }
         }
     }
-    flow.close(plan, seats, items.len(), &mut out)?;
+    flow.close(plan, seats, items.len())?;
     out.space = flow.live.finish_pass(seats);
     panels::balance_tails(plan, items, &mut out, config);
     Ok(out)

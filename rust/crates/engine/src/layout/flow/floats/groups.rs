@@ -1,8 +1,7 @@
 //! What the objects on a page leave to the text of each band. A page-wide
 //! item starts a new band at a common depth. Heads belong to their band.
 //! Feet hold for every band of the page.
-use super::super::FIT_EPS;
-use super::{Band, FlowRunConfig, Reservations, Space};
+use super::{Band, Reservations, Space};
 
 #[derive(Clone, Copy)]
 pub(in crate::layout::flow) struct Group<'a> {
@@ -34,28 +33,15 @@ impl Group<'_> {
     pub fn top(&self, page: u32, column: u32) -> f64 {
         self.slot(page, column, false).head
     }
+    pub fn foot(&self, page: u32, column: u32) -> f64 {
+        self.slot(page, column, false).foot
+    }
     pub fn offset(&self, page: u32, column: u32, wide: bool) -> f64 {
         self.slot(page, column, wide).head
     }
     pub fn available(&self, page: u32, column: u32, wide: bool, depth: f64) -> f64 {
         let b = self.slot(page, column, wide);
         (depth - b.head - b.foot).max(0.)
-    }
-    // A final inset's own notes were fitted only after that inset.
-    // They can stand below a shorter cut even in just one column.
-    pub fn allows_inset(&self, page: u32, columns: u32, item: usize, base: &Space) -> bool {
-        base.notes.terminal == Some((page, item)) || self.occupancy(page, columns).extra == 0.
-    }
-    // A previous caller may shorten just one column. A shared cut
-    // above every reservation still has the same physical origin and
-    // the same room in each column. Respect earlier caller limits too.
-    pub fn fits_above(&self, page: u32, cfg: FlowRunConfig, depth: f64, base: &Space) -> bool {
-        (0..cfg.cols_per_page).all(|c| {
-            let b = self.slot(page, c, false);
-            b.head == 0.
-                && depth <= cfg.col_height - b.foot + FIT_EPS
-                && base.notes.limits.get(&(page, c)).is_none_or(|&h| depth <= h + FIT_EPS)
-        })
     }
     // A direct note occupies its own frame's foot. The trial already
     // limits that column to the room above the note. Other columns

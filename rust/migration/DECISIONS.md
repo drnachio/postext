@@ -8841,3 +8841,38 @@ earlier test expected the opposite, which 1.x does not do.
 Not done in this pass: tables divided inside a figure place, figures with
 a side caption that shrink, `footFloatRow`, `openerFloats`, and notes at
 the foot, which still settle by repetition.
+
+## 326 — Cut a band level by setting it again (#2680)
+
+Three mechanisms chose where the columns of a band end: one inside a run
+of the kernel, one for divided boxes and one for a title across the page.
+None of them saw a band made of several runs. `flow/cuts.rs` replaces them
+for every band that something closes. The flow remembers the start of the
+open band. When a box, a title or the end of a section closes it, the
+band is measured, and set again from its start under one cut.
+
+The rules are those of 1.x:
+
+- A box across the page needs level columns with room under them. Uneven
+  columns are cut for it even when balancing is off. A box that divides
+  also follows columns that differ by one line.
+- The first cut is the mean depth, or the head of a column that holds only
+  a figure. It moves down up to three lines, and is then dropped.
+- The end of a section or a title cuts the band only when balancing is on.
+  Figures at the foot count as text. A cut that holds is tried once more,
+  higher by the lines that every column leaves empty.
+- When the box leaves for the next page, the band it leaves is levelled as
+  the end of a section is (`beforeSpan`).
+- The last column of a page that ends there keeps its natural end above a
+  box. The empty lines are not shared out inside it.
+- Comic strips across the page follow the rules of a box.
+
+A cut now belongs to the band where it was measured. 1.x measures all the
+bands in one pass and cuts them in the next. If an earlier cut moves the
+text, the later one no longer fits its band and is dropped, or keeps its
+old depth. A box that continues on the second page then ends in one long
+column. This engine levels it. The difference is deliberate, and
+`a_continued_box_ends_level_where_the_cuts_before_it_leave_it` holds it.
+
+Not done: a box kept whole that leaves the last column does not ask for a
+cut, and a band set on a leading of its own is still cut on the grid.

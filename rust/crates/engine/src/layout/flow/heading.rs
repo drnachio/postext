@@ -139,7 +139,7 @@ impl Flow {
             && !out.caps.contains_key(&(page as usize, self.band))
             && !self.level(out, cfg.cols_per_page, grid + 0.5);
         if waiting || top + title + min_lines as f64 * grid > limit + FIT_EPS {
-            self.close(plan, seats, first, out)?;
+            self.close(plan, seats, first)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return Ok(());
         }
@@ -187,10 +187,6 @@ impl Flow {
                     let gap = if frame.snap_top { snap(next.style.before) } else { next.style.before };
                     self.deferred_cap =
                         !never_entered && frame.cut(Default::default(), old_room - gap, cfg.col_height).is_none();
-                    // Rewinding the title changes this visit. A later
-                    // continuation still owns its own first visit.
-                    let available = if self.deferred_cap { cfg.col_height - below } else { old_room };
-                    self.earlier_panel = Some(super::panels::Offer::first(available));
                 }
                 let at = top + below + next.style.before;
                 let room = limit - if frame.snap_top { snap(at) } else { at };
@@ -198,18 +194,17 @@ impl Flow {
                     && (!super::panels::can_split(next, cfg)
                         || frame.cut(Default::default(), room, cfg.col_height).is_none())
                 {
-                    self.earlier_panel = None;
                     self.deferred_cap = false;
                     if let Some(band) = out.boundaries.get_mut(&key) {
                         band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
                     }
-                    self.close(plan, seats, first, out)?;
+                    self.close(plan, seats, first)?;
                     self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                     return Ok(());
                 }
             }
             if top + below + min_lines as f64 * grid + gap > limit + FIT_EPS {
-                self.close(plan, seats, first, out)?;
+                self.close(plan, seats, first)?;
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                 return Ok(());
             }
@@ -225,7 +220,7 @@ impl Flow {
             if spacing > 0. {
                 out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
             }
-            self.close(plan, seats, first, out)?;
+            self.close(plan, seats, first)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return Ok(());
         }

@@ -560,15 +560,17 @@ fn the_first_legal_panel_cut_owns_the_heading_keep_and_both_column_margins() -> 
 }
 
 #[test]
-fn only_the_matching_continuation_can_reuse_a_cut_proposed_before_balancing() -> Result<()> {
+fn a_continued_box_ends_level_where_the_cuts_before_it_leave_it() -> Result<()> {
     let engine = engine()?;
     let raw = departure(2, &[33]);
-    for (depth, expected) in [(144., 108.), (244., 460.)] {
+    // The level cut under the title moves the rows that reach the second
+    // page. The closing band is measured with the rows it really holds.
+    for (depth, expected, used) in [(144., 60., 0.), (244., 156., 144.)] {
         let v = engine.compose(&Document::markdown(raw.as_str()).with_config(inset_title(2, depth, true, false))?)?;
         assert_eq!(v.page_count(), 2);
         let tail = v.page(1).unwrap();
         assert_eq!(tail.columns[0].flow_bounds.height, expected);
-        assert_eq!(tail.columns[1].used, 0.);
+        assert_eq!(tail.columns[1].used, used);
         let count = v
             .pages()
             .flat_map(|p| p.fragments.iter())

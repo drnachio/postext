@@ -2,7 +2,7 @@
 //! measured paragraphs and can repeat a title of a different height.
 use super::{
     Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Result, Slice,
-    floats,
+    cuts::Row, floats,
 };
 use crate::{
     layout::inset::{Cursor, Span},
@@ -14,52 +14,47 @@ pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
         (!frame.keep || item.height() > config.col_height + FIT_EPS))
 }
 
-// Only a consecutive run of local splittable frames can share this
-// trial cursor. The first frame may already have taken a forced break.
-pub(super) fn tail(items: &[Item], cfg: FlowRunConfig, limit: usize) -> Option<&[Item]> {
-    let count = items
-        .iter()
-        .take(limit)
-        .enumerate()
-        .take_while(|(i, item)| {
-            (*i == 0 || item.style.break_before == PageBreak::Auto) && !item.style.span && can_split(item, cfg)
-        })
-        .count();
-    (count > 0 && super::ends_band(&items[count..])).then_some(&items[..count])
-}
-
 pub(super) fn snap(y: f64, grid: f64) -> f64 {
     if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y }
 }
 
-/// The first, unbalanced visit to a band may have a different depth.
-/// Advance with each sheet so a cap offered for continuation N cannot
-/// be applied to a different continuation after an earlier cut moves.
-pub(super) struct Offer {
-    cursor: Cursor,
-    room: f64,
-}
-impl Offer {
-    pub fn first(room: f64) -> Self {
-        Self { cursor: Cursor::default(), room }
-    }
+fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (FlowCursor, bool) {
+    // Limit only the grid space and bottom margin, never the ink.
+    let snapped = snap(ink + item.style.after, grid);
+    let used_height = if item.style.snap { snapped.min(limit.max(ink)) } else { ink };
+    (
+        FlowCursor {
+            page_index: cursor.page_index,
+            col_index: cursor.col_index,
+            used_height,
+            blocks_in_col: cursor.blocks_in_col + 1,
+            pending_spacing: if item.style.snap { 0. } else { item.style.after },
+            ..FlowCursor::default()
+        },
+        item.style.snap && used_height == snapped,
+    )
 }
 
-mod closing;
-pub(super) use closing::after_text;
+fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64) -> f64 {
+    if cursor.blocks_in_col == 0 {
+        return cursor.used_height;
+    }
+    let y = cursor.used_height + cursor.owed(true).max(before);
+    if snap_top || cursor.regains_under { snap(y, grid) } else { y }
+}
 
 impl Flow {
+    /// Returns whether the whole box is placed. The band it stands in may
+    /// have to be set again first.
     pub(super) fn split_panel(
         &mut self,
         plan: &Geometry<'_>,
-        source: (&[Item], usize),
+        (item, index, start): (&Item, usize, Cursor),
         config: FlowRunConfig,
         seats: &floats::Seats<'_>,
         out: &mut Pagination,
         job: &Job<'_>,
-    ) -> Result<()> {
-        let (items, index) = source;
-        let item = &items[0];
+    ) -> Result<bool> {
         let Content::Inset(frame) = &item.content else { unreachable!() };
         let wide = item.style.span && plan.styles.page.banded();
         let cols = if wide { 1 } else { config.cols_per_page };
@@ -71,9 +66,11 @@ impl Flow {
                 .iter()
                 .rev()
                 .take_while(|s| s.page == page as usize)
-                .map(|s| s.y + s.depth + out.gap(s) - self.group(page).top(page, s.column as u32))
+                .map(|s| s.y + s.depth + out.gap(s))
+                .chain((0..config.cols_per_page).map(|c| self.top + self.group(page).top(page, c)))
+                .chain(seats.side_foot(page, self.band))
                 .fold(self.top, f64::max)
-                .max(seats.side_foot(page, self.band).map_or(0., |foot| foot - head));
+                - head;
             // The band closes on the grid of the page.
             let used = if used > 0. { snap(head + used, config.baseline_grid) - head } else { used };
             self.top = 0.;
@@ -87,12 +84,15 @@ impl Flow {
             };
         }
         let grid = config.baseline_grid;
-        let deferred = std::mem::take(&mut self.deferred_cap);
-        let mut earlier = self.earlier_panel.take();
-        let mut start = Cursor::default();
+        self.deferred_cap = false;
+        let mut start = start;
         let mut attempts = 0;
         while start.row < frame.rows() {
             job.cancel.check()?;
+            if self.escaped() {
+                return Ok(false);
+            }
+            self.open_band(plan, seats, (index, Row::Part(start)), out);
             if self.cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }
@@ -108,7 +108,7 @@ impl Flow {
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
-            let mut y = closing::origin(cursor, item.style.before, frame.snap_top, grid);
+            let mut y = origin(cursor, item.style.before, frame.snap_top, grid);
             if occupied {
                 if start.row == 0 {
                     y += plan.levers.above(index);
@@ -116,38 +116,7 @@ impl Flow {
             } else {
                 y += plan.levers.head(cursor.page_index, cursor.col_index);
             }
-            let key = (cursor.page_index as usize, self.band);
-            if let Some(caps) = &plan.levers.caps {
-                if cols > 1
-                    && cursor.col_index == 0
-                    && let Some(&cut) = caps.get(&key)
-                {
-                    out.caps.entry(key).or_insert(cut);
-                }
-            } else if cols > 1
-                && plan.styles.page.balance
-                && !plan.levers.open
-                && grid > 0.
-                && cursor.col_index == 0
-                && cursor.used_height <= 0.
-                && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
-                && let Some(insets) = tail(items, config, super::RUN_LIMIT)
-                && group.allows_inset(cursor.page_index, cols, index + insets.len() - 1, seats.base())
-                && let Some(mut cut) = closing::standalone(
-                    insets,
-                    start,
-                    y,
-                    height - self.top,
-                    config,
-                    &mut earlier,
-                    deferred && start.row == 0,
-                )
-            {
-                cut.depth += self.top;
-                cut.natural += self.top;
-                out.caps.insert(key, cut);
-            }
-            let height = out.caps.get(&key).map_or(height, |cut| height.min(cut.depth));
+            let height = self.cutting.cut.filter(|_| !wide).map_or(height, |cut| height.min(cut));
             let room = height - y - self.top;
             let end = if let Some(end) = frame.cut(start, room, config.col_height) {
                 end
@@ -175,7 +144,7 @@ impl Flow {
             if last && natural > room + FIT_EPS {
                 out.callout_excess.insert(index, natural - room);
             }
-            let (next, grid_end) = closing::after(cursor, item, y + natural, grid, height - self.top);
+            let (next, grid_end) = after(cursor, item, y + natural, grid, height - self.top);
             let bottom = next.used_height;
             out.slices.push(Slice {
                 item: index,
@@ -202,7 +171,7 @@ impl Flow {
             }
             start = end;
         }
-        Ok(())
+        Ok(true)
     }
 }
 

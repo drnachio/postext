@@ -16,7 +16,7 @@ use crate::{
     vdt::{LineRole, Role},
 };
 pub(super) use groups::Group;
-pub(super) use seats::{Live, Outcome, Seats};
+pub(super) use seats::{Live, Mark, Outcome, Seats};
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq)]

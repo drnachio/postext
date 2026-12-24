@@ -244,7 +244,7 @@ pub(in crate::layout) fn resume(
         // rebalance. Splitting the input here never splits an input item.
         let consumed = flow.run(
             &plan,
-            super::BodyRun { items: &items, tail: None, next: None, turns: None },
+            super::BodyRun { items: &items, next: None, turns: None },
             (0, 0),
             config,
             &seats,

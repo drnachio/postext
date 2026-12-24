@@ -273,6 +273,8 @@ fn the_receiving_row_follows_a_pending_set_past_an_already_chosen_cut() {
         cfg["layout"]["layoutType"] = layout.into();
         if layout == "double" {
             cfg["page"]["width"]["value"] = 540.into();
+            // Level columns would divide the group between them.
+            cfg["headings"]["balancing"]["trailing"] = false.into();
         }
         let view = engine().compose(&book(&src, cfg)).unwrap();
         assert!(view.statistics().converged);
