@@ -5,12 +5,14 @@ pub(super) use columns::{Cursor, Span, length};
 mod marks;
 mod nested;
 mod tab;
-use super::headings::boxes;
+use super::headings::boxes as designs;
+use super::looks::Look;
 use super::{Content, Control, Item, Plan, cuts::Rules, measure};
 use crate::{
     Alignment, Block, BlockId, Color, Composer, Diagnostic, Error, Line, ParagraphStyle, PlacedLine, Rect, Result,
-    WritingMode,
+    Transform, WritingMode,
     markup::Text,
+    paint::boxes,
     style::dim,
     vdt::{Callout, Generated, GeneratedKind, LineRole, Role},
 };
@@ -133,6 +135,8 @@ pub(super) struct Frame {
     pub snap_top: bool,
     /// Printed upside down about its centre.
     pub turned: bool,
+    /// Its left is on the right of the page.
+    mirror: bool,
     pub keep: bool,
     /// Every object asked for above it is placed first.
     pub barrier: bool,
@@ -169,8 +173,7 @@ pub(super) struct Frame {
     title: Arc<Text>,
     title_origin: Option<crate::vdt::CalloutOrigin>,
     tab: Option<tab::Tab>,
-    background: Color,
-    border: Option<(Color, f64)>,
+    look: Look,
     stripe: Option<(Side, Color, f64)>,
     children: Vec<Child>,
     prefix: Vec<f64>,
@@ -436,12 +439,12 @@ impl Scope {
             && design["slot"]["elements"].as_array().is_some_and(|e| !e.is_empty())
             && matches!(b.kind, crate::BlockKind::Begin(_))
         {
-            let (words, end) = boxes::Words::read(&plan.chapters[id.chapter], id.index, title);
+            let (words, end) = designs::Words::read(&plan.chapters[id.chapter], id.index, title);
             if design["setsContent"] == true {
                 printed = Some(end);
                 marks.printed = words.printed(design).into();
             }
-            let band = boxes::band(plan, id, design, &body, words, inner, worker)?;
+            let band = designs::band(plan, id, design, &body, words, inner, worker)?;
             if band.depth > 0. {
                 let y = first.height;
                 first.height = y + band.depth + title_gap;
@@ -449,10 +452,7 @@ impl Scope {
                 marks.design = Some((band, y));
             }
         }
-        let border = &cfg["border"];
-        let border = (border["enabled"] == true)
-            .then(|| (Color::read(&border["color"], Color::BLACK), px(&border["width"])))
-            .filter(|(_, w)| *w > 0.);
+        let look = Look::passage(&cfg, Color::CLEAR, (Color::BLACK, 0.), |v, whole| dim(v, page.dpi, em, whole));
         Ok(Self {
             id,
             start,
@@ -477,12 +477,7 @@ impl Scope {
                 title: Arc::new(Text::plain(title, 0)),
                 title_origin,
                 tab,
-                background: if cfg["backgroundEnabled"] == false {
-                    Color::CLEAR
-                } else {
-                    Color::read(&cfg["background"], Color::CLEAR)
-                },
-                border,
+                look,
                 stripe,
                 keep: asked.is_some() || cfg["keepTogether"] != false,
                 barrier: cfg["floatBarrier"] == true,
@@ -504,6 +499,7 @@ impl Scope {
                 indivisible: Vec::new(),
                 snap_top: cfg["snapTopToGrid"] == true,
                 turned: attr("turn") == Some("180"),
+                mirror: turned,
                 children: Vec::new(),
                 prefix: vec![0.],
                 monotone: true,
@@ -872,13 +868,23 @@ impl Frame {
             })
             .collect();
         let body = mode.physical(b, self.left, drop + header.height, self.inner, body_depth);
+        // Corners and sides are those of the flow, whose left is the right
+        // of a page that is turned over.
+        let plane = Rect::new(0., 0., mode.measure(b), mode.depth(b));
+        let over = if self.mirror { Transform([-1., 0., 0., 1., plane.width, 0.]) } else { Transform::IDENTITY };
+        let map = over.then(mode.onto(b));
+        let joint = tab.and_then(|tab| tab.joint(plane, self.mirror, &self.look));
+        let own = joint.as_ref().and_then(|(_, own)| own.as_ref());
+        let joint = joint.as_ref().map(|(tab, _)| tab);
+        let paint = self.look.paint(plane, joint.map(|tab| (tab, own)), map);
         let stripe = self.stripe.as_ref().map(|(side, ink, w)| {
-            let rect = match side {
-                Side::Left => mode.physical(b, 0., 0., *w, mode.depth(b)),
-                Side::Right => mode.physical(b, mode.measure(b) - w, 0., *w, mode.depth(b)),
-                Side::Top => mode.physical(b, 0., 0., mode.measure(b), *w),
+            let side = match side {
+                Side::Top => boxes::TOP,
+                Side::Right if !self.mirror => boxes::RIGHT,
+                Side::Left if self.mirror => boxes::RIGHT,
+                _ => boxes::LEFT,
             };
-            (rect, *ink)
+            self.look.stripe((side, *ink, *w), plane, joint, map)
         });
         let art = self.marks.as_ref().map(|marks| {
             let start = if marks.mirror() { self.right() } else { self.left };
@@ -891,15 +897,14 @@ impl Frame {
             groups: Arc::default(),
             backing: b,
             title_origin: self.title_origin.clone().filter(|_| first),
-            label: tab.map(|tab| tab.place(mode, b)),
+            label: tab.map(|tab| tab.place(mode, b, &self.look, (self.mirror, map))),
             style: self.style.clone(),
             body,
             children: 0..0,
             title: self.title.clone(),
             header: lines,
             onward,
-            background: self.background,
-            border: self.border,
+            paint,
             stripe,
         }
     }

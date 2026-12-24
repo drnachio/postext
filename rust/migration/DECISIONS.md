@@ -9697,3 +9697,59 @@ element. As in 1.x, the element is set on the top left of the other one.
 
 The stored rows of a page now include its holes, the outline of its leaf and
 its relief dies. Six more reduced chapters bring the total to 1,542.
+
+## 353 — Boxes drawn with their own shape (#2692, #2689)
+
+`BoxPaint` holds the ink of any box: a callout and its stripe, a tab, a frame
+of a composed page, a designed box, a running head and a listing. A box with
+one radius, one border and one colour is still a rounded rectangle. Any other
+is a list of shapes made once, when it is laid, and every output draws them.
+
+**Outline.** `paint/boxes.rs` is the one place that makes an outline from the
+corners, the tab and the fillets. The border goes inside it, as in 1.x. A side
+with a colour or a width of its own is a path that is split at its corners.
+Word gets custom shapes and IDML polygons.
+
+**Sides.** The settings name sides of the flow. A page from right to left turns
+the outline over, and a vertical one turns it a quarter.
+
+**Tables.** A table with a radius has a `TableFrame` with two outlines: its
+fills are cut at the middle of its line and its inner rules at the outer edge.
+A part of a cut table is square where it goes on. Word draws the fills and the
+frame as shapes. IDML keeps the table square and says so, as 1.x does.
+
+**Pictures cut in nine.** The pieces are pictures of their own inside
+`Image::slices`, placed from the corner of the box, so that the painters need
+nothing new. Word and IDML place each piece while there are 64 or fewer. In
+1.x they stretch the whole picture there, which deforms the corners. The first
+piece has the description of the picture and the others are decorative.
+`Snapshot::slice_notices` reports the insets that do not fit, and the session
+answers `sliceNotices`.
+
+**Frames of composed pages in Word and IDML.** Both writers follow
+`Page::layers`, which gives the frames, the decoration of the template and the
+fragments from the bottom up. The box, tab and title of a frame were missing
+there. Boxes follow the turn of their fragment in Word as well.
+
+**Looks.** `Dress` is the box style of a frame with its own look and the one
+that its fence names. Two frames share measured text only when it is the same.
+
+**Palettes.** `style/palette.rs` reads every linked colour through the palette
+before the settings are resolved, tints included, so a colour written with an
+old value follows its entry. The defaults follow it too: a stripe or a tab
+without a colour takes the main colour of the book. The palette of a part, a
+section or a page is the same step with other entries.
+
+The palette of a composed page reaches the backgrounds, sides and gradient
+stops of its boxes. A story that goes on in another template finds its frames
+in the colours of that page. Its text keeps the colours of the page where it is
+written, while 1.x takes those of the page where it lands.
+
+**Checks.** The stored rows of a page include its painted boxes, its round
+tables and the pieces of its pictures. 211 new cases bring the total to 1,753.
+
+**Characters outside a face.** The furniture of ten synthetic chapters names a
+face without Chinese or Arabic. 1.x gives such a character the width of the
+empty box of the face, and the engine gives it the width that the script has in
+a fallback face, as it does in the text. The same chapters in their own faces
+are equal, so the difference stays.

@@ -3,10 +3,12 @@
 mod columns;
 mod content;
 mod media;
+mod slices;
 mod syntax;
 pub use columns::{ColumnConcern, ColumnNotice};
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
 pub use media::{MediaChange, MediaNotice, ResourceReview};
+pub use slices::{SliceAxis, SliceNotice};
 pub use syntax::{MarkupKind, MarkupNotice};
 mod contrast;
 #[cfg(feature = "publication")]

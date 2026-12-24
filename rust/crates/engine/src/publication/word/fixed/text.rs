@@ -4,7 +4,7 @@ use super::{
     super::map::{self, Origin},
     PageWriter, Result, Shape, twips,
 };
-use crate::{Alignment, Fragment, PlacedLine, Rect, markup::Text, vdt::Role};
+use crate::{Alignment, Fragment, PlacedLine, Rect, Transform, markup::Text, vdt::Role};
 use std::fmt::Write;
 
 pub(super) struct Content<'a> {
@@ -150,8 +150,9 @@ impl PageWriter<'_, '_> {
         role: &str,
         bounds: Rect,
         next: Option<f64>,
+        axes: Transform,
     ) -> Result<()> {
-        self.content_box(f, lines, role, bounds, next, None)
+        self.content_box(f, lines, role, (bounds, axes), next, None)
     }
 
     pub(super) fn content_box(
@@ -159,7 +160,7 @@ impl PageWriter<'_, '_> {
         f: Option<&Fragment>,
         lines: &[PlacedLine],
         role: &str,
-        bounds: Rect,
+        (bounds, axes): (Rect, Transform),
         next: Option<f64>,
         slot: Option<super::heading::Slot<'_>>,
     ) -> Result<()> {
@@ -357,8 +358,8 @@ impl PageWriter<'_, '_> {
         };
 
         write!(xml, "{open}{runs}{close}</w:p>")?;
-        let (rect, turn) = super::sheet_rect(rect, f.map(|f| f.transform).unwrap_or_default());
+        let (rect, turn) = super::sheet_rect(rect, axes);
         self.shape(rect, turn, Shape::Text { role, xml: &xml, vertical })?;
-        self.equations(lines, f.map(|f| f.transform).unwrap_or_default())
+        self.equations(lines, axes)
     }
 }

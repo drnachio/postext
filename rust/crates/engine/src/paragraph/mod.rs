@@ -37,7 +37,7 @@ mod label;
 mod leader;
 mod links;
 pub(crate) mod listing;
-mod mark;
+pub(crate) mod mark;
 mod model;
 mod overline;
 pub use overline::EmphasisRule;

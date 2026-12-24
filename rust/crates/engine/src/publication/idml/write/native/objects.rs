@@ -136,6 +136,7 @@ impl Projection<'_> {
             rules: Some(rules.into()),
             border_color: Some(ink(t.stroke)),
             border_width_px: t.stroke_width,
+            frame_radii: t.frame.as_ref().map(|f| f.radii.to_vec()).unwrap_or_default(),
             row_edges: vec![f64::NAN; t.rows + 1],
             column_edges: vec![f64::NAN; t.columns + 1],
             ..Default::default()

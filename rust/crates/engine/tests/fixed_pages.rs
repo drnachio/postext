@@ -265,8 +265,8 @@ fn named_heading_tab_and_body_use_independent_metrics() {
     let panel = side.panel.as_ref().unwrap();
     assert_eq!(panel.label.as_ref().unwrap().line.text.as_ref(), "Coins");
     let card = &panel.surfaces[0];
-    assert_eq!(card.fill, Color::from_hex("#efdc19").unwrap());
-    assert!(!card.outline.is_empty());
+    assert_eq!(card.paint.fill, Color::from_hex("#efdc19").unwrap());
+    assert!(card.paint.radius > 0.);
     assert_eq!(card.bounds.y, side.rect.y + 46.);
     let line = &p.frame_content("side").unwrap()[0].lines[0];
     assert_eq!(line.bounds.y, side.rect.y + 58.);

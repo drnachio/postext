@@ -6,6 +6,7 @@ use super::{
     BTreeMap, BoxContent, Boxes, Cut, Geometry, Item, Job, Prepared, Run, Set, SheetBuilder, Sizing, Trials, Turn,
     empty, room,
 };
+use crate::layout::flow::fixed::design::Dress;
 use crate::{
     Error, Result, Styles,
     composed::{Side, Template},
@@ -62,7 +63,7 @@ fn fixed_route(input: &Prepared, chain: &[usize], styles: &Styles) -> bool {
         && !styles.templates().has_variants(design.id())
         && chain.iter().all(|&k| {
             let frame = &design.frames()[k];
-            frame["height"] != "auto" && frame["width"] != "auto" && input.formats[k].style_slot == base.style_slot
+            frame["height"] != "auto" && frame["width"] != "auto" && input.formats[k].dress == base.dress
         })
 }
 
@@ -137,7 +138,7 @@ struct Transfer {
     mark: Option<Arc<str>>,
     width: f64,
     columns: (usize, f64),
-    style_slot: Option<usize>,
+    dress: Dress,
     trailing: Vec<Arc<str>>,
 }
 
@@ -189,7 +190,7 @@ fn receive(
     trials: &mut Trials<'_, '_>,
     job: &Job<'_>,
 ) -> Result<Sizing> {
-    let styles = trials.plan.styles;
+    let plan = trials.plan;
     let target = &queue.front().ok_or(Error::InvalidPosition)?.target;
     let mut turn = Turn { generation, ..Default::default() };
     let side = if target.spread {
@@ -200,15 +201,21 @@ fn receive(
     } else {
         Side::Verso
     };
+    let book = plan.styles.templates().shared(&target.template, side).ok_or(Error::InvalidPosition)?;
+    // The frames wear the colours of the sheet that receives, as its
+    // decoration does. The text keeps those it was measured with.
+    let own = [book.settings()["palette"].as_str(), input.source.fence.attrs.get("palette").map(String::as_str)];
+    let local = plan.scopes.sheet(plan.doc, input.chapter, &input.place, own)?;
+    let styles = &*local.design;
     let design = styles.templates().shared(&target.template, side).ok_or(Error::InvalidPosition)?.clone();
     if target.collapse {
         turn.hidden.extend(0..design.frames().len());
     }
     let assigned = assign(&design, queue)?;
+    let look = |req: &Transfer| Prepared::named_look(&input.source, input.plan.stories.get(req.run.story)?);
+    let heads = assigned.iter().map(|(&k, req)| (name(&design, k), look(req)));
     (input.page, input.formats) =
-        Prepared::design(styles, &design, input.at, assigned.keys().map(|&k| name(&design, k)), |i| {
-            assigned.get(&i).map(|req| req.columns)
-        })?;
+        Prepared::design(styles, &design, input.at, heads, |i| assigned.get(&i).map(|req| req.columns))?;
     input.plan.template = design.clone();
     super::super::super::panels::prepare(input, styles, true, trials, job)?;
     let mut heights = vec![0.; design.frames().len()];
@@ -234,7 +241,7 @@ fn receive(
         let format = &input.formats[k];
         let story = &mut stories[run.story];
         let same_width = (req.width - format.measure).abs() <= 1e-8;
-        let receiver = (req.style_slot != format.style_slot).then_some(format);
+        let receiver = (req.dress != format.dress).then_some(format);
         if run.measured.is_some()
             && (receiver.is_some() || !fixed_route(input, &chain, styles))
             && let Some(mut pending) = run.measured.take()
@@ -296,7 +303,7 @@ impl PageFit<'_> {
         let mut from = route.from;
         let mut previous = None;
         let mut width = input.formats[head].measure;
-        let mut style_slot = input.formats[head].style_slot;
+        let mut dress = &input.formats[head].dress;
         let linked = route.chain.len() > 1;
         let mut masked = false;
         if linked
@@ -328,7 +335,7 @@ impl PageFit<'_> {
             }
             let format = &input.formats[k];
             let same_width = (format.measure - width).abs() <= 1e-8;
-            let receiver = (style_slot != format.style_slot).then_some(format);
+            let receiver = (*dress != format.dress).then_some(format);
             let send = last && route.target.is_some() && (linked || leaving);
             let capacity = room(format, self.layout, k);
             if let Some(window) = &mut run.measured {
@@ -339,7 +346,7 @@ impl PageFit<'_> {
                 width = format.measure;
             } else if !same_width || receiver.is_some() {
                 trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
-                style_slot = format.style_slot;
+                dress = &format.dress;
                 run.unread = None;
                 width = format.measure;
             }
@@ -394,7 +401,7 @@ impl PageFit<'_> {
                     mark: design.frames()[k]["overflow"]["fromMark"].as_str().map(Arc::from),
                     width,
                     columns: (format.count, format.gap),
-                    style_slot,
+                    dress: dress.clone(),
                     trailing: run.trailing.iter().map(|&n| name(design, n).into()).collect(),
                 });
             }

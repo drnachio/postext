@@ -126,7 +126,7 @@ impl Routes {
                 }
                 let Some(mut page) = catalog.plan(parsed, &source)? else { continue };
                 let first = BlockId { chapter, index: source.blocks.start };
-                let at = Prepared::variant(plan, first, &source, &mut page)?;
+                let at = Prepared::variant(plan, first, &source, &mut page)?.0;
                 let taken = page.stories.iter().flat_map(|s| page.template.chain(&s.head)).collect();
                 entries.insert(
                     chapter,

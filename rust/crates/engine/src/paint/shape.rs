@@ -164,6 +164,9 @@ pub struct Shape {
 }
 
 impl Shape {
+    pub(crate) fn filled(path: Vec<PathElement>, ink: Ink, winding: Winding) -> Self {
+        Self { path: path.into(), fill: Some(ink), winding, pen: None, opacity: 1., blend: Blend::Normal }
+    }
     /// The area of its points, control points included, and of its line.
     pub fn bounds(&self) -> Option<Rect> {
         let half = self.pen.as_ref().map_or(0., |p| p.width / 2.);

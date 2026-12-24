@@ -2,19 +2,9 @@
 //! The caller can request just that frame's fragments when needed.
 use super::{block, line, mode, point, rect, source};
 use postext_engine::{
-    ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Error, Page, PathElement, Point, Result, Snapshot,
+    ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, Error, Page, Point, Result, Snapshot,
 };
 use serde_json::{Value, json};
-
-fn segment(element: &PathElement) -> Value {
-    match *element {
-        PathElement::Move(p) => json!(["M", p.x, p.y]),
-        PathElement::Line(p) => json!(["L", p.x, p.y]),
-        PathElement::Quad(a, b) => json!(["Q", a.x, a.y, b.x, b.y]),
-        PathElement::Cubic(a, b, c) => json!(["C", a.x, a.y, b.x, b.y, c.x, c.y]),
-        PathElement::Close => json!(["Z"]),
-    }
-}
 
 pub(super) fn module(view: &Snapshot, page: usize, m: &ComposedModule) -> Value {
     let attrs =
@@ -59,10 +49,10 @@ fn frame(
             .surfaces
             .iter()
             .map(|s| {
-                json!({
-                    "bounds":rect(s.bounds),"outline":s.outline.iter().map(segment).collect::<Vec<_>>(),
-                    "fill":super::color(s.fill),"border":s.border.map(|(c,w)|(super::color(c),w))
-                })
+                let mut out = super::surface(&s.paint);
+                out["bounds"] = json!(rect(s.bounds));
+                out["outline"] = super::path(&s.paint.contour(s.bounds));
+                out
             })
             .collect::<Vec<_>>();
         let fit = (here.scale != 1.).then_some((here.rect.origin(), here.scale));

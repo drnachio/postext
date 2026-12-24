@@ -46,6 +46,7 @@ pub(crate) fn picture(span: &Span, alt: &str, height: f64) -> Option<Image> {
         decorative: alt.is_empty(),
         crop: None,
         intrinsic: None,
+        slices: None,
     })
 }
 

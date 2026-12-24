@@ -18,9 +18,11 @@ struct List {
     by_name: BTreeMap<String, usize>,
 }
 
-fn look(target: &mut Value, value: &Value) {
+/// Lay the settings of a look over others, down to its colours and lengths.
+pub(crate) fn look(target: &mut Value, value: &Value) {
+    let whole = |v: &Value| ["hex", "unit", "kind"].iter().any(|k| v.get(*k).is_some());
     for (k, v) in value.as_object().into_iter().flatten() {
-        if v.is_object() && v.get("hex").is_none() && v.get("unit").is_none() && target[k].is_object() {
+        if v.is_object() && !whole(v) && target[k].is_object() {
             look(&mut target[k], v);
         } else {
             target[k] = v.clone();

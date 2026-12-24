@@ -1,7 +1,7 @@
 //! What a box draws besides its text and frame: its icon, the marker
 //! beside it and the band of its design.
-use super::{HeadingContent, HeadingElement, Image, PlacedLine, RunningBox};
-use crate::{Point, Rect, paint::FramePaths};
+use super::{HeadingContent, HeadingElement, Image, PlacedLine};
+use crate::{Point, Rect};
 use std::sync::Arc;
 
 /// Drawings of a [super::Callout] in paint order. None of them is part of
@@ -34,13 +34,6 @@ impl CalloutArt {
     }
 }
 
-impl RunningBox {
-    fn moved(&self, bounds: Rect) -> Self {
-        let paths = FramePaths::new(bounds, self.radius, self.border, self.fill, self.stroke);
-        Self { paths, ..self.clone() }
-    }
-}
-
 /// Move drawings from where they were measured to their place on a sheet.
 pub(crate) fn place(
     from: &[HeadingElement],
@@ -59,9 +52,9 @@ pub(crate) fn place(
         match &mut e.content {
             HeadingContent::Text { lines, panel, .. } => {
                 *lines = lines.start + first..lines.end + first;
-                *panel = panel.as_deref().map(|p| Arc::new(p.moved(e.bounds)));
+                *panel = panel.as_deref().map(|p| Arc::new(p.moved(e.bounds, by)));
             }
-            HeadingContent::Box(panel) => *panel = Arc::new(panel.moved(e.bounds)),
+            HeadingContent::Box(panel) => *panel = Arc::new(panel.moved(e.bounds, by)),
             HeadingContent::Image(img) => {
                 let img = Arc::make_mut(img);
                 img.bounds = img.bounds.translate(by);

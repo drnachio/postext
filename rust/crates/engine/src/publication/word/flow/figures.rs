@@ -99,6 +99,7 @@ impl Slot {
             video: None,
             diagram: None,
             intrinsic: None,
+            slices: None,
             bounds,
         };
         Self { image, align, small }

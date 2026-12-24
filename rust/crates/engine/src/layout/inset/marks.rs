@@ -4,8 +4,7 @@ use super::{Plan, Value, dim};
 use crate::{
     Color, Composer, ParagraphStyle, Rect, Result, WritingMode,
     layout::{furniture::artwork, headings::boxes::Band},
-    paint::FramePaths,
-    vdt::{CalloutArt, HeadingContent, HeadingElement, HeadingText, LineRole, PlacedLine, RunningBox, place_art},
+    vdt::{BoxPaint, CalloutArt, HeadingContent, HeadingElement, HeadingText, LineRole, PlacedLine, place_art},
 };
 use std::sync::Arc;
 
@@ -61,8 +60,7 @@ impl Mark {
                 let dot = v["shape"] == "dot" || line >= size / 2.;
                 let (fill, stroke, border) = if dot { (ink, Color::CLEAR, 0.) } else { (Color::CLEAR, ink, line) };
                 let radius = size / 2.;
-                let paths = FramePaths::new(area, radius, border, fill, stroke);
-                let panel = RunningBox { fill, stroke, border, radius, paths };
+                let panel = BoxPaint::even(area, fill, (stroke, border), radius);
                 Some(element(area, HeadingContent::Box(Arc::new(panel))))
             }
             Some("resource") => {

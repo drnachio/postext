@@ -5,13 +5,15 @@
 pub use crate::markup::AuthoredBoundary;
 mod backdrop;
 mod box_art;
+mod box_paint;
 pub(crate) use backdrop::{Backdrop, Place};
 pub use box_art::CalloutArt;
 pub(crate) use box_art::place as place_art;
+pub use box_paint::BoxPaint;
 mod comic;
 pub use comic::{Comic, ComicReading, StripLine, StripNumber, StripPlacement};
 mod composed;
-pub(crate) use composed::{ModuleDirectory, ModuleWindow};
+pub(crate) use composed::{Layer, ModuleDirectory, ModuleWindow};
 mod design_role;
 pub use design_role::DesignRole;
 mod findings;
@@ -29,6 +31,11 @@ mod diagram;
 pub(crate) mod die;
 pub use die::{DieCut, DieHole, Paper, Relief, ReliefPlate};
 mod model;
+mod slices;
+pub(crate) use slices::{Cut, Filling};
+pub use slices::{ImageSlices, SliceClamp};
+mod table_frame;
+pub use table_frame::TableFrame;
 mod video;
 pub use diagram::{Diagram, DiagramNode};
 pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};
@@ -40,8 +47,8 @@ pub use model::{
     BlankReason, Callout, CalloutOrigin, CalloutTab, Cell, Column, ContentsDesign, ContentsEntry, Decoration,
     DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, IndexEntry, IndexTerm, LineRole,
     Location, NoteArea, NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement, PartLeader,
-    PlacedLine, Role, RunningBox, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TablePart,
-    TableRules, TaskBox,
+    PlacedLine, Role, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TablePart, TableRules,
+    TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;

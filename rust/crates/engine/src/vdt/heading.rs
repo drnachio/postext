@@ -1,6 +1,6 @@
 //! Designed titles are still headings in reading order. Their visible
 //! lines and images are addressable without walking a second document.
-use super::{Image, Page, PlacedLine, RunningBox};
+use super::{BoxPaint, Image, Page, PlacedLine};
 use crate::{
     Color, Rect,
     paint::{Effect, Shape},
@@ -91,10 +91,10 @@ pub enum HeadingContent {
         /// The available space required shortening the authored label.
         truncated: bool,
         /// Optional background and border behind the padded content.
-        panel: Option<Arc<RunningBox>>,
+        panel: Option<Arc<BoxPaint>>,
     },
     /// A filled or outlined panel.
-    Box(Arc<RunningBox>),
+    Box(Arc<BoxPaint>),
     /// Solid horizontal or vertical rule.
     Rule(Color),
     /// Resolved placement and crop. Pixel decoding is deferred.

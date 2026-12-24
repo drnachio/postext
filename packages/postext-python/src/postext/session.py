@@ -327,6 +327,13 @@ class Session:
         """
         return self.request("columnNotices", revision=self.revision if revision is None else revision)
 
+    def slice_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Review the nine-slice pictures whose insets do not fit in their box.
+
+        Check capabilities().get("sliceNotices") before use.
+        """
+        return self.request("sliceNotices", revision=self.revision if revision is None else revision)
+
     def content_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Read Markdown conversions and empty captions on a retained revision.
 

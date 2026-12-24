@@ -15,6 +15,7 @@ use super::{Content, Control, Geometry, Item, Job, Plan};
 use crate::{
     BlockId, Column, Diagnostic, Error, Fragment, PageStyle, Result,
     composed::{PagePlan, PageSource, Side},
+    layout::scopes::{Local, Palette},
     vdt::ComposedPage,
 };
 pub(in crate::layout) use design::Format;
@@ -84,6 +85,9 @@ pub(in crate::layout) struct Prepared {
     blank_text: BTreeMap<usize, [BlockId; 2]>,
     received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
+    colours: Option<Local>,
+    // The section and the colours of its place, without those of a template.
+    place: (Option<usize>, Palette),
 }
 
 pub(in crate::layout) struct Set {
@@ -139,6 +143,10 @@ impl Prepared {
         Some(Arc::new(crate::vdt::ModuleDirectory::new(definitions)))
     }
 
+    /// The styles of its text and its frames, when it has colours of its own.
+    pub fn colours(&self) -> Option<&Local> {
+        self.colours.as_ref()
+    }
     pub fn closes(&self, index: usize) -> bool {
         index + 1 == self.source.blocks.end
     }
@@ -155,24 +163,36 @@ impl Prepared {
         let key = &self.plan.stories[*story].head;
         self.formats.get(self.plan.template.frame_index(key)?)
     }
-    fn variant(plan: &Plan<'_>, first: BlockId, source: &PageSource, assignment: &mut PagePlan) -> Result<usize> {
+    /// The look that the fence of a story names.
+    fn named_look<'a>(source: &'a PageSource, story: &crate::composed::Story) -> Option<&'a str> {
+        let fence = source.frames.iter().find(|f| Some(f.block) == story.fence)?;
+        fence.fence.attrs.get("look").map(|s| s.trim()).filter(|s| !s.is_empty())
+    }
+    /// The template of the side it falls on, and that side.
+    fn variant(
+        plan: &Plan<'_>,
+        first: BlockId,
+        source: &PageSource,
+        assignment: &mut PagePlan,
+    ) -> Result<(usize, Side)> {
         let at = plan.positions.get(&first).copied().unwrap_or(source.index);
         let catalog = plan.styles.templates();
+        let mut side = Side::Base;
         if !assignment.template.spread() && catalog.has_variants(source.fence.template()) {
-            let side = if at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
+            side = if at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
             if let Some(template) = catalog.for_page(source, side)? {
                 assignment.template = template;
             }
         }
         // Facing pages start on the verso. The flow paginator inserts
         // a blank recto when this is the first sheet in a book.
-        Ok(if assignment.template.spread() { at | 1 } else { at })
+        Ok((if assignment.template.spread() { at | 1 } else { at }, side))
     }
     fn design<'a>(
         styles: &crate::Styles,
         template: &crate::composed::Template,
         at: usize,
-        heads: impl Iterator<Item = &'a str>,
+        heads: impl Iterator<Item = (&'a str, Option<&'a str>)>,
         carried: impl Fn(usize) -> Option<(usize, f64)>,
     ) -> Result<(PageStyle, Vec<Format>)> {
         let page = design::page_style(styles, template);
@@ -181,24 +201,24 @@ impl Prepared {
         // Only a standalone frame wraps its story in a columns group.
         // A linked chain uses the full width of each successive frame.
         let mut linked = vec![false; boxes.len()];
-        if template.frames().iter().any(|f| f["columns"].as_f64().is_some_and(|n| n > 1.)) {
-            for head in heads {
-                let chain = template.chain(head);
-                if chain.len() > 1 {
-                    for k in chain {
-                        linked[k] = true;
-                    }
-                }
+        // Every frame of a story has the look that its fence names.
+        let mut looks = vec![None; boxes.len()];
+        let columns = template.frames().iter().any(|f| f["columns"].as_f64().is_some_and(|n| n > 1.));
+        for (head, look) in heads.filter(|(_, look)| columns || look.is_some()) {
+            let chain = template.chain(head);
+            for &k in &chain {
+                linked[k] |= columns && chain.len() > 1;
+                looks[k] = look;
             }
         }
         let formats = template
             .frames()
             .iter()
             .zip(boxes)
-            .zip(linked)
+            .zip(linked.into_iter().zip(looks))
             .enumerate()
-            .map(|(k, ((f, r), linked))| {
-                let mut format = Format::read(styles, f, r, linked)?;
+            .map(|(k, ((f, r), (linked, look)))| {
+                let mut format = Format::read(styles, f, look, r, linked)?;
                 // Standalone frame columns belong to the story wrapper.
                 // A continued story retains the original count and gap.
                 if let Some((count, gap)) = carried(k) {
@@ -211,14 +231,30 @@ impl Prepared {
             .collect::<Result<Vec<_>>>()?;
         Ok((page, formats))
     }
-    fn new(plan: &Plan<'_>, chapter: usize, source: PageSource, mut assignment: PagePlan) -> Result<Self> {
+    fn new(
+        plan: &Plan<'_>,
+        chapter: usize,
+        source: PageSource,
+        mut assignment: PagePlan,
+        place: (Option<&Palette>, Option<&crate::HeadingSection>),
+    ) -> Result<Self> {
         let first = BlockId { chapter, index: source.blocks.start };
-        let at = Self::variant(plan, first, &source, &mut assignment)?;
+        let (at, side) = Self::variant(plan, first, &source, &mut assignment)?;
+        let own =
+            [assignment.template.settings()["palette"].as_str(), source.fence.attrs.get("palette").map(String::as_str)];
+        let place = plan.scopes.place(chapter, place);
+        let colours = Some(plan.scopes.sheet(plan.doc, chapter, &place, own)?).filter(|local| local.recoloured);
+        // The colours that the template itself names are linked as well.
+        if let Some(local) = &colours
+            && let Some(template) = local.design.templates().for_page(&source, side)?
+        {
+            assignment.template = template;
+        }
         let (page, formats) = Self::design(
-            plan.styles,
+            colours.as_ref().map_or(plan.styles, |local| &local.design),
             &assignment.template,
             at,
-            assignment.stories.iter().map(|s| s.head.as_str()),
+            assignment.stories.iter().map(|s| (s.head.as_str(), Self::named_look(&source, s))),
             |_| None,
         )?;
         let mut owners = vec![None; source.blocks.len()];
@@ -242,6 +278,8 @@ impl Prepared {
             blank_text: BTreeMap::new(),
             received: BTreeMap::new(),
             start: 0,
+            colours,
+            place,
         })
     }
 
@@ -370,7 +408,13 @@ pub(in crate::layout) fn prepare<'a>(
 }
 
 impl<I: Iterator<Item = Result<PageSource>>> SourcePages<'_, I> {
-    pub fn at(&mut self, index: usize, block: &crate::Block) -> Result<Option<Prepared>> {
+    /// `place` has the colours of the part and the section of the page.
+    pub fn at(
+        &mut self,
+        index: usize,
+        block: &crate::Block,
+        place: (Option<&Palette>, Option<&crate::HeadingSection>),
+    ) -> Result<Option<Prepared>> {
         if index < self.first_unread || !matches!(&block.kind,crate::BlockKind::Begin(s) if &**s=="composedPage") {
             return Ok(None);
         }
@@ -383,7 +427,7 @@ impl<I: Iterator<Item = Result<PageSource>>> SourcePages<'_, I> {
         self.checks.visit(catalog, &source, Some(&self.looks))?;
         let parsed = &self.plan.chapters[self.chapter];
         let Some(assignment) = catalog.plan(parsed, &source)? else { return Ok(None) };
-        Prepared::new(self.plan, self.chapter, source, assignment).map(Some)
+        Prepared::new(self.plan, self.chapter, source, assignment, place).map(Some)
     }
 
     pub fn finish(self, diagnostics: &mut Vec<Diagnostic>) {

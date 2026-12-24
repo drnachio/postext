@@ -63,5 +63,11 @@ pub(crate) fn frame(styles: &super::Styles) -> Value {
         title = merge_config(&title, &config["titleStyle"]);
     }
     result["titleStyle"] = title;
+    if result["label"].is_object() {
+        // The words on the tab are set as the code.
+        let own =
+            json!({"fontFamily":code.family.as_ref(),"fontSize":px(code.size),"color":{"hex":code.color.css_hex()}});
+        result["label"] = merge_config(&own, &result["label"]);
+    }
     result
 }

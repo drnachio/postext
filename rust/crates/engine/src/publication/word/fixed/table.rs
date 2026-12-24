@@ -8,6 +8,7 @@ use super::{
 use crate::{
     Color, Fragment, PlacedLine, Rect,
     markup::Text,
+    paint::{Ink, Shape, Winding, boxes::Outline},
     vdt::{Cell, Table, TableRules},
 };
 use serde_json::json;
@@ -34,20 +35,22 @@ fn grid(mut boundaries: Vec<f64>, dpi: f64) -> Vec<i64> {
     boundaries.into_iter().map(|n| twips(n - origin, dpi)).collect()
 }
 
-fn borders(xml: &mut String, t: &Table, cell: &Cell, row: usize, dpi: f64) -> Result<()> {
+/// The cells of a table with a round frame keep only the inner rules: the
+/// frame is a drawing.
+fn borders(xml: &mut String, t: &Table, cell: &Cell, row: usize, round: bool, dpi: f64) -> Result<()> {
     let c = t.stroke;
     let size = (t.stroke_width * 576. / dpi).round().clamp(2., 96.) as i64;
     xml.push_str("<w:tcBorders>");
+    let outer = [row == 0, cell.column == 0, row + 1 == t.rows, cell.column + cell.column_span == t.columns];
+    let frame = round && t.rules != TableRules::Horizontal;
     let edges = match t.rules {
         TableRules::Grid => [true; 4],
         TableRules::Horizontal => [true, false, true, false],
-        TableRules::Outer => {
-            [row == 0, cell.column == 0, row + 1 == t.rows, cell.column + cell.column_span == t.columns]
-        }
+        TableRules::Outer => outer,
         TableRules::None | TableRules::Booktabs(_) => [false; 4],
     };
-    for (side, stroke) in ["top", "left", "bottom", "right"].into_iter().zip(edges) {
-        if !stroke || c.a == 0 || t.stroke_width <= 0. {
+    for (side, (stroke, end)) in ["top", "left", "bottom", "right"].into_iter().zip(edges.into_iter().zip(outer)) {
+        if !stroke || (frame && end) || c.a == 0 || t.stroke_width <= 0. {
             write!(xml, r#"<w:{side} w:val="nil"/>"#)?;
         } else {
             write!(
@@ -77,7 +80,8 @@ fn shading(table: &Table) -> Vec<(Color, Rect)> {
     }
     let mut out = Vec::<(Color, Rect)>::new();
     for (fill, cells) in groups {
-        if cells.len() < 2 {
+        // Fills of a round table are cut by its corners, so all are drawings.
+        if cells.len() < 2 && table.frame.is_none() {
             continue;
         }
         let mut above = BTreeMap::<(usize, usize), usize>::new();
@@ -244,12 +248,21 @@ impl PageWriter<'_, '_> {
         }
         let floating = self.floating_table(f, t);
         let (r, turn) = super::sheet_rect(t.bounds, f.transform);
+        let round = turn == 0. && t.frame.is_some();
         if turn == 0. {
             let inset = if matches!(t.rules, TableRules::Booktabs(_)) { 1. } else { t.stroke_width.max(1.) };
             for (fill, r) in shading(t) {
+                if round {
+                    let path = Outline::new(r, t.corner_radii(r), None).path([0.; 4]);
+                    self.drawing(&[Shape::filled(path, Ink::Solid(fill), Winding::NonZero)])?;
+                    continue;
+                }
                 let inner = if r.width <= 2. * inset || r.height <= 2. * inset { r } else { r.expand(-inset) };
                 self.shape(inner, 0., super::Shape::Panel(fill))?;
             }
+        }
+        if round && let Some(line) = t.frame_line() {
+            self.drawing(&[line])?;
         }
         if let TableRules::Booktabs(rules) = &t.rules {
             for &rule in rules.iter() {
@@ -295,9 +308,9 @@ impl PageWriter<'_, '_> {
                 if c.row_span > 1 {
                     xml.push_str(if c.row == r { r#"<w:vMerge w:val="restart"/>"# } else { "<w:vMerge/>" });
                 }
-                borders(&mut xml, t, c, r, self.dpi)?;
+                borders(&mut xml, t, c, r, round, self.dpi)?;
                 let fill = c.fill;
-                if fill.a > 0 {
+                if fill.a > 0 && !round {
                     write!(
                         xml,
                         r#"<w:shd w:val="clear" w:color="auto" w:fill="{:02X}{:02X}{:02X}"/>"#,

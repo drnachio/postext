@@ -135,7 +135,7 @@ pub(super) fn linked(
             || f.panel.is_some()
             || f.count != 1
             || f.scale != 1.
-            || f.style_slot != head.style_slot
+            || f.dress != head.dress
             || f.body != head.body
         {
             return None;
@@ -212,7 +212,7 @@ impl Isolated {
             start: 0,
             chapters: &[],
             rows: super::super::RowOrigin::Frame,
-            styles: old.styles(),
+            styles: self.prepared.colours().map_or(old.styles(), |local| &local.design),
             max_pages: 1,
             levers: &super::super::stretch::NONE,
         };

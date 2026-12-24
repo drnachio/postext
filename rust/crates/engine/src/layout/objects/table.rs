@@ -4,7 +4,7 @@ use crate::{
     Alignment, Color, Composer, Error, Paragraph, ParagraphStyle, Point, Rect, Result,
     markup::{Inline, Marks, Text},
     style::dim,
-    vdt::{Cell, Image, LineRole, PlacedLine, Table, TableRules},
+    vdt::{Cell, Image, LineRole, PlacedLine, Table, TableFrame, TableRules},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -76,6 +76,7 @@ pub(super) struct Grid {
     leading: f64,
     rules: Rules,
     stroke: Color,
+    radius: f64,
 }
 
 /// Where a table can be cut.
@@ -247,6 +248,7 @@ pub(super) fn measure(
         leading: normal.text.leading,
         rules: Rules::read(settings, dpi, normal.text.size),
         stroke: Color::read(&settings["borderColor"], Color::BLACK),
+        radius: dim(&settings["borderRadius"], dpi, normal.text.size, 0.),
     })
 }
 
@@ -382,17 +384,23 @@ impl Grid {
         let depth = *ys.last().unwrap();
         let continues = part.is_some_and(|p| p.continues);
         let (rules, stroke_width) = self.rules.draw(&cells, &ys, self.headers, self.columns, continues);
+        let bounds = Rect::new(0.0, 0.0, self.width, depth);
+        // A part of a cut table is square at the ends where it goes on.
+        let radius = self.radius.min(self.width / 2.).min(depth / 2.).max(0.);
+        let top = if part.is_some_and(|p| p.start > 0) { 0. } else { radius };
+        let foot = if continues { 0. } else { radius };
         let table = Table {
             rules,
             answer: None,
             part: None,
-            bounds: Rect::new(0.0, 0.0, self.width, depth),
+            bounds,
             rows: self.rows,
             columns: self.columns,
             header_rows: self.headers,
             cells: cells.into(),
             stroke: self.stroke,
             stroke_width,
+            frame: TableFrame::new(bounds, [top, top, foot, foot], stroke_width).map(Arc::new),
         };
         (table, depth)
     }

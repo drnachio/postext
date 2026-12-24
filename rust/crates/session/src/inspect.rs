@@ -7,6 +7,8 @@ mod lettering;
 mod objects;
 pub(crate) mod opening;
 mod readings;
+mod surface;
+use surface::{path, shapes, surface};
 mod tabs;
 use super::commands::{flag, index, text};
 use objects::{image, object};
@@ -163,15 +165,19 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
             json!({
                 "line":start+frame.header.len(),"placed":line(view,Some(f),&tab.line,glyphs),
                 "bounds":rect(tab.bounds),"background":color(tab.background),
+                "surface":tab.paint.as_ref().map(surface),
                 "source":field(LineRole::CalloutLabel),"direct":direct(LineRole::CalloutLabel),
                 "rule":tab.rule.map(box_fill)
             })
         });
         item["callout"] = json!({
             "style":frame.style.as_ref(),"backing":rect(frame.backing),"body":rect(frame.body),
-            "background":color(frame.background),
-            "border":frame.border.map(|(c,w)|(color(c),w)),
-            "stripe":frame.stripe.map(|(r,c)|(rect(r),color(c))),
+            "background":color(frame.paint.fill),
+            "border":frame.paint.line().map(|(c,w)|(color(c),w)),
+            "radius":frame.paint.radius,
+            "shapes":shapes(&frame.paint.shapes),
+            "stripe":frame.stripe.as_ref().map(|(r,p)|(rect(*r),color(p.fill))),
+            "stripeShapes":frame.stripe.as_ref().map(|(_,p)|shapes(&p.shapes)),
             "title":frame.title.value.as_ref(),
             "header":frame.header.iter().map(|l|{
                 // Keep the original display-only header projection for
@@ -317,6 +323,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "summary"=>Ok(summary(view)),
         "diagnostics"=>Ok(findings::composition(view)),
         "columnNotices"=>Ok(findings::columns(view)),
+        "sliceNotices"=>findings::slices(view),
         "contentNotices"=>Ok(findings::content(view)),
         "mediaNotices"=>Ok(findings::media(view)),
         "markupNotices"=>Ok(findings::markup(view)),

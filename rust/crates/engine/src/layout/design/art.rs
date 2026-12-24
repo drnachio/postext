@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{
     Color, Composer, ParagraphStyle, PlacedLine, Rect, Result, Transform, WritingMode,
-    layout::{design, furniture::artwork},
+    layout::{design, furniture::artwork, looks::Look},
     style::dim,
     vdt::{HeadingContent, HeadingElement, HeadingText},
 };
@@ -108,15 +108,22 @@ impl Layout<'_> {
         Ok(result)
     }
 
-    fn panel(&self, v: &Value, bounds: Rect, em: f64) -> (Arc<crate::vdt::RunningBox>, Option<Arc<str>>) {
+    /// The surface of a box on its place in the slot, and the colour that its
+    /// settings give to the background.
+    fn panel(&self, v: &Value, bounds: Rect, em: f64) -> (Arc<crate::vdt::BoxPaint>, Option<Arc<str>>) {
         let mut spec = std::borrow::Cow::Borrowed(v);
-        for field in ["backgroundColor", "borderColor"] {
-            if let Some(hex) = self.source.palette(&spec[field]) {
-                spec.to_mut()[field] = Value::from(hex.as_ref());
+        let stops = crate::style::array(&v["backgroundColor"]["stops"]).len();
+        let stops = (0..stops).map(|i| format!("/backgroundColor/stops/{i}/color"));
+        let sides = ["top", "right", "bottom", "left"].map(|s| format!("/borderSides/{s}/color"));
+        for at in ["/backgroundColor", "/borderColor"].map(String::from).into_iter().chain(sides).chain(stops) {
+            if let Some(hex) = v.pointer(&at).and_then(|c| self.source.palette(c)) {
+                *spec.to_mut().pointer_mut(&at).unwrap() = Value::from(hex.as_ref());
             }
         }
-        let panel = artwork::panel(&spec, self.styles, bounds, em);
-        (Arc::new(panel), ink(&spec["backgroundColor"]))
+        let look = Look::element(&spec, |v, whole| dim(v, self.frames.dpi, em, whole));
+        let panel = look.paint(bounds, None, self.projection.unwrap_or(Transform::IDENTITY));
+        let fill = &spec["backgroundColor"];
+        (Arc::new(panel), ink(if is_gradient(fill) { &fill["stops"][0]["color"] } else { fill }))
     }
 
     fn vertical(&self) -> bool {
@@ -139,7 +146,7 @@ impl Layout<'_> {
         let (bounds, content) = match kind {
             "box" => {
                 let bounds = p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth));
-                let (panel, fill) = self.panel(&e["style"], map.bounds(bounds), styles.body.text.size);
+                let (panel, fill) = self.panel(&e["style"], bounds, styles.body.text.size);
                 color = fill;
                 (bounds, HeadingContent::Box(panel))
             }
@@ -299,7 +306,7 @@ impl Layout<'_> {
                     ));
                 }
                 let panel = (self.projection.is_some() && box_style.is_object())
-                    .then(|| self.panel(box_style, map.bounds(bounds), style.text.size).0);
+                    .then(|| self.panel(box_style, bounds, style.text.size).0);
                 let bounds = if down { DOWN.bounds(bounds) } else { bounds };
                 (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), truncated, panel })
             }

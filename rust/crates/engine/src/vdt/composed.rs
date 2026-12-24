@@ -31,12 +31,8 @@ impl FrameText {
 pub struct FrameSurface {
     /// Physical bounds before the frame rotation.
     pub bounds: Rect,
-    /// Optional rounded outline. An empty path denotes a rectangle.
-    pub outline: Arc<[crate::PathElement]>,
-    /// Base paint including opacity.
-    pub fill: crate::Color,
-    /// Optional outline ink and width.
-    pub border: Option<(crate::Color, f64)>,
+    /// Background and border.
+    pub paint: super::BoxPaint,
 }
 /// A named frame's decoration. Apply [ComposedFrame::transform]
 /// to surfaces and [ComposedFrame::content_transform] to lettering.
@@ -80,6 +76,16 @@ pub struct ContinuationMark {
     pub lines: Range<usize>,
     /// Reserved area, before [ComposedFrame::content_transform].
     pub bounds: Rect,
+}
+
+/// A layer of a page. See [Page::layers].
+pub(crate) enum Layer<'a> {
+    /// The decoration of the template, under its frames or over them.
+    Template(bool),
+    /// The box of a frame, with its tab and its title.
+    Panel(&'a ComposedFrame, &'a FramePanel),
+    /// Index in [Page::fragments].
+    Fragment(usize),
 }
 
 /// One frame on a composed sheet. A continuation has its own identity.
@@ -445,6 +451,32 @@ impl Page {
             order.iter().flat_map(|&i| sheet.frames[i].fragments.clone())
         });
         flowing.chain(fixed).chain(self.sheet_notes()).filter_map(|i| self.fragments.get(i).map(|f| (i, f)))
+    }
+    /// What a page is made of, from the bottom up, for the writers whose
+    /// objects lie one over another. The rest of the furniture goes last.
+    pub(crate) fn layers(&self) -> Vec<Layer<'_>> {
+        let Some(sheet) = &self.composed else {
+            let fragments = (0..self.fragments.len()).map(Layer::Fragment);
+            return std::iter::once(Layer::Template(false)).chain(fragments).chain([Layer::Template(true)]).collect();
+        };
+        let mut out = vec![];
+        let mut under = true;
+        for frame in sheet.paint_order.iter().map(|&i| &sheet.frames[i]) {
+            if under && frame.layer >= 0. {
+                out.push(Layer::Template(false));
+                under = false;
+            }
+            if let Some(panel) = &frame.panel {
+                out.push(Layer::Panel(frame, panel));
+            }
+            out.extend(frame.fragments.clone().map(Layer::Fragment));
+        }
+        if under {
+            out.push(Layer::Template(false));
+        }
+        out.push(Layer::Template(true));
+        out.extend(self.sheet_notes().map(Layer::Fragment));
+        out
     }
     /// Physical stacking order with the original fragment indices.
     pub fn painted_fragments(&self) -> impl DoubleEndedIterator<Item = (usize, &Fragment)> {

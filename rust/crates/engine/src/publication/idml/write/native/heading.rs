@@ -1,22 +1,30 @@
 //! Physical heading elements become independent stories and page items.
-//! They already include their page transform. A second projection here
-//! would mirror the label or the illustration on a facing page.
+//! They are already on the physical axes of the page. Only a box or a
+//! frame that is turned moves them again.
 use super::*;
 use crate::{
     paint::{Cap, Join, Shape, outline, settled},
-    vdt::{HeadingBand, HeadingContent, RunningBox},
+    vdt::{BoxPaint, HeadingBand, HeadingContent},
 };
 
-fn panel(bounds: Rect, style: &RunningBox, link: Option<Target>) -> Item {
-    Item::Rect(Rectangle {
-        rect: bounds,
+/// The surface of a box, with the map from its place to the sheet.
+pub(super) fn panel(out: &mut Vec<Item>, bounds: Rect, style: &BoxPaint, link: Option<Target>, axes: Transform) {
+    if let Some(shapes) = style.outline() {
+        out.extend(shapes.iter().map(|s| drawn(&s.transformed(axes), link.clone())));
+        return;
+    }
+    let (rect, rotate) = sheet_rect(bounds, axes);
+    let line = style.line();
+    out.push(Item::Rect(Rectangle {
+        rect,
+        rotate,
         fill: (style.fill.a != 0).then(|| ink(style.fill)),
-        stroke: (style.stroke.a != 0 && style.border > 0.).then(|| ink(style.stroke)),
-        stroke_width_px: style.border,
+        stroke: line.map(|(color, _)| ink(color)),
+        stroke_width_px: line.map_or(0., |(_, width)| width),
         radius: style.radius,
         link,
         ..Default::default()
-    })
+    }));
 }
 
 fn rule(r: Rect, color: Color, link: Option<Target>) -> Item {
@@ -73,22 +81,21 @@ impl Projection<'_> {
     /// Icon, marker and design of a box. They are no part of its story.
     pub(super) fn box_art(&mut self, out: &mut Vec<Item>, art: &crate::vdt::CalloutArt, axes: Transform) -> Result<()> {
         for element in art.elements.iter() {
-            let (bounds, turn) = sheet_rect(element.bounds, axes);
-            let turned = |item: Item| match item {
-                Item::Rect(r) => Item::Rect(Rectangle { rotate: turn, ..r }),
-                other => other,
-            };
             match &element.content {
-                HeadingContent::Box(style) => out.push(turned(panel(bounds, style, None))),
+                HeadingContent::Box(style) => panel(out, element.bounds, style, None, axes),
                 HeadingContent::Rule(color) => out.push(rule(axes.bounds(element.bounds), *color, None)),
-                HeadingContent::Image(image) => out.push(Item::Image(self.image(image, axes)?)),
+                HeadingContent::Image(image) => {
+                    for part in image.parts() {
+                        out.push(Item::Image(self.image(&part, axes)?));
+                    }
+                }
                 HeadingContent::Drawing(shapes) => {
                     let shapes = settled(shapes, element.effect.as_deref(), element.bounds);
                     out.extend(shapes.iter().map(|s| drawn(&s.transformed(axes), None)));
                 }
                 HeadingContent::Text { lines, panel: background, .. } => {
                     if let Some(background) = background {
-                        out.push(turned(panel(bounds, background, None)));
+                        panel(out, element.bounds, background, None, axes);
                     }
                     let placed = &art.lines[lines.clone()];
                     if !placed.is_empty() {
@@ -105,22 +112,25 @@ impl Projection<'_> {
         for element in band.elements.iter() {
             self.cancel.check()?;
             let bounds = element.bounds;
+            let axes = f.transform;
             let link = element.href.as_deref().and_then(|href| self.destination(href));
             match &element.content {
-                HeadingContent::Box(style) => out.push(panel(bounds, style, link)),
-                HeadingContent::Rule(color) => out.push(rule(bounds, *color, link)),
+                HeadingContent::Box(style) => panel(out, bounds, style, link, axes),
+                HeadingContent::Rule(color) => out.push(rule(axes.bounds(bounds), *color, link)),
                 HeadingContent::Drawing(shapes) => {
                     let shapes = settled(shapes, element.effect.as_deref(), bounds);
-                    out.extend(shapes.iter().map(|s| drawn(s, link.clone())));
+                    out.extend(shapes.iter().map(|s| drawn(&s.transformed(axes), link.clone())));
                 }
                 HeadingContent::Image(image) => {
-                    let mut picture = self.image(image, Transform::IDENTITY)?;
-                    picture.link = link;
-                    out.push(Item::Image(picture))
+                    for part in image.parts() {
+                        let mut picture = self.image(&part, axes)?;
+                        picture.link = link.clone();
+                        out.push(Item::Image(picture))
+                    }
                 }
                 HeadingContent::Text { lines, panel: background, .. } => {
                     if let Some(background) = background {
-                        out.push(panel(bounds, background, None));
+                        panel(out, bounds, background, None, axes);
                     }
                     let placed = &f.lines[lines.clone()];
                     if placed.is_empty() {
@@ -129,8 +139,7 @@ impl Projection<'_> {
                     // The title, a property and a generated label can all
                     // start at display offset zero. Use the element's own
                     // link and shaped runs, never spans from another label.
-                    let mut t =
-                        self.framed_text(placed, None, role, Transform::IDENTITY, None, text::Area::Design(bounds))?;
+                    let mut t = self.framed_text(placed, None, role, axes, None, text::Area::Design(bounds))?;
                     if !band.opener
                         && let Role::Heading(level) = f.role
                     {

@@ -709,6 +709,9 @@ impl ParagraphStyle {
         t.color = Color::read(&v["color"], t.color);
         t.tracking = dim(&v["letterSpacing"], dpi, t.size, t.tracking);
         t.word_spacing = dim(&v["wordSpacing"], dpi, t.size, t.word_spacing);
+        let space = |key: &str| v[key].as_f64().filter(|n| *n > 0.);
+        p.min_space = space("minWordSpacing").map_or(p.min_space, |n| n.min(1.));
+        p.max_space = space("maxWordSpacing").map_or(p.max_space, |n| n.max(1.));
         if v["fontFeatures"].is_object() {
             t.features = features(&v["fontFeatures"])
         }

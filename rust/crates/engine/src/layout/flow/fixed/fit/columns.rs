@@ -181,7 +181,7 @@ mod tests {
         let mut fonts = FontLibrary::default();
         fonts.register("EB Garamond", FONT).unwrap();
         let style = Styles::resolve(&json!({"bodyText":{"fontFamily":"EB Garamond"}}), "en").unwrap();
-        let rules = Format::read(&style, &json!({"columns":2}), Rect::new(0., 0., 1200., 500.), false).unwrap();
+        let rules = Format::read(&style, &json!({"columns":2}), None, Rect::new(0., 0., 1200., 500.), false).unwrap();
         let base = Composer::new(fonts).plain("Paper", &rules.body, 400.).unwrap();
         let items = sizes
             .iter()

@@ -247,7 +247,8 @@ impl<'a> Master<'a> {
 /// retain a blank title or running head for later editing.
 pub(crate) struct Written<'a> {
     pub definition: &'a Value,
-    pub source: DecorationSource,
+    /// Its place in the slot.
+    pub ordinal: usize,
     frames: Frames,
 }
 
@@ -266,6 +267,6 @@ pub(crate) fn slots<'a>(
     let master = Master::new(styles, page, header, role);
     (0..master.elements.len()).filter_map(move |i| {
         let definition = &master.elements[i];
-        master.visible(definition).then(|| Written { definition, source: master.source(i), frames: master.frames })
+        master.visible(definition).then_some(Written { definition, ordinal: i, frames: master.frames })
     })
 }

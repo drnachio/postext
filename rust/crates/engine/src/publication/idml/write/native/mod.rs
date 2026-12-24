@@ -8,7 +8,7 @@ use super::{CancellationToken, ExportOptions, Layout, Result, input::*, sections
 use crate::{
     Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
     publication::sheet_rect,
-    vdt::{Decoration, DecorationSource, LineRole, Object, Role},
+    vdt::{ComposedFrame, Decoration, DecorationSource, FramePanel, Layer, LineRole, Object, Role},
 };
 use std::{collections::HashMap, sync::Arc};
 

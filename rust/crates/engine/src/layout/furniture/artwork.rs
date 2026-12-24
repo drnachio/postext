@@ -1,11 +1,9 @@
 //! Pictures and panels of designs. Images use the same resource expansion,
 //! crop coordinates and lazy byte resolver as figures in the main flow.
 use crate::{
-    Color, Rect, Styles, Transform,
+    Rect, Styles, Transform,
     layout::objects,
-    paint::FramePaths,
-    style::dim,
-    vdt::{Image, RunningBox},
+    vdt::{Cut, Filling, Image},
 };
 use std::sync::Arc;
 
@@ -58,6 +56,30 @@ pub(in crate::layout) fn image(
     if !b.is_valid() || width <= 0. || height <= 0. {
         return None;
     }
+    let slice = &v["slice"];
+    if v["fit"] == "slice" && slice.is_object() && size.0.is_some() && size.1.is_some() {
+        img.bounds = b;
+        // An upright picture is cut as the sheet shows it.
+        let (shown, natural) = match upright {
+            Some(map) => (map.bounds(b), (h, w)),
+            None => (b, (w, h)),
+        };
+        let insets = ["top", "right", "bottom", "left"].map(|k| crate::style::dim(&slice[k], dpi, dpi, 0.));
+        let edges = if slice["edges"] == "repeat" { Filling::Repeat } else { Filling::Stretch };
+        let center = match slice["center"].as_str() {
+            Some("repeat") => Filling::Repeat,
+            Some("none") => Filling::Empty,
+            _ => Filling::Stretch,
+        };
+        let cut = Cut { natural, insets, edges, center };
+        img.decorative |= v["decorative"] == true;
+        if img.decorative {
+            img.alt = Arc::default();
+        }
+        let slices = cut.slices(&Image { bounds: shown, ..img.clone() });
+        img.slices = Some(Arc::new(slices));
+        return Some(img);
+    }
     if v["fit"] == "cover" && size.0.is_some() && size.1.is_some() {
         // Use the same focus, protected-area fallback and fractional
         // clipping as panel artwork, including the resource's own crop.
@@ -87,14 +109,4 @@ pub(in crate::layout) fn image(
         img.alt = Arc::default();
     }
     img.bounds.is_valid().then_some(img)
-}
-
-pub(in crate::layout) fn panel(v: &serde_json::Value, styles: &Styles, bounds: Rect, em: f64) -> RunningBox {
-    let px = |k: &str| dim(&v[k], styles.page.dpi, em, 0.).max(0.);
-    let fill = Color::read(&v["backgroundColor"], Color::CLEAR);
-    let stroke = Color::read(&v["borderColor"], Color::CLEAR);
-    let border = px("borderWidth").min(bounds.width.min(bounds.height));
-    let radius = px("borderRadius").min(bounds.width.min(bounds.height) * 0.5);
-    let paths = FramePaths::new(bounds, radius, border, fill, stroke);
-    RunningBox { fill, stroke, border, radius, paths }
 }

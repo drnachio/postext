@@ -244,8 +244,15 @@ impl<'a> Stream<'a, '_> {
         Ok(())
     }
     fn table(&mut self, table: &'a Table) -> Result<()> {
+        let frame = table.frame.as_deref();
+        if let Some(frame) = frame {
+            (self.send)(Command::Push(Group::new(Owner::ContourClip(&frame.line))))?;
+        }
         for cell in table.cells.iter() {
             self.fill(cell.bounds, cell.fill)?
+        }
+        if frame.is_some() {
+            (self.send)(Command::Pop)?;
         }
         if let Some(sheet) = &table.answer {
             let mut group = Group::new(Owner::Decoration);
@@ -268,12 +275,17 @@ impl<'a> Stream<'a, '_> {
         if table.stroke_width > 0.0 && table.stroke.a != 0 {
             let width = table.stroke_width;
             let pen = Brush::Stroke(table.stroke, width);
+            let cut = frame.filter(|_| matches!(table.rules, TableRules::Grid | TableRules::Horizontal));
+            if let Some(frame) = cut {
+                (self.send)(Command::Push(Group::new(Owner::ContourClip(&frame.edge))))?;
+            }
             match &table.rules {
                 TableRules::Grid => {
                     for cell in table.cells.iter() {
                         (self.send)(Command::Path(Path::Rect(cell.bounds), pen))?;
                     }
                 }
+                TableRules::Outer if frame.is_some() => (),
                 TableRules::Outer => (self.send)(Command::Path(Path::Rect(table.bounds), pen))?,
                 TableRules::Horizontal => {
                     for cell in table.cells.iter() {
@@ -291,6 +303,12 @@ impl<'a> Stream<'a, '_> {
                 }
                 TableRules::None => (),
             }
+            if cut.is_some() {
+                (self.send)(Command::Pop)?;
+            }
+            if let Some(frame) = frame.filter(|_| matches!(table.rules, TableRules::Grid | TableRules::Outer)) {
+                (self.send)(Command::Path(Path::Contours(&frame.line), pen))?;
+            }
         }
         for cell in table.cells.iter() {
             if let Some(img) = cell.image.as_deref() {
@@ -305,6 +323,15 @@ impl<'a> Stream<'a, '_> {
         if let Some(video) = &img.video { self.video(img, video, mapping) } else { self.poster(img) }
     }
     fn poster(&mut self, img: &'a crate::vdt::Image) -> Result<()> {
+        if let Some(slices) = &img.slices {
+            let mut group = Group::new(Owner::ImageCrop);
+            group.transform = Transform::translation(img.bounds.origin());
+            (self.send)(Command::Push(group))?;
+            for piece in slices.pieces.iter() {
+                self.poster(piece)?;
+            }
+            return (self.send)(Command::Pop);
+        }
         if img.crop.is_none() {
             return (self.send)(Command::Image(img));
         }
@@ -320,17 +347,7 @@ impl<'a> Stream<'a, '_> {
         group.transform = frame.transform;
         (self.send)(Command::Push(group))?;
         for surface in panel.surfaces.iter() {
-            let color = surface.fill;
-            let path =
-                if surface.outline.is_empty() { Path::Rect(surface.bounds) } else { Path::Contours(&surface.outline) };
-            if color.a != 0 {
-                (self.send)(Command::Path(path, Brush::Fill(color, Winding::NonZero)))?
-            }
-            if let Some((ink, width)) = surface.border
-                && width > 0.
-            {
-                (self.send)(Command::Path(path, Brush::Stroke(ink, width)))?;
-            }
+            self.painted_panel(surface.bounds, &surface.paint)?;
         }
         if frame.scale != 1. && (panel.label.is_some() || !panel.title.is_empty()) {
             (self.send)(Command::Pop)?;
@@ -343,7 +360,10 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
-    fn painted_panel(&mut self, rect: Rect, panel: &'a crate::vdt::RunningBox) -> Result<()> {
+    fn painted_panel(&mut self, rect: Rect, panel: &'a crate::vdt::BoxPaint) -> Result<()> {
+        if !panel.shapes.is_empty() {
+            return self.shapes(&panel.shapes);
+        }
         if panel.fill.a != 0 {
             (self.send)(Command::Path(panel.paths.fill(rect), Brush::Fill(panel.fill, Winding::NonZero)))?;
         }
@@ -481,21 +501,20 @@ impl<'a> Stream<'a, '_> {
         group.transform = mapping;
         (self.send)(Command::Push(group))?;
         if let Some(frame) = &f.callout {
-            self.fill(frame.backing, frame.background)?;
+            self.painted_panel(frame.backing, &frame.paint)?;
             for &(area, color) in frame.highlights.iter().chain(frame.column_rules()) {
                 self.fill(area, color)?;
             }
-            if let Some((area, color)) = frame.stripe {
-                self.fill(area, color)?;
-            }
-            if let Some((color, width)) = frame.border {
-                (self.send)(Command::Path(Path::Rect(frame.backing), Brush::Stroke(color, width)))?;
+            if let Some((area, paint)) = &frame.stripe {
+                self.painted_panel(*area, paint)?;
             }
             if let Some(tab) = &frame.label {
                 if let Some((r, c)) = tab.rule {
                     self.fill(r, c)?;
                 }
-                self.fill(tab.bounds, tab.background)?;
+                if let Some(paint) = &tab.paint {
+                    self.painted_panel(tab.bounds, paint)?;
+                }
             }
             if let Some(art) = &frame.art {
                 let owner = if art.printed.is_empty() || location.is_none() {

@@ -2,7 +2,7 @@ use super::{ContrastPair, ContrastReport, Policy, luminance, ratio};
 use crate::{
     CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot,
     color::{D50, OutputTransform, Separation},
-    vdt::{Decoration, LineRole, Object},
+    vdt::{Decoration, Layer, LineRole, Object},
 };
 use std::collections::HashMap;
 
@@ -197,12 +197,26 @@ impl Scan<'_> {
                 }
             }
         }
-        for f in page.fragments.iter() {
+        for layer in page.layers() {
             cancel.check()?;
+            let f = match layer {
+                Layer::Template(_) => continue,
+                Layer::Panel(frame, panel) => {
+                    for s in panel.surfaces.iter() {
+                        fills.areas.push((frame.transform.bounds(s.bounds), Some(s.paint.fill)));
+                    }
+                    for l in panel.label.iter().chain(panel.title.iter()) {
+                        let r = frame.content_transform.bounds(l.advance_bounds());
+                        self.line(page.index, None, l, r, fills.at(r.center()));
+                    }
+                    continue;
+                }
+                Layer::Fragment(i) => &page.fragments[i],
+            };
             if let Some(frame) = &f.callout {
-                fills.areas.push((f.transform.bounds(frame.backing), Some(frame.background)));
-                if let Some((r, c)) = frame.stripe {
-                    fills.areas.push((f.transform.bounds(r), Some(c)));
+                fills.areas.push((f.transform.bounds(frame.backing), Some(frame.paint.fill)));
+                if let Some((r, paint)) = &frame.stripe {
+                    fills.areas.push((f.transform.bounds(*r), Some(paint.fill)));
                 }
                 if let Some(tab) = &frame.label {
                     if let Some((r, c)) = tab.rule {

@@ -33,7 +33,7 @@ fn frame_child_geometry_and_paint_are_source_addressable() {
     assert_eq!(frame.children, 2..3);
     assert_eq!(f.role, Role::Callout);
     assert_eq!(frame.title.value.as_ref(), "Stop");
-    assert_eq!(frame.background, Color::rgb(244, 244, 244));
+    assert_eq!(frame.paint.fill, Color::rgb(244, 244, 244));
     assert!((f.bounds.height - 156.666667).abs() < 0.001);
     let p = &page.fragments[2];
     assert_eq!(p.parent, Some(1));
@@ -195,7 +195,7 @@ fn parent_fields_are_resolved_once_and_the_source_can_still_be_saved() {
     let frame = &page.fragments[0];
     let child = &page.fragments[1];
     let body = frame.callout.as_ref().unwrap();
-    assert_eq!(body.background, Color::rgb(17, 51, 85));
+    assert_eq!(body.paint.fill, Color::rgb(17, 51, 85));
     assert!((body.body.x - frame.bounds.x - 58.).abs() < 1e-8);
     assert!((child.lines[0].bounds.x - body.body.x).abs() < 1e-8);
     assert!((child.lines[0].bounds.height - 46.).abs() < 1e-8);
@@ -223,8 +223,10 @@ fn parents_stop_at_missing_names_and_at_the_first_declaration_of_a_cycle() {
     assert_eq!(issues[1].suggestion.as_deref(), Some("reed"));
     assert_eq!(issues[2].value, "self → self");
     let list = &styles.settings["calloutStyles"];
-    assert_eq!(list[0], json!({"id":"front"}));
-    assert_eq!(list[4], json!({"id":"c"}));
+    // They keep their own settings, with the colours of the defaults.
+    let title = json!({"color":{"hex":"#295AA3","model":"hex","paletteId":"main-color"}});
+    assert_eq!(list[0], json!({"id":"front","titleStyle":title}));
+    assert_eq!(list[4], json!({"id":"c","titleStyle":title}));
     assert_eq!(list[5]["title"], "Margin");
     let e = engine();
     let mut session = e.session(doc).unwrap();

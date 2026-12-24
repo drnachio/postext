@@ -116,6 +116,7 @@ pub(super) fn image(
         crop,
         video: None,
         diagram: None,
+        slices: None,
         intrinsic: if media["width"].is_number() && media["height"].is_number() {
             Some((w.round() as u32, h.round() as u32))
         } else {
@@ -612,6 +613,7 @@ pub(super) fn translated(object: &Object, delta: Point) -> Object {
             Object::Table(Table {
                 bounds: table.bounds.translate(delta),
                 rules: table.rules.translated(delta),
+                frame: table.frame.as_ref().map(|f| Arc::new(f.translated(delta))),
                 cells,
                 ..table.clone()
             })

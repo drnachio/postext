@@ -213,6 +213,7 @@ source geometry, including visual reordering.
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
 | `columnNotices` | With `columnGroups`, read [column group notices](#column-group-notices) for the retained revision |
+| `sliceNotices` | With the matching capability, read the nine-slice pictures whose insets do not fit in the retained revision: `element`, `resourceId`, `axis`, `insetsMm`, `availableMm` and `page` |
 | `contentNotices` | With the matching capability, read [conversions and empty captions](#content-notices) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |

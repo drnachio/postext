@@ -57,9 +57,10 @@ fn dashed(units: &[u16], at: usize) -> bool {
     before.is_some_and(|&u| matches!(u, 0x2d | 0x2f | 0x2010 | 0x2012..=0x2014))
 }
 
-/// A marker down a column is a run of cells, not a line of text: every
-/// mark keeps its whole cell, wherever it stands in the run.
-fn uncompressed(style: &ParagraphStyle) -> ParagraphStyle {
+/// A marker down a column or a word on a tab is a run of cells, not a line
+/// of text: every mark keeps its whole cell, wherever it stands in the run,
+/// and no space parts the scripts.
+pub(crate) fn uncompressed(style: &ParagraphStyle) -> ParagraphStyle {
     let mut style = style.clone();
     let cjk = Arc::make_mut(&mut style.cjk);
     if !cjk.is_object() {

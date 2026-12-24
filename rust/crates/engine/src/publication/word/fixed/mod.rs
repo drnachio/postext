@@ -15,7 +15,7 @@ use super::{Result, Writer, twips};
 use crate::{
     Fragment, Page, Rect, Snapshot, Stage, Transform,
     runtime::Job,
-    vdt::{Decoration, DecorationSource, Image, LineRole, Object, Role},
+    vdt::{ComposedFrame, Decoration, DecorationSource, FramePanel, Image, Layer, LineRole, Object, Role},
 };
 use shape::Shape;
 use std::{collections::BTreeMap, fmt::Write};
@@ -99,9 +99,21 @@ impl PageWriter<'_, '_> {
         if self.page.background != crate::Color::WHITE && self.page.background.a > 0 {
             self.shape(self.page.bounds, 0., Shape::Box { color: self.page.background, border: None, radius: 0. })?;
         }
-        self.template(false)?;
-        for (i, f) in self.page.fragments.iter().enumerate() {
+        let page = self.page;
+        for layer in page.layers() {
             job.cancel.check()?;
+            let i = match layer {
+                Layer::Template(over) => {
+                    self.template(over)?;
+                    continue;
+                }
+                Layer::Panel(frame, panel) => {
+                    self.frame(frame, panel)?;
+                    continue;
+                }
+                Layer::Fragment(i) => i,
+            };
+            let f = &page.fragments[i];
             let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
             if let Some(band) = self.page.heading_band(i).filter(|b| b.advanced) {
                 self.heading(f, band, next)?;
@@ -109,7 +121,6 @@ impl PageWriter<'_, '_> {
                 self.fragment(f, next)?;
             }
         }
-        self.template(true)?;
         self.decorations()?;
         self.writer.body.push_str("</w:p>");
         if has_table {
@@ -136,54 +147,57 @@ impl PageWriter<'_, '_> {
     /// The decoration of the page template under or over its frames.
     fn template(&mut self, over: bool) -> Result<()> {
         let page = self.page;
-        for (d, source) in page.decorations.iter().zip(page.decoration_sources.iter()) {
+        for (i, source) in page.decoration_sources.iter().enumerate() {
             if source.is_template(over) {
-                self.decoration(d, "decoration")?;
+                self.decoration(i, "decoration")?;
             }
         }
         Ok(())
     }
 
+    /// The box of a frame of a composed page, its tab and its title.
+    fn frame(&mut self, frame: &ComposedFrame, panel: &FramePanel) -> Result<()> {
+        for surface in panel.surfaces.iter() {
+            self.panel(surface.bounds, &surface.paint, frame.transform)?;
+        }
+        let axes = frame.content_transform;
+        if let Some(line) = &panel.label {
+            self.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, axes)?;
+        }
+        let bounds = panel.title.iter().map(|l| l.bounds).reduce(Rect::union).unwrap_or_default();
+        self.text_box(None, &panel.title, "callout", bounds, None, axes)
+    }
+
     fn decorations(&mut self) -> Result<()> {
         let page = self.page;
-        let entries = || page.decorations.iter().zip(page.decoration_sources.iter());
-        for (d, source) in entries() {
+        for (i, (d, source)) in page.decorations.iter().zip(page.decoration_sources.iter()).enumerate() {
             if matches!(source, DecorationSource::NoteRule | DecorationSource::ColumnRule)
                 && let Decoration::Fill(r, c) = d
             {
                 self.rule(*r, *c)?;
             }
             if matches!(source, DecorationSource::LineNumber | DecorationSource::Onward) {
-                self.decoration(d, "label")?;
+                self.decoration(i, "label")?;
             }
         }
         let styles = self.view.styles();
         let design_role = self.view.design_role(page.index).ok_or(crate::Error::InvalidPosition)?;
         for header in [true, false] {
             let role = if header { "header" } else { "footer" };
-            let mut placed = entries()
-                .filter(|(_, s)| {
-                    if header {
-                        matches!(s, DecorationSource::Header(_))
-                    } else {
-                        matches!(s, DecorationSource::Footer(_))
-                    }
-                })
-                .peekable();
+            let of = |s: &DecorationSource| {
+                if header { matches!(s, DecorationSource::Header(_)) } else { matches!(s, DecorationSource::Footer(_)) }
+            };
+            let mut left: Vec<_> = (0..page.decorations.len()).filter(|&i| of(&page.decoration_sources[i])).collect();
             for slot in crate::layout::furniture::slots(styles, page, header, design_role) {
-                let expected = &slot.definition["kind"];
-                if placed.peek().is_some_and(|(d, s)| {
-                    **s == slot.source
-                        && match d {
-                            Decoration::Text(_) => expected == "text",
-                            Decoration::Fill(..) => expected == "rule",
-                            Decoration::Image(_) => expected == "image",
-                            Decoration::Drawing(_) => expected == "path" || expected == "pathGroup",
-                        }
-                }) {
-                    let (d, _) = placed.next().unwrap();
-                    self.decoration(d, role)?;
-                } else if expected == "text" && page.role != crate::vdt::PageRole::Blank {
+                let mut own = vec![];
+                for e in page.running.iter().filter(|e| of(&e.source) && e.ordinal == slot.ordinal) {
+                    own.extend(left.extract_if(.., |i| e.decorations.contains(i)));
+                }
+                let written = own.iter().any(|&i| matches!(page.decorations[i], Decoration::Text(_)));
+                for i in own {
+                    self.decoration(i, role)?;
+                }
+                if !written && slot.definition["kind"] == "text" && page.role != crate::vdt::PageRole::Blank {
                     let v = slot.definition;
                     let font = styles.body.overlay(v, &styles.page)?;
                     let height = font.text.size * v["lineHeight"].as_f64().unwrap_or(1.2).clamp(0.1, 10.);
@@ -206,8 +220,8 @@ impl PageWriter<'_, '_> {
                     self.shape(r, 0., Shape::Text { role, xml: &xml, vertical: false })?;
                 }
             }
-            for (d, _) in placed {
-                self.decoration(d, role)?;
+            for i in left {
+                self.decoration(i, role)?;
             }
         }
         Ok(())
@@ -237,16 +251,32 @@ impl PageWriter<'_, '_> {
         }
     }
 
-    fn decoration(&mut self, d: &Decoration, role: &str) -> Result<()> {
-        match d {
-            Decoration::Fill(r, c) => self.rule(*r, *c)?,
-            Decoration::Text(l) => self.text_box(None, std::slice::from_ref(l), role, l.bounds, None)?,
-            Decoration::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
-            Decoration::Drawing(shapes) => self.drawing(shapes)?,
+    fn decoration(&mut self, i: usize, role: &str) -> Result<()> {
+        let page = self.page;
+        let element = page.running_at(i);
+        let plain = Transform::IDENTITY;
+        match &page.decorations[i] {
+            Decoration::Fill(r, c) => match element.and_then(|e| e.panel.as_deref()) {
+                Some(paint) => self.panel(*r, paint, plain)?,
+                None => self.rule(*r, *c)?,
+            },
+            Decoration::Text(l) => self.text_box(None, std::slice::from_ref(l), role, l.bounds, None, plain)?,
+            Decoration::Image(img) => self.placed_image(img, false, plain)?,
+            Decoration::Drawing(shapes) => {
+                let bounds = element.map_or_else(|| crate::paint::area(shapes), |e| e.bounds);
+                let effect = element.and_then(|e| e.effect.as_deref());
+                self.drawing(&crate::paint::settled(shapes, effect, bounds))?
+            }
         }
         Ok(())
     }
     pub(super) fn placed_image(&mut self, img: &Image, in_table: bool, transform: Transform) -> Result<()> {
+        for part in img.parts() {
+            self.picture(&part, in_table, transform)?;
+        }
+        Ok(())
+    }
+    fn picture(&mut self, img: &Image, in_table: bool, transform: Transform) -> Result<()> {
         let Some(picture) =
             self.writer.picture(self.view.document(), Some(self.view), img, self.dpi, Some(self.page.index))?
         else {
@@ -267,23 +297,27 @@ impl PageWriter<'_, '_> {
     }
     fn fragment(&mut self, f: &Fragment, next: Option<f64>) -> Result<()> {
         if let Some(c) = &f.callout {
-            self.shape(c.backing, 0., Shape::Box { color: c.background, border: c.border, radius: 0. })?;
+            let axes = f.transform;
+            self.panel(c.backing, &c.paint, axes)?;
             for &(area, color) in c.highlights.iter().chain(c.column_rules()) {
-                self.shape(area, 0., Shape::Box { color, border: None, radius: 0. })?;
+                self.block(area, color, axes)?;
             }
-            if let Some((r, color)) = c.stripe {
-                self.shape(r, 0., Shape::Box { color, border: None, radius: 0. })?;
+            if let Some((r, paint)) = &c.stripe {
+                self.panel(*r, paint, axes)?;
             }
             if let Some(art) = &c.art {
-                self.box_art(art)?;
+                self.box_art(art, axes)?;
             }
-            self.text_box(Some(f), &c.header, "callout", c.body, None)?;
+            self.text_box(Some(f), &c.header, "callout", c.body, None, axes)?;
             if let Some(tab) = &c.label {
-                for (rect, color) in tab.rule.into_iter().chain([(tab.bounds, tab.background)]) {
-                    self.shape(rect, 0., Shape::Box { color, border: None, radius: 0. })?;
+                if let Some((rect, color)) = tab.rule {
+                    self.block(rect, color, axes)?;
+                }
+                if let Some(paint) = &tab.paint {
+                    self.panel(tab.bounds, paint, axes)?;
                 }
                 // The fixed 1.x map only grants ownership to the title.
-                self.text_box(None, std::slice::from_ref(&tab.line), "label", tab.bounds, None)?;
+                self.text_box(None, std::slice::from_ref(&tab.line), "label", tab.bounds, None, axes)?;
             }
         }
         match f.object.as_deref() {
@@ -302,6 +336,7 @@ impl PageWriter<'_, '_> {
                     video: None,
                     diagram: None,
                     intrinsic: None,
+                    slices: None,
                 },
                 false,
                 f.transform,
@@ -311,8 +346,7 @@ impl PageWriter<'_, '_> {
         if let Some(&(bounds, color)) = f.caption_background.as_deref()
             && color.a != 0
         {
-            let (rect, turn) = sheet_rect(bounds, f.transform);
-            self.shape(rect, turn, Shape::Box { color, border: None, radius: 0. })?;
+            self.block(bounds, color, f.transform)?;
         }
         let mut lines = f.lines.as_ref();
         while let Some(first) = lines.first() {
@@ -343,7 +377,7 @@ impl PageWriter<'_, '_> {
             } else {
                 f.bounds
             };
-            self.text_box(Some(f), group, role, bounds, next)?;
+            self.text_box(Some(f), group, role, bounds, next, f.transform)?;
         }
         Ok(())
     }

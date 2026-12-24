@@ -427,8 +427,9 @@ pub(super) fn all(
             let scoped;
             // What a box holds has the text of the book, as the box itself.
             let framed = scopes.iter().any(|(s, _)| !s.is_group());
-            let design = local.design.clone();
-            let text = if framed { design.clone() } else { local.text.clone() };
+            let place = active.as_ref().and_then(|p| p.colours()).unwrap_or(&local);
+            let design = place.design.clone();
+            let text = if framed { design.clone() } else { place.text.clone() };
             let part = part_scope.clone().filter(|_| part_end.is_some() && active.is_none());
             let (story, width) = if let Some(inner) = &part {
                 let (styles, sheet) = &**inner;
@@ -549,7 +550,7 @@ pub(super) fn all(
                 continue;
             }
             if let Some(b) = original
-                && let Some(mut page) = fixed.at(index, b)?
+                && let Some(mut page) = fixed.at(index, b, (palette.as_ref(), section.as_deref()))?
             {
                 if scopes.is_empty() {
                     page.start = list.len();
@@ -563,8 +564,12 @@ pub(super) fn all(
                 );
             }
             if active.as_ref().is_some_and(|p| p.closes(index)) {
-                let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
-                active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
+                let page = active.take().unwrap();
+                let colours = page.colours().map(|local| local.design.clone());
+                let styles = colours.as_deref().unwrap_or(plan.styles);
+                let sheet = &Plan { styles, main: styles, ..*plan };
+                let trials = super::flow::fixed::Trials::new(sheet, &mut routes, work, worker, stats);
+                page.finish(sheet, &mut list, diagnostics, job, trials)?;
                 if !plan.main_measure
                     && notes.is_empty()
                     && routes.streaming()

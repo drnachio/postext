@@ -352,6 +352,8 @@ pub struct Image {
     pub crop: Option<Rect>,
     /// Intrinsic pixel dimensions when supplied.
     pub intrinsic: Option<(u32, u32)>,
+    /// Its pieces, when it frames a box of other proportions.
+    pub slices: Option<Arc<super::ImageSlices>>,
 }
 
 impl Image {
@@ -479,6 +481,8 @@ pub struct Table {
     pub stroke: Color,
     /// Grid stroke width, or the largest configured booktabs stroke.
     pub stroke_width: f64,
+    /// Its round corners, when it has them.
+    pub frame: Option<Arc<super::TableFrame>>,
 }
 
 impl Table {
@@ -578,8 +582,11 @@ pub struct CalloutOrigin {
 pub struct CalloutTab {
     /// Actual background rectangle, including horizontal padding.
     pub bounds: Rect,
-    /// Solid backing paint.
+    /// What the words stand on.
     pub background: Color,
+    /// Its own surface. A tab joined to the box is part of the outline of
+    /// the box and has none.
+    pub paint: Option<super::BoxPaint>,
     /// Rule extending from the tab to the other edge of the frame.
     pub rule: Option<(Rect, Color)>,
     /// Unbroken label and its positioned glyphs.
@@ -618,12 +625,10 @@ pub struct Callout {
     /// "Continued" under the last line of a portion that goes on. The page
     /// prints it among its decorations, as it is no part of the text.
     pub onward: Arc<[PlacedLine]>,
-    /// Background fill, possibly transparent.
-    pub background: Color,
-    /// Border paint and width, if enabled.
-    pub border: Option<(Color, f64)>,
+    /// Background and border, with the outline of a joined tab.
+    pub paint: super::BoxPaint,
     /// Accent strip in physical coordinates and its paint.
-    pub stripe: Option<(Rect, Color)>,
+    pub stripe: Option<(Rect, super::BoxPaint)>,
     /// Icon, marker and design of the box, if it has any.
     pub art: Option<Arc<super::CalloutArt>>,
 }
@@ -899,13 +904,7 @@ impl Fragment {
         let base = self.caption_background.as_deref().map_or(base, |(area, _)| base.union(*area));
         let with_lines = self.painted_lines().iter().map(PlacedLine::paint_bounds).fold(base, Rect::union);
         let painted = self.callout.as_ref().map_or(with_lines, |frame| {
-            let outer = if let Some((_, w)) = frame.border {
-                let b = frame.backing;
-                Rect::new(b.x - w / 2., b.y - w / 2., b.width + w, b.height + w).union(with_lines)
-            } else {
-                with_lines
-            };
-            let outer = frame.art.as_ref().map_or(outer, |art| art.paint_bounds(outer));
+            let outer = frame.art.as_ref().map_or(with_lines, |art| art.paint_bounds(with_lines));
             let header = frame.header.iter().map(PlacedLine::paint_bounds).fold(outer, Rect::union);
             if let Some(tab) = &frame.label {
                 let raised = header.union(tab.bounds).union(tab.line.paint_bounds());
@@ -1045,20 +1044,6 @@ pub enum RunningKind {
     Drawing,
 }
 
-/// A running panel retains the exact border paths across repaints.
-#[derive(Clone, Debug, PartialEq)]
-pub struct RunningBox {
-    /// Background ink, possibly transparent.
-    pub fill: Color,
-    /// Outline ink.
-    pub stroke: Color,
-    /// Inside border thickness in layout units.
-    pub border: f64,
-    /// Radius clamped to half the smaller side.
-    pub radius: f64,
-    pub(crate) paths: crate::paint::FramePaths,
-}
-
 /// Semantic content of a standalone section design. The page's hidden
 /// heading remains the document anchor. Text ranges here belong to the
 /// resolved design string, separate from the chapter's Markdown offsets.
@@ -1091,7 +1076,7 @@ pub struct RunningElement {
     /// Clip this element's ink to its box.
     pub clip: bool,
     /// Fill, outline and rounded corners of a box.
-    pub panel: Option<Arc<RunningBox>>,
+    pub panel: Option<Arc<super::BoxPaint>>,
     /// Reading role on an independent section opener, when applicable.
     pub content: Option<Arc<SectionContent>>,
     /// Address that the element opens.
@@ -1103,6 +1088,13 @@ pub struct RunningElement {
 }
 
 impl DecorationSource {
+    /// Identifier of the design element that draws it.
+    pub fn element(&self) -> Option<&Arc<str>> {
+        match self {
+            Self::Header(id) | Self::Footer(id) | Self::Part(id) | Self::Template { id, .. } => id.as_ref(),
+            _ => None,
+        }
+    }
     /// Decoration of the page template, under or over the frames.
     pub(crate) fn is_template(&self, painted_over: bool) -> bool {
         matches!(self, Self::Template { over, .. } if *over == painted_over)

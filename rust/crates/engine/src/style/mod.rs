@@ -34,6 +34,7 @@ mod page;
 mod parts;
 pub(crate) mod trim;
 pub use grid::CharacterGrid;
+mod palette;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
 pub use page::{Insets, PageStyle};
@@ -75,6 +76,14 @@ impl WritingMode {
             Self::VerticalRl => Rect::new(r.right() - block - depth, r.y + inline, depth, advance),
             Self::VerticalLr => Rect::new(r.x + block, r.y + inline, depth, advance),
         }
+    }
+    /// The same mapping, for points along the text and across its lines.
+    pub(crate) fn onto(self, r: Rect) -> crate::Transform {
+        crate::Transform(match self {
+            Self::Horizontal => [1., 0., 0., 1., r.x, r.y],
+            Self::VerticalRl => [0., 1., -1., 0., r.right(), r.y],
+            Self::VerticalLr => [0., 1., 1., 0., r.x, r.y],
+        })
     }
 }
 
@@ -226,6 +235,8 @@ pub struct Styles {
     heading_grid: [HeadingGrid; 6],
     part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
+    // The box style of the defaults, in the colours of this palette.
+    factory: Value,
     footnote_fallback: Option<Box<crate::composed::Issue>>,
     side_issues: Box<[crate::composed::Issue]>,
     print: OnceLock<crate::color::PrintPolicy>,
@@ -310,9 +321,15 @@ impl Styles {
     }
     /// Resolve raw editorial settings and a default content language.
     pub fn resolve(config: &Value, locale: &str) -> Result<Self> {
+        Self::coloured(config, locale, &BTreeMap::new())
+    }
+    /// The same, where some entries of the palette have another colour.
+    pub(crate) fn coloured(config: &Value, locale: &str, own: &BTreeMap<Arc<str>, Arc<str>>) -> Result<Self> {
         if !config.is_object() {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
+        let palette = palette::Palette::read(config, own);
+        let config = &*palette.over(config);
         let mut full = crate::project::with_defaults(config);
         if let Some(size) = config["page"]["sizePreset"].as_str().and_then(trim::preset) {
             size.supply(&config["page"], &mut full["page"]);
@@ -349,6 +366,13 @@ impl Styles {
         }
         let callout_issues =
             if let Some(styles) = full.get_mut("calloutStyles") { callouts::resolve(styles)? } else { Vec::new() };
+        // The defaults follow the palette of the book as well.
+        palette.apply(&mut full);
+        let mut factory = defaults()["calloutStyles"][0].clone();
+        palette.apply(&mut factory);
+        if let Some(styles) = full.get_mut("calloutStyles") {
+            callouts::complete(styles, &factory);
+        }
         // Part openers inherit this edition's margins and body style.
         // Factory values are examples for the default page size only.
         if full["parts"]["margins"].is_object() {
@@ -549,6 +573,7 @@ impl Styles {
             settings: Arc::new(full),
             part_lists: None,
             callout_issues,
+            factory,
             footnote_fallback,
             side_issues,
             print: OnceLock::new(),

@@ -26,6 +26,7 @@ mod book_index;
 mod galley;
 mod inset;
 mod links;
+mod looks;
 mod measure;
 mod objects;
 pub(crate) use objects::Drawings;

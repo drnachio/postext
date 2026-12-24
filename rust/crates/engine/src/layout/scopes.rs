@@ -44,6 +44,8 @@ pub(super) type Palette = BTreeMap<Arc<str>, Arc<str>>;
 /// The styles of a section.
 #[derive(Clone)]
 pub(super) struct Local {
+    /// Whether it has colours of its own.
+    pub recoloured: bool,
     /// Its sheets.
     pub sheet: Arc<Styles>,
     /// The designs of its pages: the sheets in the colours of the section.
@@ -66,21 +68,6 @@ pub(super) struct Scopes {
     // settings of the book.
     configs: BTreeMap<usize, Arc<Value>>,
     known: RefCell<Vec<Known>>,
-}
-
-// Give every colour linked to an entry its new value. The entries keep
-// theirs, for a sample printed in the text names a colour of the book.
-fn recolour(v: &mut Value, palette: &Palette) {
-    match v {
-        Value::Object(fields) => {
-            if let Some(hex) = fields.get("paletteId").and_then(Value::as_str).and_then(|id| palette.get(id)) {
-                fields.insert("hex".into(), hex.as_ref().into());
-            }
-            fields.iter_mut().filter(|(k, _)| *k != "colorPalette").for_each(|(_, v)| recolour(v, palette));
-        }
-        Value::Array(items) => items.iter_mut().for_each(|v| recolour(v, palette)),
-        _ => (),
-    }
 }
 
 /// The style a chapter names: in its front matter, on the part it opens
@@ -186,11 +173,38 @@ impl Scopes {
         self.coloured(doc, chapter, index, palette)
     }
 
+    /// The section of a composed page and the colours that it takes from its
+    /// part and from that section.
+    pub fn place(
+        &self,
+        chapter: usize,
+        (part, section): (Option<&Palette>, Option<&crate::HeadingSection>),
+    ) -> (Option<usize>, Palette) {
+        let mut palette = part.cloned().unwrap_or_default();
+        let index = section.map(|s| s.index);
+        section_palette(self.chapter(chapter), index, &mut palette);
+        (index, palette)
+    }
+
+    /// The styles of a composed page in the colours of its place, with those
+    /// of its template and its own fence over them.
+    pub fn sheet(
+        &self,
+        doc: &Document,
+        chapter: usize,
+        (index, palette): &(Option<usize>, Palette),
+        own: [Option<&str>; 2],
+    ) -> Result<Local> {
+        let mut palette = palette.clone();
+        own.into_iter().flatten().for_each(|text| palette.extend(super::parts::palette(text)));
+        self.coloured(doc, chapter, *index, palette)
+    }
+
     /// The styles of a section in some colours.
     pub fn coloured(&self, doc: &Document, chapter: usize, index: Option<usize>, palette: Palette) -> Result<Local> {
         let own = self.chapter(chapter);
         if index.is_none() && palette.is_empty() {
-            return Ok(Local { sheet: own.clone(), design: own.clone(), text: own.clone() });
+            return Ok(Local { recoloured: false, sheet: own.clone(), design: own.clone(), text: own.clone() });
         }
         let mut known = self.known.borrow_mut();
         if let Some(k) =
@@ -206,12 +220,12 @@ impl Scopes {
         };
         let (geometry, mut text) = sheet(own)?;
         let mut design = geometry.clone();
-        if !palette.is_empty() {
-            let mut config = self.configs.get(&chapter).map_or_else(|| doc.config().clone(), |c| (**c).clone());
-            recolour(&mut config, &palette);
-            (design, text) = sheet(&Arc::new(Styles::resolve(&config, doc.default_text_language())?))?;
+        let recoloured = !palette.is_empty();
+        if recoloured {
+            let config = self.configs.get(&chapter).map_or_else(|| doc.config(), |c| &**c);
+            (design, text) = sheet(&Arc::new(Styles::coloured(config, doc.default_text_language(), &palette)?))?;
         }
-        let local = Local { sheet: geometry, design, text };
+        let local = Local { recoloured, sheet: geometry, design, text };
         known.push(Known { chapter: own.clone(), section: index, palette, local: local.clone() });
         Ok(local)
     }

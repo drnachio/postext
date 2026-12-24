@@ -1,0 +1,76 @@
+//! The ink of a box, whatever it belongs to.
+use crate::{
+    Color, PathElement, Point, Rect, Transform,
+    paint::{FramePaths, Ink, Shape, boxes::Outline},
+};
+use std::sync::Arc;
+
+/// Background and border of a box. The border is drawn inside its edges.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoxPaint {
+    /// Background ink, possibly transparent. The first colour of a gradient.
+    pub fill: Color,
+    /// Outline ink. The first one when the sides differ.
+    pub stroke: Color,
+    /// Inside border thickness in layout units. The widest of the sides.
+    pub border: f64,
+    /// Radius clamped to half the smaller side. The largest of the corners.
+    pub radius: f64,
+    /// What is drawn when a rectangle with one radius, one border and one
+    /// background is not enough. Empty otherwise.
+    pub shapes: Arc<[Shape]>,
+    /// The shapes only add a gradient to that rectangle.
+    pub(crate) even: bool,
+    pub(crate) paths: FramePaths,
+}
+
+impl BoxPaint {
+    /// A rectangle with the same radius and border all round. A border that
+    /// leaves no room fills it.
+    pub(crate) fn even(bounds: Rect, fill: Color, (stroke, border): (Color, f64), radius: f64) -> Self {
+        let least = bounds.width.min(bounds.height);
+        let border = if stroke.a == 0 { 0. } else { border };
+        let (fill, border) = if border > 0. && border >= least { (stroke, 0.) } else { (fill, border) };
+        let radius = radius.min(least * 0.5).max(0.);
+        let paths = FramePaths::new(bounds, radius, border, fill, stroke);
+        let mut paint = Self { fill, stroke, border, radius, shapes: Arc::default(), even: true, paths };
+        // The middle of a border thicker than twice the radius has no round
+        // corner, but its outer edge does.
+        if radius > 0. && radius <= border * 0.5 {
+            let ink = (fill.a != 0).then_some(Ink::Solid(fill));
+            paint.shapes = Outline::new(bounds, [radius; 4], None).shapes(|_| ink, [paint.line(); 4]).into();
+        }
+        paint
+    }
+    /// A square box without a border.
+    pub(crate) fn solid(fill: Color) -> Self {
+        let (shapes, paths) = Default::default();
+        Self { fill, stroke: Color::CLEAR, border: 0., radius: 0., shapes, even: true, paths }
+    }
+    /// The border, when it leaves ink on every side alike.
+    pub fn line(&self) -> Option<(Color, f64)> {
+        (self.stroke.a != 0 && self.border > 0.).then_some((self.stroke, self.border))
+    }
+    /// Whether it is a rounded rectangle with the same border all round,
+    /// apart from its gradient.
+    pub fn uniform(&self) -> bool {
+        self.even
+    }
+    /// The outer edge as a path. It is empty for a plain rectangle.
+    pub fn contour(&self, bounds: Rect) -> Arc<[PathElement]> {
+        match self.shapes.first() {
+            Some(shape) => shape.path.clone(),
+            None => crate::paint::rounded(bounds, self.radius, 0.),
+        }
+    }
+    /// The shapes, when no rounded rectangle has the same outline and border.
+    pub(crate) fn outline(&self) -> Option<&[Shape]> {
+        (!self.even).then_some(&self.shapes)
+    }
+    /// Its ink on the bounds that the box has after a move.
+    pub(crate) fn moved(&self, bounds: Rect, by: Point) -> Self {
+        let paths = FramePaths::new(bounds, self.radius, self.border, self.fill, self.stroke);
+        let by = Transform::translation(by);
+        Self { paths, shapes: self.shapes.iter().map(|s| s.transformed(by)).collect(), ..self.clone() }
+    }
+}

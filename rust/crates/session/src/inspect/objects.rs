@@ -51,8 +51,14 @@ pub(super) fn semantic(view: &Snapshot, v: &Value) -> Result<Value> {
 }
 
 pub(super) fn image(i: &Image) -> Value {
-    json!({"kind":"image","id":i.id.as_ref(),"file":i.file.as_deref(),"alt":i.alt.as_ref(),
-        "decorative":i.decorative,"bounds":rect(i.bounds),"crop":i.crop.map(rect),"intrinsic":i.intrinsic})
+    let mut value = json!({"kind":"image","id":i.id.as_ref(),"file":i.file.as_deref(),"alt":i.alt.as_ref(),
+        "decorative":i.decorative,"bounds":rect(i.bounds),"crop":i.crop.map(rect),"intrinsic":i.intrinsic});
+    if let Some(slices) = &i.slices {
+        let at = i.bounds.origin();
+        let piece = |p: &Image| json!({"bounds":rect(p.bounds.translate(at)),"crop":p.crop.map(rect)});
+        value["slices"] = slices.pieces.iter().map(piece).collect();
+    }
+    value
 }
 
 fn alignment(value: Alignment) -> &'static str {

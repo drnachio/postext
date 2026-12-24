@@ -1,6 +1,6 @@
 // Preserve the original page, occupied column height and authored line coordinates.
 import {strict as assert} from 'node:assert';
-import {openings} from './faces.mjs';
+import {openings,p as engine} from './faces.mjs';
 
 const rect=({x,y,width,height})=>{
   assert([x,y,width,height].every(Number.isFinite),'nonfinite frame');
@@ -49,7 +49,74 @@ export function project(doc){
   }
   const warnings=[...(doc.warnings??[]).map(w=>w.code??String(w)),...(doc.contentWarnings??[]).filter(w=>w.kind==="diagram").map(w=>w.kind)];
   const design=doc.pages.flatMap(designed);
-  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),...(design.length?{design}:{}),warnings};
+  const surfaces=doc.pages.flatMap(p=>painted(p,openings(doc)));
+  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),...(design.length?{design}:{}),...(surfaces.length?{surfaces}:{}),warnings};
+}
+
+// The surface of every box: its inks with one border and one radius, or the
+// paths it is made of. A stripe with a round corner only says that it is cut.
+function painted(p,slots){
+  const rows=[];
+  const box=(owner,r,style,clip)=>{
+    if(!style||r.width<=0||r.height<=0)return;
+    if(engine.boxNeedsShape(style)||style.backgroundGradient){
+      return paths(owner,engine.boxStylePathBlocks(r.x,r.y,r.width,r.height,style));
+    }
+    const least=Math.min(r.width,r.height),line=style.borderColor&&plain(style.borderColor)[1]>0?style.borderWidthPx:0;
+    const full=line>0&&line>=least,fill=full?style.borderColor:style.backgroundColor;
+    const inks=[fill&&plain(fill)[1]>0?fill.toLowerCase():'',line>0&&!full?style.borderColor.toLowerCase():''];
+    if(!inks.join(''))return;
+    const [w,h]=[r.width,r.height],c=clip?.radii,cut=c&&(
+      w<clip.width?(r.x===clip.x?c[0]+c[3]:c[1]+c[2]):c[0]+c[1])>0;
+    rows.push([p.index,owner,inks.join(' ')+(cut?' cut':''),r.x,r.y,w,h,...cut?[]:[inks[1]?line:0,Math.max(0,Math.min(style.borderRadiusPx,least/2))]]);
+  };
+  const paths=(owner,list)=>{
+    for(const b of list){
+      const [look,...numbers]=vector(b,b.bbox);
+      rows.push([p.index,owner,look,...numbers,extent(b.subpaths)]);
+    }
+  };
+  const slot=(owner,s)=>{
+    for(const b of s?.blocks??[]){
+      if(b.kind==='path'&&b.boxPart)paths(owner,[b]);
+      else if(b.kind==='box'||b.kind==='text'&&b.lines.some(l=>l.text))box(owner,b.bbox,b.box??null,b.clip);
+    }
+  };
+  for(const s of [p.header,p.footer,p.composed?.decoration])slot('sheet',s);
+  for(const {page,slot:s}of slots)if(page===p.index)slot('heading',s);
+  for(const b of [...p.floats??[],...p.columns.flatMap(c=>c.blocks),...(p.composed?.frames??[]).flatMap(f=>f.facingBlocks??[])]){
+    if(b.type==='callout'&&!b.hidden)slot('box',b.designOverlay);
+  }
+  return ordered(rows);
+}
+
+// Two engines paint boxes that are apart in another order.
+export function ordered(rows){
+  const key=r=>[r[1],...[4,3,6,5].map(i=>String(Math.round(r[i]*4)+1e6)),r[2]].join(' ');
+  return rows.map(r=>[key(r),r]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(r=>r[1]);
+}
+
+// The area inside some paths, with eight straight pieces for a curve.
+function extent(paths){
+  let area=0;
+  for(const path of paths){
+    let from=null,first=null;
+    const to=q=>{area+=(from.x*q.y-q.x*from.y)/2;from=q;};
+    for(const c of path){
+      if(c.op==='M')first=from={x:c.x,y:c.y};
+      else if(c.op==='Z')to(first);
+      else if(c.op==='L')to({x:c.x,y:c.y});
+      else{
+        const a=from,n=8,[p,q]=c.op==='C'?[{x:c.x1,y:c.y1},{x:c.x2,y:c.y2}]:[c,c];
+        for(let i=1;i<=n;i++){
+          const t=i/n,u=1-t,at=k=>u*u*u*a[k]+3*u*u*t*p[k]+3*u*t*t*q[k]+t*t*t*c[k];
+          to({x:at('x'),y:at('y')});
+        }
+      }
+    }
+    if(first)to(first);
+  }
+  return Math.abs(area);
 }
 
 // What the running heads, the feet and the page templates draw on the sheet,
@@ -65,7 +132,8 @@ function designed(p){
         :[l.text,b.bbox.x+l.xOffset,l.baselineY,l.width]);
       const one=b.items?.length===1?b.items[0]:b;
       const ink=b.markers?null:b.color??b.box?.backgroundColor??one.stroke?.color??one.fill??null;
-      rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:plain(ink)[0]??null,lines,...mixed(b)]);
+      rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:plain(ink)[0]??null,lines,...mixed(b),
+        ...(b.slices?[b.slices.map(s=>[rect(b.upright&&b.vertical?{...s.dst}:s.dst),rect(s.src)])]:[])]);
     }
   }
   // The holes of the leaf with the distance that text keeps, the shape of the
@@ -177,6 +245,7 @@ export function drawn(doc){
         const kind=o.kind==='table'?'table':'picture';
         put(kind,t?turn(r):{...r,x:b.bbox.x+r.x,y:b.bbox.y+r.y});
         for(const l of [...o.captionLines,...o.noteLines??[]])put('caption',t?turn(l.bbox):l.bbox,l.text);
+        if(o.table?.frameRadii)put('round',t?turn(r):{...r,x:b.bbox.x+r.x,y:b.bbox.y+r.y},o.table.frameRadii.join(' '));
         for(const c of o.table?.cells??[]){
           put('cell',t?turn(c.rect):c.rect,c.lines.map(l=>l.text).join('\n'));
         }

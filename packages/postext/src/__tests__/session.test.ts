@@ -127,6 +127,8 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('columnNotices', { revision: 0 });
       session.columnNotices(2);
       expect(send).toHaveBeenLastCalledWith('columnNotices', { revision: 2 });
+      session.sliceNotices();
+      expect(send).toHaveBeenLastCalledWith('sliceNotices', { revision: 0 });
       session.contentNotices();
       expect(send).toHaveBeenLastCalledWith('contentNotices', { revision: 0 });
       session.contentNotices(2);

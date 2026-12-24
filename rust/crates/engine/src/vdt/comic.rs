@@ -273,6 +273,7 @@ fn picture(art: &crate::comics::PlacedPicture, panel: &crate::comics::PanelBox, 
         decorative,
         crop: None,
         intrinsic: size,
+        slices: None,
     }
 }
 impl Comic {

@@ -2,7 +2,10 @@
 //! measures are shared by fitting, the native VDT and painting.
 use super::{Format, Job, Prepared, Trials};
 use crate::{
-    Alignment, Color, Line, PlacedLine, Rect, Result, Styles, WritingMode,
+    Alignment, Color, Line, PlacedLine, Rect, Result, Styles, Transform, WritingMode,
+    layout::looks::{Fill, Look, radii},
+    paint::boxes::{self, Radii},
+    paragraph::mark::uncompressed,
     style::dim,
     vdt::{FramePanel, FrameSurface, LineRole},
 };
@@ -17,7 +20,15 @@ struct Tab {
     baseline: f64,
     right: bool,
     foot: bool,
-    fill: Color,
+    fill: Fill,
+    radii: Option<Radii>,
+    joined: Option<Joined>,
+}
+/// A tab that is part of the outline of its frame, with the radius that it
+/// names for the hollows and whether it keeps its own background.
+struct Joined {
+    fillet: Option<f64>,
+    own: bool,
 }
 struct Title {
     text: String,
@@ -26,6 +37,9 @@ struct Title {
     indent: f64,
     set: crate::Paragraph,
 }
+/// Background and border of a box style that names none.
+const PAPER: Color = Color::rgb(0xf4, 0xf4, 0xf4);
+const LINE: Color = Color::rgb(0xcc, 0xcc, 0xcc);
 /// Colour of the lines of a frame that names none.
 const RULE: Color = Color { r: 0x9a, g: 0x9a, b: 0x9a, a: 255 };
 
@@ -88,10 +102,8 @@ impl Format {
     }
 }
 pub(super) struct Panel {
-    fill: Color,
-    border: Option<(Color, f64)>,
-    radius: f64,
-    stripe: Option<(Edge, f64, Color)>,
+    look: Look,
+    stripe: Option<(usize, Color, f64)>,
     label: Option<Tab>,
     title: Option<Box<Title>>,
     title_x: f64,
@@ -99,17 +111,8 @@ pub(super) struct Panel {
     mode: WritingMode,
     mirror: bool,
 }
-enum Edge {
-    Left,
-    Top,
-    Right,
-}
-fn cfg<'a>(styles: &'a Styles, frame: &Value) -> Option<&'a Value> {
-    let id = frame["style"].as_str()?;
-    styles.settings["calloutStyles"].as_array()?.iter().find(|s| s["id"] == id)
-}
-pub(super) fn edge(styles: &Styles, frame: &Value, body: &crate::ParagraphStyle) -> Option<(&'static str, f64, Color)> {
-    let v = &cfg(styles, frame)?["stripe"];
+pub(super) fn edge(styles: &Styles, cfg: &Value, body: &crate::ParagraphStyle) -> Option<(&'static str, f64, Color)> {
+    let v = &cfg["stripe"];
     if v["enabled"] != true {
         return None;
     }
@@ -133,6 +136,12 @@ fn heading(styles: &Styles, cfg: &Value, format: &Format) -> Result<crate::Parag
     }
     if cfg["fontWeight"].is_null() {
         style.text.weight = 700
+    }
+    if cfg["letterSpacing"].is_null() {
+        style.text.tracking = 0.;
+    }
+    if cfg["wordSpacing"].is_null() {
+        style.text.word_spacing = 0.;
     }
     style.first_indent = 0.;
     style.indent = 0.;
@@ -169,7 +178,8 @@ pub(super) fn prepare(
                 .and_then(|index| input.source.frames.iter().find(|f| f.block == index))
         };
         let attr = |key: &str| fence.and_then(|f| f.fence.attrs.get(key)).map(String::as_str);
-        let source = cfg(styles, frame);
+        let dress = format.dress.clone();
+        let source = dress.settings(styles);
         if source.is_none() && attr("title").is_none() {
             continue;
         }
@@ -177,25 +187,15 @@ pub(super) fn prepare(
         let dpi = styles.page.dpi;
         let em = format.body.text.size;
         let px = |v: &Value, otherwise: f64| dim(v, dpi, em, otherwise).max(0.);
-        let fill = if source.is_some() && cfg["backgroundEnabled"] != false {
-            Color::read(&cfg["background"], Color::from_hex("#f4f4f4").unwrap())
-        } else {
-            Color::CLEAR
-        };
-        let border = &cfg["border"];
-        let border = (border["enabled"] == true).then(|| {
-            (Color::read(&border["color"], Color::from_hex("#cccccc").unwrap()), px(&border["width"], dpi / 144.))
-        });
-        let stripe = edge(styles, frame, &format.body).map(|(side, w, c)| {
-            (
-                match side {
-                    "top" => Edge::Top,
-                    "right" => Edge::Right,
-                    _ => Edge::Left,
-                },
-                w,
-                c,
-            )
+        let paper = if source.is_some() { PAPER } else { Color::CLEAR };
+        let look = Look::passage(cfg, paper, (LINE, dpi / 144.), |v, whole| dim(v, dpi, em, whole));
+        let stripe = edge(styles, cfg, &format.body).map(|(side, w, c)| {
+            let side = match side {
+                "top" => boxes::TOP,
+                "right" => boxes::RIGHT,
+                _ => boxes::LEFT,
+            };
+            (side, c, w)
         });
         let mut label = None;
         let lb = &cfg["label"];
@@ -207,7 +207,12 @@ pub(super) fn prepare(
             let pad = dim(&lb["paddingX"], dpi, size, 0.6 * size).max(0.);
             let place = lb["position"].as_str().unwrap_or("top-right");
             let foot = place.starts_with("bottom-");
-            let offset = if lb["joined"] == true { h } else { dim(&lb["offset"], dpi, em, 0.) };
+            let joined = (lb["joined"] == true).then(|| Joined {
+                fillet: lb["fillet"].is_object().then(|| dim(&lb["fillet"], dpi, em, 0.)),
+                own: lb["ownBackground"] == true,
+            });
+            let corners = &lb["borderRadius"];
+            let offset = if joined.is_some() { h } else { dim(&lb["offset"], dpi, em, 0.) };
             let right = match place.rsplit('-').next() {
                 Some("start") => style.rtl != format.mirror,
                 Some("end") => style.rtl == format.mirror,
@@ -215,7 +220,7 @@ pub(super) fn prepare(
                 _ => false,
             };
             trials.stats.measured += 1;
-            if let Some(line) = trials.worker.plain(text, &style, 1e7)?.lines.first() {
+            if let Some(line) = trials.worker.plain(text, &uncompressed(&style), 1e7)?.lines.first() {
                 if foot {
                     format.padding.bottom += offset.max(0.)
                 } else {
@@ -230,11 +235,9 @@ pub(super) fn prepare(
                     baseline: size * 0.36 - line.alphabetic_baseline(),
                     right,
                     foot,
-                    fill: if lb["joined"] == true {
-                        fill
-                    } else {
-                        Color::read(&lb["background"], styles.headings[0].text.color)
-                    },
+                    fill: Fill::read(&lb["background"], Color::BLACK),
+                    radii: (!corners.is_null()).then(|| radii(corners, |v| dim(v, dpi, em, 0.))),
+                    joined,
                 });
             }
         }
@@ -255,9 +258,7 @@ pub(super) fn prepare(
             title = Some(Box::new(Title { text, style, indent, set, gap: px(&ts["gap"], 0.5 * em) }));
         }
         format.panel = Some(Panel {
-            fill,
-            border,
-            radius: px(&cfg["borderRadius"], 0.),
+            look,
             stripe,
             label,
             title,
@@ -293,36 +294,36 @@ impl Panel {
             }
             b.height -= d;
         }
-        let radius = self.radius.min(b.width.min(b.height) / 2.).max(0.);
-        let outer = physical(b);
-        let outline = crate::paint::rounded(outer, radius, self.border.map_or(0., |(_, w)| w));
-        let mut surfaces = vec![FrameSurface { bounds: outer, outline, fill: self.fill, border: self.border }];
-        if let Some((side, w, fill)) = &self.stripe {
-            let bounds = match side {
-                Edge::Left => Rect::new(b.x, b.y, *w, b.height),
-                Edge::Right => Rect::new(b.right() - w, b.y, *w, b.height),
-                Edge::Top => Rect::new(b.x, b.y, b.width, *w),
-            };
-            surfaces.push(FrameSurface {
-                bounds: physical(bounds),
-                outline: Arc::default(),
-                fill: *fill,
-                border: None,
-            });
-        }
-        let label = label.map(|t| {
+        let over = if self.mirror { Transform([-1., 0., 0., 1., local.width, 0.]) } else { Transform::IDENTITY };
+        let map = over.then(self.mode.onto(r));
+        // The tab on the axes of the frame. Its words alone follow the scale.
+        let seat = |t: &Tab| {
             let width = t.line.natural * scale + 2. * t.pad;
             let x = if t.right { b.right() - t.inset - width } else { b.x + t.inset };
             let y = if t.foot { b.bottom() + t.offset - t.height } else { b.y - t.offset };
-            let bounds = Rect::new(x, y, width, t.height);
-            surfaces.push(FrameSurface {
-                bounds: physical(bounds),
-                outline: Arc::default(),
-                fill: t.fill,
-                border: None,
-            });
+            Rect::new(x, y, width, t.height)
+        };
+        let joint = label.and_then(|t| {
+            let joined = t.joined.as_ref()?;
+            let area = seat(t);
+            let (radii, fillet) = self.look.joined(t.foot, t.right, t.radii, joined.fillet);
+            let tab = boxes::Tab { foot: t.foot, ends: [area.x, area.right()], height: t.height, radii, fillet };
+            Some((tab, joined.own.then_some(&t.fill)))
+        });
+        let paint = self.look.paint(b, joint.as_ref().map(|(tab, own)| (tab, *own)), map);
+        let mut surfaces = vec![FrameSurface { bounds: physical(b), paint }];
+        if let Some(stripe) = self.stripe {
+            let (bounds, paint) = self.look.stripe(stripe, b, joint.as_ref().map(|(tab, _)| tab), map);
+            surfaces.push(FrameSurface { bounds, paint });
+        }
+        let label = label.map(|t| {
+            let area = seat(t);
+            if t.joined.is_none() {
+                let look = Look::plain(t.fill.clone(), t.radii.unwrap_or_default());
+                surfaces.push(FrameSurface { bounds: physical(area), paint: look.paint(area, None, map) });
+            }
             PlacedLine::new(
-                lettering(x + t.pad, y + t.height / 2. + t.baseline * scale, &t.line),
+                lettering(area.x + t.pad, area.y + t.height / 2. + t.baseline * scale, &t.line),
                 t.line.clone(),
                 LineRole::Generated,
             )

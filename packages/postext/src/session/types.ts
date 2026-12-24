@@ -52,6 +52,8 @@ export interface Capabilities {
   mediaNotices?: boolean;
   /** Read Markdown conversions and empty captions on demand. */
   contentNotices?: boolean;
+  /** Pictures cut in nine whose insets do not fit. */
+  sliceNotices?: boolean;
   /** Callout overflow diagnostics include the column and excess in layout pixels. */
   calloutOverflow?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
@@ -473,6 +475,8 @@ export interface Image {
   decorative: boolean;
   file: string | null;
   crop: Rect | null;
+  /** Pieces to paint instead of the whole picture, each in its own place. */
+  slices?: Array<{ bounds: Rect; crop: Rect | null }>;
   intrinsic: readonly [number, number] | null;
 }
 export interface Table {
@@ -533,7 +537,13 @@ export interface CalloutFrame {
   body: Rect;
   background: Color;
   border: readonly [Color,number] | null;
+  /** Corner radius of the box. */
+  radius?: number;
+  /** Paths to paint instead of the box when a rounded rectangle is not enough. */
+  shapes?: BoxShape[];
   stripe: readonly [Rect,Color] | null;
+  /** Paths to paint instead of the stripe when a round corner cuts it. */
+  stripeShapes?: BoxShape[] | null;
   /** Half-open interval of child fragment indices on this page. */
   children: readonly [start: number, end: number];
   title: string;
@@ -554,6 +564,8 @@ export interface CalloutFrame {
     source: SourceRange | null;
     direct: boolean;
     rule: { bounds: Rect; color: Color } | null;
+    /** Its own ink. A tab joined to the box is part of its shapes. */
+    surface?: BoxSurface | null;
   } | null;
 }
 
@@ -609,6 +621,29 @@ export type FramePathSegment =
   | readonly ['C',number,number,number,number,number,number]
   | readonly ['Z'];
 
+/** Ink of a shape: one colour, or a gradient along its line or its circle. */
+export type ShapeInk = Color | {
+  kind: 'linear'; from: Point; to: Point; stops: Array<readonly [offset: number, color: Color]>;
+} | {
+  kind: 'radial'; center: Point; focal: Point; radius: number; stops: Array<readonly [offset: number, color: Color]>;
+};
+
+/** One filled path of a box, in the coordinates of its bounds. */
+export interface BoxShape {
+  path: FramePathSegment[];
+  fill: ShapeInk | null;
+  evenOdd: boolean;
+}
+
+/** The ink of a box. Paint `shapes` in order when there are any: `fill`,
+ *  `border` and `radius` then describe the nearest rounded rectangle. */
+export interface BoxSurface {
+  fill: Color;
+  border: readonly [Color,number] | null;
+  radius?: number;
+  shapes?: BoxShape[];
+}
+
 /** A physical view of a template frame. Distances are document pixels. */
 export interface ComposedFrame extends FrameAddress {
   name: string;
@@ -636,7 +671,8 @@ export interface ComposedFrame extends FrameAddress {
   continuesTo: FrameAddress | null;
   /** Unturned page coordinates with fit applied. Use transform for every panel item. */
   panel?: {
-    surfaces: Array<{bounds: Rect; outline: FramePathSegment[]; fill: Color; border: readonly [Color,number] | null}>;
+    /** `outline` is the outer edge, empty for a plain rectangle. */
+    surfaces: Array<BoxSurface & {bounds: Rect; outline: FramePathSegment[]}>;
     label: Line | null;
     title: Line[];
   };
@@ -892,6 +928,17 @@ export type ColumnNotice = {
   | { kind: 'columnsFlowUnknown'; value: string }
   | { kind: 'columnsTooNarrow'; columns: number; widthPx: number }
 );
+
+/** A picture cut in nine whose insets are larger than the picture or its box. */
+export interface SliceNotice {
+  kind: 'imageSliceClamped';
+  element: string | null;
+  resourceId: string;
+  axis: 'x' | 'y' | 'both';
+  insetsMm: number;
+  availableMm: number;
+  page: number;
+}
 
 /** A converted Markdown object or an empty caption. Empty captions also appear in mediaNotices. */
 export type ContentNotice = {

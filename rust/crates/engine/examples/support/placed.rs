@@ -2,8 +2,8 @@
 //! All positions are in the logical 1.x exchange frame and source offsets
 //! refer to UTF-16 code units within the original Markdown chapter.
 use postext_engine::{
-    Fragment, Point, Rect, Snapshot,
-    vdt::{GeneratedKind, HeadingContent, LineRole, Object, Page, Role},
+    Color, Fragment, Point, Rect, Snapshot, Transform,
+    vdt::{BoxPaint, GeneratedKind, HeadingContent, HeadingElement, LineRole, Object, Page, Role},
 };
 use serde_json::{Value, json};
 
@@ -187,7 +187,134 @@ pub fn chapters(snapshot: &Snapshot) -> Value {
     if !design.is_empty() {
         result["design"] = json!(design);
     }
+    let surfaces: Vec<_> = snapshot.pages().flat_map(|p| painted(p, p.flow_axes(&snapshot.styles().page))).collect();
+    if !surfaces.is_empty() {
+        result["surfaces"] = json!(surfaces);
+    }
     result
+}
+
+fn graded(paint: &BoxPaint) -> bool {
+    paint.shapes.iter().any(|s| matches!(s.fill, Some(postext_engine::Ink::Gradient(_))))
+}
+
+/// The surface of every box, as the 1.x projection lists them.
+fn painted(p: &Page, axes: Transform) -> Vec<Value> {
+    let mut rows: Vec<(String, Vec<Value>)> = vec![];
+    let mut put = |owner: &str, look: String, r: [f64; 4], more: Vec<f64>| {
+        let places = [r[1], r[0], r[3], r[2]].map(|v| ((v * 4. + 0.5).floor() + 1e6).to_string());
+        let mut row = vec![json!(p.index), json!(owner), json!(look)];
+        row.extend(r.into_iter().chain(more).map(|v| json!(v)));
+        rows.push((format!("{owner} {} {look}", places.join(" ")), row));
+    };
+    let mut draw = |owner: &str, r: Rect, paint: &BoxPaint, stripe: bool, axes: Transform| {
+        let inks = |line: Option<(Color, f64)>| {
+            [hex(paint.fill), line.and_then(|(c, _)| hex(c))].map(Option::unwrap_or_default).join(" ")
+        };
+        let [a, b, ..] = axes.0;
+        let grown = a.hypot(b);
+        if stripe && !paint.shapes.is_empty() {
+            let r = axes.bounds(r);
+            return put(owner, format!("{} cut", inks(None)), [r.x, r.y, r.width, r.height], vec![]);
+        }
+        // A rounded rectangle can have shapes for what a line cannot paint.
+        let drawn = !paint.uniform() || graded(paint);
+        for s in paint.shapes.iter().filter(|_| drawn) {
+            let row = vector(s, axes);
+            let numbers: Vec<_> = row.as_array().unwrap().iter().filter_map(Value::as_f64).collect();
+            let more = numbers[4..].iter().copied().chain([extent(&s.path) * grown * grown]).collect();
+            put(owner, row[0].as_str().unwrap().into(), [numbers[0], numbers[1], numbers[2], numbers[3]], more);
+        }
+        let line = paint.line();
+        if (paint.shapes.is_empty() || !drawn) && r.width > 0. && r.height > 0. && inks(line) != " " {
+            let r = axes.bounds(r);
+            put(
+                owner,
+                inks(line),
+                [r.x, r.y, r.width, r.height],
+                [line.map_or(0., |(_, w)| w), paint.radius].map(|v| v * grown).into(),
+            );
+        }
+    };
+    for e in p.running.iter() {
+        if let Some(panel) = &e.panel {
+            draw("sheet", e.bounds, panel, false, Transform::IDENTITY);
+        }
+    }
+    let mut elements = |owner: &str, list: &[HeadingElement]| {
+        // A drawn icon is a picture there.
+        for e in list.iter().filter(|e| !matches!(&*e.id, "icon" | "marker")) {
+            match &e.content {
+                HeadingContent::Box(panel) => draw(owner, e.bounds, panel, false, axes),
+                HeadingContent::Text { panel: Some(panel), .. } => draw(owner, e.bounds, panel, false, axes),
+                _ => (),
+            }
+        }
+    };
+    for (i, f) in p.fragments.iter().enumerate() {
+        if let Some(band) = p.heading_band(i) {
+            elements("heading", &band.elements);
+        }
+        if let Some(art) = f.callout.as_ref().and_then(|c| c.art.as_deref()) {
+            elements("box", &art.elements);
+        }
+    }
+    for c in p.fragments.iter().filter_map(|f| f.callout.as_deref()) {
+        draw("box", c.backing, &c.paint, false, axes);
+        if let Some((r, paint)) = &c.stripe {
+            draw("box", *r, paint, true, axes);
+        }
+        if let Some(tab) = &c.label
+            && let Some(paint) = &tab.paint
+        {
+            draw("box", tab.bounds, paint, false, axes);
+        }
+    }
+    for f in p.composed.iter().flat_map(|sheet| sheet.frames.iter()) {
+        // 1.x keeps the sizes that a fitted frame has before its scale.
+        let axes = axes.then(Transform::scale_about(axes.bounds(f.rect).origin(), 1. / f.scale));
+        for (i, s) in f.panel.iter().flat_map(|p| p.surfaces.iter()).enumerate() {
+            let stripe = i > 0 && s.paint.radius == 0. && !graded(&s.paint);
+            draw("box", s.bounds, &s.paint, stripe, axes);
+        }
+    }
+    for c in p.fragments.iter().filter_map(|f| f.callout.as_deref()) {
+        for (r, color) in c.highlights.iter() {
+            let r = axes.bounds(*r);
+            put("box", format!("{} ", hex(*color).unwrap_or_default()), [r.x, r.y, r.width, r.height], vec![0., 0.]);
+        }
+    }
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    rows.into_iter().map(|(_, row)| Value::Array(row)).collect()
+}
+
+/// The area inside a path, with eight straight pieces for a curve.
+fn extent(path: &[postext_engine::PathElement]) -> f64 {
+    use postext_engine::PathElement::*;
+    let (mut area, mut from, mut first) = (0., Point::ZERO, Point::ZERO);
+    let mut to = |from: &mut Point, q: Point| {
+        area += (from.x * q.y - q.x * from.y) / 2.;
+        *from = q;
+    };
+    for e in path {
+        match *e {
+            Move(p) => (from, first) = (p, p),
+            Line(p) => to(&mut from, p),
+            Cubic(p, q, end) => {
+                let a = from;
+                for i in 1..=8 {
+                    let t = f64::from(i) / 8.;
+                    let u = 1. - t;
+                    let at = |a: f64, p: f64, q: f64, b: f64| {
+                        u * u * u * a + 3. * u * u * t * p + 3. * u * t * t * q + t * t * t * b
+                    };
+                    to(&mut from, Point::new(at(a.x, p.x, q.x, end.x), at(a.y, p.y, q.y, end.y)));
+                }
+            }
+            _ => to(&mut from, first),
+        }
+    }
+    area.abs()
 }
 
 fn stock(p: &postext_engine::Paper) -> String {
@@ -242,7 +369,7 @@ fn designed(p: &Page) -> Vec<Value> {
                         let fill = s.fill.as_ref().map(postext_engine::Ink::color);
                         hex(postext_engine::Color { a: 255, ..s.pen.as_ref().map(|p| p.color).or(fill)? })
                     });
-                    lines.extend(shapes.iter().map(vector));
+                    lines.extend(shapes.iter().map(|s| vector(s, Transform::IDENTITY)));
                 }
                 _ => (),
             }
@@ -257,6 +384,15 @@ fn designed(p: &Page) -> Vec<Value> {
         let mut row = vec![json!(p.index), json!(slot), json!(kind), json!(id.as_deref()), json!(rect(e.bounds))];
         row.extend([json!(ink), json!(lines)]);
         row.extend(e.effect.as_deref().map(mixed));
+        for d in &p.decorations[e.decorations.clone()] {
+            if let Decoration::Image(image) = d
+                && let Some(slices) = &image.slices
+            {
+                let at = image.bounds.origin();
+                let piece = |i: &postext_engine::vdt::Image| json!([rect(i.bounds.translate(at)), i.crop.map(rect)]);
+                row.push(slices.pieces.iter().map(piece).collect());
+            }
+        }
         rows.push(Value::Array(row));
     }
     rows.sort_by_key(|row| row[1].as_str().is_some_and(|s| s.starts_with("template")));
@@ -279,7 +415,7 @@ fn designed(p: &Page) -> Vec<Value> {
 }
 
 /// The inks of a path: its fill, the ends of its gradient and its line.
-fn vector(s: &postext_engine::Shape) -> Value {
+fn vector(s: &postext_engine::Shape, axes: Transform) -> Value {
     use postext_engine::{GradientLine, Ink};
     let clear = |v: Option<u8>| f64::from(v.unwrap_or(255)) / 255.;
     let solid = |c: postext_engine::Color| hex(postext_engine::Color { a: 255, ..c }).unwrap();
@@ -287,9 +423,16 @@ fn vector(s: &postext_engine::Shape) -> Value {
         None => (String::new(), vec![], None),
         Some(Ink::Gradient(g)) => {
             let stops: Vec<_> = g.stops.iter().map(|t| format!("{} {:.3}", solid(t.color), t.offset)).collect();
+            let at = |p: Point| axes.apply(p);
             let ends = match g.line {
-                GradientLine::Linear(a, b) => vec![a.x, a.y, b.x, b.y],
-                GradientLine::Radial { center: c, focal: f, radius } => vec![c.x, c.y, f.x, f.y, radius],
+                GradientLine::Linear(a, b) => {
+                    let (a, b) = (at(a), at(b));
+                    vec![a.x, a.y, b.x, b.y]
+                }
+                GradientLine::Radial { center: c, focal: f, radius } => {
+                    let (c, f) = (at(c), at(f));
+                    vec![c.x, c.y, f.x, f.y, radius]
+                }
                 _ => vec![],
             };
             (stops.join(","), ends, g.alpha())
@@ -298,7 +441,9 @@ fn vector(s: &postext_engine::Shape) -> Value {
     };
     let look = format!("{:.2} {:.2} {:.2}", clear(fill), clear(s.pen.as_ref().map(|p| p.color.a)), s.opacity);
     let mut row = vec![json!(format!("{inks} {} {} {look}", rule(s.winding), s.blend.css().unwrap()))];
-    row.extend(hull(&s.path).into_iter().chain(ends).map(|v| json!(v)));
+    let [x, y, w, h] = hull(&s.path);
+    let area = axes.bounds(Rect::new(x, y, w, h));
+    row.extend([area.x, area.y, area.width, area.height].into_iter().chain(ends).map(|v| json!(v)));
     if let Some(pen) = s.pen.as_ref().filter(|p| p.width > 0.) {
         let cap = if pen.dash.is_empty() { "line".into() } else { format!("{:?}", pen.cap).to_lowercase() };
         row.extend([json!(solid(pen.color)), json!(pen.width), json!(cap)]);
@@ -416,6 +561,10 @@ fn drawn(snapshot: &Snapshot) -> Vec<Value> {
                     };
                     put(kind, turned(r), String::new());
                     if let (Some(Object::Table(table)), "table") = (f.object.as_deref(), kind) {
+                        if let Some(frame) = &table.frame {
+                            let radii = frame.radii.map(|v| v.to_string()).join(" ");
+                            put("round", turned(r), radii);
+                        }
                         for cell in table.cells.iter() {
                             let text: Vec<_> = f.lines[cell.lines.clone()]
                                 .iter()

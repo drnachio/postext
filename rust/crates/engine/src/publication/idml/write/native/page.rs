@@ -72,41 +72,41 @@ impl Projection<'_> {
                 ..Default::default()
             });
         }
-        self.template(&mut s, p, false)?;
-        for (i, f) in p.fragments.iter().enumerate() {
+        s.floats.extend(p.fragments.iter().enumerate().filter(|(_, f)| f.floating).map(|(i, f)| block(i, f)));
+        for layer in p.layers() {
             self.cancel.check()?;
-            if f.floating {
-                s.floats.push(block(i, f))
-            }
+            let i = match layer {
+                Layer::Template(over) => {
+                    self.template(&mut s, p, over)?;
+                    continue;
+                }
+                Layer::Panel(frame, panel) => {
+                    self.frame(&mut s.items, frame, panel)?;
+                    continue;
+                }
+                Layer::Fragment(i) => i,
+            };
+            let f = &p.fragments[i];
             if let Some(band) = p.heading_band(i).filter(|b| b.advanced) {
                 self.heading(&mut s.items, f, band)?;
                 continue;
             }
             if let Some(frame) = f.callout.as_ref() {
-                let (rect, rotate) = sheet_rect(frame.backing, f.transform);
-                s.items.push(Item::Rect(Rectangle {
-                    rect,
-                    rotate,
-                    fill: (frame.background.a > 0).then(|| ink(frame.background)),
-                    stroke: frame.border.map(|(c, _)| ink(c)),
-                    stroke_width_px: frame.border.map_or(0., |(_, w)| w),
-                    ..Default::default()
-                }));
-                for (r, c) in frame.stripe.into_iter().chain(frame.column_rules().copied()) {
+                super::heading::panel(&mut s.items, frame.backing, &frame.paint, None, f.transform);
+                if let Some((r, paint)) = &frame.stripe {
+                    super::heading::panel(&mut s.items, *r, paint, None, f.transform);
+                }
+                for &(r, c) in frame.column_rules() {
                     let (rect, rotate) = sheet_rect(r, f.transform);
                     s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(c)), ..Default::default() }));
                 }
                 if let Some(tab) = &frame.label {
-                    for (r, c) in tab.rule.into_iter().chain([(tab.bounds, tab.background)]) {
-                        if c.a != 0 {
-                            let (rect, rotate) = sheet_rect(r, f.transform);
-                            s.items.push(Item::Rect(Rectangle {
-                                rect,
-                                rotate,
-                                fill: Some(ink(c)),
-                                ..Default::default()
-                            }));
-                        }
+                    if let Some((r, c)) = tab.rule.filter(|(_, c)| c.a != 0) {
+                        let (rect, rotate) = sheet_rect(r, f.transform);
+                        s.items.push(Item::Rect(Rectangle { rect, rotate, fill: Some(ink(c)), ..Default::default() }));
+                    }
+                    if let Some(paint) = &tab.paint {
+                        super::heading::panel(&mut s.items, tab.bounds, paint, None, f.transform);
                     }
                 }
                 if let Some(art) = &frame.art {
@@ -140,7 +140,6 @@ impl Projection<'_> {
                 .flatten();
             self.fragment(&mut s.items, f, clip)?;
         }
-        self.template(&mut s, p, true)?;
         s.start = Some(s.items.len());
         for (i, source) in p.decoration_sources.iter().enumerate() {
             if !matches!(source, DecorationSource::Template { .. }) {
@@ -148,6 +147,19 @@ impl Projection<'_> {
             }
         }
         Ok(s)
+    }
+
+    /// The box of a frame of a composed page, its tab and its title.
+    fn frame(&mut self, out: &mut Vec<Item>, frame: &ComposedFrame, panel: &FramePanel) -> Result<()> {
+        for surface in panel.surfaces.iter() {
+            heading::panel(out, surface.bounds, &surface.paint, None, frame.transform);
+        }
+        for (lines, role) in [(panel.label.as_slice(), "calloutLabel"), (&*panel.title, "calloutTitle")] {
+            if !lines.is_empty() {
+                out.push(Item::Text(self.text(lines, None, role, frame.content_transform, None)?));
+            }
+        }
+        Ok(())
     }
 
     /// The decoration of the page template under or over its frames.
@@ -185,16 +197,30 @@ impl Projection<'_> {
             s.items.push(item);
         };
         match d {
-            Decoration::Fill(r, c) => place(fill(*r, *c), "rect", *r),
+            Decoration::Fill(r, c) => {
+                let element = p.running_at(i);
+                let Some(paint) = element.and_then(|e| e.panel.as_deref()) else {
+                    place(fill(*r, *c), "rect", *r);
+                    return Ok(());
+                };
+                let link = element.and_then(|e| e.href.as_deref()).and_then(|href| self.destination(href));
+                let mut items = vec![];
+                heading::panel(&mut items, *r, paint, link, Transform::IDENTITY);
+                for item in items {
+                    place(item, "rect", *r);
+                }
+            }
             Decoration::Text(l) => {
                 let text = self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?;
                 place(Item::Text(text), "text", l.bounds)
             }
             Decoration::Image(image) => {
-                place(Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
+                for part in image.parts() {
+                    place(Item::Image(self.image(&part, Transform::IDENTITY)?), "image", part.bounds)
+                }
             }
             Decoration::Drawing(shapes) => {
-                let element = p.running.iter().find(|e| e.decorations.contains(&i));
+                let element = p.running_at(i);
                 let bounds = element.map_or_else(|| crate::paint::area(shapes), |e| e.bounds);
                 let effect = element.and_then(|e| e.effect.as_deref());
                 let link = element.and_then(|e| e.href.as_deref()).and_then(|href| self.destination(href));

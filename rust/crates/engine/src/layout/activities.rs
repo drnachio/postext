@@ -161,6 +161,7 @@ impl Sheet {
             rules: crate::vdt::TableRules::None,
             stroke: self.accent,
             stroke_width: 0.,
+            frame: None,
         };
         Item {
             skip: 0.,

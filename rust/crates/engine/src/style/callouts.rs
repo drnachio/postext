@@ -5,7 +5,7 @@ use crate::{
     composed::{Issue, warning_value},
     project::atomic_setting,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{borrow::Cow, collections::BTreeMap};
 
 fn issue(k: usize, code: &'static str, text: String) -> Issue {
@@ -167,12 +167,39 @@ pub(super) fn resolve(list: &mut Value) -> Result<Vec<Issue>> {
     Ok(issues.into_iter().map(|(_, i)| i).collect())
 }
 
+/// Write the colours that a style leaves out. Those of the text follow the
+/// text around it, so they stay out.
+pub(super) fn complete(list: &mut Value, factory: &Value) {
+    let white = json!({"hex":"#ffffff"});
+    // A setting that is missing stays so. A null one would undo the default.
+    let fill = |target: Option<&mut Value>, key: &str, color: &Value| {
+        if let Some(fields) = target.and_then(Value::as_object_mut)
+            && fields.get(key).is_none_or(Value::is_null)
+        {
+            fields.insert(key.into(), color.clone());
+        }
+    };
+    for style in list.as_array_mut().into_iter().flatten().filter(|s| s.is_object()) {
+        if style["titleStyle"].is_null() {
+            style["titleStyle"] = json!({});
+        }
+        for key in ["titleStyle", "stripe", "icon", "marker"] {
+            fill(style.get_mut(key), "color", &factory[key]["color"]);
+        }
+        let main = &factory["stripe"]["color"];
+        fill(style.pointer_mut("/marker/rule"), "color", &factory["marker"]["rule"]["color"]);
+        fill(style.pointer_mut("/label/rule"), "color", main);
+        fill(style.get_mut("label"), "background", main);
+        fill(style.get_mut("label"), "color", &white);
+    }
+}
+
 impl super::Styles {
     /// Complete a selected declaration against this edition. The book
     /// and the flowing Word writer use different recovery policies for
     /// unknown styles, but share the same inheritance for a known one.
     pub(crate) fn callout_configuration(&self, choice: Option<&Value>) -> (Value, Value) {
-        let base = &super::defaults()["calloutStyles"][0];
+        let base = &self.factory;
         let mut resolved = choice.map_or_else(|| base.clone(), |v| crate::merge_config(base, v));
         // The factory example is already resolved for its own edition.
         // Reuse its decoration. Text and lists inherit from this publication.
@@ -228,8 +255,10 @@ impl super::Styles {
         let px = |key: &str, fallback| super::dim(&v[key], self.page.dpi, em, fallback).max(0.);
         let position = v["position"].as_str().unwrap_or("top-right");
         let at_end = match position.split_once('-').map(|(_, side)| side) {
-            Some("right") => !paragraph.rtl,
-            Some("left") => paragraph.rtl,
+            // Left and right are those of the flow, whose pages can be
+            // turned over.
+            Some("right") => paragraph.rtl == self.page.mirrored_flow,
+            Some("left") => paragraph.rtl != self.page.mirrored_flow,
             Some("end") => true,
             _ => false,
         };
@@ -248,7 +277,6 @@ impl super::Styles {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn inheritance_replaces_lengths_colors_and_arrays_as_units() {

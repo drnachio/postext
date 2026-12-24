@@ -1,11 +1,11 @@
 //! Resolve one placement in physical units. Presentation and page
 //! furniture use the same style, even for an occasional foldout.
 use crate::{
-    PageStyle, ParagraphStyle, Point, Rect, Result, Styles, WritingMode,
+    Color, PageStyle, ParagraphStyle, Point, Rect, Result, Styles, WritingMode,
     composed::{Areas, Template},
     style::dim,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 pub(super) fn page_style(styles: &Styles, template: &Template) -> PageStyle {
@@ -147,9 +147,7 @@ pub(in crate::layout) struct Format {
     pub(super) deferred: bool,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
-    // Preserve the difference between a bare frame and an authored
-    // style whose list overrides are all inherited.
-    pub(super) style_slot: Option<usize>,
+    pub(super) dress: Dress,
     pub measure: f64,
     pub max_depth: Option<f64>,
     // Logical sides until the final conversion to physical columns.
@@ -159,15 +157,64 @@ pub(in crate::layout) struct Format {
     pub gap: f64,
     pub direction: Option<bool>,
 }
+/// The box style of a frame, with what its looks change in it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Dress {
+    // Preserve the difference between a bare frame and an authored
+    // style whose list overrides are all inherited.
+    slot: Option<usize>,
+    look: Option<Arc<Value>>,
+}
+impl Dress {
+    fn new(styles: &Styles, frame: &Value, named: Option<&str>) -> Self {
+        let list = |key: &str| styles.settings[key].as_array().map_or(&[][..], Vec::as_slice);
+        let slot = nonempty(&frame["style"]).and_then(|id| list("calloutStyles").iter().position(|s| s["id"] == id));
+        let named = named.and_then(|id| list("frameLooks").iter().find(|v| v["id"] == id));
+        let named = named.and_then(crate::composed::look);
+        let own = Some(&frame["look"]).filter(|v| v.is_object());
+        if own.is_none() && named.is_none() {
+            return Self { slot, look: None };
+        }
+        let mut look = own.cloned().unwrap_or_else(|| json!({}));
+        named.iter().for_each(|v| crate::composed::lay(&mut look, v));
+        // Without a style there is a box only where the look fills it.
+        let mut style = slot.map_or_else(|| json!({"backgroundEnabled":false}), |i| list("calloutStyles")[i].clone());
+        let fields = look.as_object_mut().into_iter().flatten();
+        for (key, value) in fields {
+            if key == "label" && !style["label"].is_object() {
+                continue;
+            }
+            if key == "border"
+                && let Some(sides) = style.pointer_mut("/border/sides").and_then(Value::as_object_mut)
+            {
+                for name in ["top", "right", "bottom", "left"] {
+                    let side = sides.entry(name).or_insert_with(|| json!({}));
+                    if side.is_object() {
+                        side["color"] = value["color"].clone();
+                    }
+                }
+            }
+            if key == "background" {
+                style["backgroundEnabled"] = true.into();
+            }
+            crate::composed::lay(&mut style, &json!({key.as_str(): value.take()}));
+        }
+        Self { slot, look: Some(Arc::new(style)) }
+    }
+    pub fn settings<'a>(&'a self, styles: &'a Styles) -> Option<&'a Value> {
+        let slot = || self.slot.map(|i| &styles.settings["calloutStyles"][i]);
+        self.look.as_deref().or_else(slot)
+    }
+}
 impl Format {
     pub fn lists<'a>(&self, styles: &'a Styles) -> Option<&'a Value> {
-        self.style_slot.map(|i| &styles.settings["calloutStyles"][i]["lists"])
+        self.dress.slot.map(|i| &styles.settings["calloutStyles"][i]["lists"])
     }
 
-    pub fn read(styles: &Styles, f: &Value, width: Rect, linked: bool) -> Result<Self> {
-        let style_slot = nonempty(&f["style"])
-            .and_then(|id| styles.settings["calloutStyles"].as_array()?.iter().position(|s| s["id"] == id));
-        let base = style_slot.map(|i| &styles.settings["calloutStyles"][i]);
+    pub fn read(styles: &Styles, f: &Value, named: Option<&str>, width: Rect, linked: bool) -> Result<Self> {
+        let dress = Dress::new(styles, f, named);
+        let look = dress.settings(styles);
+        let base = look.filter(|_| dress.slot.is_some());
         let page = &styles.page;
         let mut body = styles.body.clone();
         let direction = match f["direction"].as_str() {
@@ -183,6 +230,11 @@ impl Format {
         };
         if let Some(cfg) = base {
             body = Arc::new(styles.callout_body(&cfg["body"])?);
+        } else if let Some(cfg) = look.filter(|v| v["body"].is_object()) {
+            let own = Arc::make_mut(&mut body);
+            *own = own.overlay(&cfg["body"], page)?;
+            own.text.bold_color = Color::read(&cfg["body"]["boldColor"], own.text.bold_color);
+            own.text.italic_color = Color::read(&cfg["body"]["italicColor"], own.text.italic_color);
         }
         if let Some(rtl) = direction {
             Arc::make_mut(&mut body).rtl = rtl;
@@ -196,7 +248,7 @@ impl Format {
             px(&f["padding"][key], fallback)
         };
         let mut padding = Insets { left: pad("left"), right: pad("right"), top: pad("top"), bottom: pad("bottom") };
-        if let Some((side, w, _)) = super::panels::edge(styles, f, &body) {
+        if let Some((side, w, _)) = look.and_then(|cfg| super::panels::edge(styles, cfg, &body)) {
             match side {
                 "top" => padding.top += w,
                 "right" => padding.right += w,
@@ -209,7 +261,6 @@ impl Format {
             .min(min_lines);
         let mut format = Self {
             panel: None,
-            style_slot,
             min_lines,
             child_min,
             keep_heading: styles.settings["headings"]["keepWithNext"] != false,
@@ -224,6 +275,7 @@ impl Format {
             gap: px(&f["columnGap"], styles.body.text.leading),
             direction,
             body,
+            dress,
         };
         let inner = format.column(width, 0);
         format.measure = writing.measure(inner).max(1.);

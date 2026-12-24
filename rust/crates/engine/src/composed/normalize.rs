@@ -163,7 +163,8 @@ fn fill(v: &Value) -> bool {
     v["hex"].is_string() || (matches!(v["kind"].as_str(), Some("linear" | "radial")) && v["stops"].is_array())
 }
 
-pub(super) fn look(v: &Value) -> Option<Value> {
+/// What a look can set, out of what is written.
+pub(crate) fn look(v: &Value) -> Option<Value> {
     let mut out = json!({});
     if fill(&v["background"]) {
         out["background"] = v["background"].clone();

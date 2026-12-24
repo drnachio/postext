@@ -58,7 +58,11 @@ fn fallback(
     limit: u64,
 ) -> Result<Arc<[u8]>> {
     use crate::publication::raster::{codec, poster};
-    let size = image.bounds;
+    // A crop shows a part of the picture at the size of the image.
+    let mut size = image.bounds;
+    if let Some(c) = image.crop.filter(|c| image.video.is_none() && c.width > 0. && c.height > 0.) {
+        (size.width, size.height) = (size.width / c.width, size.height / c.height);
+    }
     // At most one of these paths decodes bytes. An authored SVG still
     // uses the restricted SVG reader and its original aspect ratio.
     let tree = if image.video.is_none() { Some(codec::read_svg(view, svg)?) } else { None };

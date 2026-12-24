@@ -1,11 +1,11 @@
 //! Emit designed headings in placement order. The title and each
 //! attribute have independent UTF-16 projections. A picture, literal or
 //! mirrored copy must never acquire the ordinary paragraph's text map.
-use super::{super::map, PageWriter, Result, Shape};
+use super::{super::map, PageWriter, Result, Shape, sheet_rect};
 use crate::{
-    Fragment, PlacedLine, Rect, Snapshot, Transform,
+    Color, Fragment, PlacedLine, Rect, Snapshot, Transform,
     paint::settled,
-    vdt::{HeadingBand, HeadingContent, HeadingElement, HeadingText, Location, RunningBox},
+    vdt::{BoxPaint, HeadingBand, HeadingContent, HeadingElement, HeadingText, Location},
 };
 
 pub(super) struct Slot<'a> {
@@ -127,29 +127,42 @@ fn frame(lines: &[PlacedLine], bounds: Rect) -> Rect {
 }
 
 impl PageWriter<'_, '_> {
-    fn panel(&mut self, r: Rect, panel: &RunningBox) -> Result<()> {
-        let border = (panel.border > 0. && panel.stroke.a > 0).then_some((panel.stroke, panel.border));
+    /// The surface of a box, with the map from its place to the sheet.
+    pub(super) fn panel(&mut self, r: Rect, panel: &BoxPaint, axes: Transform) -> Result<()> {
+        if let Some(shapes) = panel.outline() {
+            return self.drawing(&shapes.iter().map(|s| s.transformed(axes)).collect::<Vec<_>>());
+        }
+        let border = panel.line();
         if panel.fill.a > 0 || border.is_some() {
-            self.shape(r, 0., Shape::Box { color: panel.fill, border, radius: panel.radius })?;
+            let (r, turn) = sheet_rect(r, axes);
+            self.shape(r, turn, Shape::Box { color: panel.fill, border, radius: panel.radius })?;
         }
         Ok(())
     }
+    /// A rectangle in one colour.
+    pub(super) fn block(&mut self, r: Rect, color: Color, axes: Transform) -> Result<()> {
+        let (r, turn) = sheet_rect(r, axes);
+        self.shape(r, turn, Shape::Box { color, border: None, radius: 0. })
+    }
 
     /// Icon, marker and design of a box, in paint order.
-    pub(super) fn box_art(&mut self, art: &crate::vdt::CalloutArt) -> Result<()> {
+    pub(super) fn box_art(&mut self, art: &crate::vdt::CalloutArt, axes: Transform) -> Result<()> {
         for e in art.elements.iter() {
             match &e.content {
-                HeadingContent::Rule(color) => self.rule(e.bounds, *color)?,
-                HeadingContent::Box(panel) => self.panel(e.bounds, panel)?,
-                HeadingContent::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
-                HeadingContent::Drawing(shapes) => self.drawing(&settled(shapes, e.effect.as_deref(), e.bounds))?,
+                HeadingContent::Rule(color) => self.rule(axes.bounds(e.bounds), *color)?,
+                HeadingContent::Box(panel) => self.panel(e.bounds, panel, axes)?,
+                HeadingContent::Image(img) => self.placed_image(img, false, axes)?,
+                HeadingContent::Drawing(shapes) => {
+                    let shapes = settled(shapes, e.effect.as_deref(), e.bounds);
+                    self.drawing(&shapes.iter().map(|s| s.transformed(axes)).collect::<Vec<_>>())?
+                }
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {
-                        self.panel(e.bounds, panel)?;
+                        self.panel(e.bounds, panel, axes)?;
                     }
                     let rows = &art.lines[lines.clone()];
                     if !rows.is_empty() {
-                        self.text_box(None, rows, "label", frame(rows, e.bounds), None)?;
+                        self.text_box(None, rows, "label", frame(rows, e.bounds), None, axes)?;
                     }
                 }
             }
@@ -161,14 +174,18 @@ impl PageWriter<'_, '_> {
         let role = if band.opener { "opener" } else { "heading" };
         for (index, e) in band.elements.iter().enumerate() {
             let r = e.bounds;
+            let axes = f.transform;
             match &e.content {
-                HeadingContent::Rule(color) => self.rule(r, *color)?,
-                HeadingContent::Box(panel) => self.panel(r, panel)?,
-                HeadingContent::Drawing(shapes) => self.drawing(&settled(shapes, e.effect.as_deref(), r))?,
-                HeadingContent::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
+                HeadingContent::Rule(color) => self.rule(axes.bounds(r), *color)?,
+                HeadingContent::Box(panel) => self.panel(r, panel, axes)?,
+                HeadingContent::Drawing(shapes) => {
+                    let shapes = settled(shapes, e.effect.as_deref(), r);
+                    self.drawing(&shapes.iter().map(|s| s.transformed(axes)).collect::<Vec<_>>())?
+                }
+                HeadingContent::Image(img) => self.placed_image(img, false, axes)?,
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {
-                        self.panel(r, panel)?;
+                        self.panel(r, panel, axes)?;
                     }
                     let rows = &f.lines[lines.clone()];
                     if rows.is_empty() {
@@ -195,7 +212,7 @@ impl PageWriter<'_, '_> {
                         }
                     }
                     let slot = Slot { element: e, index, band };
-                    self.content_box(Some(f), rows, role, bounds, Some(floor), Some(slot))?;
+                    self.content_box(Some(f), rows, role, (bounds, axes), Some(floor), Some(slot))?;
                 }
             }
         }

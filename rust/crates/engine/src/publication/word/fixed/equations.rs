@@ -35,6 +35,7 @@ impl PageWriter<'_, '_> {
             video: None,
             diagram: None,
             intrinsic: None,
+            slices: None,
         };
         let picture = self
             .writer

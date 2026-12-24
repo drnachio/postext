@@ -42,6 +42,14 @@ pub(super) fn columns(view: &Snapshot) -> Value {
     )
 }
 
+pub(super) fn slices(view: &Snapshot) -> Result<Value> {
+    let item = |n: postext_engine::quality::SliceNotice| {
+        json!({"kind":"imageSliceClamped","element":n.element,"resourceId":n.resource,"axis":n.axis.code(),
+            "insetsMm":n.insets_mm,"availableMm":n.available_mm,"page":n.page})
+    };
+    Ok(view.slice_notices()?.into_iter().map(item).collect())
+}
+
 pub(super) fn content(view: &Snapshot) -> Value {
     use postext_engine::quality::ContentChange;
     Value::Array(
