@@ -10,7 +10,7 @@ mod typeset;
 use self::fields::{Fields, Numbers};
 use self::master::{Master, Slot};
 pub(crate) use self::master::{slots, visible};
-use super::{Plan, scopes};
+use super::{Plan, leaves, scopes};
 use crate::{
     Color, Composer, DesignRole, Diagnostic, Page, Rect, Result,
     article::Front,
@@ -237,6 +237,8 @@ pub(super) struct Cache {
     facing: Option<Facing>,
     /// What the designs of the pages have to report.
     pub issues: Vec<Diagnostic>,
+    /// The holes that the template of the page cuts.
+    pub cuts: Vec<Arc<leaves::Die>>,
 }
 
 /// The first page of a spread, whose decoration goes on over the second.
@@ -485,8 +487,28 @@ impl Cache {
                 self.issues[from..].iter_mut().for_each(|issue| issue.page = Some(page.index));
             }
             let bleed = page.bleed;
+            let mut plates = vec![];
             for (i, item) in placed.into_iter().enumerate() {
                 let Some(item) = item else { continue };
+                let e = &master.elements[i];
+                if e["kind"] == "cut" {
+                    if slot == Slot::Template {
+                        let work = leaves::element(e, i, item.placed.bounds, styles);
+                        let path = match &work {
+                            leaves::Work::Hole(die) => &die.path,
+                            leaves::Work::Relief(plate) => &plate.path,
+                        };
+                        let b = crate::paint::outline::hull(path).unwrap_or(item.placed.bounds);
+                        if half.is_some() && (b.x >= bleed.right() || b.right() <= bleed.x) {
+                            continue;
+                        }
+                        match work {
+                            leaves::Work::Hole(die) => self.cuts.push(die),
+                            leaves::Work::Relief(plate) => plates.push(plate),
+                        }
+                    }
+                    continue;
+                }
                 if slot == Slot::Template && half.is_some() {
                     let b = item.placed.element.bounds;
                     if b.x >= bleed.right() || b.right() <= bleed.x {
@@ -506,6 +528,9 @@ impl Cache {
                     }
                 }
                 emit(styles, &master, i, item, &mut running, &mut out);
+            }
+            if slot == Slot::Template {
+                page.plates = plates.into();
             }
         }
         if let Some(back) = back.as_deref() {

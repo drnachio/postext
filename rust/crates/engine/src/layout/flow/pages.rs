@@ -201,8 +201,20 @@ impl Pages {
         if let Some(numbers) = &mut self.numbers {
             numbers.page(plan, worker, &mut page, &mut self.findings)?;
         }
-        job.page(&page, total)?;
-        self.ready.push(Arc::new(page));
+        self.leaves.lift(page.index, self.cache.cuts.drain(..));
+        let index = page.index;
+        if self.leaves.waits {
+            self.ready.push(Arc::new(page));
+            if !crate::vdt::die::recto(index) || total == Some(index + 1) {
+                for page in &mut self.ready[index / 2 * 2..] {
+                    self.leaves.finish(Arc::make_mut(page));
+                    job.page(page, total)?;
+                }
+            }
+        } else {
+            job.page(&page, total)?;
+            self.ready.push(Arc::new(page));
+        }
         self.number_at = self.number_at.saturating_add(1);
         self.before = self.heading.clone();
         Ok(())

@@ -260,6 +260,21 @@ fn designed(p: &Page) -> Vec<Value> {
         rows.push(Value::Array(row));
     }
     rows.sort_by_key(|row| row[1].as_str().is_some_and(|s| s.starts_with("template")));
+    // What the dies do to the leaf.
+    let mut leaf = |kind: &str, id: Option<&str>, path: &[postext_engine::PathElement], more: Value| {
+        let [x, y, width, height] = hull(path);
+        rows.push(json!([p.index, "leaf", kind, id, rect(Rect::new(x, y, width, height)), null, more]));
+    };
+    if let Some(cut) = &p.die_cut {
+        cut.holes.iter().for_each(|h| leaf("hole", Some(&h.die), &h.path, json!([h.clearance])));
+        if let Some(outline) = &cut.outline {
+            leaf("outline", None, outline, json!([]));
+        }
+    }
+    for plate in p.plates.iter() {
+        let kind = if plate.relief == postext_engine::vdt::Relief::Emboss { "emboss" } else { "deboss" };
+        leaf(kind, Some(&plate.source), &plate.path, json!([]));
+    }
     rows
 }
 

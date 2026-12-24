@@ -164,6 +164,11 @@ impl Layout<'_> {
                 };
                 (bounds, HeadingContent::Drawing(self.shapes(e, bounds)))
             }
+            // Its shape goes to the leaf of the page.
+            "cut" => (
+                p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth)),
+                HeadingContent::Drawing(Arc::default()),
+            ),
             "image" => {
                 let key = e["resourceId"].as_str().unwrap_or_default();
                 let (name, _) = self.source.label(key, false, false);

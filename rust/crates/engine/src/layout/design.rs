@@ -12,6 +12,7 @@ pub(super) mod geometry;
 mod rich;
 mod shapes;
 mod wrapped;
+pub(super) use shapes::contour;
 pub(super) use {division::Division, wrapped::Wrapped};
 
 /// Value of a field that prints the counter in a series or in words,

@@ -217,7 +217,10 @@ impl Frames {
         let along = target.map(Target::rect);
         let turned = self.start_right.then(|| turned(written)).flatten();
         let edge = turned.unwrap_or(written);
-        let (mut point, mut x, mut y) = pins(edge, reference.unwrap_or(area), reference.is_some());
+        // An edge of a container says nothing of a place beside an element,
+        // which is then set on its top left.
+        let own = if reference.is_some() && !beside(edge) { "top-left" } else { edge };
+        let (mut point, mut x, mut y) = pins(own, reference.unwrap_or(area), reference.is_some());
         // The band of a title is in flow coordinates. Its start is at the
         // left even on a mirrored sheet, before the final projection.
         if let (Some(r), Some(at)) = (along, fraction(&anchor["at"])) {

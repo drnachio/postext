@@ -39,6 +39,17 @@ fn view(v: &Value) -> Option<(f64, f64)> {
 fn contours(d: &Value) -> Option<Vec<PathElement>> {
     parse_path_data(d.as_str()?).ok().filter(|path| !path.is_empty())
 }
+/// The shape that an element cuts, on its box. It is the box itself when it
+/// draws no path of its own.
+pub(in crate::layout) fn contour(e: &Value, bounds: Rect) -> Vec<PathElement> {
+    let own = e["d"].as_str().is_some_and(|d| !d.trim().is_empty());
+    if !own {
+        return outline::rectangle(bounds);
+    }
+    let path = contours(&e["d"]).zip(stretch(e, bounds));
+    path.map(|(path, map)| outline::transformed(&path, map)).unwrap_or_default()
+}
+
 /// Stretch the view to a box, or fit it inside, centred.
 fn stretch(e: &Value, bounds: Rect) -> Option<Transform> {
     let (w, h) = view(&e["viewBox"])?;

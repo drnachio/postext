@@ -68,6 +68,12 @@ function designed(p){
       rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:plain(ink)[0]??null,lines,...mixed(b)]);
     }
   }
+  // The holes of the leaf with the distance that text keeps, the shape of the
+  // leaf and the relief dies.
+  const leaf=(kind,id,path,more)=>rows.push([p.index,'leaf',kind,id,hull([path.flat()]),null,more]);
+  p.dieCut?.holes.forEach((path,i)=>leaf('hole',p.dieCut.sources[i],path,[p.dieCut.wrapGapPx[i]]));
+  if(p.dieCut?.outline)leaf('outline',null,p.dieCut.outline,[]);
+  for(const plate of p.plates??[])leaf(plate.process,plate.source,plate.paths.flat(),[]);
   return rows;
 }
 

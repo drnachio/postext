@@ -318,6 +318,10 @@ impl Isolated {
                     || new.last != prior.last
             })
             || sheet.info.frames.iter().any(|f| f.overflow > fit::EPS)
+            || match (page.composed.as_ref().and_then(|c| c.backdrop.as_ref()), sheet.info.backdrop.as_ref()) {
+                (Some(before), Some(now)) => !before.stands(now),
+                (before, now) => before.is_some() != now.is_some(),
+            }
         {
             return Ok(None);
         }

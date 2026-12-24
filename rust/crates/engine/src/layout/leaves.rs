@@ -6,9 +6,10 @@ pub(super) use fences::Fences;
 
 use crate::{
     PathElement, Rect, Styles, Transform,
+    layout::design::contour,
     paint::{outline, parse_path_data},
     style::{array, dim},
-    vdt::{DieCut, DieHole, die},
+    vdt::{DieCut, DieHole, Relief, ReliefPlate, die},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -159,6 +160,46 @@ fn mirrored(path: &[PathElement], width: f64) -> Vec<PathElement> {
     outline::transformed(path, Transform([-1., 0., 0., 1., width, 0.]))
 }
 
+/// What an element of a page template does to its leaf.
+pub(super) enum Work {
+    Hole(Arc<Die>),
+    Relief(ReliefPlate),
+}
+
+/// Whether the decoration of a template can cut the leaf of a page.
+pub(super) fn templates(styles: &Styles) -> bool {
+    let cuts = |e: &Value| e["kind"] == "cut" && relief(e).is_none();
+    let own = |t: &Value| array(&t["decoration"]["elements"]).iter().any(cuts);
+    array(&styles.settings["pageTemplates"]).iter().any(own)
+}
+
+fn relief(e: &Value) -> Option<Relief> {
+    match e["process"].as_str() {
+        Some("emboss") => Some(Relief::Emboss),
+        Some("deboss") => Some(Relief::Deboss),
+        _ => None,
+    }
+}
+
+/// Read an element that cuts, set on a box of the page. A shape that does
+/// not exist leaves the outline of the element.
+pub(super) fn element(e: &Value, ordinal: usize, b: Rect, styles: &Styles) -> Work {
+    let id = e["die"].as_str().map(str::trim).filter(|id| !id.is_empty());
+    let named = id.and_then(|id| shape(styles, id));
+    let path: Arc<[_]> = named.as_ref().map_or_else(|| contour(e, b), |s| s.within(b, styles)).into();
+    if let Some(relief) = relief(e) {
+        let source = e["id"].as_str().map_or_else(|| format!("cut-{}", ordinal + 1).into(), Arc::from);
+        return Work::Relief(ReliefPlate { relief, path, source });
+    }
+    let (depth, room) = named.map_or_else(|| (1, gap(&Value::Null, styles)), |s| (s.leaves, s.gap));
+    Work::Hole(Arc::new(Die {
+        id: id.unwrap_or("#cut").into(),
+        path,
+        leaves: leaves(&e["leaves"]).unwrap_or(depth),
+        gap: if e["wrap"].is_null() { room } else { gap(&e["wrap"], styles) },
+    }))
+}
+
 impl Dice {
     /// None when no leaf of the book is cut, except by a template.
     pub fn read(styles: &Styles) -> Option<Self> {
@@ -245,9 +286,20 @@ pub(super) struct Punch {
     pub holes: Vec<DieHole>,
 }
 
+fn spot(bounds: Option<Rect>) -> Option<[i64; 4]> {
+    bounds.map(|b| [b.x, b.y, b.width, b.height].map(|v| (v + 0.5).floor() as i64))
+}
+
 impl Punch {
     pub fn new(page: usize, width: f64) -> Self {
         Self { page, width, seen: vec![], holes: vec![] }
+    }
+
+    /// Go on with the holes that a page has already.
+    pub fn resume(page: usize, width: f64, cut: Option<&DieCut>) -> Self {
+        let holes = cut.map_or(vec![], |c| c.holes.to_vec());
+        let seen = holes.iter().map(|h| (h.die.clone(), spot(outline::hull(&h.path)))).collect();
+        Self { page, width, seen, holes }
     }
 
     /// The pages where a die can be placed to go through this one.
@@ -264,7 +316,7 @@ impl Punch {
         let path =
             if die::recto(at) == die::recto(self.page) { d.path.clone() } else { mirrored(&d.path, self.width).into() };
         let bounds = outline::hull(&path);
-        let key = bounds.map(|b| [b.x, b.y, b.width, b.height].map(|v| (v + 0.5).floor() as i64));
+        let key = spot(bounds);
         if self.seen.iter().any(|(id, k)| *id == d.id && *k == key) {
             return;
         }

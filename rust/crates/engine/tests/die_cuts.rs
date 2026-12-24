@@ -2,8 +2,10 @@
 #![cfg(all(feature = "pdf", feature = "raster"))]
 #[path = "common/pages.rs"]
 mod pages;
-use pages::{px, view};
-use postext_engine::{CancellationToken, ExportOptions, Format, Snapshot, preflight::Level, publication::Rasterizer};
+use pages::{STORY, document, engine, px, view};
+use postext_engine::{
+    CancellationToken, Edit, ExportOptions, Format, Snapshot, preflight::Level, publication::Rasterizer,
+};
 use serde_json::{Value, json};
 
 const TEXT: &str = "One.\n\n:::pagebreak\n\nTwo.\n\n:::pagebreak\n\nThree.";
@@ -152,4 +154,49 @@ fn an_indesign_package_brings_the_dies_back() {
     assert!(config["dieCuts"]["corners"]["radius"]["value"].as_f64().unwrap() > 0.);
     assert_ne!(config["dieCuts"]["corners"]["edges"], "all");
     assert_eq!(config["print"]["dieLine"]["ink"], "Troquel");
+}
+
+/// Three sheets whose template cuts a hole under a frame that grows with its
+/// text. Only the backs of the leaves ask for it.
+fn template() -> (String, Value) {
+    let hole = json!({"kind":"cut","id":"window","parity":"even","placement":{"anchor":{"to":"#story","edge":"below"},
+        "size":{"width":px(40.),"height":px(40.)}}});
+    let line = json!({"kind":"box","id":"line","style":{"backgroundColor":{"hex":"#aabbcc"}},
+        "placement":{"anchor":{"to":"#story","edge":"below"},"size":{"width":px(200.),"height":px(4.)}}});
+    let story = json!({"name":"story","flow":true,"width":px(200.),
+        "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(30.),"y":px(0.)}}});
+    let sheet = ["One.", "Two.", "Three."].map(|t| format!("::::page{{template=p}}\n{t}\n::::\n"));
+    (sheet.join("\n"), json!({"pageTemplates":[{"id":"p","frames":[story],"decoration":{"elements":[hole, line]}}]}))
+}
+
+#[test]
+fn a_page_is_delivered_with_the_holes_of_the_other_side() {
+    let (text, config) = template();
+    let mut holes = vec![];
+    let compose = |event: postext_engine::Progress<'_>| {
+        if let Some(page) = event.page {
+            holes.push(page.die_cut.as_ref().map(|c| c.holes[0].bounds.x.round()));
+        }
+    };
+    let doc = document(&text, config, &[]);
+    engine().compose_with(&doc, &CancellationToken::new(), compose).unwrap();
+    assert_eq!(holes, [Some(470.), Some(90.), None]);
+}
+
+#[test]
+fn a_hole_follows_its_frame_in_an_edit() {
+    let (mut text, config) = template();
+    let mut session = engine().session(document(&text, config, &[])).unwrap();
+    let mut view = session.compose().unwrap();
+    for (from, to) in [("Two.", STORY), ("One.", STORY), ("bees", "wasps")] {
+        let at = text.find(from).unwrap();
+        view = session.edit(Edit::new(&view, 0, at..at + from.len(), to)).unwrap().snapshot;
+        text.replace_range(at..at + from.len(), to);
+        let fresh = engine().compose(view.document()).unwrap();
+        for n in 0..3 {
+            assert_eq!(view.page(n).unwrap().die_cut, fresh.page(n).unwrap().die_cut, "{from} {n}");
+            assert_eq!(view.page(n).unwrap().decorations, fresh.page(n).unwrap().decorations, "{from} {n}");
+        }
+    }
+    assert!(view.page(0).unwrap().die_cut.as_ref().unwrap().holes[0].bounds.y > 100.);
 }

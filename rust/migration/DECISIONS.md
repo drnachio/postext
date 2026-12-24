@@ -9674,3 +9674,26 @@ last one is a piano score read from MusicXML, which fails before it reaches the
 furniture. Twelve reduced chapters fix the rules of this decision; there are
 1,536 cases now. The elements that cut the paper and the checks for missing
 folios and covered text are still to come.
+
+## 352 — Elements that cut the paper (#2689, #2688)
+
+A `cut` element of a page template takes its place with the rest of the
+decoration and is then lifted out of it. A hole goes to `Page::die_cut` and a
+relief die to `Page::plates`, which the PDF, SVG, raster, Word and IDML writers
+already read.
+
+**Delivery.** A hole shows on both sides of its leaf and can go through the
+leaves behind. When a template of the book can cut, a page is delivered once
+the other side of its leaf is laid. Books without such a template are streamed
+page by page as before.
+
+**Edits.** The quick path for the text of one sheet kept the decoration of the
+page before the edit. It now gives way to the whole layout when a frame moves
+and the decoration refers to a frame or to another element, so that a band or a
+hole that hangs from a text follows it.
+
+**Placement.** An edge such as `right` says nothing of a place beside another
+element. As in 1.x, the element is set on the top left of the other one.
+
+The stored rows of a page now include its holes, the outline of its leaf and
+its relief dies. Six more reduced chapters bring the total to 1,542.

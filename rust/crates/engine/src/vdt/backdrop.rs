@@ -31,10 +31,10 @@ pub(crate) struct Backdrop {
     /// Distance of each half from the left of the sheet.
     pub offsets: [f64; 2],
     pub places: BTreeMap<Arc<str>, Place>,
-    /// Titles in the order of the frames that hold them.
     /// Lines to write on in the frames that hold nothing, and the setting
     /// that asks for them.
     pub rules: Box<[(Rect, Color, Arc<str>)]>,
+    /// Titles in the order of the frames that hold them.
     pub headings: Box<[(Arc<str>, BlockId)]>,
     /// The pictures of the frames where a connector looks for a point: the
     /// resource, and its place from the fractions of the whole picture.
@@ -54,7 +54,27 @@ impl PartialEq for Backdrop {
     }
 }
 
+/// An element that is placed by a name, of a frame or of another element.
+fn named(v: &serde_json::Value) -> bool {
+    match v {
+        serde_json::Value::Object(map) => {
+            map.get("to").and_then(|to| to.as_str()).is_some_and(|to| to.starts_with('#')) || map.values().any(named)
+        }
+        serde_json::Value::Array(list) => list.iter().any(named),
+        _ => false,
+    }
+}
+
 impl Backdrop {
+    /// The decoration set against this one also stands against `other`, the
+    /// same page after an edit of its text.
+    pub fn stands(&self, other: &Self) -> bool {
+        self.rules == other.rules
+            && self.headings == other.headings
+            && self.pictures == other.pictures
+            && (self.places == other.places || !named(&self.template.settings()["decoration"]["elements"]))
+    }
+
     /// The box of a frame or module, unless the page does not have it.
     pub fn place(&self, name: &str, declared: bool) -> Option<Rect> {
         self.places.get(name).map(|p| if declared { p.declared } else { p.rect })
