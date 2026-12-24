@@ -102,7 +102,7 @@ impl Writer<'_> {
             warning.page = page;
             self.warnings.push(warning);
         };
-        let source = match Asset::artwork(doc, image, self.options.max_bytes) {
+        let source = match Asset::artwork(doc, image, self.styles.figure_ink(), self.options.max_bytes) {
             Ok(asset) => asset,
             Err(Error::Resource(_)) => {
                 warn("picture-missing", "pictureMissing", "resource not available");

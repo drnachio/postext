@@ -34,7 +34,7 @@ impl Images {
 }
 impl Output<'_> {
     pub(super) fn image(&mut self, out: &mut String, img: &Image) -> Result<()> {
-        let asset = Asset::read(self.book.view.document(), img)?;
+        let asset = Asset::read(self.book.view.document(), img, self.book.view.styles().figure_ink())?;
         self.picture(out, img.destination(), asset)
     }
     pub(super) fn vector(&mut self, out: &mut String, r: Rect, svg: &str) -> Result<()> {
@@ -78,10 +78,10 @@ impl Output<'_> {
             let tree = codec::parse_svg(self.book.view, &asset.bytes)?;
             let size = tree.size();
             let Some(reason) = self.vector_fallback(tree.root(), 0)? else {
-                return Ok(Embedded {
-                    id: self.write_vector(&tree)?,
-                    vector: Some((size.width().into(), size.height().into())),
-                });
+                self.inks.single = asset.ink.and_then(|c| self.inks.plate(c));
+                let id = self.write_vector(&tree);
+                self.inks.single = None;
+                return Ok(Embedded { id: id?, vector: Some((size.width().into(), size.height().into())) });
             };
             if u64::from(width) * u64::from(height) > self.options.max_pixels {
                 return Err(Error::Limit("raster pixels"));

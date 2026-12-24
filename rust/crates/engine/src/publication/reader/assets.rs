@@ -107,7 +107,7 @@ impl Assets {
                     if symbols.contains_key(key) {
                         continue;
                     }
-                    let asset = Asset::read(book.view.document(), &img)?;
+                    let asset = Asset::read(book.view.document(), &img, book.view.styles().figure_ink())?;
                     if asset.bytes.len() > options.max_bytes {
                         return Err(Error::Limit("publication bytes"));
                     }
@@ -141,12 +141,12 @@ impl Assets {
                     }
                     if img.video.is_some() {
                         // A shared still can carry different links, crops or controls.
-                        ("", Asset::artwork(book.view.document(), img, options.max_bytes)?)
+                        ("", Asset::artwork(book.view.document(), img, None, options.max_bytes)?)
                     } else if let Some(&j) = shared.get(key) {
                         images.insert(slot, j);
                         return Ok(());
                     } else {
-                        (key, Asset::read(book.view.document(), img)?)
+                        (key, Asset::read(book.view.document(), img, book.view.styles().figure_ink())?)
                     }
                 } else if let Some(Object::Vector { svg, alt, .. }) = obj {
                     if alt.trim().is_empty() {
@@ -252,6 +252,7 @@ impl Assets {
                     let asset = Asset {
                         mime: if ext == "otf" { "font/otf" } else { "font/ttf" },
                         bytes: Arc::clone(face.bytes()),
+                        ink: None,
                     };
                     let path = format!("fonts/f{}.{}", id.index(), ext);
                     write!(

@@ -30,6 +30,9 @@ pub(super) struct Inks<'a> {
     classic: bool,
     strict: bool,
     flattened: usize,
+    /// The ink of the figure at hand, its plate and the tint of its full
+    /// strength.
+    pub single: Option<(Color, usize, f64)>,
 }
 impl<'a> Inks<'a> {
     pub fn new(file: &mut File, view: &'a Snapshot, opts: &Options, target: Target, paper: Color) -> Result<Self> {
@@ -107,7 +110,19 @@ impl<'a> Inks<'a> {
             classic: target.classic(),
             strict: target.strict,
             flattened: 0,
+            single: None,
         })
+    }
+    /// The spot plate that prints this color.
+    pub fn plate(&self, color: Color) -> Option<(Color, usize, f64)> {
+        match self.policy.authored(color)? {
+            Separation::Spot(s) => Some((color, *self.spots.get(&s.name)?, s.tint)),
+            Separation::Process(_) => None,
+        }
+    }
+    fn tinted(&self, color: Color) -> Option<(usize, f64)> {
+        let (ink, id, full) = self.single?;
+        Some((id, super::super::single::strength(color, ink)? * full))
     }
     pub fn flatten(&mut self, c: Color) -> Result<Color> {
         if self.classic && c.a != 255 {
@@ -137,10 +152,10 @@ impl<'a> Inks<'a> {
     }
     pub(super) fn paint(&self, out: &mut String, color: Color, stroke: bool, large: bool) -> Result<()> {
         if let Some(t) = &self.press {
-            if let Some(Separation::Spot(s)) = self.policy.authored(color) {
-                let id = self.spots[&s.name];
+            let spot = self.tinted(color).or_else(|| self.plate(color).map(|(_, id, tint)| (id, tint)));
+            if let Some((id, tint)) = spot {
                 let (cs, op) = if stroke { ("CS", "SCN") } else { ("cs", "scn") };
-                writeln!(out, "/S{id} {cs} {} {op}", Num(s.tint))?;
+                writeln!(out, "/S{id} {cs} {} {op}", Num(tint))?;
             } else {
                 let black = large && color.opaque() == Color::BLACK && self.policy.authored(color).is_none();
                 let ink = if black { self.policy.rich_black } else { None };

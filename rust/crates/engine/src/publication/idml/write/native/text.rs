@@ -110,7 +110,7 @@ impl Projection<'_> {
         }
         let (w, h) = (value.width, value.ascent + value.descent);
         let svg = if let Some(img) = &value.picture {
-            let asset = crate::publication::media::Asset::read(self.view.document(), img)?;
+            let asset = crate::publication::media::Asset::read(self.view.document(), img, None)?;
             if asset.bytes.len() > self.limit {
                 return Err(crate::Error::Limit("IDML image bytes"));
             }

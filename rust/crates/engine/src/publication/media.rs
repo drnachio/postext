@@ -1,4 +1,4 @@
-use crate::{Document, Error, Result, vdt::Image};
+use crate::{Color, Document, Error, Result, vdt::Image};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use std::sync::Arc;
 
@@ -6,6 +6,9 @@ use std::sync::Arc;
 pub(super) struct Asset {
     pub bytes: Arc<[u8]>,
     pub mime: &'static str,
+    /// The one ink of a drawing, when its figures print in one.
+    #[cfg_attr(not(all(feature = "pdf", feature = "raster")), allow(dead_code))]
+    pub ink: Option<Color>,
 }
 impl Image {
     /// Image identity for publication. Keep the compact file alias of a
@@ -32,32 +35,41 @@ impl Image {
     }
 }
 impl Asset {
-    pub fn artwork(doc: &Document, image: &Image, limit: usize) -> Result<Self> {
+    pub fn artwork(doc: &Document, image: &Image, ink: Option<Color>, limit: usize) -> Result<Self> {
         if let Some(video) = &image.video {
             let svg = super::svg::still(doc, image, video, limit)?;
-            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml" })
+            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml", ink: None })
         } else {
-            Self::read(doc, image)
+            Self::read(doc, image, ink)
         }
     }
     pub fn poster(doc: &Document, image: &Image) -> Result<Self> {
-        let poster = Self::read(doc, image)?;
+        let poster = Self::read(doc, image, None)?;
         if poster.mime == "image/svg+xml" {
             return Err(Error::Unsupported("expected a video poster bitmap".into()));
         }
         Ok(poster)
     }
-    pub fn read(doc: &Document, image: &Image) -> Result<Self> {
+    /// The file of a picture. An SVG is set in tints of `ink`, unless the
+    /// engine drew it: then it has its colors already.
+    pub fn read(doc: &Document, image: &Image, ink: Option<Color>) -> Result<Self> {
         if let Some(svg) = image.svg.as_deref() {
-            return Ok(Self::svg(svg));
+            return Ok(Self { ink: ink.filter(|_| image.diagram.is_some()), ..Self::svg(svg) });
         }
         let file = image.artwork_file(doc)?;
         let bytes = doc.file(file)?;
         let mime = identify(&bytes).ok_or_else(|| Error::Unsupported(format!("image type for {file}")))?;
-        Ok(Self { bytes, mime })
+        let ink = ink.filter(|_| mime == "image/svg+xml");
+        if let Some(ink) = ink
+            && let Ok(svg) = std::str::from_utf8(&bytes)
+        {
+            let bytes = super::single::recolor(svg, ink).as_bytes().into();
+            return Ok(Self { bytes, mime, ink: Some(ink) });
+        }
+        Ok(Self { bytes, mime, ink: None })
     }
     pub fn svg(svg: &str) -> Self {
-        Self { bytes: Arc::from(svg.as_bytes()), mime: "image/svg+xml" }
+        Self { bytes: Arc::from(svg.as_bytes()), mime: "image/svg+xml", ink: None }
     }
     pub fn append_url(&self, target: &mut String) {
         target.push_str("data:");

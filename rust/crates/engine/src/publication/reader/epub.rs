@@ -21,7 +21,7 @@ impl Reader<'_> {
             return Ok(None);
         };
         let mime = identify(&bytes).ok_or_else(|| Error::Unsupported("EPUB cover image".into()))?;
-        let asset = Asset { mime, bytes };
+        let asset = Asset { mime, bytes, ink: None };
         asset.check_standalone()?;
         Ok(Some(asset))
     }

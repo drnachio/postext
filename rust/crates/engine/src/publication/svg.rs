@@ -372,7 +372,7 @@ impl Writer<'_> {
             }
             Command::Image(i) => self.image(
                 i.destination(),
-                Asset::read(self.view.document(), i)?,
+                Asset::read(self.view.document(), i, self.view.styles().figure_ink())?,
                 i.alternative(self.view.document()),
                 i.decorative || i.video.is_some(),
             )?,

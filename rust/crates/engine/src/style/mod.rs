@@ -246,6 +246,12 @@ impl HeadingGrid {
 }
 
 impl Styles {
+    /// The ink of every SVG figure, when they all print in one.
+    pub(crate) fn figure_ink(&self) -> Option<Color> {
+        let look = &self.settings["diagramStyle"];
+        (look["singleInk"] == true).then(|| Color::read(&look["inkColor"], self.body.text.color).opaque())
+    }
+
     pub(crate) fn heading_grid(&self, n: u8, b: Option<&Block>) -> HeadingGrid {
         let base = self.heading_grid.get(n.wrapping_sub(1) as usize).copied().unwrap_or_default();
         b.and_then(|b| crate::math::numbering::heading_style(b, &self.settings))

@@ -1,0 +1,22 @@
+<rect fill="#000"/> => <rect fill="#295aa3"/>
+<rect fill="#fff" stroke="#ABCDEF"/> => <rect fill="#ffffff" stroke="#d1dceb"/>
+<rect fill="#12345678"/> => <rect fill="#5179b478"/>
+<rect fill="#f0a8"/> => <rect fill="#6185bb88"/>
+<rect fill="rgb(10, 200,30)"/> => <rect fill="rgb(165, 185, 216)"/>
+<rect fill="rgba(10 200 30 / 50%)"/> => <rect fill="rgba(165, 185, 216, 0.5)"/>
+<rect fill="RGB(10%,20.5%,30%)"/> => <rect fill="rgb(82, 121, 180)"/>
+<rect fill="rgba(0,0,0,.25)"/> => <rect fill="rgba(41, 90, 163, .25)"/>
+<rect fill="rgb(300,0,0)"/> => <rect fill="rgb(300,0,0)"/>
+<rect fill="hsl(210, 40%, 50%)"/> => <rect fill="rgb(142, 168, 206)"/>
+<rect fill="hsla(-30deg 100% 25% / 0.4)"/> => <rect fill="rgba(68, 111, 174, 0.4)"/>
+<rect fill="hsl(0.6turn 80% 70%)"/> => <rect fill="rgb(176, 194, 221)"/>
+<rect fill="hsl(2rad,10%,90%)"/> => <rect fill="rgb(235, 239, 246)"/>
+<rect fill="hsl(133.3grad,10%,90%)"/> => <rect fill="rgb(235, 239, 246)"/>
+<rect fill="white" stroke="black"/> => <rect fill="#ffffff" stroke="#295aa3"/>
+<g style="fill: black; stop-color:white;color:black"/> => <g style="fill: #295aa3; stop-color:#ffffff;color:#295aa3"/>
+<g style="fill:none;stroke:currentColor"/> => <g style="fill:none;stroke:currentColor"/>
+<text fill="red">black white #1</text> => <text fill="red">black white #1</text>
+<stop stop-color="#8a4" offset="0"/> => <stop stop-color="#abbfdb" offset="0"/>
+<rect fill="hsl(400, 100%, 101%)"/> => <rect fill="hsl(400, 100%, 101%)"/>
+<rect fill="#808080"/> => <rect fill="#94add1"/>
+<rect id="whiteboard" stroke-width="2" fill="blackish"/> => <rect id="whiteboard" stroke-width="2" fill="blackish"/>

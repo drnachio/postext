@@ -9179,3 +9179,20 @@ Four rules around it were also missing:
   also when a figure or a table follows, but such a block does not move. The
   line was added above it here. Twenty-nine chapters of the corpora agree now
   that did not before.
+
+## 336 — One ink for figures (#2680)
+
+`diagramStyle.singleInk` recolours SVG figures as 1.x does. The new colours
+are computed when an export reads the picture (`publication/single.rs`). The
+session keeps the author's file, so the setting changes no measure and no
+cached page.
+
+- PDF puts the tints on the plate of a spot ink. In 1.x they were process
+  colours. A gradient in a spot ink still goes to the process plates.
+- References such as `url(#a)` and `href="#a"` keep their value. 1.x read
+  some of them as short hexadecimal colours and broke the reference.
+- IDML and JATS keep the original file, as in 1.x. A host that paints the raw
+  file itself also shows the original.
+- Symbols in the text are recoloured in every export. In 1.x only the PDF did.
+
+`single_cases.txt` holds 1.x results for the recolouring.

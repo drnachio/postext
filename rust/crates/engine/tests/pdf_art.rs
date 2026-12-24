@@ -3,6 +3,8 @@
 use postext_engine::{CONFIG_VERSION, CancellationToken, Engine, Error, ExportOptions, Format, OpenOptions, Snapshot};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
+#[path = "pdf/streams.rs"]
+mod streams;
 
 const FONT: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
 const PLATE: &str = r##"<path fill="#1653b6" stroke="red" stroke-width="1" d="M0 0h90v90H0z"/>"##;
@@ -113,4 +115,43 @@ fn svg_text_reuses_book_fonts_and_its_own_local_resources() {
     let p = v.export(Format::Pdf).unwrap();
     assert!(p.diagnostics.iter().any(|d| d.code == "pdfOutlinedSvgText"));
     assert!(!p.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
+}
+
+/// A figure in one ink prints on the plate of that ink, at the strength of
+/// each of its colors. Its reading copy shows the tints.
+#[test]
+fn one_ink_reaches_its_own_plate() {
+    let ink =
+        json!({"hex":"#1a7f5c","model":"spot","spot":{"name":"PANTONE 7727 C","tint":100,"cmyk":{"c":90,"y":70}}});
+    let art = r##"<path fill="#000" d="M0 0h90v90H0z"/><path fill="white" d="M0 0h50v90H0z"/>
+        <path fill="#808080" d="M0 0h20v90H0z"/><path d="M0 0h10v9H0z"/>"##;
+    let set = |single: bool| {
+        let look = json!({"diagramStyle":{"singleInk":single,"inkColor":ink}});
+        illustration(art, "![Sun](map.svg)", look)
+    };
+    let pdf = |v: &Snapshot| {
+        let mut options = ExportOptions::default();
+        options.pdf.color_space = Some(postext_engine::publication::pdf::ColorSpace::Cmyk);
+        let profile = include_bytes!("../../../../apps/web/public/icc/fogra39.icc");
+        options.pdf.output_profile = Some(profile.as_slice().into());
+        let out = v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap();
+        let mut text = String::new();
+        streams::visit(&out.bytes, |s| text.push_str(s));
+        text
+    };
+    let printed = pdf(&set(true));
+    for tint in ["/S0 cs 1 scn", "/S0 cs 0 scn", "/S0 cs 0.4"] {
+        assert!(printed.contains(tint), "{tint}");
+    }
+    // A shape without a paint of its own keeps its default black.
+    assert_eq!(printed.matches("/S0 cs").count(), 3);
+    assert!(!pdf(&set(false)).contains("/S0 cs"));
+    let page = String::from_utf8_lossy(&set(true).export(Format::Svg).unwrap().bytes).into_owned();
+    use base64::Engine as _;
+    let marked = page.split("data:image/svg+xml;base64,").skip(1).any(|part| {
+        let data = &part[..part.find('"').unwrap()];
+        let bytes = base64::engine::general_purpose::STANDARD.decode(data).unwrap();
+        String::from_utf8(bytes).unwrap().contains("data-postext-single-ink=\"#1a7f5c\"")
+    });
+    assert!(marked);
 }

@@ -97,7 +97,7 @@ impl<'a> Rasterizer<'a> {
             }
             return Ok(pic.clone());
         }
-        let asset = Asset::read(self.view.document(), image)?;
+        let asset = Asset::read(self.view.document(), image, self.view.styles().figure_ink())?;
         let pic = Arc::new(Picture::read(self.view, &asset, limit)?);
         if self.charge(pic.charge().saturating_add(key.len()).saturating_add(128)) {
             self.images.insert(key.clone(), pic.clone());
