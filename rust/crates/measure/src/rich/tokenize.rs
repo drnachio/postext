@@ -65,6 +65,14 @@ pub struct BreakPoint {
     pub bare: bool,
     pub rest_shift: f64,
     pub has_rest_shift: bool,
+    /// Width of the raised dot whose place the hyphen takes.
+    pub dot: f64,
+}
+
+/// Whether a syllable break after these units falls inside a Catalan `l·l`.
+/// The line then ends in `l-`: its hyphen replaces the dot.
+pub fn ends_in_geminate(units: &[u16]) -> bool {
+    matches!(units, [.., 0x6c | 0x4c, 0xb7])
 }
 
 /// Token produced by `tokenize_spans` (zero heap string allocation: references
@@ -796,7 +804,7 @@ pub(super) fn tokenize_prepared(
             let base_w = if let Some(word) = prepared {
                 if !sc.word_bps.is_empty()
                     || word.len as usize != part.len()
-                    || word.graphemes == 0
+                    || (word.graphemes == 0 && word.width != 0.)
                     || word.graphemes > word.len
                     || !word.width.is_finite()
                     || word.width < 0.
@@ -831,9 +839,7 @@ pub(super) fn tokenize_prepared(
             let track_w = if word_spacing == 0.0 || prepared.is_some() {
                 0.0
             } else {
-                let gc =
-                    if sc.word_bps.is_empty() { simple_grapheme_count(part) } else { classes.graphemes(part, p_start) };
-                let Some(gc) = gc else {
+                let Some(gc) = classes.graphemes(part, p_start) else {
                     return false;
                 };
                 word_spacing * (gc as f64)
@@ -934,7 +940,20 @@ pub(super) fn tokenize_prepared(
                         has_rest_shift = true;
                     }
 
-                    sc.bps.push(BreakPoint { char_index, width_before, bare, rest_shift, has_rest_shift });
+                    let dot = if bare || supplied.is_none() || !ends_in_geminate(head) {
+                        0.
+                    } else if cfg.own_pieces {
+                        let Some(w) = cache.piece_advance(reg, font, &head[..head.len() - 1], word_rtl) else {
+                            return false;
+                        };
+                        (head_base + word_spacing - w).max(0.)
+                    } else {
+                        let Some(w) = cache.piece_advance(reg, font, &[0xb7], word_rtl) else {
+                            return false;
+                        };
+                        w + word_spacing
+                    };
+                    sc.bps.push(BreakPoint { char_index, width_before, bare, rest_shift, has_rest_shift, dot });
                 }
                 if separate {
                     let tail = &part[piece_start..];

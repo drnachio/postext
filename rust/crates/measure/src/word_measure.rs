@@ -5,6 +5,8 @@
 //! and punctuation runs, returning `None` for exotic scripts or CJK-cut
 //! symbols so callers can cleanly fall back to JS.
 
+mod clusters;
+
 use postext_shaping::{Direction, Script, ShaperRegistry, script_from_tag};
 
 const TAG_LATN: u32 = u32::from_be_bytes(*b"Latn");
@@ -475,7 +477,11 @@ impl WordMeasureCache {
         // General verified path: check that every code unit is in our verified BMP domain
         // and does not trigger `canvasWords` CJK/space cuts.
         if !build_verified_runs(reg, font, text, ctx_rtl, &mut self.types, &mut self.dirs, &mut self.runs) {
-            return None;
+            if !font.clusters || ctx_rtl || ink {
+                return None;
+            }
+            let advance = clusters::advance(reg, font, text)?;
+            return Some(WordMetrics { advance, ascent: 0., descent: 0., has_ink: false });
         }
 
         let mut advance = 0.0_f64;

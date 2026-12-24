@@ -36,8 +36,13 @@ pub struct BreakClasses<'a> {
 }
 
 impl BreakClasses<'_> {
-    fn graphemes(&self, part: &[u16], start: usize) -> Option<usize> {
-        simple_grapheme_count(part).or_else(|| {
+    /// Extended graphemes of `part`, which starts at `start`.
+    pub fn graphemes(&self, part: &[u16], start: usize) -> Option<usize> {
+        // The marks of the scripts from Devanagari on belong to their letter.
+        let marked =
+            !self.cluster_ends.is_empty() && part.iter().any(|&c| c >= 0x0900 && crate::glyph_fallback::skipped(c));
+        let count = if marked { None } else { simple_grapheme_count(part) };
+        count.or_else(|| {
             let from = if start == 0 { 0 } else { self.cluster_ends.binary_search(&(start as u32)).ok()? + 1 };
             let to = self.cluster_ends.binary_search(&((start + part.len()) as u32)).ok()? + 1;
             to.checked_sub(from)
@@ -61,6 +66,8 @@ pub struct NativeBreaks<'a> {
     pub costs: &'a [(u32, f64)],
     /// Passages with a direction of their own.
     pub isolates: &'a [postext_bidi::Isolate],
+    /// Those which set words of their own. Their line takes no tracking.
+    pub labels: &'a [u32],
     /// Marker-to-text tab, its right-alignment flag and the text stop.
     pub label: Option<(u32, bool, f64)>,
 }
@@ -94,6 +101,11 @@ impl<'a> NativeParagraph<'a> {
     fn word(self, start: u32) -> Option<&'a WordAdvance> {
         let i = self.words.binary_search_by_key(&start, |w| w.start).ok()?;
         Some(&self.words[i])
+    }
+    /// Whether what starts here keeps its width on a tracked line.
+    fn fixed(self, start: u32) -> bool {
+        self.breaks.objects.binary_search_by_key(&start, |o| o.0).is_ok()
+            || self.word(start).is_some_and(|w| w.graphemes == 0)
     }
 }
 
@@ -146,6 +158,7 @@ pub const SEG_FLAG_TEXT_IN_OUT: u32 = 1 << 4;
 const KP_FLAG_FLAGGED: u8 = 1;
 const KP_FLAG_ZONED: u8 = 2;
 const KP_FLAG_WORD_SPACE: u8 = 8;
+const KP_FLAG_NO_TRACKING: u8 = 4;
 
 /// Computes `(justifiedSpaceRatio, justifiedSpaceLimitRatio)` matching
 /// `ratiosOf` in `packages/postext/src/measure/spaceRatios.ts` bit-for-bit.
@@ -211,6 +224,7 @@ struct ItemMeta {
     bare: bool,
     free_joint: bool,
     has_post_shift: bool,
+    dot: f64,
 }
 
 /// All scalar & slice parameters for one rich paragraph measurement call.
@@ -592,7 +606,7 @@ impl RichParagraphMeasurer {
                 self.out_breaks.extend_from_slice(breaks);
 
                 // 7. Reconstruct lines, apply ownPieces rest widths, tracking, and space ratios.
-                if !self.reconstruct_lines(reg, word_cache, plain_text, params, boxes) {
+                if !self.reconstruct_lines(reg, word_cache, plain_text, params, native, boxes, classes) {
                     return 0;
                 }
 
@@ -1016,6 +1030,7 @@ impl RichParagraphMeasurer {
                     bare: true,
                     free_joint: false,
                     has_post_shift: false,
+                    dot: 0.,
                 });
             }
             if t.is_space {
@@ -1041,12 +1056,15 @@ impl RichParagraphMeasurer {
                     bare: false,
                     free_joint: false,
                     has_post_shift: false,
+                    dot: 0.,
                 });
                 continue;
             }
 
             let word = &plain_text[t.start as usize..(t.start + t.len) as usize];
-            let atomic = boxes.contains(t.start) || joining_script_in(word);
+            let framed = boxes.contains(t.start);
+            let still = framed || native.is_some_and(|n| n.breaks.labels.binary_search(&t.start).is_ok());
+            let atomic = framed || native.is_some_and(|n| n.fixed(t.start)) || joining_script_in(word);
 
             if t.bp_count > 0 {
                 let b0 = t.bp_start as usize;
@@ -1059,7 +1077,9 @@ impl RichParagraphMeasurer {
                     let chars = if atomic || !need_chars {
                         0.0
                     } else {
-                        let Some(gc) = simple_grapheme_count(&word[prev_ci as usize..ci as usize]) else {
+                        let Some(gc) =
+                            classes.graphemes(&word[prev_ci as usize..ci as usize], (t.start + prev_ci) as usize)
+                        else {
                             return false;
                         };
                         gc as f64
@@ -1072,9 +1092,10 @@ impl RichParagraphMeasurer {
                         bare: false,
                         free_joint: false,
                         has_post_shift: false,
+                        dot: 0.,
                     });
 
-                    let pen_w = if bp.bare { 0.0 } else { t.hyphen_width };
+                    let pen_w = if bp.bare { 0.0 } else { t.hyphen_width - bp.dot };
                     let pen_chars = if bp.bare { 0.0 } else { 1.0 };
                     // A free joint divides the word in the VDT without
                     // contributing to the consecutive syllable penalty.
@@ -1108,6 +1129,7 @@ impl RichParagraphMeasurer {
                         bare: bp.bare,
                         free_joint,
                         has_post_shift: bp.has_rest_shift,
+                        dot: bp.dot,
                     });
 
                     prev_ci = ci;
@@ -1117,7 +1139,7 @@ impl RichParagraphMeasurer {
                 let tail_chars = if atomic || !need_chars {
                     0.0
                 } else {
-                    let Some(gc) = simple_grapheme_count(&word[prev_ci as usize..]) else {
+                    let Some(gc) = classes.graphemes(&word[prev_ci as usize..], (t.start + prev_ci) as usize) else {
                         return false;
                     };
                     gc as f64
@@ -1130,19 +1152,22 @@ impl RichParagraphMeasurer {
                     bare: false,
                     free_joint: false,
                     has_post_shift: false,
+                    dot: 0.,
                 });
             } else {
                 let chars = if atomic || !need_chars {
                     0.0
                 } else {
-                    let Some(gc) =
-                        simple_grapheme_count(word).or_else(|| native?.word(t.start).map(|w| w.graphemes as usize))
+                    let Some(gc) = classes
+                        .graphemes(word, t.start as usize)
+                        .or_else(|| native?.word(t.start).map(|w| w.graphemes as usize))
                     else {
                         return false;
                     };
                     gc as f64
                 };
-                self.kp_items.push(ItemKind::Box, t.width, t.kashida, 0.0, 0.0, 0, chars, 0.0, 0.0);
+                let flags = if still { KP_FLAG_NO_TRACKING } else { 0 };
+                self.kp_items.push(ItemKind::Box, t.width, t.kashida, 0.0, 0.0, flags, chars, 0.0, 0.0);
                 self.kp_meta.push(ItemMeta {
                     token_idx: ti_i32,
                     sub_start: 0,
@@ -1150,6 +1175,7 @@ impl RichParagraphMeasurer {
                     bare: false,
                     free_joint: false,
                     has_post_shift: false,
+                    dot: 0.,
                 });
             }
         }
@@ -1163,6 +1189,7 @@ impl RichParagraphMeasurer {
             bare: false,
             free_joint: false,
             has_post_shift: false,
+            dot: 0.,
         });
         self.kp_items.push(ItemKind::Penalty, 0.0, 0.0, 0.0, -KP_INFINITY, 0, 0.0, 0.0, 0.0);
         self.kp_meta.push(ItemMeta {
@@ -1172,6 +1199,7 @@ impl RichParagraphMeasurer {
             bare: false,
             free_joint: false,
             has_post_shift: false,
+            dot: 0.,
         });
 
         true
@@ -1202,13 +1230,16 @@ impl RichParagraphMeasurer {
         o.rules.stack_demerits = None;
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn reconstruct_lines(
         &mut self,
         reg: &mut ShaperRegistry,
         word_cache: &mut WordMeasureCache,
         plain_text: &[u16],
         params: &RichParams<'_>,
+        native: Option<NativeParagraph<'_>>,
         boxes: Boxes<'_>,
+        classes: BreakClasses<'_>,
     ) -> bool {
         let break_count = self.out_breaks.len();
         let mut line_start = 0usize;
@@ -1229,6 +1260,7 @@ impl RichParagraphMeasurer {
             self.rest_boxes.clear();
             self.rest_cuts.clear();
             self.rest_widths.clear();
+            let mut dot = break_meta.dot;
             if line_start > 0 {
                 let before_idx = line_start - 1;
                 if self.kp_items.kind[before_idx] == ItemKind::Penalty && self.kp_meta[before_idx].has_post_shift {
@@ -1241,6 +1273,16 @@ impl RichParagraphMeasurer {
                         }
                         j += 1;
                     }
+                    // A rest that ends in `l·l` again loses the dot before
+                    // it is measured.
+                    if break_meta.dot > 0.
+                        && j == break_at
+                        && break_meta.token_idx == tok_idx
+                        && let Some(cut) = self.rest_cuts.last_mut()
+                    {
+                        *cut -= 1;
+                        dot = 0.;
+                    }
                     if !self.rest_boxes.is_empty() {
                         let tok = self.tok_scratch.tokens[tok_idx as usize];
                         let from = self.kp_meta[self.rest_boxes[0]].sub_start;
@@ -1251,6 +1293,7 @@ impl RichParagraphMeasurer {
                             plain_text,
                             &tok,
                             self.tok_scratch.initial(&tok),
+                            classes,
                             from,
                             &self.rest_cuts,
                             &mut self.rest_mark_buf,
@@ -1328,6 +1371,7 @@ impl RichParagraphMeasurer {
             }
 
             // Append '-' to last text segment if hyphenated (and not a hard hyphen).
+            let mut divided = None;
             if hyphenated && !break_meta.bare && self.segs.len() > seg_start {
                 let last_idx = self.segs.len() - 1;
                 if !self.segs[last_idx].is_space {
@@ -1338,6 +1382,11 @@ impl RichParagraphMeasurer {
                     };
                     let last = &mut self.segs[last_idx];
                     let out_start = self.out_text.len() as u32;
+                    if params.tracking_per_char > 0. && !last.text_in_out {
+                        let a = last.text_start as usize;
+                        let head = classes.graphemes(&plain_text[a..a + last.text_len as usize], a);
+                        divided = head.map(|n| n + usize::from(break_meta.dot <= 0.));
+                    }
                     if last.text_in_out {
                         let a = last.text_start as usize;
                         let b = a + last.text_len as usize;
@@ -1347,11 +1396,15 @@ impl RichParagraphMeasurer {
                         let b = a + last.text_len as usize;
                         self.out_text.extend_from_slice(&plain_text[a..b]);
                     }
+                    if break_meta.dot > 0. {
+                        self.out_text.pop();
+                        last.text_len -= 1;
+                    }
                     self.out_text.push(b'-' as u16);
                     last.text_start = out_start;
                     last.text_len += 1;
                     last.text_in_out = true;
-                    last.width += hyphen_w;
+                    last.width += hyphen_w - dot;
                 }
             }
 
@@ -1364,7 +1417,8 @@ impl RichParagraphMeasurer {
             };
             if tracking != 0.0 {
                 for seg in &mut self.segs[seg_start..] {
-                    if seg.is_space || (!seg.text_in_out && boxes.contains(seg.text_start)) {
+                    let fixed = || boxes.contains(seg.text_start) || native.is_some_and(|n| n.fixed(seg.text_start));
+                    if seg.is_space || (!seg.text_in_out && fixed()) {
                         continue;
                     }
                     let slice = if seg.text_in_out {
@@ -1375,7 +1429,12 @@ impl RichParagraphMeasurer {
                     if joining_script_in(slice) {
                         continue;
                     }
-                    let Some(gc) = simple_grapheme_count(slice) else {
+                    let count = if seg.text_in_out {
+                        divided.or_else(|| simple_grapheme_count(slice))
+                    } else {
+                        classes.graphemes(slice, seg.text_start as usize)
+                    };
+                    let Some(gc) = count else {
                         return false;
                     };
                     seg.width += tracking * (gc as f64);
@@ -1519,6 +1578,9 @@ fn compute_line_tracking(
         match items.kind[j] {
             ItemKind::Box => {
                 width += items.width[j];
+                if items.flags[j] & KP_FLAG_NO_TRACKING != 0 {
+                    return 0.;
+                }
                 stretch += items.stretch[j];
                 chars += items.chars[j];
             }
@@ -1552,6 +1614,7 @@ fn measure_rest_pieces(
     plain_text: &[u16],
     tok: &Token,
     initial: u8,
+    classes: BreakClasses<'_>,
     from: u32,
     cuts: &[u32],
     mark_buf: &mut Vec<u16>,
@@ -1583,7 +1646,7 @@ fn measure_rest_pieces(
         let tr = if tok.own_spacing == 0.0 {
             0.0
         } else {
-            let Some(gc) = simple_grapheme_count(slice) else {
+            let Some(gc) = classes.graphemes(slice, (tok.start + from) as usize) else {
                 return false;
             };
             tok.own_spacing * (gc as f64)
@@ -1612,6 +1675,15 @@ mod tests {
         let font_id = reg.create_font(face_id);
         assert_ne!(font_id, 0);
         FontSpec::new(&[FaceSlot { font_id, upem, feat_id: 0 }], px, 0)
+    }
+
+    #[test]
+    fn a_devanagari_vowel_sign_counts_with_its_letter() {
+        let word: Vec<u16> = "किताब".encode_utf16().collect();
+        let classes = BreakClasses { authored: &[], free: &[], cluster_ends: &[2, 4, 5] };
+        assert_eq!(classes.graphemes(&word, 0), Some(3));
+        assert_eq!(classes.graphemes(&word[2..], 2), Some(2));
+        assert_eq!(classes.graphemes(&word[1..], 1), None);
     }
 
     #[test]
@@ -1779,6 +1851,7 @@ mod tests {
             objects: &[],
             costs: &[],
             isolates: &[],
+            labels: &[],
             label: None,
             separate_pieces: false,
         };
@@ -1817,6 +1890,7 @@ mod tests {
             objects: &[],
             costs: &[],
             isolates: &[],
+            labels: &[],
             label: None,
             separate_pieces: false,
         };
@@ -1891,6 +1965,7 @@ mod tests {
             objects: &[],
             costs: &[],
             isolates: &[],
+            labels: &[],
             label: None,
             separate_pieces: false,
         };
@@ -1935,6 +2010,7 @@ mod tests {
             objects: &[],
             costs: &[],
             isolates: &[],
+            labels: &[],
             label: None,
             separate_pieces: false,
         };
@@ -1976,6 +2052,7 @@ mod tests {
             objects: &[],
             costs: &[],
             isolates: &[],
+            labels: &[],
             label: None,
             separate_pieces: false,
         };

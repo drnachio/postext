@@ -45,7 +45,7 @@ fn plain(style: &ParagraphStyle) -> ParagraphStyle {
 fn letter_style(base: &ParagraphStyle, rule: &Rule) -> ParagraphStyle {
     let mut s = base.clone();
     if let Some(f) = &rule.family {
-        s.text.family = f.clone();
+        s.text.set_family(f);
     }
     if let Some(w) = rule.weight {
         s.text.weight = w;

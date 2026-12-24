@@ -8,11 +8,13 @@ use super::classes::{
     CjkClass, CjkLineBreakLevel, cjk_break_allowed, cjk_class_of, is_cjk_grapheme, is_enclosed_alphanumeric,
     is_fullwidth_alnum, is_fullwidth_digit, is_label_end_prohibited, is_line_end_prohibited, is_line_start_prohibited,
 };
+use super::notes;
 use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide, may_hang};
 use super::units::{
-    CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI, UFLAG_ATOMIC,
-    UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_LAST_CJK,
-    UFLAG_OBJECT, UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
+    CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_NONE, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI,
+    UFLAG_ATOMIC, UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_FOLD, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE,
+    UFLAG_HAS_SHIFT, UFLAG_KUNTEN, UFLAG_LAST_CJK, UFLAG_NOTE, UFLAG_NOTE_SPACE, UFLAG_NOTE_START, UFLAG_OBJECT,
+    UFLAG_OVER, UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
 };
 
 pub const FIT_EPS: f64 = 1e-6;
@@ -40,6 +42,11 @@ pub const CJK_SEG_FLAG_ORIENT_UPRIGHT: u32 = 1 << 11;
 pub const CJK_SEG_FLAG_ORIENT_SIDEWAYS: u32 = 1 << 12;
 pub const CJK_SEG_FLAG_HANGS: u32 = 1 << 13;
 pub const CJK_SEG_FLAG_TEXT_IN_OUT: u32 = 1 << 14;
+/// Text of the upper or the lower row of a folded note.
+pub const CJK_SEG_FLAG_UPPER_ROW: u32 = 1 << 15;
+pub const CJK_SEG_FLAG_LOWER_ROW: u32 = 1 << 16;
+/// A movement along the line without a space. It can go back.
+pub const CJK_SEG_FLAG_MOVE: u32 = 1 << 17;
 
 #[derive(Clone, Copy, Debug)]
 pub struct LineRange {
@@ -118,7 +125,7 @@ fn edge_cp(u: &CjkUnit, is_last: bool, level: CjkLineBreakLevel, text: &[u16]) -
 }
 
 #[inline]
-fn start_prohibited(b: &CjkUnit, level: CjkLineBreakLevel, text: &[u16]) -> bool {
+pub(super) fn start_prohibited(b: &CjkUnit, level: CjkLineBreakLevel, text: &[u16]) -> bool {
     is_line_start_prohibited(b.first, level, edge_cp(b, false, level, text))
 }
 
@@ -141,7 +148,7 @@ fn label_end(a: &CjkUnit, level: CjkLineBreakLevel, text: &[u16], enclosed_as_cj
 }
 
 #[inline]
-fn end_prohibited(a: &CjkUnit, level: CjkLineBreakLevel, text: &[u16], enclosed_as_cjk: bool) -> bool {
+pub(super) fn end_prohibited(a: &CjkUnit, level: CjkLineBreakLevel, text: &[u16], enclosed_as_cjk: bool) -> bool {
     is_line_end_prohibited(a.last, level, edge_cp(a, true, level, text)) || label_end(a, level, text, enclosed_as_cjk)
 }
 
@@ -167,8 +174,23 @@ pub fn break_opportunities(
         if b.kind == UnitKind::Space {
             continue;
         }
+        // A line never opens with a word space of a note.
+        if b.flag(UFLAG_NOTE_SPACE) {
+            continue;
+        }
         if b.flag(UFLAG_ZWSP_BEFORE) {
             out[k] = 1;
+            continue;
+        }
+        if a.flag(UFLAG_NOTE_SPACE) {
+            let word = units[..k].iter().rfind(|u| !u.flag(UFLAG_NOTE_SPACE));
+            if word.is_some_and(|p| {
+                !number_glue(p, b, text)
+                    && !start_prohibited(b, level, text)
+                    && !end_prohibited(p, level, text, enclosed_as_cjk)
+            }) {
+                out[k] = 1;
+            }
             continue;
         }
         if a.kind == UnitKind::Space {
@@ -203,7 +225,7 @@ pub fn break_opportunities(
 
 #[inline]
 fn title_bracket(u: &CjkUnit, spans: &[CjkSpanIn], text: &[u16], open: bool) -> Option<i8> {
-    if u.kind != UnitKind::Text || u.graphemes != 1 {
+    if u.kind != UnitKind::Text || u.graphemes != 1 || u.flag(UFLAG_NOTE) {
         return None;
     }
     if u.text_len == 1 {
@@ -234,9 +256,10 @@ fn title_bracket(u: &CjkUnit, spans: &[CjkSpanIn], text: &[u16], open: bool) -> 
 }
 
 /// Exact match to `titleBreaks` in `breaks.ts`. Returns `true` if `out` differs from `breaks`.
+/// Titles stand between brackets, or are given when they have none.
 pub fn title_breaks(
     units: &[CjkUnit],
-    spans: &[CjkSpanIn],
+    (spans, titles): (&[CjkSpanIn], &[(u32, u32)]),
     text: &[u16],
     breaks: &[u8],
     min: usize,
@@ -247,6 +270,24 @@ pub fn title_breaks(
     }
     let mut open_stack: Vec<(usize, i8)> = Vec::new();
     let mut modified = false;
+    let mut keep = |from: usize, to: usize| {
+        let total = units[from..to].iter().filter(|u| u.kind != UnitKind::Space).count();
+        let mut before = 0usize;
+        for idx in from..to {
+            let brk = if modified { out[idx] } else { breaks[idx] };
+            if idx > from && brk != 0 && (before < min || total - before < min) {
+                if !modified {
+                    out.clear();
+                    out.extend_from_slice(breaks);
+                    modified = true;
+                }
+                out[idx] = 0;
+            }
+            if units[idx].kind != UnitKind::Space {
+                before += 1;
+            }
+        }
+    };
     for (k, u) in units.iter().enumerate() {
         if let Some(o) = title_bracket(u, spans, text, true) {
             open_stack.push((k, o));
@@ -263,35 +304,20 @@ pub fn title_breaks(
             continue;
         }
         let from = open_stack[q as usize].0 + 1;
-        let to = k;
         open_stack.truncate(q as usize);
-        let mut total = 0usize;
-        for uq in &units[from..to] {
-            if uq.kind != UnitKind::Space {
-                total += 1;
-            }
-        }
-        let mut before = 0usize;
-        for idx in from..to {
-            let brk = if modified { out[idx] } else { breaks[idx] };
-            if idx > from && brk != 0 && (before < min || total - before < min) {
-                if !modified {
-                    out.clear();
-                    out.extend_from_slice(breaks);
-                    modified = true;
-                }
-                out[idx] = 0;
-            }
-            if units[idx].kind != UnitKind::Space {
-                before += 1;
-            }
-        }
+        keep(from, k);
+    }
+    for &(start, end) in titles {
+        let at = |to: u32| units.partition_point(|u| u.text_start < to);
+        // The gap before a Western word is not part of the title.
+        let gap = units[at(start)..].iter().take_while(|u| u.flag(UFLAG_AUTO)).count();
+        keep(at(start) + gap, at(end).max(at(start) + gap));
     }
     modified
 }
 
 #[inline]
-fn is_letter_edge(u: &CjkUnit, is_last: bool) -> bool {
+pub(super) fn is_letter_edge(u: &CjkUnit, is_last: bool) -> bool {
     if u.kind == UnitKind::Space {
         return false;
     }
@@ -309,7 +335,7 @@ pub fn keep_all_breaks(units: &[CjkUnit], breaks: &[u8], out: &mut Vec<u8>) {
         }
         let mut a = &units[k - 1];
         let b = &units[k];
-        if b.flag(UFLAG_ZWSP_BEFORE) {
+        if b.flag(UFLAG_ZWSP_BEFORE) || a.flag(UFLAG_NOTE_SPACE) {
             continue;
         }
         if a.kind == UnitKind::Space {
@@ -404,7 +430,11 @@ fn fit_give(u: &CjkUnit, at_start: bool, at_end: bool, c: &CjkCompositionCfg, da
 #[inline]
 fn fit_hangs(units: &[CjkUnit], k: usize, text: &[u16], c: &CjkCompositionCfg) -> bool {
     let u = &units[k];
-    if u.kind != UnitKind::Text || u.flag(UFLAG_RUN) || u.graphemes != 1 || u.text_len != 1 {
+    if u.kind != UnitKind::Text
+        || u.flag(UFLAG_RUN | UFLAG_RUBY | UFLAG_NOTE | UFLAG_KUNTEN)
+        || u.graphemes != 1
+        || u.text_len != 1
+    {
         return false;
     }
     let cp = text[u.text_start as usize];
@@ -479,6 +509,8 @@ pub fn break_units(
         let mut end: isize = -1;
         let mut hang = false;
         let mut give = 0.0_f64;
+        // First character of the note on this line and the width before it.
+        let mut note = (0, 0.);
 
         for k in i..n {
             if let Some((stop_li, stop_at)) = stop
@@ -496,16 +528,27 @@ pub fn break_units(
             if k > i && breaks[k] != 0 {
                 last_break = k as isize;
             }
+            if u.flag(UFLAG_NOTE) {
+                if k == i || u.flag(UFLAG_NOTE_START) {
+                    note = (k, w);
+                }
+                let (_, upper, lower) = notes::split(&units[note.0..=k]);
+                let folded = note.1 + upper.max(lower);
+                if folded <= max + FIT_EPS {
+                    w = folded;
+                    continue;
+                }
+            }
             let lead = if has_fit && k == i { fit_lead(u, c) } else { 0.0 };
             let tail = if has_fit { fit_tail(u, c) } else { 0.0 };
-            if w + u.width - lead - tail + end_growth(k) <= max + FIT_EPS {
+            if !u.flag(UFLAG_NOTE) && w + u.width - lead - tail + end_growth(k) <= max + FIT_EPS {
                 w += u.width - lead;
                 if has_fit {
                     give += fit_give(u, k == i, false, c, dash_metrics);
                 }
                 continue;
             }
-            if has_fit && k > i && u.kind != UnitKind::Space {
+            if has_fit && k > i && u.kind != UnitKind::Space && !u.flag(UFLAG_NOTE) {
                 let can_hang = c.hanging != CjkHanging::None
                     && group_end(units, breaks, k) == k as isize
                     && fit_hangs(units, k, text, c);
@@ -941,6 +984,28 @@ pub fn compose_all_lines(
     )
 }
 
+/// Replaces the characters of each note on a line by one unit for both rows.
+fn fold_notes(line: &mut Vec<CjkUnit>) {
+    let mut at = 0;
+    while let Some(from) = line[at..].iter().position(|u| u.flag(UFLAG_NOTE)).map(|i| at + i) {
+        let to = notes::end(line, from);
+        let (_, upper, lower) = notes::split(&line[from..to]);
+        let last = line[to - 1];
+        let mut fold = CjkUnit {
+            text_len: last.text_start + last.text_len - line[from].text_start,
+            width: upper.max(lower),
+            graphemes: line[from..to].iter().map(|u| u.graphemes).sum(),
+            last: last.last,
+            orient: ORIENT_NONE,
+            ..line[from]
+        };
+        fold.flags = UFLAG_FOLD | (fold.flags & UFLAG_FIRST_CJK) | (last.flags & UFLAG_LAST_CJK);
+        line[from] = fold;
+        line.drain(from + 1..to);
+        at = from + 1;
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn compose_with_readings(
     reg: &mut ShaperRegistry,
@@ -980,6 +1045,7 @@ pub(super) fn compose_with_readings(
         bufs.line_units.clear();
         bufs.line_units.extend_from_slice(&units[start..end]);
         plan.line(&mut bufs.line_units, &mut bufs.readings)?;
+        fold_notes(&mut bufs.line_units);
         let last_k = end.saturating_sub(1);
         let measure = line_measure_at(measures, li);
         let hang = if has_fit {
@@ -1023,8 +1089,12 @@ pub(super) fn compose_with_readings(
                         widest = u.width;
                     }
                 }
+                // The gap round a call over the line belongs to the
+                // characters on its sides, and opens after it.
+                let before = if u.flag(UFLAG_OVER) { j.checked_sub(1).map(|i| &bufs.line_units[i]) } else { Some(u) };
                 let s = j + 1 < u_len
-                    && gap_stretches(u, &bufs.line_units[j + 1], jlreq)
+                    && !bufs.line_units[j + 1].flag(UFLAG_OVER)
+                    && before.is_some_and(|a| gap_stretches(a, &bufs.line_units[j + 1], jlreq))
                     && !plan.joined(u, &bufs.line_units[j + 1]);
                 bufs.stretches[j] = u8::from(s);
                 if s {
@@ -1201,7 +1271,7 @@ pub(super) fn compose_with_readings(
             width: f64,
             t_opt: Option<f64>,
         ) {
-            let mergeable = !u.flag(UFLAG_RUN | UFLAG_ATOMIC | UFLAG_RUBY)
+            let mergeable = !u.flag(UFLAG_RUN | UFLAG_ATOMIC | UFLAG_RUBY | UFLAG_NOTE_SPACE | UFLAG_KUNTEN)
                 && u.graphemes == 1
                 && !(u.punct.valid && u.punct.cut() > 0.0)
                 && !u.flag(UFLAG_HAS_PLACE)
@@ -1298,7 +1368,62 @@ pub(super) fn compose_with_readings(
             }
 
             let gap = if tracking > 0.0 && bufs.stretches[j] != 0 && !u.flag(UFLAG_ATOMIC) { tracking } else { 0.0 };
-            if u.flag(UFLAG_RUBY) && gap > 0. {
+            if u.flag(UFLAG_FOLD) {
+                // The pen returns to the start of the note for its lower
+                // row and then leaves by the end of the wider one.
+                let from = units.partition_point(|v| v.text_start < u.text_start);
+                let part = &units[from..];
+                let part = &part[..part.partition_point(|v| v.text_start < u.text_start + u.text_len)];
+                let (at, upper, lower) = notes::split(part);
+                let rows = [
+                    (&part[..at], CJK_SEG_FLAG_UPPER_ROW, if at < part.len() { -upper } else { u.width - upper + gap }),
+                    (&part[at..], CJK_SEG_FLAG_LOWER_ROW, u.width - lower + gap),
+                ];
+                for (row, flag, step) in rows {
+                    let Some(end) = row.last().map(|v| v.text_start + v.text_len) else { continue };
+                    ms.last_seg_idx = None;
+                    let first = bufs.segs_u32.len() / 3;
+                    for v in row {
+                        add_text(bufs, spans, text, &mut ms, v, v.text_start, v.text_len, v.width, None);
+                    }
+                    for seg in first..bufs.segs_u32.len() / 3 {
+                        bufs.segs_u32[seg * 3 + 2] |= flag;
+                    }
+                    if step != 0. {
+                        push_raw_seg(
+                            &mut bufs.segs_u32,
+                            &mut bufs.segs_f64,
+                            end,
+                            0,
+                            CJK_SEG_FLAG_AUTOSPACE | CJK_SEG_FLAG_MOVE,
+                            step,
+                            0.,
+                            0.,
+                            0.,
+                            0.,
+                        );
+                    }
+                }
+                ms.last_seg_idx = None;
+            } else if u.flag(UFLAG_KUNTEN) {
+                let extra = u.full_width;
+                add_text(bufs, spans, text, &mut ms, &u, u.text_start, u.text_len, u.width - extra, None);
+                if extra + gap > 0. {
+                    push_raw_seg(
+                        &mut bufs.segs_u32,
+                        &mut bufs.segs_f64,
+                        u.text_start + u.text_len,
+                        0,
+                        CJK_SEG_FLAG_IS_SPACE | CJK_SEG_FLAG_AUTOSPACE,
+                        extra + gap,
+                        0.,
+                        0.,
+                        0.,
+                        0.,
+                    );
+                }
+                ms.last_seg_idx = None;
+            } else if u.flag(UFLAG_RUBY) && gap > 0. {
                 // A justified gap follows the whole multi-character
                 // base. It must not stretch the last character's ink.
                 let single = u.graphemes == 1;
@@ -1364,7 +1489,11 @@ pub(super) fn compose_with_readings(
                     word_cache.measure(reg, font, head_slice, false, false)?.advance
                 };
                 let head_w = head_adv
-                    + if letter_spacing_px == 0.0 { 0.0 } else { letter_spacing_px * f64::from(u.graphemes - 1) };
+                    + if letter_spacing_px == 0.0 {
+                        0.0
+                    } else {
+                        letter_spacing_px * f64::from(u.graphemes.saturating_sub(1))
+                    };
                 add_text(bufs, spans, text, &mut ms, &u, u.text_start, head_len, head_w, None);
                 add_text(bufs, spans, text, &mut ms, &u, u.text_start + head_len, 1, u.width - head_w + gap, Some(gap));
             }

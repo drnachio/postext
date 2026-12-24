@@ -36,6 +36,22 @@ pub struct CharacterStyle {
 const MAX_GROUPS: usize = 15;
 
 impl CharacterStyle {
+    /// A style that changes the size alone.
+    pub(super) fn sized(size: TextLength) -> Self {
+        Self {
+            id: "".into(),
+            family: None,
+            size: Some(size),
+            weight: None,
+            italic: false,
+            color: None,
+            tracking: None,
+            word_spacing: None,
+            uppercase: false,
+            small_caps: false,
+        }
+    }
+
     pub(super) fn read(list: &Value, dpi: f64) -> Arc<[Self]> {
         array(list)
             .iter()
@@ -91,14 +107,22 @@ impl super::ParagraphStyle {
         self.characters.iter().find(|s| s.id == *id)
     }
 
+    /// The type of a note in two rows, for a run that belongs to one.
+    pub(crate) fn fold(&self, span: &crate::markup::Span) -> Option<&CharacterStyle> {
+        let rules = self.annotations.as_deref().filter(|_| !span.attrs.is_empty())?;
+        span.attrs.contains_key(super::annotations::FOLD).then_some(&rules.fold)
+    }
+
     /// The styles that need their own type, by first use in the text. A
     /// run past the limit keeps the type of its paragraph.
-    pub(crate) fn character_groups(&self, text: &Text) -> Vec<&CharacterStyle> {
+    /// Notes in two rows count when `folds` is set.
+    pub(crate) fn character_groups(&self, text: &Text, folds: bool) -> Vec<&CharacterStyle> {
         let mut found: Vec<&CharacterStyle> = vec![];
-        if self.characters.is_empty() && self.note_marker.is_none() {
+        if self.characters.is_empty() && self.note_marker.is_none() && !folds {
             return found;
         }
-        for style in text.spans.iter().filter_map(|s| self.character(s)).filter(|s| s.sets_type()) {
+        let own = |s| if folds { self.fold(s) } else { None };
+        for style in text.spans.iter().filter_map(|s| own(s).or_else(|| self.character(s))).filter(|s| s.sets_type()) {
             if found.len() < MAX_GROUPS && !found.iter().any(|f| std::ptr::eq(*f, style)) {
                 found.push(style);
             }
@@ -113,6 +137,8 @@ pub(crate) struct NoteMarker {
     style: CharacterStyle,
     /// Distance across the line from the text, in document pixels.
     pub shift: f64,
+    /// Whether it stands in the gap over the line, without an advance.
+    pub over: bool,
 }
 
 impl NoteMarker {
@@ -120,31 +146,31 @@ impl NoteMarker {
     /// None for a superscript and for a call at the size of the text.
     pub(super) fn read(notes: &Value, dpi: f64, em: f64, vertical: bool) -> Option<Self> {
         let right = notes["markerPosition"] == "right" && vertical;
-        if !right && notes["markerPosition"] != "inline" {
+        let over = notes["markerPosition"] == "side";
+        if !right && !over && notes["markerPosition"] != "inline" {
             return None;
         }
         let asked = &notes["markerSize"];
         let scale = pixels(asked, dpi, em).ok().filter(|px| asked.is_object() && *px > 0.);
-        let scale = scale.map_or(if right { 0.7 } else { 1. }, |px| px / em);
-        if (scale - 1.).abs() <= 1e-6 {
+        let scale = scale.map_or(
+            if over {
+                0.6
+            } else if right {
+                0.7
+            } else {
+                1.
+            },
+            |px| px / em,
+        );
+        if !over && (scale - 1.).abs() <= 1e-6 {
             return None;
         }
         // Down the page the call ends flush with the right side of the line.
         let half = crate::FontFace::DEFAULT_CENTRAL_BASELINE + 0.5;
         Some(Self {
-            style: CharacterStyle {
-                id: "".into(),
-                family: None,
-                size: Some(TextLength::Em(scale)),
-                weight: None,
-                italic: false,
-                color: None,
-                tracking: None,
-                word_spacing: None,
-                uppercase: false,
-                small_caps: false,
-            },
+            style: CharacterStyle::sized(TextLength::Em(scale)),
             shift: if right { (scale - 1.) * em * half } else { 0. },
+            over,
         })
     }
 }

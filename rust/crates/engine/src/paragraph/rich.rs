@@ -1,7 +1,10 @@
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
-use postext_measure::rich::{NativeBreaks, RichParagraphMeasurer, RichParams, tokenize::is_breaking_space_u16};
+use postext_measure::rich::{
+    NativeBreaks, RichParagraphMeasurer, RichParams,
+    tokenize::{ends_in_geminate, is_breaking_space_u16},
+};
 use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
@@ -75,7 +78,7 @@ pub(super) fn set(
         runt_min_width: if p.runt.0 > 0.0 { p.runt.1 * space } else { 0.0 },
         runt_graded: p.runt.2,
         looseness: widths.looseness,
-        tracking_per_char: if ragged || !input.advances.is_empty() { 0.0 } else { p.justify_tracking },
+        tracking_per_char: if ragged { 0.0 } else { p.justify_tracking },
         ragged_stretch: if ragged { 3.0 * p.text.size } else { 0.0 },
         hyphenation_zone: p.zone,
         ladder_run: if p.ladder.1 > 0.0 { p.ladder.0 } else { 0 },
@@ -100,12 +103,14 @@ pub(super) fn set(
     }
     let retain = !input.character_spaces.is_empty();
     let isolates = super::direction::isolates(ctx);
+    let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
     let breaks = NativeBreaks {
         isolates: &isolates,
         points: &input.breaks,
         fixed: if retain && !options.greedy { &input.character_spaces } else { &input.fixed },
         objects: &input.advances,
         costs: &input.costs,
+        labels: &labels,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
         separate_pieces: p.text.host_shaping
@@ -121,7 +126,7 @@ pub(super) fn set(
     // Supply it once, before the first optimal trial. An indivisible
     // word wider than every available measure already rules out that
     // trial. Its internal space can hang only on the plain path.
-    let prepared = !cells.is_empty() || input.hang_spaces || !input.boundaries.is_empty();
+    let prepared = !cells.is_empty() || input.hang_spaces || !input.boundaries.is_empty() || input.has_over();
     let supplied = if prepared { exceptional_words(worker, ink, ctx, &options, &cells)? } else { vec![] };
     if input.hang_spaces && !supplied.is_empty() && options.tracking_per_char == 0. {
         let widest = widths.sizes.iter().copied().fold(0., f64::max);
@@ -207,6 +212,12 @@ pub(super) fn set(
     if !trial.paint(&measured, p.align) {
         return Ok(Some(measured.runt));
     }
+    let greedy = options.greedy && super::plain_greedy(ctx.text, p);
+    let divided = input.divided(p);
+    // Words measured whole across the cuts of the dictionary keep no
+    // space at a line's end, and a typed U+200B divides nothing there.
+    let divisible = greedy && divided;
+    let undivided = !contextual && !divided && super::plain_words(ctx.text, p);
     let mut at = 0;
     let mut pieces: Vec<Piece> = Vec::new();
     for (i, line) in measured.lines.iter().enumerate() {
@@ -236,7 +247,9 @@ pub(super) fn set(
             let length = (seg.text_len as usize)
                 .checked_sub(additions.len() + usize::from(hyphen))
                 .ok_or_else(|| Error::Layout("invalid generated segment".into()))?;
-            let end = at + length;
+            let mut end = at + length;
+            // The hyphen stands for the raised dot of `l·l`.
+            end += usize::from(hyphen && ends_in_geminate(input.units.get(at..=end).unwrap_or_default()));
             if end > input.units.len() {
                 return Err(Error::Layout("segment outside input".into()));
             }
@@ -244,13 +257,12 @@ pub(super) fn set(
             let level = seg.level | u8::from(seg.rtl);
             let mut piece = Piece::new(at..end, slot, level, seg.is_space, seg.width);
             piece.context_script = super::script::tag(seg.script_context);
-            if loose && line.letter_spacing != 0. && !seg.is_space && input.example(at).is_none() {
-                use postext_measure::rich::tokenize::{joining_script_in, simple_grapheme_count};
-                let origin = if seg.text_in_out { measured.text } else { &input.units };
-                let begin = seg.text_start as usize;
-                let letters = &origin[begin..begin + seg.text_len as usize];
-                if !joining_script_in(letters) {
-                    let count = simple_grapheme_count(letters)
+            if loose && line.letter_spacing != 0. && !seg.is_space && !input.fixed(at) {
+                use postext_measure::rich::tokenize::joining_script_in;
+                if !joining_script_in(&input.units[at..end]) {
+                    let count = classes
+                        .graphemes(&input.units[at..at + length], at)
+                        .map(|n| n + usize::from(hyphen))
                         .ok_or_else(|| Error::Layout("unmeasured justification tracking".into()))?;
                     let extra = line.letter_spacing * count as f64;
                     removed += extra;
@@ -285,14 +297,19 @@ pub(super) fn set(
                 natural: line.content_width - removed,
                 ratio: line.space_ratio,
                 tracking: if loose { 0. } else { line.letter_spacing },
-                hyphenated: line.hyphenated || (!line.is_last_line && input.after_joined_dash(at)),
+                hyphenated: !line.is_last_line && input.after_joined_dash(at)
+                    || line.hyphenated
+                        && !(undivided
+                            && !line.hard_hyphen
+                            && !pieces.last().unwrap().hyphen
+                            && input.authored_break(at)),
                 // An address joint carries a penalty but does not
                 // repeat a source hyphen on the next line.
                 hard: line.hard_hyphen && !input.inside_address(at),
                 last: line.is_last_line,
             },
         )?;
-        if contextual {
+        if contextual || divisible {
             Arc::make_mut(&mut output).formatted_fallback = true;
         } else if fallback {
             Arc::make_mut(&mut output).plain_fallback = true;
@@ -313,7 +330,7 @@ fn exceptional_words(
     opts: &RichParams<'_>,
     cells: &super::vertical::Cells,
 ) -> Result<Vec<WordAdvance>> {
-    use postext_measure::rich::tokenize::{joining_script_in, needs_bidi_u16, simple_grapheme_count};
+    use postext_measure::rich::tokenize::{joining_script_in, needs_bidi_u16};
     use unicode_segmentation::UnicodeSegmentation;
     let input = ctx.input;
     let mut result = vec![];
@@ -336,6 +353,10 @@ fn exceptional_words(
                 start += 1;
             }
             let raw = &input.units[a..start];
+            if input.over(a) {
+                result.push(WordAdvance { start: a as u32, len: raw.len() as u32, width: 0., graphemes: 0 });
+                continue;
+            }
             if (cells.is_empty() && raw.iter().all(|u| *u < 128)) || joining_script_in(raw) || needs_bidi_u16(raw) {
                 continue;
             }
@@ -354,7 +375,7 @@ fn exceptional_words(
             if !with_cells && quoted.is_none() {
                 let tracking = opts.tracking_per_char > 0. || ctx.spacing(slot).0 != 0.;
                 if raw.iter().all(|u| *u < 128)
-                    || (!tracking || simple_grapheme_count(raw).is_some())
+                    || (!tracking || input.break_classes().graphemes(raw, a).is_some())
                         && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()
                 {
                     continue;

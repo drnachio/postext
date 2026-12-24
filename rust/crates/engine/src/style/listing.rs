@@ -10,7 +10,7 @@ pub(crate) const FRAME: &str = "__postext-code";
 pub(super) fn face(main: &ParagraphStyle, v: &Value, page: &PageStyle) -> Result<ParagraphStyle> {
     let mut base = main.clone();
     base.emphasis = crate::Emphasis::Italic;
-    base.text.family = "Source Code Pro".into();
+    base.text.set_family("Source Code Pro");
     base.text.weight = 400;
     base.text.bold_weight = 700;
     base.text.italic = false;

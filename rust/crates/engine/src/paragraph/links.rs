@@ -1,6 +1,7 @@
 //! Single-target words include glued punctuation in the interchange.
 //! Keep the exact source ranges in the parsed spans and the glyphs.
 use super::GlyphRun;
+use crate::style::annotations::FOLD;
 use crate::{
     Inline,
     markup::{Span, Text},
@@ -33,6 +34,7 @@ pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
         && face(one) == face(two)
         && !one.apart()
         && !two.apart()
+        && one.attrs.get(FOLD) == two.attrs.get(FOLD)
         && one.range.end == two.range.start
 }
 

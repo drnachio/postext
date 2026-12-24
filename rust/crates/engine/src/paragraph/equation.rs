@@ -137,7 +137,7 @@ impl Input {
         }
         let first = self.map[0] as usize;
         for (src, eq) in &values[values.partition_point(|(s, _)| *s < first)..] {
-            let pos = self.map.partition_point(|&v| (v as usize) < *src);
+            let pos = self.unit(*src);
             if pos >= self.units.len() {
                 break;
             }

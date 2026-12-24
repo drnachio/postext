@@ -140,6 +140,7 @@ impl Ink {
             cell.cell_tail = tail;
             cell.extra_tracking = p.extra_tracking;
             cell.shift = p.shift;
+            cell.row = p.row;
             cell.ink = p.ink;
             cell.form = p.form;
             cell

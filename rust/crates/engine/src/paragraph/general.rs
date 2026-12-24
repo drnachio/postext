@@ -129,6 +129,9 @@ pub(super) fn units(
         if wrap_code && !input.code.is_empty() && input.example(u.piece.units.start).is_some() {
             continue;
         }
+        if input.over(u.piece.units.start) {
+            continue;
+        }
         super::script::assign(worker, ctx, &mut u.piece, &mut contexts);
         u.piece.width =
             if input.units[u.piece.units.start] == 9 { ctx.faces.space } else { ink.measure(worker, ctx, &u.piece)? };
@@ -447,6 +450,9 @@ pub(super) fn set(
                     || super::script::mixed(worker, ctx, &t.piece) != 0
                     || ctx.input.units[t.piece.units.clone()].iter().copied().any(super::number::group))
         });
+    // A language's own shaping measures a word whole, and its two
+    // sides again at the cut a line uses.
+    let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style);
     // The plain path has one style. Measure its fallback space once
     // and avoid storing an extra advance on every ordinary word.
     let gap = if plain
@@ -531,7 +537,7 @@ pub(super) fn set(
             // individual syllable advances would drop kerning at joints
             // which remain inside this line.
             let at = item.piece.units.start;
-            let extend = !plain
+            let extend = (!plain || divided_words)
                 && z > start
                 && !item.piece.space
                 && ctx.input.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
@@ -542,7 +548,8 @@ pub(super) fn set(
             {
                 sum + join + item.piece.width
             } else if extend
-                && (ctx.style.zone.is_some()
+                && (divided_words
+                    || ctx.style.zone.is_some()
                     || ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end]
                         .contains(&u16::from(b'/')))
             {
@@ -649,6 +656,7 @@ pub(super) fn set(
             for part in pieces.iter_mut().filter(|p| {
                 !p.cuts.is_empty()
                     && (ctx.input.inside_address(p.units.start)
+                        || divided_words
                         || (!plain
                             && (ctx.style.zone.is_some()
                                 || ctx.input.units[p.units.clone()].contains(&u16::from(b'/')))))
@@ -692,13 +700,16 @@ pub(super) fn set(
         } else {
             None
         };
-        let joint =
-            if !plain && !hyphen && !is_last && pieces.last().unwrap().units.end == tokens[start].piece.units.start {
-                let at = tokens[start].piece.units.start;
-                ctx.input.joint(at)
-            } else {
-                None
-            };
+        let at = pieces.last().unwrap().units.end;
+        let joint = if !hyphen
+            && !is_last
+            && at == tokens[start].piece.units.start
+            && (!plain || divided_words || ctx.input.word_end(at))
+        {
+            ctx.input.joint(at)
+        } else {
+            None
+        };
         let spec = LineSpec {
             pieces: &pieces,
             width,
@@ -720,7 +731,7 @@ pub(super) fn set(
         lines.push(output);
         n += 1;
     }
-    if !plain && super::plain_greedy(ctx.text, ctx.style) {
+    if (!plain || divided_words) && super::plain_greedy(ctx.text, ctx.style) {
         for line in &mut lines[first_line..] {
             Arc::make_mut(line).formatted_fallback = true;
         }

@@ -58,6 +58,8 @@ pub struct Apart {
     pub end: u32,
     /// Its words cannot be divided.
     pub whole: bool,
+    /// A call in the gap over the line, which has no advance of its own.
+    pub over: bool,
 }
 
 /// Pre-computed dash ink metrics for one font slot (lazily populated by JS only
@@ -113,6 +115,20 @@ pub(super) const UFLAG_RUBY: u32 = 1 << 15;
 pub(super) const UFLAG_APART: u32 = 1 << 16;
 /// A word of a note call or a reference label, set as one object.
 pub(super) const UFLAG_OBJECT: u32 = 1 << 17;
+/// A character of a note folded into two rows, and the first one of a note.
+pub(super) const UFLAG_NOTE: u32 = 1 << 18;
+pub(super) const UFLAG_NOTE_START: u32 = 1 << 19;
+/// A word space inside a note. It opens neither a line nor a row.
+pub(super) const UFLAG_NOTE_SPACE: u32 = 1 << 20;
+/// It may not open the lower row, or close the upper row.
+pub(super) const UFLAG_ROW_START: u32 = 1 << 21;
+pub(super) const UFLAG_ROW_END: u32 = 1 << 22;
+/// The part of a note on one line, both rows together.
+pub(super) const UFLAG_FOLD: u32 = 1 << 23;
+/// A character with kanbun marks. `full_width` holds the advance they add.
+pub(super) const UFLAG_KUNTEN: u32 = 1 << 24;
+/// A note call that stands over the character before it.
+pub(super) const UFLAG_OVER: u32 = 1 << 25;
 
 pub const ORIENT_NONE: u8 = 0;
 pub const ORIENT_TCY: u8 = 1;
@@ -976,35 +992,45 @@ pub(super) fn build_with_objects(
         }
     }
 
+    super::kunten::attach(units, prepared.kunten);
     if vertical
         && vert_region == CjkRegion::Japan
         && !combine_mark_pairs(units, text, dash_metrics, letter_spacing_px, enclosed_as_cjk)
     {
         return false;
     }
-    if route != CjkRouteMode::None
-        && has_shared_mark
-        && !route_shared_marks(
-            reg,
-            word_cache,
-            units,
-            text,
-            fonts,
-            dash_metrics,
-            letter_spacing_px,
-            vertical,
-            route == CjkRouteMode::Dashes,
-            enclosed_as_cjk,
-        )
-    {
-        return false;
+    if route != CjkRouteMode::None && has_shared_mark {
+        // The text on either side of a note is routed on its own.
+        let mut rest = units.as_mut_slice();
+        let ends = prepared.notes.iter().map(|n| (n.open, n.close)).chain([(u32::MAX, u32::MAX)]);
+        for (open, close) in ends {
+            let (part, tail) = rest.split_at_mut(rest.partition_point(|u| u.text_start < open));
+            let ok = route_shared_marks(
+                reg,
+                word_cache,
+                part,
+                text,
+                fonts,
+                dash_metrics,
+                letter_spacing_px,
+                vertical,
+                route == CjkRouteMode::Dashes,
+                enclosed_as_cjk,
+            );
+            if !ok {
+                return false;
+            }
+            let note = tail.partition_point(|u| u.text_start < close);
+            rest = &mut tail[note..];
+        }
     }
+    super::notes::mark(units, prepared.notes, letter_spacing_px);
     true
 }
 
 #[inline]
 fn is_plain_text_unit(u: &CjkUnit) -> bool {
-    u.kind == UnitKind::Text && u.orient == ORIENT_NONE && !u.flag(UFLAG_HAS_PLACE | UFLAG_RUBY)
+    u.kind == UnitKind::Text && u.orient == ORIENT_NONE && !u.flag(UFLAG_HAS_PLACE | UFLAG_RUBY | UFLAG_KUNTEN)
 }
 
 /// Exact match to `combineMarkPairs` in `prepareUnits.ts`.
@@ -1329,7 +1355,7 @@ pub fn is_mark_unit(u: &CjkUnit) -> bool {
 #[inline]
 fn char_unit_test(u: &CjkUnit, text: &[u16], pred: impl FnOnce(u16) -> bool) -> bool {
     u.kind == UnitKind::Text
-        && !u.flag(UFLAG_RUN)
+        && !u.flag(UFLAG_RUN | UFLAG_RUBY | UFLAG_NOTE | UFLAG_KUNTEN)
         && u.graphemes == 1
         && u.text_len == 1
         && u.orient == ORIENT_NONE
@@ -1413,7 +1439,7 @@ pub(super) fn prepare_with_labels(
             || u.text_len != 1
             || !u.flag(UFLAG_FIRST_CJK)
             || u.orient != ORIENT_NONE
-            || u.flag(UFLAG_RUBY)
+            || u.flag(UFLAG_RUBY | UFLAG_NOTE | UFLAG_KUNTEN)
         {
             continue;
         }
@@ -1509,6 +1535,10 @@ pub(super) fn set_apart(units: &mut [CjkUnit], apart: &[Apart]) {
                 u.flags |= UFLAG_GLUE_BEFORE;
             }
             glued = a.whole && u.kind == UnitKind::Text;
+            if a.over {
+                u.flags |= UFLAG_OVER;
+                (u.width, u.full_width) = (0., 0.);
+            }
         }
     }
 }
@@ -1555,7 +1585,7 @@ fn latin_spaces(
         }
         let edge_cls = if is_last { u.last } else { u.first };
         u.kind == UnitKind::Text
-            && !u.flag(UFLAG_APART)
+            && !u.flag(UFLAG_APART | UFLAG_NOTE)
             && !u.flag(UFLAG_RUN)
             && u.flag(UFLAG_FIRST_CJK)
             && edge_cls == CjkClass::Ideograph
@@ -1569,7 +1599,12 @@ fn latin_spaces(
             return edge == Edge::Latin;
         }
         let cell_blocked = if is_last { u.flag(UFLAG_CELL_END) } else { u.flag(UFLAG_CELL_START) };
-        if u.kind != UnitKind::Text || !u.flag(UFLAG_RUN) || u.flag(UFLAG_APART) || cell_blocked || u.text_len == 0 {
+        if u.kind != UnitKind::Text
+            || !u.flag(UFLAG_RUN)
+            || u.flag(UFLAG_APART | UFLAG_NOTE)
+            || cell_blocked
+            || u.text_len == 0
+        {
             return false;
         }
         let slice = u.slice(text);
@@ -1727,7 +1762,10 @@ fn a_label_reserves_its_column_and_a_raised_figure_stays_with_its_word() {
     assert_eq!(widths((2, false, 20.)), [6., 5., 10.]);
     assert_eq!(widths((1, false, f64::NAN)), [6., 5., 10.]);
     let mut units = row();
-    set_apart(&mut units, &[Apart { start: 0, end: 1, whole: false }, Apart { start: 2, end: 9, whole: true }]);
+    set_apart(
+        &mut units,
+        &[Apart { start: 0, end: 1, whole: false, over: false }, Apart { start: 2, end: 9, whole: true, over: false }],
+    );
     assert_eq!(units[0].flags, UFLAG_APART | UFLAG_GLUE_BEFORE);
     assert_eq!(units[1].flags, 0);
     assert_eq!(units[2].flags, UFLAG_APART | UFLAG_OBJECT | UFLAG_GLUE_BEFORE);

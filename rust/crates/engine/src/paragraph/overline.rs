@@ -33,7 +33,8 @@ impl EmphasisRule {
 }
 
 impl Line {
-    /// Positioned rules for the overline mode of Markdown emphasis.
+    /// Positioned rules for the overline mode of Markdown emphasis, after
+    /// those that join characters in kanbun.
     /// The iterator borrows the final runs and does not allocate.
     /// Translate the bounds by [crate::PlacedLine::origin] for the
     /// fragment's drawing space, then apply its transform.
@@ -44,7 +45,8 @@ impl Line {
         let top = move |r: &GlyphRun| {
             r.ink.map_or(0., |rect| if vertical { rect.right() - self.baseline } else { self.baseline - rect.y })
         };
-        std::iter::from_fn(move || {
+        let rules = self.kunten().iter().filter_map(|k| k.rule);
+        rules.chain(std::iter::from_fn(move || {
             loop {
                 let first = runs.find(|r| r.overline)?;
                 let mut start = first.start;
@@ -74,6 +76,6 @@ impl Line {
                     });
                 }
             }
-        })
+        }))
     }
 }

@@ -116,7 +116,13 @@ impl Citations {
         Ok(())
     }
 
-    fn replacement(edition: &Edition, index: usize, span: &Span, links: bool, warichu: bool) -> Option<Text> {
+    fn replacement(
+        edition: &Edition,
+        index: usize,
+        span: &Span,
+        links: bool,
+        note: Option<(&str, bool)>,
+    ) -> Option<Text> {
         let marker = edition.output().citations.get(index).filter(|m| !m.is_empty())?;
         let cluster = &edition.context().clusters()[index];
         let first = cluster.items.iter().find(|it| edition.entry(&it.id).is_some());
@@ -128,7 +134,7 @@ impl Citations {
             .map(|it| format!("@{}", it.id))
             .collect::<Vec<_>>()
             .join("; ");
-        Some(Text::cited(span, marker, target.as_deref(), &unknown, warichu))
+        Some(Text::cited(span, marker, target.as_deref(), &unknown, note))
     }
 
     /// Pagination may restart note numbering in a new column or spread.
@@ -223,7 +229,7 @@ impl Outline {
                 for (i, s) in text.spans.iter().enumerate() {
                     if let Inline::Citation(_) = &s.role
                         && let Some(&index) = data.captions.get(&(r.id().into(), field.into(), i))
-                        && let Some(entry) = Citations::replacement(data, index, s, links, false)
+                        && let Some(entry) = Citations::replacement(data, index, s, links, None)
                     {
                         replace.insert(i, entry);
                     }
@@ -287,6 +293,8 @@ impl Outline {
                 if self.titles.contains_key(&id) {
                     continue;
                 }
+                let folded = warichu && b.footnote.is_none();
+                let closings = if folded { b.text.closings() } else { vec![] };
                 for (j, span) in b.text.spans.iter().enumerate() {
                     if let Some(key) = self.links.call(id, j)
                         && seen.insert(key.clone())
@@ -302,10 +310,8 @@ impl Outline {
                     }
                     let Inline::Citation(_) = &span.role else { continue };
                     let Some(n) = data.index(id, j) else { continue };
-                    let Some(mut text) = Citations::replacement(data, n, span, links, warichu && b.footnote.is_none())
-                    else {
-                        continue;
-                    };
+                    let note = folded.then(|| (data.narrative(n), closings.get(j + 1) == Some(&true)));
+                    let Some(mut text) = Citations::replacement(data, n, span, links, note) else { continue };
                     if data.notes() && b.footnote.is_none() && !warichu {
                         let mut key: Arc<str> = format!("__cite-{n}").into();
                         while self.notes.contains_key(&(chapter, key.clone())) {

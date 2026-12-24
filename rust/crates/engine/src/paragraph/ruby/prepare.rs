@@ -92,13 +92,13 @@ fn settings(s: &Span, style: &ParagraphStyle, id: usize, paired: bool) -> Option
     })
 }
 
-fn annotation_style(style: &ParagraphStyle) -> Result<ParagraphStyle> {
-    let cfg = &style.cjk["ruby"];
+pub(super) fn annotation_style(style: &ParagraphStyle, kind: &str) -> Result<ParagraphStyle> {
+    let cfg = &style.cjk[kind];
     let mut s = style.clone();
     let font = &mut s.text;
     let px = if cfg["fontSize"].is_null() { font.size * 0.5 } else { pixels(&cfg["fontSize"], style.dpi, font.size)? };
     if !(0.01..=1e6).contains(&px) {
-        return Err(Error::Configuration("ruby size out of range".into()));
+        return Err(Error::Configuration(format!("{kind} size out of range")));
     }
     font.size = px;
     font.leading = px;
@@ -106,7 +106,7 @@ fn annotation_style(style: &ParagraphStyle) -> Result<ParagraphStyle> {
     font.word_spacing = 0.;
     font.color = Color::read(&cfg["color"], Color::read(&style.cjk["annotationColor"], font.color));
     if let Some(name) = cfg["fontFamily"].as_str().filter(|v| !v.is_empty()) {
-        font.family = name.into();
+        font.set_family(name);
         font.weight = 400;
         font.italic = false;
     }
@@ -120,6 +120,7 @@ fn annotation_style(style: &ParagraphStyle) -> Result<ParagraphStyle> {
     s.strike = false;
     s.hyphenate = false;
     s.tighten = None;
+    s.fill = None;
     s.tabs = None;
     s.runt.0 = 0.;
     Ok(s)
@@ -131,7 +132,7 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
     }
     let mut out: Vec<Seed> = vec![];
     let cfg = &style.cjk["ruby"];
-    let mut labels = Labels::take(c, annotation_style(style)?);
+    let mut labels = Labels::take(c, annotation_style(style, "ruby")?);
     let size = labels.style.text.size;
     let em = style.text.size;
     let mut lift = None;
@@ -269,7 +270,7 @@ pub(in crate::paragraph) fn measures(
         if seed.base.start >= end {
             break;
         }
-        let at = input.map.partition_point(|&v| (v as usize) < seed.base.start);
+        let at = input.unit(seed.base.start);
         let stop = input.map.partition_point(|&v| (v as usize) < seed.base.end).min(input.units.len());
         if stop <= at {
             continue;

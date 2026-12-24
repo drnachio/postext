@@ -153,7 +153,7 @@ impl<'a> Stream<'a, '_> {
         }
         // Draw the annotation layer once per attached base, independent of
         // the number or visual order of fallback runs in the base.
-        for (i, reading) in line.line.readings().iter().enumerate() {
+        for (i, reading) in line.line.annotations().enumerate() {
             for part in reading.runs.iter() {
                 if part.ink_bounds().is_some_and(|ink| !self.visible.intersects(mapping.bounds(ink.translate(origin))))
                 {

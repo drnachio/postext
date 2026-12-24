@@ -193,6 +193,7 @@ impl Line {
         Self {
             fields: None,
             readings: None,
+            kunten: None,
             code: None,
             cuts: None,
             listing: None,
@@ -254,6 +255,7 @@ pub struct Line {
     pub(super) cuts: Option<Arc<[super::segments::Cut]>>,
     pub(crate) fields: Option<Arc<super::leader::Fields>>,
     pub(crate) readings: Option<Arc<Vec<super::Reading>>>,
+    pub(crate) kunten: Option<Arc<Vec<super::Kunten>>>,
     pub(crate) code: Option<Arc<Vec<super::CodeBox>>>,
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
@@ -406,7 +408,7 @@ impl Line {
                 }
             })
             .sum::<usize>()
-            + self.readings().iter().flat_map(|r| r.runs.iter()).map(|r| r.line.missing_glyphs()).sum::<usize>()
+            + self.annotations().flat_map(|r| r.runs.iter()).map(|r| r.line.missing_glyphs()).sum::<usize>()
     }
 }
 

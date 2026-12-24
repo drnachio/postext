@@ -178,7 +178,7 @@ impl Legend {
             let mut c = style.overlay(settings, page)?;
             c.emphasis = crate::Emphasis::Italic;
             if let Some(f) = cs["fontFamily"].as_str() {
-                c.text.family = f.into();
+                c.text.set_family(f);
             }
             c.align = alignment(&settings["align"]);
             c.hyphenate = settings["hyphenation"] == true;

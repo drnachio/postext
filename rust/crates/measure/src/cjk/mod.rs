@@ -7,7 +7,9 @@
 pub mod classes;
 mod division;
 pub use division::Overflow;
+pub mod kunten;
 pub mod layout;
+pub mod notes;
 pub mod punct;
 pub mod ruby;
 mod spacing;
@@ -72,6 +74,14 @@ pub struct Prepared<'a> {
     /// Space after the label of a bibliography entry, whether another space
     /// opens the line, and the column where the text starts.
     pub label: Option<(u32, bool, f64)>,
+    /// Book titles without brackets of their own, in text order.
+    pub titles: &'a [(u32, u32)],
+    /// Notes folded into two rows, in text order.
+    pub notes: &'a [notes::Note],
+    /// Letters of a note that a line keeps on either side of a break.
+    pub note_min: usize,
+    /// Kanbun marks, in text order.
+    pub kunten: &'a [kunten::Kunten],
 }
 
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
@@ -82,11 +92,14 @@ pub struct CjkComposer {
     level_breaks: Vec<u8>,
     titled_breaks: Vec<u8>,
     keep_all_breaks_buf: Vec<u8>,
+    noted_breaks: Vec<u8>,
     measures_work: Vec<f64>,
     indents_work: Vec<f64>,
     ranges: Vec<LineRange>,
     try_ranges: Vec<LineRange>,
     pub out: EmitBuffers,
+    /// Kanbun marks against their characters, in text order.
+    pub kunten: Vec<kunten::Placed>,
     try_out: EmitBuffers,
 }
 
@@ -105,11 +118,13 @@ impl CjkComposer {
             level_breaks: Vec::new(),
             titled_breaks: Vec::new(),
             keep_all_breaks_buf: Vec::new(),
+            noted_breaks: Vec::new(),
             measures_work: Vec::new(),
             indents_work: Vec::new(),
             ranges: Vec::new(),
             try_ranges: Vec::new(),
             out: EmitBuffers::new(),
+            kunten: Vec::new(),
             try_out: EmitBuffers::new(),
         }
     }
@@ -217,20 +232,49 @@ impl CjkComposer {
         let Some(readings) = ruby::Plan::new(prepared.readings, &mut self.units, text) else {
             return 0;
         };
+        if !prepared.kunten.is_empty() {
+            readings.freeze(&mut self.units);
+        }
+        let reading = |u: &CjkUnit| readings.reading(u);
+        kunten::size(&mut self.units, prepared.kunten, params.letter_spacing_px, reading, &mut self.kunten);
         let has_non_space = self.units.iter().any(|u| u.kind != UnitKind::Space);
         if !has_non_space {
             return CJK_EMPTY_SENTINEL;
         }
 
-        // Break opportunities -> titleBreaks -> keepAllBreaks.
+        if !prepared.notes.is_empty() {
+            notes::rows(&mut self.units, params.level, text, c.enclosed_as_cjk);
+        }
+
+        // Break opportunities -> titleBreaks -> noteBreaks -> keepAllBreaks.
         break_opportunities(&self.units, params.level, text, c.enclosed_as_cjk, &mut self.level_breaks);
 
         let has_inserted = spans.iter().any(|s| s.inserted);
-        let may_have_title = has_inserted || text.iter().any(|&ch| matches!(ch, 0x300A | 0x3008 | 0xFE3D | 0xFE3F));
+        let may_have_title = has_inserted
+            || !prepared.titles.is_empty()
+            || text.iter().any(|&ch| matches!(ch, 0x300A | 0x3008 | 0xFE3D | 0xFE3F));
         let has_titled = if may_have_title && c.title_min_chars > 1 {
-            title_breaks(&self.units, spans, text, &self.level_breaks, c.title_min_chars, &mut self.titled_breaks)
+            title_breaks(
+                &self.units,
+                (spans, prepared.titles),
+                text,
+                &self.level_breaks,
+                c.title_min_chars,
+                &mut self.titled_breaks,
+            )
         } else {
             false
+        };
+
+        let has_noted = !prepared.notes.is_empty() && {
+            let src = if has_titled { &self.titled_breaks } else { &self.level_breaks };
+            notes::keep(&self.units, src, prepared.note_min, &mut self.noted_breaks)
+        };
+        let has_titled = if has_noted {
+            std::mem::swap(&mut self.titled_breaks, &mut self.noted_breaks);
+            true
+        } else {
+            has_titled
         };
 
         if c.keep_all {

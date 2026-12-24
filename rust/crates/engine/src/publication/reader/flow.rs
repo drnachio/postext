@@ -372,6 +372,9 @@ impl Reader<'_> {
                         }
                     }
                     write!(out, "{}", Xml(super::opening::copy_text(row)))?;
+                    if super::opening::replaced_dot(row) {
+                        out.push('·');
+                    }
                 }
                 if let Some(tab) = &frame.label {
                     if !frame.header.is_empty() {

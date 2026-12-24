@@ -53,8 +53,8 @@ pub use paint::{
     QrInk, Winding,
 };
 pub use paragraph::{
-    Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Line,
-    ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader,
+    Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Kunten,
+    Line, ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader,
     TabLeaderKind, TabPlacement, TaskMark, WordDivision,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};

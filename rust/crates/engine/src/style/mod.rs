@@ -1,10 +1,12 @@
 //! Resolve dimensions, type and page geometry once per publication.
+pub(crate) mod annotations;
 mod callouts;
 #[cfg(feature = "publication")]
 pub(crate) use callouts::CalloutLabel;
 mod caption;
 mod character;
 pub use character::CharacterStyle;
+pub(crate) mod figures;
 mod grid;
 mod inline_code;
 mod kashida;
@@ -308,6 +310,8 @@ impl Styles {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
         }
+        figures::write(&mut full["bodyText"], "fontFamily");
+        figures::write(&mut full["headings"], "fontFamily");
         // The serialized Note is an example resolved for the factory
         // edition. The default declaration inherits the current book's
         // typography. A supplied catalog, including [], is authoritative.
@@ -383,9 +387,13 @@ impl Styles {
                 {
                     resolved["name"] = id.into();
                 }
+                figures::write(&mut resolved, "bodyFontFamily");
+                figures::write(&mut resolved, "headerFontFamily");
                 *entry = resolved;
             }
         }
+        figures::write(&mut full["tableStyle"], "bodyFontFamily");
+        figures::write(&mut full["tableStyle"], "headerFontFamily");
         caption::resolve(&mut full["captionStyle"], &config["captionStyle"])?;
         let locale = regional::resolve(&mut full, config, locale)?;
         let numerals = crate::DigitSystem::resolve(config["numerals"].as_str(), locale);
@@ -430,12 +438,13 @@ impl Styles {
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
         let body = &full["bodyText"];
         let notes = &full["footnotes"];
-        main.note_inline =
-            notes["markerPosition"] == "inline" || page.writing.vertical() && notes["markerPosition"] == "right";
+        main.note_inline = matches!(notes["markerPosition"].as_str(), Some("inline" | "side"))
+            || page.writing.vertical() && notes["markerPosition"] == "right";
         main.note_marker =
             character::NoteMarker::read(notes, page.dpi, main.text.size, page.writing.vertical()).map(Arc::new);
         main.math = Arc::new(MathStyle::read(&full["math"])?);
         main.cjk = Arc::new(full["cjk"].clone());
+        main.annotations = Some(Arc::new(annotations::Annotations::read(&full["cjk"], page.dpi)));
         let mut palette = BTreeMap::new();
         for entry in array(&full["colorPalette"]) {
             if let Some(id) = entry["id"].as_str()

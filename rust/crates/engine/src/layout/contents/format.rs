@@ -126,7 +126,7 @@ impl<'a> Format<'a> {
         let mut marker = style.clone();
         let face = &mut marker.text;
         if let Some(f) = field("numberFontFamily").as_str() {
-            face.family = f.into();
+            face.set_family(f);
         }
         if !field("numberFontSize").is_null() {
             face.size = crate::style::pixels(field("numberFontSize"), page.dpi, em)?;

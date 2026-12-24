@@ -124,13 +124,14 @@ impl Composer {
             inner.indent = 0.;
             inner.hyphenate = false;
             inner.tighten = None;
+            inner.fill = None;
             inner.text.italic |= span.marks.italic || v["italic"] == true;
             inner.text.italic &= !span.attrs.contains_key(UPRIGHT);
             if span.marks.bold || v["bold"] == true {
                 inner.text.weight = inner.text.bold_weight
             }
             if let Some(family) = v["fontFamily"].as_str() {
-                inner.text.family = family.into()
+                inner.text.set_family(family)
             }
             if !v["color"].is_null() {
                 let c = Color::read(&v["color"], inner.text.color);
@@ -238,7 +239,7 @@ impl Input {
         }
         let at = self.map[0] as usize;
         for (src, chip) in values.iter().skip(values.partition_point(|(s, _)| *s < at)) {
-            let pos = self.map.partition_point(|&v| (v as usize) < *src);
+            let pos = self.unit(*src);
             if pos >= self.units.len() {
                 break;
             }
@@ -277,6 +278,14 @@ impl Input {
             }
         }
         self.advances.extend(self.chips.iter().map(|(pos, c)| (*pos, c.advance())));
+    }
+    /// Starts of the chips which hold words.
+    pub fn labels(&self) -> Vec<u32> {
+        self.chips.iter().filter(|(_, c)| c.kind == InlineBoxKind::Label).map(|(at, _)| *at).collect()
+    }
+    /// The parts of a chip's advance that a line edge takes away.
+    pub fn margins(&self, at: usize) -> Option<(f64, f64)> {
+        self.chip(at).filter(|c| c.kind == InlineBoxKind::Label).map(|c| (c.left, c.right))
     }
     pub fn chip(&self, at: usize) -> Option<&Arc<Chip>> {
         self.chips.binary_search_by_key(&(at as u32), |(p, _)| *p).ok().map(|i| &self.chips[i].1)

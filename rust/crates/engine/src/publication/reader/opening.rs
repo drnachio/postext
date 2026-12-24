@@ -78,6 +78,14 @@ pub(super) fn copy_text(line: &crate::PlacedLine) -> &str {
     if line.line.inserted_hyphen { text.strip_suffix('-').unwrap_or(text) } else { text }
 }
 
+/// Whether the generated hyphen stands for the raised dot of a Catalan
+/// `l·l`, which a copy of the text gets back.
+pub(super) fn replaced_dot(line: &crate::PlacedLine) -> bool {
+    line.line.inserted_hyphen
+        && (line.text().ends_with("l-") || line.text().ends_with("L-"))
+        && line.line.glyphs.iter().max_by_key(|g| g.cluster).is_some_and(|g| g.source_start < g.source_end)
+}
+
 /// A slice of a physical line in the selectable layer. A punctuation
 /// prefix can precede the initial in the DOM while occupying a different
 /// position in the text layer and in the original SVG.
@@ -98,7 +106,9 @@ impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
             design: None,
             linked: false,
             bounds: line.advance_bounds(),
-            after: if (line.role.is_text() && line.role != crate::vdt::LineRole::Body) || line.line.hyphenated {
+            after: if replaced_dot(line) {
+                "·"
+            } else if (line.role.is_text() && line.role != crate::vdt::LineRole::Body) || line.line.hyphenated {
                 ""
             } else {
                 "\n"

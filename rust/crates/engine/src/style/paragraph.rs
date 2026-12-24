@@ -149,8 +149,8 @@ impl TextStyle {
         let size = positive(&v["fontSize"], dpi, dpi * 8.0 / 72.0)?;
         let leading = positive(&v["lineHeight"], dpi, size)?;
         let color = Color::read(&v["color"], Color::BLACK);
-        Ok(Self {
-            family: string(&v["fontFamily"], "EB Garamond").into(),
+        let mut text = Self {
+            family: "".into(),
             fallback: array(&v["fallbackFonts"]).iter().filter_map(Value::as_str).map(Arc::from).collect(),
             weight: weight(&v["fontWeight"], 400),
             bold_weight: weight(&v["boldFontWeight"], 700),
@@ -168,7 +168,9 @@ impl TextStyle {
             // paragraph, heading and box overlays, or by the Rust caller.
             tracking: 0.,
             word_spacing: dim(&v["wordSpacing"], dpi, size, 0.0),
-        })
+        };
+        text.set_family(string(&v["fontFamily"], "EB Garamond"));
+        Ok(text)
     }
 }
 
@@ -227,6 +229,8 @@ pub struct ParagraphStyle {
     pub writing: WritingMode,
     /// Language-specific line breaking, grid and punctuation settings.
     pub cjk: Arc<Value>,
+    /// Folded notes and the marks of book titles.
+    pub(crate) annotations: Option<Arc<super::annotations::Annotations>>,
     /// Design resolution used for unit conversion in inline objects.
     pub dpi: f64,
     /// Equation presentation and book-specific macro definitions.
@@ -477,6 +481,7 @@ impl ParagraphStyle {
             },
             writing: page.writing,
             cjk: Arc::new(Value::Null),
+            annotations: None,
             dpi: page.dpi,
             characters: Arc::default(),
             chip_styles: Arc::new(Value::Null),
@@ -556,11 +561,11 @@ impl ParagraphStyle {
             t.size = positive(&bullet["bulletFontSize"], page.dpi, self.text.size)?;
             t.leading = self.text.leading * t.size / self.text.size;
             if t.family == document.text.family {
-                t.family = self.text.family.clone();
+                t.same_family(&self.text);
             }
         }
         if let Some(name) = bullet["bulletFontFamily"].as_str() {
-            t.family = name.into();
+            t.set_family(name);
         }
         t.weight = weight(&bullet["bulletFontWeight"], t.weight);
         marker.first_indent = 0.;
@@ -624,8 +629,9 @@ impl ParagraphStyle {
         let dpi = page.dpi;
         let t = &mut p.text;
         if let Some(f) = v["fontFamily"].as_str() {
-            t.family = f.into()
+            t.set_family(f)
         }
+        t.set_figures(&v["figureStyle"]);
         if v["fontSize"].is_object() || v["fontSize"].is_number() {
             let size = positive(&v["fontSize"], dpi, t.size)?;
             t.leading *= size / t.size;
@@ -710,6 +716,9 @@ impl ParagraphStyle {
         // An em of the level that a style leaves as it is counts at the size
         // of the style.
         if let Some(style) = style {
+            // A style with a family of its own takes no figures from here.
+            super::figures::write(&mut resolved, "fontFamily");
+            resolved["figureStyle"] = Value::Null;
             resolved = merge_config(&resolved, style);
         }
         let mut p = self.overlay(&resolved, page)?;
@@ -748,7 +757,7 @@ impl super::Styles {
         let boxed = self.callout_body(frame)?;
         let mut base = self.body.as_ref().clone();
         let text = &mut base.text;
-        text.family = boxed.text.family.clone();
+        text.same_family(&boxed.text);
         text.size = boxed.text.size;
         text.leading = boxed.text.leading;
         text.weight = boxed.text.weight;

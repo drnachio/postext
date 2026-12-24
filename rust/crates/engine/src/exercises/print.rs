@@ -23,8 +23,28 @@ pub(crate) const SLOT: &str = "postext-slot";
 pub(crate) const ROOM: &str = "postext-room";
 /// How a hidden answer is read aloud.
 pub(crate) const BLANK: &str = "postext-blank";
+/// Kind of the letters of a hidden answer, for the spaces beside its blank.
+pub(crate) const EDGES: &str = "postext-edges";
 /// A label that stays upright in slanted text.
 pub(crate) const UPRIGHT: &str = "postext-upright";
+
+/// The answer with one sign for all its letters, so that a page can space a
+/// blank as it spaces the word without telling the reader which word it is.
+fn edges(answer: &str) -> String {
+    use postext_measure::cjk::classes::is_cjk_code_point;
+    let mut out = String::new();
+    for c in answer.chars() {
+        let sign = match c {
+            c if is_cjk_code_point(u32::from(c), false) && c.is_alphabetic() => '漢',
+            c if c.is_alphanumeric() => '0',
+            c => c,
+        };
+        if !out.ends_with(sign) {
+            out.push(sign);
+        }
+    }
+    out
+}
 
 /// One step of the printed flow.
 pub(crate) enum Part {
@@ -335,6 +355,9 @@ impl<'a> Sheet<'a> {
         if !shown {
             width = width.max(ctx.width(label, id, style)?);
             attrs.insert(BLANK.into(), self.blank_word());
+            if self.wide() {
+                attrs.insert(EDGES.into(), edges(label));
+            }
         }
         if width > 0. {
             attrs.insert(ROOM.into(), width.to_string());

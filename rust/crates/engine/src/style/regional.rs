@@ -12,6 +12,7 @@ fn present(v: &Value) -> Option<&str> {
     v.as_str().map(str::trim).filter(|s| !s.is_empty())
 }
 fn cjk_defaults(tag: &Parts<'_>, authored: &Value, full: &mut Value) -> &'static str {
+    let authored = &*super::annotations::known(authored, full);
     let named = authored["region"].as_str().filter(|v| matches!(*v, "mainland" | "hongkong" | "taiwan" | "japan"));
     let area = match named {
         Some("japan") => "japan",

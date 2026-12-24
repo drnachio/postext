@@ -2,7 +2,10 @@
 //! projection in Text::decorated so a substitution never shifts the
 //! original offsets of the text that follows it.
 use super::{Attributes, Inline, Marks, Span, Text, text::Builder};
-use crate::citations::csl::{Entry, Rich, Vertical};
+use crate::{
+    citations::csl::{Entry, Rich, Vertical},
+    style::annotations,
+};
 use std::sync::Arc;
 
 fn push(out: &mut Builder, text: &str, marks: &Marks, role: Inline, attrs: &Attributes) {
@@ -21,9 +24,28 @@ fn addressed(content: &Rich) -> bool {
     })
 }
 
-fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>, in_note: bool, formatted: bool) {
-    let apart = formatted || *original != Marks::default() || addressed(content);
-    for run in content.runs() {
+/// How the runs of a citation join the text around them.
+#[derive(Default)]
+struct Setting<'a> {
+    href: Option<&'a str>,
+    /// The folded note that holds them.
+    note: Option<usize>,
+    /// Drop the last full stop: the mark after the citation provides it.
+    closed: bool,
+    /// Formatted text stands beside them.
+    formatted: bool,
+}
+
+/// Adapt the runs of a citation.
+fn rich(out: &mut Builder, content: &Rich, (original, outer): (&Marks, &Attributes), set: Setting<'_>) {
+    let mut passages = Attributes::new();
+    match set.note {
+        Some(id) => annotations::enclose("warichu", id, outer, &mut passages),
+        None => passages = annotations::inherited(outer),
+    }
+    let apart = set.formatted || *original != Marks::default() || addressed(content);
+    let runs = content.runs();
+    for (i, run) in runs.iter().enumerate() {
         let f = run.format;
         let marks = Marks {
             bold: original.bold || f.bold,
@@ -33,14 +55,14 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
             small_caps: original.small_caps,
             character: original.character.clone(),
         };
-        let target = href.or(run.href.as_deref());
+        let target = set.href.or(run.href.as_deref());
         let mark = match f.vertical {
             Vertical::Superscript => Some("sup"),
             Vertical::Subscript => Some("sub"),
             _ if f.small_caps => Some("smallcaps"),
             _ => None,
         };
-        let mut attrs = Attributes::new();
+        let mut attrs = passages.clone();
         let role = if let Some(tag) = mark {
             if let Some(target) = target {
                 attrs.insert("href".into(), target.to_owned());
@@ -54,17 +76,35 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
         if apart && (run.href.is_some() || crate::paragraph::address(&run.text)) {
             attrs.insert("run".into(), String::new());
         }
-        if in_note {
-            attrs.insert("warichu".into(), "true".into());
-        }
-        push(out, &run.text, &marks, role, &attrs);
+        let text = if set.closed && i + 1 == runs.len() { run.text.strip_suffix('.') } else { None };
+        push(out, text.unwrap_or(&run.text), &marks, role, &attrs);
     }
 }
 
 impl Text {
-    pub(crate) fn cited(span: &Span, content: &Rich, href: Option<&str>, missing: &str, warichu: bool) -> Self {
+    /// Whether each span opens with a CJK pause, stop or closing bracket.
+    pub(crate) fn closings(&self) -> Vec<bool> {
+        const MARKS: [char; 13] = ['，', '。', '、', '；', '：', '！', '？', '）', '」', '』', '】', '》', '〕'];
+        self.runs().map(|(s, text)| !matches!(s.role, Inline::Citation(_)) && text.starts_with(MARKS)).collect()
+    }
+
+    /// A citation in place of its key. In a folded `note` the name that the
+    /// sentence needs stays outside, and a closing mark after it is known.
+    pub(crate) fn cited(
+        span: &Span,
+        content: &Rich,
+        href: Option<&str>,
+        missing: &str,
+        note: Option<(&str, bool)>,
+    ) -> Self {
         let mut out = Builder::default();
-        rich(&mut out, content, &span.marks, href, warichu, !missing.is_empty());
+        let at = span.replacement.as_ref().map_or(span.range.start, |r| r.start);
+        if let Some((name, _)) = note.filter(|n| !n.0.is_empty()) {
+            push(&mut out, name, &span.marks, Inline::Text, &span.attrs);
+        }
+        let set =
+            Setting { href, note: note.map(|_| at), closed: note.is_some_and(|n| n.1), formatted: !missing.is_empty() };
+        rich(&mut out, content, (&span.marks, &span.attrs), set);
         if !missing.is_empty() {
             push(&mut out, " ", &span.marks, Inline::Text, &Attributes::new());
             push(&mut out, missing, &Marks { bold: true, ..span.marks.clone() }, Inline::Text, &Attributes::new());
@@ -90,7 +130,8 @@ impl Text {
             push(&mut out, &entry.label.plain(), &marks, Inline::Text, &attrs);
             push(&mut out, "\u{2002}", &marks, Inline::Mark("label-gap".into()), &attrs);
         }
-        rich(&mut out, &entry.body, &marks, None, false, !entry.label.is_empty());
+        let set = Setting { formatted: !entry.label.is_empty(), ..Setting::default() };
+        rich(&mut out, &entry.body, (&marks, &attrs), set);
         out.finish()
     }
 }

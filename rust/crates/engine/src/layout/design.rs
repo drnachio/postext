@@ -134,7 +134,7 @@ pub(super) fn face(styles: &crate::Styles, v: &serde_json::Value) -> Result<Para
     // Body overrides (including tracking) must stay in the frame.
     let mut base = (*styles.body).clone();
     let text = &mut base.text;
-    text.family = "EB Garamond".into();
+    text.set_family("EB Garamond");
     text.size = styles.page.dpi * 8. / 72.;
     text.color = crate::Color::BLACK;
     text.weight = 400;

@@ -1,7 +1,10 @@
 //! Readings are shaped separately from their addressable bases. They
 //! never insert caret stops into the paragraph or change plain offsets.
+mod kunten;
 mod labels;
 mod placement;
+pub use kunten::Kunten;
+pub(super) use kunten::{Marks, attach as attach_kunten, prepare as prepare_kunten};
 pub(super) use labels::Labels;
 mod prepare;
 use super::Line;

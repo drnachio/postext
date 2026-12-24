@@ -19,6 +19,11 @@ pub(super) fn resolve(style: &mut Value, input: &Value) -> Result<()> {
     if !style.is_object() || !style["note"].is_object() {
         return Err(Error::Configuration("expected caption and caption note settings".into()));
     }
+    // A resource type with a family of its own takes no figures from here.
+    super::figures::write(style, "fontFamily");
+    if let Some(fields) = style.as_object_mut() {
+        fields.shift_remove("figureStyle");
+    }
     if input["labelColor"].is_null() {
         style["labelColor"] = style["color"].clone();
     }
@@ -40,6 +45,7 @@ impl Styles {
             return Ok(Cow::Borrowed(base));
         };
         let mut style = merge_config(base, extra);
+        super::figures::write(&mut style, "fontFamily");
         if !style["note"].is_object() {
             return Err(Error::Configuration("expected resource type caption note settings".into()));
         }

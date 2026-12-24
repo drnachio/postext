@@ -15,7 +15,7 @@ fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -
     let prefix = if header { "header" } else { "body" };
     let field = |k: &str| &settings[format!("{prefix}{k}")];
     if let Some(f) = field("FontFamily").as_str() {
-        p.text.family = f.into()
+        p.text.set_family(f)
     }
     p.text.size = dim(field("FontSize"), dpi, p.text.size, p.text.size).max(0.1);
     p.text.leading =

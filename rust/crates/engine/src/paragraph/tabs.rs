@@ -5,7 +5,7 @@ mod field;
 mod leaders;
 
 use super::{
-    Context, Ink, Line, Widths,
+    Context, Ink, Kunten, Line, Widths,
     general::{self, Unit},
     ink::{LineSpec, Piece},
 };
@@ -80,6 +80,11 @@ impl Line {
         if let Some(readings) = &mut self.readings {
             for reading in Arc::make_mut(readings) {
                 reading.base = original(reading.base.start)..original(reading.base.end);
+            }
+        }
+        if let Some(marks) = &mut self.kunten {
+            for Kunten { marks, .. } in Arc::make_mut(marks) {
+                marks.base = original(marks.base.start)..original(marks.base.end);
             }
         }
         if let Some(fields) = &mut self.fields
@@ -174,7 +179,11 @@ fn carry(ctx: &Context<'_>, tokens: &[Unit], from: usize, end: usize) -> usize {
 /// divided at its hyphens, dashes and syllables, and the kerning across
 /// those places belongs to it for as long as the line does not end there.
 fn seams(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, tokens: &mut [Unit]) -> Result<Vec<f64>> {
-    for token in tokens.iter_mut().filter(|u| !u.piece.space) {
+    // A dash or quotation mark stands in a cell only beside a sign that does.
+    let wide =
+        |u: &Unit| ctx.input.units[u.piece.units.clone()].iter().any(|&c| c >= 0x2e80 || (0x2460..0x2500).contains(&c));
+    let near = tokens.iter().map(wide).collect::<Vec<_>>();
+    for (token, _) in tokens.iter_mut().zip(&near).filter(|(u, near)| !u.piece.space && **near) {
         if let Some(width) = super::cjk::cells_width(worker, ink, ctx, &token.piece)? {
             token.piece.width = width;
         }
@@ -187,7 +196,7 @@ fn seams(worker: &mut Typesetter, ink: &mut Ink, ctx: &Context<'_>, tokens: &mut
         if one.joins(two, ctx.input)
             && !is_tab(ctx, &tokens[i])
             && !is_tab(ctx, &tokens[i - 1])
-            && !super::cjk::meets_cell(ctx, two.units.start)
+            && !((near[i - 1] || near[i]) && super::cjk::meets_cell(ctx, two.units.start))
         {
             let mut pair = one.clone();
             pair.units.end = two.units.end;
@@ -215,6 +224,7 @@ pub(super) fn set(
     }
     let mut tokens = general::units(worker, &mut segmentation, ink, ctx, false)?;
     let mut seams = seams(worker, ink, ctx, &mut tokens)?;
+    let whole = ctx.input.divided(ctx.style);
     let mut pieces = vec![];
     let mut start = 0;
     let mut n = 0;
@@ -346,6 +356,13 @@ pub(super) fn set(
             if hyphen && let Some(p) = pieces.last_mut() {
                 p.hyphen = true;
                 p.width = ink.measure(worker, ctx, p)?;
+            }
+            // Only the cut a line uses separates measured chunks.
+            if whole {
+                for part in pieces.iter_mut().filter(|p| !p.cuts.is_empty()) {
+                    part.cuts.clear();
+                    part.width = ink.measure(worker, ctx, part)?;
+                }
             }
             start = z;
         }

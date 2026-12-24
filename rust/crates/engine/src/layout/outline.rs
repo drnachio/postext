@@ -321,8 +321,9 @@ impl Outline {
                                 out.prefixes.insert(id, set);
                             }
                         }
-                        let text = out.title(id, b);
-                        let title = crate::markup::part::continuous(&crate::markup::part::printable(text).value);
+                        let printed = crate::markup::part::printable(out.title(id, b));
+                        let brackets = crate::paragraph::titled(&printed, &styles.body);
+                        let title = crate::markup::part::continuous(&printed.with(&brackets));
                         if k == 0 {
                             if counted && number.is_empty() && named["numberingTemplate"] != "" {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();

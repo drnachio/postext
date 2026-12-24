@@ -6,6 +6,12 @@
 //! tests one bit per code unit and only leaves the hot loop for surrogate pairs
 //! or genuinely missing code points.
 
+/// Whether a unit is a mark, a format character or a space.
+pub(crate) fn skipped(c: u16) -> bool {
+    let i = SKIPPED_BMP.partition_point(|r| r.1 < c);
+    SKIPPED_BMP.get(i).is_some_and(|r| r.0 <= c)
+}
+
 /// BMP code points matching `/^[\p{Z}\p{Cc}\p{Cf}\p{M}\p{Cs}]$/u` (excluding
 /// surrogates, which are handled explicitly during UTF-16 decoding).
 const SKIPPED_BMP: &[(u16, u16)] = &[

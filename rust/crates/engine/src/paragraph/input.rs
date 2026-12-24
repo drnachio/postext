@@ -1,3 +1,4 @@
+use super::annotations::Passages;
 use crate::{
     Error, Languages, ParagraphStyle, Result,
     markup::{Inline, Span, Text},
@@ -49,8 +50,16 @@ pub(super) struct Input {
     moved: Vec<(Range<usize>, f64)>,
     /// Cost of ending a line at the spaces that resist it.
     pub costs: Vec<(u32, f64)>,
+    /// Note calls in the gap over the line.
+    over: Vec<Range<usize>>,
     /// Figures and labels that take no space from CJK neighbours.
     pub apart: Vec<postext_measure::cjk::units::Apart>,
+    /// Whether the notes of this text are folded into two rows.
+    pub folds: bool,
+    pub notes: Vec<postext_measure::cjk::notes::Note>,
+    pub inserted: Vec<super::annotations::Inserted>,
+    /// Book titles marked without brackets.
+    pub titles: Vec<(u32, u32)>,
 }
 
 fn linguistic<'a>(
@@ -129,6 +138,12 @@ fn head(word: &str, units: usize) -> &str {
     crate::source::byte_of(word, units).map_or(word, |at| &word[..at])
 }
 
+/// Letters of the scripts written without spaces, whose words come from a
+/// list. A line ends between two of them as it does at a word space.
+fn word_list(c: u16) -> bool {
+    matches!(c, 0xe01..=0xecf | 0x1000..=0x109f | 0x1780..=0x17dd | 0xa9e0..=0xaa7f)
+}
+
 /// The label of a reference is never divided by the dictionary.
 fn reference_at(text: &Text, word: Range<usize>) -> bool {
     text.spans[text.spans.partition_point(|s| s.range.end <= word.start)..]
@@ -172,10 +187,25 @@ impl Input {
                 } else {
                     self.authored.push(bp.at);
                 }
-            } else if bp.bare && at > 0 && self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1) {
+            } else if bp.bare
+                && at > 0
+                && (self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1)
+                    || word_list(self.units[at - 1]))
+            {
                 self.free.push(bp.at);
             }
         }
+    }
+
+    /// Whether the dictionary cuts words that their language shapes whole.
+    pub(super) fn divided(&self, style: &ParagraphStyle) -> bool {
+        !style.writing.vertical() && !style.text.shaping_language().is_empty() && self.breaks.iter().any(|b| !b.bare)
+    }
+
+    /// Whether a line ending here ends between two words of a script
+    /// written without spaces.
+    pub(super) fn word_end(&self, at: usize) -> bool {
+        at > 0 && word_list(self.units[at - 1]) && self.free.binary_search(&(at as u32)).is_ok()
     }
 
     /// An authored soft hyphen or zero-width space consumes source
@@ -191,8 +221,9 @@ impl Input {
         raw: &str,
         offset: usize,
         style: &ParagraphStyle,
-        literal_word: bool,
+        (passages, literal_word): (&Passages<'_>, bool),
     ) -> Result<()> {
+        self.folds = passages.folds;
         self.units.clear();
         self.map.clear();
         self.spans.clear();
@@ -222,11 +253,17 @@ impl Input {
         self.scripts.clear();
         self.apart.clear();
         self.moved.clear();
+        self.over.clear();
+        self.notes.clear();
+        self.inserted.clear();
+        self.titles.clear();
         self.groups.clear();
-        let named = style.character_groups(text);
+        let named = &passages.named;
+        let folded = |c: &crate::CharacterStyle| style.annotations.as_ref().is_some_and(|a| std::ptr::eq(&a.fold, c));
         let em = |v: Option<crate::TextLength>| v.map_or(0., |v| v.pixels(style.text.size));
         self.groups.extend(named.iter().map(|s| SlotGroup {
-            letter_spacing: em(s.tracking),
+            // A folded note is set solid.
+            letter_spacing: if folded(s) { -style.text.tracking } else { em(s.tracking) },
             word_spacing: em(s.word_spacing),
             reads_script: 0,
         }));
@@ -240,6 +277,13 @@ impl Input {
         // A local projection for soft hyphens, slash joints and inline
         // substitutions. No spelling in the editable source is changed.
         let mut earlier = None;
+        let brackets = if passages.marked {
+            let stop = offset + crate::Offset::len_of(raw).utf16;
+            super::annotations::brackets(text, style, offset..stop)
+        } else {
+            vec![]
+        };
+        let mut brackets = brackets.iter().peekable();
         let mut before_previous = None;
         let mut previous = None;
         let mut remaining = raw;
@@ -283,6 +327,9 @@ impl Input {
             while let Some(c) = chars.next() {
                 let present = authored.peek() == Some(&c);
                 if present {
+                    while let Some(b) = brackets.next_if(|b| b.at <= original) {
+                        self.insert(b);
+                    }
                     authored.next();
                 }
                 let next = chars.peek().copied();
@@ -359,15 +406,18 @@ impl Input {
                 self.joins.push(self.units.len() as u32);
             }
         }
+        for b in brackets {
+            self.insert(b);
+        }
         self.map.push(original as u32);
 
-        if raw.chars().any(|c|matches!(c,'\u{e01}'..='\u{ecf}'|'\u{1000}'..='\u{109f}'|'\u{1780}'..='\u{17dd}'|'\u{a9e0}'..='\u{aa7f}')) {
+        if self.units.iter().any(|&c| word_list(c)) {
             for word in lang.word_breaks(raw)? {
-                let at=self.map.partition_point(|&v|(v as usize)<offset+word.utf16);
-                self.breaks.push(Opportunity{at:at as u32,bare:true});
+                let at = self.map.partition_point(|&v| (v as usize) < offset + word.utf16);
+                self.breaks.push(Opportunity { at: at as u32, bare: true });
             }
-            self.breaks.sort_unstable_by_key(|p|(p.at,!p.bare));
-            self.breaks.dedup_by_key(|p|p.at);
+            self.breaks.sort_unstable_by_key(|p| (p.at, !p.bare));
+            self.breaks.dedup_by_key(|p| p.at);
         }
         if !raw.is_ascii() {
             let mut at = offset;
@@ -383,8 +433,13 @@ impl Input {
             }
             self.breaks.retain(|p| self.clusters.binary_search(&p.at).is_ok());
         }
+        let lined = passages.marked && style.annotations.as_ref().is_some_and(|a| a.lined);
+        if !self.inserted.is_empty() || self.folds || lined {
+            self.annotate(text, lined);
+        }
         self.breaks.retain(|p| p.at > 0 && (p.at as usize) < self.units.len());
         let mut next = 0;
+        let fold = named.iter().position(|c| folded(c));
         let mut previous_span = None;
         let mut linked = false;
         let mut small_caps = style.small_caps;
@@ -393,13 +448,13 @@ impl Input {
             if span.range.start >= original {
                 break;
             }
-            let start = self.map.partition_point(|&v| (v as usize) < span.range.start).min(self.units.len());
+            let start = self.unit(span.range.start).min(self.units.len());
             let end = self.map.partition_point(|&v| (v as usize) < span.range.end).min(self.units.len());
             if start > next {
-                self.span(next..start, false, false)
+                self.gap(next..start, fold)
             }
             if start < end {
-                let character = style.character(span);
+                let character = self.character(style, span);
                 small_caps |= span.marks.small_caps || character.is_some_and(|c| c.small_caps);
                 if character.is_some_and(|c| c.uppercase) {
                     capitals.push(start..end);
@@ -480,14 +535,18 @@ impl Input {
                     }
                     _ => 0.0,
                 };
-                let whole = matches!(span.role, Inline::Reference(_) | Inline::Footnote(_));
+                let call = matches!(span.role, Inline::Footnote(_));
+                let whole = call || matches!(span.role, Inline::Reference(_));
+                let marker = style.note_marker.as_deref().filter(|_| call);
+                let over = marker.is_some_and(|m| m.over);
+                if over {
+                    self.over.push(start..end);
+                }
                 if shift != 0. || whole {
                     let (start, end) = (start as u32, end as u32);
-                    self.apart.push(postext_measure::cjk::units::Apart { start, end, whole });
+                    self.apart.push(postext_measure::cjk::units::Apart { start, end, whole, over });
                 }
-                if let Some(marker) = style.note_marker.as_ref().filter(|m| m.shift != 0.)
-                    && matches!(span.role, Inline::Footnote(_))
-                {
+                if let Some(marker) = marker.filter(|m| m.shift != 0.) {
                     self.moved.push((start..end, marker.shift));
                 }
                 if shift != 0.0 {
@@ -507,7 +566,7 @@ impl Input {
             next = end;
         }
         if next < self.units.len() {
-            self.span(next..self.units.len(), false, false)
+            self.gap(next..self.units.len(), fold)
         }
         if !self.oriented.is_empty() {
             let spans = &self.oriented;
@@ -561,6 +620,18 @@ impl Input {
         self.costs.get(at).is_some_and(|&(at, _)| (at as usize) < range.end)
     }
 
+    /// Cells keep the spacing of the grid in any face. A folded note keeps
+    /// its own, which has none.
+    pub(super) fn clear_groups(&mut self) {
+        if self.folds {
+            for g in &mut self.groups {
+                *g = SlotGroup { letter_spacing: g.letter_spacing, ..Default::default() };
+            }
+        } else {
+            self.groups.fill(Default::default());
+        }
+    }
+
     pub(super) fn character_space(&self, at: usize) -> bool {
         self.character_spaces.binary_search(&(at as u32)).is_ok()
     }
@@ -576,6 +647,20 @@ impl Input {
             .get(self.scripts.partition_point(|(range, _)| range.end <= at))
             .filter(|(range, _)| range.contains(&at))
             .map_or(0., |p| p.1)
+    }
+
+    /// Note calls that stand over the text and take no room in the line.
+    pub fn over(&self, at: usize) -> bool {
+        self.over.get(self.over.partition_point(|r| r.end <= at)).is_some_and(|r| r.contains(&at))
+    }
+
+    /// Whether what stands here keeps its width on a tracked line.
+    pub fn fixed(&self, at: usize) -> bool {
+        self.example(at).is_some() || self.over(at) || self.advances.binary_search_by_key(&(at as u32), |v| v.0).is_ok()
+    }
+
+    pub fn has_over(&self) -> bool {
+        !self.over.is_empty()
     }
 
     /// Distance of a note call from the line of its text.
@@ -618,7 +703,7 @@ impl Input {
         }
         self.breaks.push(Opportunity { at, bare });
     }
-    fn span(&mut self, range: Range<usize>, bold: bool, italic: bool) {
+    pub(super) fn span(&mut self, range: Range<usize>, bold: bool, italic: bool) {
         self.spans.push(SpanIn {
             start: range.start as u32,
             len: range.len() as u32,
@@ -629,7 +714,13 @@ impl Input {
     }
     pub fn plain(&self, range: Range<usize>) -> Range<usize> {
         let start = self.map[range.start] as usize;
-        let end = if range.is_empty() { start } else { self.map[range.end - 1] as usize + 1 };
-        start..end
+        let end = match range.end.checked_sub(1) {
+            // An added bracket has a place in the text and no extent.
+            Some(last) if last >= range.start => {
+                self.map[last] as usize + usize::from(self.inserted.is_empty() || self.bracket(last).is_none())
+            }
+            _ => start,
+        };
+        start..end.max(start)
     }
 }

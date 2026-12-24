@@ -274,7 +274,7 @@ impl Writer<'_> {
             let mut t = base.body.text.clone();
             t.size = crate::style::pixels(&c["fontSize"], dpi, t.size).unwrap_or(t.size);
             if let Some(f) = c["fontFamily"].as_str() {
-                t.family = f.into();
+                t.set_family(f);
             }
             t.color = crate::Color::read(&c["color"], t.color);
             text_style(&t, dpi, &self.fonts)
@@ -299,7 +299,7 @@ impl Writer<'_> {
             let mut t = base.body.text.clone();
             t.size = cap_em;
             if let Some(name) = c["fontFamily"].as_str() {
-                t.family = name.into();
+                t.set_family(name);
             }
             write!(p, " {}", leading(&self.fonts, &t, dpi, height))?;
         }

@@ -387,7 +387,10 @@ impl Text {
                     b.push(value, at, &run.marks, run.role.clone(), &run.attrs, range.clone());
                 }
                 projection.resize(projection.len() + repl.units(), at);
-                consume_full_stop = repl.value.ends_with('.');
+                // A folded note keeps its own full stop beside the sentence's.
+                let fold = crate::style::annotations::FOLD;
+                let apart = repl.spans.last().is_some_and(|r| r.attrs.get(fold) != s.attrs.get(fold));
+                consume_full_stop = repl.value.ends_with('.') && !apart;
             } else if let Some(value) = changes.get(&i) {
                 let replacement = s.replacement.clone().or_else(|| self.original_range(s.range.clone()));
                 if matches!(s.role, Inline::Math(_)) {
@@ -517,12 +520,37 @@ impl Text {
         out
     }
 
+    /// The words with the brackets of the titles inside them.
+    pub(crate) fn with(&self, brackets: &[(usize, std::sync::Arc<str>)]) -> std::sync::Arc<str> {
+        if brackets.is_empty() {
+            return self.value.clone();
+        }
+        let mut out = String::with_capacity(self.value.len() + 8);
+        let mut from = 0;
+        for (at, bracket) in brackets {
+            let to = crate::source::byte_of(&self.value, *at).unwrap_or(self.value.len());
+            out.push_str(&self.value[from..to]);
+            out.push_str(bracket);
+            from = to;
+        }
+        out.push_str(&self.value[from..]);
+        out.into()
+    }
+
     // Contents retain emphasis but discard field objects, references
-    // and formulas. Their source belongs to the original heading.
-    pub(crate) fn contents_title(&self) -> Self {
+    // and formulas. Their source belongs to the original heading. The
+    // brackets of the titles inside become part of the words.
+    pub(crate) fn contents_title(&self, brackets: &[(usize, std::sync::Arc<str>)]) -> Self {
         let mut b = Builder::new(self.value.len());
         let mut gap = false;
+        let mut brackets = brackets.iter().peekable();
         for (span, raw) in self.runs() {
+            while let Some((_, bracket)) = brackets.next_if(|b| b.0 <= span.range.start) {
+                if std::mem::take(&mut gap) && !b.is_empty() {
+                    b.plain(" ", b.units);
+                }
+                b.plain(bracket, b.units);
+            }
             if matches!(span.role, Inline::Object(..) | Inline::Reference(_) | Inline::Math(_)) {
                 continue;
             }
@@ -538,6 +566,9 @@ impl Text {
                 }
                 gap |= piece.len() != part.len();
             }
+        }
+        for (_, bracket) in brackets {
+            b.plain(bracket, b.units);
         }
         let title = b.finish();
         if title.value.is_empty() { Self::plain(self.value.trim(), 0) } else { title }

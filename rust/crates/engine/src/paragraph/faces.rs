@@ -308,7 +308,7 @@ impl<'a> Faces<'a> {
             .map(|g| {
                 let mut text = style.clone();
                 if let Some(family) = &g.family {
-                    text.family = family.clone();
+                    text.set_family(family);
                 }
                 if let Some(size) = g.size {
                     text.size = size.pixels(style.size).max(1.);
@@ -326,6 +326,7 @@ impl<'a> Faces<'a> {
                 for slot in [0, 2] {
                     variants[slot].0 = g.weight.unwrap_or(variants[slot].0);
                 }
+                let features = if g.family.is_some() { worker.intern_features(&text.features) } else { features };
                 Family { text, variants, lang, features }
             })
             .collect::<Vec<_>>();

@@ -255,3 +255,13 @@ fn note_numbers_restart_with_citations_at_each_chapter() {
     let printed = lines("# One\n\nA [@far].\n\n# Two\n\nB [@many].", json!({"citations":{"style":"oscola"}}));
     assert!(["A 1.", "B 1."].iter().all(|call| printed.iter().any(|l| l == call)), "{printed:?}");
 }
+
+#[test]
+fn a_folded_citation_leaves_the_name_and_the_full_stop_to_its_sentence() {
+    let cfg = json!({"style":"chicago-notes-bibliography","notes":"warichu","bibliography":{"auto":false}});
+    let v = compose("As @a says. Then [@b].", cfg);
+    let t = text(&v)[0];
+    assert!(t.starts_with("As ColeLes Cole, "), "{t}");
+    assert!(t.contains(" says. Then Ana García"), "{t}");
+    assert!(t.ends_with(".."), "{t}");
+}

@@ -93,7 +93,7 @@ pub(super) fn edge(styles: &Styles, frame: &Value, body: &crate::ParagraphStyle)
 fn heading(styles: &Styles, cfg: &Value, format: &Format) -> Result<crate::ParagraphStyle> {
     let mut style = format.body.overlay(cfg, &styles.page)?;
     if cfg["fontFamily"].is_null() {
-        style.text.family = styles.headings[0].text.family.clone();
+        style.text.same_family(&styles.headings[0].text);
     }
     if cfg["fontSize"].is_null() {
         style.text.size = styles.body.text.size

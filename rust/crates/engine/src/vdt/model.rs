@@ -293,7 +293,7 @@ impl PlacedLine {
                     .filter(|c| c.frame.background.a != 0 || c.frame.stroke.a != 0)
                     .map(crate::CodeBox::bounds),
             )
-            .chain(self.line.readings().iter().filter_map(crate::Reading::ink_bounds))
+            .chain(self.line.annotations().filter_map(crate::Reading::ink_bounds))
             .chain(self.line.overlines().map(|r| r.bounds(&self.line)))
             .reduce(Rect::union)
             .map(|r| r.translate(self.origin()));

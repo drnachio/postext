@@ -115,8 +115,7 @@ fn line_band(
         let sample = worker.mark("中", style, 1e7)?;
         let central = sample
             .and_then(|l| l.runs.first().map(|r| r.font))
-            .and_then(|font| worker.fonts().get(font))
-            .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, crate::FontFace::central_baseline);
+            .map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, |font| worker.fonts().family_center(font));
         Ok(depth * 0.8 - central * style.text.size)
     };
     let centre = axis(body)? + (lines - 1.) * pitch / 2.;

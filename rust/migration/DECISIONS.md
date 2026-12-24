@@ -8906,3 +8906,29 @@ Results of 1.x that are not copied:
 
 The stored cases now run with the citation engine of 1.x registered.
 Notices that only this engine gives are declared case by case.
+
+## 328 — Set folded notes, reading marks and figure forms in the kernel (#2680)
+
+Folded notes (warichu), the marks of a Chinese text read in Japanese and
+the brackets of book titles reach the CJK composer as optional inputs of
+`Prepared`. A Latin line that holds any of them goes to the same composer.
+A document without them does no extra work, and 1.x callers keep their
+results.
+
+The forms of figures stay in the family name while the settings are read
+(`Lora@onum+tnum`) and become OpenType features of the text style. The
+measuring, the painting and the readers share that one source.
+
+Languages whose words the dictionary divides are measured by whole words,
+and again on both sides of a cut that is used. Greedy lines now do so too.
+
+A character missing from the chosen font keeps the width of the face that
+draws it. The stored references give it the width of the missing glyph,
+because their harness has no fallback faces. The difference is deliberate.
+
+Results of 1.x that are not copied: a title inside a folded note divides
+the note there, a citation inside a title breaks the title there, and
+`:underline[…]{…}` prints the braces there.
+
+Not done: the wavy title line, emphasis dots, name lines and side lines
+have their measure and their line breaks, but no backend paints them yet.

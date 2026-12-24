@@ -66,7 +66,8 @@ impl Target {
             let raw = b.attrs.get("title").map_or("", |s| s.trim());
             Text::plain(&crate::markup::part::running(raw).replace(['\n', '\u{2028}'], " "), 0)
         } else {
-            plan.outline.title(self.id, b).contents_title()
+            let title = plan.outline.title(self.id, b);
+            title.contents_title(&crate::paragraph::titled(title, &plan.styles.body))
         };
         let settings = &format.settings["subtitle"];
         let subtitle = if !part && settings["enabled"] == true {
@@ -354,7 +355,8 @@ pub(super) fn remeasure(
     let mut entry = (**entry).clone();
     let target = entry.target;
     let heading = plan.chapters[target.chapter].block(target.index).ok_or(Error::InvalidPosition)?;
-    let title = plan.outline.title(target, heading).contents_title();
+    let heading = plan.outline.title(target, heading);
+    let title = heading.contents_title(&crate::paragraph::titled(heading, &plan.styles.body));
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?.plain.start;
     let mut fresh = if first > title.units() {
         let sub = entry.subtitle.as_deref().ok_or(Error::InvalidPosition)?;

@@ -2,7 +2,7 @@
 //! touching a candidate line edge. Scratch data are sparse in the
 //! number of annotations, independent of the number of unmarked cells.
 use super::{Allow, Base, CjkClass, CjkUnit, EPS, Overhang, Placement, Side, UFLAG_RUBY, UnitKind, blank, jis};
-use crate::cjk::units::{UFLAG_ATOMIC, UFLAG_AUTO, UFLAG_RUN};
+use crate::cjk::units::{UFLAG_ATOMIC, UFLAG_AUTO, UFLAG_KUNTEN, UFLAG_NOTE, UFLAG_RUN};
 
 #[derive(Default, Clone, Copy)]
 struct Word {
@@ -91,7 +91,9 @@ impl<'a> Plan<'a> {
             let b = &bases[i];
             if b.jis.is_none() {
                 let neighbor = |v: Option<&CjkUnit>| {
-                    let Some(v) = v.filter(|v| v.kind == UnitKind::Text && !v.flag(UFLAG_ATOMIC)) else { return 0. };
+                    let Some(v) = v.filter(|v| v.kind == UnitKind::Text && !v.flag(UFLAG_ATOMIC | UFLAG_NOTE)) else {
+                        return 0.;
+                    };
                     let q = b.em * 0.25;
                     let Some(other) = adjacent(v, bases) else {
                         return q;
@@ -133,7 +135,7 @@ impl<'a> Plan<'a> {
     ) -> f64 {
         let Some(k) = index.filter(|&k| k < units.len()) else { return 0. };
         let u = &units[k];
-        if mode == Overhang::None || u.flag(UFLAG_ATOMIC) {
+        if mode == Overhang::None || u.flag(UFLAG_ATOMIC | UFLAG_NOTE) {
             return 0.;
         }
         if u.kind == UnitKind::Space {
@@ -181,6 +183,30 @@ impl<'a> Plan<'a> {
         if !u.flag(UFLAG_RUN) && u.graphemes == 1 && u.first_cp(text).is_some_and(kana) { em } else { 0. }
     }
 
+    /// A word with kanbun marks keeps its layout at the edges of a line.
+    pub(in crate::cjk) fn freeze(&self, units: &mut [CjkUnit]) {
+        let (mut i, mut k) = (0, 0);
+        while k < units.len() {
+            if !units[k].flag(UFLAG_RUBY) {
+                k += 1;
+                continue;
+            }
+            let n = (self.words[i].end - i).min(units.len() - k);
+            if units[k..k + n].iter().any(|u| u.flag(UFLAG_KUNTEN)) {
+                units[k..k + n].iter_mut().for_each(|u| u.place = [0.; 2]);
+            }
+            (i, k) = (i + n, k + n);
+        }
+    }
+
+    /// The reading of a character: its place, the advances of the character
+    /// and of the reading, and its side.
+    pub(in crate::cjk) fn reading(&self, u: &CjkUnit) -> Option<(Placement, f64, f64, Side)> {
+        let i = self.bases.binary_search_by_key(&u.text_start, |b| b.start).ok()?;
+        let (b, p) = (&self.bases[i], self.placed[i]);
+        Some((p, b.width, b.reading + p.gap * f64::from(b.count.max(1) - 1), b.side))
+    }
+
     pub(in crate::cjk) fn joined(&self, a: &CjkUnit, b: &CjkUnit) -> bool {
         if !a.flag(UFLAG_RUBY) || !b.flag(UFLAG_RUBY) {
             return false;
@@ -208,7 +234,8 @@ impl<'a> Plan<'a> {
             let first = k == 0;
             let last = k + n == units.len();
             out.extend_from_slice(&self.placed[i..i + n]);
-            if first || last {
+            let marked = units[k..k + n].iter().any(|u| u.flag(UFLAG_KUNTEN));
+            if (first || last) && !marked {
                 if let Some(j) = b.jis {
                     let allow = Allow {
                         start: if first { 0. } else { word.allow.start },
@@ -231,7 +258,7 @@ impl<'a> Plan<'a> {
                 }
             }
             for (u, p) in units[k..k + n].iter_mut().zip(&out[i..]) {
-                u.width = p.width;
+                u.width = p.width + if u.flag(UFLAG_KUNTEN) { u.full_width } else { 0. };
             }
             k += n;
         }

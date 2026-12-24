@@ -12,34 +12,41 @@ fn mid(line: &Line) -> f64 {
         .map_or(line.height * 0.65, |r| line.baseline - r.center().y)
 }
 
+impl ReadingRun {
+    /// A shaped mark of size `rt` at a displacement from the start of its
+    /// base and from the baseline of the line.
+    pub(super) fn place(line: &Line, g: &Arc<Line>, start: f64, (dx, dy): (f64, f64), rt: f64, upright: bool) -> Self {
+        // A prohibited left overhang can produce -0. Store a single
+        // zero in the VDT, including for JSON transports that lose
+        // the sign. Preserve every nonzero displacement exactly.
+        let dx = if dx == 0. { 0. } else { dx };
+        let dy = if dy == 0. { 0. } else { dy };
+        let origin = if line.writing.vertical() {
+            // The interchange uses alphabetic baselines. Convert to
+            // physical central axes before applying the frame matrix.
+            let side = if line.writing == WritingMode::VerticalRl { -1. } else { 1. };
+            let base_axis = line.alphabetic_baseline() - line.baseline;
+            let reading_axis = if g.writing.vertical() { g.alphabetic_baseline() - g.baseline } else { CENTRAL * rt };
+            let center = line.baseline + side * (dy + base_axis - reading_axis);
+            if upright {
+                Point::new(center - g.advance * 0.5, start + dx + (0.5 + CENTRAL) * rt)
+            } else {
+                Point::new(center - g.baseline, start + dx)
+            }
+        } else {
+            Point::new(start + dx, line.baseline + dy - g.baseline)
+        };
+        Self { line: g.clone(), origin, dx, dy, upright }
+    }
+}
+
 impl Seed {
     fn positioned(&self, line: &Line, start: f64, b: &Base, p: &Placement, em: f64) -> Reading {
         let mut runs = Vec::new();
         let vertical = line.writing.vertical();
         let rt = if self.zhuyin { 0.6 * self.size } else { self.size };
         let put = |runs: &mut Vec<ReadingRun>, g: &Arc<Line>, dx: f64, dy: f64, upright: bool| {
-            // A prohibited left overhang can produce -0. Store a single
-            // zero in the VDT, including for JSON transports that lose
-            // the sign. Preserve every nonzero displacement exactly.
-            let dx = if dx == 0. { 0. } else { dx };
-            let dy = if dy == 0. { 0. } else { dy };
-            let origin = if vertical {
-                // The interchange uses alphabetic baselines. Convert to
-                // physical central axes before applying the frame matrix.
-                let side = if line.writing == WritingMode::VerticalRl { -1. } else { 1. };
-                let base_axis = line.alphabetic_baseline() - line.baseline;
-                let reading_axis =
-                    if g.writing.vertical() { g.alphabetic_baseline() - g.baseline } else { CENTRAL * rt };
-                let center = line.baseline + side * (dy + base_axis - reading_axis);
-                if upright {
-                    Point::new(center - g.advance * 0.5, start + dx + (0.5 + CENTRAL) * rt)
-                } else {
-                    Point::new(center - g.baseline, start + dx)
-                }
-            } else {
-                Point::new(start + dx, line.baseline + dy - g.baseline)
-            };
-            runs.push(ReadingRun { line: g.clone(), origin, dx, dy, upright });
+            runs.push(ReadingRun::place(line, g, start, (dx, dy), rt, upright));
         };
         let axis = -CENTRAL * em;
         let dot = if self.dot.is_some() { em * 0.1 } else { 0. };
@@ -141,7 +148,7 @@ pub(in crate::paragraph) fn attach(
         if seed.base.start >= line.plain.end {
             break;
         }
-        let at = ctx.input.map.partition_point(|&v| (v as usize) < seed.base.start) as u32;
+        let at = ctx.input.unit(seed.base.start) as u32;
         let Ok(i) = bases.binary_search_by_key(&at, |b| b.start) else {
             continue;
         };

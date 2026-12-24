@@ -281,7 +281,8 @@ impl Assets {
             let body = &styles.body.text;
             writeln!(
                 css,
-                "body{{font-family:\"{}\",serif;line-height:{}}}",
+                "body{{{}font-family:\"{}\",serif;line-height:{}}}",
+                if body.features.is_empty() { String::new() } else { body.numeric_css() },
                 family(&body.family),
                 N(body.leading / body.size)
             )?;

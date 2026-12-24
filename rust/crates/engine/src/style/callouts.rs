@@ -211,7 +211,7 @@ impl super::Styles {
         if v["fontFamily"].is_null()
             && let Some(family) = self.settings["headings"]["fontFamily"].as_str()
         {
-            text.family = family.into();
+            text.set_family(family);
         }
         if v["fontWeight"].is_null() {
             text.weight = 700;

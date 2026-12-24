@@ -3,6 +3,8 @@
 //! slices. A worker can set many paragraphs without reopening its fonts.
 mod accessible;
 mod address;
+mod annotations;
+pub(crate) use annotations::titled;
 mod canvas;
 mod capitals;
 pub(crate) use address::address;
@@ -41,7 +43,8 @@ mod script;
 mod segments;
 mod shorten;
 pub(crate) mod spaces;
-pub use ruby::{Reading, ReadingRun, RubyPosition};
+mod spread;
+pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
 mod tabs;
 pub(crate) mod verse;
@@ -78,7 +81,9 @@ pub(crate) fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
         && text.spans.iter().all(|s| {
             s.marks == Default::default()
                 && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_) | crate::Inline::Tabs(_))
-                    || matches!(&s.role,crate::Inline::Mark(n)if &**n=="tab"))
+                    || matches!(&s.role,crate::Inline::Mark(n)if &**n=="tab")
+                    // Code without a style of its own is ordinary text.
+                    || (s.role == crate::Inline::Code && style.inline_code.is_none()))
         })
         && !text.value.chars().any(|c| {
             matches!(c, '\n' | '\u{00ad}' | '\u{2028}' | '\u{2029}' | '\u{2007}')
@@ -293,6 +298,11 @@ impl Composer {
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
         let natural = self.once(text, length, style, measures, true, None)?;
+        if let Some(count) = style.fill
+            && natural.lines.len() == 1
+        {
+            return self.spread(natural, count, (text, length), style, measures);
+        }
         let Some(maximum) = style.tighten else { return Ok(natural) };
         if !natural.runt || measures.looseness != 0 || natural.lines.len() < 2 {
             return Ok(natural);
@@ -306,7 +316,10 @@ impl Composer {
         // Inline objects, leaders, reading text and formulae can depend
         // on this trial's tracking or use the worker for another label.
         let reusable = !text.value.contains('\t')
-            && text.spans.iter().all(|span| matches!(span.role, crate::Inline::Text | crate::Inline::Link(_)));
+            && text.spans.iter().all(|span| {
+                matches!(span.role, crate::Inline::Text | crate::Inline::Link(_))
+                    && (span.attrs.is_empty() || !span.attrs.contains_key(crate::style::annotations::FOLD))
+            });
         let mut inputs = reusable.then(shorten::Inputs::default);
         let sensitive = !text.value.is_ascii() || text.value.contains('/');
         loop {
@@ -376,10 +389,12 @@ impl Composer {
         let text = projected.as_ref().unwrap_or(text);
         let mut aligned = false;
         let readings = ruby::prepare(self, text, style)?;
+        let marks = ruby::prepare_kunten(self, text, style)?;
         let chips = self.chips(text, style)?;
         let examples = self.examples(text, style)?;
         let mut stacks = faces::Stacks::default();
-        let mut faces = Faces::new(&mut self.worker, style, &style.character_groups(text), &mut stacks)?;
+        let passages = annotations::Passages::read(text, style);
+        let mut faces = Faces::new(&mut self.worker, style, &passages.named, &mut stacks)?;
         if strip {
             // The named snippet font supplies the alphabetic baseline
             // even when the centre probe uses its replacement glyph.
@@ -423,15 +438,16 @@ impl Composer {
                 }
                 let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));
                 if !prepared {
-                    self.input.prepare(&mut self.languages, text, raw, offset, style, false)?;
+                    self.input.prepare(&mut self.languages, text, raw, offset, style, (&passages, false))?;
                 }
                 let plain = !verse
                     && text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
                     && matches!(text.spans[0].role, crate::Inline::Text);
                 let a = readings.partition_point(|s| s.base.end <= offset);
-                let annotated =
-                    readings.get(a).is_some_and(|s| s.base.start < *self.input.map.last().unwrap() as usize);
+                let stop = *self.input.map.last().unwrap() as usize;
+                let annotated = readings.get(a).is_some_and(|s| s.base.start < stop)
+                    || !inline_label && passages.cells(text, offset..stop);
                 let route = if annotated {
                     cjk::Route::Cells
                 } else if inline_label {
@@ -443,7 +459,7 @@ impl Composer {
                 };
                 if route == cjk::Route::Cells {
                     // Cells keep the spacing of the grid in any face.
-                    self.input.groups.fill(Default::default());
+                    self.input.clear_groups();
                 }
                 let wide_spaces = raw.contains('\u{3000}');
                 self.input.hang_spaces = route == cjk::Route::Words
@@ -474,24 +490,18 @@ impl Composer {
                     aligned = true;
                     None
                 } else if route == cjk::Route::Cells {
-                    // A reading must stay attached when an inline equation
-                    // shares the same line. Its measured object advance
-                    // already participates in the CJK input.
-                    if annotated || self.input.equations.is_empty() {
-                        cjk::set(
-                            &mut self.worker,
-                            &mut self.cjk,
-                            &mut self.direction,
-                            &mut self.languages,
-                            &mut self.ink,
-                            &ctx,
-                            &widths,
-                            &readings,
-                            lines,
-                        )?
-                    } else {
-                        None
-                    }
+                    cjk::set(
+                        &mut self.worker,
+                        &mut self.cjk,
+                        &mut self.direction,
+                        &mut self.languages,
+                        &mut self.ink,
+                        &ctx,
+                        &widths,
+                        &readings,
+                        &marks,
+                        lines,
+                    )?
                 } else {
                     rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
                 };

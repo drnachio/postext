@@ -398,6 +398,7 @@ pub(super) fn set(
     ctx: &Context<'_>,
     widths: &Widths<'_>,
     seeds: &[super::ruby::Seed],
+    marks: &[super::ruby::Marks],
     lines: &mut Vec<Arc<Line>>,
 ) -> Result<Option<bool>> {
     let p = ctx.style;
@@ -415,7 +416,7 @@ pub(super) fn set(
             bold: s.bold,
             italic: s.italic,
             caption_label: false,
-            inserted: false,
+            inserted: input.bracket(s.start as usize).is_some(),
             orient: input.orientation(s.start as usize).map_or(ORIENT_NONE, |(_, kind)| *kind),
             style_key: i as u32,
         })
@@ -455,7 +456,7 @@ pub(super) fn set(
         justify: p.align == Alignment::Justify,
         letter_spacing_px: p.text.tracking,
         em,
-        tracking_cap: em * 0.5,
+        tracking_cap: if p.justify_tracking > 0. { p.justify_tracking.min(em * 0.5) } else { em * 0.5 },
         normal_space: ctx.faces.space,
         runt_penalty: p.runt.0,
         looseness: widths.looseness,
@@ -528,6 +529,7 @@ pub(super) fn set(
         words.sort_unstable_by_key(|w| w.start);
     }
     let readings = super::ruby::measures(worker, ink, ctx, seeds)?;
+    let kunten = super::ruby::Marks::measured(marks, input, p);
     let labels = labels::prepare(input, &mut spans, &params.composition);
     let mut divisions = division::Divisions::default();
     let count = loop {
@@ -545,6 +547,10 @@ pub(super) fn set(
                 divisions: &divisions.parts,
                 apart: &input.apart,
                 label: input.label.map(|(at, right)| (at, right, p.indent)),
+                titles: &input.titles,
+                notes: &input.notes,
+                note_min: p.annotations.as_ref().map_or(2, |a| a.least),
+                kunten: &kunten,
             },
             &labels.edges,
         );
@@ -576,9 +582,13 @@ pub(super) fn set(
             let flags = seg[2];
             // The kernel uses the same flag for inserted gaps and for
             // authored aki spaces. Only inserted gaps are source-less.
-            if flags & CJK_SEG_FLAG_AUTOSPACE != 0 && seg[1] == 0 {
+            if flags & CJK_SEG_FLAG_AUTOSPACE != 0 && flags & CJK_SEG_FLAG_MOVE == 0 && seg[1] == 0 {
                 let piece = Piece::new(at..at, 0, 0, true, f[0]);
                 pieces.push(piece);
+                continue;
+            }
+            if flags & CJK_SEG_FLAG_MOVE != 0 {
+                pieces.push(Piece::new(at..at, 0, 0, false, f[0]));
                 continue;
             }
             if flags & CJK_SEG_FLAG_TEXT_IN_OUT == 0 {
@@ -623,6 +633,10 @@ pub(super) fn set(
                 }
             }
             piece.shift = f[4];
+            if flags & (CJK_SEG_FLAG_UPPER_ROW | CJK_SEG_FLAG_LOWER_ROW) != 0 {
+                let half = ctx.faces.specs[piece.slot].px / 2.;
+                piece.row = if flags & CJK_SEG_FLAG_UPPER_ROW != 0 { half } else { -half };
+            }
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)? {
                 pieces.push(piece);
             }
@@ -657,6 +671,7 @@ pub(super) fn set(
             },
         )?;
         super::ruby::attach(&mut line, ctx, seeds, &readings, &out.readings);
+        super::ruby::attach_kunten(&mut line, ctx, marks, &cjk.kunten);
         if loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 {
             Arc::make_mut(&mut line).space_ratio = Some(dim[2])
         }

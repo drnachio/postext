@@ -147,7 +147,11 @@ pub(super) fn label(
     let mut at = 0;
     let mut add = |s: &str, body: bool, gap: bool, small: bool| -> Result<f64> {
         inner.text.size = if small { size * capitals::RATIO } else { size };
-        inner.text.family = if body { style.text.family.clone() } else { c.family.clone() };
+        if body {
+            inner.text.same_family(&style.text);
+        } else {
+            inner.text.set_family(&c.family);
+        }
         inner.text.weight = if !gap && (bold || c.bold) { style.text.bold_weight } else { style.text.weight };
         inner.text.italic = style.text.italic || (!gap && (italic || c.italic));
         inner.text.tracking = if gap { 0. } else { style.text.tracking };

@@ -2,6 +2,7 @@
 //! transformation emits its source position at the same time as the text.
 mod balloon;
 use super::{Annotation, Attributes, Block, BlockKind, Inline, Marks, Options, extended::attrs, gfm, text::Builder};
+use crate::style::annotations;
 use postext_parse::arena::OPT_PLUS_UNDERLINE;
 use postext_parse::edges::{is_ruby_base_char, trim_line};
 use postext_parse::utf16::utf16_len;
@@ -303,7 +304,8 @@ fn delimiter<'a>(
 }
 
 impl Reader<'_, '_> {
-    fn object(&mut self, mark: &str, range: Range<usize>, role: Inline, format: &Format, attrs: Attributes) {
+    fn object(&mut self, mark: &str, range: Range<usize>, role: Inline, format: &Format, mut attrs: Attributes) {
+        attrs.extend(annotations::inherited(&format.attrs));
         self.out.push(mark, range.start, &format.marks, role, &attrs, Some(range));
     }
 
@@ -755,6 +757,7 @@ impl Reader<'_, '_> {
                 let body = text.filter(|s| !s.is_empty())?;
                 let mut inner = f.clone();
                 inner.attrs = props;
+                annotations::enclose(name, inner_at, &f.attrs, &mut inner.attrs);
                 match name {
                     "underline" => inner.marks.underline = true,
                     "ruby" => {
@@ -764,7 +767,7 @@ impl Reader<'_, '_> {
                         let base = Format {
                             marks: f.marks.clone(),
                             role: Inline::Ruby("".into(), true),
-                            attrs: Attributes::new(),
+                            attrs: annotations::inherited(&f.attrs),
                         };
                         self.scan(body, inner_at, &base, depth + 1);
                         self.out.reading(start, rt, &inner.attrs, &f.role);

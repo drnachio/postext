@@ -184,7 +184,7 @@ impl Input {
             if value.units.start >= last {
                 break;
             }
-            let start = self.map.partition_point(|&v| (v as usize) < value.units.start);
+            let start = self.unit(value.units.start);
             let end = self.map.partition_point(|&v| (v as usize) < value.units.end);
             if start >= end || end > self.units.len() || end - start != value.units.len() {
                 continue;

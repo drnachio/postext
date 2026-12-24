@@ -98,7 +98,7 @@ impl Sheet {
         style.hyphenate = ink.leading.is_some();
         style.align = ink.align;
         if let Some(family) = &ink.family {
-            style.text.family = family.clone();
+            style.text.set_family(family);
         }
         let width = area.width.max(0.1);
         let (row, column) = (self.cells.len() / self.columns, self.cells.len() % self.columns);
@@ -472,7 +472,7 @@ impl Drawing<'_, '_> {
         };
         let mut style = sheet.style.clone();
         if let Some(family) = &ink.family {
-            style.text.family = family.clone();
+            style.text.set_family(family);
         }
         style.hyphenate = true;
         let mut middles = vec![];

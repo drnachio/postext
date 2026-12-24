@@ -255,7 +255,15 @@ pub(super) fn publish(
             }
             elements.push(mark.element);
         }
-        let ordinary = std::mem::replace(&mut f.lines, lines.into());
+        let mut ordinary = std::mem::replace(&mut f.lines, lines.into());
+        // The lines of a title across the page are as long as the page, but
+        // its fragment keeps the width of the first column. On a mirrored
+        // page both start at their right side.
+        if head.style.span && axes.0[0] < 0. {
+            for l in Arc::make_mut(&mut ordinary) {
+                l.bounds.x -= content.width - f.bounds.width;
+            }
+        }
         bands.push(HeadingBand {
             fragment: index,
             opener: head.style.span && band.y == content.y,

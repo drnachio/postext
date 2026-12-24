@@ -183,6 +183,9 @@ pub(super) fn write(
             if text.italic { "italic" } else { "normal" },
             color.hex()
         )?;
+        if text.features != body.features {
+            out.push_str(&text.numeric_css());
+        }
         if text.tracking != 0. {
             write!(out, "letter-spacing:{}em;font-feature-settings:'liga' 1,'clig' 1;", ratio(text.tracking / em))?;
         }
@@ -222,6 +225,8 @@ pub(super) fn write(
             out.push_str("}\n");
         }
     }
+    let levels = s["headings"]["levels"].as_array().into_iter().flatten();
+    let figures = [&s["bodyText"], &s["headings"]].into_iter().chain(levels).any(|v| !v["figureStyle"].is_null());
     // A named style can occur on different ranks. Only its explicit
     // overrides belong here. The underlying rank still supplies the rest.
     for v in s["headingStyles"].as_array().into_iter().flatten() {
@@ -238,6 +243,9 @@ pub(super) fn write(
         let em = if sized { dim(&v["fontSize"], dpi, body.size, body.size) } else { body.size };
         if v["fontFamily"].as_str().is_some_and(|name| !name.is_empty()) {
             stack(out, &h.text.family, &s["symbolFont"])?;
+        }
+        if !v["figureStyle"].is_null() || figures && !v["fontFamily"].is_null() {
+            out.push_str(&h.text.numeric_css());
         }
         if sized {
             write!(out, "font-size:{}em;", ratio(em / body.size))?;

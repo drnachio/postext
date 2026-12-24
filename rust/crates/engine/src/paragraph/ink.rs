@@ -2,6 +2,7 @@ mod edges;
 mod marks;
 pub(crate) mod orientation;
 mod painted;
+use super::annotations::Place;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line};
@@ -33,9 +34,14 @@ pub(super) struct Piece {
     pub combined: bool,
     pub continuation: bool,
     pub shift: f64,
+    /// Distance of the middle of a row of its own from the middle of the
+    /// line, towards the side where the line above stands.
+    pub row: f64,
     pub ink: f64,
     pub scale: f64,
     pub extra_tracking: f64,
+    /// Whether a chip opens or ends the line, without its margin there.
+    trim: [bool; 2],
     // Shaping boundaries in ordinary text. A framed CJK example
     // uses these slots for the offsets and widths of word spaces.
     pub cuts: Vec<(usize, f64)>,
@@ -58,9 +64,11 @@ impl Piece {
             combined: false,
             continuation: false,
             shift: 0.0,
+            row: 0.0,
             ink: 0.0,
             scale: 1.0,
             extra_tracking: 0.0,
+            trim: [false; 2],
             cuts: vec![],
         }
     }
@@ -97,6 +105,11 @@ impl Piece {
         } else {
             pieces.push(piece);
         }
+    }
+    /// Whether the hyphen at its end takes the place of the dot of `l·l`.
+    fn replaces_dot(&self, input: &Input) -> bool {
+        use postext_measure::rich::tokenize::ends_in_geminate;
+        self.hyphen && ends_in_geminate(&input.units[self.units.clone()])
     }
     fn cap_hyphen(&self) -> Option<Self> {
         let small = usize::from(super::capitals::SMALL);
@@ -273,7 +286,11 @@ impl Ink {
         let mut options = ShapeOptions {
             direction,
             language: ctx.style.text.shaping_language().to_string(),
-            features: ctx.style.text.features.to_vec(),
+            features: if spec.faces[0].feat_id == ctx.faces.specs[0].faces[0].feat_id {
+                ctx.style.text.features.to_vec()
+            } else {
+                crate::style::figures::others(&ctx.style.text.features)
+            },
             script: (script != 0).then(|| script.to_be_bytes()),
         };
         if form == Form::Vertical {
@@ -329,6 +346,9 @@ impl Ink {
     fn advance_for(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, piece: &Piece, whole: bool) -> Result<f64> {
         let raw = &ctx.input.units[piece.units.clone()];
         let mut text = String::from_utf16(raw).map_err(|_| Error::InvalidPosition)?;
+        if piece.replaces_dot(ctx.input) {
+            text.pop();
+        }
         if piece.hyphen {
             text.push('-')
         }
@@ -377,6 +397,29 @@ impl Ink {
         Ok(())
     }
 
+    /// Sets the note calls over the line. Each one ends where the text
+    /// before it ends, and the pen comes back to that place.
+    fn over(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, pieces: &[Piece]) -> Result<Vec<Piece>> {
+        let mut out = Vec::with_capacity(pieces.len() + 2);
+        for p in pieces {
+            if p.space || p.units.is_empty() || !ctx.input.over(p.units.start) {
+                out.push(p.clone());
+                continue;
+            }
+            let size = ctx.faces.specs[p.slot].px;
+            let mut call = p.clone();
+            call.width = if p.combined { size } else { self.measure(worker, ctx, p)? };
+            call.row = (ctx.style.text.size + size) / 2.;
+            let step = |at, width| Piece::new(at..at, 0, p.level, false, width);
+            out.push(step(p.units.start, -call.width));
+            out.push(call);
+            if p.width > 0. {
+                out.push(step(p.units.end, p.width));
+            }
+        }
+        Ok(out)
+    }
+
     pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
         let filled;
         // The pieces of a line of verse live here once they are resized.
@@ -385,6 +428,16 @@ impl Ink {
             filled = fill.apply(worker, ctx, spec.pieces);
             spec.natural = filled.iter().map(|p| p.width).sum();
             spec.pieces = &filled;
+        }
+        let calls;
+        if ctx.input.has_over() && spec.pieces.iter().any(|p| ctx.input.over(p.units.start)) {
+            calls = self.over(worker, ctx, spec.pieces)?;
+            spec.pieces = &calls;
+        }
+        let edged;
+        if let Some(pieces) = trim_chips(ctx, &mut spec) {
+            edged = pieces;
+            spec.pieces = &edged;
         }
         let style = ctx.style;
         let ragged_space_ratio = Line::loose_ratio(style.align, spec.last, spec.ratio);
@@ -438,6 +491,10 @@ impl Ink {
             for c in char::decode_utf16(ctx.input.units[p.units.clone()].iter().copied()) {
                 word.push(c.map_err(|_| Error::InvalidPosition)?);
             }
+            let replaced = p.replaces_dot(ctx.input);
+            if replaced {
+                word.pop();
+            }
             if p.hyphen {
                 word.push('-')
             }
@@ -445,7 +502,7 @@ impl Ink {
             // natural prefix here before the solver's spacing is applied.
             offsets.push((start, n, prefix));
             prefix += p.width;
-            n += p.units.len() + usize::from(p.hyphen);
+            n += p.units.len() + usize::from(p.hyphen && !replaced);
         }
         // The 1.x painter uses Latin for a neutral, eight-bit line in
         // document mode. Keep the requested context policy, including
@@ -584,6 +641,7 @@ impl Ink {
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
                 let shift = p.shift
+                    + ctx.row(p)
                     + if p.slot & 4 != 0 {
                         ctx.input.shift(p.units.start) * ctx.faces.size(p.slot)
                     } else {
@@ -716,7 +774,8 @@ impl Ink {
                 }
                 let at = ctx.input.map[p.units.start] as usize;
                 let i = ctx.text.spans.partition_point(|s| s.range.end <= at);
-                let span = ctx.text.spans.get(i).filter(|s| s.range.contains(&at));
+                let added = ctx.input.bracket(p.units.start);
+                let span = ctx.text.spans.get(i).filter(|s| added.is_none() && s.range.contains(&at));
                 let font = &style.text;
                 let color = match span {
                     _ if let Some((end, color)) = ctx.label
@@ -725,7 +784,10 @@ impl Ink {
                         color
                     }
                     _ if p.space => font.color,
-                    Some(s) if let Some(color) = style.character(s).and_then(|c| c.color) => color,
+                    _ if added.is_some_and(|b| b.place != Place::Text) => {
+                        style.annotations.as_ref().and_then(|a| a.fold.color).unwrap_or(font.color)
+                    }
+                    Some(s) if let Some(color) = ctx.input.character(style, s).and_then(|c| c.color) => color,
                     Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
                     Some(s) if s.marks.bold || (s.marks.italic && style.emphasis == crate::Emphasis::Bold) => {
                         font.bold_color
@@ -765,7 +827,8 @@ impl Ink {
                         && p.level.is_multiple_of(2)
                         && !p.combined
                         && if j == 0 { p.continuation } else { part.continues_space(logical) },
-                    link_span: super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end),
+                    link_span: span
+                        .and_then(|_| super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end)),
                     start: run_pen,
                     advance: if mark && count == 1 { piece_width } else { pen - run_pen },
                     ink: None,
@@ -773,6 +836,12 @@ impl Ink {
                 let metrics =
                     worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
                 if let Some(chip) = &mut run.chip {
+                    if p.trim != [false; 2] {
+                        let chip = Arc::make_mut(chip);
+                        for (margin, _) in [&mut chip.left, &mut chip.right].into_iter().zip(p.trim).filter(|m| m.1) {
+                            *margin = 0.;
+                        }
+                    }
                     if chip.kind == super::InlineBoxKind::Swatch && p.level & 1 == 1 && chip.right > 0. {
                         let square = Arc::make_mut(chip);
                         std::mem::swap(&mut square.left, &mut square.right);
@@ -782,7 +851,7 @@ impl Ink {
                     run.color = style.math.color.unwrap_or(color);
                     run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
-                    if painted::crosses(ctx.text, i, ctx.input.plain(p.units.clone()).end) {
+                    if added.is_none() && painted::crosses(ctx.text, i, ctx.input.plain(p.units.clone()).end) {
                         let word = painted::Word { units: p.units.start, unit, part: &part, text: logical_part };
                         for mut run in word.split(ctx, run, &glyphs) {
                             run.measure_ink(worker, &glyphs, metrics.units_per_em)?;
@@ -828,6 +897,7 @@ impl Ink {
             cuts: (!cuts.is_empty()).then(|| cuts.into()),
             fields: None,
             readings: None,
+            kunten: None,
             code: (!code.is_empty()).then(|| Arc::new(code)),
             listing: None,
             plain_fallback: false,
@@ -927,9 +997,47 @@ impl Context<'_> {
             (text.tracking + g.letter_spacing, text.word_spacing + g.word_spacing)
         })
     }
+    /// Movement across the line of a piece in a row of its own.
+    fn row(&self, p: &Piece) -> f64 {
+        let vertical = self.style.writing.vertical();
+        if p.row == 0. || vertical && p.rotation == 0 {
+            return p.row;
+        }
+        let center = if vertical { self.faces.central_em } else { crate::FontFace::DEFAULT_CENTRAL_BASELINE };
+        center * (self.faces.specs[p.slot].px - self.style.text.size) - p.row
+    }
     fn scale(&self, worker: &Typesetter, id: FontId, slot: usize) -> f64 {
         self.faces.specs[slot].px / f64::from(worker.fonts.get(id).expect("a validated font").metrics().units_per_em)
     }
+}
+
+/// A chip at a line edge gives up the margin that keeps it apart from its
+/// neighbours. The spaces of a justified line take that room.
+fn trim_chips(ctx: &Context<'_>, spec: &mut LineSpec<'_>) -> Option<Vec<Piece>> {
+    let margins = |p: Option<&Piece>| ctx.input.margins(p?.units.start);
+    if ctx.input.chips.is_empty() {
+        return None;
+    }
+    let left = margins(spec.pieces.first()).map_or(0., |m| m.0);
+    let right = margins(spec.pieces.last()).map_or(0., |m| m.1);
+    if left <= 0. && right <= 0. {
+        return None;
+    }
+    let mut pieces = spec.pieces.to_vec();
+    if let Some(p) = pieces.first_mut().filter(|_| left > 0.) {
+        p.width -= left;
+        p.trim[0] = true;
+    }
+    if let Some(p) = pieces.last_mut().filter(|_| right > 0.) {
+        p.width -= right;
+        p.trim[1] = true;
+    }
+    spec.natural -= left + right;
+    let spaces = pieces.iter().filter(|p| p.space).count() as f64;
+    if let Some(ratio) = spec.ratio.as_mut().filter(|_| spaces > 0. && ctx.faces.space > 0.) {
+        *ratio += (left + right) / (spaces * ctx.faces.space);
+    }
+    Some(pieces)
 }
 
 impl GlyphRun {

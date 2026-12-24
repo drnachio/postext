@@ -2,7 +2,9 @@
 //! measuring. A directional run break inside a word does not reset the
 //! script of a neutral suffix such as the period in a Latin abbreviation.
 use super::{
-    Composer, Context, Faces, Line, faces,
+    Composer, Context, Faces, Line,
+    annotations::Passages,
+    faces,
     ink::{self, LineSpec, Piece},
 };
 use crate::{ParagraphStyle, Result, markup::Text};
@@ -137,8 +139,9 @@ impl Composer {
             return Ok(self.text(text, text.units(), style, &super::Measures::uniform(&width))?.lines.first().cloned());
         }
         let mut stacks = faces::Stacks::default();
-        let faces = Faces::new(&mut self.worker, style, &style.character_groups(text), &mut stacks)?;
-        self.input.prepare(&mut self.languages, text, raw, 0, style, literal)?;
+        let passages = Passages::unmarked(text, style);
+        let faces = Faces::new(&mut self.worker, style, &passages.named, &mut stacks)?;
+        self.input.prepare(&mut self.languages, text, raw, 0, style, (&passages, literal))?;
         if self.input.units.is_empty() {
             return Ok(None);
         }

@@ -1,6 +1,7 @@
 //! Apply a pronunciation after parsing emphasis in its base. Changing
 //! span boundaries must never change the map back to the authored text.
 use super::{Attributes, Builder, Inline, Span};
+use crate::style::annotations::{carry, inherited};
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(in crate::markup) struct Start {
@@ -45,6 +46,7 @@ impl Builder {
                     .join(" ")
             };
             first.role = if name.is_empty() { context.clone() } else { Inline::Ruby(name.into(), !paired) };
+            carry(&first.attrs, &mut attrs);
             first.attrs = attrs;
             self.spans.truncate(start.span + 1);
             return;
@@ -53,6 +55,7 @@ impl Builder {
         // Keep only the reading for this cell on each paired span. Copying
         // a whole word of N readings to N spans would be quadratic.
         attrs.remove("rt");
+        carry(&Attributes::new(), &mut attrs);
         // No additional storage per span. Only a source jump inside a
         // paired base needs to distinguish markup from a new word.
         for j in self.jumps.iter_mut().rev().take_while(|j| j.display as usize > start.unit) {
@@ -66,11 +69,13 @@ impl Builder {
                 style += 1;
             }
             let end = at + g.encode_utf16().count();
+            let mut attrs = attrs.clone();
+            attrs.extend(inherited(&styles[style].attrs));
             self.spans.push(Span {
                 range: at..end,
                 marks: styles[style].marks.clone(),
                 role: Inline::Ruby(r.into(), false),
-                attrs: attrs.clone(),
+                attrs,
                 replacement: None,
             });
             at = end;
