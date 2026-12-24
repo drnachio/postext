@@ -124,6 +124,18 @@ fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
     result
 }
 
+/// A page-wide box that finds no room under a band ends the page there,
+/// unless that band was cut level for it.
+fn leaves(plan: &Geometry<'_>, placed: &Pagination, band: usize, next: &Slice, items: &[Item], page: usize) -> bool {
+    let item = &items[next.item];
+    item.style.span
+        && next.lines.start == 0
+        && matches!(item.content, Content::Inset(_))
+        && plan.styles.page.banded()
+        && plan.styles.settings["headings"]["balancing"]["beforeSpan"] != false
+        && !placed.caps.contains_key(&(page, band))
+}
+
 struct Column<'a> {
     band: usize,
     index: usize,
@@ -155,7 +167,9 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
         let page = body[start].page;
         let end = start + body[start..].partition_point(|s| s.page == page);
         let more = end < body.len();
-        let flows = more && forced(body[end - 1], body[end], items) != Break::Page;
+        let flows = more
+            && forced(body[end - 1], body[end], items) != Break::Page
+            && !leaves(plan, placed, body[start..end].iter().filter(|s| s.wide).count(), body[end], items, page);
         let sheet = Sheet { plan, policy, items, placed, page, flows };
         sheet.read(&body[start..end], body.get(end).copied(), &mut open);
         if !flows {

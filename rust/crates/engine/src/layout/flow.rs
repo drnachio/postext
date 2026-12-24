@@ -465,6 +465,19 @@ impl Flow {
         }
     }
 
+    /// Whether a page-wide box fits under the band it closes, with the
+    /// least text that may stand below it.
+    fn frame_fits(&self, plan: &Geometry<'_>, item: &Item, foot: f64, room: f64, grid: f64) -> bool {
+        let up = |v: f64| panels::snap(v, grid);
+        let body = &plan.styles.body;
+        let lines = body.widows.max(1) as f64;
+        let spacing = self.cursor.pending_spacing.max(item.style.before);
+        let end = up(foot) + up(spacing + item.height() + item.style.after.max(0.)) + lines * body.text.leading;
+        // One that may be cut also stands flush with the foot.
+        let flush = matches!(&item.content, Content::Inset(frame) if !frame.keep);
+        end <= room + 0.01 || flush && up(foot) + up(spacing + item.height()) <= room + 0.01
+    }
+
     fn run(
         &mut self,
         plan: &Geometry<'_>,
@@ -481,7 +494,7 @@ impl Flow {
             out.parts.get(&(section as usize)).map(|(_, s)| s.writing.depth(s.content_area(section as usize)));
         let wide = items[0].style.span
             && opening.is_none()
-            && (config.cols_per_page > 1 || out.boundaries.contains_key(&(section as usize, self.band)));
+            && (plan.styles.page.banded() || out.boundaries.contains_key(&(section as usize, self.band)));
         let group = if !wide && self.heading_follows { group.ending(section, offset + items.len()) } else { group };
         let deferred = !wide && std::mem::take(&mut self.deferred_cap);
         let visit = if !wide && std::mem::take(&mut self.after_drain) {
@@ -516,14 +529,17 @@ impl Flow {
             if matches!(items[0].content, Content::Display(_)) {
                 self.dimensions[2] = 0.;
             }
-            if begins.col_index != 0 || begins.blocks_in_col != 0 {
+            // What the column of floats holds stays above the cut too.
+            let beside = space.side_foot(section, self.band);
+            if begins.col_index != 0 || begins.blocks_in_col != 0 || beside.is_some() {
                 let max = out
                     .slices
                     .iter()
                     .rev()
                     .take_while(|s| s.page == section as usize)
                     .map(|s| s.y + s.depth + out.gap(s) - group.top(section, s.column as u32))
-                    .fold(self.top, f64::max);
+                    .fold(self.top, f64::max)
+                    .max(beside.map_or(0., |foot| foot - group.offset(section, 0, true)));
                 self.top = 0.;
                 begins = FlowCursor {
                     page_index: section,
@@ -533,6 +549,15 @@ impl Flow {
                     exact_spacing: self.cursor.exact_spacing,
                     ..FlowCursor::default()
                 };
+            }
+            if matches!(items[0].content, Content::Inset(_)) && begins.blocks_in_col > 0 {
+                let head = group.offset(section, 0, true);
+                // The band closes on the grid of the page.
+                begins.used_height = panels::snap(head + begins.used_height, config.baseline_grid) - head;
+                let room = head + group.available(section, 0, true, config.col_height);
+                if !self.frame_fits(plan, &items[0], head + begins.used_height, room, config.baseline_grid) {
+                    begins = FlowCursor { page_index: section + 1, ..FlowCursor::default() };
+                }
             }
             cfg.cols_per_page = 1;
         }
@@ -1028,7 +1053,8 @@ fn placement_with(
         }
         flow.heading_band(plan, &items[i..], i, config, space, &mut out);
         let wide = item.style.span
-            && (columns > 1 || out.boundaries.contains_key(&(flow.cursor.page_index as usize, flow.band)));
+            && (plan.styles.page.banded()
+                || out.boundaries.contains_key(&(flow.cursor.page_index as usize, flow.band)));
         if wide
             && item.is_strip()
             && !out.caps.contains_key(&(flow.cursor.page_index as usize, flow.band))

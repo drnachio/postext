@@ -203,12 +203,32 @@ impl<'a> Bands<'a> {
         for (c, &frame) in self.frames.iter().enumerate() {
             let depth = self.mode.depth(frame);
             let measure = self.mode.measure(frame);
-            let (physical, free) = self.layout.space.area(self.page as u32, c as u32, depth);
+            let aside = self.float_side && c == 1;
+            // The text column of a page that only holds side objects is
+            // closed to the flow and still stands empty at its full size.
+            let unread = self.layout.space.unread(self.page as u32, depth).filter(|_| !aside);
+            let (physical, free) = if aside {
+                self.layout.space.side_area(self.page as u32, self.band, depth)
+            } else if let Some(area) = unread {
+                area
+            } else {
+                self.layout.space.area(self.page as u32, c as u32, depth)
+            };
             let limit = end.unwrap_or(depth);
             let start = self.opener.map_or(self.start, |heads| heads[usize::from(c != 0)]);
             // The first receiver owns the title itself. Adjacent
             // receivers start below it and their own head pictures.
-            let begin = if c == 0 && self.opener.is_some() { start } else { start.max(self.head(c)) };
+            // The side column resumes where the band above ends.
+            let start = if aside { self.start } else { start };
+            let begin = if aside {
+                start.max(if self.start == 0. { physical } else { 0. })
+            } else if let Some((head, _)) = unread {
+                start.max(head)
+            } else if c == 0 && self.opener.is_some() {
+                start
+            } else {
+                start.max(self.head(c))
+            };
             let visible = end.or(cap).unwrap_or(limit).min(physical + free);
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
@@ -234,11 +254,13 @@ impl<'a> Bands<'a> {
                 index: self.columns.len(),
                 band,
                 spanning: false,
-                reserved_for_floats: self.float_side && c == 1,
+                reserved_for_floats: aside,
                 bounds,
                 flow_bounds,
                 used: {
-                    if end.is_none() && start == 0. && !position.snapped && position.remaining.is_some() {
+                    if aside {
+                        self.layout.space.beside(self.page, self.band).min(height)
+                    } else if end.is_none() && start == 0. && !position.snapped && position.remaining.is_some() {
                         position.used(if cap.is_none() { free } else { height }) + left
                     } else if late && end.is_none() {
                         height - ((full - spent) - (full - height)).max(0.)
@@ -288,7 +310,13 @@ impl<'a> Bands<'a> {
             self.start = s.y + s.depth;
             self.used.fill(Position { bottom: self.start, ..Position::default() });
         } else if s.wide && !s.floating {
-            let top = self.used.iter().map(|pos| pos.bottom).fold(self.start, f64::max).min(s.y);
+            let beside = self.layout.space.side_foot(self.page as u32, self.band).unwrap_or(self.start);
+            // An empty band is as deep as the figures at its head.
+            let head = if self.slots.iter().all(Vec::is_empty) { self.head(0) } else { self.start };
+            let top = self.used.iter().map(|pos| pos.bottom).fold(head.max(beside), f64::max);
+            let boxed = matches!(item.content, super::Content::Inset(_));
+            let pitch = geometry.styles.body.text.leading;
+            let top = if boxed { super::panels::snap(top, pitch) } else { top }.min(s.y);
             self.emit(Some(top));
             self.opener = None;
             let gap = super::embed_gap(geometry, item);

@@ -76,6 +76,17 @@ impl PageStyle {
         rects
     }
 
+    /// Measure of the column of floats.
+    pub(crate) fn side_measure(&self) -> f64 {
+        self.slots(0, false).get(1).map_or(1., |r| self.writing.measure(*r))
+    }
+
+    /// Whether a page-wide item closes the band above it: over several
+    /// text columns, or over one beside a column of floats.
+    pub(crate) fn banded(&self) -> bool {
+        self.columns > 1
+    }
+
     /// Whether the second slot is reserved exclusively for floats.
     pub fn has_float_side(&self) -> bool {
         self.columns == 2 && self.side.is_some() && !self.side_text

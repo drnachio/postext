@@ -614,7 +614,15 @@ pub(super) fn all(
                         return Err(Error::Limit("callout nesting"));
                     }
                     let width = if scopes.is_empty() { measure } else { measure.min(sheets.room.wide) };
-                    let scope = inset::Scope::open(plan, worker, b, id, width, list.len(), diagnostics)?;
+                    let scope = inset::Scope::open(
+                        plan,
+                        worker,
+                        b,
+                        id,
+                        (width, scopes.is_empty() && frame.is_none()),
+                        list.len(),
+                        diagnostics,
+                    )?;
                     scope.append_statement(None, plan, worker, &mut list, diagnostics)?;
                     names.push(Passage::frame(&names, plan.styles, &scope.body, Some(&scope.text))?);
                     scopes.push((scope, std::mem::take(&mut lists)));
@@ -840,7 +848,7 @@ pub(super) fn all(
                 Arc::make_mut(&mut style).span = false;
             }
             let listing = if matches!(b.kind, BlockKind::Code(_)) {
-                let scope = inset::Scope::open(plan, worker, b, id, measure, list.len(), diagnostics)?;
+                let scope = inset::Scope::open(plan, worker, b, id, (measure, false), list.len(), diagnostics)?;
                 style = scope.body.clone();
                 Some(scope)
             } else {

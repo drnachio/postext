@@ -28,7 +28,7 @@ pub(super) fn tail(items: &[Item], cfg: FlowRunConfig, limit: usize) -> Option<&
     (count > 0 && super::ends_band(items.get(count))).then_some(&items[..count])
 }
 
-fn snap(y: f64, grid: f64) -> f64 {
+pub(super) fn snap(y: f64, grid: f64) -> f64 {
     if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y }
 }
 
@@ -61,17 +61,21 @@ impl Flow {
         let (items, index) = source;
         let item = &items[0];
         let Content::Inset(frame) = &item.content else { unreachable!() };
-        let wide = item.style.span && config.cols_per_page > 1;
+        let wide = item.style.span && plan.styles.page.banded();
         let cols = if wide { 1 } else { config.cols_per_page };
         if wide {
             let page = self.cursor.page_index;
+            let head = space.group(page, self.band).offset(page, 0, true);
             let used = out
                 .slices
                 .iter()
                 .rev()
                 .take_while(|s| s.page == page as usize)
                 .map(|s| s.y + s.depth + out.gap(s) - space.group(page, self.band).top(page, s.column as u32))
-                .fold(self.top, f64::max);
+                .fold(self.top, f64::max)
+                .max(space.side_foot(page, self.band).map_or(0., |foot| foot - head));
+            // The band closes on the grid of the page.
+            let used = if used > 0. { snap(head + used, config.baseline_grid) - head } else { used };
             self.top = 0.;
             self.cursor = FlowCursor {
                 page_index: page,

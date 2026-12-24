@@ -8701,3 +8701,25 @@ section whose text has another line height.
 A section that changes the margins but starts in the middle of a page
 differs from 1.x. There, the next page takes the new margins. Here, the
 next page that a break starts takes them.
+
+## 320 — Place the side column after each pass over the text (#2679)
+
+A layout with a side column for floats sets notes, figures and captions
+beside the text. 1.x places them while it places the text. Here each pass
+paginates the text first, and then one walk over the placed blocks fills
+the side column (`flow/floats/side.rs`) in the order of 1.x: captions of
+the figures of a page, boxes that wait, figures. The next pass reads what
+it needs from that walk: where a page-wide block may cut the band, the
+pages that only side objects fill and the captions that have to go back
+under their figures. A caption that goes back stays there from the fourth
+pass on, so that the passes settle.
+
+A caption beside its figure is measured once for each place
+(`objects/margin.rs`). Choosing between them does not measure text again.
+
+A page-wide box closes its band on the grid of the page. It needs the
+least number of lines that may stand alone under it, or moves to the
+next page. A box that may be cut can also stand flush with the foot. The
+page it leaves counts as finished for the balancing of its columns.
+
+The label of a reference is never divided by the hyphenation patterns.

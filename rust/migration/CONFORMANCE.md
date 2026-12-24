@@ -16111,3 +16111,15 @@ the exercise, turned at the foot or at the end. Three parts are open:
 - `puzzle-page-upside-down-answers` places every line as 1.x does. The
   recorded height of three columns differs, by 3.17 px on its first page
   and by whole lines on its second, since 1.x keeps the last cut it tried.
+
+The side column (ADR 320) is replayed with 12 written cases, which are
+among the 208 stored chapters, and with 120 random ones made of notes,
+figures, page-wide boxes and headings. All 12 agree and 83 of the random
+ones do. The other 37 have not been reduced to a cause yet. In the last replay of the public books and recipes,
+188 of 431 chapters agree in everything and 75 more only differ in their
+notices. 40 chapters differ in the number of pages. #2680 lists the
+causes.
+
+Benchmark `balance_cost` in 320 pages of two columns, builds alternated
+three times: the medians of a composition go from 399 to 461 ms before
+and from 401 to 453 ms after, with 3,947,448 and 3,947,463 allocations.

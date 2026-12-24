@@ -52,6 +52,14 @@ fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -
     Ok(Cow::Owned(lang.hyphenate(word, &style.dictionary, &style.rules)?))
 }
 
+/// The label of a reference is never divided by the dictionary.
+fn reference_at(text: &Text, word: Range<usize>) -> bool {
+    text.spans[text.spans.partition_point(|s| s.range.end <= word.start)..]
+        .iter()
+        .take_while(|s| s.range.start < word.end)
+        .any(|s| matches!(s.role, Inline::Reference(_)))
+}
+
 fn code_at(text: &Text, at: usize) -> bool {
     text.spans
         .get(text.spans.partition_point(|s| s.range.end <= at))
@@ -161,7 +169,8 @@ impl Input {
             remaining = &remaining[n..];
             let url = !space && super::address::address(token);
             let beginning = self.units.len();
-            let formatted = if space || url { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
+            let whole = space || url || reference_at(text, original..original + token.len());
+            let formatted = if whole { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
             let mut authored = token.chars().peekable();
             let mut chars = formatted.chars().peekable();
             let compound = token.contains('-');

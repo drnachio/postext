@@ -68,6 +68,9 @@ pub(super) struct Frame {
     /// Printed upside down about its centre.
     pub turned: bool,
     pub keep: bool,
+    /// Set in the column of floats beside the text. Whether it follows
+    /// the text after it to the next page.
+    pub aside: Option<bool>,
     minimum: usize,
     child_minimum: usize,
     rules: Rules,
@@ -112,7 +115,7 @@ impl Scope {
         worker: &mut Composer,
         b: &Block,
         id: BlockId,
-        available: f64,
+        (available, beside): (f64, bool),
         start: usize,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Self> {
@@ -170,8 +173,16 @@ impl Scope {
         style.before = px(&cfg["marginTop"]);
         style.after = px(&cfg["marginBottom"]);
         style.snap = cfg["snapToGrid"] != false;
-        style.span = attr("span").unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column")) == "page";
-        let width = if style.span { page.writing.measure(page.content_area(0)) } else { available };
+        let span = attr("span").unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column"));
+        style.span = span == "page";
+        let aside = beside && span == "side" && page.has_float_side();
+        let width = if style.span {
+            page.writing.measure(page.content_area(0))
+        } else if aside {
+            page.side_measure()
+        } else {
+            available
+        };
         let stripe = &cfg["stripe"];
         let mut left = px(&cfg["padding"]["left"]);
         let mut top = px(&cfg["padding"]["top"]);
@@ -285,6 +296,7 @@ impl Scope {
                 border,
                 stripe,
                 keep: cfg["keepTogether"] != false,
+                aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
                 minimum: cfg["splitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
                 child_minimum: plan.styles.settings["layout"]["boxChildSplitMinLines"]
                     .as_u64()

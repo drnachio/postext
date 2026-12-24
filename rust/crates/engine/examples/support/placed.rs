@@ -3,7 +3,7 @@
 //! refer to UTF-16 code units within the original Markdown chapter.
 use postext_engine::{
     Fragment, Rect, Snapshot,
-    vdt::{GeneratedKind, HeadingContent, LineRole, Role},
+    vdt::{GeneratedKind, HeadingContent, LineRole, Page, Role},
 };
 use serde_json::{Value, json};
 
@@ -16,12 +16,27 @@ fn works(f: &Fragment) -> bool {
     f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_)))
 }
 
+/// True within a box that floats beside the text.
+fn outside(page: &Page, f: &Fragment) -> bool {
+    let mut parent = f.parent;
+    while let Some(i) = parent {
+        let frame = &page.fragments[i];
+        if frame.floating && page.columns.get(frame.column).is_some_and(|c| c.reserved_for_floats) {
+            return true;
+        }
+        parent = frame.parent;
+    }
+    false
+}
+
 pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
     let mut pages = vec![];
     let mut columns = vec![];
     let mut heads = vec![];
     let mut body = vec![];
     let mut slots: Vec<Value> = vec![];
+    // Text of the boxes that stand outside the flow of the columns.
+    let mut beside: Vec<Value> = vec![];
     for p in snapshot.pages() {
         let page = p.index;
         let axes = snapshot.styles().page.page_to_flow(p.trim);
@@ -103,7 +118,11 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),
                         "baseline":r.y+l.exchange_baseline(snapshot.fonts()),"hyphen":l.line.hyphenated})
                 });
-                if let Role::Heading(level) = f.role {
+                if outside(p, f) {
+                    if !f.hidden {
+                        beside.extend(rows.map(|r| json!([page, kind, r])));
+                    }
+                } else if let Role::Heading(level) = f.role {
                     let span = snapshot.source(f.block).map(|s| [s.start.utf16, s.end.utf16]);
                     heads.push(json!({"page":page,"column":column,"level":level,"hidden":f.hidden||band.is_some_and(|b|b.opener),
                         "source":span,"frame":rect(axes.bounds(f.bounds)),"lines":rows.collect::<Vec<_>>()}));
@@ -124,7 +143,11 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
             }
         })
         .collect::<Vec<_>>();
-    json!({"pages":pages,"columns":columns,"heads":heads,"body":body,"slots":slots,"warnings":warnings})
+    let mut out = json!({"pages":pages,"columns":columns,"heads":heads,"body":body,"slots":slots,"warnings":warnings});
+    if !beside.is_empty() {
+        out["beside"] = beside.into();
+    }
+    out
 }
 
 /// Whole chapters of the real books: the text inside boxes and column

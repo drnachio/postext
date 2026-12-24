@@ -173,7 +173,9 @@ impl Sheet {
                 caption_background: None,
                 resource_note: None,
                 picture_fit: None,
+                margin: None,
                 floating: None,
+                aside: false,
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),
                 // Drawn parts reserve whole thousandths of a point.

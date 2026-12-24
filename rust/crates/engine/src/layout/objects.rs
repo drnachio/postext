@@ -120,6 +120,7 @@ pub(super) fn image(
 
 mod across;
 mod legend;
+pub(super) mod margin;
 mod plate;
 mod safe;
 mod sizing;
@@ -271,12 +272,25 @@ pub(super) fn build(
         Some("auto") | None => Some(FloatPosition::Auto),
         _ => Some(FloatPosition::Unrecognised),
     };
-    let turn = if plate.is_some() { None } else { place.clockwise() };
+    let aside = floating.is_some()
+        && fixed.is_none()
+        && plate.is_none()
+        && placement("span") == "side"
+        && matches!(measure, Measure::Column(_))
+        && page.has_float_side();
+    let turn = if plate.is_some() || aside && !vertical { None } else { place.clockwise() };
     let across = vertical || turn.is_some();
     let area = page.content_area(0);
+    let in_text = !matches!(measure, Measure::Inset(..));
     let columns =
         if floating.is_some() && placement("span") != "side" && !style.span { place.columns().min(columns) } else { 1 };
-    let slot = if style.span { page.writing.measure(area) } else { measure.slot(columns, page.gutter) };
+    let slot = if style.span {
+        page.writing.measure(area)
+    } else if aside {
+        page.side_measure()
+    } else {
+        measure.slot(columns, page.gutter)
+    };
     let align = placement("align").as_str();
     let align = if fixed.is_some() && page.mirrored_flow && !across {
         match align {
@@ -417,6 +431,17 @@ pub(super) fn build(
             img.bounds,
         ));
     }
+    // The words can stand in the column of floats instead, level with the
+    // figure. The placer decides once it knows what that column holds.
+    let margin = placement("captionSide") == true
+        && page.has_float_side()
+        && in_text
+        && !(aside || across || style.span || inside)
+        && fixed.is_none()
+        && plate.is_none()
+        && columns == 1
+        && (floating.is_some() || plan.styles.settings["layout"]["inlineCaptionSide"] != false);
+    let alone = margin.then(|| (margin::at_head(&object), lines.clone(), depth));
     let mut caption_background = legend.place(&measured, legend_slot, Some(&mut object), &mut depth, &mut lines);
     if vertical {
         let height = if fit_across {
@@ -454,12 +479,19 @@ pub(super) fn build(
         caption_background,
         resource_note: legend.note(),
         picture_fit: None,
+        margin: None,
         floating,
+        aside,
         object: Some(Arc::new(object)),
         lines: lines.into(),
         depth: depth.max(0.01),
     };
-    if let Some(sizing) = sizing_plan {
+    if let Some(alone) = alone {
+        display.margin = margin::Margin::new(worker, &display, &legend, page.side_measure(), alone)?;
+    }
+    if display.margin.is_some() {
+        // Both settings keep the size measured here.
+    } else if let Some(sizing) = sizing_plan {
         display.picture_fit = sizing.retain(legend, &measured, worker, &display);
     } else if plate.is_some() {
         display.fit_plate(plan.doc, width, band, page.mirrored_flow);

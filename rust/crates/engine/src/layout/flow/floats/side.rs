@@ -1,0 +1,582 @@
+//! The column of floats beside one column of text. Figures and boxes
+//! stack in it next to the text that names them and never move that text,
+//! so their places follow from the text already placed.
+use super::{Band, Floats, Frame, Geometry, Space, widths};
+use crate::{
+    layout::{
+        Content, Control, Item,
+        flow::{Pagination, Slice},
+        objects::margin::{Corner, Margin},
+    },
+    style::PageBreak,
+    vdt::Role,
+};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
+
+const EPS: f64 = 0.01;
+
+/// An object that leaves the flow for the side column.
+pub(super) struct Aside {
+    /// Ordinal of the item it stands before, or that cites it.
+    pub at: usize,
+    pub item: usize,
+    pub cited: bool,
+}
+
+/// A side column of one band of text, in flow units from the head of the
+/// content area.
+struct Column {
+    top: f64,
+    bottom: f64,
+    foot: f64,
+    /// Heads and feet of what stands in the column on its own account.
+    standing: Vec<(f64, f64)>,
+    /// The figure whose words took the foot of the column.
+    cut_by: Option<usize>,
+}
+impl Column {
+    fn new(top: f64, bottom: f64) -> Self {
+        Self { top, bottom, foot: top, standing: vec![], cut_by: None }
+    }
+
+    /// The first grid line from `y` where an object clears everything that
+    /// stands in the column by `gap`.
+    fn clear(&self, mut y: f64, depth: f64, gap: f64, grid: f64) -> f64 {
+        let mut moved = true;
+        while std::mem::take(&mut moved) {
+            for &(head, foot) in &self.standing {
+                if y < foot + gap - EPS && y + depth + gap > head + EPS {
+                    y = y.max(up(foot + gap, grid));
+                    moved = true;
+                }
+            }
+        }
+        y
+    }
+}
+
+fn up(y: f64, grid: f64) -> f64 {
+    ((y - EPS) / grid).ceil() * grid
+}
+
+/// Depth a side column has used, from its head and from the page's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Depth {
+    used: f64,
+    /// The first grid line under what it holds.
+    foot: f64,
+    /// Where the column ends, above the words that took its foot.
+    bottom: f64,
+}
+
+/// The words of a figure placed at the head or foot of the text column.
+#[derive(Clone, Copy)]
+pub(super) struct Caption {
+    pub at: usize,
+    pub before: bool,
+    pub item: usize,
+    pub page: usize,
+    pub band: usize,
+    /// Head and depth of the body with its words beside it.
+    pub y: f64,
+    pub depth: f64,
+    pub foot: bool,
+}
+
+/// Which figures keep their words under them, and where the others start.
+#[derive(Default)]
+pub(super) struct Verdict {
+    pub under: BTreeSet<usize>,
+    /// Refused for good: a taller object needs the whole side column.
+    forced: BTreeSet<usize>,
+    heads: BTreeMap<usize, f64>,
+}
+impl Verdict {
+    pub fn follow(&mut self, previous: &Self) {
+        self.forced.extend(&previous.forced);
+        self.under.extend(&self.forced);
+    }
+    pub fn keep(&mut self, previous: &Self) {
+        self.under.extend(&previous.under);
+    }
+}
+
+pub(super) fn margin(item: &Item) -> Option<&Arc<Margin>> {
+    if let Content::Display(d) = &item.content { d.margin.as_ref() } else { None }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Fit {
+    /// Under what the column holds, if it holds the object whole.
+    Strict,
+    /// At the head of a page, where an empty column takes any object.
+    Fresh,
+}
+
+struct Waiting {
+    item: usize,
+    at: usize,
+    page: usize,
+    band: usize,
+    column: usize,
+    y: f64,
+}
+
+struct Stack<'a> {
+    items: &'a [Item],
+    flow: &'a Pagination,
+    grid: f64,
+    /// Owed under a figure in the text, from its own foot.
+    embed: f64,
+    height: f64,
+    /// Head and foot that objects across the page take on each sheet.
+    wide: &'a dyn Fn(u32) -> Band,
+    columns: BTreeMap<(usize, usize), Column>,
+    figures: Vec<usize>,
+    boxes: Vec<(usize, usize)>,
+    awaiting: Vec<Waiting>,
+    captions: Vec<Caption>,
+    verdict: Verdict,
+    page: usize,
+    band: usize,
+    column: usize,
+    y: f64,
+    out: Vec<Placed>,
+    excess: Vec<(usize, f64)>,
+}
+
+struct Placed {
+    item: usize,
+    page: usize,
+    band: usize,
+    y: f64,
+    depth: f64,
+}
+
+/// What the side columns of a book hold.
+#[derive(Default)]
+pub(super) struct Sides {
+    pub placed: Vec<Slice>,
+    pub owners: Vec<(usize, usize)>,
+    pub used: BTreeMap<(usize, usize), Depth>,
+    pub captions: Verdict,
+    pub excess: Vec<(usize, f64)>,
+    /// Pages that only what is left over at the end of a run opens.
+    pub opened: Vec<usize>,
+}
+
+fn boundary(item: &Item) -> bool {
+    match &item.content {
+        Content::Control(c) => matches!(
+            c,
+            Control::Break { target: PageBreak::Page | PageBreak::Odd | PageBreak::Even, .. }
+                | Control::PageFence
+                | Control::Sheets(_)
+                | Control::Comic { .. }
+                | Control::Part(_)
+                | Control::EndPart
+        ),
+        _ => !matches!(item.style.break_before, PageBreak::Auto | PageBreak::Column),
+    }
+}
+
+pub(super) fn stack(
+    (asides, regular): (&[Aside], usize),
+    items: &[Item],
+    flow: &Pagination,
+    (grid, height, embed): (f64, f64, f64),
+    wide: &dyn Fn(u32) -> Band,
+    mut captions: Vec<Caption>,
+) -> Sides {
+    let mut s = Stack {
+        items,
+        flow,
+        grid,
+        embed,
+        height,
+        wide,
+        columns: BTreeMap::new(),
+        figures: vec![],
+        boxes: vec![],
+        awaiting: vec![],
+        captions: vec![],
+        verdict: Verdict::default(),
+        page: 0,
+        band: 0,
+        column: 0,
+        y: 0.,
+        out: vec![],
+        excess: vec![],
+    };
+    let mut sides = Sides::default();
+    let (mut a, mut k) = (0, 0);
+    captions.sort_by_key(|c| (c.at, !c.before));
+    let mut captions = captions.into_iter().peekable();
+    let hung = items[..regular].iter().rposition(|item| margin(item).is_some());
+    let last = asides.last().map_or(0, |a| a.at).max(hung.unwrap_or(0));
+    let mut index = 0;
+    // Whatever follows the last object only matters until it is placed.
+    while a < asides.len() || index <= last || captions.peek().is_some() || !s.captions.is_empty() || !s.idle() {
+        let item = items.get(index).filter(|_| index < regular);
+        while let Some(v) = asides.get(a).filter(|v| v.at == index && !v.cited) {
+            s.figures(Fit::Strict, s.page, s.band);
+            s.enter(v, item.is_none_or(boundary));
+            a += 1;
+        }
+        while let Some(c) = captions.next_if(|c| c.at <= index && c.before) {
+            s.captions.push(c);
+        }
+        let Some(item) = item else {
+            s.captions.extend(captions);
+            s.close(&mut sides.opened);
+            break;
+        };
+        if boundary(item) {
+            s.close(&mut sides.opened);
+        } else {
+            s.figures(Fit::Strict, s.page, s.band);
+        }
+        while let Some(v) = asides.get(a).filter(|v| v.at == index) {
+            s.figures.push(v.item);
+            a += 1;
+        }
+        while let Some(c) = captions.next_if(|c| c.at <= index) {
+            s.captions.push(c);
+        }
+        while let Some(slice) = flow.slices.get(k).filter(|slice| slice.item <= index) {
+            k += 1;
+            if slice.item == index {
+                s.advance(slice);
+            }
+        }
+        if item.lines() > 0 && !matches!(item.role, Role::Heading(_)) {
+            s.settle();
+        }
+        index += 1;
+    }
+    let mut bands = BTreeMap::new();
+    for slice in flow.slices.iter().filter(|s| s.wide && !s.floating) {
+        *bands.entry(slice.page).or_insert(0_usize) += 1;
+    }
+    for p in s.out {
+        if bands.get(&p.page).is_some_and(|&n| p.band < n) {
+            sides.owners.push((p.item, p.band));
+        }
+        sides.placed.push(Slice {
+            item: p.item,
+            page: p.page,
+            column: 1,
+            lines: match &items[p.item].content {
+                Content::Inset(frame) => 0..frame.rows(),
+                _ => 0..1,
+            },
+            y: p.y,
+            depth: p.depth,
+            wide: false,
+            before: 0.,
+            grid_end: false,
+            floating: true,
+        });
+    }
+    sides.used = s
+        .columns
+        .into_iter()
+        .map(|(k, c)| (k, Depth { used: c.foot - c.top, foot: up(c.foot, grid), bottom: c.bottom }))
+        .collect();
+    sides.captions = s.verdict;
+    sides.excess = s.excess;
+    sides
+}
+
+impl Stack<'_> {
+    fn idle(&self) -> bool {
+        self.figures.is_empty() && self.boxes.is_empty() && self.awaiting.is_empty()
+    }
+
+    fn side(&mut self, page: usize, band: usize) -> Option<&mut Column> {
+        if self.flow.parts.contains_key(&page) || self.flow.fixed.contains_key(&page) {
+            return None;
+        }
+        if !self.columns.contains_key(&(page, band)) {
+            // A band below the first is recorded where it opens.
+            let reserved = (self.wide)(page as u32);
+            let top = if band == 0 { reserved.head } else { return None };
+            self.columns.insert((page, band), Column::new(top, self.height - reserved.foot));
+        }
+        self.columns.get_mut(&(page, band)).filter(|c| c.bottom - c.top > 0.5)
+    }
+
+    /// A box waits beside its fence, a figure for the next block.
+    fn enter(&mut self, v: &Aside, closing: bool) {
+        let Content::Inset(frame) = &self.items[v.item].content else {
+            self.figures.push(v.item);
+            return;
+        };
+        let after = frame.aside == Some(true) && !closing;
+        let (page, band) = (self.page, self.band);
+        if self.side(page, band).is_none() {
+            self.boxes.push((v.item, page));
+        } else if after || !self.awaiting.is_empty() {
+            let (column, y) = (self.column, self.y);
+            self.awaiting.push(Waiting { item: v.item, at: v.at, page, band, column, y });
+        } else if !self.set(v.item, page, band, Some(self.y), Fit::Strict) {
+            self.boxes.push((v.item, page));
+        }
+    }
+
+    /// Words take their room at the same time as their figure.
+    fn words(&mut self) {
+        let page = self.page;
+        let (now, later) = std::mem::take(&mut self.captions).into_iter().partition(|c: &Caption| c.page <= page);
+        self.captions = later;
+        for c in now {
+            self.word(c);
+        }
+    }
+
+    fn word(&mut self, c: Caption) {
+        let grid = self.grid;
+        let Some(height) = margin(&self.items[c.item]).map(|m| m.height) else { return };
+        let Some(column) = self.side(c.page, c.band) else {
+            self.verdict.under.insert(c.item);
+            return;
+        };
+        if c.foot {
+            let head = c.y + c.depth - height - grid;
+            if column.foot > head + 0.5 || column.standing.iter().any(|s| s.1 > head + 0.5) {
+                self.verdict.under.insert(c.item);
+                return;
+            }
+            if column.bottom - head > 0.5 {
+                column.cut_by = Some(c.item);
+            }
+            column.bottom = column.bottom.min(head).max(column.top);
+        } else {
+            let drop = if column.foot > c.y + 0.5 { column.foot - c.y } else { 0. };
+            column.foot = column.foot.max(c.y + drop + height + grid).min(column.bottom);
+            self.verdict.heads.insert(c.item, drop);
+        }
+    }
+
+    /// A figure set in the text keeps its words beside it where the side
+    /// column is free from its head to their foot.
+    fn hang(&mut self, slice: &Slice) {
+        let grid = self.grid;
+        let Some(height) = margin(&self.items[slice.item]).map(|m| m.height) else { return };
+        let (head, foot) = (slice.y, slice.y + height);
+        if let Some(c) = self.side(slice.page, self.band)
+            && c.foot <= head + 0.5
+            && foot <= c.bottom + 0.5
+            && !c.standing.iter().any(|s| s.1 + grid > head + 0.5 && s.0 - grid < foot - 0.5)
+        {
+            c.standing.push((head, foot));
+        } else {
+            self.verdict.under.insert(slice.item);
+        }
+    }
+
+    fn figures(&mut self, fit: Fit, page: usize, band: usize) {
+        self.words();
+        for item in std::mem::take(&mut self.figures) {
+            if !self.set(item, page, band, None, fit) {
+                self.figures.push(item);
+            }
+        }
+    }
+
+    fn advance(&mut self, slice: &Slice) {
+        while self.page < slice.page {
+            self.page += 1;
+            (self.band, self.column, self.y) = (0, 0, 0.);
+            self.open(self.page);
+        }
+        self.hang(slice);
+        let style = &self.items[slice.item].style;
+        let mut y = slice.y + slice.depth + self.flow.gap(slice);
+        if slice.wide {
+            let bottom = match self.side(self.page, self.band) {
+                Some(c) => {
+                    let bottom = c.bottom;
+                    c.bottom = slice.y.max(c.top);
+                    bottom
+                }
+                None => self.height - (self.wide)(self.page as u32).foot,
+            };
+            match self.items[slice.item].content {
+                Content::Designed(_) => {}
+                Content::Display(_) => y += self.embed,
+                _ => y = up(y, self.grid),
+            }
+            self.band += 1;
+            self.columns.insert((self.page, self.band), Column::new(y, bottom));
+        } else if let Content::Display(d) = &self.items[slice.item].content
+            && d.floating.is_none()
+        {
+            y = y.max(slice.y + d.depth + self.embed);
+        } else if !slice.grid_end {
+            y += style.after.max(0.);
+        }
+        self.column = slice.column;
+        self.y = y;
+    }
+
+    fn open(&mut self, page: usize) {
+        self.words();
+        while let Some(&(item, _)) = self.boxes.first() {
+            if !self.set(item, page, 0, None, Fit::Fresh) {
+                break;
+            }
+            self.boxes.remove(0);
+        }
+        self.figures(Fit::Fresh, page, 0);
+    }
+
+    /// Set the boxes that wait for the text after their fence, level with
+    /// that text if it went on in another column.
+    fn settle(&mut self) {
+        for w in std::mem::take(&mut self.awaiting) {
+            let (mut page, mut band, mut y) = (w.page, w.band, w.y);
+            if matches!(&self.items[w.item].content, Content::Inset(f) if f.aside == Some(true)) {
+                let at = self.flow.slices.partition_point(|s| s.item < w.at);
+                if let Some(first) = self.flow.slices.get(at).filter(|s| !s.wide)
+                    && (first.page, first.column) != (w.page, w.column)
+                {
+                    (page, y) = (first.page, first.y);
+                    band =
+                        self.flow.slices[..at].iter().rev().take_while(|s| s.page == page).filter(|s| s.wide).count();
+                }
+            }
+            if self.set(w.item, page, band, Some(y), Fit::Strict) {
+                continue;
+            }
+            if !(page + 1..=self.page).any(|p| self.set(w.item, p, 0, None, Fit::Fresh)) {
+                self.boxes.push((w.item, self.page));
+            }
+        }
+    }
+
+    /// The end of a run of text. What still waits takes the room its pages
+    /// have left, and then pages of its own.
+    fn close(&mut self, opened: &mut Vec<usize>) {
+        self.settle();
+        self.figures(Fit::Strict, self.page, self.band);
+        while let Some(&(item, from)) = self.boxes.first() {
+            let free = (from + 1..=self.page)
+                .flat_map(|p| (0..8).map(move |b| (p, b)))
+                .filter(|k| k.1 == 0 || self.columns.contains_key(k))
+                .collect::<Vec<_>>();
+            if !free.into_iter().any(|(p, b)| self.set(item, p, b, None, Fit::Strict)) {
+                break;
+            }
+            self.boxes.remove(0);
+        }
+        // Figures without text around them still have their words here.
+        while !self.idle() || !self.captions.is_empty() {
+            let before = self.out.len();
+            self.page += 1;
+            (self.band, self.column, self.y) = (0, 0, 0.);
+            self.open(self.page);
+            if self.out.len() > before {
+                opened.push(self.page);
+            } else if self.captions.is_empty() {
+                break;
+            }
+        }
+        self.figures.clear();
+        self.boxes.clear();
+    }
+
+    fn set(&mut self, item: usize, page: usize, band: usize, beside: Option<f64>, fit: Fit) -> bool {
+        let (grid, height) = (self.grid, self.height);
+        let entry = &self.items[item];
+        let depth = entry.height();
+        let boxed = matches!(entry.content, Content::Inset(_));
+        let below = if boxed { grid.max(entry.style.after) } else { grid };
+        let Some(c) = self.side(page, band) else { return false };
+        let (top, bottom, foot, cut_by) = (c.top, c.bottom, c.foot, c.cut_by);
+        let standing = !c.standing.is_empty();
+        let free = bottom - foot;
+        let raw = beside.map_or(foot, |y| y.max(foot));
+        let mut y = c.clear(up(raw, grid), depth, below, grid);
+        // The gap below is owed only to what follows a box.
+        let fits = |y: f64| y - foot + depth + if boxed { 0. } else { below } <= free + EPS;
+        if !fits(y) && raw > foot + 0.5 {
+            // Beside its text the box runs off the column. Slide it up to
+            // the lowest place that holds it.
+            let low = ((bottom - depth + EPS) / grid).floor() * grid;
+            if low >= foot - EPS && c.clear(low, depth, below, grid) == low {
+                y = low;
+            }
+        }
+        if !fits(y) {
+            let short = bottom - top < height - 0.5;
+            if fit == Fit::Strict || foot > top + 0.5 || standing || short && depth <= height + EPS {
+                return false;
+            }
+            self.verdict.forced.extend(cut_by);
+            let over = y - foot + depth - free;
+            if boxed && over > 0.5 {
+                self.excess.push((item, over));
+            }
+        }
+        let c = self.side(page, band).expect("side column");
+        c.foot = (y + depth + below).min(bottom);
+        self.out.push(Placed { item, page, band, y, depth });
+        true
+    }
+}
+
+impl Space {
+    /// Consumed depth of the side column of a band.
+    pub(in crate::layout::flow) fn beside(&self, page: usize, band: usize) -> f64 {
+        self.sides.get(&(page, band)).map_or(0., |d| d.used)
+    }
+    /// Foot of what the side column of a band holds, if it holds anything.
+    pub(in crate::layout::flow) fn side_foot(&self, page: u32, band: usize) -> Option<f64> {
+        self.sides.get(&(page as usize, band)).filter(|d| d.used > 0.5).map(|d| d.foot)
+    }
+    /// Head and foot of the side column, and the depth between them.
+    pub(in crate::layout::flow) fn side_area(&self, page: u32, band: usize, depth: f64) -> (f64, f64) {
+        let b = self.beside.get(&page).copied().unwrap_or_default();
+        let bottom = self.sides.get(&(page as usize, band)).map_or(f64::INFINITY, |d| d.bottom);
+        (b.head, (depth - b.head - b.foot).min(bottom - b.head).max(0.))
+    }
+}
+
+impl Floats {
+    /// Choose how each figure is described before the next placement.
+    pub(super) fn describe(&self, items: &mut [Item], verdict: &Verdict) {
+        for &i in &self.margins {
+            if let Content::Display(d) = &mut items[i].content
+                && let Some(margin) = d.margin.clone()
+            {
+                margin.set(d, (!verdict.under.contains(&i)).then(Corner::default));
+            }
+        }
+    }
+
+    /// Move the words to the side column of the sheet their figure is on.
+    pub(super) fn hang(&self, plan: &Geometry<'_>, items: &mut [Item], flow: &Pagination, verdict: &Verdict) {
+        for slice in &flow.slices {
+            if self.margins.binary_search(&slice.item).is_err() || verdict.under.contains(&slice.item) {
+                continue;
+            }
+            let slots = plan.styles.page.slots(slice.page, plan.styles.body.rtl);
+            let item = &mut items[slice.item];
+            let Some(side) = slots.get(1) else { continue };
+            let left = widths::frame(&slots, slice, item).x;
+            if let Content::Display(d) = &mut item.content
+                && let Some(margin) = d.margin.clone()
+            {
+                let inner = if let Some(Frame::Narrow { offset, .. }) = d.frame { offset } else { 0. };
+                let head = verdict.heads.get(&slice.item).copied();
+                let foot = slice.floating && head.is_none();
+                let corner = Corner { x: side.x - left - inner, y: head.unwrap_or(0.) + margin.top(foot) };
+                margin.set(d, Some(corner));
+            }
+        }
+    }
+}

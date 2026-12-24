@@ -9,7 +9,7 @@ const rect=({x,y,width,height})=>{
 const span=b=>b.sourceStart==null?null:[b.sourceStart,b.sourceEnd];
 const line=l=>({text:l.text,source:span(l),frame:rect(l.bbox),baseline:l.baseline,hyphen:!!l.hyphenated});
 export function project(doc){
-  const pages=[],columns=[],heads=[],body=[],slots=[];
+  const pages=[],columns=[],heads=[],body=[],slots=[],beside=[];
   for(const p of doc.pages){
     const page=p.index;
     pages.push([page,p.pageLabel,!!p.composed]);
@@ -26,6 +26,14 @@ export function project(doc){
         }
       }
     }
+    // Text of the boxes that stand outside the flow, such as those of a
+    // side column.
+    for(const b of p.floats??[]){
+      if(b.hidden||b.containerId==null||b.footnoteNote)continue;
+      if(b.type==='heading'||b.type==='paragraph'||b.type==='listItem'){
+        for(const l of b.lines)beside.push([page,b.type,line(l)]);
+      }
+    }
   }
   for(const {page,column,owner,level,style,advanced,slot,block}of openings(doc)){
     if(doc.pages[page].composed)continue;
@@ -40,5 +48,5 @@ export function project(doc){
       source:span(block),frame:rect(slot.bbox),marks});
   }
   const warnings=(doc.warnings??[]).map(w=>w.code??String(w));
-  return {pages,columns,heads,body,slots,warnings};
+  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),warnings};
 }

@@ -65,7 +65,11 @@ struct Display {
     caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     picture_fit: Option<Arc<objects::PictureFit>>,
+    /// The words of the figure beside it and under it.
+    margin: Option<Arc<objects::margin::Margin>>,
     floating: Option<FloatPosition>,
+    /// Set in the column of floats beside the text.
+    aside: bool,
     object: Option<Arc<Object>>,
     lines: Arc<[PlacedLine]>,
     depth: f64,
@@ -152,6 +156,14 @@ impl Item {
                 depth / paragraph.lines.len().max(1) as f64
             }
             _ => self.style.text.leading,
+        }
+    }
+    /// Whether the item leaves the flow for the column of floats.
+    fn aside(&self) -> bool {
+        match &self.content {
+            Content::Display(d) => d.aside,
+            Content::Inset(frame) => frame.aside.is_some(),
+            _ => false,
         }
     }
     fn initial(&self) -> Option<&crate::Initial> {
