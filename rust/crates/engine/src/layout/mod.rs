@@ -25,6 +25,7 @@ mod inset;
 mod links;
 mod measure;
 mod objects;
+pub(crate) use objects::Drawings;
 mod opening;
 mod outline;
 mod parts;
@@ -523,6 +524,9 @@ fn compose_pages(
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
     opening::findings(doc, &result, &chapters, &mut diagnostics);
+    if !session.composer.drawings.is_empty() {
+        objects::diagram_findings(&session.styles, &result, &chapters, &mut diagnostics);
+    }
     let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
     let media = std::mem::take(&mut work.media);
     let callout_overflows = std::mem::take(&mut work.callout_overflows);

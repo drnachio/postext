@@ -92,6 +92,9 @@ impl Document {
             let words = block.figure.as_ref().and_then(|f| f.displayed.as_deref());
             return self.resource(key).map(|r| r.with_figure_words(words));
         };
+        if model["kind"] == "diagram" {
+            return Some(Cow::Owned(super::diagrams::fence(block, model, self.config())));
+        }
         if model["kind"] != "image" {
             return Some(Cow::Borrowed(model));
         }

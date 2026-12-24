@@ -227,6 +227,13 @@ impl Outline {
         let mut in_notes = pictures::InNotes::default();
         let mut indexes = BTreeSet::<Arc<str>>::new();
         let mut glossaries = vec![];
+        // What the text itself makes: tables, images and diagrams in fences.
+        let made: BTreeMap<&str, &Block> = chapters
+            .iter()
+            .flat_map(|chapter| chapter.blocks())
+            .filter(|b| b.model.as_ref().is_some_and(|m| m["kind"] != "figure"))
+            .filter_map(|b| if let BlockKind::Resource(key) = &b.kind { Some((key.as_ref(), b)) } else { None })
+            .collect();
         for (c, chapter) in chapters.iter().enumerate() {
             let article = &chapter.front.metadata["article"];
             if scope != Some("chapter") && !article.is_null() && article != false {
@@ -256,7 +263,12 @@ impl Outline {
                     !s.is_empty() && !matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="strip")
                 });
                 if let Some(key) = explicit {
-                    if out.targets.contains_key(key.as_str()) {
+                    // A citation of what the block makes has numbered it.
+                    let cited = |name: &str| name == key && !out.explicit.contains(name) && b.model.is_some();
+                    let known = matches!(&b.kind, BlockKind::Resource(name) if cited(name));
+                    if known {
+                        // Its place is set below.
+                    } else if out.targets.contains_key(key.as_str()) {
                         out.diagnostics.push(
                             Diagnostic::warning("duplicate-anchor", format!("duplicate anchor {key}"))
                                 .at(chapter.range(index).unwrap()),
@@ -474,6 +486,17 @@ impl Outline {
                                     &mut resources,
                                     &counters,
                                 );
+                            } else if let Some((name, block)) =
+                                made.get_key_value(raw).or_else(|| made.get_key_value(reference::unprefixed(raw)?))
+                                && !out.explicit.contains(*name)
+                            {
+                                // It is numbered where it is first cited.
+                                if !key.starts_with('#') {
+                                    cited.entry(name).or_insert((id, n));
+                                }
+                                let model = doc.block_resource(block);
+                                let name = Arc::from(*name);
+                                out.register_resource(id, &name, doc, model.as_deref(), &mut resources, &counters);
                             }
                             if !out.dependent && out.resource_key(key).is_none() {
                                 refs.push((key.as_ref(), &span.attrs));
@@ -795,7 +818,26 @@ impl Outline {
                 _ => (),
             }
         }
-        if changes.is_empty() { text } else { text.decorated("", &changes, None, None, None) }
+        if changes.is_empty() {
+            return text;
+        }
+        let mut text = text.decorated("", &changes, None, None, None);
+        self.keep_labels(&mut text);
+        text
+    }
+
+    /// Only the author's words and the title of a destination divide at
+    /// their spaces, and not even these under `crossRefs.breakLabels: false`.
+    fn keep_labels(&self, text: &mut Text) {
+        let divides = self.defaults["breakLabels"] != false;
+        text.keep_labels(|key, attrs, label| {
+            let own = || attrs.get("text").is_some_and(|s| !s.is_empty());
+            let title = || {
+                reference::find(&self.targets, key)
+                    .is_some_and(|d| !matches!(d.kind, ReferenceKind::Resource(_)) && d.title.as_ref() == label)
+            };
+            divides && (own() || title())
+        });
     }
 
     /// The words of a heading, or the number that stands for them.
@@ -907,6 +949,7 @@ impl Outline {
         let replacements = None;
         let after = self.links.after(id, &self.note_numbers);
         let mut text = b.text.annotated(prefix, &changes, statement, end, replacements, after.as_ref());
+        self.keep_labels(&mut text);
         if matches!(b.kind, BlockKind::Heading(_)) && prefix.ends_with(['、', '・']) {
             text.label = prefix.encode_utf16().count();
         }

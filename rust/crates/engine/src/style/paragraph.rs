@@ -320,6 +320,8 @@ pub struct ParagraphStyle {
     pub hard_hyphen: bool,
     /// Allow a break after a dash.
     pub dashes: bool,
+    /// Justify the line before a forced break too.
+    pub justify_breaks: bool,
     /// Offer slash joints to the rich word breaker.
     pub slashes: bool,
     /// Prefer Knuth–Plass to greedy packing.
@@ -568,6 +570,7 @@ impl ParagraphStyle {
             rules: Arc::new(read_rules(hyp)),
             hard_hyphen: flag(&v["breakAfterHyphens"], true),
             dashes: flag(&v["breakAfterDashes"], true),
+            justify_breaks: v["justifyHardBreaks"] == true,
             slashes: flag(&v["breakAfterSlashes"], true),
             optimal: breaks.optimal,
             spaces: crate::paragraph::spaces::Costs::read(v),

@@ -57,6 +57,12 @@ pub(super) fn units(
             Some(!bp.bare)
         } else if (input.hang_spaces && input.units[b - 1] == 0x3000)
             || (host && super::dash::host_numeric(&input.units, b))
+            // Unicode keeps a stop with the word before it even over a
+            // space. A typed space divides whatever follows it.
+            || (space
+                && input.units[b - 1] == 0x20
+                && input.units.get(b).is_some_and(|&u| u != 9 && !is_breaking_space_u16(u))
+                && !input.leads_after_box(b))
         {
             Some(false)
         } else if input.character_space(b) || (input.hang_spaces && input.units.get(b) == Some(&0x3000)) {

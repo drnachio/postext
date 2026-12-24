@@ -1,0 +1,15 @@
+[package]
+name = "postext-diagrams"
+description = "Diagrams and charts written as Mermaid, Graphviz DOT, D2 or PlantUML, drawn as SVG in the fonts of a book"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[dev-dependencies]
+# Stored readings of the reference parsers are compared as JSON.
+serde = { version = "1", features = ["derive"] }

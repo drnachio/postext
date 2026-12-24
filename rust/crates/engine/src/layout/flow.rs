@@ -454,7 +454,9 @@ impl Flow {
             let carry = if inline && below { Some(grid) } else { style.carry_after.then_some(style.after) };
             // The first block of a run already has its own in the cursor.
             let skip = if i > 0 { item.skip } else { 0. };
-            let extra = plan.levers.above(offset + i);
+            // A lever never lowers a resource set in the text. Its gap is
+            // the float gap, whatever ends above it.
+            let extra = if inline { 0. } else { plan.levers.above(offset + i) };
             let below = next.map_or(0., |n| n.skip);
             let kept =
                 remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
@@ -1347,7 +1349,7 @@ fn placement_with(
         let start = if let cuts::Row::Line(n) = row { n } else { 0 };
         if !wide
             && !out.parts.contains_key(&(flow.cursor.page_index as usize))
-            && flow.divides(plan, (item, i, start), config)
+            && flow.divides(plan, (item, start), config)
         {
             if flow.split_table(plan, (items, i, start), config, seats, &mut out, job)? {
                 i += 1;

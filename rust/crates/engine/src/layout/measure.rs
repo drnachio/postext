@@ -358,6 +358,7 @@ pub(super) fn all(
     let mut sheets = Sheets { room: Room::new(first), first: first.clone(), current: first.clone(), cuts: vec![] };
     let mut owner = first;
     let mut seen = BTreeSet::new();
+    let mut told = Default::default();
     let mut poem_style;
     let mut seen_notes = BTreeSet::new();
     let mut routes = super::flow::fixed::Routes::default();
@@ -485,6 +486,7 @@ pub(super) fn all(
                         let width = frame.map_or(width, |f| f.measure);
                         let slot = resource_measure(&scopes, width);
                         list.extend(objects::cited(story, worker, id, key, resource, slot, frame)?);
+                        objects::tell(worker, &mut told, c.range(index), diagnostics);
                         lists.active = None;
                     }
                     continue;
@@ -796,6 +798,7 @@ pub(super) fn all(
                                 resource_measure(&scopes, measure),
                                 frame,
                             )?);
+                            objects::tell(worker, &mut told, c.range(index), diagnostics);
                         }
                     } else {
                         diagnostics.push(
@@ -1097,6 +1100,7 @@ pub(super) fn all(
                         {
                             let slot = resource_measure(&scopes, measure);
                             list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);
+                            objects::tell(worker, &mut told, c.range(index), diagnostics);
                         }
                     }
                     _ if plan.outline.links.call(id, i).is_some() || span.role.calls_note() => {

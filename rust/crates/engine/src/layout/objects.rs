@@ -70,7 +70,10 @@ pub(super) fn image(
     let scale = if flow { dpi / ppi } else { 1. };
     let sw = (w * scale) * crop.map_or(1., |r| r.width);
     let sh = (h * scale) * crop.map_or(1., |r| r.height);
-    let normal = if !bitmap || !known {
+    let drawn = spec["kind"] == "diagram";
+    let normal = if drawn {
+        w
+    } else if !bitmap || !known {
         width
     } else if flow {
         sw
@@ -80,8 +83,11 @@ pub(super) fn image(
     let mut dw = match slot {
         ImageSlot::Container => normal,
         ImageSlot::Flow | ImageSlot::Frame => value(&spec["displayWidth"], normal),
+    };
+    // A drawing already has the size it is set at, which may be wider.
+    if !drawn {
+        dw = dw.min(width);
     }
-    .min(width);
     let mut dh = if known {
         if flow { dw * (sh / sw) } else { dw * sh / sw }
     } else if bitmap || spec["svg"].is_object() {
@@ -99,7 +105,7 @@ pub(super) fn image(
         None if !bitmap => 0.5,
         _ => 0.,
     };
-    let bounds = Rect::new((width - dw) * factor, 0.0, dw, dh);
+    let bounds = Rect::new((width - dw).max(0.) * factor, 0.0, dw, dh);
     let img = Image {
         id: id.into(),
         file: spec["file"].as_str().or_else(|| media["fileId"].as_str()).map(Arc::from),
@@ -109,6 +115,7 @@ pub(super) fn image(
         decorative: spec["decorative"] == true,
         crop,
         video: None,
+        diagram: None,
         intrinsic: if media["width"].is_number() && media["height"].is_number() {
             Some((w.round() as u32, h.round() as u32))
         } else {
@@ -119,6 +126,9 @@ pub(super) fn image(
 }
 
 mod across;
+mod diagram;
+pub(crate) use diagram::Drawings;
+pub(super) use diagram::{findings as diagram_findings, tell};
 pub(super) mod divide;
 mod legend;
 pub(super) mod margin;
@@ -304,7 +314,8 @@ pub(super) fn build(
         align
     };
     let is_table = spec["table"]["model"]["rows"].is_array();
-    let picture = fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"));
+    let picture =
+        fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "diagram"));
     let fit_across = across && picture;
     let ordinary = !across && picture && plate.is_none();
     let inside = ordinary && placement("captionSide") == "inside";
@@ -345,6 +356,13 @@ pub(super) fn build(
     } else {
         slot_width
     };
+    // A diagram is drawn for the room that its picture has.
+    let (drawing, drawn) = diagram::example(plan, worker, spec, kind, side_width.unwrap_or(width));
+    let spec = drawing.as_ref();
+    let place = crate::project::Placement::new(spec, kind);
+    let placement = |key: &str| place.get(key);
+    let align = if drawn.is_some() { placement("align").as_str() } else { align };
+    let fits_page = diagram::Drawn::fits_page(drawn.as_ref());
     let mut lines = vec![];
     let maximum = width;
     let mut rows = None;
@@ -363,7 +381,7 @@ pub(super) fn build(
             slot_width.max(1.)
         } else if fixed.is_some()
             || plate.is_some()
-            || matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "score"))
+            || matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "score" | "diagram"))
         {
             // An ordinary illustration has its natural height until the
             // caption and note have been measured. Plates and composed
@@ -390,7 +408,8 @@ pub(super) fn build(
         } else {
             ImageSlot::Frame
         };
-        let (img, h) = image(key, spec, width, max_height, plan.styles, align, slot);
+        let (mut img, h) = image(key, spec, width, max_height, plan.styles, align, slot);
+        img.with_diagram(drawn);
         if across && !fit_across {
             width = width.min(img.bounds.width.max(1.));
         }
@@ -419,9 +438,11 @@ pub(super) fn build(
         depth = fit.picture.height;
         fit.legend
     } else if ordinary && let Object::Image(img) = &mut object {
-        let room = (plan.styles.settings["layout"]["fitFiguresToPage"] == true).then_some(area.height - grid);
-        let sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
-        let (body, slot, measured) = sizing.measure(worker, &legend, width)?;
+        let smaller = plan.styles.settings["layout"]["fitFiguresToPage"] == true;
+        let room = (fits_page || smaller).then_some(area.height - grid);
+        let mut sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
+        sizing.inline = smaller;
+        let (body, slot, measured) = sizing.measure(worker, &legend, f64::INFINITY)?;
         sizing_plan = Some(sizing);
         sizing.set_picture(img, body);
         depth = body.height;
@@ -510,7 +531,7 @@ pub(super) fn build(
         display.picture_fit = sizing.retain(legend, &measured, worker, &display, shrink);
     } else if plate.is_some() {
         display.fit_plate(plan.doc, width, band, page.mirrored_flow);
-    } else if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
+    } else if fixed.is_some() && !across && (fits_page || plan.styles.settings["layout"]["fitFiguresToPage"] == true) {
         display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);
     }
     Ok(vec![Item {

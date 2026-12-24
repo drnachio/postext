@@ -39,6 +39,8 @@ pub(super) struct Measure {
     beside: Option<Slot>,
     safe: Option<Safe>,
     page: Option<f64>,
+    /// It may be set smaller to stay in what is left of a column.
+    pub inline: bool,
     natural: Rect,
     maximum: f64,
     /// The tallest picture that a slot holds, and its least scale.
@@ -70,6 +72,8 @@ impl Measure {
             _ => 0.,
         };
         let maximum = if beside.is_some() { inside.unwrap_or(width) } else { width };
+        // A drawing set in its own size may stand out of its column.
+        let maximum = if image.diagram.is_some() { maximum.max(image.bounds.width) } else { maximum };
         Self {
             width,
             edge,
@@ -77,6 +81,7 @@ impl Measure {
             maximum,
             safe: Safe::new(image, spec),
             page,
+            inline: page.is_some(),
             body: beside.is_none() && placement.get("captionMeasure") == "body",
             natural: image.bounds,
             limit: None,
@@ -111,7 +116,7 @@ impl Measure {
                 height *= scale;
             }
         }
-        Rect::new((self.width - width) * self.edge, 0., width, height)
+        Rect::new((self.width - width).max(0.) * self.edge, 0., width, height)
     }
 
     pub fn measure(self, worker: &mut Composer, legend: &Legend, cap: f64) -> Result<(Rect, Slot, Measured)> {
@@ -175,7 +180,7 @@ impl Measure {
         shrink: Option<Shrink>,
     ) -> Option<Arc<PictureFit>> {
         let shrink = shrink.filter(|_| display.floating.is_some());
-        if shrink.is_none() && self.safe.is_none() && (self.page.is_none() || display.floating.is_some()) {
+        if shrink.is_none() && self.safe.is_none() && (!self.inline || display.floating.is_some()) {
             return None;
         }
         let side_depth = if self.beside.is_some() {
@@ -184,10 +189,9 @@ impl Measure {
         } else {
             0.
         };
-        let variable =
-            (self.body && (shrink.is_some() || display.floating.is_none() && self.page.is_some())).then(|| {
-                Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
-            });
+        let variable = (self.body && (shrink.is_some() || display.floating.is_none() && self.inline)).then(|| {
+            Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
+        });
         Some(Arc::new(PictureFit { sizing: self, side_depth, depths: measured.depths, variable, shrink }))
     }
 }

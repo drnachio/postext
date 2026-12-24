@@ -262,6 +262,7 @@ fn picture(art: &crate::comics::PlacedPicture, panel: &crate::comics::PanelBox, 
         id: p.id.clone(),
         file: Some(p.file.clone()),
         video: None,
+        diagram: None,
         svg: None,
         bounds,
         alt: if decorative {

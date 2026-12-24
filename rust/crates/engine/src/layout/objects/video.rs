@@ -25,6 +25,7 @@ impl Image {
             decorative: spec["decorative"] == true,
             crop,
             video: None,
+            diagram: None,
             intrinsic: (pixels.0 > 0. && pixels.1 > 0.).then(|| (pixels.0.round() as u32, pixels.1.round() as u32)),
         };
         (image, height)

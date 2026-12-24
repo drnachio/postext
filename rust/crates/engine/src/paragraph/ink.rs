@@ -172,6 +172,8 @@ pub(super) struct Ink {
     scratch: Vec<ShapedGlyph>,
     /// Width asked of the next line, a single line of verse.
     pub(super) fill: Option<super::verse::Fill>,
+    /// Set to the measure the line that ends the piece being set.
+    pub(super) close: Option<super::forced::Close>,
 }
 
 struct Part {
@@ -429,6 +431,14 @@ impl Ink {
             spec.natural = filled.iter().map(|p| p.width).sum();
             spec.pieces = &filled;
         }
+        let closed;
+        if spec.last
+            && let Some(close) = &mut self.close
+            && let Some(pieces) = close.apply(ctx, &mut spec)
+        {
+            closed = pieces;
+            spec.pieces = &closed;
+        }
         let calls;
         if ctx.input.has_over() && spec.pieces.iter().any(|p| ctx.input.over(p.units.start)) {
             calls = self.over(worker, ctx, spec.pieces)?;
@@ -491,6 +501,7 @@ impl Ink {
             for c in char::decode_utf16(ctx.input.units[p.units.clone()].iter().copied()) {
                 word.push(c.map_err(|_| Error::InvalidPosition)?);
             }
+            ctx.input.restore_label_spaces(&p.units, &mut word, start);
             let replaced = p.replaces_dot(ctx.input);
             if replaced {
                 word.pop();

@@ -47,7 +47,7 @@ export function project(doc){
     slots.push({page,column,level,style:style??null,owner,advanced,
       source:span(block),frame:rect(slot.bbox),marks});
   }
-  const warnings=(doc.warnings??[]).map(w=>w.code??String(w));
+  const warnings=[...(doc.warnings??[]).map(w=>w.code??String(w)),...(doc.contentWarnings??[]).filter(w=>w.kind==="diagram").map(w=>w.kind)];
   return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),warnings};
 }
 

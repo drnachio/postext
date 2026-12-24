@@ -1,6 +1,10 @@
 //! A forced break consumes one source unit. It neither ends a paragraph
 //! nor resets the running line index used by measures and insets.
-use super::Result;
+use super::ink::{Context, LineSpec, Piece};
+use super::{Line, Result};
+use postext_linebreak::adjust_line;
+use postext_measure::rich::tokenize::joining_script_in;
+use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) const BREAKS: [char; 3] = ['\n', '\u{2028}', '\u{2029}'];
 
@@ -23,6 +27,87 @@ impl<L> Outcome<L> {
         self.runt = runt;
         self.emergency |= emergency;
     }
+}
+
+/// The line before a forced break, set to the measure of its place as
+/// any other line of a justified paragraph.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Close {
+    /// The line has no word space, or too few for its measure.
+    pub short: bool,
+}
+
+impl Close {
+    pub fn apply(&mut self, ctx: &Context<'_>, spec: &mut LineSpec<'_>) -> Option<Vec<Piece>> {
+        let style = ctx.style;
+        let spaces = spec.pieces.iter().filter(|p| p.space).count() as f64;
+        self.short = spaces == 0.;
+        if self.short {
+            return None;
+        }
+        let space = ctx.faces.space;
+        let ratio = |pieces: &[Piece]| {
+            let words: f64 = pieces.iter().filter(|p| !p.space).map(|p| p.width).sum();
+            (spec.width - words) / spaces / space
+        };
+        let natural = ratio(spec.pieces);
+        self.short = Line::loose_ratio(style.align, false, Some(natural)).is_some();
+        spec.last = false;
+        spec.ratio = Some(natural);
+        if style.justify_tracking <= 0. || !ctx.input.labels().is_empty() {
+            return None;
+        }
+        let count = |p: &Piece| {
+            let text = String::from_utf16_lossy(&ctx.input.units[p.units.clone()]);
+            let joins =
+                p.space || ctx.input.fixed(p.units.start) || joining_script_in(&ctx.input.units[p.units.clone()]);
+            if joins { 0. } else { text.graphemes(true).count() as f64 }
+        };
+        let chars = spec.pieces.iter().map(count).sum();
+        let room = spec.width - spec.pieces.iter().map(|p| p.width).sum::<f64>();
+        let give = |share: f64| spaces * space * share.max(0.);
+        let stretch = give(style.max_space - 1.);
+        let tracking =
+            adjust_line(room, stretch, give(1. - style.min_space), chars, style.justify_tracking, true).tracking;
+        if tracking == 0. {
+            return None;
+        }
+        let mut pieces = spec.pieces.to_vec();
+        for p in &mut pieces {
+            p.width += tracking * count(p);
+        }
+        let tracked = ratio(&pieces);
+        spec.ratio = Some(tracked);
+        if Line::loose_ratio(style.align, false, spec.ratio).is_some() {
+            return None;
+        }
+        spec.tracking = tracking;
+        spec.natural = pieces.iter().map(|p| p.width).sum();
+        Some(pieces)
+    }
+}
+
+/// Set the lines of a piece whose end is justified. A piece that ends
+/// on a line too short for the measure is set one line shorter when the
+/// breaker can. `compose` also tells whether its end was too short.
+pub(super) fn close<'a, L>(
+    piece: Segment<'a>,
+    lines: &mut Vec<L>,
+    mut compose: impl FnMut(Segment<'a>, &mut Vec<L>) -> Result<((bool, bool), bool)>,
+) -> Result<(bool, bool)> {
+    let start = lines.len();
+    let (status, short) = compose(piece, lines)?;
+    if !short || lines.len() < start + 2 {
+        return Ok(status);
+    }
+    let mut tighter = vec![];
+    let (other, _) = compose(Segment { looseness: piece.looseness - 1, ..piece }, &mut tighter)?;
+    if tighter.is_empty() || tighter.len() >= lines.len() - start {
+        return Ok(status);
+    }
+    lines.truncate(start);
+    lines.append(&mut tighter);
+    Ok(other)
 }
 
 pub(super) fn set<'a, L>(

@@ -39,6 +39,7 @@ pub(crate) fn picture(span: &Span, alt: &str, height: f64) -> Option<Image> {
         id: span.attrs["resource"].trim().into(),
         file,
         video: None,
+        diagram: None,
         svg,
         bounds: Rect::new(0., 0., height * aspect(span), height),
         alt: alt.into(),

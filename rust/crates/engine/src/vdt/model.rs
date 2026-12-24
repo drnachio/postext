@@ -337,6 +337,8 @@ pub struct Image {
     pub file: Option<Arc<str>>,
     /// Static video artwork and playback data. The file above is always a poster for this variant.
     pub video: Option<Arc<super::Video>>,
+    /// Nodes, steps and description of a picture drawn from a source.
+    pub diagram: Option<Arc<super::Diagram>>,
     /// Optional embedded vector source.
     pub svg: Option<Arc<str>>,
     /// Physical destination.

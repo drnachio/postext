@@ -2,6 +2,7 @@
 mod bundle_media;
 mod catalog;
 mod codes;
+mod diagrams;
 #[cfg(not(target_arch = "wasm32"))]
 mod directory;
 mod entries;

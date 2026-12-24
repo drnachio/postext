@@ -9140,3 +9140,42 @@ breaker. They were passed as if they counted from zero.
 
 Of 334 generated chapters for these settings, 323 have the same lines in both
 engines. The other 11 also differ with the settings off.
+
+## 335 — Diagrams in their own crate (#2680)
+
+`crates/diagrams` reads Mermaid, DOT and D2, lays the graph out and draws it
+as SVG. It does not depend on the engine. The host gives it the settings, the
+themes, the book's faces and a function that measures words, so the same code
+serves a chapter and a drawing on its own.
+
+- The patterns of the 1.x readers run on a small backtracking matcher
+  (`pattern.rs`). A crate for regular expressions would add a dependency and
+  would not repeat the JavaScript rules for lookahead and back references.
+- The themes are data (`themes.json`), with the values of 1.x.
+- `migration/diagrams/cases.mjs` writes the reference from 1.x. The repository
+  keeps 419 sources with what is read from them, and the hashes of 415
+  drawings. A larger set adds 5,021 sources broken at random and 2,903
+  drawings in different widths, themes and languages.
+- Six of the 2,903 drawings differ and are listed in `tests.rs`. In five
+  journeys 1.x breaks the longest name at its own width because of a rounding
+  difference. The sixth is a source that opens a group again inside another.
+- A graph of 200 nodes is laid out in 2 ms, against 41 to 45 ms in 1.x.
+
+In a chapter a diagram is a picture. The engine keeps each drawing by its
+source, theme, width and faces, so an edit elsewhere does not draw it again.
+A drawing keeps its own size, also when it is wider than the column, and only
+`layout.fitFiguresToPage` makes it smaller in the text. Warnings about small
+letters and thin lines use the size at which the drawing is placed.
+
+Four rules around it were also missing:
+
+- `bodyText.justifyHardBreaks` justifies the line before a forced break when
+  its spaces allow it, and tries the paragraph a line shorter if not.
+- `crossRefs.breakLabels` lets a label made of words break at its spaces. By
+  default the label stays whole.
+- A reference to a figure that the text itself makes numbers it at the first
+  citation.
+- Balancing counts the gap after a list or a box as a place for an empty line
+  also when a figure or a table follows, but such a block does not move. The
+  line was added above it here. Twenty-nine chapters of the corpora agree now
+  that did not before.

@@ -414,6 +414,14 @@ name = "postext-compress"
 version = "0.1.0"
 
 [[package]]
+name = "postext-diagrams"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "postext-engine"
 version = "0.1.0"
 dependencies = [
@@ -423,6 +431,7 @@ dependencies = [
  "postext-bidi",
  "postext-colorlut",
  "postext-compress",
+ "postext-diagrams",
  "postext-hyphen",
  "postext-layout",
  "postext-linebreak",

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "book",
+    "name": "Book",
+    "font": {"family": "body", "size": {"value": 0.85, "unit": "em"}, "labelSize": {"value": 0.88, "unit": "em"}, "titleSize": {"value": 1.08, "unit": "em"}, "weight": 400, "titleWeight": 600},
+    "textColor": "@text",
+    "background": "none",
+    "node": {"fill": "@paper", "stroke": "@text", "strokeWidth": {"value": 0.6, "unit": "pt"}, "radius": {"value": 2, "unit": "pt"}, "paddingX": {"value": 0.85, "unit": "em"}, "paddingY": {"value": 0.5, "unit": "em"}, "maxWidth": {"value": 12, "unit": "em"}, "textColor": "@text", "shadow": false, "dash": false},
+    "edge": {"color": "@text", "width": {"value": 0.6, "unit": "pt"}, "routing": "orthogonal", "cornerRadius": {"value": 3, "unit": "pt"}, "arrowHead": "filled", "capSize": {"value": 0.5, "unit": "em"}, "labelBackground": "@paper", "textColor": "@text"},
+    "group": {"fill": "#f5f5f3", "stroke": "#9a9a96", "strokeWidth": {"value": 0.4, "unit": "pt"}, "textColor": "@text", "padding": {"value": 0.8, "unit": "em"}, "radius": {"value": 2, "unit": "pt"}, "dash": false, "titleAlign": "left"},
+    "note": {"fill": "#f1efe8", "stroke": "#9a9a96", "textColor": "@text"},
+    "spacing": {"node": {"value": 1.8, "unit": "em"}, "rank": {"value": 2.6, "unit": "em"}},
+    "palette": ["#2f4b7c", "#e07b39", "#5c9e8f", "#a05195", "#d4a72c", "#6b8fb8", "#8c8c8c", "#c25b56"],
+    "sourceStyles": "classes",
+    "classes": [{"id": "critical", "node": {"stroke": "#b3261e", "strokeWidth": {"value": 1.2, "unit": "pt"}, "fontWeight": 600}, "edge": {"color": "#b3261e"}}, {"id": "muted", "node": {"stroke": "#9a9a96", "textColor": "#6f6f6b", "dash": true}, "edge": {"color": "#9a9a96", "dash": true}}, {"id": "accent", "node": {"fill": "#e8eef7", "stroke": "#2f4b7c"}, "edge": {"color": "#2f4b7c"}}]
+  },
+  {
+    "id": "classic",
+    "name": "Classic",
+    "extends": "book",
+    "font": {"family": "body", "size": {"value": 0.95, "unit": "em"}, "labelSize": {"value": 0.9, "unit": "em"}, "titleSize": {"value": 1.1, "unit": "em"}, "weight": 400, "titleWeight": 600},
+    "node": {"strokeWidth": {"value": 1, "unit": "px"}, "radius": {"value": 5, "unit": "px"}, "paddingX": {"value": 1, "unit": "em"}, "paddingY": {"value": 0.75, "unit": "em"}, "maxWidth": {"value": 13, "unit": "em"}, "fill": "#ececff", "stroke": "#9370db", "textColor": "#333333"},
+    "edge": {"width": {"value": 1.4, "unit": "px"}, "routing": "spline", "cornerRadius": {"value": 0, "unit": "px"}, "arrowHead": "filled", "capSize": {"value": 0.55, "unit": "em"}, "color": "#333333", "labelBackground": "#e8e8e8", "textColor": "#333333"},
+    "group": {"strokeWidth": {"value": 1, "unit": "px"}, "padding": {"value": 0.9, "unit": "em"}, "radius": {"value": 0, "unit": "px"}, "titleAlign": "center", "fill": "#ffffde", "stroke": "#aaaa33", "textColor": "#333333"},
+    "spacing": {"node": {"value": 3, "unit": "em"}, "rank": {"value": 3, "unit": "em"}},
+    "note": {"fill": "#fff5ad", "stroke": "#aaaa33", "textColor": "#333333"},
+    "textColor": "#333333",
+    "palette": ["#ececff", "#ffffde", "#b9b9ff", "#e6e6a1", "#d5d5ff", "#ffff9c", "#a1a1ff", "#e6e65e"]
+  },
+  {
+    "id": "ink",
+    "name": "Single ink",
+    "extends": "book",
+    "textColor": "@ink",
+    "node": {"fill": "none", "stroke": "@ink", "textColor": "@ink"},
+    "edge": {"color": "@ink", "labelBackground": "@paper", "textColor": "@ink"},
+    "group": {"fill": "@ink:8", "stroke": "@ink:60", "textColor": "@ink", "dash": true},
+    "note": {"fill": "@ink:12", "stroke": "@ink:45", "textColor": "@ink"},
+    "palette": ["@ink", "@ink:70", "@ink:50", "@ink:35", "@ink:22", "@ink:12"],
+    "classes": [{"id": "critical", "node": {"fill": "@ink:20", "stroke": "@ink", "strokeWidth": {"value": 1.2, "unit": "pt"}, "fontWeight": 600}, "edge": {"color": "@ink", "width": {"value": 1.1, "unit": "pt"}}}, {"id": "muted", "node": {"stroke": "@ink:50", "textColor": "@ink:60", "dash": true}, "edge": {"color": "@ink:50", "dash": true}}, {"id": "accent", "node": {"fill": "@ink:15"}}]
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint",
+    "extends": "book",
+    "font": {"family": "mono", "size": {"value": 0.78, "unit": "em"}, "labelSize": {"value": 0.9, "unit": "em"}},
+    "background": "#1e4d8c",
+    "textColor": "#ffffff",
+    "node": {"fill": "none", "stroke": "#ffffff", "textColor": "#ffffff", "radius": {"value": 0, "unit": "pt"}},
+    "edge": {"color": "#ffffff", "labelBackground": "#1e4d8c", "textColor": "#ffffff", "arrowHead": "line"},
+    "group": {"fill": "none", "stroke": "#9fc0ea", "textColor": "#d5e4f7", "dash": true},
+    "note": {"fill": "#2d5f9e", "stroke": "#9fc0ea", "textColor": "#ffffff"},
+    "grid": {"color": "#3a68a6", "step": {"value": 8, "unit": "pt"}},
+    "palette": ["#ffffff", "#9fc0ea", "#f4d35e", "#7bd389", "#f28f6b", "#c9b6f2"],
+    "classes": [{"id": "critical", "node": {"stroke": "#f4d35e", "textColor": "#f4d35e", "strokeWidth": {"value": 1.2, "unit": "pt"}}, "edge": {"color": "#f4d35e"}}, {"id": "muted", "node": {"stroke": "#7fa3d4", "textColor": "#9fc0ea", "dash": true}, "edge": {"color": "#7fa3d4", "dash": true}}, {"id": "accent", "node": {"fill": "#2d5f9e"}}]
+  },
+  {
+    "id": "sketch",
+    "name": "Sketch",
+    "extends": "book",
+    "sketch": true,
+    "node": {"fill": "#fbfaf6", "strokeWidth": {"value": 0.8, "unit": "pt"}, "radius": {"value": 3, "unit": "pt"}},
+    "edge": {"routing": "spline", "width": {"value": 0.8, "unit": "pt"}, "arrowHead": "line"},
+    "group": {"fill": "none", "dash": true}
+  },
+  {
+    "id": "mermaid-default",
+    "name": "Mermaid default",
+    "extends": "classic",
+    "sourceStyles": "honour"
+  },
+  {
+    "id": "mermaid-neutral",
+    "name": "Mermaid neutral",
+    "extends": "mermaid-default",
+    "node": {"fill": "#eeeeee", "stroke": "#999999", "textColor": "#333333"},
+    "edge": {"color": "#666666", "labelBackground": "#ffffff", "textColor": "#333333"},
+    "group": {"fill": "#ffffff", "stroke": "#aaaaaa", "textColor": "#333333"},
+    "note": {"fill": "#666666", "stroke": "#999999", "textColor": "#ffffff"},
+    "palette": ["#eeeeee", "#d4d4d4", "#bbbbbb", "#a1a1a1", "#888888", "#6e6e6e"]
+  },
+  {
+    "id": "mermaid-dark",
+    "name": "Mermaid dark",
+    "extends": "mermaid-default",
+    "background": "#333333",
+    "textColor": "#cccccc",
+    "node": {"fill": "#1f2020", "stroke": "#cccccc", "textColor": "#cccccc"},
+    "edge": {"color": "#d3d3d3", "labelBackground": "#585858", "textColor": "#cccccc"},
+    "group": {"fill": "#585858", "stroke": "#cccccc", "textColor": "#cccccc"},
+    "note": {"fill": "#585858", "stroke": "#cccccc", "textColor": "#cccccc"},
+    "palette": ["#1f2020", "#585858", "#6b6b6b", "#8e8e8e", "#b1b1b1", "#d4d4d4"]
+  },
+  {
+    "id": "mermaid-forest",
+    "name": "Mermaid forest",
+    "extends": "mermaid-default",
+    "node": {"fill": "#cde498", "stroke": "#13540c", "textColor": "#000000"},
+    "edge": {"color": "#000000", "labelBackground": "#e8e8e8", "textColor": "#000000"},
+    "group": {"fill": "#cdffb2", "stroke": "#6eaa49", "textColor": "#000000"},
+    "note": {"fill": "#fff5ad", "stroke": "#6eaa49", "textColor": "#000000"},
+    "palette": ["#cde498", "#cdffb2", "#a3c96b", "#98d17a", "#6eaa49", "#3e7f2a"]
+  },
+  {
+    "id": "mermaid-base",
+    "name": "Mermaid base",
+    "extends": "mermaid-default",
+    "node": {"fill": "#fff4dd", "stroke": "#9f6d18", "textColor": "#333333"},
+    "edge": {"color": "#333333", "labelBackground": "#ffffff", "textColor": "#333333"},
+    "group": {"fill": "#ffffde", "stroke": "#9f6d18", "textColor": "#333333"},
+    "note": {"fill": "#fff5ad", "stroke": "#9f6d18", "textColor": "#333333"},
+    "palette": ["#fff4dd", "#f4d8a6", "#e9bb6f", "#d99c3a", "#b47b1e", "#8a5c12"]
+  }
+]

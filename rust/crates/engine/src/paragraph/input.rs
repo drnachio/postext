@@ -25,6 +25,8 @@ pub(super) struct Input {
     authored: Vec<u32>,
     free: Vec<u32>,
     pub character_spaces: Vec<u32>,
+    /// Spaces of a label that belong to its words.
+    pub(super) kept: Vec<usize>,
     /// A horizontal plain paragraph with isolated U+3000 opportunities.
     pub hang_spaces: bool,
     pub boundaries: Vec<u32>,
@@ -593,6 +595,7 @@ impl Input {
         if small_caps {
             self.small_caps(text, style);
         }
+        self.keep_label_spaces(text);
         self.costs.clear();
         if style.spaces.any() && !style.writing.vertical() {
             let run = |s: &Span| isolated(s).map(|tag| (s.range.clone(), super::ties::Language::of(tag)));

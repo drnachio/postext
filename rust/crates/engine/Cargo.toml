@@ -47,6 +47,9 @@ base64 = { version = "0.22.1", optional = true }
 resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"], optional = true }
 postext-parse = { path = "../parse" }
+# Mermaid, DOT, D2 and PlantUML sources as SVG. No dependency of its own
+# beyond the JSON reader of the settings.
+postext-diagrams = { path = "../diagrams" }
 postext-shaping = { path = "../shaping" }
 postext-measure = { path = "../measure" }
 postext-bidi = { path = "../bidi" }

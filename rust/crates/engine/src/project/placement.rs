@@ -35,8 +35,8 @@ impl<'a> Placement<'a> {
                 _ => return None,
             },
         };
-        let picture =
-            matches!(self.spec["kind"].as_str(), Some("bitmap" | "svg" | "video")) || self.spec["file"].is_string();
+        let picture = matches!(self.spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "diagram"))
+            || self.spec["file"].is_string();
         (picture && !self.inline()).then_some(area)
     }
 

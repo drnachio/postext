@@ -30,6 +30,7 @@ mod ideographic;
 mod ink;
 pub(crate) use ink::orientation;
 mod input;
+mod label;
 mod leader;
 mod links;
 pub(crate) mod listing;
@@ -180,6 +181,7 @@ pub struct Composer {
     cjk: postext_measure::CjkComposer,
     direction: direction::Cache,
     ink: Ink,
+    pub(crate) drawings: crate::layout::Drawings,
     input: Input,
     labels: Option<Box<ruby::Labels>>,
     lettering: Option<Box<(crate::comics::lettering::panel::Letterer, crate::comics::lettering::LetterPainter)>>,
@@ -198,6 +200,7 @@ impl Composer {
             cjk: postext_measure::CjkComposer::new(),
             direction: Default::default(),
             ink: Ink::default(),
+            drawings: Default::default(),
             input: Input::default(),
             labels: None,
             lettering: None,
@@ -238,6 +241,7 @@ impl Composer {
         self.worker.clear_cache();
         self.labels = None;
         self.ink = Ink::default();
+        self.drawings = Default::default();
         self.input = Input::default();
         self.rich = RichParagraphMeasurer::new();
         self.cjk = postext_measure::CjkComposer::new();
@@ -420,8 +424,10 @@ impl Composer {
         let first =
             label.and_then(|(_, align)| align).map(|align| ParagraphStyle { align, hyphenate: false, ..style.clone() });
         let label = label.and_then(|(color, _)| text.spans.first().map(|s| (s.range.end, color)));
-        let Some(forced::Outcome { mut lines, runt, emergency }) =
-            shorten::set(&text.value, measures.looseness, target, |segment, lines, trial| {
+        let closes = style.justify_breaks && style.align == crate::Alignment::Justify;
+        let short = std::cell::Cell::new(false);
+        let mut compose =
+            |segment: forced::Segment<'_>, lines: &mut Vec<Arc<Line>>, trial: shorten::Trial<'_>| -> Result<_> {
                 let forced::Segment { raw, offset, last, start, looseness } = segment;
                 let own = first.as_ref().filter(|_| offset == 0);
                 let style = if let Some(own) = own {
@@ -497,6 +503,8 @@ impl Composer {
                 if self.input.units.is_empty() {
                     return Ok((false, false));
                 }
+                let words = matches!(route, cjk::Route::Words | cjk::Route::Quoted) && !fields;
+                self.ink.close = (closes && !last && words).then(forced::Close::default);
                 let result = if fields {
                     aligned = true;
                     None
@@ -516,8 +524,8 @@ impl Composer {
                 } else {
                     rich::set(&mut self.worker, &mut self.rich, &mut self.ink, &ctx, &widths, lines, trial)?
                 };
-                if let Some(short) = result {
-                    Ok((last && short, false))
+                let status = if let Some(short) = result {
+                    (last && short, false)
                 } else {
                     let set = if fields { tabs::set } else { general::set };
                     let emergency = set(
@@ -533,8 +541,19 @@ impl Composer {
                         lines,
                         split_words,
                     )?;
-                    Ok((false, emergency))
+                    (false, emergency)
+                };
+                short.set(self.ink.close.take().is_some_and(|c| c.short));
+                Ok(status)
+            };
+        let Some(forced::Outcome { mut lines, runt, emergency }) =
+            shorten::set(&text.value, measures.looseness, target, |piece, lines, trial| {
+                if piece.last || !closes {
+                    return compose(piece, lines, trial);
                 }
+                forced::close(piece, lines, |piece, lines| {
+                    Ok((compose(piece, lines, shorten::Trial::Paint)?, short.replace(false)))
+                })
             })?
         else {
             return Ok(None);

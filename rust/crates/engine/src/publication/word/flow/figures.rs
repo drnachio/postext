@@ -97,6 +97,7 @@ impl Slot {
             decorative: spec["decorative"] == true,
             crop: None,
             video: None,
+            diagram: None,
             intrinsic: None,
             bounds,
         };

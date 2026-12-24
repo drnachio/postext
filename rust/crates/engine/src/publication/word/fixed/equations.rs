@@ -33,6 +33,7 @@ impl PageWriter<'_, '_> {
             decorative: false,
             crop: None,
             video: None,
+            diagram: None,
             intrinsic: None,
         };
         let picture = self
