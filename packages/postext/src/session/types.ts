@@ -54,6 +54,8 @@ export interface Capabilities {
   contentNotices?: boolean;
   /** Pictures cut in nine whose insets do not fit. */
   sliceNotices?: boolean;
+  /** Composed pages without a folio or a running head that their siblings draw. */
+  furnitureNotices?: boolean;
   /** Callout overflow diagnostics include the column and excess in layout pixels. */
   calloutOverflow?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
@@ -937,6 +939,22 @@ export interface SliceNotice {
   axis: 'x' | 'y' | 'both';
   insetsMm: number;
   availableMm: number;
+  page: number;
+}
+
+/** A composed page without a folio or a running head that most pages of its template and side draw. */
+export interface FurnitureNotice {
+  kind: 'folioMissing';
+  template: string;
+  elementId: string;
+  slot: 'header' | 'footer' | 'decoration';
+  /** The element prints the page number. */
+  folio: boolean;
+  side: 'recto' | 'verso';
+  /** Pages of the same side that draw it, and the other pages that would. */
+  drawnOn: number;
+  siblings: number;
+  source: SourceRange | null;
   page: number;
 }
 

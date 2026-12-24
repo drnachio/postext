@@ -96,15 +96,19 @@ impl<'a> Fields<'a> {
     /// An element that asks for an attribute of the page's fence, or for
     /// its absence. `false` counts as absent.
     pub fn wanted(&self, element: &serde_json::Value) -> bool {
-        let set = |key: &str| {
-            element[key]
-                .as_str()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(|name| self.attribute(name).is_some_and(|v| v.trim() != "false"))
-        };
-        set("when") != Some(false) && set("unless") != Some(true)
+        wanted(element, |name| self.attribute(name))
     }
+}
+
+pub(super) fn wanted<'a>(element: &serde_json::Value, attribute: impl Fn(&str) -> Option<&'a String>) -> bool {
+    let set = |key: &str| {
+        element[key]
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|name| attribute(name).is_some_and(|v| v.trim() != "false"))
+    };
+    set("when") != Some(false) && set("unless") != Some(true)
 }
 
 impl Source for Fields<'_> {

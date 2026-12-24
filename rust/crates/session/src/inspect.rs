@@ -324,6 +324,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "diagnostics"=>Ok(findings::composition(view)),
         "columnNotices"=>Ok(findings::columns(view)),
         "sliceNotices"=>findings::slices(view),
+        "furnitureNotices"=>Ok(findings::furniture(view)),
         "contentNotices"=>Ok(findings::content(view)),
         "mediaNotices"=>Ok(findings::media(view)),
         "markupNotices"=>Ok(findings::markup(view)),

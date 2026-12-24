@@ -427,3 +427,35 @@ fn a_vertical_frame_is_a_vertical_text_frame_in_its_place() {
         }
     }
 }
+
+#[test]
+fn the_decoration_of_a_template_stays_on_its_page() {
+    // The band lies under the running foot, which goes to a master alone.
+    let place = |y: f64| json!({"anchor":{"to":"page","edge":"bottom-left"},"offset":{"x":px(0.),"y":px(y)}});
+    let band = json!({"id":"band","kind":"box","style":{"backgroundColor":{"hex":"#ddeeff"}},
+        "placement":{"anchor":{"to":"page","edge":"bottom-left"},"size":{"width":px(1000.),"height":px(200.)}}});
+    let foot = json!({"id":"foot","kind":"text","content":"Rivers {pageNumber}","placement":place(-80.)});
+    let mut body = frame("body", 100., 300.);
+    body["flow"] = true.into();
+    let template = json!({"id":"p","frames":[body],"footer":{"elements":[foot]},"decoration":{"elements":[band]}});
+    let source = format!("{SENTENCE}\n\n::::page{{template=p}}\n{SENTENCE}\n::::\n\n{SENTENCE}");
+    let view = compose(&source, json!([template]), json!({}));
+    let page = view.pages().find(|p| p.composed.is_some()).unwrap();
+    assert_eq!(page.running.iter().map(|e| e.source.element().unwrap().as_ref()).collect::<Vec<_>>(), ["band", "foot"]);
+    assert!(page.running[1].config_path().ends_with("/footer/elements/0"));
+    let bytes = write(&view, Format::Idml, Spreads::Single);
+    let package = Package::open(&bytes).unwrap();
+    let part = |start: &str| {
+        let names = package.names().filter(|n| n.starts_with(start)).map(str::to_string).collect::<Vec<_>>();
+        names.iter().map(|n| package.text(n).unwrap().unwrap().to_string()).collect::<String>()
+    };
+    let (masters, spreads) = (part("MasterSpreads/"), part("Spreads/"));
+    assert_eq!(masters.matches("<TextFrame ").count(), 1, "{masters}");
+    assert!(!masters.contains("<Rectangle ") && !masters.contains("<Polygon "));
+    assert!(spreads.contains("<Rectangle ") || spreads.contains("<Polygon "));
+    // The band does not take the words of the foot for its own, so the
+    // master has the variable page number.
+    let stories = part("Stories/");
+    assert!(stories.contains("<Content>Rivers</Content>"));
+    assert!(stories.contains("<?ACE 18?>") && !stories.contains("<Content>2</Content>"));
+}

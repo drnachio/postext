@@ -334,6 +334,13 @@ class Session:
         """
         return self.request("sliceNotices", revision=self.revision if revision is None else revision)
 
+    def furniture_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """List composed pages without a folio or running head their siblings draw.
+
+        Check capabilities().get("furnitureNotices") before use.
+        """
+        return self.request("furnitureNotices", revision=self.revision if revision is None else revision)
+
     def content_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Read Markdown conversions and empty captions on a retained revision.
 

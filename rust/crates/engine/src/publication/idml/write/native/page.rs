@@ -201,7 +201,6 @@ impl Projection<'_> {
     }
 
     fn decoration(&mut self, s: &mut Sheet, p: &Page, i: usize) -> Result<()> {
-        let style = self.view.styles();
         let d = &p.decorations[i];
         let (role, id) = match p.decoration_sources.get(i) {
             Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
@@ -211,17 +210,16 @@ impl Projection<'_> {
             Some(DecorationSource::Template { id, .. }) => ("decoration", id.as_deref()),
             _ => ("rule", None),
         };
-        let config_path = id
-            .and_then(|id| style.settings[role]["elements"].as_array()?.iter().position(|v| v["id"] == id))
-            .map(|index| format!("/{role}/elements/{index}"));
-        let furniture = |kind: &str, bbox| Furniture {
-            kind: kind.into(),
-            bbox,
-            config_path: config_path.clone(),
-            element_id: id.map(str::to_owned),
-        };
+        // Only page furniture goes to the masters. The decoration of a
+        // template stays on its page, like the marks of the sheet.
+        let master = matches!(role, "header" | "footer");
+        let config_path = p.running_at(i).filter(|_| master).map(|e| e.config_path());
+        let element_id = id.map(str::to_owned);
         let mut place = |item, kind, bbox| {
-            s.blocks.push(furniture(kind, bbox));
+            if master {
+                let (config_path, element_id) = (config_path.clone(), element_id.clone());
+                s.blocks.push(Furniture { kind: String::from(kind), bbox, config_path, element_id });
+            }
             s.items.push(item);
         };
         match d {

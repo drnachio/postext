@@ -9,7 +9,7 @@ mod section;
 mod typeset;
 use self::fields::{Fields, Numbers};
 use self::master::{Master, Slot};
-pub(crate) use self::master::{slots, visible};
+pub(crate) use self::master::{slots, visible, wanted};
 use super::{Plan, leaves, scopes};
 use crate::{
     Color, Composer, DesignRole, Diagnostic, Page, Rect, Result,

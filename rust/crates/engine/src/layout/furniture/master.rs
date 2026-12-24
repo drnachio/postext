@@ -182,25 +182,32 @@ impl<'a> Master<'a> {
         if let Some(back) = self.back {
             self.leave(back, &mut keep);
         }
-        if keep.contains(&false) {
-            let place = |id: &str| {
-                let id = id.strip_prefix('#')?;
-                self.elements.iter().position(|e| e["id"] == id)
-            };
-            loop {
-                let hangs = |i: usize| {
-                    references(&self.elements[i])
-                        .iter()
-                        .any(|r| r["to"].as_str().and_then(place).is_some_and(|at| !keep[at]))
-                };
-                let Some(next) = (0..keep.len()).find(|&i| keep[i] && hangs(i)) else { break };
-                keep[next] = false;
-            }
-        }
+        self.hang(&mut keep);
         for (keep, e) in keep.iter_mut().zip(self.elements) {
             *keep &= self.visible(e);
         }
         keep
+    }
+
+    /// Leave out what stands on an element that is left out, or is sized
+    /// to it.
+    fn hang(&self, keep: &mut [bool]) {
+        if !keep.contains(&false) {
+            return;
+        }
+        let place = |id: &str| {
+            let id = id.strip_prefix('#')?;
+            self.elements.iter().position(|e| e["id"] == id)
+        };
+        loop {
+            let hangs = |i: usize| {
+                references(&self.elements[i])
+                    .iter()
+                    .any(|r| r["to"].as_str().and_then(place).is_some_and(|at| !keep[at]))
+            };
+            let Some(next) = (0..keep.len()).find(|&i| keep[i] && hangs(i)) else { break };
+            keep[next] = false;
+        }
     }
 
     /// Leave out what stands on a frame that takes no room, or on one that
@@ -269,4 +276,43 @@ pub(crate) fn slots<'a>(
         let definition = &master.elements[i];
         master.visible(definition).then_some(Written { definition, ordinal: i, frames: master.frames })
     })
+}
+
+/// The texts that the running heads and the decoration of a composed page
+/// want on it, by their place and name, once its side, its role and the
+/// attributes of its fences have been asked. True for a page number.
+pub(crate) fn wanted(styles: &Styles, page: &Page, role: DesignRole<'_>) -> Vec<(DecorationSource, bool)> {
+    let Some(sheet) = page.composed.as_deref() else { return vec![] };
+    let mut out = vec![];
+    // The decoration of a spread is drawn once, for both of its pages.
+    let back = sheet.backdrop.as_deref().filter(|b| b.spread.is_none());
+    let masters = [
+        Some(Master::new(styles, page, true, role)),
+        Some(Master::new(styles, page, false, role)),
+        back.map(|b| Master::decoration(styles, page, b, page.index, role)),
+    ];
+    for master in masters.into_iter().flatten() {
+        let attrs = |i| {
+            let module = master.module(i).and_then(|name| Some(sheet.module(name)?.attrs.as_ref()));
+            move |name: &str| module.and_then(|a| a.get(name)).or_else(|| sheet.attrs.get(name))
+        };
+        let mut keep: Vec<bool> =
+            master.elements.iter().enumerate().map(|(i, e)| super::fields::wanted(e, attrs(i))).collect();
+        master.hang(&mut keep);
+        for (i, e) in master.elements.iter().enumerate() {
+            let text = e["content"].as_str().unwrap_or("");
+            let running = master.slot != Slot::Template || runs(text);
+            if keep[i] && e["kind"] == "text" && running && e["id"].is_string() && master.visible(e) {
+                out.push((master.source(i), text.contains("{pageNumber}")));
+            }
+        }
+    }
+    out
+}
+
+/// A text of a decoration that works as a running head or as a folio.
+fn runs(text: &str) -> bool {
+    const FIELDS: [&str; 7] =
+        ["pageNumber", "chapterTitle", "chapterNumber", "partTitle", "partNumber", "firstMark.", "lastMark."];
+    text.split('{').skip(1).any(|s| s.starts_with("attr.") || FIELDS.iter().any(|name| s.starts_with(name)))
 }

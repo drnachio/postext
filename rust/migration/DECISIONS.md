@@ -9931,3 +9931,21 @@ turn with the native page in both formats, for a fitted frame that is upright, t
 its title, for words and pictures across a spread, for a story in two frames and for the four pairs of writing modes. A
 table with an SVG in a cell that crosses the spine is left out of the copy with a warning, since the formats refuse an SVG
 inside another.
+
+## 359. A page that lost its folio is compared with its siblings
+
+**What is asked.** `Snapshot::furniture_notices` is `folioMissing` of 1.x. The composed pages of one template and one side
+are compared with each other, and a page without a folio, a running head or a running foot is reported when at least two
+pages and more than half of the others draw it. Both ends come from the composition: what a page draws from its placed
+running elements, and what it means to draw from the same rules that the layout uses to choose them (role, side, `when`,
+`unless`, and an element left out taking with it what hangs on it). `furniture::wanted` stops before the last of them, an
+empty text, which is the fault being looked for. An empty `label` on the fence takes a page number away on purpose. The
+session answers `furnitureNotices`, with a capability of the same name.
+
+**Masters in InDesign have page furniture only.** The decoration of a template was also offered to the plan of masters.
+A band under a running foot then took the foot for its own, and the variable page number became a fixed one. The header
+and the footer now give the path of the element that was placed, which is right for the footer of a template too, and
+the decoration stays on its page as in 1.x.
+
+**Evidence.** `tests/furniture_notices.rs` has the cases of 1.x, the source of the notice and the empty label.
+`tests/composed_export.rs` sets a band under a running foot and reads the masters.

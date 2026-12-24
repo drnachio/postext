@@ -50,6 +50,15 @@ pub(super) fn slices(view: &Snapshot) -> Result<Value> {
     Ok(view.slice_notices()?.into_iter().map(item).collect())
 }
 
+pub(super) fn furniture(view: &Snapshot) -> Value {
+    let item = |n: postext_engine::quality::FurnitureNotice| {
+        json!({"kind":n.code(),"template":n.template,"elementId":n.element,"slot":n.slot,"folio":n.folio,
+            "side":if n.recto { "recto" } else { "verso" },"drawnOn":n.drawn_on,"siblings":n.siblings,
+            "source":n.source.map(source),"page":n.page})
+    };
+    view.furniture_notices().into_iter().map(item).collect()
+}
+
 pub(super) fn content(view: &Snapshot) -> Value {
     use postext_engine::quality::ContentChange;
     Value::Array(

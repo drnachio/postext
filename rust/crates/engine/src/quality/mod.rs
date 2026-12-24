@@ -2,11 +2,13 @@
 //! retained revision. No export or second composition is needed.
 mod columns;
 mod content;
+mod furniture;
 mod media;
 mod slices;
 mod syntax;
 pub use columns::{ColumnConcern, ColumnNotice};
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
+pub use furniture::FurnitureNotice;
 pub use media::{MediaChange, MediaNotice, ResourceReview};
 pub use slices::{SliceAxis, SliceNotice};
 pub use syntax::{MarkupKind, MarkupNotice};

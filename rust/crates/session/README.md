@@ -214,6 +214,7 @@ source geometry, including visual reordering.
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
 | `columnNotices` | With `columnGroups`, read [column group notices](#column-group-notices) for the retained revision |
 | `sliceNotices` | With the matching capability, read the nine-slice pictures whose insets do not fit in the retained revision: `element`, `resourceId`, `axis`, `insetsMm`, `availableMm` and `page` |
+| `furnitureNotices` | With the matching capability, read the composed pages without a folio or a running head that most pages of their template and side draw: `template`, `elementId`, `slot`, `folio`, `side`, `drawnOn`, `siblings`, `source` and `page` |
 | `contentNotices` | With the matching capability, read [conversions and empty captions](#content-notices) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |
