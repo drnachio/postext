@@ -413,7 +413,9 @@ impl Styles {
             config["footnotes"]["numbering"].as_str(),
             Some("chapter" | "document" | "book" | "column" | "page" | "spread")
         ) {
-            if horizontal_spread {
+            if let Some(numbering) = regional::note_numbering(config, locale) {
+                full["footnotes"]["numbering"] = numbering.into();
+            } else if horizontal_spread {
                 full["footnotes"]["numbering"] = "page".into();
             } else if full["footnotes"]["placement"] == "spread" {
                 full["footnotes"]["numbering"] = "spread".into();
@@ -426,7 +428,11 @@ impl Styles {
         let mut main = ParagraphStyle::read(body, &page, locale, full["direction"] == "rtl")?;
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
         let body = &full["bodyText"];
-        main.note_inline = full["footnotes"]["markerPosition"] == "inline";
+        let notes = &full["footnotes"];
+        main.note_inline =
+            notes["markerPosition"] == "inline" || page.writing.vertical() && notes["markerPosition"] == "right";
+        main.note_marker =
+            character::NoteMarker::read(notes, page.dpi, main.text.size, page.writing.vertical()).map(Arc::new);
         main.math = Arc::new(MathStyle::read(&full["math"])?);
         main.cjk = Arc::new(full["cjk"].clone());
         let mut palette = BTreeMap::new();

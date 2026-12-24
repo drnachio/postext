@@ -222,6 +222,7 @@ pub struct ParagraphStyle {
     pub references: (bool, bool),
     /// Place note references on the baseline at normal size.
     pub note_inline: bool,
+    pub(crate) note_marker: Option<Arc<super::character::NoteMarker>>,
     /// Writing axes.
     pub writing: WritingMode,
     /// Language-specific line breaking, grid and punctuation settings.
@@ -455,6 +456,7 @@ impl ParagraphStyle {
             decimal: super::tabs::decimal(locale),
             references: (v["referenceBold"] != false, v["referenceItalic"] == true),
             note_inline: false,
+            note_marker: None,
             arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
             script_context: v["scriptContext"] != false,
             fallback_script: match script {

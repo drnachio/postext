@@ -12,8 +12,10 @@ fn rect(r: Rect) -> Value {
 }
 
 fn works(f: &Fragment) -> bool {
-    use GeneratedKind::{BibliographyEntry, BibliographyHeading, Exercise};
-    f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_)))
+    use GeneratedKind::{BibliographyEntry, BibliographyHeading, Contents, Exercise};
+    f.generated
+        .as_ref()
+        .is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_) | Contents(_)))
 }
 
 /// True within a box that floats, in a band or beside the text.
@@ -37,6 +39,8 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
     let mut slots: Vec<Value> = vec![];
     // Text of the boxes that stand outside the flow of the columns.
     let mut beside: Vec<Value> = vec![];
+    // Notes gathered after the text of a chapter are part of the flow.
+    let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
     for p in snapshot.pages() {
         let page = p.index;
         let axes = snapshot.styles().page.page_to_flow(p.trim);
@@ -53,8 +57,11 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     Role::Paragraph => "paragraph",
                     Role::Heading(_) => "heading",
                     Role::ListItem(_) => "listItem",
+                    // The mark of a contents row makes it a list item.
+                    _ if f.contents_entry().is_some_and(|e| e.level > 0 && !e.number.is_empty()) => "listItem",
                     // 1.x lists the entries of a bibliography as paragraphs.
                     _ if works(f) => "paragraph",
+                    Role::Note(_) if gathered => "paragraph",
                     _ => continue,
                 };
                 if !INCLUDE_CHILDREN && f.parent.is_some() {
@@ -112,12 +119,15 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                         "owner":band.opener,"advanced":band.advanced,"source":span,"frame":rect(axes.bounds(band.bounds)),"marks":marks}));
                 }
                 let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
-                let rows = lines.iter().filter(|l| l.role == LineRole::Body || works(f)).map(|l| {
-                    let r = l.exchange_bounds(axes);
-                    let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
-                    json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),
+                let rows = lines
+                    .iter()
+                    .filter(|l| l.role == LineRole::Body || l.role != LineRole::Marker && works(f))
+                    .map(|l| {
+                        let r = l.exchange_bounds(axes);
+                        let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
+                        json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),
                         "baseline":r.y+l.exchange_baseline(snapshot.fonts()),"hyphen":l.line.hyphenated})
-                });
+                    });
                 if outside(p, f) {
                     if !f.hidden {
                         beside.extend(rows.map(|r| json!([page, kind, r])));

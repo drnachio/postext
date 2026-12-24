@@ -82,6 +82,11 @@ impl CharacterStyle {
 
 impl super::ParagraphStyle {
     pub(crate) fn character(&self, span: &crate::markup::Span) -> Option<&CharacterStyle> {
+        if let Some(marker) = &self.note_marker
+            && matches!(span.role, crate::Inline::Footnote(_))
+        {
+            return Some(&marker.style);
+        }
         let id = span.marks.character.as_ref()?;
         self.characters.iter().find(|s| s.id == *id)
     }
@@ -90,7 +95,7 @@ impl super::ParagraphStyle {
     /// run past the limit keeps the type of its paragraph.
     pub(crate) fn character_groups(&self, text: &Text) -> Vec<&CharacterStyle> {
         let mut found: Vec<&CharacterStyle> = vec![];
-        if self.characters.is_empty() {
+        if self.characters.is_empty() && self.note_marker.is_none() {
             return found;
         }
         for style in text.spans.iter().filter_map(|s| self.character(s)).filter(|s| s.sets_type()) {
@@ -99,5 +104,47 @@ impl super::ParagraphStyle {
             }
         }
         found
+    }
+}
+
+/// A note call at a size of its own on the line.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct NoteMarker {
+    style: CharacterStyle,
+    /// Distance across the line from the text, in document pixels.
+    pub shift: f64,
+}
+
+impl NoteMarker {
+    /// The call as `footnotes.markerPosition` and `markerSize` ask for it.
+    /// None for a superscript and for a call at the size of the text.
+    pub(super) fn read(notes: &Value, dpi: f64, em: f64, vertical: bool) -> Option<Self> {
+        let right = notes["markerPosition"] == "right" && vertical;
+        if !right && notes["markerPosition"] != "inline" {
+            return None;
+        }
+        let asked = &notes["markerSize"];
+        let scale = pixels(asked, dpi, em).ok().filter(|px| asked.is_object() && *px > 0.);
+        let scale = scale.map_or(if right { 0.7 } else { 1. }, |px| px / em);
+        if (scale - 1.).abs() <= 1e-6 {
+            return None;
+        }
+        // Down the page the call ends flush with the right side of the line.
+        let half = crate::FontFace::DEFAULT_CENTRAL_BASELINE + 0.5;
+        Some(Self {
+            style: CharacterStyle {
+                id: "".into(),
+                family: None,
+                size: Some(TextLength::Em(scale)),
+                weight: None,
+                italic: false,
+                color: None,
+                tracking: None,
+                word_spacing: None,
+                uppercase: false,
+                small_caps: false,
+            },
+            shift: if right { (scale - 1.) * em * half } else { 0. },
+        })
     }
 }

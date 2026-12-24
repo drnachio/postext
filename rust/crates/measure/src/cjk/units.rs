@@ -48,6 +48,18 @@ pub struct CjkSpanIn {
     pub style_key: u32,
 }
 
+/// A stretch of text that is neither Han nor Latin for its neighbours: a
+/// raised or lowered figure, a note call or the label of a reference.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Apart {
+    /// First UTF-16 unit.
+    pub start: u32,
+    /// End, exclusive.
+    pub end: u32,
+    /// Its words cannot be divided.
+    pub whole: bool,
+}
+
 /// Pre-computed dash ink metrics for one font slot (lazily populated by JS only
 /// when the paragraph contains `—` or `―`, cached per font for the whole book).
 #[derive(Clone, Copy, Debug, Default)]
@@ -77,25 +89,30 @@ pub enum UnitKind {
     Space = 1,
 }
 
-pub const UFLAG_FIRST_CJK: u16 = 1 << 0;
-pub const UFLAG_LAST_CJK: u16 = 1 << 1;
-pub const UFLAG_GLUE_BEFORE: u16 = 1 << 2;
-pub const UFLAG_ZWSP_BEFORE: u16 = 1 << 3;
-pub const UFLAG_RUN: u16 = 1 << 4;
-pub const UFLAG_AUTO: u16 = 1 << 5;
-pub const UFLAG_AKI: u16 = 1 << 6;
-pub const UFLAG_SOLID: u16 = 1 << 7;
-pub const UFLAG_CELL_START: u16 = 1 << 8;
-pub const UFLAG_CELL_END: u16 = 1 << 9;
-pub const UFLAG_HAS_PLACE: u16 = 1 << 10;
-pub const UFLAG_HAS_SCALE: u16 = 1 << 11;
-pub const UFLAG_HAS_SHIFT: u16 = 1 << 12;
-pub const UFLAG_URL: u16 = 1 << 13;
+pub const UFLAG_FIRST_CJK: u32 = 1 << 0;
+pub const UFLAG_LAST_CJK: u32 = 1 << 1;
+pub const UFLAG_GLUE_BEFORE: u32 = 1 << 2;
+pub const UFLAG_ZWSP_BEFORE: u32 = 1 << 3;
+pub const UFLAG_RUN: u32 = 1 << 4;
+pub const UFLAG_AUTO: u32 = 1 << 5;
+pub const UFLAG_AKI: u32 = 1 << 6;
+pub const UFLAG_SOLID: u32 = 1 << 7;
+pub const UFLAG_CELL_START: u32 = 1 << 8;
+pub const UFLAG_CELL_END: u32 = 1 << 9;
+pub const UFLAG_HAS_PLACE: u32 = 1 << 10;
+pub const UFLAG_HAS_SCALE: u32 = 1 << 11;
+pub const UFLAG_HAS_SHIFT: u32 = 1 << 12;
+pub const UFLAG_URL: u32 = 1 << 13;
 /// An inline box owns its full advance, even on a justified line.
-pub(super) const UFLAG_ATOMIC: u16 = 1 << 14;
+pub(super) const UFLAG_ATOMIC: u32 = 1 << 14;
 /// A base with separately shaped reading ink. The two spare placement
 /// slots hold the additional advance required at the line edges.
-pub(super) const UFLAG_RUBY: u16 = 1 << 15;
+pub(super) const UFLAG_RUBY: u32 = 1 << 15;
+
+/// Text that takes no part in the Han–Latin space of its neighbours.
+pub(super) const UFLAG_APART: u32 = 1 << 16;
+/// A word of a note call or a reference label, set as one object.
+pub(super) const UFLAG_OBJECT: u32 = 1 << 17;
 
 pub const ORIENT_NONE: u8 = 0;
 pub const ORIENT_TCY: u8 = 1;
@@ -118,7 +135,7 @@ pub struct CjkUnit {
     pub orient: u8,
     pub span_idx: u32,
     pub style_key: u32,
-    pub flags: u16,
+    pub flags: u32,
     pub place: [f64; 2],
     pub scale: f64,
     pub shift: f64,
@@ -127,7 +144,7 @@ pub struct CjkUnit {
 
 impl CjkUnit {
     #[inline]
-    pub fn flag(&self, bit: u16) -> bool {
+    pub fn flag(&self, bit: u32) -> bool {
         (self.flags & bit) != 0
     }
 
@@ -1477,6 +1494,42 @@ pub(super) fn prepare_with_labels(
     }
 }
 
+/// Marks the units of raised figures, note calls and reference labels.
+/// Each one stays with the character before it.
+pub(super) fn set_apart(units: &mut [CjkUnit], apart: &[Apart]) {
+    let mut rest = units;
+    for a in apart {
+        let from = rest.partition_point(|u| u.text_start < a.start);
+        rest = &mut rest[from..];
+        let count = rest.partition_point(|u| u.text_start < a.end);
+        let mut glued = true;
+        for u in &mut rest[..count] {
+            u.flags |= if a.whole { UFLAG_APART | UFLAG_OBJECT } else { UFLAG_APART };
+            if glued && u.kind == UnitKind::Text {
+                u.flags |= UFLAG_GLUE_BEFORE;
+            }
+            glued = a.whole && u.kind == UnitKind::Text;
+        }
+    }
+}
+
+/// Widens the space beside a label so that the text of the entry starts at
+/// the given column.
+pub(super) fn set_label(units: &mut [CjkUnit], (at, right, stop): (u32, bool, f64)) {
+    let first = usize::from(right);
+    let gap = units.partition_point(|u| u.text_start < at);
+    if !stop.is_finite() || stop < 0. || gap <= first || !units.get(gap).is_some_and(|u| u.kind == UnitKind::Space) {
+        return;
+    }
+    let label: f64 = units[first..gap].iter().map(|u| u.width).sum();
+    let space = units[gap].width;
+    if right {
+        units[0].width = (stop - space - label).max(0.);
+    } else {
+        units[gap].width = space.max(stop - label);
+    }
+}
+
 fn latin_spaces(
     units: &[CjkUnit],
     out: &mut Vec<CjkUnit>,
@@ -1502,6 +1555,7 @@ fn latin_spaces(
         }
         let edge_cls = if is_last { u.last } else { u.first };
         u.kind == UnitKind::Text
+            && !u.flag(UFLAG_APART)
             && !u.flag(UFLAG_RUN)
             && u.flag(UFLAG_FIRST_CJK)
             && edge_cls == CjkClass::Ideograph
@@ -1515,7 +1569,7 @@ fn latin_spaces(
             return edge == Edge::Latin;
         }
         let cell_blocked = if is_last { u.flag(UFLAG_CELL_END) } else { u.flag(UFLAG_CELL_START) };
-        if u.kind != UnitKind::Text || !u.flag(UFLAG_RUN) || cell_blocked || u.text_len == 0 {
+        if u.kind != UnitKind::Text || !u.flag(UFLAG_RUN) || u.flag(UFLAG_APART) || cell_blocked || u.text_len == 0 {
             return false;
         }
         let slice = u.slice(text);
@@ -1639,4 +1693,42 @@ fn question_spaces(units: &[CjkUnit], out: &mut Vec<CjkUnit>, text: &[u16], dash
             k += 1;
         }
     }
+}
+
+#[test]
+fn a_label_reserves_its_column_and_a_raised_figure_stays_with_its_word() {
+    let unit = |text_start, kind, width| CjkUnit {
+        kind,
+        text_start,
+        text_len: 1,
+        width,
+        full_width: width,
+        graphemes: 1,
+        first: CjkClass::Ideograph,
+        last: CjkClass::Ideograph,
+        font_slot: 0,
+        orient: ORIENT_NONE,
+        span_idx: 0,
+        style_key: 0,
+        flags: 0,
+        place: [0.; 2],
+        scale: 1.,
+        shift: 0.,
+        punct: PunctBox::default(),
+    };
+    let row = || vec![unit(0, UnitKind::Text, 6.), unit(1, UnitKind::Space, 5.), unit(2, UnitKind::Text, 10.)];
+    let widths = |label| {
+        let mut units = row();
+        set_label(&mut units, label);
+        units.iter().map(|u| u.width).collect::<Vec<_>>()
+    };
+    assert_eq!(widths((1, false, 20.)), [6., 14., 10.]);
+    assert_eq!(widths((1, false, 8.)), [6., 5., 10.]);
+    assert_eq!(widths((2, false, 20.)), [6., 5., 10.]);
+    assert_eq!(widths((1, false, f64::NAN)), [6., 5., 10.]);
+    let mut units = row();
+    set_apart(&mut units, &[Apart { start: 0, end: 1, whole: false }, Apart { start: 2, end: 9, whole: true }]);
+    assert_eq!(units[0].flags, UFLAG_APART | UFLAG_GLUE_BEFORE);
+    assert_eq!(units[1].flags, 0);
+    assert_eq!(units[2].flags, UFLAG_APART | UFLAG_OBJECT | UFLAG_GLUE_BEFORE);
 }

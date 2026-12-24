@@ -8782,3 +8782,23 @@ act under a fastened box, as in 1.x.
 
 A box with `width: auto` is drawn round its title and prints nothing else.
 A titled box with no content ends at its title, without the gap below it.
+
+## 324 — Set note calls, labels and note customs by language (#2680)
+
+Raised figures, note calls and reference labels are neither Han nor Latin
+for the characters beside them. The CJK kernel receives their ranges
+(`Prepared::apart`), adds no quarter em around them, keeps each one with
+the character before it and opens no justified space after a label. The
+column of a bibliography label reaches the kernel the same way.
+
+`style/regional.rs` fills in the note settings that a document leaves out.
+Books in Russian and the languages that share its custom count notes by
+page and use an asterisk. Japanese books gather the notes after the
+chapter when the text runs down the page, and set the call to the right of
+the line. Settings written by the author are never replaced.
+
+A call has a size of its own when `markerSize` or its position asks for
+one. The position `side` is still printed as a superscript.
+
+The records compared with 1.x now include the rows of a contents list and
+the notes gathered at the end of a chapter.

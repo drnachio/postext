@@ -543,6 +543,8 @@ pub(super) fn set(
                 clusters: &input.clusters,
                 readings: &readings,
                 divisions: &divisions.parts,
+                apart: &input.apart,
+                label: input.label.map(|(at, right)| (at, right, p.indent)),
             },
             &labels.edges,
         );

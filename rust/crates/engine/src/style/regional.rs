@@ -81,6 +81,78 @@ fn cjk_defaults(tag: &Parts<'_>, authored: &Value, full: &mut Value) -> &'static
     area
 }
 
+fn placement(config: &Value) -> Option<&str> {
+    config["footnotes"]["placement"].as_str().filter(|v| matches!(*v, "column" | "chapterEnd" | "spread"))
+}
+
+/// Notes of the Russian tradition count by page, open with an indent and
+/// use asterisks. Bulgarian, Macedonian and Serbian books do not.
+fn russian(tag: &Parts<'_>) -> bool {
+    tag.script == "cyrl" && !matches!(tag.language, "bg" | "mk" | "sr" | "sh" | "bs" | "cnr" | "hr")
+}
+
+/// How the notes are counted when the document does not say, for the
+/// languages that have a custom of their own.
+pub(super) fn note_numbering(config: &Value, locale: &str) -> Option<&'static str> {
+    let normalized = normalized(locale);
+    let tag = parts(&normalized);
+    let vertical = config["layout"]["writingMode"] == "vertical-rl";
+    let place = placement(config);
+    let spread = if vertical { "spread" } else { "page" };
+    if russian(&tag) {
+        return match place {
+            None | Some("column") => Some("page"),
+            Some("spread") => Some(spread),
+            _ => None,
+        };
+    }
+    (tag.language == "ja").then_some(match place {
+        Some("spread") => spread,
+        _ if vertical => "chapter",
+        _ => "page",
+    })
+}
+
+/// The settings of the notes that depend on the language and were left out.
+fn notes(tag: &Parts<'_>, config: &Value, full: &mut Value, vertical: bool) {
+    let authored = &config["footnotes"];
+    // The size left out depends on the position of the call.
+    if !authored["markerSize"].is_object() {
+        full["footnotes"]["markerSize"] = Value::Null;
+    }
+    let mut set = |key: &str, value: Value| {
+        if authored[key].is_null() {
+            full["footnotes"][key] = value;
+        }
+    };
+    if russian(tag) {
+        set("firstLineIndent", serde_json::json!({"value":1.5,"unit":"em"}));
+        set("symbols", serde_json::json!(["*"]));
+    } else if tag.language == "ja" {
+        let place = placement(config).unwrap_or(if vertical { "chapterEnd" } else { "column" });
+        set("placement", place.into());
+        if vertical {
+            set("markerPosition", "right".into());
+            set("markerTemplate", "（{n}）".into());
+        }
+        if place == "chapterEnd" {
+            set("numberGap", "em".into());
+            set("hangingIndent", serde_json::json!({"value":2,"unit":"em"}));
+        }
+        if authored["separator"]["width"].is_null() {
+            full["footnotes"]["separator"]["width"] = (1. / 3.).into();
+        }
+    }
+    let position = authored["markerPosition"].as_str();
+    if !position.is_some_and(|v| matches!(v, "superscript" | "inline" | "side" | "right")) {
+        let own = tag.language == "ja" && vertical;
+        let format = authored["numberFormat"].as_str().and_then(|v| crate::parse_number_format(v, "en"));
+        if !own && format == Some("circled-decimal") {
+            full["footnotes"]["markerPosition"] = "inline".into();
+        }
+    }
+}
+
 pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str) -> Result<&'a str> {
     for section in ["page", "bodyText", "headings", "cjk"] {
         if !full[section].is_object() && !full[section].is_null() {
@@ -130,6 +202,7 @@ pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str
     if !matches!(config["page"]["binding"].as_str(), Some("left" | "right")) {
         full["page"]["binding"] = if vertical || rtl || reverse { "right" } else { "left" }.into();
     }
+    notes(&tag, config, full, vertical);
     let region = cjk_defaults(&tag, &config["cjk"], &mut full["cjk"]);
     let grid = config["cjk"]["grid"]["enabled"] == true;
     if (vertical || grid) && config["headings"]["balancing"]["enabled"].is_null() {

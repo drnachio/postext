@@ -73,7 +73,7 @@ pub struct Base {
 }
 
 impl Base {
-    pub(super) fn unit(&self, span: &CjkSpanIn, si: usize, enclosed: bool, mut flags: u16) -> Option<CjkUnit> {
+    pub(super) fn unit(&self, span: &CjkSpanIn, si: usize, enclosed: bool, mut flags: u32) -> Option<CjkUnit> {
         if self.start != span.start
             || self.graphemes == 0
             || self.graphemes > span.len

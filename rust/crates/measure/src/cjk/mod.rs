@@ -67,6 +67,11 @@ pub struct Prepared<'a> {
     pub readings: &'a [ruby::Base],
     /// Contiguous premeasured portions of a requested overwide run.
     pub divisions: &'a [crate::rich::WordAdvance],
+    /// Raised figures, note calls and reference labels in text order.
+    pub apart: &'a [units::Apart],
+    /// Space after the label of a bibliography entry, whether another space
+    /// opens the line, and the column where the text starts.
+    pub label: Option<(u32, bool, f64)>,
 }
 
 /// Reusable Rust CJK paragraph composer holding all scratch and output arenas.
@@ -189,6 +194,7 @@ impl CjkComposer {
         if !ok {
             return 0;
         }
+        units::set_apart(&mut self.units, prepared.apart);
 
         prepare_with_labels(
             &mut self.units,
@@ -200,6 +206,10 @@ impl CjkComposer {
             params.label_length,
             labels,
         );
+
+        if let Some(label) = prepared.label {
+            units::set_label(&mut self.units, label);
+        }
 
         if !self.apply_divisions(prepared.divisions, text, c.enclosed_as_cjk) {
             return 0;

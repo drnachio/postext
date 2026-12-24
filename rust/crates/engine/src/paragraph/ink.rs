@@ -584,7 +584,11 @@ impl Ink {
                 let run_pen = pen;
                 let scale = ctx.scale(worker, part.font, p.slot);
                 let shift = p.shift
-                    + if p.slot & 4 != 0 { ctx.input.shift(p.units.start) * ctx.faces.size(p.slot) } else { 0. };
+                    + if p.slot & 4 != 0 {
+                        ctx.input.shift(p.units.start) * ctx.faces.size(p.slot)
+                    } else {
+                        ctx.input.offset(p.units.start)
+                    };
                 let direction = p.direction(vertical);
                 let tracking = if p.combined
                     || p.context_script == super::script::ARABIC

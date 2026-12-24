@@ -43,6 +43,10 @@ pub(super) struct Input {
     pub code: Vec<super::code::Example>,
     pub inline: Vec<postext_measure::rich::InlineWord>,
     scripts: Vec<(Range<usize>, f64)>,
+    /// Note calls that stand to one side of the line, in pixels.
+    moved: Vec<(Range<usize>, f64)>,
+    /// Figures and labels that take no space from CJK neighbours.
+    pub apart: Vec<postext_measure::cjk::units::Apart>,
 }
 
 fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -> Result<Cow<'a, str>> {
@@ -142,6 +146,8 @@ impl Input {
         self.fixed.clear();
         self.label = None;
         self.scripts.clear();
+        self.apart.clear();
+        self.moved.clear();
         self.groups.clear();
         let named = style.character_groups(text);
         let em = |v: Option<crate::TextLength>| v.map_or(0., |v| v.pixels(style.text.size));
@@ -362,6 +368,16 @@ impl Input {
                     }
                     _ => 0.0,
                 };
+                let whole = matches!(span.role, Inline::Reference(_) | Inline::Footnote(_));
+                if shift != 0. || whole {
+                    let (start, end) = (start as u32, end as u32);
+                    self.apart.push(postext_measure::cjk::units::Apart { start, end, whole });
+                }
+                if let Some(marker) = style.note_marker.as_ref().filter(|m| m.shift != 0.)
+                    && matches!(span.role, Inline::Footnote(_))
+                {
+                    self.moved.push((start..end, marker.shift));
+                }
                 if shift != 0.0 {
                     self.spans.last_mut().unwrap().font_slot += 4;
                     let mut amount = shift;
@@ -439,6 +455,13 @@ impl Input {
             .filter(|(range, _)| range.contains(&at))
             .map_or(0., |p| p.1)
     }
+
+    /// Distance of a note call from the line of its text.
+    pub fn offset(&self, at: usize) -> f64 {
+        let i = self.moved.partition_point(|(range, _)| range.end <= at);
+        self.moved.get(i).filter(|(range, _)| range.contains(&at)).map_or(0., |p| p.1)
+    }
+
     fn add_break(&mut self, bare: bool) {
         let at = self.units.len() as u32;
         if let Some(last) = self.breaks.last_mut()

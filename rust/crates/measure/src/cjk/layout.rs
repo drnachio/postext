@@ -12,7 +12,7 @@ use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide
 use super::units::{
     CjkDashMetrics, CjkSpanIn, CjkUnit, ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT, UFLAG_AKI, UFLAG_ATOMIC,
     UFLAG_AUTO, UFLAG_FIRST_CJK, UFLAG_GLUE_BEFORE, UFLAG_HAS_PLACE, UFLAG_HAS_SCALE, UFLAG_HAS_SHIFT, UFLAG_LAST_CJK,
-    UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
+    UFLAG_OBJECT, UFLAG_RUBY, UFLAG_RUN, UFLAG_SOLID, UFLAG_URL, UFLAG_ZWSP_BEFORE, UnitKind, is_mark_unit,
 };
 
 pub const FIT_EPS: f64 = 1e-6;
@@ -602,7 +602,8 @@ fn gap_stretches(a: &CjkUnit, b: &CjkUnit, jlreq: bool) -> bool {
     if a.kind != UnitKind::Text || b.kind == UnitKind::Space {
         return false;
     }
-    if b.flag(UFLAG_GLUE_BEFORE) {
+    // Nothing opens after an object. The gap before one can.
+    if b.flag(UFLAG_GLUE_BEFORE) || a.flag(UFLAG_ATOMIC | UFLAG_OBJECT) {
         return false;
     }
     if matches!(a.last, CjkClass::Connector | CjkClass::Solidus)
