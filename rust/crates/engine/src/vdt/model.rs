@@ -295,6 +295,7 @@ impl PlacedLine {
             )
             .chain(self.line.annotations().filter_map(crate::Reading::ink_bounds))
             .chain(self.line.overlines().map(|r| r.bounds(&self.line)))
+            .chain(self.line.highlights().iter().chain(self.line.marks()).map(|m| m.bounds))
             .reduce(Rect::union)
             .map(|r| r.translate(self.origin()));
         if self.line.tabs().is_empty() {

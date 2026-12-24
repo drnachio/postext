@@ -1,4 +1,5 @@
 use super::super::{ExportOptions, book::Book, media::Asset, xml::Number as N};
+use crate::style::links::LinkLook;
 use crate::{Diagnostic, Error, Result, WritingMode, vdt::Object};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -23,6 +24,8 @@ pub(super) struct Assets {
     pub has_pictures: bool,
     pub has_alt: bool,
     pub has_fields: bool,
+    /// The links of the text have a look of their own.
+    pub has_links: bool,
     pub labels: super::objects::Names,
     pub directives: super::directives::Directives,
     pub outline: super::outline::Outline,
@@ -39,6 +42,20 @@ pub(super) fn family(s: &str) -> String {
     }
     out
 }
+fn link_rule(css: &mut String, look: &LinkLook) -> Result<()> {
+    let color = look.color.map_or("inherit".to_owned(), |c| c.hex());
+    write!(css, "a.link{{color:{color};text-decoration:")?;
+    if let Some(line) = look.line {
+        write!(css, "underline {}", line.css())?;
+        if let Some(c) = look.line_color() {
+            writeln!(css, " {}", c.hex())?;
+        }
+        write!(css, ";text-decoration-thickness:{}em;text-underline-offset:{}em}}", LinkLook::STROKE, LinkLook::UNDER)?;
+    } else {
+        css.push_str("none}\n");
+    }
+    Ok(())
+}
 pub(super) fn suffix(mime: &str) -> Result<&'static str> {
     match mime {
         "image/png" => Ok("png"),
@@ -52,23 +69,25 @@ pub(super) fn suffix(mime: &str) -> Result<&'static str> {
 impl Assets {
     pub fn new(
         book: &Book<'_>,
-        epub: bool,
+        medium: crate::Medium,
         fixed: bool,
         options: &ExportOptions,
         diagnostics: &mut Vec<Diagnostic>,
         cancel: &crate::CancellationToken,
     ) -> Result<Self> {
-        Self::selected(book, epub, fixed, options, diagnostics, cancel, None)
+        Self::selected(book, medium, fixed, options, diagnostics, cancel, None)
     }
     pub fn selected(
         book: &Book<'_>,
-        epub: bool,
+        medium: crate::Medium,
         fixed: bool,
         options: &ExportOptions,
         diagnostics: &mut Vec<Diagnostic>,
         cancel: &crate::CancellationToken,
         included: Option<&BTreeSet<usize>>,
     ) -> Result<Self> {
+        let epub = medium != crate::Medium::Html;
+        let link = LinkLook::read(&book.view.styles().settings, medium).filter(|_| !fixed);
         let mut files = vec![];
         let mut images = BTreeMap::new();
         let mut shared = BTreeMap::new();
@@ -276,6 +295,9 @@ impl Assets {
                 }
             }
             css.push_str(include_str!("flow.css"));
+            if let Some(link) = &link {
+                link_rule(&mut css, link)?;
+            }
             directives.css(&mut css, &styles.body)?;
             if has_objects {
                 labels.write(&mut css, &styles.body)?;
@@ -324,6 +346,18 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, symbols, has_pictures, has_alt, has_fields, labels, directives, outline })
+        Ok(Self {
+            css,
+            files,
+            images,
+            symbols,
+            has_pictures,
+            has_alt,
+            has_fields,
+            has_links: link.is_some(),
+            labels,
+            directives,
+            outline,
+        })
     }
 }

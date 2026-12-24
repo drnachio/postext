@@ -80,10 +80,12 @@ impl Composer {
                         run.ink = v.ink.map(|b| b.translate(delta));
                         run.span = None;
                         run.link_span = None;
+                        run.linked = false;
                         run.text = r.text.start..r.text.start;
                         run.leader = true;
                         run.underline = false;
                         run.strike = false;
+                        run.decor = None;
                         runs.push(run);
                     }
                 }

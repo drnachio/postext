@@ -144,6 +144,9 @@ pub struct Letters<'a> {
     pub glyphs: &'a [Glyph],
     /// Logical text of this run.
     pub text: &'a str,
+    /// Ink of the letters in this output. It is the run's, except in the
+    /// links that the document colours there.
+    pub color: crate::Color,
 }
 impl Letters<'_> {
     /// Map an outline in design units, with y up, to this group's

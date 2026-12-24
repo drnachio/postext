@@ -10,9 +10,12 @@ mod conum;
 pub(crate) mod figures;
 mod grid;
 pub(crate) use conum::{CalloutNumbers, Explain, Glyph};
+pub(crate) mod highlight;
 mod inline_code;
 mod kashida;
+pub(crate) mod links;
 pub use inline_code::InlineCodeStyle;
+pub use links::Medium;
 pub use tabs::TabLength as TextLength;
 pub(crate) mod listing;
 mod lists;
@@ -466,7 +469,12 @@ impl Styles {
             character::NoteMarker::read(notes, page.dpi, main.text.size, page.writing.vertical()).map(Arc::new);
         main.math = Arc::new(MathStyle::read(&full["math"])?);
         main.cjk = Arc::new(full["cjk"].clone());
-        main.annotations = Some(Arc::new(annotations::Annotations::read(&full["cjk"], page.dpi)));
+        main.annotations = Some(Arc::new(annotations::Annotations::read(
+            &full["cjk"],
+            &config["markStyles"],
+            links::LinkLook::ruled(&full),
+            page.dpi,
+        )));
         let mut palette = BTreeMap::new();
         for entry in array(&full["colorPalette"]) {
             if let Some(id) = entry["id"].as_str()

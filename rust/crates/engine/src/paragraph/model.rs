@@ -79,12 +79,16 @@ pub struct GlyphRun {
     /// Strike through this run.
     pub strike: bool,
     pub(crate) overline: bool,
+    /// Bands, lines and dots drawn with this run.
+    pub(crate) decor: Option<Arc<super::decor::RunDecor>>,
     /// Span ordinal in the block before shaping, when present.
     pub span: Option<u32>,
     pub(crate) leader: bool,
     /// This face continues the preceding measured word interval.
     pub(crate) continuation: bool,
     pub(crate) link_span: Option<std::num::NonZeroU32>,
+    /// The link takes the look that the document gives to its links.
+    pub(crate) linked: bool,
     /// Bounds of the visible glyph ink relative to the line's aligned
     /// origin. Whitespace can have advance without ink.
     pub ink: Option<Rect>,
@@ -202,6 +206,7 @@ impl Line {
             task: None,
             base_color: style.text.color,
             overline_color: None,
+            drawn: Default::default(),
             text: "".into(),
             source: 0..0,
             plain: 0..0,
@@ -266,6 +271,7 @@ pub struct Line {
     /// Color of the enclosing paragraph before emphasis paint overrides.
     pub base_color: Color,
     pub(crate) overline_color: Option<Color>,
+    pub(super) drawn: super::decor::Drawn,
     /// Display string in logical order.
     pub text: Arc<str>,
     /// UTF-16 range in the original block, including delimiters at its edges.

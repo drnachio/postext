@@ -10,7 +10,7 @@ use super::super::{
 };
 use super::{Assets, Book, ExportOptions, N, Reader, Xml};
 use crate::{
-    Diagnostic, Error, Result, Snapshot, Stage,
+    Diagnostic, Error, Medium, Result, Snapshot, Stage,
     exercises::{AnswerPolicy, words},
     runtime::Job,
 };
@@ -135,8 +135,8 @@ pub(in crate::publication) fn publish(
     }
     let passing = (percent > 0. && digital.answers == AnswerPolicy::Include && digital.interactive)
         .then(|| percent.min(100.) / 100.);
-    let assets = Assets::selected(&book, true, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
-    let mut reader = Reader { book, options, assets, fixed, epub: true, unit: None };
+    let assets = Assets::selected(&book, Medium::Scorm, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
+    let mut reader = Reader { book, options, assets, fixed, epub: true, medium: Medium::Scorm, unit: None };
     let interactive = digital.interactive && !view.exercises().all().is_empty();
     let prefix = prefix(cfg.version, interactive)?;
     let mut zip = prefix.zip.fork(options.max_bytes)?;

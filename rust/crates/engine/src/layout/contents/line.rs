@@ -64,6 +64,7 @@ impl Row {
             if !matches!(part, Part::Title) {
                 run.span = None;
                 run.link_span = None;
+                run.linked = false;
                 if matches!(part, Part::Leader) {
                     run.leader = true;
                     run.text = self.bytes..self.bytes;

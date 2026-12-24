@@ -9196,3 +9196,32 @@ cached page.
 - Symbols in the text are recoloured in every export. In 1.x only the PDF did.
 
 `single_cases.txt` holds 1.x results for the recolouring.
+
+## 337 — Marks that go with the letters (#2680)
+
+The highlighter styles, underlines, strikes, emphasis marks, name and title
+lines and side lines are drawn from the placed runs of a line. They never
+change its measure or its breaks. A line makes its drawings the first time they
+are asked for (`Line::highlights` below the letters, `Line::marks` above them),
+so composing and editing do not pay for them.
+
+`links.style` belongs to an output, not to the layout. `Snapshot::paint_for`
+takes a `Medium` and gives the letters of a link their colour
+(`Letters::color`) and the link its line. `Snapshot::paint` paints for a
+screen. The reflowable readers write one CSS rule for the authored links and
+leave references, citations and glossary links alone.
+
+Differences from 1.x, all accepted:
+
+- 1.x centres an emphasis mark on the width that a letter has alone. Here it is
+  centred on the placed letter. In Latin text they are up to 0.4 px apart.
+- An underline ends where its last placed letter ends, kerning included.
+- 1.x loses the second of two highlights that touch, and joins the lines of two
+  neighbouring links with one address across the text between them.
+- In a style that slices its bands, only the true ends of the phrase have the
+  padding and the corners. 1.x also gave them to the other end of a piece made
+  of one word, and to both parts of a divided word.
+- A completed task is struck with the line of its face. 1.x used a fixed height
+  and thickness for it.
+- The uneven edges of a `rough` band depend on its position in the line. In 1.x
+  they depend on its position on the page, so they changed when it moved.

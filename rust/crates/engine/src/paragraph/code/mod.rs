@@ -219,3 +219,26 @@ impl Input {
         (ex.units == *units).then_some(ex.label.frame.width)
     }
 }
+
+/// Gives the words of framed code the lines and bands of their passage.
+pub(super) fn decorate(
+    fonts: &crate::FontLibrary,
+    ctx: &super::ink::Context<'_>,
+    runs: &mut [crate::GlyphRun],
+    boxes: &[CodeBox],
+) {
+    for run in boxes.iter().flat_map(|b| b.runs.clone()) {
+        let run = &mut runs[run];
+        let Some(span) = run.span.map(|i| i as usize) else { continue };
+        run.decor = super::decor::Seat {
+            plain: ctx.text.spans[span].range.clone(),
+            font: run.font,
+            span: Some(span),
+            shift: 0.,
+            trail: 0.,
+            hyphen: 0.,
+            ruled: run.underline || run.strike,
+        }
+        .decor(fonts, ctx);
+    }
+}

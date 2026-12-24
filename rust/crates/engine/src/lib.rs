@@ -56,8 +56,8 @@ pub use paint::{
 };
 pub use paragraph::{
     Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Kunten,
-    Line, ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading, ReadingRun, RubyPosition, TabLeader,
-    TabLeaderKind, TabPlacement, TaskMark, WordDivision,
+    Line, LineMark, LineMarkKind, LinkUnderline, ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading,
+    ReadingRun, RubyPosition, TabLeader, TabLeaderKind, TabPlacement, TaskMark, WordDivision,
 };
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
@@ -71,7 +71,7 @@ pub use serde_json::Value as Setting;
 pub use shaping::{RunDirection, ShapeOptions, ShapedGlyph, Typesetter};
 pub use source::{Offset, Position, Source, SourceRange};
 pub use style::{
-    Alignment, CharacterGrid, CharacterStyle, Color, CropMark, CutLines, Emphasis, InlineCodeStyle, PageStyle,
+    Alignment, CharacterGrid, CharacterStyle, Color, CropMark, CutLines, Emphasis, InlineCodeStyle, Medium, PageStyle,
     ParagraphStyle, Styles, TabAlign, TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{

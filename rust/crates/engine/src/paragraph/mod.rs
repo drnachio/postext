@@ -18,6 +18,8 @@ pub use chip::{Chip, InlineBoxKind};
 pub(crate) mod cjk;
 pub(crate) mod conum;
 mod dash;
+pub(crate) mod decor;
+pub use decor::{LineMark, LineMarkKind, LinkUnderline};
 mod direction;
 mod equation;
 mod slash;

@@ -23,7 +23,7 @@ use super::{
     svg,
     xml::{Number as N, Xml},
 };
-use crate::{Diagnostic, Error, Result, Snapshot, Stage, runtime::Job, style::rtl};
+use crate::{Diagnostic, Error, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
 use assets::Assets;
 use std::fmt::Write;
 
@@ -33,6 +33,7 @@ pub(super) struct Reader<'a> {
     assets: Assets,
     fixed: bool,
     epub: bool,
+    medium: Medium,
     #[cfg(feature = "course")]
     unit: Option<course::Unit>,
 }
@@ -164,13 +165,15 @@ pub(super) fn export(
     if book.items.is_empty() && epub {
         return Err(Error::Export("EPUB needs at least one reading item".into()));
     }
-    let assets = Assets::new(&book, epub, fixed, options, diagnostics, job.cancel)?;
+    let medium = if epub { Medium::Epub } else { Medium::Html };
+    let assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
     let writer = Reader {
         book,
         options,
         assets,
         fixed,
         epub,
+        medium,
         #[cfg(feature = "course")]
         unit: None,
     };

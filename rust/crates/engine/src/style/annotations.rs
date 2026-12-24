@@ -16,7 +16,17 @@ pub(crate) const KAERI: &str = "postext/kunten-kaeri";
 pub(crate) const OKURI: &str = "postext/kunten-okuri";
 pub(crate) const TATE: &str = "postext/kunten-tate";
 
-const PASSAGES: [&str; 8] = [FOLD, FOLD_OPEN, FOLD_CLOSE, BOOK, KUNTEN, KAERI, OKURI, TATE];
+/// A highlight and the style it names.
+pub(crate) const MARK: &str = "postext/mark";
+pub(crate) const MARK_STYLE: &str = "postext/mark-style";
+/// Shape, fill and side of the emphasis marks.
+pub(crate) const DOTS: &str = "postext/dots";
+/// Position, shape and side of a line beside the text.
+pub(crate) const SIDE: &str = "postext/side";
+pub(crate) const NAME: &str = "postext/name";
+
+const PASSAGES: [&str; 13] =
+    [FOLD, FOLD_OPEN, FOLD_CLOSE, BOOK, KUNTEN, KAERI, OKURI, TATE, MARK, MARK_STYLE, DOTS, SIDE, NAME];
 
 type Brackets = (Arc<str>, Arc<str>);
 
@@ -54,6 +64,18 @@ pub(crate) fn enclose(name: &str, at: usize, outer: &Attributes, own: &mut Attri
         "book" => {
             let outer = passages.remove(BOOK).map_or(String::new(), |ids| ids + "/");
             passages.insert(BOOK.into(), format!("{outer}{at}"));
+        }
+        "mark" => replace(MARK, &[("style", MARK_STYLE)]),
+        "name" => replace(NAME, &[]),
+        "dots" | "sideline" => {
+            let field = |key: &str| own.get(key).map_or("", String::as_str);
+            let side = own.get("pos").or(own.get("position")).map_or("", String::as_str);
+            let (key, value) = if name == "dots" {
+                (DOTS, format!("{}/{}/{side}", field("style"), field("fill")))
+            } else {
+                (SIDE, format!("{at}/{}/{side}", field("style")))
+            };
+            passages.insert(key.into(), value);
         }
         _ => (),
     }
@@ -116,10 +138,14 @@ pub(crate) struct Annotations {
     /// A line marks the titles. They keep their characters together at the
     /// end of a line as titles between brackets do.
     pub lined: bool,
+    /// Emphasized East Asian characters stand upright, with dots.
+    pub dotted: bool,
+    /// Highlighter styles and marks beside characters.
+    pub marks: super::highlight::Marks,
 }
 
 impl Annotations {
-    pub(super) fn read(cjk: &Value, dpi: f64) -> Self {
+    pub(super) fn read(cjk: &Value, highlights: &Value, links: bool, dpi: f64) -> Self {
         let note = &cjk["warichu"];
         let size = pixels(&note["fontSize"], dpi, 1.).ok().filter(|v| note["fontSize"].is_object() && *v > 0.);
         let size = size.map_or(TextLength::Em(0.5), |v| match note["fontSize"]["unit"].as_str() {
@@ -143,6 +169,8 @@ impl Annotations {
             least: least.map_or(2, |n| n.floor() as usize),
             titles: titles.iter().map(|v| (text(&v["open"]), text(&v["close"]))).collect(),
             lined: mark == "wavy",
+            dotted: cjk["emphasis"] == "dots",
+            marks: super::highlight::Marks::read(cjk, highlights, links, dpi),
         }
     }
 }

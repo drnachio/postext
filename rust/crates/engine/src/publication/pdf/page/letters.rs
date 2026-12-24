@@ -214,7 +214,7 @@ impl<'a> Output<'a> {
             || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
         let start = data.len();
         data.push_str("q\n");
-        self.inks.set(data, r.run.color, false, false)?;
+        self.inks.set(data, r.color, false, false)?;
         let mut slot = None;
         if let Reading::Restored(logical) = &reading {
             // Some readers match the suffix against the glyph's normal

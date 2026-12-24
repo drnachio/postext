@@ -96,6 +96,7 @@ impl LetterPaint {
             face: fonts.get(run.font)?,
             glyphs: &self.glyphs[run.glyphs.clone()],
             text: d.text(),
+            color: run.color,
         })
     }
 }

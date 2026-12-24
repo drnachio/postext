@@ -788,7 +788,7 @@ impl Ink {
                 let added = ctx.input.bracket(p.units.start);
                 let span = ctx.text.spans.get(i).filter(|s| added.is_none() && s.range.contains(&at));
                 let font = &style.text;
-                let color = match span {
+                let plain_color = match span {
                     _ if let Some((end, color)) = ctx.label
                         && at < end =>
                     {
@@ -803,9 +803,11 @@ impl Ink {
                     Some(s) if s.marks.bold || (s.marks.italic && style.emphasis == crate::Emphasis::Bold) => {
                         font.bold_color
                     }
-                    Some(s) if s.marks.italic => font.italic_color,
+                    Some(s) if s.marks.italic && !ctx.input.stands(p.units.start) => font.italic_color,
                     _ => font.color,
                 };
+                let marked = span.and_then(|_| ctx.input.look(i)).and_then(|d| d.color());
+                let color = marked.filter(|_| !p.space && ctx.label.is_none_or(|l| at >= l.0)).unwrap_or(plain_color);
                 let (weight, italic) = ctx.faces.variant(style, p.slot);
                 let mut run = GlyphRun {
                     chip: ctx.input.chip(p.units.start).cloned(),
@@ -834,16 +836,29 @@ impl Ink {
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
                     leader: false,
+                    decor: None,
                     continuation: !vertical
                         && p.level.is_multiple_of(2)
                         && !p.combined
                         && if j == 0 { p.continuation } else { part.continues_space(logical) },
                     link_span: span
                         .and_then(|_| super::links::target(ctx.text, i, ctx.input.plain(p.units.clone()).end)),
+                    linked: false,
                     start: run_pen,
                     advance: if mark && count == 1 { piece_width } else { pen - run_pen },
                     ink: None,
                 };
+                let length = p.units.len() - usize::from(p.replaces_dot(ctx.input));
+                run.decor = super::decor::Seat {
+                    plain: ctx.input.plain(p.units.clone()),
+                    font: ctx.faces.stack(p.slot)[0],
+                    span: span.map(|_| i),
+                    shift,
+                    trail: tracking,
+                    hyphen: if p.hyphen { painted::hyphen(&glyphs[run.glyphs.clone()], unit + length) } else { 0. },
+                    ruled: run.underline || run.strike,
+                }
+                .decor(worker.fonts(), ctx);
                 let metrics =
                     worker.fonts().get(part.font).ok_or_else(|| Error::InvalidFont("glyph run face".into()))?.metrics();
                 if let Some(chip) = &mut run.chip {
@@ -863,8 +878,18 @@ impl Ink {
                     run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
                     if added.is_none() && painted::crosses(ctx.text, i, ctx.input.plain(p.units.clone()).end) {
-                        let word = painted::Word { units: p.units.start, unit, part: &part, text: logical_part };
-                        for mut run in word.split(ctx, run, &glyphs) {
+                        let word = painted::Word {
+                            units: p.units.start,
+                            length,
+                            unit,
+                            part: &part,
+                            text: logical_part,
+                            slot: p.slot,
+                            shift,
+                            trail: tracking,
+                            color: plain_color,
+                        };
+                        for mut run in word.split(worker.fonts(), ctx, run, &glyphs) {
                             run.measure_ink(worker, &glyphs, metrics.units_per_em)?;
                             runs.push(run);
                         }
@@ -875,6 +900,7 @@ impl Ink {
                 marks::append_cell(&mut runs, run, p.cell_tail && j == 0, pen);
             }
         }
+        super::code::decorate(worker.fonts(), ctx, &mut runs, &code);
         if runs.iter().any(|r| r.link_span.is_some()) {
             super::links::resolve(&mut runs, ctx.text);
         }
@@ -916,6 +942,7 @@ impl Ink {
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,
+            drawn: Default::default(),
             overline_color: (style.emphasis == crate::Emphasis::Overline).then_some(style.text.italic_color),
             number_overflow,
             word_overflow,

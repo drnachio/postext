@@ -14,6 +14,7 @@ export const load=name=>import(pathToFileURL(join(dist,name+'.js')));
 export const p=await load('index');
 assert.equal(p.activeEngineKind(),process.env.POSTEXT_ENGINE);
 const fonts=await load('shaping/index');
+const {registerStrikeout}=await load('fonts/strikeout');
 export const missing=new Set();
 await fonts.measureWithFontFiles({onUnmeasuredFont:f=>missing.add(f)});
 const pin=readFileSync(new URL('../baseline/composed/named.sha256',import.meta.url),'utf8');
@@ -34,6 +35,7 @@ for(const face of cli?faces.filter(f=>f.origin==='cli'):[...faces,...published])
   assert.equal(bytes.length,face.bytes,face.file);
   assert.equal(hash(bytes),face.sha256,face.file);
   assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,bytes),face.file);
+  registerStrikeout(face.family,face.weight,face.style,bytes);
   // The figures of `figureStyle` are families of their own.
   for(const figures of [['lnum'],['tnum'],['lnum','tnum']]){
     const featureSettings=figures.map(f=>`"${f}"`).join(', ');
@@ -46,7 +48,9 @@ for(const face of JSON.parse(readFileSync(new URL('comic-faces.json',import.meta
   if(cli&&!latin.has(face.family))continue;
   const bytes=readFileSync(new URL('../../../'+face.file,import.meta.url));
   assert.equal(hash(bytes),face.sha256,face.file);
-  assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,await fonts.decompressWoff2(bytes)),face.file);
+  const sfnt=await fonts.decompressWoff2(bytes);
+  registerStrikeout(face.family,face.weight,face.style,sfnt);
+  assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,sfnt),face.file);
 }
 const {findOpenerHeading}=await load('pipeline/pages/headerFooter/openerTitle');
 const {createHeadingLevelResolver,flowHeadingStyleId}=await load('pipeline/sections/headingStyles');

@@ -369,6 +369,6 @@ impl Reader<'_> {
     }
     pub(super) fn svg(&self, n: usize, job: &mut Job<'_>, paths: &mut svg::Definitions) -> Result<String> {
         let options = ExportOptions { page: n, region: None, ..self.options.clone() };
-        svg::page_shared(self.book.view, &options, job, paths, false)
+        svg::page_shared(self.book.view, &options, job, paths, Some(self.medium))
     }
 }

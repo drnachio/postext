@@ -1,7 +1,8 @@
 use super::{Brush, Command, Dashed, DisplayList, Group, Letters, Owner, Path, Winding};
 use crate::exercises::Pen;
+use crate::style::links::{LinkLine, LinkLook};
 use crate::{
-    Color, Error, LineId, Location, PlacedLine, Point, Rect, Result, Snapshot, Transform,
+    Color, Error, LineId, Location, Medium, PlacedLine, Point, Rect, Result, Snapshot, Transform,
     vdt::{Decoration, Fragment, Object, Table, TableRules},
 };
 
@@ -10,6 +11,7 @@ mod video;
 struct Stream<'a, 'b> {
     view: &'a Snapshot,
     visible: Rect,
+    links: Option<LinkLook>,
     send: &'b mut dyn FnMut(Command<'a>) -> Result<()>,
 }
 impl<'a> Stream<'a, '_> {
@@ -24,7 +26,37 @@ impl<'a> Stream<'a, '_> {
             self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let text = &line.text[run.text.clone()];
-        (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text }))
+        let ink = self.links.as_ref().filter(|_| run.linked).and_then(|l| l.color);
+        (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text, color: ink.unwrap_or(run.color) }))
+    }
+    /// The lines under the links of a line, for the outputs that have them.
+    fn link_lines(&mut self, line: &'a PlacedLine, origin: Point) -> Result<()> {
+        let Some((look, kind)) = self.links.and_then(|l| Some((l, l.line?))) else { return Ok(()) };
+        let rules = line.line.link_underlines();
+        if rules.is_empty() {
+            return Ok(());
+        }
+        let color = look.line_ink(line.line.base_color);
+        let mut group = Group::new(Owner::Decoration);
+        group.transform = Transform::translation(origin);
+        (self.send)(Command::Push(group))?;
+        for rule in rules {
+            let w = rule.thickness;
+            // Lengths of a stroke and of the pattern. A dot is a round pen
+            // set down on one point.
+            let (dash, pitch, brush) = match kind {
+                LinkLine::Solid => (rule.length, f64::INFINITY, Brush::Stroke(color, w)),
+                LinkLine::Dotted => (0.01, 0.01 + 2.2 * w, Brush::RoundStroke(color, w)),
+                LinkLine::Dashed => (3. * w, 5. * w, Brush::Stroke(color, w)),
+            };
+            let (mut x, right) = (rule.start, rule.start + rule.length);
+            while x < right {
+                let end = (x + dash).min(right);
+                (self.send)(Command::Path(Path::Rule(Point::new(x, rule.y), Point::new(end, rule.y)), brush))?;
+                x += pitch;
+            }
+        }
+        (self.send)(Command::Pop)
     }
 
     fn text(&mut self, line: &'a PlacedLine, id: Option<LineId>, mapping: Transform) -> Result<()> {
@@ -86,6 +118,7 @@ impl<'a> Stream<'a, '_> {
                 (self.send)(Command::Pop)?;
             }
         }
+        self.marks(line.line.highlights(), origin)?;
         for i in 0..line.line.tabs().len() {
             if let Some(rule) = line.tab_rule_bounds(i) {
                 let left = Point::new(rule.x, rule.center().y);
@@ -117,26 +150,9 @@ impl<'a> Stream<'a, '_> {
             if run.is_leader() {
                 (self.send)(Command::Pop)?;
             }
-            if !run.underline && !run.strike {
-                continue;
-            }
-            let width = (run.size / 20.0).max(0.1);
-            let across = |offset: f64| {
-                let base = line.baseline() + offset;
-                if line.line.writing.vertical() {
-                    let top = origin.y + run.start;
-                    Path::Rule(Point::new(base, top), Point::new(base, top + run.advance))
-                } else {
-                    let left = origin.x + run.start;
-                    Path::Rule(Point::new(left, base), Point::new(left + run.advance, base))
-                }
-            };
-            for (enabled, delta) in [(run.underline, 0.1), (run.strike, -0.28)] {
-                if enabled {
-                    (self.send)(Command::Path(across(run.size * delta), Brush::Stroke(run.color, width)))?;
-                }
-            }
         }
+        self.marks(line.line.marks(), origin)?;
+        self.link_lines(line, origin)?;
         for rule in line.line.overlines() {
             let cross = line.baseline() + rule.offset;
             let point = |at| {
@@ -165,6 +181,24 @@ impl<'a> Stream<'a, '_> {
                 }
                 (self.send)(Command::Pop)?;
             }
+        }
+        (self.send)(Command::Pop)
+    }
+    /// Bands and lines that go with the letters.
+    fn marks(&mut self, marks: &'a [crate::LineMark], origin: Point) -> Result<()> {
+        if marks.is_empty() {
+            return Ok(());
+        }
+        let mut group = Group::new(Owner::Decoration);
+        group.transform = Transform::translation(origin);
+        (self.send)(Command::Push(group))?;
+        let ruled = self.links.is_some_and(|l| l.line.is_some());
+        for mark in marks.iter().filter(|m| !(ruled && m.linked)) {
+            let brush = match mark.stroke {
+                Some(width) => Brush::Stroke(mark.color, width),
+                None => Brush::Fill(mark.color, Winding::NonZero),
+            };
+            (self.send)(Command::Path(Path::Contours(&mark.path), brush))?;
         }
         (self.send)(Command::Pop)
     }
@@ -520,6 +554,17 @@ impl Snapshot {
         &'a self,
         page: usize,
         region: Option<Rect>,
+        visit: impl FnMut(Command<'a>) -> Result<()>,
+    ) -> Result<()> {
+        self.paint_for(Medium::Screen, page, region, visit)
+    }
+
+    /// [Self::paint] with the look that the links have in one output.
+    pub fn paint_for<'a>(
+        &'a self,
+        medium: Medium,
+        page: usize,
+        region: Option<Rect>,
         mut visit: impl FnMut(Command<'a>) -> Result<()>,
     ) -> Result<()> {
         let p = self.page(page).ok_or(Error::InvalidPosition)?;
@@ -531,7 +576,8 @@ impl Snapshot {
         let mut group = Group::new(Owner::Page(page));
         group.clip = Some(visible);
         visit(Command::Push(group))?;
-        let mut stream = Stream { view: self, visible, send: &mut visit };
+        let mut stream =
+            Stream { view: self, visible, links: LinkLook::read(&self.styles().settings, medium), send: &mut visit };
         if p.cut_lines.is_some() {
             let mut group = Group::new(Owner::Bleed);
             group.clip = Some(p.bleed);

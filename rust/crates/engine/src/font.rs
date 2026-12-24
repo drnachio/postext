@@ -148,6 +148,7 @@ pub struct FontFace {
     replacement_center: bool,
     embedding: Embedding,
     postscript: Option<Arc<str>>,
+    rules: [Option<(f64, f64)>; 2],
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
 }
 
@@ -229,6 +230,18 @@ impl FontFace {
             .filter(|n| n.name_id == postext_shaping::ttf_parser::name_id::POST_SCRIPT_NAME)
             .find_map(|n| n.to_string())
             .map(Arc::from);
+        // The underline is given by its top edge. Values that no text could
+        // use mean that the font does not set them.
+        let em = f64::from(font.units_per_em());
+        let line =
+            |m: postext_shaping::ttf_parser::LineMetrics| (f64::from(m.position) / em, f64::from(m.thickness) / em);
+        let underline = font
+            .underline_metrics()
+            .map(line)
+            .filter(|&(top, size)| size > 0. && size <= 0.25 && (-0.5..0.).contains(&top))
+            .map(|(top, size)| (top - size / 2., size));
+        let strike =
+            font.strikeout_metrics().map(line).filter(|&(at, size)| size > 0. && size <= 0.25 && at > 0. && at <= 1.);
         // Use the physical outline of a glyph common to the CJK
         // repertoires. Neither a missing character nor a small substitute
         // should determine the central axis of the face.
@@ -265,6 +278,7 @@ impl FontFace {
             replacement_center,
             embedding,
             postscript,
+            rules: [underline, strike],
             prepared: Arc::default(),
         })
     }
@@ -309,6 +323,11 @@ impl FontFace {
     /// Intrinsic metrics in design units.
     pub fn metrics(&self) -> FontMetrics {
         self.metrics
+    }
+    /// Middle over the baseline and thickness of the underline and of the
+    /// strikeout, in ems, when the font sets them.
+    pub(crate) fn rules(&self) -> [Option<(f64, f64)>; 2] {
+        self.rules
     }
     /// Embedded OS/2 flags used by exporters and preflight.
     pub fn embedding(&self) -> Embedding {

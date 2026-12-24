@@ -1,7 +1,7 @@
 //! Single-target words include glued punctuation in the interchange.
 //! Keep the exact source ranges in the parsed spans and the glyphs.
 use super::GlyphRun;
-use crate::style::annotations::FOLD;
+use crate::style::annotations::{FOLD, MARK};
 use crate::{
     Inline,
     markup::{Span, Text},
@@ -11,7 +11,7 @@ use std::num::NonZeroU32;
 /// Whether a highlight, an underline or a strike differs. They are painted
 /// over the letters and leave their positions alone.
 pub(super) fn repainted(one: &Span, two: &Span) -> bool {
-    highlighted(one) != highlighted(two)
+    one.attrs.get(MARK) != two.attrs.get(MARK)
         || one.marks.underline != two.marks.underline
         || one.marks.strike != two.marks.strike
 }
@@ -58,5 +58,6 @@ pub(super) fn resolve(runs: &mut [GlyphRun], text: &Text) {
             run.link_span = previous;
         }
         previous = run.link_span;
+        run.linked = run.hyperlink(text).is_some_and(crate::style::links::authored);
     }
 }

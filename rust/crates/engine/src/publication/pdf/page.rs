@@ -106,7 +106,7 @@ impl<'a> Output<'a> {
         // Emit physical points. Rounding both a pixel em and the page
         // matrix can push a size just below the renderer's next step.
         writeln!(p.data, "q 1 0 0 -1 0 {} cm", Num(height * scale))?;
-        view.paint(index, None, |cmd| self.draw(&mut p, cmd))?;
+        view.paint_for(crate::Medium::Pdf, index, None, |cmd| self.draw(&mut p, cmd))?;
         p.close_text(self.target.tagged);
         if !p.stack.is_empty() {
             return Err(Error::Export("unbalanced PDF paint stream".into()));

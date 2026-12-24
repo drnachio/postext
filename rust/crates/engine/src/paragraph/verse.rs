@@ -168,7 +168,7 @@ impl Assembly {
             run.ink = r.ink.map(|b| b.translate(delta));
             run.start += start;
             if decoration {
-                (run.span, run.link_span, run.leader) = (None, None, true);
+                (run.span, run.link_span, run.linked, run.leader) = (None, None, false, true);
                 run.text = bytes..bytes;
             } else {
                 run.text = bytes + r.text.start..bytes + r.text.end;
@@ -499,8 +499,10 @@ impl Poem<'_> {
                 underline: false,
                 strike: false,
                 overline: false,
+                decor: None,
                 span: None,
                 link_span: None,
+                linked: false,
                 continuation: false,
                 ink: None,
                 level: u8::from(self.frame.rtl),

@@ -4,8 +4,8 @@ use super::{
     xml::{Number as N, Xml},
 };
 use crate::{
-    Brush, Color, Command, Error, FontId, GlyphCache, Group, Letters, Owner, Path, PathElement, Point, Rect, Result,
-    Snapshot, Transform, Winding, paint::Blend, runtime::Job,
+    Brush, Color, Command, Error, FontId, GlyphCache, Group, Letters, Medium, Owner, Path, PathElement, Point, Rect,
+    Result, Snapshot, Transform, Winding, paint::Blend, runtime::Job,
 };
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
@@ -275,7 +275,7 @@ impl Writer<'_> {
             paint(&mut self.body, "stroke", ink)?;
             write!(self.body, r#" aria-hidden="true" stroke-linejoin="round" stroke-width="{}""#, N(width))?;
         } else {
-            paint(&mut self.body, "fill", letters.run.color)?;
+            paint(&mut self.body, "fill", letters.color)?;
         }
         self.body.push('>');
         for glyph in letters.glyphs {
@@ -386,14 +386,14 @@ impl Writer<'_> {
 }
 
 pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
-    page_shared(view, options, job, &mut Definitions::new(), true)
+    page_shared(view, options, job, &mut Definitions::new(), None)
 }
 pub(super) fn page_shared(
     view: &Snapshot,
     options: &ExportOptions,
     job: &mut Job<'_>,
     paths: &mut Definitions,
-    standalone: bool,
+    medium: Option<Medium>,
 ) -> Result<String> {
     let area = options.area(view)?;
     let mut w = Writer {
@@ -403,7 +403,7 @@ pub(super) fn page_shared(
         clips: 0,
         depth: 0,
         link_depth: None,
-        standalone,
+        standalone: medium.is_none(),
         paths,
         defs: String::new(),
         body: String::new(),
@@ -423,7 +423,7 @@ pub(super) fn page_shared(
     if options.paper.a != 0 {
         path(&mut w.body, Path::Rect(area), Brush::Fill(options.paper, Winding::NonZero))?;
     }
-    view.paint(options.page, Some(area), |op| {
+    view.paint_for(medium.unwrap_or(Medium::Screen), options.page, Some(area), |op| {
         job.cancel.check()?;
         w.visit(op)
     })?;

@@ -81,6 +81,9 @@ impl Reader<'_> {
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;
+        if self.assets.has_links && authored_link(span).is_some_and(crate::style::links::authored) {
+            out.push_str(" class=\"link\"");
+        }
         if note {
             write!(out, " role=\"doc-noteref\"{}", self.kind("noteref"))?;
             if identify {

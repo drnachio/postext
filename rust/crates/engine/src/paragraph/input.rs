@@ -65,6 +65,10 @@ pub(super) struct Input {
     pub inserted: Vec<super::annotations::Inserted>,
     /// Book titles marked without brackets.
     pub titles: Vec<(u32, u32)>,
+    /// Emphasized characters set with dots instead of slanting.
+    upright: Vec<Range<usize>>,
+    /// What the runs of the text ask to have drawn with them.
+    pub decor: Vec<Option<std::sync::Arc<super::decor::Decor>>>,
 }
 
 fn linguistic<'a>(
@@ -229,6 +233,7 @@ impl Input {
         (passages, literal_word): (&Passages<'_>, bool),
     ) -> Result<()> {
         self.folds = passages.folds;
+        self.decor = super::decor::read(text, style);
         self.units.clear();
         self.map.clear();
         self.spans.clear();
@@ -252,6 +257,7 @@ impl Input {
         self.equations.clear();
         self.hidden.clear();
         self.oriented.clear();
+        self.upright.clear();
         self.stacked.clear();
         self.fixed.clear();
         self.calls.clear();
@@ -472,7 +478,21 @@ impl Input {
                 let bold = span.marks.bold || reference.0;
                 let italic = span.marks.italic || reference.1 || character.is_some_and(|c| c.italic);
                 let link = matches!(span.role, Inline::Link(_));
-                if start == next
+                let dotted = super::decor::dotted(style, span) && {
+                    let parts = self.emphasized(start..end);
+                    parts.iter().any(|p| p.1) && {
+                        for (range, eastern) in parts {
+                            if eastern {
+                                self.upright.push(range.clone());
+                            }
+                            self.span(range, bold, !eastern);
+                        }
+                        true
+                    }
+                };
+                if dotted {
+                    linked = link;
+                } else if start == next
                     && (!linked || !link)
                     && previous_span.is_some_and(|prev| super::links::joined(prev, span, style.inline_code.is_none()))
                     && let Some(s) = self.spans.last_mut()
@@ -491,7 +511,7 @@ impl Input {
                     }
                     linked = link;
                 }
-                previous_span = Some(span);
+                previous_span = (!dotted).then_some(span);
                 if style.writing.vertical() {
                     use postext_measure::cjk::units::{ORIENT_SIDEWAYS, ORIENT_TCY, ORIENT_UPRIGHT};
                     let orient = match &span.role {
@@ -652,6 +672,33 @@ impl Input {
         self.oriented
             .get(self.oriented.partition_point(|(range, _)| range.end <= at))
             .filter(|(range, _)| range.contains(&at))
+    }
+
+    /// Parts of an emphasized run, and whether each is East Asian.
+    fn emphasized(&self, range: Range<usize>) -> Vec<(Range<usize>, bool)> {
+        let mut out: Vec<(Range<usize>, bool)> = vec![];
+        let mut at = range.start;
+        let text = String::from_utf16_lossy(&self.units[range]);
+        for g in text.graphemes(true) {
+            let end = at + g.encode_utf16().count();
+            let eastern = g.chars().next().is_some_and(super::decor::eastern);
+            match out.last_mut() {
+                Some(last) if last.1 == eastern => last.0.end = end,
+                _ => out.push((at..end, eastern)),
+            }
+            at = end;
+        }
+        out
+    }
+
+    /// Whether an emphasized character stands upright.
+    pub fn stands(&self, at: usize) -> bool {
+        self.upright.get(self.upright.partition_point(|r| r.end <= at)).is_some_and(|r| r.contains(&at))
+    }
+
+    /// What a run of the text asks to have drawn with it.
+    pub fn look(&self, span: usize) -> Option<&std::sync::Arc<super::decor::Decor>> {
+        self.decor.get(span)?.as_ref()
     }
 
     pub fn shift(&self, at: usize) -> f64 {

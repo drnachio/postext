@@ -78,8 +78,9 @@ fn address(line: &mut Line, text: &Text, range: Range<usize>) -> Result<()> {
         let index = text.spans.partition_point(|s| s.range.end <= start);
         if let Some(span) = text.spans.get(index) {
             run.span = Some(index as u32);
-            if matches!(span.role, crate::Inline::Link(_)) {
+            if let crate::Inline::Link(url) = &span.role {
                 run.link_span = NonZeroU32::new(index as u32 + 1);
+                run.linked = crate::style::links::authored(url);
             }
         }
     }

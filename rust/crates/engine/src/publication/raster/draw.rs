@@ -183,7 +183,7 @@ impl Surface {
                     };
                     (paint(color), Some(stroke))
                 } else {
-                    (paint(l.run.color), None)
+                    (paint(l.color), None)
                 };
                 for glyph in l.glyphs {
                     if let Some(path) = renderer.path(l.run.font, glyph.id)? {

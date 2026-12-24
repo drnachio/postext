@@ -188,11 +188,26 @@ pub fn chapters(snapshot: &Snapshot) -> Value {
 /// panels and balloons, formulas, scores, code and the notes at the foot.
 fn drawn(snapshot: &Snapshot) -> Vec<Value> {
     let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
+    let style = &snapshot.styles().settings["links"]["style"]["underline"];
+    let links = matches!(style.as_str(), Some("solid" | "dotted" | "dashed"));
     let mut rows = vec![];
     for p in snapshot.pages().filter(|p| p.composed.is_none()) {
         let axes = snapshot.styles().page.page_to_flow(p.trim);
         let mut put = |kind, r, text: String| rows.push((p.index, kind, r, text));
         for f in p.fragments.iter().filter(|f| !f.hidden) {
+            for l in f.lines.iter() {
+                let line = &l.line;
+                let bands = line.highlights().iter().map(|m| ("band", m));
+                for (kind, mark) in bands.chain(line.marks().iter().map(|m| ("mark", m))) {
+                    put(kind, axes.bounds(f.transform.bounds(mark.bounds.translate(l.origin()))), String::new());
+                }
+                if links {
+                    for u in line.link_underlines() {
+                        let r = Rect::new(u.start, u.y - u.thickness / 2., u.length, u.thickness);
+                        put("link", axes.bounds(f.transform.bounds(r.translate(l.origin()))), String::new());
+                    }
+                }
+            }
             if let Some(comic) = f.comic() {
                 for panel in &comic.sheet().panels {
                     put("panel", panel.bounds, String::new());

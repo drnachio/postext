@@ -67,6 +67,17 @@ export function drawn(doc){
     if(p.comic)comic(p.comic);
     for(const b of [...p.floats??[],...p.columns.flatMap(c=>c.blocks)]){
       if(b.hidden)continue;
+      const inked=(l,turn=q=>q)=>{
+        const x=l.bbox.x,y=l.baseline;
+        for(const h of l.highlights??[])put('band',turn({x:x+h.x,y:y+h.y,width:h.width,height:h.height}));
+        for(const u of l.linkUnderlines??[])put('link',turn({x:x+u.x,y:y+u.y-u.thickness/2,width:u.length,height:u.thickness}));
+        for(const m of l.marks??[]){
+          const line=m.length!==undefined;
+          const half=m.kind==='wavy'?(m.amplitude+m.thickness)/2:m.kind==='double'?(m.gap+m.thickness)/2:line&&m.kind!=='dotted'?m.thickness/2:m.size/2;
+          put('mark',turn(line?{x:x+m.x,y:y+m.y-half,width:m.length,height:2*half}:{x:x+m.x-half,y:y+m.y-half,width:2*half,height:2*half}));
+        }
+      };
+      if(!b.resourceBlock)for(const l of b.lines)inked(l);
       const lines=kind=>{
         for(const l of b.lines){
           // The marks of a listing are no part of its text; the indent of a
@@ -82,6 +93,7 @@ export function drawn(doc){
         const turn=q=>t.direction==='ccw'
           ?{x:t.originX+q.y,y:t.originY-q.x-q.width,width:q.height,height:q.width}
           :{x:t.originX-q.y-q.height,y:t.originY+q.x,width:q.height,height:q.width};
+        for(const l of [...o.captionLines,...o.noteLines??[],...(o.table?.cells??[]).flatMap(c=>c.lines)])inked(l,t?turn:undefined);
         const kind=o.kind==='table'?'table':'picture';
         put(kind,t?turn(r):{...r,x:b.bbox.x+r.x,y:b.bbox.y+r.y});
         for(const l of [...o.captionLines,...o.noteLines??[]])put('caption',t?turn(l.bbox):l.bbox,l.text);
