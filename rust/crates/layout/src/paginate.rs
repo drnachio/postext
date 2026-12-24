@@ -781,6 +781,16 @@ pub trait ColumnEvents {
     fn lines(&mut self, _turn: ColumnTurn) -> Option<u32> {
         None
     }
+    /// Height of each line of a block, or of a whole one, where it depends on
+    /// the receiving column. Asked after [`Self::lines`].
+    fn height(&mut self, _turn: ColumnTurn) -> Option<f64> {
+        None
+    }
+    /// Whether a line stays with the one before it, for a block whose lines
+    /// depend on the receiving column. Otherwise [`FlowLimits::joined`] says.
+    fn joins(&mut self, _turn: ColumnTurn, _line: u32) -> Option<bool> {
+        None
+    }
     /// The depth of the receiving column, asked before each attempt. The
     /// host may reserve part of this column or of any later one here, and
     /// may bring the text of a column with no slices of this run back to
@@ -862,7 +872,7 @@ pub fn paginate_by_column(
         let min_next_lines = blocks_u32[ub + 4];
         let space_after_lines = blocks_u32[ub + 5];
 
-        let line_height = blocks_f64[fb];
+        let mut line_height = blocks_f64[fb];
         let margin_top = blocks_f64[fb + 1];
         let margin_bottom = blocks_f64[fb + 2];
         let widow_penalty = blocks_f64[fb + 3];
@@ -941,6 +951,9 @@ pub fn paginate_by_column(
                     break;
                 }
                 total_lines = count;
+            }
+            if let Some(height) = events.height(turn) {
+                line_height = height;
             }
             let remain_lines = total_lines - start_line;
             let is_first = cursor.blocks_in_col == 0;
@@ -1302,7 +1315,11 @@ pub fn paginate_by_column(
                     choice.split_at = 0;
                 }
                 split_at = choice.split_at;
-                while split_at > u32::from(is_first) && joined.binary_search(&(i, start_line + split_at)).is_ok() {
+                while split_at > u32::from(is_first)
+                    && events
+                        .joins(turn, start_line + split_at)
+                        .unwrap_or_else(|| joined.binary_search(&(i, start_line + split_at)).is_ok())
+                {
                     split_at -= 1;
                 }
             }

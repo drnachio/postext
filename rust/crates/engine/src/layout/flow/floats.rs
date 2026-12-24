@@ -267,10 +267,12 @@ impl Floats {
         plan: &crate::layout::Plan<'_>,
         worker: &mut crate::Composer,
         items: &[Item],
+        others: &super::others::Others,
     ) -> Result<()> {
         let objects = self.queue.iter().map(|e| e.item);
         let notes = self.notes.list.iter().map(|n| (n.owner, n.item));
         self.slots = widths::slots(plan, worker, items, objects, notes)?;
+        self.slots.extend(others.floated(items));
         Ok(())
     }
 

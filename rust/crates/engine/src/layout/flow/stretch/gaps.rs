@@ -324,7 +324,7 @@ impl Sheet<'_> {
     /// The foot of the last line, or of the frame that closes the column.
     fn ink(&self, c: &Column<'_>) -> f64 {
         let s = c.tail();
-        let item = &self.items[s.item];
+        let item = self.placed.shown(self.items, s);
         match &item.content {
             Content::Text { .. } => s.y + s.lines.len() as f64 * item.height(),
             Content::Inset(frame) => s.y + frame.depth(s.lines.clone()),

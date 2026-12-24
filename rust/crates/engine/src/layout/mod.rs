@@ -132,6 +132,9 @@ enum Control {
 struct Run {
     styles: Arc<Styles>,
     items: Vec<Item>,
+    /// The same items at the measure of the wide column, for a page whose
+    /// columns differ.
+    wide: Vec<Item>,
 }
 #[derive(Clone)]
 struct Item {
@@ -231,6 +234,9 @@ struct Plan<'a> {
     strict: bool,
     max_pages: usize,
     max_continuations: usize,
+    /// Measure what has no measure of its own for the main column of the
+    /// page instead of the narrowest one.
+    main_measure: bool,
 }
 
 fn index(
@@ -439,12 +445,14 @@ fn compose_pages(
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
             max_continuations: session.continuations.limit(),
+            main_measure: false,
         };
         work.heading_shifted = false;
         work.sheets.clear();
         work.media.clear();
         work.callout_overflows.clear();
-        let runs = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
+        let mut runs = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
+        flow::others::measure(&plan, &mut session.composer, &mut runs, &work, job)?;
         job.send(Stage::Paginate, 0, Some(runs.iter().map(|r| r.items.len()).sum()))?;
         let pages = flow::paginate(&plan, &mut session.composer, runs, &mut diagnostics, &mut stats, &mut work, job)?;
         let mut next = BTreeMap::new();

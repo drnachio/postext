@@ -15,6 +15,7 @@ pub(super) fn origin(plan: &Plan<'_>, id: BlockId, key: &str, direct: bool) -> R
     Ok(Some(CalloutOrigin { source: span.start.utf16 - start..span.end.utf16 - start, direct }))
 }
 
+#[derive(Clone)]
 pub(super) struct Tab {
     text: Arc<Text>,
     origin: Option<CalloutOrigin>,

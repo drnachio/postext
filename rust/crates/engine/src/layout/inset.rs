@@ -34,7 +34,7 @@ pub(super) struct Scope {
     pub frame: Frame,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Header {
     lines: Arc<[Arc<Line>]>,
     height: f64,
@@ -42,6 +42,7 @@ struct Header {
     gap: f64,
 }
 
+#[derive(Clone, Copy)]
 enum Side {
     Left,
     Right,
@@ -57,6 +58,7 @@ pub(super) struct Piece<'a> {
     pub start: f64,
 }
 
+#[derive(Clone)]
 struct Child {
     item: Item,
     rows: Range<usize>,
@@ -64,12 +66,14 @@ struct Child {
 }
 
 /// Where a box set at page coordinates is fastened.
+#[derive(Clone)]
 pub(super) struct Pin {
     container: Container,
     edge: Arc<str>,
     offset: (f64, f64),
 }
 
+#[derive(Clone, Copy)]
 enum Container {
     Content,
     Page,
@@ -118,6 +122,7 @@ pub(super) struct Placement {
     pub columns: usize,
 }
 
+#[derive(Clone)]
 pub(super) struct Frame {
     /// Last source block for a complete measured inset, including its closing fence.
     pub end: usize,
@@ -533,19 +538,6 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.local_rows();
-            frame.designed |= match &child.content {
-                Content::Designed(_) => true,
-                Content::Inset(inner) => inner.designed,
-                _ => false,
-            };
-            if frame.group.is_none()
-                && let Content::Inset(inner) = &child.content
-            {
-                frame.index_child(start, inner.rows());
-            }
-            if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
-                frame.indivisible.push(start);
-            }
             // Authored space adds to the collapsed margins. At the
             // head it needs a visible title to separate from the text.
             let before = if start == 0 {
@@ -560,16 +552,7 @@ impl Scope {
             };
             let before = before + std::mem::take(&mut gap);
             pending = child.style.after;
-            let mut bottom = frame.prefix[start] + before;
-            for i in 0..child.lines() {
-                bottom += match &child.content {
-                    Content::Text { paragraph, .. } => paragraph.lines[i].height,
-                    _ => child.height(),
-                };
-                frame.monotone &= bottom >= *frame.prefix.last().unwrap();
-                frame.prefix.push(bottom);
-            }
-            frame.children.push(Child { item: child, rows: start..frame.local_rows(), before });
+            frame.push(child, before);
         }
         // A trailing directive also sizes an otherwise empty answer box.
         frame.trailing = gap;
@@ -588,7 +571,81 @@ impl Scope {
         });
     }
 }
+/// Breaks a paragraph again from one of its lines, at a measure.
+pub(super) type Rebreak<'a> = &'a mut dyn FnMut(&Item, usize, f64) -> Result<Option<crate::Paragraph>>;
+
 impl Frame {
+    /// Put a child under the others, `before` below them.
+    fn push(&mut self, child: Item, before: f64) {
+        let start = self.local_rows();
+        self.designed |= match &child.content {
+            Content::Designed(_) => true,
+            Content::Inset(inner) => inner.designed,
+            _ => false,
+        };
+        if self.group.is_none()
+            && let Content::Inset(inner) = &child.content
+        {
+            self.index_child(start, inner.rows());
+        }
+        if matches!(child.content, Content::Inset(_) | Content::Display(_)) || matches!(child.role, Role::Formula) {
+            self.indivisible.push(start);
+        }
+        let mut bottom = self.prefix[start] + before;
+        for i in 0..child.lines() {
+            bottom += match &child.content {
+                Content::Text { paragraph, .. } => paragraph.lines[i].height,
+                _ => child.height(),
+            };
+            self.monotone &= bottom >= *self.prefix.last().unwrap();
+            self.prefix.push(bottom);
+        }
+        self.children.push(Child { item: child, rows: start..self.local_rows(), before });
+    }
+
+    /// This box at the measure of `next` from row `at` on. The rows before
+    /// stay, so their numbers do not change. `text` breaks a paragraph again
+    /// from one of its lines. Parallel columns keep their first measure.
+    pub fn resumed(&self, at: usize, next: &Self, text: Rebreak<'_>) -> Result<Option<Self>> {
+        if self.group.is_some() || next.group.is_some() || self.children.len() != next.children.len() {
+            return Ok(None);
+        }
+        let (row, inner) = self.place(at);
+        let k = self.children.partition_point(|c| c.rows.end <= row);
+        let mut frame = next.clone();
+        let rest = std::mem::take(&mut frame.children);
+        frame.prefix.truncate(1);
+        frame.branches.clear();
+        frame.indivisible.clear();
+        (frame.monotone, frame.designed) = (true, false);
+        for (i, (old, new)) in self.children.iter().zip(rest).enumerate() {
+            let line = row.saturating_sub(old.rows.start);
+            let item = if i < k {
+                old.item.clone()
+            } else if i == k && (line > 0 || inner > 0) {
+                match (&old.item.content, &new.item.content) {
+                    (Content::Inset(a), Content::Inset(b)) => {
+                        let Some(inside) = a.resumed(inner, b, text)? else { return Ok(None) };
+                        Item { content: Content::Inset(Arc::new(inside)), ..new.item }
+                    }
+                    (Content::Text { .. }, Content::Text { .. }) => {
+                        let mut item = old.item.clone();
+                        let Some(set) = text(&item, line, next.inner)? else { return Ok(None) };
+                        if let Content::Text { paragraph, .. } = &mut item.content {
+                            *paragraph = set;
+                        }
+                        item
+                    }
+                    _ => old.item.clone(),
+                }
+            } else {
+                new.item
+            };
+            frame.push(item, if i <= k { old.before } else { new.before });
+        }
+        Ok(Some(frame))
+    }
+
     /// The measure of a box narrower than the column it stands in.
     pub fn narrow(&self) -> Option<f64> {
         self.label.then_some(self.width)

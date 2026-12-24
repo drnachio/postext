@@ -11,11 +11,10 @@ pub(super) struct Trials {
 }
 
 impl Trials {
-    pub fn measure(&mut self, items: &[Item], index: usize, room: f64) -> Option<f64> {
+    pub fn measure(&mut self, item: &Item, index: usize, room: f64) -> Option<f64> {
         if self.error.is_some() {
             return None;
         }
-        let item = items.get(index)?;
         let Content::Display(d) = &item.content else { return None };
         let fitted = match d.picture_fit.as_ref()?.trial(d, room) {
             Ok(Some(fit)) => fit,

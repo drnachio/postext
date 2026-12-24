@@ -9302,3 +9302,30 @@ Known differences from 1.x:
 - When a carried note fills one column of the last page, 1.x tries to level the
   band, gives up after three attempts and leaves the other column open under its
   text. Here that column ends at its last line. Text and notes are the same.
+
+## 341 — Objects take the measure of the column that receives them (#2680)
+
+In a column-and-a-half layout the text goes through columns of two widths. A
+paragraph was already broken again for the column it reached. Boxes, pictures,
+tables, formulas and stanzas were measured once, for the narrow column.
+
+A document that sets such objects in unequal columns is now measured twice, for
+the narrow column and for the main one (`flow/others.rs`). The paginator asks
+for the lines and the height of an item in the column that is about to take it
+(`ColumnEvents::height`, `lines`, `joins`), so a move to the next column changes
+the measure in the same pass. Floats of one column take the same measurements.
+Documents with equal columns, or without objects, are measured once as before.
+
+A box cut between two columns goes on at the new measure (`Frame::resumed`):
+the rows already placed keep their numbers, the paragraph at the cut is broken
+again from its next line, and the rest comes from the second measurement.
+
+Known differences from 1.x:
+
+- 1.x keeps the first measurement when an object, a list entry or an index line
+  moves to the next column, and its lines or its table stick out of a narrow
+  column. Here they are measured again.
+- A `:::columns` group cut between two unequal columns keeps the width of the
+  first one. 1.x divides the second one again.
+- With notes at the foot, 1.x can set the end of a long box past the foot of
+  its column. Here the box is cut.

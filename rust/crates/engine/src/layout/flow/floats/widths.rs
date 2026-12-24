@@ -12,7 +12,8 @@ use crate::{
 };
 use std::{collections::BTreeMap, sync::Arc};
 
-fn ordinary(item: &Item) -> bool {
+/// A figure or table at the measure of its slot, which `slots` finds.
+pub(in crate::layout::flow) fn ordinary(item: &Item) -> bool {
     matches!(item.role, Role::Figure | Role::Table)
         && !item.is_strip()
         && !item.style.writing.vertical()

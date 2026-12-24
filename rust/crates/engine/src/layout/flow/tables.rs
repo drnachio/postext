@@ -2,7 +2,7 @@
 //! The rest opens the next column, before the text that follows.
 use super::{
     BodyRun, Content, Error, FIT_EPS, Flow, FlowRunConfig, FlowRunOutput, Geometry, Item, PageBreak, Pagination,
-    Result, SLICE_F64_STRIDE, SLICE_U32_STRIDE, cuts::Row, floats, panels,
+    Result, SLICE_F64_STRIDE, SLICE_U32_STRIDE, cuts::Row, floats, others::Others, panels,
 };
 use crate::{
     layout::objects::divide::{Divided, Excess, Part, Search},
@@ -79,10 +79,9 @@ impl Flow {
         config: FlowRunConfig,
         seats: &floats::Seats<'_>,
         out: &mut Pagination,
-        job: &Job<'_>,
+        (job, others): (&Job<'_>, Option<&Others>),
     ) -> Result<bool> {
-        let item = &items[index];
-        let table = divided(item, config).expect("a table that can be cut");
+        let table = divided(&items[index], config).expect("a table that can be cut");
         if table.excess == Excess::Hide {
             return Ok(true);
         }
@@ -94,6 +93,9 @@ impl Flow {
                 return Ok(false);
             }
             self.open_band(plan, seats, (index, Row::Line(start)), out);
+            let other = others.and_then(|o| o.at(index, self.cursor.col_index));
+            let item = other.map_or(&items[index], |o| o);
+            let table = divided(item, config).unwrap_or(table);
             if self.cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }

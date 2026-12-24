@@ -359,7 +359,13 @@ pub(super) fn all(
     let mut palette = None::<super::scopes::Palette>;
     let first = plan.scopes.chapter(0);
     let mut local = plan.scopes.local(plan.doc, 0, None, None)?;
-    let mut sheets = Sheets { room: Room::new(first), first: first.clone(), current: first.clone(), cuts: vec![] };
+    let mut sheets = Sheets {
+        room: Room::new(first, plan.main_measure),
+        main: plan.main_measure,
+        first: first.clone(),
+        current: first.clone(),
+        cuts: vec![],
+    };
     let mut owner = first;
     let mut seen = BTreeSet::new();
     let mut told = Default::default();
@@ -556,7 +562,11 @@ pub(super) fn all(
             if active.as_ref().is_some_and(|p| p.closes(index)) {
                 let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
                 active.take().unwrap().finish(plan, &mut list, diagnostics, job, trials)?;
-                if notes.is_empty() && routes.streaming() && plan.outline.parts.range(..=id).next_back().is_none() {
+                if !plan.main_measure
+                    && notes.is_empty()
+                    && routes.streaming()
+                    && plan.outline.parts.range(..=id).next_back().is_none()
+                {
                     pages.offer(plan, worker, &list, job)?;
                 }
                 lists.active = None;
@@ -936,6 +946,7 @@ pub(super) fn all(
                         && scopes.is_empty()
                         && part_end.is_none()
                         && sheets.room.side_text
+                        && verse.is_none()
                         && super::flow::turns::eligible(&semantic)
                     {
                         sheets.room.main
@@ -1167,9 +1178,12 @@ struct Room {
     side_text: bool,
 }
 impl Room {
-    fn new(styles: &crate::Styles) -> Self {
+    fn new(styles: &crate::Styles, main: bool) -> Self {
         let page = &styles.page;
-        let frames = page.frames(0, styles.body.rtl);
+        let mut frames = page.frames(0, styles.body.rtl);
+        if main {
+            frames.truncate(1);
+        }
         Self {
             measure: frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min),
             main: page.writing.measure(frames[0]),
@@ -1221,6 +1235,7 @@ fn spaced(list: &mut Vec<Item>, cuts: &mut [(usize, Arc<crate::Styles>)]) {
 /// down waits for the next forced page.
 struct Sheets {
     room: Room,
+    main: bool,
     first: Arc<crate::Styles>,
     current: Arc<crate::Styles>,
     cuts: Vec<(usize, Arc<crate::Styles>)>,
@@ -1253,17 +1268,17 @@ impl Sheets {
         }
         self.cuts.push((at, wanted.clone()));
         self.current = wanted.clone();
-        self.room = Room::new(wanted);
+        self.room = Room::new(wanted, self.main);
     }
 
     fn runs(mut self, mut list: Vec<Item>) -> Vec<super::Run> {
         spaced(&mut list, &mut self.cuts);
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         for (at, styles) in self.cuts.into_iter().rev() {
-            runs.push(super::Run { styles, items: list.split_off(at) });
+            runs.push(super::Run { styles, items: list.split_off(at), wide: vec![] });
         }
         if !list.is_empty() || runs.is_empty() {
-            runs.push(super::Run { styles: self.first, items: list });
+            runs.push(super::Run { styles: self.first, items: list, wide: vec![] });
         }
         runs.reverse();
         runs

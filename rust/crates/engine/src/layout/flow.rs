@@ -16,6 +16,7 @@ mod lead;
 mod lists;
 mod notes;
 mod numbers;
+pub(super) mod others;
 mod pages;
 mod panels;
 pub(super) use pages::Pages;
@@ -38,6 +39,7 @@ use crate::{
     vdt::{BlankReason, LineRole, PageRole, Role},
 };
 use postext_layout::paginate::*;
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
@@ -767,6 +769,8 @@ impl Flow {
         let under = self.under_opener.filter(|u| !wide && (u.page, u.band) == (section, self.band));
         let mut trials = fitting::Trials::default();
         let mut rewinds = Vec::new();
+        let others = turns.as_deref().map(|t| t.others);
+        let column = Cell::new(0);
         let stops = self.closing
             || next.is_none_or(|n| {
                 !matches!(n.style.break_before, PageBreak::Auto | PageBreak::Column)
@@ -812,7 +816,10 @@ impl Flow {
                         joined: &self.joined,
                         groups: &self.groups,
                     },
-                    measure: &mut |index, room| trials.measure(items, index, room),
+                    measure: &mut |index, room| {
+                        let other = others.filter(|_| !wide).and_then(|o| o.at(offset + index, column.get()));
+                        trials.measure(other.map_or(&items[index], |o| o), index, room)
+                    },
                 },
                 FlowEdges {
                     heading_start: under.and_then(|u| u.level),
@@ -837,6 +844,7 @@ impl Flow {
                     first: if opening.is_some() { f64::INFINITY } else { config.col_height - self.top },
                     turns: turns.as_deref_mut(),
                     rewinds: record.then_some(&mut rewinds),
+                    column: &column,
                 },
             );
         };
@@ -1001,6 +1009,8 @@ impl Flow {
             }
             let start = loc[4] as usize;
             let index = loc[0] as usize;
+            let other = turns.as_deref().filter(|_| !wide).and_then(|t| t.chosen(offset + index));
+            let item = other.map_or(&items[index], |o| o);
             // Re-enter only the last sheet. A paragraph crossing its
             // boundary keeps the already committed lines and drop cap
             // on the previous sheet. Reconstruct the tail's source
@@ -1038,15 +1048,18 @@ impl Flow {
             }
             if loc[6] & SLICE_FLAG_FITTED != 0 {
                 out.fitted.insert(offset + index, trials.take(index, geo[2])?);
+            } else if let Some(other) = other {
+                let first = start + if index == 0 { continuation } else { 0 };
+                out.pieces.insert((offset + index, first), other.clone());
             }
             let top = if p == section as usize { self.top } else { 0.0 };
             let group = self.live.space(loc[2]).group(section, self.band);
             // The first illustration after an otherwise empty forced break
             // is its own anchor. Keep its float identity and physical height
             // even though the body paginator supplied its sheet.
-            let isolated = matches!(&items[index].content, Content::Display(d)
+            let isolated = matches!(&item.content, Content::Display(d)
                 if d.floating.is_some() && matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_) | crate::vdt::Object::Comic(_))));
-            if let Content::Inset(frame) = &items[index].content {
+            if let Content::Inset(frame) = &item.content {
                 // Short boxes, including empty and single-child frames,
                 // travel through the ordinary column packer.
                 let free = group.available(loc[2], loc[3], wide, cfg.col_height);
@@ -1056,7 +1069,7 @@ impl Flow {
                     out.callout_excess.insert(offset + index, natural - room);
                 }
             }
-            let depth = match &items[index].content {
+            let depth = match &item.content {
                 Content::Designed(head) => {
                     // Pagination retains the full claim. Only the
                     // published fragment is tied to this frame's foot.
@@ -1068,7 +1081,7 @@ impl Flow {
                     // The ink owns its full depth. Only trim grid padding.
                     geo[3].min((free - top - geo[0]).max(geo[2]))
                 }
-                _ if isolated => items[index].height(),
+                _ if isolated => item.height(),
                 _ => geo[3],
             };
             // A space that does not fit ends the column it stands in.
@@ -1094,7 +1107,7 @@ impl Flow {
                 item: offset + index,
                 page: p,
                 column: loc[3] as usize,
-                lines: match &items[index].content {
+                lines: match &item.content {
                     Content::Inset(frame) => 0..frame.rows(),
                     _ => {
                         let base = if index == 0 { continuation } else { 0 };
@@ -1385,17 +1398,24 @@ fn placement_with(
         let mut end = i + 1;
         if panels::can_split(item, config) {
             let start = if let cuts::Row::Part(at) = row { at } else { Default::default() };
-            if flow.split_panel(plan, (items, i, start), config, seats, &mut out, job)? {
+            if flow.split_panel(plan, (items, i, start), config, seats, &mut out, (job, turns.as_deref_mut()))? {
                 i += 1;
             }
             continue;
         }
         let start = if let cuts::Row::Line(n) = row { n } else { 0 };
-        if !wide
-            && !out.parts.contains_key(&(flow.cursor.page_index as usize))
-            && flow.divides(plan, (item, start), config)
-        {
-            if flow.split_table(plan, (items, i, start), config, seats, &mut out, job)? {
+        if !wide && !out.parts.contains_key(&(flow.cursor.page_index as usize)) && {
+            let other = turns.as_deref().and_then(|t| t.others.at(i, flow.cursor.col_index));
+            flow.divides(plan, (other.map_or(item, |o| o), start), config)
+        } {
+            if flow.split_table(
+                plan,
+                (items, i, start),
+                config,
+                seats,
+                &mut out,
+                (job, turns.as_deref().map(|t| t.others)),
+            )? {
                 i += 1;
             }
             continue;
@@ -1798,7 +1818,7 @@ fn place(
     work: &mut super::Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Settled> {
-    let super::Run { styles, mut items } = run;
+    let super::Run { styles, mut items, wide } = run;
     let geometry = Geometry {
         rows: RowOrigin::Paragraph,
         chapters: plan.chapters,
@@ -1808,7 +1828,8 @@ fn place(
         levers: &stretch::NONE,
     };
     let mut floats = floats::Floats::collect(&mut items, plan);
-    floats.measure(plan, worker, &items)?;
+    let others = others::Others::new(plan, work, &items, wide);
+    floats.measure(plan, worker, &items, &others)?;
     let mut widths = floats::widths::Widths::default();
     let mut original = BTreeMap::new();
     let fit = turns::Fitting {
@@ -1816,6 +1837,7 @@ fn place(
         worker,
         work,
         figures: &mut widths,
+        others: &others,
         stats,
         original: &mut original,
         keep: Default::default(),

@@ -20,6 +20,7 @@ pub(super) fn present(v: &Value) -> bool {
     }
 }
 
+#[derive(Clone)]
 struct Mark {
     element: Option<HeadingElement>,
     line: Option<PlacedLine>,
@@ -116,6 +117,7 @@ impl Mark {
     }
 }
 
+#[derive(Clone)]
 enum Seat {
     /// In a column between the edge of the box and its text.
     Column,
@@ -126,7 +128,7 @@ enum Seat {
 }
 
 /// Everything drawn on a box besides its frame.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(super) struct Marks {
     icon: Option<(Mark, Seat)>,
     marker: Option<Mark>,

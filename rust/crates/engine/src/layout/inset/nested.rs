@@ -2,6 +2,7 @@
 //! the slice cursor needs to address the cuts within that row.
 use super::{Child, Content, Cursor, Frame, Item, Range, Span};
 
+#[derive(Clone)]
 pub(super) struct Branch {
     child: usize,
     row: usize,
@@ -69,6 +70,12 @@ impl Frame {
         } else {
             Mark { row: b.row + 1 + (at - b.end), inner: 0, child: 0 }
         }
+    }
+
+    /// The row of a child that holds a row, and the row inside it.
+    pub(super) fn place(&self, at: usize) -> (usize, usize) {
+        let mark = self.mark(at);
+        (mark.row, mark.inner)
     }
 
     fn local_origin(&self, row: usize) -> Origin {

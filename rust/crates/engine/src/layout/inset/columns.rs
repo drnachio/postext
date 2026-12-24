@@ -50,6 +50,7 @@ impl Span {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Group {
     pub inside: bool,
     pub count: usize,

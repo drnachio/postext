@@ -7,7 +7,7 @@ use crate::{
 };
 use std::ops::Range;
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub(super) struct Breaks {
     whole: Vec<Cut<usize>>,
     partial: Option<Vec<Cut<usize>>>,

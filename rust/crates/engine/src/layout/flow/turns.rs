@@ -1,7 +1,7 @@
 //! Text in a main column and a side column can cross the same boundary
 //! several times. Change the measure at the cursor that really receives
 //! the text, including a retry after a keep or a balance trial.
-use super::{Content, Geometry, Item, Job, Pagination, Plan, Slice, fixed, floats, placement_with};
+use super::{Content, Geometry, Item, Job, Pagination, Plan, Slice, fixed, floats, others, placement_with};
 use crate::{
     CancellationToken, Composer, Error, Measures, Paragraph, Result, Statistics,
     layout::{Measured, Working},
@@ -27,6 +27,7 @@ pub(super) struct Fitting<'a, 'p> {
     pub worker: &'a mut Composer,
     pub work: &'a Working<'p>,
     pub figures: &'a mut floats::widths::Widths,
+    pub others: &'a others::Others,
     pub stats: &'a mut Statistics,
     pub original: &'a mut BTreeMap<usize, Paragraph>,
     /// Paragraphs that balancing set a line longer or shorter.
@@ -41,6 +42,7 @@ impl<'p> Fitting<'_, 'p> {
             worker: self.worker,
             work: self.work,
             figures: self.figures,
+            others: self.others,
             stats: self.stats,
             original: self.original,
             keep: self.keep.clone(),
@@ -79,6 +81,8 @@ pub(super) fn place(
     }
     let mut turns = Turns {
         widths,
+        others: fit.others,
+        wide: BTreeSet::new(),
         uniform,
         guard,
         full: page.writing.depth(page.content_area(0)),
@@ -138,6 +142,9 @@ pub(super) struct Ends {
 
 pub(super) struct Turns<'a> {
     widths: Vec<f64>,
+    pub others: &'a others::Others,
+    /// Items that start in the wide column and take its measure.
+    wide: BTreeSet<usize>,
     uniform: bool,
     guard: Option<Guard>,
     /// Depth of a full column.
@@ -168,13 +175,42 @@ impl<'a> Turns<'a> {
         self.proposals.split_off(&index);
     }
 
+    /// The item at the measure of the wide column, if it stands there.
+    pub fn chosen(&self, index: usize) -> Option<&'a Arc<Item>> {
+        self.others.wide(index).filter(|_| self.wide.contains(&index))
+    }
+
     pub fn length(&self, index: usize) -> Option<usize> {
-        self.proposals.get(&index).map(|p| p.lines.len())
+        self.chosen(index).map(|o| o.lines()).or_else(|| self.proposals.get(&index).map(|p| p.lines.len()))
     }
 
     /// The paragraph of an item as the open column breaks it.
     pub fn current(&self, index: usize) -> Option<&Paragraph> {
         self.active.as_ref().filter(|c| c.index == index).map(|c| &c.paragraph)
+    }
+
+    /// The height of an object in the column that would receive it.
+    pub fn height(&self, items: &[Item], offset: usize, t: ColumnTurn) -> Option<f64> {
+        let index = offset + t.block;
+        self.others
+            .wide(index)
+            .map(|_| self.others.at(index, t.column).map_or(&items[t.block], |o| o).height().max(0.01))
+    }
+
+    /// A box goes on in a column of another width, from one of its rows.
+    pub fn resume(&mut self, prior: &Item, row: usize, next: &Item) -> Result<Option<Item>> {
+        let (Content::Inset(a), Content::Inset(b)) = (&prior.content, &next.content) else { return Ok(None) };
+        let frame = a.resumed(row, b, &mut |child, line, inner| {
+            let base = self.measured.get(child.id.chapter).and_then(|c| c.get(child.id.index)?.as_deref());
+            let Content::Text { paragraph, generated: None, .. } = &child.content else { return Ok(None) };
+            let Some(base) = base.filter(|b| b.poem.is_none()) else { return Ok(None) };
+            self.cancel.check()?;
+            let mut p = paragraph.clone();
+            fixed::tail(self.worker, base, &base.style, &mut p, line, &Measures::uniform(&inner))?;
+            self.stats.measured += 1;
+            Ok(Some(p))
+        })?;
+        Ok(frame.map(|f| Item { content: Content::Inset(Arc::new(f)), ..next.clone() }))
     }
 
     pub fn check(&mut self) -> Result<()> {
@@ -204,6 +240,18 @@ impl<'a> Turns<'a> {
     }
 
     fn visit(&mut self, item: &Item, index: usize, skip: usize, record: bool, t: ColumnTurn) -> Result<Option<u32>> {
+        if self.others.wide(index).is_some() {
+            if t.first_line > 0 || skip > 0 {
+                return Ok(None);
+            }
+            let other = self.others.at(index, t.column);
+            if record && other.is_some() {
+                self.wide.insert(index);
+            } else if record {
+                self.wide.remove(&index);
+            }
+            return Ok(Some(other.map_or(item, |o| o).lines() as u32));
+        }
         let Some((base, paragraph)) = self.source(item) else { return Ok(None) };
         let width = self.widths[t.column as usize];
         let first = t.first_line as usize + skip;

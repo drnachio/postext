@@ -2,7 +2,7 @@
 //! measured paragraphs and can repeat a title of a different height.
 use super::{
     Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, FlowRunOutput, Geometry, Item, PageBreak, Pagination,
-    Result, SLICE_U32_STRIDE, Slice, cuts::Row, floats,
+    Result, SLICE_U32_STRIDE, Slice, cuts::Row, floats, turns::Turns,
 };
 use crate::{
     BlockKind,
@@ -14,6 +14,7 @@ use crate::{
     runtime::Job,
     vdt::Role,
 };
+use std::sync::Arc;
 
 /// A column when a box goes from it to the next one, with the
 /// headings over that box still in it.
@@ -116,6 +117,10 @@ pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64)
     if snap_top || cursor.regains_under { snap(y, grid) } else { y }
 }
 
+fn width(item: &Item) -> f64 {
+    if let Content::Inset(frame) = &item.content { frame.width } else { 0. }
+}
+
 impl Flow {
     /// What the column holds when the box at the start of `items`, or under
     /// the headings there, finds no room in it and goes to the next one.
@@ -164,10 +169,9 @@ impl Flow {
         config: FlowRunConfig,
         seats: &floats::Seats<'_>,
         out: &mut Pagination,
-        job: &Job<'_>,
+        (job, mut turns): (&Job<'_>, Option<&mut Turns<'_>>),
     ) -> Result<bool> {
         let item = &items[index];
-        let Content::Inset(frame) = &item.content else { unreachable!() };
         let wide = item.style.span && plan.styles.page.banded();
         let cols = if wide { 1 } else { config.cols_per_page };
         if wide {
@@ -200,7 +204,12 @@ impl Flow {
         let mut start = start;
         let mut attempts = 0;
         let explained = items.get(index + 1).is_some_and(|next| explained(plan, item, next));
-        while start.row < frame.rows() {
+        let turned = turns.as_ref().is_some_and(|t| !wide && t.others.wide(index).is_some());
+        // The rows placed before, when the band is set again.
+        let mut held = (turned && start.row > 0)
+            .then(|| out.slices.iter().rfind(|s| s.item == index).map(|s| Arc::new(out.shown(items, s).clone())))
+            .flatten();
+        loop {
             job.cancel.check()?;
             if self.escaped() {
                 return Ok(false);
@@ -217,6 +226,18 @@ impl Flow {
                 self.live.follow(&self.cursor);
             }
             let cursor = self.cursor;
+            if let Some(t) = turns.as_deref_mut().filter(|_| turned) {
+                let next = t.others.at(index, cursor.col_index).cloned().unwrap_or_else(|| Arc::new(item.clone()));
+                held = match held.take().filter(|_| start.row > 0) {
+                    Some(prior) if width(&prior) != width(&next) => {
+                        Some(t.resume(&prior, start.row, &next)?.map_or(prior, Arc::new))
+                    }
+                    Some(prior) => Some(prior),
+                    None => Some(next),
+                };
+            }
+            let item = held.as_deref().unwrap_or(item);
+            let Content::Inset(frame) = &item.content else { unreachable!() };
             let group = self.group(cursor.page_index);
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
@@ -278,6 +299,9 @@ impl Flow {
                 floating: false,
                 lines: span.lines(),
             });
+            if held.is_some() {
+                out.pieces.insert((index, start.row), held.clone().unwrap());
+            }
             self.cursor = next;
             self.live.boxed(seats, (item, index), span, (!wide).then_some((cursor.col_index as usize, bottom)), last);
             if !last {
@@ -289,8 +313,10 @@ impl Flow {
                 self.cursor = FlowCursor { page_index: cursor.page_index, ..FlowCursor::default() };
                 self.live.enter(seats, cursor.page_index, self.band, self.top, false);
             }
+            if last {
+                return Ok(true);
+            }
             start = end;
         }
-        Ok(true)
     }
 }

@@ -4,6 +4,7 @@
 use super::{Content, FlowCursor, Item, floats, turns};
 use crate::Paragraph;
 use postext_layout::paginate::{ColumnEvents, ColumnPart, ColumnTurn, HeadingRewind};
+use std::cell::Cell;
 
 pub(super) struct Events<'e, 's, 't> {
     pub live: &'e mut floats::Live,
@@ -18,6 +19,8 @@ pub(super) struct Events<'e, 's, 't> {
     pub first: f64,
     pub turns: Option<&'e mut turns::Turns<'t>>,
     pub rewinds: Option<&'e mut Vec<HeadingRewind>>,
+    /// The column looked at last.
+    pub column: &'e Cell<u32>,
 }
 
 /// The paragraphs of the run, by their place among all the items.
@@ -47,7 +50,25 @@ impl ColumnEvents for Events<'_, '_, '_> {
         self.turns.as_deref_mut()?.lines(self.items, self.offset, self.continuation, record, turn)
     }
 
+    fn height(&mut self, turn: ColumnTurn) -> Option<f64> {
+        if self.wide {
+            return None;
+        }
+        self.turns.as_deref()?.height(self.items, self.offset, turn)
+    }
+
+    fn joins(&mut self, turn: ColumnTurn, line: u32) -> Option<bool> {
+        let turns = self.turns.as_deref()?;
+        let index = self.offset + turn.block;
+        let skip = if turn.block == 0 { self.continuation } else { 0 };
+        let first = turn.first_line == 0 && skip == 0;
+        let other = if first { turns.others.at(index, turn.column) } else { turns.chosen(index) }?;
+        let Content::Text { paragraph, .. } = &other.content else { return None };
+        paragraph.lines.get(line as usize + skip).map(|l| l.joined)
+    }
+
     fn room(&mut self, turn: ColumnTurn, cursor: &mut FlowCursor) -> f64 {
+        self.column.set(turn.column);
         if !self.seats.active() {
             return if turn.page == self.section { self.first } else { f64::INFINITY };
         }

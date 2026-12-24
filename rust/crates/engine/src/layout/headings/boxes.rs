@@ -69,6 +69,7 @@ impl<'a> Words<'a> {
 }
 
 /// Drawings measured at the origin of the flow.
+#[derive(Clone)]
 pub(in crate::layout) struct Band {
     pub elements: Vec<HeadingElement>,
     pub lines: Vec<PlacedLine>,
