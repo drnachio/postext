@@ -260,8 +260,11 @@ impl<'a> Bands<'a> {
             // A cap is measured from the band origin across all columns.
             // A head float consumes part of that cut in its own column.
             let mut position = self.used[c];
-            let under = self.layout.space.under.get(&(self.page as u32, self.band, c as u32));
-            if let Some(foot) = under.map(|foot| foot.min(physical + free))
+            let under = self.layout.space.under.get(&(self.page as u32, self.band, c as u32)).copied();
+            // A picture under a title fills its column even if the text
+            // goes on in the next one.
+            let own = (c == 0 && self.opener.is_some()).then(|| self.head(c));
+            if let Some(foot) = under.or(own).map(|foot| foot.min(physical + free))
                 && foot > position.bottom
             {
                 position.remaining = position.remaining.map(|left| left - (foot - position.bottom));

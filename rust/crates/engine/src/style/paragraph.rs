@@ -218,7 +218,8 @@ pub struct ParagraphStyle {
     /// face that draws punctuation or numbers differently by script.
     pub script_context: bool,
     /// ISO 15924 script considered in the absence of a local letter.
-    /// Unsupported scripts leave a neutral word without a fallback.
+    /// Unsupported scripts leave a neutral word without a fallback. Han is
+    /// only for the doubled ellipses and dashes of Chinese and Japanese.
     pub fallback_script: Option<[u8; 4]>,
     /// Bold and italic of the label of a reference, over its own marks.
     pub references: (bool, bool),
@@ -481,7 +482,7 @@ impl ParagraphStyle {
     pub(super) fn read(v: &Value, page: &PageStyle, locale: &str, base_rtl: bool) -> Result<Self> {
         let text = TextStyle::read(v, page, locale)?;
         let locale_tag = crate::language::tag::normalized(locale);
-        let script = crate::language::tag::parts(&locale_tag).script;
+        let crate::language::tag::Parts { script, language, .. } = crate::language::tag::parts(&locale_tag);
         let px = |v: &Value| dim(v, page.dpi, text.size, 0.0);
         let align = Alignment::read(&v["textAlign"]);
         let (break_before, force_separator) = PageBreak::read(&v["breakBefore"]);
@@ -509,6 +510,7 @@ impl ParagraphStyle {
                 "grek" => Some(*b"Grek"),
                 "cyrl" => Some(*b"Cyrl"),
                 "hebr" => Some(*b"Hebr"),
+                _ if matches!(language, "zh" | "ja") => Some(*b"Hani"),
                 _ => None,
             },
             rtl: match v["direction"].as_str() {

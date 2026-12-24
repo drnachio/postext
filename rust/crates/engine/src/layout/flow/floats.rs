@@ -423,7 +423,12 @@ impl Floats {
             let below = plan.styles.settings["layout"]["inlineResourceGap"] != "above";
             let embed = if below { grid } else { 0. };
             let words = flow.space.words.clone();
-            let sides = side::stack((&self.asides, self.regular), items, flow, (grid, height, embed), &wide, words);
+            let across = |page| match plan.styles.page.slots(page, plan.styles.body.rtl)[..] {
+                [text, side, ..] => (side.x - text.x, side.right() - text.x),
+                _ => (0., 0.),
+            };
+            let sides =
+                side::stack((&self.asides, self.regular), items, flow, (grid, height, embed), (&wide, &across), words);
             space.placed.extend(sides.placed);
             space.owners.extend(sides.owners);
             space.sides = sides.used;
@@ -524,8 +529,8 @@ impl Floats {
             items[i] = Arc::unwrap_or_clone(item);
         }
         body.pieces.append(&mut space.parts);
-        body.slices.append(&mut space.placed);
-        body.slices.append(&mut base.placed);
+        let (seated, fixed) = (std::mem::take(&mut space.placed), std::mem::take(&mut base.placed));
+        self.interleave(seated, fixed, &mut body.slices);
         space.pinned = base.pinned;
         space.left = base.left;
         space.sides = base.sides;
@@ -534,5 +539,26 @@ impl Floats {
         self.hang(plan, items, body, &body.space.captions);
         body.callout_excess.extend(base.excess);
         body.slices.sort_by_key(|s| s.page);
+    }
+
+    /// Read the objects of the text columns and those beside them in the
+    /// order of the text that calls for them, page by page.
+    fn interleave(&self, seated: Vec<Slice>, fixed: Vec<Slice>, out: &mut Vec<Slice>) {
+        if seated.is_empty() || fixed.is_empty() {
+            out.extend(seated);
+            out.extend(fixed);
+            return;
+        }
+        let waiting = self.queue.iter().map(|f| (f.item, (f.anchor, !f.before)));
+        let places = waiting.chain(self.asides.iter().map(|a| (a.item, (a.at, a.cited)))).collect::<BTreeMap<_, _>>();
+        let key = |s: &Slice| (s.page, places.get(&s.item).copied().unwrap_or((usize::MAX, true)));
+        let mut seated = seated.into_iter().peekable();
+        for slice in fixed {
+            while let Some(before) = seated.next_if(|s| key(s) <= key(&slice)) {
+                out.push(before);
+            }
+            out.push(slice);
+        }
+        out.extend(seated);
     }
 }

@@ -38,6 +38,14 @@ pub(super) enum Route {
 // A word space is a run that touches no CJK cell. Web spaces adjacent
 // to such cells are part of the CJK composer's spacing rules.
 pub(super) fn route(text: &str, style: &ParagraphStyle, plain: bool) -> Route {
+    // A row of dashes alone is one rule in Chinese and Japanese.
+    let row = text.trim();
+    if style.fallback_script == Some(*b"Hani")
+        && row.chars().nth(1).is_some()
+        && (row.chars().all(|c| c == '\u{2014}') || row.chars().all(|c| c == '\u{2015}'))
+    {
+        return Route::Cells;
+    }
     route_for(text, style.writing.vertical(), style.rtl, plain)
 }
 

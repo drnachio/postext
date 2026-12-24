@@ -267,6 +267,28 @@ struct BodyRun<'a, 'b> {
     next: Option<&'a Item>,
 }
 
+/// Whether nothing but the ends of containers stands in the source between
+/// two blocks. A box or a figure that floats from there takes no room, but
+/// the space above the second one then comes to a grid line.
+fn follows_closely(plan: &Geometry<'_>, before: &Item, item: &Item) -> bool {
+    let (from, to) = (before.id, item.id);
+    if matches!(before.content, Content::Inset(_)) || from.chapter != to.chapter {
+        return true;
+    }
+    let Some(chapter) = plan.chapters.get(to.chapter) else { return true };
+    let kind = |i: usize| chapter.block(i).map(|b| &b.kind);
+    // A box takes the place of the first block in it.
+    let opens =
+        |i: &usize| matches!(item.content, Content::Inset(_)) && matches!(kind(*i), Some(crate::BlockKind::Begin(_)));
+    // A resource set in the text goes by the block before its own.
+    let own = usize::from(
+        matches!(before.content, Content::Display(_))
+            && matches!(kind(from.index + 1), Some(crate::BlockKind::Resource(_))),
+    );
+    let mut between = (from.index + 1 + own..to.index).rev().skip_while(opens).filter_map(kind);
+    between.all(|k| matches!(k, crate::BlockKind::End(_)))
+}
+
 /// The heads of the columns beside the one that holds a spanning opener,
 /// when a heading follows that opener. Distances from the band's top.
 #[derive(Clone, Copy)]
@@ -291,8 +313,6 @@ struct Flow {
     heading_follows: bool,
     /// The last item packed and the text after it are both headings.
     heading_run: bool,
-    // The item after the run is a box or a column group.
-    inset_follows: bool,
     under_opener: Option<UnderOpener>,
     opener_snaps: bool,
     /// The open band starts under a page-wide title.
@@ -441,16 +461,16 @@ impl Flow {
             let next_heading = next.map_or(self.heading_follows, |n| matches!(n.role, Role::Heading(_)));
             // Two headings with only fences between them keep one rhythm.
             // The box or the columns that hold the second still count as a
-            // block for the other rules.
+            // block for the other rules, and a box that floats is no less
+            // between them.
             let heading_run = matches!(item.role, Role::Heading(_))
                 && (next_heading
-                    || next.map_or(self.inset_follows, |n| matches!(n.content, Content::Inset(_)))
-                        && plan.chapters.get(item.id.chapter).is_some_and(|c| {
-                            (item.id.index + 1..)
-                                .map_while(|i| c.block(i))
-                                .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
-                                .is_some_and(|b| matches!(b.kind, crate::BlockKind::Heading(_)))
-                        }));
+                    || plan.chapters.get(item.id.chapter).is_some_and(|c| {
+                        (item.id.index + 1..)
+                            .map_while(|i| c.block(i))
+                            .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
+                            .is_some_and(|b| matches!(b.kind, crate::BlockKind::Heading(_)))
+                    }));
             self.heading_run = heading_run;
             let head = if let Role::Heading(n) = item.role {
                 let b = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index));
@@ -484,8 +504,9 @@ impl Flow {
                 (matches!(item.content, Content::Text { .. }), BLK_FLAG_BAND_TEXT),
                 (matches!(item.role, Role::Formula | Role::Score), BLK_FLAG_BAND_LEVEL),
                 (
-                    matches!(item.role, Role::Heading(_) | Role::Formula | Role::Score)
-                        || matches!(item.content, Content::Inset(_)),
+                    (matches!(item.role, Role::Heading(_) | Role::Formula | Role::Score)
+                        || matches!(item.content, Content::Inset(_)))
+                        && (i == 0 || follows_closely(plan, &items[i - 1], item)),
                     BLK_FLAG_EXACT_GAP,
                 ),
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
@@ -747,11 +768,10 @@ impl Flow {
         // Text starts below the margin of the design.
         if !wide
             && begins.blocks_in_col == 1
-            && begins.trailing_headings == 1
+            && (begins.trailing_headings == 1 || self.opener_above)
             && self.top > 0.
             && begins.col_index == 0
             && cfg.cols_per_page > 1
-            && matches!(items[0].role, Role::Heading(_))
             && live.space(section).group(section, self.band).occupancy(section, cfg.cols_per_page).extra == 0.
         {
             let snapped = |at: f64, on: bool| {
@@ -767,7 +787,8 @@ impl Flow {
                 page: section,
                 band: self.band,
                 text: snapped(foot + begins.pending_spacing, self.opener_snaps),
-                level: (!items[0].style.hidden).then(|| snapped(level, self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0)),
+                level: (matches!(items[0].role, Role::Heading(_)) && !items[0].style.hidden)
+                    .then(|| snapped(level, self.ints[1] & BLK_FLAG_SNAP_TOP_TO_GRID != 0)),
                 placed: false,
             });
         }
@@ -1473,7 +1494,6 @@ fn placement_with(
         // adjacent headings. The first heading still belongs to the
         // heading run when computing its grid debit.
         flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
-        flow.inset_follows = items.get(end).is_some_and(|n| matches!(n.content, Content::Inset(_)));
         flow.external_next = items.get(end).is_some_and(|n| {
             panels::can_split(n, config)
                 || panels::barrier(n)

@@ -3,8 +3,9 @@
 use super::{Context, ink::Piece};
 use crate::Typesetter;
 use postext_measure::rich::tokenize::{
-    NATIVE_FONT_SLOTS, SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver, is_breaking_space_u16,
-    is_letterless_u16, measure_script_text_width, needs_bidi_u16, piece_script_u16, word_piece_script_u16,
+    HAN_MARKS, NATIVE_FONT_SLOTS, SC_ARAB, SC_CYRL, SC_GREK, SC_HANI, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver,
+    doubled_cuts, is_breaking_space_u16, is_letterless_u16, measure_script_text_width, needs_bidi_u16,
+    piece_script_u16, word_piece_script_u16,
 };
 use postext_measure::{FaceSlot, FontSpec};
 
@@ -16,6 +17,9 @@ pub(super) fn tag(code: u8) -> u32 {
         SC_CYRL => *b"Cyrl",
         SC_ARAB => *b"Arab",
         SC_HEBR => *b"Hebr",
+        // A browser ends its word before a Han letter, so the marks
+        // beside one are shaped in no script.
+        SC_HANI => *b"Zyyy",
         _ => return 0,
     })
 }
@@ -27,6 +31,7 @@ pub(super) fn fallback(ctx: &Context<'_>) -> u8 {
         Some(b"Cyrl") => SC_CYRL,
         Some(b"Arab") => SC_ARAB,
         Some(b"Hebr") => SC_HEBR,
+        Some(b"Hani") => HAN_MARKS,
         _ => SC_NONE,
     }
 }
@@ -148,6 +153,26 @@ pub(super) fn fragment(ctx: &Context<'_>, word: &Piece, piece: &mut Piece, initi
         let local = piece.units.start - word.units.start..piece.units.end - word.units.start;
         piece.context_script = tag(piece_script_u16(&ctx.input.units[word.units.clone()], local, initial));
     }
+}
+
+/// The doubled marks of a word without letters stand on their own.
+pub(super) fn divided(input: &super::Input, unit: super::general::Unit) -> Vec<super::general::Unit> {
+    let from = unit.piece.units.start;
+    let cuts = if unit.piece.space || input.example(from).is_some() {
+        vec![]
+    } else {
+        doubled_cuts(&input.units[unit.piece.units.clone()])
+    };
+    let mut rest = unit;
+    let mut out = Vec::with_capacity(cuts.len() + 1);
+    for cut in cuts {
+        let mut piece = rest.piece.clone();
+        piece.units.end = from + cut;
+        rest.piece.units.start = from + cut;
+        out.push(super::general::Unit { piece, end: None, number: rest.number, composite: rest.composite });
+    }
+    out.push(rest);
+    out
 }
 
 pub(super) fn assign(worker: &mut Typesetter, ctx: &Context<'_>, piece: &mut Piece, contexts: &mut ScriptResolver<'_>) {

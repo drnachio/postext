@@ -281,7 +281,10 @@ fn is_letter_bmp(c: u16) -> bool {
 }
 
 mod context;
-pub use context::{ScriptResolver, is_letterless_u16, piece_script_u16, resolve_script_context, word_piece_script_u16};
+pub use context::{
+    HAN_MARKS, ScriptResolver, doubled_cuts, is_letterless_u16, piece_script_u16, resolve_script_context,
+    word_piece_script_u16,
+};
 
 /// Measures a letterless word in `script` (`scriptTextWidth` in `measure/script.ts`).
 pub fn measure_script_text_width(
@@ -295,6 +298,9 @@ pub fn measure_script_text_width(
 ) -> Option<f64> {
     if word.is_empty() {
         return Some(0.0);
+    }
+    if script == SC_HANI && !rtl {
+        return cache.measure(reg, font, word, false, false).map(|m| m.advance);
     }
     let (lead, trail): (Option<u16>, Option<u16>) = if rtl {
         match script {
@@ -608,6 +614,17 @@ pub(super) fn tokenize_prepared(
                 sc.parts.push((piece_start, i, false));
             } else {
                 sc.parts.push((run_start, i, false));
+            }
+        }
+
+        if cfg.fallback_script & HAN_MARKS != 0 && span_reads_script {
+            for i in (0..sc.parts.len()).rev() {
+                let (from, to, space) = sc.parts[i];
+                let cuts = if space { vec![] } else { doubled_cuts(&text[from..to]) };
+                for cut in cuts.into_iter().rev() {
+                    let end = std::mem::replace(&mut sc.parts[i].1, from + cut);
+                    sc.parts.insert(i + 1, (from + cut, end, false));
+                }
             }
         }
 

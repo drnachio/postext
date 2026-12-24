@@ -134,6 +134,8 @@ struct Stack<'a> {
     height: f64,
     /// Head and foot that objects across the page take on each sheet.
     wide: &'a dyn Fn(u32) -> Band,
+    /// Where the side column runs on a page, from the column of text.
+    across: &'a dyn Fn(usize) -> (f64, f64),
     columns: BTreeMap<(usize, usize), Column>,
     figures: Vec<usize>,
     boxes: Vec<(usize, usize)>,
@@ -183,12 +185,15 @@ fn boundary(item: &Item) -> bool {
     }
 }
 
+/// Where a page-wide band stands, by columns spanned, and where a column does.
+type Seats<'a> = (&'a dyn Fn(u32) -> Band, &'a dyn Fn(usize) -> (f64, f64));
+
 pub(super) fn stack(
     (asides, regular): (&[Aside], usize),
     items: &[Item],
     flow: &Pagination,
     (grid, height, embed): (f64, f64, f64),
-    wide: &dyn Fn(u32) -> Band,
+    (wide, across): Seats<'_>,
     mut captions: Vec<Caption>,
 ) -> Sides {
     let mut s = Stack {
@@ -198,6 +203,7 @@ pub(super) fn stack(
         embed,
         height,
         wide,
+        across,
         columns: BTreeMap::new(),
         figures: vec![],
         boxes: vec![],
@@ -378,6 +384,22 @@ impl Stack<'_> {
         }
     }
 
+    /// What the design of a title draws in the side column keeps its place.
+    fn mark(&mut self, slice: &Slice) {
+        let Content::Designed(title) = &self.items[slice.item].content else { return };
+        if title.marks.is_empty() {
+            return;
+        }
+        let (left, right) = (self.across)(slice.page);
+        let Some(c) = self.side(slice.page, self.band) else { return };
+        for m in &title.marks {
+            let (head, foot) = (slice.y + m.y, slice.y + m.bottom());
+            if m.right() > left + 0.5 && m.x < right - 0.5 && foot > c.top + 0.5 && head < c.bottom - 0.5 {
+                c.standing.push((head, foot));
+            }
+        }
+    }
+
     fn figures(&mut self, fit: Fit, page: usize, band: usize) {
         self.words();
         for item in std::mem::take(&mut self.figures) {
@@ -394,6 +416,7 @@ impl Stack<'_> {
             self.open(self.page);
         }
         self.hang(slice);
+        self.mark(slice);
         let style = &self.items[slice.item].style;
         let mut y = slice.y + slice.depth + self.flow.gap(slice);
         if slice.wide {

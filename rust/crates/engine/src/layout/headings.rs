@@ -41,6 +41,9 @@ pub(super) struct Prepared {
     pub depth: f64,
     pub start_page: bool,
     pub depends_on_total: bool,
+    /// What its design draws, from the head of the title, where a column
+    /// of floats runs beside the text.
+    pub marks: Box<[Rect]>,
     probe: Option<Location>,
 }
 
@@ -190,9 +193,26 @@ impl<'a> Head<'a> {
                 || e["hideOnFirstPage"] == true
                 || geometry::references(e).iter().any(|r| matches!(r["to"].as_str(), Some("page" | "bleed" | "outer")))
         });
+        let mut marks = Vec::new();
+        if page.has_float_side() && self.advanced() && !style.span && !boxed {
+            layout.frames.band.height = depth;
+            for (i, mark) in layout.draw(&order, worker)?.into_iter().enumerate() {
+                let own = |m: &art::Placed| m.bounds.width > 0. && m.bounds.height > 0.;
+                if defs[i]["reserve"] != false {
+                    marks.extend(mark.filter(own).map(|m| m.bounds));
+                }
+            }
+        }
         let start_page =
             self.style.span && (self.property("spanBreak") != false || style.break_before != PageBreak::Auto);
-        Ok(Prepared { paragraph, depth, start_page, depends_on_total, probe: dependent.then_some(loc) })
+        Ok(Prepared {
+            paragraph,
+            depth,
+            start_page,
+            depends_on_total,
+            marks: marks.into(),
+            probe: dependent.then_some(loc),
+        })
     }
 }
 

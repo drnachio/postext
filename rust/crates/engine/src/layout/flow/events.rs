@@ -74,6 +74,10 @@ impl ColumnEvents for Events<'_, '_, '_> {
         self.turns.as_deref_mut()?.beside(self.items, self.offset, self.continuation, record, turn, &insets)
     }
 
+    fn headed(&self, turn: ColumnTurn) -> bool {
+        !self.wide && self.live.headed(turn.column)
+    }
+
     fn gives(&self, turn: ColumnTurn) -> bool {
         self.wide || !self.live.runs_beside(turn.column)
     }

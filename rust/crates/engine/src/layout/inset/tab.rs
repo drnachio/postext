@@ -37,7 +37,7 @@ impl Tab {
         worker: &mut Composer,
         id: BlockId,
         v: &Value,
-        label: &str,
+        (key, label): (&str, &str),
         em: f64,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Option<Self>> {
@@ -74,7 +74,7 @@ impl Tab {
         let rise = if v["joined"] == true { style.height } else { dim(&v["offset"], dpi, em, 0.) };
         Ok(Some(Self {
             text: Arc::new(Text::plain(label, 0)),
-            origin: origin(plan, id, "label", true)?,
+            origin: origin(plan, id, key, true)?,
             line,
             top: style.top,
             right: style.at_end != text.rtl,

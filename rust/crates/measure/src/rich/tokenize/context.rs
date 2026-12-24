@@ -1,5 +1,5 @@
 //! Punctuation context for directional runs, in UTF-16 input coordinates.
-use super::{SC_ARAB, SC_CYRL, SC_GREK, SC_HEBR, SC_LATN, SC_NONE};
+use super::{SC_ARAB, SC_CYRL, SC_GREK, SC_HANI, SC_HEBR, SC_LATN, SC_NONE};
 use postext_bidi::{AL, R, class_code};
 use unicode_script::{Script, UnicodeScript};
 
@@ -65,12 +65,45 @@ pub(super) fn contains_neutral(text: &[u16]) -> bool {
     char::decode_utf16(text.iter().copied()).any(|ch| ch.is_ok_and(|c| script(c) == SC_NONE))
 }
 
+/// Added to a fallback script by a paragraph of a Chinese or Japanese
+/// document. A doubled ellipsis or dash there takes the forms of Han text.
+pub const HAN_MARKS: u8 = 0x80;
+
+/// Length of the row of equal ellipses or dashes a text opens with, from
+/// two of them on.
+fn doubled(text: &[u16]) -> usize {
+    let Some(&mark @ (0x2026 | 0x2014 | 0x2015)) = text.first() else { return 0 };
+    let n = text.iter().take_while(|&&u| u == mark).count();
+    if n > 1 { n } else { 0 }
+}
+
+/// Where a word without letters divides around its doubled ellipses and
+/// dashes. Nothing for a word that is one of them.
+pub fn doubled_cuts(word: &[u16]) -> Vec<usize> {
+    let mut cuts = vec![];
+    if !is_letterless_u16(word) {
+        return cuts;
+    }
+    let mut at = 0;
+    while at < word.len() {
+        let n = doubled(&word[at..]);
+        if n > 0 {
+            cuts.extend([at, at + n]);
+        }
+        at += n.max(1);
+    }
+    cuts.retain(|&c| c > 0 && c < word.len());
+    cuts.dedup();
+    cuts
+}
+
 /// A lookup for neutral pieces of one paragraph or isolate. The last
 /// gap between strong letters is retained for each bidi parity. Request
 /// the pieces in source order for a linear scan with constant space.
 pub struct ScriptResolver<'a> {
     paragraph: &'a [u16],
     fallback: u8,
+    han_marks: bool,
     gaps: [Gap; 2],
 }
 
@@ -84,7 +117,12 @@ struct Gap {
 impl<'a> ScriptResolver<'a> {
     /// Share the input and keep the fallback fixed for its lifetime.
     pub fn new(paragraph: &'a [u16], fallback: u8) -> Self {
-        Self { paragraph, fallback, gaps: [Gap::default(); 2] }
+        Self {
+            paragraph,
+            fallback: fallback & !HAN_MARKS,
+            han_marks: fallback & HAN_MARKS != 0,
+            gaps: [Gap::default(); 2],
+        }
     }
 
     /// Resolve a verified letterless piece at UTF-16 scalar boundaries.
@@ -97,6 +135,9 @@ impl<'a> ScriptResolver<'a> {
             || (0xd800..=0xdbff).contains(&self.paragraph[end - 1])
         {
             return SC_NONE;
+        }
+        if self.han_marks && !odd && doubled(&self.paragraph[start..end]) == end - start {
+            return SC_HANI;
         }
         let gap = &mut self.gaps[usize::from(odd)];
         if start >= gap.start && end <= gap.end {
@@ -168,6 +209,24 @@ mod tests {
         let neighbours = text[..word.start].chars().rev().chain(text[word.end..].chars());
         let near = neighbours.filter(eligible).map(script).find(|s| *s != SC_NONE).unwrap_or(fallback);
         if near == OTHER || (odd && !matches!(near, SC_ARAB | SC_HEBR)) { SC_NONE } else { near }
+    }
+
+    #[test]
+    fn doubled_marks_stand_alone_only_in_han_paragraphs() {
+        let cuts = |s: &str| doubled_cuts(&s.encode_utf16().collect::<Vec<_>>());
+        assert_eq!(cuts("」……。"), [1, 3]);
+        assert_eq!(cuts("——"), [0; 0]);
+        assert_eq!(cuts("…。"), [0; 0]);
+        assert_eq!(cuts("a——b"), [0; 0]);
+        for (mark, fallback, expected) in [
+            ("……", SC_NONE | HAN_MARKS, SC_HANI),
+            ("……", SC_NONE, SC_NONE),
+            ("…", SC_NONE | HAN_MARKS, SC_NONE),
+            ("—…", SC_NONE | HAN_MARKS, SC_NONE),
+        ] {
+            let raw: Vec<_> = mark.encode_utf16().collect();
+            assert_eq!(ScriptResolver::new(&raw, fallback).resolve(0, raw.len(), false), expected, "{mark}");
+        }
     }
 
     #[test]

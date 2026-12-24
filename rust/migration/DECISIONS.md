@@ -9453,3 +9453,45 @@ exported with the right axes.
 Marks of proper names in a section with its own CJK font are 0.5 px away from
 1.x. 1.x places them from a fixed glyph centre. Here the centre of the font is
 used.
+
+## 345 — Openers, side columns, repeated titles and doubled marks (#2680)
+
+These rules come from chapters of the public recipes that still differed.
+
+**Under a page-wide opener.** Text under a float at the head of a column is not
+levelled with the text that stands right under the opener
+(`ColumnEvents::headed`). A picture under a page-wide title fills its column
+even if the text goes on in the next one. The exact space above a heading or a
+box holds only if nothing but the end of a container stands before it.
+
+**Order of objects.** Floats of the columns and objects of the side column are
+listed in the order of the text that calls for them.
+
+**Heading designs beside the side column.** The boxes that a heading design
+draws in the side column keep their place, and side figures move clear of them.
+
+**Words of a divided object.** The English defaults for "(cont.)" and
+"Continued" are no longer in the stored defaults, where they hid the words of
+the document language. Tables, boxes and contents now read
+`data/continuations.tsv`.
+
+**Labelled listings.** If `codeStyle.label` is set, the title of a listing goes
+to the label. A `label` on the fence comes before the title. Until now the
+title was set as a row inside the box.
+
+**Doubled marks.** `……`, `——` and `――` take the forms of Han text in a Chinese
+or Japanese document. They are measured apart from the marks around them, as a
+browser canvas does. A paragraph that is only a row of dashes is set in cells.
+
+Three differences from 1.x are kept:
+
+- A list whose items are separated by ruled answer lines keeps one width for
+  its numbers. 1.x measures "1." and "2." apart.
+- Thai text divides at the end of a word. In one declaration 1.x divides inside
+  a word.
+- An address inside a broken reference is that of the reference as written.
+
+The marker at the foot of a divided box (`continuesMarkerEnabled`) is still
+missing outside composed pages.
+
+Of 431 public chapters, 398 agree with 1.x (389 before).

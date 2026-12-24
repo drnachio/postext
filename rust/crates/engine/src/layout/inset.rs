@@ -363,13 +363,18 @@ impl Scope {
             left = width - beside - right - inner;
         }
         let numbered = plan.outline.numbering.statement(id).map(|s| if s.run_in { String::new() } else { s.title() });
-        let title = numbered.as_deref().or_else(|| attr("title")).or_else(|| cfg["title"].as_str()).unwrap_or("");
-        let title_origin = if attr("title").is_some() && !title.trim().is_empty() {
+        // A listing whose style has a tab wears its title there, unless the
+        // fence gives a label of its own.
+        let tabbed = listing && cfg["label"].is_object();
+        let title = if tabbed { None } else { attr("title") };
+        let title = numbered.as_deref().or(title).or_else(|| cfg["title"].as_str()).unwrap_or("");
+        let title_origin = if !tabbed && attr("title").is_some() && !title.trim().is_empty() {
             tab::origin(plan, id, "title", numbered.is_none())?
         } else {
             None
         };
-        let tab = tab::Tab::measure(plan, worker, id, &cfg["label"], attr("label").unwrap_or(""), em, diagnostics)?;
+        let key = if tabbed && attr("label").is_none() { "title" } else { "label" };
+        let tab = tab::Tab::measure(plan, worker, id, &cfg["label"], (key, attr(key).unwrap_or("")), em, diagnostics)?;
         let t = &cfg["titleStyle"];
         let mut ts = body.overlay(t, page)?;
         let title_indent = dim(&t["indent"], page.dpi, ts.text.size, 0.).max(hung);
@@ -390,7 +395,10 @@ impl Scope {
         };
         let mut first = header(title)?;
         let next = if cfg["repeatTitle"] == true && !title.trim().is_empty() {
-            let suffix = cfg["continuedSuffix"].as_str().unwrap_or("").trim();
+            let suffix = cfg["continuedSuffix"]
+                .as_str()
+                .unwrap_or_else(|| crate::project::continued(&plan.styles.settings, &plan.styles.body.text.language).1)
+                .trim();
             let gap = if suffix.is_empty() || suffix.chars().next().is_some_and(crate::markup::part::wide) {
                 ""
             } else {

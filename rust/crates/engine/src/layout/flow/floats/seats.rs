@@ -469,6 +469,11 @@ impl Live {
         self.sheet.space.placed.iter().any(|s| s.column == column && named(s))
     }
 
+    /// Whether an object stands at the head of a column.
+    pub fn headed(&self, column: u32) -> bool {
+        self.sheet.columns.get(column as usize).is_some_and(|c| c.head > 0.)
+    }
+
     /// The deepest head over a column that the text did not reach.
     pub fn bare_head(&self) -> f64 {
         self.sheet.columns.iter().filter(|c| c.used <= 0. && c.load > 0.).map(|c| c.head).fold(0., f64::max)

@@ -131,6 +131,9 @@ pub(super) fn units(
     }
     super::number::group_words(&mut result, ctx, host);
     let mut contexts = postext_measure::rich::tokenize::ScriptResolver::new(&input.units, super::script::fallback(ctx));
+    if ctx.style.fallback_script == Some(*b"Hani") && super::script::mask(worker, ctx) != 0 {
+        result = result.into_iter().flat_map(|u| super::script::divided(input, u)).collect();
+    }
     for u in &mut result {
         if wrap_code && !input.code.is_empty() && input.example(u.piece.units.start).is_some() {
             continue;

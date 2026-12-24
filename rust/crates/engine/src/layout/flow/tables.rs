@@ -159,7 +159,6 @@ impl Flow {
         out: &mut Pagination,
     ) -> Result<()> {
         self.heading_follows = false;
-        self.inset_follows = false;
         self.external_next = items.get(index + 1).is_some();
         self.following_space = 0.;
         (self.closing, self.balance) = (false, false);
@@ -193,7 +192,6 @@ impl Flow {
         out: &mut Pagination,
     ) -> Result<usize> {
         self.heading_follows = false;
-        self.inset_follows = false;
         self.external_next = true;
         self.following_space = 0.;
         (self.closing, self.balance) = (false, false);

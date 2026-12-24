@@ -825,6 +825,11 @@ pub trait ColumnEvents {
     fn beside(&mut self, _turn: ColumnTurn, _y: f64) -> Option<u32> {
         None
     }
+    /// Whether an object stands at the head of a column. The text under it
+    /// is not level with the text under the opener of the page.
+    fn headed(&self, _turn: ColumnTurn) -> bool {
+        false
+    }
     /// Whether a list may give back space to win a line in its column. Not
     /// where lines were broken for the place they stand at.
     fn gives(&self, _turn: ColumnTurn) -> bool {
@@ -1027,7 +1032,7 @@ pub fn paginate_by_column(
                 edges.heads.binary_search_by_key(&(cursor.page_index, cursor.col_index), |h| (h.page, h.column))
             {
                 spacing_before = edges.heads[at].height;
-            } else if cursor.page_index == initial.page_index && cursor.col_index > 0 {
+            } else if cursor.page_index == initial.page_index && cursor.col_index > 0 && !events.headed(turn) {
                 let level = is_heading || flags & BLK_FLAG_BAND_LEVEL != 0;
                 let placed = edges.heading_placed || i > 0 && out.slices_u32.get(3) == Some(&0);
                 let start = edges.heading_start.filter(|_| level && placed);

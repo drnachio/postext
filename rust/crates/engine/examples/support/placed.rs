@@ -50,6 +50,8 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
         if p.composed.is_some() {
             continue;
         }
+        // Boxes are read in the order of the page, not of its columns.
+        let mut apart = std::collections::BTreeMap::new();
         for c in p.columns.iter() {
             let column = c.index;
             columns.push(json!([page, column, rect(axes.bounds(c.flow_bounds)), c.used]));
@@ -144,7 +146,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     });
                 if outside(p, f) {
                     if !f.hidden {
-                        beside.extend(rows.map(|r| json!([page, kind, r])));
+                        apart.insert(index, rows.map(|r| json!([page, kind, r])).collect::<Vec<_>>());
                     }
                 } else if let Role::Heading(level) = f.role {
                     let span = snapshot.source(f.block).map(|s| [s.start.utf16, s.end.utf16]);
@@ -155,6 +157,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                 }
             }
         }
+        beside.extend(apart.into_values().flatten());
     }
     let warnings = snapshot
         .diagnostics()
