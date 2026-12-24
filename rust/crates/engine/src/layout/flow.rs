@@ -13,6 +13,7 @@ mod groups;
 mod growth;
 mod heading;
 mod lead;
+mod lists;
 mod notes;
 mod numbers;
 mod pages;
@@ -400,6 +401,7 @@ impl Flow {
         self.groups.clear();
         self.spaces.clear();
         let body = &plan.styles.settings["bodyText"];
+        let shrinks = lists::give(plan.styles);
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
@@ -502,6 +504,9 @@ impl Flow {
                 if on {
                     flags |= bit
                 }
+            }
+            if shrinks {
+                flags |= lists::flags(plan, item);
             }
             // The threshold is in body lines. Even a one-line successor
             // needs the configured room after a heading in mid-column.
@@ -1346,7 +1351,6 @@ fn placement_with(
     }
     flow.close(plan, seats, items.len())?;
     out.space = flow.live.finish_pass(seats);
-    panels::balance_tails(plan, items, &mut out, config);
     Ok(out)
 }
 

@@ -119,6 +119,13 @@ pub const BLK_FLAG_BAND_LEVEL: u32 = 1 << 18;
 /// Repeats the head of a group whose rows go on in another column. It
 /// stands only at the top of a column that the row after it opens.
 pub const BLK_FLAG_REPEAT: u32 = 1 << 19;
+/// An item of a list whose space may be taken back so that one more of
+/// its lines stays in the column.
+pub const BLK_FLAG_LIST: u32 = 1 << 20;
+/// The item opens its list. The space above it is the margin of the list.
+pub const BLK_FLAG_LIST_OPENS: u32 = 1 << 21;
+/// The item can give and cannot ask, because its lines cite notes.
+pub const BLK_FLAG_LIST_GIVES: u32 = 1 << 22;
 
 /// Per-block `u32` stride in flat staging buffer:
 /// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
@@ -428,6 +435,81 @@ fn rows_to_move(
         }
     }
     (first[1] == 0).then_some(Taken { rows, first: first[0] as usize, headings })
+}
+
+/// The space of a list that lets its item keep one more line, taken from
+/// the margin above the list first and then evenly from between its items.
+/// Moves up what `out` holds in the column and returns the space above the
+/// item, or None when nothing changes.
+fn shrink_list(
+    (block, lines, spacing): (usize, u32, f64),
+    line: f64,
+    height: f64,
+    kept: impl Fn(u32) -> u32,
+    blocks: &[u32],
+    out: &mut FlowRunOutput,
+    cursor: &mut FlowCursor,
+) -> Option<f64> {
+    let flags = |i: usize| blocks[i * BLOCK_U32_STRIDE + 1];
+    let own = flags(block);
+    let room = height - cursor.used_height - spacing;
+    let fit = ((room + FIT_EPS) / line).floor().max(0.) as u32;
+    let need = f64::from(fit + 1) * line - room;
+    if lines <= fit || need <= FIT_EPS || kept(fit + 1) <= kept(fit) {
+        return None;
+    }
+    let snapped = own & BLK_FLAG_SNAP_TOP_TO_GRID != 0;
+    let slices = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
+    let sizes = out.slices_f64.as_chunks_mut::<SLICE_F64_STRIDE>().0;
+    let here = |s: &&[u32; SLICE_U32_STRIDE]| (s[2], s[3]) == (cursor.page_index, cursor.col_index);
+    let items = slices.iter().rev().take_while(here).take_while(|s| flags(s[0] as usize) & BLK_FLAG_LIST != 0);
+    let start = slices.len() - items.count();
+    // Position in the output (the item itself has none), space, and
+    // whether that space is the margin above the list.
+    let mut givers: Vec<(usize, f64, bool)> = (start..slices.len())
+        .filter(|&at| slices[at][1] == 0 && slices[at][6] & SLICE_FLAG_FIRST_IN_COL == 0 && sizes[at][1] > FIT_EPS)
+        .map(|at| (at, sizes[at][1], at == start))
+        .collect();
+    if spacing > FIT_EPS {
+        givers.push((slices.len(), spacing, own & BLK_FLAG_LIST_OPENS != 0));
+    }
+    givers.retain(|g| !(g.2 && snapped));
+    if givers.iter().map(|g| g.1).sum::<f64>() + FIT_EPS < need {
+        return None;
+    }
+    let mut left = need;
+    let mut taken = vec![0.; slices.len() + 1 - start];
+    for &(at, gap, _) in givers.iter().filter(|g| g.2) {
+        let px = gap.min(left);
+        taken[at - start] = px;
+        left -= px;
+    }
+    givers.retain(|g| !g.2);
+    givers.sort_by(|a, b| a.1.total_cmp(&b.1));
+    // A smaller gap gives all it has and the others share the rest.
+    let mut rest = givers.as_slice();
+    while left > FIT_EPS / 10.
+        && let Some((&(at, gap, _), others)) = rest.split_first()
+    {
+        let share = left / rest.len() as f64;
+        if gap > share {
+            for &(at, ..) in rest {
+                taken[at - start] = share;
+            }
+            break;
+        }
+        taken[at - start] = gap;
+        left -= gap;
+        rest = others;
+    }
+    let mut moved = 0.;
+    for (size, px) in sizes[start..].iter_mut().zip(&taken) {
+        moved += px;
+        size[0] -= moved;
+        size[1] -= px;
+    }
+    cursor.used_height -= moved;
+    Some(spacing - taken[slices.len() - start])
 }
 
 /// Paginate with local page reservations and paragraph openings.
@@ -867,6 +949,27 @@ pub fn paginate_by_column(
                 .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height))
                 .min(offered)
                 .max(0.0);
+            if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST && !is_first && part_idx == 0 {
+                let rules = OrphanWidowConfig {
+                    avoid_orphans,
+                    orphan_min_lines: orphan_min,
+                    orphan_penalty,
+                    avoid_widows,
+                    widow_min_lines: widow_min,
+                    widow_penalty,
+                    slack_weight,
+                };
+                let kept = |fit: u32| match fit {
+                    _ if remain_lines <= fit => remain_lines,
+                    0 => 0,
+                    _ if can_split => choose_paragraph_split(remain_lines, fit, rules).split_at,
+                    _ => 0,
+                };
+                let asked = (i, remain_lines, spacing_before);
+                if let Some(left) = shrink_list(asked, line_height, height, kept, blocks_u32, out, &mut cursor) {
+                    spacing_before = left;
+                }
+            }
             let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
@@ -1434,6 +1537,44 @@ mod frame_tests {
         // Under a heading, the heading goes with it.
         let heads = [(2, BLK_FLAG_IS_HEADING), (4, BLK_FLAG_KEEP_WITH_NEXT)];
         assert_eq!(columns(6, 4., &heads, &[pair(3, 6)]), [vec![0, 1], vec![2, 3, 4, 5]]);
+    }
+
+    /// Three items of one line and one of two, in a column of `height`:
+    /// the y of the items of the first column and the lines of the last, which is not divided.
+    fn list(height: f64, gap: f64, marks: [u32; 4]) -> (Vec<f64>, u32) {
+        let cfg = FlowRunConfig { col_height: height, baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut ints = [1, 0, 1, 1, 0, 0].repeat(4);
+        let dimensions = [10., 0., gap, 0., 0., 0.].repeat(4);
+        for (i, mark) in marks.into_iter().enumerate() {
+            ints[i * BLOCK_U32_STRIDE + 1] = mark;
+        }
+        ints[3 * BLOCK_U32_STRIDE] = 2;
+        let mut out = FlowRunOutput::default();
+        paginate_with_limits(4, &ints, &dimensions, cfg, FlowCursor::default(), &mut out, FlowLimits::default());
+        let first = |s: &&[u32; SLICE_U32_STRIDE]| s[3] == 0 && s[2] == 0;
+        let slices = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
+        let count = slices.iter().take_while(first).count();
+        let y = out.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0[..count].iter().map(|s| s[0]).collect();
+        (y, slices[..count].iter().filter(|s| s[0] == 3).map(|s| s[5] - s[4]).sum())
+    }
+
+    #[test]
+    fn a_list_gives_its_space_for_one_more_line() {
+        // The first block is a paragraph, the second opens the list.
+        let opens = BLK_FLAG_LIST | BLK_FLAG_LIST_OPENS;
+        let item = BLK_FLAG_LIST;
+        // 50 of lines and 12 of gaps: 2 more than there is.
+        assert_eq!(list(60., 4., [0; 4]).1, 0);
+        // The margin of the list gives first.
+        assert_eq!(list(60., 4., [0, opens, item, item]), (vec![0., 12., 26., 40.], 2));
+        // Then the gaps between the items, evenly.
+        assert_eq!(list(54., 4., [0, opens, item, item]), (vec![0., 10., 22., 34.], 2));
+        // Never more than there is, never for lines that cite notes, and
+        // a list on the grid keeps its margin.
+        assert_eq!(list(49., 4., [0, opens, item, item]).1, 0);
+        assert_eq!(list(60., 4., [0, opens, item, item | BLK_FLAG_LIST_GIVES]).1, 0);
+        let snapped = opens | BLK_FLAG_SNAP_TOP_TO_GRID;
+        assert_eq!(list(60., 4., [0, snapped, item, item]).1, 2);
     }
 
     #[test]

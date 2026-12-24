@@ -33,7 +33,8 @@ impl Position {
     /// The kernel works in consumed height. The physical column debits
     /// leading space and block height separately. Keep both origins so a
     /// sequence of fractional line heights does not lose a rounding step.
-    pub(super) fn place(&mut self, depth: f64, top: f64, grid: f64, s: &Slice) -> Slice {
+    /// Text can end below the cut of its column. A box ends at it.
+    pub(super) fn place(&mut self, depth: f64, top: f64, grid: f64, s: &Slice, boxed: bool) -> Slice {
         let available = self.trim(depth) - s.before;
         self.previous_depth = depth;
         let y = depth - available;
@@ -46,7 +47,8 @@ impl Position {
         } else {
             s.depth
         };
-        self.remaining = Some(available - block);
+        let free = available - block;
+        self.remaining = Some(if boxed { free.max(0.) } else { free });
         Slice { y, depth: block, ..s.clone() }
     }
 
@@ -152,8 +154,13 @@ impl<'a> Bands<'a> {
                 position.remaining = Some(full - (position.bottom - origin));
                 position.previous_depth = full;
             }
-            let mut placed =
-                position.place(cap.map_or(full, |h| h - origin), origin, geometry.styles.body.text.leading, s);
+            let mut placed = position.place(
+                cap.map_or(full, |h| h - origin),
+                origin,
+                geometry.styles.body.text.leading,
+                s,
+                item.boxed(),
+            );
             placed.y += origin;
             return place(&placed, frame);
         }
@@ -172,7 +179,7 @@ impl<'a> Bands<'a> {
                 } else {
                     free
                 };
-                let placed = position.place(height, top, geometry.styles.body.text.leading, s);
+                let placed = position.place(height, top, geometry.styles.body.text.leading, s, item.boxed());
                 let column = if top == 0. {
                     frame
                 } else {

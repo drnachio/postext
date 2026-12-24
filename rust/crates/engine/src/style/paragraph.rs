@@ -438,6 +438,8 @@ impl ParagraphStyle {
         self.justify_tracking = 0.;
         self.tighten = None;
         self.fill = None;
+        // Read as formatted text: a word wider than a cell is divided.
+        self.rows = Some(super::Rows::Free);
     }
 
     /// The room a heading takes beside its margins. Its indents count in

@@ -4,7 +4,7 @@ use crate::{
     Measures, Paragraph, Result,
     layout::{
         flow::{BTreeMap, Content},
-        reuse,
+        opening, reuse,
     },
     paragraph::mostly_joining,
 };
@@ -265,9 +265,10 @@ impl Driver<'_, '_, '_, '_, '_> {
             return Ok(trial.paragraph.clone());
         }
         let mut measures = Measures::uniform(&width);
+        let rule = fit.work.measured[item.id.chapter][item.id.index].as_deref().and_then(|r| r.opening.as_deref());
         let optimum = if paragraph.tightened.is_some() {
             fit.stats.measured += 1;
-            fit.worker.text(&text, b.length.utf16, &style, &measures)?.lines.len()
+            opening::set(fit.worker, &text, b.length.utf16, &style, &measures, rule)?.lines.len()
         } else {
             paragraph.lines.len()
         };
@@ -277,7 +278,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         loop {
             round.job.cancel.check()?;
             style.text.tracking = base + sign * rung / 1000. * style.text.size;
-            let candidate = fit.worker.text(&text, b.length.utf16, &style, &measures)?;
+            let candidate = opening::set(fit.worker, &text, b.length.utf16, &style, &measures, rule)?;
             fit.stats.measured += 1;
             if candidate.lines.len() as i32 == target
                 && !candidate.runt

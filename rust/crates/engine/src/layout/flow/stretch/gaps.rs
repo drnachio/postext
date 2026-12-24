@@ -420,7 +420,7 @@ impl Sheet<'_> {
                 && item.lines() >= 2
                 && !item.style.span
                 && adjustable(styles, &item.style)
-                && matches!(&item.content, Content::Text { paragraph, generated: None, .. } if paragraph.opening.is_none())
+                && matches!(&item.content, Content::Text { generated: None, .. })
             {
                 add(Key::Block(s.item), Kind::Loose);
             }

@@ -35,7 +35,10 @@ fn role(b: &Block) -> Role {
 /// an explicit space, at the head of a box, or after the formula it cut.
 /// Fences do not count as blocks, and neither does a float or a box that
 /// left the text.
-fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item]) -> bool {
+///
+/// `group` says that the text stands in a group of columns that no box
+/// holds: such a group is a box of its own.
+fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item], group: bool) -> bool {
     let c = &plan.chapters[chapter];
     let settings = &plan.styles.settings;
     let previous = index.checked_sub(1).and_then(|i| c.block(i));
@@ -75,7 +78,7 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &
             BlockKind::Directive(name) => space |= name.as_ref() == "space",
             BlockKind::End(_) => closed += 1,
             BlockKind::Begin(_) if closed > 0 => closed -= 1,
-            BlockKind::Begin(name) => boxed |= name.as_ref() == "callout",
+            BlockKind::Begin(name) => boxed |= name.as_ref() == "callout" || group && name.as_ref() == "columns",
             BlockKind::Resource(key) if plan.doc.block_resource(p).is_some_and(|v| !objects::inline(plan, key, &v)) => {
             }
             kind => {
@@ -203,6 +206,11 @@ pub(super) fn check(
 pub(super) mod explained;
 pub(super) mod lists;
 use lists::Lists;
+
+/// Whether the open scope is a group of columns that no box holds.
+fn alone(scopes: &[(inset::Scope, Lists)]) -> bool {
+    matches!(scopes, [(scope, _)] if scope.is_group())
+}
 
 // The nearest callout supplies the resource's available width and its
 // body typography, including for a figure inserted after a reference.
@@ -751,7 +759,7 @@ pub(super) fn all(
                                 body: enclosing,
                                 frame: scopes.last().map(|(s, _)| s.text.as_ref()),
                                 flowing: frame.is_none() && scopes.is_empty(),
-                                flush: opens_flush(plan, chapter, index, b, &list),
+                                flush: opens_flush(plan, chapter, index, b, &list, alone(&scopes)),
                             };
                             stats.measured +=
                                 rows.append(&mut list, &mut margins, plan, worker, (id, b.length.utf16), room)?;
@@ -858,7 +866,7 @@ pub(super) fn all(
             } else if matches!(b.kind, BlockKind::Paragraph)
                 && style.first_indent != 0.
                 && style.indent == 0.
-                && opens_flush(plan, chapter, index, b, &list)
+                && opens_flush(plan, chapter, index, b, &list, alone(&scopes))
             {
                 Arc::make_mut(&mut style).first_indent = 0.;
             } else if matches!(b.kind, BlockKind::Heading(_)) {

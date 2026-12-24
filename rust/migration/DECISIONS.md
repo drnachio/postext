@@ -9032,3 +9032,34 @@ reason. The test fails if 1.x agrees with it again. Two cases do:
   term, which widens that column of a table. Rust measures the words.
 - With a gap wider than the note, 1.x sets the text of a printed link off
   the page. Rust leaves it half of the measure.
+
+## 332 — Lists that give space, and lines measured as they are drawn (#2680)
+
+`headings.balancing.shrinkListSpacing` takes back the space of a list when
+its last item lacks a fraction of a line at the foot of a column. The rule
+is in the column packer that 1.x embeds (`postext-layout`), behind three
+block flags that only the native engine sets, so the result of 1.x is the
+same with the rebuilt kernel. The margin above the list gives first and the
+gaps between the items share the rest.
+
+A closing band had two rules: the balancing driver, and an older pass
+(`balance_tails`) that levelled the last page after it. The second one cut
+a line short under a box that the first had already stretched. Only the
+driver remains.
+
+Smaller rules corrected against 1.x:
+
+- Greedy text shaped by its language keeps the kerning across a hyphen or
+  a dash where the line does not end there. The pieces were added one by
+  one, so a heading with "multi-edition" was measured about a pixel narrow.
+- A word wider than its table cell is divided as in formatted text.
+- A box ends at the cut of its column. Text can end below it.
+- The first paragraph of a `:::columns` group that no box holds is flush.
+- A heading design that is on and names no slot has the elements of the
+  factory running head.
+- The balancing driver can set a paragraph with an initial a line looser
+  or tighter.
+
+Rust also reports the words it divides inside table cells
+(`wordDividedBySyllable`). 1.x says nothing about them. The stored cases
+declare it in `nativeOnly`. There are 1,105 cases now.

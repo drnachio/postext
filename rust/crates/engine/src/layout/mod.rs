@@ -144,6 +144,14 @@ impl Item {
     fn is_strip(&self) -> bool {
         matches!(&self.content, Content::Display(d) if matches!(d.object.as_deref(), Some(crate::vdt::Object::Comic(_))))
     }
+    /// Whether it stands in a frame of its own, and not on lines of text.
+    fn boxed(&self) -> bool {
+        matches!(self.content, Content::Inset(_))
+            || matches!(
+                (&self.content, &self.role),
+                (Content::Display(_), crate::vdt::Role::Figure | crate::vdt::Role::Table)
+            )
+    }
     /// A drawn part of an exercise, such as the room for an answer.
     fn written(&self) -> bool {
         matches!(&self.content, Content::Display(d)

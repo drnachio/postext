@@ -105,7 +105,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         {
             return Ok(None);
         }
-        let placed = position.place(depth, 0., plan.styles.body.text.leading, s);
+        let placed = position.place(depth, 0., plan.styles.body.text.leading, s, items[index].boxed());
         fragments.push(fragment(&plan, &items[index], &placed, column.bounds));
     }
     let mut page = page.clone();

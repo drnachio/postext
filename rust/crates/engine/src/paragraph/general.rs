@@ -453,6 +453,9 @@ pub(super) fn set(
     // A language's own shaping measures a word whole, and its two
     // sides again at the cut a line uses.
     let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style);
+    // The hyphen or dash inside a word is such a cut as well.
+    let shaped = !ctx.style.optimal && !ctx.style.writing.vertical() && !ctx.style.text.shaping_language().is_empty();
+    let dash = |units: &[u16]| shaped && units.iter().any(|c| *c == 0x2D || (0x2010..=0x2015).contains(c));
     // The plain path has one style. Measure its fallback space once
     // and avoid storing an extra advance on every ordinary word.
     let gap = if plain
@@ -548,10 +551,10 @@ pub(super) fn set(
             {
                 sum + join + item.piece.width
             } else if extend
-                && (divided_words
-                    || ctx.style.zone.is_some()
-                    || ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end]
-                        .contains(&u16::from(b'/')))
+                && (divided_words || ctx.style.zone.is_some() || {
+                    let word = &ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end];
+                    word.contains(&u16::from(b'/')) || dash(word)
+                })
             {
                 let mut joined = item.piece.clone();
                 joined.units.start = tokens[prefix].piece.units.start;
@@ -659,7 +662,8 @@ pub(super) fn set(
                         || divided_words
                         || (!plain
                             && (ctx.style.zone.is_some()
-                                || ctx.input.units[p.units.clone()].contains(&u16::from(b'/')))))
+                                || ctx.input.units[p.units.clone()].contains(&u16::from(b'/'))
+                                || dash(&ctx.input.units[p.units.clone()]))))
             }) {
                 part.cuts.clear();
                 part.width = ink.measure(worker, ctx, part)?;

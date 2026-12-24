@@ -315,6 +315,8 @@ impl Styles {
                 full[section]["elements"] = config[section]["elements"].clone()
             }
         }
+        unnamed_designs(&mut full["headings"]["levels"], &config["headings"]["levels"], "level");
+        unnamed_designs(&mut full["headingStyles"], &config["headingStyles"], "id");
         figures::write(&mut full["bodyText"], "fontFamily");
         figures::write(&mut full["headings"], "fontFamily");
         // The serialized Note is an example resolved for the factory
@@ -616,5 +618,19 @@ impl Styles {
             }
         }
         result
+    }
+}
+
+/// A heading design that is on and names no slot has the elements of the
+/// factory running head.
+fn unnamed_designs(rows: &mut Value, written: &Value, key: &str) {
+    for row in rows.as_array_mut().into_iter().flatten() {
+        let source = written.as_array().into_iter().flatten().find(|w| w[key] == row[key]);
+        if let Some(design) = source.map(|w| &w["advancedDesign"])
+            && design["enabled"] == true
+            && design.get("slot").is_none()
+        {
+            row["advancedDesign"]["slot"] = defaults()["header"].clone();
+        }
     }
 }
