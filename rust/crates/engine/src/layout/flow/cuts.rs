@@ -122,11 +122,17 @@ struct Edges {
     filled: Vec<bool>,
     /// Where the page ends in each column.
     floors: Vec<f64>,
+    /// The part of each foot that holds notes.
+    notes: Vec<f64>,
 }
 
 impl Edges {
     fn low(&self) -> f64 {
         self.bottoms.iter().copied().fold(0., f64::max)
+    }
+    /// How low the page lets a cut stand. A note takes only its own column.
+    fn base(&self) -> f64 {
+        self.floors.iter().zip(&self.notes).map(|(f, n)| f + n).fold(f64::INFINITY, f64::min)
     }
     fn spread(&self) -> f64 {
         self.low() - self.bottoms.iter().copied().fold(f64::INFINITY, f64::min)
@@ -296,7 +302,9 @@ impl Flow {
         let group = self.group(page);
         let tops = (0..columns as u32).map(|c| self.top + group.top(page, c)).collect::<Vec<_>>();
         let floors = (0..columns as u32).map(|c| height - group.foot(page, c)).collect();
-        let mut e = Edges { bottoms: tops.clone(), ink: tops.clone(), filled: vec![false; columns], tops, floors };
+        let notes = (0..columns as u32).map(|c| group.notes(page, c)).collect();
+        let mut e =
+            Edges { bottoms: tops.clone(), ink: tops.clone(), filled: vec![false; columns], tops, floors, notes };
         if self.opener_above && self.cursor.col_index == 0 && self.cursor.blocks_in_col > 0 {
             e.bottoms[0] = e.bottoms[0].max(self.top + self.cursor.used_height);
         }
@@ -334,9 +342,11 @@ impl Flow {
         let style = &plan.styles.page;
         let top = e.top();
         let used = e.bottoms.iter().map(|b| b - top);
-        // Feet that only some columns have count as text.
-        let shared = e.floors.iter().copied().fold(0., f64::max);
-        let extra = if feet { e.floors.iter().map(|f| shared - f).sum::<f64>() } else { 0. };
+        // Feet that only some columns have count as text. Notes do not:
+        // they stand under the cut.
+        let floors = || e.floors.iter().zip(&e.notes).map(|(f, n)| f + n);
+        let shared = floors().fold(0., f64::max);
+        let extra = if feet { floors().map(|f| shared - f).sum::<f64>() } else { 0. };
         let widths = style
             .frames(self.cursor.page_index as usize, plan.styles.body.rtl)
             .iter()
@@ -482,7 +492,7 @@ impl Flow {
             lines,
             left: RETRIES - u32::from(deferred),
             lowered: false,
-            floor: e.floor(),
+            floor: if span { e.floor() } else { e.base() },
             natural: e.low(),
             homes,
             span,
@@ -523,7 +533,7 @@ impl Flow {
             return Verdict::Stands;
         }
         let lines = self.level_lines(plan, e, true);
-        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * grid > e.floor() + 0.5 {
+        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * grid > e.base() + 0.5 {
             return Verdict::Stands;
         }
         let mut homes = self.live.here(seats);

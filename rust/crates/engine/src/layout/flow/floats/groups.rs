@@ -36,6 +36,10 @@ impl Group<'_> {
     pub fn foot(&self, page: u32, column: u32) -> f64 {
         self.slot(page, column, false).foot
     }
+    /// The part of the foot that notes take.
+    pub fn notes(&self, page: u32, column: u32) -> f64 {
+        self.slot(page, column, false).notes
+    }
     pub fn offset(&self, page: u32, column: u32, wide: bool) -> f64 {
         self.slot(page, column, wide).head
     }
@@ -52,7 +56,7 @@ impl Group<'_> {
             && self.lower.is_none()
             && (0..columns).all(|c| {
                 let b = self.space.slot(page, c);
-                b.head == 0. && (b.foot == 0. || b.direct_notes)
+                b.head == 0. && (b.foot == 0. || b.direct)
             })
         {
             r.extra = 0.;

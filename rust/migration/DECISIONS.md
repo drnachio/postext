@@ -9272,3 +9272,33 @@ face, and the differences found were not the ones a reader would see.
 `openers/recipe-faces.json` pins the published faces of the recipes by hash.
 Set `POSTEXT_RECIPE_FACES` to add them to a replay. 365 of the 431 chapters
 agree in their own faces.
+
+## 340 — Footnotes are set while the text is placed (#2680)
+
+Notes used to be placed after a pass over the pages, and the pass was repeated
+until the feet of the columns stopped moving. A note that took its citing line
+to the next page could leave the page it had shortened, so some chapters needed
+many rounds and some did not settle on the pages of 1.x.
+
+The paginator now asks how much of a column's foot the lines it is about to
+accept will need (`ColumnEvents::owed`). The lines that first call a note and
+the note share the column, and nothing that stands already moves for it. Notes
+called in a box wait for the text after the box, or stay under it when the text
+goes on in another column and there is room. A note deeper than its column goes
+on in the next one. With `placement: "spread"` the notes of the first page wait
+for the second. Notes no longer cause rounds of their own.
+
+Where the columns of a page have different widths, a note is broken at the
+width of the column that receives it. A note that goes on keeps the lines of
+its first column.
+
+A column too shallow for a note separator and one line is an error
+(`Error::Layout`), as in 1.x, instead of a run of empty pages.
+
+Known differences from 1.x:
+
+- 1.x prints the call of a note in a heading as literal text. Here the heading
+  shows the number and the note is set.
+- When a carried note fills one column of the last page, 1.x tries to level the
+  band, gives up after three attempts and leaves the other column open under its
+  text. Here that column ends at its last line. Text and notes are the same.

@@ -236,14 +236,15 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) ->
     Some(Item::control(id, command, plan.styles))
 }
 
-fn note(
+/// A note at a width. `kept` holds the notes of the build before, at the
+/// width that the block of the text gives them.
+pub(super) fn note(
     plan: &Plan<'_>,
     worker: &mut Composer,
     key: &Arc<str>,
     id: BlockId,
     width: f64,
-    work: &mut Working<'_>,
-    stats: &mut Statistics,
+    kept: Option<(&mut Working<'_>, &mut Statistics)>,
 ) -> Result<Option<Item>> {
     let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
     let b = plan.chapters[target.chapter].block(target.index).unwrap();
@@ -281,7 +282,10 @@ fn note(
     // Generated notes can share the citing paragraph's BlockId. Only
     // authored definitions own an independent measurement cache slot.
     let mut generated = generated;
-    let p = if generated.is_none() && b.footnote.is_some() {
+    let p = if generated.is_none()
+        && b.footnote.is_some()
+        && let Some((work, stats)) = kept
+    {
         work.paragraph(target, Input { text, length: b.length.utf16, style: style.clone(), width }, worker, stats)?
     } else {
         let beside = plan.outline.links.code(id.chapter, key, width, &style.text, plan.styles);
@@ -1113,15 +1117,14 @@ pub(super) fn all(
                         let width = if plan.styles.settings["footnotes"]["placement"] != "chapterEnd" && frame.is_some()
                         {
                             active.as_ref().map_or(measure, |page| page.note_width())
-                        } else if scopes.iter().any(|(s, _)| s.is_group()) {
-                            column_measure
                         } else {
-                            measure
+                            // A note called in a box leaves it.
+                            column_measure
                         };
                         let link = plan.outline.links.call(id, i);
                         for key in plan.outline.note_key(id, i, &span.role).into_iter().chain(link) {
                             if seen_notes.insert((chapter, key.clone()))
-                                && let Some(item) = note(plan, worker, key, id, width, work, stats)?
+                                && let Some(item) = note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)))?
                             {
                                 notes.push(item)
                             }

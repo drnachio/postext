@@ -279,7 +279,7 @@ impl Flow {
                 lines: span.lines(),
             });
             self.cursor = next;
-            self.live.boxed(seats, index, last);
+            self.live.boxed(seats, (item, index), span, (!wide).then_some((cursor.col_index as usize, bottom)), last);
             if !last {
                 self.page(PageBreak::Column, false, cols, out)
             } else if wide {

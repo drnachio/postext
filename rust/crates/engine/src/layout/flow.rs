@@ -373,6 +373,9 @@ impl Flow {
             self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
             (self.top, self.band) = (0., 0);
         }
+        if self.live.stuck {
+            return Err(Error::Layout("note separator and one line exceed a full frame".into()));
+        }
         Ok(())
     }
 
@@ -1308,7 +1311,10 @@ fn placement_with(
                         if leaf.info.half == Some(0) {
                             flow.pad(PageBreak::Even, &mut out);
                         }
+                        let page = flow.cursor.page_index;
                         flow.reserve(&mut out, (i, n), plan.max_pages)?;
+                        let depth = leaf.style.writing.depth(leaf.style.content_area(page as usize));
+                        flow.live.compose(seats, page, depth, (i, n));
                     }
                 }
                 Control::Number(change) => {

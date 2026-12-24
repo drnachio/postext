@@ -3,7 +3,7 @@
 //! mirrored sheet even a single-column slot can differ in the last bit.
 use super::{Content, Frame, Item, Slice};
 use crate::{
-    Composer, Rect, Result,
+    BlockId, Composer, Rect, Result,
     layout::{
         Plan,
         objects::{self, Measure},
@@ -46,7 +46,7 @@ fn measured(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> 
     Ok(objects::build(plan, worker, item.id, key, &spec, Measure::Slot(width), None)?.pop())
 }
 
-/// Objects that columns of different widths can receive, at the width of
+/// Objects and notes that columns of different widths can receive, at the width of
 /// each column.
 pub(in crate::layout::flow) type Slots = BTreeMap<usize, Vec<Arc<Item>>>;
 
@@ -55,6 +55,7 @@ pub(super) fn slots(
     worker: &mut Composer,
     items: &[Item],
     queue: impl Iterator<Item = usize>,
+    notes: impl Iterator<Item = (BlockId, usize)>,
 ) -> Result<Slots> {
     let page = &plan.styles.page;
     let mut slots = Slots::new();
@@ -71,6 +72,16 @@ pub(super) fn slots(
             continue;
         }
         let set = widths.iter().map(|w| measured(plan, worker, item, *w)).collect::<Result<Option<Vec<_>>>>()?;
+        if let Some(set) = set {
+            slots.insert(i, set.into_iter().map(Arc::new).collect());
+        }
+    }
+    for (owner, i) in notes {
+        let Role::Note(key) = &items[i].role else { continue };
+        let set = widths
+            .iter()
+            .map(|w| crate::layout::measure::note(plan, worker, key, owner, *w, None))
+            .collect::<Result<Option<Vec<_>>>>()?;
         if let Some(set) = set {
             slots.insert(i, set.into_iter().map(Arc::new).collect());
         }

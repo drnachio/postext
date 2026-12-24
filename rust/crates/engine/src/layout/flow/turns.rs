@@ -172,6 +172,11 @@ impl<'a> Turns<'a> {
         self.proposals.get(&index).map(|p| p.lines.len())
     }
 
+    /// The paragraph of an item as the open column breaks it.
+    pub fn current(&self, index: usize) -> Option<&Paragraph> {
+        self.active.as_ref().filter(|c| c.index == index).map(|c| &c.paragraph)
+    }
+
     pub fn check(&mut self) -> Result<()> {
         self.failure.take().map_or(Ok(()), Err)
     }

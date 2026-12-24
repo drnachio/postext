@@ -83,7 +83,7 @@ impl Sheets<'_> {
         let level = self.level(&used, request, |c| covered(&columns[c]), top);
         for (c, column) in columns.iter().enumerate().filter(|(_, r)| covered(r)) {
             let band = space.slot(page, c as u32);
-            let (start, end) = (band.head, self.height - band.foot);
+            let (start, end) = (band.head, self.height - band.foot - self.flow.space.slot(page, c as u32).notes);
             if top >= end - 0.5 || bottom <= start + 0.5 {
                 continue;
             }
@@ -161,7 +161,7 @@ impl Sheets<'_> {
             let band = space.bands.entry((target, c)).or_default();
             match cut {
                 Cut::Foot(y) => {
-                    band.direct_notes |= band.foot == 0.;
+                    band.direct |= band.foot == 0.;
                     band.foot = band.foot.max(self.height - y);
                 }
                 Cut::Head(y) => band.head = band.head.max(y),

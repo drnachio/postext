@@ -788,6 +788,12 @@ pub trait ColumnEvents {
     fn room(&mut self, _turn: ColumnTurn, _cursor: &mut FlowCursor) -> f64 {
         f64::INFINITY
     }
+    /// Depth that the text from `turn` up to line `end.1` of block `end.0`
+    /// takes from the foot of its column besides its own lines, such as the
+    /// notes it calls. It may not shrink as the text grows.
+    fn owed(&mut self, _turn: ColumnTurn, _end: (usize, u32)) -> f64 {
+        0.
+    }
     /// The column takes `at` of the `remaining` lines of the block and the
     /// rest goes on. The host may set the lines again. It then returns their
     /// total count, including the prefix already placed, and the column is
@@ -995,7 +1001,13 @@ pub fn paginate_by_column(
             if let Some(remainder) = remainder {
                 spacing_before += remainder.kept(cursor.used_height, cfg.baseline_grid, height);
             }
-            if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST && !is_first && part_idx == 0 {
+            let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
+            let mut owed = events.owed(turn, (i, total_lines));
+            if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST
+                && !is_first
+                && part_idx == 0
+                && owed <= 0.
+            {
                 let rules = OrphanWidowConfig {
                     avoid_orphans,
                     orphan_min_lines: orphan_min,
@@ -1016,9 +1028,33 @@ pub fn paginate_by_column(
                     spacing_before = left;
                 }
             }
-            let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let available = height - cursor.used_height;
-            let effective_available = available - spacing_before;
+            let mut effective_available = available - spacing_before;
+            let rows_in = |room: f64| {
+                if room > 0.0 && line_height > 0.0 {
+                    ((room + FIT_EPS) / line_height).floor().max(0.0) as u32
+                } else {
+                    0
+                }
+            };
+            let mut lines_per_avail = rows_in(effective_available);
+            if owed > 0. {
+                let mut n = lines_per_avail;
+                while n > 0
+                    && f64::from(n) * line_height + events.owed(turn, (i, (start_line + n).min(total_lines)))
+                        > effective_available + FIT_EPS
+                {
+                    n -= 1;
+                }
+                // Not even one line with what it owes. No other column does
+                // better than a whole empty one, so the text goes there.
+                if n == 0 && is_first && !short {
+                    owed = 0.;
+                } else {
+                    lines_per_avail = n;
+                }
+                effective_available -= owed;
+            }
             let natural = (required as f64) * line_height;
             let fit = if flags & BLK_FLAG_TRY_FIT != 0
                 && !can_split
@@ -1039,7 +1075,8 @@ pub fn paginate_by_column(
             let parted = part_idx == 0
                 && cursor.trailing_headings < cursor.blocks_in_col
                 && group.is_some_and(|g| {
-                    matches!(g.rule, FlowGroupRule::Room(room) if g.first == i && room > effective_available + FIT_EPS)
+                    matches!(g.rule, FlowGroupRule::Room(room) if g.first == i
+                        && room > effective_available + owed - events.owed(turn, (g.end - 1, u32::MAX)) + FIT_EPS)
                 });
 
             // --- Case 1: Whole block / remaining lines fit ---
@@ -1214,12 +1251,6 @@ pub fn paginate_by_column(
             }
 
             // --- Case 2: Does not fit whole -> try orphan/widow split ---
-            let lines_per_avail = if effective_available > 0.0 && line_height > 0.0 {
-                ((effective_available + FIT_EPS) / line_height).floor().max(0.0) as u32
-            } else {
-                0
-            };
-
             let mut split_at: u32 = 0;
             if can_split && !parted && lines_per_avail >= 1 {
                 let mut choice = choose_paragraph_split(

@@ -2,6 +2,7 @@
 //! next column, once the objects named so far took their room, and a new
 //! measure for the lines that go on in it.
 use super::{Content, FlowCursor, Item, floats, turns};
+use crate::Paragraph;
 use postext_layout::paginate::{ColumnEvents, ColumnPart, ColumnTurn, HeadingRewind};
 
 pub(super) struct Events<'e, 's, 't> {
@@ -17,6 +18,20 @@ pub(super) struct Events<'e, 's, 't> {
     pub first: f64,
     pub turns: Option<&'e mut turns::Turns<'t>>,
     pub rewinds: Option<&'e mut Vec<HeadingRewind>>,
+}
+
+/// The paragraphs of the run, by their place among all the items.
+fn lines<'l>(
+    items: &'l [Item],
+    offset: usize,
+    turns: Option<&'l turns::Turns<'_>>,
+) -> impl Fn(usize) -> Option<&'l Paragraph> {
+    move |index| {
+        turns.and_then(|t| t.current(index)).or_else(|| match &items.get(index.checked_sub(offset)?)?.content {
+            Content::Text { paragraph, .. } => Some(paragraph),
+            _ => None,
+        })
+    }
 }
 
 impl ColumnEvents for Events<'_, '_, '_> {
@@ -48,6 +63,16 @@ impl ColumnEvents for Events<'_, '_, '_> {
         self.live.depth(self.seats, turn.column, self.wide)
     }
 
+    fn owed(&mut self, turn: ColumnTurn, (block, line): (usize, u32)) -> f64 {
+        if self.wide {
+            return 0.;
+        }
+        let skip = if block == 0 { self.continuation } else { 0 };
+        let end = (self.offset + block, (line as usize).saturating_add(skip));
+        let lines = lines(self.items, self.offset, self.turns.as_deref());
+        self.live.owed(self.seats, turn.column as usize, self.offset + turn.block, end, &lines)
+    }
+
     fn split(&mut self, turn: ColumnTurn, at: u32, remaining: u32) -> Option<u32> {
         let record = self.rewinds.is_some();
         let turns = self.turns.as_deref_mut()?;
@@ -61,6 +86,7 @@ impl ColumnEvents for Events<'_, '_, '_> {
     fn placed(&mut self, part: ColumnPart) {
         let skip = if part.block == 0 { self.continuation } else { 0 };
         let index = self.offset + part.block;
-        self.live.placed(self.seats, index, &self.items[part.block], part, skip, self.wide);
+        let lines = lines(self.items, self.offset, self.turns.as_deref());
+        self.live.placed(self.seats, index, &self.items[part.block], part, skip, self.wide, &lines);
     }
 }

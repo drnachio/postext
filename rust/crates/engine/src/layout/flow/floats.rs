@@ -23,8 +23,11 @@ use std::{collections::BTreeMap, sync::Arc};
 struct Band {
     head: f64,
     foot: f64,
-    // Only normal, single-frame definitions can sit under a closing cut.
-    direct_notes: bool,
+    /// Only notes and fastened boxes take the foot. They can stand under a
+    /// closing cut.
+    direct: bool,
+    /// The part of the foot that notes take.
+    notes: f64,
 }
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
 pub(super) struct Reservations {
@@ -58,7 +61,8 @@ pub(super) struct Space {
     refused: std::collections::BTreeSet<(usize, u32)>,
     /// Feet of the columns that the text left for the page of such a box.
     left: BTreeMap<(u32, u32), f64>,
-    notes: notes::Reservations,
+    /// Notes that have a place, by their item.
+    noted: std::collections::BTreeSet<usize>,
     /// Consumed depth of each side column, by page and band.
     sides: BTreeMap<(usize, usize), side::Depth>,
     excess: Vec<(usize, f64)>,
@@ -179,7 +183,7 @@ impl Space {
     ) -> Option<FootMove> {
         let key = (slice.page as u32, slice.column as u32);
         let band = self.bands.get(&key)?;
-        if band.head != 0. || self.notes.limits.contains_key(&key) {
+        if band.head != 0. || band.notes > 0. {
             return None;
         }
         let style = &plan.styles.page;
@@ -248,7 +252,7 @@ fn citation_offset(plan: &crate::layout::Plan<'_>, id: crate::BlockId, item: &It
 pub(super) struct Floats {
     queue: Vec<Pending>,
     pub(super) growth: bool,
-    notes: Vec<notes::Citation>,
+    notes: notes::Notes,
     regular: usize,
     asides: Vec<side::Aside>,
     /// Items whose words can stand in the side column.
@@ -264,7 +268,9 @@ impl Floats {
         worker: &mut crate::Composer,
         items: &[Item],
     ) -> Result<()> {
-        self.slots = widths::slots(plan, worker, items, self.queue.iter().map(|e| e.item))?;
+        let objects = self.queue.iter().map(|e| e.item);
+        let notes = self.notes.list.iter().map(|n| (n.owner, n.item));
+        self.slots = widths::slots(plan, worker, items, objects, notes)?;
         Ok(())
     }
 
@@ -340,12 +346,9 @@ impl Floats {
         if !earlier.is_empty() {
             queue.sort_by_key(|f| (f.anchor, !f.before, f.mention));
         }
-        for n in &mut notes {
-            n.item += regular;
-        }
         // Before an item come the objects set there, then those it cites.
         asides.sort_by_key(|(mention, a)| (a.at, a.cited, a.cited.then_some(*mention)));
-        let asides = asides.into_iter().map(|(_, a)| side::Aside { item: a.item + regular, ..a }).collect();
+        let asides = asides.into_iter().map(|(_, a)| side::Aside { item: a.item + regular, ..a }).collect::<Vec<_>>();
         for f in &mut queue {
             f.item += regular;
         }
@@ -359,29 +362,20 @@ impl Floats {
             }
         }
         items.extend(extra);
+        let gates = queue.iter().map(|f| (f.item, (f.anchor, false)));
+        notes.settle(items, regular, &gates.chain(asides.iter().map(|a| (a.item, (a.at, true)))).collect());
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
         Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new() }
     }
 
-    /// What the pass must leave alone: notes under the text that calls
-    /// them, boxes at a point of their page, and the side column.
-    fn settle(
-        &self,
-        plan: &Geometry<'_>,
-        items: &[Item],
-        flow: &Pagination,
-        previous: &Space,
-        job: &Job<'_>,
-    ) -> Result<Space> {
+    /// What the pass must leave alone: boxes at a point of their page, and
+    /// the side column.
+    fn settle(&self, plan: &Geometry<'_>, items: &[Item], flow: &Pagination, previous: &Space) -> Space {
         let mut space = Space::default();
         let style = &plan.styles.page;
         let grid = plan.styles.body.text.leading;
         let height = style.writing.depth(style.content_area(0));
         debug_assert!(flow.slices.is_sorted_by_key(|s| s.item));
-        // Notes own the bottom of their column. A later illustration
-        // reserves above them even when its citation preceded the note.
-        notes::reserve(plan, &self.notes, items, flow, &flow.space, &mut space, job)?;
-        let mut note_slices = std::mem::take(&mut space.placed);
         for entry in &self.queue {
             let item = &items[entry.item];
             if !pins::pinned(item) {
@@ -429,8 +423,7 @@ impl Floats {
                 space.bands.insert((page, 0), Band { head: height, ..Band::default() });
             }
         }
-        space.placed.append(&mut note_slices);
-        Ok(space)
+        space
     }
 
     pub fn place(
@@ -441,8 +434,7 @@ impl Floats {
         diagnostics: &mut Vec<Diagnostic>,
         mut fit: Option<turns::Fitting<'_, '_>>,
     ) -> Result<Pagination> {
-        let still = self.notes.is_empty()
-            && self.asides.is_empty()
+        let still = self.asides.is_empty()
             && self.margins.is_empty()
             && !self.queue.iter().any(|e| pins::pinned(&items[e.item]));
         let mut base = Space::default();
@@ -461,14 +453,11 @@ impl Floats {
                 stable = true;
                 break;
             }
-            let mut next = self.settle(plan, items, &body, &base, job)?;
+            let mut next = self.settle(plan, items, &body, &base);
             if round >= 4 {
                 next.captions.keep(&base.captions);
             }
-            stable = next.bands == base.bands
-                && next.notes.limits == base.notes.limits
-                && next.sides == base.sides
-                && next.captions.under == base.captions.under;
+            stable = next.bands == base.bands && next.sides == base.sides && next.captions.under == base.captions.under;
             base = next;
             if stable {
                 break;
@@ -496,9 +485,7 @@ impl Floats {
     ) -> Result<Pagination> {
         let (text, objects) = items.split_at_mut(self.regular);
         let seats = Seats::new(plan, self, objects, base);
-        let mut body = turns::place(plan, text, &seats, job, fit)?;
-        body.space.notes = base.notes.clone();
-        Ok(body)
+        turns::place(plan, text, &seats, job, fit)
     }
 
     /// Join the objects to the text they stand with.
