@@ -720,9 +720,9 @@ impl Exercise {
             slot.line_pt = Some(spacing);
             slot.paper = super::Paper::parse(if sort { "lines" } else { area_kind });
             slot.rows = if open {
-                attr(start, "lines")
-                    .parse()
-                    .ok()
+                super::print::leading_number(attr(start, "lines"))
+                    .map(|n| n.trunc() as u64)
+                    .filter(|n| *n > 0)
                     .or_else(|| s.style["area"]["lines"].as_u64())
                     .unwrap_or(3)
                     .clamp(1, 1000) as usize

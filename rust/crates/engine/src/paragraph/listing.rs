@@ -6,9 +6,12 @@ use super::{
     Composer, Context, Faces, Input, Line, ListingLine, Paragraph,
     ink::{LineSpec, Piece},
 };
-use crate::{Block, CancellationToken, Color, Error, ParagraphStyle, Result, Styles, style::dim};
+use crate::{
+    Block, CancellationToken, Color, Error, ParagraphStyle, Result, Styles,
+    style::{Explain, dim},
+};
 use serde_json::Value;
-use std::{ops::Range, sync::Arc};
+use std::{collections::BTreeMap, ops::Range, sync::Arc};
 use syntax::Syntax;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -33,6 +36,7 @@ struct Policy<'a> {
     highlights: Vec<Range<usize>>,
     color: Color,
     labels: ParagraphStyle,
+    badges: Badges,
     cancel: &'a CancellationToken,
 }
 
@@ -133,8 +137,57 @@ impl<'a> Policy<'a> {
             highlights: attrs.get("highlight").map_or_else(Vec::new, |v| highlights(v)),
             color: color(&cfg["highlightBackground"], "#fff4c2"),
             labels,
+            badges: Badges::new(worker, options.block, ctx.style)?,
             cancel: options.cancel,
         })
+    }
+}
+
+/// Numbers that stand beside rows with callouts. Their room is kept off
+/// the measure of the code.
+#[derive(Default)]
+struct Badges {
+    rows: BTreeMap<usize, (Vec<Arc<Line>>, f64)>,
+    space: f64,
+    gap: f64,
+    /// Width of the column of numbers, unless they follow the code.
+    column: Option<f64>,
+}
+impl Badges {
+    fn new(worker: &mut Composer, block: &Block, style: &ParagraphStyle) -> Result<Self> {
+        let marks = block.model.as_deref().and_then(|m| m["callouts"].as_array());
+        let look = &style.callout_numbers;
+        let Some(marks) = marks.filter(|_| look.explain == Explain::Markers) else { return Ok(Self::default()) };
+        let mut rows = BTreeMap::<usize, (Vec<Arc<Line>>, f64)>::new();
+        let space = Composer::callout_space(style);
+        for mark in marks {
+            // A range of rows is marked once, on its first one.
+            let Some(row) = mark["line"].as_u64() else { continue };
+            let (lines, width) = rows.entry(row as usize).or_default();
+            for n in mark["numbers"].as_array().into_iter().flatten().filter_map(Value::as_u64) {
+                let line = worker.callout_mark(n, true, style)?;
+                *width += line.natural + if lines.is_empty() { 0. } else { space };
+                lines.push(line);
+            }
+        }
+        let widest = rows.values().fold(0_f64, |w, r| w.max(r.1));
+        let gap = dim(&look.gap, style.dpi, style.text.size, style.text.size).max(0.);
+        Ok(Self { rows, space, gap, column: (!look.after).then_some(widest) })
+    }
+    fn room(&self, row: usize) -> f64 {
+        self.rows.get(&row).map_or(0., |r| self.gap + self.column.unwrap_or(r.1))
+    }
+    /// The numbers of a row whose code ends at `end` of `measure`.
+    fn placed(&self, row: usize, gutter: f64, end: f64, measure: f64) -> Arc<[Arc<Line>]> {
+        let Some((lines, _)) = self.rows.get(&row) else { return Arc::default() };
+        let at = self.column.map_or(end + self.gap, |widest| measure - widest);
+        let mut pen = gutter + end + (at - end).max(self.gap * 0.5);
+        let mut set = lines.clone();
+        for line in &mut set {
+            Arc::make_mut(line).offset = pen;
+            pen += line.natural + self.space;
+        }
+        set.into()
     }
 }
 
@@ -244,12 +297,22 @@ impl Setter<'_> {
             },
         )?;
         let i = policy.highlights.partition_point(|r| r.end <= row + 1);
+        let callouts =
+            if wrapped { Arc::default() } else { policy.badges.placed(row, policy.gutter, run.width, policy.measure) };
         let highlight = policy.highlights.get(i).filter(|r| r.contains(&(row + 1))).map(|_| policy.color);
         let current = Arc::make_mut(&mut line);
         policy.syntax.paint(current, run.byte)?;
         current.source = self.ctx.text.original_range(run.range).ok_or(Error::InvalidPosition)?;
-        current.listing =
-            Some(Arc::new(ListingLine { row, continued, wrapped, number, clipped, highlight, label: marker }));
+        current.listing = Some(Arc::new(ListingLine {
+            row,
+            continued,
+            wrapped,
+            number,
+            clipped,
+            highlight,
+            label: marker,
+            callouts,
+        }));
         self.output.push(line);
         Ok(())
     }
@@ -288,11 +351,8 @@ impl Setter<'_> {
         let mut a = 0;
         while a < cells.len() {
             self.policy.cancel.check()?;
-            let room = if a == 0 {
-                self.policy.measure
-            } else {
-                (self.policy.measure - self.policy.hang).max(self.ctx.faces.space)
-            };
+            let measure = (self.policy.measure - self.policy.badges.room(row)).max(1.);
+            let room = if a == 0 { measure } else { (measure - self.policy.hang).max(self.ctx.faces.space) };
             let mut b = a;
             let mut width = 0.;
             while b < cells.len() && width + cells[b].width <= room + 0.01 {
@@ -372,11 +432,11 @@ impl Composer {
                 let mut at = 0;
                 let mut byte = 0;
                 let mut widest = 0_f64;
-                for raw in text.value.split('\n') {
+                for (k, raw) in text.value.split('\n').enumerate() {
                     options.cancel.check()?;
                     let row = Row::new(self, &ctx, &policy, raw, at, byte)?;
                     byte += raw.len() + 1;
-                    widest = widest.max(row.width);
+                    widest = widest.max(row.width + policy.badges.room(k));
                     at = row.range.end + 1;
                 }
                 if widest + policy.gutter > width + 0.01 {
@@ -394,7 +454,7 @@ impl Composer {
                 let run = Row::new(setter.worker, &setter.ctx, &setter.policy, raw, at, byte)?;
                 byte += raw.len() + 1;
                 at = run.range.end + 1;
-                if run.width <= setter.policy.measure + 0.01 {
+                if run.width <= (setter.policy.measure - setter.policy.badges.room(row)).max(1.) + 0.01 {
                     setter.push(row, run, false, false, None)?;
                 } else {
                     setter.split(row, raw, run)?;

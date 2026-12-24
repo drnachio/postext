@@ -135,6 +135,11 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
         }
     }
 
+    /// Whether the part to come is drawn instead of written.
+    pub fn area_next(&self) -> bool {
+        matches!(self.queue.front(), Some(Step::Part(Part::Area(..))))
+    }
+
     /// Pass a solution or a hint that belongs to no exercise.
     fn skip(&mut self, start: usize) {
         let mut depth = 0usize;

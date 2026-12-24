@@ -1,12 +1,9 @@
 //! CJK chooses breaks between independently framed code words. Only
 //! neighbours that survived on one line share their final painted box.
 use super::{CjkCompositionCfg, CjkSpanIn, Piece};
-use crate::{
-    exercises::print::EDGES,
-    paragraph::{Chip, Input},
-};
+use crate::paragraph::Input;
 use postext_measure::cjk::LabelSpacing;
-use std::{borrow::Cow, sync::Arc};
+use std::borrow::Cow;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) struct Labels<'a> {
@@ -53,12 +50,7 @@ pub(super) fn prepare<'a>(input: &'a Input, spans: &mut Vec<CjkSpanIn>, c: &CjkC
     }
     if c.latin_spacing_val > 0. {
         for &(at, _) in &input.advances {
-            // A blank is spaced as the answer it hides.
-            let words = |c: &'a Arc<Chip>| match c.text() {
-                "" => c.attrs.get(EDGES).map(String::as_str),
-                text => Some(text),
-            };
-            if let Some(words) = input.chip(at as usize).and_then(words) {
+            if let Some(words) = input.chip(at as usize).and_then(|c| c.words()) {
                 edges.push(LabelSpacing::new(at, words.graphemes(true), c));
             } else if !split && let Some(ex) = input.example(at as usize) {
                 edges.push(ex.spacing(ex.units.clone(), c));

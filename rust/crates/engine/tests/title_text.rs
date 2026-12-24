@@ -1,0 +1,79 @@
+//! Longer texts of a title design: a dropped letter, even lines, indents
+//! and a text turned on its side.
+#[path = "common/pages.rs"]
+mod pages;
+use pages::{STORY, px, view};
+use postext_engine::{PlacedLine, Snapshot};
+use serde_json::{Value, json};
+
+fn titled(own: Value, text: &str) -> Snapshot {
+    let mut element = json!({"id":"lead","kind":"text","content":"{attr.lead}","fontFamily":"EB Garamond","fontWeight":400,
+        "fontSize":px(18.),"lineHeight":1.3,"align":"left","overflow":"wrap",
+        "placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"width":px(300.)}}});
+    for (key, value) in own.as_object().unwrap() {
+        element[key] = value.clone();
+    }
+    let level = json!({"level":1,"advancedDesign":{"enabled":true,"slot":{"elements":[element]}}});
+    view(
+        &format!("# Bees {{lead=\"{text}\"}}\n\nAfter."),
+        json!({"headings":{"fontFamily":"Open Sans","fontWeight":600,"levels":[level]}}),
+        &[],
+    )
+}
+fn rows(v: &Snapshot) -> Vec<PlacedLine> {
+    let page = v.page(0).unwrap();
+    page.fragments[page.heading_bands[0].fragment].lines.to_vec()
+}
+
+#[test]
+fn a_dropped_letter_stands_beside_the_lines_it_spans() {
+    let lines = rows(&titled(json!({"dropCap":{"lines":3}}), STORY));
+    let (cap, text) = lines.split_first().unwrap();
+    assert_eq!(cap.text(), "T");
+    assert!(text[0].text().starts_with("he bees"));
+    let left = |i: usize| text[i].origin().x;
+    assert!(left(0) > cap.bounds.x + 10. && (left(0) - left(2)).abs() < 1e-6);
+    assert!(left(3) < left(0) - 10.);
+    // It stands on the baseline of the last line it spans.
+    assert!((cap.baseline() - text[2].baseline()).abs() < 1e-6);
+}
+
+#[test]
+fn even_lines_fill_the_measure_but_the_last_does_not() {
+    let lines = rows(&titled(json!({"align":"justify"}), STORY));
+    let (last, full) = lines.split_last().unwrap();
+    assert!(full.iter().all(|l| (l.line.advance - 300.).abs() < 0.01), "{:?}", full[0].line.advance);
+    assert!(last.line.advance < 299.);
+}
+
+#[test]
+fn a_turned_text_runs_down_the_page() {
+    let own = json!({"writingMode":"vertical-rl","placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"height":px(200.)}}});
+    let lines = rows(&titled(own, "The bees leave"));
+    assert!(lines[0].line.writing.vertical());
+    assert!(lines[0].bounds.height > lines[0].bounds.width, "{:?}", lines[0].bounds);
+}
+
+#[test]
+fn a_word_wider_than_its_measure_is_cut_on_a_row_of_its_own() {
+    let words = |hyphenate: bool, text: &str| {
+        let own = json!({"hyphenate":hyphenate,"fontSize":px(30.),
+            "placement":{"anchor":{"to":"container","edge":"top-left"},"size":{"width":px(120.)}}});
+        rows(&titled(own, text)).iter().map(|l| l.text().trim_end().to_owned()).collect::<Vec<_>>()
+    };
+    let word = "An unconstitutional act";
+    let plain = words(false, word);
+    assert_eq!((plain[0].as_str(), plain.concat().replace(' ', "").as_str()), ("An", "Anunconstitutionalact"));
+    let divided = words(true, word);
+    assert!(divided[0] == "An" && divided[1].ends_with('-'), "{divided:?}");
+    // The hyphen inside a word that fits is no place to part it.
+    assert_eq!(words(false, "All the to-day"), ["All the", "to-day"]);
+}
+
+#[test]
+fn a_letter_told_to_span_countless_lines_and_an_endless_word_still_end() {
+    let word = "bee".repeat(800);
+    assert!(!rows(&titled(json!({"dropCap":{"lines":1e12}}), STORY)).is_empty());
+    let lines = rows(&titled(json!({"overflow":"wrap"}), &word));
+    assert_eq!(lines.iter().map(|l| l.text().trim_end_matches(['-', '\u{ad}']).len()).sum::<usize>(), word.len());
+}

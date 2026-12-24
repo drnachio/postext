@@ -72,7 +72,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                 let band = p.heading_band(index);
                 if let Some(band) = band {
                     let at = postext_engine::vdt::Location { page, fragment: index };
-                    let marks = band
+                    let mut marks = band
                         .elements
                         .iter()
                         .enumerate()
@@ -86,12 +86,16 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                                             // 1.x keeps the logical offset and the
                                             // alphabetic baseline of vertical text.
                                             if axes.0[0] < 0. { -l.line.alignment } else { l.line.alignment },
-                                            if l.line.writing.vertical() {
+                                            if l.line.writing.vertical() && !snapshot.styles().page.writing.vertical() {
+                                                // Turned on its own: measured from the
+                                                // right edge of its box.
+                                                m.bounds.right() - l.bounds.right() + l.exchange_baseline(snapshot.fonts())
+                                            } else if l.line.writing.vertical() {
                                                 axes.bounds(l.bounds).y + l.exchange_baseline(snapshot.fonts())
                                             } else {
                                                 l.baseline()
                                             },
-                                            l.line.natural
+                                            if l.line.space_ratio.is_some() { l.line.advance } else { l.line.natural }
                                         ]));
                                     }
                                     "text"
@@ -115,6 +119,14 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                             mark
                         })
                         .collect::<Vec<_>>();
+                    // An initial is read before its text; 1.x lists it after.
+                    for i in 1..marks.len() {
+                        if marks[i - 1]["id"].as_str().and_then(|id| id.strip_suffix("-dropcap"))
+                            == marks[i]["id"].as_str()
+                        {
+                            marks.swap(i - 1, i);
+                        }
+                    }
                     let Role::Heading(level) = f.role else { unreachable!() };
                     let span = snapshot.source(f.block).map(|s| [s.start.utf16, s.end.utf16]);
                     slots.push(json!({"page":page,"column":column,"level":level,"style":band.style.as_deref(),

@@ -204,6 +204,26 @@ impl Scan<'_> {
                     }
                     fills.areas.push((f.transform.bounds(tab.bounds), Some(tab.background)));
                 }
+                if let Some(art) = &frame.art {
+                    use crate::vdt::HeadingContent;
+                    for e in art.elements.iter() {
+                        let area = f.transform.bounds(e.bounds);
+                        match &e.content {
+                            HeadingContent::Rule(c) => fills.areas.push((area, Some(*c))),
+                            HeadingContent::Box(p) => fills.areas.push((area, Some(p.fill))),
+                            HeadingContent::Image(_) => fills.areas.push((area, None)),
+                            HeadingContent::Text { lines, panel, .. } => {
+                                if let Some(p) = panel {
+                                    fills.areas.push((area, Some(p.fill)));
+                                }
+                                for l in &art.lines[lines.clone()] {
+                                    let r = f.transform.bounds(l.advance_bounds());
+                                    self.line(page.index, None, l, r, fills.at(r.center()));
+                                }
+                            }
+                        }
+                    }
+                }
                 for l in f.positioned_lines().skip(f.lines.len()) {
                     let r = f.transform.bounds(l.advance_bounds());
                     self.line(page.index, Some(f), l, r, fills.at(r.center()));

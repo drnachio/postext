@@ -5,13 +5,31 @@ use super::{
     cuts::Row, floats,
 };
 use crate::{
-    layout::inset::{Cursor, Span},
+    BlockKind,
+    layout::{
+        inset::{Cursor, Span},
+        measure::explained::numbers,
+    },
+    markup::ListKind,
     runtime::Job,
 };
 
 pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
     matches!(&item.content, Content::Inset(frame) if frame.rows() > 1 &&
         (!frame.keep || item.height() > config.col_height + FIT_EPS))
+}
+
+/// Whether the end of a listing leaves room for the first three lines of
+/// the list about its callouts.
+fn explained(plan: &Geometry<'_>, item: &Item, next: &Item) -> bool {
+    let block = |it: &Item| plan.chapters.get(it.id.chapter).and_then(|c| c.block(it.id.index));
+    let v = &plan.styles.settings["codeStyle"]["callouts"];
+    next.id.chapter == item.id.chapter
+        && next.id.index == item.id.index + 1
+        && block(next).is_some_and(|b| matches!(b.kind, BlockKind::ListItem(ListKind::Ordered, 1, _)))
+        && block(item).is_some_and(|b| numbers(b).next().is_some())
+        && v["show"] != "none"
+        && v["list"]["keepWithListing"] != false
 }
 
 pub(super) fn snap(y: f64, grid: f64) -> f64 {
@@ -49,12 +67,13 @@ impl Flow {
     pub(super) fn split_panel(
         &mut self,
         plan: &Geometry<'_>,
-        (item, index, start): (&Item, usize, Cursor),
+        (items, index, start): (&[Item], usize, Cursor),
         config: FlowRunConfig,
         seats: &floats::Seats<'_>,
         out: &mut Pagination,
         job: &Job<'_>,
     ) -> Result<bool> {
+        let item = &items[index];
         let Content::Inset(frame) = &item.content else { unreachable!() };
         let wide = item.style.span && plan.styles.page.banded();
         let cols = if wide { 1 } else { config.cols_per_page };
@@ -87,6 +106,7 @@ impl Flow {
         self.deferred_cap = false;
         let mut start = start;
         let mut attempts = 0;
+        let explained = items.get(index + 1).is_some_and(|next| explained(plan, item, next));
         while start.row < frame.rows() {
             job.cancel.check()?;
             if self.escaped() {
@@ -117,7 +137,11 @@ impl Flow {
                 y += plan.levers.head(cursor.page_index, cursor.col_index);
             }
             let height = self.cutting.cut.filter(|_| !wide).map_or(height, |cut| height.min(cut));
-            let room = height - y - self.top;
+            let mut room = height - y - self.top;
+            if explained && frame.depth(Span { start, end: Cursor::at(frame.rows()) }) <= room + 0.01 {
+                let kept = 3. * grid;
+                room -= if kept < room / 2. { kept } else { 0. };
+            }
             let end = if let Some(end) = frame.cut(start, room, config.col_height) {
                 end
             } else if occupied

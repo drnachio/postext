@@ -7,7 +7,8 @@ use unicode_segmentation::UnicodeSegmentation;
 
 mod division;
 mod rich;
-pub(super) use division::Division;
+mod wrapped;
+pub(super) use {division::Division, wrapped::Wrapped};
 
 /// Value of a field that prints the counter in a series or in words,
 /// such as `numberRoman`. It leaves out the prefix and the separator of the
@@ -181,10 +182,23 @@ pub(super) struct TextBox {
 }
 
 impl TextBox {
+    /// Top of a text of the given depth within its box.
+    pub fn top(self, v: &serde_json::Value, bounds: crate::Rect, depth: f64) -> f64 {
+        let room = (bounds.height - self.padding.top - self.padding.bottom).max(0.);
+        bounds.y
+            + self.padding.top
+            + match v["verticalAlign"].as_str() {
+                None | Some("middle" | "center") => (room - depth) / 2.,
+                Some("bottom") => room - depth,
+                _ => 0.,
+            }
+    }
     pub fn width(self, line: &Line) -> f64 {
         // The last advance includes its tracking, which does not
         // contribute to the ink width of a shrink-wrapped label.
-        line.natural - if line.text.is_empty() { 0. } else { self.tracking }
+        // A stretched line is as wide as its room.
+        let set = if line.space_ratio.is_some() { line.advance } else { line.natural };
+        set - if line.text.is_empty() { 0. } else { self.tracking }
     }
 }
 
@@ -202,16 +216,8 @@ pub(super) fn position(
     use crate::{Alignment, PlacedLine, Rect, vdt::LineRole};
     let pad = area.padding;
     let width = (bounds.width - pad.left - pad.right).max(0.);
-    let height = (bounds.height - pad.top - pad.bottom).max(0.);
-    let h = rows.len() as f64 * leading;
     let align = area.align.or_else(|| v["align"].as_str());
-    let top = bounds.y
-        + pad.top
-        + match v["verticalAlign"].as_str() {
-            None | Some("middle" | "center") => (height - h) / 2.,
-            Some("bottom") => height - h,
-            _ => 0.,
-        };
+    let top = area.top(v, bounds, rows.len() as f64 * leading);
     let align = match align {
         Some("start" | "justify") => Alignment::Start,
         Some("end") => Alignment::End,
@@ -224,8 +230,8 @@ pub(super) fn position(
         let mut line = row.line;
         let l = Arc::make_mut(&mut line);
         let right = l.rtl != mirror;
-        let space = (width - area.width(l)).max(0.);
-        l.alignment = pad.left + align.offset(right, space);
+        let space = (width - row.lead - area.width(l)).max(0.);
+        l.alignment = pad.left + row.lead + align.offset(right, space);
         l.measure = width;
         l.baseline = leading * if l.writing.vertical() { 0.5 } else { 0.8 };
         l.height = leading;
@@ -242,6 +248,8 @@ pub(super) fn position(
 pub(super) struct Row {
     pub line: Arc<Line>,
     pub editable: bool,
+    /// Room left before the line, beside an initial.
+    pub lead: f64,
 }
 
 fn mark(worker: &mut Composer, style: &ParagraphStyle, text: &str, width: f64) -> Result<Arc<Line>> {
@@ -291,6 +299,69 @@ impl Label {
         }
         let height = style.text.leading;
         Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
+    }
+}
+impl Label {
+    /// Rows of a text with a word wider than its measure, each with its
+    /// place. Such a word starts a row of its own and is cut at a syllable
+    /// or, without hyphenation, where the measure ends.
+    fn cut(
+        &self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        text: &str,
+        at: usize,
+        width: f64,
+    ) -> Result<Option<Vec<(usize, String)>>> {
+        // Joined letters are never parted.
+        if style.writing.vertical() || text.chars().any(joins_letters) {
+            return Ok(None);
+        }
+        let units = |byte: usize| text[..byte].encode_utf16().count();
+        let fits = |worker: &mut Composer, from: usize, to: usize| -> Result<bool> {
+            Ok(self.measured(worker, style, &text[from..to], at + units(from), width, None)?.natural <= width)
+        };
+        let mut rows = Vec::new();
+        let (mut begin, mut word) = (0, 0);
+        while word < text.len() {
+            let start = word + text[word..].find(|c| !breaking(c)).unwrap_or(text.len() - word);
+            let end = start + text[start..].find(breaking).unwrap_or(text.len() - start);
+            if start > begin && !fits(worker, begin, end)? {
+                if !text[begin..start].trim().is_empty() {
+                    rows.push((units(begin), text[begin..start].to_owned()));
+                }
+                begin = start;
+            }
+            while !fits(worker, begin, end)? {
+                if style.hyphenate {
+                    let part = self.styled(&text[begin..end], at + units(begin));
+                    let set = worker.text(&part, part.units(), style, &crate::Measures::uniform(&width))?;
+                    if let Some(line) = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units()) {
+                        rows.push((units(begin), line.text.to_string()));
+                        begin += crate::source::byte_of(&text[begin..end], line.plain.end)
+                            .ok_or(crate::Error::InvalidPosition)?;
+                        continue;
+                    }
+                }
+                let stops: Vec<_> = text[begin..end].grapheme_indices(true).skip(1).map(|(i, _)| begin + i).collect();
+                // Look near the start first: a row holds a small part of a
+                // very long word.
+                let (mut low, mut high) = (0, stops.len().min(32));
+                while high < stops.len() && fits(worker, begin, stops[high - 1])? {
+                    (low, high) = (high, high.saturating_mul(2).min(stops.len()));
+                }
+                while low < high {
+                    let middle = (low + high).div_ceil(2);
+                    if fits(worker, begin, stops[middle - 1])? { low = middle } else { high = middle - 1 }
+                }
+                let Some(&stop) = stops.get(low.max(1) - 1) else { break };
+                rows.push((units(begin), text[begin..stop].to_owned()));
+                begin = stop;
+            }
+            word = end;
+        }
+        rows.push((units(begin), text[begin..].to_owned()));
+        Ok(Some(rows))
     }
 }
 fn breaking(c: char) -> bool {
@@ -402,7 +473,7 @@ pub(super) fn lines(
     let mut add = |mut arc: Arc<Line>, start: usize, src: &Label| {
         let line = Arc::make_mut(&mut arc);
         let editable = src.attach(line, start);
-        result.push(Row { line: arc, editable });
+        result.push(Row { line: arc, editable, lead: 0. });
     };
     if overflow != "wrap" {
         if label.text.contains('\n') {
@@ -456,6 +527,11 @@ pub(super) fn lines(
                     add(line, at + r.start, &label);
                     rest = &rest[end..];
                     prior = r.end;
+                }
+            } else if let Some(cut) = label.cut(worker, style, paragraph.trim_end(), at, width)? {
+                for (start, text) in cut {
+                    let line = label.row(worker, style, text.trim_end(), at + start, width)?;
+                    add(line, at + start, &label);
                 }
             } else {
                 let shaped = label.styled(paragraph, at);

@@ -1046,6 +1046,8 @@ mod content;
 mod divisions;
 #[path = "protocol/predictions.rs"]
 mod predictions;
+#[path = "protocol/scores.rs"]
+mod scores;
 
 #[test]
 fn standalone_key_review_does_not_replace_the_open_document_or_require_fonts() {

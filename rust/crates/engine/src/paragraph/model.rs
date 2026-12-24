@@ -136,6 +136,8 @@ pub struct ListingLine {
     /// Optional band painted behind this row.
     pub highlight: Option<Color>,
     pub(crate) label: Option<Arc<Line>>,
+    /// Numbers of the callouts of this row, after its last part.
+    pub(crate) callouts: Arc<[Arc<Line>]>,
 }
 
 /// A standard checkbox drawn without asking a font for U+2610 or U+2611.

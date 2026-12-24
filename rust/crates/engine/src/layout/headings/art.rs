@@ -6,10 +6,10 @@ use super::{
     geometry::{Frames, Order, Placement},
 };
 use crate::{
-    Color, Composer, PlacedLine, Rect, Result, Transform,
+    Color, Composer, PlacedLine, Rect, Result, Transform, WritingMode,
     layout::{design, furniture::artwork},
     style::dim,
-    vdt::{HeadingContent, HeadingElement},
+    vdt::{HeadingContent, HeadingElement, HeadingText},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -25,10 +25,29 @@ pub(super) struct Placed {
     pub bounds: Rect,
     pub element: HeadingElement,
     pub lines: Vec<PlacedLine>,
+    /// The letter standing beside the first lines of a text.
+    pub initial: Option<Box<Placed>>,
 }
+/// From the frame of a text set down the page to the page itself.
+const DOWN: Transform = Transform([0., 1., -1., 0., 0., 0.]);
 
 fn ink(v: &Value) -> Option<Arc<str>> {
     v.as_str().or_else(|| v["hex"].as_str()).map(Arc::from)
+}
+
+impl Placed {
+    /// Add the lines and elements in reading order: an initial comes
+    /// before the text it opens.
+    pub fn attach(mut self, lines: &mut Vec<PlacedLine>, elements: &mut Vec<HeadingElement>) {
+        if let Some(initial) = self.initial.take() {
+            initial.attach(lines, elements);
+        }
+        if let HeadingContent::Text { lines: range, .. } = &mut self.element.content {
+            *range = lines.len()..lines.len() + self.lines.len();
+            lines.extend(self.lines);
+        }
+        elements.push(self.element);
+    }
 }
 
 impl Layout<'_> {
@@ -66,6 +85,7 @@ impl Layout<'_> {
         let mut lines = vec![];
         let mut source = None;
         let mut metadata = None;
+        let mut initial = None;
         let mut color = self.fields.palette(&e["color"]).or_else(|| ink(&e["color"]));
         let map = self.projection.unwrap_or(Transform::IDENTITY);
         let (bounds, content) = match kind {
@@ -130,7 +150,10 @@ impl Layout<'_> {
                 }
                 let leading =
                     if default { Some(style.text.leading / style.text.size) } else { design::leading(e, &style) };
-                design::configure(&mut style, leading, styles.page.writing, default || e["hyphenate"] == true);
+                let down = e["writingMode"] == "vertical-rl" && !styles.page.writing.vertical();
+                let writing = if down { WritingMode::VerticalRl } else { styles.page.writing };
+                let p = if down { p.turned() } else { p };
+                design::configure(&mut style, leading, writing, default || e["hyphenate"] == true);
                 let width = if default { Some(p.room) } else { p.width };
                 let box_style = &e["box"];
                 let pad = |side: &str| dim(&box_style["padding"][side], self.frames.dpi, style.text.size, 0.).max(0.);
@@ -140,29 +163,73 @@ impl Layout<'_> {
                     left: pad("left"),
                     right: pad("right"),
                 };
+                let padding = if down {
+                    let crate::style::Insets { top, right, bottom, left } = padding;
+                    crate::style::Insets { top: right, right: bottom, bottom: left, left: top }
+                } else {
+                    padding
+                };
                 let area = design::TextBox { padding, tracking: style.text.tracking, align: p.align };
                 let wrap = (width.unwrap_or(p.room) - padding.left - padding.right).max(0.01);
-                let (rows, truncated) =
-                    design::lines(label, worker, &style, wrap, e["overflow"].as_str().unwrap_or("wrap"))?;
+                let wrapped =
+                    match design::Wrapped::read(e, &style).filter(|_| !styles.page.writing.vertical() && !down) {
+                        Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
+                        None => None,
+                    };
+                let (rows, truncated, letter) = match wrapped {
+                    Some((rows, letter)) => (rows, false, letter),
+                    None => {
+                        let overflow = e["overflow"].as_str().unwrap_or("wrap");
+                        let (rows, truncated) = design::lines(label, worker, &style, wrap, overflow)?;
+                        (rows, truncated, None)
+                    }
+                };
                 let w = width.unwrap_or_else(|| {
-                    rows.iter().map(|r| area.width(&r.line)).fold(0., f64::max) + padding.left + padding.right
+                    rows.iter().map(|r| r.lead + area.width(&r.line)).fold(0., f64::max) + padding.left + padding.right
                 });
                 let depth = rows.len() as f64 * style.text.leading + padding.top + padding.bottom;
                 let h = if default && self.projection.is_some() { p.depth } else { p.height.unwrap_or(depth) };
                 let bounds = p.rect(w, h);
-                if let Some(projection) = self.projection {
+                let map = if down { DOWN.then(map) } else { map };
+                if let Some(letter) = letter {
+                    let depth = letter.row.line.height;
+                    let foot = area.top(e, bounds, rows.len() as f64 * style.text.leading)
+                        + (letter.line as f64 + 0.8) * style.text.leading;
+                    let at = Rect::new(bounds.x + padding.left, foot - 0.8 * depth, letter.row.line.natural, depth);
+                    let ink = ink(&e["dropCap"]["color"]).or_else(|| color.clone());
+                    let lines: Vec<_> =
+                        design::position(vec![letter.row], &Value::Null, depth, at, map, false, Default::default())
+                            .collect();
+                    let element = HeadingElement {
+                        id: format!("{id}-dropcap").into(),
+                        source: None,
+                        metadata: None,
+                        href: None,
+                        ink,
+                        bounds: map.bounds(at),
+                        content: HeadingContent::Text {
+                            origin: HeadingText::Initial,
+                            lines: 0..lines.len(),
+                            truncated: false,
+                            panel: None,
+                        },
+                    };
+                    initial = Some(Box::new(Placed { bounds: at, element, lines, initial: None }));
+                }
+                if self.projection.is_some() {
                     lines.extend(design::position(
                         rows,
                         e,
                         style.text.leading,
                         bounds,
-                        projection,
-                        styles.page.mirrored_flow,
+                        map,
+                        styles.page.mirrored_flow && !down,
                         area,
                     ));
                 }
                 let panel = (self.projection.is_some() && box_style.is_object())
                     .then(|| self.panel(box_style, map.bounds(bounds), style.text.size).0);
+                let bounds = if down { DOWN.bounds(bounds) } else { bounds };
                 (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), truncated, panel })
             }
             _ => return Ok(None),
@@ -183,7 +250,7 @@ impl Layout<'_> {
         };
         let element =
             HeadingElement { id: id.into(), source, metadata, href, ink: color, bounds: map.bounds(bounds), content };
-        Ok(Some(Placed { bounds, element, lines }))
+        Ok(Some(Placed { bounds, element, lines, initial }))
     }
 }
 

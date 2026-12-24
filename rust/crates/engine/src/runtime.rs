@@ -326,6 +326,12 @@ impl Session {
     pub fn styles(&self) -> &Styles {
         &self.styles
     }
+    /// Use these drawings for the music scores from the next composition
+    /// on. The result composed without them is dropped.
+    pub fn engrave(&mut self, engravings: impl Into<Arc<[crate::Engraving]>>) {
+        self.document = self.document.with_engravings(engravings);
+        self.current = None;
+    }
     /// Most recent committed result.
     pub fn snapshot(&self) -> Option<&Snapshot> {
         self.current.as_ref()

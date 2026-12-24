@@ -319,6 +319,7 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
         "markupNotices"=>Ok(findings::markup(view)),
         "review"=>review(view),
         "diagnostic"=>Ok(findings::indexed(view,index(v,"index")?)),
+        "scores"=>Ok(super::scores::requests(view)),
         "preflight"=>findings::preflight(view,flag(v,"includeContent",false)?),
         "page"=>page(view,index(v,"page")?,glyphs,flag(v,"designs",false)?),
         "pageDesign"=>design::project(view,view.page(index(v,"page")?).ok_or(Error::InvalidPosition)?,glyphs),

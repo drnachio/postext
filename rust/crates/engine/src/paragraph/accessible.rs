@@ -11,6 +11,9 @@ impl Chip {
         if self.kind == InlineBoxKind::Swatch {
             return if self.named_swatch { Cow::Owned(self.background.css_hex()) } else { Cow::Borrowed("?") };
         }
+        if let Some(alt) = &self.alt {
+            return Cow::Borrowed(alt);
+        }
         let label = self.text();
         let fallback = || {
             self.attrs

@@ -282,9 +282,18 @@ impl PageWriter<'_, '_> {
                 )?;
                 if chip.rule.is_some() {
                     let b = chip.bounds();
-                    let edge = crate::Rect::new(b.x, b.bottom() - chip.border / 2., b.width, 0.);
+                    // A blank is ruled at its foot, a line sample across its middle.
+                    let y = if chip.kind == crate::InlineBoxKind::Symbol {
+                        b.center().y
+                    } else {
+                        b.bottom() - chip.border / 2.
+                    };
+                    let edge = crate::Rect::new(b.x, y, b.width, 0.);
                     let edge = chip.placement(pen, placed.baseline(), vertical).bounds(edge);
                     self.shape(edge, 0., Shape::Rule(chip.stroke, chip.border))?;
+                }
+                if let Some(picture) = &chip.picture {
+                    self.placed_image(picture, false, chip.placement(pen, placed.baseline(), vertical))?;
                 }
                 let label = chip.text();
                 let prefix = match span.map(|s| &s.role) {

@@ -192,6 +192,7 @@ pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
     matches!(position.as_str(), Some("here" | "paragraph"))
 }
 
+pub(super) mod score;
 pub(super) mod strip;
 fn display_style(base: &crate::ParagraphStyle) -> crate::ParagraphStyle {
     let mut style = base.clone();
@@ -331,6 +332,8 @@ pub(super) fn build(
         Some(Frame::Narrow { offset, width, .. }) => (offset, width),
         _ => (0., slot),
     };
+    let engraved = score::example(plan, spec, slot_width);
+    let spec = engraved.as_ref();
     let grid = plan.styles.body.text.leading;
     // The local frame's width takes up flow depth on a turned sheet.
     // Keep the normal float gap and use a whole number of grid lines.
@@ -353,7 +356,7 @@ pub(super) fn build(
             slot_width.max(1.)
         } else if fixed.is_some()
             || plate.is_some()
-            || matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video"))
+            || matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "score"))
         {
             // An ordinary illustration has its natural height until the
             // caption and note have been measured. Plates and composed

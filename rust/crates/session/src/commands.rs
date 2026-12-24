@@ -219,7 +219,7 @@ impl Host {
         }
         if op == "capabilities" {
             return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"mediaNotices":true,"contentNotices":true,"calloutOverflow":true,"markupNotices":true,"videoArtwork":true,"bundleMedia":true,"frameText":true,"calloutFields":true,"columnGroups":true,"sideColumns":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"previewGlyphs":true,"referencePlacement":true,"runLinks":true,"accessibleObjects":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"mediaNotices":true,"contentNotices":true,"calloutOverflow":true,"markupNotices":true,"videoArtwork":true,"bundleMedia":true,"frameText":true,"calloutFields":true,"columnGroups":true,"sideColumns":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"previewGlyphs":true,"referencePlacement":true,"runLinks":true,"accessibleObjects":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"musicScores":true,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
                 "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
             ));
@@ -248,6 +248,10 @@ impl Host {
         }
         match op {
             "unknownConfigKeys" => Ok(unknown_keys(session.document().unknown_config_keys())),
+            "engrave" => {
+                session.engrave(super::scores::read(command)?);
+                Ok(Reply::json(json!({"revision":session.document().revision()})))
+            }
             "compose" => Ok(Reply::json(inspect::summary(&session.compose()?))),
             "edit" | "preview" => {
                 let reply = interaction::edit(session, command, payload, op == "preview")?;

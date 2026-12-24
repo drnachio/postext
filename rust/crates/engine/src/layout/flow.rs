@@ -13,6 +13,7 @@ mod growth;
 mod heading;
 mod lead;
 mod notes;
+mod numbers;
 mod pages;
 mod panels;
 pub(super) use pages::Pages;
@@ -261,6 +262,8 @@ struct Flow {
     external_next: bool,
     following_space: f64,
     heading_follows: bool,
+    /// The last item packed and the text after it are both headings.
+    heading_run: bool,
     // The item after the run is a box or a column group.
     inset_follows: bool,
     under_opener: Option<UnderOpener>,
@@ -409,6 +412,7 @@ impl Flow {
                                 .find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))
                                 .is_some_and(|b| matches!(b.kind, crate::BlockKind::Heading(_)))
                         }));
+            self.heading_run = heading_run;
             let head = if let Role::Heading(n) = item.role {
                 let b = plan.chapters.get(item.id.chapter).and_then(|c| c.block(item.id.index));
                 Some(plan.styles.heading_grid(n, b))
@@ -417,7 +421,8 @@ impl Flow {
             };
             // The gap under an inline resource counts from its foot. The
             // grid snap spends part of it and the rest is owed below.
-            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none());
+            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none())
+                && !matches!(item.role, Role::Score);
             let below = plan.styles.settings["layout"]["inlineResourceGap"] != "above";
             let carry = if inline && below { Some(grid) } else { style.carry_after.then_some(style.after) };
             // The first block of a run already has its own in the cursor.
@@ -436,9 +441,10 @@ impl Flow {
                 (!running || style.before > 0., BLK_FLAG_COLLAPSE_TOP_MARGIN),
                 (spaced, BLK_FLAG_SPACED),
                 (matches!(item.content, Content::Text { .. }), BLK_FLAG_BAND_TEXT),
-                (matches!(item.role, Role::Formula), BLK_FLAG_BAND_LEVEL),
+                (matches!(item.role, Role::Formula | Role::Score), BLK_FLAG_BAND_LEVEL),
                 (
-                    matches!(item.role, Role::Heading(_) | Role::Formula) || matches!(item.content, Content::Inset(_)),
+                    matches!(item.role, Role::Heading(_) | Role::Formula | Role::Score)
+                        || matches!(item.content, Content::Inset(_)),
                     BLK_FLAG_EXACT_GAP,
                 ),
                 (item.splittable(), BLK_FLAG_CAN_SPLIT),
@@ -504,6 +510,11 @@ impl Flow {
             }
             if let Some(lead) = next.and_then(|next| lead::between(plan, item, next)) {
                 self.leads.push(FlowLead { block: i, ..lead });
+            }
+            if matches!(item.role, Role::Score)
+                && let Some((gap, need)) = super::objects::score::kept(plan.styles, plan.chapters, items, i)
+            {
+                self.leads.push(FlowLead { block: i, gap, need, ..Default::default() });
             }
             if let Content::Text { paragraph, .. } = &item.content {
                 let joined = |(_, l): &(u32, &Arc<crate::Line>)| l.joined;
@@ -1024,14 +1035,15 @@ impl Flow {
             let designed = matches!(items[0].content, Content::Designed(_));
             self.opener_snaps = items[0].style.snap;
             self.opener_above = designed;
-            if designed && !self.heading_follows {
+            let run = designed && (self.heading_follows || self.heading_run);
+            if designed && !run {
                 self.top += self.cursor.pending_spacing;
             }
             // The first heading in a run has no bottom grid debit.
             // Keep the following heading on the page grid, and the
             // residual distance only in the first column's cursor.
             let mut residual = 0.;
-            if designed && self.heading_follows && config.baseline_grid > 0. {
+            if run && config.baseline_grid > 0. {
                 let grid = config.baseline_grid;
                 let start = ((self.top - 0.01) / grid).ceil() * grid;
                 residual = self.top - start;
@@ -1045,7 +1057,7 @@ impl Flow {
                 blocks_in_col: u32::from(designed),
                 used_height: residual,
                 trailing_headings: u32::from(designed && self.heading_follows),
-                pending_spacing: if designed && self.heading_follows { self.cursor.pending_spacing } else { 0. },
+                pending_spacing: if run { self.cursor.pending_spacing } else { 0. },
                 ..FlowCursor::default()
             };
             self.live.enter(seats, self.cursor.page_index, self.band, self.top, designed);
@@ -1251,7 +1263,7 @@ fn placement_with(
         let mut end = i + 1;
         if panels::can_split(item, config) {
             let start = if let cuts::Row::Part(at) = row { at } else { Default::default() };
-            if flow.split_panel(plan, (item, i, start), config, seats, &mut out, job)? {
+            if flow.split_panel(plan, (items, i, start), config, seats, &mut out, job)? {
                 i += 1;
             }
             continue;
@@ -1351,6 +1363,11 @@ impl RowOrigin {
                 placed.reset_vertical_row(start + i);
             }
             lines.push(placed);
+            for badge in line.listing.iter().flat_map(|s| s.callouts.iter()) {
+                let shift = depth + line.baseline - badge.baseline;
+                let b = writing.physical(bounds, badge.offset, shift, badge.natural, badge.height);
+                lines.push(place(PlacedLine::new(b, badge.clone(), LineRole::Marker), shift));
+            }
             depth += line.height;
         }
         opening
@@ -1488,7 +1505,9 @@ fn placed_fragment(
             }
         }
         Content::Inset(frame) => {
-            callout = Some(Arc::new(frame.placed(writing, bounds, rows())));
+            let page = &plan.styles.page;
+            let verso = page.mirror && (slice.page % 2 == 1) != page.right_binding;
+            callout = Some(Arc::new(frame.placed(writing, bounds, rows(), verso)));
         }
         Content::Designed(design) => {
             let p = &design.paragraph;
@@ -1623,6 +1642,7 @@ pub(super) fn paginate(
         let local = Plan { styles: &run.styles, ..*plan };
         publish(&local, worker, &run, start, (&mut pages, &mut parts), diagnostics, stats, work, job)?;
     }
+    diagnostics.append(&mut pages.findings);
     work.tail = terminal.map(|start| Tail::new(start, pages.heading));
     Ok(pages.ready)
 }

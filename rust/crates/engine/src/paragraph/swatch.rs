@@ -102,6 +102,8 @@ pub(super) fn sample(span: &Span, style: &ParagraphStyle) -> Chip {
         // The default palette square uses a single filled and stroked rect.
         plain_swatch: plain,
         named_swatch: fill.is_some(),
+        picture: None,
+        alt: None,
         style: "".into(),
         field: None,
         attrs: span.attrs.clone(),

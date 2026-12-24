@@ -6,8 +6,10 @@ pub(crate) use callouts::CalloutLabel;
 mod caption;
 mod character;
 pub use character::CharacterStyle;
+mod conum;
 pub(crate) mod figures;
 mod grid;
+pub(crate) use conum::{CalloutNumbers, Explain, Glyph};
 mod inline_code;
 mod kashida;
 pub use inline_code::InlineCodeStyle;
@@ -455,6 +457,9 @@ impl Styles {
         }
         main.palette = Arc::new(palette);
         main.inline_code = InlineCodeStyle::read(&full["codeStyle"], page.dpi)?;
+        if full["codeStyle"].is_object() {
+            main.callout_numbers = Arc::new(CalloutNumbers::read(&full["codeStyle"]));
+        }
         main.characters = CharacterStyle::read(&config["characterStyles"], page.dpi);
         main.chip_styles = Arc::new(if config["chipStyles"].is_array() {
             config["chipStyles"].clone()

@@ -180,7 +180,11 @@ impl Sheet {
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),
                 // Drawn parts reserve whole thousandths of a point.
-                depth: (((self.height / self.point * 1000. + 0.5).floor() / 1000.) * self.point).max(0.1),
+                depth: if self.height > 0. {
+                    (((self.height / self.point * 1000. + 0.5).floor() / 1000.) * self.point).max(0.1)
+                } else {
+                    0.
+                },
             }),
         }
     }
@@ -524,9 +528,11 @@ impl Drawing<'_, '_> {
     }
 
     /// The room to write one answer in, with the answer itself in a
-    /// teacher's edition or in a worked example.
+    /// teacher's edition or in a worked example. A question answered on no
+    /// paper keeps its margins alone.
     pub fn area(&mut self, slot: usize, shown: bool, cancel: &CancellationToken) -> Result<Item> {
         let slot = &self.ex.slots[slot];
+        let answers = if self.plan.exercises.digital.teacher || shown { &slot.accept[..] } else { &[] };
         let inks = self.inks();
         let pt = self.point();
         let h = slot.line_pt.unwrap_or(12.) * pt;
@@ -556,8 +562,13 @@ impl Drawing<'_, '_> {
         let mut sheet = self.sheet(area, width, shape.0, shape.1, [3., 3.])?;
         let cfg = &self.style()["area"];
         let weight = if cfg["weight"].is_null() { 0.5 * pt } else { self.length(&cfg["weight"], 0.).max(0.) };
-        sheet.height = if square { depth * h } else { rows as f64 * h };
-        let answers = if self.plan.exercises.digital.teacher || shown { &slot.accept[..] } else { &[] };
+        sheet.height = if square {
+            depth * h
+        } else if paper == Paper::Plain && answers.is_empty() {
+            0.
+        } else {
+            rows as f64 * h
+        };
         let height = sheet.height;
         let mut lines = vec![];
         let mut light = vec![];

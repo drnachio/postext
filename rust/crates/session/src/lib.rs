@@ -12,6 +12,7 @@ mod idml;
 mod inspect;
 mod interaction;
 mod output;
+mod scores;
 
 use postext_engine::{Companion, Diagnostic, Engine, Error, Session};
 use serde_json::{Value, json};

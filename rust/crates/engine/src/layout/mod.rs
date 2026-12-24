@@ -31,6 +31,7 @@ mod printed;
 mod reuse;
 mod scopes;
 mod sections;
+mod symbols;
 mod verse;
 pub(crate) use flow::{Tail, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
@@ -139,6 +140,11 @@ struct Item {
 impl Item {
     fn is_strip(&self) -> bool {
         matches!(&self.content, Content::Display(d) if matches!(d.object.as_deref(), Some(crate::vdt::Object::Comic(_))))
+    }
+    /// A drawn part of an exercise, such as the room for an answer.
+    fn written(&self) -> bool {
+        matches!(&self.content, Content::Display(d)
+            if matches!(d.object.as_deref(), Some(crate::vdt::Object::Table(t)) if t.answer.is_some()))
     }
     fn lines(&self) -> usize {
         match &self.content {

@@ -355,9 +355,7 @@ impl<'a> Sheet<'a> {
         if !shown {
             width = width.max(ctx.width(label, id, style)?);
             attrs.insert(BLANK.into(), self.blank_word());
-            if self.wide() {
-                attrs.insert(EDGES.into(), edges(label));
-            }
+            attrs.insert(EDGES.into(), edges(label));
         }
         if width > 0. {
             attrs.insert(ROOM.into(), width.to_string());
@@ -634,7 +632,7 @@ impl<'a> Sheet<'a> {
             let mut attrs = Attributes::from([(source.0.to_owned(), source.1.to_owned())]);
             let round = |v: f64| ((v * 1000.).round() / 1000.).to_string();
             if let Some(size) = size {
-                attrs.insert("em".into(), round(size));
+                attrs.insert("size".into(), round(size));
             }
             if drop > 0. {
                 attrs.insert("drop".into(), round(drop));
@@ -1439,7 +1437,7 @@ fn next(ordinals: &mut usize) -> usize {
     *ordinals += 1;
     *ordinals
 }
-fn leading_number(s: &str) -> Option<f64> {
+pub(super) fn leading_number(s: &str) -> Option<f64> {
     let s = s.trim();
     let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
     s[..end].parse().ok()

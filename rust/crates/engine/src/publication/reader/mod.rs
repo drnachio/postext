@@ -15,6 +15,7 @@ mod objects;
 mod opening;
 mod outline;
 mod section;
+mod symbols;
 
 use super::{
     ExportOptions, Format,

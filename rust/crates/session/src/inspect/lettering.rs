@@ -80,6 +80,7 @@ fn frame(view: &Snapshot, chip: &Chip, map: Transform) -> Value {
         "kind":match chip.kind {
             postext_engine::InlineBoxKind::Label=>"label",
             postext_engine::InlineBoxKind::Swatch=>"swatch",
+            postext_engine::InlineBoxKind::Symbol=>"symbol",
             _=>"other"
         },
         "style":chip.style.as_ref(),"field":chip.field.as_deref(),"attributes":chip.attrs,

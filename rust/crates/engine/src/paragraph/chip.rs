@@ -19,6 +19,8 @@ pub enum InlineBoxKind {
     Label,
     /// Inline color sample.
     Swatch,
+    /// Picture, glyph or line sample with an alternative text.
+    Symbol,
 }
 
 /// One measured inline box. All dimensions use document pixels. The
@@ -32,6 +34,9 @@ pub struct Chip {
     pub(crate) rule: Option<crate::paint::Rule>,
     pub(crate) plain_swatch: bool,
     pub(crate) named_swatch: bool,
+    /// Picture of a symbol, relative to the upper left of the box.
+    pub picture: Option<Arc<crate::vdt::Image>>,
+    pub(crate) alt: Option<Arc<str>>,
     /// Resolved style identifier.
     pub style: Arc<str>,
     /// Original object attributes, including field type and constraints.
@@ -82,6 +87,12 @@ impl Chip {
     pub fn bounds(&self) -> Rect {
         Rect::new(0., 0., self.width, self.ascent + self.descent)
     }
+    /// The words that take the space between scripts at the edges of the
+    /// box, with those that a blank hides.
+    pub(super) fn words(&self) -> Option<&str> {
+        let hidden = || self.attrs.get(crate::exercises::print::EDGES).map(String::as_str);
+        Some(self.text()).filter(|s| !s.is_empty()).or_else(hidden).filter(|_| self.alt.is_none())
+    }
     /// Logical text of the label. An unfilled field has no text.
     pub fn text(&self) -> &str {
         self.label.as_ref().map_or("", |l| l.text())
@@ -103,12 +114,75 @@ pub(crate) fn label_text(label: &str) -> Text {
     if input.spans.iter().any(|s| matches!(s.role, Inline::Object(..))) { Text::plain(label, 0) } else { input }
 }
 
+/// Look of a label, resolved from a chip style or by the engine.
+pub(super) struct Label<'a> {
+    pub id: &'a str,
+    pub size: f64,
+    pub border: f64,
+    pub top: f64,
+    pub bottom: f64,
+    pub pad: f64,
+    pub min_width: f64,
+    pub radius: f64,
+    pub gap: f64,
+    pub background: Color,
+    pub stroke: Color,
+    pub family: Option<&'a str>,
+    /// Unset for the weight of the text.
+    pub weight: Option<u16>,
+    pub italic: bool,
+    pub color: Option<Color>,
+    pub underline: Option<&'a str>,
+}
+
+/// A line of a label with its baseline `ascent` under the top of its box.
+pub(super) fn seated(line: Arc<super::Line>, x: f64, ascent: f64) -> PlacedLine {
+    PlacedLine::new(Rect::new(x, ascent - line.baseline, line.advance, line.height), line, LineRole::Body)
+}
+
 impl Composer {
     fn chip(&mut self, span: &Span, label: &str, style: &ParagraphStyle) -> Result<Chip> {
         let v = pick(span, style);
-        let mut inner = style.clone();
         let LabelStyle { size, border, top, bottom, pad, min_width, radius, gap, background, stroke } =
             LabelStyle::new(v, style);
+        let look = Label {
+            id: v["id"].as_str().unwrap_or(""),
+            size,
+            border,
+            top,
+            bottom,
+            pad,
+            min_width,
+            radius,
+            gap,
+            background,
+            stroke,
+            family: v["fontFamily"].as_str(),
+            weight: (span.marks.bold || v["bold"] == true).then_some(style.text.bold_weight),
+            italic: v["italic"] == true,
+            color: (!v["color"].is_null()).then(|| Color::read(&v["color"], style.text.color)),
+            underline: v["underline"].as_str(),
+        };
+        self.boxed(span, label, style, look)
+    }
+
+    /// Set words on one line, whatever the paragraph around them does.
+    pub(super) fn label_line(&mut self, text: &Text, style: &mut ParagraphStyle) -> Result<Option<Arc<super::Line>>> {
+        style.align = Alignment::Left;
+        style.writing = WritingMode::Horizontal;
+        style.first_indent = 0.;
+        style.indent = 0.;
+        style.hyphenate = false;
+        style.tighten = None;
+        style.fill = None;
+        let set = self.setting(text, text.units(), style, &Measures::uniform(&1.0e8), super::Setting::InlineLabel)?;
+        let set = set.ok_or_else(|| crate::Error::Layout("inline label declined".into()))?;
+        Ok(set.lines.first().cloned())
+    }
+
+    pub(super) fn boxed(&mut self, span: &Span, label: &str, style: &ParagraphStyle, look: Label<'_>) -> Result<Chip> {
+        let mut inner = style.clone();
+        let Label { size, border, top, bottom, pad, min_width, radius, gap, background, stroke, .. } = look;
         let ascent = size * 0.8 + top + border;
         let descent = size * 0.25 + bottom + border;
         let field = span.attrs.get("field").map(|s| s.trim()).filter(|s| !s.is_empty()).map(Arc::from);
@@ -118,38 +192,23 @@ impl Composer {
         if !label.is_empty() {
             inner.text.size = size;
             inner.text.leading = size;
-            inner.align = Alignment::Left;
-            inner.writing = WritingMode::Horizontal;
-            inner.first_indent = 0.;
-            inner.indent = 0.;
-            inner.hyphenate = false;
-            inner.tighten = None;
-            inner.fill = None;
-            inner.text.italic |= span.marks.italic || v["italic"] == true;
+            inner.text.italic |= span.marks.italic || look.italic;
             inner.text.italic &= !span.attrs.contains_key(UPRIGHT);
-            if span.marks.bold || v["bold"] == true {
-                inner.text.weight = inner.text.bold_weight
+            if let Some(weight) = look.weight {
+                inner.text.weight = weight
             }
-            if let Some(family) = v["fontFamily"].as_str() {
+            if let Some(family) = look.family {
                 inner.text.set_family(family)
             }
-            if !v["color"].is_null() {
-                let c = Color::read(&v["color"], inner.text.color);
+            if let Some(c) = look.color {
                 inner.text.color = c;
                 inner.text.bold_color = c;
                 inner.text.italic_color = c;
             }
             let input = label_text(label);
-            let paragraph = self
-                .setting(&input, input.units(), &inner, &Measures::uniform(&1.0e8), super::Setting::InlineLabel)?
-                .ok_or_else(|| crate::Error::Layout("inline label declined".into()))?;
-            if let Some(line) = paragraph.lines.first() {
+            if let Some(line) = self.label_line(&input, &mut inner)? {
                 actual = line.advance;
-                placed = Some(PlacedLine::new(
-                    Rect::new(0., ascent - line.baseline, actual, line.height),
-                    line.clone(),
-                    LineRole::Body,
-                ));
+                placed = Some(seated(line, 0., ascent));
             }
         }
         let room = span.attrs.get(ROOM).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.);
@@ -160,8 +219,8 @@ impl Composer {
         }
         let radius = radius.min((ascent + descent).min(width) * 0.5);
         let bounds = Rect::new(0., 0., width, ascent + descent);
-        let rule = v["underline"]
-            .as_str()
+        let rule = look
+            .underline
             .filter(|_| border > 0. && stroke.a != 0)
             .map(|kind| crate::paint::Rule::under(bounds, border, kind));
         let outline = if rule.is_some() { Color::CLEAR } else { stroke };
@@ -169,9 +228,11 @@ impl Composer {
             kind: InlineBoxKind::Label,
             plain_swatch: false,
             named_swatch: false,
+            picture: None,
+            alt: None,
             paths: crate::paint::FramePaths::new(bounds, radius, border, background, outline),
             rule,
-            style: v["id"].as_str().unwrap_or("").into(),
+            style: look.id.into(),
             field,
             attrs: span.attrs.clone(),
             size,
@@ -212,15 +273,16 @@ impl Composer {
             let mut labels = std::collections::BTreeMap::new();
             for s in text.spans.iter() {
                 if let Inline::Object(name, label) = &s.role
-                    && matches!(name.as_ref(), "chip" | "swatch")
+                    && matches!(name.as_ref(), "chip" | "swatch" | "icon" | "conum")
                 {
                     let key = (name.as_ref(), &s.attrs, label.as_ref(), s.marks.bold, s.marks.italic);
                     let value = match labels.entry(key) {
                         std::collections::btree_map::Entry::Vacant(slot) => {
-                            slot.insert(Arc::new(if name.as_ref() == "swatch" {
-                                super::swatch::sample(s, style)
-                            } else {
-                                self.chip(s, label, style)?
+                            slot.insert(Arc::new(match name.as_ref() {
+                                "swatch" => super::swatch::sample(s, style),
+                                "icon" => self.symbol(s, label, style)?,
+                                "conum" => self.callout_number(s, label, style)?,
+                                _ => self.chip(s, label, style)?,
                             }))
                         }
                         std::collections::btree_map::Entry::Occupied(slot) => slot.into_mut(),
@@ -249,7 +311,7 @@ impl Input {
         }
         for i in 0..self.chips.len() {
             let pos = self.chips[i].0 as usize;
-            if self.chips[i].1.kind == InlineBoxKind::Swatch {
+            if self.chips[i].1.kind != InlineBoxKind::Label {
                 continue;
             }
             let gap = self.chips[i].1.gap;

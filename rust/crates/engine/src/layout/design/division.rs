@@ -66,6 +66,6 @@ impl Division<'_> {
             g.source_start = 0;
             g.source_end = 0;
         }
-        Ok((Row { line: title, editable: false }, first || last, fill))
+        Ok((Row { line: title, editable: false, lead: 0. }, first || last, fill))
     }
 }

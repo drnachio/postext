@@ -76,11 +76,13 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
     if let Some(ranges) =
         setting.filter(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit() || ", -".contains(c)))
     {
+        let rows = block.text.value.split('\n').count();
         for (i, s) in ranges.split([',', ' ']).filter(|s| !s.is_empty()).enumerate() {
             let (a, b) = s.split_once('-').unwrap_or((s, s));
             if let (Ok(a), Ok(b)) = (a.parse::<usize>(), b.parse::<usize>())
                 && a > 0
                 && b > 0
+                && a.max(b) <= rows
             {
                 result.push(json!({"line":a.min(b)-1,"lastLine":a.max(b)-1,"numbers":[i+1]}));
             }

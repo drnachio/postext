@@ -50,6 +50,13 @@ fn whole_words(pieces: &[Piece], width: f64, rows: &mut Vec<std::ops::Range<usiz
     }
 }
 
+/// A design text parts at its spaces: the hyphen, dash or slash inside a
+/// word is no place to break it.
+fn dashed(units: &[u16], at: usize) -> bool {
+    let before = at.checked_sub(1).and_then(|i| units.get(i));
+    before.is_some_and(|&u| matches!(u, 0x2d | 0x2f | 0x2010 | 0x2012..=0x2014))
+}
+
 /// A marker down a column is a run of cells, not a line of text: every
 /// mark keeps its whole cell, wherever it stands in the run.
 fn uncompressed(style: &ParagraphStyle) -> ParagraphStyle {
@@ -200,7 +207,7 @@ impl Composer {
             && let Some(rows) = rows
             && !super::cjk::design_cells(raw, style.writing.vertical())
             && ctx.input.hidden.is_empty()
-            && !ctx.input.breaks.iter().any(|b| b.bare)
+            && !ctx.input.breaks.iter().any(|b| b.bare && !dashed(&ctx.input.units, b.at as usize))
             && ctx.input.units.len() == text.units()
         {
             whole_words(&pieces, width, rows);

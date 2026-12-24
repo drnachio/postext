@@ -32,7 +32,7 @@ impl Strip {
     pub fn is_empty(&self) -> bool {
         self.out.is_empty()
     }
-    fn object(&mut self, text: &str, role: Inline, attrs: &Attributes, marks: &Marks, source: Range<usize>) {
+    pub fn object(&mut self, text: &str, role: Inline, attrs: &Attributes, marks: &Marks, source: Range<usize>) {
         let source = if self.detached { 0..0 } else { source };
         self.out.push(text, source.start, marks, role, attrs, Some(source.clone()));
         self.map.resize(self.map.len() + Offset::len_of(text).utf16, source.start);
@@ -48,9 +48,9 @@ impl Strip {
     pub fn chip(&mut self, label: &str, attrs: &Attributes, marks: &Marks, source: Range<usize>) {
         self.object(LABEL, Inline::Object("chip".into(), label.into()), attrs, marks, source);
     }
-    /// An inline picture or glyph, as a swatch with an icon.
+    /// An inline picture or glyph, read by its alternative text.
     pub fn symbol(&mut self, alt: &str, attrs: &Attributes, at: usize) {
-        self.object("\u{2064}", Inline::Object("swatch".into(), alt.into()), attrs, &Marks::default(), at..at);
+        self.object("\u{2064}", Inline::Object("icon".into(), alt.into()), attrs, &Marks::default(), at..at);
     }
     /// Part of an authored text. `replace` may set a run in another way.
     pub fn quote(

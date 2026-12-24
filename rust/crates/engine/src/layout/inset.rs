@@ -2,8 +2,10 @@
 //! paragraphs. Prefix depths make a cut independent of preceding pages.
 mod columns;
 pub(super) use columns::{Cursor, Span, length};
+mod marks;
 mod nested;
 mod tab;
+use super::headings::boxes;
 use super::{Content, Control, Item, Plan, cuts::Rules, measure};
 use crate::{
     Alignment, Block, BlockId, Color, Composer, Diagnostic, Error, Line, ParagraphStyle, PlacedLine, Rect, Result,
@@ -36,6 +38,8 @@ pub(super) struct Scope {
 struct Header {
     lines: Arc<[Arc<Line>]>,
     height: f64,
+    /// Space under it, which only counts with text below.
+    gap: f64,
 }
 
 enum Side {
@@ -132,6 +136,9 @@ pub(super) struct Frame {
     pub pin: Option<Pin>,
     /// Drawn round the title alone. The text of the box is not printed.
     label: bool,
+    /// Its design prints the text, up to this closing fence.
+    pub printed: Option<usize>,
+    marks: Option<Box<marks::Marks>>,
     /// Full measure of the box, with its padding.
     pub width: f64,
     minimum: usize,
@@ -272,9 +279,11 @@ impl Scope {
             available
         };
         let stripe = &cfg["stripe"];
-        let mut left = px(&cfg["padding"]["left"]);
-        let mut top = px(&cfg["padding"]["top"]);
-        let mut right = px(&cfg["padding"]["right"]);
+        // A negative side widens the text past the frame.
+        let side = |k: &str| dim(&cfg["padding"][k], page.dpi, em, 0.);
+        let mut left = side("left");
+        let mut top = side("top");
+        let mut right = side("right");
         let mut stripe = (stripe["enabled"] == true).then(|| {
             let width = px(&stripe["width"]);
             let side = match stripe["side"].as_str() {
@@ -297,9 +306,20 @@ impl Scope {
             };
             (side, Color::read(&stripe["color"], Color::BLACK), width)
         });
+        let seat = stripe.as_ref().and_then(|(side, _, width)| match side {
+            Side::Top => None,
+            Side::Left => Some((*width, true)),
+            Side::Right => Some((*width, false)),
+        });
+        let mut marks = marks::Marks::read(plan, worker, &cfg, &body, seat)?;
+        let title_gap = dim(&cfg["titleStyle"]["gap"], page.dpi, em, 0.);
+        let hung = marks.as_ref().map_or(0., |m| m.title_indent(title_gap, left));
+        left += marks.as_ref().map_or(0., |m| m.column);
+        let beside = marks.as_ref().map_or(0., |m| m.beside);
         // The settings name sides of the flow: left is where the document's
         // lines start, so a right-to-left page turns the whole box over.
-        if plan.styles.body.rtl && !page.writing.vertical() {
+        let turned = plan.styles.body.rtl && !page.writing.vertical();
+        if turned {
             std::mem::swap(&mut left, &mut right);
             if let Some((side, ..)) = &mut stripe {
                 *side = match side {
@@ -309,9 +329,13 @@ impl Scope {
                 };
             }
         }
-        let mut inner = if label { 1e6 } else { width - left - right };
-        if !(inner.is_finite() && inner > 0.) {
+        let mut inner = if label { 1e6 } else { (width - beside - left - right).max(1.) };
+        if !inner.is_finite() {
             return Err(Error::Layout("callout has no inner measure".into()));
+        }
+        if turned && !label {
+            // The text keeps its own start when the sides leave it no room.
+            left = width - beside - right - inner;
         }
         let numbered = plan.outline.numbering.statement(id).map(|s| if s.run_in { String::new() } else { s.title() });
         let title = numbered.as_deref().or_else(|| attr("title")).or_else(|| cfg["title"].as_str()).unwrap_or("");
@@ -323,8 +347,9 @@ impl Scope {
         let tab = tab::Tab::measure(plan, worker, id, &cfg["label"], attr("label").unwrap_or(""), em, diagnostics)?;
         let t = &cfg["titleStyle"];
         let mut ts = body.overlay(t, page)?;
-        ts.first_indent = dim(&t["indent"], page.dpi, ts.text.size, 0.);
-        ts.indent = ts.first_indent;
+        let title_indent = dim(&t["indent"], page.dpi, ts.text.size, 0.).max(hung);
+        ts.first_indent = title_indent;
+        ts.indent = title_indent;
         ts.align = Alignment::Start;
         ts.hyphenate = false;
         ts.runt.0 = 0.;
@@ -335,10 +360,10 @@ impl Scope {
             // The paragraph shaper applies length-preserving capitals.
             let p = worker.plain(source, &ts, inner)?;
             measure::check(plan, id, &p, &ts, diagnostics)?;
-            let height = p.lines.iter().map(|l| l.height).sum::<f64>() + px(&t["gap"]);
-            Ok(Header { lines: p.lines, height })
+            let height = p.lines.iter().map(|l| l.height).sum::<f64>() + title_gap;
+            Ok(Header { lines: p.lines, height, gap: title_gap })
         };
-        let first = header(title)?;
+        let mut first = header(title)?;
         let next = if cfg["repeatTitle"] == true && !title.trim().is_empty() {
             let suffix = cfg["continuedSuffix"].as_str().unwrap_or("").trim();
             let gap = if suffix.is_empty() || suffix.chars().next().is_some_and(crate::markup::part::wide) {
@@ -353,7 +378,27 @@ impl Scope {
         if label {
             let natural = first.lines.iter().map(|l| l.offset + l.natural).fold(0., f64::max);
             inner = natural.max(1.);
-            width = left + inner + right;
+            width = beside + left + inner + right;
+        }
+        let design = &cfg["design"];
+        let mut printed = None;
+        if let Some(marks) = marks.as_mut()
+            && design["enabled"] != false
+            && design["slot"]["elements"].as_array().is_some_and(|e| !e.is_empty())
+            && matches!(b.kind, crate::BlockKind::Begin(_))
+        {
+            let (words, end) = boxes::Words::read(&plan.chapters[id.chapter], id.index, title);
+            if design["setsContent"] == true {
+                printed = Some(end);
+                marks.printed = words.printed(design).into();
+            }
+            let band = boxes::band(plan, id, design, &body, words, inner, worker)?;
+            if band.depth > 0. {
+                let y = first.height;
+                first.height = y + band.depth + title_gap;
+                first.gap = title_gap;
+                marks.design = Some((band, y));
+            }
         }
         let border = &cfg["border"];
         let border = (border["enabled"] == true)
@@ -374,7 +419,7 @@ impl Scope {
                 inner,
                 left,
                 top,
-                bottom: px(&cfg["padding"]["bottom"]),
+                bottom: side("bottom"),
                 trailing: 0.,
                 first,
                 next,
@@ -393,6 +438,8 @@ impl Scope {
                 floating,
                 pin,
                 label,
+                printed,
+                marks,
                 width,
                 minimum: cfg["splitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
                 child_minimum: plan.styles.settings["layout"]["boxChildSplitMinLines"]
@@ -525,7 +572,7 @@ impl Scope {
         frame.trailing = gap;
         if frame.children.is_empty() {
             // Nothing stands under the title to be kept away from it.
-            frame.first.height = frame.first.lines.iter().map(|l| l.height).sum();
+            frame.first.height -= frame.first.gap;
         }
         frame.finish_group();
         list.push(Item {
@@ -567,6 +614,10 @@ impl Frame {
         }
     }
 
+    fn right(&self) -> f64 {
+        self.width - self.marks.as_ref().map_or(0., |m| m.beside) - self.left - self.inner
+    }
+
     fn local_rows(&self) -> usize {
         self.prefix.len() - 1
     }
@@ -584,12 +635,24 @@ impl Frame {
         let extra = if start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
         self.top + self.header(start).height + body + self.bottom + extra
     }
+    /// The frame alone, held open by the icon of its first piece.
+    fn framed(&self, start: usize, body: f64) -> f64 {
+        let content = self.header(start).height + body;
+        let content = self.marks.as_ref().filter(|_| start == 0).map_or(content, |m| m.content(content));
+        self.top + content + self.bottom
+    }
+    /// The room of a piece, with the marker beside it.
+    fn claimed(&self, start: usize, body: f64) -> f64 {
+        let Some(marks) = &self.marks else { return self.decorated(start, body) };
+        let extra = if start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
+        marks.outer(self.framed(start, body)) + extra
+    }
     fn local_depth(&self, rows: Range<usize>) -> f64 {
-        self.decorated(rows.start, self.local_body(rows))
+        self.claimed(rows.start, self.local_body(rows))
     }
     pub fn depth(&self, rows: impl Into<Span>) -> f64 {
         let span = rows.into();
-        self.decorated(span.start.row, self.body_depth(span))
+        self.claimed(span.start.row, self.body_depth(span))
     }
     fn fit(&self, start: usize, depth: f64) -> usize {
         let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, 0.);
@@ -659,12 +722,22 @@ impl Frame {
         cap_split
     }
 
-    pub fn placed(&self, mode: WritingMode, b: Rect, rows: Span) -> Callout {
-        let header = self.header(rows.start.row);
-        let first = rows.start.row == 0;
+    /// `verso` tells the outer corner of a page with mirrored margins.
+    pub fn placed(&self, mode: WritingMode, b: Rect, rows: Span, verso: bool) -> Callout {
+        let start = rows.start.row;
+        let header = self.header(start);
+        let first = start == 0;
         let tab = self.tab.as_ref().filter(|_| first);
-        let b = tab.map_or(b, |tab| tab.backing(mode, b));
-        let mut y = self.top;
+        let area = tab.map_or(b, |tab| tab.backing(mode, b));
+        let (mut b, mut y) = (area, self.top);
+        let body_depth = self.body_depth(rows);
+        if let Some(marks) = &self.marks {
+            b = marks.backing(mode, area, self.framed(start, body_depth));
+            if first {
+                y += marks.sink(header.height + body_depth);
+            }
+        }
+        let drop = y;
         let lines = header
             .lines
             .iter()
@@ -674,7 +747,7 @@ impl Frame {
                 PlacedLine::new(bounds, line.clone(), LineRole::CalloutTitle)
             })
             .collect();
-        let body = mode.physical(b, self.left, self.top + header.height, self.inner, self.body_depth(rows));
+        let body = mode.physical(b, self.left, drop + header.height, self.inner, body_depth);
         let stripe = self.stripe.as_ref().map(|(side, ink, w)| {
             let rect = match side {
                 Side::Left => mode.physical(b, 0., 0., *w, mode.depth(b)),
@@ -683,7 +756,13 @@ impl Frame {
             };
             (rect, *ink)
         });
+        let art = self.marks.as_ref().map(|marks| {
+            let start = if marks.mirror() { self.right() } else { self.left };
+            let text = marks::Extent { top: self.top, bottom: self.bottom, drop: drop - self.top, start };
+            marks.art(mode, area, b, &text, (first, verso))
+        });
         Callout {
+            art: art.filter(|a| !a.elements.is_empty()),
             highlights: Arc::default(),
             groups: Arc::default(),
             backing: b,

@@ -50,7 +50,10 @@ fn measure(
     if let Some(spans) = rich {
         let width = if overflow == "wrap" { room } else { room.max((text.len() + 1) as f64 * style.text.size * 3.) };
         let measured = worker.legend(spans, text.encode_utf16().count(), style, width, None)?;
-        return Ok((measured.lines.iter().map(|l| design::Row { line: l.clone(), editable: false }).collect(), false));
+        return Ok((
+            measured.lines.iter().map(|l| design::Row { line: l.clone(), editable: false, lead: 0. }).collect(),
+            false,
+        ));
     }
     let mut label = design::Label::default();
     label.literal(text);

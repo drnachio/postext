@@ -250,6 +250,11 @@ impl Outline {
                         );
                     } else if !matches!(b.kind, BlockKind::Heading(_) | BlockKind::Resource(_)) {
                         out.insert_anchor(key, id, b.attrs.get("title").map_or("", String::as_str));
+                        for n in super::measure::explained::numbers(b) {
+                            // A callout of a listing is a place of its own.
+                            let n = n.to_string();
+                            out.insert_anchor(&format!("{key}-{n}"), id, &n);
+                        }
                     }
                 }
                 if let Some(key) = &b.footnote {

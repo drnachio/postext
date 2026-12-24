@@ -33,8 +33,9 @@ fn role(b: &Block) -> Role {
 
 /// Whether a paragraph opens at the edge of its measure: under a heading or
 /// an explicit space, at the head of a box, or after the formula it cut.
-/// Fences do not count as blocks, and neither does a float.
-fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block) -> bool {
+/// Fences do not count as blocks, and neither does a float or a box that
+/// left the text.
+fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item]) -> bool {
     let c = &plan.chapters[chapter];
     let settings = &plan.styles.settings;
     let previous = index.checked_sub(1).and_then(|i| c.block(i));
@@ -55,8 +56,22 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block) -> bool
     }
     let (mut space, mut boxed, mut closed) = (false, false, 0_usize);
     let mut heading = false;
-    for p in (0..index).rev().filter_map(|i| c.block(i)) {
+    let mut at = index;
+    while let Some(p) = at.checked_sub(1).and_then(|i| c.block(i)) {
+        at -= 1;
         match &p.kind {
+            BlockKind::End(name)
+                if inset::boxed(name)
+                    && let Some(out) = list
+                        .iter()
+                        .rev()
+                        // The box comes after all the text before it.
+                        .take_while(|i| !matches!(i.content, Content::Text { .. }))
+                        .find(|i| matches!(&i.content, Content::Inset(f) if f.end == at))
+                        .filter(|i| i.id.chapter == chapter && (i.aside() || i.floats().is_some())) =>
+            {
+                at = out.id.index;
+            }
             BlockKind::Directive(name) => space |= name.as_ref() == "space",
             BlockKind::End(_) => closed += 1,
             BlockKind::Begin(_) if closed > 0 => closed -= 1,
@@ -185,6 +200,7 @@ pub(super) fn check(
     Ok(())
 }
 
+pub(super) mod explained;
 pub(super) mod lists;
 use lists::Lists;
 
@@ -434,7 +450,9 @@ pub(super) fn all(
                     let style = source.styled(&p, scope.map(|s| s.text.as_ref()), story.styles)?;
                     let style = printed::spaced(&p, style, scope.map_or(body, |s| &s.body));
                     print = Some((style, p.generated));
-                    held = Box::new(p.block(c.block(index).ok_or(Error::InvalidPosition)?));
+                    let mut block = p.block(c.block(index).ok_or(Error::InvalidPosition)?);
+                    super::symbols::attach(&mut block.text, plan.doc);
+                    held = Box::new(block);
                     &*held
                 }
                 printed::Step::Part(part) => {
@@ -447,6 +465,7 @@ pub(super) fn all(
                         _ => draw.grid(&ex.grids[0], job.cancel)?,
                     });
                     lists.active = None;
+                    lists.parted = true;
                     continue;
                 }
                 printed::Step::Body(_, super::BodyBlock::Authored(b)) => b,
@@ -634,6 +653,11 @@ pub(super) fn all(
                         diagnostics,
                     )?;
                     scope.append_statement(None, plan, worker, &mut list, diagnostics)?;
+                    if let Some(end) = scope.frame.printed {
+                        scope.close(&mut list, Some(end));
+                        hidden_through = Some(end);
+                        continue;
+                    }
                     names.push(Passage::frame(&names, plan.styles, &scope.body, Some(&scope.text))?);
                     scopes.push((scope, std::mem::take(&mut lists)));
                     continue;
@@ -694,7 +718,13 @@ pub(super) fn all(
                     // Between boxes, a line is one of the grid of the pages.
                     let line = if scopes.is_empty() && active.is_none() { &local.sheet.body } else { enclosing };
                     if let Some(item) = control(plan, id, b, name, line.text.leading) {
-                        list.push(item);
+                        // One that only counts lines leaves the folios and
+                        // the text around it as they are.
+                        let idle = matches!(&item.content, Content::Control(Control::Number(n))
+                            if n.start.is_none() && n.format.is_none());
+                        if !idle {
+                            list.push(item);
+                        }
                         continue;
                     }
                     if &**name == "toc" {
@@ -716,6 +746,11 @@ pub(super) fn all(
                     generated = Some(value);
                     kind = LineRole::Generated;
                     semantic = Role::Navigation;
+                }
+                BlockKind::Score(_) => {
+                    let measure = scopes.last().map_or(measure, |(s, _)| s.frame.inner);
+                    list.extend(objects::score::systems(plan, b, id, measure, enclosing, diagnostics));
+                    continue;
                 }
                 BlockKind::Resource(key) => {
                     let spec = plan.doc.block_resource(b);
@@ -795,6 +830,10 @@ pub(super) fn all(
                     s.before = if opens { container.before } else { 0. };
                 }
             }
+            if let Some(end) = explained::Explained::unprinted(c, index, &style) {
+                hidden_through = Some(end);
+                continue;
+            }
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
                     list.push(Item {
@@ -813,7 +852,7 @@ pub(super) fn all(
             } else if matches!(b.kind, BlockKind::Paragraph)
                 && style.first_indent != 0.
                 && style.indent == 0.
-                && opens_flush(plan, chapter, index, b)
+                && opens_flush(plan, chapter, index, b, &list)
             {
                 Arc::make_mut(&mut style).first_indent = 0.;
             } else if matches!(b.kind, BlockKind::Heading(_)) {
@@ -848,6 +887,7 @@ pub(super) fn all(
                             .last()
                             .map(|(scope, _)| &scope.lists)
                             .or_else(|| frame.and_then(|f| f.lists(plan.styles))),
+                        area: source.area_next(),
                     },
                     Arc::make_mut(&mut style),
                     job,
@@ -887,7 +927,7 @@ pub(super) fn all(
                 },
                 |s| s.frame.inner,
             );
-            let text = if let Some(value) = generated {
+            let mut text = if let Some(value) = generated {
                 if matches!(b.kind, BlockKind::Math(_)) {
                     Text::display_math(&value, b.length.utf16, style.math.enabled)
                 } else {
@@ -900,7 +940,8 @@ pub(super) fn all(
             } else {
                 plan.outline.styled(id, b, plan.labels, &style, diagnostics)
             };
-            if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_))
+            explained::cite(&mut text, c, index, &style, plan);
+            if matches!(b.kind, BlockKind::Diagram(_))
                 || b.text.spans.iter().any(|s| !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_)))
             {
                 diagnostics.push(

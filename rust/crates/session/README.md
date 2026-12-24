@@ -233,6 +233,8 @@ source geometry, including visual reordering.
 | `source`, `bundle` | Fetch a chapter's original bytes, optionally sliced by byte `start` and `end`, or save the current book to memory |
 | `diagnostic` | Read one finding by zero-based `index`, optionally checking `revision`. Requires `wordDivisions` |
 | `caretAt` | Read a text insertion point at `page`, `x`, `y`, optionally checking `revision`. Requires `caretAt` |
+| `scores` | When `musicScores` is advertised, list the music scores that wait for their notes: `{format, source, width, staffSize, musicFont, textFont, spacing, barNumbers}`, lengths in pixels of the page |
+| `engrave` | Supply `scores`, each with `format`, `source`, `width`, `staffSize`, optional `title` and `composer`, and `systems` of `{width, height, svg}`. Compose again to set them |
 | `diagnostics`, `preflight`, `review` | Read layout findings, print suitability, contrast, reference and reading-order checks |
 | `exportDiagnostics` | Read publishing diagnostics for the last successful export of the current revision. A failed operation preserves them, a successful edit clears them |
 | `export`, `companions`, `companion` | Export a `format`, optionally restricting `page` and `region` for page formats. List sidecars by name, MIME type and size or read one by `index` until the next edit or successful export |

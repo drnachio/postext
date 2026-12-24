@@ -486,11 +486,14 @@ impl Trials<'_, '_> {
         use crate::{Error, vdt::Role};
         use std::sync::Arc;
         let mut lists = Lists::default();
-        for (i, item) in items.iter_mut().enumerate().skip(cursor.item) {
+        for i in cursor.item..items.len() {
             job.cancel.check()?;
+            let area = items.get(i + 1).is_some_and(Item::written);
+            let item = &mut items[i];
             let list = matches!(item.role, Role::ListItem(_));
             if !list {
                 lists.active = None;
+                lists.parted |= item.written();
                 if same_width {
                     continue;
                 }
@@ -520,6 +523,7 @@ impl Trials<'_, '_> {
                     label: self.plan.exercises.blocks.get(&item.id).and_then(|ex| ex.marker.as_deref()),
                     previous: marker.as_deref(),
                     local: frame.lists(self.plan.styles),
+                    area,
                 };
                 placed = lists.marker(self.worker, self.plan, item.id, options, mut_style, job)?;
                 item.style = style;

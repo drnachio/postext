@@ -2,6 +2,7 @@
 //! a page-wide slot or an in-column design. Pagination consumes one
 //! indivisible reservation. Only the final sheet owns visible elements.
 mod art;
+pub(super) mod boxes;
 mod fields;
 mod geometry;
 #[cfg(feature = "publication")]
@@ -107,6 +108,49 @@ impl<'a> Head<'a> {
         })
     }
 
+    /// How deep the elements reach below the top of a band that is not
+    /// closed yet, and the least depth that holds the texts riding on
+    /// its foot.
+    fn reach(
+        &self,
+        layout: &mut Layout<'_>,
+        order: &Order<'_>,
+        least: f64,
+        worker: &mut Composer,
+    ) -> Result<(f64, f64)> {
+        let marks = layout.draw(order, worker)?;
+        let other = if marks.iter().flatten().any(|r| r.bounds.bottom() > DEEP / 4.) {
+            layout.frames.band.height = 2. * DEEP;
+            Some(layout.draw(order, worker)?)
+        } else {
+            None
+        };
+        let mut depth = least;
+        let mut floor = 0_f64;
+        for (i, m) in marks.iter().enumerate() {
+            let Some(m) = m else { continue };
+            if self.elements()[i]["reserve"] == false {
+                continue;
+            }
+            let r = m.bounds;
+            if let Some(other) = &other {
+                let Some(next) = &other[i] else { continue };
+                let delta = next.bounds.y - r.y;
+                if (next.bounds.height - r.height).abs() > 0.5 {
+                    continue;
+                }
+                if delta.abs() > 0.5 {
+                    if delta > 0. && matches!(m.element.content, HeadingContent::Text { .. }) {
+                        floor = floor.max(DEEP - r.y / (delta / DEEP));
+                    }
+                    continue;
+                }
+            }
+            depth = depth.max(r.bottom());
+        }
+        Ok((depth, floor))
+    }
+
     pub fn prepare(
         &self,
         plan: &Plan<'_>,
@@ -135,36 +179,8 @@ impl<'a> Head<'a> {
         let fields = Fields::new(plan, id, self, "1", 1, None)?;
         let order = self.order(loc.page);
         let mut layout = Layout { head: self, fields: &fields, plan, frames, projection: None };
-        let marks = layout.draw(&order, worker)?;
-        let other = if marks.iter().flatten().any(|r| r.bounds.bottom() > DEEP / 4.) {
-            layout.frames.band.height = 2. * DEEP;
-            Some(layout.draw(&order, worker)?)
-        } else {
-            None
-        };
-        let mut depth = paragraph.depth.max(dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.));
-        let mut floor = 0_f64;
-        for (i, m) in marks.iter().enumerate() {
-            let Some(m) = m else { continue };
-            if self.elements()[i]["reserve"] == false {
-                continue;
-            }
-            let r = m.bounds;
-            if let Some(other) = &other {
-                let Some(next) = &other[i] else { continue };
-                let delta = next.bounds.y - r.y;
-                if (next.bounds.height - r.height).abs() > 0.5 {
-                    continue;
-                }
-                if delta.abs() > 0.5 {
-                    if delta > 0. && matches!(m.element.content, HeadingContent::Text { .. }) {
-                        floor = floor.max(DEEP - r.y / (delta / DEEP));
-                    }
-                    continue;
-                }
-            }
-            depth = depth.max(r.bottom());
-        }
+        let least = paragraph.depth.max(dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.));
+        let (mut depth, floor) = self.reach(&mut layout, &order, least, worker)?;
         let adjustment = if style.snap && !boxed { style.after } else { 0. };
         depth = depth.max(floor - adjustment);
         let defs = self.elements();
@@ -248,12 +264,8 @@ pub(super) fn publish(
         }
         let mut lines = Vec::new();
         let mut elements = Vec::new();
-        for mut mark in marks.into_iter().flatten() {
-            if let HeadingContent::Text { lines: range, .. } = &mut mark.element.content {
-                *range = lines.len()..lines.len() + mark.lines.len();
-                lines.extend(mark.lines);
-            }
-            elements.push(mark.element);
+        for mark in marks.into_iter().flatten() {
+            mark.attach(&mut lines, &mut elements);
         }
         let mut ordinary = std::mem::replace(&mut f.lines, lines.into());
         // The lines of a title across the page are as long as the page, but

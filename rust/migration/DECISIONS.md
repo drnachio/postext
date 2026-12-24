@@ -8932,3 +8932,30 @@ the note there, a citation inside a title breaks the title there, and
 
 Not done: the wavy title line, emphasis dots, name lines and side lines
 have their measure and their line breaks, but no backend paints them yet.
+
+## 329 — Set the marks and designs of boxes, symbols and scores (#2680)
+
+The icon or marker of a box, its rule and the design of its frame are
+measured with the box (`layout/inset/marks.rs`). A box design uses the
+machinery of heading designs. Symbols in the text are inline boxes beside
+chips. In the tagged PDF a symbol is a figure with its description, and an
+empty description makes it an ornament.
+
+The engine does not engrave music. The session lists the scores of a
+document and the host returns one SVG for each system. A score without an
+engraving keeps its place and gives `score-engraving`. This keeps the
+music library out of the core.
+
+Line numbers are drawn on the finished page. A document that uses them is
+not resumed from a kept state, so an edit there sets more pages.
+
+A blank in an exercise keeps the space that its answer would take beside
+a Han character. It stores the kind of each letter, never the letter, so
+no export can reveal the answer.
+
+A picture beside a box on a vertical page stays upright. 1.x turns its
+frame and stretches the picture.
+
+Not done: links from a callout number to its line in the list, and the
+options `tint`, `repeat` and `dotted` of symbol pictures. Scores of
+several systems have not been compared with real engravings.

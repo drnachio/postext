@@ -32,6 +32,32 @@ fn rule(r: Rect, color: Color, link: Option<Target>) -> Item {
 }
 
 impl Projection<'_> {
+    /// Icon, marker and design of a box. They are no part of its story.
+    pub(super) fn box_art(&mut self, out: &mut Vec<Item>, art: &crate::vdt::CalloutArt, axes: Transform) -> Result<()> {
+        for element in art.elements.iter() {
+            let (bounds, turn) = sheet_rect(element.bounds, axes);
+            let turned = |item: Item| match item {
+                Item::Rect(r) => Item::Rect(Rectangle { rotate: turn, ..r }),
+                other => other,
+            };
+            match &element.content {
+                HeadingContent::Box(style) => out.push(turned(panel(bounds, style, None))),
+                HeadingContent::Rule(color) => out.push(rule(axes.bounds(element.bounds), *color, None)),
+                HeadingContent::Image(image) => out.push(Item::Image(self.image(image, axes)?)),
+                HeadingContent::Text { lines, panel: background, .. } => {
+                    if let Some(background) = background {
+                        out.push(turned(panel(bounds, background, None)));
+                    }
+                    let placed = &art.lines[lines.clone()];
+                    if !placed.is_empty() {
+                        out.push(Item::Text(self.text(placed, None, "calloutArt", axes, None)?));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn heading(&mut self, out: &mut Vec<Item>, f: &Fragment, band: &HeadingBand) -> Result<()> {
         let role = if band.opener { "opener" } else { "heading" };
         for element in band.elements.iter() {

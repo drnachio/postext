@@ -211,6 +211,7 @@ impl OpenOptions {
             } else {
                 None
             },
+            engravings: Arc::default(),
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
@@ -308,6 +309,7 @@ struct Project {
     synthetic: bool,
     manifest_modified: bool,
     bundle_media: bool,
+    engravings: Arc<[crate::Engraving]>,
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
@@ -410,6 +412,7 @@ impl Document {
             bundle_media: false,
             synthetic: true,
             originals: None,
+            engravings: Arc::default(),
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),

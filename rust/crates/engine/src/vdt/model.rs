@@ -560,6 +560,8 @@ pub struct Callout {
     pub border: Option<(Color, f64)>,
     /// Accent strip in physical coordinates and its paint.
     pub stripe: Option<(Rect, Color)>,
+    /// Icon, marker and design of the box, if it has any.
+    pub art: Option<Arc<super::CalloutArt>>,
 }
 
 impl Callout {
@@ -808,6 +810,7 @@ impl Fragment {
             } else {
                 with_lines
             };
+            let outer = frame.art.as_ref().map_or(outer, |art| art.paint_bounds(outer));
             let header = frame.header.iter().map(PlacedLine::paint_bounds).fold(outer, Rect::union);
             if let Some(tab) = &frame.label {
                 let raised = header.union(tab.bounds).union(tab.line.paint_bounds());
@@ -904,6 +907,8 @@ pub enum DecorationSource {
     ColumnRule,
     /// Separator above the note area.
     NoteRule,
+    /// Number of a line of verse or text, in the margin beside it.
+    LineNumber,
 }
 
 /// Source of a page's effective header or footer.
@@ -1086,6 +1091,8 @@ pub enum PartContent {
     Box(Color),
     /// Solid horizontal or vertical rule.
     Rule(Color),
+    /// Picture of the publication, in the coordinates of the element.
+    Image(Arc<Image>),
 }
 
 /// An immutable page. Page and fragment coordinates use the physical
@@ -1222,7 +1229,11 @@ impl Page {
                             _ => None,
                         }
                     });
-                own.into_iter().chain(cells).chain(art).map(move |img| (f.transform, img))
+                let boxed = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(super::CalloutArt::images);
+                let symbols = f.positioned_lines().flat_map(PlacedLine::symbols);
+                let symbols = symbols.map(|(at, img)| (at.then(f.transform), img));
+                let own = own.into_iter().chain(cells).chain(boxed).chain(art);
+                own.map(|img| (f.transform, img)).chain(symbols)
             })
             .chain(self.decorations.iter().filter_map(|d| match d {
                 Decoration::Image(img) => Some((Transform::IDENTITY, img)),

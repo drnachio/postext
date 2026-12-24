@@ -159,11 +159,14 @@ pub(crate) enum Rule {
 impl Rule {
     /// `kind` is solid, dashed or dotted. A dot is one stroke wide.
     pub(crate) fn under(bounds: Rect, width: f64, kind: &str) -> Self {
+        Self::across(bounds.x, bounds.right(), bounds.bottom() - width / 2., width, kind, 2.2)
+    }
+    /// The dots stand `pitch` strokes apart.
+    pub(crate) fn across(left: f64, right: f64, y: f64, width: f64, kind: &str, pitch: f64) -> Self {
         use crate::{PathElement::*, Point};
-        let y = bounds.bottom() - width / 2.;
-        let step = width * if kind == "dotted" { 2.2 } else { 5. };
-        let count = ((bounds.width / step).ceil().max(1.) as usize).min(10_000);
-        let from = |i: usize| bounds.x + i as f64 * step;
+        let step = width * if kind == "dotted" { pitch } else { 5. };
+        let count = (((right - left) / step).ceil().max(1.) as usize).min(10_000);
+        let from = |i: usize| left + i as f64 * step;
         match kind {
             "dotted" => {
                 let mut out = Vec::with_capacity(count * 6);
@@ -175,12 +178,12 @@ impl Rule {
             "dashed" => Self::Line(
                 (0..count)
                     .flat_map(|i| {
-                        let end = (from(i) + 3. * width).min(bounds.right());
+                        let end = (from(i) + 3. * width).min(right);
                         [Move(Point::new(from(i), y)), Line(Point::new(end, y))]
                     })
                     .collect(),
             ),
-            _ => Self::Line([Move(Point::new(bounds.x, y)), Line(Point::new(bounds.right(), y))].into()),
+            _ => Self::Line([Move(Point::new(left, y)), Line(Point::new(right, y))].into()),
         }
     }
 }

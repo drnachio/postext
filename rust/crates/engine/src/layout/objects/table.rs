@@ -119,7 +119,8 @@ pub(super) fn table(
             };
             let content = if cell.is_string() { text(cell) } else { text(&cell["content"]) };
             let measure = (xs[col + colspan] - xs[col] - padding * 2.0).max(1.0);
-            let source = crate::Parser::cell(content, plan.doc.config());
+            let mut source = crate::Parser::cell(content, plan.doc.config());
+            crate::layout::symbols::attach(&mut source, plan.doc);
             let p = worker.text(&source, content.encode_utf16().count(), &style, &Measures::uniform(&measure))?;
             let attributed = source.value.as_ref() != content
                 || source.spans.iter().any(|s| {

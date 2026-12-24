@@ -18,6 +18,8 @@ pub(super) struct Assets {
     pub css: String,
     pub files: Vec<Resource>,
     pub images: BTreeMap<Picture, usize>,
+    /// Pictures set in lines of text, by file or by source.
+    pub symbols: BTreeMap<String, usize>,
     pub has_pictures: bool,
     pub has_alt: bool,
     pub has_fields: bool,
@@ -70,6 +72,7 @@ impl Assets {
         let mut files = vec![];
         let mut images = BTreeMap::new();
         let mut shared = BTreeMap::new();
+        let mut symbols = BTreeMap::new();
         let mut heading_files = BTreeSet::new();
         let mut has_pictures = false;
         let mut has_alt = true;
@@ -91,6 +94,31 @@ impl Assets {
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
             let obj = item.read.first.object.as_deref();
+            if !fixed {
+                let cells = match obj {
+                    Some(Object::Table(t)) => &t.cells[..],
+                    _ => &[],
+                };
+                let texts =
+                    [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()];
+                let texts = texts.into_iter().flatten().chain(cells.iter().filter_map(|c| c.rich_text.as_deref()));
+                for img in texts.flat_map(super::symbols::pictures) {
+                    let key = super::symbols::key(&img);
+                    if symbols.contains_key(key) {
+                        continue;
+                    }
+                    let asset = Asset::read(book.view.document(), &img)?;
+                    if asset.bytes.len() > options.max_bytes {
+                        return Err(Error::Limit("publication bytes"));
+                    }
+                    if epub {
+                        asset.check_standalone()?;
+                    }
+                    symbols.insert(key.to_owned(), files.len());
+                    let path = format!("images/figure-{}.{}", files.len() + 1, suffix(asset.mime)?);
+                    files.push(Resource { path, asset });
+                }
+            }
             if !fixed && !has_objects {
                 has_objects =
                     [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()]
@@ -295,6 +323,6 @@ impl Assets {
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
         }
-        Ok(Self { css, files, images, has_pictures, has_alt, has_fields, labels, directives, outline })
+        Ok(Self { css, files, images, symbols, has_pictures, has_alt, has_fields, labels, directives, outline })
     }
 }

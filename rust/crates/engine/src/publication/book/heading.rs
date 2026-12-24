@@ -63,12 +63,14 @@ impl<'a> Book<'a> {
         let read = self.items[item].read;
         let mut seen = BTreeSet::from([title.trim().to_owned()]);
         let mut fields = Vec::new();
+        let mut letter = None;
         for element in band.elements.iter() {
             let HeadingContent::Text { lines, origin, .. } = &element.content else { continue };
             let rows = &read.first.lines[lines.clone()];
             if rows.is_empty() {
                 continue;
             }
+            let opening = letter.take();
             let (text, styled) = match origin {
                 HeadingText::Attribute { key, marked: false } => {
                     let Some(raw) = read.block.attrs.get(&**key) else { continue };
@@ -85,7 +87,17 @@ impl<'a> Book<'a> {
                 HeadingText::Attribute { marked: true, .. } | HeadingText::Composite => {
                     (rows.iter().map(|l| l.text()).collect::<Vec<_>>().join(" ").trim().to_owned(), Some(rows))
                 }
+                HeadingText::Initial => {
+                    letter = Some(rows[0].text());
+                    continue;
+                }
                 HeadingText::Title | HeadingText::Generated => continue,
+            };
+            // The letter set apart belongs to the first word again. A
+            // plain attribute already has it.
+            let (text, styled) = match (opening, styled) {
+                (Some(letter), Some(_)) => (format!("{letter}{text}"), None),
+                _ => (text, styled),
             };
             if !text.is_empty() && seen.insert(text.clone()) {
                 let italic = rows[0].line.runs.first().is_some_and(|r| r.italic);

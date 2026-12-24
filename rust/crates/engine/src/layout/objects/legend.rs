@@ -135,7 +135,8 @@ impl Legend {
                 !label.is_empty() && settings["labelLine"] == "own" && entry.is_some_and(|s| !s.number.is_empty());
             let separator = if own { "\u{2028}" } else { entry.map_or("", |s| s.separator(settings)) };
             let prefix = if label.is_empty() { String::new() } else { format!("{label}{separator}") };
-            let plain = crate::Parser::snippet(caption, plan.doc.config());
+            let mut plain = crate::Parser::snippet(caption, plan.doc.config());
+            crate::layout::symbols::attach(&mut plain, plan.doc);
             #[cfg(feature = "csl")]
             let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key?)).unwrap_or(&plain);
             #[cfg(not(feature = "csl"))]
@@ -188,7 +189,8 @@ impl Legend {
             let resolved = plan.outline.citation_pages.as_ref().and_then(|v| v.resource_notes.get(key?));
             #[cfg(not(feature = "csl"))]
             let resolved: Option<&crate::markup::Text> = None;
-            let source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
+            let mut source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
+            crate::layout::symbols::attach(&mut source, plan.doc);
 
             let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
             Some(Field { source: Arc::new(source), length: note.encode_utf16().count(), style: c, gap })

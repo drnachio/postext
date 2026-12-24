@@ -301,7 +301,10 @@ impl<'a> Output<'a> {
                         row: p.row,
                     });
                 }
-                if chip.kind == crate::InlineBoxKind::Swatch && p.state.tag.is_some() {
+                if chip.alt.as_deref() == Some("") {
+                    // A symbol without a description is an ornament.
+                    p.state.tag = None;
+                } else if chip.kind != crate::InlineBoxKind::Label && p.state.tag.is_some() {
                     let rect = path::bounds(p.state.map.bounds(chip.bounds()), self.scale, p.height);
                     p.state.tag = self.tags.swatch(p.state.tag, p.id, &rect, &chip.accessible_name())?;
                     p.state.grouped_ink = true;
@@ -314,6 +317,13 @@ impl<'a> Output<'a> {
                     // Give the structure reader its full logical value.
                     p.state.tag = self.tags.actual(p.state.tag, chip.text(), "");
                 }
+            }
+            Owner::Printed(text, area) => {
+                p.state.nested = true;
+                let rect = path::bounds(p.state.map.bounds(area), self.scale, p.height);
+                p.state.tag = self.tags.swatch(p.state.tag, p.id, &rect, text)?;
+                p.state.grouped_ink = true;
+                self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
             }
             Owner::Registration => p.state.marks = true,
             Owner::Video(img) => {
@@ -546,6 +556,7 @@ impl<'a> Output<'a> {
                 self.image(&mut p.data, image)?;
                 p.end(self.target.tagged);
             }
+            Command::Vector(bounds, svg, _) if p.state.grouped_ink => self.vector(&mut p.data, bounds, svg)?,
             Command::Vector(bounds, svg, _) => {
                 self.tags.place(p.state.tag, p.id, p.state.map.bounds(bounds), self.scale, p.height);
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;

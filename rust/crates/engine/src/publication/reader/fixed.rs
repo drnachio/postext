@@ -327,6 +327,9 @@ impl Reader<'_> {
                 for header in f.positioned_lines().skip(f.lines.len()) {
                     self.line_copy(out, i, p, header.into(), &mut seen)?;
                 }
+                if let Some(art) = f.callout.as_ref().and_then(|c| c.art.as_ref()).filter(|a| !a.printed.is_empty()) {
+                    write!(out, r#"<span role="img" aria-label="{}"></span>"#, Xml(&art.printed))?;
+                }
             }
             let linked = f.contents_entry().is_some() && self.contents_link(out, i)?;
             let mut tail = if let Some((prefix, rest)) = Piece::split(f) {

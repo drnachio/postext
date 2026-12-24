@@ -29,6 +29,27 @@ fn properties(raw: &str) -> Attributes {
     raw.split_once('{').and_then(|(_, s)| s.strip_suffix('}')).map(attrs).unwrap_or_default()
 }
 
+/// Attributes of a fence after its language, in braces or bare. Words that
+/// are no attribute are the title.
+fn described(info: &str) -> Attributes {
+    let rest = if info.starts_with('{') {
+        info
+    } else {
+        info.trim_start_matches(|c: char| !c.is_whitespace() && c != '{').trim()
+    };
+    let (mut found, title) = if let Some((title, blob)) = rest.strip_suffix('}').and_then(|s| s.rsplit_once('{')) {
+        (attrs(blob), title.trim())
+    } else if rest.contains(['=', '＝']) {
+        (attrs(rest), "")
+    } else {
+        (Attributes::new(), rest)
+    };
+    if !title.is_empty() {
+        found.entry("title".into()).or_insert_with(|| title.into());
+    }
+    found
+}
+
 pub(super) fn fence(line: &str) -> Option<(&str, &str, usize)> {
     let trimmed = line.trim_start_matches(' ');
     let indent = line.len() - trimmed.len();
@@ -96,7 +117,7 @@ impl Extra {
             let stop = (end + 1).min(n);
             let language = lang(info).to_ascii_lowercase();
             let mut item = at(lines, i, stop, BlockKind::Code(language.as_str().into()));
-            item.1.attrs = properties(info);
+            item.1.attrs = described(info);
             let text = code_text(src, lines, i + 1..end, indent, lines[i].u16_start);
             let format = match language.as_str() {
                 "graphviz" => "dot",

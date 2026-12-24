@@ -244,6 +244,8 @@ pub(super) fn label(
         rule: None,
         plain_swatch: false,
         named_swatch: false,
+        picture: None,
+        alt: None,
     };
     Ok(Label { parts, words: shaped, frame: super::border(frame, width) })
 }

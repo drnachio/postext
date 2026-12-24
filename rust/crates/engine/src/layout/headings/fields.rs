@@ -36,6 +36,8 @@ pub(super) struct Fields<'a> {
     label: &'a str,
     total: String,
     part: Option<&'a Part>,
+    /// Set for the design of a box, whose title and text are its own.
+    pub words: Option<super::boxes::Words<'a>>,
 }
 
 impl<'a> Fields<'a> {
@@ -99,6 +101,7 @@ impl<'a> Fields<'a> {
             label,
             total: plan.styles.numerals.format(total as i64, "decimal"),
             part,
+            words: None,
         })
     }
 
@@ -154,6 +157,10 @@ impl<'a> Fields<'a> {
                 continue;
             };
             label.escaped(before, None);
+            if let Some(text) = self.words.as_ref().and_then(|w| w.field(field)) {
+                label.literal(&text);
+                continue;
+            }
             if let Some(value) = super::super::design::number_field(field, self.ordinal.map(i64::from), self.styles) {
                 if !title {
                     source = Some(0..self.block.length.utf16);

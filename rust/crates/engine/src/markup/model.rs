@@ -180,7 +180,7 @@ impl Span {
         match &self.role {
             Inline::Link(url) => Some(url),
             Inline::Ruby(..) | Inline::Code => self.attrs.get("href").map(String::as_str),
-            Inline::Object(kind, _) if matches!(kind.as_ref(), "chip" | "swatch") => {
+            Inline::Object(kind, _) if matches!(kind.as_ref(), "chip" | "swatch" | "conum" | "icon") => {
                 self.attrs.get("href").map(String::as_str)
             }
             _ => None,

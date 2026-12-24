@@ -15,6 +15,9 @@ pub(in crate::layout) struct Pages {
     pub(super) format: Arc<str>,
     is_decimal: bool,
     cache: furniture::Cache,
+    numbers: Option<super::numbers::Numbers>,
+    /// Remarks on the furniture, in page order.
+    pub(super) findings: Vec<crate::Diagnostic>,
 }
 
 impl Pages {
@@ -44,6 +47,8 @@ impl Pages {
             format: plan.styles.numerals.style(&style.numbering).into(),
             is_decimal: style.numbering == "decimal",
             cache: furniture::Cache::default(),
+            numbers: super::numbers::Numbers::new(plan),
+            findings: Vec::new(),
         }
     }
 
@@ -169,6 +174,9 @@ impl Pages {
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         Self::decorate(&mut self.cache, &design, worker, &mut page, &self.heading, total.unwrap_or_default())?;
+        if let Some(numbers) = &mut self.numbers {
+            numbers.page(plan, worker, &mut page, &mut self.findings)?;
+        }
         job.page(&page, total)?;
         self.ready.push(Arc::new(page));
         self.number_at = self.number_at.saturating_add(1);
@@ -188,12 +196,18 @@ impl Pages {
             use crate::vdt::{Decoration, DecorationSource, PartContent};
             let axes = page.fragments[band.fragment].transform;
             for e in band.elements.iter() {
-                if let PartContent::Box(color) | PartContent::Rule(color) = &e.content
-                    && color.a > 0
-                {
-                    pieces
-                        .push((Decoration::Fill(axes.bounds(e.bounds), *color), DecorationSource::Part(e.id.clone())));
-                }
+                let piece = match &e.content {
+                    PartContent::Box(color) | PartContent::Rule(color) if color.a > 0 => {
+                        Decoration::Fill(axes.bounds(e.bounds), *color)
+                    }
+                    PartContent::Image(image) => {
+                        let mut image = (**image).clone();
+                        image.bounds = axes.bounds(image.bounds);
+                        Decoration::Image(image)
+                    }
+                    _ => continue,
+                };
+                pieces.push((piece, DecorationSource::Part(e.id.clone())));
             }
         }
         for area in page.note_areas.iter() {

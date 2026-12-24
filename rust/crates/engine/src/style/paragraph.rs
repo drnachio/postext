@@ -241,6 +241,8 @@ pub struct ParagraphStyle {
     pub chip_styles: Arc<Value>,
     /// Backtick span settings. Omission retains ordinary text styling.
     pub inline_code: Option<Arc<super::InlineCodeStyle>>,
+    /// Look of the numbers of a listing's callouts.
+    pub(crate) callout_numbers: Arc<super::CalloutNumbers>,
     /// Display colors keyed by palette ID. Press colors remain in the document.
     pub palette: Arc<std::collections::BTreeMap<Arc<str>, Color>>,
     /// Apply length-preserving capitalization before measuring.
@@ -486,6 +488,7 @@ impl ParagraphStyle {
             characters: Arc::default(),
             chip_styles: Arc::new(Value::Null),
             inline_code: None,
+            callout_numbers: super::CalloutNumbers::standard(),
             palette: Arc::default(),
             math: Arc::default(),
             uppercase: v["textTransform"] == "uppercase",

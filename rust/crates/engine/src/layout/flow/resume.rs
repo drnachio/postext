@@ -46,6 +46,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || !work.sheets.is_empty()
         || !work.sensitive.is_empty()
         || page.side.is_some()
+        || styles.settings["lineNumbers"]["enabled"] == true
         || page.columns > 1 && page.balance
         || plan.outline.dependent
         || !plan.outline.parts.is_empty()

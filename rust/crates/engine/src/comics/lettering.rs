@@ -303,7 +303,7 @@ impl LetterText {
             control(&mut out, at);
             let mut marks = Marks { bold: span.marks.bold, italic: span.marks.italic, ..Default::default() };
             let replacement = match &span.role {
-                Inline::Object(kind, _) if &**kind == "swatch" => continue,
+                Inline::Object(kind, _) if matches!(&**kind, "swatch" | "icon") => continue,
                 Inline::Object(kind, label) if &**kind == "chip" => {
                     let (t, d) = inline_text(label);
                     let sub = Self::from_text(&t, &d, 0, depth + 1)?;

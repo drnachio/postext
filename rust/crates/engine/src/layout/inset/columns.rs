@@ -173,6 +173,8 @@ impl Scope {
                 floating: None,
                 pin: None,
                 label: false,
+                printed: None,
+                marks: None,
                 width: inner,
                 tab: None,
                 background: Color::CLEAR,

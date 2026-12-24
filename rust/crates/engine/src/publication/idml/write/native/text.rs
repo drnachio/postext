@@ -102,6 +102,53 @@ impl Run {
 }
 
 impl Projection<'_> {
+    /// A picture or a line sample is anchored in the text as artwork. A
+    /// glyph stays a character.
+    fn symbol(&self, value: &crate::Chip) -> Result<Option<Inline>> {
+        if value.kind != crate::InlineBoxKind::Symbol {
+            return Ok(None);
+        }
+        let (w, h) = (value.width, value.ascent + value.descent);
+        let svg = if let Some(img) = &value.picture {
+            let asset = crate::publication::media::Asset::read(self.view.document(), img)?;
+            if asset.bytes.len() > self.limit {
+                return Err(crate::Error::Limit("IDML image bytes"));
+            }
+            if asset.mime == "image/svg+xml" {
+                String::from_utf8_lossy(&asset.bytes).into_owned()
+            } else {
+                let mut svg = format!(
+                    r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><image width="{w}" height="{h}" preserveAspectRatio="none" href=""#
+                );
+                asset.append_url(&mut svg);
+                svg.push_str("\"/></svg>");
+                svg
+            }
+        } else if value.label.is_none() && value.stroke.a > 0 {
+            let dash = match value.attrs.get("line").map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+                Some("dashed") => format!(r#" stroke-dasharray="{}""#, value.border * 3.),
+                Some("dotted") => format!(r#" stroke-dasharray="0 {}" stroke-linecap="round""#, value.border * 2.),
+                _ => String::new(),
+            };
+            format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><path d="M0 {y}H{w}" stroke="{}" stroke-width="{}"{dash}/></svg>"#,
+                value.stroke.css_hex(),
+                value.border,
+                y = h / 2.
+            )
+        } else {
+            return Ok(None);
+        };
+        Ok(Some(Inline {
+            kind: "icon".into(),
+            svg: Some(svg.into()),
+            width_px: w,
+            height_px: h,
+            ascent_px: Some(value.ascent),
+            ..Default::default()
+        }))
+    }
+
     pub(super) fn destination(&self, href: &str) -> Option<Target> {
         if let Some(key) = href.strip_prefix('#') {
             self.target(key).map(Target::Page)
@@ -287,7 +334,7 @@ impl Projection<'_> {
         }
         if let Some(value) = &r.chip {
             out.text = value.text().to_owned();
-            out.inline = Some(Box::new(chip(value)));
+            out.inline = Some(Box::new(self.symbol(value)?.unwrap_or_else(|| chip(value))));
         } else if let Some(equation) = &r.equation {
             let ink = EquationInk { equation, run: r, transform: Transform::IDENTITY };
             let svg = svg::equation_picture(ink, &mut self.glyphs, self.limit)?;

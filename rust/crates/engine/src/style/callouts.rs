@@ -184,6 +184,11 @@ impl super::Styles {
                 resolved["titleStyle"][field] = self.settings[parent][field].clone();
             }
         }
+        for field in ["icon", "marker"] {
+            if resolved[field]["kind"] == "glyph" && choice.is_none_or(|v| v[field]["fontFamily"].is_null()) {
+                resolved[field]["fontFamily"] = self.settings["headings"]["fontFamily"].clone();
+            }
+        }
         resolved["body"] = choice.map_or(Value::Null, |v| v["body"].clone());
         (resolved, choice.map_or(Value::Null, |v| v["lists"].clone()))
     }

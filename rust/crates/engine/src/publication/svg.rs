@@ -184,6 +184,7 @@ impl Writer<'_> {
             Owner::Video(img) if !img.decorative && self.link_depth.is_none() => {
                 write!(s, r#" role="img" aria-label="{}""#, Xml(img.alternative(self.view.document())))?;
             }
+            Owner::Printed(text, _) => write!(s, r#" role="img" aria-label="{}""#, Xml(text))?,
             Owner::Video(_) => s.push_str(" aria-hidden=\"true\""),
             Owner::Decoration | Owner::Registration => s.push_str(" aria-hidden=\"true\""),
             Owner::SectionElement(el, i) => {

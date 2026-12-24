@@ -39,6 +39,24 @@ impl Document {
         })
     }
 
+    /// Supply the drawn systems of the music scores. The layout looks
+    /// them up by their source, see [crate::Snapshot::score_requests].
+    /// They replace any given before and are not part of the project.
+    pub fn with_engravings(&self, engravings: impl Into<std::sync::Arc<[crate::Engraving]>>) -> Self {
+        let mut project = (*self.project).clone();
+        project.engravings = engravings.into();
+        Self {
+            project: project.into(),
+            chapters: self.chapters.clone(),
+            revision: self.revision + 1,
+            glossary: self.glossary.clone(),
+        }
+    }
+    /// Drawings supplied for the music scores.
+    pub fn engravings(&self) -> &[crate::Engraving] {
+        &self.project.engravings
+    }
+
     /// Override selected top-level front matter fields for one chapter.
     /// The mapping travels with the chapter across selections and edits.
     /// Values supplied this way have no authored source range. As with

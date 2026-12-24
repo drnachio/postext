@@ -181,6 +181,9 @@ impl<'a> Stream<'a, '_> {
             .then(Transform::translation(line.origin()));
         (self.send)(Command::Push(group))?;
         self.frame(chip)?;
+        if let Some(picture) = &chip.picture {
+            self.poster(picture)?;
+        }
         if let Some(label) = &chip.label {
             self.text(label, None, group.transform.then(mapping))?;
         }
@@ -319,6 +322,30 @@ impl<'a> Stream<'a, '_> {
         Ok(())
     }
 
+    /// An element that is no part of the text around it.
+    fn drawing(
+        &mut self,
+        element: &'a crate::vdt::HeadingElement,
+        lines: &'a [PlacedLine],
+        mapping: Transform,
+    ) -> Result<()> {
+        use crate::vdt::HeadingContent;
+        match &element.content {
+            HeadingContent::Text { lines: range, panel, .. } => {
+                if let Some(panel) = panel {
+                    self.painted_panel(element.bounds, panel)?;
+                }
+                for line in &lines[range.clone()] {
+                    self.text(line, None, mapping)?;
+                }
+                Ok(())
+            }
+            HeadingContent::Image(img) => self.image(img, mapping),
+            HeadingContent::Rule(color) => self.fill(element.bounds, *color),
+            HeadingContent::Box(panel) => self.painted_panel(element.bounds, panel),
+        }
+    }
+
     fn heading(
         &mut self,
         band: &'a crate::vdt::HeadingBand,
@@ -388,6 +415,18 @@ impl<'a> Stream<'a, '_> {
                 }
                 self.fill(tab.bounds, tab.background)?;
             }
+            if let Some(art) = &frame.art {
+                let owner = if art.printed.is_empty() || location.is_none() {
+                    Owner::Decoration
+                } else {
+                    Owner::Printed(&art.printed, art.paint_bounds(frame.backing))
+                };
+                (self.send)(Command::Push(Group::new(owner)))?;
+                for e in art.elements.iter() {
+                    self.drawing(e, &art.lines, mapping)?;
+                }
+                (self.send)(Command::Pop)?;
+            }
             for (line, placed) in f.positioned_lines().enumerate().skip(f.lines.len()) {
                 self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
             }
@@ -416,6 +455,11 @@ impl<'a> Stream<'a, '_> {
                         }
                     }
                     PartContent::Box(ink) | PartContent::Rule(ink) => self.fill(element.bounds, *ink)?,
+                    PartContent::Image(image) => {
+                        (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+                        self.poster(image)?;
+                        (self.send)(Command::Pop)?;
+                    }
                 }
             }
         } else {

@@ -200,6 +200,18 @@ impl Reader<'_> {
         out.push_str("</figure>\n");
         Ok(())
     }
+    /// Alternative text and address that end an open image tag.
+    pub(super) fn source(&self, out: &mut String, file: usize, alt: &str) -> Result<()> {
+        let resource = &self.assets.files[file];
+        write!(out, "alt=\"{}\" src=\"", Xml(alt))?;
+        if self.epub {
+            write!(out, "../{}", resource.path)?
+        } else {
+            resource.asset.append_url(out)
+        }
+        out.push_str("\"/>");
+        Ok(())
+    }
     pub(super) fn picture(
         &self,
         out: &mut String,
@@ -208,7 +220,6 @@ impl Reader<'_> {
         decorative: bool,
         crop: Option<(crate::Rect, crate::Rect)>,
     ) -> Result<()> {
-        let resource = &self.assets.files[self.assets.images[&slot]];
         if let Some((c, r)) = crop {
             write!(
                 out,
@@ -228,13 +239,7 @@ impl Reader<'_> {
         if decorative {
             out.push_str("role=\"presentation\" ")
         }
-        write!(out, "alt=\"{}\" src=\"", Xml(alt))?;
-        if self.epub {
-            write!(out, "../{}", resource.path)?
-        } else {
-            resource.asset.append_url(out)
-        }
-        out.push_str("\"/>");
+        self.source(out, self.assets.images[&slot], alt)?;
         if crop.is_some() {
             out.push_str("</div>")
         }
@@ -384,6 +389,9 @@ impl Reader<'_> {
                 }
                 if heading {
                     out.push_str("</strong></p>\n");
+                }
+                for text in frame.art.iter().flat_map(|art| art.printed.lines()) {
+                    writeln!(out, "<p>{}</p>", Xml(text))?;
                 }
                 frames.push(item.read.id);
                 continue;

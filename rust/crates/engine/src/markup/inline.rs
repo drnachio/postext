@@ -12,6 +12,20 @@ fn units(s: &str) -> usize {
     utf16_len(s.as_bytes()) as usize
 }
 
+/// Words without the backslashes that keep punctuation literal.
+fn unescaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c != '\\' || !chars.peek().is_some_and(char::is_ascii_punctuation) {
+            out.push(c);
+        } else if let Some(c) = chars.next() {
+            out.push(c);
+        }
+    }
+    out
+}
+
 #[derive(Clone)]
 struct Format {
     marks: Marks,
@@ -710,7 +724,7 @@ impl Reader<'_, '_> {
             None
         };
         let mut props = blob.map(attrs).unwrap_or_default();
-        if matches!(name, "chip" | "swatch") {
+        if matches!(name, "chip" | "swatch" | "conum" | "icon") {
             // Reserve href for an enclosing Markdown link. The object
             // itself owns the one-unit replacement and its attributes.
             if let Inline::Link(url) = &f.role {
@@ -733,6 +747,15 @@ impl Reader<'_, '_> {
             // An unfilled box still needs at least one authored space.
             // Keep the entire empty spelling literal, including attributes.
             "chip" if text == Some("") => self.emit(&t[..n], at, f),
+            // The number of a callout has one to four digits.
+            "conum"
+                if text.is_some_and(|s| {
+                    let s = s.trim();
+                    !(1..=4).contains(&s.len()) || !s.bytes().all(|b| b.is_ascii_digit())
+                }) =>
+            {
+                self.emit(&t[..n], at, f)
+            }
             "chip" | "conum" => self.object("\u{e1a0}", range, Inline::Object(name.into(), text?.into()), f, props),
             "anchor" | "index" if blob.is_some() || text.is_some() => {
                 let label = text.unwrap_or_default();
@@ -743,6 +766,15 @@ impl Reader<'_, '_> {
                     range: range.start as i64..range.end as i64,
                 });
                 self.scan(label, inner_at, f, depth + 1);
+            }
+            "icon"
+                if self.opts.icons
+                    && text.is_some()
+                    && (["resource", "glyph"].iter().any(|k| props.get(*k).is_some_and(|v| !v.trim().is_empty()))
+                        || props.contains_key("line")) =>
+            {
+                let alt = unescaped(text?).split_whitespace().collect::<Vec<_>>().join(" ");
+                self.object("\u{2064}", range, Inline::Object(name.into(), alt.into()), f, props);
             }
             "icon" if text.is_some() && blob.is_some() => {
                 self.annotations.push(Annotation {

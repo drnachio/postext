@@ -64,6 +64,9 @@ pub enum Owner<'a> {
     Fragment(BlockId, Location),
     /// A text line. Running furniture has no source line address.
     Line(Option<LineId>, &'a PlacedLine),
+    /// Drawings that print the text of a box, with those words and their
+    /// area in the coordinates of the group.
+    Printed(&'a str, Rect),
     /// One shaped pronunciation fragment. The index is in the parent
     /// line's [Line::readings](super::Line::readings). Its glyphs use their own clusters
     /// and never add caret stops to the base text.

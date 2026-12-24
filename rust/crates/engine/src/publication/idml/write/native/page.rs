@@ -107,6 +107,9 @@ impl Projection<'_> {
                         }
                     }
                 }
+                if let Some(art) = &frame.art {
+                    self.box_art(&mut s.items, art, f.transform)?;
+                }
                 // Place both backgrounds first. The text frame order is
                 // also the order of the stories in the design map.
                 if !frame.header.is_empty() {
@@ -140,6 +143,7 @@ impl Projection<'_> {
             let (role, id) = match p.decoration_sources.get(i) {
                 Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
                 Some(DecorationSource::Footer(id)) => ("footer", id.as_deref()),
+                Some(DecorationSource::LineNumber) => ("label", None),
                 Some(DecorationSource::Part(id)) => ("part", id.as_deref()),
                 _ => ("rule", None),
             };

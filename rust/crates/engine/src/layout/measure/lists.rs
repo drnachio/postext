@@ -158,6 +158,8 @@ pub(in crate::layout) struct Options<'a> {
     pub label: Option<&'a str>,
     pub previous: Option<&'a crate::layout::ListMarker>,
     pub local: Option<&'a Value>,
+    /// A room to write in follows the item.
+    pub area: bool,
 }
 
 #[derive(Default)]
@@ -170,6 +172,9 @@ pub(in crate::layout) struct Lists {
     levels: [Option<(usize, f64)>; 5],
     pub(in crate::layout) active: Option<(bool, usize)>,
     previous_spacing: f64,
+    /// A room to write in stands before the next item.
+    pub(in crate::layout) parted: bool,
+    explained: Option<super::explained::Explained>,
 }
 
 impl crate::layout::ListMarker {
@@ -263,7 +268,11 @@ impl Lists {
     ) -> Result<Option<crate::layout::ListMarker>> {
         let chapter = &plan.chapters[id.chapter];
         let b = chapter.block(id.index).ok_or(crate::Error::InvalidPosition)?;
-        let ends = chapter.block(id.index + 1).is_none_or(|n| !matches!(n.kind, BlockKind::ListItem(..)));
+        let item = |b: Option<&crate::Block>| b.is_some_and(|b| matches!(b.kind, BlockKind::ListItem(..)));
+        let fence = |b: &&crate::Block| matches!(b.kind, BlockKind::Begin(_) | BlockKind::End(_));
+        // The fences of a box between two items do not part them.
+        let next = (id.index + 1..chapter.len()).map_while(|i| chapter.block(i)).find(|b| !fence(b));
+        let ends = options.area || !item(next);
         let BlockKind::ListItem(kind, level, explicit) = b.kind else {
             self.active = None;
             return Ok(None);
@@ -274,9 +283,14 @@ impl Lists {
         let base = settings.base;
         let level_style = settings.level(depth);
         let previous = self.active;
+        let opens = {
+            let before = (0..id.index).rev().map_while(|i| chapter.block(i)).find(|b| !fence(b));
+            std::mem::take(&mut self.parted) || !item(before)
+        };
         if previous.is_none() {
             self.widths.fill(0.);
             self.bullets.fill(None);
+            self.explained = super::explained::Explained::read(chapter, id.index);
         }
         if previous.is_none_or(|(was, old)| was != ordered || depth > old) {
             self.counters[depth] = 0;
@@ -298,7 +312,14 @@ impl Lists {
         // Run columns use the document measure, even when the box paints
         // its numbers at a different body-relative size.
         let previous_number = options.previous.filter(|_| ordered && options.label.is_none());
+        let badge = match self.explained.as_mut().filter(|e| ordered && depth == 0 && e.covers(id.index)) {
+            Some(list) if options.label.is_none() && previous_number.is_none() => {
+                list.marker(worker, plan, chapter, self.counters[0], &settings, style)?
+            }
+            _ => None,
+        };
         let metric = (ordered
+            && badge.is_none()
             && previous_number.is_none()
             && options.label.is_none()
             && style.text.size != plan.styles.body.text.size)
@@ -313,8 +334,15 @@ impl Lists {
         };
         let track = &mut self.numbers[depth];
         let mode = base["numberWidth"].as_str().unwrap_or("run");
-        let line = if let Some(number) = previous_number {
-            measure.number(&number.line.text)?
+        let line = if let Some((line, _)) = &badge {
+            Some(line.clone())
+        } else if let Some(number) = previous_number {
+            // A badge or a drawn box is no text to set again.
+            if number.line.runs.iter().any(|r| r.chip.is_some()) {
+                Some(number.line.clone())
+            } else {
+                measure.number(&number.line.text)?
+            }
         } else if let Some(custom) = options.label {
             measure.shape(custom)?
         } else {
@@ -340,7 +368,10 @@ impl Lists {
         });
         let em = style.text.size;
         let px = |v| dim(v, page.dpi, em, 0.0);
-        let width = if let Some(number) = previous_number {
+        let on_baseline = ordered && line.runs.iter().any(|r| r.chip.is_some());
+        let width = if let Some((_, widest)) = &badge {
+            *widest
+        } else if let Some(number) = previous_number {
             number.column
         } else if ordered && options.label.is_none() && mode != "item" {
             track.widest
@@ -354,7 +385,7 @@ impl Lists {
         }
         let align = if let Some(number) = previous_number {
             number.align
-        } else if ordered && base["numberAlign"] != "start" {
+        } else if ordered && badge.is_none() && base["numberAlign"] != "start" {
             (width - line.natural).max(0.)
         } else {
             0.
@@ -380,14 +411,14 @@ impl Lists {
         // a single vertical list. The shallower item determines their gap.
         let spacing = px(settings.dimension("itemSpacing"));
         style.before = match previous {
-            None => px(settings.dimension("marginTop")),
+            _ if opens => px(settings.dimension("marginTop")),
             Some((_, old)) if depth < old => spacing,
-            Some(_) => self.previous_spacing,
+            _ => self.previous_spacing,
         };
         self.previous_spacing = spacing;
         style.after = if ends { px(settings.dimension("marginBottom")) } else { 0.0 };
         style.snap = ends;
-        style.snap_top = Some(previous.is_none() && base["snapTopToGrid"] == true);
+        style.snap_top = Some(opens && base["snapTopToGrid"] == true);
         let marker_start = indent + align;
         if marker_start.abs() > 1e-8 {
             Arc::make_mut(&mut placed).offset = marker_start;
@@ -397,7 +428,8 @@ impl Lists {
         } else {
             placed.alphabetic_baseline() - 0.3 * marker.text.size
         };
-        let shift = px(&level_style["verticalOffset"]) - 0.3 * em - midpoint;
+        let shift = px(&level_style["verticalOffset"])
+            - if on_baseline { placed.alphabetic_baseline() } else { 0.3 * em + midpoint };
         Ok(Some(crate::layout::ListMarker { line: placed, shift, column: width, align }))
     }
 }

@@ -134,6 +134,27 @@ impl PageWriter<'_, '_> {
         Ok(())
     }
 
+    /// Icon, marker and design of a box, in paint order.
+    pub(super) fn box_art(&mut self, art: &crate::vdt::CalloutArt) -> Result<()> {
+        for e in art.elements.iter() {
+            match &e.content {
+                HeadingContent::Rule(color) => self.rule(e.bounds, *color)?,
+                HeadingContent::Box(panel) => self.panel(e.bounds, panel)?,
+                HeadingContent::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
+                HeadingContent::Text { lines, panel, .. } => {
+                    if let Some(panel) = panel {
+                        self.panel(e.bounds, panel)?;
+                    }
+                    let rows = &art.lines[lines.clone()];
+                    if !rows.is_empty() {
+                        self.text_box(None, rows, "label", frame(rows, e.bounds), None)?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn heading(&mut self, f: &Fragment, band: &HeadingBand, next: Option<f64>) -> Result<()> {
         let role = if band.opener { "opener" } else { "heading" };
         for (index, e) in band.elements.iter().enumerate() {

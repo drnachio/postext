@@ -68,6 +68,8 @@ pub enum HeadingText {
     Composite,
     /// Furniture, front matter or another generated label.
     Generated,
+    /// The letter set apart at the head of the next element's text.
+    Initial,
 }
 
 /// Graphic content of a [HeadingElement].

@@ -24,6 +24,7 @@ fn elements(items: &[PartElement]) -> Value {
                     }),
                     PartContent::Box(ink) => json!({"kind":"box","color":color(*ink)}),
                     PartContent::Rule(ink) => json!({"kind":"rule","color":color(*ink)}),
+                    PartContent::Image(image) => json!({"kind":"image","resource":&*image.id}),
                     _ => json!({"kind":"other"}),
                 };
                 value["id"] = json!(item.id.as_deref());

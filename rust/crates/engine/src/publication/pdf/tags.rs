@@ -482,7 +482,8 @@ impl Tags {
         (Some(base), Some(text))
     }
 
-    /// One inline figure for the entire sample, including its outline.
+    /// One inline figure for an entire colour sample or symbol, or for the
+    /// text of a box that its design prints.
     /// The caller has already mapped its border box to physical points.
     pub fn swatch(&mut self, parent: Option<usize>, page: Ref, area: &str, name: &str) -> Result<Option<usize>> {
         let Some(parent) = parent else { return Ok(None) };

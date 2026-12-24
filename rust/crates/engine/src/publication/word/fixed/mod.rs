@@ -140,6 +140,9 @@ impl PageWriter<'_, '_> {
             {
                 self.rule(*r, *c)?;
             }
+            if *source == DecorationSource::LineNumber {
+                self.decoration(d, "label")?;
+            }
         }
         let styles = self.view.styles();
         let design_role = self.view.design_role(page.index).ok_or(crate::Error::InvalidPosition)?;
@@ -228,7 +231,7 @@ impl PageWriter<'_, '_> {
         }
         Ok(())
     }
-    fn placed_image(&mut self, img: &Image, in_table: bool, transform: Transform) -> Result<()> {
+    pub(super) fn placed_image(&mut self, img: &Image, in_table: bool, transform: Transform) -> Result<()> {
         let Some(picture) =
             self.writer.picture(self.view.document(), Some(self.view), img, self.dpi, Some(self.page.index))?
         else {
@@ -255,6 +258,9 @@ impl PageWriter<'_, '_> {
             }
             if let Some((r, color)) = c.stripe {
                 self.shape(r, 0., Shape::Box { color, border: None, radius: 0. })?;
+            }
+            if let Some(art) = &c.art {
+                self.box_art(art)?;
             }
             self.text_box(Some(f), &c.header, "callout", c.body, None)?;
             if let Some(tab) = &c.label {

@@ -97,9 +97,40 @@ pub(super) struct Placement {
     pub room: f64,
     pub depth: f64,
     pub align: Option<&'static str>,
+    anchored: bool,
+    widest: f64,
+}
+
+fn side(anchored: bool, width: Option<f64>, pin: Pin) -> Option<&'static str> {
+    match (anchored, width, pin) {
+        (true, None, Pin::Start) => Some("left"),
+        (true, None, Pin::End) => Some("right"),
+        _ => None,
+    }
 }
 
 impl Placement {
+    /// The place of a text set down the page, in a frame turned a quarter
+    /// turn: its lines run down the box and are stacked from the right.
+    pub fn turned(self) -> Self {
+        let y = match self.x {
+            Pin::Start => Pin::End,
+            Pin::End => Pin::Start,
+            Pin::Middle => Pin::Middle,
+        };
+        Self {
+            point: Point::new(self.point.y, -self.point.x),
+            x: self.y,
+            y,
+            width: self.height,
+            height: self.width,
+            room: self.depth.min(self.widest),
+            depth: self.room,
+            align: side(self.anchored, self.height, self.y),
+            ..self
+        }
+    }
+
     pub fn rect(&self, width: f64, height: f64) -> Rect {
         Rect::new(self.point.x - self.x.shift(width), self.point.y - self.y.shift(height), width, height)
     }
@@ -187,11 +218,9 @@ impl Frames {
         {
             height = height.map(|h| h.max(floor));
         }
-        let align = match (reference, width, x) {
-            (Some(_), None, Pin::Start) => Some("left"),
-            (Some(_), None, Pin::End) => Some("right"),
-            _ => None,
-        };
-        Placement { point, x, y, width, height, align, room: w.min(size("maxWidth", true).unwrap_or(w)), depth: h }
+        let widest = size("maxWidth", true).unwrap_or(f64::INFINITY);
+        let anchored = reference.is_some();
+        let align = side(anchored, width, x);
+        Placement { point, x, y, width, height, align, anchored, widest, room: w.min(widest), depth: h }
     }
 }

@@ -10,6 +10,7 @@ pub mod color;
 pub mod comics;
 pub mod composed;
 pub mod config;
+mod engraving;
 mod error;
 pub mod exercises;
 pub mod font;
@@ -37,6 +38,7 @@ pub mod style;
 pub mod vdt;
 mod xml;
 
+pub use engraving::{EngravedSystem, Engraving, ScoreRequest};
 pub use error::{Diagnostic, Error, Result, Severity};
 pub use font::{FontDescriptor, FontFace, FontFallback, FontId, FontLibrary, FontMatching, FontMetrics};
 pub use geometry::{Point, Rect, Transform};

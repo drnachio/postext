@@ -2,7 +2,7 @@
 use super::super::{
     Plan,
     design::{self, Label},
-    furniture::{RunningChapter, anchor, running_text},
+    furniture::{RunningChapter, anchor, artwork, running_text},
 };
 use crate::{
     Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles, Transform,
@@ -203,6 +203,17 @@ impl Opening<'_> {
             let ink = color(&v["color"], part, Color::BLACK);
             return Ok(Some(PartElement { id, bounds, content: PartContent::Rule(ink) }));
         }
+        if kind == "image" {
+            let key = self.label(part, &serde_json::json!({"content": v["resourceId"]})).text;
+            let map = styles.page.flow_to_page(self.page.trim);
+            let upright = styles.page.writing.vertical().then_some(map);
+            let image = artwork::image(v, key.trim(), self.plan.doc, styles, (width, height), upright, bounds);
+            return Ok(image.map(|mut image| {
+                let bounds = image.bounds;
+                image.bounds = map.bounds(bounds);
+                PartElement { id, bounds, content: PartContent::Image(Arc::new(image)) }
+            }));
+        }
         if !v.is_null() && kind != "text" {
             return Ok(None);
         }
@@ -310,7 +321,7 @@ impl Opening<'_> {
                 }
                 if let Some(element) = self.element(part, Element::Authored(v), worker, &mut lines)? {
                     elements.push(element);
-                } else {
+                } else if v["kind"] != "image" {
                     let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
                     d.source = self.plan.chapters[part.block.chapter].range(part.block.index);
                     d.page = Some(self.page.index);

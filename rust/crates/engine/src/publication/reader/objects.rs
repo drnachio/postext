@@ -7,16 +7,19 @@ use crate::{
     forms::Field,
     markup::{Span, Text},
     paragraph::{chip, swatch},
+    style::{Explain, Glyph},
 };
 use std::fmt::Write;
 pub(super) use style::Names;
 
 pub(super) fn any(t: &Text) -> bool {
     t.value.contains(['\u{2064}', '\u{e1a0}'])
-        && t.spans.iter().any(|s| matches!(&s.role,Inline::Object(id,_) if matches!(&**id,"chip"|"swatch")))
+        && t.spans
+            .iter()
+            .any(|s| matches!(&s.role,Inline::Object(id,_) if matches!(&**id,"chip"|"swatch"|"icon"|"conum")))
 }
 
-fn round(px: f64) -> N {
+pub(super) fn round(px: f64) -> N {
     N((px * 1000.).round() / 1000.)
 }
 
@@ -59,6 +62,25 @@ fn sample(out: &mut String, span: &Span, style: &ParagraphStyle) -> Result<()> {
     Ok(())
 }
 
+/// The number of a listing's callout, as its style draws it in the text.
+fn callout(out: &mut String, n: &str, style: &ParagraphStyle) -> Result<()> {
+    let look = &style.callout_numbers;
+    let glyph = if look.explain == Explain::Markers { look.list } else { Glyph::Plain };
+    out.push_str("<span class=\"pt-conum\"");
+    if let Some(solid) = glyph.shape() {
+        let fill = look.fill.css_hex();
+        let ink = look.color.unwrap_or(if solid { Color::WHITE } else { look.fill }).css_hex();
+        let ground = if solid { fill.as_str() } else { "transparent" };
+        let radius = if matches!(glyph, Glyph::Circle(_)) { "1em" } else { ".18em" };
+        write!(
+            out,
+            " style=\"display:inline-block;box-sizing:border-box;min-width:1.4em;padding:0 .22em;text-align:center;font-size:.75em;line-height:1.3;border:.09em solid {fill};border-radius:{radius};background-color:{ground};color:{ink}\""
+        )?;
+    }
+    write!(out, ">{}</span>", Xml(&glyph.text(n)))?;
+    Ok(())
+}
+
 impl Reader<'_> {
     pub(super) fn inline_object(&self, out: &mut String, i: usize, span: &Span) -> Result<bool> {
         let Inline::Object(name, label) = &span.role else { return Ok(false) };
@@ -66,6 +88,8 @@ impl Reader<'_> {
         match &**name {
             "swatch" => sample(out, span, style)?,
             "chip" => self.label(out, span, label, style)?,
+            "icon" => self.symbol(out, span, label, style)?,
+            "conum" => callout(out, label, style)?,
             _ => return Ok(false),
         }
         Ok(true)
@@ -119,7 +143,7 @@ fn field(out: &mut String, attrs: &crate::markup::Attributes, empty: bool) -> Re
 /// transparent selection layer its words and a named hit area only.
 pub(super) fn fixed(out: &mut String, chip: &crate::Chip) -> Result<()> {
     match chip.kind {
-        crate::InlineBoxKind::Swatch => write!(
+        crate::InlineBoxKind::Swatch | crate::InlineBoxKind::Symbol => write!(
             out,
             r#"<span class="pt-swatch" role="img" aria-label="{}" style="display:inline-block;width:100%;height:100%"></span>"#,
             Xml(&chip.accessible_name())
