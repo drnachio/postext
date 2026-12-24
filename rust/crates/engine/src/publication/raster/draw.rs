@@ -1,7 +1,7 @@
 use super::{Rasterizer, codec::Picture};
 use crate::{
     Brush, Color, Command, DieHole, Error, Group, Owner, Path, PathElement, Rect, Result, Transform, Winding,
-    paint::Blend,
+    paint::{Blend, Gradient, GradientLine},
     publication::{holes, media::Asset},
 };
 use resvg::tiny_skia as sk;
@@ -34,10 +34,56 @@ fn paint(c: Color) -> sk::Paint<'static> {
     paint
 }
 
+fn winding(rule: Winding) -> sk::FillRule {
+    match rule {
+        Winding::NonZero => sk::FillRule::Winding,
+        Winding::EvenOdd => sk::FillRule::EvenOdd,
+    }
+}
+fn blending(blend: Blend) -> sk::BlendMode {
+    match blend {
+        Blend::Normal => sk::BlendMode::SourceOver,
+        Blend::Multiply => sk::BlendMode::Multiply,
+        Blend::Screen => sk::BlendMode::Screen,
+        Blend::Overlay => sk::BlendMode::Overlay,
+        Blend::Darken => sk::BlendMode::Darken,
+        Blend::Lighten => sk::BlendMode::Lighten,
+        Blend::ColorDodge => sk::BlendMode::ColorDodge,
+        Blend::ColorBurn => sk::BlendMode::ColorBurn,
+        Blend::HardLight => sk::BlendMode::HardLight,
+        Blend::SoftLight => sk::BlendMode::SoftLight,
+        Blend::Difference => sk::BlendMode::Difference,
+        Blend::Exclusion => sk::BlendMode::Exclusion,
+        Blend::Hue => sk::BlendMode::Hue,
+        Blend::Saturation => sk::BlendMode::Saturation,
+        Blend::Color => sk::BlendMode::Color,
+        Blend::Luminosity => sk::BlendMode::Luminosity,
+        Blend::DestinationIn => sk::BlendMode::DestinationIn,
+    }
+}
+/// The ink of a gradient. One without any length is its last colour.
+fn shade(g: &Gradient, ink: impl Fn(Color) -> Color) -> sk::Shader<'static> {
+    let color = |c: Color| {
+        let c = ink(c);
+        sk::Color::from_rgba8(c.r, c.g, c.b, c.a)
+    };
+    let point = |p: crate::Point| sk::Point::from_xy(p.x as f32, p.y as f32);
+    let stops = g.stops.iter().map(|s| sk::GradientStop::new(s.offset as f32, color(s.color))).collect();
+    let (pad, still) = (sk::SpreadMode::Pad, sk::Transform::identity());
+    match g.line {
+        GradientLine::Linear(a, b) => sk::LinearGradient::new(point(a), point(b), stops, pad, still),
+        GradientLine::Radial { center, focal, radius } => {
+            sk::RadialGradient::new(point(focal), 0., point(center), radius.max(0.001) as f32, stops, pad, still)
+        }
+    }
+    .unwrap_or_else(|| sk::Shader::SolidColor(color(g.stops[g.stops.len() - 1].color)))
+}
+
 struct Layer {
     parent: sk::Pixmap,
     clip: Option<Rect>,
-    contour: Option<sk::Path>,
+    contour: Option<(sk::Path, sk::FillRule)>,
+    veil: Option<sk::Shader<'static>>,
     ink: sk::PixmapPaint,
 }
 pub(super) struct Surface {
@@ -55,18 +101,21 @@ impl Surface {
         let clip = if matches!(group.owner, Owner::Page(_)) { None } else { group.clip };
         let contour = group
             .contour_clip()
-            .map(|vertices| outline(vertices).ok_or_else(|| Error::Export("empty clip contour".into())))
+            .map(|(path, rule)| {
+                outline(path).map(|p| (p, winding(rule))).ok_or_else(|| Error::Export("empty clip contour".into()))
+            })
             .transpose()?;
-        let layer = if clip.is_some() || contour.is_some() || group.opacity < 1.0 || group.blend != Blend::Normal {
+        let veil = group.mask().map(|g| shade(g, |c| Color { a: c.a, ..Color::BLACK }));
+        let layer = if clip.is_some()
+            || contour.is_some()
+            || veil.is_some()
+            || group.opacity < 1.0
+            || group.blend != Blend::Normal
+        {
             let back = sk::Pixmap::new(self.pixels.width(), self.pixels.height()).ok_or(Error::Limit("layer"))?;
-            let blend_mode = match group.blend {
-                Blend::Normal => sk::BlendMode::SourceOver,
-                Blend::Multiply => sk::BlendMode::Multiply,
-                Blend::Screen => sk::BlendMode::Screen,
-                Blend::DestinationIn => sk::BlendMode::DestinationIn,
-            };
+            let blend_mode = blending(group.blend);
             let ink = sk::PixmapPaint { opacity: group.opacity as f32, blend_mode, ..Default::default() };
-            Some(Layer { parent: std::mem::replace(&mut self.pixels, back), clip, contour, ink })
+            Some(Layer { parent: std::mem::replace(&mut self.pixels, back), clip, contour, veil, ink })
         } else {
             None
         };
@@ -77,17 +126,24 @@ impl Surface {
     fn pop(&mut self) -> Result<()> {
         let (map, layer) = self.stack.pop().ok_or_else(|| Error::Export("unbalanced drawing group".into()))?;
         if let Some(layer) = layer {
-            let child = std::mem::replace(&mut self.pixels, layer.parent);
+            let mut child = std::mem::replace(&mut self.pixels, layer.parent);
+            if let Some(shader) = layer.veil {
+                let mut ink = sk::Paint { shader, blend_mode: sk::BlendMode::DestinationIn, ..Default::default() };
+                ink.shader.transform(mapping(self.map));
+                if let Some(all) = sk::Rect::from_xywh(0., 0., child.width() as f32, child.height() as f32) {
+                    child.fill_rect(all, &ink, sk::Transform::identity(), None);
+                }
+            }
             let mask = if layer.clip.is_some() || layer.contour.is_some() {
                 let mut m = sk::Mask::new(child.width(), child.height()).ok_or(Error::Limit("clip"))?;
                 if let Some(r) = layer.clip.and_then(rect) {
                     m.fill_path(&sk::PathBuilder::from_rect(r), sk::FillRule::Winding, true, mapping(self.map));
                 }
-                if let Some(path) = &layer.contour {
+                if let Some((path, rule)) = &layer.contour {
                     if layer.clip.is_some() {
-                        m.intersect_path(path, sk::FillRule::Winding, true, mapping(self.map));
+                        m.intersect_path(path, *rule, true, mapping(self.map));
                     } else {
-                        m.fill_path(path, sk::FillRule::Winding, true, mapping(self.map));
+                        m.fill_path(path, *rule, true, mapping(self.map));
                     }
                 }
                 Some(m)
@@ -113,13 +169,7 @@ impl Surface {
         let Some(p) = p else { return };
         let t = mapping(self.map);
         match brush {
-            Brush::Fill(c, winding) => {
-                let fill = match winding {
-                    Winding::NonZero => sk::FillRule::Winding,
-                    Winding::EvenOdd => sk::FillRule::EvenOdd,
-                };
-                self.pixels.fill_path(&p, &paint(c), fill, t, None);
-            }
+            Brush::Fill(c, rule) => self.pixels.fill_path(&p, &paint(c), winding(rule), t, None),
             Brush::Stroke(c, width) | Brush::RoundStroke(c, width) => {
                 let mut stroke = sk::Stroke { width: width as f32, ..Default::default() };
                 if matches!(brush, Brush::RoundStroke(..)) {
@@ -128,6 +178,36 @@ impl Surface {
                 }
                 self.pixels.stroke_path(&p, &paint(c), &stroke, t, None);
             }
+        }
+    }
+    fn drawing(&mut self, shape: &crate::paint::Shape) {
+        use crate::paint::{Cap, Ink, Join};
+        let Some(path) = outline(&shape.path) else { return };
+        let t = mapping(self.map);
+        let ink = shape.fill.as_ref().filter(|ink| !ink.is_clear()).map(|ink| match ink {
+            Ink::Solid(color) => paint(*color),
+            Ink::Gradient(g) => sk::Paint { shader: shade(g, |c| c), ..Default::default() },
+        });
+        if let Some(ink) = ink {
+            self.pixels.fill_path(&path, &ink, winding(shape.winding), t, None);
+        }
+        if let Some(pen) = shape.line() {
+            let stroke = sk::Stroke {
+                width: pen.width as f32,
+                line_cap: match pen.cap {
+                    Cap::Butt => sk::LineCap::Butt,
+                    Cap::Round => sk::LineCap::Round,
+                    Cap::Square => sk::LineCap::Square,
+                },
+                line_join: match pen.join {
+                    Join::Miter => sk::LineJoin::Miter,
+                    Join::Round => sk::LineJoin::Round,
+                    Join::Bevel => sk::LineJoin::Bevel,
+                },
+                dash: sk::StrokeDash::new(pen.dash.iter().map(|&n| n as f32).collect(), 0.),
+                ..Default::default()
+            };
+            self.pixels.stroke_path(&path, &paint(pen.color), &stroke, t, None);
         }
     }
     fn picture(&mut self, picture: &Picture, r: Rect) {
@@ -217,6 +297,7 @@ impl Surface {
             Command::Push(g) => self.push(g)?,
             Command::Pop => self.pop()?,
             Command::Path(p, b) => self.shape(p, b),
+            Command::Shape(shape) => self.drawing(shape),
             Command::Qr(ink) => ink.paths(|shape, brush| {
                 self.shape(shape, brush);
                 Ok::<_, crate::Error>(())

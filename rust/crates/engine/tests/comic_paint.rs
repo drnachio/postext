@@ -112,7 +112,7 @@ fn the_clip_is_local_to_the_art_and_sound_is_last() -> Result<()> {
         match op {
             Command::Push(g) => {
                 depth += 1;
-                if let Some(path) = g.contour_clip() {
+                if let Some((path, _)) = g.contour_clip() {
                     assert!(clip.replace(depth).is_none());
                     contours.push(path.as_ptr());
                 }
@@ -167,7 +167,7 @@ fn the_clip_is_local_to_the_art_and_sound_is_last() -> Result<()> {
     let mut repeated = vec![];
     view.paint(0, None, |cmd| {
         if let Command::Push(group) = cmd
-            && let Some(path) = group.contour_clip()
+            && let Some((path, _)) = group.contour_clip()
         {
             repeated.push(path.as_ptr());
         }

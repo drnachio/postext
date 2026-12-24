@@ -3,6 +3,7 @@
 use super::{
     Label,
     geometry::{Frames, Order, Placement},
+    shapes::is_gradient,
 };
 use crate::{
     Color, Composer, ParagraphStyle, PlacedLine, Rect, Result, Transform, WritingMode,
@@ -151,6 +152,18 @@ impl Layout<'_> {
                 };
                 (bounds, HeadingContent::Rule(color.as_deref().and_then(Color::from_hex).unwrap_or(Color::BLACK)))
             }
+            "path" | "pathGroup" => {
+                let bounds = p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth));
+                // The colour that stands for the drawing in a report.
+                color = if kind == "path" {
+                    let fill = if is_gradient(&e["fill"]) { &e["fill"]["stops"][0]["color"] } else { &e["fill"] };
+                    let used = if e["stroke"].is_null() { fill } else { &e["stroke"] };
+                    self.source.palette(used).or_else(|| ink(used))
+                } else {
+                    None
+                };
+                (bounds, HeadingContent::Drawing(self.shapes(e, bounds)))
+            }
             "image" => {
                 let key = e["resourceId"].as_str().unwrap_or_default();
                 let (name, _) = self.source.label(key, false, false);
@@ -257,6 +270,7 @@ impl Layout<'_> {
                         source: None,
                         metadata: None,
                         href: None,
+                        effect: self.effect(e, map.bounds(at), map.bounds(at)),
                         ink,
                         bounds: map.bounds(at),
                         content: HeadingContent::Text {
@@ -300,8 +314,15 @@ impl Layout<'_> {
                 _ => None,
             },
         };
+        let on_page = map.bounds(bounds);
+        // The ink of a path can be smaller than its box, or cross it.
+        let inked = match &content {
+            HeadingContent::Drawing(shapes) if kind == "path" && !shapes.is_empty() => crate::paint::area(shapes),
+            _ => on_page,
+        };
+        let effect = self.effect(e, on_page, inked);
         let element =
-            HeadingElement { id: id.into(), source, metadata, href, ink: color, bounds: map.bounds(bounds), content };
+            HeadingElement { id: id.into(), source, metadata, href, effect, ink: color, bounds: inked, content };
         Ok(Some(Placed { bounds, family, element, lines, initial }))
     }
 }

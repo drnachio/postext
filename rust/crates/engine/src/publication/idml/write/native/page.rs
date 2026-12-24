@@ -148,22 +148,39 @@ impl Projection<'_> {
                 Some(DecorationSource::Part(id)) => ("part", id.as_deref()),
                 _ => ("rule", None),
             };
-            let (item, kind, bbox) = match d {
-                Decoration::Fill(r, c) => (fill(*r, *c), "rect", *r),
-                Decoration::Text(l) => (
-                    Item::Text(self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?),
-                    "text",
-                    l.bounds,
-                ),
-                Decoration::Image(image) => {
-                    (Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
-                }
-            };
             let config_path = id
                 .and_then(|id| style.settings[role]["elements"].as_array()?.iter().position(|v| v["id"] == id))
                 .map(|index| format!("/{role}/elements/{index}"));
-            s.blocks.push(Furniture { kind: kind.into(), bbox, config_path, element_id: id.map(str::to_owned) });
-            s.items.push(item);
+            let furniture = |kind: &str, bbox| Furniture {
+                kind: kind.into(),
+                bbox,
+                config_path: config_path.clone(),
+                element_id: id.map(str::to_owned),
+            };
+            let mut place = |item, kind, bbox| {
+                s.blocks.push(furniture(kind, bbox));
+                s.items.push(item);
+            };
+            match d {
+                Decoration::Fill(r, c) => place(fill(*r, *c), "rect", *r),
+                Decoration::Text(l) => {
+                    let text = self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?;
+                    place(Item::Text(text), "text", l.bounds)
+                }
+                Decoration::Image(image) => {
+                    place(Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
+                }
+                Decoration::Drawing(shapes) => {
+                    let element = p.running.iter().find(|e| e.decorations.contains(&i));
+                    let bounds = element.map_or_else(|| crate::paint::area(shapes), |e| e.bounds);
+                    let effect = element.and_then(|e| e.effect.as_deref());
+                    let link = element.and_then(|e| e.href.as_deref()).and_then(|href| self.destination(href));
+                    for shape in crate::paint::settled(shapes, effect, bounds) {
+                        let bbox = shape.bounds().unwrap_or_default();
+                        place(heading::drawn(&shape, link.clone()), "path", bbox);
+                    }
+                }
+            }
         }
         Ok(s)
     }

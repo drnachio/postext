@@ -60,14 +60,33 @@ function designed(p){
     for(const b of design?.blocks??[]){
       // A text without a word draws nothing.
       if(b.artifact||b.kind==='text'&&!b.lines.some(l=>l.text))continue;
-      const lines=(b.lines??[]).map(l=>b.vertical
+      const lines=b.kind.startsWith('path')?(b.items??[b]).map(s=>vector(s,b.bbox)):(b.lines??[]).map(l=>b.vertical
         ?[l.text,b.bbox.x+b.bbox.width-l.baselineY,b.bbox.y+l.xOffset,l.width]
         :[l.text,b.bbox.x+l.xOffset,l.baselineY,l.width]);
-      const ink=b.color??b.box?.backgroundColor??b.stroke?.color??b.fill??null;
-      rows.push([p.index,slot+(b.over?' over':''),b.kind,b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:ink?.toLowerCase()??null,lines]);
+      const one=b.items?.length===1?b.items[0]:b;
+      const ink=b.color??b.box?.backgroundColor??one.stroke?.color??one.fill??null;
+      rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:ink?.toLowerCase()??null,lines,...mixed(b)]);
     }
   }
   return rows;
+}
+
+// The inks of a path: its fill, the ends of its gradient and its line.
+function vector(s,box){
+  const g=s.fillGradient,x=v=>box.x+v*box.width,y=v=>box.y+v*box.height;
+  const ends=!g?[]:g.kind==='linear'?[x(g.x0),y(g.y0),x(g.x1),y(g.y1)]:[x(g.cx),y(g.cy),x(g.fx),y(g.fy),g.r*Math.max(box.width,box.height,1)];
+  const pen=s.stroke&&s.stroke.widthPx>0?[s.stroke.color.toLowerCase(),s.stroke.widthPx,(s.stroke.dash??[]).length?s.stroke.cap??'butt':'line']:[];
+  const look=[s.fillOpacity??1,s.stroke?.opacity??1,s.opacity??1].map(v=>v.toFixed(2)).join(' ');
+  const inks=g?g.stops.map(t=>`${t.color.toLowerCase()} ${t.offset.toFixed(3)}`).join():s.fill?.toLowerCase()??'';
+  return [`${inks} ${s.fillRule??'nonzero'} ${s.blendMode??'normal'} ${look}`,...Object.values(hull(s.subpaths)),...ends,...pen];
+}
+
+// How an element is mixed with the page.
+function mixed(b){
+  const c=b.compositing;
+  if(!c)return [];
+  const look=`${(c.opacity??1).toFixed(2)} ${c.blendMode??'normal'} ${c.rotateDeg??0} ${c.maskGradient?.kind??''}`;
+  return [[look,...c.clipPath?Object.values(hull(c.clipPath.subpaths)):[]]];
 }
 
 // The box of the points of some paths, control points included.

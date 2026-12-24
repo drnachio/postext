@@ -363,6 +363,16 @@ impl<'a> Stream<'a, '_> {
         lines: &'a [PlacedLine],
         mapping: Transform,
     ) -> Result<()> {
+        let open = self.effect(element.effect.as_deref(), element.bounds)?;
+        self.element(element, lines, mapping)?;
+        self.close(open)
+    }
+    fn element(
+        &mut self,
+        element: &'a crate::vdt::HeadingElement,
+        lines: &'a [PlacedLine],
+        mapping: Transform,
+    ) -> Result<()> {
         use crate::vdt::HeadingContent;
         match &element.content {
             HeadingContent::Text { lines: range, panel, .. } => {
@@ -377,7 +387,42 @@ impl<'a> Stream<'a, '_> {
             HeadingContent::Image(img) => self.image(img, mapping),
             HeadingContent::Rule(color) => self.fill(element.bounds, *color),
             HeadingContent::Box(panel) => self.painted_panel(element.bounds, panel),
+            HeadingContent::Drawing(shapes) => self.shapes(shapes),
         }
+    }
+
+    fn shapes(&mut self, shapes: &'a [crate::paint::Shape]) -> Result<()> {
+        for shape in shapes {
+            let alone = shape.opacity == 1. && shape.blend == crate::paint::Blend::Normal;
+            if !alone {
+                let group = Group { opacity: shape.opacity, blend: shape.blend, ..Group::new(Owner::Decoration) };
+                (self.send)(Command::Push(group))?;
+            }
+            (self.send)(Command::Shape(shape))?;
+            if !alone {
+                (self.send)(Command::Pop)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Open the groups that put an element on the page as its design says.
+    /// Returns how many of them to close.
+    fn effect(&mut self, effect: Option<&'a crate::paint::Effect>, bounds: Rect) -> Result<usize> {
+        let Some(e) = effect else { return Ok(0) };
+        let mut open = 0;
+        if !e.is_flat() {
+            (self.send)(Command::Push(Group { opacity: e.opacity, blend: e.blend, ..Group::new(Owner::Effect(e)) }))?;
+            open += 1;
+        }
+        if e.turn != 0. {
+            (self.send)(Command::Push(Group { transform: e.rotation(bounds), ..Group::new(Owner::Decoration) }))?;
+            open += 1;
+        }
+        Ok(open)
+    }
+    fn close(&mut self, groups: usize) -> Result<()> {
+        (0..groups).try_for_each(|_| (self.send)(Command::Pop))
     }
 
     fn heading(
@@ -392,6 +437,7 @@ impl<'a> Stream<'a, '_> {
             if band.advanced {
                 (self.send)(Command::Push(Group::new(Owner::HeadingElement(element, index))))?;
             }
+            let open = self.effect(element.effect.as_deref(), element.bounds)?;
             match &element.content {
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {
@@ -404,7 +450,9 @@ impl<'a> Stream<'a, '_> {
                 HeadingContent::Image(img) => self.image(img, mapping)?,
                 HeadingContent::Rule(color) => self.fill(element.bounds, *color)?,
                 HeadingContent::Box(panel) => self.painted_panel(element.bounds, panel)?,
+                HeadingContent::Drawing(shapes) => self.shapes(shapes)?,
             }
+            self.close(open)?;
             if band.advanced {
                 (self.send)(Command::Pop)?;
             }
@@ -521,7 +569,11 @@ impl<'a> Stream<'a, '_> {
             Decoration::Fill(rect, _) => *rect,
             Decoration::Text(l) => l.paint_bounds(),
             Decoration::Image(img) => img.bounds,
+            Decoration::Drawing(shapes) => crate::paint::area(shapes),
         };
+        let effect = design.and_then(|e| e.effect.as_deref());
+        // A turned element covers other places than its box.
+        let bounds = effect.map_or(bounds, |e| e.rotation(design.map_or(bounds, |d| d.bounds)).bounds(bounds));
         let clip = design.filter(|e| e.clip).map(|e| e.bounds);
         if !self.visible.intersects(bounds) || clip.is_some_and(|r| !self.visible.intersects(r)) {
             return Ok(());
@@ -532,6 +584,7 @@ impl<'a> Stream<'a, '_> {
         let mut group = Group::new(owner);
         group.clip = clip;
         (self.send)(Command::Push(group))?;
+        let open = self.effect(effect, design.map_or(bounds, |d| d.bounds))?;
         match item {
             Decoration::Fill(rect, color) => {
                 if let Some(panel) = design.and_then(|e| e.panel.as_deref()) {
@@ -542,7 +595,9 @@ impl<'a> Stream<'a, '_> {
             }
             Decoration::Text(l) => self.text(l, None, Transform::IDENTITY)?,
             Decoration::Image(img) => self.image(img, Transform::IDENTITY)?,
+            Decoration::Drawing(shapes) => self.shapes(shapes)?,
         }
+        self.close(open)?;
         (self.send)(Command::Pop)
     }
 }

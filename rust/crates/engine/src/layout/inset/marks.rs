@@ -50,6 +50,7 @@ impl Mark {
             source: None,
             metadata: None,
             href: None,
+            effect: None,
             ink: hex.map(Arc::from),
             content,
         };
@@ -273,6 +274,7 @@ impl Marks {
                     source: None,
                     metadata: None,
                     href: None,
+                    effect: None,
                     ink: None,
                     content: HeadingContent::Rule(color),
                 });

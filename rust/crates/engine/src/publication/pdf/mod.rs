@@ -14,6 +14,7 @@ mod navigation;
 mod page;
 mod path;
 mod settings;
+mod shading;
 mod tags;
 #[cfg(feature = "raster")]
 mod vector;
@@ -86,6 +87,7 @@ struct Output<'a> {
     inks: Inks<'a>,
     dies: die::Dies,
     images: images::Images,
+    shadings: shading::Shadings,
     forms: forms::Forms,
     log: Vec<Diagnostic>,
 }
@@ -125,6 +127,7 @@ pub(super) fn publish(
         inks,
         dies,
         images: images::Images::default(),
+        shadings: shading::Shadings::default(),
         forms: forms::Forms::new(view, &options.pdf, target),
         log: vec![],
     };
@@ -134,16 +137,19 @@ pub(super) fn publish(
         job.send(Stage::Export, i + 1, Some(view.page_count()))?;
     }
     let navigation = out.navigation()?;
-    let Output { mut file, book, pages, fonts, inks, dies, tags, images, forms, log: mut warnings, .. } = out;
+    let Output { mut file, book, pages, fonts, inks, dies, tags, images, shadings, forms, log: mut warnings, .. } = out;
     log.append(&mut warnings);
     let font = fonts.write(&mut file, target.part == 1, job.cancel)?;
-    inks.finish(&mut file, dies.any(), log)?;
+    inks.finish(&mut file, &shadings, dies.any(), log)?;
     let pictures = images.write(&mut file)?;
     file.write(
         resources,
         &format!(
-            "<< /Font {font} /ColorSpace {} /ExtGState {} /XObject {pictures}{} >>",
-            inks.spaces, inks.states, dies.properties
+            "<< /Font {font} /ColorSpace {} /ExtGState {} /XObject {pictures}{}{} >>",
+            inks.spaces,
+            inks.states,
+            dies.properties,
+            shadings.resources()?
         ),
     )?;
     let tags = tags.write(&mut file, target, job.cancel)?;

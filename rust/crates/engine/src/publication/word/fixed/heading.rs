@@ -4,6 +4,7 @@
 use super::{super::map, PageWriter, Result, Shape};
 use crate::{
     Fragment, PlacedLine, Rect, Snapshot, Transform,
+    paint::settled,
     vdt::{HeadingBand, HeadingContent, HeadingElement, HeadingText, Location, RunningBox},
 };
 
@@ -141,6 +142,7 @@ impl PageWriter<'_, '_> {
                 HeadingContent::Rule(color) => self.rule(e.bounds, *color)?,
                 HeadingContent::Box(panel) => self.panel(e.bounds, panel)?,
                 HeadingContent::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
+                HeadingContent::Drawing(shapes) => self.drawing(&settled(shapes, e.effect.as_deref(), e.bounds))?,
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {
                         self.panel(e.bounds, panel)?;
@@ -162,6 +164,7 @@ impl PageWriter<'_, '_> {
             match &e.content {
                 HeadingContent::Rule(color) => self.rule(r, *color)?,
                 HeadingContent::Box(panel) => self.panel(r, panel)?,
+                HeadingContent::Drawing(shapes) => self.drawing(&settled(shapes, e.effect.as_deref(), r))?,
                 HeadingContent::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
                 HeadingContent::Text { lines, panel, .. } => {
                     if let Some(panel) = panel {

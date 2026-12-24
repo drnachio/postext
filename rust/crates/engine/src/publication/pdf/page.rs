@@ -3,7 +3,7 @@ mod opening;
 use super::{
     Output,
     file::{Num, Ref, refs, string},
-    path,
+    path, shading,
 };
 use crate::{
     Brush, Command, Error, Group, Inline, Owner, PlacedLine, Rect, Result, Transform, Winding,
@@ -14,6 +14,8 @@ use std::fmt::Write;
 #[derive(Default, Clone, Copy)]
 struct Context<'a> {
     map: Transform,
+    // How much the groups around the ink let through.
+    veil: f64,
     item: Option<usize>,
     // The rows of a cut table that are being painted.
     part: Option<&'a crate::vdt::Table>,
@@ -164,9 +166,92 @@ impl<'a> Output<'a> {
         page.push_str(" >>");
         self.file.write(p.id, &page)
     }
+    /// Opacity, blend mode and mask of a group, for each of its marks. Two
+    /// marks of one element seldom lie on each other, and a separate form
+    /// would take its text out of the structure of the page.
+    fn mixing(&mut self, p: &mut Page<'a>, g: &Group<'a>) -> Result<()> {
+        let plain = g.opacity == 1. && g.blend == crate::paint::Blend::Normal && g.mask().is_none();
+        if plain {
+            return Ok(());
+        }
+        if self.target.classic() {
+            return self.flattened();
+        }
+        let mut entries = String::new();
+        if g.opacity != 1. {
+            let a = Num(g.opacity * (1. - p.state.veil));
+            write!(entries, "/ca {a} /CA {a}")?;
+            p.state.veil = 1. - (1. - p.state.veil) * g.opacity;
+            self.inks.opacity = 1. - p.state.veil;
+        }
+        if let Some(mode) = shading::mode(g.blend).filter(|m| *m != "Normal") {
+            write!(entries, " /BM /{mode}")?;
+        }
+        if !entries.is_empty() {
+            self.shadings.state(&mut p.data, entries)?;
+        }
+        if let Some(mask) = g.mask() {
+            self.shadings.mask(&mut self.file, &mut p.data, mask, self.scale)?;
+        }
+        Ok(())
+    }
+    /// The target has no transparency: the element stays opaque.
+    fn flattened(&mut self) -> Result<()> {
+        if self.target.strict {
+            return Err(Error::Export("transparency in an opaque PDF target".into()));
+        }
+        if !self.log.iter().any(|d| d.code == "pdfaTransparency") {
+            self.log
+                .push(crate::Diagnostic::warning("pdfaTransparency", "drew mixed elements without their transparency"));
+        }
+        Ok(())
+    }
+    fn shape(&mut self, p: &mut Page<'a>, shape: &crate::paint::Shape) -> Result<()> {
+        use crate::paint::{Cap, Ink, Join};
+        let contours = crate::Path::Contours(&shape.path);
+        let even = shape.winding == Winding::EvenOdd;
+        match shape.fill.as_ref().filter(|ink| !ink.is_clear()) {
+            Some(Ink::Solid(color)) => {
+                p.data.push_str("q\n");
+                self.inks.set(&mut p.data, *color, false, false)?;
+                path::path(&mut p.data, contours, self.scale)?;
+                p.data.push_str(if even { "f*\nQ\n" } else { "f\nQ\n" });
+            }
+            Some(Ink::Gradient(g)) => {
+                p.data.push_str("q\n");
+                path::path(&mut p.data, contours, self.scale)?;
+                p.data.push_str(if even { "W* n\n" } else { "W n\n" });
+                self.shadings.fill(&mut self.file, &mut self.inks, &mut p.data, g, self.scale)?;
+                p.data.push_str("Q\n");
+            }
+            None => (),
+        }
+        if let Some(pen) = shape.line() {
+            p.data.push_str("q\n");
+            self.inks.set(&mut p.data, pen.color, true, false)?;
+            let cap = match pen.cap {
+                Cap::Butt => 0,
+                Cap::Round => 1,
+                Cap::Square => 2,
+            };
+            let join = match pen.join {
+                Join::Miter => 0,
+                Join::Round => 1,
+                Join::Bevel => 2,
+            };
+            write!(p.data, "{} w {cap} J {join} j [", Num(pen.width * self.scale))?;
+            for len in pen.dash.iter() {
+                write!(p.data, "{} ", Num(len * self.scale))?;
+            }
+            p.data.push_str("] 0 d\n");
+            path::path(&mut p.data, contours, self.scale)?;
+            p.data.push_str("S\nQ\n");
+        }
+        Ok(())
+    }
     fn push(&mut self, p: &mut Page<'a>, g: Group<'a>) -> Result<()> {
-        if g.blend != crate::paint::Blend::Normal || g.opacity != 1. {
-            return Err(Error::Unsupported("PDF isolated group blending".into()));
+        if g.blend == crate::paint::Blend::DestinationIn {
+            return Err(Error::Unsupported("PDF destination-in group".into()));
         }
         let parent = p.state.map;
         p.stack.push(p.state);
@@ -188,9 +273,14 @@ impl<'a> Output<'a> {
             matrix = matrix.then(page);
         }
         path::transform(&mut p.data, matrix)?;
+        self.mixing(p, &g)?;
         if let Some(r) = g.clip {
             path::rect(&mut p.data, path::points(r, self.scale))?;
             p.data.push_str("W n\n");
+        }
+        if let Some((contours, rule)) = g.contour_clip() {
+            path::path(&mut p.data, crate::Path::Contours(contours), self.scale)?;
+            p.data.push_str(if rule == Winding::EvenOdd { "W* n\n" } else { "W n\n" });
         }
         match g.owner {
             Owner::Fragment(_, location) => {
@@ -303,6 +393,7 @@ impl<'a> Output<'a> {
                     p.links.push(link);
                 }
             }
+            Owner::ContourClip(_) | Owner::Effect(_) => (),
             Owner::Decoration => {
                 p.state.item = None;
                 p.state.tag = None;
@@ -383,10 +474,6 @@ impl<'a> Output<'a> {
                 p.state.grouped_ink = true;
                 self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
             }
-            Owner::ContourClip(c) => {
-                path::path(&mut p.data, crate::Path::Contours(c), self.scale)?;
-                p.data.push_str("W n\n");
-            }
             Owner::ComicPanel(panel) | Owner::ComicOverlay(panel) => {
                 p.state.tag = p.state.item.and_then(|i| self.tags.panel(i, panel.index));
                 p.state.panel = Some(p.state.map.bounds(panel.bounds));
@@ -439,6 +526,7 @@ impl<'a> Output<'a> {
                     p.units.extend(l.text().encode_utf16());
                 }
                 p.state = prev;
+                self.inks.opacity = 1. - prev.veil;
                 p.data.push_str("Q\n")
             }
             Command::Qr(_) => cmd.expand_qr(|part| self.draw(p, part))?,
@@ -481,6 +569,15 @@ impl<'a> Output<'a> {
                     path::path(&mut p.data, shape, self.scale)?;
                 }
                 writeln!(p.data, "{op}\nQ")?;
+                if !p.state.grouped_ink {
+                    p.end(self.target.tagged);
+                }
+            }
+            Command::Shape(shape) => {
+                if !p.state.grouped_ink {
+                    self.tags.begin(&mut p.data, None, p.index, p.id)?;
+                }
+                self.shape(p, shape)?;
                 if !p.state.grouped_ink {
                     p.end(self.target.tagged);
                 }

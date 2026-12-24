@@ -254,6 +254,23 @@ impl Scan<'_> {
                     self.rule(&s, r.width.min(r.height), *c, *r);
                     ("rule", *r, None)
                 }
+                Decoration::Drawing(shapes) => {
+                    let mut lined = false;
+                    for shape in shapes.iter() {
+                        let rect = shape.bounds().unwrap_or_default();
+                        if let Some(pen) = shape.line() {
+                            self.rule(&s, pen.width, pen.color, rect);
+                            lined = true;
+                        }
+                        if let Some(ink) = shape.fill.as_ref().filter(|ink| !ink.is_clear()) {
+                            if self.cmyk {
+                                self.color(ink.color(), p, Some(rect));
+                            }
+                            self.near(&s, rect);
+                        }
+                    }
+                    (if lined { "rule" } else { "path" }, crate::paint::area(shapes), None)
+                }
                 Decoration::Image(img) => {
                     self.image(p, img, crate::Transform::IDENTITY, None)?;
                     self.near(&s, img.bounds);

@@ -165,6 +165,7 @@ impl PageWriter<'_, '_> {
                             Decoration::Text(_) => expected == "text",
                             Decoration::Fill(..) => expected == "rule",
                             Decoration::Image(_) => expected == "image",
+                            Decoration::Drawing(_) => expected == "path" || expected == "pathGroup",
                         }
                 }) {
                     let (d, _) = placed.next().unwrap();
@@ -228,6 +229,7 @@ impl PageWriter<'_, '_> {
             Decoration::Fill(r, c) => self.rule(*r, *c)?,
             Decoration::Text(l) => self.text_box(None, std::slice::from_ref(l), role, l.bounds, None)?,
             Decoration::Image(img) => self.placed_image(img, false, Transform::IDENTITY)?,
+            Decoration::Drawing(shapes) => self.drawing(shapes)?,
         }
         Ok(())
     }

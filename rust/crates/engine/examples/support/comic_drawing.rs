@@ -152,7 +152,7 @@ fn detail(list: &DisplayList<'_>) -> Value {
     for &command in &list.commands {
         match command {
             Command::Push(g) => {
-                if let Some(path) = g.contour_clip() {
+                if let Some((path, _)) = g.contour_clip() {
                     raw.push(json!(["clip", State::default().path(path)]));
                 }
                 if let Owner::Balloon(paint) = g.owner {

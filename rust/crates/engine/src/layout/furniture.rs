@@ -279,8 +279,9 @@ fn emit(
     let e = &master.elements[ordinal];
     let source = master.source(ordinal);
     let typeset::Text { placed, content, .. } = item;
-    let bounds = placed.bounds;
+    let bounds = placed.element.bounds;
     let href = placed.element.href.clone();
+    let effect = placed.element.effect.clone();
     let mut add = |kind, content, panel, href: Option<Arc<str>>, inks: Vec<Decoration>, clip| {
         let start = out.len();
         out.extend(inks.into_iter().map(|d| (d, source.clone())));
@@ -290,6 +291,7 @@ fn emit(
         element.content = content;
         element.panel = panel;
         element.clip = clip;
+        element.effect = effect.clone();
         running.push(element);
     };
     match placed.element.content {
@@ -310,6 +312,11 @@ fn emit(
         }
         HeadingContent::Image(image) => {
             add(RunningKind::Image, None, None, href, vec![Decoration::Image(Arc::unwrap_or_clone(image))], false);
+        }
+        HeadingContent::Drawing(shapes) => {
+            if !shapes.is_empty() {
+                add(RunningKind::Drawing, None, None, href, vec![Decoration::Drawing(shapes)], false);
+            }
         }
         HeadingContent::Box(panel) => {
             let fill = Decoration::Fill(bounds, panel.fill);

@@ -9627,3 +9627,24 @@ print the link of the whole element.
 The drawn rows of running heads, feet and templates are compared with 1.x as
 well. 409 of 431 public chapters agree. The others need the decoration of page
 templates or a `path` in a header, which are the next steps of #2689.
+
+## 350 — Paths, gradients and compositing of design elements (#2689)
+
+A `path` or a `pathGroup` of a design slot becomes a list of `paint::Shape`:
+an outline with a solid or graded ink and an optional pen. The same value goes
+to the PDF, SVG, raster, Word and IDML writers, and no writer reads the design
+again. `paint::Effect` holds the opacity, blend mode, turn, clip and mask of
+any element.
+
+**Boxes.** A lone path is turned round the centre of its ink, and its gradient
+and mask span that ink: the outline and half of its pen. A group uses the box
+of its element. A clip always uses the box of the element. These are the rules
+of 1.x.
+
+**Word and IDML.** Neither format has all of the effects. A path is turned
+there and its opacity goes into its inks, so nothing is lost for the usual
+designs. A text, picture or box with an opacity, a turn, a clip or a mask is
+written without it, as in 1.x.
+
+**Contrast.** Words over a filled path have a ground of unknown colour, so the
+check leaves them out and does not report a false pair.

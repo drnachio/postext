@@ -928,6 +928,8 @@ pub enum Decoration {
     Fill(Rect, Color),
     /// A decorative image.
     Image(Image),
+    /// Paths of a design, painted in order.
+    Drawing(Arc<[crate::paint::Shape]>),
 }
 
 /// A principal text frame. Columns are listed in reading order.
@@ -1030,6 +1032,8 @@ pub enum RunningKind {
     Box,
     /// A horizontal or vertical line.
     Rule,
+    /// Paths with solid or graded inks.
+    Drawing,
 }
 
 /// A running panel retains the exact border paths across repaints.
@@ -1083,6 +1087,8 @@ pub struct RunningElement {
     pub content: Option<Arc<SectionContent>>,
     /// Address that the element opens.
     pub href: Option<Arc<str>>,
+    /// Opacity, mixing, turn, clip and mask, if any.
+    pub effect: Option<Arc<crate::paint::Effect>>,
     /// Half-open range into [Page::decorations] in paint order.
     pub decorations: Range<usize>,
 }

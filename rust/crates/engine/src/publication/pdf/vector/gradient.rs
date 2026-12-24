@@ -1,10 +1,6 @@
 //! Axial and radial shadings with piecewise interpolation. The gradient
 //! axes and the opacity mask share the same user-space transformation.
-use super::super::{
-    ColorSpace,
-    file::{File, refs},
-    inks::luma,
-};
+use super::super::{ColorSpace, inks::luma, shading::function};
 use super::{Form, Num, Output, Ref, path, paths::rgb, transform, usvg};
 use crate::{Error, Rect, Result};
 use std::fmt::Write;
@@ -31,25 +27,6 @@ impl<'a> Ramp<'a> {
     }
 }
 
-fn function(file: &mut File, points: &[(f32, String)]) -> Result<Ref> {
-    let mut ids = Vec::with_capacity(points.len() - 1);
-    let mut boundaries = String::new();
-    for (i, p) in points.windows(2).enumerate() {
-        if i != 0 {
-            write!(boundaries, " {}", Num(p[0].0.into()))?
-        }
-        ids.push(file.add(&format!("<< /FunctionType 2 /Domain [0 1] /C0 [{}] /C1 [{}] /N 1 >>", p[0].1, p[1].1))?);
-    }
-    if ids.len() == 1 {
-        return Ok(ids[0]);
-    }
-    file.add(&format!(
-        "<< /FunctionType 3 /Domain [0 1] /Functions {} /Bounds [{boundaries} ] /Encode [{}] >>",
-        refs(&ids),
-        "0 1 ".repeat(ids.len())
-    ))
-}
-
 impl Output<'_> {
     pub(super) fn shade(&mut self, form: &mut Form, paint: &usvg::Paint, bounds: Rect, mut keys: String) -> Result<()> {
         let ramp = Ramp::new(paint)?;
@@ -71,7 +48,7 @@ impl Output<'_> {
     fn shading(&mut self, ramp: &Ramp<'_>, alpha: bool) -> Result<Ref> {
         let space = if alpha { ColorSpace::Grayscale } else { self.target.space };
         let stops = ramp.gradient.stops();
-        let mut points = Vec::with_capacity(stops.len() + 2);
+        let mut points = Vec::with_capacity(stops.len());
         for (i, s) in stops.iter().enumerate() {
             if i % 256 == 0 {
                 self.cancel.check()?
@@ -88,16 +65,7 @@ impl Output<'_> {
                 let [r, g, b] = c.channels().map(Num);
                 format!("{r} {g} {b}")
             };
-            let at = s.offset().get();
-            if i == 0 && at > 0. {
-                points.push((0., value.clone()))
-            }
-            if i + 1 == stops.len() && at < 1. {
-                points.push((at, value.clone()));
-                points.push((1., value))
-            } else {
-                points.push((at, value))
-            }
+            points.push((s.offset().get().into(), value));
         }
         let f = function(&mut self.file, &points)?;
         self.file.add(&format!(

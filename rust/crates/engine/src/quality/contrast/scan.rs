@@ -31,6 +31,11 @@ struct Fills {
     areas: Vec<(Rect, Option<Color>)>,
 }
 impl Fills {
+    /// What a filled path leaves under a word is not measured.
+    fn drawing(&mut self, shapes: &[crate::paint::Shape], map: crate::Transform) {
+        let filled = shapes.iter().filter(|s| s.fill.as_ref().is_some_and(|ink| !ink.is_clear()));
+        self.areas.extend(filled.filter_map(crate::paint::Shape::bounds).map(|r| (map.bounds(r), None)));
+    }
     fn at(&self, p: Point) -> Option<Ground> {
         let mut ground = Some(self.paper);
         for (area, c) in &self.areas {
@@ -185,6 +190,7 @@ impl Scan<'_> {
             match decoration {
                 Decoration::Fill(rect, c) => fills.areas.push((*rect, Some(*c))),
                 Decoration::Image(image) => fills.areas.push((image.bounds, None)),
+                Decoration::Drawing(shapes) => fills.drawing(shapes, crate::Transform::IDENTITY),
                 Decoration::Text(l) => {
                     let r = l.advance_bounds();
                     self.line(page.index, None, l, r, fills.at(r.center()));
@@ -212,6 +218,7 @@ impl Scan<'_> {
                             HeadingContent::Rule(c) => fills.areas.push((area, Some(*c))),
                             HeadingContent::Box(p) => fills.areas.push((area, Some(p.fill))),
                             HeadingContent::Image(_) => fills.areas.push((area, None)),
+                            HeadingContent::Drawing(shapes) => fills.drawing(shapes, f.transform),
                             HeadingContent::Text { lines, panel, .. } => {
                                 if let Some(p) = panel {
                                     fills.areas.push((area, Some(p.fill)));

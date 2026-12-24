@@ -5,7 +5,9 @@ use super::{
 };
 use crate::{
     Brush, Color, Command, DieHole, Error, FontId, GlyphCache, Group, Letters, Medium, Owner, Path, PathElement, Point,
-    Rect, Result, Snapshot, Transform, Winding, paint::Blend, runtime::Job,
+    Rect, Result, Snapshot, Transform, Winding,
+    paint::{Blend, Gradient, GradientLine, GradientStop},
+    runtime::Job,
 };
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
@@ -141,6 +143,48 @@ struct Writer<'a> {
     body: String,
     max_bytes: usize,
 }
+/// Define a gradient and return the ink that refers to it.
+fn gradient(defs: &mut String, count: &mut usize, page: usize, g: &Gradient) -> Result<String> {
+    let id = *count;
+    *count += 1;
+    let kind = match g.line {
+        GradientLine::Linear(a, b) => {
+            write!(
+                defs,
+                r#"<linearGradient id="p{page}c{id}" gradientUnits="userSpaceOnUse" x1="{}" y1="{}" x2="{}" y2="{}">"#,
+                N(a.x),
+                N(a.y),
+                N(b.x),
+                N(b.y)
+            )?;
+            "linear"
+        }
+        GradientLine::Radial { center, focal, radius } => {
+            write!(
+                defs,
+                r#"<radialGradient id="p{page}c{id}" gradientUnits="userSpaceOnUse" cx="{}" cy="{}" fx="{}" fy="{}" r="{}">"#,
+                N(center.x),
+                N(center.y),
+                N(focal.x),
+                N(focal.y),
+                N(radius)
+            )?;
+            "radial"
+        }
+    };
+    for stop in g.stops.iter() {
+        write!(defs, r#"<stop offset="{}""#, N(stop.offset))?;
+        let c = stop.color;
+        write!(defs, r##" stop-color="#{:02x}{:02x}{:02x}""##, c.r, c.g, c.b)?;
+        if c.a != 255 {
+            write!(defs, r#" stop-opacity="{}""#, N(f64::from(c.a) / 255.))?;
+        }
+        defs.push_str("/>");
+    }
+    write!(defs, "</{kind}Gradient>")?;
+    Ok(format!("url(#p{page}c{id})"))
+}
+
 /// Where a linked element of the sheet leads. A standalone sheet cannot
 /// address another page.
 fn address<'a>(view: &Snapshot, page: usize, href: &'a str, area: Rect) -> Option<std::borrow::Cow<'a, str>> {
@@ -160,7 +204,7 @@ pub(super) fn label(view: &Snapshot, page: usize, el: &crate::vdt::RunningElemen
     let words = inks.iter().filter_map(|d| match d {
         crate::vdt::Decoration::Text(line) => Some(line.line.accessible_text().to_string()),
         crate::vdt::Decoration::Image(img) => Some(img.alternative(view.document()).to_owned()),
-        crate::vdt::Decoration::Fill(..) => None,
+        crate::vdt::Decoration::Fill(..) | crate::vdt::Decoration::Drawing(_) => None,
     });
     let label = words.collect::<Vec<_>>().join(" ");
     if label.trim().is_empty() { el.href.as_deref().unwrap_or_default().into() } else { label }
@@ -264,10 +308,11 @@ impl Writer<'_> {
         if group.transform != Transform::IDENTITY {
             write!(s, r#" transform="{}""#, Matrix(group.transform))?;
         }
-        if let Some(clip) = group.contour_clip() {
+        if let Some((clip, rule)) = group.contour_clip() {
             let id = self.clips;
             self.clips += 1;
-            write!(self.defs, r#"<clipPath id="p{}c{id}"><path d=""#, self.page)?;
+            let rule = if rule == Winding::EvenOdd { r#" clip-rule="evenodd""# } else { "" };
+            write!(self.defs, r#"<clipPath id="p{}c{id}"><path{rule} d=""#, self.page)?;
             contours(&mut self.defs, clip)?;
             self.defs.push_str("\"/></clipPath>");
             write!(s, r#" clip-path="url(#p{}c{id})""#, self.page)?;
@@ -278,19 +323,70 @@ impl Writer<'_> {
             write!(self.defs, r#"<clipPath id="p{}c{id}"><rect {}/></clipPath>"#, self.page, BoxAttrs(clip))?;
             write!(s, r#" clip-path="url(#p{}c{id})""#, self.page)?;
         }
+        if let Some(mask) = group.mask() {
+            // White is the part to keep, as opaque as the gradient is.
+            let white = |s: &GradientStop| GradientStop { color: Color { a: s.color.a, ..Color::WHITE }, ..*s };
+            let mask = Gradient { line: mask.line, stops: mask.stops.iter().map(white).collect() };
+            let ink = gradient(&mut self.defs, &mut self.clips, self.page, &mask)?;
+            let id = self.clips;
+            self.clips += 1;
+            let area = self.view.page(self.page).map_or(Rect::default(), |p| p.bounds);
+            write!(
+                self.defs,
+                r#"<mask id="p{0}c{id}" maskUnits="userSpaceOnUse" {1}><rect {1} fill="{ink}"/></mask>"#,
+                self.page,
+                BoxAttrs(area)
+            )?;
+            write!(s, r#" mask="url(#p{}c{id})""#, self.page)?;
+        }
         if group.opacity < 1.0 {
             write!(s, r#" opacity="{}""#, N(group.opacity))?;
         }
-        let mode = match group.blend {
-            Blend::Normal => "",
-            Blend::Multiply => "multiply",
-            Blend::Screen => "screen",
-            Blend::DestinationIn => return Err(Error::Unsupported("SVG destination-in group".into())),
-        };
-        if !mode.is_empty() {
+        let mode = group.blend.css().ok_or_else(|| Error::Unsupported("SVG destination-in group".into()))?;
+        if group.blend != Blend::Normal {
             write!(s, r#" style="isolation:isolate;mix-blend-mode:{mode}""#)?;
         }
         s.push('>');
+        Ok(())
+    }
+
+    fn shape(&mut self, shape: &crate::paint::Shape) -> Result<()> {
+        use crate::paint::{Cap, Ink, Join};
+        self.body.push_str("<path d=\"");
+        contours(&mut self.body, &shape.path)?;
+        self.body.push('"');
+        match shape.fill.as_ref().filter(|ink| !ink.is_clear()) {
+            Some(Ink::Solid(color)) => paint(&mut self.body, "fill", *color)?,
+            Some(Ink::Gradient(g)) => {
+                let ink = gradient(&mut self.defs, &mut self.clips, self.page, g)?;
+                write!(self.body, r#" fill="{ink}""#)?;
+            }
+            None => self.body.push_str(r#" fill="none""#),
+        }
+        if shape.winding == Winding::EvenOdd {
+            self.body.push_str(r#" fill-rule="evenodd""#);
+        }
+        if let Some(pen) = shape.line() {
+            paint(&mut self.body, "stroke", pen.color)?;
+            write!(self.body, r#" stroke-width="{}""#, N(pen.width))?;
+            self.body.push_str(match pen.cap {
+                Cap::Butt => "",
+                Cap::Round => r#" stroke-linecap="round""#,
+                Cap::Square => r#" stroke-linecap="square""#,
+            });
+            self.body.push_str(match pen.join {
+                Join::Miter => "",
+                Join::Round => r#" stroke-linejoin="round""#,
+                Join::Bevel => r#" stroke-linejoin="bevel""#,
+            });
+            for (i, len) in pen.dash.iter().enumerate() {
+                write!(self.body, "{}{}", if i == 0 { " stroke-dasharray=\"" } else { " " }, N(*len))?;
+            }
+            if !pen.dash.is_empty() {
+                self.body.push('"');
+            }
+        }
+        self.body.push_str("/>");
         Ok(())
     }
 
@@ -375,6 +471,7 @@ impl Writer<'_> {
             Command::Qr(_) => op.expand_qr(|part| self.visit(part))?,
             Command::Glyphs(letters) => self.letters(letters, None)?,
             Command::Halo(letters, ink, width) => self.letters(letters, Some((ink, width)))?,
+            Command::Shape(shape) => self.shape(shape)?,
             Command::Dashed(d) => {
                 self.body.push_str("<path d=\"");
                 contours(&mut self.body, d.path)?;

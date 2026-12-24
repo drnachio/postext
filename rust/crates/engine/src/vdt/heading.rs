@@ -1,7 +1,10 @@
 //! Designed titles are still headings in reading order. Their visible
 //! lines and images are addressable without walking a second document.
 use super::{Image, Page, PlacedLine, RunningBox};
-use crate::{Color, Rect};
+use crate::{
+    Color, Rect,
+    paint::{Effect, Shape},
+};
 use std::ops::Range;
 use std::sync::Arc;
 
@@ -46,8 +49,10 @@ pub struct HeadingElement {
     pub href: Option<Arc<str>>,
     /// Resolved color spelling for interchange, when present.
     pub ink: Option<Arc<str>>,
-    /// Text range, panel, rule or media.
+    /// Text range, panel, rule, drawing or media.
     pub content: HeadingContent,
+    /// Opacity, mixing, turn, clip and mask, if any.
+    pub effect: Option<Arc<Effect>>,
 }
 
 /// Source of a printed design label. This classification is independent
@@ -94,6 +99,8 @@ pub enum HeadingContent {
     Rule(Color),
     /// Resolved placement and crop. Pixel decoding is deferred.
     Image(Arc<Image>),
+    /// Paths and connectors, painted in order.
+    Drawing(Arc<[Shape]>),
 }
 
 impl Page {

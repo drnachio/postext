@@ -139,6 +139,12 @@ impl Transform {
     pub const fn scale_about(origin: Point, scale: f64) -> Self {
         Self([scale, 0., 0., scale, (1. - scale) * origin.x, (1. - scale) * origin.y])
     }
+    /// Turn by an angle in radians, clockwise on the page, round a point.
+    pub fn rotation(angle: f64, about: Point) -> Self {
+        let (sin, cos) = angle.sin_cos();
+        let x = about.x - about.x * cos + about.y * sin;
+        Self([cos, sin, -sin, cos, x, about.y - about.x * sin - about.y * cos])
+    }
     /// Apply this mapping and then the second mapping.
     pub fn then(self, next: Self) -> Self {
         let [a, b, c, d, e, f] = self.0;

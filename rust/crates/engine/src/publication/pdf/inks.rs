@@ -30,6 +30,9 @@ pub(super) struct Inks<'a> {
     classic: bool,
     strict: bool,
     flattened: usize,
+    /// Opacity of the groups around the mark. A graphics state replaces the
+    /// one before it.
+    pub opacity: f64,
     /// The ink of the figure at hand, its plate and the tint of its full
     /// strength.
     pub single: Option<(Color, usize, f64)>,
@@ -117,6 +120,7 @@ impl<'a> Inks<'a> {
             classic: target.classic(),
             strict: target.strict,
             flattened: 0,
+            opacity: 1.,
             single: None,
         })
     }
@@ -125,6 +129,25 @@ impl<'a> Inks<'a> {
         match self.policy.authored(color)? {
             Separation::Spot(s) => Some((color, *self.spots.get(&s.name)?, s.tint)),
             Separation::Process(_) => None,
+        }
+    }
+    pub(super) fn space(&self) -> ColorSpace {
+        match (&self.press, self.gray) {
+            (Some(_), _) => ColorSpace::Cmyk,
+            (_, true) => ColorSpace::Grayscale,
+            _ => ColorSpace::Rgb,
+        }
+    }
+    /// The amounts of a colour in [Self::space], without a plate of its own.
+    pub(super) fn channels(&self, color: Color) -> String {
+        if let Some(t) = &self.press {
+            let [c, m, y, k] = self.policy.process(color, Some(t)).unwrap_or_default().map(Num);
+            format!("{c} {m} {y} {k}")
+        } else if self.gray {
+            Num(luma(color)).to_string()
+        } else {
+            let [r, g, b] = color.channels().map(Num);
+            format!("{r} {g} {b}")
         }
     }
     fn tinted(&self, color: Color) -> Option<(usize, f64)> {
@@ -148,7 +171,8 @@ impl<'a> Inks<'a> {
         let over = self.overprint(color);
         if color.a != 255 || over {
             let n = self.alpha.len();
-            let id = self.alpha.entry((color.a, over)).or_insert(n);
+            let a = if color.a == 255 { 255 } else { (f64::from(color.a) * self.opacity).round() as u8 };
+            let id = self.alpha.entry((a, over)).or_insert(n);
             writeln!(out, "/G{id} gs")?;
         }
         self.paint(out, color, stroke, large)
@@ -180,7 +204,13 @@ impl<'a> Inks<'a> {
         }
         Ok(())
     }
-    pub fn finish(&self, file: &mut File, dies: bool, log: &mut Vec<Diagnostic>) -> Result<()> {
+    pub fn finish(
+        &self,
+        file: &mut File,
+        shadings: &super::shading::Shadings,
+        dies: bool,
+        log: &mut Vec<Diagnostic>,
+    ) -> Result<()> {
         let mut states = String::from("<<");
         if self.negative {
             let invert = file.add("<< /Type /ExtGState /BM /Difference >>")?;
@@ -201,6 +231,7 @@ impl<'a> Inks<'a> {
             s.push_str(" >>");
             write!(states, " /G{id} {}", file.add(&s)?)?;
         }
+        shadings.write_states(file, &mut states)?;
         states.push_str(" >>");
         file.write(self.states, &states)?;
         if self.flattened > 0 {

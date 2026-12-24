@@ -234,6 +234,14 @@ fn designed(p: &Page) -> Vec<Value> {
                 }
                 Decoration::Fill(_, color) if e.panel.is_none() => ink = hex(*color),
                 Decoration::Image(image) => ink = image.file.as_deref().map(str::to_owned),
+                Decoration::Drawing(shapes) => {
+                    let single = shapes.first().filter(|_| shapes.len() == 1);
+                    ink = single.and_then(|s| {
+                        let fill = s.fill.as_ref().map(postext_engine::Ink::color);
+                        hex(postext_engine::Color { a: 255, ..s.pen.as_ref().map(|p| p.color).or(fill)? })
+                    });
+                    lines.extend(shapes.iter().map(vector));
+                }
                 _ => (),
             }
         }
@@ -241,11 +249,69 @@ fn designed(p: &Page) -> Vec<Value> {
             RunningKind::Text => "text",
             RunningKind::Image => "image",
             RunningKind::Box => "box",
+            RunningKind::Drawing => "path",
             _ => "rule",
         };
-        rows.push(json!([p.index, slot, kind, id.as_deref(), rect(e.bounds), ink, lines]));
+        let mut row = vec![json!(p.index), json!(slot), json!(kind), json!(id.as_deref()), json!(rect(e.bounds))];
+        row.extend([json!(ink), json!(lines)]);
+        row.extend(e.effect.as_deref().map(mixed));
+        rows.push(Value::Array(row));
     }
     rows
+}
+
+/// The inks of a path: its fill, the ends of its gradient and its line.
+fn vector(s: &postext_engine::Shape) -> Value {
+    use postext_engine::{GradientLine, Ink};
+    let clear = |v: Option<u8>| f64::from(v.unwrap_or(255)) / 255.;
+    let solid = |c: postext_engine::Color| hex(postext_engine::Color { a: 255, ..c }).unwrap();
+    let (inks, ends, fill) = match &s.fill {
+        None => (String::new(), vec![], None),
+        Some(Ink::Gradient(g)) => {
+            let stops: Vec<_> = g.stops.iter().map(|t| format!("{} {:.3}", solid(t.color), t.offset)).collect();
+            let ends = match g.line {
+                GradientLine::Linear(a, b) => vec![a.x, a.y, b.x, b.y],
+                GradientLine::Radial { center: c, focal: f, radius } => vec![c.x, c.y, f.x, f.y, radius],
+                _ => vec![],
+            };
+            (stops.join(","), ends, g.alpha())
+        }
+        Some(ink) => (solid(ink.color()), vec![], Some(ink.color().a)),
+    };
+    let look = format!("{:.2} {:.2} {:.2}", clear(fill), clear(s.pen.as_ref().map(|p| p.color.a)), s.opacity);
+    let mut row = vec![json!(format!("{inks} {} {} {look}", rule(s.winding), s.blend.css().unwrap()))];
+    row.extend(hull(&s.path).into_iter().chain(ends).map(|v| json!(v)));
+    if let Some(pen) = s.pen.as_ref().filter(|p| p.width > 0.) {
+        let cap = if pen.dash.is_empty() { "line".into() } else { format!("{:?}", pen.cap).to_lowercase() };
+        row.extend([json!(solid(pen.color)), json!(pen.width), json!(cap)]);
+    }
+    Value::Array(row)
+}
+
+fn rule(winding: postext_engine::Winding) -> &'static str {
+    if winding == postext_engine::Winding::EvenOdd { "evenodd" } else { "nonzero" }
+}
+
+fn hull(path: &[postext_engine::PathElement]) -> [f64; 4] {
+    use postext_engine::{PathElement::*, Rect};
+    let points = path.iter().flat_map(|e| match e {
+        Move(p) | Line(p) => vec![*p],
+        Quad(a, p) => vec![*a, *p],
+        Cubic(a, b, p) => vec![*a, *b, *p],
+        _ => vec![],
+    });
+    let r = points.map(|p| Rect::new(p.x, p.y, 0., 0.)).reduce(Rect::union).unwrap_or_default();
+    [r.x, r.y, r.width, r.height]
+}
+
+/// How an element is mixed with the page.
+fn mixed(e: &postext_engine::Effect) -> Value {
+    use postext_engine::GradientLine;
+    let mask =
+        e.mask.as_ref().map_or("", |g| if matches!(g.line, GradientLine::Linear(..)) { "linear" } else { "radial" });
+    let mut row = vec![json!(format!("{:.2} {} {} {mask}", e.opacity, e.blend.css().unwrap(), e.turn))];
+    row.extend(e.clip.iter().flat_map(|(path, _)| hull(path)).map(|v| json!(v)));
+    Value::Array(row)
 }
 
 fn line(l: &postext_engine::PlacedLine) -> Value {

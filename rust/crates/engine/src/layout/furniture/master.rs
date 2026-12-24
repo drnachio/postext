@@ -137,6 +137,7 @@ impl<'a> Master<'a> {
             ordinal,
             kind,
             bounds,
+            effect: None,
             decorations: 0..0,
             clip: false,
             content: None,

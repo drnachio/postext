@@ -152,7 +152,7 @@ impl Writer<'_> {
         write!(
             out,
             r#"<Polygon Self="{}" ContentType="Unassigned" ItemLayer="ulayer" ItemTransform="1 0 0 1 0 0" AppliedObjectStyle="ObjectStyle/$ID/[None]" FillColor="{}" StrokeColor="{}" StrokeWeight="{}""#,
-            self.ids.next(),
+            self.item_id(path.link.as_ref()),
             Attr(Paint::id(fill.as_ref())),
             Attr(Paint::id(stroke.as_ref())),
             N(weight)
@@ -178,6 +178,21 @@ impl Writer<'_> {
         opacity(out, fill.or(stroke).map_or(1., |p| p.opacity));
         out.push_str("</Polygon>");
         Ok(())
+    }
+}
+
+impl From<PathElement> for Command {
+    fn from(e: PathElement) -> Self {
+        use PathElement::*;
+        let zero = Point::new(0., 0.);
+        let (op, p, a, b) = match e {
+            Move(p) => ("M", p, zero, zero),
+            Line(p) => ("L", p, zero, zero),
+            Cubic(a, b, p) => ("C", p, a, b),
+            Quad(a, p) => ("Q", p, a, zero),
+            Close => ("Z", zero, zero, zero),
+        };
+        Self { op: op.into(), x: p.x, y: p.y, x1: a.x, y1: a.y, x2: b.x, y2: b.y }
     }
 }
 

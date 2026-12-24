@@ -262,6 +262,8 @@ pub(super) struct Picture {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct Path {
+    #[serde(skip)]
+    pub link: Option<super::sections::Target>,
     pub bbox: Rect,
     pub fill: Option<String>,
     pub stroke: Option<Stroke>,

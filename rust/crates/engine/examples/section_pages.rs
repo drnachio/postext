@@ -41,6 +41,7 @@ fn running(page: &Page, top: bool) -> Vec<Value> {
             RunningKind::Image => "image",
             RunningKind::Box => "box",
             RunningKind::Rule => "rule",
+            RunningKind::Drawing => "path",
         };
         result.push(json!({
             "id":id.as_deref(),"kind":kind,"bounds":rect(element.bounds),

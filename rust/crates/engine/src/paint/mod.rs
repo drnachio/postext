@@ -8,8 +8,11 @@ pub(crate) mod outline;
 mod path;
 pub use data::{PathError, parse_path_data};
 mod qr;
+mod shape;
 mod stream;
 pub use qr::QrInk;
+pub use shape::{Cap, Effect, Gradient, GradientLine, GradientStop, Ink, Join, Pen, Shape};
+pub(crate) use shape::{area, faded, settled};
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};
 pub use path::{Brush, GlyphCache, Path, PathElement, Winding, contours};
@@ -27,8 +30,69 @@ pub enum Blend {
     Multiply,
     /// Inverse multiply.
     Screen,
+    /// Multiply the dark places and screen the light ones.
+    Overlay,
+    /// Keep the darker channel.
+    Darken,
+    /// Keep the lighter channel.
+    Lighten,
+    /// Lighten the backdrop to reflect the source.
+    ColorDodge,
+    /// Darken the backdrop to reflect the source.
+    ColorBurn,
+    /// Overlay with the source and the backdrop exchanged.
+    HardLight,
+    /// A softer hard light.
+    SoftLight,
+    /// Distance between the channels.
+    Difference,
+    /// Difference with less contrast.
+    Exclusion,
+    /// Hue of the source, saturation and luminosity of the backdrop.
+    Hue,
+    /// Saturation of the source.
+    Saturation,
+    /// Hue and saturation of the source.
+    Color,
+    /// Luminosity of the source.
+    Luminosity,
     /// Use the source as an alpha mask for the destination.
     DestinationIn,
+}
+
+impl Blend {
+    /// The CSS name of a mode for artwork. Masks have none.
+    pub fn css(self) -> Option<&'static str> {
+        use Blend::*;
+        Some(match self {
+            Normal => "normal",
+            Multiply => "multiply",
+            Screen => "screen",
+            Overlay => "overlay",
+            Darken => "darken",
+            Lighten => "lighten",
+            ColorDodge => "color-dodge",
+            ColorBurn => "color-burn",
+            HardLight => "hard-light",
+            SoftLight => "soft-light",
+            Difference => "difference",
+            Exclusion => "exclusion",
+            Hue => "hue",
+            Saturation => "saturation",
+            Color => "color",
+            Luminosity => "luminosity",
+            DestinationIn => return None,
+        })
+    }
+    /// The mode with a CSS name.
+    pub fn named(name: &str) -> Option<Self> {
+        use Blend::*;
+        let all = [
+            Normal, Multiply, Screen, Overlay, Darken, Lighten, ColorDodge, ColorBurn, HardLight, SoftLight,
+            Difference, Exclusion, Hue, Saturation, Color, Luminosity,
+        ];
+        all.into_iter().find(|mode| mode.css() == Some(name))
+    }
 }
 
 /// A borrowed display group for one utterance. The original panel,
@@ -85,6 +149,8 @@ pub enum Owner<'a> {
     Balloon(BalloonInk<'a>),
     /// An additional clip scoped to this group. Apply the nonzero rule.
     ContourClip(&'a [PathElement]),
+    /// Clip, mask and mixing of one element of a design.
+    Effect(&'a Effect),
     /// A video poster or fallback, followed by its printable controls.
     Video(&'a Image),
     /// Controls in unmirrored poster-relative coordinates.
@@ -120,9 +186,17 @@ pub struct Group<'a> {
 impl<'a> Group<'a> {
     /// An optional nonrectangular clip in this group's local coordinates.
     /// Apply it after the transform and intersect with the current clip.
-    pub fn contour_clip(&self) -> Option<&'a [PathElement]> {
+    pub fn contour_clip(&self) -> Option<(&'a [PathElement], Winding)> {
         match self.owner {
-            Owner::ContourClip(c) => Some(c),
+            Owner::ContourClip(c) => Some((c, Winding::NonZero)),
+            Owner::Effect(e) => e.clip.as_ref().map(|(path, rule)| (&**path, *rule)),
+            _ => None,
+        }
+    }
+    /// The alpha of this gradient multiplies the group's, in local coordinates.
+    pub fn mask(&self) -> Option<&'a Gradient> {
+        match self.owner {
+            Owner::Effect(e) => e.mask.as_ref(),
             _ => None,
         }
     }
@@ -202,6 +276,9 @@ pub enum Command<'a> {
     Equation(EquationInk<'a>),
     /// Draw a vector primitive.
     Path(Path<'a>, Brush),
+    /// Fill and then outline one path of a drawing. Its opacity and its
+    /// blend mode belong to the group around it.
+    Shape(&'a Shape),
     /// One packed QR, positioned within its plate. Use
     /// [Command::expand_qr] for a vector-only backend.
     Qr(QrInk<'a>),

@@ -53,6 +53,9 @@ pub(crate) fn place(
     out.0.extend(from.iter().map(|e| {
         let mut e = e.clone();
         e.bounds = e.bounds.translate(by);
+        if let Some(effect) = &mut e.effect {
+            *effect = Arc::new(effect.transformed(crate::Transform::translation(by)));
+        }
         match &mut e.content {
             HeadingContent::Text { lines, panel, .. } => {
                 *lines = lines.start + first..lines.end + first;
@@ -62,6 +65,10 @@ pub(crate) fn place(
             HeadingContent::Image(img) => {
                 let img = Arc::make_mut(img);
                 img.bounds = img.bounds.translate(by);
+            }
+            HeadingContent::Drawing(shapes) => {
+                let by = crate::Transform::translation(by);
+                *shapes = shapes.iter().map(|s| s.transformed(by)).collect();
             }
             HeadingContent::Rule(_) => (),
         }

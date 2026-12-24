@@ -2,7 +2,10 @@
 //! They already include their page transform. A second projection here
 //! would mirror the label or the illustration on a facing page.
 use super::*;
-use crate::vdt::{HeadingBand, HeadingContent, RunningBox};
+use crate::{
+    paint::{Cap, Join, Shape, outline, settled},
+    vdt::{HeadingBand, HeadingContent, RunningBox},
+};
 
 fn panel(bounds: Rect, style: &RunningBox, link: Option<Target>) -> Item {
     Item::Rect(Rectangle {
@@ -31,6 +34,41 @@ fn rule(r: Rect, color: Color, link: Option<Target>) -> Item {
     })
 }
 
+/// A path of a drawing. A gradient becomes its first colour.
+pub(super) fn drawn(shape: &Shape, link: Option<Target>) -> Item {
+    use crate::PathElement;
+    let mut subpaths: Vec<Vec<super::super::input::Command>> = vec![];
+    for e in shape.path.iter() {
+        if matches!(e, PathElement::Move(_)) || subpaths.is_empty() {
+            subpaths.push(vec![]);
+        }
+        subpaths.last_mut().unwrap().push((*e).into());
+    }
+    Item::Path(super::super::input::Path {
+        bbox: outline::hull(&shape.path).unwrap_or_default(),
+        fill: shape.fill.as_ref().filter(|i| !i.is_clear()).map(|i| ink(i.color())),
+        stroke: shape.line().map(|pen| super::super::input::Stroke {
+            width_px: pen.width,
+            color: ink(pen.color),
+            dash: pen.dash.to_vec(),
+            cap: match pen.cap {
+                Cap::Butt => "",
+                Cap::Round => "round",
+                Cap::Square => "square",
+            }
+            .into(),
+            join: match pen.join {
+                Join::Miter => "",
+                Join::Round => "round",
+                Join::Bevel => "bevel",
+            }
+            .into(),
+        }),
+        subpaths,
+        link,
+    })
+}
+
 impl Projection<'_> {
     /// Icon, marker and design of a box. They are no part of its story.
     pub(super) fn box_art(&mut self, out: &mut Vec<Item>, art: &crate::vdt::CalloutArt, axes: Transform) -> Result<()> {
@@ -44,6 +82,10 @@ impl Projection<'_> {
                 HeadingContent::Box(style) => out.push(turned(panel(bounds, style, None))),
                 HeadingContent::Rule(color) => out.push(rule(axes.bounds(element.bounds), *color, None)),
                 HeadingContent::Image(image) => out.push(Item::Image(self.image(image, axes)?)),
+                HeadingContent::Drawing(shapes) => {
+                    let shapes = settled(shapes, element.effect.as_deref(), element.bounds);
+                    out.extend(shapes.iter().map(|s| drawn(&s.transformed(axes), None)));
+                }
                 HeadingContent::Text { lines, panel: background, .. } => {
                     if let Some(background) = background {
                         out.push(turned(panel(bounds, background, None)));
@@ -67,6 +109,10 @@ impl Projection<'_> {
             match &element.content {
                 HeadingContent::Box(style) => out.push(panel(bounds, style, link)),
                 HeadingContent::Rule(color) => out.push(rule(bounds, *color, link)),
+                HeadingContent::Drawing(shapes) => {
+                    let shapes = settled(shapes, element.effect.as_deref(), bounds);
+                    out.extend(shapes.iter().map(|s| drawn(s, link.clone())));
+                }
                 HeadingContent::Image(image) => {
                     let mut picture = self.image(image, Transform::IDENTITY)?;
                     picture.link = link;

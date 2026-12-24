@@ -63,6 +63,7 @@ fn running(item: &RunningElement) -> Value {
         RunningKind::Image => "image",
         RunningKind::Box => "box",
         RunningKind::Rule => "rule",
+        RunningKind::Drawing => "path",
     };
     let (slot, id) = match &item.source {
         DecorationSource::Header(id) => ("header", id.as_deref()),

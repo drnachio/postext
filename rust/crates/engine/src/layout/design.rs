@@ -9,6 +9,7 @@ pub(super) mod art;
 mod division;
 pub(super) mod geometry;
 mod rich;
+mod shapes;
 mod wrapped;
 pub(super) use {division::Division, wrapped::Wrapped};
 
