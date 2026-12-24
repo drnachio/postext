@@ -283,7 +283,7 @@ impl Outline {
                     }
                 }
                 if let Some(key) = &b.footnote {
-                    out.notes.insert((c, key.clone()), id);
+                    out.notes.entry((c, key.clone())).or_insert(id);
                 }
                 for a in b.annotations.iter() {
                     if a.name.as_ref() == "anchor" {

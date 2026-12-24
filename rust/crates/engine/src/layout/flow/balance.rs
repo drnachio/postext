@@ -62,12 +62,7 @@ pub(super) struct Columns<'a> {
 /// references set on a leading of its own is cut by whole lines of it, when
 /// more than half of the lines share it and stand on its lattice.
 pub(super) fn pitch(initial: &FlowRunOutput, items: &[Item], styles: &crate::Styles, grid: f64) -> f64 {
-    let own =
-        |i: &Item| matches!(i.content, Content::Text { .. }) && !matches!(i.role, Role::Heading(_)) && !i.style.hidden;
-    if grid <= 0. || !items.iter().any(|i| own(i) && (i.height() - grid).abs() > 0.01) {
-        return grid;
-    }
-    if styles.settings["headings"]["balancing"]["trailingStep"] == "grid" {
+    if grid <= 0. || !items.iter().any(|i| pitched(i) && (i.height() - grid).abs() > 0.01) {
         return grid;
     }
     let slices = || {
@@ -75,9 +70,26 @@ pub(super) fn pitch(initial: &FlowRunOutput, items: &[Item], styles: &crate::Sty
         let depths = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
         positions.iter().zip(depths).filter_map(|(at, d)| {
             let item = &items[at[0] as usize];
-            own(item).then(|| (at[3], at[5].saturating_sub(at[4]) as usize, d[0], item.height()))
+            pitched(item).then(|| (at[3], at[5].saturating_sub(at[4]) as usize, d[0], item.height()))
         })
     };
+    shared_pitch(slices, styles, grid)
+}
+
+/// Lines that count for the leading of a band.
+pub(super) fn pitched(i: &Item) -> bool {
+    matches!(i.content, Content::Text { .. }) && !matches!(i.role, Role::Heading(_)) && !i.style.hidden
+}
+
+/// The leading of a band, from the column, the number of lines, the top and
+/// the line height of each piece of text in it.
+pub(super) fn shared_pitch<I>(slices: impl Fn() -> I, styles: &crate::Styles, grid: f64) -> f64
+where
+    I: Iterator<Item = (u32, usize, f64, f64)>,
+{
+    if styles.settings["headings"]["balancing"]["trailingStep"] == "grid" {
+        return grid;
+    }
     let mut heights: Vec<(f64, usize)> = vec![];
     let mut total = 0;
     for (_, lines, _, height) in slices() {
@@ -126,6 +138,16 @@ pub(super) fn pitch(initial: &FlowRunOutput, items: &[Item], styles: &crate::Sty
 /// Two lines are on one lattice within this many pixels.
 const LATTICE: f64 = 0.25;
 
+/// How often a cut may move down a line. Finer steps take more of them to
+/// reach as far.
+pub(super) fn tries(pitch: f64, grid: f64) -> usize {
+    if pitch > 0. && pitch < grid - 0.01 {
+        ((RETRIES as f64 * grid / pitch - 0.01).ceil() as usize).min(2 * RETRIES)
+    } else {
+        RETRIES
+    }
+}
+
 pub(super) fn cap(
     initial: &FlowRunOutput,
     (config, grid, origin): (FlowRunConfig, f64, f64),
@@ -140,12 +162,7 @@ pub(super) fn cap(
     let reserved = reservations.extra;
     let depth = |lines: usize| lines as f64 * grid - origin;
     let count = |depth: f64| ((depth + origin - 0.01) / grid).ceil().max(0.) as usize;
-    // Finer steps take more of them to reach as far.
-    let tries = if grid > 0. && grid < config.baseline_grid - 0.01 {
-        ((RETRIES as f64 * config.baseline_grid / grid - 0.01).ceil() as usize).min(2 * RETRIES)
-    } else {
-        RETRIES
-    };
+    let tries = tries(grid, config.baseline_grid);
     let columns = config.cols_per_page as usize;
     // Each slice starts *after* its collapsed before-space. Include
     // that space in the first estimate, just as the flow cursor does.

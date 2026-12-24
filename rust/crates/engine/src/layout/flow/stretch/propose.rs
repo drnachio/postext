@@ -230,12 +230,18 @@ impl Driver<'_, '_, '_, '_, '_> {
         let (plan, styles) = (fit.plan, fit.plan.styles);
         let item = &round.items[index];
         let Some(b) = plan.chapters[item.id.chapter].block(item.id.index) else { return Ok(None) };
-        let Content::Text { paragraph, generated: None, .. } = &item.content else { return Ok(None) };
-        if b.verse {
+        let entry = item.citation();
+        let Content::Text { paragraph, generated, .. } = &item.content else { return Ok(None) };
+        if b.verse || generated.is_some() && entry.is_none() {
             return Ok(None);
         }
         let settings = &styles.settings["headings"]["balancing"];
-        let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
+        // An entry of a bibliography carries its own text.
+        let text = entry.map_or_else(
+            || plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]),
+            |entry| entry.text.clone(),
+        );
+        let units = if entry.is_some() { text.units() } else { b.length.utf16 };
         if text.value.contains('\t') {
             return Ok(None);
         }
@@ -262,9 +268,9 @@ impl Driver<'_, '_, '_, '_, '_> {
         let base = style.text.tracking;
         // An edit elsewhere leaves this paragraph and its trials as they were.
         let limits = [max, widest];
-        let record = fit.work.measured[item.id.chapter][item.id.index]
-            .as_deref()
-            .filter(|r| Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines) && Arc::ptr_eq(&r.style, &item.style));
+        let source = fit.work.measured[item.id.chapter][item.id.index].as_deref().filter(|_| entry.is_none());
+        let record =
+            source.filter(|r| Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines) && Arc::ptr_eq(&r.style, &item.style));
         let kept = record.map(|r| if extra > 0 { &r.longer } else { &r.shorter });
         if let Some(trial) = kept.and_then(OnceLock::get)
             && trial.limits == limits
@@ -273,10 +279,10 @@ impl Driver<'_, '_, '_, '_, '_> {
             return Ok(trial.paragraph.clone());
         }
         let mut measures = Measures::uniform(&width);
-        let rule = fit.work.measured[item.id.chapter][item.id.index].as_deref().and_then(|r| r.opening.as_deref());
+        let rule = source.and_then(|r| r.opening.as_deref());
         let optimum = if paragraph.tightened.is_some() {
             fit.stats.measured += 1;
-            opening::set(fit.worker, &text, b.length.utf16, &style, &measures, rule)?.lines.len()
+            opening::set(fit.worker, &text, units, &style, &measures, rule)?.lines.len()
         } else {
             paragraph.lines.len()
         };
@@ -286,7 +292,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         loop {
             round.job.cancel.check()?;
             style.text.tracking = base + sign * rung / 1000. * style.text.size;
-            let candidate = opening::set(fit.worker, &text, b.length.utf16, &style, &measures, rule)?;
+            let candidate = opening::set(fit.worker, &text, units, &style, &measures, rule)?;
             fit.stats.measured += 1;
             if candidate.lines.len() as i32 == target
                 && !candidate.runt

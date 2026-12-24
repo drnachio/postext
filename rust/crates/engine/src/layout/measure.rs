@@ -376,7 +376,7 @@ pub(super) fn all(
     let boxes = inset::first_style(plan).is_some();
     for (chapter, c) in plan.chapters.iter().enumerate() {
         let own = plan.scopes.chapter(chapter);
-        let styled = Plan { styles: own, ..*plan };
+        let styled = Plan { styles: own, main: own, ..*plan };
         let plan = &styled;
         if !Arc::ptr_eq(own, owner) {
             owner = own;
@@ -425,14 +425,17 @@ pub(super) fn all(
             }
             count += 1;
             let scoped;
-            let text = local.text.clone();
+            // What a box holds has the text of the book, as the box itself.
+            let framed = scopes.iter().any(|(s, _)| !s.is_group());
+            let design = local.design.clone();
+            let text = if framed { design.clone() } else { local.text.clone() };
             let part = part_scope.clone().filter(|_| part_end.is_some() && active.is_none());
             let (story, width) = if let Some(inner) = &part {
                 let (styles, sheet) = &**inner;
-                scoped = Plan { styles, ..*plan };
+                scoped = Plan { styles, main: styles, ..*plan };
                 (&scoped, sheet.writing.measure(sheet.content_area(0)))
             } else {
-                scoped = Plan { styles: &text, ..*plan };
+                scoped = Plan { styles: &text, main: &design, ..*plan };
                 (&scoped, sheets.room.measure)
             };
             let Some(step) = source.next(plan, story, worker, diagnostics)? else { break };
@@ -593,8 +596,8 @@ pub(super) fn all(
                 plan.outline.transition(&mut section, id, level);
                 if before != section {
                     local = plan.scopes.local(plan.doc, chapter, section.as_deref(), palette.as_ref())?;
-                    opened = local.text.clone();
-                    entered = Some(Plan { styles: &opened, ..*root });
+                    opened = (local.text.clone(), local.design.clone());
+                    entered = Some(Plan { styles: &opened.0, main: &opened.1, ..*root });
                 }
             }
             let mut width = width;

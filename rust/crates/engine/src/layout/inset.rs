@@ -204,6 +204,8 @@ impl Scope {
         start: usize,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Self> {
+        // A box has the text of the book, not that of a section it is in.
+        let plan = &Plan { styles: plan.main, ..*plan };
         let attr = |k: &str| b.attrs.get(k).map(String::as_str);
         let listing = matches!(b.kind, crate::BlockKind::Code(_));
         let (cfg, lists) = if listing {

@@ -3,14 +3,12 @@
 //! The flow goes back to the start of the band and sets it again under a
 //! common cut, one line lower each time the text does not hold.
 use super::{
-    Content, Cut, FIT_EPS, Flow, FlowCursor, Geometry, Item, Pagination, Slice, UnderOpener, balance::protects, floats,
-    panels,
+    Content, Cut, FIT_EPS, Flow, FlowCursor, Geometry, Item, Pagination, Slice, UnderOpener,
+    balance::{pitched, protects, shared_pitch, tries},
+    floats, panels,
 };
 use crate::layout::inset::Cursor;
 use std::collections::BTreeMap;
-
-/// Lines that a cut may move down before it is given up.
-const RETRIES: u32 = 3;
 
 /// Where the first block of a band resumes.
 #[derive(Clone, Copy, Default)]
@@ -71,6 +69,8 @@ struct Mark {
 struct Search {
     /// Where the lines are counted from.
     from: f64,
+    /// Height of each of them.
+    pitch: f64,
     lines: usize,
     left: u32,
     /// It moved down at least once.
@@ -236,6 +236,7 @@ impl Flow {
                 self.cutting.cut = (!cut.after_layout).then_some(cut.depth);
                 self.cutting.search = Some(Search {
                     from: cut.depth,
+                    pitch: 0.,
                     lines: 0,
                     left: 0,
                     lowered: false,
@@ -259,21 +260,20 @@ impl Flow {
     }
 
     /// Set the open band again: a line lower, at a cut that held, or whole.
-    pub(super) fn retry(&mut self, plan: &Geometry<'_>, out: &mut Pagination) -> (usize, Row) {
-        let grid = plan.styles.body.text.leading;
+    pub(super) fn retry(&mut self, out: &mut Pagination) -> (usize, Row) {
         let next = self.cutting.search.take().and_then(|mut s| {
             if let Some(lines) = s.held.take() {
                 (s.lines, s.sure) = (lines, true);
                 return Some(s);
             }
-            if s.sure || s.left == 0 || s.from + (s.lines + 1) as f64 * grid > s.floor + 0.5 {
+            if s.sure || s.left == 0 || s.from + (s.lines + 1) as f64 * s.pitch > s.floor + 0.5 {
                 return None;
             }
             (s.lines, s.left, s.lowered) = (s.lines + 1, s.left - 1, true);
             Some(s)
         });
         self.cutting.settled = true;
-        self.cutting.cut = next.as_ref().map(|s| s.from + s.lines as f64 * grid);
+        self.cutting.cut = next.as_ref().map(|s| s.from + s.lines as f64 * s.pitch);
         self.cutting.search = next;
         self.again(out)
     }
@@ -337,8 +337,7 @@ impl Flow {
 
     /// The least lines that hold what the columns hold, shared out evenly.
     /// Columns of different widths count by area.
-    fn level_lines(&self, plan: &Geometry<'_>, e: &Edges, feet: bool) -> usize {
-        let grid = plan.styles.body.text.leading;
+    fn level_lines(&self, plan: &Geometry<'_>, e: &Edges, feet: bool, pitch: f64) -> usize {
         let style = &plan.styles.page;
         let top = e.top();
         let used = e.bottoms.iter().map(|b| b - top);
@@ -360,7 +359,7 @@ impl Flow {
         };
         let heads = (0..e.tops.len()).filter(|&c| !e.filled[c] && e.tops[c] > top).map(|c| e.tops[c] - top);
         let head = heads.fold(0., f64::max);
-        ((mean.max(head) - 0.01) / grid).ceil().max(1.) as usize
+        ((mean.max(head) - 0.01) / pitch).ceil().max(1.) as usize
     }
 
     /// The band ends before item `index`, which closes it.
@@ -413,7 +412,7 @@ impl Flow {
                     // One try at the lines that every column leaves empty.
                     let (mut free, mut n) = (0, 0);
                     for c in e.open(cut) {
-                        free += ((cut - e.ink[c] + 0.01) / grid).floor().max(0.) as usize;
+                        free += ((cut - e.ink[c] + 0.01) / s.pitch).floor().max(0.) as usize;
                         n += 1;
                     }
                     let slack = free / n.max(1);
@@ -421,7 +420,7 @@ impl Flow {
                         s.held = Some(s.lines);
                         s.lines -= slack;
                         s.left = 0;
-                        self.cutting.cut = Some(s.from + s.lines as f64 * grid);
+                        self.cutting.cut = Some(s.from + s.lines as f64 * s.pitch);
                         self.cutting.search = Some(s);
                         self.cutting.fresh = true;
                         return Verdict::Again;
@@ -455,7 +454,7 @@ impl Flow {
             if !text && !self.opener_above || cut || self.live.shaped(page, self.band) {
                 return Verdict::Stands;
             }
-            return self.even(plan, seats, &e, (index, end), out);
+            return self.even(plan, seats, items, &e, (index, end), out);
         };
         if !text {
             return Verdict::Stands;
@@ -469,28 +468,37 @@ impl Flow {
             return Verdict::Stands;
         }
         if !cut && !level && !self.cutting.settled && self.cutting.key == Some(key) && self.cutting.start.is_some() {
-            let lines = self.level_lines(plan, &e, false);
+            let lines = self.level_lines(plan, &e, false, grid);
             if self.takes(plan, item, e.top() + lines as f64 * grid, e.floor()) {
-                self.seek(&e, lines, vec![], true, None, grid);
+                self.seek(&e, lines, vec![], true, None, (grid, grid));
                 return Verdict::Again;
             }
         }
         let before = plan.styles.settings["headings"]["balancing"]["beforeSpan"] != false;
-        if before && !cut && matches!(self.even(plan, seats, &e, (index, end), out), Verdict::Again) {
+        if before && !cut && matches!(self.even(plan, seats, items, &e, (index, end), out), Verdict::Again) {
             return Verdict::Again;
         }
         Verdict::Leaves
     }
 
-    fn seek(&mut self, e: &Edges, lines: usize, homes: Vec<usize>, span: bool, exit: Option<usize>, grid: f64) {
+    fn seek(
+        &mut self,
+        e: &Edges,
+        lines: usize,
+        homes: Vec<usize>,
+        span: bool,
+        exit: Option<usize>,
+        (pitch, grid): (f64, f64),
+    ) {
         let from = e.top();
-        self.cutting.cut = Some(from + lines as f64 * grid);
+        self.cutting.cut = Some(from + lines as f64 * pitch);
         self.cutting.fresh = true;
         let deferred = self.cutting.start.as_ref().is_some_and(|s| s.deferred);
         self.cutting.search = Some(Search {
             from,
             lines,
-            left: RETRIES - u32::from(deferred),
+            pitch,
+            left: tries(pitch, grid) as u32 - u32::from(deferred),
             lowered: false,
             floor: if span { e.floor() } else { e.base() },
             natural: e.low(),
@@ -508,6 +516,7 @@ impl Flow {
         &mut self,
         plan: &Geometry<'_>,
         seats: &floats::Seats<'_>,
+        items: &[Item],
         e: &Edges,
         (index, end): (usize, End),
         out: &mut Pagination,
@@ -532,21 +541,32 @@ impl Flow {
         if self.cutting.settled || self.cutting.key != Some(key) || self.cutting.start.is_none() {
             return Verdict::Stands;
         }
-        let lines = self.level_lines(plan, e, true);
-        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * grid > e.base() + 0.5 {
+        // The lines of an index or a bibliography count by their own leading.
+        let first = out.slices.iter().rposition(|s| s.page != key.0 || s.wide).map_or(0, |i| i + 1);
+        let slices = || {
+            let text = out.slices[first..]
+                .iter()
+                .filter(|s| !s.floating)
+                .map(|s| (out.shown(items, s), s))
+                .filter(|(i, _)| pitched(i));
+            text.map(|(i, s)| (s.column as u32, s.lines.len(), s.y, i.height()))
+        };
+        let pitch = shared_pitch(slices, plan.styles, grid);
+        let lines = self.level_lines(plan, e, true, pitch);
+        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * pitch > e.base() + 0.5 {
             return Verdict::Stands;
         }
         let mut homes = self.live.here(seats);
         if !matches!(end, End::Exit(_)) {
             homes.extend(self.live.homes(seats, self.cursor));
         }
-        self.seek(e, lines, homes, false, matches!(end, End::Exit(_)).then_some(index), grid);
+        self.seek(e, lines, homes, false, matches!(end, End::Exit(_)).then_some(index), (pitch, grid));
         Verdict::Again
     }
 
     /// Where to go on from after [`Verdict::Again`].
-    pub(super) fn restart(&mut self, plan: &Geometry<'_>, out: &mut Pagination) -> (usize, Row) {
-        if std::mem::take(&mut self.cutting.fresh) { self.again(out) } else { self.retry(plan, out) }
+    pub(super) fn restart(&mut self, out: &mut Pagination) -> (usize, Row) {
+        if std::mem::take(&mut self.cutting.fresh) { self.again(out) } else { self.retry(out) }
     }
 
     /// Whether a box fits under a band that ends at `foot`, or a first part

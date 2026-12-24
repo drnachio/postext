@@ -257,18 +257,21 @@ pub(super) fn build(
 ) -> Result<Vec<Item>> {
     let entry = crate::project::media_entry(spec, plan.doc);
     let spec = entry.as_ref();
-    let page = &plan.styles.page;
-    let inset = match measure {
-        Measure::Inset(_, body) => Some(body),
-        _ => None,
-    };
-    let mut style = display_style(inset.unwrap_or(&plan.styles.body));
     let kind = if plan.doc.resource(key).is_some() || plan.doc.config().get("resourceTypes").is_some() {
         spec["typeId"].as_str().and_then(|id| plan.doc.type_for_resource(id))
     } else {
         None
     };
     let place = crate::project::Placement::new(spec, kind);
+    // What leaves the text of a section does not take its pitch.
+    let loose = fixed.is_none() && !matches!(place.get("position").as_str(), Some("here" | "paragraph"));
+    let plan = &Plan { styles: if loose { plan.main } else { plan.styles }, ..*plan };
+    let page = &plan.styles.page;
+    let inset = match measure {
+        Measure::Inset(_, body) => Some(body),
+        _ => None,
+    };
+    let mut style = display_style(inset.unwrap_or(&plan.styles.body));
     let placement = |key: &str| place.get(key);
     let writing = fixed.map_or(page.writing, |f| f.body.writing);
     let vertical = writing.vertical();
@@ -438,7 +441,8 @@ pub(super) fn build(
         let below = if layout["inlineResourceGap"] == "above" { 0. } else { gap };
         style.after = below.max(inset.map_or(0., |p| p.after));
     } else if floating.is_none() {
-        style.before = style.text.leading;
+        // A section with its own line pitch keeps the gap of the book.
+        style.before = plan.main.body.text.leading;
         style.after = plan.styles.body.after;
     }
     let legend = legend::Legend::new(plan, spec, kind, key, &style, vertical && fixed.is_some())?;

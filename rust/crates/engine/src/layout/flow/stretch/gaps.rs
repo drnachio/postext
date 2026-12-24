@@ -436,12 +436,12 @@ impl Sheet<'_> {
                 }
             }
             if self.policy.loose > 0
-                && item.role == Role::Paragraph
+                && (item.role == Role::Paragraph || item.citation().is_some())
                 && s.lines == (0..item.lines())
                 && item.lines() >= 2
                 && !item.style.span
                 && adjustable(styles, &item.style)
-                && matches!(&item.content, Content::Text { generated: None, .. })
+                && (item.citation().is_some() || matches!(&item.content, Content::Text { generated: None, .. }))
             {
                 add(Key::Block(s.item), Kind::Loose);
             }

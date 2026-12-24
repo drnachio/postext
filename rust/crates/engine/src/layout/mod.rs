@@ -166,6 +166,16 @@ impl Item {
         matches!(&self.content, Content::Display(d)
             if matches!(d.object.as_deref(), Some(crate::vdt::Object::Table(t)) if t.answer.is_some()))
     }
+    /// The record of an entry of a bibliography, which has no block of its
+    /// own.
+    fn citation(&self) -> Option<&crate::vdt::Generated> {
+        match &self.content {
+            Content::Text { generated: Some(g), .. } => {
+                matches!(g.kind, crate::vdt::GeneratedKind::BibliographyEntry(_)).then_some(g)
+            }
+            _ => None,
+        }
+    }
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),
@@ -236,6 +246,9 @@ struct Plan<'a> {
     chapters: &'a [Arc<ParsedChapter>],
     // The styles in effect. A chapter, a section or a part has its own.
     styles: &'a Styles,
+    /// The same without the changes of a section to its own text, for what
+    /// floats out of it.
+    main: &'a Styles,
     scopes: &'a scopes::Scopes,
     outline: &'a Outline,
     exercises: &'a crate::exercises::Exercises,
@@ -447,6 +460,7 @@ fn compose_pages(
             doc,
             chapters: &chapters,
             styles: &session.styles,
+            main: &session.styles,
             scopes: &scopes,
             outline: &outline,
             exercises: &exercises,

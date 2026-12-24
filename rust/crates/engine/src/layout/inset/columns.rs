@@ -109,7 +109,8 @@ impl Scope {
         let span = !inside && attr("span") == Some("page");
         let inner = if span { page.writing.measure(page.content_area(0)) } else { available };
         let count = attr("count").and_then(integer).unwrap_or(2).clamp(1, MAX);
-        let default_gap = parent.map_or(if span { page.gutter } else { body.text.leading }, |p| p.column_gap);
+        let line = plan.main.body.text.leading;
+        let default_gap = parent.map_or(if span { page.gutter } else { line }, |p| p.column_gap);
         let gap = len("gap").unwrap_or(default_gap);
         let width = ((inner - gap * (count - 1) as f64) / count as f64).max(1.);
         let breaks: Vec<_> = attr("breaks")

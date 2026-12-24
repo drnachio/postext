@@ -13,6 +13,8 @@ pub(super) fn occupied(depth: f64, spent: f64) -> f64 {
 #[derive(Clone, Copy, Default)]
 pub(super) struct Position {
     bottom: f64,
+    /// The last block is a box, which leaves at least no room under it.
+    boxed: bool,
     remaining: Option<f64>,
     previous_depth: f64,
     // Grid snapping assigns the remaining depth from scratch.
@@ -312,7 +314,8 @@ impl<'a> Bands<'a> {
                         // that establishes the cursor within the band.
                         height - ((full - (full - height)) - spent).max(0.)
                     } else {
-                        spent
+                        // What a box takes ends with the column.
+                        if position.boxed { spent.min(height) } else { spent }
                     }
                 }
                 .min(if beside > 0. { height } else { f64::INFINITY })
@@ -355,8 +358,9 @@ impl<'a> Bands<'a> {
             self.used.fill(Position { bottom: self.start, ..Position::default() });
         } else if s.wide && !s.floating {
             let beside = self.layout.space.side_foot(self.page as u32, self.band).unwrap_or(self.start);
-            // An empty band is as deep as the figures at its head.
-            let head = if self.slots.iter().all(Vec::is_empty) { self.head(0) } else { self.start };
+            // A column without text is as deep as the figures at its head.
+            let bare = self.slots.iter().enumerate().filter(|(_, ids)| ids.is_empty());
+            let head = bare.map(|(c, _)| self.head(c)).fold(self.start, f64::max);
             let top = self.used.iter().map(|pos| pos.bottom).fold(head.max(beside), f64::max);
             let boxed = matches!(item.content, super::Content::Inset(_));
             let pitch = geometry.styles.body.text.leading;
@@ -402,6 +406,7 @@ impl<'a> Bands<'a> {
                     pos.remaining = None;
                 }
                 pos.bottom = pos.bottom.max(bottom);
+                pos.boxed = matches!(item.content, super::Content::Inset(_));
                 pos.snapped |= item.is_strip();
             }
             let current = self.columns.len();

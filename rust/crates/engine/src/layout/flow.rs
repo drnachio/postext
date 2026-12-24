@@ -1282,13 +1282,13 @@ fn placement_with(
     loop {
         job.cancel.check()?;
         if flow.escaped() {
-            let (at, row) = flow.retry(plan, &mut out);
+            let (at, row) = flow.retry(&mut out);
             (i, again, skipped) = (at, Some(row), None);
         }
         if again.is_none() && items.get(i).is_none_or(stops) {
             let verdict = flow.settle(plan, seats, items, (i, cuts::End::Stop), &mut out);
             if matches!(verdict, cuts::Verdict::Again) {
-                let (at, row) = flow.restart(plan, &mut out);
+                let (at, row) = flow.restart(&mut out);
                 (i, again, skipped) = (at, Some(row), None);
             }
         }
@@ -1422,7 +1422,7 @@ fn placement_with(
         };
         match end.map(|end| flow.settle(plan, seats, items, (i, end), &mut out)) {
             Some(cuts::Verdict::Again) => {
-                let (at, row) = flow.restart(plan, &mut out);
+                let (at, row) = flow.restart(&mut out);
                 (i, again, skipped) = (at, Some(row), None);
                 continue;
             }

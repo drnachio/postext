@@ -9508,3 +9508,40 @@ Positions agree with 1.x in both directions of writing, in nested boxes, in
 columns inside a box and beside an icon. One result differs. When a paragraph
 follows a group of columns in a box and does not fit, 1.x finds no cut and runs
 the box past the foot of the page. Here the paragraph moves on.
+
+## 347 — A section's own text stays in its text (#2680)
+
+A section can set its body in another size and leading. Its boxes, listings,
+floats and the gaps between columns keep those of the document, as in 1.x.
+`Plan` holds both sets: `styles` is the text in effect and `main` leaves out
+what the section changes.
+
+**Balanced ends.** The cut that levels the columns before a wide object counts
+in lines of the text in the band when all of it shares one leading.
+
+**Heads without text.** A wide block starts under the head figures of every
+column that has no text above it.
+
+**Boxes at the foot.** The depth a column reports for a box ends with the
+column.
+
+**Entries of a bibliography.** They can be set a line longer to fill a short
+column, as paragraphs are.
+
+**Marks in footnotes.** An index mark or a glossary term inside a footnote
+takes the page that prints the note. If a note is defined twice, the first
+definition counts.
+
+Kept differences from 1.x:
+
+- In a heading design, a slot of generated text points at the first character
+  of the heading's words. 1.x points at the `#`.
+- Emphasis marks stand from the measured centre of the face. 1.x uses 0.38 em
+  for every face.
+- A highlight band that ends before a comma includes the kern between the two.
+- In one of 60 random bibliographies 1.x runs out of passes and leaves the last
+  page uneven. Here it is level.
+
+Of 431 public chapters, 403 agree with 1.x (398 before). Five more differ only
+because the test harness has no music engraver, and two need die-cut holes,
+which the engine does not have yet.

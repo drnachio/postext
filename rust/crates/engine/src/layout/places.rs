@@ -3,7 +3,7 @@
 use super::book_index::Mark;
 use crate::{
     BlockId, Page, ParsedChapter,
-    vdt::{LineRole, PlacedLine, Role},
+    vdt::{LineRole, PlacedLine},
 };
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -58,7 +58,7 @@ pub(super) fn rows(chapters: &[Arc<ParsedChapter>], pages: &[Arc<Page>]) -> Vec<
     let mut rows: Vec<_> = chapters.iter().map(|_| Vec::new()).collect();
     for (n, page) in pages.iter().enumerate() {
         for (i, f) in page.fragments.iter().enumerate() {
-            if f.hidden || f.object.is_some() || matches!(f.role, Role::Note(_)) {
+            if f.hidden || f.object.is_some() {
                 continue;
             }
             // A title set by a design keeps the lines it would have had.
