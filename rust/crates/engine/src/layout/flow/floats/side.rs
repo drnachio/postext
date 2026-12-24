@@ -87,7 +87,7 @@ pub(super) struct Caption {
 }
 
 /// Which figures keep their words under them, and where the others start.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Verdict {
     pub under: BTreeSet<usize>,
     /// Refused for good: a taller object needs the whole side column.

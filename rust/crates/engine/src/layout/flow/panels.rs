@@ -54,7 +54,7 @@ impl Flow {
         plan: &Geometry<'_>,
         source: (&[Item], usize),
         config: FlowRunConfig,
-        space: &floats::Space,
+        seats: &floats::Seats<'_>,
         out: &mut Pagination,
         job: &Job<'_>,
     ) -> Result<()> {
@@ -65,15 +65,15 @@ impl Flow {
         let cols = if wide { 1 } else { config.cols_per_page };
         if wide {
             let page = self.cursor.page_index;
-            let head = space.group(page, self.band).offset(page, 0, true);
+            let head = self.group(page).offset(page, 0, true);
             let used = out
                 .slices
                 .iter()
                 .rev()
                 .take_while(|s| s.page == page as usize)
-                .map(|s| s.y + s.depth + out.gap(s) - space.group(page, self.band).top(page, s.column as u32))
+                .map(|s| s.y + s.depth + out.gap(s) - self.group(page).top(page, s.column as u32))
                 .fold(self.top, f64::max)
-                .max(space.side_foot(page, self.band).map_or(0., |foot| foot - head));
+                .max(seats.side_foot(page, self.band).map_or(0., |foot| foot - head));
             // The band closes on the grid of the page.
             let used = if used > 0. { snap(head + used, config.baseline_grid) - head } else { used };
             self.top = 0.;
@@ -93,11 +93,18 @@ impl Flow {
         let mut attempts = 0;
         while start.row < frame.rows() {
             job.cancel.check()?;
-            let cursor = self.cursor;
-            if cursor.page_index as usize >= plan.max_pages {
+            if self.cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }
-            let group = space.group(cursor.page_index, self.band);
+            self.live.open(seats, self.cursor.page_index, false, None);
+            self.live.enter(seats, self.cursor.page_index, self.band, self.top, false);
+            if wide {
+                self.live.cut_at(None, false);
+            } else {
+                self.live.follow(&self.cursor);
+            }
+            let cursor = self.cursor;
+            let group = self.group(cursor.page_index);
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
@@ -124,9 +131,8 @@ impl Flow {
                 && cursor.col_index == 0
                 && cursor.used_height <= 0.
                 && (!occupied || cursor.blocks_in_col == 1 && self.top > 0.)
-                && space.can_balance(cursor.page_index, self.band)
                 && let Some(insets) = tail(items, config, super::RUN_LIMIT)
-                && group.allows_inset(cursor.page_index, cols, index + insets.len() - 1)
+                && group.allows_inset(cursor.page_index, cols, index + insets.len() - 1, seats.base())
                 && let Some(mut cut) = closing::standalone(
                     insets,
                     start,
@@ -184,12 +190,15 @@ impl Flow {
                 lines: span.lines(),
             });
             self.cursor = next;
+            self.live.boxed(seats, index, last);
             if !last {
                 self.page(PageBreak::Column, false, cols, out)
             } else if wide {
                 self.top += top + bottom;
                 self.band += 1;
+                self.opener_above = false;
                 self.cursor = FlowCursor { page_index: cursor.page_index, ..FlowCursor::default() };
+                self.live.enter(seats, cursor.page_index, self.band, self.top, false);
             }
             start = end;
         }
@@ -247,7 +256,7 @@ pub(super) fn balance_tails(plan: &Geometry<'_>, items: &[Item], out: &mut Pagin
             s.y += shift;
             s.before += shift;
         }
-        s.depth = if items[s.item].style.snap && s.lines.end < frame.rows() {
+        s.depth = if items[s.item].style.snap {
             snap(s.y + height + items[s.item].style.after, grid).min(limit) - s.y
         } else {
             height

@@ -8802,3 +8802,42 @@ one. The position `side` is still printed as a superscript.
 
 The records compared with 1.x now include the rows of a contents list and
 the notes gathered at the end of a chapter.
+
+## 325 — Place figures while the text runs (#2680)
+
+Figures used to be placed by repeating a page until its reservations and
+its text agreed. Several figures waiting together could settle on places
+that no forward reading gives, or on none. A run is now set once, forward.
+
+The kernel (`paginate.rs`) tells a listener about every line it places
+(`ColumnEvents`). `flow/events.rs` turns that into the moments that matter
+to a figure, and `flow/floats/seats.rs` keeps the queue. A figure is asked
+for at its citation or its fence, takes the first place with room for it,
+and takes that room from the column that is still open. A figure of the
+same type never overtakes one that waits. A new page serves the queue
+before its text. When the kernel goes back to an earlier line, the
+listener goes back too (`rewind`).
+
+The rules that follow from it, all as in 1.x:
+
+- Figures at the foot of the same columns stack in reading order, the
+  last one lowest.
+- Figures offered at the first block of a band are placed before the
+  columns are cut level. The cut needs two columns still open. It is tried
+  again up to three lines lower and then given up.
+- A section that ends level is cut level whatever closes it, except after
+  a column break set by hand. Columns of different widths count by area.
+- A forced page break leaves the waiting figures a page of their own.
+- `placement.shrink`, `minScale` and `layout.floatShrink` reduce a picture
+  to the place it is offered or to a page. The caption is set again.
+
+A picture that is still taller than its page keeps its height, as in 1.x.
+This engine reports `frame-overflow` and 1.x says nothing. The two stored
+cases declare it in `nativeOnly`, and the test fails if it stops appearing.
+
+A template that follows a full-page plate now opens after the plate. The
+earlier test expected the opposite, which 1.x does not do.
+
+Not done in this pass: tables divided inside a figure place, figures with
+a side caption that shrink, `footFloatRow`, `openerFloats`, and notes at
+the foot, which still settle by repetition.

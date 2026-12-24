@@ -89,7 +89,7 @@ pub(in crate::layout::flow) fn after_text(
     body: &[Item],
     initial: &FlowRunOutput,
     cfg: FlowRunConfig,
-    solve: &mut impl FnMut(f64, &mut FlowRunOutput) -> u32,
+    solve: &mut impl FnMut(f64, &mut FlowRunOutput),
     deferred: bool,
 ) -> Option<Cut> {
     let mut trial = FlowRunOutput::default();

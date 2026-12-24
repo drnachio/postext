@@ -268,6 +268,8 @@ impl<'a> Bands<'a> {
                 used: {
                     if aside {
                         self.layout.space.beside(self.page, self.band).min(height)
+                    } else if self.layout.space.full(self.page as u32, c as u32) {
+                        height
                     } else if end.is_none() && start == 0. && !position.snapped && position.remaining.is_some() {
                         position.used(if cap.is_none() { free } else { height }) + left
                     } else if late && end.is_none() {

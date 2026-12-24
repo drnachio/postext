@@ -54,19 +54,19 @@ impl<'p> Fitting<'_, 'p> {
 pub(super) fn place(
     plan: &Geometry<'_>,
     items: &mut [Item],
-    space: &floats::Space,
+    seats: &floats::Seats<'_>,
     job: &Job<'_>,
     fit: Option<&mut Fitting<'_, '_>>,
 ) -> Result<Pagination> {
     let page = &plan.styles.page;
     let Some(fit) = fit.filter(|_| page.side.is_some() && page.side_text) else {
-        return placement_with(plan, items, space, job, None);
+        return placement_with(plan, items, seats, job, None);
     };
     let slots = page.frames(0, plan.styles.body.rtl);
-    let [main, side] = slots.as_slice() else { return placement_with(plan, items, space, job, None) };
+    let [main, side] = slots.as_slice() else { return placement_with(plan, items, seats, job, None) };
     let widths = [page.writing.measure(*main), page.writing.measure(*side)];
     if (widths[0] - widths[1]).abs() <= WIDTH_TOLERANCE {
-        return placement_with(plan, items, space, job, None);
+        return placement_with(plan, items, seats, job, None);
     }
     for (index, prior) in std::mem::take(fit.original) {
         let item = &mut items[index];
@@ -88,7 +88,7 @@ pub(super) fn place(
         active: None,
         failure: None,
     };
-    let result = placement_with(plan, items, space, job, Some(&mut turns))?;
+    let result = placement_with(plan, items, seats, job, Some(&mut turns))?;
     turns.check()?;
     // Exchange each winning proposal for the previous measurement.
     // The next reservation pass can reset just these paragraphs.

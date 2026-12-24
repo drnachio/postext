@@ -203,7 +203,7 @@ pub(in crate::layout) fn resume(
         levers: &super::stretch::NONE,
     };
     let config = run_config(&plan);
-    let space = floats::Space::default();
+    let seats = floats::Seats::none(&plan);
     let mut flow = Flow::default();
     flow.cursor.page_index = first.try_into().map_err(|_| Error::Limit("pages"))?;
     let mut output = Pagination::default();
@@ -244,10 +244,10 @@ pub(in crate::layout) fn resume(
         // rebalance. Splitting the input here never splits an input item.
         let consumed = flow.run(
             &plan,
-            super::BodyRun { items: &items, tail: None, turns: None },
+            super::BodyRun { items: &items, tail: None, next: None, turns: None },
             (0, 0),
             config,
-            &space,
+            &seats,
             &mut output,
         )?;
         if consumed != items.len() || consumed == 0 {

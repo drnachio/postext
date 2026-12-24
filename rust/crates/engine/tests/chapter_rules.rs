@@ -92,6 +92,14 @@ fn reduced_chapters_keep_the_places_of_the_original_engine() {
         // replay of the proof findings compares.
         let placed = placed.map(|mut v| {
             v["warnings"].as_array_mut().unwrap().retain(|code| code != "missing-glyphs" && code != "raggedLine");
+            // A notice 1.x never gives has to be declared, and has to appear.
+            for code in case["nativeOnly"].as_array().into_iter().flatten() {
+                let warnings = v["warnings"].as_array_mut().unwrap();
+                match warnings.iter().position(|w| w == code) {
+                    Some(at) => drop(warnings.remove(at)),
+                    None => warnings.push(json!(format!("missing {code}"))),
+                }
+            }
             v
         });
         match placed {

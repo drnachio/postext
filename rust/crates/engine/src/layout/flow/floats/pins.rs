@@ -5,6 +5,11 @@ use super::{Band, Space};
 use crate::Rect;
 use crate::layout::Content;
 
+/// Whether an object stands at a point of its page.
+pub(super) fn pinned(item: &Item) -> bool {
+    matches!(&item.content, Content::Inset(frame) if frame.pin.is_some())
+}
+
 /// A box to be fastened, with the text it follows.
 pub(super) struct Request<'a> {
     pub item: usize,

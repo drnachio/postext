@@ -554,7 +554,7 @@ pub fn paginate_in_band(
     edges: FlowEdges<'_>,
     rewind: impl FnMut(HeadingRewind),
 ) -> u32 {
-    paginate_by_column(blocks, pages, initial, out, trial, edges, ColumnEvents { rewind, lines: |_| None })
+    paginate_by_column(blocks, pages, initial, out, trial, edges, &mut OnRewind(rewind))
 }
 
 /// A new attempt to place part or all of a paragraph. A keep can
@@ -571,15 +571,48 @@ pub struct ColumnTurn {
     pub column: u32,
 }
 
-/// Optional remeasurement at column boundaries and observation of
-/// rollback. Both callbacks operate on the current trial only.
-pub struct ColumnEvents<R, L> {
+/// The part of a block that a column just received.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ColumnPart {
+    /// Index into the current batch of blocks.
+    pub block: usize,
+    /// First line of the part, and the line after its last.
+    pub lines: (u32, u32),
+    /// Whether the block ends here.
+    pub last: bool,
+    pub page: u32,
+    pub column: u32,
+    /// Depth the column has used, up to the foot of the part.
+    pub used: f64,
+}
+
+/// What a host sees and decides while a run is placed. Every call belongs
+/// to the current trial only.
+pub trait ColumnEvents {
     /// Observe displaced headings as in [paginate_observed].
-    pub rewind: R,
+    fn rewind(&mut self, _event: HeadingRewind) {}
     /// Return the total line count including the prefix already placed.
     /// Return None to keep the current count. A count no greater than
     /// the prefix aborts the trial at this block. Discard its output.
-    pub lines: L,
+    fn lines(&mut self, _turn: ColumnTurn) -> Option<u32> {
+        None
+    }
+    /// The depth of the receiving column, asked before each attempt. The
+    /// host may reserve part of this column or of any later one here, and
+    /// may bring the text of a column with no slices of this run back to
+    /// its head. The depth of the page configuration is still a limit.
+    fn room(&mut self, _turn: ColumnTurn, _cursor: &mut FlowCursor) -> f64 {
+        f64::INFINITY
+    }
+    /// A part was placed. A later rewind can only take headings away.
+    fn placed(&mut self, _part: ColumnPart) {}
+}
+
+struct OnRewind<F>(F);
+impl<F: FnMut(HeadingRewind)> ColumnEvents for OnRewind<F> {
+    fn rewind(&mut self, event: HeadingRewind) {
+        (self.0)(event);
+    }
 }
 
 /// Paginate as in [paginate_in_band] with text measures determined
@@ -593,17 +626,16 @@ pub fn paginate_by_column(
     out: &mut FlowRunOutput,
     trial: FlowTrial<'_>,
     edges: FlowEdges<'_>,
-    events: ColumnEvents<impl FnMut(HeadingRewind), impl FnMut(ColumnTurn) -> Option<u32>>,
+    events: &mut impl ColumnEvents,
 ) -> u32 {
-    let ColumnEvents { mut rewind, mut lines } = events;
     let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
     let FlowLimits { frames, openings, leads, joined } = trial.limits;
-    let mut remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor| {
+    let remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor, events: &mut dyn FnMut(HeadingRewind)| {
         let n = out.slices_u32.len() / SLICE_U32_STRIDE - cursor.trailing_headings as usize;
         let first = out.slices_u32[n * SLICE_U32_STRIDE] as usize;
         let removed = &out.slices_f64[n * SLICE_F64_STRIDE..];
         let spacing = removed.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1]).sum();
-        rewind(HeadingRewind { page: cursor.page_index, column: cursor.col_index, spacing });
+        events(HeadingRewind { page: cursor.page_index, column: cursor.col_index, spacing });
         out.slices_u32.truncate(n * SLICE_U32_STRIDE);
         out.slices_f64.truncate(n * SLICE_F64_STRIDE);
         first
@@ -679,12 +711,10 @@ pub fn paginate_by_column(
             // A split, carry or heading rewind can change sheets even
             // while processing a single input block.
             let cfg = if cursor.page_index == initial.page_index { pages.first } else { pages.following };
-            if let Some(count) = lines(ColumnTurn {
-                block: i,
-                first_line: start_line,
-                page: cursor.page_index,
-                column: cursor.col_index,
-            }) {
+            let turn =
+                ColumnTurn { block: i, first_line: start_line, page: cursor.page_index, column: cursor.col_index };
+            let offered = events.room(turn, &mut cursor);
+            if let Some(count) = events.lines(turn) {
                 if count <= start_line {
                     need_host_yield = true;
                     break;
@@ -738,7 +768,9 @@ pub fn paginate_by_column(
             }
             let height = frames
                 .binary_search_by_key(&(cursor.page_index, cursor.col_index), |entry| (entry.page, entry.column))
-                .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height).max(0.0));
+                .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height))
+                .min(offered)
+                .max(0.0);
             let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let available = height - cursor.used_height;
             let effective_available = available - spacing_before;
@@ -786,7 +818,7 @@ pub fn paginate_by_column(
                                 need_host_yield = true;
                                 break;
                             }
-                            let first_block = remove_headings(out, cursor);
+                            let first_block = remove_headings(out, cursor, &mut |e| events.rewind(e));
                             advance_col(&mut cursor, cfg.cols_per_page);
                             run_trailing_headings = 0;
                             rewound_to = Some(first_block);
@@ -819,6 +851,14 @@ pub fn paginate_by_column(
                                 sflags,
                             ]);
                             out.slices_f64.extend_from_slice(&[y, spacing_before, part_height, part_height]);
+                            events.placed(ColumnPart {
+                                block: i,
+                                lines: (start_line, start_line + keep),
+                                last: false,
+                                page: cursor.page_index,
+                                column: cursor.col_index,
+                                used: y + part_height,
+                            });
                             start_line += keep;
                             part_idx += 1;
                             advance_col(&mut cursor, cfg.cols_per_page);
@@ -833,7 +873,7 @@ pub fn paginate_by_column(
                                     need_host_yield = true;
                                     break;
                                 }
-                                rewound_to = Some(remove_headings(out, cursor));
+                                rewound_to = Some(remove_headings(out, cursor, &mut |e| events.rewind(e)));
                             }
                             advance_col(&mut cursor, cfg.cols_per_page);
                             run_trailing_headings = 0;
@@ -876,6 +916,14 @@ pub fn paginate_by_column(
                 out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
 
                 cursor.used_height = y + block_height;
+                events.placed(ColumnPart {
+                    block: i,
+                    lines: (start_line, total_lines),
+                    last: true,
+                    page: cursor.page_index,
+                    column: cursor.col_index,
+                    used: cursor.used_height,
+                });
                 cursor.pending_spacing = close.pending;
                 cursor.exact_spacing = close.exact;
                 cursor.blocks_in_col += 1;
@@ -968,6 +1016,14 @@ pub fn paginate_by_column(
                     sflags,
                 ]);
                 out.slices_f64.extend_from_slice(&[y, spacing_before, part_height, part_height]);
+                events.placed(ColumnPart {
+                    block: i,
+                    lines: (start_line, start_line + split_at),
+                    last: false,
+                    page: cursor.page_index,
+                    column: cursor.col_index,
+                    used: y + part_height,
+                });
 
                 start_line += split_at;
                 part_idx += 1;
@@ -988,7 +1044,7 @@ pub fn paginate_by_column(
                         need_host_yield = true;
                         break;
                     }
-                    let first_block = remove_headings(out, cursor);
+                    let first_block = remove_headings(out, cursor, &mut |e| events.rewind(e));
                     advance_col(&mut cursor, cfg.cols_per_page);
                     run_trailing_headings = 0;
                     rewound_to = Some(first_block);
@@ -1034,6 +1090,14 @@ pub fn paginate_by_column(
             ]);
             out.slices_f64.extend_from_slice(&[y, spacing_before, total_remain_height, block_height]);
             cursor.used_height = y + block_height;
+            events.placed(ColumnPart {
+                block: i,
+                lines: (start_line, total_lines),
+                last: true,
+                page: cursor.page_index,
+                column: cursor.col_index,
+                used: cursor.used_height,
+            });
             cursor.pending_spacing = close.pending;
             cursor.exact_spacing = close.exact;
             cursor.blocks_in_col += 1;
@@ -1152,6 +1216,64 @@ pub fn balance_column_height(item_heights: &[f64], num_cols: u32, baseline_grid:
 mod frame_tests {
     use super::*;
 
+    struct Remeasured {
+        visits: Vec<(usize, u32, u32, u32)>,
+        stop: bool,
+    }
+    impl ColumnEvents for Remeasured {
+        fn rewind(&mut self, _: HeadingRewind) {
+            unreachable!()
+        }
+        fn lines(&mut self, t: ColumnTurn) -> Option<u32> {
+            self.visits.push((t.block, t.page, t.column, t.first_line));
+            match (t.block, t.first_line) {
+                (0, 3) if self.stop => Some(3),
+                (0, 3) => Some(10),
+                (0, 6) => Some(8),
+                _ => None,
+            }
+        }
+    }
+
+    /// Reserves two lines at the foot of the column where line 1 of the
+    /// first block lands, and one at the head of every later page.
+    #[derive(Default)]
+    struct Reserving {
+        cited: Option<(u32, u32)>,
+        parts: Vec<(usize, (u32, u32), bool, f64)>,
+    }
+    impl ColumnEvents for Reserving {
+        fn room(&mut self, t: ColumnTurn, _: &mut FlowCursor) -> f64 {
+            let foot = if self.cited == Some((t.page, t.column)) { 20. } else { 0. };
+            50. - foot - if t.page > 0 { 10. } else { 0. }
+        }
+        fn placed(&mut self, p: ColumnPart) {
+            if p.block == 0 && (p.lines.0..p.lines.1).contains(&1) {
+                self.cited = Some((p.page, p.column));
+            }
+            self.parts.push((p.block, p.lines, p.last, p.used));
+        }
+    }
+
+    #[test]
+    fn a_reservation_made_while_placing_binds_only_what_follows() {
+        let cfg = FlowRunConfig { col_height: 50., baseline_grid: 10., body_line_height: 10., cols_per_page: 1 };
+        let ints = [2, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0, 8, BLK_FLAG_CAN_SPLIT, 1, 1, 0, 0];
+        let dimensions = [10., 0., 0., 0., 0., 0., 10., 0., 0., 0., 0., 0.];
+        let mut out = FlowRunOutput::default();
+        let mut events = Reserving::default();
+        paginate_by_column(
+            FlowBlocks { count: 2, ints: &ints, dimensions: &dimensions },
+            FlowPages::uniform(cfg),
+            FlowCursor::default(),
+            &mut out,
+            FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
+            FlowEdges::default(),
+            &mut events,
+        );
+        assert_eq!(events.parts, [(0, (0, 2), true, 20.), (1, (0, 4), false, 40.), (1, (4, 8), true, 40.)]);
+    }
+
     #[test]
     fn a_new_measure_changes_only_the_unplaced_part_of_the_current_block() {
         let cfg = FlowRunConfig { col_height: 30., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
@@ -1159,7 +1281,7 @@ mod frame_tests {
         let dimensions = [10., 0., 0., 0., 0., 0., 10., 0., 0., 0., 0., 0.];
         let mut out = FlowRunOutput::default();
         for stop in [false, true] {
-            let mut visits = Vec::new();
+            let mut events = Remeasured { visits: Vec::new(), stop };
             paginate_by_column(
                 FlowBlocks { count: 2, ints: &ints, dimensions: &dimensions },
                 FlowPages::uniform(cfg),
@@ -1167,26 +1289,15 @@ mod frame_tests {
                 &mut out,
                 FlowTrial { limits: FlowLimits::default(), measure: &mut |_, _| None },
                 FlowEdges::default(),
-                ColumnEvents {
-                    rewind: |_| unreachable!(),
-                    lines: |t: ColumnTurn| {
-                        visits.push((t.block, t.page, t.column, t.first_line));
-                        match (t.block, t.first_line) {
-                            (0, 3) if stop => Some(3),
-                            (0, 3) => Some(10),
-                            (0, 6) => Some(8),
-                            _ => None,
-                        }
-                    },
-                },
+                &mut events,
             );
             if stop {
                 assert_eq!(out.blocks_consumed, 0);
-                assert_eq!(visits, [(0, 0, 0, 0), (0, 0, 1, 3)]);
+                assert_eq!(events.visits, [(0, 0, 0, 0), (0, 0, 1, 3)]);
                 continue;
             }
             assert_eq!(out.blocks_consumed, 2);
-            assert_eq!(visits, [(0, 0, 0, 0), (0, 0, 1, 3), (0, 1, 0, 6), (1, 1, 0, 0)]);
+            assert_eq!(events.visits, [(0, 0, 0, 0), (0, 0, 1, 3), (0, 1, 0, 6), (1, 1, 0, 0)]);
             let cuts = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0.iter().map(|s| s[4]..s[5]).collect::<Vec<_>>();
             assert_eq!(cuts, [0..3, 3..6, 6..8, 0..1]);
         }

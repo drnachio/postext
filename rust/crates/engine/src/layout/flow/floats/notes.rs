@@ -81,7 +81,7 @@ impl Trace {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Reservations {
     locations: BTreeMap<usize, Frame>,
     pub limits: BTreeMap<Frame, f64>,

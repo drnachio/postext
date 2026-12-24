@@ -471,7 +471,7 @@ fn an_empty_opening_sheet_for_a_plate_is_not_a_parity_blank() -> Result<()> {
 }
 
 #[test]
-fn a_float_waits_for_the_first_available_sheet_after_a_template() -> Result<()> {
+fn a_plate_takes_its_sheet_before_the_template_that_follows() -> Result<()> {
     let view = resource_view(
         &format!("First.\n\n{SOURCE}\n\n::::page{{template=p}}\nA reserved sheet.\n::::"),
         json!({"kind":"table","typeId":"table","id":"hours","caption":"Hours",
@@ -479,11 +479,12 @@ fn a_float_waits_for_the_first_available_sheet_after_a_template() -> Result<()> 
         json!({"layout":{"layoutType":"single"},"pageTemplates":[{"id":"p","frames":[{"name":"story","flow":true}]}]}),
     )?;
     assert_eq!(view.page_count(), 3);
-    let reserved = view.page(1).unwrap();
+    // The template closes the flow, and no object crosses that point.
+    let reserved = view.page(2).unwrap();
     assert!(reserved.composed.is_some());
     assert_eq!(reserved.lines().count(), 1);
     let plate = ids(&view, LineRole::Cell(1, 0))[0];
-    assert_eq!(plate.location.page, 2);
+    assert_eq!(plate.location.page, 1);
     assert!(view.fragment(plate.location).unwrap().floating);
     Ok(())
 }

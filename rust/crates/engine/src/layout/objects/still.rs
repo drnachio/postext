@@ -10,6 +10,27 @@ use serde_json::Value;
 
 const EPS: f64 = 0.01;
 
+/// How far a floating picture may be reduced to the room of its slot.
+#[derive(Clone, Copy)]
+pub(in crate::layout) struct Shrink {
+    /// It may share any slot. Otherwise only a page of its own reduces it.
+    pub any: bool,
+    least: f64,
+}
+
+impl Shrink {
+    pub fn new(placement: Placement<'_>, layout: &Value) -> Option<Self> {
+        let shared = &layout["floatShrink"];
+        let mode = [placement.get("shrink"), &shared["mode"]]
+            .into_iter()
+            .find_map(|v| v.as_str().filter(|m| matches!(*m, "never" | "page" | "slot")))?;
+        let least = [placement.get("minScale"), &shared["minScale"]]
+            .into_iter()
+            .find_map(|v| v.as_f64().filter(|n| *n > 0. && *n <= 1.));
+        (mode != "never").then(|| Self { any: mode == "slot", least: least.unwrap_or(0.7) })
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Measure {
     width: f64,
@@ -20,6 +41,8 @@ pub(super) struct Measure {
     page: Option<f64>,
     natural: Rect,
     maximum: f64,
+    /// The tallest picture that a slot holds, and its least scale.
+    limit: Option<(f64, f64)>,
 }
 
 impl Measure {
@@ -56,6 +79,7 @@ impl Measure {
             page,
             body: beside.is_none() && placement.get("captionMeasure") == "body",
             natural: image.bounds,
+            limit: None,
         }
     }
 
@@ -74,6 +98,17 @@ impl Measure {
             if height > room + EPS {
                 width *= room / height;
                 height = room;
+            }
+        }
+        if let Some((cap, least)) = self.limit.filter(|l| height > l.0 + EPS) {
+            // The parts outside the safe area go first.
+            if let Some(safe) = self.safe {
+                height = cap.max(safe.min_height(width));
+            }
+            if height > cap + EPS {
+                let scale = least.max(cap / height);
+                width *= scale;
+                height *= scale;
             }
         }
         Rect::new((self.width - width) * self.edge, 0., width, height)
@@ -127,6 +162,7 @@ pub(in crate::layout) struct PictureFit {
     side_depth: f64,
     depths: super::legend::Depths,
     variable: Option<Box<Variable>>,
+    shrink: Option<Shrink>,
 }
 
 impl Measure {
@@ -136,8 +172,10 @@ impl Measure {
         measured: &Measured,
         worker: &mut Composer,
         display: &Display,
+        shrink: Option<Shrink>,
     ) -> Option<Arc<PictureFit>> {
-        if self.safe.is_none() && (self.page.is_none() || display.floating.is_some()) {
+        let shrink = shrink.filter(|_| display.floating.is_some());
+        if shrink.is_none() && self.safe.is_none() && (self.page.is_none() || display.floating.is_some()) {
             return None;
         }
         let side_depth = if self.beside.is_some() {
@@ -146,16 +184,86 @@ impl Measure {
         } else {
             0.
         };
-        let variable = (display.floating.is_none() && self.page.is_some() && self.body).then(|| {
-            Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
-        });
-        Some(Arc::new(PictureFit { sizing: self, side_depth, depths: measured.depths, variable }))
+        let variable =
+            (self.body && (shrink.is_some() || display.floating.is_none() && self.page.is_some())).then(|| {
+                Box::new(Variable { legend, fonts: worker.fonts().clone(), languages: worker.languages().clone() })
+            });
+        Some(Arc::new(PictureFit { sizing: self, side_depth, depths: measured.depths, variable, shrink }))
     }
 }
 
 impl PictureFit {
     pub(in crate::layout) fn flexible(&self) -> bool {
         self.sizing.safe.is_some()
+    }
+
+    pub(in crate::layout) fn shrink(&self) -> Option<Shrink> {
+        self.shrink
+    }
+
+    /// Reduce a floating picture until `excess` finds nothing left over.
+    /// Its words can take another height at another width, so the cap is
+    /// refined a few times. The second value tells whether it fits.
+    pub(in crate::layout) fn shrunk(
+        &self,
+        original: &Display,
+        excess: impl Fn(&Display) -> f64,
+    ) -> Result<Option<(Display, bool)>> {
+        let Some(shrink) = self.shrink else { return Ok(None) };
+        let mut worker =
+            self.variable.as_deref().map(|v| Composer::with_languages(v.fonts.clone(), v.languages.clone()));
+        let mut found: Option<Display> = None;
+        let mut cap = f64::INFINITY;
+        for _ in 0..4 {
+            let now = found.as_ref().unwrap_or(original);
+            let Some(Object::Image(img)) = now.object.as_deref() else { return Ok(None) };
+            let over = excess(now);
+            let next = (img.bounds.height - over).max(0.);
+            if over <= EPS || next >= cap - EPS {
+                break;
+            }
+            cap = next;
+            let sizing = Measure { limit: Some((cap, shrink.least)), ..self.sizing };
+            let (candidate, body) = self.set_at(original, sizing, sizing.width, 0., worker.as_mut())?;
+            let least = body.height > cap + EPS;
+            found = Some(candidate);
+            if least {
+                break;
+            }
+        }
+        Ok(found.map(|mut d| {
+            let fits = excess(&d) <= EPS;
+            // Nothing makes it grow again past the room it was given.
+            d.picture_fit = None;
+            (d, fits)
+        }))
+    }
+
+    fn set_at(
+        &self,
+        original: &Display,
+        sizing: Measure,
+        width: f64,
+        rest: f64,
+        worker: Option<&mut Composer>,
+    ) -> Result<(Display, Rect)> {
+        let Some(Object::Image(img)) = original.object.as_deref() else { unreachable!("a picture") };
+        let (Some(variable), Some(worker)) = (self.variable.as_deref(), worker) else {
+            let body = Rect { y: img.bounds.y, ..sizing.picture(width, rest) };
+            return Ok((self.resized(original, body), body));
+        };
+        let (picture, slot, measured) = sizing.measure(worker, &variable.legend, width)?;
+        let mut changed = original.clone();
+        let mut lines = vec![];
+        let mut image = img.clone();
+        sizing.set_picture(&mut image, picture);
+        let mut object = Object::Image(image);
+        changed.depth = picture.height;
+        changed.caption_background =
+            variable.legend.place(&measured, slot, Some(&mut object), &mut changed.depth, &mut lines);
+        changed.lines = lines.into();
+        changed.object = Some(Arc::new(object));
+        Ok((changed, picture))
     }
 
     /// The caller offers spare rows after placement. Grow at the
@@ -217,24 +325,8 @@ impl PictureFit {
             if width < original_body.width * 0.5 {
                 break;
             }
-            let candidate = if let (Some(variable), Some(worker)) = (self.variable.as_deref(), worker.as_mut()) {
-                let (picture, slot, measured) = sizing.measure(worker, &variable.legend, width)?;
-                body = picture;
-                let mut changed = original.clone();
-                let mut lines = vec![];
-                let mut image = img.clone();
-                sizing.set_picture(&mut image, picture);
-                let mut object = Object::Image(image);
-                changed.depth = picture.height;
-                changed.caption_background =
-                    variable.legend.place(&measured, slot, Some(&mut object), &mut changed.depth, &mut lines);
-                changed.lines = lines.into();
-                changed.object = Some(Arc::new(object));
-                changed
-            } else {
-                body = Rect { y: original_body.y, ..sizing.picture(width, rest) };
-                self.resized(original, body)
-            };
+            let (candidate, picture) = self.set_at(original, sizing, width, rest, worker.as_mut())?;
+            body = picture;
             if candidate.depth <= room + EPS {
                 return Ok(Some(candidate));
             }

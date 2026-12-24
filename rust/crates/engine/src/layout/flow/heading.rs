@@ -103,30 +103,30 @@ impl Flow {
         items: &[Item],
         first: usize,
         cfg: FlowRunConfig,
-        space: &floats::Space,
+        seats: &floats::Seats<'_>,
         out: &mut Pagination,
-    ) {
+    ) -> crate::Result<()> {
         let item = &items[0];
-        let Content::Designed(head) = &item.content else { return };
+        let Content::Designed(head) = &item.content else { return Ok(()) };
         let page = self.cursor.page_index;
         if !item.style.span || head.start_page || out.parts.contains_key(&(page as usize)) {
-            return;
+            return Ok(());
         }
         let mut last = None::<f64>;
         for s in out.slices.iter().rev().take_while(|s| s.page == page as usize) {
             if s.wide && !s.floating && last.is_none() && self.cursor.blocks_in_col == 0 {
                 // A fresh band after a spanning figure has no text to close.
-                return;
+                return Ok(());
             }
             last = Some(last.unwrap_or(0.).max(s.y + s.depth + out.gap(s)));
             if s.wide && !s.floating {
                 break;
             }
         }
-        let Some(last) = last else { return };
+        let Some(last) = last else { return Ok(()) };
         let grid = cfg.baseline_grid;
         let snap = |y: f64| ((y - 0.01) / grid).ceil() * grid;
-        let group = space.group(page, self.band);
+        let group = self.group(page);
         let offset = group.offset(page, 0, true);
         let bottom = snap(last.max(self.top + offset));
         let top = snap(bottom + self.cursor.owed(true).max(item.style.before));
@@ -135,15 +135,13 @@ impl Flow {
         let title = head.depth + item.style.after;
         let min_lines = body.widows.max(1);
         let waiting = self.balance
-            && out.slices.last().is_some_and(|s| space.pending_after(s.item))
-            && !self.level(out, cfg.cols_per_page, space, grid + 0.5);
+            && self.live.waiting()
+            && !out.caps.contains_key(&(page as usize, self.band))
+            && !self.level(out, cfg.cols_per_page, grid + 0.5);
         if waiting || top + title + min_lines as f64 * grid > limit + FIT_EPS {
-            self.after_drain = waiting && self.would_shorten;
-            if waiting || limit < cfg.col_height {
-                out.closed_before_heading.insert(page as usize, bottom);
-            }
+            self.close(plan, seats, first, out)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
-            return;
+            return Ok(());
         }
         // A later keep can remove the heading from the band it just
         // opened. The closed columns and empty receivers remain visible.
@@ -205,13 +203,15 @@ impl Flow {
                     if let Some(band) = out.boundaries.get_mut(&key) {
                         band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
                     }
+                    self.close(plan, seats, first, out)?;
                     self.page(PageBreak::Page, false, cfg.cols_per_page, out);
-                    return;
+                    return Ok(());
                 }
             }
             if top + below + min_lines as f64 * grid + gap > limit + FIT_EPS {
+                self.close(plan, seats, first, out)?;
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
-                return;
+                return Ok(());
             }
         }
         // First check the minimum against the snapped title. Only
@@ -225,10 +225,12 @@ impl Flow {
             if spacing > 0. {
                 out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
             }
+            self.close(plan, seats, first, out)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
-            return;
+            return Ok(());
         }
         self.top = top - offset;
         self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
+        Ok(())
     }
 }

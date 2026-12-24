@@ -125,7 +125,7 @@ mod plate;
 mod safe;
 mod sizing;
 mod still;
-pub(super) use still::PictureFit;
+pub(super) use still::{PictureFit, Shrink};
 mod table;
 mod video;
 use table::table;
@@ -492,7 +492,8 @@ pub(super) fn build(
     if display.margin.is_some() {
         // Both settings keep the size measured here.
     } else if let Some(sizing) = sizing_plan {
-        display.picture_fit = sizing.retain(legend, &measured, worker, &display);
+        let shrink = still::Shrink::new(place, &plan.styles.settings["layout"]);
+        display.picture_fit = sizing.retain(legend, &measured, worker, &display, shrink);
     } else if plate.is_some() {
         display.fit_plate(plan.doc, width, band, page.mirrored_flow);
     } else if fixed.is_some() && !across && plan.styles.settings["layout"]["fitFiguresToPage"] == true {
