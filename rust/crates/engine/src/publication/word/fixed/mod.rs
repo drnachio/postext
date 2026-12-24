@@ -140,7 +140,7 @@ impl PageWriter<'_, '_> {
             {
                 self.rule(*r, *c)?;
             }
-            if *source == DecorationSource::LineNumber {
+            if matches!(source, DecorationSource::LineNumber | DecorationSource::Onward) {
                 self.decoration(d, "label")?;
             }
         }

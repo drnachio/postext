@@ -225,6 +225,7 @@ impl Scan<'_> {
                 DecorationSource::Header(id) => ("header", id.as_deref()),
                 DecorationSource::Footer(id) => ("footer", id.as_deref()),
                 DecorationSource::LineNumber => ("lineNumber", None),
+                DecorationSource::Onward => ("callout", None),
                 DecorationSource::Part(id) => ("part", id.as_deref()),
                 DecorationSource::ColumnRule | DecorationSource::NoteRule => {
                     let column = *origin == DecorationSource::ColumnRule;

@@ -169,6 +169,7 @@ impl Scope {
                 trailing: 0.,
                 first: Header::default(),
                 next: Header::default(),
+                onward: Header::default(),
                 title: Arc::new(Text::plain("", 0)),
                 title_origin: None,
                 aside: None,

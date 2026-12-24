@@ -182,7 +182,7 @@ impl Frame {
                 continue;
             }
             let y = if start.row > 0 && b.row == a.row { 0. } else { origin.offset(self.prefix[b.row] + child.before) };
-            let left = room - self.decorated(start.row, y);
+            let left = room - self.decorated(start.row, y + self.onward.height);
             if let Some(end) = frame.partial_cut(from, left, full) {
                 return Some(end.shifted(b.start + end.row));
             }

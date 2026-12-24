@@ -305,3 +305,44 @@ fn numbers_out_of_range_do_no_harm() {
         assert!(!lines.is_empty() && lines.iter().all(|l| l.bounds.width.is_finite()), "{symbol}");
     }
 }
+
+#[test]
+fn a_box_that_goes_on_says_so_at_its_foot() {
+    use postext_engine::vdt::{Decoration, DecorationSource};
+    let story = vec![STORY; 40].join("\n\n");
+    let lay = |on: bool| {
+        view(
+            &format!(":::callout{{style=tip title=\"Look\"}}\n{story}\n:::"),
+            json!({"calloutStyles":[{"id":"tip","fontFamily":"EB Garamond","titleStyle":{"fontFamily":"Open Sans","fontWeight":600},
+                "continuesMarkerEnabled":on,"continuesMarker":"Overleaf","continuesMarkerItalic":false}]}),
+            &[],
+        )
+    };
+    let v = lay(true);
+    let count = v.pages().count();
+    assert!(count > 1);
+    for (i, page) in v.pages().enumerate() {
+        let callout = page.fragments.iter().find_map(|f| f.callout.as_ref()).unwrap();
+        let words: Vec<_> = page
+            .decorations
+            .iter()
+            .zip(page.decoration_sources.iter())
+            .filter(|(_, s)| **s == DecorationSource::Onward)
+            .map(|(d, _)| if let Decoration::Text(l) = d { l } else { panic!("{d:?}") })
+            .collect();
+        if i + 1 == count {
+            assert!(words.is_empty() && callout.onward.is_empty());
+            continue;
+        }
+        let [line] = words[..] else { panic!("{words:?}") };
+        assert_eq!(line.text(), "Overleaf");
+        assert!(
+            line.bounds.y >= callout.body.bottom() - 1e-6 && line.bounds.bottom() <= callout.backing.bottom() + 1e-6
+        );
+        // It ends where the lines of the box end.
+        assert!((line.advance_bounds().right() - callout.body.right()).abs() < 1e-6);
+    }
+    let html = String::from_utf8(v.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    assert!(!html.contains("Overleaf"));
+    assert!(lay(false).pages().all(|p| !p.decoration_sources.contains(&DecorationSource::Onward)));
+}

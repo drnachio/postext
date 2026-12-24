@@ -212,6 +212,12 @@ impl Pages {
                 pieces.push((piece, DecorationSource::Part(e.id.clone())));
             }
         }
+        for f in page.fragments.iter() {
+            for line in f.callout.iter().flat_map(|c| c.onward.iter()) {
+                let line = line.relocated(f.transform.bounds(line.bounds));
+                pieces.push((crate::vdt::Decoration::Text(line), crate::vdt::DecorationSource::Onward));
+            }
+        }
         for area in page.note_areas.iter() {
             if let Some((rect, color)) = area.rule {
                 pieces.push((crate::vdt::Decoration::Fill(rect, color), crate::vdt::DecorationSource::NoteRule));

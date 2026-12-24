@@ -615,6 +615,9 @@ pub struct Callout {
     pub title: Arc<crate::markup::Text>,
     /// Physical title lines on this particular portion.
     pub header: Arc<[PlacedLine]>,
+    /// "Continued" under the last line of a portion that goes on. The page
+    /// prints it among its decorations, as it is no part of the text.
+    pub onward: Arc<[PlacedLine]>,
     /// Background fill, possibly transparent.
     pub background: Color,
     /// Border paint and width, if enabled.
@@ -1001,6 +1004,8 @@ pub enum DecorationSource {
     NoteRule,
     /// Number of a line of verse or text, in the margin beside it.
     LineNumber,
+    /// "Continued" at the foot of a box that goes on elsewhere.
+    Onward,
 }
 
 /// Source of a page's effective header or footer.

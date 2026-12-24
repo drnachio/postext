@@ -403,6 +403,23 @@ impl Breaks {
 }
 
 impl ParagraphStyle {
+    /// This style for the words that say a box or a frame goes on, as set
+    /// in the style of the box.
+    pub(crate) fn onward(&self, frame: &serde_json::Value) -> Self {
+        let mut out = self.clone();
+        out.first_indent = 0.;
+        out.indent = 0.;
+        out.hyphenate = false;
+        out.optimal = false;
+        out.tighten = None;
+        out.text.italic = frame["continuesMarkerItalic"] != false;
+        out.align = match frame["continuesMarkerAlign"].as_str() {
+            None => Alignment::End,
+            _ => Alignment::read(&frame["continuesMarkerAlign"]),
+        };
+        out
+    }
+
     /// Kashidas of a poem, which is justified line by line whatever the
     /// alignment of its style.
     pub(crate) fn elongation(&self, body: &Value, locale: &str) -> Option<(u32, u32, f64)> {

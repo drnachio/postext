@@ -9491,7 +9491,20 @@ Three differences from 1.x are kept:
   a word.
 - An address inside a broken reference is that of the reference as written.
 
-The marker at the foot of a divided box (`continuesMarkerEnabled`) is still
-missing outside composed pages.
-
 Of 431 public chapters, 398 agree with 1.x (389 before).
+
+## 346 — "Continued" at the foot of a divided box (#2680)
+
+`continuesMarkerEnabled` now works in the ordinary flow, for boxes and
+listings. The marker takes the body face of the box and its words come from the
+style or from the document language. Its height is part of the room a cut needs.
+
+`Callout::onward` keeps the lines, and the page prints them among its
+decorations (`DecorationSource::Onward`). Readers and exports already treat
+decorations as furniture: PDF marks them as artifacts, and the HTML reader,
+EPUB and Word in reading order leave them out.
+
+Positions agree with 1.x in both directions of writing, in nested boxes, in
+columns inside a box and beside an icon. One result differs. When a paragraph
+follows a group of columns in a box and does not fit, 1.x finds no cut and runs
+the box past the foot of the page. Here the paragraph moves on.

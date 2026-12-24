@@ -143,7 +143,7 @@ impl Projection<'_> {
             let (role, id) = match p.decoration_sources.get(i) {
                 Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
                 Some(DecorationSource::Footer(id)) => ("footer", id.as_deref()),
-                Some(DecorationSource::LineNumber) => ("label", None),
+                Some(DecorationSource::LineNumber | DecorationSource::Onward) => ("label", None),
                 Some(DecorationSource::Part(id)) => ("part", id.as_deref()),
                 _ => ("rule", None),
             };

@@ -1,7 +1,7 @@
 //! Remeasure only a story that can change the fit decision. Do not
 //! overwrite its cached, full-size measurement with a rejected trial.
 use super::{Content, Format, Item, Job, Prepared};
-use crate::{Alignment, Composer, Measures, Result, Statistics, Styles, layout::reuse::Working};
+use crate::{Composer, Measures, Result, Statistics, Styles, layout::reuse::Working};
 use serde_json::Value;
 
 pub(in crate::layout) struct Trials<'a, 'b> {
@@ -433,18 +433,7 @@ impl Trials<'_, '_> {
         if text.is_empty() {
             return Ok(None);
         }
-        let mut opts = (*format.body).clone();
-        opts.first_indent = 0.;
-        opts.indent = 0.;
-        opts.hyphenate = false;
-        opts.optimal = false;
-        opts.tighten = None;
-        opts.text.italic = style["continuesMarkerItalic"] != false;
-        opts.align = match style["continuesMarkerAlign"].as_str() {
-            Some("left") => Alignment::Left,
-            Some("center") => Alignment::Center,
-            _ => Alignment::Right,
-        };
+        let opts = format.body.onward(style);
         self.stats.measured += 1;
         super::marks::Mark::measure(self.worker, text, incoming, page, opts, format.measure).map(Some)
     }

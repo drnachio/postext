@@ -224,6 +224,10 @@ fn drawn(snapshot: &Snapshot) -> Vec<Value> {
             let lines = match f.role {
                 _ if f.callout.is_some() => {
                     put("box", axes.bounds(f.bounds), String::new());
+                    for l in f.callout.iter().flat_map(|c| c.onward.iter()) {
+                        let r = Rect { y: l.baseline(), height: 0., ..l.advance_bounds() };
+                        put("onward", axes.bounds(f.transform.bounds(r)), l.text().into());
+                    }
                     continue;
                 }
                 Role::Formula => {

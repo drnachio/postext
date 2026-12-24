@@ -103,6 +103,10 @@ export function drawn(doc){
       }else if(b.type==='callout'){
         // 1.x wraps a wide drawing in a box of its own, which shows nothing.
         if(b.callout?.styleId!=='__postext-span-embed')put('box',b.bbox);
+        // "Continued", in the lower half: a repeated title is above it.
+        for(const t of b.designOverlay?.blocks??[])
+          if(t.artifact&&t.bbox.y>b.bbox.y+b.bbox.height/2)
+            for(const l of t.lines)put('onward',{x:t.bbox.x+l.xOffset,y:l.baselineY,width:l.width,height:0},l.text);
       }
       else if(b.type==='mathDisplay')put('formula',b.bbox);
       else if(b.type==='score'){

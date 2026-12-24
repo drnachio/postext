@@ -164,6 +164,8 @@ pub(super) struct Frame {
     trailing: f64,
     first: Header,
     next: Header,
+    /// Set under the last line of a piece that goes on elsewhere.
+    onward: Header,
     title: Arc<Text>,
     title_origin: Option<crate::vdt::CalloutOrigin>,
     tab: Option<tab::Tab>,
@@ -408,6 +410,18 @@ impl Scope {
         } else {
             Header::default()
         };
+        let words = (!label && cfg["continuesMarkerEnabled"] == true).then(|| {
+            let own = cfg["continuesMarker"].as_str();
+            own.unwrap_or_else(|| crate::project::continued(&plan.styles.settings, &plan.styles.body.text.language).0)
+        });
+        let onward = match words.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(words) => {
+                let p = worker.plain(words, &body.onward(&cfg), inner)?;
+                let height = p.lines.iter().map(|l| l.height).sum();
+                Header { lines: p.lines, height, gap: 0. }
+            }
+            None => Header::default(),
+        };
         if label {
             let natural = first.lines.iter().map(|l| l.offset + l.natural).fold(0., f64::max);
             inner = natural.max(1.);
@@ -457,6 +471,7 @@ impl Scope {
                 trailing: 0.,
                 first,
                 next,
+                onward,
                 title: Arc::new(Text::plain(title, 0)),
                 title_origin,
                 tab,
@@ -740,15 +755,20 @@ impl Frame {
         let extra = if start == 0 { self.tab.as_ref().map_or(0., tab::Tab::extra) } else { 0. };
         marks.outer(self.framed(start, body)) + extra
     }
+    /// Height of the marker a piece needs if it ends at a row.
+    fn onward(&self, end: usize, rows: usize) -> f64 {
+        if end < rows { self.onward.height } else { 0. }
+    }
     fn local_depth(&self, rows: Range<usize>) -> f64 {
-        self.claimed(rows.start, self.local_body(rows))
+        let onward = self.onward(rows.end, self.local_rows());
+        self.claimed(rows.start, self.local_body(rows) + onward)
     }
     pub fn depth(&self, rows: impl Into<Span>) -> f64 {
         let span = rows.into();
-        self.claimed(span.start.row, self.body_depth(span))
+        self.claimed(span.start.row, self.body_depth(span) + self.onward(span.end.row, self.rows()))
     }
     fn fit(&self, start: usize, depth: f64) -> usize {
-        let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, 0.);
+        let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, self.onward.height);
         if self.monotone {
             self.prefix.partition_point(|v| *v <= bottom + 0.01).saturating_sub(1).max(start)
         } else {
@@ -824,13 +844,22 @@ impl Frame {
         let area = tab.map_or(b, |tab| tab.backing(mode, b));
         let (mut b, mut y) = (area, self.top);
         let body_depth = self.body_depth(rows);
+        let goes_on = rows.end.row < self.rows();
+        let filled = body_depth + self.onward(rows.end.row, self.rows());
         if let Some(marks) = &self.marks {
-            b = marks.backing(mode, area, self.framed(start, body_depth));
+            b = marks.backing(mode, area, self.framed(start, filled));
             if first {
-                y += marks.sink(header.height + body_depth);
+                y += marks.sink(header.height + filled);
             }
         }
         let drop = y;
+        let mut foot = drop + header.height + body_depth;
+        let onward = self.onward.lines.iter().filter(|_| goes_on).map(|line| {
+            let bounds = mode.physical(b, self.left + line.offset, foot, line.natural, line.height);
+            foot += line.height;
+            PlacedLine::new(bounds, line.clone(), LineRole::Generated)
+        });
+        let onward = onward.collect();
         let lines = header
             .lines
             .iter()
@@ -866,6 +895,7 @@ impl Frame {
             children: 0..0,
             title: self.title.clone(),
             header: lines,
+            onward,
             background: self.background,
             border: self.border,
             stripe,
