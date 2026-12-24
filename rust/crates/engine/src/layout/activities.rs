@@ -152,6 +152,7 @@ impl Sheet {
             AnswerBox { id: self.area, exercise: e.start, kind: e.kind, ink: self.accent, layers: self.layers.into() };
         let t = Table {
             answer: Some(Arc::new(answer)),
+            part: None,
             bounds: Rect::new(self.left, 0., self.width, self.height),
             rows: self.rows,
             columns: self.columns,
@@ -174,6 +175,7 @@ impl Sheet {
                 caption_background: None,
                 resource_note: None,
                 picture_fit: None,
+                divided: None,
                 margin: None,
                 floating: None,
                 aside: false,

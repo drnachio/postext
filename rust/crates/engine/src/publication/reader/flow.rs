@@ -166,7 +166,7 @@ impl Reader<'_> {
             {
                 return self.exercise_table(out, i, t, a);
             }
-            return self.table(out, i, t);
+            return self.table(out, i, t.entire());
         }
         let (alt, decorative, crop) = match obj {
             Object::Image(img) => (

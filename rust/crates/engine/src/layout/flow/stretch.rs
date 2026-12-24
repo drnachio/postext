@@ -209,8 +209,13 @@ impl Driver<'_, '_, '_, '_, '_> {
         let mut given = None;
         self.levers.open = cuts;
         if closing {
+            // Lines set for a column of another width, and reduced
+            // pictures, belong to the last placement.
+            let mut own = self.on.fit.original.is_empty() && !self.on.floats.growth;
             let open = self.place()?;
-            given = Some(std::mem::replace(placed, open));
+            own &= self.on.fit.original.is_empty();
+            let last = std::mem::replace(placed, open);
+            given = own.then_some(last);
             self.reset(placed);
         }
         self.rounds(placed)?;

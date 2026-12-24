@@ -23,6 +23,7 @@ mod region;
 mod rejoin;
 mod resume;
 mod stretch;
+mod tables;
 pub(super) mod turns;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
@@ -54,6 +55,15 @@ struct Slice {
     grid_end: bool,
     floating: bool,
 }
+/// An item and the first of its lines or rows in a slice.
+type Key = (usize, usize);
+
+impl Slice {
+    fn key(&self) -> Key {
+        (self.item, self.lines.start)
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Cut {
     depth: f64,
@@ -73,6 +83,8 @@ struct Pagination {
     // Only the chosen cut needs a new, smaller picture. Avoid making
     // every line slice larger for the sake of these sparse objects.
     fitted: BTreeMap<usize, Box<Item>>,
+    /// Parts of the tables that were cut between their rows.
+    pieces: BTreeMap<Key, Arc<Item>>,
     numbers: BTreeMap<usize, Numbering>,
     // Each closing row belongs to one column band. A spanning
     // item can leave several differently capped bands on one page.
@@ -105,6 +117,14 @@ struct Padding {
 }
 
 impl Pagination {
+    /// What a slice shows: its item, a smaller picture or part of a table.
+    fn shown<'a>(&'a self, items: &'a [Item], s: &Slice) -> &'a Item {
+        match self.pieces.get(&s.key()) {
+            Some(piece) => piece,
+            None => self.fitted.get(&s.item).map_or(&items[s.item], Box::as_ref),
+        }
+    }
+
     fn stream(&self, s: &Slice) -> Option<&Span> {
         self.streams.get(&(s.item, s.lines.start))
     }
@@ -607,6 +627,9 @@ impl Flow {
         out: &mut Pagination,
     ) -> Result<usize> {
         let BodyRun { items, next, mut turns } = run;
+        if let Some(t) = turns.as_deref_mut() {
+            t.forget(offset + usize::from(continuation > 0));
+        }
         let section = self.cursor.page_index;
         self.open_band(plan, seats, (offset, cuts::Row::Line(continuation)), out);
         let opening =
@@ -750,7 +773,13 @@ impl Flow {
             if !wide {
                 live.cut_at((cap < cfg.col_height).then_some(cap + self.top), over_box);
             }
-            let following = FlowRunConfig { col_height: cap, ..cfg };
+            // Under a cut the columns are short, not the page. A block that
+            // may not be divided there goes on instead of being forced.
+            let cut = !wide && opening.is_none() && cap < cfg.col_height - below;
+            let columns = if cut { cfg.cols_per_page } else { 0 };
+            let frames =
+                (0..columns).map(|column| FlowFrame { page: section, column, height: cap }).collect::<Vec<_>>();
+            let following = FlowRunConfig { col_height: if cut { cfg.col_height } else { cap }, ..cfg };
             let first =
                 opening.map_or(following, |height| FlowRunConfig { cols_per_page: 1, col_height: height, ..cfg });
             if let Some(t) = turns.as_deref_mut() {
@@ -763,7 +792,7 @@ impl Flow {
                 buf,
                 FlowTrial {
                     limits: FlowLimits {
-                        frames: &[],
+                        frames: &frames,
                         openings: &self.openings,
                         leads: &self.leads,
                         joined: &self.joined,
@@ -798,6 +827,25 @@ impl Flow {
         };
         let limit = self.cutting.cut.filter(|_| !wide).map_or(cfg.col_height - below, |cut| cut - self.top);
         solve(limit, &mut self.output, true, &mut live);
+        let depth = |page: u32, column: u32| {
+            let here = page == section;
+            let height = live.space(page).group(section, self.band).available(page, column, false, config.col_height);
+            let cut = self.cutting.cut.filter(|_| here).unwrap_or(f64::INFINITY);
+            height.min(cut) - if here { self.top } else { 0. }
+        };
+        if !wide
+            && opening.is_none()
+            && let Some(at) = tables::moved(items, &self.output, config, depth)
+        {
+            // It may be cut where it was reached. The text before it is set
+            // again without what follows.
+            live.back(&mark);
+            self.live = live;
+            self.reentered = hold;
+            self.deferred_cap = deferred;
+            let run = BodyRun { items, next, turns };
+            return self.run_up_to(plan, (run, at), (offset, continuation), config, seats, out);
+        }
         if self.output.blocks_consumed == 0 {
             if let Some(t) = turns.as_deref_mut() {
                 t.check()?;
@@ -932,7 +980,6 @@ impl Flow {
                 && cfg.cols_per_page > 1
                 && p != last_page
                 && loc[2] == self.output.cursor.page_index
-                && (index > 0 || start > 0)
             {
                 self.cursor = FlowCursor { page_index: loc[2], ..FlowCursor::default() };
                 self.top = 0.;
@@ -1292,6 +1339,16 @@ fn placement_with(
             }
             continue;
         }
+        let start = if let cuts::Row::Line(n) = row { n } else { 0 };
+        if !wide
+            && !out.parts.contains_key(&(flow.cursor.page_index as usize))
+            && flow.divides(plan, (item, i, start), config)
+        {
+            if flow.split_table(plan, (items, i, start), config, seats, &mut out, job)? {
+                i += 1;
+            }
+            continue;
+        }
         if !wide {
             while end < items.len()
                 && !panels::can_split(&items[end], config)
@@ -1327,7 +1384,8 @@ fn placement_with(
                     || crosses(next)
                     || next.style.break_before == PageBreak::Column
                     || end - i == RUN_LIMIT
-            });
+            })
+            && !tables::any(&items[i..end], config);
         let run = BodyRun { items: &items[i..end], next: items.get(end), turns: turns.as_deref_mut() };
         let from = if let cuts::Row::Line(n) = row { n } else { 0 };
         i += flow.run(plan, run, (i, from), config, seats, &mut out)?;
@@ -1565,7 +1623,7 @@ fn placed_fragment(
         lines: lines.into(),
         object,
         first_line: slice.lines.start,
-        last: slice.lines.end == count,
+        last: item.table_part().map_or(slice.lines.end == count, |part| !part.continues),
         transform,
         language: item.style.text.language.clone(),
         anchor: item.anchor.clone(),
@@ -1690,7 +1748,8 @@ fn place(
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
     };
-    let floats = floats::Floats::collect(&mut items, plan);
+    let mut floats = floats::Floats::collect(&mut items, plan);
+    floats.measure(plan, worker, &items)?;
     let mut widths = floats::widths::Widths::default();
     let mut original = BTreeMap::new();
     let fit = turns::Fitting {
@@ -1853,7 +1912,7 @@ fn publish(
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;
-            let item = placed.fitted.get(&s.item).map_or(&items[s.item], Box::as_ref);
+            let item = placed.shown(items, s);
             if matches!(item.role, Role::Heading(1))
                 && let Some(chapter) = plan.outline.chapters.get(&item.id)
             {

@@ -142,7 +142,8 @@ fn groups(lines: &[PlacedLine], dpi: f64, mut emit: impl FnMut(usize, usize, i64
 }
 
 impl PageWriter<'_, '_> {
-    fn cell(&mut self, xml: &mut String, f: &Fragment, c: &Cell) -> Result<()> {
+    /// `row` is the one in the book, unless the cell repeats a header.
+    fn cell(&mut self, xml: &mut String, f: &Fragment, (row, c): (Option<usize>, &Cell)) -> Result<()> {
         let lines = &f.lines[c.lines.clone()];
         let Some(first) = lines.first() else {
             super::anchor(xml, 20, "")?;
@@ -192,11 +193,12 @@ impl PageWriter<'_, '_> {
             }
             Ok(())
         })?;
-        let (open, close) = if let Some(column) = c.source_column
+        let (open, close) = if let Some(row) = row
+            && let Some(column) = c.source_column
             && let Some(id) = self.review_resource(f)?
         {
-            let block = format!("r{id}:cell:{}:{column}", c.row);
-            let target = json!({"kind":"resource","resourceId":id.as_ref(),"field":"cell","row":c.row,"col":column});
+            let block = format!("r{id}:cell:{row}:{column}");
+            let target = json!({"kind":"resource","resourceId":id.as_ref(),"field":"cell","row":row,"col":column});
             self.bookmark(log, block, self.chapter_base + f.block.chapter, "cell", Some(target))?
         } else {
             Default::default()
@@ -222,6 +224,8 @@ impl PageWriter<'_, '_> {
         if t.columns == 0 || t.rows == 0 {
             return Ok(());
         }
+        let placed = t;
+        let t = &*placed.compact();
         let mut xs = vec![f64::NAN; t.columns + 1];
         let mut ys = vec![f64::NAN; t.rows + 1];
         xs[0] = t.bounds.x;
@@ -302,7 +306,8 @@ impl PageWriter<'_, '_> {
                 }
                 write!(xml, r#"<w:tcMar>{MARGINS}</w:tcMar><w:vAlign w:val="top"/></w:tcPr>"#)?;
                 if c.row == r {
-                    self.cell(&mut xml, f, c)?;
+                    let row = Some(placed.whole_row(r)).filter(|&row| !placed.is_repeated(row));
+                    self.cell(&mut xml, f, (row, c))?;
                 } else {
                     super::anchor(&mut xml, 20, "")?;
                     xml.push_str("</w:p>");

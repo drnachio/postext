@@ -15,6 +15,8 @@ use std::fmt::Write;
 struct Context<'a> {
     map: Transform,
     item: Option<usize>,
+    // The rows of a cut table that are being painted.
+    part: Option<&'a crate::vdt::Table>,
     tag: Option<usize>,
     line: Option<&'a PlacedLine>,
     lettering: Option<(&'a crate::comics::lettering::LetterPaint, usize)>,
@@ -196,6 +198,10 @@ impl<'a> Output<'a> {
                 // first occurrence belongs to the logical paragraph.
                 p.state.item =
                     if f.callout.is_some() && f.first_line != 0 { None } else { self.book.locate(f, location) };
+                p.state.part = match f.object.as_deref() {
+                    Some(crate::vdt::Object::Table(t)) if t.part.is_some() => Some(t),
+                    _ => None,
+                };
                 p.state.tag = p.state.item.and_then(|i| self.tags.item(i));
                 if let (Some(i), Some(root), Some(cap)) =
                     (p.state.item, p.state.tag, f.opening.as_deref().and_then(|o| o.initial.as_ref()))
@@ -238,7 +244,15 @@ impl<'a> Output<'a> {
                     p.ruby.clear();
                     p.ruby.resize(line.line.readings().len(), (None, None));
                     if let Some(i) = p.state.item {
-                        p.state.tag = self.tags.line(i, line.role);
+                        // What a later part says again, and the line that
+                        // sends on to it, are not read a second time.
+                        let again = p.state.part.is_some_and(|t| match line.role {
+                            crate::vdt::LineRole::Cell(row, _) => t.is_repeated(row),
+                            crate::vdt::LineRole::Caption => t.is_continuation(),
+                            crate::vdt::LineRole::Generated => true,
+                            _ => false,
+                        });
+                        p.state.tag = if again { None } else { self.tags.line(i, line.role) };
                     }
                 }
                 if let Some(task) = line.line.task {
@@ -260,7 +274,11 @@ impl<'a> Output<'a> {
                 p.label.extend(part.line.text.encode_utf16());
             }
             Owner::CellImage(row, column) => {
-                p.state.tag = p.state.item.and_then(|i| self.tags.cell_image(i, row, column));
+                p.state.tag = p
+                    .state
+                    .item
+                    .filter(|_| !p.state.part.is_some_and(|t| t.is_repeated(row)))
+                    .and_then(|i| self.tags.cell_image(i, row, column));
             }
             Owner::HeadingElement(el, index) => self.heading_element(p, el, index),
             Owner::SectionElement(e, _) => {

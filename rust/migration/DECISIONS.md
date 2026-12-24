@@ -9063,3 +9063,48 @@ Smaller rules corrected against 1.x:
 Rust also reports the words it divides inside table cells
 (`wordDividedBySyllable`). 1.x says nothing about them. The stored cases
 declare it in `nativeOnly`. There are 1,105 cases now.
+
+## 333 — Tables cut between their rows (#2680)
+
+A table that its place does not hold is cut between two rows, and the rest
+goes on in the next column or page under the same header. It applies to
+floating tables and to tables in the text, with `tableStyle.overflow`
+(`split`, `clip`, `hide`), `splitInline`, the continued caption and the line
+that sends the reader on.
+
+In the document tree each place has a table of its own. Its `part` gives the
+rows that stand there and whether the table goes on, and holds the whole
+table. Cells keep the row numbers of the whole table everywhere. Each
+output reads what it needs:
+
+- Formats without pages (reflowable HTML and EPUB, semantic Word, CSV) write
+  the whole table once.
+- A tagged PDF has one `Table` with every row that is printed. Repeated
+  headers, continued captions and the line that sends on are artifacts.
+- Fixed HTML and EPUB, facsimile Word and InDesign write a table for each
+  place, with its header, because each page is read or edited by itself.
+
+In a layout of a column and a half, an object is measured for the width of
+each column where it can stand. A float of two columns spans the page there,
+as in 1.x.
+
+A trial cut of a closing band used to look like a page of that height, so
+the packer forced lines out of paragraphs that may not be divided there: five
+lines could end as one line in each of five columns. A cut now makes the
+columns short, as in 1.x, and the widow and orphan minimums hold.
+
+Rust and 1.x differ on purpose here:
+
+- 1.x offers a line of space at the end of a list to level the columns, and
+  never applies it before a table. Rust applies it.
+- 1.x records as column height the cut of a band whose first block is a
+  table that passes it. Nothing is drawn with that height.
+- With `overflow: clip`, 1.x can drop rows only to level the columns of the
+  last page. Rust drops the rows that no place holds.
+- With `overflow: hide`, 1.x can leave the empty page where the table did
+  not fit. Rust does not.
+
+Of 645 generated chapters with tables, 602 have the same lines in both
+engines. The rest are the differences above, places where Rust ends a page
+sooner or more evenly, and two gaps that stay open in #2680: boxes in the
+text of a column and a half, and the cut of a band that a box leaves.

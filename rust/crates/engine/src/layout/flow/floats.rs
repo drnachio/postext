@@ -47,10 +47,10 @@ pub(super) struct Space {
     /// Figures whose words can stand in the side column.
     words: Vec<side::Caption>,
     // Captions move with the physical stack after their first placement.
-    pub(super) lifted: BTreeMap<usize, f64>,
+    pub(super) lifted: BTreeMap<super::Key, f64>,
     // The ordinal of a closed group that accepted a picture.
     // The paint order still puts the picture after ordinary text.
-    pub(super) owners: BTreeMap<usize, usize>,
+    pub(super) owners: BTreeMap<super::Key, usize>,
     /// Boxes at page coordinates: distance from the start of the text area
     /// and width.
     pub(super) pinned: BTreeMap<usize, (f64, f64)>,
@@ -69,6 +69,8 @@ pub(super) struct Space {
     unread: BTreeMap<u32, Band>,
     /// Pictures reduced to the room of their slot.
     sized: BTreeMap<usize, Arc<Item>>,
+    /// Parts of the tables that were cut.
+    parts: BTreeMap<super::Key, Arc<Item>>,
     /// Columns that keep no text under an object, whatever is left of them.
     full: std::collections::BTreeSet<(u32, u32)>,
 }
@@ -145,7 +147,7 @@ fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64, origi
         .filter(|l| {
             !matches!(d.frame, Some(Frame::Upright { .. }))
                 && l.bounds.y >= bottom - 0.5
-                && matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
+                && matches!(l.role, LineRole::Caption | LineRole::ResourceNote | LineRole::Generated)
         })
         .map(|l| l.baseline());
     let edge = origin + floor;
@@ -251,8 +253,21 @@ pub(super) struct Floats {
     asides: Vec<side::Aside>,
     /// Items whose words can stand in the side column.
     margins: Vec<usize>,
+    slots: widths::Slots,
 }
 impl Floats {
+    /// Measure the objects for every column they can stand in, where the
+    /// columns differ.
+    pub(super) fn measure(
+        &mut self,
+        plan: &crate::layout::Plan<'_>,
+        worker: &mut crate::Composer,
+        items: &[Item],
+    ) -> Result<()> {
+        self.slots = widths::slots(plan, worker, items, self.queue.iter().map(|e| e.item))?;
+        Ok(())
+    }
+
     pub(super) fn is_empty(&self) -> bool {
         self.queue.is_empty() && self.notes.is_empty() && self.asides.is_empty() && self.margins.is_empty()
     }
@@ -277,6 +292,7 @@ impl Floats {
             };
             d.floating.is_some()
                 && (d.depth + grid < height
+                    || d.divided.is_some()
                     || matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
                     || matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))))
         };
@@ -344,7 +360,7 @@ impl Floats {
         }
         items.extend(extra);
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
-        Self { queue, regular, notes, growth, asides, margins }
+        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new() }
     }
 
     /// What the pass must leave alone: notes under the text that calls
@@ -435,7 +451,7 @@ impl Floats {
         let mut stable = false;
         for round in 0..8 {
             if let Some(f) = &mut fit
-                && f.fit(items, &body.space.placed)?
+                && f.fit(items, &body.space.placed, &self.slots)?
             {
                 self.describe(items, &base.captions);
                 body = self.pass(plan, items, &base, job, fit.as_mut())?;
@@ -495,14 +511,15 @@ impl Floats {
         let space = &mut body.space;
         let last = |s: &Slice| bands.get(&s.page).copied().unwrap_or(0);
         for s in &space.placed {
-            if space.owners.get(&s.item).is_some_and(|&band| band >= last(s)) {
-                space.owners.remove(&s.item);
+            if space.owners.get(&s.key()).is_some_and(|&band| band >= last(s)) {
+                space.owners.remove(&s.key());
             }
         }
         space.owners.append(&mut base.owners);
         for (i, item) in std::mem::take(&mut space.sized) {
             items[i] = Arc::unwrap_or_clone(item);
         }
+        body.pieces.append(&mut space.parts);
         body.slices.append(&mut space.placed);
         body.slices.append(&mut base.placed);
         space.pinned = base.pinned;

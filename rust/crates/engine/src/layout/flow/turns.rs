@@ -46,8 +46,8 @@ impl<'p> Fitting<'_, 'p> {
             keep: self.keep.clone(),
         }
     }
-    pub fn fit(&mut self, items: &mut [Item], proposals: &[Slice]) -> Result<bool> {
-        self.figures.fit(self.plan, self.worker, items, proposals)
+    pub fn fit(&mut self, items: &mut [Item], proposals: &[Slice], slots: &floats::widths::Slots) -> Result<bool> {
+        self.figures.fit(self.plan, self.worker, items, proposals, slots)
     }
 }
 
@@ -120,6 +120,11 @@ pub(super) struct Turns<'a> {
 impl Turns<'_> {
     pub fn begin(&mut self) {
         self.active = None;
+    }
+
+    /// The text from item `index` on is about to be set again.
+    pub fn forget(&mut self, index: usize) {
+        self.proposals.split_off(&index);
     }
 
     pub fn length(&self, index: usize) -> Option<usize> {

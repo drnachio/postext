@@ -119,6 +119,7 @@ pub(super) fn image(
 }
 
 mod across;
+pub(super) mod divide;
 mod legend;
 pub(super) mod margin;
 mod plate;
@@ -128,7 +129,6 @@ mod still;
 pub(super) use still::{PictureFit, Shrink};
 mod table;
 mod video;
-use table::table;
 
 /// Physical frame inside the wider flow slot. The image within it
 /// may be smaller again. Apply this translation only when placing it.
@@ -262,7 +262,7 @@ pub(super) fn build(
     let placement = |key: &str| place.get(key);
     let writing = fixed.map_or(page.writing, |f| f.body.writing);
     let vertical = writing.vertical();
-    let columns = if page.side.is_some() { 1 } else { page.columns };
+    let columns = if page.has_float_side() { 1 } else { page.columns };
     let plate = if fixed.is_none() && !vertical { place.plate_area() } else { None };
     style.span = plate.is_some() || place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
@@ -347,8 +347,15 @@ pub(super) fn build(
     };
     let mut lines = vec![];
     let maximum = width;
+    let mut rows = None;
     let (mut object, mut depth) = if is_table {
-        table(plan, worker, &style, spec, width, &mut lines)?
+        let grid = table::measure(plan, worker, &style, spec, width)?;
+        let (table, depth) = grid.set(None, &mut lines);
+        // A table in a box or in a frame of the page stays whole.
+        if in_text && fixed.is_none() && !vertical {
+            rows = Some((grid, table.clone()));
+        }
+        (Object::Table(table), depth)
     } else {
         let max_height = if fit_across {
             f64::MAX
@@ -482,6 +489,7 @@ pub(super) fn build(
         caption_background,
         resource_note: legend.note(),
         picture_fit: None,
+        divided: None,
         margin: None,
         floating,
         aside,
@@ -494,6 +502,9 @@ pub(super) fn build(
     }
     if display.margin.is_some() {
         // Both settings keep the size measured here.
+    } else if let Some(rows) = rows {
+        let words = divide::Words { legend, measured, kind, style: &style };
+        display.divided = divide::Divided::new(plan, worker, rows, words, spec)?.map(Arc::new);
     } else if let Some(sizing) = sizing_plan {
         let shrink = still::Shrink::new(place, &plan.styles.settings["layout"]);
         display.picture_fit = sizing.retain(legend, &measured, worker, &display, shrink);

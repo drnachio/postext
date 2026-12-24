@@ -71,6 +71,8 @@ struct Display {
     caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     picture_fit: Option<Arc<objects::PictureFit>>,
+    /// A table that can be cut between its rows.
+    divided: Option<Arc<objects::divide::Divided>>,
     /// The words of the figure beside it and under it.
     margin: Option<Arc<objects::margin::Margin>>,
     floating: Option<FloatPosition>,

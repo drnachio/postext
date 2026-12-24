@@ -291,7 +291,10 @@ impl Reader<'_> {
                     Object::Table(t) => {
                         out.push_str("<table><tbody>");
                         let mut cells = t.cells.iter().peekable();
-                        for row in 0..t.rows {
+                        // Each page is read by itself, so the header that
+                        // stands over the later rows again names them too.
+                        let start = t.part.as_ref().map_or(0, |p| p.start);
+                        for row in (0..t.header_rows).chain(start.max(t.header_rows)..t.end_row()) {
                             out.push_str("<tr>");
                             while let Some(&c) = cells.peek()
                                 && c.row == row

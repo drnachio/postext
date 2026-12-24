@@ -120,7 +120,12 @@ pub(super) fn collect(
                 if id.is_empty() {
                     id = "table".into()
                 }
-                f.attach(format!("{id}.csv"), &format!("Data of table {key}"), "text/csv", csv(table).as_bytes())?;
+                f.attach(
+                    format!("{id}.csv"),
+                    &format!("Data of table {key}"),
+                    "text/csv",
+                    csv(table.entire()).as_bytes(),
+                )?;
             }
         }
         if n == f.list.len() {

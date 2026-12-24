@@ -10,7 +10,7 @@ use crate::{
     },
     vdt::Role,
 };
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 fn ordinary(item: &Item) -> bool {
     matches!(item.role, Role::Figure | Role::Table)
@@ -33,6 +33,51 @@ pub(in crate::layout::flow) fn frame(frames: &[Rect], s: &Slice, item: &Item) ->
     }
 }
 
+/// The same object at another measure, with its art, the lines of its
+/// caption, its note and its background.
+fn measured(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> Result<Option<Item>> {
+    let Some(key) = &item.anchor else { return Ok(None) };
+    let chapter = &plan.chapters[item.id.chapter];
+    let spec = chapter
+        .block(item.id.index)
+        .and_then(|block| plan.doc.block_resource(block))
+        .or_else(|| plan.doc.resource(key).map(|r| r.with_figure_words(chapter.figure_words(r.id()))));
+    let Some(spec) = spec else { return Ok(None) };
+    Ok(objects::build(plan, worker, item.id, key, &spec, Measure::Slot(width), None)?.pop())
+}
+
+/// Objects that columns of different widths can receive, at the width of
+/// each column.
+pub(in crate::layout::flow) type Slots = BTreeMap<usize, Vec<Arc<Item>>>;
+
+pub(super) fn slots(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    items: &[Item],
+    queue: impl Iterator<Item = usize>,
+) -> Result<Slots> {
+    let page = &plan.styles.page;
+    let mut slots = Slots::new();
+    if page.side.is_none() || !page.side_text {
+        return Ok(slots);
+    }
+    let widths = page.frames(0, plan.styles.body.rtl).iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
+    if widths.iter().all(|w| (w - widths[0]).abs() <= 0.5) {
+        return Ok(slots);
+    }
+    for i in queue {
+        let item = &items[i];
+        if !ordinary(item) || item.style.span || item.floats().is_none_or(|(_, n)| n > 1) {
+            continue;
+        }
+        let set = widths.iter().map(|w| measured(plan, worker, item, *w)).collect::<Result<Option<Vec<_>>>>()?;
+        if let Some(set) = set {
+            slots.insert(i, set.into_iter().map(Arc::new).collect());
+        }
+    }
+    Ok(slots)
+}
+
 #[derive(Default)]
 pub(in crate::layout::flow) struct Widths {
     frames: [Option<Vec<Rect>>; 2],
@@ -46,12 +91,13 @@ impl Widths {
         worker: &mut Composer,
         items: &mut [Item],
         proposed: &[Slice],
+        slots: &Slots,
     ) -> Result<bool> {
         let page = &plan.styles.page;
         let mut changed = false;
         for s in proposed {
             let item = &mut items[s.item];
-            if s.wide || !ordinary(item) {
+            if s.wide || s.lines.start > 0 || !ordinary(item) || slots.contains_key(&s.item) {
                 continue;
             }
             let Content::Display(d) = &item.content else { continue };
@@ -65,17 +111,7 @@ impl Widths {
             if width == prior {
                 continue;
             }
-            let Some(key) = &item.anchor else { continue };
-            let chapter = &plan.chapters[item.id.chapter];
-            let spec = chapter
-                .block(item.id.index)
-                .and_then(|block| plan.doc.block_resource(block))
-                .or_else(|| plan.doc.resource(key).map(|r| r.with_figure_words(chapter.figure_words(r.id()))));
-            let Some(spec) = spec else { continue };
-            // Reuse the full measurement, including fitted art, the
-            // caption and its line breaks, the note and its background.
-            let mut pieces = objects::build(plan, worker, item.id, key, &spec, Measure::Slot(width), None)?;
-            if let Some(new) = pieces.pop() {
+            if let Some(new) = measured(plan, worker, item, width)? {
                 *item = new;
                 self.changed.insert(s.item, width);
                 changed = true;

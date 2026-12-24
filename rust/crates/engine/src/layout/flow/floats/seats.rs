@@ -9,9 +9,12 @@ use super::super::{FIT_EPS, FlowCursor};
 use super::{
     Band, Content, FloatPosition, Floats, Geometry, Item, Pending, Slice, Space, at_foot, foot_of, gaps, pins, side,
 };
-use crate::layout::objects::Frame;
+use crate::layout::objects::{
+    Frame,
+    divide::{Excess, Search},
+};
 use postext_layout::paginate::{ColumnPart, HeadingRewind};
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 /// Lines of text that a column with one object keeps from a second one.
 const LEAST_TEXT: f64 = 3.;
@@ -24,6 +27,7 @@ pub(in crate::layout::flow) struct Seats<'a> {
     /// The objects, numbered after the `regular` items of the text.
     objects: &'a [Item],
     regular: usize,
+    slots: &'a super::widths::Slots,
     /// Notes, fastened boxes and side columns, settled between passes.
     base: &'a Space,
     active: bool,
@@ -43,14 +47,21 @@ static NOTHING: std::sync::LazyLock<Space> = std::sync::LazyLock::new(Space::def
 impl<'a> Seats<'a> {
     /// Text without floating objects.
     pub fn none(plan: &Geometry<'_>) -> Self {
-        Self::over(plan, &[], &[], 0, &NOTHING)
+        static EVEN: super::widths::Slots = super::widths::Slots::new();
+        Self::over(plan, &[], &[], (0, &EVEN), &NOTHING)
     }
 
     pub(super) fn new(plan: &Geometry<'_>, floats: &'a Floats, objects: &'a [Item], base: &'a Space) -> Self {
-        Self::over(plan, &floats.queue, objects, floats.regular, base)
+        Self::over(plan, &floats.queue, objects, (floats.regular, &floats.slots), base)
     }
 
-    fn over(plan: &Geometry<'_>, queue: &'a [Pending], objects: &'a [Item], regular: usize, base: &'a Space) -> Self {
+    fn over(
+        plan: &Geometry<'_>,
+        queue: &'a [Pending],
+        objects: &'a [Item],
+        (regular, slots): (usize, &'a super::widths::Slots),
+        base: &'a Space,
+    ) -> Self {
         let style = &plan.styles.page;
         let layout = &plan.styles.settings["layout"];
         let content = style.content_area(0);
@@ -59,6 +70,7 @@ impl<'a> Seats<'a> {
             queue,
             objects,
             regular,
+            slots,
             base,
             active,
             columns: if active { style.frames(0, plan.styles.body.rtl).len() } else { 0 },
@@ -108,19 +120,74 @@ fn shrink(item: &Item) -> Option<crate::layout::objects::Shrink> {
     if let Content::Display(d) = &item.content { d.picture_fit.as_ref()?.shrink() } else { None }
 }
 
+/// The rows of a turned table need more than the width of the page.
+fn too_wide(item: &Item) -> bool {
+    matches!(&item.content, Content::Display(d)
+        if matches!(d.frame, Some(Frame::Turn { height, extent, .. }) if height > extent + 0.01))
+}
+
 fn plate(item: &Item) -> bool {
     matches!(&item.content, Content::Display(d) if matches!(d.frame, Some(Frame::Plate(_))))
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Waiting {
     entry: usize,
+    /// The rows of a table that found no room yet.
+    rest: Option<Rest>,
     /// The line that names it is placed.
     free: bool,
     /// The page of that line.
     page: u32,
     /// Fresh pages it let go by, and the last of them.
     passed: (u8, u32),
+}
+
+#[derive(Clone)]
+struct Rest {
+    item: Arc<Item>,
+    start: usize,
+    /// The page and the last column of the part before.
+    after: (u32, usize),
+}
+
+impl Waiting {
+    fn item<'b>(&'b self, seats: &Seats<'b>) -> &'b Item {
+        self.rest.as_ref().map_or_else(|| seats.object(self.entry), |rest| &rest.item)
+    }
+
+    /// The same at the width of the column that `slot` offers.
+    fn at<'b>(&'b self, seats: &Seats<'b>, slot: Slot) -> Cow<'b, Item> {
+        let Some(slots) = seats.slots.get(&seats.queue[self.entry].item) else {
+            return Cow::Borrowed(self.item(seats));
+        };
+        let item: &Item = &slots[slot.from];
+        match &self.rest {
+            Some(rest) => {
+                let table = item.divided().expect("the rest of a table");
+                Cow::Owned(table.rest(item, rest.start))
+            }
+            None => Cow::Borrowed(item),
+        }
+    }
+
+    /// The column of a page where a part of the same table stands already.
+    fn after(&self, page: u32) -> Option<usize> {
+        self.rest.as_ref().filter(|r| r.after.0 == page).map(|r| r.after.1)
+    }
+}
+
+/// An object as its place needs it.
+enum Shown {
+    Whole,
+    Smaller(Arc<Item>),
+    /// The rows from the first number to the second of a table, and those
+    /// that are left for another place.
+    Part {
+        item: Arc<Item>,
+        rows: std::ops::Range<usize>,
+        rest: Option<Arc<Item>>,
+    },
 }
 
 #[derive(Clone, Copy, Default)]
@@ -249,7 +316,9 @@ impl Sheet {
         let mut floor = stack.feet.iter().copied().fold(f64::INFINITY, f64::min);
         let mut places = vec![];
         for &(entry, placed) in stack.entries.iter().rev() {
-            let item = self.space.sized.get(&seats.queue[entry].item).map_or(seats.object(entry), |i| i);
+            let key = self.space.placed[placed].key();
+            let shown = self.space.parts.get(&key).or_else(|| self.space.sized.get(&key.0));
+            let item = shown.map_or(seats.object(entry), |i| i);
             let y = foot_of(item, floor, item.height(), seats.grid, seats.origin);
             floor = y - gaps(item, seats.grid).0;
             places.push((placed, y));
@@ -326,6 +395,11 @@ impl Live {
 
     pub fn occupied(&self, page: u32) -> bool {
         self.sheet.page == Some(page) && !self.sheet.space.placed.is_empty()
+    }
+
+    /// The text entered this page before.
+    pub fn is_open(&self, page: u32) -> bool {
+        self.sheet.page.is_some_and(|p| p >= page)
     }
 
     pub fn waiting(&self) -> bool {
@@ -477,7 +551,7 @@ impl Live {
                 continue;
             }
             let page = s.page.unwrap_or(0);
-            s.waiting.push(Waiting { entry: s.asked, free: !e.cited(), page, passed: (0, u32::MAX) });
+            s.waiting.push(Waiting { entry: s.asked, rest: None, free: !e.cited(), page, passed: (0, u32::MAX) });
             s.asked += 1;
         }
     }
@@ -569,7 +643,13 @@ impl Live {
     }
 
     /// The places of the open page that the text did not reach yet.
-    fn slots(&self, seats: &Seats<'_>, item: &Item, cursor: &FlowCursor, any: bool) -> Vec<Slot> {
+    fn slots(
+        &self,
+        seats: &Seats<'_>,
+        (item, after): (&Item, Option<usize>),
+        cursor: &FlowCursor,
+        any: bool,
+    ) -> Vec<Slot> {
         let s = &self.sheet;
         if s.part || s.page.is_none() {
             return vec![];
@@ -580,13 +660,17 @@ impl Live {
         let bottom = loose || position != FloatPosition::Top;
         let (n, whole) = seats.across(item);
         if whole {
+            // The rows left of a table do not share a page with the others.
+            if after.is_some() {
+                return vec![];
+            }
             let one = Slot { from: 0, to: seats.columns, top: false, whole };
             return if bottom && !s.under_box { vec![one] } else { vec![] };
         }
         let start = cursor.col_index as usize;
         let head = |c: usize| c > start || cursor.blocks_in_col == 0 || s.opener && c == 0 && seats.under_opener;
         let mut slots = vec![];
-        for from in start..(seats.columns + 1).saturating_sub(n) {
+        for from in after.map_or(start, |c| start.max(c + 1))..(seats.columns + 1).saturating_sub(n) {
             let slot = Slot { from, to: from + n, top: true, whole };
             let level = s.columns[slot.from..slot.to].iter().all(|c| (c.head - s.columns[from].head).abs() < 0.5);
             if top && level && head(from) {
@@ -648,20 +732,21 @@ impl Live {
             && next.is_some_and(|i| i.style.span && matches!(&i.content, Content::Inset(f) if f.floating.is_none()));
         let mut at = 0;
         while at < self.sheet.waiting.len() {
-            let w = self.sheet.waiting[at];
-            let item = seats.object(w.entry);
+            let w = self.sheet.waiting[at].clone();
+            let item = w.item(seats);
             if !w.free || self.held_back(seats, at) || whole_sheet(item) || over_box && item.style.span {
                 at += 1;
                 continue;
             }
-            let mut slots = self.slots(seats, item, cursor, any);
+            let mut slots = self.slots(seats, (item, w.after(self.sheet.page.unwrap_or(0))), cursor, any);
             if over_box {
                 slots.sort_by_key(|s| !s.top);
             }
             let any_slot = shrink(item).is_some_and(|s| s.any);
             let found = slots.into_iter().find_map(|slot| {
+                let item = &*w.at(seats, slot);
                 let mut seat = self.seat_in(seats, item, slot, over_box);
-                let mut smaller = None;
+                let mut shown = Shown::Whole;
                 if any_slot {
                     let text = |c: usize| if self.sheet.columns[c].held { LEAST_TEXT * seats.grid } else { 0. };
                     let room =
@@ -669,20 +754,22 @@ impl Live {
                     if seat.need > room + 0.01 {
                         let (item, at) =
                             self.reduce(seats, item, slot, room, over_box).filter(|r| r.2).map(|r| (r.0, r.1))?;
-                        (smaller, seat) = (Some(item), at);
+                        (shown, seat) = (Shown::Smaller(item), at);
                     }
                 }
-                (self.fits(seats, slot, &seat, over_box)
-                    && !next.is_some_and(|next| self.starves(seats, slot, &seat, next, cursor)))
-                .then_some((slot, seat, smaller))
+                if !self.fits(seats, slot, &seat, over_box) {
+                    (shown, seat) = self.head_of_table(seats, &w, slot)?;
+                }
+                (!next.is_some_and(|next| self.starves(seats, slot, &seat, next, cursor)))
+                    .then_some((slot, seat, shown))
             });
-            if let Some((slot, seat, smaller)) = found {
+            if let Some((slot, seat, shown)) = found {
                 if slot.top && slot.has(cursor.col_index as usize) && self.sheet.opener {
                     // The band of a page-wide heading starts under the object.
                     (cursor.used_height, cursor.pending_spacing, cursor.exact_spacing) = (0., 0., None);
                 }
-                self.seat(seats, w.entry, slot, seat, smaller);
-                self.sheet.waiting.remove(at);
+                let rest = self.seat(seats, &w, slot, seat, shown);
+                self.next(at, rest);
             } else {
                 at += 1;
             }
@@ -692,7 +779,7 @@ impl Live {
     /// Seat what waits on a page the text just entered.
     fn fill(&mut self, seats: &Seats<'_>, hold: Hold) {
         let first = |w: &Waiting| {
-            let item = seats.object(w.entry);
+            let item = w.item(seats);
             !matches!((&item.content, item.floats()), (Content::Inset(_), Some((FloatPosition::Top, _))))
         };
         self.sheet.waiting.sort_by_key(first);
@@ -701,8 +788,8 @@ impl Live {
                 let mut progress = false;
                 let mut at = 0;
                 while at < self.sheet.waiting.len() {
-                    let w = self.sheet.waiting[at];
-                    let item = seats.object(w.entry);
+                    let w = &self.sheet.waiting[at];
+                    let item = w.item(seats);
                     let own = if whole_sheet(item) || seats.across(item).1 {
                         0
                     } else if seats.side && side::margin(item).is_some() {
@@ -710,8 +797,12 @@ impl Live {
                     } else {
                         2
                     };
-                    if own == stage && w.free && !self.held_back(seats, at) && self.fresh(seats, at, hold) {
-                        self.sheet.waiting.remove(at);
+                    if own == stage
+                        && w.free
+                        && !self.held_back(seats, at)
+                        && let Some(rest) = self.fresh(seats, at, hold)
+                    {
+                        self.next(at, rest);
                         progress = true;
                     } else {
                         at += 1;
@@ -725,10 +816,10 @@ impl Live {
     }
 
     /// The least loaded columns that share an edge.
-    fn lightest(&self, seats: &Seats<'_>, n: usize, top: bool) -> Option<Slot> {
+    fn lightest(&self, seats: &Seats<'_>, n: usize, top: bool, first: usize) -> Option<Slot> {
         let columns = &self.sheet.columns;
         let mut best: Option<(f64, usize)> = None;
-        for from in 0..(seats.columns + 1).saturating_sub(n) {
+        for from in first..(seats.columns + 1).saturating_sub(n) {
             let group = &columns[from..from + n];
             let edge = |c: &Column| if top { c.head } else { c.foot };
             if group.iter().any(|c| (edge(c) - edge(&group[0])).abs() >= 0.5) {
@@ -742,24 +833,89 @@ impl Live {
         best.map(|(_, from)| Slot { from, to: from + n, top, whole: false })
     }
 
-    fn fresh(&mut self, seats: &Seats<'_>, at: usize, hold: Hold) -> bool {
-        let w = self.sheet.waiting[at];
+    /// What was asked for leaves the queue, or the rows it still has take its
+    /// turn.
+    fn next(&mut self, at: usize, rest: Option<Rest>) {
+        if rest.is_some() {
+            self.sheet.waiting[at].rest = rest;
+        } else {
+            self.sheet.waiting.remove(at);
+        }
+    }
+
+    /// The rows of a table that a column holds at its head, when no text
+    /// stands there. The others go on in the column after it.
+    fn head_of_table(&self, seats: &Seats<'_>, w: &Waiting, slot: Slot) -> Option<(Shown, Seat)> {
+        let columns = &self.sheet.columns[slot.from..slot.to];
+        let empty = !(self.sheet.opener && slot.has(0)) && columns.iter().all(|c| c.used <= 0.);
+        if !slot.top || slot.whole || !empty || w.item(seats).divided()?.excess != Excess::Continue {
+            return None;
+        }
+        let text = |c: &Column| if c.held { LEAST_TEXT * seats.grid } else { 0. };
+        let room = (slot.from..slot.to).map(|c| self.free(seats, c) - text(&self.sheet.columns[c]));
+        self.cut(seats, w, slot, room.fold(f64::INFINITY, f64::min), false)
+    }
+
+    /// The rows of a table that `room` holds. Without `force` there may be
+    /// none.
+    fn cut(&self, seats: &Seats<'_>, w: &Waiting, slot: Slot, room: f64, force: bool) -> Option<(Shown, Seat)> {
+        let item = &*w.at(seats, slot);
+        let table = item.divided()?;
+        let start = w.rest.as_ref().map_or(0, |r| r.start);
+        let least = table.first(start) + 1;
+        if least > table.len() {
+            return None;
+        }
+        // The rows of a turned table run across the page.
+        let turned = |item: &Item| match &item.content {
+            Content::Display(d) if let Some(Frame::Turn { height, extent, .. }) = d.frame => Some((height, extent)),
+            _ => None,
+        };
+        let depth = turned(item).map_or_else(
+            || ((room + 0.01) / seats.grid).floor() * seats.grid - gaps(item, seats.grid).1,
+            |(_, extent)| extent,
+        );
+        let fits = |part: &Item| match turned(part) {
+            Some((height, extent)) => height <= extent + 0.01,
+            None => self.seat_in(seats, part, slot, false).need <= room + 0.01,
+        };
+        let search = Search { start, room: depth, least, force };
+        let (part, piece) = table.cut(item, &search, fits)?;
+        let mut seat = self.seat_in(seats, &piece, slot, false);
+        let left = (slot.from..slot.to).map(|c| self.free(seats, c)).fold(f64::INFINITY, f64::min);
+        if slot.top && left - seat.need < LEAST_TEXT * seats.grid {
+            // A line or two under a table read worse than an empty foot.
+            seat.need = seat.need.max(left);
+        }
+        let rest = part.continues.then(|| Arc::new(table.rest(item, part.end)));
+        Some((Shown::Part { item: Arc::new(piece), rows: start..part.end, rest }, seat))
+    }
+
+    /// Offer a fresh page to an object. It stays in the queue without one.
+    /// Otherwise the result is what is left of it.
+    #[allow(clippy::option_option)]
+    fn fresh(&mut self, seats: &Seats<'_>, at: usize, hold: Hold) -> Option<Option<Rest>> {
+        let w = self.sheet.waiting[at].clone();
         let page = self.sheet.page.unwrap_or(0);
-        let item = seats.object(w.entry);
+        let item = w.item(seats);
+        let after = w.after(page);
         let own = whole_sheet(item);
         let (n, whole) = seats.across(item);
         if plate(item) && !self.alone(hold) {
             // A plate wants a page of its own, for a while.
             let w = &mut self.sheet.waiting[at];
             if w.passed.1 == page {
-                return false;
+                return None;
             }
             if w.passed.0 < PATIENCE {
                 w.passed = (w.passed.0 + 1, page);
-                return false;
+                return None;
             }
         }
         let position = item.floats().map_or(FloatPosition::Auto, |(p, _)| p);
+        if (own || whole) && after.is_some() {
+            return None;
+        }
         let edges: &[bool] = match position {
             _ if own => &[true],
             FloatPosition::Auto => &[true, false],
@@ -770,13 +926,14 @@ impl Live {
             let slot = if own || whole {
                 Slot { from: 0, to: seats.columns, top, whole: true }
             } else {
-                let Some(slot) = self.lightest(seats, n, top) else { continue };
+                let Some(slot) = self.lightest(seats, n, top, after.map_or(0, |c| c + 1)) else { continue };
                 slot
             };
+            let item = &*w.at(seats, slot);
             let columns = &self.sheet.columns[slot.from..slot.to];
             let least = (slot.from..slot.to).map(|c| self.free(seats, c)).fold(f64::INFINITY, f64::min);
             let loaded = columns.iter().any(|c| c.load > 0.);
-            let mut smaller = None;
+            let mut shown = Shown::Whole;
             let mut seat = if own {
                 Seat {
                     y: 0.,
@@ -800,13 +957,22 @@ impl Live {
                     let fitted =
                         shrink(item).filter(|s| s.any).and_then(|_| self.reduce(seats, item, slot, room, false));
                     let Some((item, at, true)) = fitted else { continue };
-                    (smaller, seat) = (Some(item), at);
+                    (shown, seat) = (Shown::Smaller(item), at);
                 }
             } else if !own && seat.need > least + 0.01 && shrink(item).is_some() {
                 // It dominates the page. At its least scale it can still
                 // run past the foot.
                 if let Some((item, at, _)) = self.reduce(seats, item, slot, least, false) {
-                    (smaller, seat) = (Some(item), at);
+                    (shown, seat) = (Shown::Smaller(item), at);
+                }
+            } else if let Some(table) = item.divided()
+                && (seat.need > least + 0.01 || too_wide(item))
+            {
+                if table.excess == Excess::Hide {
+                    return Some(None);
+                }
+                if let Some(cut) = self.cut(seats, &w, slot, least, true) {
+                    (shown, seat) = cut;
                 }
             }
             if let Some(depth) = hold
@@ -818,10 +984,9 @@ impl Live {
                     continue;
                 }
             }
-            self.seat(seats, w.entry, slot, seat, smaller);
-            return true;
+            return Some(self.seat(seats, &w, slot, seat, shown));
         }
-        false
+        None
     }
 
     fn alone(&self, hold: Hold) -> bool {
@@ -856,11 +1021,17 @@ impl Live {
         Some((item, seat, fits))
     }
 
-    fn seat(&mut self, seats: &Seats<'_>, entry: usize, slot: Slot, seat: Seat, smaller: Option<Arc<Item>>) {
+    /// Set an object in its place. The result is what is left of it.
+    fn seat(&mut self, seats: &Seats<'_>, w: &Waiting, slot: Slot, seat: Seat, shown: Shown) -> Option<Rest> {
+        let entry = w.entry;
         let s = &mut self.sheet;
         let page = s.page.expect("an open page");
         let pending = &seats.queue[entry];
-        let item = smaller.as_deref().unwrap_or_else(|| seats.object(entry));
+        let measured = w.at(seats, slot);
+        let item: &Item = match &shown {
+            Shown::Whole => &measured,
+            Shown::Smaller(item) | Shown::Part { item, .. } => item,
+        };
         let own = whole_sheet(item);
         let wide = if own { seats.columns > 1 } else { item.style.span && seats.banded };
         let floor = seats.height - s.columns[slot.from..slot.to].iter().map(|c| c.foot).fold(0., f64::max);
@@ -918,15 +1089,30 @@ impl Live {
                 foot: !slot.top,
             });
         }
-        if let Some(item) = &smaller {
-            s.space.sized.insert(pending.item, item.clone());
+        let mut lines = if let Content::Inset(frame) = &item.content { 0..frame.rows() } else { 0..1 };
+        match (&shown, &w.rest) {
+            (Shown::Smaller(item), _) => {
+                s.space.sized.insert(pending.item, item.clone());
+            }
+            (Shown::Part { item, rows, .. }, _) => {
+                lines = rows.clone();
+                s.space.parts.insert((pending.item, rows.start), item.clone());
+            }
+            (Shown::Whole, Some(rest)) => {
+                lines = rest.start..item.table_part().map_or(rest.start + 1, |p| p.end);
+                s.space.parts.insert((pending.item, rest.start), Arc::new(item.clone()));
+            }
+            (Shown::Whole, None) if seats.slots.contains_key(&pending.item) => {
+                s.space.sized.insert(pending.item, seats.slots[&pending.item][slot.from].clone());
+            }
+            (Shown::Whole, None) => {}
         }
-        s.space.owners.insert(pending.item, s.band);
+        s.space.owners.insert((pending.item, lines.start), s.band);
         s.space.placed.push(Slice {
             item: pending.item,
             page: page as usize,
             column: slot.from,
-            lines: if let Content::Inset(frame) = &item.content { 0..frame.rows() } else { 0..1 },
+            lines,
             y: seat.y,
             depth: item.height(),
             wide,
@@ -944,6 +1130,8 @@ impl Live {
                 && !matches!(&item.content, Content::Display(d) if matches!(d.frame, Some(Frame::Upright { .. } | Frame::Turn { .. })));
             s.stack(seats, entry, slot, feet, plain);
         }
+        let Shown::Part { rows, rest: Some(item), .. } = shown else { return None };
+        Some(Rest { item, start: rows.end, after: (page, slot.to - 1) })
     }
 
     /// Before the text of item `index` the flow stops: every object asked
@@ -1010,22 +1198,23 @@ impl Live {
         }
     }
 
-    /// The objects this page would have if the text stopped here.
+    /// The objects this page would have if the text stopped here, tables it
+    /// would only begin included.
     pub fn homes(&self, seats: &Seats<'_>, mut cursor: FlowCursor) -> Vec<usize> {
         if self.sheet.waiting.is_empty() {
             return vec![];
         }
-        let waiting = self.sheet.waiting.iter().map(|w| w.entry).collect::<Vec<_>>();
+        let waiting = self.sheet.waiting.iter().filter(|w| w.rest.is_none()).map(|w| w.entry).collect::<Vec<_>>();
         let mut trial = Live { sheet: self.sheet.clone(), ..Live::default() };
         trial.release(|_| true, seats);
         trial.settle(seats, &mut cursor);
-        waiting.into_iter().filter(|e| trial.sheet.waiting.iter().all(|w| w.entry != *e)).collect()
+        waiting.into_iter().filter(|e| !trial.sheet.waiting.iter().any(|w| w.entry == *e && w.rest.is_none())).collect()
     }
 
-    /// The objects of the open page.
+    /// The objects of the open page. A table counts where it starts.
     pub fn here(&self, seats: &Seats<'_>) -> Vec<usize> {
         let seated = |item: usize| seats.queue.iter().position(|e| e.item == item);
-        self.sheet.space.placed.iter().filter_map(|s| seated(s.item)).collect()
+        self.sheet.space.placed.iter().filter(|s| s.lines.start == 0).filter_map(|s| seated(s.item)).collect()
     }
 
     pub fn outcome(&self, seats: &Seats<'_>, homes: &[usize], columns: u32) -> Outcome {
@@ -1062,7 +1251,7 @@ impl Live {
                 break;
             }
             if y < slice.y - 0.5 {
-                s.space.lifted.insert(slice.item, slice.y);
+                s.space.lifted.insert(slice.key(), slice.y);
                 slice.y = y;
             }
             y = slice.y + slice.depth + grid;
@@ -1074,8 +1263,9 @@ impl Space {
     /// Drop what is recorded from `page` on.
     fn cut_from(&mut self, page: u32) {
         while let Some(s) = self.placed.pop_if(|s| s.page >= page as usize) {
-            self.owners.remove(&s.item);
-            self.lifted.remove(&s.item);
+            self.owners.remove(&s.key());
+            self.lifted.remove(&s.key());
+            self.parts.remove(&s.key());
             self.sized.remove(&s.item);
         }
         self.bands.split_off(&(page, 0));
@@ -1097,6 +1287,7 @@ impl Space {
         self.words.append(&mut page.words);
         self.lifted.append(&mut page.lifted);
         self.sized.append(&mut page.sized);
+        self.parts.append(&mut page.parts);
         self.owners.append(&mut page.owners);
     }
 }

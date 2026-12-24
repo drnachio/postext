@@ -133,7 +133,7 @@ impl<'a> Bands<'a> {
         let selected = self.layout.stream(s);
         let place = |slice: &Slice, area: Rect| super::placed_fragment(geometry, item, slice, area, None, selected);
         if s.wide || s.floating {
-            let foot = self.layout.space.lifted.get(&s.item).map(|&y| frame.y + y);
+            let foot = self.layout.space.lifted.get(&s.key()).map(|&y| frame.y + y);
             return super::placed_fragment(geometry, item, s, frame, foot, selected);
         }
         let cap = self.cap().filter(|cut| !cut.after_layout).map(|cut| cut.depth);
@@ -382,7 +382,7 @@ impl<'a> Bands<'a> {
                 self.layout
                     .space
                     .owners
-                    .get(&s.item)
+                    .get(&s.key())
                     .and_then(|&band| self.closed.get(band))
                     .copied()
                     .unwrap_or(current)

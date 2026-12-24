@@ -160,7 +160,7 @@ struct Placed {
 #[derive(Default)]
 pub(super) struct Sides {
     pub placed: Vec<Slice>,
-    pub owners: Vec<(usize, usize)>,
+    pub owners: Vec<(super::super::Key, usize)>,
     pub used: BTreeMap<(usize, usize), Depth>,
     pub captions: Verdict,
     pub excess: Vec<(usize, f64)>,
@@ -263,7 +263,7 @@ pub(super) fn stack(
     }
     for p in s.out {
         if bands.get(&p.page).is_some_and(|&n| p.band < n) {
-            sides.owners.push((p.item, p.band));
+            sides.owners.push(((p.item, 0), p.band));
         }
         sides.placed.push(Slice {
             item: p.item,

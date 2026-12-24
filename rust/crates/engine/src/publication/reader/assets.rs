@@ -96,7 +96,7 @@ impl Assets {
             let obj = item.read.first.object.as_deref();
             if !fixed {
                 let cells = match obj {
-                    Some(Object::Table(t)) => &t.cells[..],
+                    Some(Object::Table(t)) => &t.entire().cells[..],
                     _ => &[],
                 };
                 let texts =
@@ -207,7 +207,7 @@ impl Assets {
                 Object::Image(img) => add(Picture::Block(i), Some(img))?,
                 Object::Vector { .. } => add(Picture::Block(i), None)?,
                 Object::Table(t) => {
-                    for cell in t.cells.iter() {
+                    for cell in t.entire().cells.iter() {
                         if !fixed && !has_objects {
                             has_objects = cell.rich_text.as_deref().is_some_and(super::objects::any)
                         }

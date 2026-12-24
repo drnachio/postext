@@ -24,6 +24,8 @@ struct Caption {
     above: bool,
     background: Option<Color>,
     label: Option<(Color, Option<Alignment>)>,
+    /// What stands between the label and the words of a bare label.
+    separator: Box<str>,
 }
 
 pub(super) struct Legend {
@@ -60,10 +62,24 @@ impl Depths {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Measured {
     caption: Option<Paragraph>,
     note: Option<Paragraph>,
     pub depths: Depths,
+}
+
+/// The words around each part of a table that is cut.
+pub(super) struct Parts {
+    /// Of a part that holds every row that is kept.
+    pub whole: Measured,
+    pub first: Measured,
+    pub middle: Measured,
+    pub last: Measured,
+    /// The description of the parts after the first.
+    pub continued: Option<Arc<Text>>,
+    /// "Continued", under a part that goes on, and the gap above it.
+    pub marker: Option<(Paragraph, f64)>,
 }
 
 enum Source<'a> {
@@ -169,6 +185,7 @@ impl Legend {
                 above: settings["position"] == "above",
                 background: painted.then(|| Color::read(&settings["background"], Color::WHITE)),
                 label: label_style,
+                separator: if caption.is_empty() { prefix[prefix.trim_end().len()..].into() } else { Box::default() },
             })
         } else {
             None
@@ -177,11 +194,7 @@ impl Legend {
             None
         } else {
             let settings = &cs["note"];
-            let mut c = style.overlay(settings, page)?;
-            c.emphasis = crate::Emphasis::Italic;
-            if let Some(f) = cs["fontFamily"].as_str() {
-                c.text.set_family(f);
-            }
+            let mut c = note_style(cs.as_ref(), style, page)?;
             c.align = alignment(&settings["align"]);
             c.snippet_breaks(&plan.styles.settings["bodyText"], c.align, settings["hyphenation"] == true);
             c.text.bold_color = c.text.color;
@@ -226,6 +239,63 @@ impl Legend {
             None
         };
         Ok(Measured { caption, note, depths })
+    }
+
+    /// Set the words of a table that may be cut, once for its first part and
+    /// once for the others.
+    pub fn parts(
+        &self,
+        plan: &Plan<'_>,
+        worker: &mut Composer,
+        whole: Measured,
+        (kind, style, settings): (Option<&Value>, &ParagraphStyle, &Value),
+        width: f64,
+    ) -> Result<Parts> {
+        let bare = |m: &Measured| Measured { note: None, depths: Depths { note: 0., ..m.depths }, ..m.clone() };
+        let first = bare(&whole);
+        let (marker, suffix) = crate::project::continued(&plan.styles.settings, &style.text.language);
+        let suffix = settings["continuedSuffix"].as_str().unwrap_or(suffix).trim();
+        let (mut last, mut continued) = (whole.clone(), None);
+        if let Some(c) = self.caption.as_ref().filter(|_| !suffix.is_empty()) {
+            let source = Arc::new(c.field.source.continued(&c.separator, suffix));
+            let field = Field {
+                source: source.clone(),
+                length: c.field.length,
+                style: c.field.style.clone(),
+                gap: c.field.gap,
+            };
+            let own = Self {
+                caption: Some(Caption {
+                    field,
+                    pad: c.pad,
+                    above: c.above,
+                    background: c.background,
+                    label: c.label,
+                    separator: Box::default(),
+                }),
+                note: None,
+                strip: false,
+            };
+            let set = own.measure(worker, width)?;
+            last.caption = set.caption;
+            last.depths.caption = set.depths.caption;
+            continued = Some(source);
+        }
+        let marker = settings["continuesMarker"].as_str().unwrap_or(marker).trim();
+        let marker = if settings["continuesMarkerEnabled"] == false || marker.is_empty() {
+            None
+        } else {
+            let cs = plan.styles.caption_style(kind)?;
+            let page = &plan.styles.page;
+            let mut c = note_style(cs.as_ref(), style, page)?;
+            c.text.italic = true;
+            c.align = Alignment::Left;
+            c.hyphenate = false;
+            c.optimal = false;
+            let gap = dim(&cs["note"]["gap"], page.dpi, c.text.size, 0.);
+            Some((worker.plain(marker, &c, width)?, gap))
+        };
+        Ok(Parts { middle: bare(&last), whole, first, last, continued, marker })
     }
 
     pub(super) fn strip_lines(&self, lines: &[PlacedLine], extent: f64) -> Arc<[crate::StripLine]> {
@@ -302,4 +372,13 @@ impl Legend {
         }
         background
     }
+}
+
+fn note_style(cs: &Value, style: &ParagraphStyle, page: &crate::PageStyle) -> Result<ParagraphStyle> {
+    let mut c = style.overlay(&cs["note"], page)?;
+    c.emphasis = crate::Emphasis::Italic;
+    if let Some(f) = cs["fontFamily"].as_str() {
+        c.text.set_family(f);
+    }
+    Ok(c)
 }

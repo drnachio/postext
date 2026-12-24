@@ -122,6 +122,7 @@ impl Projection<'_> {
         Ok(())
     }
     fn table(&mut self, f: &Fragment, t: &vdt::Table) -> Result<Table> {
+        let t = &*t.compact();
         let (rect, rotate) = sheet_rect(t.bounds, f.transform);
         let rules = match t.rules {
             TableRules::None | TableRules::Booktabs(_) => "none",

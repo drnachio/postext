@@ -170,6 +170,7 @@ impl Pagination {
             Row::Part(at) => at.row,
         };
         self.streams.split_off(&(item, line));
+        self.pieces.split_off(&(item, line));
         self.caps.split_off(&(page, band));
         self.boundaries.split_off(&(page, band));
         self.heading_space.split_off(&(page, band, 0));
@@ -297,7 +298,7 @@ impl Flow {
         for s in out.slices.iter().rev().take_while(|s| s.page == page as usize && !s.wide) {
             let c = s.column;
             e.bottoms[c] = e.bottoms[c].max(s.y + s.depth + out.gap(s));
-            e.ink[c] = e.ink[c].max(s.y + ink(out, &items[s.item], s));
+            e.ink[c] = e.ink[c].max(s.y + ink(out, out.shown(items, s), s));
             e.filled[c] = true;
         }
         e

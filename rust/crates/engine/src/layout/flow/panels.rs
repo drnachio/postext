@@ -53,7 +53,7 @@ fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (F
     )
 }
 
-fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64) -> f64 {
+pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64) -> f64 {
     if cursor.blocks_in_col == 0 {
         return cursor.used_height;
     }

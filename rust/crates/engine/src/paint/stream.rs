@@ -245,7 +245,7 @@ impl<'a> Stream<'a, '_> {
                     for cell in table.cells.iter() {
                         let r = cell.bounds;
                         self.fill(Rect::new(r.x, r.y - width / 2., r.width, width), table.stroke)?;
-                        if cell.row + cell.row_span == table.rows {
+                        if cell.row + cell.row_span == table.end_row() {
                             self.fill(Rect::new(r.x, r.bottom() - width / 2., r.width, width), table.stroke)?;
                         }
                     }

@@ -437,11 +437,29 @@ impl TableRules {
     }
 }
 
+/// A run of rows of a table that was cut to fit its places.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TablePart {
+    /// First row of the part. The header stands over it again when it is
+    /// not the first of the table.
+    pub start: usize,
+    /// The row after the last one.
+    pub end: usize,
+    /// The table goes on in another column or on another page.
+    pub continues: bool,
+    /// The table with all its rows, for output without pages. The lines of
+    /// its cells do not belong to this fragment.
+    pub whole: Arc<Table>,
+}
+
 /// Geometry of a table, including grid and header associations.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Table {
     /// Assessment area bound to this table, if it is an exercise sheet.
     pub answer: Option<Arc<crate::exercises::AnswerBox>>,
+    /// The rows that stand here, when the table was cut. Its cells keep the
+    /// row numbers of the whole table.
+    pub part: Option<Arc<TablePart>>,
     /// Physical border box.
     pub bounds: Rect,
     /// Number of logical rows.
@@ -461,6 +479,46 @@ pub struct Table {
 }
 
 impl Table {
+    /// The table with all its rows.
+    pub fn entire(&self) -> &Table {
+        self.part.as_ref().map_or(self, |p| &p.whole)
+    }
+
+    /// Whether these rows follow others set before.
+    pub fn is_continuation(&self) -> bool {
+        self.part.as_ref().is_some_and(|p| p.start > 0)
+    }
+
+    /// The row after the last one that stands here.
+    pub fn end_row(&self) -> usize {
+        self.part.as_ref().map_or(self.rows, |p| p.end)
+    }
+
+    /// The rows that stand here, numbered from zero without gaps, for a
+    /// format that writes each part as a table of its own.
+    pub(crate) fn compact(&self) -> std::borrow::Cow<'_, Table> {
+        let Some(part) = &self.part else { return std::borrow::Cow::Borrowed(self) };
+        let rest = part.start.max(self.header_rows);
+        let skipped = if part.start > 0 { rest - self.header_rows } else { 0 };
+        let at = |row: usize| if row < rest { row } else { row - skipped };
+        let cells = self.cells.iter().map(|c| Cell { row: at(c.row), ..c.clone() }).collect();
+        std::borrow::Cow::Owned(Table { rows: part.end - skipped, cells, part: None, ..self.clone() })
+    }
+
+    /// The row of the whole table that is row `row` of [Table::compact].
+    pub(crate) fn whole_row(&self, row: usize) -> usize {
+        match &self.part {
+            Some(p) if p.start > 0 && row >= self.header_rows => row - self.header_rows + p.start.max(self.header_rows),
+            _ => row,
+        }
+    }
+
+    /// Whether row `row` is here as a repeated header, which the first part
+    /// already gave.
+    pub fn is_repeated(&self, row: usize) -> bool {
+        self.is_continuation() && row < self.header_rows
+    }
+
     /// Cell whose top left corner occupies this logical grid position.
     /// Slots hidden under a span do not introduce a second cell.
     pub fn grid_cell(&self, row: usize, column: usize) -> Option<&Cell> {

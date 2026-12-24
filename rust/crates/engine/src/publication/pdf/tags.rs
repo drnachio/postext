@@ -290,7 +290,8 @@ impl Tags {
             }
             if let Some(Object::Table(table)) = f.object.as_deref() {
                 let mut row = None;
-                for c in table.cells.iter() {
+                let table = table.entire();
+                for c in table.cells.iter().filter(|c| c.row < item.rows) {
                     let r = match row {
                         Some((num, id)) if num == c.row => id,
                         _ => {
@@ -306,8 +307,9 @@ impl Tags {
                         if c.header {
                             a.push_str(if c.row < table.header_rows { " /Scope /Column" } else { " /Scope /Row" })
                         }
-                        if c.row_span > 1 {
-                            write!(a, " /RowSpan {}", c.row_span)?
+                        let row_span = c.row_span.min(item.rows - c.row);
+                        if row_span > 1 {
+                            write!(a, " /RowSpan {row_span}")?
                         }
                         if c.column_span > 1 {
                             write!(a, " /ColSpan {}", c.column_span)?

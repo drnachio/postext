@@ -239,6 +239,43 @@ impl Text {
         text
     }
 
+    /// The description of a table that goes on, with the words that say so.
+    /// A label without words takes back the space of its `separator`, which
+    /// a caption that ends there does without.
+    pub(crate) fn continued(&self, separator: &str, suffix: &str) -> Self {
+        if !separator.is_empty()
+            && let [label] = &self.spans[..]
+        {
+            let units = separator.encode_utf16().count();
+            let mut text = self.clone();
+            text.value = format!("{}{separator}", self.value).into();
+            text.units += units;
+            let range = label.range.start..text.units;
+            text.spans = vec![Span { range, ..label.clone() }].into();
+            return text.suffixed(suffix, "");
+        }
+        let wide = suffix.chars().next().is_some_and(super::part::wide);
+        self.suffixed(suffix, if self.value.is_empty() || wide { "" } else { " " })
+    }
+
+    fn suffixed(&self, suffix: &str, joiner: &str) -> Self {
+        let words = format!("{joiner}{suffix}");
+        let units = words.encode_utf16().count();
+        let mut text = self.clone();
+        let mut spans = text.spans.to_vec();
+        spans.push(Span {
+            range: text.units..text.units + units,
+            marks: Marks { italic: true, ..Marks::default() },
+            role: Inline::Text,
+            attrs: Attributes::new(),
+            replacement: Some(0..0),
+        });
+        text.value = format!("{}{words}", text.value).into();
+        text.units += units;
+        text.spans = spans.into();
+        text
+    }
+
     #[cfg(feature = "csl")]
     pub(crate) fn labelled(prefix: &str, text: &str, label: Marks, description: Marks) -> Self {
         let mut b = Builder::new(prefix.len() + text.len());

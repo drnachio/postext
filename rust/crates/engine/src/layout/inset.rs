@@ -256,7 +256,7 @@ impl Scope {
             Some("bottom") => Some(super::FloatPosition::Bottom),
             _ => None,
         };
-        let limit = if page.side.is_some() { 1 } else { page.columns };
+        let limit = if page.has_float_side() { 1 } else { page.columns };
         let floating = position.filter(|_| beside && span != "side").map(|position| {
             let asked = attr("columns").and_then(|v| v.trim().parse::<f64>().ok()).or_else(|| cfg["columns"].as_f64());
             let columns = asked.filter(|n| n.is_finite() && *n >= 1.).map_or(1, |n| n.floor() as usize).min(limit);

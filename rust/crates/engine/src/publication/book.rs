@@ -4,7 +4,7 @@ mod heading;
 use super::{ExportOptions, Metadata};
 use crate::{
     BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
-    vdt::{Fragment, Location, Role},
+    vdt::{Fragment, Location, Object, Role},
 };
 pub(super) use heading::Destination;
 use std::{collections::BTreeMap, ops::Range};
@@ -12,6 +12,8 @@ pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,
     pub key: String,
     pub breaks: Vec<(usize, usize)>,
+    /// Rows of a table that stand on the pages.
+    pub rows: usize,
     pub backlinks: Vec<Back>,
 }
 impl Item<'_> {
@@ -43,6 +45,34 @@ pub(super) struct Book<'a> {
     calls: BTreeMap<(usize, usize), usize>,
     notes: BTreeMap<(usize, &'a str), usize>,
 }
+/// Every place of a table, which may have been cut, and the rows in them.
+fn table_places(view: &Snapshot, read: &ReadingItem<'_>, out: &mut Vec<Location>) -> usize {
+    out.clear();
+    out.push(read.location);
+    let part = |f: &Fragment| match f.object.as_deref() {
+        Some(Object::Table(t)) => t.part.clone(),
+        _ => None,
+    };
+    let Some(mut last) = part(read.first) else {
+        return match read.first.object.as_deref() {
+            Some(Object::Table(t)) => t.rows,
+            _ => 0,
+        };
+    };
+    for &at in view.locations(read.id).iter().skip_while(|at| **at != read.location).skip(1) {
+        if !last.continues {
+            break;
+        }
+        if let Some(f) = view.fragment(at).filter(|f| f.anchor == read.first.anchor)
+            && let Some(p) = part(f).filter(|p| p.start == last.end)
+        {
+            out.push(at);
+            last = p;
+        }
+    }
+    last.end
+}
+
 impl<'a> Book<'a> {
     pub fn new(view: &'a Snapshot, options: &ExportOptions, cancel: &CancellationToken) -> Result<Self> {
         let meta = options.metadata.resolve(view)?;
@@ -54,12 +84,15 @@ impl<'a> Book<'a> {
         let mut calls = BTreeMap::new();
         let mut notes = BTreeMap::new();
         let mut first = vec![None; view.page_count()];
+        let mut parts = vec![];
         for read in view.reading_order() {
             cancel.check()?;
             let n = items.len();
             let id = read.id;
+            let mut rows = 0;
             let name = if read.first.object.is_some() {
-                pictures.insert(read.location, n);
+                rows = table_places(view, &read, &mut parts);
+                pictures.extend(parts.iter().map(|&at| (at, n)));
                 if let Some(key) = read.first.anchor.as_deref() {
                     objects.entry(key).or_insert(n);
                 }
@@ -102,7 +135,7 @@ impl<'a> Book<'a> {
                 {
                     continue;
                 }
-                if f.object.is_some() != read.first.object.is_some() || f.object.is_some() && loc != read.location {
+                if f.object.is_some() != read.first.object.is_some() || f.object.is_some() && !parts.contains(&loc) {
                     continue;
                 }
                 if has_calls && let Some(t) = read.text {
@@ -123,7 +156,7 @@ impl<'a> Book<'a> {
                     .map_or(0, |l| l.line.plain.start);
                 first[loc.page].get_or_insert((n, at));
             }
-            items.push(Item { read, key: name, breaks: vec![], backlinks: vec![] });
+            items.push(Item { read, key: name, breaks: vec![], rows, backlinks: vec![] });
         }
         let mut chapters = vec![];
         let mut titles = vec![];
