@@ -625,7 +625,8 @@ pub enum GeneratedKind {
     BibliographyHeading,
     /// Formatted entry with the original work identifier.
     BibliographyEntry(Arc<str>),
-    /// A note created by the document's citation style.
+    /// A note created by the document's citation style, or for the printed
+    /// address of a link.
     CitationNote(Arc<str>),
 }
 
@@ -637,6 +638,25 @@ pub struct ContentsDesign {
     pub elements: Arc<[PartElement]>,
     /// Text in element order. These are synthetic and noneditable.
     pub lines: Arc<[PlacedLine]>,
+}
+
+/// A code printed beside a note. Its top is level with the first line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NoteCode {
+    /// Bit-packed modules before scaling.
+    pub symbol: Arc<crate::media::qr::Symbol>,
+    /// Encoded address.
+    pub text: Arc<str>,
+    /// Distance from the left edge of the note.
+    pub offset: f64,
+    /// Side of the plate, including the quiet zone.
+    pub side: f64,
+    /// Light modules on each side.
+    pub quiet_zone: u8,
+    /// Module side in layout pixels.
+    pub module_size: f64,
+    /// Dark ink.
+    pub color: crate::Color,
 }
 
 /// Source-independent text attached to an existing block address. Several
@@ -652,6 +672,8 @@ pub struct Generated {
     /// Text addressed by the placed runs. A placed citation note includes
     /// its number and gap. The citation edition retains its unnumbered body.
     pub text: crate::markup::Text,
+    /// Code beside the first line, which opens the address of a link note.
+    pub code: Option<Arc<NoteCode>>,
     /// This paragraph logically precedes the source block.
     pub before: bool,
     /// UTF-16 interval relative to the owning block. A list has an insertion point.

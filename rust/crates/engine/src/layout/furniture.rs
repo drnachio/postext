@@ -7,6 +7,7 @@ mod typeset;
 use super::Plan;
 use crate::{
     Color, Composer, DesignRole, Page, Rect, Result,
+    article::Front,
     style::dim,
     vdt::{Decoration, DecorationSource, RunningElement, RunningKind, RunningOwner},
 };
@@ -33,25 +34,18 @@ pub(super) struct Design<'a> {
     doc: &'a crate::Document,
     styles: &'a crate::Styles,
     strict: bool,
-    title: &'a str,
+    front: Front<'a>,
     role: DesignRole<'a>,
     opener: Option<(usize, u8, &'a str)>,
 }
 
 impl<'a> Design<'a> {
-    fn title(doc: &'a crate::Document, first: Option<&'a crate::ParsedChapter>) -> &'a str {
-        first
-            .and_then(|c| c.front.metadata["title"].as_str())
-            .or_else(|| doc.metadata()["title"].as_str())
-            .unwrap_or_default()
-    }
-
     pub(super) fn page(plan: &Plan<'a>, page: &Page) -> Self {
         Self {
             doc: plan.doc,
             styles: plan.styles,
             strict: plan.strict,
-            title: Self::title(plan.doc, plan.chapters.first().map(AsRef::as_ref)),
+            front: Front::new(plan.doc, plan.chapters.first().map(AsRef::as_ref), &plan.styles.locale),
             role: plan.design_role(page),
             opener: section::opener(plan, page),
         }
@@ -64,7 +58,7 @@ impl<'a> Design<'a> {
             doc,
             styles: prior.styles(),
             strict,
-            title: Self::title(doc, prior.chapter(0)),
+            front: Front::new(doc, prior.chapter(0), &prior.styles().locale),
             role: DesignRole::Body,
             opener: None,
         }
@@ -99,19 +93,18 @@ pub(crate) fn running_text(
     template: &str,
     page: &str,
     total: &str,
-    title: &str,
+    front: &Front<'_>,
     chapter: &RunningChapter,
-    author: &str,
     mark: Option<&crate::Part>,
 ) -> String {
     let mut out = String::with_capacity(template.len());
     for part in template.split_inclusive('}') {
         let running;
+        let value;
         if let Some((before, field)) = part.rsplit_once('{')
             && let Some(value) = match field {
                 "pageNumber}" => Some(page),
                 "pageCount}" | "totalPages}" | "bookTotalPages}" => Some(total),
-                "title}" => Some(title),
                 "chapterTitle}" | "h1}" => Some(chapter.title.as_ref()),
                 "chapterNumber}" => Some(chapter.number.as_ref()),
                 "partTitle}" => {
@@ -119,8 +112,12 @@ pub(crate) fn running_text(
                     Some(running.as_ref())
                 }
                 "partNumber}" => Some(mark.map_or("", |p| p.number.as_ref())),
-                "author}" => Some(author),
-                _ => None,
+                _ => {
+                    let name = field.strip_suffix('}').filter(|name| placeholder(name));
+                    // An unknown name prints nothing, as a missing value.
+                    value = name.map(|name| front.field(name).unwrap_or_default());
+                    value.as_deref()
+                }
             }
         {
             out.push_str(before);
@@ -130,6 +127,15 @@ pub(crate) fn running_text(
         }
     }
     out
+}
+
+/// `name` or `name.key`. Braces round anything else are text.
+fn placeholder(name: &str) -> bool {
+    let (name, key) = name.split_once('.').map_or((name, None), |(name, key)| (name, Some(key)));
+    let word = |s: &str, marks: &[char]| s.chars().all(|c| c.is_ascii_alphanumeric() || marks.contains(&c));
+    name.starts_with(|c: char| c.is_ascii_alphabetic())
+        && word(name, &[])
+        && key.is_none_or(|key| !key.is_empty() && !key.starts_with('-') && word(key, &['_', '-']))
 }
 
 fn covers(worker: &mut Composer, family: &str, weight: u16, italic: bool, text: &str) -> Result<bool> {
@@ -332,14 +338,12 @@ impl Cache {
             for slot in slots(styles, page, header, plan.role) {
                 let v = slot.definition;
                 let size = slot.size(styles);
-                let title = plan.title;
                 let content = running_text(
                     field(v),
                     &page.label,
                     self.total(styles.numerals, total),
-                    title,
+                    &plan.front,
                     heading,
-                    plan.doc.metadata()["author"].as_str().unwrap_or_default(),
                     page.part.as_deref(),
                 );
                 if v["kind"] != "text" {

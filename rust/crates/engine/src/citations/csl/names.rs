@@ -1,9 +1,13 @@
 use super::evaluate::{Eval, Part};
+use super::finish::UNBOUND;
 use super::{Node, Processor, Rich, Value, list, present, s};
 use crate::{Result, citations::east};
 
+/// Whether a name stands for those left out ("and others"). A source may
+/// give it as a family name alone.
 pub(super) fn truncated(v: &Value) -> bool {
-    matches!(s(&v["literal"]).trim_end_matches('.').to_ascii_lowercase().as_str(), "others" | "et al" | "and others")
+    let name = if v["literal"].is_null() && s(&v["given"]).is_empty() { &v["family"] } else { &v["literal"] };
+    matches!(s(name).trim().trim_end_matches('.').to_ascii_lowercase().as_str(), "others" | "et al" | "and others")
 }
 fn join<'a>(parts: impl IntoIterator<Item = &'a str>, sep: &str) -> String {
     parts.into_iter().filter(|v| !v.is_empty()).collect::<Vec<_>>().join(sep)
@@ -180,29 +184,32 @@ impl<'a> Eval<'a> {
         let rest = show < people.len();
         let delim = node.attr("delimiter").or_else(|| opt("name-delimiter")).unwrap_or(", ");
         let mut out = Rich::default();
-        for (i, person) in people[..show].iter().enumerate() {
-            let item = self.name_value(node, person, i);
-            let and = match opt("and") {
-                Some("symbol") => "&",
-                Some("text") => self.p.term("and", "", false),
-                _ => "",
-            };
-            if i != 0 && i == show - 1 && !rest && !and.is_empty() && !self.sorting {
-                let inverted = matches!(opt("name-as-sort-order"), Some("all" | "first"));
-                // The localized CJK conjunction is self-delimiting. For a pair,
-                // an explicit serial delimiter still precedes it.
-                let before = if and.starts_with(east) {
-                    if opt("delimiter-precedes-last") == Some("always") && show == 2 && !out.last().is_some_and(east) {
-                        delim
-                    } else {
-                        ""
-                    }
-                } else if serial(opt("delimiter-precedes-last").unwrap_or(""), show, inverted) {
+        let and = match opt("and") {
+            Some("symbol") => "&",
+            Some("text") => self.p.term("and", "", false),
+            _ => "",
+        };
+        // Text between the last of `count` names and its conjunction.
+        let precedes = |out: &Rich, count: usize| {
+            let inverted = matches!(opt("name-as-sort-order"), Some("all" | "first"));
+            // The localized CJK conjunction is self-delimiting. For a pair,
+            // an explicit serial delimiter still precedes it.
+            if and.starts_with(east) {
+                if opt("delimiter-precedes-last") == Some("always") && count == 2 && !out.last().is_some_and(east) {
                     delim
                 } else {
-                    " "
-                };
-                out.literal(before);
+                    ""
+                }
+            } else if serial(opt("delimiter-precedes-last").unwrap_or(""), count, inverted) {
+                delim
+            } else {
+                " "
+            }
+        };
+        for (i, person) in people[..show].iter().enumerate() {
+            let item = self.name_value(node, person, i);
+            if i != 0 && i == show - 1 && !rest && !and.is_empty() && !self.sorting {
+                out.literal(precedes(&out, show));
                 out.literal(and);
                 if !and.ends_with(east) {
                     out.literal(" ");
@@ -225,11 +232,26 @@ impl<'a> Eval<'a> {
                 } else {
                     self.p.term(key, "", false)
                 };
-                let mut tail = Rich::text(term);
+                // A list that its author cut short ("and others") keeps the
+                // comma of a last name.
+                let authored = people.len() < threshold;
+                // It sorts as the name 1.x gives the unnamed authors.
+                let term = if authored && self.sorting { "postextetalmark" } else { term };
+                let marked = term.strip_suffix('.').filter(|_| authored && !self.bib);
+                let mut tail = marked.map_or_else(|| Rich::text(term), |s| Rich::text(format!("{s}{UNBOUND}.")));
                 if let Some(n) = etal {
                     self.decorate(&mut tail, n);
                 }
-                let delim = if serial(opt("delimiter-precedes-et-al").unwrap_or(""), show + 1, false) {
+                let delim = if authored {
+                    let given = if and.is_empty() { delim } else { precedes(&out, show + 1) };
+                    match given.trim() {
+                        "," => ", ",
+                        wide @ ("，" | "、") => wide,
+                        _ if show > 1 => ", ",
+                        _ if term.starts_with(east) && out.last().is_some_and(east) => "",
+                        _ => " ",
+                    }
+                } else if serial(opt("delimiter-precedes-et-al").unwrap_or(""), show + 1, false) {
                     delim
                 } else if term.starts_with(east) {
                     ""

@@ -5,6 +5,7 @@ mod accessible;
 mod address;
 mod canvas;
 mod capitals;
+pub(crate) use address::address;
 pub(crate) use capitals::{capitalized, uppercase as upper_unit};
 pub(crate) mod chip;
 mod code;
@@ -39,6 +40,7 @@ mod ruby;
 mod script;
 mod segments;
 mod shorten;
+pub(crate) mod spaces;
 pub use ruby::{Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
 mod tabs;
@@ -59,9 +61,9 @@ use std::sync::Arc;
 // in the exchange string. Formatted and bidirectional runs take
 // the rich path. Inspect the paragraph once when caching a record.
 pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
-    !style.optimal && plain_words(text, style)
+    !style.optimal && !(style.spaces.any() && spaces::ruled(&text.value, style)) && plain_words(text, style)
 }
-fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
+pub(crate) fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
     use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
     // The language-aware breaker measures an intact word across
     // potential cuts. At a real cut, both sides get measured again.
@@ -209,6 +211,15 @@ impl Composer {
     pub fn languages(&mut self) -> &mut Languages {
         self.labels = None;
         &mut self.languages
+    }
+    /// Names of the cited authors, which are not divided.
+    #[cfg(feature = "csl")]
+    pub(crate) fn keep_names<'a>(&mut self, names: impl Iterator<Item = &'a str>) -> bool {
+        let changed = self.languages.keep_names(names);
+        if changed {
+            self.labels = None;
+        }
+        changed
     }
     /// Drop measurement and layout caches while retaining resources.
     pub fn clear_cache(&mut self) {

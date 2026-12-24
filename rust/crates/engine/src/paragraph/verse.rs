@@ -195,6 +195,25 @@ impl Assembly {
     }
 }
 
+impl Line {
+    /// Labels of one mark in reading order, each after a gap, on the
+    /// baseline of the line at `main`.
+    pub(crate) fn assembled(parts: &[(Arc<Line>, f64)], main: usize) -> Arc<Line> {
+        let mut line = (*parts[main].0).clone();
+        let mut all = Assembly::new(line.baseline);
+        let advance = parts.iter().map(|(l, gap)| l.natural + gap).sum::<f64>();
+        let mut at = 0.;
+        for (part, gap) in parts {
+            at += gap;
+            all.append(part, if line.rtl { advance - at - part.natural } else { at }, false);
+            at += part.natural;
+        }
+        line.plain = 0..all.units as usize;
+        all.finish(&mut line, advance);
+        Arc::new(line)
+    }
+}
+
 /// The measure of the poem and the side it starts from.
 struct Frame {
     measure: f64,

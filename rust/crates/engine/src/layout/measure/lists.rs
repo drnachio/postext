@@ -5,7 +5,7 @@ use super::{BlockId, BlockKind, Composer, Job, ParagraphStyle, Plan, Result};
 use crate::style::ListSettings as Settings;
 use crate::{DigitSystem, Line, Styles, language::tag, markup::ListKind, parse_number_format, style::dim};
 use serde_json::Value;
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 use std::sync::Arc;
 
 #[derive(Default)]
@@ -48,6 +48,61 @@ impl Measurement<'_, '_> {
         self.worker.mark(text, self.style, self.plan.styles.page.width)
     }
 
+    /// A number whose separator has a face, a colour or a gap of its own is
+    /// set in parts. The prefix goes with the separator.
+    fn number(&mut self, text: &str) -> Result<Option<Arc<Line>>> {
+        let v = self.settings;
+        let (prefix, separator) = (v["prefix"].as_str().unwrap_or(""), v["separator"].as_str().unwrap_or("."));
+        let gap = dim(&v["separatorGap"], self.plan.styles.page.dpi, self.plan.styles.body.text.size, 0.);
+        let differs = [
+            ("separatorFontFamily", "fontFamily"),
+            ("separatorFontWeight", "fontWeight"),
+            ("separatorItalic", "italic"),
+        ];
+        let own = gap != 0.
+            || differs.iter().any(|(own, from)| !v[own].is_null() && v[own] != v[from])
+            || !v["separatorColor"].is_null() && v["separatorColor"]["hex"] != v["color"]["hex"];
+        let parts = text.strip_prefix(prefix).and_then(|t| t.strip_suffix(separator));
+        let Some(number) = parts.filter(|n| own && !separator.is_empty() && !n.is_empty()) else {
+            return self.shape(text);
+        };
+        let mut face = self.style.clone();
+        if let Some(family) = v["separatorFontFamily"].as_str() {
+            face.text.family = family.into();
+        }
+        if let Some(weight) = v["separatorFontWeight"].as_u64() {
+            face.text.weight = weight as u16;
+        }
+        face.text.italic = v["separatorItalic"].as_bool().unwrap_or(face.text.italic);
+        face.text.color = crate::Color::read(&v["separatorColor"], face.text.color);
+        let width = self.plan.styles.page.width;
+        let before = self.worker.mark(prefix, &face, width)?;
+        let Some(number) = self.shape(number)? else { return self.shape(text) };
+        let after = self.worker.mark(separator, &face, width)?;
+        let main = usize::from(before.is_some());
+        let parts = [before.map(|l| (l, 0.)), Some((number, 0.)), after.map(|l| (l, gap))];
+        Ok(Some(Line::assembled(&parts.into_iter().flatten().collect::<Vec<_>>(), main)))
+    }
+
+    /// Widest number of a level in the whole chapter.
+    fn widest(&mut self, chapter: usize, level: u8) -> Result<f64> {
+        let mut labels = BTreeSet::new();
+        let mut next = 1;
+        for (i, b) in self.plan.chapters[chapter].blocks().enumerate() {
+            if i.is_multiple_of(64) {
+                self.cancel.check()?
+            }
+            if let BlockKind::ListItem(ListKind::Ordered, d, n) = b.kind
+                && d == level
+            {
+                let value = n.unwrap_or(next);
+                next = value.saturating_add(1);
+                labels.insert(label(value, self.settings, self.plan.styles, b.language.as_deref()));
+            }
+        }
+        labels.iter().try_fold(0_f64, |widest, text| Ok(widest.max(self.number(text)?.map_or(0., |l| l.natural))))
+    }
+
     fn ordered(
         &mut self,
         track: &mut Track,
@@ -57,7 +112,7 @@ impl Measurement<'_, '_> {
         mode: &str,
     ) -> Result<Option<Arc<Line>>> {
         if mode == "item" {
-            return self.shape(&label(
+            return self.number(&label(
                 counter,
                 self.settings,
                 self.plan.styles,
@@ -82,7 +137,7 @@ impl Measurement<'_, '_> {
                         let value = n.unwrap_or(next);
                         next = value.saturating_add(1);
                         if let Some(line) =
-                            self.shape(&label(value, self.settings, self.plan.styles, b.language.as_deref()))?
+                            self.number(&label(value, self.settings, self.plan.styles, b.language.as_deref()))?
                         {
                             track.widest = track.widest.max(line.natural);
                             track.ready.push_back((i, line));
@@ -111,6 +166,8 @@ pub(in crate::layout) struct Lists {
     counters: [u32; 9],
     widths: [f64; 9],
     bullets: [Option<f64>; 5],
+    /// Widest number of each level in a chapter, where deeper levels start.
+    levels: [Option<(usize, f64)>; 5],
     pub(in crate::layout) active: Option<(bool, usize)>,
     previous_spacing: f64,
 }
@@ -125,16 +182,20 @@ impl crate::layout::ListMarker {
 }
 
 impl Lists {
+    /// Start of the marks of a level. A deeper level starts at the text of
+    /// the one above, which in a numbered list is past the widest number
+    /// of the chapter.
     fn indent(
         &mut self,
         settings: &Settings<'_>,
         depth: usize,
         style: &ParagraphStyle,
-        plan: &Plan<'_>,
-        worker: &mut Composer,
-        gap: f64,
+        chapter: Option<usize>,
+        measure: &mut Measurement<'_, '_>,
     ) -> Result<f64> {
+        let plan = measure.plan;
         let px = |v| dim(v, plan.styles.page.dpi, style.text.size, 0.);
+        let gap = px(settings.dimension("gap"));
         let mut offset = 0.;
         // The parent of an unordered level uses the bullet cascade even
         // when the actual preceding item happens to be numbered.
@@ -147,32 +208,44 @@ impl Lists {
                 break;
             }
             let parent = settings.level(i - 1);
-            let width = if settings.ordered && self.widths[i - 1] > 0. {
-                self.widths[i - 1]
-            } else if !settings.ordered
-                && let Some(width) = self.bullets[i - 1]
-            {
+            let body = if settings.ordered { &plan.styles.body } else { style };
+            let known = match (settings.ordered, chapter) {
+                (true, Some(chapter)) => match self.levels[i - 1].filter(|(c, _)| *c == chapter) {
+                    Some((_, width)) => Some(width),
+                    None => {
+                        let style = settings.face(parent, body, plan.styles)?;
+                        let cancel = measure.cancel;
+                        let worker = &mut *measure.worker;
+                        let width = Measurement { worker, plan, style: &style, settings: parent, cancel }
+                            .widest(chapter, i as u8)?;
+                        self.levels[i - 1] = Some((chapter, width));
+                        Some(width)
+                    }
+                },
+                (true, None) => Some(self.widths[i - 1]),
+                _ => self.bullets[i - 1],
+            };
+            let width = if let Some(width) = known.filter(|w| !settings.ordered || *w > 0.) {
                 width
             } else {
-                let body = if settings.ordered { &plan.styles.body } else { style };
                 let face = settings.face(parent, body, plan.styles)?;
-                let sample;
-                let text = if settings.ordered {
-                    sample = format!(
+                if settings.ordered {
+                    let text = format!(
                         "{}{}{}",
                         parent["prefix"].as_str().unwrap_or(""),
                         plan.styles.numerals.format(99, "decimal"),
                         parent["separator"].as_str().unwrap_or(".")
                     );
-                    &sample
+                    let cancel = measure.cancel;
+                    let worker = &mut *measure.worker;
+                    let line = Measurement { worker, plan, style: &face, settings: parent, cancel }.number(&text)?;
+                    line.map_or(0., |l| l.natural)
                 } else {
-                    settings.bullet(parent)
-                };
-                let width = worker.mark(text, &face, plan.styles.page.width)?.map_or(0., |l| l.natural);
-                if !settings.ordered {
+                    let line = measure.worker.mark(settings.bullet(parent), &face, plan.styles.page.width)?;
+                    let width = line.map_or(0., |l| l.natural);
                     self.bullets[i - 1] = Some(width);
+                    width
                 }
-                width
             };
             offset += width + gap;
         }
@@ -241,7 +314,7 @@ impl Lists {
         let track = &mut self.numbers[depth];
         let mode = base["numberWidth"].as_str().unwrap_or("run");
         let line = if let Some(number) = previous_number {
-            measure.shape(&number.line.text)?
+            measure.number(&number.line.text)?
         } else if let Some(custom) = options.label {
             measure.shape(custom)?
         } else {
@@ -288,12 +361,13 @@ impl Lists {
         };
         let mut placed = if metric.is_some() {
             measure.style = &marker;
-            measure.shape(&line.text)?.unwrap_or(line)
+            measure.number(&line.text)?.unwrap_or(line)
         } else {
             line
         };
         let gap = px(settings.dimension("gap"));
-        let indent = self.indent(&settings, depth, style, plan, worker, gap)?;
+        let indent =
+            self.indent(&settings, depth, style, options.local.is_none().then_some(id.chapter), &mut measure)?;
         let offset = indent + width + gap;
         // A marker and gap are outside the paragraph's own indent.
         // Japanese bracket compression must never eat into that column.

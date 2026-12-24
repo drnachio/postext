@@ -316,6 +316,8 @@ pub struct ParagraphStyle {
     pub slashes: bool,
     /// Prefer Knuth–Plass to greedy packing.
     pub optimal: bool,
+    /// Spaces at which a line should not end.
+    pub(crate) spaces: crate::paragraph::spaces::Costs,
     /// Smallest permitted space ratio.
     pub min_space: f64,
     /// Largest permitted space ratio.
@@ -375,7 +377,8 @@ impl Breaks {
         let ragged = align != Alignment::Justify;
         let hyphenate = enabled && (!ragged || hyp["ragged"] == true);
         Self {
-            optimal: flag(&v["optimalLineBreaking"], true) && (!ragged || flag(&v["optimalRagged"], true)),
+            optimal: flag(&v["optimalLineBreaking"], true)
+                && (!ragged || flag(&v["optimalRagged"], true) || crate::paragraph::spaces::Costs::read(v).any()),
             hyphenate,
             zone: (ragged && hyphenate).then(|| dim(&hyp["zone"], dpi, size, 3. * size).max(0.)),
             kashida: super::kashida::resolve(v, locale, text, align),
@@ -525,6 +528,7 @@ impl ParagraphStyle {
             dashes: flag(&v["breakAfterDashes"], true),
             slashes: flag(&v["breakAfterSlashes"], true),
             optimal: breaks.optimal,
+            spaces: crate::paragraph::spaces::Costs::read(v),
             min_space: number(&v["minWordSpacing"], 0.6).clamp(0.0, 1.0),
             max_space: number(&v["maxWordSpacing"], 2.0).max(1.0),
             justify_tracking: breaks.justify_tracking,

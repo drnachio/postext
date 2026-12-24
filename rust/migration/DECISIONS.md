@@ -8876,3 +8876,33 @@ column. This engine levels it. The difference is deliberate, and
 
 Not done: a box kept whole that leaves the last column does not ask for a
 cut, and a band set on a leading of its own is still cut on the grid.
+
+## 327 — Fill text fields, names and printed addresses in the engine (#2680)
+
+The engine reads the front matter of an article and fills its placeholders,
+spells counters out in words, cuts long author lists, formats the
+references of every bundled citation style and prints link addresses in the
+text or as notes. Before, a host had to do each of these first.
+
+A thematic break with an ornament is read as three blocks: the start of a
+paragraph group, the ornament and the end of the group. The style of the
+group is internal and is added to the resolved settings, so every output
+finds it. Braille writes a blank line and the scholarly XML leaves the
+ornament out, as in 1.x.
+
+Fixed spaces stay in the face of their text when that face has a word
+space (`FontSpec::covers`). The old route of the measuring kernel, which
+1.x uses, keeps its behaviour. The cost of ending a line at a space reaches
+the line breaker as a glue cost (`paragraph/spaces.rs`).
+
+Results of 1.x that are not copied:
+
+- `:ltr[…]{lang=bg}` is measured there with the letter forms of the
+  document and painted with its own. This engine measures what it paints.
+- A bibliography entry with no text prints its label twice there.
+- The date 2026-02-30 becomes March 2 there. Here it stays as written.
+- Lists of names cut with "and others" are sorted there by the
+  placeholder name.
+
+The stored cases now run with the citation engine of 1.x registered.
+Notices that only this engine gives are declared case by case.

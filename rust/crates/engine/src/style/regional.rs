@@ -2,7 +2,7 @@
 //! before constructing concrete paragraph and page styles.
 use crate::{
     Error, Result,
-    language::tag::{Parts, normalized, parts},
+    language::tag::{Parts, normalized, parts, undivided},
     merge_config,
 };
 use serde_json::Value;
@@ -164,6 +164,11 @@ pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str
         .or_else(|| present(&hyphen["tag"]))
         .or_else(|| present(&hyphen["locale"]))
         .unwrap_or(fallback);
+    let requested = present(&hyphen["tag"]).or_else(|| present(&hyphen["locale"])).unwrap_or(locale);
+    let written = hyphen["enabled"].as_bool();
+    if undivided(requested) || written.is_none() && present(&config["locale"]).is_some_and(undivided) {
+        full["bodyText"]["hyphenation"]["enabled"] = false.into();
+    }
     let normalized = normalized(locale);
     let tag = parts(&normalized);
     if tag.script == "arab"

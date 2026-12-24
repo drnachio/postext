@@ -123,6 +123,35 @@ pub(crate) fn parts(tag: &str) -> Parts<'_> {
     Parts { language, script, region, explicit }
 }
 
+/// Whether two tags name one language, whatever their script or region.
+pub(crate) fn same(one: &str, two: &str) -> bool {
+    parts(&normalized(one)).language == parts(&normalized(two)).language
+}
+
+/// A language that never divides a word at a line end. No other language's
+/// patterns stand in for its own.
+pub(crate) fn undivided(tag: &str) -> bool {
+    let tag = normalized(tag);
+    let tag = parts(&tag);
+    tag.rtl()
+        || matches!(
+            tag.script,
+            "hans"
+                | "hant"
+                | "hani"
+                | "jpan"
+                | "hira"
+                | "kana"
+                | "kore"
+                | "hang"
+                | "bopo"
+                | "thai"
+                | "laoo"
+                | "khmr"
+                | "mymr"
+        )
+}
+
 /// Default base direction for a locale. An explicit script takes
 /// precedence over the likely script of its language and territory.
 /// This is separate from the Unicode bidirectional analysis of text.

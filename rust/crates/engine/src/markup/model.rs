@@ -127,6 +127,13 @@ pub struct Marks {
     pub character: Option<Arc<str>>,
 }
 
+impl Marks {
+    /// A note call is set upright whatever the text around it.
+    pub(crate) fn upright(&self) -> Self {
+        Self { bold: false, italic: false, ..self.clone() }
+    }
+}
+
 /// A run covering a half-open range in the block's display text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Span {
@@ -142,7 +149,23 @@ pub struct Span {
     pub replacement: Option<Range<usize>>,
 }
 
+impl Inline {
+    pub(crate) fn calls_note(&self) -> bool {
+        matches!(self, Self::Footnote(_) | Self::Citation(_))
+    }
+}
 impl Span {
+    /// The printed address of a link. It is always read as an address.
+    pub(crate) fn address(&self) -> bool {
+        matches!(self.role, Inline::Link(_)) && self.replacement.as_ref().is_some_and(Range::is_empty)
+    }
+
+    /// Text divided apart from the runs it touches, such as the DOI of an
+    /// entry, whose prefix is not part of the address.
+    pub(crate) fn apart(&self) -> bool {
+        self.address() || self.attrs.contains_key("run")
+    }
+
     /// An end mark appended to the block without a source interval.
     pub(crate) fn proof_end(&self) -> bool {
         self.replacement.as_ref().is_some_and(Range::is_empty)

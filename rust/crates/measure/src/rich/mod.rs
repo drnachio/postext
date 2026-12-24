@@ -57,6 +57,10 @@ pub struct NativeBreaks<'a> {
     pub fixed: &'a [u32],
     /// Replacement units with a premeasured, indivisible inline advance.
     pub objects: &'a [(u32, f64)],
+    /// Extra demerits of a break at a space, by its position.
+    pub costs: &'a [(u32, f64)],
+    /// Passages with a direction of their own.
+    pub isolates: &'a [postext_bidi::Isolate],
     /// Marker-to-text tab, its right-alignment flag and the text stop.
     pub label: Option<(u32, bool, f64)>,
 }
@@ -468,7 +472,7 @@ impl RichParagraphMeasurer {
             par_level = resolve_paragraph(
                 plain_text,
                 if params.base_rtl { 1 } else { 0 },
-                &[],
+                native.map_or(&[], |n| n.breaks.isolates),
                 params.arabic_numbers,
                 &mut self.bidi_work,
                 &mut self.bidi_classes,
@@ -1016,12 +1020,15 @@ impl RichParagraphMeasurer {
             }
             if t.is_space {
                 let fixed = boxes.gap(t.start);
+                let costs = native.map_or(&[][..], |n| n.breaks.costs);
+                let cost = costs.get(costs.partition_point(|&(at, _)| at < t.start));
+                let cost = cost.filter(|&&(at, _)| at < t.start + t.len).map_or(0., |c| c.1);
                 self.kp_items.push(
                     ItemKind::Glue,
                     t.width,
                     if fixed { 0. } else { stretch_per_space },
                     if fixed { 0. } else { shrink_per_space },
-                    0.0,
+                    cost,
                     if fixed { 0 } else { KP_FLAG_WORD_SPACE },
                     0.0,
                     0.0,
@@ -1765,8 +1772,16 @@ mod tests {
         let mut m = RichParagraphMeasurer::new();
         let text: Vec<u16> = "echo red\u{2002}blue\u{2002}ink now.".encode_utf16().collect();
         let spans = [SpanIn { start: 0, len: text.len() as u32, bold: false, italic: false, font_slot: 0 }];
-        let breaks =
-            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let breaks = NativeBreaks {
+            points: &[],
+            fixed: &[],
+            stacked: &[],
+            objects: &[],
+            costs: &[],
+            isolates: &[],
+            label: None,
+            separate_pieces: false,
+        };
         let mut params = base_params(&fonts, &[48.], &[0.], 2.4);
         params.greedy = true;
         for retain_spaces in [true, false, true] {
@@ -1795,8 +1810,16 @@ mod tests {
         let mut m = RichParagraphMeasurer::new();
         let text: Vec<u16> = "📚 a-b".encode_utf16().collect();
         let spans = [SpanIn { start: 0, len: 6, bold: false, italic: false, font_slot: 0 }];
-        let breaks =
-            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let breaks = NativeBreaks {
+            points: &[],
+            fixed: &[],
+            stacked: &[],
+            objects: &[],
+            costs: &[],
+            isolates: &[],
+            label: None,
+            separate_pieces: false,
+        };
         let paragraph = NativeParagraph { breaks, words: &[], retain_spaces: false, groups: &[] };
         let a = InlineWord { start: 0, len: 2, width: 20., join: Some(-4.) };
         let b = InlineWord { start: 3, len: 2, width: 20., join: Some(-6.) };
@@ -1861,8 +1884,16 @@ mod tests {
             italic: false,
             font_slot: 0,
         });
-        let breaks =
-            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let breaks = NativeBreaks {
+            points: &[],
+            fixed: &[],
+            stacked: &[],
+            objects: &[],
+            costs: &[],
+            isolates: &[],
+            label: None,
+            separate_pieces: false,
+        };
         let words = [
             WordAdvance { start: 0, len: 1, width: 10., graphemes: 1 },
             WordAdvance { start: 12, len: 4, width: 44., graphemes: 4 },
@@ -1897,8 +1928,16 @@ mod tests {
         let mut params = base_params(&fonts, &[40.], &[0.], 4.);
         params.ragged = true;
         params.ragged_stretch = 60.;
-        let breaks =
-            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let breaks = NativeBreaks {
+            points: &[],
+            fixed: &[],
+            stacked: &[],
+            objects: &[],
+            costs: &[],
+            isolates: &[],
+            label: None,
+            separate_pieces: false,
+        };
         let words = [0, 1, 2].map(|start| WordAdvance { start, len: 1, width: 20., graphemes: 1 });
         let native = NativeParagraph { breaks, words: &words, retain_spaces: false, groups: &[] };
         for greedy in [false, true] {
@@ -1930,8 +1969,16 @@ mod tests {
         let text: Vec<u16> = "📚 a📚".encode_utf16().collect();
         let spans = [SpanIn { start: 0, len: text.len() as u32, bold: false, italic: false, font_slot: 0 }];
         let params = base_params(&fonts, &[300.], &[0.], 4.);
-        let breaks =
-            NativeBreaks { points: &[], fixed: &[], stacked: &[], objects: &[], label: None, separate_pieces: false };
+        let breaks = NativeBreaks {
+            points: &[],
+            fixed: &[],
+            stacked: &[],
+            objects: &[],
+            costs: &[],
+            isolates: &[],
+            label: None,
+            separate_pieces: false,
+        };
         let a = WordAdvance { start: 0, len: 2, width: 18., graphemes: 1 };
         let b = WordAdvance { start: 3, len: 3, width: 29., graphemes: 2 };
         assert_eq!(m.measure(&mut reg, &mut cache, &text, &spans, &params), 0);

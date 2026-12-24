@@ -3,6 +3,7 @@
 use super::{Result, Writer, inline::text_run, styles, twips};
 use crate::{
     Color, DesignRole,
+    article::Front,
     layout::{furniture::RunningChapter, running_text},
     style::pixels,
 };
@@ -92,6 +93,7 @@ impl Writer<'_> {
         if section["enabled"] == false {
             return Ok("<w:p/>".into());
         }
+        let front = Front::merged(meta, &self.styles.locale);
         let mut border = String::new();
         let mut runs = String::new();
         let mut justify = String::new();
@@ -111,15 +113,8 @@ impl Writer<'_> {
             if element["kind"] != "text" {
                 continue;
             }
-            let value = running_text(
-                element["content"].as_str().unwrap_or_default(),
-                "\u{1}",
-                "\u{2}",
-                meta["title"].as_str().unwrap_or_default(),
-                heading,
-                meta["author"].as_str().unwrap_or_default(),
-                None,
-            );
+            let value =
+                running_text(element["content"].as_str().unwrap_or_default(), "\u{1}", "\u{2}", &front, heading, None);
             if value.is_empty() {
                 continue;
             }

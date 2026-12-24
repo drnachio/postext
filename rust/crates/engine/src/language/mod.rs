@@ -2,6 +2,7 @@
 //! dictionary on first use and share the compiled trie across workers.
 mod breaks;
 mod cjk_words;
+pub(crate) mod dates;
 pub use cjk_words::{CjkWords, WordEnd};
 mod rules;
 mod syllables;
@@ -16,7 +17,7 @@ use crate::{Error, Offset, Result};
 use postext_compress::inflate_raw;
 use postext_hyphen::HyphenDict;
 use postext_wordseg::{WordSegDict, WorkBuf};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, RwLock};
 
 /// One compiled language with non-destructive, Unicode-aware word division.
@@ -197,6 +198,8 @@ pub struct Languages {
     lists: BTreeMap<&'static str, Arc<WordSegDict>>,
     common: Tables<Dictionary>,
     segments: Tables<WordSegDict>,
+    /// Words of the cited authors' names, which are never divided.
+    names: BTreeSet<String>,
 }
 
 impl Languages {

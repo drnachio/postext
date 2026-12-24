@@ -24,6 +24,10 @@ fn wide(s: &str) -> String {
     }
     out
 }
+/// Stands in an abbreviation whose stop keeps an ordinary space after it.
+/// No text can hold this noncharacter, which has no other use.
+pub(super) const UNBOUND: char = '\u{fdd0}';
+
 fn nbsp(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut previous = 0;
@@ -105,6 +109,9 @@ pub(super) fn clean(p: &Processor, v: &mut Rich, bib: bool) {
         }
         if !bib && text.contains(". ") {
             text = nbsp(&text);
+        }
+        if text.contains(UNBOUND) {
+            text.retain(|c| c != UNBOUND);
         }
         if zh {
             text = wide(&text);

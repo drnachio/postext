@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+mod article;
 pub mod citations;
 pub use postext_parse::code;
 pub mod color;

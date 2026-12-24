@@ -423,6 +423,14 @@ impl<'a> Stream<'a, '_> {
                 self.text(placed, location.map(|location| LineId { location, line }), mapping)?;
             }
         }
+        if let Some(code) = f.generated.as_deref().and_then(|g| g.code.as_deref())
+            && f.first_line == 0
+            && code.color.a != 0
+        {
+            (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
+            (self.send)(Command::Qr(code.ink(f.bounds.origin())))?;
+            (self.send)(Command::Pop)?;
+        }
         (self.send)(Command::Pop)
     }
     fn decoration(

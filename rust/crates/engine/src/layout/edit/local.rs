@@ -4,7 +4,7 @@ use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
     Snapshot, Source, Statistics,
-    layout::{Measured, SheetPlan, measure::check_equations, outline::needs_math_lookup},
+    layout::{Measured, SheetPlan, links, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     sequence::Sequence,
     vdt::{ChapterIndex, Entry, LineRole, Role},
@@ -151,7 +151,7 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !local(new) || new.length != part.len() || !inline::owned(new, &raw) {
+    if !local(new) || new.length != part.len() || !inline::owned(new, &raw) || links::printed(&new.text, old.styles()) {
         return Ok(None);
     }
 

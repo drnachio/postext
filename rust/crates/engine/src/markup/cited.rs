@@ -8,7 +8,21 @@ use std::sync::Arc;
 fn push(out: &mut Builder, text: &str, marks: &Marks, role: Inline, attrs: &Attributes) {
     out.push(text, out.position(), marks, role, attrs, None)
 }
-fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>, in_note: bool) {
+
+/// Whether an address is a run of its own. A text without any formatting
+/// is read word by word, and there an address begins after a space: the
+/// one of `<https://…>` breaks as the word around it does.
+fn addressed(content: &Rich) -> bool {
+    let mut open = true;
+    content.runs().iter().any(|run| {
+        let own = open && crate::paragraph::address(&run.text) || run.format != Default::default();
+        open = run.text.ends_with(char::is_whitespace);
+        own || run.text.split_whitespace().skip(1).any(crate::paragraph::address)
+    })
+}
+
+fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>, in_note: bool, formatted: bool) {
+    let apart = formatted || *original != Marks::default() || addressed(content);
     for run in content.runs() {
         let f = run.format;
         let marks = Marks {
@@ -37,6 +51,9 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
         } else {
             Inline::Text
         };
+        if apart && (run.href.is_some() || crate::paragraph::address(&run.text)) {
+            attrs.insert("run".into(), String::new());
+        }
         if in_note {
             attrs.insert("warichu".into(), "true".into());
         }
@@ -47,7 +64,7 @@ fn rich(out: &mut Builder, content: &Rich, original: &Marks, href: Option<&str>,
 impl Text {
     pub(crate) fn cited(span: &Span, content: &Rich, href: Option<&str>, missing: &str, warichu: bool) -> Self {
         let mut out = Builder::default();
-        rich(&mut out, content, &span.marks, href, warichu);
+        rich(&mut out, content, &span.marks, href, warichu, !missing.is_empty());
         if !missing.is_empty() {
             push(&mut out, " ", &span.marks, Inline::Text, &Attributes::new());
             push(&mut out, missing, &Marks { bold: true, ..span.marks.clone() }, Inline::Text, &Attributes::new());
@@ -58,7 +75,7 @@ impl Text {
     pub(crate) fn citation_call(span: &Span, name: &str, id: Arc<str>, label: &str) -> Self {
         let mut out = Builder::default();
         push(&mut out, name, &span.marks, Inline::Text, &span.attrs);
-        push(&mut out, label, &span.marks, Inline::Footnote(id), &span.attrs);
+        push(&mut out, label, &span.marks.upright(), Inline::Footnote(id), &span.attrs);
         out.finish()
     }
 
@@ -73,7 +90,7 @@ impl Text {
             push(&mut out, &entry.label.plain(), &marks, Inline::Text, &attrs);
             push(&mut out, "\u{2002}", &marks, Inline::Mark("label-gap".into()), &attrs);
         }
-        rich(&mut out, &entry.body, &marks, None, false);
+        rich(&mut out, &entry.body, &marks, None, false, !entry.label.is_empty());
         out.finish()
     }
 }

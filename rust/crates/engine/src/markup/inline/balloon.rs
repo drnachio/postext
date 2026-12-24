@@ -1,8 +1,8 @@
 //! Balloon snippets use a different inline grammar from running
 //! prose. Keep source positions while matching its precedence rules.
-use super::{east, ref_id};
+use super::{Attributes, Inline, cross_reference, east};
 
-pub(super) fn reference(s: &str) -> Option<(&str, usize)> {
+pub(super) fn reference(s: &str) -> Option<(Inline, Attributes, usize)> {
     let token = s[1..].split(|c: char| !(c.is_alphanumeric() || "_.:-".contains(c))).next()?;
     let token = &s[..token.len() + 1];
     // Chip extraction precedes the reference scan.
@@ -12,9 +12,9 @@ pub(super) fn reference(s: &str) -> Option<(&str, usize)> {
         token
     };
     let token = token.trim_end_matches(['.', ':', '-']);
-    let id = ref_id(token)?;
-    let (_, name) = id.split_once(':')?;
-    name.starts_with(|c: char| c == '_' || c.is_alphanumeric()).then_some((id, token.len()))
+    let (role, attrs) = cross_reference(token)?;
+    let (_, name) = token.split_once(':')?;
+    name.starts_with(|c: char| c == '_' || c.is_alphanumeric()).then_some((role, attrs, token.len()))
 }
 
 pub(super) fn compact_ruby(s: &str) -> bool {

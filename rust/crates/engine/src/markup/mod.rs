@@ -18,6 +18,7 @@ pub(crate) mod part;
 mod quotes;
 mod rewrite;
 pub(crate) use rewrite::glossary::BookGlossary;
+pub(crate) mod section_break;
 pub(crate) mod space;
 mod strip;
 pub(crate) use strip::Strip;
@@ -238,7 +239,12 @@ impl Parser {
                     blocks.extend(items);
                 }
             } else {
-                blocks.push(decode::block(&cursor, &options, &self.arena, row)?);
+                let entry = decode::block(&cursor, &options, &self.arena, row)?;
+                if row[1] & BFLAG_GFM_BREAK != 0 {
+                    section_break::push(entry, config, &mut blocks);
+                } else {
+                    blocks.push(entry);
+                }
             }
             if matches!(row[0], BLK_EXTENSION | BLK_DIRECTIVE) {
                 for (relative, (at, b)) in blocks[first..].iter().enumerate() {

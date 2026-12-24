@@ -83,7 +83,15 @@ impl Citations {
             if self.seq >= 1_000_000 {
                 return Err(Error::Limit("generated bibliography paragraphs"));
             }
-            items.push(Arc::new(Generated { ordinal: self.seq, kind, design: None, text, before, source: at..at }));
+            items.push(Arc::new(Generated {
+                ordinal: self.seq,
+                kind,
+                design: None,
+                text,
+                code: None,
+                before,
+                source: at..at,
+            }));
             self.seq += 1;
             Ok(())
         };
@@ -228,7 +236,8 @@ impl Outline {
         let mut next = 0;
         for (chapter, c) in chapters.iter().enumerate() {
             let mut active = Read::default();
-            if !matches!(foot["numbering"].as_str(), Some("document" | "book")) {
+            let continuous = matches!(foot["numbering"].as_str(), Some("document" | "book"));
+            if !continuous {
                 next = 0;
             }
             let mut seen = BTreeSet::new();
@@ -269,7 +278,22 @@ impl Outline {
                         active.count(data, n);
                     }
                 }
+                if b.kind == BlockKind::Heading(1)
+                    && !continuous
+                    && crate::math::numbering::counted(b, &styles.settings)
+                {
+                    next = 0;
+                }
+                if self.titles.contains_key(&id) {
+                    continue;
+                }
                 for (j, span) in b.text.spans.iter().enumerate() {
+                    if let Some(key) = self.links.call(id, j)
+                        && seen.insert(key.clone())
+                    {
+                        next += 1;
+                        self.note_numbers.insert((chapter, key.clone()), note_label(next, styles));
+                    }
                     if let Inline::Footnote(key) = &span.role
                         && seen.insert(key.clone())
                     {
@@ -301,6 +325,7 @@ impl Outline {
                                 kind: GeneratedKind::CitationNote(key),
                                 text,
                                 before: false,
+                                code: None,
                                 source: 0..b.length.utf16,
                             }),
                         );

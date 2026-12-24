@@ -134,6 +134,11 @@ pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>
                         .entry((owner.chapter, key.clone()))
                         .or_insert_with(|| (owner, b.text.original(span.range.start).unwrap_or(0)));
                 }
+                if let Some(key) = plan.outline.links.call(owner, i) {
+                    offsets
+                        .entry((owner.chapter, key.clone()))
+                        .or_insert_with(|| (owner, b.text.original(span.range.end - 1).unwrap_or(0)));
+                }
             }
         });
     }

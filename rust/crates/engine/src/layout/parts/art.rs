@@ -6,6 +6,7 @@ use super::super::{
 };
 use crate::{
     Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles, Transform,
+    article::Front,
     markup::Text,
     style::dim,
     vdt::{ContentsDesign, ContentsEntry, PartBand, PartContent, PartElement, Role},
@@ -86,15 +87,7 @@ impl Opening<'_> {
         }
         let number = part.numeric_value();
         let total = styles.numerals.format(self.total as i64, "decimal");
-        let meta = self.plan.doc.metadata();
-        let title = self
-            .plan
-            .chapters
-            .first()
-            .and_then(|c| c.front.metadata["title"].as_str())
-            .or_else(|| meta["title"].as_str())
-            .unwrap_or_default();
-        let author = meta["author"].as_str().unwrap_or_default();
+        let front = Front::new(self.plan.doc, self.plan.chapters.first().map(AsRef::as_ref), &styles.locale);
         let template = v["content"].as_str().unwrap_or_default();
         for piece in template.split_inclusive('}') {
             let Some((before, field)) = piece.rsplit_once('{') else {
@@ -120,10 +113,8 @@ impl Opening<'_> {
                     continue;
                 }
                 _ => {
-                    if let Some(format) = design::number_style(field.trim_end_matches('}'), &styles.locale) {
-                        if let Some(n) = number {
-                            result.literal(&styles.numerals.format(n, format));
-                        }
+                    if let Some(value) = design::number_field(field.trim_end_matches('}'), number, styles) {
+                        result.literal(&value);
                         continue;
                     }
                     let token = &piece[before.len()..];
@@ -131,9 +122,8 @@ impl Opening<'_> {
                         token,
                         self.row.map_or(&self.page.label, |(entry, _)| entry.label.as_deref().unwrap_or_default()),
                         &total,
-                        title,
+                        &front,
                         self.chapter,
-                        author,
                         if self.row.is_some() { self.page.part.as_deref() } else { Some(part) },
                     ));
                     continue;

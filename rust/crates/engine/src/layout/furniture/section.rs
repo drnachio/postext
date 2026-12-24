@@ -31,7 +31,7 @@ pub(super) fn opener<'a>(plan: &Plan<'a>, page: &Page) -> Option<(usize, u8, &'a
         return None;
     }
     let block = plan.chapters[section.block.chapter].block(section.block.index)?;
-    let title = block.text.value.trim();
+    let title = plan.outline.title(section.block, block).value.trim();
     (!title.is_empty()).then_some((section.index, level, title))
 }
 

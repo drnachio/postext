@@ -343,6 +343,34 @@ pub struct Line {
     pub joined: bool,
 }
 impl Line {
+    /// An empty line below this one, on the same grid.
+    pub(crate) fn blank(&self) -> Self {
+        Self {
+            cuts: None,
+            fields: None,
+            readings: None,
+            code: None,
+            text: "".into(),
+            source: self.source.end..self.source.end,
+            plain: self.plain.end..self.plain.end,
+            runs: Arc::new([]),
+            glyphs: Arc::new([]),
+            letter_edges: Arc::new([]),
+            invisible: Arc::new([]),
+            alignment: 0.,
+            hanging_advance: 0.,
+            natural: 0.,
+            advance: 0.,
+            space_ratio: None,
+            ragged_space_ratio: None,
+            hyphenated: false,
+            hard_hyphen: false,
+            inserted_hyphen: false,
+            last: true,
+            overfull: false,
+            ..self.clone()
+        }
+    }
     /// Advance bounds including final spacing.
     pub fn bounds(&self) -> Rect {
         if self.writing.vertical() {

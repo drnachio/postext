@@ -247,6 +247,7 @@ fn note(
     let generated = plan.outline.citation_pages.as_ref().and_then(|c| c.notes.get(&(id.chapter, key.clone()))).cloned();
     #[cfg(not(feature = "csl"))]
     let generated: Option<Arc<crate::vdt::Generated>> = None;
+    let generated = generated.or_else(|| plan.outline.links.note(id.chapter, key));
     let resolved = generated
         .as_ref()
         .map_or_else(|| plan.outline.text(target, b, plan.labels, plan.exercises, &mut vec![]), |g| g.text.clone());
@@ -260,13 +261,20 @@ fn note(
     let p = if generated.is_none() && b.footnote.is_some() {
         work.paragraph(target, Input { text, length: b.length.utf16, style: style.clone(), width }, worker, stats)?
     } else {
-        let p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
+        let beside = plan.outline.links.code(id.chapter, key, width, &style.text, plan.styles);
+        let width = beside.as_ref().map_or(width, |b| width - b.room);
+        let mut p = worker.text(&text, b.length.utf16, &style, &Measures::uniform(&width))?;
+        if let Some(beside) = &beside {
+            beside.hang(&mut p, style.text.leading);
+        }
         // Keep the text addressed by the placed runs. A generated note
         // shares its source address with the citing paragraph, so it
         // cannot use that paragraph's cached reading. Leave the outline
         // unnumbered for the next pagination pass.
         if let Some(record) = generated.as_mut() {
-            Arc::make_mut(record).text = text;
+            let record = Arc::make_mut(record);
+            record.text = text;
+            record.code = beside.map(|b| b.code);
         }
         p
     };
@@ -758,7 +766,7 @@ pub(super) fn all(
                 {
                     let s = Arc::make_mut(&mut style);
                     s.text.language = lang.clone();
-                    s.dictionary = lang.clone();
+                    s.dictionary = plan.styles.dictionary(lang);
                     s.rtl = crate::style::rtl(lang);
                 }
                 if let Some(dir) = &b.direction {
@@ -891,7 +899,7 @@ pub(super) fn all(
             } else if inside && let Some(text) = source.passage(root, plan, id, &mut style, worker, diagnostics)? {
                 text
             } else {
-                plan.outline.printed(id, b, plan.labels, diagnostics)
+                plan.outline.styled(id, b, plan.labels, &style, diagnostics)
             };
             if matches!(b.kind, BlockKind::Score(_) | BlockKind::Diagram(_))
                 || b.text.spans.iter().any(|s| !cfg!(feature = "csl") && matches!(s.role, Inline::Citation(_)))
@@ -908,6 +916,7 @@ pub(super) fn all(
                     kind: GeneratedKind::Exercise(owner),
                     design: None,
                     text: text.clone(),
+                    code: None,
                     before: false,
                     source: 0..0,
                 })
@@ -1028,7 +1037,8 @@ pub(super) fn all(
             if let Some(scope) = listing {
                 scope.close(&mut list, Some(index));
             }
-            for (i, span) in b.text.spans.iter().enumerate() {
+            // Words a number replaces cite nothing.
+            for (i, span) in plan.outline.title(id, b).spans.iter().enumerate() {
                 match &span.role {
                     Inline::Reference(key) => {
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
@@ -1038,7 +1048,7 @@ pub(super) fn all(
                             list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);
                         }
                     }
-                    Inline::Footnote(_) | Inline::Citation(_) => {
+                    _ if plan.outline.links.call(id, i).is_some() || span.role.calls_note() => {
                         // A printed line may join several blocks, so its
                         // spans are not the ones the citations count.
                         let source = &c.block(index).ok_or(Error::InvalidPosition)?.text.spans;
@@ -1053,11 +1063,13 @@ pub(super) fn all(
                         } else {
                             measure
                         };
-                        if let Some(key) = plan.outline.note_key(id, i, &span.role)
-                            && seen_notes.insert((chapter, key.clone()))
-                            && let Some(item) = note(plan, worker, key, id, width, work, stats)?
-                        {
-                            notes.push(item)
+                        let link = plan.outline.links.call(id, i);
+                        for key in plan.outline.note_key(id, i, &span.role).into_iter().chain(link) {
+                            if seen_notes.insert((chapter, key.clone()))
+                                && let Some(item) = note(plan, worker, key, id, width, work, stats)?
+                            {
+                                notes.push(item)
+                            }
                         }
                     }
                     _ => (),

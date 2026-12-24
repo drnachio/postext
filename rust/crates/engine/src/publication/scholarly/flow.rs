@@ -210,7 +210,7 @@ impl<'a> Writer<'a> {
                     }
                 }
                 BlockKind::Heading(level) => self.heading(&mut flow, i, *level, mode)?,
-                BlockKind::Paragraph if i.b.footnote.is_none() => {
+                BlockKind::Paragraph if i.b.footnote.is_none() && !crate::markup::section_break::stands(i.b) => {
                     if i.b.verse && !plain {
                         let lines = self
                             .inline(&i.b.text, super::references::Address::Text(i.id))?

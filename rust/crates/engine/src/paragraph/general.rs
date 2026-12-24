@@ -63,6 +63,7 @@ pub(super) fn units(
             None
         } else if breaks.peek().is_some_and(|p| p.at.utf16 == b)
             && !super::dash::protected(&input.units, b)
+            && !input.leads_after_box(b)
             && (ctx.style.dashes
                 || !matches!(input.units[b - 1], 0x2013 | 0x2014)
                 || super::dash::division(input, b).is_some())
@@ -391,6 +392,40 @@ fn justify(
     }
 }
 
+/// A line that would end at a space which resists a break ends at an earlier
+/// one, when that leaves it full enough.
+fn back_off(ctx: &Context<'_>, tokens: &[Unit], start: usize, z: usize, width: f64) -> usize {
+    let space = |i: usize| tokens.get(i).is_some_and(|t| t.piece.space);
+    let after = |mut i: usize| {
+        while space(i) {
+            i += 1;
+        }
+        i
+    };
+    let resists = |from: usize, to: usize| {
+        from < to && ctx.input.resists(tokens[from].piece.units.start..tokens[to - 1].piece.units.end)
+    };
+    let mut end = z;
+    while end > start && space(end - 1) {
+        end -= 1;
+    }
+    if end == start || !resists(end, after(z)) {
+        return z;
+    }
+    let Some(k) = (start + 1..end).rev().find(|&k| space(k) && !space(k - 1) && !resists(k, after(k))) else {
+        return z;
+    };
+    let natural = tokens[start..k].iter().map(|t| t.piece.width).sum::<f64>();
+    let gaps = tokens[start..k].iter().filter(|t| t.piece.space).map(|t| t.piece.width);
+    let full = if ctx.style.align == Alignment::Justify {
+        let count = gaps.clone().count() as f64;
+        count > 0. && (gaps.sum::<f64>() + width - natural) / (count * ctx.faces.space) <= ctx.style.max_space
+    } else {
+        natural >= width / 2.
+    };
+    if full { k } else { z }
+}
+
 pub(super) fn set(
     worker: &mut Typesetter,
     mut segmentation: Segmentation<'_>,
@@ -402,6 +437,7 @@ pub(super) fn set(
 ) -> Result<bool> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
     let plain = ctx.input.addresses.is_empty()
+        && ctx.input.costs.is_empty()
         && super::plain_words(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
         && !tokens.iter().any(|t| {
@@ -581,6 +617,9 @@ pub(super) fn set(
                 } else {
                     forced |= z != start || !number;
                     z = z.max(start + 1);
+                }
+                if !hyphen && !ctx.input.costs.is_empty() {
+                    z = back_off(ctx, &tokens, start, z, width);
                 }
             }
             for token in &tokens[start..z] {

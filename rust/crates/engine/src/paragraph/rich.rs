@@ -34,7 +34,7 @@ pub(super) fn set(
     {
         return Ok(None);
     }
-    if input.hang_spaces && !p.optimal {
+    if (input.hang_spaces || !input.costs.is_empty()) && !p.optimal {
         return Ok(None);
     }
     let space = ctx.faces.space;
@@ -99,10 +99,13 @@ pub(super) fn set(
         return Ok(None);
     }
     let retain = !input.character_spaces.is_empty();
+    let isolates = super::direction::isolates(ctx);
     let breaks = NativeBreaks {
+        isolates: &isolates,
         points: &input.breaks,
         fixed: if retain && !options.greedy { &input.character_spaces } else { &input.fixed },
         objects: &input.advances,
+        costs: &input.costs,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
         separate_pieces: p.text.host_shaping
@@ -135,13 +138,14 @@ pub(super) fn set(
     let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain, groups: &groups };
     let mut fallback = false;
     let classes = input.break_classes();
+    let openings = input.openings();
     let measured = match rich.measure_classified(
         &mut worker.registry,
         &mut worker.words,
         &input.units,
         &input.spans,
         &options,
-        NativeLayout { paragraph: native, boundaries: &input.boundaries, inline: &input.inline },
+        NativeLayout { paragraph: native, boundaries: &openings, inline: &input.inline },
         classes,
     ) {
         Some(m) => m,
@@ -160,7 +164,7 @@ pub(super) fn set(
                 &options,
                 NativeLayout {
                     paragraph: NativeParagraph { breaks: NativeBreaks { fixed: &input.fixed, ..breaks }, ..native },
-                    boundaries: &input.boundaries,
+                    boundaries: &openings,
                     inline: &input.inline,
                 },
                 classes,
@@ -182,7 +186,7 @@ pub(super) fn set(
                 &options,
                 NativeLayout {
                     paragraph: NativeParagraph { words: &words, ..native },
-                    boundaries: &input.boundaries,
+                    boundaries: &openings,
                     inline: &input.inline,
                 },
                 classes,
@@ -281,7 +285,7 @@ pub(super) fn set(
                 natural: line.content_width - removed,
                 ratio: line.space_ratio,
                 tracking: if loose { 0. } else { line.letter_spacing },
-                hyphenated: line.hyphenated,
+                hyphenated: line.hyphenated || (!line.is_last_line && input.after_joined_dash(at)),
                 // An address joint carries a penalty but does not
                 // repeat a source hyphen on the next line.
                 hard: line.hard_hyphen && !input.inside_address(at),

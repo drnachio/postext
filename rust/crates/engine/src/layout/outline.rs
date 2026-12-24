@@ -117,6 +117,10 @@ pub(crate) struct Outline {
     literal_math: bool,
     through_document: bool,
     pub prefixes: BTreeMap<BlockId, String>,
+    /// Prefixes with more than one space together, as written.
+    spaced: BTreeMap<BlockId, String>,
+    /// Headings whose number stands for the title.
+    pub(super) titles: BTreeMap<BlockId, Text>,
     // Read the ordinal before applying any numbering template.
     pub(super) heading_values: BTreeMap<BlockId, u32>,
     pub(super) sections: BTreeMap<BlockId, Arc<crate::HeadingSection>>,
@@ -140,6 +144,7 @@ pub(crate) struct Outline {
     pub(super) citation_pages: Option<Box<super::cited::Citations>>,
     #[cfg(feature = "csl")]
     pub(super) needs_citations: bool,
+    pub(super) links: super::links::Links,
 }
 impl Outline {
     /// Reserve a distinct generated identity after the citation paragraphs.
@@ -183,15 +188,17 @@ impl Outline {
     }
     #[cfg(feature = "publication")]
     pub fn build(doc: &Document, chapters: &[Arc<ParsedChapter>], styles: &Styles) -> Self {
-        Self::build_with(doc, chapters, styles, |_| styles)
+        Self::build_with(doc, chapters, styles, |_| styles, false)
     }
 
-    /// `local` gives the styles of a chapter set in its own.
+    /// `local` gives the styles of a chapter set in its own. A page that
+    /// is `printed` also shows the addresses of its links.
     pub(super) fn build_with<'a>(
         doc: &Document,
         chapters: &[Arc<ParsedChapter>],
         styles: &'a Styles,
         local: impl Fn(usize) -> &'a Styles,
+        printed: bool,
     ) -> Self {
         let mut out = Self {
             defaults: styles.settings["crossRefs"].clone(),
@@ -302,9 +309,20 @@ impl Outline {
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
                             let n = numbering::render(s, &counters, counters[k], "decimal", styles);
                             number = n.trim().into();
-                            out.prefixes.insert(id, collapsed(&(n + prop("numberSeparator").unwrap_or(" "))));
+                            if prop("numberPosition") == Some("replace") {
+                                let at = b.text.original(0).unwrap_or_default();
+                                out.titles.insert(id, Text::counter(&n, at));
+                            } else {
+                                let prefix = n + prop("numberSeparator").unwrap_or(" ");
+                                let set = collapsed(&prefix);
+                                if set.len() != prefix.len() {
+                                    out.spaced.insert(id, prefix);
+                                }
+                                out.prefixes.insert(id, set);
+                            }
                         }
-                        let title = crate::markup::part::continuous(&crate::markup::part::printable(&b.text).value);
+                        let text = out.title(id, b);
+                        let title = crate::markup::part::continuous(&crate::markup::part::printable(text).value);
                         if k == 0 {
                             if counted && number.is_empty() && named["numberingTemplate"] != "" {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();
@@ -320,7 +338,8 @@ impl Outline {
                             out.contents.push(super::contents::Target {
                                 id,
                                 level: *level,
-                                number: number.clone(),
+                                // The number is already in the title's place.
+                                number: if out.titles.contains_key(&id) { "".into() } else { number.clone() },
                                 numbered: counted,
                             });
                         }
@@ -377,7 +396,21 @@ impl Outline {
                     }
                     _ => (),
                 }
+                // Words a number replaces are not printed, nor what they cite.
+                if out.titles.contains_key(&id) {
+                    continue;
+                }
+                if printed {
+                    out.links.read(id, b, styles);
+                }
                 for (n, span) in b.text.spans.iter().enumerate() {
+                    if let Some(key) = out.links.call(id, n).cloned() {
+                        out.notes.entry((c, key.clone())).or_insert(id);
+                        out.note_numbers.entry((c, key)).or_insert_with(|| {
+                            next_note += 1;
+                            note_label(next_note, styles)
+                        });
+                    }
                     match &span.role {
                         Inline::Reference(key) => {
                             let raw = key.trim_start_matches('#');
@@ -681,6 +714,30 @@ impl Outline {
         Some(dest.render(attrs, &self.defaults, folio(dest.block)))
     }
 
+    /// The words of a heading, or the number that stands for them.
+    pub(crate) fn title<'a>(&'a self, id: BlockId, b: &'a Block) -> &'a Text {
+        self.titles.get(&id).unwrap_or(&b.text)
+    }
+
+    /// Text of a block as measured in `style`. A heading set as formatted
+    /// text keeps every space of its number separator.
+    pub(super) fn styled(
+        &self,
+        id: BlockId,
+        b: &Block,
+        labels: &Labels,
+        style: &crate::ParagraphStyle,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Text {
+        if let Some(prefix) = self.spaced.get(&id) {
+            let text = self.prefixed(id, b, labels, None, Some(prefix), &mut vec![]);
+            if !crate::paragraph::plain_words(&text, style) {
+                return text;
+            }
+        }
+        self.printed(id, b, labels, diagnostics)
+    }
+
     pub fn text(
         &self,
         id: BlockId,
@@ -703,9 +760,24 @@ impl Outline {
         local: Option<&crate::exercises::BlockSettings>,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Text {
+        self.prefixed(id, b, labels, local, None, diagnostics)
+    }
+    fn prefixed(
+        &self,
+        id: BlockId,
+        b: &Block,
+        labels: &Labels,
+        local: Option<&crate::exercises::BlockSettings>,
+        prefix: Option<&str>,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Text {
+        if let Some(title) = self.titles.get(&id) {
+            return title.clone();
+        }
         let prefix = local
             .map(|v| v.prefix.as_str())
             .filter(|p| !p.is_empty())
+            .or(prefix)
             .or_else(|| self.prefixes.get(&id).map(String::as_str))
             .unwrap_or("");
         if let Some(replacement) = local.and_then(|v| v.replacement.as_ref()) {
@@ -719,7 +791,8 @@ impl Outline {
                     let value = label.unwrap_or_else(|| {
                         diagnostics
                             .push(Diagnostic::warning("unresolved-reference", format!("unresolved reference {key}")));
-                        "?".to_owned()
+                        // The author's own words need no number.
+                        span.attrs.get("text").filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| "?".to_owned())
                     });
                     changes.insert(i, value);
                 }
@@ -748,7 +821,8 @@ impl Outline {
         let replacements = self.citation_pages.as_ref().and_then(|c| c.changes.get(&id));
         #[cfg(not(feature = "csl"))]
         let replacements = None;
-        let mut text = b.text.decorated(prefix, &changes, statement, end, replacements);
+        let after = self.links.after(id, &self.note_numbers);
+        let mut text = b.text.annotated(prefix, &changes, statement, end, replacements, after.as_ref());
         if matches!(b.kind, BlockKind::Heading(_)) && prefix.ends_with(['、', '・']) {
             text.label = prefix.encode_utf16().count();
         }

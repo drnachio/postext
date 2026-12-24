@@ -216,3 +216,42 @@ fn ragged_entries_divide_words_only_with_permission() {
         assert_eq!(lines.iter().any(|t| t.ends_with('-')), expected, "{lines:?}");
     }
 }
+
+/// One entry with a long DOI and one with a name cut short, as CSL JSON.
+fn references() -> String {
+    let entries = json!([
+        {"id":"far","type":"article-journal","title":"Mill","author":[{"family":"Ruiz","given":"A."}],"DOI":"10.1000/xyz.very-long/doi_part"},
+        {"id":"many","type":"book","title":"Hands","author":[{"family":"Gil","given":"Ana"},{"family":"others"}]}]);
+    format!("\n\n:::references{{format=csl-json}}\n{entries}\n:::\n")
+}
+
+fn lines(raw: &str, settings: Value) -> Vec<String> {
+    let source = Document::markdown(raw.to_owned() + &references()).with_config(settings).unwrap();
+    let view = engine().compose(&source).unwrap();
+    view.pages().flat_map(|p| p.lines()).map(|(_, l)| l.text().to_owned()).collect()
+}
+
+#[test]
+fn an_address_in_angle_brackets_breaks_as_a_word() {
+    let mut divided = 0;
+    for width in (90..150).step_by(4) {
+        let cfg = json!({"citations":{"style":"oscola"},"layout":{"layoutType":"single"},
+            "page":{"width":{"value":width,"unit":"mm"}}});
+        let printed = lines("T [@far].\n\n:::bibliography\n:::", cfg);
+        assert!(!printed.iter().any(|l| l.starts_with(['.', '_'])), "{width}: {printed:?}");
+        divided += printed.iter().filter(|l| l.ends_with('/')).count();
+    }
+    assert!(divided > 0);
+}
+
+#[test]
+fn a_family_named_others_stands_for_the_missing_names() {
+    let printed = lines("Said [@many].", json!({"citations":{"style":"apa"}}));
+    assert!(printed[0].contains("Gil et\u{a0}al."), "{printed:?}");
+}
+
+#[test]
+fn note_numbers_restart_with_citations_at_each_chapter() {
+    let printed = lines("# One\n\nA [@far].\n\n# Two\n\nB [@many].", json!({"citations":{"style":"oscola"}}));
+    assert!(["A 1.", "B 1."].iter().all(|call| printed.iter().any(|l| l == call)), "{printed:?}");
+}

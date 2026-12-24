@@ -1,8 +1,8 @@
 //! Resolve paragraph levels and the direction of generated marks and CJK lines.
 //! Preserve punctuation compression, spacing and the solver's breaks.
 use super::ink::{Context, Ink, Piece};
-use crate::{Result, Typesetter};
-use postext_bidi::{WorkBuf, line_levels, resolve_paragraph};
+use crate::{Result, Typesetter, markup::Inline};
+use postext_bidi::{Isolate, WorkBuf, line_levels, resolve_paragraph};
 use postext_measure::rich::tokenize::needs_bidi_u16;
 
 pub(super) fn control(c: char) -> bool {
@@ -53,7 +53,7 @@ impl Cache {
         levels.base = resolve_paragraph(
             text,
             i8::from(ctx.style.rtl),
-            &[],
+            &isolates(ctx),
             ctx.style.arabic_numbers,
             &mut levels.work,
             &mut levels.classes,
@@ -61,6 +61,28 @@ impl Cache {
         );
         levels
     }
+}
+
+/// Passages with a direction of their own: `:ltr[…]`, `:rtl[…]` and the
+/// printed address of a link, whose slashes stay where they are written.
+pub(super) fn isolates(ctx: &Context<'_>) -> Vec<Isolate> {
+    let map = &ctx.input.map;
+    let at = |display: usize| map.partition_point(|&m| (m as usize) < display) as u32;
+    let mut out: Vec<Isolate> = vec![];
+    for span in ctx.text.spans.iter() {
+        let rtl = match &span.role {
+            Inline::Mark(name) if matches!(&**name, "ltr" | "rtl") => &**name == "rtl",
+            _ if span.address() => false,
+            _ => continue,
+        };
+        let (start, end) = (at(span.range.start), at(span.range.end).min(ctx.input.units.len() as u32));
+        // Emphasis divides a passage into several runs.
+        match out.last_mut().filter(|last| last.end == start && last.rtl == rtl) {
+            Some(last) => last.end = end,
+            None => out.push(Isolate { start, end, rtl }),
+        }
+    }
+    out
 }
 
 impl Levels {

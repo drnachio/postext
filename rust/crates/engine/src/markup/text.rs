@@ -268,6 +268,35 @@ impl Text {
         text
     }
 
+    /// A web address that links to itself, in parentheses after a space
+    /// where it follows the words of a link.
+    pub(crate) fn address(printed: &str, href: &str, marks: &Marks, inline: bool, at: usize) -> Self {
+        let mut b = Builder::new(printed.len() + 3);
+        let none = Attributes::new();
+        if inline {
+            b.push(" (", at, marks, Inline::Text, &none, Some(at..at));
+        }
+        b.push(printed, at, marks, Inline::Link(href.into()), &none, Some(at..at));
+        if inline {
+            b.push(")", at, marks, Inline::Text, &none, Some(at..at));
+        }
+        b.finish()
+    }
+
+    pub(crate) fn called(key: std::sync::Arc<str>, label: &str) -> Self {
+        let mut b = Builder::new(label.len());
+        b.push(label, 0, &Marks::default(), Inline::Footnote(key), &Attributes::new(), None);
+        b.finish()
+    }
+
+    /// A heading's number in the place of its title, whose source starts at
+    /// `at`. No authored text belongs to it.
+    pub(crate) fn counter(number: &str, at: usize) -> Self {
+        let mut b = Builder::new(number.len());
+        b.push(number, at, &Marks::default(), Inline::Text, &Attributes::new(), Some(at..at));
+        b.finish()
+    }
+
     /// One generated prompt, still addressable through its complete source run.
     pub(crate) fn substitute(&self, prefix: &str, text: &str) -> Self {
         let mut b = Builder::new(text.len() + prefix.len());
@@ -290,11 +319,26 @@ impl Text {
         end_mark: Option<(&crate::math::numbering::EndMark, usize)>,
         substitutions: Option<&std::collections::BTreeMap<usize, Text>>,
     ) -> Self {
+        self.annotated(prefix, changes, statement, end_mark, substitutions, None)
+    }
+
+    /// `after` holds generated text for the end of a run, such as the
+    /// printed address of a link. Its place is just past the run.
+    pub(crate) fn annotated(
+        &self,
+        prefix: &str,
+        changes: &std::collections::BTreeMap<usize, String>,
+        statement: Option<&crate::math::numbering::CountedStatement>,
+        end_mark: Option<(&crate::math::numbering::EndMark, usize)>,
+        substitutions: Option<&std::collections::BTreeMap<usize, Text>>,
+        after: Option<&std::collections::BTreeMap<usize, Text>>,
+    ) -> Self {
         if prefix.is_empty()
             && changes.is_empty()
             && statement.is_none()
             && end_mark.is_none()
             && substitutions.is_none()
+            && after.is_none()
         {
             return self.clone();
         }
@@ -350,12 +394,20 @@ impl Text {
                     b.push("\u{fffc}", at, &s.marks, Inline::Math(value.as_str().into()), &s.attrs, replacement);
                     projection.push(at);
                 } else {
-                    b.push(value, at, &s.marks, s.role.clone(), &s.attrs, replacement);
+                    let marks = if let Inline::Footnote(_) = s.role { &s.marks.upright() } else { &s.marks };
+                    b.push(value, at, marks, s.role.clone(), &s.attrs, replacement);
                     projection.resize(projection.len() + value.encode_utf16().count(), at);
                 }
             } else {
                 b.push(&self.value[from + drop..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
                 projection.extend((s.range.start + drop..s.range.end).map(|pos| self.original(pos).unwrap_or(at)));
+            }
+            if let Some(added) = after.and_then(|m| m.get(&i)) {
+                let end = self.original(s.range.end - 1).map_or(at, |last| last + 1);
+                for (run, value) in added.runs() {
+                    b.push(value, end, &run.marks, run.role.clone(), &run.attrs, Some(end..end));
+                }
+                projection.resize(projection.len() + added.units(), end);
             }
         }
         if let Some((mark, end)) = end_mark {

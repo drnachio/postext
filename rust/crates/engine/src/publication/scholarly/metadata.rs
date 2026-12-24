@@ -1,44 +1,11 @@
 //! Resolve editable metadata before generating XML. Identifiers remain
 //! visible even if a check digit is wrong. Never invent journal identifiers.
 use super::Finding;
+pub(super) use crate::article::{clear_url, doi, first, list, person, s, scalar, strings};
+use crate::article::{selected, set, yes};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
-pub(super) fn s(v: &Value) -> &str {
-    v.as_str().unwrap_or("").trim()
-}
-pub(super) fn scalar(v: &Value) -> String {
-    if v.is_number() { v.to_string() } else { s(v).to_owned() }
-}
-pub(super) fn list(v: &Value) -> &[Value] {
-    match v {
-        Value::Array(a) => a,
-        Value::Null => &[],
-        _ => std::slice::from_ref(v),
-    }
-}
-pub(super) fn strings(v: &Value) -> Vec<String> {
-    if v.is_string() {
-        s(v).split([';', ',']).map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect()
-    } else {
-        list(v).iter().map(scalar).filter(|x| !x.is_empty()).collect()
-    }
-}
-pub(super) fn first<'a>(v: &'a Value, keys: &[&str]) -> &'a str {
-    keys.iter().map(|k| s(&v[*k])).find(|t| !t.is_empty()).unwrap_or("")
-}
-fn selected<'a>(a: &'a Value, b: &'a Value) -> &'a Value {
-    if a.is_null() { b } else { a }
-}
-fn yes(v: &Value) -> bool {
-    v == true || s(v).eq_ignore_ascii_case("true") || s(v).eq_ignore_ascii_case("yes")
-}
-fn set(v: &mut Value, key: &str, t: impl AsRef<str>) {
-    let t = t.as_ref().trim();
-    if !t.is_empty() {
-        v[key] = t.into();
-    }
-}
 fn copy(a: &Value, b: &mut Value, keys: &[&str]) {
     for key in keys {
         set(b, key, scalar(&a[*key]));
@@ -50,18 +17,6 @@ fn warn(out: &mut Vec<Finding>, path: impl Into<String>, message: impl Into<Stri
         message: message.into(),
         path: Some(format!("article.{}", path.into())),
     });
-}
-pub(super) fn clear_url<'a>(mut text: &'a str, prefixes: &[&str]) -> &'a str {
-    for p in prefixes {
-        if text.get(..p.len()).is_some_and(|t| t.eq_ignore_ascii_case(p)) {
-            text = text[p.len()..].trim_start();
-            break;
-        }
-    }
-    text
-}
-pub(super) fn doi(t: &str) -> &str {
-    clear_url(t, &["doi:", "http://doi.org/", "https://doi.org/", "http://dx.doi.org/", "https://dx.doi.org/"])
 }
 pub(super) fn doi_ok(t: &str) -> bool {
     t.strip_prefix("10.").and_then(|v| v.split_once('/')).is_some_and(|(p, s)| {
@@ -116,32 +71,6 @@ pub(super) fn license_url(t: &str) -> String {
         }
         _ => String::new(),
     }
-}
-pub(super) fn person(v: &Value) -> Option<Value> {
-    let mut name = json!({});
-    if v.is_object() {
-        let family = first(v, &["family", "surname", "last"]);
-        if !family.is_empty() {
-            name["family"] = family.into();
-            set(&mut name, "given", first(v, &["given", "given-names", "first"]));
-            set(&mut name, "suffix", s(&v["suffix"]));
-            return Some(name);
-        }
-    }
-    let raw = if v.is_string() { s(v) } else { s(&v["literal"]) };
-    if raw.is_empty() {
-        return None;
-    }
-    let (family, given) = if let Some(pair) = raw.split_once(',').filter(|(l, _)| !l.is_empty()) {
-        pair
-    } else if let Some((given, family)) = raw.rsplit_once(' ') {
-        (family, given)
-    } else {
-        (raw, "")
-    };
-    set(&mut name, "family", family);
-    set(&mut name, "given", given);
-    Some(name)
 }
 pub(super) fn credit(role: &str) -> &'static str {
     match role {

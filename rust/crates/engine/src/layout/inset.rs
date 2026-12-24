@@ -434,8 +434,15 @@ impl Scope {
         let paragraph = worker.text(&text, text.units(), &self.body, &width)?;
         measure::check(plan, id, &paragraph, &self.body, diagnostics)?;
         if !paragraph.lines.is_empty() {
-            let generated =
-                Generated { ordinal, kind: GeneratedKind::Statement, design: None, text, before: true, source: 0..0 };
+            let generated = Generated {
+                ordinal,
+                kind: GeneratedKind::Statement,
+                design: None,
+                text,
+                code: None,
+                before: true,
+                source: 0..0,
+            };
             list.push(Item {
                 skip: 0.,
                 id,

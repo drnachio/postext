@@ -185,12 +185,45 @@ fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.chars().all(|c| c.is_alphanumeric() || "_.:-".contains(c))
 }
 
-fn ref_id(text: &str) -> Option<&str> {
-    let text = text.strip_prefix('-').unwrap_or(text);
-    let name = text.strip_prefix('@')?;
+/// A Pandoc reference as `:ref` spells it. A capital prefix asks for a
+/// capital label and names the same target. A minus leaves the number.
+fn cross_reference(text: &str) -> Option<(Inline, Attributes)> {
+    let number = text.strip_prefix('-');
+    let name = number.unwrap_or(text).strip_prefix('@')?;
     let (prefix, suffix) = name.split_once(':')?;
-    (matches!(prefix, "fig" | "Fig" | "sec" | "Sec" | "tbl" | "Tbl" | "eq" | "Eq" | "lst" | "Lst") && valid_id(suffix))
-        .then_some(name)
+    let key = match prefix {
+        "fig" | "sec" | "tbl" | "eq" | "lst" => name.into(),
+        "Fig" | "Sec" | "Tbl" | "Eq" | "Lst" => format!("{}:{suffix}", prefix.to_ascii_lowercase()).into(),
+        _ => return None,
+    };
+    if !valid_id(suffix) {
+        return None;
+    }
+    let mut attrs = Attributes::new();
+    if number.is_some() {
+        attrs.insert("style".into(), "number".into());
+    }
+    if prefix.starts_with(|c: char| c.is_ascii_uppercase()) {
+        attrs.insert("case".into(), "capitalize".into());
+    }
+    Some((Inline::Reference(key), attrs))
+}
+
+/// Whether asterisks between these characters open emphasis towards `inner`
+/// (or, read backwards, close it). Beside punctuation they do so only when
+/// the text outside is a space, punctuation or a letter written without
+/// spaces.
+fn flanks(outer: Option<char>, inner: Option<char>) -> bool {
+    use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
+    let mark = |c: char| {
+        if c.is_ascii() {
+            return c.is_ascii_punctuation();
+        }
+        matches!(c.general_category_group(), GeneralCategoryGroup::Punctuation | GeneralCategoryGroup::Symbol)
+            || c.general_category() == GeneralCategory::PrivateUse
+    };
+    inner.is_some_and(|c| !mark(c) || matches!(c, '\u{3000}'..='\u{303f}' | '\u{ff00}'..='\u{ff60}'))
+        || outer.is_none_or(|c| c.is_whitespace() || mark(c) || east(c))
 }
 
 fn delimiter<'a>(
@@ -215,11 +248,7 @@ fn delimiter<'a>(
     if rest.starts_with(char::is_whitespace) {
         return None;
     }
-    if first == '*'
-        && count == 1
-        && before.is_some_and(|c| c.is_alphanumeric() && !east(c))
-        && rest.starts_with([',', '.', ')', ':', '’', '\''])
-    {
+    if first == '*' && !flanks(before, rest.chars().next()) {
         return None;
     }
     if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !east(c)) {
@@ -256,6 +285,9 @@ fn delimiter<'a>(
             continue;
         }
         if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !east(c)) {
+            continue;
+        }
+        if first == '*' && !flanks(tail.chars().next(), body.chars().next_back()) {
             continue;
         }
         if first == '^' && matches!(body, "_" | "o" | "O") {
@@ -384,14 +416,8 @@ impl Reader<'_, '_> {
                     '@' if self.opts.balloon
                         && !before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '\\')) =>
                     {
-                        if let Some((id, len)) = balloon::reference(tail) {
-                            self.object(
-                                "\u{2063}",
-                                at..at + units(&tail[..len]),
-                                Inline::Reference(id.into()),
-                                f,
-                                Attributes::new(),
-                            );
+                        if let Some((role, attrs, len)) = balloon::reference(tail) {
+                            self.object("\u{2063}", at..at + units(&tail[..len]), role, f, attrs);
                             size = Some(len);
                         }
                     }
@@ -406,14 +432,8 @@ impl Reader<'_, '_> {
                             .next()
                             .unwrap_or("")
                             .trim_end_matches(['.', ':', '-']);
-                        if let Some(id) = ref_id(token) {
-                            self.object(
-                                "\u{2063}",
-                                at..at + units(token),
-                                Inline::Reference(id.into()),
-                                f,
-                                Attributes::new(),
-                            );
+                        if let Some((role, attrs)) = cross_reference(token) {
+                            self.object("\u{2063}", at..at + units(token), role, f, attrs);
                             size = Some(token.len());
                         } else if let Some(key) = crate::citations::key(&tail[1..]) {
                             let mut end = key.len() + 1;
@@ -580,8 +600,8 @@ impl Reader<'_, '_> {
             && let Some(id) = text.strip_prefix('^').filter(|s| valid_id(s))
         {
             self.object("\u{e1a6}", at..at + units(&t[..=end]), Inline::Footnote(id.into()), f, Attributes::new());
-        } else if let Some(id) = ref_id(text) {
-            self.object("\u{2063}", at..at + units(&t[..=end]), Inline::Reference(id.into()), f, Attributes::new());
+        } else if let Some((role, attrs)) = cross_reference(text) {
+            self.object("\u{2063}", at..at + units(&t[..=end]), role, f, attrs);
         } else if suffix.starts_with('(') || suffix.starts_with('[') && self.opts.has(postext_parse::arena::OPT_GFM) {
             let (a, b) = if suffix.starts_with('(') { ('(', ')') } else { ('[', ']') };
             let stop = close(suffix, a, b, &mut self.fuel)?;
@@ -777,5 +797,17 @@ impl Reader<'_, '_> {
             }
         }
         Some(n)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::flanks;
+
+    #[test]
+    fn asterisks_beside_punctuation_need_an_open_side() {
+        assert!(flanks(Some('a'), Some('b')) && flanks(Some(' '), Some('«')) && flanks(None, Some('(')));
+        assert!(!flanks(Some('a'), Some('(')) && !flanks(Some('1'), Some('»')));
+        assert!(flanks(Some('漢'), Some('（')) && flanks(Some('a'), Some('、')));
     }
 }

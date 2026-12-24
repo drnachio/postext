@@ -8,7 +8,7 @@ use crate::{Block, BlockId, BlockKind, ParsedChapter, Styles, markup::Marks};
 pub(crate) use proof::EndMark;
 use serde_json::Value;
 use std::collections::BTreeMap;
-pub(crate) use template::{advance_heading, heading_style, render};
+pub(crate) use template::{advance_heading, counted, heading_style, render};
 pub use tex::labels;
 
 /// What a numbered anchor denotes.

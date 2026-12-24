@@ -31,6 +31,8 @@ pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
     let face = |s: &Span| (s.marks.bold, s.marks.italic, s.marks.small_caps, s.marks.character.clone());
     (word(one) && link(two) || link(one) && word(two) || (code || repainted(one, two)) && word(one) && word(two))
         && face(one) == face(two)
+        && !one.apart()
+        && !two.apart()
         && one.range.end == two.range.start
 }
 

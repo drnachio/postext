@@ -3,6 +3,8 @@
 
 mod policy;
 pub use policy::{DigitSystem, parse_number_format};
+mod words;
+pub(crate) use words::Spelled;
 
 /// Format an integer using a named Postext counter series. Unknown series
 /// fall back to decimal. A missing counter renders as an empty string except

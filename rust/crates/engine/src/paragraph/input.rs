@@ -1,6 +1,6 @@
 use crate::{
     Error, Languages, ParagraphStyle, Result,
-    markup::{Inline, Text},
+    markup::{Inline, Span, Text},
 };
 use postext_measure::{
     SpanIn,
@@ -27,6 +27,8 @@ pub(super) struct Input {
     /// A horizontal plain paragraph with isolated U+3000 opportunities.
     pub hang_spaces: bool,
     pub boundaries: Vec<u32>,
+    /// Breaks after a dash that closes a run of text.
+    joins: Vec<u32>,
     pub clusters: Vec<u32>,
     pub link_edges: Vec<u32>,
     pub hidden: Vec<usize>,
@@ -45,15 +47,86 @@ pub(super) struct Input {
     scripts: Vec<(Range<usize>, f64)>,
     /// Note calls that stand to one side of the line, in pixels.
     moved: Vec<(Range<usize>, f64)>,
+    /// Cost of ending a line at the spaces that resist it.
+    pub costs: Vec<(u32, f64)>,
     /// Figures and labels that take no space from CJK neighbours.
     pub apart: Vec<postext_measure::cjk::units::Apart>,
 }
 
-fn linguistic<'a>(lang: &mut Languages, word: &'a str, style: &ParagraphStyle) -> Result<Cow<'a, str>> {
-    if !style.hyphenate || word.len() < style.rules.minimum.unwrap_or(4) || (!style.compounds && word.contains('-')) {
+fn linguistic<'a>(
+    lang: &mut Languages,
+    word: &'a str,
+    style: &ParagraphStyle,
+    run: Option<&Span>,
+) -> Result<Cow<'a, str>> {
+    if !style.hyphenate || word.len() < style.rules.minimum.unwrap_or(4) {
         return Ok(Cow::Borrowed(word));
     }
-    Ok(Cow::Owned(lang.hyphenate(word, &style.dictionary, &style.rules)?))
+    let dictionary = run.and_then(isolated).map_or(&*style.dictionary, |tag| {
+        // The patterns of the text also serve a passage in its language.
+        if Languages::resolve(tag).is_none() && crate::language::tag::same(tag, &style.text.language) {
+            &style.dictionary
+        } else {
+            tag
+        }
+    });
+    Ok(Cow::Owned(lang.hyphenate(word, dictionary, &style.rules)?))
+}
+
+/// The language named by a passage such as `:ltr[…]{lang=fr}`.
+fn isolated(span: &Span) -> Option<&str> {
+    let named = matches!(&span.role, Inline::Mark(name) if !matches!(&**name, "ltr" | "rtl"));
+    span.attrs.get("lang").map(|s| s.trim()).filter(|s| !named && !s.is_empty())
+}
+
+/// The runs of formatted text, each of which is divided on its own. An
+/// intact word may cross several.
+struct Runs<'a> {
+    text: &'a Text,
+    plain_code: bool,
+    next: usize,
+    end: usize,
+}
+impl<'a> Runs<'a> {
+    fn new(text: &'a Text, style: &ParagraphStyle) -> Option<Self> {
+        let formatted = !text.spans.is_empty() && !super::plain_words(text, style);
+        formatted.then(|| Self { text, plain_code: style.inline_code.is_none(), next: 0, end: 0 })
+    }
+
+    /// End of the run at a position that only moves forward.
+    fn end(&mut self, at: usize) -> usize {
+        let spans = &self.text.spans;
+        while self.end <= at && self.next < spans.len() {
+            let mut last = &spans[self.next];
+            self.next += 1;
+            while let Some(more) = spans.get(self.next).filter(|s| super::links::joined(last, s, self.plain_code)) {
+                last = more;
+                self.next += 1;
+            }
+            self.end = last.range.end;
+        }
+        if self.end <= at { usize::MAX } else { self.end }
+    }
+
+    fn span(&self, at: usize) -> Option<&'a Span> {
+        let spans = &self.text.spans;
+        spans.get(spans.partition_point(|s| s.range.end <= at))
+    }
+
+    /// Text a line may leave or enter at a dash.
+    fn words(&self, at: usize) -> bool {
+        self.span(at).is_some_and(|s| {
+            !matches!(s.role, Inline::Math(_) | Inline::Object(..)) && (self.plain_code || s.role != Inline::Code)
+        })
+    }
+}
+
+/// The first `units` of a word.
+fn head(word: &str, units: usize) -> &str {
+    if units >= word.len() {
+        return word;
+    }
+    crate::source::byte_of(word, units).map_or(word, |at| &word[..at])
 }
 
 /// The label of a reference is never divided by the dictionary.
@@ -130,6 +203,7 @@ impl Input {
         let plain_slashes = slash && super::plain_words(text, style);
         self.slash_breaks = slash && style.slashes && (style.hyphenate || !plain_slashes);
         self.boundaries.clear();
+        self.joins.clear();
         self.clusters.clear();
         self.link_edges.clear();
         // Marks, previews and ordinary text reuse this storage. No inline
@@ -165,21 +239,47 @@ impl Input {
 
         // A local projection for soft hyphens, slash joints and inline
         // substitutions. No spelling in the editable source is changed.
+        let mut earlier = None;
         let mut before_previous = None;
         let mut previous = None;
         let mut remaining = raw;
+        let mut runs = Runs::new(text, style);
+        let mut compound = false;
+        let mut inside = false;
+        let mut rest = 0;
         while !remaining.is_empty() {
             let space = remaining.chars().next().unwrap().is_whitespace();
-            let n = remaining.find(|c: char| c.is_whitespace() != space).unwrap_or(remaining.len());
-            let token = &remaining[..n];
-            remaining = &remaining[n..];
-            let url = !space && super::address::address(token);
+            // A word that crosses several runs is looked through once.
+            let n = if inside {
+                rest
+            } else {
+                remaining.find(|c: char| c.is_whitespace() != space).unwrap_or(remaining.len())
+            };
+            if !inside {
+                compound = !space && !style.compounds && remaining[..n].contains('-');
+            }
+            let mut token = &remaining[..n];
+            let mut run = None;
+            if let Some(runs) = &mut runs
+                && !space
+            {
+                token = head(token, runs.end(original) - original);
+                run = runs.span(original);
+                if inside && !runs.words(original - 1) {
+                    earlier = None;
+                    before_previous = None;
+                    previous = None;
+                }
+            }
+            remaining = &remaining[token.len()..];
+            inside = token.len() < n;
+            rest = n - token.len();
+            let url = !space && (run.is_some_and(Span::address) || super::address::address(token));
             let beginning = self.units.len();
             let whole = space || url || reference_at(text, original..original + token.len());
-            let formatted = if whole { Cow::Borrowed(token) } else { linguistic(lang, token, style)? };
+            let formatted = if whole || compound { Cow::Borrowed(token) } else { linguistic(lang, token, style, run)? };
             let mut authored = token.chars().peekable();
             let mut chars = formatted.chars().peekable();
-            let compound = token.contains('-');
             while let Some(c) = chars.next() {
                 let present = authored.peek() == Some(&c);
                 if present {
@@ -220,8 +320,8 @@ impl Input {
                     if !url
                         && next.is_some()
                         && (style.hard_hyphen
-                            && compound
                             && c == '-'
+                            && self.units.len() > beginning + 1
                             && previous.is_some_and(char::is_alphabetic)
                             && next.is_some_and(char::is_alphabetic)
                             || style.dashes
@@ -236,6 +336,7 @@ impl Input {
                     {
                         self.add_break(true)
                     }
+                    earlier = before_previous;
                     before_previous = previous;
                     previous = Some(c);
                 }
@@ -245,6 +346,17 @@ impl Input {
             }
             if url {
                 self.addresses.push(beginning..self.units.len());
+            } else if inside
+                && !space
+                && style.dashes
+                && let Some(runs) = &runs
+                && let Some(mark @ ('—' | '–')) = previous
+                && runs.words(original - 1)
+                && runs.words(original)
+                && !run.is_some_and(|s| matches!(s.role, Inline::Reference(_)))
+                && super::dash::allowed(mark, earlier, before_previous, remaining.chars().next())
+            {
+                self.joins.push(self.units.len() as u32);
             }
         }
         self.map.push(original as u32);
@@ -415,6 +527,10 @@ impl Input {
         if small_caps {
             self.small_caps(text, style);
         }
+        self.costs.clear();
+        if style.spaces.any() && !style.writing.vertical() {
+            self.costs = style.spaces.spaces(&self.units);
+        }
         use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
         if self.fixed.is_empty()
             && self.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
@@ -439,6 +555,12 @@ impl Input {
         Ok(())
     }
 
+    /// Whether a break that consumes these units costs anything.
+    pub(super) fn resists(&self, range: Range<usize>) -> bool {
+        let at = self.costs.partition_point(|&(at, _)| (at as usize) < range.start);
+        self.costs.get(at).is_some_and(|&(at, _)| (at as usize) < range.end)
+    }
+
     pub(super) fn character_space(&self, at: usize) -> bool {
         self.character_spaces.binary_search(&(at as u32)).is_ok()
     }
@@ -460,6 +582,30 @@ impl Input {
     pub fn offset(&self, at: usize) -> f64 {
         let i = self.moved.partition_point(|(range, _)| range.end <= at);
         self.moved.get(i).filter(|(range, _)| range.contains(&at)).map_or(0., |p| p.1)
+    }
+
+    /// A line that ends on the dash of a run is a divided one.
+    pub(super) fn after_joined_dash(&self, at: usize) -> bool {
+        self.joins.binary_search(&(at as u32)).is_ok()
+    }
+
+    /// Where a line may end between two runs, at no cost.
+    pub(super) fn openings(&self) -> Cow<'_, [u32]> {
+        if self.joins.is_empty() {
+            return Cow::Borrowed(&self.boundaries);
+        }
+        let mut all = [&*self.boundaries, &self.joins].concat();
+        all.sort_unstable();
+        all.dedup();
+        Cow::Owned(all)
+    }
+
+    /// The word opens with a dash, a hyphen or a slash right after a box of
+    /// code, a formula or a label. A line does not end after that mark.
+    pub(super) fn leads_after_box(&self, at: usize) -> bool {
+        let Some(mark) = at.checked_sub(1).filter(|&i| i > 0) else { return false };
+        matches!(self.units[mark], 0x2d | 0x2f | 0x2013 | 0x2014)
+            && (self.example(mark - 1).is_some() && self.example(mark).is_none() || self.units[mark - 1] == 0xfffc)
     }
 
     fn add_break(&mut self, bare: bool) {

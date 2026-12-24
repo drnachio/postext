@@ -230,7 +230,7 @@ impl Writer<'_> {
         match &b.kind {
             BlockKind::Heading(level) => {
                 let prefix = self.book.outline.prefixes.get(&id).map_or("", String::as_str);
-                let text = self.spans(&b.text, prefix);
+                let text = self.spans(self.book.outline.title(id, b), prefix);
                 if text.is_empty() {
                     return;
                 }
@@ -248,6 +248,11 @@ impl Writer<'_> {
                     self.pager.blank();
                     self.pager.lines(lines);
                 }
+            }
+            // The ornament belongs to print. A blank line marks the break.
+            BlockKind::Paragraph if crate::markup::section_break::stands(b) => {
+                self.enter(Last::Other);
+                self.pager.blank();
             }
             BlockKind::Paragraph if b.verse => {
                 self.enter(Last::Other);

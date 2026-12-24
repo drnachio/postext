@@ -72,14 +72,25 @@ impl<'a> FontSpec<'a> {
         let Some(first) = points.next() else { return 0 };
         let mut base = None;
         for (i, face) in stack.iter().enumerate() {
-            if reg.has_glyph(face.font_id, first) {
+            if self.covers(reg, face, first) {
                 base.get_or_insert(i);
-                if points.clone().all(|cp| reg.has_glyph(face.font_id, cp)) {
+                if points.clone().all(|cp| self.covers(reg, face, cp)) {
                     return i;
                 }
             }
         }
         base.unwrap_or(0)
+    }
+
+    /// Whether a face sets a character. The shaper derives a missing width
+    /// of space from the word space, so such a space stays in the face of
+    /// the text around it.
+    #[inline]
+    fn covers(&self, reg: &ShaperRegistry, face: &FaceSlot, cp: u32) -> bool {
+        reg.has_glyph(face.font_id, cp)
+            || self.clusters
+                && matches!(cp, 0xa0 | 0x2000..=0x200a | 0x202f | 0x205f)
+                && reg.has_glyph(face.font_id, 0x20)
     }
 
     /// Borrow the entire ordered set, including any late fallback faces.
@@ -594,7 +605,7 @@ fn face_for(reg: &ShaperRegistry, font: &FontSpec, cp: u32) -> usize {
         return 0;
     }
     for (i, face) in stack.iter().enumerate() {
-        if reg.has_glyph(face.font_id, cp) {
+        if font.covers(reg, face, cp) {
             return i;
         }
     }

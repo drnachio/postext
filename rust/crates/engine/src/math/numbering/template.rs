@@ -17,8 +17,12 @@ fn positive(s: &str) -> Option<u32> {
     }
     (n != 0).then_some(n)
 }
+/// Whether a heading takes a number.
+pub(crate) fn counted(b: &Block, settings: &Value) -> bool {
+    heading_style(b, settings).is_none_or(|(_, v)| v["numbered"] != false)
+}
 pub(crate) fn advance_heading(state: &mut [u32; 6], level: u8, b: &Block, settings: &Value) -> bool {
-    if heading_style(b, settings).is_some_and(|(_, v)| v["numbered"] == false) {
+    if !counted(b, settings) {
         return false;
     }
     let i = level.saturating_sub(1).min(5) as usize;
@@ -29,6 +33,9 @@ pub(crate) fn advance_heading(state: &mut [u32; 6], level: u8, b: &Block, settin
 fn number(n: u32, style: &str, styles: &Styles) -> String {
     if n == 0 {
         return String::new();
+    }
+    if let Some(words) = crate::numerals::Spelled::parse(style) {
+        return words.format(n, &styles.locale);
     }
     let series = match style {
         "" | "1" | "decimal" => "decimal",

@@ -9,18 +9,28 @@ mod division;
 mod rich;
 pub(super) use division::Division;
 
-/// Numeric variants refer to the current ordinal, independently of
-/// any prefix and separator printed by the configured title style.
-pub(super) fn number_style(field: &str, locale: &str) -> Option<&'static str> {
-    Some(match field {
+/// Value of a field that prints the counter in a series or in words,
+/// such as `numberRoman`. It leaves out the prefix and the separator of the
+/// title style, and is empty without a counter.
+pub(super) fn number_field(field: &str, n: Option<i64>, styles: &crate::Styles) -> Option<String> {
+    let locale = &styles.locale;
+    let style = match field {
         "numberDecimal" => "decimal",
         "numberRoman" => "upper-roman",
         "numberRomanLower" => "lower-roman",
         "numberAlpha" => "upper-alpha",
         "numberAlphaLower" => "lower-alpha",
-        "numberHan" if locale.starts_with("ja") => "japanese-informal",
-        "numberHan" => "simp-chinese-informal",
+        "numberHan" => crate::parse_number_format("一", locale).unwrap_or("decimal"),
+        "numberWords" => "Words",
+        "numberWordsLower" => "words",
+        "numberOrdinalWords" => "Ordinal",
+        "numberOrdinalWordsLower" => "ordinal",
         _ => return None,
+    };
+    let Some(n) = n else { return Some(String::new()) };
+    Some(match crate::numerals::Spelled::parse(style) {
+        Some(words) => words.format(u32::try_from(n).unwrap_or_default(), locale),
+        None => styles.numerals.format(n, style),
     })
 }
 

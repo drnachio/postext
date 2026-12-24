@@ -20,6 +20,7 @@ mod headings;
 pub(crate) use headings::story as heading_story;
 mod galley;
 mod inset;
+mod links;
 mod measure;
 mod objects;
 mod opening;
@@ -340,9 +341,17 @@ fn compose_reusing(
         doc.locale(),
         job.cancel,
     )?);
-    let mut outline = Outline::build_with(doc, &chapters, &session.styles, |c| scopes.chapter(c));
+    let mut outline = Outline::build_with(doc, &chapters, &session.styles, |c| scopes.chapter(c), true);
     #[cfg(feature = "csl")]
-    outline.prepare_citations(doc, &chapters, &session.styles, job.cancel)?;
+    {
+        outline.prepare_citations(doc, &chapters, &session.styles, job.cancel)?;
+        let whole = session.styles.settings["citations"]["hyphenateNames"] == false;
+        let works = outline.citations.get().filter(|_| whole).map(|edition| edition.context().references());
+        // Every word depends on the names, also those measured before.
+        if session.composer.keep_names(works.into_iter().flat_map(|works| works.names())) {
+            work = Working::new(&chapters, None);
+        }
+    }
     for ex in exercises.all() {
         if let Some(key) = &ex.anchor
             && let Some(index) = (ex.start.index + 1..ex.end).find(|&index| {

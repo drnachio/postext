@@ -1,6 +1,10 @@
 //! Borrowed QR drawing commands for vector, texture and CPU consumers.
 use super::{Brush, Command, DisplayList, Path, Winding};
-use crate::{Color, Point, Rect, media::qr::Symbol, vdt::VideoQr};
+use crate::{
+    Color, Point, Rect,
+    media::qr::Symbol,
+    vdt::{NoteCode, VideoQr},
+};
 
 /// Positioned ink of one QR symbol. The caller's group supplies any
 /// rotation, reflection correction and other page transforms. The light
@@ -39,6 +43,19 @@ impl<'a> QrInk<'a> {
             }
         }
         Ok(())
+    }
+}
+
+impl NoteCode {
+    /// Dark modules, with the note's top left corner at `note`.
+    pub fn ink(&self, note: Point) -> QrInk<'_> {
+        QrInk {
+            symbol: &self.symbol,
+            origin: note + Point::new(self.offset, 0.),
+            quiet_zone: self.quiet_zone,
+            module_size: self.module_size,
+            color: self.color,
+        }
     }
 }
 

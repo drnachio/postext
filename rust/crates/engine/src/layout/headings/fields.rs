@@ -3,6 +3,7 @@
 use super::{Head, Plan};
 use crate::{
     Block, BlockId, Error, Part, Result,
+    article::Front,
     layout::{
         design::Label,
         furniture::{RunningChapter, running_text},
@@ -24,16 +25,14 @@ pub(crate) struct HeadingSource<'a> {
 
 pub(super) struct Fields<'a> {
     block: &'a Block,
+    heading: &'a Text,
     sources: BTreeMap<String, Range<usize>>,
     chapter: RunningChapter,
     number: &'a str,
     ordinal: Option<u32>,
     styles: &'a crate::Styles,
-    subtitle: &'a str,
-    date: &'a str,
     prefix: &'a str,
-    title: &'a str,
-    author: &'a str,
+    front: Front<'a>,
     label: &'a str,
     total: String,
     part: Option<&'a Part>,
@@ -80,27 +79,23 @@ impl<'a> Fields<'a> {
         let chapter = plan.outline.chapters.range(..=id).next_back().map(|(_, c)| c.clone()).unwrap_or_default();
         let prefix = plan.outline.prefixes.get(&id).map_or("", String::as_str);
         let sep = head.property("numberSeparator").as_str().unwrap_or(" ");
-        let number = prefix.strip_suffix(sep).unwrap_or(prefix).trim();
-        let metadata = plan.doc.metadata();
-        let meta = |name: &str| {
-            plan.chapters
-                .first()
-                .and_then(|c| c.front.metadata[name].as_str())
-                .or_else(|| metadata[name].as_str())
-                .unwrap_or_default()
-        };
+        let heading = plan.outline.title(id, block);
+        let number = if std::ptr::eq(heading, &block.text) {
+            prefix.strip_suffix(sep).unwrap_or(prefix)
+        } else {
+            &heading.value
+        }
+        .trim();
         Ok(Self {
             block,
+            heading,
             sources,
             chapter,
             prefix,
             number,
             ordinal: plan.outline.heading_values.get(&id).copied(),
             styles: plan.styles,
-            title: meta("title"),
-            subtitle: meta("subtitle"),
-            date: meta("publishDate"),
-            author: meta("author"),
+            front: Front::new(plan.doc, plan.chapters.first().map(AsRef::as_ref), &plan.styles.locale),
             label,
             total: plan.styles.numerals.format(total as i64, "decimal"),
             part,
@@ -159,25 +154,21 @@ impl<'a> Fields<'a> {
                 continue;
             };
             label.escaped(before, None);
-            if let Some(format) = super::super::design::number_style(field, &self.styles.locale) {
+            if let Some(value) = super::super::design::number_field(field, self.ordinal.map(i64::from), self.styles) {
                 if !title {
                     source = Some(0..self.block.length.utf16);
                 }
-                if let Some(n) = self.ordinal {
-                    label.literal(&self.styles.numerals.format(n.into(), format));
-                }
+                label.literal(&value);
                 continue;
             }
             match field {
-                "subtitle" => label.literal(self.subtitle),
-                "publishDate" => label.literal(self.date),
                 field if field.starts_with("var.") => {
                     let scope = crate::markup::EditionScope::new(&self.styles.settings);
                     label.literal(scope.variable(&field[4..]).unwrap_or_default());
                 }
                 "titleText" => {
-                    label.mapped(&crate::markup::part::printable(&self.block.text), rich);
-                    source = title_source(&self.block.text);
+                    label.mapped(&crate::markup::part::printable(self.heading), rich);
+                    source = title_source(self.heading);
                     title = true;
                 }
                 field if field.starts_with("attr.") => {
@@ -207,9 +198,8 @@ impl<'a> Fields<'a> {
                             &part[before.len()..],
                             self.label,
                             &self.total,
-                            self.title,
+                            &self.front,
                             &self.chapter,
-                            self.author,
                             self.part,
                         )),
                     }

@@ -11,11 +11,13 @@ fn rect(r: Rect) -> Value {
     json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height})
 }
 
-fn works(f: &Fragment) -> bool {
-    use GeneratedKind::{BibliographyEntry, BibliographyHeading, Contents, Exercise};
-    f.generated
-        .as_ref()
-        .is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_) | Contents(_)))
+fn works(f: &Fragment, gathered: bool) -> bool {
+    use GeneratedKind::{BibliographyEntry, BibliographyHeading, CitationNote, Contents, Exercise};
+    f.generated.as_ref().is_some_and(|g| match g.kind {
+        BibliographyEntry(_) | BibliographyHeading | Exercise(_) | Contents(_) => true,
+        CitationNote(_) => gathered,
+        _ => false,
+    })
 }
 
 /// True within a box that floats, in a band or beside the text.
@@ -60,7 +62,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     // The mark of a contents row makes it a list item.
                     _ if f.contents_entry().is_some_and(|e| e.level > 0 && !e.number.is_empty()) => "listItem",
                     // 1.x lists the entries of a bibliography as paragraphs.
-                    _ if works(f) => "paragraph",
+                    _ if works(f, gathered) => "paragraph",
                     Role::Note(_) if gathered => "paragraph",
                     _ => continue,
                 };
@@ -121,7 +123,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                 let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
                 let rows = lines
                     .iter()
-                    .filter(|l| l.role == LineRole::Body || l.role != LineRole::Marker && works(f))
+                    .filter(|l| l.role == LineRole::Body || l.role != LineRole::Marker && works(f, gathered))
                     .map(|l| {
                         let r = l.exchange_bounds(axes);
                         let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);

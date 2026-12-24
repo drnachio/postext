@@ -424,6 +424,7 @@ impl Styles {
             }
         }
         lists::resolve(&mut full, config);
+        crate::markup::section_break::declare(&mut full);
         let body = &full["bodyText"];
         let mut main = ParagraphStyle::read(body, &page, locale, full["direction"] == "rtl")?;
         let grid = CharacterGrid::resolve(&mut page, &main.text, &mut full)?;
@@ -453,6 +454,9 @@ impl Styles {
         });
         if config["bodyText"]["hyphenation"]["locale"].is_null() {
             main.dictionary = Arc::from(locale);
+        }
+        if crate::Languages::resolve(&main.dictionary).is_none() {
+            main.dictionary = Arc::from("en-us");
         }
         let quote = quotation(&main, body, page.dpi);
         let mut headings = Vec::with_capacity(6);
@@ -507,6 +511,16 @@ impl Styles {
             templates: OnceLock::new(),
         })
     }
+    /// The patterns that divide a passage in another language. One in the
+    /// language of the text keeps those of the text.
+    pub(crate) fn dictionary(&self, lang: &Arc<str>) -> Arc<str> {
+        if crate::Languages::resolve(lang).is_none() && crate::language::tag::same(lang, &self.body.text.language) {
+            self.body.dictionary.clone()
+        } else {
+            lang.clone()
+        }
+    }
+
     /// Resolve the style of a semantic block, including local direction,
     /// script language and explicitly named paragraph styles.
     pub fn of(&self, b: &Block) -> Arc<ParagraphStyle> {
@@ -560,7 +574,7 @@ impl Styles {
         {
             let s = Arc::make_mut(&mut result);
             s.text.language = lang.clone();
-            s.dictionary = lang.clone();
+            s.dictionary = self.dictionary(lang);
             s.rtl = rtl(lang);
         }
         if let Some(dir) = &b.direction {

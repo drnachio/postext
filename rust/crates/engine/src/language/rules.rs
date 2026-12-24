@@ -3,7 +3,7 @@ use super::{Dictionary, Languages, packed, tag_of};
 use crate::{Offset, Result};
 use postext_measure::rich::tokenize::joining_script_in;
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use unicode_normalization::UnicodeNormalization;
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -85,7 +85,7 @@ impl Hyphenation {
         for range in runs(name, Class::Name) {
             let word = &name[range];
             if capital(word) {
-                self.global.capitals.entry(word.nfc().collect::<String>().to_lowercase()).or_default();
+                self.global.capitals.entry(lower(word)).or_default();
             }
         }
     }
@@ -97,8 +97,8 @@ impl Hyphenation {
             || !self.languages.is_empty()
     }
 
-    fn apply(&self, word: &str, lang: &str, points: &mut Vec<(usize, char)>) {
-        if !self.has_overrides() {
+    fn apply(&self, word: &str, lang: &str, names: &BTreeSet<String>, points: &mut Vec<(usize, char)>) {
+        if !self.has_overrides() && names.is_empty() {
             return;
         }
         let local = self.languages.get(lang);
@@ -107,10 +107,12 @@ impl Hyphenation {
                 continue;
             }
             let run = &word[range.clone()];
-            let key = run.nfc().collect::<String>().to_lowercase();
+            let key = lower(run);
             let cap = capital(run);
             let custom = local.and_then(|m| m.get(&key, cap)).or_else(|| self.global.get(&key, cap));
-            if let Some(breaks) = custom.or_else(|| (cap && self.protect_capitals).then_some(&[][..])) {
+            if let Some(breaks) =
+                custom.or_else(|| (cap && (self.protect_capitals || names.contains(&key))).then_some(&[][..]))
+            {
                 points.retain(|&(i, c)| c != SHY || i <= range.start || i >= range.end);
                 if !breaks.is_empty() && key.encode_utf16().count() == run.encode_utf16().count() {
                     points.extend(
@@ -301,7 +303,24 @@ impl Dictionary {
     }
 }
 
+fn lower(word: &str) -> String {
+    word.nfc().collect::<String>().to_lowercase()
+}
+
 impl Languages {
+    /// Keep the words of these names whole where they start with a capital.
+    /// An exception of the document wins. Tells whether the set changed.
+    pub(crate) fn keep_names<'a>(&mut self, names: impl Iterator<Item = &'a str>) -> bool {
+        let kept: BTreeSet<String> = names
+            .flat_map(|name| runs(name, Class::Name).map(move |range| &name[range]))
+            .filter(|word| capital(word))
+            .map(lower)
+            .collect();
+        let changed = kept != self.names;
+        self.names = kept;
+        changed
+    }
+
     /// Apply a passage dictionary and document rules, preserving the original
     /// code points. U+00AD marks a discretionary hyphen and U+200B a slash
     /// break. A missing dictionary leaves the passage unchanged.
@@ -333,7 +352,7 @@ impl Languages {
                     dict.divide(word, &lang, rules, &mut points);
                 }
             }
-            rules.apply(word, &lang, &mut points);
+            rules.apply(word, &lang, &self.names, &mut points);
             let mut from = 0;
             for &(i, c) in &points {
                 out.push_str(&word[from..i]);

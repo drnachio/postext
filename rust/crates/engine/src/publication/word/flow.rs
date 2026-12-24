@@ -17,7 +17,7 @@ use super::{
 use crate::layout::BodyBlock;
 use crate::{
     Block, BlockId, BlockKind, CancellationToken, SourceRange,
-    markup::{ListKind, Text},
+    markup::{ListKind, Text, section_break},
 };
 use std::{fmt::Write, sync::Arc};
 
@@ -208,6 +208,10 @@ impl Writer<'_> {
                 if b.footnote.is_some() {
                     continue;
                 }
+                // An ornament is kept once, as the marker its author wrote.
+                if section_break::fence(b) {
+                    continue;
+                }
                 let r = chapter.range(index).unwrap();
                 if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
                     continue;
@@ -334,7 +338,7 @@ impl Writer<'_> {
                 style = "PostextVerse".into();
                 role = "verse".into();
             }
-            BlockKind::Paragraph => {
+            BlockKind::Paragraph if !section_break::stands(b) => {
                 if let Some(open) = s.boxes.last() {
                     style = open.design.body.clone();
                     role = format!("para:{style}");
@@ -410,7 +414,8 @@ impl Writer<'_> {
             }
         }
         s.no_indent = matches!(b.kind, BlockKind::Heading(_));
-        let (runs, f) = self.runs(s, id, r, replacement.as_ref().unwrap_or(&b.text), false)?;
+        let (runs, f) =
+            self.runs(s, id, r, replacement.as_ref().unwrap_or_else(|| s.source.outline.title(id, b)), false)?;
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{p}</w:pPr>"#)?;
         for name in anchors {
             self.review.anchor(name, &mut self.body)?;

@@ -41,6 +41,8 @@ pub(super) struct Eval<'a> {
     pub position: Position,
     pub bib: bool,
     pub sorting: bool,
+    /// Whether something other than the number was set already.
+    printed: bool,
     pub ambiguous: bool,
     pub initials: bool,
     pub layout_language: &'a str,
@@ -68,48 +70,30 @@ fn cap(t: &str) -> String {
     v += &t[i + c.len_utf8()..];
     v
 }
+/// Words that title case leaves as they are, except at either end.
+fn minor(word: &str) -> bool {
+    #[rustfmt::skip]
+    const WORDS: &[&str] = &[
+        "a", "about", "above", "across", "afore", "after", "against", "al", "along", "alongside", "amid", "amidst",
+        "among", "amongst", "an", "and", "anenst", "apropos", "apud", "around", "as", "aside", "astride", "at",
+        "athwart", "atop", "barring", "before", "behind", "below", "beneath", "beside", "besides", "between",
+        "beyond", "but", "by", "c", "ca", "circa", "d'", "de", "despite", "down", "during", "et", "except", "for",
+        "forenenst", "from", "given", "in", "inside", "into", "lest", "like", "modulo", "near", "next", "nor",
+        "notwithstanding", "of", "off", "on", "onto", "or", "out", "over", "per", "plus", "pro", "qua", "sans",
+        "since", "so", "than", "the", "through", "throughout", "thruout", "till", "to", "toward", "towards",
+        "under", "underneath", "until", "unto", "up", "upon", "v", "v.", "van", "versus", "via", "vis-à-vis", "von",
+        "vs", "vs.", "with", "within", "without", "yet",
+    ];
+    WORDS.binary_search(&word).is_ok()
+}
+
 fn title(t: &str, all: bool) -> String {
     let mut out = String::new();
     let mut first = true;
     for word in t.split_inclusive([' ', '-', '\u{a0}']) {
         let w = word.trim_end_matches(['-', ' ', '\u{a0}']);
         let lower = w.to_lowercase();
-        if all
-            || first
-            || out.len() + word.len() >= t.len()
-            || !matches!(
-                lower.as_str(),
-                "a" | "an"
-                    | "the"
-                    | "and"
-                    | "or"
-                    | "nor"
-                    | "but"
-                    | "for"
-                    | "so"
-                    | "yet"
-                    | "as"
-                    | "at"
-                    | "by"
-                    | "in"
-                    | "of"
-                    | "on"
-                    | "per"
-                    | "to"
-                    | "up"
-                    | "via"
-                    | "with"
-                    | "from"
-                    | "into"
-                    | "over"
-                    | "out"
-                    | "off"
-                    | "about"
-                    | "through"
-                    | "vs."
-                    | "v."
-            )
-        {
+        if all || first || out.len() + word.len() >= t.len() || !minor(&lower) {
             if all || w == lower && (first || w.chars().count() != 2 || !w.ends_with('.')) {
                 out += &cap(word);
             } else {
@@ -138,6 +122,7 @@ impl<'a> Eval<'a> {
             suffix: "",
             bib: area.tag == "bibliography",
             sorting: false,
+            printed: false,
             ambiguous: false,
             initials: false,
             layout_language: "",
@@ -375,6 +360,7 @@ impl<'a> Eval<'a> {
             return Err(Error::Limit("CSL expansion"));
         }
         let mut part = Part::default();
+        let printed = self.printed;
         for child in &n.kids {
             let value = if child.tag == "choose" {
                 if let Some(case) = child.kids.iter().find(|c| self.matches(c)) {
@@ -390,6 +376,7 @@ impl<'a> Eval<'a> {
             part.v.append(value.v, delimiter);
         }
         if matches!(n.tag.as_str(), "group" | "macro") && part.attempted && !part.hit {
+            self.printed = printed;
             part.v = Rich::default();
         }
         Ok(part)
@@ -416,7 +403,10 @@ impl<'a> Eval<'a> {
                 } else if let Some(k) = n.attr("variable") {
                     self.variable(n, k)
                 } else if let Some(t) = n.attr("term") {
-                    Part::literal(self.p.term(t, n.get("form"), n.is("plural")).replace('\'', "’"))
+                    let term = self.p.term(t, n.get("form"), n.is("plural")).replace('\'', "’");
+                    // A term that opens an entry or a note starts a sentence.
+                    let opens = !self.printed && !self.sorting && (self.bib || self.p.is_note());
+                    Part::literal(if opens { cap(&term) } else { term })
                 } else {
                     Part::literal(n.get("value"))
                 }
@@ -424,6 +414,9 @@ impl<'a> Eval<'a> {
             "group" | "macro" | "if" | "else-if" | "else" => self.children(n, depth, n.get("delimiter"))?,
             _ => return Err(invalid(&format!("render element {:?}", n.tag))),
         };
+        let leaf =
+            matches!(n.tag.as_str(), "names" | "text" | "number" | "label" | "date") && n.attr("macro").is_none();
+        self.printed |= leaf && !part.v.is_empty() && n.get("variable") != "citation-number";
         if n.get("display") == "block" && !part.v.is_empty() {
             self.block = true;
         }

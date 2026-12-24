@@ -248,6 +248,16 @@ impl References {
     pub fn items(&self) -> &[Value] {
         &self.items
     }
+    /// Family names and unparsed names of all the people of these works.
+    #[cfg(feature = "csl")]
+    pub(crate) fn names(&self) -> impl Iterator<Item = &str> {
+        let fields = self.items.iter().filter_map(Value::as_object).flat_map(|item| item.values());
+        fields
+            .filter_map(Value::as_array)
+            .flatten()
+            .flat_map(|person| [&person["family"], &person["literal"]])
+            .filter_map(Value::as_str)
+    }
     /// Additional works requested in the bibliography. An asterisk means all.
     pub fn nocite(&self) -> &[String] {
         &self.nocite

@@ -2,7 +2,7 @@
 //! The destination of a Markdown link is always a separate source field.
 use super::Input;
 
-pub(super) fn address(word: &str) -> bool {
+pub(crate) fn address(word: &str) -> bool {
     if word.contains('\u{ad}') {
         return address(&word.replace('\u{ad}', ""));
     }
