@@ -234,6 +234,7 @@ impl Isolated {
                             record
                         };
                         story.push(Item {
+                            skip: 0.,
                             id: *key,
                             role: role.clone(),
                             anchor: anchor.clone(),

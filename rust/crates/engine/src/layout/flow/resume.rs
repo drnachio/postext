@@ -154,6 +154,7 @@ pub(super) fn ordinary(styles: &crate::Styles, record: &Measured, block: &crate:
 
 pub(super) fn item(id: BlockId, record: &Measured) -> Item {
     Item {
+        skip: 0.,
         id,
         role: Role::Paragraph,
         anchor: None,

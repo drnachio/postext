@@ -221,6 +221,9 @@ impl Driver<'_, '_, '_, '_, '_> {
         let item = &round.items[index];
         let Some(b) = plan.chapters[item.id.chapter].block(item.id.index) else { return Ok(None) };
         let Content::Text { paragraph, generated: None, .. } = &item.content else { return Ok(None) };
+        if b.verse {
+            return Ok(None);
+        }
         let settings = &styles.settings["headings"]["balancing"];
         let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
         if text.value.contains('\t') {

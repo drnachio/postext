@@ -299,7 +299,15 @@ pub fn paginate_in_frames(
     out: &mut FlowRunOutput,
     frames: &[FlowFrame],
 ) -> u32 {
-    paginate_with_limits(block_count, blocks_u32, blocks_f64, cfg, initial, out, FlowLimits { frames, openings: &[] })
+    paginate_with_limits(
+        block_count,
+        blocks_u32,
+        blocks_f64,
+        cfg,
+        initial,
+        out,
+        FlowLimits { frames, ..Default::default() },
+    )
 }
 
 /// A paragraph opening consumes space only beside its first lines.
@@ -317,6 +325,24 @@ pub struct FlowOpening {
     pub reserve: u32,
 }
 
+/// A paragraph that introduces the next block, a list or a poem, whose
+/// first lines must be able to stand under it. Otherwise its last line
+/// goes on with them, or the whole paragraph if it would leave too few.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowLead {
+    /// Index of the paragraph in the block buffers for this run.
+    pub block: usize,
+    /// Space between the paragraph and the block it introduces.
+    pub gap: f64,
+    /// Whether that block opens on a line of the baseline grid.
+    pub snap: bool,
+    /// Room that the first lines of that block need.
+    pub need: f64,
+    /// Whether the rule only holds for an unbroken paragraph that has
+    /// something above it in its column.
+    pub whole: bool,
+}
+
 /// Optional limits outside the packed kernel ABI. Each list must be
 /// sorted, with one entry per affected frame or paragraph.
 #[derive(Clone, Copy, Debug, Default)]
@@ -325,6 +351,11 @@ pub struct FlowLimits<'a> {
     pub frames: &'a [FlowFrame],
     /// Raised or sunk initials in ascending block order.
     pub openings: &'a [FlowOpening],
+    /// Paragraphs kept with the start of the next block, in block order.
+    pub leads: &'a [FlowLead],
+    /// Lines, as (block, line), that no column break may precede unless
+    /// the column would stay empty. In ascending order.
+    pub joined: &'a [(usize, u32)],
 }
 
 /// Paginate with local page reservations and paragraph openings.
@@ -493,6 +524,11 @@ pub struct FlowSpace {
     /// Added above the block once its margins and its grid line are
     /// settled, unless it opens a column. Column balancing uses it.
     pub extra: f64,
+    /// Space asked for above the block, on top of its margins. It comes
+    /// before the grid line and a column head drops it.
+    pub skip: f64,
+    /// Room a heading needs under itself for the space that follows it.
+    pub below: f64,
 }
 
 /// Room added between the head of a column and its first block.
@@ -561,7 +597,7 @@ pub fn paginate_by_column(
 ) -> u32 {
     let ColumnEvents { mut rewind, mut lines } = events;
     let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
-    let FlowLimits { frames, openings } = trial.limits;
+    let FlowLimits { frames, openings, leads, joined } = trial.limits;
     let mut remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor| {
         let n = out.slices_u32.len() / SLICE_U32_STRIDE - cursor.trailing_headings as usize;
         let first = out.slices_u32[n * SLICE_U32_STRIDE] as usize;
@@ -621,6 +657,7 @@ pub fn paginate_by_column(
         // A keep can rewind to a preceding heading. Look up by index
         // so that no transient state survives that rollback.
         let opening = openings.binary_search_by_key(&i, |o| o.block).ok().map(|pos| openings[pos]);
+        let lead = leads.binary_search_by_key(&i, |l| l.block).ok().map(|pos| leads[pos]);
         let space = if flags & BLK_FLAG_SPACED != 0 {
             edges
                 .spaces
@@ -665,6 +702,9 @@ pub fn paginate_by_column(
                 }
                 if (is_heading || collapse_top) && margin_top > spacing_before {
                     spacing_before = margin_top;
+                }
+                if part_idx == 0 {
+                    spacing_before += space.skip;
                 }
                 if part_idx == 0 && (snap_top || (!is_heading && cursor.regains_under)) {
                     let target = snap_up(cursor.used_height + spacing_before, cfg.baseline_grid);
@@ -736,6 +776,7 @@ pub fn paginate_by_column(
                     let remain_after = height - snapped_bottom;
                     let min_space_after = (min_next_lines as f64) * cfg.body_line_height
                         + (space_after_lines as f64) * cfg.baseline_grid
+                        + space.below
                         + if i + 1 == block_count { edges.following_space.max(0.) } else { 0. };
 
                     if remain_after < min_space_after - FIT_EPS {
@@ -754,6 +795,53 @@ pub fn paginate_by_column(
                         advance_col(&mut cursor, cfg.cols_per_page);
                         run_trailing_headings = 0;
                         continue;
+                    }
+                }
+
+                if let Some(lead) = lead.filter(|l| !l.whole || (part_idx == 0 && !is_first)) {
+                    let bottom = cursor.used_height + spacing_before + total_remain_height;
+                    let start =
+                        if lead.snap { snap_up(bottom + lead.gap, cfg.baseline_grid) } else { bottom + lead.gap };
+                    let keep = remain_lines - 1;
+                    let min_keep = if avoid_widows { widow_min.max(1) } else { 1 };
+                    if height - start < lead.need - FIT_EPS {
+                        if keep >= min_keep {
+                            let y = cursor.used_height + spacing_before;
+                            let part_height = f64::from(keep) * line_height;
+                            let sflags = if is_first { SLICE_FLAG_FIRST_IN_COL } else { 0 };
+                            out.slices_u32.extend_from_slice(&[
+                                i as u32,
+                                part_idx,
+                                cursor.page_index,
+                                cursor.col_index,
+                                start_line,
+                                start_line + keep,
+                                sflags,
+                            ]);
+                            out.slices_f64.extend_from_slice(&[y, spacing_before, part_height, part_height]);
+                            start_line += keep;
+                            part_idx += 1;
+                            advance_col(&mut cursor, cfg.cols_per_page);
+                            run_trailing_headings = 0;
+                            continue;
+                        }
+                        // A paragraph under nothing but headings cannot do
+                        // better anywhere else.
+                        if part_idx == 0 && cursor.trailing_headings < cursor.blocks_in_col {
+                            if keep_with_next && cursor.trailing_headings > 0 {
+                                if run_trailing_headings < cursor.trailing_headings {
+                                    need_host_yield = true;
+                                    break;
+                                }
+                                rewound_to = Some(remove_headings(out, cursor));
+                            }
+                            advance_col(&mut cursor, cfg.cols_per_page);
+                            run_trailing_headings = 0;
+                            if rewound_to.is_some() {
+                                break;
+                            }
+                            continue;
+                        }
                     }
                 }
 
@@ -861,6 +949,9 @@ pub fn paginate_by_column(
                     choice.split_at = 0;
                 }
                 split_at = choice.split_at;
+                while split_at > u32::from(is_first) && joined.binary_search(&(i, start_line + split_at)).is_ok() {
+                    split_at -= 1;
+                }
             }
 
             if split_at > 0 && split_at < remain_lines {
@@ -1227,7 +1318,7 @@ mod frame_tests {
                 initial,
                 &mut out,
                 FlowTrial {
-                    limits: FlowLimits { frames: &frames, openings: &[] },
+                    limits: FlowLimits { frames: &frames, ..Default::default() },
                     measure: &mut |i, room| {
                         assert_eq!((i, room), (0, 40.));
                         calls += 1;
@@ -1310,7 +1401,7 @@ mod frame_tests {
                             cfg,
                             FlowCursor::default(),
                             &mut out,
-                            FlowLimits { frames: &[frame], openings: &[cap] },
+                            FlowLimits { frames: &[frame], openings: &[cap], ..Default::default() },
                         );
                         assert_eq!(out.blocks_consumed, 1);
                         let mut line = 0;
@@ -1353,7 +1444,7 @@ mod frame_tests {
                 cfg,
                 FlowCursor::default(),
                 &mut out,
-                FlowLimits { frames: &[], openings: &[opening] },
+                FlowLimits { openings: &[opening], ..Default::default() },
             );
             let (s, rest) = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>();
             assert!(rest.is_empty());

@@ -25,7 +25,7 @@ pub(super) fn tail(items: &[Item], cfg: FlowRunConfig, limit: usize) -> Option<&
             (*i == 0 || item.style.break_before == PageBreak::Auto) && !item.style.span && can_split(item, cfg)
         })
         .count();
-    (count > 0 && super::ends_band(items.get(count))).then_some(&items[..count])
+    (count > 0 && super::ends_band(&items[count..])).then_some(&items[..count])
 }
 
 pub(super) fn snap(y: f64, grid: f64) -> f64 {

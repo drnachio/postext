@@ -323,6 +323,48 @@ impl Extra {
     }
 }
 
+/// How one written line of a poem opens and ends.
+struct Row {
+    line: usize,
+    /// Leading spaces: a tab counts four and an ideographic space two.
+    indent: usize,
+    stepped: bool,
+    /// A line of the stanza without text, written as a lone backslash.
+    empty: bool,
+    from: usize,
+    /// Byte of the backslash that ends the line, if one does.
+    to: Option<usize>,
+}
+impl Row {
+    fn whole(line: usize) -> Self {
+        Self { line, indent: 0, stepped: false, empty: false, from: 0, to: None }
+    }
+    fn read(raw: &str, line: usize) -> Option<Self> {
+        let mut row = Self::whole(line);
+        for c in raw.chars() {
+            row.indent += match c {
+                ' ' => 1,
+                '\t' => 4,
+                '\u{3000}' => 2,
+                _ => break,
+            };
+            row.from += c.len_utf8();
+        }
+        let rest = &raw[row.from..];
+        if rest.starts_with("\\+") {
+            row.from += 1;
+        } else if rest.starts_with("+ ") || rest.starts_with("+\t") {
+            row.stepped = true;
+            row.from += rest.len() - rest[1..].trim_start_matches([' ', '\t']).len();
+        }
+        let text = raw[row.from..].trim_end();
+        let ended = text.ends_with('\\') && !text.ends_with("\\\\");
+        row.empty = text.is_empty() || (ended && text[..text.len() - 1].trim().is_empty());
+        row.to = ended.then(|| row.from + text.len() - 1);
+        (!row.empty || ended).then_some(row)
+    }
+}
+
 fn verse(src: &str, lines: &[LineSpan], i: usize, end: usize, attrs: Attributes, opts: &Options<'_>) -> Vec<At> {
     let start = i + 1;
     let layout = attrs.get("layout").map(String::as_str);
@@ -345,21 +387,30 @@ fn verse(src: &str, lines: &[LineSpan], i: usize, end: usize, attrs: Attributes,
         }
         groups.last_mut().unwrap().push(k);
     }
+    // A line may turn out to print nothing, so the stanzas are counted last.
+    let rows =
+        |group: &[usize]| -> Vec<Row> { group.iter().filter_map(|&k| Row::read(lines[k].slice(src), k)).collect() };
+    let groups: Vec<Vec<Row>> = if paired {
+        groups.iter().map(|g| g.iter().map(|&k| Row::whole(k)).collect()).collect()
+    } else {
+        groups.iter().map(|g| rows(g)).filter(|g| !g.is_empty()).collect()
+    };
     let count = groups.len();
     groups
         .into_iter()
         .enumerate()
         .map(|(index, group)| {
-            let a = if index == 0 { i } else { group[0] };
-            let j = if index + 1 == count { (end + 1).min(lines.len()) } else { group.last().unwrap() + 1 };
+            let a = if index == 0 { i } else { group[0].line };
+            let j = if index + 1 == count { (end + 1).min(lines.len()) } else { group.last().unwrap().line + 1 };
             let mut entry = at(lines, a, j, BlockKind::Paragraph);
             let mut result = Builder::default();
-            for (n, &k) in group.iter().enumerate() {
-                let l = lines[k];
+            let mut closed = None;
+            for (n, row) in group.iter().enumerate() {
+                let l = lines[row.line];
                 let line = l.slice(src);
                 let base = (l.u16_start - lines[a].u16_start) as usize;
                 if n > 0 {
-                    result.plain("\n", base - 1);
+                    result.plain("\n", closed.take().unwrap_or(base - 1));
                 }
                 let cut = paired.then(|| line.find("||").or_else(|| line.find(" \\\\ ").map(|c| c + 1))).flatten();
                 let emit = |from: usize, to: usize, out: &mut Builder| {
@@ -373,19 +424,19 @@ fn verse(src: &str, lines: &[LineSpan], i: usize, end: usize, attrs: Attributes,
                     result.plain("\t", (l.u16_at(src, cut) - lines[a].u16_start) as usize);
                     emit(cut + 2, line.len(), &mut result);
                 } else {
-                    let step = line.trim_start();
-                    let from = if step.starts_with("+ ") || step.starts_with("+\t") || step.starts_with("\\+ ") {
-                        line.len() - step.len() + 1
-                    } else {
-                        0
-                    };
-                    emit(from, line.len(), &mut result);
+                    emit(row.from, row.to.unwrap_or(line.len()), &mut result);
+                    closed = row.to.map(|at| (l.u16_at(src, at) - lines[a].u16_start) as usize);
                 }
             }
             entry.1.text = result.finish();
             entry.1.attrs = attrs.clone();
             entry.1.verse = true;
-            entry.1.model = Some(json!({"paired":paired,"stanza":index,"last":index+1==count}).into());
+            let mut model = json!({"paired":paired,"stanza":index,"last":index+1==count});
+            if !paired {
+                model["auto"] = (layout != Some("lines")).into();
+                model["lines"] = group.iter().map(|r| json!([r.indent, r.stepped, r.empty])).collect();
+            }
+            entry.1.model = Some(model.into());
             entry
         })
         .collect()

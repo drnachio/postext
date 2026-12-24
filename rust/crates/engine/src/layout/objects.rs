@@ -499,6 +499,7 @@ pub(super) fn build(
         display.fit_picture_to_page(plan.doc, width, page.mirrored_flow, area.height - grid);
     }
     Ok(vec![Item {
+        skip: 0.,
         id,
         role: if is_table { Role::Table } else { Role::Figure },
         anchor: Some(key.clone()),

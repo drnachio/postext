@@ -218,6 +218,8 @@ pub struct ParagraphStyle {
     /// ISO 15924 script considered in the absence of a local letter.
     /// Unsupported scripts leave a neutral word without a fallback.
     pub fallback_script: Option<[u8; 4]>,
+    /// Bold and italic of the label of a reference, over its own marks.
+    pub references: (bool, bool),
     /// Place note references on the baseline at normal size.
     pub note_inline: bool,
     /// Writing axes.
@@ -382,6 +384,11 @@ impl Breaks {
 }
 
 impl ParagraphStyle {
+    /// Kashidas of a poem, which is justified line by line whatever the
+    /// alignment of its style.
+    pub(crate) fn elongation(&self, body: &Value, locale: &str) -> Option<(u32, u32, f64)> {
+        super::kashida::resolve(body, locale, &self.text, Alignment::Justify)
+    }
     pub(crate) fn local_breaks(&mut self, body: &Value, local: &Value, locale: &str) {
         let override_hyp = &local["hyphenation"];
         let enabled = override_hyp
@@ -446,6 +453,7 @@ impl ParagraphStyle {
             emphasis: Emphasis::read(&v["emphasis"], script),
             tabs: super::TabSettings::inherit(None, v, page.dpi),
             decimal: super::tabs::decimal(locale),
+            references: (v["referenceBold"] != false, v["referenceItalic"] == true),
             note_inline: false,
             arabic_numbers: base_rtl && matches!(script, "arab" | "aran"),
             script_context: v["scriptContext"] != false,
@@ -665,7 +673,7 @@ impl ParagraphStyle {
 
     pub(super) fn heading(
         &self,
-        n: u64,
+        (n, style): (u64, Option<&Value>),
         full: &Value,
         page: &PageStyle,
         config: &Value,
@@ -692,6 +700,11 @@ impl ParagraphStyle {
             if !own[key].is_null() && local[key].is_null() {
                 resolved[key] = own[key].clone()
             }
+        }
+        // An em of the level that a style leaves as it is counts at the size
+        // of the style.
+        if let Some(style) = style {
+            resolved = merge_config(&resolved, style);
         }
         let mut p = self.overlay(&resolved, page)?;
         // Heading levels accept textTransform. Small capitals come

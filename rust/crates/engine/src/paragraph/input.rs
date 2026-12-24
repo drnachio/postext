@@ -286,7 +286,12 @@ impl Input {
                 if character.is_some_and(|c| c.uppercase) {
                     capitals.push(start..end);
                 }
-                let bold = span.marks.bold || matches!(span.role, Inline::Reference(_));
+                let reference = match span.role {
+                    Inline::Reference(_) => style.references,
+                    _ => (false, false),
+                };
+                let bold = span.marks.bold || reference.0;
+                let italic = span.marks.italic || reference.1 || character.is_some_and(|c| c.italic);
                 let link = matches!(span.role, Inline::Link(_));
                 if start == next
                     && (!linked || !link)
@@ -301,7 +306,7 @@ impl Input {
                         self.link_edges.push(start as u32);
                     }
                 } else {
-                    self.span(start..end, bold, span.marks.italic || character.is_some_and(|c| c.italic));
+                    self.span(start..end, bold, italic);
                     if let Some(i) = character.and_then(|c| named.iter().position(|n| std::ptr::eq(*n, c))) {
                         self.spans.last_mut().unwrap().font_slot += (NATIVE_FONT_SLOTS * (i + 1)) as u8;
                     }

@@ -416,7 +416,55 @@ impl Text {
     }
 }
 
+/// One written line of a longer text, with the position it was cut from.
+pub(crate) struct Fragment {
+    pub text: Text,
+    /// UTF-16 offset in the whole text.
+    pub start: usize,
+    /// Number of spans that end before it.
+    pub spans: usize,
+}
+
 impl Text {
+    /// Cut the text at every occurrence of a separator, which belongs to
+    /// neither side. A single walk serves a poem of any length.
+    pub(crate) fn fragments(&self, separator: char) -> Vec<Fragment> {
+        let mut out = Vec::new();
+        let (mut start, mut span, mut jump) = (0, 0, 0);
+        for value in self.value.split(separator) {
+            let units = value.encode_utf16().count();
+            let end = start + units;
+            span += self.spans[span..].partition_point(|s| s.range.end <= start);
+            jump += self.jumps[jump..].partition_point(|j| j.display as usize <= start);
+            let spans = self.spans[span..]
+                .iter()
+                .take_while(|s| s.range.start < end)
+                .cloned()
+                .map(|mut s| {
+                    s.range = s.range.start.saturating_sub(start)..s.range.end.min(end) - start;
+                    s
+                })
+                .collect();
+            let jumps = self.jumps[jump..]
+                .iter()
+                .take_while(|j| j.display as usize <= end)
+                .map(|&j| Jump { display: j.display - start as u32, ..j })
+                .collect();
+            let text = Self {
+                value: value.into(),
+                units,
+                first: self.original(start).unwrap_or(self.first),
+                jumps,
+                expansions: self.expansions.clone(),
+                label: self.label.saturating_sub(start).min(units),
+                spans,
+            };
+            out.push(Fragment { text, start, spans: span });
+            start = end + separator.len_utf16();
+        }
+        out
+    }
+
     // Contents retain emphasis but discard field objects, references
     // and formulas. Their source belongs to the original heading.
     pub(crate) fn contents_title(&self) -> Self {

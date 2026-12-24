@@ -91,6 +91,23 @@ impl Line {
         }
     }
 
+    /// Address a line set from a cut of the text in the whole paragraph.
+    pub(crate) fn rebase(&mut self, units: usize, spans: usize) -> Result<()> {
+        self.plain = self.plain.start + units..self.plain.end + units;
+        self.map_inline_offsets(|n| n + units);
+        if spans != 0 && self.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
+            for run in Arc::make_mut(&mut self.runs) {
+                if let Some(span) = &mut run.span {
+                    *span = span.checked_add(spans as u32).ok_or(crate::Error::InvalidPosition)?;
+                }
+                if let Some(span) = run.link_span {
+                    run.link_span = span.get().checked_add(spans as u32).and_then(std::num::NonZeroU32::new);
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Size in document pixels used to resolve the stops and their rules.
     /// Independent of the line height and of emphasis in adjacent fields.
     pub fn tab_em(&self) -> Option<f64> {

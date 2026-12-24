@@ -340,6 +340,7 @@ impl Scope {
             let generated =
                 Generated { ordinal, kind: GeneratedKind::Statement, design: None, text, before: true, source: 0..0 };
             list.push(Item {
+                skip: 0.,
                 id,
                 role: Role::Paragraph,
                 anchor: None,
@@ -416,6 +417,7 @@ impl Scope {
         frame.trailing = gap;
         frame.finish_group();
         list.push(Item {
+            skip: 0.,
             id: self.id,
             role: Role::Callout,
             style: self.style,

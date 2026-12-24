@@ -554,7 +554,10 @@ pub(in crate::layout::flow) fn tail(
     measures: &Measures<'_>,
 ) -> Result<()> {
     use crate::Error;
-    use std::{num::NonZeroU32, sync::Arc};
+    use std::sync::Arc;
+    if record.poem.is_some() {
+        return Ok(());
+    }
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;
     let start = first.plain.start;
     // The 1.x exchange always uses word spans after a forced text cut
@@ -577,18 +580,7 @@ pub(in crate::layout::flow) fn tail(
             line.source.start = first.source.start;
         }
         line.resumed_wrap = resumed_wrap;
-        line.plain = line.plain.start + start..line.plain.end + start;
-        line.map_inline_offsets(|n| n + start);
-        if drop_spans != 0 && line.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
-            for run in Arc::make_mut(&mut line.runs) {
-                if let Some(span) = &mut run.span {
-                    *span = span.checked_add(drop_spans as u32).ok_or(Error::InvalidPosition)?;
-                }
-                if let Some(span) = run.link_span {
-                    run.link_span = span.get().checked_add(drop_spans as u32).and_then(NonZeroU32::new);
-                }
-            }
-        }
+        line.rebase(start, drop_spans)?;
         lines.push(next.clone());
     }
     rest.depth = lines.iter().map(|l| l.height).sum();

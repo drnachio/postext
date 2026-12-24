@@ -42,6 +42,7 @@ mod shorten;
 pub use ruby::{Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
 mod tabs;
+pub(crate) mod verse;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
 use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typesetter, markup::Text};
@@ -108,8 +109,15 @@ type Label = (crate::Color, Option<crate::Alignment>);
 
 enum Setting<'a> {
     InlineLabel,
-    Strip { label: Option<Label> },
-    Normal { split_words: bool, label: Option<Label> },
+    Strip {
+        label: Option<Label>,
+    },
+    /// One written line, always read as formatted text.
+    Verse,
+    Normal {
+        split_words: bool,
+        label: Option<Label>,
+    },
     Shorter(shorten::Profile, Option<&'a mut shorten::Inputs>),
 }
 
@@ -332,8 +340,10 @@ impl Composer {
     ) -> Result<Option<Paragraph>> {
         let inline_label = matches!(setting, Setting::InlineLabel);
         let strip = matches!(setting, Setting::Strip { .. });
+        let verse = matches!(setting, Setting::Verse);
         let (split_words, label, target, mut inputs) = match setting {
             Setting::InlineLabel => (false, None, None, None),
+            Setting::Verse => (true, None, None, None),
             Setting::Strip { label } => (label.is_some() || style.hyphenate, label, None, None),
             Setting::Normal { split_words, label } => (split_words, label, None, None),
             Setting::Shorter(goal, cache) => (true, None, Some(goal), cache),
@@ -404,7 +414,8 @@ impl Composer {
                 if !prepared {
                     self.input.prepare(&mut self.languages, text, raw, offset, style, false)?;
                 }
-                let plain = text.spans.len() == 1
+                let plain = !verse
+                    && text.spans.len() == 1
                     && text.spans[0].marks == Default::default()
                     && matches!(text.spans[0].role, crate::Inline::Text);
                 let a = readings.partition_point(|s| s.base.end <= offset);

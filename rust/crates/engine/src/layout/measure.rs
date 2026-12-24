@@ -3,9 +3,10 @@ use super::{
     opening::{self, Passage},
     passages::{Container, Margins},
     printed,
-    reuse::Input,
+    reuse::{Input, Poem},
 };
 use crate::exercises::print::Part;
+use crate::paragraph::verse::Stanza;
 use crate::{
     Block, BlockId, BlockKind, Composer, Diagnostic, Error, Inline, Measures, Paragraph, ParagraphStyle, Result, Stage,
     Statistics,
@@ -273,6 +274,7 @@ fn note(
         return Ok(None);
     }
     Ok(Some(Item {
+        skip: 0.,
         id: target,
         role: Role::Note(key.clone()),
         anchor: Some(key.clone()),
@@ -325,6 +327,7 @@ pub(super) fn all(
     let mut sheets = Sheets { room: Room::new(first), first: first.clone(), current: first.clone(), cuts: vec![] };
     let mut owner = first;
     let mut seen = BTreeSet::new();
+    let mut poem_style;
     let mut seen_notes = BTreeSet::new();
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
@@ -744,6 +747,7 @@ pub(super) fn all(
             let group = original.and_then(|b| Passage::group(&mut names, b));
             if !printed
                 && matches!(b.kind, BlockKind::Paragraph)
+                && !(b.verse && b.attrs.get("style").is_some_and(|k| plan.styles.named.contains_key(k.trim())))
                 && let Some((container, closes)) = Passage::innermost(&names)
             {
                 style = container.style.clone();
@@ -787,6 +791,7 @@ pub(super) fn all(
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
                     list.push(Item {
+                        skip: 0.,
                         id,
                         role: semantic,
                         anchor: b.attrs.get("id").map(|s| s.as_str().into()),
@@ -854,6 +859,10 @@ pub(super) fn all(
             } else {
                 None
             };
+            let verse = super::verse::Verse::resolve(plan.styles, b, &style);
+            if let Some(verse) = &verse {
+                verse.dress(Arc::make_mut(&mut style));
+            }
             let width = listing.as_ref().map_or_else(
                 || {
                     if style.span {
@@ -918,6 +927,38 @@ pub(super) fn all(
             };
             let paragraph = if generated.is_some() {
                 worker.text(&text, length, &style, &Measures::uniform(&width))?
+            } else if let Some(verse) = verse {
+                let first = BlockId { index: index - verse.index, ..id };
+                if verse.index == 0 {
+                    poem_style = style.clone();
+                    let count = 1
+                        + (index + 1..c.len())
+                            .take_while(|&i| {
+                                c.block(i)
+                                    .is_some_and(|n| n.verse && n.model.as_ref().is_some_and(|m| m["stanza"] != 0))
+                            })
+                            .count();
+                    let stanza = |i: usize| {
+                        let n = c.block(i)?;
+                        let id = BlockId { index: i, ..id };
+                        let text = if i == index {
+                            text.clone()
+                        } else {
+                            plan.outline.printed(id, n, plan.labels, &mut vec![])
+                        };
+                        Some(Stanza { text, length: n.length.utf16, rows: super::verse::rows(n) })
+                    };
+                    let stanzas = (index..index + count).filter_map(stanza).collect();
+                    work.poem(first, Poem { stanzas, settings: verse.settings }, (&poem_style, width), worker, stats)?;
+                }
+                let record = work.measured[id.chapter][id.index].as_ref().ok_or(Error::InvalidPosition)?;
+                let mut paragraph = record.paragraph.clone();
+                if verse.whole {
+                    for line in Arc::make_mut(&mut paragraph.lines).iter_mut().skip(1) {
+                        Arc::make_mut(line).joined = true;
+                    }
+                }
+                paragraph
             } else {
                 work.measure(
                     id,
@@ -977,6 +1018,7 @@ pub(super) fn all(
                 Content::Text { paragraph, kind, marker, generated }
             };
             list.push(Item {
+                skip: 0.,
                 id,
                 role: semantic,
                 style,
@@ -1067,6 +1109,43 @@ impl Room {
     }
 }
 
+/// A space belongs to the block below it, so it never divides the run of
+/// text it stands in. One with no block below it stays on its own.
+fn spaced(list: &mut Vec<Item>, cuts: &mut [(usize, Arc<crate::Styles>)]) {
+    let skips = |item: &Item| matches!(item.content, Content::Control(Control::Skip(_)));
+    if !list.iter().any(skips) {
+        return;
+    }
+    let old = std::mem::take(list);
+    let mut waiting: Vec<Item> = Vec::new();
+    let mut at = 0;
+    for (i, mut item) in old.into_iter().enumerate() {
+        let cut = cuts.get(at).is_some_and(|c| c.0 == i);
+        if cut {
+            list.append(&mut waiting);
+            cuts[at].0 = list.len();
+            at += 1;
+        }
+        if skips(&item) {
+            waiting.push(item);
+            continue;
+        }
+        if item.aside() || matches!(item.content, Content::Control(_)) {
+            list.append(&mut waiting);
+        } else {
+            item.skip = waiting
+                .drain(..)
+                .map(|w| if let Content::Control(Control::Skip(amount)) = w.content { amount } else { 0. })
+                .sum();
+        }
+        list.push(item);
+    }
+    list.append(&mut waiting);
+    for cut in &mut cuts[at..] {
+        cut.0 = list.len();
+    }
+}
+
 /// Where the geometry of the sheets changes. A section that asks for
 /// other sheets gets them where it opens a page. One that starts lower
 /// down waits for the next forced page.
@@ -1107,7 +1186,8 @@ impl Sheets {
         self.room = Room::new(wanted);
     }
 
-    fn runs(self, mut list: Vec<Item>) -> Vec<super::Run> {
+    fn runs(mut self, mut list: Vec<Item>) -> Vec<super::Run> {
+        spaced(&mut list, &mut self.cuts);
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         for (at, styles) in self.cuts.into_iter().rev() {
             runs.push(super::Run { styles, items: list.split_off(at) });

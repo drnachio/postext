@@ -22,6 +22,7 @@ pub(crate) mod space;
 mod strip;
 pub(crate) use strip::Strip;
 mod text;
+pub(crate) use text::Fragment;
 
 use crate::sequence::Sequence;
 use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};

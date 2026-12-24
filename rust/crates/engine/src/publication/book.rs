@@ -196,6 +196,10 @@ impl<'a> Book<'a> {
         let loc = self.view.contents_destination(self.items[i].read.first)?;
         self.locate(self.view.fragment(loc)?, loc).filter(|&t| t != i)
     }
+    /// Bold and italic of the labels of references.
+    pub fn references(&self) -> (bool, bool) {
+        self.view.styles().body.references
+    }
     pub fn target(&self, key: &str) -> Option<usize> {
         if let Some(at) = self.view.reference_location(key) {
             return self.locate(self.view.fragment(at)?, at);

@@ -91,5 +91,5 @@ pub(in crate::layout) fn build(
         background: display.caption_background.clone(),
     });
     display.object = Some(Arc::new(Object::Comic(strip)));
-    Ok(Item { id, role: Role::Figure, anchor, style: Arc::new(style), content: Content::Display(display) })
+    Ok(Item { skip: 0., id, role: Role::Figure, anchor, style: Arc::new(style), content: Content::Display(display) })
 }

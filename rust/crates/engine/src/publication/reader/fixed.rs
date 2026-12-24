@@ -161,7 +161,7 @@ impl Reader<'_> {
                     if let Some(chip) = a.chip.as_deref() {
                         super::objects::fixed(out, chip)?;
                     } else {
-                        marked(out, span, value, false)?;
+                        marked(out, span, value, false, self.book.references())?;
                     }
                     if link {
                         out.push_str("</a>")

@@ -165,6 +165,7 @@ impl Turns<'_> {
         };
         if !Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines)
             || (base.width - self.widths[0]).abs() > WIDTH_TOLERANCE
+            || base.poem.is_some()
         {
             return Ok(None);
         }

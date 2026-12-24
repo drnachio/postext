@@ -157,6 +157,8 @@ pub(super) struct Ink {
     words: BTreeMap<Key, BTreeMap<String, Arc<[ShapedGlyph]>>>,
     count: usize,
     scratch: Vec<ShapedGlyph>,
+    /// Width asked of the next line, a single line of verse.
+    pub(super) fill: Option<super::verse::Fill>,
 }
 
 struct Part {
@@ -375,7 +377,15 @@ impl Ink {
         Ok(())
     }
 
-    pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, mut spec: LineSpec<'_>) -> Result<Arc<Line>> {
+    pub fn line(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, spec: LineSpec<'_>) -> Result<Arc<Line>> {
+        let filled;
+        // The pieces of a line of verse live here once they are resized.
+        let mut spec = LineSpec { ..spec };
+        if let Some(fill) = &mut self.fill {
+            filled = fill.apply(worker, ctx, spec.pieces);
+            spec.natural = filled.iter().map(|p| p.width).sum();
+            spec.pieces = &filled;
+        }
         let style = ctx.style;
         let ragged_space_ratio = Line::loose_ratio(style.align, spec.last, spec.ratio);
         if ragged_space_ratio.is_some() {
@@ -825,6 +835,7 @@ impl Ink {
             number_overflow,
             word_overflow,
             word_divided: None,
+            joined: false,
             text: word.into(),
             plain,
             source,

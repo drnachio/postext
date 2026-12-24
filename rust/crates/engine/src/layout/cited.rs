@@ -369,6 +369,7 @@ pub(super) fn append_list(
             continue;
         }
         items.push(Item {
+            skip: 0.,
             id,
             role: Role::Other("bibliography".into()),
             anchor,

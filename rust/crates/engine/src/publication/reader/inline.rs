@@ -11,12 +11,14 @@ pub(super) fn math(out: &mut String, tex: &str, value: &str) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool) -> Result<()> {
+/// `references` are the marks the labels of references add to their own.
+pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, references: (bool, bool)) -> Result<()> {
+    let (bold, italic) = if matches!(s.role, Inline::Reference(_)) { references } else { (false, false) };
     let mut tags = vec![];
-    if s.marks.bold || matches!(s.role, Inline::Reference(_)) {
+    if s.marks.bold || bold {
         tags.push("strong")
     }
-    if s.marks.italic {
+    if s.marks.italic || italic {
         tags.push("em")
     }
     if s.marks.underline {
@@ -163,7 +165,7 @@ impl Reader<'_> {
                     {
                         let len = super::opening::byte(&text[start..], at.saturating_sub(unit))?;
                         if len > 0 {
-                            marked(out, span, &text[start..start + len], hard)?
+                            marked(out, span, &text[start..start + len], hard, self.book.references())?
                         }
                         self.page_mark(out, page)?;
                         marks.next();
@@ -176,7 +178,7 @@ impl Reader<'_> {
                         start + super::opening::byte(&text[start..], limit - unit)?
                     };
                     if !self.inline_object(out, i, span)? {
-                        marked(out, span, &text[start..end], hard)?;
+                        marked(out, span, &text[start..end], hard, self.book.references())?;
                     }
                     if note {
                         out.push_str("</sup>")

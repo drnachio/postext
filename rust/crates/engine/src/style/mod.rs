@@ -452,27 +452,16 @@ impl Styles {
         let mut headings = Vec::with_capacity(6);
         let mut heading_grid = [HeadingGrid::default(); 6];
         for (i, grid) in heading_grid.iter_mut().enumerate() {
-            let (style, rules) = main.heading(i as u64 + 1, &full, &page, config, locale)?;
+            let (style, rules) = main.heading((i as u64 + 1, None), &full, &page, config, locale)?;
             *grid = rules;
             headings.push(Arc::new(style));
         }
         let mut named_headings = BTreeMap::new();
         for v in array(&full["headingStyles"]) {
             let Some(name) = v["id"].as_str().filter(|s| !s.is_empty()) else { continue };
-            let mut levels = Vec::with_capacity(headings.len());
-            for base in &headings {
-                let mut style = base.overlay(v, &page)?;
-                style.first_indent = base.first_indent;
-                style.heading_place(v, main.text.size);
-                style.heading_breaks(body);
-                if v["lineHeight"].is_null() {
-                    style.text.leading = base.text.leading;
-                }
-                style.text.bold_weight = style.text.weight.max(700);
-                style.text.italic_color = style.text.color;
-                style.text.bold_color = style.text.color;
-                levels.push(Arc::new(style));
-            }
+            let levels = (1..=6)
+                .map(|n| Ok(Arc::new(main.heading((n, Some(v)), &full, &page, config, locale)?.0)))
+                .collect::<Result<Vec<_>>>()?;
             named_headings.entry(name.to_string()).or_insert(levels);
         }
         let mut note = main.overlay(&full["footnotes"], &page)?;

@@ -16115,10 +16115,17 @@ the exercise, turned at the foot or at the end. Three parts are open:
 The side column (ADR 320) is replayed with 12 written cases, which are
 among the 208 stored chapters, and with 120 random ones made of notes,
 figures, page-wide boxes and headings. All 12 agree and 83 of the random
-ones do. The other 37 have not been reduced to a cause yet. In the last replay of the public books and recipes,
-188 of 431 chapters agree in everything and 75 more only differ in their
-notices. 40 chapters differ in the number of pages. #2680 lists the
-causes.
+ones do. The other 37 have not been reduced to a cause yet. #2680 lists the causes that keep chapters of the public books and
+recipes apart.
+
+Verse (ADR 321), the space above a block and the measures of styled
+headings are replayed with 53 new cases, 261 in all. In the last replay
+of the public books and recipes, 208 of 431 chapters place everything as
+1.x does, up from 188, and 132 of those also give the same notices.
+41 chapters differ in the number of pages. The bare WebAssembly build
+gives the native result in all 431. Three parts of verse are open:
+`keepSpaces`, the numbers of its lines, and a poem that goes on in a
+column of another width.
 
 Benchmark `balance_cost` in 320 pages of two columns, builds alternated
 three times: the medians of a composition go from 399 to 461 ms before

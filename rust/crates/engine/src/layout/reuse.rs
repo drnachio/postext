@@ -1,5 +1,6 @@
 //! Natural paragraphs remain valid independently of placement. The cache
 //! belongs to a session with frozen fonts, language data and settings.
+use crate::paragraph::verse::{Stanza, VerseSettings};
 use crate::{
     BlockId, Composer, Measures, Paragraph, ParagraphStyle, ParsedChapter, Result, Snapshot, Statistics, markup::Text,
 };
@@ -15,6 +16,8 @@ pub(crate) struct Measured {
     pub paragraph: Paragraph,
     pub plain_greedy: bool,
     pub(super) opening: Option<Arc<super::opening::Rule>>,
+    /// The poem this stanza was set with.
+    pub(super) poem: Option<Arc<Poem>>,
     /// The paragraph a line longer and a line shorter, as balancing last
     /// tried it. Each revision that keeps this record asks for them again.
     pub(super) longer: OnceLock<Box<Trial>>,
@@ -31,13 +34,28 @@ pub(super) struct Trial {
     pub paragraph: Option<Paragraph>,
 }
 
+/// A poem is set as a whole: its longest line places every other one.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Poem {
+    pub stanzas: Vec<Stanza>,
+    pub settings: VerseSettings,
+}
+
 impl Measured {
+    pub(super) fn with_poem(mut self, poem: Arc<Poem>) -> Self {
+        self.plain_greedy = false;
+        self.poem = Some(poem);
+        self
+    }
     pub(super) fn reflow(
         &self,
         worker: &mut Composer,
         style: &ParagraphStyle,
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
+        if self.poem.is_some() {
+            return Ok(self.paragraph.clone());
+        }
         super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
     }
     pub(super) fn with_opening(mut self, opening: Option<Arc<super::opening::Rule>>) -> Self {
@@ -57,6 +75,7 @@ impl Measured {
             paragraph,
             plain_greedy,
             opening: None,
+            poem: None,
             longer: OnceLock::new(),
             shorter: OnceLock::new(),
         }
@@ -96,6 +115,46 @@ impl<'a> Working<'a> {
             heading_shifted: false,
             tail: None,
         }
+    }
+
+    /// Set every stanza of a poem whose first paragraph is `first`.
+    pub fn poem(
+        &mut self,
+        first: BlockId,
+        poem: Poem,
+        (style, width): (&Arc<ParagraphStyle>, f64),
+        worker: &mut Composer,
+        stats: &mut Statistics,
+    ) -> Result<()> {
+        let ids = (0..poem.stanzas.len()).map(|n| BlockId { index: first.index + n, ..first });
+        let known = |id: BlockId| {
+            let slot = self.measured[id.chapter][id.index].as_ref();
+            slot.or_else(|| self.previous?.entry(id)?.measured.as_ref())
+        };
+        let kept = known(first).and_then(|r| r.poem.as_ref()).filter(|p| ***p == poem).cloned();
+        let same = |r: &&Arc<Measured>| {
+            r.width == width
+                && r.style == *style
+                && r.poem.as_ref().zip(kept.as_ref()).is_some_and(|(a, b)| Arc::ptr_eq(a, b))
+        };
+        let records: Option<Vec<_>> = ids.clone().map(|id| known(id).filter(same).cloned()).collect();
+        let records = if let Some(records) = records {
+            stats.reused_paragraphs += records.len();
+            records
+        } else {
+            let set = worker.poem(&poem.stanzas, style, width, &poem.settings)?;
+            stats.measured += set.len();
+            let poem = Arc::new(poem);
+            let record = |(s, p): (&Stanza, Paragraph)| {
+                let record = Measured::new(s.text.clone(), s.length, style.clone(), width, p);
+                Arc::new(record.with_poem(poem.clone()))
+            };
+            poem.stanzas.iter().zip(set).map(record).collect()
+        };
+        for (id, record) in ids.zip(records) {
+            self.measured[id.chapter][id.index] = Some(record);
+        }
+        Ok(())
     }
 
     pub fn paragraph(

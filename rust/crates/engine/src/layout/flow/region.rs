@@ -68,6 +68,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
             return Ok(None);
         }
         items.push(Item {
+            skip: 0.,
             id: target,
             role: Role::Paragraph,
             anchor: f.anchor.clone(),

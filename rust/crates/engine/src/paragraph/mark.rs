@@ -78,6 +78,12 @@ impl Composer {
     ) -> Result<Option<Arc<Line>>> {
         self.measured_mark(text, style, width, Measure::Design, rows)
     }
+    /// The word space of the running text.
+    pub(super) fn word_space(&mut self, style: &ParagraphStyle) -> Result<f64> {
+        let mut stacks = super::faces::Stacks::default();
+        Ok(super::faces::Faces::new(&mut self.worker, style, &[], &mut stacks)?.space)
+    }
+
     pub(crate) fn mark(&mut self, raw: &str, style: &ParagraphStyle, width: f64) -> Result<Option<Arc<Line>>> {
         self.shaped_mark(raw, style, width, false)
     }

@@ -214,6 +214,7 @@ impl Layout<'_, '_, '_> {
                 source: 0..end,
             };
             list.push(Item {
+                skip: 0.,
                 id,
                 role: Role::Navigation,
                 anchor: None,

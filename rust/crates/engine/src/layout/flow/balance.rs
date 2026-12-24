@@ -122,7 +122,9 @@ pub(super) fn cap(
         buf.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().zip(slices).enumerate().all(|(i, (s, entry))| {
             let item = &items[entry[0] as usize];
             let ends = slices.get(i + 1).is_none_or(|next| next[3] != entry[3]);
-            let inked = matches!(item.role, Role::ListItem(_)) && ends
+            let inked = (matches!(item.role, Role::ListItem(_))
+                || matches!(item.role, Role::Paragraph) && item.style.snap)
+                && ends
                 || matches!(item.content, Content::Inset(_))
                 || matches!(item.role, Role::Heading(_));
             space.top(page, entry[3]) + s[0] + if inked { s[2] } else { s[3] } <= cap + 0.01

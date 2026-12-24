@@ -107,6 +107,9 @@ pub(super) fn block(cursor: &Cursor<'_>, options: &Options<'_>, arena: &ChapterA
     };
     let mut item = Block::new(kind, delta(start, end));
     item.verse = row[0] == BLK_VERSE_BAYT;
+    if item.verse {
+        item.model = Some(json!({"paired":true,"stanza":0,"last":true}).into());
+    }
     item.continues = flags & BFLAG_CONTINUES_PARA != 0;
     for attr in arena.attrs_u32.as_chunks::<ATTR_STRIDE>().0.iter().skip(row[8] as usize).take(row[9] as usize) {
         let flags = attr[6];

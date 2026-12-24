@@ -162,6 +162,7 @@ impl Sheet {
             stroke_width: 0.,
         };
         Item {
+            skip: 0.,
             id: block,
             role: Role::Table,
             anchor: None,

@@ -8723,3 +8723,29 @@ next page. A box that may be cut can also stand flush with the foot. The
 page it leaves counts as finished for the balancing of its columns.
 
 The label of a reference is never divided by the hyphenation patterns.
+
+## 321 — Set a poem as one object and place its lines apart (#2679, #2680)
+
+A line of verse stands where the longest line of its poem puts it, so a
+poem is measured whole (`paragraph/verse.rs`): each written line, the part
+that turns over, the mark that opens it and, in paired verse, the two
+hemistichs. Every stanza is still a paragraph of the flow with its own
+source range, and all of them keep the poem they were set with. A change
+in one stanza sets the poem again.
+
+A written line carries its own place. The breaker, the stretching of
+justified lines and the balancing by looser paragraphs leave it alone.
+A stanza to be kept whole marks its lines as joined, and no column ends
+between joined lines unless it would stay empty.
+
+A paragraph before a poem, or one that ends in a colon before a list,
+gives up its last line rather than close a column. The flow kernel takes
+that rule as a lead (`FlowLead`), and it moves the whole paragraph when
+too few lines would stay.
+
+`:::space` belongs to the block below it. It used to end a run of text,
+and the text above it was levelled alone. The kernel adds it after the
+margins collapse and before the grid line. The head of a column drops it.
+
+At the foot of a closing column a poem, like a list, ends at its text.
+The space to the next grid line does not count against the cut.

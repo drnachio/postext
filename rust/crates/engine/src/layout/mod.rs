@@ -30,6 +30,7 @@ mod printed;
 mod reuse;
 mod scopes;
 mod sections;
+mod verse;
 pub(crate) use flow::{Tail, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::Working;
@@ -131,6 +132,8 @@ struct Item {
     anchor: Option<Arc<str>>,
     style: Arc<ParagraphStyle>,
     content: Content,
+    /// Space asked for above it by `:::space`. A column head drops it.
+    skip: f64,
 }
 impl Item {
     fn is_strip(&self) -> bool {
@@ -179,6 +182,7 @@ impl Item {
             anchor: None,
             style: styles.body.clone(),
             content: Content::Control(control),
+            skip: 0.,
         }
     }
 }

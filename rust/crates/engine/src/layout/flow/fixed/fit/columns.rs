@@ -201,6 +201,7 @@ mod tests {
                 style.before = (index % 3) as f64 * 8.;
                 style.after = (index % 4) as f64 * 7.;
                 Item {
+                    skip: 0.,
                     id: BlockId { chapter: 0, index },
                     style: Arc::new(style),
                     role: if n == 1 && index % 5 == 1 { Role::Heading(2) } else { Role::Paragraph },

@@ -14,14 +14,15 @@ pub(super) struct Boundary {
 }
 
 pub(super) fn space_after(items: &[Item]) -> f64 {
-    items
-        .iter()
-        .map_while(|item| match &item.content {
-            Content::Control(Control::Skip(amount)) => Some(*amount),
-            Content::Control(Control::Break { manual: true, .. } | Control::Number(_)) => Some(0.),
-            _ => None,
-        })
-        .sum()
+    let mut sum = 0.;
+    for item in items {
+        match &item.content {
+            Content::Control(Control::Skip(amount)) => sum += *amount,
+            Content::Control(Control::Break { manual: true, .. } | Control::Number(_)) => (),
+            _ => return sum + item.skip,
+        }
+    }
+    sum
 }
 
 impl Flow {
@@ -78,7 +79,7 @@ impl Flow {
             self.ints[1] |= super::BLK_FLAG_KEEP_WITH_NEXT;
         }
         for (i, title) in items.iter().take(count).enumerate() {
-            let extra = plan.levers.above(first + 1 + i);
+            let extra = plan.levers.above(first + 1 + i) + items[1 + i].skip;
             if extra > 0. {
                 let before = &mut self.dimensions[i * BLOCK_F64_STRIDE + 1];
                 *before = before.max(title.style.after) + extra;

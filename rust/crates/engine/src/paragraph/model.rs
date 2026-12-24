@@ -232,6 +232,7 @@ impl Line {
             plain_fallback: false,
             formatted_fallback: false,
             resumed_wrap: false,
+            joined: false,
         }
     }
 }
@@ -337,6 +338,9 @@ pub struct Line {
     /// an exclusion. The exchange text ends at the visible word even if
     /// the paragraph originally used the plain greedy breaker.
     pub resumed_wrap: bool,
+    /// No column break falls between this line and the one above: it
+    /// turns over the same line of verse, or completes its pair.
+    pub joined: bool,
 }
 impl Line {
     /// Advance bounds including final spacing.
