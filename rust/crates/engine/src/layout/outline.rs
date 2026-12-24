@@ -223,6 +223,8 @@ impl Outline {
         let mut refs = Vec::new();
         let mut aliases = Vec::new();
         let mut counters = [0u32; 6];
+        // The decoration of a template can print the counter of any title.
+        let templates = styles.settings["pageTemplates"].as_array().is_some_and(|t| !t.is_empty());
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
         let mut in_notes = pictures::InNotes::default();
@@ -330,7 +332,8 @@ impl Outline {
                             &Value::Null
                         };
                         if counted
-                            && (named["advancedDesign"]["enabled"] == true
+                            && (templates
+                                || named["advancedDesign"]["enabled"] == true
                                 || level_style["advancedDesign"]["enabled"] == true)
                         {
                             out.heading_values.insert(id, counters[k]);

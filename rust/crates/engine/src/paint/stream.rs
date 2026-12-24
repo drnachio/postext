@@ -559,6 +559,15 @@ impl<'a> Stream<'a, '_> {
         }
         (self.send)(Command::Pop)
     }
+    /// The decoration of a page template under or over its frames.
+    fn template(&mut self, page: &'a crate::Page, over: bool) -> Result<()> {
+        for element in page.running.iter().filter(|e| e.source.is_template(over)) {
+            for i in element.decorations.clone() {
+                self.decoration(i, &page.decorations[i], Some(element))?;
+            }
+        }
+        Ok(())
+    }
     fn decoration(
         &mut self,
         index: usize,
@@ -648,8 +657,16 @@ impl Snapshot {
             }
         }
         if let Some(sheet) = &p.composed {
+            // The decoration of the template goes between the frames behind
+            // the page and the others, or over them all.
+            let mut under = Some(false);
             for &index in sheet.paint_order.iter() {
                 let frame = &sheet.frames[index];
+                if frame.layer >= 0.
+                    && let Some(over) = under.take()
+                {
+                    stream.template(p, over)?;
+                }
                 stream.panel(frame)?;
                 let (owner, original, by) = if frame.facing.is_some() {
                     self.frame_owner(page, &frame.name).ok_or(Error::InvalidPosition)?
@@ -671,6 +688,10 @@ impl Snapshot {
                     (stream.send)(Command::Pop)?;
                 }
             }
+            if let Some(over) = under {
+                stream.template(p, over)?;
+            }
+            stream.template(p, true)?;
             for fragment in p.sheet_notes() {
                 stream.fragment(&p.fragments[fragment], Location { page, fragment })?;
             }
@@ -681,6 +702,9 @@ impl Snapshot {
         }
         for (i, d) in p.decorations.iter().enumerate() {
             let element = p.running_at(i);
+            if element.is_some_and(|e| matches!(e.source, crate::vdt::DecorationSource::Template { .. })) {
+                continue;
+            }
             if element.is_some() || !matches!(d, Decoration::Fill(..)) {
                 stream.decoration(i, d, element)?;
             }

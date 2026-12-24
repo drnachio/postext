@@ -72,6 +72,7 @@ impl Projection<'_> {
                 ..Default::default()
             });
         }
+        self.template(&mut s, p, false)?;
         for (i, f) in p.fragments.iter().enumerate() {
             self.cancel.check()?;
             if f.floating {
@@ -139,49 +140,70 @@ impl Projection<'_> {
                 .flatten();
             self.fragment(&mut s.items, f, clip)?;
         }
+        self.template(&mut s, p, true)?;
         s.start = Some(s.items.len());
-        for (i, d) in p.decorations.iter().enumerate() {
-            let (role, id) = match p.decoration_sources.get(i) {
-                Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
-                Some(DecorationSource::Footer(id)) => ("footer", id.as_deref()),
-                Some(DecorationSource::LineNumber | DecorationSource::Onward) => ("label", None),
-                Some(DecorationSource::Part(id)) => ("part", id.as_deref()),
-                _ => ("rule", None),
-            };
-            let config_path = id
-                .and_then(|id| style.settings[role]["elements"].as_array()?.iter().position(|v| v["id"] == id))
-                .map(|index| format!("/{role}/elements/{index}"));
-            let furniture = |kind: &str, bbox| Furniture {
-                kind: kind.into(),
-                bbox,
-                config_path: config_path.clone(),
-                element_id: id.map(str::to_owned),
-            };
-            let mut place = |item, kind, bbox| {
-                s.blocks.push(furniture(kind, bbox));
-                s.items.push(item);
-            };
-            match d {
-                Decoration::Fill(r, c) => place(fill(*r, *c), "rect", *r),
-                Decoration::Text(l) => {
-                    let text = self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?;
-                    place(Item::Text(text), "text", l.bounds)
-                }
-                Decoration::Image(image) => {
-                    place(Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
-                }
-                Decoration::Drawing(shapes) => {
-                    let element = p.running.iter().find(|e| e.decorations.contains(&i));
-                    let bounds = element.map_or_else(|| crate::paint::area(shapes), |e| e.bounds);
-                    let effect = element.and_then(|e| e.effect.as_deref());
-                    let link = element.and_then(|e| e.href.as_deref()).and_then(|href| self.destination(href));
-                    for shape in crate::paint::settled(shapes, effect, bounds) {
-                        let bbox = shape.bounds().unwrap_or_default();
-                        place(heading::drawn(&shape, link.clone()), "path", bbox);
-                    }
-                }
+        for (i, source) in p.decoration_sources.iter().enumerate() {
+            if !matches!(source, DecorationSource::Template { .. }) {
+                self.decoration(&mut s, p, i)?;
             }
         }
         Ok(s)
+    }
+
+    /// The decoration of the page template under or over its frames.
+    fn template(&mut self, s: &mut Sheet, p: &Page, over: bool) -> Result<()> {
+        for (i, source) in p.decoration_sources.iter().enumerate() {
+            if source.is_template(over) {
+                self.decoration(s, p, i)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn decoration(&mut self, s: &mut Sheet, p: &Page, i: usize) -> Result<()> {
+        let style = self.view.styles();
+        let d = &p.decorations[i];
+        let (role, id) = match p.decoration_sources.get(i) {
+            Some(DecorationSource::Header(id)) => ("header", id.as_deref()),
+            Some(DecorationSource::Footer(id)) => ("footer", id.as_deref()),
+            Some(DecorationSource::LineNumber | DecorationSource::Onward) => ("label", None),
+            Some(DecorationSource::Part(id)) => ("part", id.as_deref()),
+            Some(DecorationSource::Template { id, .. }) => ("decoration", id.as_deref()),
+            _ => ("rule", None),
+        };
+        let config_path = id
+            .and_then(|id| style.settings[role]["elements"].as_array()?.iter().position(|v| v["id"] == id))
+            .map(|index| format!("/{role}/elements/{index}"));
+        let furniture = |kind: &str, bbox| Furniture {
+            kind: kind.into(),
+            bbox,
+            config_path: config_path.clone(),
+            element_id: id.map(str::to_owned),
+        };
+        let mut place = |item, kind, bbox| {
+            s.blocks.push(furniture(kind, bbox));
+            s.items.push(item);
+        };
+        match d {
+            Decoration::Fill(r, c) => place(fill(*r, *c), "rect", *r),
+            Decoration::Text(l) => {
+                let text = self.text(std::slice::from_ref(l), None, role, Transform::IDENTITY, None)?;
+                place(Item::Text(text), "text", l.bounds)
+            }
+            Decoration::Image(image) => {
+                place(Item::Image(self.image(image, Transform::IDENTITY)?), "image", image.bounds)
+            }
+            Decoration::Drawing(shapes) => {
+                let element = p.running.iter().find(|e| e.decorations.contains(&i));
+                let bounds = element.map_or_else(|| crate::paint::area(shapes), |e| e.bounds);
+                let effect = element.and_then(|e| e.effect.as_deref());
+                let link = element.and_then(|e| e.href.as_deref()).and_then(|href| self.destination(href));
+                for shape in crate::paint::settled(shapes, effect, bounds) {
+                    let bbox = shape.bounds().unwrap_or_default();
+                    place(heading::drawn(&shape, link.clone()), "path", bbox);
+                }
+            }
+        }
+        Ok(())
     }
 }

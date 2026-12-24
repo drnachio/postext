@@ -9648,3 +9648,29 @@ written without it, as in 1.x.
 
 **Contrast.** Words over a filled path have a ground of unknown colour, so the
 check leaves them out and does not report a false pair.
+
+## 351 — The decoration of page templates (#2689)
+
+A composed page keeps a `Backdrop`: the boxes of its frames as declared and as
+laid, the headings and pictures in them, and the sheet in the case of a spread.
+The decoration is a third slot of the page furniture, after the header and the
+footer, and reads its places from there. The furniture can then be set again,
+for a new page number or a new palette, without composing the page.
+
+**Order.** The decoration is painted under the frames, and an element with
+`over` goes on top of them. PDF, SVG, raster, Word and IDML keep that order. On
+a spread each page draws the elements that reach its bleed.
+
+**Connectors.** They join frames, groups, elements, the instances of a repeated
+frame and points of a picture. An end that takes no room on the page is left
+out in silence, because 1.x only writes it to its layout log.
+
+**Ruled frames.** The lines of `frame.rules` go on the box of a frame that has
+content and with the decoration when it is empty, as in 1.x. The box of a
+styled frame is no longer drawn when no text names the frame.
+
+**Checks.** 430 of the 431 public chapters draw the same furniture as 1.x. The
+last one is a piano score read from MusicXML, which fails before it reaches the
+furniture. Twelve reduced chapters fix the rules of this decision; there are
+1,536 cases now. The elements that cut the paper and the checks for missing
+folios and covered text are still to come.

@@ -54,6 +54,8 @@ pub(super) struct Boxes {
     pub first: usize,
     pub next: Option<usize>,
     pub omitted: Vec<bool>,
+    /// Frames that take no room on this sheet.
+    pub hidden: std::collections::BTreeSet<usize>,
 }
 impl Boxes {
     pub fn skip(&self, k: usize) -> bool {
@@ -204,6 +206,7 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         first: sizing.first_module,
         next: solver.next,
         omitted,
+        hidden: Default::default(),
         rects: solver.placed.into_iter().map(Option::unwrap_or_default).collect(),
         short: solver.short,
         clipped: solver.clipped,

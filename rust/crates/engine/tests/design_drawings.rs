@@ -9,6 +9,9 @@ fn view(name: &str) -> Snapshot {
     engine
         .register_font("EB Garamond", &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf")[..])
         .unwrap();
+    engine
+        .register_font("Open Sans", &include_bytes!("../../../../packages/postext-cli/fonts/OpenSans-400.ttf")[..])
+        .unwrap();
     let doc = Document::markdown(case["markdown"].as_str().unwrap()).with_config(case["config"].clone()).unwrap();
     engine.compose(&doc).unwrap()
 }
@@ -83,4 +86,33 @@ fn an_office_file_gets_editable_shapes() {
     assert!(xml.contains(r#"cap="sq""#) && xml.contains(r#"<a:ds d="133333" sp="133333"/>"#));
     let xml = part(&view("furniture path groups"), Format::Idml, "MasterSpread");
     assert!(xml.contains(r#"StrokeDashAndGap="2 2" EndCap="ProjectingEndCap""#));
+}
+
+/// The decoration of a page template lies under the frames, except what asks
+/// to go over them.
+#[test]
+fn a_template_decorates_under_and_over_its_frames() {
+    let laid = view("decoration: under and over the frames");
+    let order = |text: &str, items: [&str; 3]| {
+        let at = items.map(|item| text.find(item).unwrap_or_else(|| panic!("{item}")));
+        assert!(at.is_sorted(), "{items:?} {at:?}");
+    };
+    order(&file(&laid, Format::Svg), ["#ccddee", "bees", "#118855"]);
+    order(&part(&laid, Format::DocxFacsimile, "word/document.xml"), ["CCDDEE", "bees", "118855"]);
+    // The pages of an IDML file name their stories and hold their boxes.
+    let spread = part(&laid, Format::Idml, "Spreads/Spread_");
+    order(&spread, ["R=204 G=221 B=238", "<TextFrame", "R=17 G=136 B=85"]);
+}
+
+/// An empty frame leaves its lines to the page. One with text keeps them
+/// under its words.
+#[test]
+fn a_frame_is_ruled_with_and_without_text() {
+    let laid = view("decoration: ruled lines of an empty and a filled frame");
+    let page = laid.page(0).unwrap();
+    let frames = &page.composed.as_ref().unwrap().frames;
+    let lines = frames.iter().map(|f| f.panel.as_ref().map_or(0, |p| p.surfaces.len()));
+    assert_eq!(lines.collect::<Vec<_>>(), [5, 0]);
+    let svg = file(&laid, Format::Svg);
+    assert_eq!(svg.matches("#7e98ab").count(), 10);
 }

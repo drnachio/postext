@@ -26,6 +26,7 @@ mod modules;
 pub use modules::Module;
 mod normalize;
 mod references;
+pub(crate) use references::member;
 mod validate;
 pub(crate) use validate::authored_keys;
 pub(crate) use validate::string as warning_value;

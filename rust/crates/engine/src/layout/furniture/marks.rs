@@ -80,7 +80,7 @@ pub(in crate::layout) struct Marks {
 }
 
 /// The first and last word of each key on one page.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(in crate::layout) struct Words(Vec<(String, [Arc<str>; 2])>);
 
 impl Words {

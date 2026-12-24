@@ -222,6 +222,8 @@ fn designed(p: &Page) -> Vec<Value> {
         let (slot, id) = match &e.source {
             DecorationSource::Header(id) => ("header", id),
             DecorationSource::Footer(id) => ("footer", id),
+            DecorationSource::Template { id, over: false } => ("template", id),
+            DecorationSource::Template { id, over: true } => ("template over", id),
             _ => continue,
         };
         let mut lines = vec![];
@@ -257,6 +259,7 @@ fn designed(p: &Page) -> Vec<Value> {
         row.extend(e.effect.as_deref().map(mixed));
         rows.push(Value::Array(row));
     }
+    rows.sort_by_key(|row| row[1].as_str().is_some_and(|s| s.starts_with("template")));
     rows
 }
 

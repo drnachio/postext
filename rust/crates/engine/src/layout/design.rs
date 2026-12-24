@@ -6,6 +6,7 @@ use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) mod art;
+pub(super) mod connector;
 mod division;
 pub(super) mod geometry;
 mod rich;

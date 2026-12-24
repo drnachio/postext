@@ -4,7 +4,7 @@ use super::PathElement::{self, Close, Cubic, Line, Move, Quad};
 use crate::{Point, Rect, Transform};
 
 /// Distance from a corner to the control point of a quarter circle.
-const KAPPA: f64 = 0.552_284_749_830_793_6;
+pub(crate) const KAPPA: f64 = 0.552_284_749_830_793_6;
 /// Straight pieces of a flattened curve.
 const STEPS: usize = 8;
 

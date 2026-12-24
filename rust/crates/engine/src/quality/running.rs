@@ -147,15 +147,7 @@ pub(crate) fn inspect(
 // The same running title can occur on thousands of leaves. Keep the
 // per-page facts, and report each change of coverage once in physical order.
 fn key(f: &RunningFontIssue) -> impl Ord + '_ {
-    (
-        matches!(f.source, DecorationSource::Header(_)),
-        f.family.as_ref(),
-        f.weight,
-        f.italic,
-        f.resolved,
-        f.problem,
-        f.characters.as_ref(),
-    )
+    (f.source.slot(), f.family.as_ref(), f.weight, f.italic, f.resolved, f.problem, f.characters.as_ref())
 }
 
 fn distinct<'a>(
@@ -186,7 +178,7 @@ pub(crate) fn findings<'a>(
     use RunningFontProblem::*;
     let mut added = vec![];
     for (page, f) in distinct(pages, known) {
-        let slot = if matches!(f.source, DecorationSource::Header(_)) { "header" } else { "footer" };
+        let slot = f.source.slot();
         let family = &f.family;
         let weight = f.weight;
         let mut d = match f.problem {

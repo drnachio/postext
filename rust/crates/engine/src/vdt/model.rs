@@ -1008,6 +1008,14 @@ pub enum DecorationSource {
     LineNumber,
     /// "Continued" at the foot of a box that goes on elsewhere.
     Onward,
+    /// Decoration of the page template.
+    Template {
+        /// Design element identifier, if any.
+        id: Option<Arc<str>>,
+        /// Painted over the frames, and not between the ones behind the
+        /// page and the others.
+        over: bool,
+    },
 }
 
 /// Source of a page's effective header or footer.
@@ -1017,7 +1025,8 @@ pub enum RunningOwner {
     Document,
     /// Zero-based index of the style overriding this slot.
     Heading(usize),
-    /// JSON pointer to the slot, accounting for template inheritance.
+    /// JSON pointer to the slot, accounting for template inheritance. For
+    /// the decoration of a template, the pointer to the element.
     Template(Arc<str>),
 }
 
@@ -1069,7 +1078,7 @@ pub enum SectionContent {
 /// paragraph owns all of its lines, including lines crossing a clip.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunningElement {
-    /// Header or footer with the optional element ID.
+    /// Header, footer or template decoration with the optional element ID.
     pub source: DecorationSource,
     /// Winning slot, independent of the page's chapter title.
     pub owner: RunningOwner,
@@ -1093,11 +1102,33 @@ pub struct RunningElement {
     pub decorations: Range<usize>,
 }
 
+impl DecorationSource {
+    /// Decoration of the page template, under or over the frames.
+    pub(crate) fn is_template(&self, painted_over: bool) -> bool {
+        matches!(self, Self::Template { over, .. } if *over == painted_over)
+    }
+    /// The slot it was written in, for a message.
+    pub(crate) fn slot(&self) -> &'static str {
+        match self {
+            Self::Header(_) => "header",
+            Self::Template { .. } => "page decoration",
+            _ => "footer",
+        }
+    }
+}
+
 impl RunningElement {
     /// JSON pointer in this edition's resolved configuration. The path
     /// stays attached to the originating style or template on later pages.
     pub fn config_path(&self) -> String {
-        let slot = if matches!(self.source, DecorationSource::Header(_)) { "header" } else { "footer" };
+        let slot = match self.source {
+            // The decoration keeps the place where each element was written.
+            DecorationSource::Template { .. } => {
+                return if let RunningOwner::Template(path) = &self.owner { path.to_string() } else { String::new() };
+            }
+            DecorationSource::Header(_) => "header",
+            _ => "footer",
+        };
         let i = self.ordinal;
         match &self.owner {
             RunningOwner::Document => format!("/{slot}/elements/{i}"),

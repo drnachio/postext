@@ -26,7 +26,40 @@ struct Title {
     indent: f64,
     set: crate::Paragraph,
 }
+/// Colour of the lines of a frame that names none.
+const RULE: Color = Color { r: 0x9a, g: 0x9a, b: 0x9a, a: 255 };
+
 impl Format {
+    /// Lines to write on: one at the foot of each line that fits in the
+    /// content of a frame, on the page and before its turn. The text can be
+    /// set smaller, and the lines of its own pitch follow it.
+    pub(super) fn ruled(&self, frame: &Value, r: Rect, scale: f64, (dpi, em): (f64, f64)) -> Vec<(Rect, Color)> {
+        let rules = &frame["rules"];
+        if !rules.is_object() {
+            return vec![];
+        }
+        let px = |v: &Value, default: f64| dim(v, dpi, em, default);
+        let mode = self.body.writing;
+        let pitch = if rules["every"].is_object() { px(&rules["every"], 0.) } else { self.body.text.leading * scale };
+        let width = px(&rules["width"], dpi / 144.);
+        let inset = &rules["inset"];
+        let side = |key: &str| if inset["value"].is_number() { px(inset, 0.) } else { px(&inset[key], 0.) };
+        let p = self.padding;
+        let top = p.top + self.title_depth() * scale;
+        let x = p.left + side("left");
+        let measure = mode.measure(r) - x - p.right - side("right");
+        if pitch <= 0.5 * scale || measure <= 0. {
+            return vec![];
+        }
+        let color = Color::read(&rules["color"], RULE);
+        let count = ((mode.depth(r) - top - p.bottom).max(0.) + 0.5 * scale) / pitch;
+        let line = |k: usize| {
+            let x = if self.mirror { mode.measure(r) - x - measure } else { x };
+            (mode.physical(r, x, top + k as f64 * pitch - width, measure, width), color)
+        };
+        (1..=count as usize).map(line).collect()
+    }
+
     pub(super) fn title_depth(&self) -> f64 {
         self.panel.as_ref().and_then(|p| p.title.as_deref()).map_or(0., |t| t.gap + t.set.depth)
     }

@@ -100,6 +100,29 @@ fn chosen<'a>(chapter: &'a ParsedChapter, part: &mut Option<&'a str>) -> Option<
     result
 }
 
+/// Add the colours that a styled section gives to its pages.
+fn section_palette(styles: &Styles, index: Option<usize>, palette: &mut Palette) {
+    let fields = index.and_then(|i| styles.settings["headingStyles"][i]["palette"].as_object());
+    for (id, hex) in fields.into_iter().flatten().filter_map(|(k, v)| Some((k, v.as_str()?))) {
+        let hex = if hex.starts_with('#') { hex.into() } else { format!("#{hex}").into() };
+        palette.insert(id.as_str().into(), hex);
+    }
+}
+
+/// The colours of a page: those of its part, its section, its template and
+/// its own fence, each one over the ones before.
+pub(super) fn page_palette(styles: &Styles, page: &crate::Page) -> Palette {
+    let mut palette = page.part.as_ref().map(|p| p.palette.clone()).unwrap_or_default();
+    section_palette(styles, page.section.as_ref().map(|s| s.index), &mut palette);
+    if let Some(sheet) = &page.composed {
+        let template = page.template(styles).and_then(|t| t.settings()["palette"].as_str());
+        for text in template.into_iter().chain(sheet.attrs.get("palette").map(String::as_str)) {
+            palette.extend(super::parts::palette(text));
+        }
+    }
+    palette
+}
+
 impl Scopes {
     pub fn new(doc: &Document, chapters: &[Arc<ParsedChapter>], book: &Arc<Styles>) -> Result<Self> {
         let list = doc.config()["chapterStyles"].as_array().filter(|l| !l.is_empty());
@@ -157,17 +180,15 @@ impl Scopes {
         section: Option<&crate::HeadingSection>,
         part: Option<&Palette>,
     ) -> Result<Local> {
-        let own = self.chapter(chapter);
-        let index = section.map(|s| s.index);
         let mut palette = part.cloned().unwrap_or_default();
-        if let Some(i) = index
-            && let Some(fields) = own.settings["headingStyles"][i]["palette"].as_object()
-        {
-            for (id, hex) in fields.iter().filter_map(|(k, v)| Some((k, v.as_str()?))) {
-                let hex = if hex.starts_with('#') { hex.into() } else { format!("#{hex}").into() };
-                palette.insert(id.as_str().into(), hex);
-            }
-        }
+        let index = section.map(|s| s.index);
+        section_palette(self.chapter(chapter), index, &mut palette);
+        self.coloured(doc, chapter, index, palette)
+    }
+
+    /// The styles of a section in some colours.
+    pub fn coloured(&self, doc: &Document, chapter: usize, index: Option<usize>, palette: Palette) -> Result<Local> {
+        let own = self.chapter(chapter);
         if index.is_none() && palette.is_empty() {
             return Ok(Local { sheet: own.clone(), design: own.clone(), text: own.clone() });
         }

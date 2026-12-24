@@ -79,3 +79,51 @@ pub(super) fn identify(plan: &Design<'_>, elements: &mut [RunningElement], paint
         element.content = None;
     }
 }
+
+/// The lines to write on in the empty frames of a composed page, painted
+/// with the decoration of its template.
+pub(super) fn lines(
+    page: &Page,
+    back: &crate::vdt::Backdrop,
+    running: &mut Vec<RunningElement>,
+    paint: &mut Vec<(Decoration, DecorationSource)>,
+) {
+    let half = page.composed.as_ref().and_then(|c| c.half);
+    let by = crate::Point::new(-back.offsets[half.unwrap_or(0)], 0.);
+    let first = crate::style::array(&back.template.settings()["decoration"]["elements"]).len();
+    let source = DecorationSource::Template { id: None, over: false };
+    let mut rows = vec![];
+    let mut inks = vec![];
+    for (i, (bounds, color, path)) in back.rules.iter().enumerate() {
+        let bounds = bounds.translate(by);
+        if half.is_some() && (bounds.x >= page.bleed.right() || bounds.right() <= page.bleed.x) {
+            continue;
+        }
+        rows.push(RunningElement {
+            source: source.clone(),
+            owner: RunningOwner::Template(path.clone()),
+            ordinal: first + i,
+            kind: crate::vdt::RunningKind::Rule,
+            bounds,
+            clip: false,
+            panel: None,
+            content: None,
+            href: None,
+            effect: None,
+            decorations: inks.len()..inks.len() + 1,
+        });
+        inks.push((Decoration::Fill(bounds, *color), source.clone()));
+    }
+    // They go after the decoration and before the running heads.
+    let at =
+        running.iter().position(|e| !matches!(e.source, DecorationSource::Template { .. })).unwrap_or(running.len());
+    let ink = running.get(at).map_or(paint.len(), |e| e.decorations.start);
+    for e in &mut running[at..] {
+        e.decorations = e.decorations.start + inks.len()..e.decorations.end + inks.len();
+    }
+    for e in &mut rows {
+        e.decorations = e.decorations.start + ink..e.decorations.end + ink;
+    }
+    paint.splice(ink..ink, inks);
+    running.splice(at..at, rows);
+}

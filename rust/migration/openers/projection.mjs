@@ -60,24 +60,44 @@ function designed(p){
     for(const b of design?.blocks??[]){
       // A text without a word draws nothing.
       if(b.artifact||b.kind==='text'&&!b.lines.some(l=>l.text))continue;
-      const lines=b.kind.startsWith('path')?(b.items??[b]).map(s=>vector(s,b.bbox)):(b.lines??[]).map(l=>b.vertical
+      const lines=b.kind.startsWith('path')?(b.items??[b,...(b.markers??[]).map(marker)]).map(s=>vector(s,b.bbox)):(b.lines??[]).map(l=>b.vertical
         ?[l.text,b.bbox.x+b.bbox.width-l.baselineY,b.bbox.y+l.xOffset,l.width]
         :[l.text,b.bbox.x+l.xOffset,l.baselineY,l.width]);
       const one=b.items?.length===1?b.items[0]:b;
-      const ink=b.color??b.box?.backgroundColor??one.stroke?.color??one.fill??null;
-      rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:ink?.toLowerCase()??null,lines,...mixed(b)]);
+      const ink=b.markers?null:b.color??b.box?.backgroundColor??one.stroke?.color??one.fill??null;
+      rows.push([p.index,slot+(b.over?' over':''),b.kind.replace('Group',''),b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:plain(ink)[0]??null,lines,...mixed(b)]);
     }
   }
   return rows;
+}
+
+// The mark at the end of a connector as a path of its own.
+function marker(m){
+  const s=m.sizePx,width=m.widthPx>0?m.widthPx:s/10,dx=Math.cos(m.angle),dy=Math.sin(m.angle);
+  const poly=(...points)=>[points.map(([x,y],i)=>({op:i?'L':'M',x,y}))];
+  const disc=r=>poly([m.x-r,m.y-r],[m.x+r,m.y+r]);
+  const pen=widthPx=>({stroke:{color:m.color,widthPx}});
+  if(m.kind==='dot')return {subpaths:disc(s/2),fill:m.color};
+  if(m.kind==='ring')return {subpaths:disc(Math.max(0,(s-Math.min(width,s))/2)),...pen(Math.min(width,s))};
+  if(m.kind==='bar')return {subpaths:poly([m.x-dy*s/2,m.y+dx*s/2],[m.x+dy*s/2,m.y-dx*s/2]),...pen(width)};
+  const [bx,by,h]=[m.x-dx*s,m.y-dy*s,.35*s];
+  return {subpaths:poly([m.x,m.y],[bx-dy*h,by+dx*h],[bx+dy*h,by-dx*h]),fill:m.color};
+}
+
+// A colour without its opacity, and that opacity.
+function plain(c){
+  const hex=c?.toLowerCase();
+  return hex?.length===9?[hex.slice(0,7),parseInt(hex.slice(7),16)/255]:[hex,1];
 }
 
 // The inks of a path: its fill, the ends of its gradient and its line.
 function vector(s,box){
   const g=s.fillGradient,x=v=>box.x+v*box.width,y=v=>box.y+v*box.height;
   const ends=!g?[]:g.kind==='linear'?[x(g.x0),y(g.y0),x(g.x1),y(g.y1)]:[x(g.cx),y(g.cy),x(g.fx),y(g.fy),g.r*Math.max(box.width,box.height,1)];
-  const pen=s.stroke&&s.stroke.widthPx>0?[s.stroke.color.toLowerCase(),s.stroke.widthPx,(s.stroke.dash??[]).length?s.stroke.cap??'butt':'line']:[];
-  const look=[s.fillOpacity??1,s.stroke?.opacity??1,s.opacity??1].map(v=>v.toFixed(2)).join(' ');
-  const inks=g?g.stops.map(t=>`${t.color.toLowerCase()} ${t.offset.toFixed(3)}`).join():s.fill?.toLowerCase()??'';
+  const [line,seen]=plain(s.stroke?.color),[solid,full]=plain(s.fill);
+  const pen=s.stroke&&s.stroke.widthPx>0?[line,s.stroke.widthPx,(s.stroke.dash??[]).length?s.stroke.cap??'butt':'line']:[];
+  const look=[(s.fillOpacity??1)*full,(s.stroke?.opacity??1)*seen,s.opacity??1].map(v=>v.toFixed(2)).join(' ');
+  const inks=g?g.stops.map(t=>`${t.color.toLowerCase()} ${t.offset.toFixed(3)}`).join():solid??'';
   return [`${inks} ${s.fillRule??'nonzero'} ${s.blendMode??'normal'} ${look}`,...Object.values(hull(s.subpaths)),...ends,...pen];
 }
 

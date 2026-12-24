@@ -1,23 +1,27 @@
 //! Page masters, running text, rules and folios. Literal content and
 //! repeating titles share shaped lines, even in a long publication.
 pub(super) mod artwork;
+mod connect;
 mod fields;
 pub(super) mod marks;
 mod master;
 mod section;
 mod typeset;
-use self::fields::Fields;
-use self::master::Master;
+use self::fields::{Fields, Numbers};
+use self::master::{Master, Slot};
 pub(crate) use self::master::{slots, visible};
-use super::Plan;
+use super::{Plan, scopes};
 use crate::{
-    Color, Composer, DesignRole, Page, Rect, Result,
+    Color, Composer, DesignRole, Diagnostic, Page, Rect, Result,
     article::Front,
-    layout::design::{art::Layout, geometry::Order},
+    layout::design::{
+        art::Layout,
+        geometry::{Order, Target},
+    },
     style::dim,
     vdt::{Decoration, DecorationSource, HeadingContent, RunningElement, RunningKind, RunningOwner},
 };
-use std::{borrow::Cow, sync::Arc};
+use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
 
 /// The full printed prefix excludes the separator between prefix and title.
 /// Empty pages may inherit this pair from either adjacent chapter.
@@ -43,6 +47,8 @@ pub(super) struct Design<'a> {
     front: Front<'a>,
     role: DesignRole<'a>,
     opener: Option<(usize, u8, &'a str)>,
+    /// Counters of the titles, for the decoration of a template.
+    values: Option<&'a BTreeMap<crate::BlockId, u32>>,
 }
 
 impl<'a> Design<'a> {
@@ -54,6 +60,7 @@ impl<'a> Design<'a> {
             front: Front::new(plan.doc, plan.chapters.first().map(AsRef::as_ref), &plan.styles.locale),
             role: plan.design_role(page),
             opener: section::opener(plan, page),
+            values: Some(&plan.outline.heading_values),
         }
     }
 
@@ -67,6 +74,7 @@ impl<'a> Design<'a> {
             front: Front::new(doc, prior.chapter(0), &prior.styles().locale),
             role: DesignRole::Body,
             opener: None,
+            values: None,
         }
     }
 }
@@ -91,10 +99,13 @@ pub(super) fn depends_on_total(styles: &crate::Styles) -> bool {
     })
 }
 
-/// The running heads and feet of the document, its sections and its templates.
+/// The running heads and feet of the document, its sections and its
+/// templates, with the decoration of these.
 fn policies(settings: &serde_json::Value) -> impl Iterator<Item = &serde_json::Value> {
     let lists = ["headingStyles", "pageTemplates"].map(|k| settings[k].as_array().map_or(&[][..], Vec::as_slice));
-    std::iter::once(settings).chain(lists.into_iter().flatten()).flat_map(|o| [&o["header"], &o["footer"]])
+    std::iter::once(settings)
+        .chain(lists.into_iter().flatten())
+        .flat_map(|o| [&o["header"], &o["footer"], &o["decoration"]])
 }
 
 /// Text of a template and the names between its braces, in order.
@@ -223,6 +234,19 @@ pub(super) fn inherit(
 pub(super) struct Cache {
     texts: typeset::Texts,
     total: Total,
+    facing: Option<Facing>,
+    /// What the designs of the pages have to report.
+    pub issues: Vec<Diagnostic>,
+}
+
+/// The first page of a spread, whose decoration goes on over the second.
+struct Facing {
+    index: usize,
+    label: Arc<str>,
+    chapter: RunningChapter,
+    top: RunningChapter,
+    part: Option<Arc<crate::Part>>,
+    words: marks::Words,
 }
 pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
     let x = if edge.contains("left") {
@@ -372,26 +396,43 @@ impl Cache {
                 out.push((Decoration::Fill(line, color), DecorationSource::ColumnRule))
             }
         }
-        for header in [true, false] {
-            let master = Master::new(styles, page, header, plan.role);
+        let back = page.composed.as_ref().and_then(|c| c.backdrop.clone());
+        let half = page.composed.as_ref().and_then(|c| c.half);
+        let facing = self.facing.take().filter(|f| half == Some(1) && f.index + 1 == page.index);
+        let palette = back.as_ref().map(|_| scopes::page_palette(styles, page));
+        let numbers = back.as_deref().zip(plan.values).map(|(b, values)| Numbers::new(styles, b, values));
+        for slot in [Slot::Template, Slot::Header, Slot::Footer] {
+            let first = facing.as_ref().filter(|_| slot == Slot::Template);
+            let master = match (slot, back.as_deref()) {
+                (Slot::Template, None) => continue,
+                (Slot::Template, Some(b)) => {
+                    Master::decoration(styles, page, b, first.map_or(page.index, |f| f.index), plan.role)
+                }
+                _ => Master::new(styles, page, slot == Slot::Header, plan.role),
+            };
             if master.elements.is_empty() {
                 continue;
             }
-            let fields = Fields {
+            let of_page = Fields {
                 styles,
-                label: &page.label,
+                label: first.map_or(&page.label, |f| &f.label),
                 total: self.total.get(styles.numerals, total),
                 front: &plan.front,
-                chapter: heading.chapter,
-                top: heading.top,
-                part: page.part.as_deref(),
+                chapter: first.map_or(heading.chapter, |f| &f.chapter),
+                top: first.map_or(heading.top, |f| &f.top),
+                part: first.map_or(page.part.as_deref(), |f| f.part.as_deref()),
+                module: None,
                 attrs: page.composed.as_ref().map(|c| c.attrs.as_ref()),
-                words: heading.words,
+                words: first.map_or(heading.words, |f| &f.words),
+                numbers: numbers.as_ref().filter(|_| slot == Slot::Template),
+                palette: palette.as_ref().filter(|p| slot == Slot::Template && !p.is_empty()),
             };
+            let sheet = page.composed.as_deref();
+            let own = |i| connect::own(&master, sheet, of_page, i);
             let layout = Layout {
                 defs: master.elements,
                 title: None,
-                source: &fields,
+                source: &of_page,
                 doc: plan.doc,
                 styles,
                 frames: master.frames,
@@ -399,13 +440,21 @@ impl Cache {
                 sheet: true,
                 inherit: !master.authored(plan.doc),
             };
-            let drawn = master.drawn(&fields);
+            let drawn = master.drawn(own);
             let order = Order::new(master.elements, |i, _| drawn[i]);
+            let shift = back.as_ref().map_or(0., |b| -b.offsets[half.unwrap_or(0)]);
+            let shift = crate::Point::new(shift, 0.);
             let mut boxes = vec![None; drawn.len()];
             let mut placed: Vec<Option<typeset::Text>> = vec![None; drawn.len()];
             for &i in &order.steps {
                 let e = &master.elements[i];
-                let place = master.frames.placement(e, |to| order.relative(to, &boxes));
+                let frame = |to: &str| {
+                    let r = back.as_ref()?.place(to.strip_prefix('#')?, e["pin"] == true)?;
+                    (slot == Slot::Template).then(|| Target::Frame(r.translate(shift)))
+                };
+                let place = master.frames.placement(e, |to| order.relative(to, &boxes).or_else(|| frame(to)));
+                let fields = own(i);
+                let layout = Layout { source: &fields, ..layout };
                 placed[i] = if e["kind"] == "text" {
                     self.texts.text(plan, &master, &layout, &fields, i, place, worker)?
                 } else {
@@ -414,8 +463,36 @@ impl Cache {
                 };
                 boxes[i] = placed[i].as_ref().map(|t| t.placed.bounds);
             }
+            if let Some(back) = back.as_deref().filter(|_| slot == Slot::Template) {
+                let from = self.issues.len();
+                let mut ends = connect::Ends {
+                    doc: plan.doc,
+                    back,
+                    order: &order,
+                    boxes: &boxes,
+                    shift,
+                    issues: &mut self.issues,
+                };
+                for (i, e) in master.elements.iter().enumerate() {
+                    if drawn[i] && e["kind"] == "connector" {
+                        placed[i] = ends.draw(&layout, e);
+                    }
+                }
+                // The first page of a spread reports for both.
+                if half == Some(1) {
+                    self.issues.truncate(from);
+                }
+                self.issues[from..].iter_mut().for_each(|issue| issue.page = Some(page.index));
+            }
+            let bleed = page.bleed;
             for (i, item) in placed.into_iter().enumerate() {
                 let Some(item) = item else { continue };
+                if slot == Slot::Template && half.is_some() {
+                    let b = item.placed.element.bounds;
+                    if b.x >= bleed.right() || b.right() <= bleed.x {
+                        continue;
+                    }
+                }
                 if !item.issues.is_empty() {
                     // A long book can repeat a single header on every leaf.
                     // Share its record unless the same leaf has more issues.
@@ -430,6 +507,19 @@ impl Cache {
                 }
                 emit(styles, &master, i, item, &mut running, &mut out);
             }
+        }
+        if let Some(back) = back.as_deref() {
+            section::lines(page, back, &mut running, &mut out);
+        }
+        if back.is_some() && half == Some(0) {
+            self.facing = Some(Facing {
+                index: page.index,
+                label: page.label.clone(),
+                chapter: heading.chapter.clone(),
+                top: heading.top.clone(),
+                part: page.part.clone(),
+                words: heading.words.clone(),
+            });
         }
         if !extra.is_empty() {
             page.running_font_issues = extra.into();

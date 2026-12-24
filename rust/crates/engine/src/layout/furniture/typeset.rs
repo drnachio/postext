@@ -1,6 +1,6 @@
 //! Measure a running text once for each effective design and width.
 //! A later page only moves the retained lines.
-use super::{Design, Fields, Master, section};
+use super::{Design, Fields, Master, master::Slot, section};
 use crate::{
     Composer, Error, Result,
     layout::design::{
@@ -15,7 +15,7 @@ use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 struct Key {
-    header: bool,
+    slot: Slot,
     owner: RunningOwner,
     ordinal: usize,
     text: String,
@@ -23,6 +23,8 @@ struct Key {
     link: String,
     room: [u64; 4],
     align: Option<&'static str>,
+    /// A part can change it on some pages.
+    color: [u8; 4],
 }
 
 #[derive(Clone)]
@@ -54,13 +56,14 @@ impl Texts {
         let fixed = e["box"].is_object() || e["dropCap"].is_object();
         let bits = |v: Option<f64>| v.map_or(u64::MAX, f64::to_bits);
         let key = Key {
-            header: master.header,
-            owner: master.owner.clone(),
+            slot: master.slot,
+            owner: master.written(ordinal),
             ordinal,
             text,
             link,
             room: [bits(place.width), bits(place.height), place.room.to_bits(), place.depth.to_bits()],
             align: place.align,
+            color: layout.color(&e["color"]).map_or([0; 4], |c| [c.r, c.g, c.b, c.a]),
         };
         if let Some(known) = self.0.get(&key).filter(|_| !fixed) {
             let mut text = known.clone();

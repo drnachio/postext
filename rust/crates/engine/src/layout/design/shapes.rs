@@ -88,7 +88,7 @@ pub(in crate::layout) fn gradient(v: &Value, bounds: Rect, color: impl Fn(&Value
 
 impl Layout<'_> {
     /// The colour of a value, where the palette of the place has been read.
-    pub(super) fn color(&self, v: &Value) -> Option<Color> {
+    pub(in crate::layout) fn color(&self, v: &Value) -> Option<Color> {
         let hex = self.source.palette(v);
         Color::from_hex(hex.as_deref().or_else(|| v["hex"].as_str()).or_else(|| v.as_str())?)
     }

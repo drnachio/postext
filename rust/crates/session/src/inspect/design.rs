@@ -68,6 +68,7 @@ fn running(item: &RunningElement) -> Value {
     let (slot, id) = match &item.source {
         DecorationSource::Header(id) => ("header", id.as_deref()),
         DecorationSource::Footer(id) => ("footer", id.as_deref()),
+        DecorationSource::Template { id, .. } => ("decoration", id.as_deref()),
         _ => ("other", None),
     };
     let owner = match &item.owner {

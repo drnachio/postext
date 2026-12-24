@@ -354,6 +354,8 @@ pub struct ComposedPage {
     pub(crate) names: BTreeMap<Arc<str>, usize>,
     pub(crate) limits: BTreeMap<usize, [BlockId; 2]>,
     pub(crate) overflows: Box<[usize]>,
+    /// Set when the template has a decoration.
+    pub(crate) backdrop: Option<Arc<super::Backdrop>>,
 }
 impl ComposedPage {
     /// Frames with a reportable overset, in design order. Consecutive

@@ -3,9 +3,10 @@
 //! writing mode of the flow.
 use super::Fields;
 use crate::{
-    DesignRole, Page, Rect, Styles,
+    DesignRole, Page, Point, Rect, Styles,
     layout::design::geometry::{Frames, references},
-    vdt::{DecorationSource, RunningElement, RunningKind, RunningOwner},
+    style::array,
+    vdt::{Backdrop, DecorationSource, RunningElement, RunningKind, RunningOwner},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -44,11 +45,21 @@ pub(crate) fn visible(element: &Value, role: DesignRole<'_>, odd: bool, first: b
             || element["hideOnFirstPage"] == true && first)
 }
 
-/// A header or footer as one page uses it.
+/// The three designs that a page can have round its text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Slot {
+    Header,
+    Footer,
+    /// Decoration of the page's template.
+    Template,
+}
+
+/// A header, footer or decoration as one page uses it.
 pub(super) struct Master<'a> {
     pub elements: &'a [Value],
     pub owner: RunningOwner,
-    pub header: bool,
+    pub slot: Slot,
+    back: Option<&'a Backdrop>,
     pub frames: Frames,
     odd: bool,
     first: bool,
@@ -76,7 +87,8 @@ impl<'a> Master<'a> {
         Self {
             elements: elements.map_or(&[], Vec::as_slice),
             owner,
-            header,
+            slot: if header { Slot::Header } else { Slot::Footer },
+            back: None,
             frames: Frames {
                 band,
                 page: trim,
@@ -91,9 +103,72 @@ impl<'a> Master<'a> {
         }
     }
 
+    /// The decoration of a template, which is measured from the sheet. The
+    /// second page of a spread shows the one of the first.
+    pub fn decoration(styles: &Styles, page: &Page, back: &'a Backdrop, index: usize, role: DesignRole<'a>) -> Self {
+        let settings = back.template.settings();
+        let half = page.composed.as_ref().and_then(|c| c.half).unwrap_or(0);
+        let [trim, bleed, content] = back.spread.unwrap_or([page.trim, page.bleed, page.content]);
+        let here = |r: Rect| r.translate(Point::new(-back.offsets[half], 0.));
+        let band = match settings["area"].as_str() {
+            Some("trim") => trim,
+            Some("bleed") => bleed,
+            _ => content,
+        };
+        Self {
+            elements: array(&settings["decoration"]["elements"]),
+            owner: RunningOwner::Template(back.template.path().into()),
+            slot: Slot::Template,
+            frames: Frames {
+                band: here(band),
+                page: here(trim),
+                bleed: here(bleed),
+                outer: None,
+                start_right: styles.body.rtl || page.writing.vertical(),
+                dpi: styles.page.dpi,
+            },
+            back: Some(back),
+            odd: index.is_multiple_of(2),
+            first: index == 0,
+            role,
+        }
+    }
+
+    /// The slot that holds an element, or the place of a decoration.
+    pub(super) fn written(&self, ordinal: usize) -> RunningOwner {
+        let path = |b: &Backdrop| b.template.settings()["decorationPaths"][ordinal].as_str().map(Arc::from);
+        self.back.and_then(path).map_or_else(|| self.owner.clone(), RunningOwner::Template)
+    }
+
+    /// Set over the frames of the page. A text of a module is, for it goes
+    /// with what the module holds.
+    fn over(&self, ordinal: usize) -> bool {
+        let e = &self.elements[ordinal];
+        e["over"].as_bool().unwrap_or_else(|| match e["kind"].as_str() {
+            Some("text") => self.module(ordinal).is_some(),
+            Some("connector") => {
+                let aims = |end: &Value| end["anchor"].as_str().is_some_and(|a| !a.trim().is_empty());
+                let to = &e["to"];
+                aims(&e["from"]) || aims(to) || array(to).iter().any(aims)
+            }
+            _ => false,
+        }) && e["kind"] != "rule"
+    }
+
+    /// The module whose design has an element.
+    pub(super) fn module(&self, ordinal: usize) -> Option<&'a str> {
+        let modules = array(&self.back?.template.settings()["modules"]);
+        let own = |m: &&Value| {
+            let at = |key: &str| m["decoration"][key].as_u64().map(|n| n as usize);
+            at("start").zip(at("end")).is_some_and(|(a, b)| (a..b).contains(&ordinal))
+        };
+        modules.iter().find(own)?["name"].as_str()
+    }
+
     /// The slot was written, by the document or by a style or template.
     pub(super) fn authored(&self, doc: &crate::Document) -> bool {
-        self.owner != RunningOwner::Document || !doc.config()[if self.header { "header" } else { "footer" }].is_null()
+        self.owner != RunningOwner::Document
+            || !doc.config()[if self.slot == Slot::Header { "header" } else { "footer" }].is_null()
     }
 
     fn visible(&self, e: &Value) -> bool {
@@ -102,8 +177,11 @@ impl<'a> Master<'a> {
 
     /// The elements this page draws. One that its fence leaves out takes
     /// with it what stands on it or is sized to it.
-    pub(super) fn drawn(&self, fields: &Fields<'_>) -> Vec<bool> {
-        let mut keep: Vec<bool> = self.elements.iter().map(|e| fields.wanted(e)).collect();
+    pub(super) fn drawn<'f>(&self, fields: impl Fn(usize) -> Fields<'f>) -> Vec<bool> {
+        let mut keep: Vec<bool> = self.elements.iter().enumerate().map(|(i, e)| fields(i).wanted(e)).collect();
+        if let Some(back) = self.back {
+            self.leave(back, &mut keep);
+        }
         if keep.contains(&false) {
             let place = |id: &str| {
                 let id = id.strip_prefix('#')?;
@@ -125,15 +203,32 @@ impl<'a> Master<'a> {
         keep
     }
 
+    /// Leave out what stands on a frame that takes no room, or on one that
+    /// the page does not have.
+    fn leave(&self, back: &Backdrop, keep: &mut [bool]) {
+        let target = |e: &'a Value| e["placement"]["anchor"]["to"].as_str()?.strip_prefix('#');
+        let mut gone: Vec<&str> = vec![];
+        loop {
+            let hangs = |e: &'a Value| target(e).is_some_and(|id| gone.contains(&id) || back.lacks(id));
+            let Some(i) = (0..keep.len()).find(|&i| keep[i] && hangs(&self.elements[i])) else { break };
+            keep[i] = false;
+            gone.extend(self.elements[i]["id"].as_str());
+        }
+    }
+
     pub(super) fn source(&self, ordinal: usize) -> DecorationSource {
         let id = self.elements[ordinal]["id"].as_str().map(Arc::from);
-        if self.header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) }
+        match self.slot {
+            Slot::Header => DecorationSource::Header(id),
+            Slot::Footer => DecorationSource::Footer(id),
+            Slot::Template => DecorationSource::Template { id, over: self.over(ordinal) },
+        }
     }
 
     pub(super) fn element(&self, ordinal: usize, kind: RunningKind, bounds: Rect) -> RunningElement {
         RunningElement {
             source: self.source(ordinal),
-            owner: self.owner.clone(),
+            owner: self.written(ordinal),
             ordinal,
             kind,
             bounds,
@@ -150,13 +245,13 @@ impl<'a> Master<'a> {
 /// Enabled running matter in design order, including empty text fields.
 /// Readers paint only occupied elements. A page-faithful editor can also
 /// retain a blank title or running head for later editing.
-pub(crate) struct Slot<'a> {
+pub(crate) struct Written<'a> {
     pub definition: &'a Value,
     pub source: DecorationSource,
     frames: Frames,
 }
 
-impl Slot<'_> {
+impl Written<'_> {
     pub fn bounds(&self, width: f64, height: f64) -> Rect {
         self.frames.placement(self.definition, |_| None).rect(width, height)
     }
@@ -167,10 +262,10 @@ pub(crate) fn slots<'a>(
     page: &Page,
     header: bool,
     role: DesignRole<'a>,
-) -> impl Iterator<Item = Slot<'a>> + use<'a> {
+) -> impl Iterator<Item = Written<'a>> + use<'a> {
     let master = Master::new(styles, page, header, role);
     (0..master.elements.len()).filter_map(move |i| {
         let definition = &master.elements[i];
-        master.visible(definition).then(|| Slot { definition, source: master.source(i), frames: master.frames })
+        master.visible(definition).then(|| Written { definition, source: master.source(i), frames: master.frames })
     })
 }

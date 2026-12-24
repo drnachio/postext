@@ -102,6 +102,8 @@ impl Pages {
         let role = plan.design_role(&page);
         if [true, false].into_iter().any(|header| {
             furniture::slots(plan.styles, &page, header, role).any(|s| furniture::needs_total(s.definition))
+        }) || leaf.info.backdrop.as_ref().is_some_and(|b| {
+            crate::style::array(&b.template.settings()["decoration"]["elements"]).iter().any(furniture::needs_total)
         }) {
             return Ok(());
         }
@@ -194,6 +196,7 @@ impl Pages {
             top: opening(plan, &page).unwrap_or(if page.blank_reason.is_some() { &self.heading } else { &before }),
         };
         Self::decorate(&mut self.cache, &design, worker, &mut page, heading, total.unwrap_or_default())?;
+        self.findings.append(&mut self.cache.issues);
         crate::layout::parts::verso(plan, worker, &mut page, &self.heading, total.unwrap_or_default())?;
         if let Some(numbers) = &mut self.numbers {
             numbers.page(plan, worker, &mut page, &mut self.findings)?;

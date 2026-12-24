@@ -73,9 +73,18 @@ impl<'a> Order<'a> {
         }
         Self { steps, issues, names }
     }
-    pub fn relative(&self, to: &str, boxes: &[Option<Rect>]) -> Option<Rect> {
-        boxes[*self.names.get(to.strip_prefix('#')?)?]
+    pub fn relative(&self, to: &str, boxes: &[Option<Rect>]) -> Option<Target> {
+        boxes[*self.names.get(to.strip_prefix('#')?)?].map(Target::Element)
     }
+}
+
+/// A box that an element is placed against or sized to.
+#[derive(Clone, Copy, Debug)]
+pub(in crate::layout) enum Target {
+    Element(Rect),
+    /// A frame of the page. Inside it an element fills it, as it does its
+    /// own band, and beside it an element stands as beside another.
+    Frame(Rect),
 }
 
 /// All dimensions are local to the writing frame, including the trim
@@ -167,7 +176,7 @@ fn extent(pin: Pin, from: f64, at: f64) -> f64 {
     .max(0.)
 }
 
-fn fraction(value: &Value) -> Option<f64> {
+pub(super) fn fraction(value: &Value) -> Option<f64> {
     match value.as_str() {
         Some("start") => Some(0.),
         Some("center") => Some(0.5),
@@ -176,8 +185,15 @@ fn fraction(value: &Value) -> Option<f64> {
     }
 }
 
+impl Target {
+    fn rect(self) -> Rect {
+        let (Self::Element(r) | Self::Frame(r)) = self;
+        r
+    }
+}
+
 impl Frames {
-    pub fn placement(&self, e: &Value, relative: impl Fn(&str) -> Option<Rect>) -> Placement {
+    pub fn placement(&self, e: &Value, relative: impl Fn(&str) -> Option<Target>) -> Placement {
         let p = &e["placement"];
         let anchor = &p["anchor"];
         let to = anchor["to"].as_str().unwrap_or_default();
@@ -188,15 +204,23 @@ impl Frames {
             "container" => Some(self.band),
             _ => None,
         };
-        let area = frame(to).unwrap_or(self.band);
-        let reference = relative(to);
         let written = anchor["edge"].as_str().unwrap_or("top-left");
+        let target = frame(to).map_or_else(|| relative(to), |_| None);
+        let beside =
+            |edge: &str| edge.ends_with("-of") || edge.starts_with("align-") || edge == "below" || edge == "above";
+        // The box beside or along which the element stands.
+        let (area, reference) = match target {
+            Some(Target::Frame(r)) if !beside(written) => (r, None),
+            Some(Target::Element(r) | Target::Frame(r)) => (self.band, Some(r)),
+            None => (frame(to).unwrap_or(self.band), None),
+        };
+        let along = target.map(Target::rect);
         let turned = self.start_right.then(|| turned(written)).flatten();
         let edge = turned.unwrap_or(written);
         let (mut point, mut x, mut y) = pins(edge, reference.unwrap_or(area), reference.is_some());
         // The band of a title is in flow coordinates. Its start is at the
         // left even on a mirrored sheet, before the final projection.
-        if let (Some(r), Some(at)) = (reference, fraction(&anchor["at"])) {
+        if let (Some(r), Some(at)) = (along, fraction(&anchor["at"])) {
             match edge {
                 "left" | "right" | "start" | "end" | "left-of" | "right-of" | "align-left" | "align-right"
                 | "align-start" | "align-end" => {
@@ -214,8 +238,8 @@ impl Frames {
         // The built-in size of a text is 8 pt.
         let built_in = self.dpi / if e["kind"] == "text" { 9. } else { 6. };
         let em = dim(&e["fontSize"], self.dpi, built_in, built_in);
-        let along = dim(&p["offset"]["x"], self.dpi, em, 0.);
-        point.x += if turned.is_some() { -along } else { along };
+        let shift = dim(&p["offset"]["x"], self.dpi, em, 0.);
+        point.x += if turned.is_some() { -shift } else { shift };
         point.y += dim(&p["offset"]["y"], self.dpi, em, 0.);
         let w = x.room(point.x, area.x, area.right());
         let h = y.room(point.y, area.y, area.bottom());
@@ -226,7 +250,7 @@ impl Frames {
                 return Some(room);
             }
             if let Some(id) = v["to"].as_str() {
-                let Some(r) = frame(id).or_else(|| relative(id)) else { return Some(room) };
+                let Some(r) = frame(id).or_else(|| relative(id).map(Target::rect)) else { return Some(room) };
                 return Some(match (horizontal, v["edge"].as_str().unwrap_or_default()) {
                     (true, "left") => extent(x, point.x, r.x),
                     (true, "right") => extent(x, point.x, r.right()),

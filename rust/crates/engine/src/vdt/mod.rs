@@ -3,7 +3,9 @@
 //! Text positions refer to the unmodified Markdown of the owning chapter
 //! or the local resource field identified by [LineRole].
 pub use crate::markup::AuthoredBoundary;
+mod backdrop;
 mod box_art;
+pub(crate) use backdrop::{Backdrop, Place};
 pub use box_art::CalloutArt;
 pub(crate) use box_art::place as place_art;
 mod comic;

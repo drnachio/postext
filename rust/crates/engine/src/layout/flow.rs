@@ -1942,11 +1942,8 @@ fn place(
 /// The styles that draw the designs of a page, when its part or its
 /// section changes a colour of the palette.
 fn coloured(plan: &Plan<'_>, page: &mut Page) -> Result<Option<Arc<crate::Styles>>> {
-    let part = page.part.as_ref().map(|p| &p.palette).filter(|p| !p.is_empty());
-    let own = page.section.as_ref().is_some_and(|s| {
-        plan.styles.settings["headingStyles"][s.index]["palette"].as_object().is_some_and(|p| !p.is_empty())
-    });
-    if part.is_none() && !own {
+    let palette = super::scopes::page_palette(plan.styles, page);
+    if palette.is_empty() {
         return Ok(None);
     }
     let chapter = page
@@ -1956,7 +1953,7 @@ fn coloured(plan: &Plan<'_>, page: &mut Page) -> Result<Option<Arc<crate::Styles
         .or_else(|| page.section.as_ref().map(|s| s.block.chapter))
         .or_else(|| page.part.as_ref().map(|p| p.block.chapter))
         .unwrap_or(0);
-    let design = plan.scopes.local(plan.doc, chapter, page.section.as_deref(), part)?.design;
+    let design = plan.scopes.coloured(plan.doc, chapter, page.section.as_ref().map(|s| s.index), palette)?.design;
     page.background = design.page.background;
     Ok(Some(design))
 }

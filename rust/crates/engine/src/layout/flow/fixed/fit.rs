@@ -9,6 +9,7 @@ use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
+mod backdrop;
 pub(super) mod columns;
 pub(super) mod continued;
 mod cut;
@@ -610,7 +611,26 @@ impl SheetBuilder<'_> {
             self.half = spread.then_some(n);
             pages.push(self.build(boxes));
         }
+        let from = pages.len() - if spread { 2 } else { 1 };
+        self.back(&mut pages[from..], boxes);
         Ok(())
+    }
+
+    /// A sheet of one page.
+    fn single(&self, boxes: &[BoxContent]) -> Sheet {
+        let mut sheet = self.build(boxes);
+        self.back(std::slice::from_mut(&mut sheet), boxes);
+        sheet
+    }
+
+    /// The box of a frame is drawn: a story reaches its chain on this sheet,
+    /// though it may hold nothing here. A frame that no text names stays
+    /// blank.
+    fn boxed(&self, boxes: &[BoxContent], k: usize) -> bool {
+        let design = &self.input.plan.template;
+        let name = design.frames()[k]["name"].as_str().unwrap_or_default();
+        let fed = |j: usize| boxes[j].story.is_some() || boxes[j].from.is_some();
+        self.input.formats[k].panel.is_some() && (fed(k) || design.containing_chain(name).into_iter().any(fed))
     }
 
     fn build(&self, boxes: &[BoxContent]) -> Sheet {
@@ -749,6 +769,28 @@ impl SheetBuilder<'_> {
             .or(fence.map(|b| b.index))
             .unwrap_or(usize::MAX);
             order.push((key, frames.len()));
+            let mut panel = format
+                .panel
+                .as_ref()
+                .filter(|_| !empty_sender && self.boxed(boxes, k))
+                .map(|p| p.place(r, self.continuation, scale));
+            let filled = panel.is_some() || content.columns.iter().any(|c| !c.pieces.is_empty());
+            if filled && !empty_sender && f["rules"].is_object() {
+                let sizes = (input.page.dpi, self.geometry.styles.body.text.size);
+                let lines = format.ruled(f, r, scale, sizes).into_iter();
+                let lines = lines.map(|(bounds, fill)| crate::vdt::FrameSurface {
+                    bounds,
+                    fill,
+                    outline: Arc::default(),
+                    border: None,
+                });
+                let (label, title, below) = match panel.as_deref() {
+                    Some(p) => (p.label.clone(), p.title.clone(), p.surfaces.clone()),
+                    None => Default::default(),
+                };
+                let surfaces = below.iter().cloned().chain(lines).collect();
+                panel = Some(Arc::new(crate::vdt::FramePanel { surfaces, label, title }));
+            }
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
             if facing.is_none() {
                 if let Some(span) = self.limits(content) {
@@ -782,7 +824,7 @@ impl SheetBuilder<'_> {
                 transform,
                 layer: f["layer"].as_f64().unwrap_or(1.),
                 scale,
-                panel: format.panel.as_ref().filter(|_| !empty_sender).map(|p| p.place(r, self.continuation, scale)),
+                panel,
                 content_transform,
                 marks: marks.into(),
                 overflow: content.overflow,
@@ -825,6 +867,7 @@ impl SheetBuilder<'_> {
             names,
             limits,
             overflows: overflows.into(),
+            backdrop: None,
         };
         Sheet {
             pending: furniture.pending.into(),
@@ -868,7 +911,7 @@ pub(super) fn place(
             }
             let sheet =
                 SheetBuilder { input, geometry, stories, placement: &boxes, continuation: pages.len(), half: None };
-            pages.push(sheet.build(content));
+            pages.push(sheet.single(content));
         }
         let Some(next) = boxes.next else { break };
         if next <= sizing.first_module {
@@ -904,7 +947,11 @@ pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::gr
 
 impl super::groups::Sizing {
     pub fn resolve(&self, input: &Prepared, em: f64) -> super::groups::Boxes {
-        design::boxes(&input.page, &input.plan.template, input.at, em, self)
+        let mut boxes = design::boxes(&input.page, &input.plan.template, input.at, em, self);
+        if let Some(turn) = &self.turn {
+            boxes.hidden.clone_from(&turn.hidden);
+        }
+        boxes
     }
 }
 

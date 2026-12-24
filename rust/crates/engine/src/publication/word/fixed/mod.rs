@@ -99,6 +99,7 @@ impl PageWriter<'_, '_> {
         if self.page.background != crate::Color::WHITE && self.page.background.a > 0 {
             self.shape(self.page.bounds, 0., Shape::Box { color: self.page.background, border: None, radius: 0. })?;
         }
+        self.template(false)?;
         for (i, f) in self.page.fragments.iter().enumerate() {
             job.cancel.check()?;
             let next = self.page.fragments.get(i + 1).filter(|n| n.column == f.column).map(|n| n.bounds.y);
@@ -108,6 +109,7 @@ impl PageWriter<'_, '_> {
                 self.fragment(f, next)?;
             }
         }
+        self.template(true)?;
         self.decorations()?;
         self.writer.body.push_str("</w:p>");
         if has_table {
@@ -127,6 +129,17 @@ impl PageWriter<'_, '_> {
         }
         if last {
             self.writer.body.push_str(&section);
+        }
+        Ok(())
+    }
+
+    /// The decoration of the page template under or over its frames.
+    fn template(&mut self, over: bool) -> Result<()> {
+        let page = self.page;
+        for (d, source) in page.decorations.iter().zip(page.decoration_sources.iter()) {
+            if source.is_template(over) {
+                self.decoration(d, "decoration")?;
+            }
         }
         Ok(())
     }

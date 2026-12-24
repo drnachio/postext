@@ -224,6 +224,7 @@ impl Scan<'_> {
             let (element, id) = match origin {
                 DecorationSource::Header(id) => ("header", id.as_deref()),
                 DecorationSource::Footer(id) => ("footer", id.as_deref()),
+                DecorationSource::Template { id, .. } => ("decoration", id.as_deref()),
                 DecorationSource::LineNumber => ("lineNumber", None),
                 DecorationSource::Onward => ("callout", None),
                 DecorationSource::Part(id) => ("part", id.as_deref()),

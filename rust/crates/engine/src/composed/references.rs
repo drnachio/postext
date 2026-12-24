@@ -10,7 +10,7 @@ pub(super) fn target(v: &Value) -> Option<&str> {
 pub(super) fn anchor(v: &Value) -> Option<&str> {
     if v["grid"].is_object() { None } else { target(&v["placement"]["anchor"]["to"]) }
 }
-pub(super) fn member(name: &str) -> Option<(&str, usize)> {
+pub(crate) fn member(name: &str) -> Option<(&str, usize)> {
     let (base, ordinal) = name.strip_suffix(']')?.rsplit_once('[')?;
     if base.is_empty() || ordinal.len() > 6 || !ordinal.bytes().all(|b| b.is_ascii_digit()) {
         return None;
