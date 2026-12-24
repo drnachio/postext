@@ -9861,3 +9861,45 @@ finds 308 equal. These differences stay:
 - A cell keeps its own background, which 1.x drops, and header rows are a
   `thead` with scopes.
 - The rule for small capitals has another name for the same effect.
+
+## 357. Notes, generated lists and marks in the text keep their structure in reflowable books
+
+**Passages.** A highlight, a named style, a title or a line beside characters
+can hold several runs. `publication/reader/nest.rs` gives each passage one
+element, from the outermost in, so its band or its line does not start again at
+every bold word. The characters of one word share a `ruby`. Brackets of titles
+and notes, kanbun marks, first uses of a term (`dfn`) and short forms
+(`abbr` with the long one) are written as print resolves them. Short numbers
+and pairs of marks of vertical text share an upright cell, by the same rules as
+IDML (`publication/cells.rs`). A link is never cut, so a note has one call.
+
+**Lists.** `lists.rs` writes a glossary as `dl` with its terms, an index with a
+paragraph for each head and each term, a bibliography and definitions beside
+the text with their classes, and contents without the page numbers of print. A
+citation leads to its own entry. It led to the heading of the list, in PDF too:
+`reference_location` now finds the row of any generated list.
+
+**Style sheet.** `apparatus.rs` and `marks.rs` write only the rules of what the
+text uses. The type of each list comes from the function that the layout calls,
+so the settings are read in one place.
+
+**Exercises.** A printed chip names its answer, and the reader writes the
+control there. The frame around a word bank is a decoration and not an item of
+the reading order. A block with several fragments on a fixed page has one id.
+
+**Evidence.** The comparison has 42 more requests, for notes, contents,
+glossary, index, highlights, named styles, marks beside characters, kanbun and
+vertical cells. It finds 326 of 431 equal: 311 of the 389 of decision 356 and
+15 of the new ones. EPUBCheck has no error or warning in 141 of the books. The new differences:
+
+- A row of the contents has a plain number. 1.x gives it the bold ink of the
+  markers of a list.
+- Italics and weight of the paragraph style of a glossary apply. 1.x leaves
+  them out.
+- The space above a glossary is that of print.
+- The head of an index group has the line height of the index.
+- Emphasis marks of 1.x also have a general rule, which the rule of their shape
+  always replaces.
+- Bold and italic words in a named style or an index keep its ink, as in print.
+- An unknown highlight has the class of the first style, whose look it takes.
+- The notes of a chapter stand at its end, and only the first has a rule above.

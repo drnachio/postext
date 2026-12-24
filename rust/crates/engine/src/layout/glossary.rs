@@ -1,7 +1,7 @@
 //! The printed lists of a glossary. An entry is a paragraph with its
 //! headword, its definition and the pages where the text uses it. Those
 //! pages come from the marks that the uses leave in the text.
-pub(super) mod margin;
+pub(crate) mod margin;
 use super::{
     Content, Item, Plan,
     book_index::{Mark, Use, Words, labels, locators},
@@ -382,6 +382,12 @@ impl Glossary {
         }
         Ok(chosen.len())
     }
+}
+
+/// The type of the entries of a glossary. None for a style that is unknown.
+#[cfg(feature = "publication")]
+pub(crate) fn entries(styles: &Styles, named: Option<&str>) -> Result<Option<Arc<ParagraphStyle>>> {
+    Ok(Glossary::container(styles, named, None)?.map(|c| c.style))
 }
 
 /// The last line of an entry stands for the whole directive, and the lines

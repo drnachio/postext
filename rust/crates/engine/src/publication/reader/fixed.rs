@@ -161,7 +161,7 @@ impl Reader<'_> {
                     if let Some(chip) = a.chip.as_deref() {
                         super::objects::fixed(out, chip)?;
                     } else {
-                        marked(out, span, value, false, self.book.references())?;
+                        marked(out, span, value, false, self.book.references(), false)?;
                     }
                     if link {
                         out.push_str("</a>")
@@ -236,6 +236,9 @@ impl Reader<'_> {
         }
         out.push_str("<div class=\"copy\">");
         let mut seen = BTreeSet::new();
+        // A block can have several fragments on a page, as the answers of an
+        // exercise beside its text. The first one is its destination.
+        let mut named = BTreeSet::new();
         let mut fragments: Vec<_> = p
             .fragments
             .iter()
@@ -260,9 +263,10 @@ impl Reader<'_> {
                 _ => "p",
             };
             write!(out, "<{tag}")?;
-            // The decorative frame shares the source id of a listing.
-            // Keep the text destination on the code itself.
-            if f.first_line == 0 && !(f.callout.is_some() && item.read.first.role == Role::Code) {
+            // A decorative frame shares the source id of the text in it.
+            // Keep the destination on the text itself.
+            let framed = f.callout.is_some() && item.read.first.callout.is_none();
+            if f.first_line == 0 && !framed && named.insert(i) {
                 write!(out, " id=\"{}\"", item.key)?
             }
             if matches!(f.role, Role::Note(_)) {

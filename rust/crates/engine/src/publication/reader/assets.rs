@@ -104,6 +104,8 @@ impl Assets {
         let mut boxes = super::boxes::Boxes::default();
         let mut figures = super::figures::Figures::default();
         let mut passages = super::text::Passages::default();
+        let mut apparatus = super::apparatus::Apparatus::default();
+        let mut marks = super::marks::Marks::default();
         let mut previous = None;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
@@ -116,6 +118,7 @@ impl Assets {
                 boxes.record(book, i);
                 passages.record(book, i);
                 figures.record(book, i);
+                apparatus.record(book, i);
                 previous = Some(i);
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
@@ -128,9 +131,13 @@ impl Assets {
                 let texts =
                     [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()];
                 let texts = texts.into_iter().flatten().chain(cells.iter().filter_map(|c| c.rich_text.as_deref()));
+                let texts: Vec<_> = texts.collect();
+                for text in &texts {
+                    marks.record(book, i, text)?;
+                }
                 let palette = &book.view.styles().body.palette;
                 let icon = item.read.first.callout.as_ref().and_then(|frame| super::boxes::picture(frame));
-                for img in texts.flat_map(|t| super::symbols::pictures(t, palette)).chain(icon.cloned()) {
+                for img in texts.into_iter().flat_map(|t| super::symbols::pictures(t, palette)).chain(icon.cloned()) {
                     let key = super::symbols::key(&img);
                     if symbols.contains_key(&*key) {
                         continue;
@@ -343,7 +350,9 @@ impl Assets {
             outline.css(&mut css, book, options, cancel)?;
             boxes.css(&mut css, book, options, cancel)?;
             figures.css(&mut css, book)?;
+            apparatus.css(&mut css, book)?;
             passages.named(&mut css, book)?;
+            marks.css(&mut css, book, medium)?;
             book.validate_size(css.len(), options)?;
             let writing = match styles.page.writing {
                 WritingMode::Horizontal => "horizontal-tb",

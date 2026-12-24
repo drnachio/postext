@@ -295,7 +295,7 @@ fn two_lists_keep_their_own_ids_and_link_to_the_same_heads_across_chapters() {
             .collect::<Vec<_>>();
         assert_eq!(found, expected);
         if matches!(fmt, Format::HtmlReflowable) {
-            assert_eq!(body.matches(r#"<nav role="doc-toc">"#).count(), 2);
+            assert_eq!(body.matches(r#"<nav role="doc-toc" class="pt-toc">"#).count(), 2);
             assert!(body.contains("The <em>first</em> trip"));
         }
     }

@@ -122,7 +122,7 @@ impl Reader<'_> {
                 run.marks.italic |= span.marks.italic || v["italic"] == true;
                 run.marks.underline |= span.marks.underline;
                 run.marks.strike |= span.marks.strike;
-                super::inline::marked(out, &run, text, false, self.book.references())?;
+                super::inline::marked(out, &run, text, false, self.book.references(), false)?;
             }
         }
         out.push_str("</span>");

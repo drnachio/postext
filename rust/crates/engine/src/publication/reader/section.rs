@@ -53,7 +53,7 @@ impl Reader<'_> {
                 } else {
                     for (n, (span, value)) in text.runs().enumerate() {
                         let link = self.open_link(out, i, n, span, false)?;
-                        super::inline::marked(out, span, value, true, self.book.references())?;
+                        super::inline::marked(out, span, value, true, self.book.references(), false)?;
                         if link {
                             out.push_str("</a>");
                         }

@@ -90,7 +90,7 @@ fn chosen(
 
 /// The named style, or the text of the book at four fifths of its size.
 /// Lines break one at a time, as beside a figure.
-fn face(styles: &Styles, cfg: &Value) -> ParagraphStyle {
+pub(crate) fn face(styles: &Styles, cfg: &Value) -> ParagraphStyle {
     let mut style = match cfg["paragraphStyle"].as_str().and_then(|name| styles.named.get(name)) {
         Some(own) => own.as_ref().clone(),
         None => {

@@ -49,6 +49,8 @@ mod segments;
 mod shorten;
 pub(crate) mod spaces;
 mod spread;
+#[cfg(feature = "publication")]
+pub(crate) use ruby::annotation_style as ruby_style;
 pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
 pub(crate) mod stacks;

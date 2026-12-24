@@ -1,0 +1,6 @@
+.pt-toc ol{list-style:none;padding-inline-start:0;margin:1em 0}
+.pt-toc li{display:block;margin-block-start:.3em}
+.pt-toc a{text-decoration:none}
+.pt-toc li>.pt-lbl:first-child{float:none;display:inline-block;min-width:2em;margin-inline-start:0;padding-inline-end:0}
+.pt-toc-part{font-weight:bold;margin-block-start:.8em}
+.pt-toc-subtitle{font-style:italic;font-weight:normal;font-size:.9em}

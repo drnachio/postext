@@ -282,6 +282,22 @@ impl Text {
         Some(start..end.max(start))
     }
 
+    /// The text that comes from an interval of the block. The inverse of
+    /// [Self::original_range] for the words that replace an expression.
+    #[cfg(feature = "publication")]
+    pub(crate) fn written_at(&self, source: Range<usize>) -> Option<Range<usize>> {
+        let first = |at: usize| {
+            let (mut low, mut high) = (0, self.units);
+            while low < high {
+                let mid = low + (high - low) / 2;
+                if self.original(mid).is_some_and(|n| n < at) { low = mid + 1 } else { high = mid }
+            }
+            low
+        };
+        let range = first(source.start)..first(source.end);
+        (range.start < range.end).then_some(range)
+    }
+
     fn expansion(&self, unit: usize) -> Option<&Range<usize>> {
         let i = self.expansions.partition_point(|r| r.end <= unit);
         self.expansions.get(i).filter(|r| r.contains(&unit))

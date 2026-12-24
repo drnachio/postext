@@ -20,7 +20,7 @@ use std::{
 const HANG: f64 = 1.6;
 
 /// An ink that shows on the page: that of the body if this one does not.
-fn legible(styles: &crate::Styles, c: Color) -> Color {
+pub(super) fn legible(styles: &crate::Styles, c: Color) -> Color {
     let ink = readable(styles, c, None);
     if ink == c { c } else { readable(styles, styles.body.text.color, None) }
 }
@@ -175,6 +175,10 @@ pub(super) fn classes(out: &mut String, book: &Book<'_>, i: usize, mut spaced: b
         gap(out);
         out.push_str("pt-flush");
     }
+    if let Some(class) = super::lists::class(book.items[i].read.first) {
+        gap(out);
+        out.push_str(class);
+    }
     if matches!(book.items[i].read.first.role, Role::Formula) {
         gap(out);
         out.push_str("pt-math-display");
@@ -183,7 +187,9 @@ pub(super) fn classes(out: &mut String, book: &Book<'_>, i: usize, mut spaced: b
 }
 /// Whether an item has any of those classes.
 pub(super) fn any(book: &Book<'_>, i: usize) -> bool {
-    named(book, i).is_some() || flush(book, i) || matches!(book.items[i].read.first.role, Role::Formula)
+    let first = book.items[i].read.first;
+    let listed = super::lists::class(first).is_some();
+    listed || named(book, i).is_some() || flush(book, i) || matches!(first.role, Role::Formula)
 }
 
 /// What the text of the publication uses.
@@ -393,6 +399,7 @@ impl Passages {
                     out.push_str("}\n");
                 }
                 Link::Term => out.push_str("a.pt-gls-ref{color:inherit;text-decoration:none}\n"),
+                Link::Page => out.push_str("a.pt-pageref{text-decoration:none}\n"),
                 Link::Web => (),
             }
         }

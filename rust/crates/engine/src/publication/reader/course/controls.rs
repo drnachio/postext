@@ -130,10 +130,19 @@ impl Reader<'_> {
         i: usize,
         k: usize,
         t: &Text,
-        text: &str,
+        (span, text): (&crate::markup::Span, &str),
     ) -> Result<bool> {
         let read = self.book.items[i].read;
         let Some(e) = self.book.view.exercises().at(read.id) else { return Ok(false) };
+        // A chip of print names the answer it stands for.
+        let printed = |s: &crate::markup::Span| s.attrs.contains_key(crate::exercises::print::SLOT);
+        if t.spans.iter().any(printed) {
+            let Some(key) = span.attrs.get(crate::exercises::print::SLOT) else { return Ok(false) };
+            let places = e.slots.iter().flat_map(|s| &s.places);
+            let Some(p) = places.into_iter().find(|p| p.key == **key) else { return Ok(false) };
+            slot(out, e.id, &p.key, &p.label, "")?;
+            return Ok(true);
+        }
         let Some(original) = k.checked_sub(t.spans.len().saturating_sub(read.block.text.spans.len())) else {
             return Ok(false);
         };

@@ -1,11 +1,10 @@
 body{margin:0 auto;padding:1em;max-width:42em;overflow-wrap:break-word}
 h1,h2,h3,h4,h5,h6{line-height:1.2;break-after:avoid}
-p.resource-note,p.heading-meta,.footnote p{text-indent:0;padding-inline-start:0}
+p.resource-note,p.heading-meta{text-indent:0;padding-inline-start:0}
 figure{margin:1em 0;text-align:center;break-inside:avoid;page-break-inside:avoid}
 img,svg{max-width:100%;height:auto}
 pre,.verse{white-space:pre-wrap}
 sup,sub{font-size:.75em}
-.footnote{font-size:.9em;margin:.5em 0}
 .chapter+.chapter{break-before:page}
 nav a{text-decoration:none}
 a{color:inherit;text-decoration:underline}

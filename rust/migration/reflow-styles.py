@@ -10,7 +10,9 @@ import base64, collections, io, json, re, sys, zipfile
 SELECTOR = re.compile(r"aside\.pt-callout-(?!drawn)([\w-]+)(.*)")
 DEFAULTS = {"font-size": "1em", "font-weight": "400", "font-style": "normal", "text-indent": "0", "margin-block-end": "0",
             "text-align": "start", "border-top": "none", "border-right": "none", "border-bottom": "none",
-            "border-left": "none"}
+            "border-left": "none", "text-decoration": "none", "line-height": "1.5", "margin-block-start": "0",
+            "padding-inline-start": "0", "box-decoration-break": "slice", "page-break-after": "avoid", "text-decoration-style": "solid",
+            **{f"{name}-{i}": "0" for name in ("margin", "border-radius") for i in range(4)}}
 INHERITED = ("font-family", "font-weight", "font-style", "letter-spacing", "word-spacing", "font-feature-settings")
 SIDES = ("top", "right", "bottom", "left")
 
@@ -21,9 +23,21 @@ def text(selector):
     """The parts of the running text have the same name in both sheets."""
     s = re.sub(r"^\.chapter ", "", selector)
     s = re.sub(r"^p\.ps-", ".ps-", s)
-    return s if TEXT.fullmatch(s) else None
+    return s if TEXT.fullmatch(s) else apparatus(s)
 
-TAGS = {"ul": "<ul", "ol": "<ol", "li": "<li>", "blockquote": "<blockquote", "a.pt-ref": '"pt-ref"', "a.pt-noteref": '"pt-noteref"'}
+def apparatus(s):
+    """Notes, generated lists and passages inside the text."""
+    s = re.sub(r"\b(?:p|aside|dl|mark|ruby|nav)(?=\.pt-)", "", s).replace("pt-footnote", "footnote")
+    # The most particular class of 1.x stands alone in the native sheet.
+    s = re.sub(r"\.pt-(dots|side)(?=\.pt-)", "", s)
+    if s in ("rt", "dfn", "abbr[title]"):
+        return s
+    return s if re.match(APPARATUS, s) and not re.search(r"last-child|\b(b|i)$|\.footnotes", s) else None
+
+APPARATUS = re.compile(r"\.(footnote|pt-(toc|bib|gls|margin-gloss|index|pageref|mk-|cs-|sc$|dots|proper|book|side|tcy|upright|"
+                       r"sideways|warichu|ruby|kunten|okuri|kaeri|tate))")
+
+TAGS = {"rt": "<rt", "dfn": "<dfn", "abbr[title]": "<abbr", "ul": "<ul", "ol": "<ol", "li": "<li>", "blockquote": "<blockquote", "a.pt-ref": '"pt-ref"', "a.pt-noteref": '"pt-noteref"'}
 # The reading column of a page of HTML, and what a tag says by itself.
 IGNORED = {("body", n) for n in ("max-width", "overflow-wrap", *(f"{p}-{i}" for p in ("margin", "padding") for i in range(4)))}
 IGNORED |= {("a.pt-ref", "font-weight"), ("a.pt-ref", "font-style"), ("ul", "list-style-type"), ("ol", "list-style-type"),
@@ -37,6 +51,9 @@ def used(part, body):
         return 'class="pt-callout-title"' in body
     if name.startswith((".ps-", "aside")) or " .ps-" in name:
         return re.search(r"ps-[\w-]+", name)[0] in body
+    marks = re.findall(r"\.((?:pt-|footnote)[\w-]*)", name)
+    if marks and APPARATUS.match(name):
+        return all(re.search(rf'class="[^"]*(?<![\w-]){m}(?![\w-])', body) for m in marks)
     tag = TAGS.get(re.split(r"[ >]", name)[0])
     return tag is None or tag in body
 
@@ -48,7 +65,9 @@ def epub(text):
     return css, body
 
 def value(v):
-    v = v.strip().lower().replace('"', "'")
+    v = v.strip().lower().replace('"', "'").removesuffix("!important")
+    v = re.sub(r"(?<![\d.])\.(?=\d)", "0.", v)
+    v = re.sub(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", lambda m: "#%02x%02x%02x%02x" % (*map(int, m.groups()[:3]), round(255 * float(m[4]))), v)
     v = re.sub(r"\s*,\s*", ",", v)
     return re.sub(r"(?<![\d.#a-z])-?0(em|px|%)", "0", v)
 
@@ -61,7 +80,7 @@ def rules(css):
     css = re.sub(r"/\*.*?\*/|@font-face\s*\{[^}]*\}|@charset[^;]*;", "", css, flags=re.S)
     for selectors, block in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
         for selector in selectors.split(","):
-            selector = re.sub(r"\s*>\s*", ">", selector.strip())
+            selector = re.sub(r"\s*([>+])\s*", r"\1", selector.strip())
             m = SELECTOR.fullmatch(selector)
             plain = None if m else text(selector)
             if not m and not plain:
@@ -78,6 +97,12 @@ def rules(css):
                     target.update({f"{name}-{i}": x for i, x in enumerate(spread(v))})
                 elif name == "border":
                     target.update({f"border-{side}": v for side in SIDES})
+                elif name == "text-decoration" and v != "none":
+                    line, *more = v.split()
+                    target["text-decoration-line"] = line
+                    target.update({"text-decoration-style": x for x in more})
+                elif name == "margin-block":
+                    target.update(zip(("margin-block-start", "margin-block-end"), v.split() * 2))
                 elif name in ("padding-left", "padding-right"):
                     target["padding-" + ("3" if name[-1] == "t" and "left" in name else "1")] = v
                 else:
@@ -95,7 +120,8 @@ def main():
             if part == ">.pt-callout-title" and 'class="pt-callout-label"' in rows[1][key]["body"]:
                 a[box, ">.pt-callout-label"] = a.pop((box, part))
                 b.pop((box, part), None)
-        body = rows[1][key]["body"] + first
+        # 1.x names the capitals of a whole box in its text.
+        body = rows[1][key]["body"] + (first if "app-" in key else first.replace("pt-sc", ""))
         for (box, part) in list(a):
             if box and part == "li>.pt-lbl:first-child":
                 a[box, "ul>" + part] = a.pop((box, part))

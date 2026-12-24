@@ -5,9 +5,8 @@ use super::super::{
     style::round,
 };
 use super::{Piece, Writer, push};
-use postext_measure::cjk::classes::{
-    CjkRegion, cjk_class_of, is_upright_mark_pair_u16, is_vertical_cell, vertical_cell_ems,
-};
+use crate::publication::cells;
+use postext_measure::cjk::classes::{cjk_class_of, is_vertical_cell, vertical_cell_ems};
 use std::fmt::Write;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -40,54 +39,6 @@ pub(super) fn room(pieces: &mut Vec<Piece>, pt: f64) -> bool {
     true
 }
 
-fn mark_cells(s: &str, region: CjkRegion, digits: usize) -> Vec<(usize, usize)> {
-    let mut groups = Vec::new();
-    if digits == 0 && region != CjkRegion::Japan {
-        return groups;
-    }
-    let chars = s.char_indices().collect::<Vec<_>>();
-    let utf16 = if region == CjkRegion::Japan { s.encode_utf16().collect() } else { Vec::new() };
-    let c = |i: usize| chars.get(i).map_or('\0', |&(_, c)| c);
-    let at = |i: usize| chars.get(i).map_or(s.len(), |&(pos, _)| pos);
-    let mut i = 0;
-    let mut units = 0;
-    while i < chars.len() {
-        let mut end = i + 1;
-        if c(i).is_ascii_digit() {
-            while c(end).is_ascii_digit() {
-                end += 1
-            }
-            let left = c(i.wrapping_sub(1));
-            let right = c(end);
-            let stop = |g: char| matches!(g, ',' | '.' | ':' | '/' | '-' | '–');
-            let grouped =
-                (stop(left) && c(i.wrapping_sub(2)).is_ascii_digit()) || (stop(right) && c(end + 1).is_ascii_digit());
-            let latin = |g: char| g.is_alphabetic() && !is_vertical_cell(g as u32);
-            let neighbour = |g: char| {
-                !g.is_whitespace()
-                    && !matches!(
-                        g,
-                        '\u{ad}' | '\u{200b}'
-                            ..='\u{200d}' | '\u{2060}' | '\u{feff}' | '–' | '—' | '‘' | '’' | '“' | '”'
-                    )
-            };
-            if end - i <= digits && !left.is_ascii_alphabetic() && !right.is_ascii_alphabetic() && !grouped {
-                let before = chars[..i].iter().rev().map(|&(_, g)| g).find(|&g| neighbour(g));
-                let after = chars[end..].iter().map(|&(_, g)| g).find(|&g| neighbour(g));
-                if !before.is_some_and(latin) || !after.is_some_and(latin) {
-                    groups.push((at(i), at(end)))
-                }
-            }
-        } else if is_upright_mark_pair_u16(&utf16, units, region) {
-            end += 1;
-            groups.push((at(i), at(end)))
-        }
-        units += chars[i..end].iter().map(|(_, x)| x.len_utf16()).sum::<usize>();
-        i = end;
-    }
-    groups
-}
-
 impl Writer<'_> {
     pub(super) fn vertical(&mut self, out: &mut Vec<Piece>, line: &Line, run: &Run, mut p: Piece, keep: bool) {
         if run.kunten.is_some() {
@@ -104,13 +55,7 @@ impl Writer<'_> {
             return;
         }
         let cjk = &self.config["cjk"];
-        let region = match cjk["region"].as_str() {
-            Some("japan") => CjkRegion::Japan,
-            Some("taiwan") => CjkRegion::Taiwan,
-            Some("hongKong") => CjkRegion::HongKong,
-            _ => CjkRegion::Mainland,
-        };
-        let digits = cjk["uprightDigits"].as_u64().unwrap_or(2).min(255) as usize;
+        let (region, digits) = cells::settings(cjk);
         if let Some(r) = run.ruby.as_deref() {
             let kind =
                 if r.group || p.text.graphemes(true).nth(1).is_some() { "GroupRuby" } else { "PerCharacterRuby" };
@@ -162,7 +107,7 @@ impl Writer<'_> {
             }
             return;
         }
-        let groups = mark_cells(&p.text, region, digits);
+        let groups = cells::upright(&p.text, region, digits);
         if run.ruby.is_some() {
             if groups.as_slice() == [(0, p.text.len())] {
                 p.extra.push_str(TCY)

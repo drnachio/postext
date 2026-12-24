@@ -2,5 +2,3 @@
 .chapter li{display:flow-root}
 li>.pt-lbl:first-child{float:left;min-width:1.6em;margin-inline-start:-1.6em;padding-inline-end:.35em;box-sizing:border-box;text-indent:0}
 [dir="rtl"] li>.pt-lbl:first-child,li[dir="rtl"]>.pt-lbl:first-child{float:right}
-[role="doc-toc"] li>.pt-lbl:first-child{float:none;display:inline-block;min-width:2em;margin-inline-start:0;padding-inline-end:0}
-[role="doc-toc"] ol{padding-inline-start:0!important}

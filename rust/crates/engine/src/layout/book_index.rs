@@ -9,6 +9,8 @@ use super::places::Folio;
 use crate::{BlockId, Inline, Parser, language::collate::japanese, markup::Annotation};
 pub(super) use entries::Index;
 pub(super) use pages::{Use, locators};
+#[cfg(feature = "publication")]
+pub(crate) use row::Format;
 pub(super) use row::remeasure;
 use serde_json::Value;
 use std::sync::Arc;

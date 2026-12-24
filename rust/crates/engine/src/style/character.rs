@@ -142,6 +142,11 @@ pub(crate) struct NoteMarker {
 }
 
 impl NoteMarker {
+    /// Size of the call, relative to the text.
+    #[cfg(feature = "publication")]
+    pub fn scale(&self) -> f64 {
+        self.style.size.map_or(1., |s| s.pixels(1.))
+    }
     /// The call as `footnotes.markerPosition` and `markerSize` ask for it.
     /// None for a superscript and for a call at the size of the text.
     pub(super) fn read(notes: &Value, dpi: f64, em: f64, vertical: bool) -> Option<Self> {

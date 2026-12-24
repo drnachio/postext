@@ -140,10 +140,11 @@ impl Snapshot {
                             return None;
                         }
                         let block = block?;
-                        // Synthetic listing frames decorate a single logical
-                        // code block. Listing titles live on that block.
+                        // A frame around a listing or the word bank of an
+                        // exercise decorates a single logical block. The
+                        // title of a listing lives on that block.
                         if first.column_group().is_some()
-                            || (first.callout.is_some() && matches!(block.kind, crate::BlockKind::Code(_)))
+                            || (first.callout.is_some() && !matches!(block.kind, crate::BlockKind::Begin(_)))
                         {
                             return None;
                         }

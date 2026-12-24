@@ -6,7 +6,7 @@ use super::{
     pages::locators,
 };
 use crate::{
-    Alignment, BlockId, Color, Composer, Error, Line, Measures, Paragraph, ParagraphStyle, Parser, Result,
+    Alignment, BlockId, Color, Composer, Error, Line, Measures, Paragraph, ParagraphStyle, Parser, Result, Styles,
     layout::{Content, Item, Plan, contents},
     markup::{Marks, Runs, Text},
     style::{Rows, dim, pixels},
@@ -15,32 +15,30 @@ use crate::{
 use serde_json::Value;
 use std::sync::Arc;
 
-struct Format {
-    style: ParagraphStyle,
-    head: ParagraphStyle,
-    indent: f64,
-    turnover: f64,
+/// The type of an index.
+pub(crate) struct Format {
+    pub style: ParagraphStyle,
+    pub head: ParagraphStyle,
+    pub indent: f64,
+    pub turnover: f64,
     /// Space above a group, and above any other main entry.
-    before: (f64, f64),
+    pub before: (f64, f64),
     least: u32,
 }
 
 impl Format {
-    fn new(plan: &Plan<'_>, at: &ParagraphStyle) -> Result<Self> {
-        let cfg = &plan.doc.config()["index"];
-        let page = &plan.styles.page;
-        let base = contents::base(plan.styles, at);
+    /// `cfg` are the settings of the index.
+    pub fn new(cfg: &Value, styles: &Styles, at: &ParagraphStyle) -> Result<Self> {
+        let page = &styles.page;
+        let base = contents::base(styles, at);
         let mut style = base.overlay(cfg, page)?;
         style.align = Alignment::Start;
         style.rows = Some(Rows::Free);
         let em = style.text.size;
         let px = |v: &Value, default: f64| dim(v, page.dpi, em, default);
         // The leading is that of the body in its own unit.
-        let leading = if cfg["lineHeight"].is_null() {
-            &plan.styles.settings["bodyText"]["lineHeight"]
-        } else {
-            &cfg["lineHeight"]
-        };
+        let leading =
+            if cfg["lineHeight"].is_null() { &styles.settings["bodyText"]["lineHeight"] } else { &cfg["lineHeight"] };
         style.text.leading = px(leading, base.text.leading);
         style.text.bold_weight = base.text.bold_weight.max(style.text.weight);
         style.text.bold_color = style.text.color;
@@ -126,7 +124,7 @@ impl Index {
         width: f64,
         at: &ParagraphStyle,
     ) -> Result<usize> {
-        let format = Format::new(plan, at)?;
+        let format = Format::new(&plan.doc.config()["index"], plan.styles, at)?;
         let mut terms: Vec<(usize, Text)> = vec![];
         let mut opening = None;
         let mut count = 0;
@@ -271,7 +269,7 @@ pub(in crate::layout) fn remeasure(
 ) -> Result<bool> {
     let Content::Text { paragraph, generated: Some(generated), .. } = &mut item.content else { return Ok(false) };
     let GeneratedKind::Index(entry) = &generated.kind else { return Ok(false) };
-    let format = Format::new(plan, &item.style)?;
+    let format = Format::new(&plan.doc.config()["index"], plan.styles, &item.style)?;
     let end = generated.source.end;
     let from = if cut == 0 { 0 } else { paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?.plain.start };
     let Some(mut fresh) = compose(worker, &format, &generated.text, entry, width, end, from)? else {

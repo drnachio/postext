@@ -3,6 +3,7 @@
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
 pub mod braille;
+mod cells;
 mod holes;
 pub mod idml;
 pub mod ink;

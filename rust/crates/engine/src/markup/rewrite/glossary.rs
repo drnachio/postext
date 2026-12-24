@@ -193,6 +193,31 @@ fn wording(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
     if first && settings["firstUse"]["italic"] == true && kind == Kind::Term { format!("*{words}*") } else { words }
 }
 
+/// What the words of a use are, for a reading application: the first use of
+/// a term, or a short form with what it stands for.
+fn about(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
+    let short = |u: &Use<'_>| {
+        let form = match u.form {
+            "" if first => settings["firstUse"]["form"].as_str().unwrap_or("long-short"),
+            form => form,
+        };
+        !matches!(form, "full" | "long-short" | "short-long" | "long" | "term")
+    };
+    match kind(e) {
+        _ if u.own.is_some() => String::new(),
+        Kind::Term if first => " use=\"term\"".into(),
+        Kind::Acronym if short(u) => {
+            let Some(long) = field(e, "long").filter(|v| Some(v) != field(e, "short").as_ref()) else {
+                return String::new();
+            };
+            let long = if u.plural { field(e, "longPlural").unwrap_or_else(|| format!("{long}s")) } else { long };
+            let long = crate::Parser::snippet(&long, &Value::Null).value.replace(['"', '}'], "");
+            format!(" use=\"short\" long=\"{long}\"")
+        }
+        _ => String::new(),
+    }
+}
+
 /// One edition's lazy glossary. A single first-use chapter per entry is
 /// enough to answer out-of-order chapter requests without a prefix copy.
 #[derive(Default)]
@@ -331,7 +356,8 @@ fn expand_from(
                 });
                 if !heading {
                     let id = u.id.replace(['"', '!'], "");
-                    out.push(&format!(":index{{term=\"{id}\" index=\"postext-glossary\"}}"), at, true);
+                    let about = about(&u, entry, first, settings);
+                    out.push(&format!(":index{{term=\"{id}\" index=\"postext-glossary\"{about}}}"), at, true);
                 }
                 if !heading && link && !words.contains(['[', ']']) {
                     out.push(&format!("[{words}](#gls-{})", u.id), at, true);

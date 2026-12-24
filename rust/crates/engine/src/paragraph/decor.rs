@@ -4,7 +4,7 @@
 //! text is measured or divided.
 use super::{GlyphRun, Line};
 use crate::markup::{Attributes, Inline, Span, Text};
-use crate::style::annotations::{BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE};
+use crate::style::annotations::{Annotations, BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE};
 use crate::style::highlight::{DotShape, Dots, LineShape, MarkStyle, over};
 use crate::style::links::LinkLook;
 use crate::{Color, FontFace, ParagraphStyle, PathElement, Rect, TextLength};
@@ -153,14 +153,24 @@ fn number(attrs: &Attributes, key: &str) -> Option<u32> {
 
 /// Whether the emphasis of a run is set with dots on its East Asian
 /// characters.
-pub(super) fn dotted(style: &ParagraphStyle, span: &Span) -> bool {
+pub(crate) fn dotted(style: &ParagraphStyle, span: &Span) -> bool {
     span.marks.italic
         && style.annotations.as_ref().is_some_and(|a| a.dotted)
         && matches!(span.role, Inline::Text | Inline::Link(_) | Inline::Mark(_) | Inline::Code)
 }
 
+/// Shape of the marks of a passage, whether they are open and whether they
+/// stand over the line. `own` is what the passage asks for.
+pub(crate) fn emphasis_mark(rules: &Annotations, vertical: bool, own: &str) -> (DotShape, bool, bool) {
+    let mut parts = own.split('/').map(Some);
+    let mut next = || parts.next().flatten();
+    let look = Dots::named(next(), next(), next()).or(rules.marks.dots);
+    let shape = look.shape.unwrap_or(DotShape::Dot);
+    (shape, look.open.unwrap_or(shape == DotShape::Circle), look.over.unwrap_or(vertical))
+}
+
 /// Characters that take dots instead of slanting.
-pub(super) fn eastern(c: char) -> bool {
+pub(crate) fn eastern(c: char) -> bool {
     use unicode_script::{Script, UnicodeScript};
     matches!(c, '\u{3000}'..='\u{303f}' | '\u{ff00}'..='\u{ffef}' | 'ー')
         || matches!(c.script(), Script::Han | Script::Hiragana | Script::Katakana | Script::Bopomofo)
@@ -211,16 +221,8 @@ pub(super) fn read(text: &Text, style: &ParagraphStyle) -> Vec<Option<Arc<Decor>
         let beside = !attrs.contains_key(FOLD);
         let own = attrs.get(DOTS);
         let dots = (beside && (own.is_some() || dotted(style, span))).then(|| {
-            let mut parts = own.map_or("", String::as_str).split('/').map(Some);
-            let mut next = || parts.next().flatten();
-            let look = Dots::named(next(), next(), next()).or(rules.marks.dots);
-            let shape = look.shape.unwrap_or(DotShape::Dot);
-            DotLook {
-                shape,
-                open: look.open.unwrap_or(shape == DotShape::Circle),
-                over: look.over.unwrap_or(vertical),
-                eastern: own.is_none(),
-            }
+            let (shape, open, over) = emphasis_mark(rules, vertical, own.map_or("", String::as_str));
+            DotLook { shape, open, over, eastern: own.is_none() }
         });
         let side = attrs.get(SIDE).filter(|_| beside).and_then(|v| {
             let mut parts = v.split('/');

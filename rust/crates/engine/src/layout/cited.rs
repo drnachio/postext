@@ -152,29 +152,35 @@ impl Citations {
     }
 
     fn style(&self, styles: &Styles) -> Result<ParagraphStyle> {
-        let settings = &styles.settings;
-        let b = &settings["citations"]["bibliography"];
-        let page = &styles.page;
-        let mut p = styles.body.overlay(b, page)?;
-        let em = p.text.size;
-        if b["lineHeight"].is_null() {
-            p.text.leading = dim(&settings["bodyText"]["lineHeight"], page.dpi, em, p.text.leading);
-        }
-        p.text.italic = false;
-        p.align = Alignment::Left;
-        // Ragged entries divide words only where ragged text may.
-        p.local_breaks(&settings["bodyText"], &serde_json::Value::Null, &styles.locale);
-        p.first_indent = 0.;
-        p.indent = if self.label_width > 0 {
-            dim(&b["labelWidth"], page.dpi, em, (self.label_width as f64 * 0.6 + 0.8) * em)
-        } else {
-            dim(&b["hangingIndent"], page.dpi, em, 2. * em)
-        };
-        p.before = em * 0.5;
-        p.after = dim(&b["entrySpacing"], page.dpi, em, em * 0.3);
-        p.snap = false;
-        Ok(p)
+        entries(styles, self.label_width)
     }
+}
+
+/// The type of a bibliography. `label` is the width in characters of its
+/// widest label.
+pub(crate) fn entries(styles: &Styles, label: usize) -> Result<ParagraphStyle> {
+    let settings = &styles.settings;
+    let b = &settings["citations"]["bibliography"];
+    let page = &styles.page;
+    let mut p = styles.body.overlay(b, page)?;
+    let em = p.text.size;
+    if b["lineHeight"].is_null() {
+        p.text.leading = dim(&settings["bodyText"]["lineHeight"], page.dpi, em, p.text.leading);
+    }
+    p.text.italic = false;
+    p.align = Alignment::Left;
+    // Ragged entries divide words only where ragged text may.
+    p.local_breaks(&settings["bodyText"], &serde_json::Value::Null, &styles.locale);
+    p.first_indent = 0.;
+    p.indent = if label > 0 {
+        dim(&b["labelWidth"], page.dpi, em, (label as f64 * 0.6 + 0.8) * em)
+    } else {
+        dim(&b["hangingIndent"], page.dpi, em, 2. * em)
+    };
+    p.before = em * 0.5;
+    p.after = dim(&b["entrySpacing"], page.dpi, em, em * 0.3);
+    p.snap = false;
+    Ok(p)
 }
 
 impl Outline {

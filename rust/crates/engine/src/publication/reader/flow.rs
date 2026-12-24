@@ -1,4 +1,4 @@
-use super::{N, Reader, Xml, assets::Picture};
+use super::{N, Reader, Xml, assets::Picture, lists::List};
 use crate::{
     BlockKind, Result,
     markup::ListKind,
@@ -323,7 +323,7 @@ impl Reader<'_> {
         )?;
         let mut stack = vec![];
         let mut frames = Vec::new();
-        let mut contents = None;
+        let mut written: Option<(crate::BlockId, List)> = None;
         #[cfg(feature = "course")]
         let mut previous = None;
         for i in self.book.chapters[n].clone() {
@@ -335,10 +335,10 @@ impl Reader<'_> {
             let item = &self.book.items[i];
             let f = item.read.first;
             let block = item.read.block;
-            let directive = f.contents_entry().map(|_| item.read.id);
-            if contents.is_some() && directive != contents {
-                out.push_str("</ol></nav>\n");
-                contents = None;
+            let around = List::of(f).map(|list| (item.read.id, list));
+            if let Some((_, last)) = written.filter(|_| written != around) {
+                out.push_str(last.close());
+                written = None;
             }
             while frames.last().is_some_and(|id| Some(*id) != item.read.parent) {
                 close(out, &mut stack, 0);
@@ -372,23 +372,11 @@ impl Reader<'_> {
                 continue;
             }
             let Some(t) = item.read.text else { continue };
-            if let Some(entry) = f.contents_entry() {
-                if contents.is_none() {
-                    out.push_str(r#"<nav role="doc-toc"><ol style="list-style:none">"#);
-                    contents = directive;
-                }
-                out.push_str("<li");
-                self.attributes(out, i)?;
-                out.push('>');
-                if !entry.number.is_empty() {
-                    write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&entry.number))?;
-                }
-                let linked = self.contents_link(out, i)?;
-                self.inline(out, i, t, &item.breaks, true)?;
-                if linked {
-                    out.push_str("</a>");
-                }
-                out.push_str("</li>\n");
+            if let Some((_, list)) = around.filter(|_| written.is_none()) {
+                self.list_start(out, list)?;
+                written = around;
+            }
+            if self.listed(out, i, t)? {
                 continue;
             }
             if let Some(frame) = &f.callout {
@@ -462,7 +450,6 @@ impl Reader<'_> {
                     continue;
                 }
                 Role::Navigation => "div",
-                Role::Other(ref name) if name.as_ref() == "definition" => "aside",
                 _ => "p",
             };
             write!(out, "<{tag}")?;
@@ -527,8 +514,8 @@ impl Reader<'_> {
                 }
             }
         }
-        if contents.is_some() {
-            out.push_str("</ol></nav>\n");
+        if let Some((_, last)) = written {
+            out.push_str(last.close());
         }
         close(out, &mut stack, 0);
         for _ in frames {

@@ -104,10 +104,28 @@ K=dict(fontFamily="Open Sans",fontSize=pt(7),lineHeight=pt(9),color=hx("#223344"
  padding=dict(top=pt(2),right=pt(4),bottom=pt(6),left=pt(8)),marginTop=pt(9),marginBottom=pt(3),lineNumberColor=hx("#00aa00"),highlightBackground=hx("#ddffdd"),tabSize=2)
 for k,v in {'plain':{},'set':K,'title':{**K,"titleStyle":dict(fontSize=pt(9),color=hx("#aa00aa"),fontWeight=400)},'label':{**K,"label":dict(background=hx("#223344"),color=hx("#ffffff"))}}.items():
     text('code-'+k,{"codeStyle":v},CODE)
+TERMS=':::terms\npdfua:\n  short: PDF/UA\n  long: PDF for Universal Accessibility\n  description: The *ISO* standard.\nkerning:\n  term: kerning\n  description: The space **between** letters.\n:::\n\n'
+def app(k,m,c={},l='en'): out.append(dict(key='app-'+k,markdown=m,config=c,resources=[],files={},locale=l))
+NOTES='Bees[^a] and wax[^b].\n\nMore.\n\n[^a]: First *note*.\n\n[^b]: Second **note**.\n'
+app('notes',NOTES); app('notes-set',NOTES,{"footnotes":dict(fontSize=pt(7),lineHeight=pt(9),color=hx("#445566"),textAlign="left",spaceBetween=pt(3))})
+TOC='Before.\n\n:::toc\n\n:::part{title="First"}\n\n# One\n\nText.\n\n# Three {subtitle="By me"}\n'
+app('toc',TOC); G=TERMS+'We tag for :gls{pdfua} and :gls{kerning}, then :gls{pdfua}.\n\n:::glossary\n'
+app('gloss',G); app('gloss-style',G,{"glossary":{"paragraphStyle":"x"},"paragraphStyles":[{"id":"x",**P['type'],"hangingIndent":pt(9),"spaceBetween":pt(2)}]})
+IX='A :index{term="Bee"} b :index{term="Bee" sub="queen"} c :index{term="Wax"}.\n\n:::index\n'
+app('index',IX); app('index-set',IX,{"index":dict(fontFamily="Open Sans",fontSize=pt(8),lineHeight=pt(10),color=hx("#223344"),entrySpacing=pt(1),turnoverIndent=pt(12),indent=pt(6),groups=dict(fontSize=pt(9),color=hx("#aa0000"),fontWeight=600,italic=True,marginTop=pt(5)))})
+MK='A :mark[bright *word*]{style="m"} and :mark[plain]{style="n"}.'
+app('marks',MK,{"markStyles":[{"id":"m","background":hx("#336699"),"opacity":60,"color":hx("#ffffff"),"paddingX":pt(2),"paddingY":pt(1),"borderRadius":pt(2),"decorationBreak":"clone"},
+ {"id":"n","backgroundEnabled":False,"line":{"position":"through","style":"wavy","color":hx("#aa0000"),"thickness":pt(1)}}]})
+app('chars','A :span[styled *word*]{style="c"} :smallcaps[Small].',{"characterStyles":[{"id":"c","fontFamily":"Open Sans","fontSize":pt(8),"fontWeight":600,"italic":True,"color":hx("#aa0000"),"letterSpacing":em(0.1),"wordSpacing":em(0.2),"smallCaps":True}]})
+CJ=':dots[重点]と:dots[白]{style=circle fill=open pos=under}と:sideline[傍線]{style=wavy pos=over}と:sideline[二線]:name[人]:name[山]:book[書名]。'
+KU='本文:warichu[割注の文]続き:kunten[敬]{tate kaeri="二"}:kunten[:ruby[未]{rt="いま"}]{kaeri="レ" okuri="ダ"}嘗:ruby[中]{rt="ㄓㄨㄥ" pos=right}と:ruby[下]{rt="した" pos=under}。'
+CK={"cjk":{"annotationColor":hx("#aa0000"),"bookTitleMark":"wavy","ruby":{"fontFamily":"Open Sans","fontSize":em(0.4),"color":hx("#00aa00")},"warichu":{"fontSize":em(0.55)},"kunten":{"fontSize":em(0.45),"color":hx("#0000aa")}}}
+app('cjk',CJ,{},'ja'); app('cjk-set',CJ,CK,'ja'); app('kanbun',KU,{},'ja'); app('kanbun-set',KU,CK,'ja')
+app('tcy','平成:tcy[29]年12月:upright[AB]と:sideways[横]!?',{"layout":{"layoutType":"single","writingMode":"vertical-rl"}},'ja')
 base=list(out)
 V={"layout":{"layoutType":"single","writingMode":"vertical-rl"}}
 for c in base:
     for n,extra in(('v',V),('r',{"direction":"rtl"})):
-        if n=='v' and c['key'].split('-')[0] not in('table','text','plain','pad','sides','corners','stripe','icon','corner','label','border','margins','gradient','end'): continue
+        if n=='v' and c['key'].split('-')[0] not in('table','text','plain','pad','sides','corners','stripe','icon','corner','label','border','margins','gradient','end','app'): continue
         out.append({**c,"key":n+':'+c['key'],"config":{**c['config'],**extra}})
 print('\n'.join(json.dumps(c) for c in out))

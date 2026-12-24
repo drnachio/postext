@@ -11,6 +11,8 @@ use super::Line;
 use crate::{Point, Rect};
 pub(super) use placement::attach;
 pub use postext_measure::cjk::ruby::Side as RubyPosition;
+#[cfg(feature = "publication")]
+pub(crate) use prepare::annotation_style;
 pub(super) use prepare::{Seed, measures, prepare};
 use std::ops::Range;
 use std::sync::Arc;

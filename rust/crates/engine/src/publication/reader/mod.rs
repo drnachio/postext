@@ -1,5 +1,6 @@
 //! Fixed and reflowable reading formats share destinations, text marks,
 //! publication metadata, assets and navigation.
+mod apparatus;
 mod assets;
 mod boxes;
 #[cfg(feature = "course")]
@@ -13,7 +14,10 @@ mod fixed;
 mod flow;
 mod heading;
 mod inline;
+mod lists;
+mod marks;
 mod nav;
+mod nest;
 mod objects;
 mod opening;
 mod outline;

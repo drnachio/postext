@@ -92,7 +92,7 @@ fn settings(s: &Span, style: &ParagraphStyle, id: usize, paired: bool) -> Option
     })
 }
 
-pub(super) fn annotation_style(style: &ParagraphStyle, kind: &str) -> Result<ParagraphStyle> {
+pub(crate) fn annotation_style(style: &ParagraphStyle, kind: &str) -> Result<ParagraphStyle> {
     let cfg = &style.cjk[kind];
     let mut s = style.clone();
     let font = &mut s.text;

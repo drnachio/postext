@@ -29,6 +29,9 @@ mod links;
 mod looks;
 #[cfg(feature = "publication")]
 pub(crate) use {
+    book_index::Format as IndexLook,
+    cited::entries as bibliography_look,
+    glossary::{entries as glossary_look, margin::face as definition_look},
     inset::icon_present,
     looks::{Look, radii},
 };

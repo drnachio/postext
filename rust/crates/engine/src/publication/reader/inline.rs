@@ -12,7 +12,15 @@ pub(super) fn math(out: &mut String, tex: &str, value: &str) -> Result<()> {
 }
 
 /// `references` are the marks the labels of references add to their own.
-pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, references: (bool, bool)) -> Result<()> {
+/// A `nested` run stands in the elements of its passages.
+pub(super) fn marked(
+    out: &mut String,
+    s: &Span,
+    text: &str,
+    hard: bool,
+    references: (bool, bool),
+    nested: bool,
+) -> Result<()> {
     let (bold, italic) = if matches!(s.role, Inline::Reference(_)) { references } else { (false, false) };
     let mut tags = vec![];
     if s.marks.bold || bold {
@@ -31,15 +39,20 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, referen
         Inline::Code => tags.push("code"),
         Inline::Mark(name) if name.as_ref() == "sup" => tags.push("sup"),
         Inline::Mark(name) if name.as_ref() == "sub" => tags.push("sub"),
-        Inline::Mark(name) if name.as_ref() == "mark" => tags.push("mark"),
-        Inline::Mark(name) if matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
+        Inline::Mark(name) if !nested && name.as_ref() == "mark" => tags.push("mark"),
+        Inline::Mark(name) if !nested && matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
         _ => (),
+    }
+    // The bases of one word share an element, unless they are a link.
+    let ruby = if let Inline::Ruby(reading, _) = &s.role { Some(reading) } else { None };
+    let whole = ruby.is_some() && (!nested || s.hyperlink().is_some());
+    if whole {
+        out.push_str("<ruby>");
     }
     for t in &tags {
         write!(out, "<{t}>")?
     }
     match &s.role {
-        Inline::Ruby(r, _) => write!(out, "<ruby>{}<rp>(</rp><rt>{}</rt><rp>)</rp></ruby>", Xml(text), Xml(r))?,
         Inline::Math(tex) => math(out, tex, if text == "\u{fffc}" { tex } else { text })?,
         Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,
@@ -56,7 +69,13 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, referen
     for t in tags.iter().rev() {
         write!(out, "</{t}>")?
     }
-    if matches!(&s.role,Inline::Mark(name) if matches!(name.as_ref(),"rtl"|"ltr")) {
+    if let Some(reading) = ruby {
+        write!(out, "<rt>{}</rt>", Xml(reading))?;
+    }
+    if whole {
+        out.push_str("</ruby>");
+    }
+    if !nested && matches!(&s.role,Inline::Mark(name) if matches!(name.as_ref(),"rtl"|"ltr")) {
         out.push_str("</bdi>")
     }
     Ok(())
@@ -71,6 +90,8 @@ pub(super) enum Link {
     Citation,
     /// A term, to its entry of the glossary.
     Term,
+    /// The number of a page in a generated list.
+    Page,
     Web,
 }
 impl Link {
@@ -84,6 +105,7 @@ impl Link {
         Some(match () {
             _ if url.starts_with("#ref-") => Self::Citation,
             _ if url.starts_with("#gls-") => Self::Term,
+            _ if url.starts_with("#index-mark-") => Self::Page,
             _ if url.starts_with('#') => Self::Reference,
             _ => Self::Web,
         })
@@ -94,6 +116,7 @@ impl Link {
             Self::Reference => "pt-ref",
             Self::Citation => "pt-cite",
             Self::Term => "pt-gls-ref",
+            Self::Page => "pt-pageref",
             Self::Web => "",
         }
     }
@@ -156,6 +179,35 @@ impl Reader<'_> {
         breaks: &[(usize, usize)],
         hard: bool,
     ) -> Result<()> {
+        self.runs(out, i, t, 0, breaks, hard)
+    }
+    /// Some of the text of an item, with the marks of the pages that start
+    /// before the text at `next`.
+    pub(super) fn part_of(
+        &self,
+        out: &mut String,
+        i: usize,
+        t: &Text,
+        range: std::ops::Range<usize>,
+        breaks: &mut &[(usize, usize)],
+        next: usize,
+    ) -> Result<()> {
+        let (here, rest) = breaks.split_at(breaks.partition_point(|b| b.0 < next));
+        *breaks = rest;
+        let here: Vec<_> = here.iter().map(|&(at, page)| (at.saturating_sub(range.start), page)).collect();
+        let first = t.spans.partition_point(|s| s.range.end <= range.start);
+        self.runs(out, i, &t.part(range), first, &here, true)
+    }
+    /// `first` is the number of the first run in the text of the item.
+    fn runs(
+        &self,
+        out: &mut String,
+        i: usize,
+        t: &Text,
+        first: usize,
+        breaks: &[(usize, usize)],
+        hard: bool,
+    ) -> Result<()> {
         let mut marks = breaks.iter().peekable();
         let read = self.book.items[i].read;
         let mut fields = if self.assets.has_fields && hard && t.value.contains('\t') {
@@ -177,7 +229,16 @@ impl Reader<'_> {
             continued = self.opening(out, i, t, cap)?;
             written = cap.exchange_plain.end;
         }
-        for (k, (span, text)) in t.runs().enumerate() {
+        let own = read.text.is_some_and(|value| std::ptr::eq(value, t));
+        let style = super::nest::style_of(&self.book, i, own);
+        let rules = super::nest::Rules { style };
+        let authored = (own && read.first.generated.is_none()).then_some(read.block);
+        let cut = if self.fixed { None } else { super::nest::cut(t, authored, style) };
+        let (t, ids) = cut.as_ref().map_or((t, None), |(t, ids)| (t, Some(ids)));
+        let (mut nest, mut levels) = (super::nest::Nest::default(), vec![]);
+        let mut words = super::nest::Words::default();
+        for (j, (span, text)) in t.runs().enumerate() {
+            let k = first + ids.map_or(j, |ids| ids[j]);
             if written != 0 && span.range.end <= written {
                 continue;
             }
@@ -188,7 +249,7 @@ impl Reader<'_> {
                 marks.next();
             }
             #[cfg(feature = "course")]
-            if self.unit.is_some() && self.exercise_span(out, i, k, t, text)? {
+            if self.unit.is_some() && self.exercise_span(out, i, k, t, (span, text))? {
                 continue;
             }
             let mut unit = span.range.start.max(written);
@@ -202,7 +263,11 @@ impl Reader<'_> {
                     return Err(crate::Error::InvalidPosition);
                 }
                 if limit > unit || span.range.is_empty() {
-                    let link = (continued && k == 0) || self.open_link(out, i, k, span, true)?;
+                    if !self.fixed {
+                        rules.levels(span, words.of(t, span), &mut levels)?;
+                        nest.enter(out, &levels)?;
+                    }
+                    let link = (continued && j == 0) || self.open_link(out, i, k, span, true)?;
                     continued = false;
                     let note = link && matches!(span.role, Inline::Footnote(_));
                     if note {
@@ -213,7 +278,7 @@ impl Reader<'_> {
                     {
                         let len = super::opening::byte(&text[start..], at.saturating_sub(unit))?;
                         if len > 0 {
-                            marked(out, span, &text[start..start + len], hard, self.book.references())?
+                            marked(out, span, &text[start..start + len], hard, self.book.references(), !self.fixed)?
                         }
                         self.page_mark(out, page)?;
                         marks.next();
@@ -227,13 +292,26 @@ impl Reader<'_> {
                     };
                     if !self.inline_object(out, i, span)? {
                         let words = &text[start..end];
-                        if k == 0 && caption && span.replacement == Some(0..0) {
+                        if j == 0 && caption && span.replacement == Some(0..0) {
                             out.push_str("<span class=\"pt-label\">");
                             let words = super::figures::label_words(words);
-                            marked(out, span, words, hard, self.book.references())?;
+                            marked(out, span, words, hard, self.book.references(), !self.fixed)?;
                             out.push_str("</span>");
                         } else {
-                            marked(out, span, words, hard, self.book.references())?;
+                            let mut from = 0;
+                            for (a, b) in if self.fixed { vec![] } else { super::nest::link_cells(style, span, words) }
+                            {
+                                if a > from {
+                                    marked(out, span, &words[from..a], hard, self.book.references(), true)?;
+                                }
+                                out.push_str("<span class=\"pt-tcy\">");
+                                marked(out, span, &words[a..b], hard, self.book.references(), true)?;
+                                out.push_str("</span>");
+                                from = b;
+                            }
+                            if from == 0 || from < words.len() {
+                                marked(out, span, &words[from..], hard, self.book.references(), !self.fixed)?;
+                            }
                         }
                     }
                     if note {
@@ -253,11 +331,13 @@ impl Reader<'_> {
                     self.page_mark(out, page)?;
                     marks.next();
                 }
+                nest.leave(out, 0)?;
                 fields.advance(out)?;
                 unit = limit + 1;
                 start += super::opening::byte(&text[start..], 1)?;
             }
         }
+        nest.leave(out, 0)?;
         fields.close(out);
         for &(_, page) in marks {
             self.page_mark(out, page)?

@@ -1,0 +1,444 @@
+//! Passages of the text that hold several runs: highlights, notes in the
+//! line, titles, marks beside characters and named styles. One element holds
+//! the whole passage, so that its look does not start again at every run.
+use super::css::token;
+use crate::{
+    Inline, ParagraphStyle, Result,
+    markup::{Block, Span, Text},
+    paragraph::decor::{dotted, eastern, emphasis_mark},
+    publication::{book::authored_link, cells},
+    style::annotations::{
+        BOOK, DOTS, FOLD, FOLD_CLOSE, FOLD_OPEN, ISOLATE, KAERI, KUNTEN, MARK, MARK_STYLE, NAME, OKURI, SIDE, TATE,
+    },
+};
+use std::{borrow::Cow, fmt::Write, ops::Range};
+
+/// What the reader itself adds to the attributes of a run.
+const CELL: &str = "postext/cell";
+const TERM: &str = "postext/term";
+const LONG: &str = "postext/long";
+
+/// The element of a passage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Kind {
+    Mark,
+    Isolate,
+    Title,
+    Note,
+    Kunten,
+    Name,
+    Side,
+    Term,
+    Short,
+    Dots,
+    Ruby,
+    /// Named styles, small capitals and the direction of the letters.
+    Look,
+}
+
+/// A passage that contains a run.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Level<'a> {
+    /// Where it opens in the source. The outer one comes first.
+    at: usize,
+    pub kind: Kind,
+    /// Its classes or what else tells it from its neighbour.
+    pub value: Cow<'a, str>,
+    /// Text around it, inside the element of a kanbun mark.
+    ends: [Cow<'a, str>; 2],
+}
+
+/// How the text of an item is annotated.
+#[derive(Clone, Copy)]
+pub(super) struct Rules<'a> {
+    pub style: &'a ParagraphStyle,
+}
+
+fn number(s: &str) -> usize {
+    s.parse().unwrap_or(0)
+}
+
+impl<'a> Rules<'a> {
+    /// The passages that contain a run, from the outermost in. `ruby` tells
+    /// the readings of one word from those of the next.
+    pub fn levels(self, span: &'a Span, ruby: usize, out: &mut Vec<Level<'a>>) -> Result<()> {
+        out.clear();
+        let style = self.style;
+        let rules = style.annotations.as_deref();
+        let get = |key: &str| span.attrs.get(key).map(String::as_str);
+        let level = |at: usize, kind, value: Cow<'a, str>| Level { at, kind, value, ends: Default::default() };
+        // What has no place in the source stands inside the rest.
+        const LAST: usize = usize::MAX;
+        if !span.attrs.is_empty() {
+            if let Some(id) = get(MARK)
+                && let Some(rules) = rules
+            {
+                let look = rules.marks.style(get(MARK_STYLE).map_or("", str::trim));
+                let mut class = String::new();
+                if let Some(look) = look {
+                    token(&mut class, "pt-mk-", &look.id)?;
+                }
+                out.push(level(number(id), Kind::Mark, class.into()));
+            }
+            if let Some((side, at)) = get(ISOLATE).and_then(|v| v.split_once('/')) {
+                out.push(level(number(at), Kind::Isolate, side.into()));
+            }
+            if let Some(ids) = get(BOOK)
+                && let Some(rules) = rules
+            {
+                for (depth, id) in ids.split('/').enumerate() {
+                    let mut one = level(number(id), Kind::Title, if rules.lined { "pt-book" } else { "" }.into());
+                    if let Some(last) = rules.titles.len().checked_sub(1) {
+                        let (open, close) = &rules.titles[depth.min(last)];
+                        one.ends = [Cow::Borrowed(&**open), Cow::Borrowed(&**close)];
+                    }
+                    out.push(one);
+                }
+            }
+            if let Some(id) = get(FOLD) {
+                let mut one = level(number(id), Kind::Note, "pt-warichu".into());
+                if let Some(rules) = rules {
+                    one.ends = [
+                        get(FOLD_OPEN).map_or(Cow::Borrowed(&*rules.enclose.0), Cow::Borrowed),
+                        get(FOLD_CLOSE).map_or(Cow::Borrowed(&*rules.enclose.1), Cow::Borrowed),
+                    ];
+                }
+                out.push(one);
+            }
+            if let Some(id) = get(KUNTEN) {
+                let mut one = level(number(id), Kind::Kunten, "pt-kunten".into());
+                let mut end = String::new();
+                if let Some(s) = get(OKURI).filter(|s| !s.is_empty()) {
+                    write!(end, "<span class=\"pt-okuri\">{}</span>", super::Xml(s))?;
+                }
+                if let Some(s) = get(KAERI).filter(|s| !s.is_empty()) {
+                    write!(end, "<span class=\"pt-kaeri\" aria-hidden=\"true\">{}</span>", super::Xml(s))?;
+                }
+                if get(TATE).is_some_and(|s| s != "false") {
+                    end.push_str("<span class=\"pt-tate\" aria-hidden=\"true\">‐</span>");
+                }
+                one.ends[1] = end.into();
+                out.push(one);
+            }
+            if let Some(id) = get(NAME) {
+                out.push(level(number(id), Kind::Name, "pt-proper".into()));
+            }
+            if let Some(v) = get(SIDE) {
+                let mut parts = v.split('/');
+                let at = parts.next().map_or(0, number);
+                let mut class = String::from("pt-side");
+                if let Some(shape @ ("double" | "dotted" | "wavy")) = parts.next() {
+                    write!(class, " pt-side-{shape}")?;
+                }
+                let over = crate::style::highlight::over(parts.next()).unwrap_or(style.writing.vertical());
+                if over {
+                    class.push_str(" pt-side-over");
+                }
+                out.push(level(at, Kind::Side, class.into()));
+            }
+            if let Some(v) = get(DOTS)
+                && let Some(rules) = rules
+            {
+                let (shape, open, over) = emphasis_mark(rules, style.writing.vertical(), v);
+                let (fill, side) = (if open { "open" } else { "filled" }, if over { "over" } else { "under" });
+                let class = format!("pt-dots pt-dots-{fill}-{} pt-dots-{side}", shape.name());
+                out.push(level(LAST - 2, Kind::Dots, class.into()));
+            }
+            if get(TERM).is_some() {
+                let long = get(LONG);
+                let kind = if long.is_some() { Kind::Short } else { Kind::Term };
+                out.push(level(LAST - 3, kind, long.unwrap_or_default().into()));
+            }
+        }
+        if let Inline::Ruby(reading, _) = &span.role
+            && span.hyperlink().is_none()
+        {
+            let mut one = level(LAST - 1, Kind::Ruby, ruby_class(span, style, reading).into());
+            // Two words in a row have the same class.
+            one.ends[0] = ruby.to_string().into();
+            out.push(one);
+        }
+        let mut look = String::new();
+        let mut add = |class: &str| {
+            let gap = if look.is_empty() { "" } else { " " };
+            look.push_str(gap);
+            look.push_str(class);
+        };
+        if span.marks.small_caps {
+            add("pt-sc");
+        }
+        let mut cell = 0;
+        match &span.role {
+            Inline::Mark(name) if get(CELL).is_none() => match name.as_ref() {
+                "smallcaps" if !span.marks.small_caps => add("pt-sc"),
+                name @ ("tcy" | "upright" | "sideways") => {
+                    add(&format!("pt-{name}"));
+                    cell = span.range.start + 1;
+                }
+                _ => (),
+            },
+            _ if get(CELL).is_some() => {
+                add("pt-tcy");
+                cell = span.range.start + 1;
+            }
+            _ => (),
+        }
+        if let Some(named) = span.marks.character.as_ref().and_then(|_| style.character(span)) {
+            let mut class = String::new();
+            token(&mut class, "pt-cs-", &named.id)?;
+            add(&class);
+        }
+        if !look.is_empty() {
+            let mut one = level(LAST, Kind::Look, look.into());
+            one.ends[0] = if cell > 0 { cell.to_string().into() } else { "".into() };
+            out.push(one);
+        }
+        out.sort_by_key(|l| l.at);
+        Ok(())
+    }
+}
+
+fn ruby_class(span: &Span, style: &ParagraphStyle, reading: &str) -> String {
+    let side = span.attrs.get("pos").or_else(|| span.attrs.get("position")).map(String::as_str);
+    let side = side.or_else(|| style.cjk["ruby"]["position"].as_str());
+    let zhuyin = reading.chars().any(|c| matches!(c, '㄀'..='ㄯ' | 'ㆠ'..='ㆿ'));
+    let mut class = match side {
+        Some("under") => "pt-ruby-under",
+        Some("over") => "",
+        _ if zhuyin && !style.writing.vertical() => "pt-ruby-right",
+        _ => "",
+    }
+    .to_owned();
+    if zhuyin {
+        class.push_str(if class.is_empty() { "pt-ruby-zhuyin" } else { " pt-ruby-zhuyin" });
+    }
+    class
+}
+
+/// The passages that are open while the runs of a text are written.
+#[derive(Default)]
+pub(super) struct Nest<'a> {
+    open: Vec<Level<'a>>,
+}
+
+impl<'a> Nest<'a> {
+    /// Leave the passages that the next run is not in and enter its own.
+    pub fn enter(&mut self, out: &mut String, next: &[Level<'a>]) -> Result<()> {
+        let same = self.open.iter().zip(next).take_while(|(a, b)| a == b).count();
+        self.leave(out, same)?;
+        for l in &next[same..] {
+            l.start(out)?;
+            self.open.push(l.clone());
+        }
+        Ok(())
+    }
+    /// Close passages until only `keep` are open.
+    pub fn leave(&mut self, out: &mut String, keep: usize) -> Result<()> {
+        while self.open.len() > keep
+            && let Some(l) = self.open.pop()
+        {
+            l.end(out)?;
+        }
+        Ok(())
+    }
+}
+
+impl Level<'_> {
+    fn class(&self) -> impl std::fmt::Display + '_ {
+        std::fmt::from_fn(|f| if self.value.is_empty() { Ok(()) } else { write!(f, " class=\"{}\"", self.value) })
+    }
+    fn start(&self, out: &mut String) -> Result<()> {
+        match self.kind {
+            Kind::Mark => write!(out, "<mark{}>", self.class())?,
+            Kind::Isolate => write!(out, "<bdi dir=\"{}\">", self.value)?,
+            Kind::Ruby => write!(out, "<ruby{}>", self.class())?,
+            Kind::Term => out.push_str("<dfn>"),
+            Kind::Short => write!(out, "<abbr title=\"{}\">", super::Xml(&self.value))?,
+            Kind::Title | Kind::Note => {
+                write!(out, "{}", super::Xml(&self.ends[0]))?;
+                if !self.value.is_empty() {
+                    write!(out, "<span{}>", self.class())?;
+                }
+            }
+            _ => write!(out, "<span{}>", self.class())?,
+        }
+        Ok(())
+    }
+    fn end(&self, out: &mut String) -> Result<()> {
+        match self.kind {
+            Kind::Mark => out.push_str("</mark>"),
+            Kind::Isolate => out.push_str("</bdi>"),
+            Kind::Ruby => out.push_str("</ruby>"),
+            Kind::Term => out.push_str("</dfn>"),
+            Kind::Short => out.push_str("</abbr>"),
+            Kind::Title | Kind::Note => {
+                if !self.value.is_empty() {
+                    out.push_str("</span>");
+                }
+                write!(out, "{}", super::Xml(&self.ends[1]))?;
+            }
+            // The marks of a character follow it.
+            Kind::Kunten => write!(out, "{}</span>", self.ends[1])?,
+            _ => out.push_str("</span>"),
+        }
+        Ok(())
+    }
+}
+
+/// Counts the words that share a reading. The bases of one word stand
+/// together, each with its part of the reading.
+#[derive(Default)]
+pub(super) struct Words {
+    count: usize,
+    last: Option<(usize, usize)>,
+}
+
+impl Words {
+    pub fn of(&mut self, t: &Text, span: &Span) -> usize {
+        let Inline::Ruby(_, group) = &span.role else {
+            self.last = None;
+            return self.count;
+        };
+        let source = t.original_range(span.range.clone());
+        let joins = !group
+            && self.last.is_some_and(|(end, last)| {
+                end == span.range.start
+                    && (source.as_ref().is_some_and(|s| s.start == last) || t.reading_across(span.range.start))
+            });
+        if !joins {
+            self.count += 1;
+        }
+        self.last = source.filter(|_| !group).map(|s| (span.range.end, s.end));
+        self.count
+    }
+}
+
+/// The text with its runs cut where a glossary term, a cell of vertical text
+/// or a dotted character starts and ends, and the original run of each. None
+/// when no run is cut.
+pub(super) fn cut(t: &Text, block: Option<&Block>, style: &ParagraphStyle) -> Option<(Text, Vec<usize>)> {
+    let mut marks: Vec<(Range<usize>, &str, String)> = vec![];
+    for a in block.into_iter().flat_map(|b| b.annotations.iter()) {
+        if let Some(use_) = a.attrs.get("use")
+            && let Some(range) = t.written_at(a.range.start.max(0) as usize..a.range.end.max(0) as usize)
+        {
+            let long = a.attrs.get("long").filter(|_| use_ == "short");
+            marks.push((range.clone(), TERM, String::new()));
+            if let Some(long) = long {
+                marks.push((range, LONG, long.clone()));
+            }
+        }
+    }
+    if style.writing.vertical() && t.value.contains(may_stand) {
+        let (region, digits) = cells::settings(&style.cjk);
+        for (s, text) in t.runs().filter(|(s, _)| turned(s) && !linked(s)) {
+            for (a, b) in cells::upright(text, region, digits) {
+                let unit = |n: usize| s.range.start + units(&text[..n]);
+                marks.push((unit(a)..unit(b), CELL, String::new()));
+            }
+        }
+    }
+    if t.spans.iter().any(|s| dotted(style, s)) {
+        for (s, text) in t.runs().filter(|(s, _)| dotted(style, s) && !s.attrs.contains_key(DOTS)) {
+            let mut at = s.range.start;
+            for piece in pieces(text) {
+                let end = at + units(piece);
+                if piece.starts_with(eastern) {
+                    marks.push((at..end, DOTS, String::new()));
+                }
+                at = end;
+            }
+        }
+    }
+    if marks.is_empty() {
+        return None;
+    }
+    let mut edges: Vec<usize> = marks.iter().flat_map(|(r, ..)| [r.start, r.end]).collect();
+    edges.sort_unstable();
+    edges.dedup();
+    let (mut spans, mut ids) = (vec![], vec![]);
+    for (i, s) in t.spans.iter().enumerate() {
+        let mut at = s.range.start;
+        // An object has one unit and is never cut.
+        let inner = edges.iter().copied().filter(|e| s.range.start < *e && *e < s.range.end);
+        for end in inner.chain([s.range.end]) {
+            let mut one = s.clone();
+            one.range = at..end;
+            // The call of a note stands after the word.
+            let note = matches!(s.role, Inline::Footnote(_));
+            let inside = |r: &Range<usize>| !note && r.start <= at && end <= r.end && at < end;
+            for (_, key, value) in marks.iter().filter(|(r, ..)| inside(r)) {
+                one.attrs.insert((*key).into(), value.clone());
+            }
+            spans.push(one);
+            ids.push(i);
+            at = end;
+        }
+    }
+    let mut out = t.clone();
+    out.spans = spans.into();
+    Some((out, ids))
+}
+
+/// Whether a character can share an upright cell with others.
+fn may_stand(c: char) -> bool {
+    c.is_ascii_digit() || "!?！？‼⁇⁈⁉".contains(c)
+}
+/// Text whose direction the author leaves to the rules.
+fn turned(s: &Span) -> bool {
+    match &s.role {
+        Inline::Text | Inline::Link(_) | Inline::Footnote(_) | Inline::Reference(_) => true,
+        Inline::Mark(name) => !matches!(name.as_ref(), "tcy" | "upright" | "sideways"),
+        _ => false,
+    }
+}
+fn linked(s: &Span) -> bool {
+    matches!(s.role, Inline::Footnote(_) | Inline::Reference(_)) || authored_link(s).is_some()
+}
+
+/// The upright cells in the words of a link, which stay in one element.
+pub(super) fn link_cells(style: &ParagraphStyle, s: &Span, text: &str) -> Vec<(usize, usize)> {
+    if !style.writing.vertical() || !text.contains(may_stand) || !linked(s) || !turned(s) {
+        return vec![];
+    }
+    let (region, digits) = cells::settings(&style.cjk);
+    cells::upright(text, region, digits)
+}
+
+/// The text in pieces of one script or the other.
+fn pieces(mut rest: &str) -> impl Iterator<Item = &str> {
+    std::iter::from_fn(move || {
+        let first = eastern(rest.chars().next()?);
+        let (piece, next) = rest.split_at(rest.find(|c| eastern(c) != first).unwrap_or(rest.len()));
+        rest = next;
+        Some(piece)
+    })
+}
+fn units(s: &str) -> usize {
+    s.encode_utf16().count()
+}
+
+/// Every passage of a text of an item.
+pub(super) fn levels(book: &super::Book<'_>, i: usize, t: &Text, mut each: impl FnMut(&Level<'_>)) -> Result<()> {
+    let read = &book.items[i].read;
+    let own = read.text.is_some_and(|value| std::ptr::eq(value, t));
+    let style = style_of(book, i, own);
+    let authored = (own && read.first.generated.is_none()).then_some(read.block);
+    let cut = cut(t, authored, style);
+    let t = cut.as_ref().map_or(t, |(t, _)| t);
+    let (mut list, mut words) = (vec![], Words::default());
+    for (span, text) in t.runs() {
+        Rules { style }.levels(span, words.of(t, span), &mut list)?;
+        list.iter().for_each(&mut each);
+        if !link_cells(style, span, text).is_empty() {
+            each(&Level { at: 0, kind: Kind::Look, value: "pt-tcy".into(), ends: Default::default() });
+        }
+    }
+    Ok(())
+}
+
+/// The style of the text of an item, or of the words beside it.
+pub(super) fn style_of<'a>(book: &super::Book<'a>, i: usize, own: bool) -> &'a ParagraphStyle {
+    let view = book.view;
+    view.paragraph_style(book.items[i].read.id).filter(|_| own).unwrap_or(&view.styles().body)
+}

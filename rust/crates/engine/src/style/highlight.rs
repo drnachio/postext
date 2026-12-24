@@ -11,6 +11,17 @@ pub(crate) enum DotShape {
     Sesame,
 }
 
+impl DotShape {
+    #[cfg(feature = "publication")]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Dot => "dot",
+            Self::Circle => "circle",
+            Self::Sesame => "sesame",
+        }
+    }
+}
+
 /// Drawing of a line that goes with the text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum LineShape {
@@ -183,6 +194,10 @@ impl Marks {
             ink: color(&cjk["annotationColor"]),
             links,
         }
+    }
+    #[cfg(feature = "publication")]
+    pub fn all(&self) -> impl Iterator<Item = &MarkStyle> {
+        self.styles.iter().map(|s| &**s)
     }
     /// The named style, or the first one.
     pub fn style(&self, id: &str) -> Option<&Arc<MarkStyle>> {
