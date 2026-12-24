@@ -24,6 +24,8 @@ pub(super) struct Sheet {
     pub start: Option<usize>,
     pub blocks: Vec<Furniture>,
     pub items: Vec<Item>,
+    #[serde(skip)]
+    pub die: Option<Arc<crate::vdt::DieCut>>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

@@ -49,6 +49,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || styles.settings["lineNumbers"]["enabled"] == true
         || page.columns > 1 && page.balance
         || plan.outline.dependent
+        || super::leaves::waits(plan)
         || !plan.outline.parts.is_empty()
         || !plan.outline.sections.is_empty()
         || furniture::depends_on_total(styles)

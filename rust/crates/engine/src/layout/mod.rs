@@ -18,8 +18,10 @@ pub(crate) mod furniture;
 pub(crate) use furniture::running_text;
 mod glossary;
 mod headings;
+mod leaves;
 #[cfg(feature = "publication")]
 pub(crate) use headings::story as heading_story;
+pub(crate) use leaves::defined as die_defined;
 mod book_index;
 mod galley;
 mod inset;

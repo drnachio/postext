@@ -577,10 +577,12 @@ pub(super) fn all(
             }
             // A missing or cyclic template leaves both delimiters in
             // ordinary flow. Keep the recovered text on sheets of its
-            // own. The container still takes part in the name stack.
+            // own. The container still takes part in the name stack. A run
+            // on its own paper, or cut by a die, also stands on whole pages.
             if active.is_none()
                 && scopes.is_empty()
-                && matches!(&b.kind, BlockKind::Begin(n) | BlockKind::End(n) if &**n == "composedPage")
+                && (matches!(&b.kind, BlockKind::Begin(n) | BlockKind::End(n) if &**n == "composedPage")
+                    || super::leaves::Fences::is_fence(&b.kind))
             {
                 list.push(Item::control(id, Control::PageFence, plan.styles));
                 lists.active = None;

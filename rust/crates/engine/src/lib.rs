@@ -75,7 +75,8 @@ pub use style::{
     ParagraphStyle, Styles, TabAlign, TabLength, TabPosition, TabSettings, TabStop, TextLength, TextStyle, WritingMode,
 };
 pub use vdt::{
-    Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, Fragment,
-    FrameText, HeadingSection, Location, Page, Part, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem,
-    Snapshot, Statistics, StripLine, StripNumber, StripPlacement, TaskBox, VisualDocument,
+    Column, Comic, ComicReading, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole, DieCut,
+    DieHole, Fragment, FrameText, HeadingSection, Location, Page, Paper, Part, PlacedLine, Plate, PlateArea,
+    ProjectedFragment, ReadingItem, Relief, ReliefPlate, Snapshot, Statistics, StripLine, StripNumber, StripPlacement,
+    TaskBox, VisualDocument,
 };

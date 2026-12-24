@@ -135,6 +135,7 @@ pub(crate) struct Outline {
     pub(super) numbered: Vec<(usize, BlockId, Arc<str>)>,
     pub(super) needs: super::places::Needs,
     pub(super) parts: BTreeMap<BlockId, usize>,
+    pub(super) fences: super::leaves::Fences,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
@@ -251,6 +252,7 @@ impl Outline {
             let mut outer_part = None;
             let mut cited = BTreeMap::new();
             let mut groups = None;
+            out.fences.chapter(c);
             for (index, b) in chapter.blocks().enumerate() {
                 if out.pictures.drop_directive(b) {
                     continue;
@@ -298,6 +300,9 @@ impl Outline {
                             out.contents.push(super::contents::Target::part(id, b));
                         }
                         part_depth += 1;
+                    }
+                    kind if super::leaves::Fences::is_fence(kind) => {
+                        out.fences.read(id, b, chapter.range(index), styles)
                     }
                     BlockKind::End(name) if &**name == "part" => {
                         part_depth = part_depth.saturating_sub(1);
@@ -550,6 +555,7 @@ impl Outline {
                 out.targets.entry(key.into()).or_insert(dest);
             }
         }
+        out.diagnostics.append(&mut out.fences.warnings);
         // Forward references can name numbered statements or inline tables.
         // Wait for their kinds to be known before scheduling a feedback pass.
         out.dependent = out.dependent

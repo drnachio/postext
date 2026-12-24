@@ -163,7 +163,7 @@ fn flag(v: &Value, default: bool) -> bool {
 fn string<'a>(v: &'a Value, default: &'a str) -> &'a str {
     v.as_str().filter(|s| !s.trim().is_empty()).unwrap_or(default)
 }
-fn array(v: &Value) -> &[Value] {
+pub(crate) fn array(v: &Value) -> &[Value] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 pub(crate) use crate::language::right_to_left as rtl;

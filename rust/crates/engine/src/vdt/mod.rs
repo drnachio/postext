@@ -24,6 +24,8 @@ pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, Head
 mod columns;
 pub use columns::{ColumnGroup, GroupColumn};
 mod diagram;
+pub(crate) mod die;
+pub use die::{DieCut, DieHole, Paper, Relief, ReliefPlate};
 mod model;
 mod video;
 pub use diagram::{Diagram, DiagramNode};

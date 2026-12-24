@@ -51,14 +51,30 @@ export function project(doc){
   return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),warnings};
 }
 
+// The box of the points of some paths, control points included.
+function hull(paths){
+  const points=paths.flat().flatMap(c=>c.op==='Z'?[]:[[c.x1??c.x,c.y1??c.y],[c.x2??c.x,c.y2??c.y],[c.x,c.y]]);
+  const [xs,ys]=[0,1].map(i=>points.map(p=>p[i]));
+  const [x,y]=[Math.min(...xs),Math.min(...ys)];
+  return {x,y,width:Math.max(...xs)-x,height:Math.max(...ys)-y};
+}
+
 // Where everything that is not running text stands, by page and position:
 // pictures and tables with their captions, boxes and their drawings, comic
 // panels and balloons, formulas, scores, code and the notes at the foot.
 export function drawn(doc){
   const rows=[];
   for(const p of doc.pages){
-    if(p.composed)continue;
     const put=(kind,r,text='')=>rows.push([p.index,kind,rect(r),text]);
+    const cut=p.dieCut;
+    cut?.holes.forEach((h,i)=>put('hole',hull([h]),`${cut.sources[i]} ${cut.wrapGapPx[i].toFixed(2)}`));
+    if(cut?.outline)put('leaf',hull(cut.outline));
+    if(p.paper){
+      const {type,finish,texture,textureStrength,grammage,bulk,shade,showThrough}=p.paper;
+      const stock=[type,finish,texture,textureStrength,grammage,bulk,shade?.hex,showThrough];
+      put('paper',{x:0,y:0,width:p.width,height:p.height},stock.map(v=>v??'').join('|'));
+    }
+    if(p.composed)continue;
     const comic=(c,x=0,y=0)=>{
       const at=r=>({...r,x:r.x+x,y:r.y+y});
       for(const v of c.panels)put('panel',at(v.bbox));

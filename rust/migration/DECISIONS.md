@@ -9545,3 +9545,57 @@ Kept differences from 1.x:
 Of 431 public chapters, 403 agree with 1.x (398 before). Five more differ only
 because the test harness has no music engraver, and two need die-cut holes,
 which the engine does not have yet.
+
+## 348 — Holes through the leaves (#2688)
+
+`Page::die_cut` holds the holes of a page and the outline of its leaf, and
+`Page::paper` the stock of a `:::paper` run. A hole belongs to a leaf, so both
+sides carry it, mirrored on the back. Pages can only be stamped once each one
+has its place in the book. A book with dies or paper runs therefore lays out
+whole and does not stream its first pages, and an edit does not resume in the
+middle of it.
+
+**Text.** A hole with a clearance is one more object that text runs beside,
+kept where it is. Every turn of a paragraph asks for it, because a hole can
+also stand at the head of the next column or page.
+
+**Output.** Each format shows the cut in its own way:
+
+- PDF never erases anything. The die line has a separation of its own, set to
+  overprint, in a layer that a reader can hide. Relief dies have the plates
+  `Emboss` and `Deboss`. PDF 1.4 has no layers, so PDF/X-1a and PDF/A-1 leave
+  them out. A PDF/A file for the screen gives the plate an RGB alternate,
+  because it has no output intent for a CMYK one.
+- SVG and raster pages are transparent where they are cut.
+  `ExportOptions::beneath` draws the pages below in the holes, down to the
+  board. Fixed-page HTML and EPUB always draw them.
+- InDesign gets a locked layer with editable shapes. Each one is labelled with
+  the id of its die, and an import reads it back.
+
+The shadow at the edge of a hole is six strokes clipped to the hole, not a
+blur, so SVG and raster agree without a filter.
+
+**Checks.** `dieCutText`, `dieCutTrim`, `dieCutGutter` and `dieCutUnknown` are
+in the preflight. `dieCutUnknown` and `paperAttributeInvalid` are also layout
+diagnostics.
+
+Kept differences from 1.x:
+
+- After a page turn 1.x can print a heading over a hole, and it loses the wrap
+  after a box or on the back of the first leaf of a run. Here the text keeps
+  clear.
+- Between two holes a line can be narrower than a word. The word is divided by
+  letter, with the diagnostic `wordDividedByCharacter`.
+- A closing band with a hole can be levelled to another depth.
+- A blank page with a hole reports a used depth of 0.
+- 1.x does not finish one long justified chapter with a list and two holes.
+
+In both engines an object that starts above a hole and reaches into it stays
+where it is. The front of a leaf that was already set when a run opens on its
+back does not wrap either. Mirrored pages, vertical text and composed sheets
+do not wrap around holes yet.
+
+A template cannot cut a shape yet: the engine does not draw the decoration of
+page templates.
+
+Of 431 public chapters, 404 agree with 1.x (403 before).

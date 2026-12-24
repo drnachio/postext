@@ -45,6 +45,7 @@ impl Projection<'_> {
             label: Some(p.label.to_string()),
             area: Some(p.content),
             trim: Some(p.trim),
+            die: p.die_cut.clone(),
             background: (p.background.a != 0).then(|| ink(p.background)),
             rtl: style.body.rtl,
             vertical: p.writing.vertical(),

@@ -3,6 +3,7 @@
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
 pub mod braille;
+mod holes;
 pub mod idml;
 pub mod ink;
 mod literal;
@@ -131,6 +132,10 @@ pub struct ExportOptions {
     /// Backdrop under the page in SVG and raster targets. Set [Color::CLEAR]
     /// to retain transparency where the page has no background of its own.
     pub paper: Color,
+    /// Draw the pages below in the holes of a die-cut page, in SVG and raster
+    /// targets. Without it the holes are transparent. Fixed-page books always
+    /// draw them, and a PDF marks the cut on a plate of its own instead.
+    pub beneath: bool,
     /// Raster output resolution in dots per inch. Defaults to 150.
     pub dpi: f64,
     /// JPEG quality from 1 to 100.
@@ -157,6 +162,7 @@ impl Default for ExportOptions {
             page: 0,
             region: None,
             paper: Color::WHITE,
+            beneath: false,
             dpi: 150.0,
             quality: 90,
             max_pixels: 64_000_000,

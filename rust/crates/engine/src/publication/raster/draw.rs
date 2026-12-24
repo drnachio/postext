@@ -1,7 +1,8 @@
 use super::{Rasterizer, codec::Picture};
 use crate::{
-    Brush, Color, Command, Error, Group, Owner, Path, PathElement, Rect, Result, Transform, Winding, paint::Blend,
-    publication::media::Asset,
+    Brush, Color, Command, DieHole, Error, Group, Owner, Path, PathElement, Rect, Result, Transform, Winding,
+    paint::Blend,
+    publication::{holes, media::Asset},
 };
 use resvg::tiny_skia as sk;
 
@@ -140,6 +141,76 @@ impl Surface {
             }
             Picture::Vector(tree, _) => resvg::render(tree, t, &mut self.pixels.as_mut()),
         }
+    }
+    /// Take the holes out, and the paper past the outline of the leaf.
+    pub fn punch(&mut self, view: &crate::Snapshot, page: usize) {
+        let mut ink = paint(Color::BLACK);
+        ink.blend_mode = sk::BlendMode::DestinationOut;
+        let t = mapping(self.map);
+        for hole in holes::of(view, page) {
+            if let Some(path) = outline(&hole.path) {
+                self.pixels.fill_path(&path, &ink, sk::FillRule::Winding, t, None);
+            }
+        }
+        let trim = view.page(page).map(|p| p.trim);
+        if let (Some(cut), Some(trim)) = (holes::outline(view, page), trim) {
+            // The bleed around the trimmed page stays.
+            let mut all = crate::paint::outline::rectangle(trim);
+            all.extend_from_slice(cut);
+            if let Some(path) = outline(&all) {
+                self.pixels.fill_path(&path, &ink, sk::FillRule::EvenOdd, t, None);
+            }
+        }
+    }
+    /// Where all the pages above have a hole. None when that is nowhere.
+    pub fn opening(&self, above: &[Vec<DieHole>]) -> Result<Option<sk::Mask>> {
+        let mut all: Option<sk::Mask> = None;
+        for holes in above {
+            // A union, whichever way each contour turns.
+            let mut mask = sk::Mask::new(self.pixels.width(), self.pixels.height()).ok_or(Error::Limit("clip"))?;
+            for path in holes.iter().filter_map(|h| outline(&h.path)) {
+                mask.fill_path(&path, sk::FillRule::Winding, true, mapping(self.map));
+            }
+            match &mut all {
+                None => all = Some(mask),
+                Some(all) => {
+                    for (a, b) in all.data_mut().iter_mut().zip(mask.data()) {
+                        *a = ((u32::from(*a) * u32::from(*b) + 127) / 255) as u8;
+                    }
+                }
+            }
+        }
+        Ok(all.filter(|m| m.data().iter().any(|&n| n != 0)))
+    }
+    /// A page below, or the board, and the edge of the holes over it.
+    pub fn show(&mut self, below: Option<&sk::Pixmap>, layer: &holes::Layer, mask: &sk::Mask) -> Result<()> {
+        match below {
+            Some(page) => self.pixels.draw_pixmap(
+                0,
+                0,
+                page.as_ref(),
+                &sk::PixmapPaint::default(),
+                sk::Transform::identity(),
+                Some(mask),
+            ),
+            None => {
+                if let Some(all) = sk::Rect::from_xywh(0., 0., self.pixels.width() as f32, self.pixels.height() as f32)
+                {
+                    self.pixels.fill_rect(all, &paint(holes::BOARD), sk::Transform::identity(), Some(mask));
+                }
+            }
+        }
+        let t = mapping(self.map);
+        for hole in layer.above.last().into_iter().flatten() {
+            let Some(path) = outline(&hole.path) else { continue };
+            let mut own = mask.clone();
+            own.intersect_path(&path, sk::FillRule::Winding, true, t);
+            for (color, width) in holes::EDGE {
+                let stroke = sk::Stroke { width: width as f32, ..Default::default() };
+                self.pixels.stroke_path(&path, &paint(color), &stroke, t, Some(&own));
+            }
+        }
+        Ok(())
     }
     pub fn visit(&mut self, renderer: &mut Rasterizer<'_>, op: Command<'_>, limit: u64) -> Result<()> {
         match op {

@@ -5,6 +5,7 @@
 mod colors;
 mod controls;
 mod defaults;
+mod dies;
 mod fields;
 mod fonts;
 mod frame;
@@ -218,12 +219,21 @@ impl Layout {
                 links: vec![],
                 joins: None,
                 halo: None,
+                die: None,
                 threaded: false,
                 master: false,
                 titles: Default::default(),
                 title_styles: Default::default(),
                 diagnostics: vec![],
             };
+            if self.pages.iter().any(|p| p.die.is_some()) {
+                let line = crate::publication::holes::DieLine::read(design);
+                writer.die = Some(dies::Ink {
+                    swatch: writer.colors.die(&line),
+                    width: if line.width > 0. { line.width } else { 0.25 },
+                });
+                writer.book.layers.push_str(&dies::layer(&line));
+            }
             writer.pages(&self.pages, job)?;
             if pass == 1 {
                 writer.styles.settle();
@@ -270,6 +280,7 @@ struct Writer<'a> {
     links: Vec<(sections::Source, sections::Target)>,
     joins: Option<String>,
     halo: Option<(Arc<str>, f64, bool)>,
+    die: Option<dies::Ink>,
     threaded: bool,
     master: bool,
     titles: HashSet<String>,

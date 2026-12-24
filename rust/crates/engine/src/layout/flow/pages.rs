@@ -16,6 +16,8 @@ pub(in crate::layout) struct Pages {
     is_decimal: bool,
     cache: furniture::Cache,
     numbers: Option<super::numbers::Numbers>,
+    /// What the paper gives to each page.
+    pub(super) leaves: super::leaves::Leaves,
     /// Remarks on the furniture, in page order.
     pub(super) findings: Vec<crate::Diagnostic>,
 }
@@ -48,6 +50,7 @@ impl Pages {
             is_decimal: style.numbering == "decimal",
             cache: furniture::Cache::default(),
             numbers: super::numbers::Numbers::new(plan),
+            leaves: Default::default(),
             findings: Vec::new(),
         }
     }
@@ -73,7 +76,7 @@ impl Pages {
         // Loose text, breaks, numbering changes, spreads and continuations
         // close the prefix. They require the ordinary placement pass.
         let index = self.ready.len();
-        if list.len() != index + 1 {
+        if list.len() != index + 1 || super::leaves::waits(plan) {
             return Ok(());
         }
         let Content::Control(Control::Sheets(set)) = &list[index].content else { return Ok(()) };
@@ -130,6 +133,9 @@ impl Pages {
             bounds: style.sheet(),
             trim: style.trim(),
             bleed: style.bleed(),
+            die_cut: None,
+            plates: Arc::default(),
+            paper: None,
             cut_lines: style.cut_lines.clone(),
             writing: style.writing,
             content: style.content_area(index),
@@ -172,6 +178,7 @@ impl Pages {
         {
             self.heading = chapter.clone();
         }
+        self.leaves.stamp(&mut page);
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         Self::decorate(&mut self.cache, &design, worker, &mut page, &self.heading, total.unwrap_or_default())?;

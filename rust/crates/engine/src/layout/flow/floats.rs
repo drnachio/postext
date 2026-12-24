@@ -267,6 +267,8 @@ pub(super) struct Floats {
     slots: widths::Slots,
     /// Lines run beside some object.
     pub(super) alongside: bool,
+    /// The holes that a die cuts in the pages.
+    holes: Option<seats::Holes>,
 }
 impl Floats {
     /// Measure the objects for every column they can stand in, where the
@@ -378,11 +380,12 @@ impl Floats {
             }
         }
         items.extend(extra);
-        let alongside = items.iter().any(|i| i.wrap().is_some());
+        let holes = seats::Holes::read(plan, &items[..regular]);
+        let alongside = holes.is_some() || items.iter().any(|i| i.wrap().is_some());
         let gates = queue.iter().map(|f| (f.item, (f.anchor, false)));
         notes.settle(items, regular, &gates.chain(asides.iter().map(|a| (a.item, (a.at, true)))).collect());
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
-        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new(), alongside }
+        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new(), alongside, holes }
     }
 
     /// What the pass must leave alone: boxes at a point of their page, and

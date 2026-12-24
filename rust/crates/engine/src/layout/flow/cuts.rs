@@ -403,7 +403,9 @@ impl Flow {
                 out.caps.insert(key, cut);
             } else {
                 let room = item.is_none_or(|b| !s.span || self.takes(plan, b, e.low(), e.floor()));
-                if !room || !self.holds(seats, items, out, &e, &s) {
+                // Columns that run beside something keep their own length.
+                let shaped = !s.span && self.live.shaped(page, self.band);
+                if !room || shaped || !self.holds(seats, items, out, &e, &s) {
                     self.cutting.search = Some(s);
                     return Verdict::Again;
                 }

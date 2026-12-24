@@ -1225,6 +1225,12 @@ pub struct Page {
     pub trim: Rect,
     /// Clipping boundary for artwork, including any bleed.
     pub bleed: Rect,
+    /// Holes in the leaf and its outline. None for a plain trimmed page.
+    pub die_cut: Option<Arc<super::DieCut>>,
+    /// Shapes of the emboss and deboss dies.
+    pub plates: Arc<[super::ReliefPlate]>,
+    /// Paper of the `:::paper` run the page belongs to.
+    pub paper: Option<Arc<super::Paper>>,
     /// Registration and folding settings, shared between pages.
     pub cut_lines: Option<Arc<crate::CutLines>>,
     /// Writing direction of its text, which a section can change.

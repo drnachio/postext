@@ -1,6 +1,6 @@
 pub(super) mod codec;
 mod draw;
-use super::{ExportOptions, media::Asset};
+use super::{ExportOptions, holes, media::Asset};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};
 use codec::Picture;
 pub(super) use draw::poster;
@@ -104,6 +104,27 @@ impl<'a> Rasterizer<'a> {
         }
         Ok(pic)
     }
+    /// A tile of a page as the die leaves it.
+    fn sheet(
+        &mut self,
+        page: usize,
+        (width, height): (u32, u32),
+        map: Transform,
+        visible: Rect,
+        options: &ExportOptions,
+        cancel: &CancellationToken,
+    ) -> Result<draw::Surface> {
+        let mut tile = draw::Surface::new(width, height, map)?;
+        let paper = options.paper;
+        tile.pixels.fill(sk::Color::from_rgba8(paper.r, paper.g, paper.b, paper.a));
+        let view = self.view;
+        view.paint(page, Some(visible), |op| {
+            cancel.check()?;
+            tile.visit(self, op, options.max_pixels)
+        })?;
+        tile.punch(view, page);
+        Ok(tile)
+    }
     /// Rasterize a page or region on a fixed global pixel grid. Adjacent
     /// regions share edges rounded once in device space. Complete and partial
     /// draws use the same internal tiles, including an antialiasing margin.
@@ -131,6 +152,7 @@ impl<'a> Rasterizer<'a> {
         let mut rgba = Vec::new();
         rgba.try_reserve_exact(length).map_err(|_| Error::Limit("raster buffer"))?;
         rgba.resize(length, 0);
+        let below = if options.beneath { holes::below(view, options.page) } else { vec![] };
         for ty in ((y / TILE) * TILE..bottom).step_by(TILE as usize) {
             for tx in ((x / TILE) * TILE..right).step_by(TILE as usize) {
                 cancel.check()?;
@@ -140,13 +162,16 @@ impl<'a> Rasterizer<'a> {
                 let visible = Rect::new(local(left), local(top), local(tw), local(th));
                 let map = Transform::scale(scale, scale)
                     .then(Transform::translation(Point::new(-f64::from(left), -f64::from(top))));
-                let mut tile = draw::Surface::new(tw, th, map)?;
-                let paper = options.paper;
-                tile.pixels.fill(sk::Color::from_rgba8(paper.r, paper.g, paper.b, paper.a));
-                view.paint(options.page, Some(visible), |op| {
-                    cancel.check()?;
-                    tile.visit(self, op, options.max_pixels)
-                })?;
+                let mut tile = self.sheet(options.page, (tw, th), map, visible, options, cancel)?;
+                for layer in below.iter().rev() {
+                    let near = layer.above.iter().all(|set| set.iter().any(|h| h.bounds.intersects(visible)));
+                    let Some(mask) = near.then(|| tile.opening(&layer.above)).transpose()?.flatten() else {
+                        continue;
+                    };
+                    let page =
+                        layer.page.map(|n| self.sheet(n, (tw, th), map, visible, options, cancel)).transpose()?;
+                    tile.show(page.as_ref().map(|p| &p.pixels), layer, &mask)?;
+                }
                 let data = tile.pixels.take_demultiplied();
                 let start = x.max(tx);
                 let len = ((tx + TILE).min(right) - start) as usize * 4;

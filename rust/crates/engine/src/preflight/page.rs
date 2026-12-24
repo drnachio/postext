@@ -4,7 +4,7 @@ use crate::{
     vdt::{Decoration, DecorationSource, LineRole, Object, Role},
 };
 use std::collections::HashSet;
-fn excerpt(s: &str) -> String {
+pub(super) fn excerpt(s: &str) -> String {
     let s = s.trim();
     let mut remaining = 40;
     s.chars()

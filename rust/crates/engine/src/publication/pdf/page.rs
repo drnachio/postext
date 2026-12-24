@@ -116,6 +116,7 @@ impl<'a> Output<'a> {
         // marks begin outside this box. A second multiplication of a
         // rounded DPI matrix can leave a one-pixel seam at the bottom.
         self.invert(&mut p)?;
+        self.dies.draw(&mut p.data, sheet, scale, self.target.tagged)?;
         let body = self.file.stream("", p.data.as_bytes(), true)?;
         let bounds = format!("[0 0 {} {}]", Num(width * scale), Num(height * scale));
         let mut page =

@@ -22,6 +22,8 @@ enum State {
     /// The text runs beside it.
     OpenHead,
     OpenFoot(f64),
+    /// A hole in the page, wherever the text has got to.
+    Hole,
 }
 
 #[derive(Clone)]
@@ -33,6 +35,20 @@ pub(super) struct Beside {
     wrap: Arc<Wrap>,
     bands: Bands,
     state: State,
+}
+
+impl Beside {
+    pub fn hole(column: usize, (y, depth): (f64, f64), wrap: Arc<Wrap>, bands: Bands) -> Self {
+        Self { column, y, depth, wrap, bands, state: State::Hole }
+    }
+
+    pub fn column(&self) -> usize {
+        self.column
+    }
+
+    pub fn pierces(&self, column: usize) -> bool {
+        self.column == column && self.state == State::Hole
+    }
 }
 
 /// Whether the text of an item may run beside an object.
@@ -132,6 +148,15 @@ impl Live {
                 State::OpenFoot(need) if Some(b.column) != stay => {
                     self.sheet.close_above(page, b.column, need);
                 }
+                // The text can still come to a column it has not reached.
+                State::Hole if Some(b.column) != stay && self.sheet.columns[b.column].used > 0. => {
+                    let c = self.sheet.columns[b.column];
+                    let (reached, foot) = (self.sheet.top + c.head + c.used, b.y + b.depth);
+                    if (b.y - 0.01..foot - 0.01).contains(&reached) {
+                        let under = self.sheet.space.under.entry(slot).or_default();
+                        *under = under.max(foot);
+                    }
+                }
                 _ => self.sheet.beside.push(b),
             }
         }
@@ -164,6 +189,18 @@ impl Live {
                     false
                 }
                 State::Under(_) => false,
+                State::Hole => {
+                    let (from, foot) = (b.y - origin, b.y + b.depth - origin);
+                    if cursor.used_height < from - 0.01 {
+                        return true;
+                    }
+                    if cursor.used_height < foot - 0.01 {
+                        cursor.used_height = foot;
+                        under = Some(b.y + b.depth);
+                        (cursor.pending_spacing, cursor.exact_spacing) = (0., None);
+                    }
+                    false
+                }
                 _ => true,
             }
         });
@@ -231,7 +268,8 @@ impl Live {
         let Some(c) = self.sheet.columns.get(column).filter(|_| leading > 0.) else { return out };
         let y = self.sheet.top + c.head + y;
         let width = seats.widths[column];
-        let open = |b: &&Beside| b.column == column && matches!(b.state, State::OpenHead | State::OpenFoot(_));
+        let open =
+            |b: &&Beside| b.column == column && matches!(b.state, State::OpenHead | State::OpenFoot(_) | State::Hole);
         for b in self.sheet.beside.iter().filter(open) {
             let bottom = b.y + b.depth;
             if bottom <= y + 0.01 {

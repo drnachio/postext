@@ -235,7 +235,8 @@ impl Writer<'_> {
                     ),
                 );
             }
-            let items = self.page_items(page, n, &mut thread, &furniture[n])?;
+            let mut items = self.page_items(page, n, &mut thread, &furniture[n])?;
+            items.push_str(&self.dies(page));
             let guides = if self.threaded { Guides::new(page, s.k) } else { Guides::default() };
             self.book.pages.push(Page { space: s, label: page.label.clone(), recto, guides, master: None, items });
         }

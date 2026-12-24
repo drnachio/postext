@@ -4,6 +4,7 @@ use super::{
     defaults,
     markup::{Attr, N, numbers, part},
 };
+use crate::publication::holes::DieLine;
 use crate::{
     Color,
     color::{PrintPolicy, Separation, Spot},
@@ -116,6 +117,7 @@ pub(super) struct Colors {
     swatches: IndexMap<Arc<str>, Swatch>,
     spots: IndexMap<String, (Arc<str>, Spot)>,
     by_color: HashMap<Color, Arc<str>>,
+    die: Option<Spot>,
 }
 impl Colors {
     pub fn new(config: &Value, dpi: f64) -> Self {
@@ -154,6 +156,7 @@ impl Colors {
             swatches: IndexMap::new(),
             spots: IndexMap::new(),
             by_color: HashMap::new(),
+            die: None,
         };
         for (key, ink) in inks {
             let name = colors.unique(&key);
@@ -165,6 +168,23 @@ impl Colors {
             colors.spots.insert(key, (id, ink));
         }
         colors
+    }
+    /// The ink of the die. No colour of the book uses it.
+    pub fn die(&mut self, line: &DieLine) -> Arc<str> {
+        let name = self.unique(&line.ink);
+        let id: Arc<str> = format!("Color/{name}").into();
+        let ink = Spot { name: name.clone(), alternate: line.cmyk, tint: 1., overprint: true, finish: None };
+        let swatch = Swatch {
+            name,
+            values: numbers(ink.alternate.map(|c| c * 100.)),
+            space: "CMYK",
+            spot: true,
+            base: None,
+            label: r#"<KeyValuePair Key="postext:dieLine" Value="true"/>"#.into(),
+        };
+        self.swatches.insert(id.clone(), swatch);
+        self.die = Some(ink);
+        id
     }
     fn unique(&mut self, preferred: &str) -> String {
         let mut name = preferred.to_owned();
@@ -242,10 +262,11 @@ impl Colors {
         out.push_str(defaults::PROCESS_INKS);
         let mut inks = self.spots.values().map(|(_, i)| i).collect::<Vec<_>>();
         inks.sort_by_key(|i| kind(i) == "Transparent");
-        for (i, s) in inks.iter().enumerate() {
+        for (i, s) in inks.into_iter().chain(&self.die).enumerate() {
+            let kind = if self.die.as_ref().is_some_and(|die| std::ptr::eq(die, s)) { "Transparent" } else { kind(s) };
             let [c, m, y, k] = s.alternate;
             let density = (0.05 + c * 0.61 + m * 0.76 + y * 0.16 + k * 1.7).min(2.);
-            write!(out,r#"<Ink Self="Ink/{}" Name="{}" Angle="45" ConvertToProcess="false" Frequency="70" NeutralDensity="{}" PrintInk="true" TrapOrder="{}" InkType="{}"/>"#,Attr(&s.name),Attr(&s.name),N(density),i+5,kind(s)).expect("String writer");
+            write!(out,r#"<Ink Self="Ink/{}" Name="{}" Angle="45" ConvertToProcess="false" Frequency="70" NeutralDensity="{}" PrintInk="true" TrapOrder="{}" InkType="{}"/>"#,Attr(&s.name),Attr(&s.name),N(density),i+5,kind).expect("String writer");
         }
         out.push_str(defaults::END_GRAPHIC);
         out

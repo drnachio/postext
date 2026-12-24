@@ -1,0 +1,155 @@
+//! Holes through the pages, in what is painted and published.
+#![cfg(all(feature = "pdf", feature = "raster"))]
+#[path = "common/pages.rs"]
+mod pages;
+use pages::{px, view};
+use postext_engine::{CancellationToken, ExportOptions, Format, Snapshot, preflight::Level, publication::Rasterizer};
+use serde_json::{Value, json};
+
+const TEXT: &str = "One.\n\n:::pagebreak\n\nTwo.\n\n:::pagebreak\n\nThree.";
+
+/// A round hole through the first leaf, at the foot of its front.
+fn cut(more: Value) -> Value {
+    let mut config = json!({
+        "page":{"width":px(600.),"height":px(460.),"backgroundColor":{"hex":"#ffffff"},
+            "margins":{"top":px(60.),"bottom":px(60.),"left":px(60.),"right":px(60.)}},
+        "dieCuts":{"shapes":[{"id":"sun","name":"Sun","shape":"circle","x":px(400.),"y":px(250.),"width":px(100.),"height":px(100.)}],
+            "pages":[{"pages":"1","die":"sun"}]}});
+    for (key, value) in more.as_object().unwrap() {
+        config[key] = value.clone();
+    }
+    config
+}
+fn book(more: Value) -> Snapshot {
+    let v = view(TEXT, cut(more), &[]);
+    assert_eq!(v.page_count(), 3);
+    v
+}
+fn pdf(v: &Snapshot, conformance: &[&str]) -> String {
+    let mut options = ExportOptions::default();
+    options.pdf.conformance = Some(conformance.iter().map(|s| s.to_string()).collect());
+    String::from_utf8_lossy(&v.export_with(Format::Pdf, &options, &CancellationToken::new(), |_| {}).unwrap().bytes)
+        .into_owned()
+}
+
+#[test]
+fn both_sides_of_the_leaf_have_the_hole() {
+    let v = book(json!({}));
+    let at = |n: usize| v.page(n).unwrap().die_cut.as_ref().map(|c| c.holes[0].bounds.x.round());
+    assert_eq!([at(0), at(1), at(2)], [Some(400.), Some(100.), None]);
+}
+
+#[test]
+fn a_pdf_draws_the_die_on_a_plate_of_its_own() {
+    let file = pdf(&book(json!({})), &[]);
+    for part in ["/Separation /Die /DeviceCMYK", "/C1 [0 1 0 0]", "/OCProperties", "/Name (Die line)", "/OPM 1"] {
+        assert!(file.contains(part), "{part}");
+    }
+    let own = json!({"print":{"dieLine":{"ink":"Cut Contour","cmyk":{"c":50}}}});
+    let file = pdf(&book(own), &[]);
+    assert!(file.contains("/Separation /Cut#20Contour /DeviceCMYK") && file.contains("/C1 [0.5 0 0 0]"));
+    // Optional content came after the version that PDF/A-1 is based on, and a
+    // screen archive explains no process colour.
+    let file = pdf(&book(json!({})), &["pdfa-1b"]);
+    assert!(file.contains("/Separation /Die /DeviceRGB") && !file.contains("/OCG"));
+    for config in [json!({"print":{"dieLine":{"output":"none"}}}), json!({"dieCuts":{}})] {
+        let file = pdf(&book(config), &[]);
+        assert!(!file.contains("/Separation") && !file.contains("/OCG") && !file.contains("/Properties"));
+    }
+}
+
+#[test]
+fn a_picture_of_the_page_is_empty_in_its_holes() {
+    let v = book(json!({}));
+    let draw = |page, beneath| {
+        let options = ExportOptions { page, beneath, dpi: v.styles().page.dpi, ..Default::default() };
+        let b = Rasterizer::new(&v).render(&options, &CancellationToken::new()).unwrap();
+        move |x: u32, y: u32| {
+            let i = 4 * (y * b.width + x) as usize;
+            [b.rgba[i], b.rgba[i + 1], b.rgba[i + 2], b.rgba[i + 3]]
+        }
+    };
+    let white = [255; 4];
+    let front = draw(0, false);
+    assert_eq!([front(450, 300)[3], front(405, 255)[3], front(390, 300)[3]], [0, 255, 255]);
+    let back = draw(1, false);
+    assert_eq!([back(150, 300)[3], back(450, 300)[3]], [0, 255]);
+    // The third page shows from the front. Behind the back is the cover.
+    let front = draw(0, true);
+    assert_eq!([front(450, 300), front(390, 300)], [white; 2]);
+    let edge = front(402, 300);
+    assert!(edge[3] == 255 && edge[0] < 230, "{edge:?}");
+    assert_eq!(draw(1, true)(150, 300), [0x3b, 0x38, 0x33, 255]);
+}
+
+#[test]
+fn an_svg_clips_its_page_and_copies_the_one_below() {
+    let v = book(json!({}));
+    let svg = |beneath| {
+        let options = ExportOptions { beneath, ..Default::default() };
+        String::from_utf8(v.export_with(Format::Svg, &options, &CancellationToken::new(), |_| {}).unwrap().bytes)
+            .unwrap()
+    };
+    let (alone, whole) = (svg(false), svg(true));
+    assert_eq!(alone.matches("clip-rule=\"evenodd\"").count(), 1);
+    assert!(whole.len() > alone.len());
+    for s in [&alone, &whole] {
+        assert_eq!(s.matches("<g").count(), s.matches("</g>").count());
+        assert_eq!(s.matches("data-block=").count(), 1);
+    }
+}
+
+#[test]
+fn preflight_finds_what_a_die_maker_would_send_back() {
+    let hole = |x: f64, y: f64| {
+        json!({"dieCuts":{"shapes":[{"id":"a","shape":"rect","x":px(x),"y":px(y),"width":px(80.),"height":px(80.),"wrap":false}],
+            "pages":[{"pages":"1","die":"a"},{"pages":"2","die":"b"}]}})
+    };
+    let found = |x, y| {
+        let report = book(hole(x, y)).preflight().unwrap();
+        let dies = report.issues.into_iter().filter(|i| i.kind().starts_with("dieCut"));
+        dies.map(|i| (i.kind(), i.page, i.severity)).collect::<Vec<_>>()
+    };
+    let unknown = ("dieCutUnknown", 0, Level::Warning);
+    assert_eq!(found(300., 250.), [unknown]);
+    assert_eq!(found(2., 250.), [unknown, ("dieCutGutter", 0, Level::Critical), ("dieCutGutter", 1, Level::Critical)]);
+    assert_eq!(found(515., 250.), [unknown, ("dieCutTrim", 0, Level::Warning), ("dieCutTrim", 1, Level::Warning)]);
+    assert_eq!(found(550., 250.), [unknown, ("dieCutTrim", 0, Level::Critical), ("dieCutTrim", 1, Level::Critical)]);
+    // The word of the first page is in the way.
+    assert_eq!(found(60., 50.), [unknown, ("dieCutText", 0, Level::Warning)]);
+}
+
+#[test]
+fn fences_that_ask_for_nothing_known_are_reported() {
+    let text = ":::diecut{die=\"moon\"}\nOne.\n:::\n\n:::paper{type=\"glass\" grammage=\"90\"}\nTwo.\n:::";
+    let v = view(text, cut(json!({})), &[]);
+    let codes: Vec<_> = v.diagnostics().iter().map(|d| d.code).collect();
+    assert_eq!(codes, ["dieCutUnknown", "paperAttributeInvalid"]);
+    assert_eq!(v.page(1).unwrap().paper.as_ref().unwrap().grammage, Some(90.));
+    let issues = v.preflight().unwrap().issues;
+    let i = issues.iter().find(|i| i.kind() == "dieCutUnknown").unwrap();
+    assert!(i.source.is_some());
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn an_indesign_package_brings_the_dies_back() {
+    let corners = json!({"dieCuts":{"shapes":[
+            {"id":"sun","name":"Sun","shape":"circle","x":px(400.),"y":px(250.),"width":px(100.),"height":px(100.)},
+            {"id":"door","shape":"roundRect","x":px(100.),"y":px(250.),"width":px(60.),"height":px(90.),"radius":px(12.),"wrap":false}],
+        "pages":[{"pages":"1","die":"sun"},{"pages":"3","die":"door"}],
+        "corners":{"radius":px(20.),"edges":"fore"}},
+        "print":{"dieLine":{"ink":"Troquel"}}});
+    let bytes = book(corners).export(Format::Idml).unwrap().bytes;
+    let source = postext_engine::publication::idml::Document::read(&bytes).unwrap();
+    let back = source.import(&Default::default()).unwrap();
+    let config = &back.config;
+    let shapes = config["dieCuts"]["shapes"].as_array().unwrap();
+    let kinds: Vec<_> = shapes.iter().map(|s| (s["id"].as_str().unwrap(), s["shape"].as_str().unwrap())).collect();
+    assert_eq!(kinds, [("sun", "circle"), ("door", "roundRect")]);
+    assert_eq!(shapes[1]["wrap"], false);
+    // Rounding the fore edge is the default.
+    assert!(config["dieCuts"]["corners"]["radius"]["value"].as_f64().unwrap() > 0.);
+    assert_ne!(config["dieCuts"]["corners"]["edges"], "all");
+    assert_eq!(config["print"]["dieLine"]["ink"], "Troquel");
+}

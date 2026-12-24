@@ -123,6 +123,8 @@ impl ColumnEvents for Events<'_, '_, '_> {
             }
             let text = self.runs(turn.block);
             self.live.leave_beside(Some(turn.column as usize));
+            self.live.pierce(self.seats, self.offset + turn.block);
+            self.live.reach(self.seats, turn.column);
             if turn.first_line == 0 {
                 self.live.alongside(self.seats, item, text, cursor);
             }

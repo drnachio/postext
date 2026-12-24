@@ -3,6 +3,7 @@
 //! Painting and semantic order are independent. Publication neither runs
 //! validators nor has access to a clock, font directories or a network.
 mod attachments;
+mod die;
 mod file;
 mod fonts;
 mod forms;
@@ -83,6 +84,7 @@ struct Output<'a> {
     fonts: Fonts<'a>,
     tags: Tags,
     inks: Inks<'a>,
+    dies: die::Dies,
     images: images::Images,
     forms: forms::Forms,
     log: Vec<Diagnostic>,
@@ -108,7 +110,8 @@ pub(super) fn publish(
     let resources = file.reserve();
     let pages = (0..view.page_count()).map(|_| file.reserve()).collect::<Vec<_>>();
     let tags = Tags::new(&mut file, &book, target, log, job.cancel)?;
-    let inks = Inks::new(&mut file, view, &options.pdf, target, options.paper)?;
+    let dies = die::Dies::new(&mut file, view, target)?;
+    let inks = Inks::new(&mut file, view, &options.pdf, target, options.paper, &dies.spaces)?;
     let mut out = Output {
         book,
         options,
@@ -120,6 +123,7 @@ pub(super) fn publish(
         fonts: Fonts::default(),
         tags,
         inks,
+        dies,
         images: images::Images::default(),
         forms: forms::Forms::new(view, &options.pdf, target),
         log: vec![],
@@ -130,22 +134,26 @@ pub(super) fn publish(
         job.send(Stage::Export, i + 1, Some(view.page_count()))?;
     }
     let navigation = out.navigation()?;
-    let Output { mut file, book, pages, fonts, inks, tags, images, forms, log: mut warnings, .. } = out;
+    let Output { mut file, book, pages, fonts, inks, dies, tags, images, forms, log: mut warnings, .. } = out;
     log.append(&mut warnings);
     let font = fonts.write(&mut file, target.part == 1, job.cancel)?;
-    inks.finish(&mut file, log)?;
+    inks.finish(&mut file, dies.any(), log)?;
     let pictures = images.write(&mut file)?;
     file.write(
         resources,
-        &format!("<< /Font {font} /ColorSpace {} /ExtGState {} /XObject {pictures} >>", inks.spaces, inks.states),
+        &format!(
+            "<< /Font {font} /ColorSpace {} /ExtGState {} /XObject {pictures}{} >>",
+            inks.spaces, inks.states, dies.properties
+        ),
     )?;
     let tags = tags.write(&mut file, target, job.cancel)?;
     let (meta, info) = metadata::write(&mut file, &book, target, &options.metadata)?;
     let attachments = attachments::collect(&mut file, &book, target, log, job.cancel)?;
     let mut catalog = format!(
-        "<< /Type /Catalog /Pages {tree} /Lang {} /ViewerPreferences << /DisplayDocTitle true >>{tags}{meta}{}{navigation}{attachments}",
+        "<< /Type /Catalog /Pages {tree} /Lang {} /ViewerPreferences << /DisplayDocTitle true >>{tags}{meta}{}{navigation}{attachments}{}",
         string(&metadata::language(&book.meta.language)),
-        inks.intents
+        inks.intents,
+        dies.layers
     );
     catalog += &forms.write(&mut file, font, log)?;
     catalog.push_str(" >>");

@@ -206,6 +206,26 @@ pub enum Check {
         /// Design or resource identifier.
         id: Option<String>,
     },
+    /// Text in the way of a cut, or closer to it than its hole asks for.
+    DieCutText {
+        /// Id of the die.
+        die: String,
+        /// Distance to the edge, 0 when the text is cut.
+        distance: f64,
+        /// Short excerpt.
+        text: String,
+    },
+    /// A hole that comes close to the trimmed edge, or runs past it.
+    DieCutTrim {
+        /// Id of the die.
+        die: String,
+        /// Distance to the trim, below 0 past it.
+        distance: f64,
+    },
+    /// A hole that reaches the binding.
+    DieCutGutter(String),
+    /// A die that no shape defines. Nothing is cut there.
+    DieCutUnknown(String),
     /// First page with different trim dimensions.
     MixedPageSizes {
         /// Actual width and height in millimeters.
@@ -274,6 +294,10 @@ impl PreflightIssue {
             Check::SafeZone { .. } => "safeZone",
             Check::NearTrim { .. } => "nearTrim",
             Check::OfficeMargin { .. } => "officeMargin",
+            Check::DieCutText { .. } => "dieCutText",
+            Check::DieCutTrim { .. } => "dieCutTrim",
+            Check::DieCutGutter(_) => "dieCutGutter",
+            Check::DieCutUnknown(_) => "dieCutUnknown",
             Check::MixedPageSizes { .. } => "mixedPageSizes",
         }
     }
@@ -312,6 +336,9 @@ impl PreflightIssue {
             OfficeMargin { element, part, edge, distance, minimum, text, id } => {
                 json!({"element":element,"part":part,"edge":edge,"distanceMm":distance,"marginMm":minimum,"text":text,"elementId":id})
             }
+            DieCutText { die, distance, text } => json!({"die":die,"distanceMm":distance,"text":text}),
+            DieCutTrim { die, distance } => json!({"die":die,"distanceMm":distance}),
+            DieCutGutter(die) | DieCutUnknown(die) => json!({"die":die}),
             MixedPageSizes { page, document } => {
                 json!({"pageSizeMm":{"width":page[0],"height":page[1]},"documentSizeMm":{"width":document[0],"height":document[1]}})
             }

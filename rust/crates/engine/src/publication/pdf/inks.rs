@@ -35,7 +35,14 @@ pub(super) struct Inks<'a> {
     pub single: Option<(Color, usize, f64)>,
 }
 impl<'a> Inks<'a> {
-    pub fn new(file: &mut File, view: &'a Snapshot, opts: &Options, target: Target, paper: Color) -> Result<Self> {
+    pub fn new(
+        file: &mut File,
+        view: &'a Snapshot,
+        opts: &Options,
+        target: Target,
+        paper: Color,
+        dies: &str,
+    ) -> Result<Self> {
         let policy = view.styles().print();
         let press = if target.space == ColorSpace::Cmyk {
             Some(if let Some(p) = &opts.output_profile {
@@ -46,7 +53,7 @@ impl<'a> Inks<'a> {
         } else {
             None
         };
-        let mut spaces = String::from("<<");
+        let mut spaces = format!("<<{dies}");
         let mut intents = String::new();
         let mut spots = BTreeMap::new();
         if let Some(t) = &press {
@@ -173,11 +180,14 @@ impl<'a> Inks<'a> {
         }
         Ok(())
     }
-    pub fn finish(&self, file: &mut File, log: &mut Vec<Diagnostic>) -> Result<()> {
+    pub fn finish(&self, file: &mut File, dies: bool, log: &mut Vec<Diagnostic>) -> Result<()> {
         let mut states = String::from("<<");
         if self.negative {
             let invert = file.add("<< /Type /ExtGState /BM /Difference >>")?;
             write!(states, " /Invert {invert}")?;
+        }
+        if dies {
+            write!(states, " {}", super::die::STATE)?;
         }
         for (&(a, over), id) in &self.alpha {
             let mut s = String::from("<< /Type /ExtGState");

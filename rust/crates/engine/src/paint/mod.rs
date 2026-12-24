@@ -4,6 +4,7 @@
 mod equation;
 pub use equation::{EquationInk, EquationPart};
 mod data;
+pub(crate) mod outline;
 mod path;
 pub use data::{PathError, parse_path_data};
 mod qr;

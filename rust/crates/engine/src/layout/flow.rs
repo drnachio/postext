@@ -14,6 +14,7 @@ mod groups;
 mod growth;
 mod heading;
 mod lead;
+mod leaves;
 mod lists;
 mod notes;
 mod numbers;
@@ -381,6 +382,9 @@ impl Flow {
     fn turn(&mut self, seats: &floats::Seats<'_>, index: usize, item: Option<&Item>, out: &Pagination) {
         let page = self.cursor.page_index;
         self.live.open(seats, page, out.parts.contains_key(&(page as usize)), None);
+        if let Some(item) = item {
+            self.live.meets(seats, index, item, &mut self.cursor);
+        }
         self.live.start(seats, index, item, &mut self.cursor);
     }
 
@@ -404,6 +408,9 @@ impl Flow {
     }
 
     fn page(&mut self, how: PageBreak, force: bool, ncol: u32, out: &mut Pagination) {
+        if how != PageBreak::Column {
+            self.live.broken();
+        }
         let opening = out.parts.contains_key(&(self.cursor.page_index as usize));
         let ncol = if opening { 1 } else { ncol };
         let occupied = opening
@@ -1840,7 +1847,9 @@ pub(super) fn paginate(
     let several = runs.len() > 1 || !plan.scopes.uniform();
     let mut settled = Vec::with_capacity(runs.len());
     let mut start = 0;
+    let mut left = runs.len();
     for run in runs {
+        left -= 1;
         let styles = run.styles.clone();
         let local = Plan { styles: &styles, ..*plan };
         let mut run = place(&local, worker, run, start, diagnostics, stats, work, job)?;
@@ -1848,11 +1857,16 @@ pub(super) fn paginate(
             work.unreserved = false;
             run.terminal = None;
         }
+        if left == 0 && run.pages.end == 0 {
+            // A book without anything to print still has a page.
+            run.pages.end = 1;
+        }
         start = run.pages.end;
         settled.push(run);
     }
     let mut pages = work.pages.take().unwrap_or_else(|| Pages::new(plan));
     pages.ready.reserve(start.saturating_sub(pages.ready.len()));
+    pages.leaves = leaves::Leaves::read(plan, &settled, start);
     work.restarts.clear();
     let mut parts = super::parts::Marks::new(plan);
     let mut terminal = None;
@@ -1918,7 +1932,7 @@ fn place(
     let count = placed
         .slices
         .last()
-        .map_or(start + usize::from(start == 0), |s| s.page + 1)
+        .map_or(start, |s| s.page + 1)
         .max(placed.fixed.last_key_value().map_or(0, |(&k, _)| k + 1))
         .max(placed.requested_pages);
     placed.apply_boundaries();

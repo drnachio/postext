@@ -7,6 +7,7 @@
 //! shorter closing band starts from a copy and seats the same objects again.
 mod beside;
 mod desk;
+mod holes;
 
 use super::super::{FIT_EPS, FlowCursor};
 use super::{
@@ -28,6 +29,7 @@ const PATIENCE: u8 = 3;
 /// What stays the same during a pass.
 pub(in crate::layout::flow) use beside::{Insets, runs};
 pub(in crate::layout::flow) use desk::Lines;
+pub(in crate::layout::flow) use holes::Holes;
 
 pub(in crate::layout::flow) struct Seats<'a> {
     queue: &'a [Pending],
@@ -50,6 +52,7 @@ pub(in crate::layout::flow) struct Seats<'a> {
     hug: bool,
     /// Lines run beside some object.
     alongside: bool,
+    holes: Option<&'a Holes>,
     /// Measure of each column.
     widths: Vec<f64>,
     mirrored: bool,
@@ -66,14 +69,15 @@ impl<'a> Seats<'a> {
     }
 
     pub(super) fn new(plan: &Geometry<'_>, floats: &'a Floats, objects: &'a [Item], base: &'a Space) -> Self {
-        Self::over(
+        let seats = Self::over(
             plan,
             (&floats.queue, &floats.notes),
             objects,
             (floats.regular, &floats.slots),
             base,
             floats.alongside,
-        )
+        );
+        Self { holes: floats.holes.as_ref(), ..seats }
     }
 
     fn over(
@@ -104,6 +108,7 @@ impl<'a> Seats<'a> {
             banded: style.banded(),
             side: style.has_float_side(),
             under_opener: layout["floatsUnderOpener"] != false,
+            holes: None,
             alongside,
             widths: frames.iter().map(|f| style.writing.measure(*f)).collect(),
             mirrored: style.mirrored_flow,
@@ -271,6 +276,11 @@ struct Sheet {
     stacks: Vec<Stack>,
     /// Objects that lines run beside, or may.
     beside: Vec<beside::Beside>,
+    /// The dies of the runs that can still go through the open page.
+    dies: Vec<holes::Placed>,
+    /// The page and band whose holes are among the objects above, with the
+    /// depth of that band.
+    pierced: Option<(usize, usize, f64)>,
     space: Space,
     waiting: Vec<Waiting>,
     /// Entries of the queue that already asked.

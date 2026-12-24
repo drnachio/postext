@@ -1,6 +1,7 @@
 //! Native preflight. Walk retained geometry, with no layout, rasterization
 //! or serialization. Units and ordering follow the existing print report.
 mod artwork;
+mod dies;
 mod model;
 mod page;
 mod press;
@@ -173,6 +174,10 @@ impl Snapshot {
                 scan.press()
             }
             scan.report.issues.extend(mixed);
+            scan.unknown_dies();
+            for p in self.pages() {
+                scan.dies(p, cancel)?
+            }
             scan.report.issues.append(&mut scan.office);
             if scan.cmyk {
                 scan.plates(cancel)?

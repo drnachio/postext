@@ -189,12 +189,35 @@ pub fn chapters(snapshot: &Snapshot) -> Value {
 /// Where everything that is not running text stands, by page and position:
 /// pictures and tables with their captions, boxes and their drawings, comic
 /// panels and balloons, formulas, scores, code and the notes at the foot.
+fn stock(p: &postext_engine::Paper) -> String {
+    let name = |v: &Option<std::sync::Arc<str>>| v.as_deref().unwrap_or_default().to_owned();
+    let number = |v: Option<f64>| v.map(|n| n.to_string()).unwrap_or_default();
+    let shade = p.shade.map(|c| format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b)).unwrap_or_default();
+    let through = p.show_through.map(|b| b.to_string()).unwrap_or_default();
+    let parts = [name(&p.stock), name(&p.finish), name(&p.texture), number(p.texture_strength), number(p.grammage)];
+    [parts.join("|"), number(p.bulk), shade, through].join("|")
+}
+
 fn drawn(snapshot: &Snapshot) -> Vec<Value> {
     let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
     let style = &snapshot.styles().settings["links"]["style"]["underline"];
     let links = matches!(style.as_str(), Some("solid" | "dotted" | "dashed"));
     let mut rows = vec![];
-    for p in snapshot.pages().filter(|p| p.composed.is_none()) {
+    for p in snapshot.pages() {
+        if let Some(cut) = &p.die_cut {
+            for h in cut.holes.iter() {
+                rows.push((p.index, "hole", h.bounds, format!("{} {:.2}", h.die, h.clearance)));
+            }
+            if let Some(r) = cut.outline_bounds() {
+                rows.push((p.index, "leaf", r, String::new()));
+            }
+        }
+        if let Some(paper) = &p.paper {
+            rows.push((p.index, "paper", p.bounds, stock(paper)));
+        }
+        if p.composed.is_some() {
+            continue;
+        }
         let axes = p.flow_axes(&snapshot.styles().page);
         let mut put = |kind, r, text: String| rows.push((p.index, kind, r, text));
         for f in p.fragments.iter().filter(|f| !f.hidden) {

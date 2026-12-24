@@ -154,6 +154,11 @@ impl Request {
 }
 
 impl Wrap {
+    /// The room that a hole in the leaf takes, whatever is left beside it.
+    pub fn hole(end: bool, width: f64, gap: f64) -> Self {
+        Self { end, gap, width, shape: None, cell: None }
+    }
+
     /// The outline of the picture in `item`, whose top stands at `y`, as
     /// bands with the margin around them.
     pub fn bands(&self, item: &Item, y: f64, column: f64, mirrored: bool) -> Option<Arc<[Rect]>> {

@@ -1,11 +1,11 @@
 use super::{
-    ExportOptions,
+    ExportOptions, holes,
     media::Asset,
     xml::{Number as N, Xml},
 };
 use crate::{
-    Brush, Color, Command, Error, FontId, GlyphCache, Group, Letters, Medium, Owner, Path, PathElement, Point, Rect,
-    Result, Snapshot, Transform, Winding, paint::Blend, runtime::Job,
+    Brush, Color, Command, DieHole, Error, FontId, GlyphCache, Group, Letters, Medium, Owner, Path, PathElement, Point,
+    Rect, Result, Snapshot, Transform, Winding, paint::Blend, runtime::Job,
 };
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
@@ -134,6 +134,8 @@ struct Writer<'a> {
     depth: usize,
     link_depth: Option<usize>,
     standalone: bool,
+    // A page below, seen through the holes of this one.
+    copy: bool,
     page: usize,
     defs: String,
     body: String,
@@ -201,6 +203,7 @@ impl Writer<'_> {
                     _ => s.push_str(" aria-hidden=\"true\""),
                 }
             }
+            Owner::Fragment(..) if self.copy => {}
             Owner::Fragment(id, loc) => {
                 if self.standalone && self.view.page(self.page).is_some_and(|p| !p.heading_bands.is_empty()) {
                     write!(s, r#" id="pt-fragment-{}""#, loc.fragment)?;
@@ -385,6 +388,106 @@ impl Writer<'_> {
     }
 }
 
+impl Writer<'_> {
+    /// Keep what is inside all of the shapes, or outside of them. Returns
+    /// how many groups to close.
+    fn holes(&mut self, holes: &[DieHole], outside: Option<Rect>) -> Result<usize> {
+        // Holes on top of each other would cancel out in one path.
+        let mut layers: Vec<Vec<&DieHole>> = vec![];
+        for hole in holes {
+            let apart = |set: &&mut Vec<&DieHole>| {
+                outside.is_none() || set.iter().all(|h| h.bounds.intersection(hole.bounds).is_none())
+            };
+            match layers.iter_mut().find(apart) {
+                Some(set) => set.push(hole),
+                None => layers.push(vec![hole]),
+            }
+        }
+        for set in &layers {
+            let id = self.clips;
+            self.clips += 1;
+            write!(self.defs, r#"<clipPath id="p{}c{id}">"#, self.page)?;
+            if let Some(sheet) = outside {
+                self.defs.push_str("<path clip-rule=\"evenodd\" d=\"");
+                contours(&mut self.defs, &crate::paint::outline::rectangle(sheet))?;
+                for hole in set {
+                    contours(&mut self.defs, &hole.path)?;
+                }
+                self.defs.push_str("\"/>");
+            } else {
+                for hole in set {
+                    self.defs.push_str("<path d=\"");
+                    contours(&mut self.defs, &hole.path)?;
+                    self.defs.push_str("\"/>");
+                }
+            }
+            self.defs.push_str("</clipPath>");
+            write!(self.body, r#"<g clip-path="url(#p{}c{id})">"#, self.page)?;
+        }
+        Ok(layers.len())
+    }
+    fn close(&mut self, groups: usize) {
+        for _ in 0..groups {
+            self.body.push_str("</g>")
+        }
+    }
+    /// A page as the die leaves it.
+    fn sheet(&mut self, n: usize, area: Rect, paper: Color, medium: Option<Medium>, job: &mut Job<'_>) -> Result<()> {
+        let view = self.view;
+        let page = view.page(n).ok_or(Error::InvalidPosition)?;
+        let mut groups = self.holes(holes::of(view, n), Some(page.bounds))?;
+        if let Some(outline) = holes::outline(view, n) {
+            let id = self.clips;
+            self.clips += 1;
+            // The bleed around the trimmed page stays, for the printer.
+            write!(self.defs, r#"<clipPath id="p{}c{id}"><path clip-rule="evenodd" d=""#, self.page)?;
+            contours(&mut self.defs, &crate::paint::outline::rectangle(page.bounds))?;
+            contours(&mut self.defs, &crate::paint::outline::rectangle(page.trim))?;
+            contours(&mut self.defs, outline)?;
+            self.defs.push_str("\"/></clipPath>");
+            write!(self.body, r#"<g clip-path="url(#p{}c{id})">"#, self.page)?;
+            groups += 1;
+        }
+        if paper.a != 0 {
+            path(&mut self.body, Path::Rect(area), Brush::Fill(paper, Winding::NonZero))?;
+        }
+        view.paint_for(medium.unwrap_or(Medium::Screen), n, Some(area), |op| {
+            job.cancel.check()?;
+            self.visit(op)
+        })?;
+        self.close(groups);
+        Ok(())
+    }
+    /// The pages that show in the holes, from the last one up.
+    fn below(&mut self, area: Rect, paper: Color, medium: Option<Medium>, job: &mut Job<'_>) -> Result<()> {
+        let layers = holes::below(self.view, self.page);
+        if layers.is_empty() {
+            return Ok(());
+        }
+        self.body.push_str("<g aria-hidden=\"true\">");
+        for layer in layers.iter().rev() {
+            let mut groups = 0;
+            for holes in &layer.above {
+                groups += self.holes(holes, None)?;
+            }
+            match layer.page {
+                Some(n) => self.sheet(n, area, paper, medium, job)?,
+                None => path(&mut self.body, Path::Rect(area), Brush::Fill(holes::BOARD, Winding::NonZero))?,
+            }
+            for hole in layer.above.last().into_iter().flatten() {
+                let own = self.holes(std::slice::from_ref(hole), None)?;
+                for (color, width) in holes::EDGE {
+                    path(&mut self.body, Path::Contours(&hole.path), Brush::Stroke(color, width))?;
+                }
+                self.close(own);
+            }
+            self.close(groups);
+        }
+        self.body.push_str("</g>");
+        Ok(())
+    }
+}
+
 pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
     page_shared(view, options, job, &mut Definitions::new(), None)
 }
@@ -404,6 +507,7 @@ pub(super) fn page_shared(
         depth: 0,
         link_depth: None,
         standalone: medium.is_none(),
+        copy: false,
         paths,
         defs: String::new(),
         body: String::new(),
@@ -420,13 +524,12 @@ pub(super) fn page_shared(
         Xml(doc.name()),
         Xml(&view.page(options.page).ok_or(Error::InvalidPosition)?.label)
     )?;
-    if options.paper.a != 0 {
-        path(&mut w.body, Path::Rect(area), Brush::Fill(options.paper, Winding::NonZero))?;
+    w.sheet(options.page, area, options.paper, medium, job)?;
+    if options.beneath {
+        w.standalone = false;
+        w.copy = true;
+        w.below(area, options.paper, medium, job)?;
     }
-    view.paint_for(medium.unwrap_or(Medium::Screen), options.page, Some(area), |op| {
-        job.cancel.check()?;
-        w.visit(op)
-    })?;
     w.defs.push_str("</defs>");
     w.defs.push_str(&w.body);
     w.defs.push_str("</svg>");
