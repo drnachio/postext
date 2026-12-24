@@ -9410,3 +9410,46 @@ with 1.x. Known differences:
 
 Not done yet: text beside the holes of a die-cut page, the content warnings of
 `wrap`, and objects with text beside them on composed pages.
+
+## 344 — Columns of different width, headings under a box and codes in captions (#2680)
+
+**Columns of different width.** In a `oneAndHalf` layout each object has one
+measurement for the main column and one for the narrow column, and lines may run
+beside it in either. The kernel now asks the host for the space around an object
+once it knows the column (`ColumnEvents::margins`), as it already did for the
+height. The column that receives the object decides whether text runs beside it.
+
+**Paragraphs set a line longer or shorter.** Balancing measured these at the
+main column. A paragraph in the narrow column could therefore never fill it.
+They now take the measure of the column they stand in, and are broken again when
+they move to a column of another width.
+
+1.x does not break such a paragraph again. If it was measured at the end of the
+main column and moved to the narrow one, its lines run past the edge of the
+narrow column. A paragraph that was tried and refused also keeps those lines,
+and the trial is then judged on them. This is a defect and is not reproduced. Of
+120 chapters written for this layout, 99 agree with 1.x. With that one rule
+corrected in a copy of 1.x, 119 agree.
+
+**A box beside no text.** ADR 343 said that such a box holds its column. That
+was too broad: the column is levelled and balanced as any other. The box itself
+is not a block of the text, so balancing neither moves it nor adds space under
+it.
+
+**A heading under a page-wide box.** When the columns are the rest of a page, a
+heading looks at the depth of the whole page to know if it is in a short column,
+and it no longer stays alone at the foot. A page-wide box right under another
+one leaves room for the least text under it, or goes to the next page.
+
+**Codes in captions and notes.** A code such as `AF-B4EUK6-F1` can be divided
+after a hyphen between two letters. This closes the open point of ADR 342. In 25
+of 544 test captions, codes such as `USSR–2` still break at another place.
+
+**Sections.** The entries of a bibliography keep the body size of the document
+in a section with its own text style. A page keeps its own writing direction
+(`Page::writing`), so a horizontal section in a vertical book is read and
+exported with the right axes.
+
+Marks of proper names in a section with its own CJK font are 0.5 px away from
+1.x. 1.x places them from a fixed glyph centre. Here the centre of the font is
+used.

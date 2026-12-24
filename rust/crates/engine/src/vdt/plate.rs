@@ -1,7 +1,7 @@
 //! Dedicated picture sheets retain the float reservation and the visible
 //! image separately. The latter can extend beyond every column.
 use super::{Fragment, Image, Object, Page, Snapshot};
-use crate::{Document, Resource, Styles};
+use crate::{Document, Resource};
 
 /// How far the picture on a dedicated sheet should extend.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -48,9 +48,8 @@ impl Page {
     pub(super) fn plate_entry<'a>(
         &'a self,
         doc: &'a Document,
-        styles: &Styles,
     ) -> Option<(PlateArea, &'a Fragment, &'a Image, &'a Resource)> {
-        if self.composed.is_some() || styles.page.writing.vertical() {
+        if self.composed.is_some() || self.writing.vertical() {
             return None;
         }
         let f = self.fragments.first()?;
@@ -71,7 +70,7 @@ impl Snapshot {
     pub fn plate(&self, index: usize) -> Option<Plate<'_>> {
         let doc = self.document();
         let styles = self.styles();
-        let (area, fragment, image, resource) = self.page(index)?.plate_entry(doc, styles)?;
+        let (area, fragment, image, resource) = self.page(index)?.plate_entry(doc)?;
         let scale = image.plate_scale(resource, fragment.bounds.width, styles);
         Some(Plate { area, fragment, image, scale })
     }

@@ -552,8 +552,9 @@ impl Flow {
     /// Whether a box fits under a band that ends at `foot`, or a first part
     /// of one that breaks.
     fn takes(&self, plan: &Geometry<'_>, item: &Item, foot: f64, floor: f64) -> bool {
-        self.frame_fits(plan, item, foot, floor, plan.styles.body.text.leading)
-            || self.crops(plan, item, foot, floor)
+        let spacing = self.cursor.pending_spacing.max(item.style.before);
+        self.frame_fits(plan, item, (foot, spacing), floor, plan.styles.body.text.leading)
+            || self.crops(plan, item, (foot, spacing), floor)
             || self.breaks(plan, item, foot, floor)
     }
 

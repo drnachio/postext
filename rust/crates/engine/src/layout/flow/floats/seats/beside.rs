@@ -89,10 +89,6 @@ impl Live {
         let end = top + item.height() + wrap.gap - 0.01;
         let depth = if seats.grid > 0. { (end / seats.grid).ceil() * seats.grid } else { used }.max(used) - top;
         self.sheet.beside.push(Beside { column, y, depth, wrap, bands, state: State::Under(used) });
-        // A box holds its column even when no text comes beside it.
-        if let (super::Content::Inset(_), Some(page)) = (&item.content, self.sheet.page) {
-            self.sheet.space.shaped.insert((page, self.sheet.band, column as u32));
-        }
     }
 
     /// The turn of an item in a column, before the objects that wait take

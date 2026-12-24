@@ -1222,6 +1222,8 @@ pub struct Page {
     pub bleed: Rect,
     /// Registration and folding settings, shared between pages.
     pub cut_lines: Option<Arc<crate::CutLines>>,
+    /// Writing direction of its text, which a section can change.
+    pub writing: crate::WritingMode,
     /// Usable content area between the margins.
     pub content: Rect,
     /// Background fill.
@@ -1243,6 +1245,11 @@ pub struct Page {
 }
 
 impl Page {
+    /// Map this sheet to the axes of a 1.x template, as
+    /// [crate::PageStyle::page_to_flow] does for the pages of the document.
+    pub fn flow_axes(&self, style: &crate::PageStyle) -> crate::Transform {
+        crate::PageStyle::axes(self.writing, style.mirrored_flow, self.trim)
+    }
     /// Editorial elements of a standalone section page, in authored order.
     /// The page's only visible heading occurs once in this sequence. A page
     /// with ordinary running furniture yields an empty iterator.

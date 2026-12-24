@@ -45,7 +45,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
     let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
     for p in snapshot.pages() {
         let page = p.index;
-        let axes = snapshot.styles().page.page_to_flow(p.trim);
+        let axes = p.flow_axes(&snapshot.styles().page);
         pages.push(json!([page, p.label.as_ref(), p.composed.is_some()]));
         if p.composed.is_some() {
             continue;
@@ -86,7 +86,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                                             // 1.x keeps the logical offset and the
                                             // alphabetic baseline of vertical text.
                                             if axes.0[0] < 0. { -l.line.alignment } else { l.line.alignment },
-                                            if l.line.writing.vertical() && !snapshot.styles().page.writing.vertical() {
+                                            if l.line.writing.vertical() && !p.writing.vertical() {
                                                 // Turned on its own: measured from the
                                                 // right edge of its box.
                                                 m.bounds.right() - l.bounds.right() + l.exchange_baseline(snapshot.fonts())
@@ -192,7 +192,7 @@ fn drawn(snapshot: &Snapshot) -> Vec<Value> {
     let links = matches!(style.as_str(), Some("solid" | "dotted" | "dashed"));
     let mut rows = vec![];
     for p in snapshot.pages().filter(|p| p.composed.is_none()) {
-        let axes = snapshot.styles().page.page_to_flow(p.trim);
+        let axes = p.flow_axes(&snapshot.styles().page);
         let mut put = |kind, r, text: String| rows.push((p.index, kind, r, text));
         for f in p.fragments.iter().filter(|f| !f.hidden) {
             for l in f.lines.iter() {

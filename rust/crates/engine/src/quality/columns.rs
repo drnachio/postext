@@ -91,7 +91,7 @@ impl Snapshot {
                         cancel.check()?;
                         if let Some(source) = self.source(group.block) {
                             let columns = group.columns.len();
-                            let width_px = self.styles().page.writing.measure(group.columns[0].bounds);
+                            let width_px = page.writing.measure(group.columns[0].bounds);
                             let concern = ColumnConcern::TooNarrow { columns, width_px };
                             notices.push(ColumnNotice { concern, source, page: Some(page.index) });
                         }

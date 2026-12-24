@@ -665,6 +665,11 @@ pub struct FlowEdges<'a> {
     /// A heading may close the last column of an even page, its text then
     /// opening the page that faces it.
     pub facing: bool,
+    /// Depth of the page when the columns are the rest of one, under a
+    /// page-wide object. A heading with no room for its text moves on from
+    /// there, even one that opens the column. 0 when they are whole or were
+    /// cut to end level.
+    pub whole: f64,
 }
 
 /// Space around a block that is not a plain collapsing margin.
@@ -775,6 +780,17 @@ pub struct ColumnPart {
 /// The answer of [`ColumnEvents::beside`] to a text that cannot run there.
 pub const AGAIN: u32 = u32::MAX;
 
+/// The space around a block in the column that receives it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowMargins {
+    pub top: f64,
+    pub bottom: f64,
+    /// As [`FlowSpace::carry`].
+    pub carry: Option<f64>,
+    /// The block ends on a grid line.
+    pub snap: bool,
+}
+
 /// What a host sees and decides while a run is placed. Every call belongs
 /// to the current trial only.
 pub trait ColumnEvents {
@@ -789,6 +805,11 @@ pub trait ColumnEvents {
     /// Height of each line of a block, or of a whole one, where it depends on
     /// the receiving column. Asked after [`Self::lines`].
     fn height(&mut self, _turn: ColumnTurn) -> Option<f64> {
+        None
+    }
+    /// The space around a whole block where it depends on the receiving
+    /// column. Asked after [`Self::height`].
+    fn margins(&mut self, _turn: ColumnTurn) -> Option<FlowMargins> {
         None
     }
     /// Whether a line stays with the one before it, for a block whose lines
@@ -891,8 +912,8 @@ pub fn paginate_by_column(
         let space_after_lines = blocks_u32[ub + 5];
 
         let mut line_height = blocks_f64[fb];
-        let margin_top = blocks_f64[fb + 1];
-        let margin_bottom = blocks_f64[fb + 2];
+        let mut margin_top = blocks_f64[fb + 1];
+        let mut margin_bottom = blocks_f64[fb + 2];
         let widow_penalty = blocks_f64[fb + 3];
         let orphan_penalty = blocks_f64[fb + 4];
         let slack_weight = blocks_f64[fb + 5];
@@ -902,7 +923,7 @@ pub fn paginate_by_column(
         let avoid_orphans = (flags & BLK_FLAG_AVOID_ORPHANS) != 0;
         let is_heading = (flags & BLK_FLAG_IS_HEADING) != 0;
         let keep_with_next = (flags & BLK_FLAG_KEEP_WITH_NEXT) != 0;
-        let snap_to_grid = (flags & BLK_FLAG_SNAP_TO_GRID) != 0;
+        let mut snap_to_grid = (flags & BLK_FLAG_SNAP_TO_GRID) != 0;
         let snap_top = (flags & BLK_FLAG_SNAP_TOP_TO_GRID) != 0;
         let regain_grid = (flags & BLK_FLAG_REGAIN_GRID) != 0;
         let next_is_heading = (flags & BLK_FLAG_NEXT_IS_HEADING) != 0;
@@ -915,7 +936,7 @@ pub fn paginate_by_column(
         // so that no transient state survives that rollback.
         let opening = openings.binary_search_by_key(&i, |o| o.block).ok().map(|pos| openings[pos]);
         let lead = leads.binary_search_by_key(&i, |l| l.block).ok().map(|pos| leads[pos]);
-        let space = if flags & BLK_FLAG_SPACED != 0 {
+        let mut space = if flags & BLK_FLAG_SPACED != 0 {
             edges
                 .spaces
                 .binary_search_by_key(&i, |s| s.block)
@@ -972,6 +993,9 @@ pub fn paginate_by_column(
             }
             if let Some(height) = events.height(turn) {
                 line_height = height;
+            }
+            if let Some(m) = events.margins(turn) {
+                (margin_top, margin_bottom, space.carry, snap_to_grid) = (m.top, m.bottom, m.carry, m.snap);
             }
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
@@ -1039,7 +1063,9 @@ pub fn paginate_by_column(
             }
             let remain_lines = total_lines - start_line;
             let required = first_opening.map_or(remain_lines, |o| remain_lines.max(o.reserve));
-            let short = short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
+            // The band under a page-wide object is short for its page.
+            let banded = short_moves < 4 && height < edges.whole - cfg.baseline_grid;
+            let short = banded || short_moves < 4 && height < cfg.col_height - cfg.baseline_grid;
             let mut owed = events.owed(turn, (i, total_lines));
             if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST
                 && !is_first
@@ -1125,7 +1151,7 @@ pub fn paginate_by_column(
                     && keep_with_next
                     && !next_is_heading
                     && has_next
-                    && cursor.blocks_in_col > cursor.trailing_headings
+                    && (cursor.blocks_in_col > cursor.trailing_headings || banded)
                 {
                     let would_used = cursor.used_height + spacing_before;
                     let natural_bottom = would_used + total_remain_height + margin_bottom;
@@ -1153,6 +1179,7 @@ pub fn paginate_by_column(
                             rewound_to = Some(first_block);
                             break;
                         }
+                        short_moves += u32::from(is_first);
                         advance_col(&mut cursor, cfg.cols_per_page);
                         run_trailing_headings = 0;
                         continue;
@@ -1412,7 +1439,7 @@ pub fn paginate_by_column(
 
             // A reserved frame may have too little room even for one line.
             // A sparse list ends, so deferring cannot loop on a uniform cap.
-            if height < cfg.col_height - FIT_EPS {
+            if short || height < cfg.col_height - FIT_EPS {
                 if short {
                     short_moves += 1;
                 }

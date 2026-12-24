@@ -106,6 +106,8 @@ impl Policy {
 /// A paragraph set a line longer or shorter, with its former setting.
 struct Reset {
     lines: i8,
+    /// The measure of its column, where it has the lines asked for.
+    width: f64,
     paragraph: Paragraph,
 }
 
@@ -260,7 +262,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         round.job.cancel.check()?;
         self.levers.set(&self.applied.lines, round.plan.styles.body.text.leading);
         self.notes.clear();
-        round.fit.keep = self.applied.loose.keys().copied().collect();
+        round.fit.keep = self.applied.loose.iter().map(|(&i, r)| (i, r.width)).collect();
         let plan = Geometry { levers: &self.levers, ..*round.plan };
         round.floats.place(&plan, round.items, round.job, &mut self.notes, Some(round.fit.again()))
     }
@@ -361,6 +363,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 && let Content::Text { paragraph, .. } = &mut self.on.items[*i].content
             {
                 *paragraph = reset.paragraph;
+                self.on.fit.original.remove(i);
             }
         }
         if !aligned {

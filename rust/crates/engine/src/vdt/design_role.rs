@@ -108,7 +108,7 @@ impl<'a> DesignRole<'a> {
         if page.role == PageRole::Cover {
             return Self::Named("cover");
         }
-        if page.plate_entry(doc, styles).is_some_and(|(area, ..)| area != super::PlateArea::Content) {
+        if page.plate_entry(doc).is_some_and(|(area, ..)| area != super::PlateArea::Content) {
             return Self::Plate;
         }
         if page.fragments.is_empty() {

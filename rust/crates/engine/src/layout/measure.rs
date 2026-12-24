@@ -617,7 +617,7 @@ pub(super) fn all(
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]
             if authored {
-                super::cited::append_list(plan, id, true, &mut list, worker, measure, job.cancel)?;
+                super::cited::append_list((plan, &local.design), id, true, &mut list, worker, measure, job.cancel)?;
             }
             if b.footnote.is_some() {
                 continue;
@@ -1153,7 +1153,7 @@ pub(super) fn all(
         #[cfg(feature = "csl")]
         if let Some(index) = c.len().checked_sub(1) {
             super::cited::append_list(
-                plan,
+                (plan, &local.design),
                 BlockId { chapter, index },
                 false,
                 &mut list,

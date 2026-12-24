@@ -178,31 +178,41 @@ impl Driver<'_, '_, '_, '_, '_> {
         if need > 0 {
             let picks: Vec<_> =
                 all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.loose.contains(i)).collect();
-            if self.attempt(&picks, 1, need, trial)? {
+            if self.attempt((&picks, gap.column), 1, need, trial)? {
                 return Ok(true);
             }
         }
         if self.policy.tight && !all().any(|i| self.applied.loose.get(&i).is_some_and(|r| r.lines < 0)) {
             let picks: Vec<_> =
                 all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.tight.contains(i)).collect();
-            return self.attempt(&picks, -1, 1, trial);
+            return self.attempt((&picks, gap.column), -1, 1, trial);
         }
         Ok(false)
     }
 
-    fn attempt(&mut self, picks: &[usize], extra: i8, mut need: usize, trial: &mut Trial) -> Result<bool> {
+    fn attempt(
+        &mut self,
+        (picks, column): (&[usize], usize),
+        extra: i8,
+        mut need: usize,
+        trial: &mut Trial,
+    ) -> Result<bool> {
+        let page = &self.on.fit.plan.styles.page;
+        let frames = page.frames(0, self.on.fit.plan.styles.body.rtl);
+        let width = page.writing.measure(frames[column]);
+
         for &item in picks {
             trial.offered.push((item, extra));
             if need == 0 {
                 continue;
             }
-            if let Some(setting) = self.measure(item, extra)? {
+            if let Some(setting) = self.measure(item, extra, width)? {
                 // In a side column the paragraph at hand has the measure of
                 // that column. Return to its first measurement instead.
-                let base = self.on.fit.original.get(&item).cloned();
+                let base = self.on.fit.original.remove(&item);
                 let Content::Text { paragraph, .. } = &mut self.on.items[item].content else { continue };
                 let former = std::mem::replace(paragraph, setting);
-                self.applied.loose.insert(item, Reset { lines: extra, paragraph: base.unwrap_or(former) });
+                self.applied.loose.insert(item, Reset { lines: extra, width, paragraph: base.unwrap_or(former) });
                 trial.won.push((item, extra));
                 need -= 1;
             } else {
@@ -214,7 +224,7 @@ impl Driver<'_, '_, '_, '_, '_> {
 
     /// The first setting on the tracking ladder with the lines asked for,
     /// no runt and no line looser than the style allows.
-    fn measure(&mut self, index: usize, extra: i8) -> Result<Option<Paragraph>> {
+    fn measure(&mut self, index: usize, extra: i8, width: f64) -> Result<Option<Paragraph>> {
         let round = &mut *self.on;
         let fit = &mut round.fit;
         let (plan, styles) = (fit.plan, fit.plan.styles);
@@ -235,8 +245,6 @@ impl Driver<'_, '_, '_, '_, '_> {
         } else {
             settings["maxTracking"].as_f64().unwrap_or(10.).clamp(0., 100.)
         };
-        let frames = styles.page.frames(0, styles.body.rtl);
-        let width = styles.page.writing.measure(frames[0]);
         let mut style = item.style.as_ref().clone();
         // The runt fix may have left the paragraph a line short of the
         // breaker's optimum, which is where the looseness counts from.

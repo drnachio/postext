@@ -460,10 +460,7 @@ impl Flow {
             };
             // The gap under an inline resource counts from its foot. The
             // grid snap spends part of it and the rest is owed below.
-            let inline = matches!(&item.content, Content::Display(d) if d.floating.is_none() && d.wrap.is_none())
-                && !matches!(item.role, Role::Score);
-            let below = plan.styles.settings["layout"]["inlineResourceGap"] != "above";
-            let carry = if inline && below { Some(grid) } else { style.carry_after.then_some(style.after) };
+            let (inline, carry) = (inline(item), owed_below(gap_below(plan), item));
             // The first block of a run already has its own in the cursor.
             let skip = if i > 0 { item.skip } else { 0. };
             // A lever never lowers a resource set in the text. Its gap is
@@ -597,11 +594,10 @@ impl Flow {
 
     /// Whether a page-wide box fits under the band it closes, with the
     /// least text that may stand below it.
-    fn frame_fits(&self, plan: &Geometry<'_>, item: &Item, foot: f64, room: f64, grid: f64) -> bool {
+    fn frame_fits(&self, plan: &Geometry<'_>, item: &Item, (foot, spacing): (f64, f64), room: f64, grid: f64) -> bool {
         let up = |v: f64| panels::snap(v, grid);
         let body = &plan.styles.body;
         let lines = body.widows.max(1) as f64;
-        let spacing = self.cursor.pending_spacing.max(item.style.before);
         let after =
             if matches!(item.content, Content::Display(_)) { embed_gap(plan, item) } else { item.style.after.max(0.) };
         let end = up(foot) + up(spacing + item.height() + after) + lines * body.text.leading;
@@ -617,11 +613,11 @@ impl Flow {
     }
 
     /// A picture with a safe area can lose what lies outside it to fit.
-    fn crops(&self, plan: &Geometry<'_>, item: &Item, foot: f64, floor: f64) -> bool {
+    fn crops(&self, plan: &Geometry<'_>, item: &Item, (foot, spacing): (f64, f64), floor: f64) -> bool {
         let Content::Display(d) = &item.content else { return false };
         let grid = plan.styles.body.text.leading;
         let free = floor - panels::snap(foot, grid) - self.least_below(plan, item);
-        let room = ((free + 0.01) / grid).floor() * grid - self.cursor.pending_spacing.max(item.style.before);
+        let room = ((free + 0.01) / grid).floor() * grid - spacing;
         d.picture_fit.as_ref().is_some_and(|p| matches!(p.trial(d, room), Ok(Some(_))))
     }
 
@@ -722,16 +718,23 @@ impl Flow {
                     ..FlowCursor::default()
                 };
             }
-            if crosses(&items[0]) && begins.blocks_in_col > 0 {
+            // Right under another one it stands on an empty band.
+            let bare = begins.blocks_in_col == 0 && self.top > 0.;
+            if crosses(&items[0]) && (begins.blocks_in_col > 0 || bare) {
                 let group = live.space(section).group(section, self.band);
                 let head = group.offset(section, 0, true);
                 // The band closes on the grid of the page.
-                begins.used_height = panels::snap(head + begins.used_height, config.baseline_grid) - head;
+                if !bare {
+                    begins.used_height = panels::snap(head + begins.used_height, config.baseline_grid) - head;
+                }
                 let room = head + group.available(section, 0, true, config.col_height);
-                if self.frame_fits(plan, &items[0], head + begins.used_height, room, config.baseline_grid) {
-                } else if self.crops(plan, &items[0], head + begins.used_height, room) {
+                let spacing = if bare { 0. } else { self.cursor.pending_spacing.max(items[0].style.before) };
+                let foot = (if bare { self.top } else { head + begins.used_height }, spacing);
+                if self.frame_fits(plan, &items[0], foot, room, config.baseline_grid) {
+                } else if self.crops(plan, &items[0], foot, room) {
                     below = self.least_below(plan, &items[0]);
                 } else {
+                    self.top = 0.;
                     begins = FlowCursor { page_index: section + 1, ..FlowCursor::default() };
                 }
             }
@@ -834,6 +837,7 @@ impl Flow {
                     // margin of its last block reaches the next band.
                     keep_foot: cap >= cfg.col_height,
                     facing: plan.styles.settings["headings"]["keepWithNextSpread"] == true,
+                    whole: if wide || cut || opening.is_some() { 0. } else { config.col_height },
                 },
                 &mut events::Events {
                     live,
@@ -1209,11 +1213,27 @@ fn crosses(item: &Item) -> bool {
     page_embed(item) || item.style.span && (item.is_strip() || matches!(item.content, Content::Inset(_)))
 }
 
+/// A resource set in the text, with no lines beside it.
+fn inline(item: &Item) -> bool {
+    matches!(&item.content, Content::Display(d) if d.floating.is_none() && d.wrap.is_none())
+        && !matches!(item.role, Role::Score)
+}
+
+/// The gap under a resource set in the text, if it has one.
+fn gap_below(plan: &Geometry<'_>) -> Option<f64> {
+    (plan.styles.settings["layout"]["inlineResourceGap"] != "above").then_some(plan.styles.body.text.leading)
+}
+
+/// Space due below an item, measured from its foot.
+fn owed_below(gap: Option<f64>, item: &Item) -> Option<f64> {
+    gap.filter(|_| inline(item)).or(item.style.carry_after.then_some(item.style.after))
+}
+
 fn embed_gap(plan: &Geometry<'_>, item: &Item) -> f64 {
     if matches!(&item.content, Content::Display(d) if d.floating.is_none())
-        && plan.styles.settings["layout"]["inlineResourceGap"] != "above"
+        && let Some(gap) = gap_below(plan)
     {
-        plan.styles.body.text.leading
+        gap
     } else {
         0.
     }

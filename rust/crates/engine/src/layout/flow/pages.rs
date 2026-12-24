@@ -131,6 +131,7 @@ impl Pages {
             trim: style.trim(),
             bleed: style.bleed(),
             cut_lines: style.cut_lines.clone(),
+            writing: style.writing,
             content: style.content_area(index),
             background: style.background,
             columns,

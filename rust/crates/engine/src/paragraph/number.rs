@@ -88,6 +88,12 @@ fn mixed(word: &str) -> bool {
     false
 }
 
+fn between_letters(units: &[u16], at: usize) -> bool {
+    let letter =
+        |i: Option<usize>| i.and_then(|i| units.get(i)).and_then(|&u| char::from_u32(u.into())).is_some_and(letter);
+    at > 0 && units[at - 1] == u16::from(b'-') && letter(at.checked_sub(2)) && letter(Some(at))
+}
+
 // Keep a slash in a unit or a sign in an exponent with its value even
 // when the Unicode boundary iterator offers an earlier break there.
 pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::ink::Context<'_>, host: bool) {
@@ -111,6 +117,9 @@ pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::i
                 || p.slot != first.slot
                 || p.rotation != first.rotation
                 || input.example(at).is_some()
+                // A code such as `AF-B4EUK6-F1` still breaks after a hyphen
+                // between two letters.
+                || between_letters(&input.units, at)
                 || input.link_edges.binary_search(&(at as u32)).is_ok()
                 || input.spans.binary_search_by_key(&(at as u32), |s| s.start).is_ok()
             {

@@ -325,6 +325,13 @@ impl Sheet<'_> {
         out
     }
 
+    /// A box at one side of its column, for lines to run beside. The text
+    /// takes it for no block of its own.
+    fn beside_text(&self, s: &Slice) -> bool {
+        let item = self.placed.shown(self.items, s);
+        matches!(item.content, Content::Inset(_)) && item.wrap().is_some()
+    }
+
     /// The foot of the last line, or of the frame that closes the column.
     fn ink(&self, c: &Column<'_>) -> f64 {
         let s = c.tail();
@@ -343,6 +350,7 @@ impl Sheet<'_> {
         let s = c.tail();
         if self.policy.boxes == Boxes::Off
             || !matches!(self.items[s.item].content, Content::Inset(_))
+            || self.beside_text(s)
             || c.slices.len() < 2 && !c.titled
             || s.lines.start > 0
         {
@@ -363,7 +371,7 @@ impl Sheet<'_> {
         gap: &mut Gap,
     ) {
         let s = c.tail();
-        if !matches!(self.items[s.item].content, Content::Inset(_)) {
+        if !matches!(self.items[s.item].content, Content::Inset(_)) || self.beside_text(s) {
             return;
         }
         let opens = c.slices.len() == 1 && !c.titled;
@@ -391,7 +399,7 @@ impl Sheet<'_> {
         let mut visible = c.titled;
         for (i, s) in c.slices.iter().enumerate() {
             let item = &self.items[s.item];
-            if hidden(item) || item.style.span && matches!(item.content, Content::Designed(_)) {
+            if hidden(item) || self.beside_text(s) || item.style.span && matches!(item.content, Content::Designed(_)) {
                 continue;
             }
             let opens = !std::mem::replace(&mut visible, true);
@@ -405,7 +413,7 @@ impl Sheet<'_> {
                 gap.candidates.push(Candidate { key, kind, item: s.item });
             };
             let fresh = s.lines.start == 0 && !matches!(&item.content, Content::Text { generated: Some(_), .. });
-            let prev = i.checked_sub(1).map(|p| &self.items[c.slices[p].item]);
+            let prev = c.slices[..i].iter().rfind(|p| !self.beside_text(p)).map(|p| &self.items[p.item]);
             let heading = if let Role::Heading(n) = item.role { Some(n) } else { None };
             if let Some(level) = heading
                 && (!leads && !(opens && closing) || under && !closing)

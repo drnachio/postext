@@ -7,7 +7,7 @@ use crate::{
     layout::{Measured, Working},
     vdt::{LineRole, Role},
 };
-use postext_layout::paginate::{AGAIN, ColumnTurn};
+use postext_layout::paginate::{AGAIN, ColumnTurn, FlowMargins};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -30,8 +30,9 @@ pub(super) struct Fitting<'a, 'p> {
     pub others: &'a others::Others,
     pub stats: &'a mut Statistics,
     pub original: &'a mut BTreeMap<usize, Paragraph>,
-    /// Paragraphs that balancing set a line longer or shorter.
-    pub keep: BTreeSet<usize>,
+    /// Paragraphs that balancing set a line longer or shorter, and the
+    /// measure they were set at.
+    pub keep: BTreeMap<usize, f64>,
 }
 
 impl<'p> Fitting<'_, 'p> {
@@ -71,11 +72,7 @@ pub(super) fn place(
     };
     for (index, prior) in std::mem::take(fit.original) {
         let item = &mut items[index];
-        // A tracking change selected by the final balancing pass
-        // belongs to that paragraph even on a retry.
-        if !fit.keep.contains(&index)
-            && let Content::Text { paragraph, .. } = &mut item.content
-        {
+        if let Content::Text { paragraph, .. } = &mut item.content {
             *paragraph = prior;
         }
     }
@@ -86,12 +83,14 @@ pub(super) fn place(
         uniform,
         guard,
         full: page.writing.depth(page.content_area(0)),
+        below: super::gap_below(plan),
         asked: None,
         worker: fit.worker,
         measured: &fit.work.measured,
         cancel: job.cancel,
         stats: fit.stats,
         proposals: fit.original,
+        keep: &fit.keep,
         shaped: BTreeMap::new(),
         active: None,
         refused: None,
@@ -191,8 +190,12 @@ pub(super) struct Turns<'a> {
     wide: BTreeSet<usize>,
     uniform: bool,
     guard: Option<Guard>,
+    /// Paragraphs with a line more or less, and their measure.
+    keep: &'a BTreeMap<usize, f64>,
     /// Depth of a full column.
     full: f64,
+    /// The gap under a resource set in the text.
+    below: Option<f64>,
     /// The paragraph and first line whose end was looked at last.
     asked: Option<(usize, usize)>,
     worker: &'a mut Composer,
@@ -251,6 +254,16 @@ impl<'a> Turns<'a> {
             .map(|_| self.others.at(index, t.column).map_or(&items[t.block], |o| o).height().max(0.01))
     }
 
+    /// The space around an object that one of its columns has lines beside.
+    pub fn margins(&self, items: &[Item], offset: usize, t: ColumnTurn) -> Option<FlowMargins> {
+        let (index, item) = (offset + t.block, &items[t.block]);
+        let wide = self.others.wide(index).filter(|o| o.wrap().is_some() || item.wrap().is_some())?;
+        let shown = self.others.at(index, t.column).map_or(item, |_| wide);
+        let (style, carry) = (&shown.style, super::owed_below(self.below, shown));
+        let bottom = if carry.is_some() && !super::inline(shown) { 0. } else { style.after.max(0.) };
+        Some(FlowMargins { top: style.before, bottom, carry, snap: style.snap })
+    }
+
     /// A box goes on in a column of another width, from one of its rows.
     pub fn resume(&mut self, prior: &Item, row: usize, next: &Item) -> Result<Option<Item>> {
         let (Content::Inset(a), Content::Inset(b)) = (&prior.content, &next.content) else { return Ok(None) };
@@ -306,7 +319,8 @@ impl<'a> Turns<'a> {
             }
             return Ok(Some(other.map_or(item, |o| o).lines() as u32));
         }
-        let Some((base, paragraph)) = self.source(item) else { return Ok(None) };
+        let Some((base, paragraph)) = self.source(item, index) else { return Ok(None) };
+        let own = self.keep.get(&index).copied().unwrap_or(base.width);
         let width = self.widths[t.column as usize];
         let first = t.first_line as usize + skip;
         let mut current = self.active.take().filter(|v| v.index == index);
@@ -341,7 +355,7 @@ impl<'a> Turns<'a> {
         let next = if first == 0 {
             // The whole paragraph can move back into its original
             // measure after a heading rewind or a tight reservation.
-            if (width - base.width).abs() <= WIDTH_TOLERANCE {
+            if (width - own).abs() <= WIDTH_TOLERANCE {
                 if record {
                     self.proposals.remove(&index);
                     self.shaped.remove(&index);
@@ -364,7 +378,7 @@ impl<'a> Turns<'a> {
                 // On the last sheet, the earlier trial may have
                 // measured the remaining text at several widths.
                 None if skip > 0 => self.proposals.get(&index).unwrap_or(paragraph).clone(),
-                None if (base.width - width).abs() <= WIDTH_TOLERANCE => return Ok(None),
+                None if (own - width).abs() <= WIDTH_TOLERANCE => return Ok(None),
                 None => paragraph.clone(),
             };
             self.cancel.check()?;
@@ -391,7 +405,7 @@ impl<'a> Turns<'a> {
 
     /// Whether the lines of an item can be set again.
     pub fn sets(&self, item: &Item, index: usize) -> bool {
-        self.others.wide(index).is_none() && self.source(item).is_some()
+        self.others.wide(index).is_none() && self.source(item, index).is_some()
     }
 
     /// The lines from the first unplaced one on lose `insets` at their ends.
@@ -437,7 +451,7 @@ impl<'a> Turns<'a> {
         if (0..lines).all(same) {
             return Ok(None);
         }
-        let Some((base, natural)) = self.source(item) else { return Ok(None) };
+        let Some((base, natural)) = self.source(item, index) else { return Ok(None) };
         let width = self.widths[t.column as usize];
         let mut shape = (0..first).map(|n| at(before, n)).collect::<Vec<_>>();
         shape.extend_from_slice(insets);
@@ -478,7 +492,7 @@ impl<'a> Turns<'a> {
     }
 
     /// The measurement of a paragraph that can be set again, as it stands.
-    fn source<'i>(&self, item: &'i Item) -> Option<(&'a Measured, &'i Paragraph)> {
+    fn source<'i>(&self, item: &'i Item, index: usize) -> Option<(&'a Measured, &'i Paragraph)> {
         let Content::Text { paragraph, kind: LineRole::Body, generated: None, .. } = &item.content else {
             return None;
         };
@@ -487,7 +501,7 @@ impl<'a> Turns<'a> {
         }
         let id = item.id;
         let base = self.measured.get(id.chapter)?.get(id.index)?.as_deref()?;
-        let own = Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines)
+        let own = (Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines) || self.keep.contains_key(&index))
             && (base.width - self.widths[0]).abs() <= WIDTH_TOLERANCE
             && base.poem.is_none();
         own.then_some((base, paragraph))
@@ -526,10 +540,10 @@ impl<'a> Turns<'a> {
         ends: Ends,
     ) -> Result<Option<u32>> {
         let first = t.first_line as usize + skip;
-        if self.asked == Some((index, first)) {
+        if self.asked == Some((index, first)) || self.keep.contains_key(&index) {
             return Ok(None);
         }
-        let Some((base, natural)) = self.source(item) else { return Ok(None) };
+        let Some((base, natural)) = self.source(item, index) else { return Ok(None) };
         let current = self.active.as_ref().filter(|c| c.index == index);
         let paragraph = current.map_or(natural, |c| &c.paragraph);
         let full = ((self.full + 0.01) / item.height()).floor().max(1.) as usize;

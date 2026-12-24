@@ -216,12 +216,15 @@ impl PageStyle {
     /// Use the actual trim of the sheet, including a possible foldout.
     /// Physical glyph and hit-test coordinates already include this turn.
     pub fn page_to_flow(&self, trim: Rect) -> crate::Transform {
+        Self::axes(self.writing, self.mirrored_flow, trim)
+    }
+    pub(crate) fn axes(writing: WritingMode, mirrored: bool, trim: Rect) -> crate::Transform {
         use crate::Transform;
         let width = trim.x * 2. + trim.width;
-        match self.writing {
+        match writing {
             WritingMode::VerticalRl => Transform([0., -1., 1., 0., 0., width]),
             WritingMode::VerticalLr => Transform([0., 1., 1., 0., 0., 0.]),
-            WritingMode::Horizontal if self.mirrored_flow => Transform([-1., 0., 0., 1., width, 0.]),
+            WritingMode::Horizontal if mirrored => Transform([-1., 0., 0., 1., width, 0.]),
             WritingMode::Horizontal => Transform::IDENTITY,
         }
     }

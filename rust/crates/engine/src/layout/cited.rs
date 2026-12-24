@@ -381,8 +381,10 @@ impl Outline {
     }
 }
 
+/// The entries keep the size of the text of the document. `styles` leaves
+/// out what a section changes in its own text.
 pub(super) fn append_list(
-    plan: &Plan<'_>,
+    (plan, styles): (&Plan<'_>, &Styles),
     id: BlockId,
     before: bool,
     items: &mut Vec<Item>,
@@ -392,7 +394,7 @@ pub(super) fn append_list(
 ) -> Result<()> {
     let Some(citations) = plan.outline.citation_pages.as_deref() else { return Ok(()) };
     let Some(list) = citations.lists.get(&(id, before)) else { return Ok(()) };
-    let base = citations.style(plan.styles)?;
+    let base = citations.style(styles)?;
     for (i, entry) in list.iter().enumerate() {
         cancel.check()?;
         let mut style = base.clone();

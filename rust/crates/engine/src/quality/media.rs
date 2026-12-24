@@ -275,7 +275,7 @@ impl Snapshot {
                     continue;
                 }
                 let style = self.styles();
-                let room = style.page.writing.depth(column.flow_bounds) - column.used;
+                let room = origin.writing.depth(column.flow_bounds) - column.used;
                 if room < 2. * style.body.text.leading - 0.01 {
                     continue;
                 }

@@ -120,6 +120,11 @@ impl Others {
         self.items.get(&index)
     }
 
+    /// Whether lines may run beside some object in the wide column.
+    pub fn beside(&self) -> bool {
+        self.items.values().any(|i| i.wrap().is_some())
+    }
+
     /// The floating objects at the measure of each column.
     pub fn floated(&self, items: &[Item]) -> impl Iterator<Item = (usize, Vec<Arc<Item>>)> {
         self.items.iter().filter(|(_, item)| item.floats().is_some()).map(|(&i, other)| {

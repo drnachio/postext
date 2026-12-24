@@ -282,6 +282,7 @@ impl Floats {
         let notes = self.notes.list.iter().map(|n| (n.owner, n.item));
         self.slots = widths::slots(plan, worker, items, objects, notes)?;
         self.slots.extend(others.floated(items));
+        self.alongside |= others.beside() || self.slots.values().flatten().any(|i| i.wrap().is_some());
         Ok(())
     }
 

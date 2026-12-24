@@ -3,8 +3,8 @@
 //! measure for the lines that go on in it.
 use super::{Content, FlowCursor, Item, floats, turns};
 use crate::Paragraph;
-use postext_layout::paginate::{ColumnEvents, ColumnPart, ColumnTurn, HeadingRewind};
-use std::cell::Cell;
+use postext_layout::paginate::{ColumnEvents, ColumnPart, ColumnTurn, FlowMargins, HeadingRewind};
+use std::{cell::Cell, sync::Arc};
 
 pub(super) struct Events<'e, 's, 't> {
     pub live: &'e mut floats::Live,
@@ -38,6 +38,12 @@ fn lines<'l>(
 }
 
 impl Events<'_, '_, '_> {
+    /// An object at the measure of its column, if that is not its first one.
+    fn shown(&self, block: usize, column: u32) -> Option<Arc<Item>> {
+        let turns = self.turns.as_deref().filter(|_| !self.wide)?;
+        turns.others.at(self.offset + block, column).cloned()
+    }
+
     /// Whether the lines of a block may run beside an object.
     fn runs(&self, block: usize) -> bool {
         let set = |t: &turns::Turns<'_>| t.sets(&self.items[block], self.offset + block);
@@ -79,6 +85,13 @@ impl ColumnEvents for Events<'_, '_, '_> {
         self.turns.as_deref()?.height(self.items, self.offset, turn)
     }
 
+    fn margins(&mut self, turn: ColumnTurn) -> Option<FlowMargins> {
+        if self.wide {
+            return None;
+        }
+        self.turns.as_deref()?.margins(self.items, self.offset, turn)
+    }
+
     fn joins(&mut self, turn: ColumnTurn, line: u32) -> Option<bool> {
         let turns = self.turns.as_deref()?;
         let index = self.offset + turn.block;
@@ -94,7 +107,8 @@ impl ColumnEvents for Events<'_, '_, '_> {
         if !self.seats.active() {
             return if turn.page == self.section { self.first } else { f64::INFINITY };
         }
-        let item = &self.items[turn.block];
+        let other = self.shown(turn.block, turn.column);
+        let item = other.as_deref().unwrap_or(&self.items[turn.block]);
         let opens = matches!(&item.content, Content::Display(d) if d.floating.is_none()) && turn.first_line == 0;
         self.live.open(self.seats, turn.page, false, opens.then(|| item.height()));
         if !self.wide {
@@ -143,6 +157,8 @@ impl ColumnEvents for Events<'_, '_, '_> {
         let skip = if part.block == 0 { self.continuation } else { 0 };
         let index = self.offset + part.block;
         let lines = lines(self.items, self.offset, self.turns.as_deref());
-        self.live.placed(self.seats, index, &self.items[part.block], part, skip, self.wide, &lines);
+        let other = self.shown(part.block, part.column);
+        let item = other.as_deref().unwrap_or(&self.items[part.block]);
+        self.live.placed(self.seats, index, item, part, skip, self.wide, &lines);
     }
 }

@@ -47,7 +47,7 @@ impl Projection<'_> {
             trim: Some(p.trim),
             background: (p.background.a != 0).then(|| ink(p.background)),
             rtl: style.body.rtl,
-            vertical: style.page.writing.vertical(),
+            vertical: p.writing.vertical(),
             ..Default::default()
         };
         for c in p.columns.iter() {
