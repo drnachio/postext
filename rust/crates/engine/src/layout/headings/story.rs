@@ -10,6 +10,7 @@ use super::{
     Fields, Head,
     geometry::{Frames, Order},
 };
+use crate::layout::design::art::Source as _;
 use crate::{
     BlockId, BlockKind, Color, Error, ParagraphStyle, Rect, Result,
     layout::{design, objects},
@@ -65,7 +66,7 @@ impl Element {
 fn page_items(defs: &[Value]) -> Order<'_> {
     let paired = defs.iter().any(|e| e["parity"] == "odd");
     let opener = defs.iter().any(|e| e["pages"] == "opener");
-    Order::new(defs, |e| {
+    Order::new(defs, |_, e| {
         e["enabled"] != false
             && !(paired && e["parity"] == "even")
             && match e["pages"].as_str() {
@@ -140,6 +141,8 @@ impl HeadingSource<'_> {
             band: Rect::new(area.x, area.y, area.width, height),
             page: transform.bounds(page.trim()),
             bleed: transform.bounds(page.bleed()),
+            outer: None,
+            start_right: false,
             dpi,
         };
         let defs = head.elements();

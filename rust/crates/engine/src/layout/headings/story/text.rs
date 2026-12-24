@@ -1,5 +1,6 @@
 //! Text substitutions specific to a reflowable story.
 use super::{Element, Fields};
+use crate::layout::design::art::Source as _;
 use serde_json::Value;
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
 

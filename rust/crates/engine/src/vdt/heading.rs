@@ -195,7 +195,26 @@ pub struct HeadingLink<'a> {
     pub href: &'a str,
 }
 
+/// A running head, a folio or an ornament of the page that opens an address.
+#[derive(Clone, Copy, Debug)]
+pub struct RunningLink<'a> {
+    /// Index in [super::Page::running].
+    pub element: usize,
+    /// Bounding rectangle on the page.
+    pub bounds: Rect,
+    /// Expanded destination, under the same rules as [HeadingLink::href].
+    pub href: &'a str,
+}
+
 impl crate::Snapshot {
+    /// Find the foremost linked running element at a point of the page.
+    /// Body text and titles are painted over it: ask for them first.
+    pub fn running_link_at(&self, page: usize, point: crate::Point) -> Option<RunningLink<'_>> {
+        self.page(page)?.running.iter().enumerate().rev().find_map(|(element, el)| {
+            let href = el.href.as_deref()?;
+            el.bounds.contains(point).then_some(RunningLink { element, bounds: el.bounds, href })
+        })
+    }
     /// Find the foremost linked title element at a physical page point.
     /// This uses the whole element area, including padding between lines.
     /// It does not navigate, open resources or change text hit testing.

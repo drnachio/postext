@@ -205,7 +205,8 @@ impl Session {
                     let (snapshot, damage) = candidate.publish(previous, doc, None, job)?;
                     return Ok((snapshot, damage, Reflow::Paragraph));
                 }
-                if candidate.safe(previous) {
+                // A paragraph on another page can change the guide words there.
+                if candidate.safe(previous) && !super::furniture::marks::used(previous.styles()) {
                     if let Some(region) = super::flow::region(previous, candidate.id, &candidate.measured, job)? {
                         let (snapshot, damage) = candidate.publish(previous, doc, Some(region), job)?;
                         return Ok((snapshot, damage, Reflow::Region));

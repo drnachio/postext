@@ -504,6 +504,17 @@ impl Tags {
         let heading = self.item(item)?;
         Some(self.child(Some(heading), "Link"))
     }
+    /// A link over the furniture of a page or over the content of an opener.
+    pub fn page_link(&mut self, content: Option<usize>) -> Option<usize> {
+        if self.nodes.is_empty() {
+            return None;
+        }
+        let parent = match content {
+            Some(i) if self.nodes[i].kind == "Figure" => self.nodes[i].parent,
+            content => content,
+        };
+        Some(self.child(Some(parent.unwrap_or(0)), "Link"))
+    }
     pub fn enclosing_link(&self, figure: Option<usize>) -> Option<usize> {
         self.nodes[figure?].parent.filter(|&i| self.nodes[i].kind == "Link")
     }

@@ -11,6 +11,9 @@ use std::sync::Arc;
 pub(in crate::layout) struct Pages {
     pub(super) ready: Vec<Arc<Page>>,
     pub(super) heading: furniture::RunningChapter,
+    /// The chapter in force where the page before ended.
+    before: furniture::RunningChapter,
+    words: furniture::marks::Marks,
     pub(super) number_at: i64,
     pub(super) format: Arc<str>,
     is_decimal: bool,
@@ -45,6 +48,8 @@ impl Pages {
         Self {
             ready: vec![],
             heading: furniture::RunningChapter::default(),
+            before: furniture::RunningChapter::default(),
+            words: furniture::marks::Marks::new(plan),
             number_at,
             format: plan.styles.numerals.style(&style.numbering).into(),
             is_decimal: style.numbering == "decimal",
@@ -181,7 +186,14 @@ impl Pages {
         self.leaves.stamp(&mut page);
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
-        Self::decorate(&mut self.cache, &design, worker, &mut page, &self.heading, total.unwrap_or_default())?;
+        let before = std::mem::take(&mut self.before);
+        let words = self.words.page(&page);
+        let heading = furniture::Heading {
+            words: &words,
+            chapter: &self.heading,
+            top: opening(plan, &page).unwrap_or(if page.blank_reason.is_some() { &self.heading } else { &before }),
+        };
+        Self::decorate(&mut self.cache, &design, worker, &mut page, heading, total.unwrap_or_default())?;
         crate::layout::parts::verso(plan, worker, &mut page, &self.heading, total.unwrap_or_default())?;
         if let Some(numbers) = &mut self.numbers {
             numbers.page(plan, worker, &mut page, &mut self.findings)?;
@@ -189,6 +201,7 @@ impl Pages {
         job.page(&page, total)?;
         self.ready.push(Arc::new(page));
         self.number_at = self.number_at.saturating_add(1);
+        self.before = self.heading.clone();
         Ok(())
     }
 
@@ -197,7 +210,7 @@ impl Pages {
         design: &furniture::Design<'_>,
         worker: &mut Composer,
         page: &mut Page,
-        heading: &furniture::RunningChapter,
+        heading: furniture::Heading<'_>,
         total: usize,
     ) -> Result<()> {
         let mut pieces = cache.compose(design, worker, page, heading, total)?;
@@ -235,4 +248,13 @@ impl Pages {
         page.decoration_sources = sources.into();
         Ok(())
     }
+}
+
+/// The chapter whose title is the first thing on a page. On a composed page
+/// only the titles count, in the order of its frames.
+fn opening<'a>(plan: &'a Plan<'_>, page: &Page) -> Option<&'a furniture::RunningChapter> {
+    let composed = page.composed.is_some();
+    let title = |f: &&Fragment| matches!(f.role, Role::Heading(_));
+    let first = page.fragments.iter().find(|f| if composed { title(f) } else { !f.floating })?;
+    matches!(first.role, Role::Heading(1)).then(|| plan.outline.chapters.get(&first.block)).flatten()
 }

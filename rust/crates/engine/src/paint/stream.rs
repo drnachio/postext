@@ -526,8 +526,9 @@ impl<'a> Stream<'a, '_> {
         if !self.visible.intersects(bounds) || clip.is_some_and(|r| !self.visible.intersects(r)) {
             return Ok(());
         }
-        let owner =
-            design.filter(|e| e.content.is_some()).map_or(Owner::Decoration, |e| Owner::SectionElement(e, index));
+        let owner = design
+            .filter(|e| e.content.is_some() || e.href.is_some())
+            .map_or(Owner::Decoration, |e| Owner::SectionElement(e, index));
         let mut group = Group::new(owner);
         group.clip = clip;
         (self.send)(Command::Push(group))?;

@@ -1,19 +1,19 @@
 //! A heading retains its logical identity when the painted title uses
 //! a page-wide slot or an in-column design. Pagination consumes one
 //! indivisible reservation. Only the final sheet owns visible elements.
-mod art;
 pub(super) mod boxes;
 mod fields;
-mod geometry;
 #[cfg(feature = "publication")]
 pub(crate) mod story;
 
-use self::{
-    art::Layout,
-    fields::Fields,
-    geometry::{Frames, Order},
+use self::fields::Fields;
+use super::{
+    Plan, Working,
+    design::{
+        art::{self, Layout, Title},
+        geometry::{self, Frames, Order},
+    },
 };
-use super::{Plan, Working};
 use crate::{
     Block, BlockId, BlockKind, Composer, Diagnostic, Error, Page, Paragraph, ParagraphStyle, Point, Rect, Result,
     math::numbering::heading_style,
@@ -100,7 +100,7 @@ impl<'a> Head<'a> {
         }
     }
     fn order(&self, page: usize) -> Order<'_> {
-        Order::new(self.elements(), |e| {
+        Order::new(self.elements(), |_, e| {
             e["enabled"] != false
                 && !(page == 0 && e["hideOnFirstPage"] == true)
                 && match e["parity"].as_str() {
@@ -109,6 +109,46 @@ impl<'a> Head<'a> {
                     _ => true,
                 }
         })
+    }
+
+    /// The colour of a title without a design. As written, so that the
+    /// level's built-in colour does not hide the one of all headings or of
+    /// the book.
+    fn color(&self, plan: &Plan<'_>) -> Option<Arc<str>> {
+        if self.advanced() {
+            return None;
+        }
+        let own = plan.doc.config();
+        let level = own["headings"]["levels"]
+            .as_array()
+            .and_then(|levels| levels.iter().find(|v| v["level"] == self.level["level"]));
+        let main = own["colorPalette"].as_array().and_then(|p| p.iter().find(|v| v["id"] == "main-color"));
+        art::ink(&self.named["color"])
+            .or_else(|| art::ink(&level?["color"]))
+            .or_else(|| art::ink(&own["headings"]["color"]))
+            .or_else(|| art::ink(&main?["value"]))
+            .or_else(|| art::ink(&plan.styles.settings["headings"]["color"]))
+    }
+
+    fn layout<'b>(
+        &'b self,
+        plan: &'b Plan<'_>,
+        fields: &'b Fields<'_>,
+        color: &'b Option<Arc<str>>,
+        frames: Frames,
+        projection: Option<crate::Transform>,
+    ) -> Layout<'b> {
+        Layout {
+            defs: self.elements(),
+            title: Some(Title { style: self.style, color: color.as_ref() }),
+            source: fields,
+            doc: plan.doc,
+            styles: plan.styles,
+            frames,
+            projection,
+            sheet: false,
+            inherit: false,
+        }
     }
 
     /// How deep the elements reach below the top of a band that is not
@@ -178,10 +218,11 @@ impl<'a> Head<'a> {
         // As in 1.x a box reserves the depth of its heading before it has
         // a place on a sheet, so the page anchors measure from the heading.
         let (trim, bleed) = if boxed { (band, band) } else { (shift(page.trim()), shift(page.bleed())) };
-        let frames = Frames { band, page: trim, bleed, dpi: page.dpi };
+        let frames = Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: page.dpi };
         let fields = Fields::new(plan, id, self, "1", 1, None)?;
         let order = self.order(loc.page);
-        let mut layout = Layout { head: self, fields: &fields, plan, frames, projection: None };
+        let color = self.color(plan);
+        let mut layout = self.layout(plan, &fields, &color, frames, None);
         let least = paragraph.depth.max(dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.));
         let (mut depth, floor) = self.reach(&mut layout, &order, least, worker)?;
         let adjustment = if style.snap && !boxed { style.after } else { 0. };
@@ -263,8 +304,16 @@ pub(super) fn publish(
             }
         }
         let fields = Fields::new(plan, id, &head, &page.label, total, page.part.as_deref())?;
-        let frames = Frames { band, page: axes.bounds(page.trim), bleed: axes.bounds(page.bleed), dpi: sheet.dpi };
-        let layout = Layout { head: &head, fields: &fields, plan, frames, projection: Some(projection) };
+        let frames = Frames {
+            band,
+            page: axes.bounds(page.trim),
+            bleed: axes.bounds(page.bleed),
+            outer: None,
+            start_right: false,
+            dpi: sheet.dpi,
+        };
+        let color = head.color(plan);
+        let layout = head.layout(plan, &fields, &color, frames, Some(projection));
         let order = head.order(page.index);
         let marks = layout.draw(&order, worker)?;
         let mut warn = |i: usize, code: &'static str| {

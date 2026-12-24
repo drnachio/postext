@@ -1,18 +1,23 @@
 //! Page masters, running text, rules and folios. Literal content and
 //! repeating titles share shaped lines, even in a long publication.
 pub(super) mod artwork;
-mod geometry;
+mod fields;
+pub(super) mod marks;
+mod master;
 mod section;
 mod typeset;
+use self::fields::Fields;
+use self::master::Master;
+pub(crate) use self::master::{slots, visible};
 use super::Plan;
 use crate::{
     Color, Composer, DesignRole, Page, Rect, Result,
     article::Front,
+    layout::design::{art::Layout, geometry::Order},
     style::dim,
-    vdt::{Decoration, DecorationSource, RunningElement, RunningKind, RunningOwner},
+    vdt::{Decoration, DecorationSource, HeadingContent, RunningElement, RunningKind, RunningOwner},
 };
-use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 /// The full printed prefix excludes the separator between prefix and title.
 /// Empty pages may inherit this pair from either adjacent chapter.
@@ -20,6 +25,7 @@ use std::sync::Arc;
 pub(crate) struct RunningChapter {
     pub title: Arc<str>,
     pub number: Arc<str>,
+    pub attrs: Arc<crate::markup::Attributes>,
 }
 
 impl<'a> Plan<'a> {
@@ -71,24 +77,84 @@ fn field(element: &serde_json::Value) -> &str {
 }
 
 pub(super) fn needs_total(element: &serde_json::Value) -> bool {
-    let value = field(element);
-    ["{pageCount}", "{totalPages}", "{bookTotalPages}"].iter().any(|token| value.contains(token))
+    let link = element["link"].as_str().unwrap_or_default();
+    let mut names = ["{pageCount}", "{totalPages}", "{bookTotalPages}"].iter();
+    names.any(|name| field(element).contains(name) || link.contains(name))
 }
 
 /// A later physical side can activate a slot that has never been painted.
 /// Check the definitions, including the inactive side of the current page.
 pub(super) fn depends_on_total(styles: &crate::Styles) -> bool {
-    ["header", "footer"].iter().any(|&k| {
-        let policy = &styles.settings[k];
-        policy["enabled"] != false
-            && policy["elements"]
-                .as_array()
-                .is_some_and(|elements| elements.iter().any(|v| v["enabled"] != false && needs_total(v)))
+    policies(&styles.settings).any(|slot| {
+        let mut elements = slot["elements"].as_array().into_iter().flatten();
+        slot["enabled"] != false && elements.any(|e| e["enabled"] != false && needs_total(e))
+    })
+}
+
+/// The running heads and feet of the document, its sections and its templates.
+fn policies(settings: &serde_json::Value) -> impl Iterator<Item = &serde_json::Value> {
+    let lists = ["headingStyles", "pageTemplates"].map(|k| settings[k].as_array().map_or(&[][..], Vec::as_slice));
+    std::iter::once(settings).chain(lists.into_iter().flatten()).flat_map(|o| [&o["header"], &o["footer"]])
+}
+
+/// Text of a template and the names between its braces, in order.
+pub(super) enum Piece<'a> {
+    Text(&'a str),
+    Field(&'a str),
+}
+
+/// Doubled braces print one. Braces round anything but a name are text.
+pub(super) fn pieces<'a>(template: &'a str, mut visit: impl FnMut(Piece<'a>)) {
+    let bytes = template.as_bytes();
+    let (mut from, mut at) = (0, 0);
+    while at < bytes.len() {
+        let c = bytes[at];
+        let end = match c {
+            b'{' | b'}' if bytes.get(at + 1) == Some(&c) => at + 2,
+            b'{' => match template[at..].find('}') {
+                Some(n) if placeholder(&template[at + 1..at + n]) => at + n + 1,
+                Some(n) => {
+                    at += n + 1;
+                    continue;
+                }
+                None => break,
+            },
+            _ => {
+                at += 1;
+                continue;
+            }
+        };
+        visit(Piece::Text(&template[from..at]));
+        let inner = &template[at + 1..end - 1];
+        visit(if inner.is_empty() { Piece::Text(&template[at..at + 1]) } else { Piece::Field(inner) });
+        (from, at) = (end, end);
+    }
+    visit(Piece::Text(&template[from..]));
+}
+
+/// The value of a name that every running text can use.
+fn running_field<'a>(
+    name: &str,
+    page: &'a str,
+    total: &'a str,
+    front: &'a Front<'_>,
+    chapter: &'a RunningChapter,
+    mark: Option<&'a crate::Part>,
+) -> Option<Cow<'a, str>> {
+    Some(match name {
+        "pageNumber" => page.into(),
+        "pageCount" | "totalPages" | "bookTotalPages" => total.into(),
+        "chapterTitle" | "h1" => chapter.title.as_ref().into(),
+        "chapterNumber" => chapter.number.as_ref().into(),
+        "partTitle" => crate::markup::part::running(mark.map_or("", |p| p.title.as_ref())),
+        "partNumber" => mark.map_or("", |p| p.number.as_ref()).into(),
+        _ => return front.field(name),
     })
 }
 
 /// Resolve a running heading or folio. A field value is always literal,
-/// even when a title contains the spelling of another field.
+/// even when a title contains the spelling of another field. An unknown
+/// name prints nothing, as a missing value.
 pub(crate) fn running_text(
     template: &str,
     page: &str,
@@ -98,38 +164,16 @@ pub(crate) fn running_text(
     mark: Option<&crate::Part>,
 ) -> String {
     let mut out = String::with_capacity(template.len());
-    for part in template.split_inclusive('}') {
-        let running;
-        let value;
-        if let Some((before, field)) = part.rsplit_once('{')
-            && let Some(value) = match field {
-                "pageNumber}" => Some(page),
-                "pageCount}" | "totalPages}" | "bookTotalPages}" => Some(total),
-                "chapterTitle}" | "h1}" => Some(chapter.title.as_ref()),
-                "chapterNumber}" => Some(chapter.number.as_ref()),
-                "partTitle}" => {
-                    running = crate::markup::part::running(mark.map_or("", |p| p.title.as_ref()));
-                    Some(running.as_ref())
-                }
-                "partNumber}" => Some(mark.map_or("", |p| p.number.as_ref())),
-                _ => {
-                    let name = field.strip_suffix('}').filter(|name| placeholder(name));
-                    // An unknown name prints nothing, as a missing value.
-                    value = name.map(|name| front.field(name).unwrap_or_default());
-                    value.as_deref()
-                }
-            }
-        {
-            out.push_str(before);
-            out.push_str(value);
-        } else {
-            out.push_str(part);
+    pieces(template, |piece| match piece {
+        Piece::Text(text) => out.push_str(text),
+        Piece::Field(name) => {
+            out.push_str(&running_field(name, page, total, front, chapter, mark).unwrap_or_default());
         }
-    }
+    });
     out
 }
 
-/// `name` or `name.key`. Braces round anything else are text.
+/// `name` or `name.key`.
 fn placeholder(name: &str) -> bool {
     let (name, key) = name.split_once('.').map_or((name, None), |(name, key)| (name, Some(key)));
     let word = |s: &str, marks: &[char]| s.chars().all(|c| c.is_ascii_alphanumeric() || marks.contains(&c));
@@ -150,7 +194,12 @@ fn covers(worker: &mut Composer, family: &str, weight: u16, italic: bool, text: 
     Ok(visible)
 }
 
-fn inherit(worker: &mut Composer, styles: &crate::Styles, face: &mut crate::TextStyle, text: &str) -> Result<()> {
+pub(super) fn inherit(
+    worker: &mut Composer,
+    styles: &crate::Styles,
+    face: &mut crate::TextStyle,
+    text: &str,
+) -> Result<()> {
     let tag = crate::language::tag::normalized(&styles.locale);
     if matches!(crate::language::tag::parts(&tag).script, "" | "latn")
         && covers(worker, &face.family, face.weight, face.italic, text)?
@@ -172,8 +221,8 @@ fn inherit(worker: &mut Composer, styles: &crate::Styles, face: &mut crate::Text
 
 #[derive(Default)]
 pub(super) struct Cache {
-    lines: BTreeMap<typeset::Key, typeset::Text>,
-    total: Option<(usize, String)>,
+    texts: typeset::Texts,
+    total: Total,
 }
 pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f64, dy: f64) -> Rect {
     let x = if edge.contains("left") {
@@ -193,121 +242,103 @@ pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f
     Rect::new(x + dx, y + dy, width, height)
 }
 
-/// Enabled running matter in design order, including empty text fields.
-/// Readers paint only occupied elements. A page-faithful editor can also
-/// retain a blank title or running head for later editing.
-pub(crate) struct Slot<'a> {
-    pub definition: &'a serde_json::Value,
-    pub source: DecorationSource,
-    pub ordinal: usize,
-    owner: RunningOwner,
-    container: Rect,
-    x: f64,
-    y: f64,
-}
-impl Slot<'_> {
-    fn element(&self, kind: RunningKind, bounds: Rect, decorations: std::ops::Range<usize>) -> RunningElement {
-        RunningElement {
-            source: self.source.clone(),
-            owner: self.owner.clone(),
-            ordinal: self.ordinal,
-            kind,
-            bounds,
-            decorations,
-            clip: false,
-            content: None,
-            panel: None,
+/// The number of pages, as it is printed.
+#[derive(Default)]
+struct Total(Option<(usize, String)>);
+
+impl Total {
+    fn get(&mut self, digits: crate::DigitSystem, count: usize) -> &str {
+        if self.0.as_ref().is_none_or(|(n, _)| *n != count) {
+            self.0 = Some((count, digits.format(count as i64, "decimal")));
         }
+        &self.0.as_ref().unwrap().1
     }
-    pub fn bounds(&self, width: f64, height: f64) -> Rect {
-        let edge = self.definition["placement"]["anchor"]["edge"].as_str().unwrap_or("center");
-        anchor(self.container, edge, width, height, self.x, self.y)
-    }
-}
-fn slot_settings<'a>(styles: &'a crate::Styles, page: &Page, header: bool) -> (&'a serde_json::Value, RunningOwner) {
-    let key = if header { "header" } else { "footer" };
-    if let Some(template) = page.template(styles) {
-        let t = template.settings();
-        if t[key] == false {
-            return (&t[key], RunningOwner::Document);
-        }
-        if t[key].is_object() {
-            let origin = t[if header { "headerPath" } else { "footerPath" }]
-                .as_str()
-                .map(Arc::from)
-                .unwrap_or_else(|| format!("{}/{key}", template.path()).into());
-            return (&t[key], RunningOwner::Template(origin));
-        }
-    }
-    if let Some(s) = &page.section {
-        let local = &styles.settings["headingStyles"][s.index][key];
-        if local.is_object() {
-            return (local, RunningOwner::Heading(s.index));
-        }
-    }
-    (&styles.settings[key], RunningOwner::Document)
 }
 
-/// A flow section can know its role and side before the receiving
-/// application assigns page numbers. Keep the same test for fixed pages.
-pub(crate) fn visible(element: &serde_json::Value, role: DesignRole<'_>, odd: bool, first: bool) -> bool {
-    element["enabled"] != false
-        && role.accepts(element["pages"].as_str())
-        && !(element["parity"] == "odd" && !odd
-            || element["parity"] == "even" && odd
-            || element["hideOnFirstPage"] == true && first)
+/// The chapters a page prints: the last to open on it or before it, and
+/// the one in force where it begins.
+#[derive(Clone, Copy)]
+pub(super) struct Heading<'a> {
+    pub chapter: &'a RunningChapter,
+    pub top: &'a RunningChapter,
+    pub words: &'a marks::Words,
 }
 
-pub(crate) fn slots<'a>(
-    styles: &'a crate::Styles,
-    page: &Page,
-    header: bool,
-    role: DesignRole<'a>,
-) -> impl Iterator<Item = Slot<'a>> + use<'a> {
-    let area = page.content;
-    let (section, owner) = slot_settings(styles, page, header);
-    let hide = page.comic().is_some() && styles.settings["comics"]["runningHeads"] != true;
-    let odd = page.index.is_multiple_of(2);
-    let first = page.index == 0;
-    let trim = page.trim;
-    let container = if header {
-        Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
-    } else {
-        Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
+type Ink = (Decoration, DecorationSource);
+
+/// Add an element to the furniture of its page. A text without a word
+/// takes its place among the others and draws nothing.
+fn emit(
+    styles: &crate::Styles,
+    master: &Master<'_>,
+    ordinal: usize,
+    item: typeset::Text,
+    running: &mut Vec<RunningElement>,
+    out: &mut Vec<Ink>,
+) {
+    let e = &master.elements[ordinal];
+    let source = master.source(ordinal);
+    let typeset::Text { placed, content, .. } = item;
+    let bounds = placed.bounds;
+    let href = placed.element.href.clone();
+    let mut add = |kind, content, panel, href: Option<Arc<str>>, inks: Vec<Decoration>, clip| {
+        let start = out.len();
+        out.extend(inks.into_iter().map(|d| (d, source.clone())));
+        let mut element = master.element(ordinal, kind, bounds);
+        element.decorations = start..out.len();
+        element.href = href;
+        element.content = content;
+        element.panel = panel;
+        element.clip = clip;
+        running.push(element);
     };
-    section["elements"].as_array().into_iter().flatten().enumerate().filter_map(move |(ordinal, v)| {
-        if hide || section["enabled"] == false || !visible(v, role, odd, first) {
-            return None;
+    match placed.element.content {
+        HeadingContent::Text { panel, .. } => {
+            if let Some(panel) = panel {
+                let fill = Decoration::Fill(bounds, panel.fill);
+                // The words over the panel open the address of both.
+                let href = href.clone().filter(|_| placed.lines.iter().all(|l| l.line.text.is_empty()));
+                add(RunningKind::Box, None, Some(panel), href, vec![fill], false);
+            }
+            let initial = placed.initial.map(|i| i.lines).unwrap_or_default();
+            let lines = initial.into_iter().chain(placed.lines).filter(|l| !l.line.text.is_empty());
+            let lines: Vec<_> = lines.map(Decoration::Text).collect();
+            if !lines.is_empty() {
+                let content = content.map(|t| Arc::new(crate::vdt::SectionContent::Paragraph(t)));
+                add(RunningKind::Text, content, None, href, lines, e["overflow"] == "clip");
+            }
         }
-        let id = v["id"].as_str().map(Arc::from);
-        let source = if header { DecorationSource::Header(id) } else { DecorationSource::Footer(id) };
-        let offset = &v["placement"]["offset"];
-        let px = |v: &serde_json::Value| dim(v, styles.page.dpi, styles.body.text.size, 0.);
-        Some(Slot {
-            definition: v,
-            source,
-            owner: owner.clone(),
-            ordinal,
-            container: geometry::reference(&v["placement"], trim, area, odd != styles.page.right_binding, container),
-            x: px(&offset["x"]),
-            y: px(&offset["y"]),
-        })
-    })
+        HeadingContent::Image(image) => {
+            add(RunningKind::Image, None, None, href, vec![Decoration::Image(Arc::unwrap_or_clone(image))], false);
+        }
+        HeadingContent::Box(panel) => {
+            let fill = Decoration::Fill(bounds, panel.fill);
+            add(RunningKind::Box, None, Some(panel), href, vec![fill], false);
+        }
+        HeadingContent::Rule(color) => {
+            // The ink starts where the box of the rule does. The box can be
+            // deeper than the line.
+            let dpi = styles.page.dpi;
+            let stroke = dim(&e["thickness"], dpi, styles.body.text.size, dpi / 144.);
+            let ink = if e["direction"] == "vertical" {
+                Rect { width: stroke, ..bounds }
+            } else {
+                Rect { height: stroke, ..bounds }
+            };
+            if stroke > 0. {
+                add(RunningKind::Rule, None, None, href, vec![Decoration::Fill(ink, color)], false);
+            }
+        }
+    }
 }
 
 impl Cache {
-    fn total(&mut self, digits: crate::DigitSystem, count: usize) -> &str {
-        if self.total.as_ref().is_none_or(|(n, _)| *n != count) {
-            self.total = Some((count, digits.format(count as i64, "decimal")));
-        }
-        &self.total.as_ref().unwrap().1
-    }
     pub fn compose(
         &mut self,
         plan: &Design<'_>,
         worker: &mut Composer,
         page: &mut Page,
-        heading: &RunningChapter,
+        heading: Heading<'_>,
         total: usize,
     ) -> Result<Vec<(Decoration, DecorationSource)>> {
         let mut out = vec![];
@@ -335,68 +366,62 @@ impl Cache {
             }
         }
         for header in [true, false] {
-            for slot in slots(styles, page, header, plan.role) {
-                let v = slot.definition;
-                let size = slot.size(styles);
-                let content = running_text(
-                    field(v),
-                    &page.label,
-                    self.total(styles.numerals, total),
-                    &plan.front,
-                    heading,
-                    page.part.as_deref(),
-                );
-                if v["kind"] != "text" {
-                    if let Some((element, ink)) = slot.artwork(plan, size, out.len(), &content) {
-                        running.push(element);
-                        out.push((ink, slot.source));
-                    }
-                    continue;
-                }
-                let mut content = content;
-                if v["overflow"] == "wrap" {
-                    content.truncate(content.trim_end().len());
-                }
-                if content.is_empty() {
-                    continue;
-                }
-                let key = typeset::Key::new(&slot, header, content, size);
-                let entry = if let Some(line) = self.lines.get(&key) {
-                    line.clone()
+            let master = Master::new(styles, page, header, plan.role);
+            if master.elements.is_empty() {
+                continue;
+            }
+            let fields = Fields {
+                styles,
+                label: &page.label,
+                total: self.total.get(styles.numerals, total),
+                front: &plan.front,
+                chapter: heading.chapter,
+                top: heading.top,
+                part: page.part.as_deref(),
+                attrs: page.composed.as_ref().map(|c| c.attrs.as_ref()),
+                words: heading.words,
+            };
+            let layout = Layout {
+                defs: master.elements,
+                title: None,
+                source: &fields,
+                doc: plan.doc,
+                styles,
+                frames: master.frames,
+                projection: Some(crate::Transform::IDENTITY),
+                sheet: true,
+                inherit: !master.authored(plan.doc),
+            };
+            let drawn = master.drawn(&fields);
+            let order = Order::new(master.elements, |i, _| drawn[i]);
+            let mut boxes = vec![None; drawn.len()];
+            let mut placed: Vec<Option<typeset::Text>> = vec![None; drawn.len()];
+            for &i in &order.steps {
+                let e = &master.elements[i];
+                let place = master.frames.placement(e, |to| order.relative(to, &boxes));
+                placed[i] = if e["kind"] == "text" {
+                    self.texts.text(plan, &master, &layout, &fields, i, place, worker)?
                 } else {
-                    let line = slot.shape(plan, worker, &key, size)?;
-                    if self.lines.len() < 2048 {
-                        self.lines.insert(key, line.clone());
-                    }
-                    line
+                    let art = layout.element(e, place, worker)?;
+                    art.map(|placed| typeset::Text { placed, issues: Arc::default(), content: None })
                 };
-                if !entry.issues.is_empty() {
+                boxes[i] = placed[i].as_ref().map(|t| t.placed.bounds);
+            }
+            for (i, item) in placed.into_iter().enumerate() {
+                let Some(item) = item else { continue };
+                if !item.issues.is_empty() {
                     // A long book can repeat a single header on every leaf.
                     // Share its record unless the same leaf has more issues.
                     if page.running_font_issues.is_empty() {
-                        page.running_font_issues = entry.issues;
+                        page.running_font_issues = item.issues.clone();
                     } else {
                         if extra.is_empty() {
                             extra.extend_from_slice(&page.running_font_issues);
                         }
-                        extra.extend_from_slice(&entry.issues);
+                        extra.extend_from_slice(&item.issues);
                     }
                 }
-                if entry.lines.is_empty() {
-                    continue;
-                }
-                let bounds = slot.bounds(entry.width, entry.height);
-                let start = out.len();
-                out.extend(entry.lines.iter().map(|l| {
-                    let l = l.relocated(l.bounds.translate(bounds.origin()));
-                    (Decoration::Text(l), slot.source.clone())
-                }));
-                let mut element = slot.element(RunningKind::Text, bounds, start..out.len());
-                if let Some(text) = &entry.content {
-                    element.content = Some(Arc::new(crate::vdt::SectionContent::Paragraph(text.clone())));
-                }
-                element.clip = v["overflow"] == "clip";
-                running.push(element);
+                emit(styles, &master, i, item, &mut running, &mut out);
             }
         }
         if !extra.is_empty() {

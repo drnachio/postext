@@ -1,6 +1,6 @@
 //! The band a box style draws with the elements of a heading design. The
 //! box itself settles where the band goes on the sheet.
-use super::{Fields, Frames, Head, Layout, Plan};
+use super::{Fields, Frames, Head, Plan};
 use crate::{
     BlockId, BlockKind, Composer, ParagraphStyle, Rect, Result,
     style::dim,
@@ -94,14 +94,14 @@ pub(in crate::layout) fn band(
     fields.words = Some(words);
     let order = head.order(0);
     let area = Rect::new(0., 0., width, super::DEEP);
-    let frames = Frames { band: area, page: area, bleed: area, dpi: page.dpi };
-    let mut layout = Layout { head: &head, fields: &fields, plan, frames, projection: None };
+    let frames = |area| Frames { band: area, page: area, bleed: area, outer: None, start_right: false, dpi: page.dpi };
+    let mut layout = head.layout(plan, &fields, &None, frames(area), None);
     let least = dim(&design["minHeight"], page.dpi, style.text.size, 0.);
     let (depth, floor) = head.reach(&mut layout, &order, least, worker)?;
     let depth = depth.max(floor);
     let area = Rect::new(0., 0., width, depth);
     let projection = page.flow_to_page(page.trim());
-    layout.frames = Frames { band: area, page: area, bleed: area, dpi: page.dpi };
+    layout.frames = frames(area);
     layout.projection = Some(projection);
     let mut lines = Vec::new();
     let mut elements = Vec::new();

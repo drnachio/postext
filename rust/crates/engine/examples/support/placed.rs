@@ -183,12 +183,13 @@ pub fn chapters(snapshot: &Snapshot) -> Value {
     let mut result = project::<true>(snapshot);
     result["warnings"] = json!(snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>());
     result["drawn"] = json!(drawn(snapshot));
+    let design: Vec<_> = snapshot.pages().flat_map(designed).collect();
+    if !design.is_empty() {
+        result["design"] = json!(design);
+    }
     result
 }
 
-/// Where everything that is not running text stands, by page and position:
-/// pictures and tables with their captions, boxes and their drawings, comic
-/// panels and balloons, formulas, scores, code and the notes at the foot.
 fn stock(p: &postext_engine::Paper) -> String {
     let name = |v: &Option<std::sync::Arc<str>>| v.as_deref().unwrap_or_default().to_owned();
     let number = |v: Option<f64>| v.map(|n| n.to_string()).unwrap_or_default();
@@ -198,6 +199,67 @@ fn stock(p: &postext_engine::Paper) -> String {
     [parts.join("|"), number(p.bulk), shade, through].join("|")
 }
 
+fn hex(c: postext_engine::Color) -> Option<String> {
+    let postext_engine::Color { r, g, b, a } = c;
+    match a {
+        0 => None,
+        255 => Some(format!("#{r:02x}{g:02x}{b:02x}")),
+        _ => Some(format!("#{r:02x}{g:02x}{b:02x}{a:02x}")),
+    }
+}
+
+/// What the running heads, the feet and the page template draw, in the order
+/// in which it is painted.
+fn designed(p: &Page) -> Vec<Value> {
+    use postext_engine::vdt::{Decoration, DecorationSource, RunningKind};
+    let mut rows = vec![];
+    for (i, e) in p.running.iter().enumerate() {
+        // The box of a text belongs to its text.
+        let next = p.running.get(i + 1).filter(|n| n.source == e.source && n.kind == RunningKind::Text);
+        if e.kind == RunningKind::Box && next.is_some_and(|n| n.ordinal == e.ordinal && n.owner == e.owner) {
+            continue;
+        }
+        let (slot, id) = match &e.source {
+            DecorationSource::Header(id) => ("header", id),
+            DecorationSource::Footer(id) => ("footer", id),
+            _ => continue,
+        };
+        let mut lines = vec![];
+        let mut ink = e.panel.as_ref().and_then(|p| hex(p.fill));
+        for d in &p.decorations[e.decorations.clone()] {
+            match d {
+                Decoration::Text(l) => {
+                    ink = hex(l.line.base_color);
+                    lines.push(line(l));
+                }
+                Decoration::Fill(_, color) if e.panel.is_none() => ink = hex(*color),
+                Decoration::Image(image) => ink = image.file.as_deref().map(str::to_owned),
+                _ => (),
+            }
+        }
+        let kind = match e.kind {
+            RunningKind::Text => "text",
+            RunningKind::Image => "image",
+            RunningKind::Box => "box",
+            _ => "rule",
+        };
+        rows.push(json!([p.index, slot, kind, id.as_deref(), rect(e.bounds), ink, lines]));
+    }
+    rows
+}
+
+fn line(l: &postext_engine::PlacedLine) -> Value {
+    let width = if l.line.space_ratio.is_some() { l.line.advance } else { l.line.natural };
+    if l.line.writing.vertical() {
+        let baseline = l.bounds.right() - l.line.alphabetic_baseline();
+        return json!([l.text(), baseline, l.origin().y, width]);
+    }
+    json!([l.text(), l.origin().x, l.baseline(), width])
+}
+
+/// Where everything that is not running text stands, by page and position:
+/// pictures and tables with their captions, boxes and their drawings, comic
+/// panels and balloons, formulas, scores, code and the notes at the foot.
 fn drawn(snapshot: &Snapshot) -> Vec<Value> {
     let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
     let style = &snapshot.styles().settings["links"]["style"]["underline"];

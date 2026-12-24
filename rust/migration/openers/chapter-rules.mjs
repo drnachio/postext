@@ -18,15 +18,17 @@ await p.initMathEngine();
 p.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));
 const {cases}=JSON.parse(readFileSync(process.argv[2],'utf8'));
 const rows=[];
-for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere} of cases){
+for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,furniture} of cases){
   let placed;
   try{
     const doc=p.buildDocument({markdown,resources},config);
     placed={...project(doc),drawn:drawn(doc)};
+    // Only some cases are about the running heads.
+    if(!furniture)delete placed.design;
   }catch(error){
     throw new Error(key,{cause:error});
   }
-  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),placed:round(placed)}));
+  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(furniture?{furniture}:{}),placed:round(placed)}));
 }
 if(missing.size)console.error('unmeasured faces',[...missing]);
 writeFileSync(process.argv[3],'{"cases":[\n'+rows.join(',\n')+'\n]}\n');

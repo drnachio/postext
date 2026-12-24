@@ -5,7 +5,9 @@ use postext_measure::rich::tokenize::joins_letters;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
+pub(super) mod art;
 mod division;
+pub(super) mod geometry;
 mod rich;
 mod wrapped;
 pub(super) use {division::Division, wrapped::Wrapped};
@@ -90,6 +92,38 @@ impl Label {
     pub fn authored(&mut self, s: &str, start: usize) {
         self.text.push_str(s);
         self.offsets.extend(s.encode_utf16().enumerate().map(|(i, _)| (i + start) as u32));
+    }
+
+    /// Write out the capitals that take more letters than their small one,
+    /// such as the SS of ß. The shaper raises the others letter by letter,
+    /// Greek ones without their accents.
+    pub fn capitals(&mut self) {
+        let long = |c: char| {
+            let greek = matches!(c, '\u{370}'..='\u{3ff}' | '\u{1f00}'..='\u{1fff}');
+            !greek && !c.is_ascii() && c.to_uppercase().len() > 1
+        };
+        if !self.text.contains(long) {
+            return;
+        }
+        let mut text = String::with_capacity(self.text.len() + 4);
+        let mut offsets = Vec::with_capacity(self.offsets.len() + 4);
+        let mut faces = Vec::new();
+        let mut at = 0;
+        for c in self.text.chars() {
+            let units = if long(c) {
+                text.extend(c.to_uppercase());
+                std::iter::repeat_n(at, c.to_uppercase().map(char::len_utf16).sum()).collect::<Vec<_>>()
+            } else {
+                text.push(c);
+                (at..at + c.len_utf16()).collect()
+            };
+            offsets.extend(units.iter().map(|&i| self.offsets[i]));
+            if !self.faces.is_empty() {
+                faces.extend(units.iter().map(|&i| self.faces.get(i).copied().unwrap_or_default()));
+            }
+            at += c.len_utf16();
+        }
+        (self.text, self.offsets, self.faces) = (text, offsets, faces);
     }
 
     fn keep(&mut self, head: usize, tail: usize) {

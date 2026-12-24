@@ -154,6 +154,10 @@ pub(super) fn prepare(
     if !local(new) || new.length != part.len() || !inline::owned(new, &raw) || links::printed(&new.text, old.styles()) {
         return Ok(None);
     }
+    use super::super::furniture::marks::{headword, used};
+    if headword(&block.text) != headword(&new.text) && used(old.styles()) {
+        return Ok(None);
+    }
 
     let paragraph = super::super::opening::set(
         &mut session.composer,

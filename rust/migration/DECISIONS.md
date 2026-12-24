@@ -9599,3 +9599,31 @@ A template cannot cut a shape yet: the engine does not draw the decoration of
 page templates.
 
 Of 431 public chapters, 404 agree with 1.x (403 before).
+
+## 349 — One core for every design slot (#2689)
+
+A design slot is a list of texts, rules, boxes and pictures placed against
+each other. The designs of headings and the running heads had two
+implementations, and the second one knew only part of the rules. Both now use
+`layout/design`: `geometry` places the elements and `art` draws them. The slot
+says where its values come from through the `Source` trait.
+
+Running heads gain by it: `start` and `end` edges, anchors to other elements,
+sizes that follow a frame, boxes behind texts, initials, `when` and `unless`,
+`{attr.x}`, `{chapterTitleAtTop}`, `{chapterNumberAtTop}` and the guide words
+`{firstMark.k}` and `{lastMark.k}`.
+
+**Guide words.** They depend on the paragraphs of a page, so a book that uses
+them does not resume in the middle of an edit. The edit of one paragraph still
+stays local when its headword is the same.
+
+**Links.** The `link` of a running element reaches PDF, SVG and the fixed pages
+of HTML and EPUB, and `Snapshot::running_link_at` finds it. In an accessible
+PDF 1.x leaves these annotations out of the structure, which PDF/UA-1 does not
+allow. Here each one has a `Link` element of its own and the words stay an
+artifact. On a section opener that has content, the reflowable formats do not
+print the link of the whole element.
+
+The drawn rows of running heads, feet and templates are compared with 1.x as
+well. 409 of 431 public chapters agree. The others need the decoration of page
+templates or a `path` in a header, which are the next steps of #2689.

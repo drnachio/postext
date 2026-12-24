@@ -20,7 +20,7 @@ pub use composed::{
 pub use findings::CalloutOverflow;
 pub(crate) use findings::Findings;
 mod heading;
-pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText};
+pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText, RunningLink};
 mod columns;
 pub use columns::{ColumnGroup, GroupColumn};
 mod diagram;

@@ -1081,6 +1081,8 @@ pub struct RunningElement {
     pub panel: Option<Arc<RunningBox>>,
     /// Reading role on an independent section opener, when applicable.
     pub content: Option<Arc<SectionContent>>,
+    /// Address that the element opens.
+    pub href: Option<Arc<str>>,
     /// Half-open range into [Page::decorations] in paint order.
     pub decorations: Range<usize>,
 }

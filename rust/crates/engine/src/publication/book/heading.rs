@@ -1,7 +1,7 @@
 //! Header design destinations use the book's logical anchors even when
 //! the text is repeated on several lines or followed by a generated label.
 use super::{Book, external};
-use crate::vdt::{HeadingBand, HeadingContent, HeadingElement, Role};
+use crate::vdt::{HeadingBand, HeadingContent, HeadingElement, Role, RunningElement};
 
 pub(in crate::publication) enum Destination<'a> {
     Item(usize),
@@ -31,6 +31,18 @@ impl<'a> Book<'a> {
             return None;
         }
         self.destination(el.href.as_deref()?)
+    }
+
+    /// Where a running head, a folio or an ornament of the page leads.
+    pub fn running_action<'b>(&self, el: &'b RunningElement) -> Option<Destination<'b>> {
+        if el.bounds.width <= 0. || el.bounds.height <= 0. {
+            return None;
+        }
+        self.destination(el.href.as_deref()?)
+    }
+
+    pub fn running_label(&self, page: &crate::Page, el: &RunningElement) -> String {
+        super::super::svg::label(self.view, page.index, el)
     }
 
     pub fn heading_label(&self, item: usize, el: &HeadingElement) -> String {

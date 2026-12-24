@@ -141,6 +141,31 @@ struct Writer<'a> {
     body: String,
     max_bytes: usize,
 }
+/// Where a linked element of the sheet leads. A standalone sheet cannot
+/// address another page.
+fn address<'a>(view: &Snapshot, page: usize, href: &'a str, area: Rect) -> Option<std::borrow::Cow<'a, str>> {
+    if area.width <= 0. || area.height <= 0. {
+        return None;
+    }
+    if super::book::external(href) {
+        return Some(href.into());
+    }
+    let at = href.starts_with('#').then(|| view.reference_location(href)).flatten()?;
+    (at.page == page).then(|| format!("#pt-fragment-{}", at.fragment).into())
+}
+
+/// What a linked element of the furniture says, or else its address.
+pub(super) fn label(view: &Snapshot, page: usize, el: &crate::vdt::RunningElement) -> String {
+    let inks = view.page(page).map_or(&[][..], |p| &p.decorations[el.decorations.clone()]);
+    let words = inks.iter().filter_map(|d| match d {
+        crate::vdt::Decoration::Text(line) => Some(line.line.accessible_text().to_string()),
+        crate::vdt::Decoration::Image(img) => Some(img.alternative(view.document()).to_owned()),
+        crate::vdt::Decoration::Fill(..) => None,
+    });
+    let label = words.collect::<Vec<_>>().join(" ");
+    if label.trim().is_empty() { el.href.as_deref().unwrap_or_default().into() } else { label }
+}
+
 impl Writer<'_> {
     fn group(&mut self, group: Group<'_>) -> Result<()> {
         let s = &mut self.body;
@@ -154,23 +179,29 @@ impl Writer<'_> {
                     self.link_depth = Some(self.depth);
                 }
                 Owner::HeadingElement(el, _) if let Some(href) = el.href.as_deref() => {
-                    // A standalone sheet cannot address another page.
-                    let local = href
-                        .starts_with('#')
-                        .then(|| self.view.reference_location(href))
-                        .flatten()
-                        .filter(|at| at.page == self.page);
-                    let dest = local.map(|at| format!("#pt-fragment-{}", at.fragment));
-                    if (super::book::external(href) || dest.is_some()) && el.bounds.width > 0. && el.bounds.height > 0.
-                    {
-                        let href = dest.as_deref().unwrap_or(href);
-                        write!(s, r#"<a xlink:href="{}""#, Xml(href))?;
+                    if let Some(href) = address(self.view, self.page, href, el.bounds) {
+                        write!(s, r#"<a xlink:href="{}""#, Xml(&href))?;
                         if !matches!(&el.content, crate::vdt::HeadingContent::Text { .. })
                             && !matches!(&el.content, crate::vdt::HeadingContent::Image(img) if !img.decorative)
                         {
-                            write!(s, r#" aria-label="{}""#, Xml(href))?;
+                            write!(s, r#" aria-label="{}""#, Xml(&href))?;
                         }
                         write!(s, r#"><rect {} fill="transparent" aria-hidden="true"/>"#, BoxAttrs(el.bounds))?;
+                        self.link_depth = Some(self.depth);
+                    }
+                }
+                Owner::SectionElement(el, i) if let Some(href) = el.href.as_deref() => {
+                    if let Some(href) = address(self.view, self.page, href, el.bounds) {
+                        write!(s, r#"<a xlink:href="{}""#, Xml(&href))?;
+                        if i > el.decorations.start {
+                            // A further line of the same link.
+                            s.push_str(r#" tabindex="-1" aria-hidden="true">"#);
+                        } else {
+                            if el.content.is_none() {
+                                write!(s, r#" aria-label="{}""#, Xml(&label(self.view, self.page, el)))?;
+                            }
+                            write!(s, r#"><rect {} fill="transparent" aria-hidden="true"/>"#, BoxAttrs(el.bounds))?;
+                        }
                         self.link_depth = Some(self.depth);
                     }
                 }

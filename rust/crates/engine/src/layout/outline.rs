@@ -362,7 +362,11 @@ impl Outline {
                             if named["runningChapter"] != false {
                                 out.chapters.insert(
                                     id,
-                                    super::furniture::RunningChapter { title: title.clone(), number: number.clone() },
+                                    super::furniture::RunningChapter {
+                                        title: title.clone(),
+                                        number: number.clone(),
+                                        attrs: if b.attrs.is_empty() { Arc::default() } else { b.attrs.clone().into() },
+                                    },
                                 );
                             }
                         }

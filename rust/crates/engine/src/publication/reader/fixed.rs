@@ -187,6 +187,25 @@ impl Reader<'_> {
         out.push_str(after);
         Ok(())
     }
+    /// The links of the running heads lie over the picture of the page.
+    fn running_links(&self, out: &mut String, page: &crate::Page) -> Result<()> {
+        for el in page.running.iter() {
+            let Some(href) = self.book.running_action(el).and_then(|d| self.resolve(d)) else { continue };
+            let x = |n: f64| N(100. * n / page.bounds.width);
+            let y = |n: f64| N(100. * n / page.bounds.height);
+            write!(
+                out,
+                r#"<a href="{}" aria-label="{}" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%"></a>"#,
+                Xml(&href),
+                Xml(&self.book.running_label(page, el)),
+                x(el.bounds.x),
+                y(el.bounds.y),
+                x(el.bounds.width),
+                y(el.bounds.height)
+            )?;
+        }
+        Ok(())
+    }
     pub(super) fn sheet(
         &self,
         n: usize,
@@ -359,6 +378,7 @@ impl Reader<'_> {
             }
             writeln!(out, "</{tag}>")?
         }
+        self.running_links(out, p)?;
         out.push_str("</div>");
         #[cfg(feature = "course")]
         if self.unit.is_some() {

@@ -5,7 +5,7 @@ use crate::{
     Block, BlockId, Error, Part, Result,
     article::Front,
     layout::{
-        design::Label,
+        design::{Label, art::Source},
         furniture::{RunningChapter, running_text},
     },
     markup::Text,
@@ -115,12 +115,14 @@ impl<'a> Fields<'a> {
         }
         self
     }
+}
 
-    pub fn palette(&self, color: &serde_json::Value) -> Option<std::sync::Arc<str>> {
+impl Source for Fields<'_> {
+    fn palette(&self, color: &serde_json::Value) -> Option<std::sync::Arc<str>> {
         let id = color["paletteId"].as_str()?;
         self.part?.palette.get(id).cloned()
     }
-    pub fn origin(&self, template: &str, marked: bool) -> crate::vdt::HeadingText {
+    fn origin(&self, template: &str, marked: bool) -> crate::vdt::HeadingText {
         use crate::vdt::HeadingText;
         if template.contains("{titleText}") {
             return HeadingText::Title;
@@ -144,7 +146,7 @@ impl<'a> Fields<'a> {
         HeadingText::Generated
     }
 
-    pub fn label(&self, template: &str, default: bool, rich: bool) -> (Label, Option<Range<usize>>) {
+    fn label(&self, template: &str, default: bool, rich: bool) -> (Label, Option<Range<usize>>) {
         let mut label = Label::default();
         let mut source = None;
         let mut title = false;

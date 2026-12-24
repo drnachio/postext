@@ -1,10 +1,10 @@
 //! Resolve standalone lesson pages once, before the VDT is delivered.
 //! The classification must be independent of preflight options and formats.
-use super::{Decoration, DecorationSource, Design, Page, Plan, RunningElement, RunningOwner, Slot};
+use super::{Decoration, DecorationSource, Design, Master, Page, Plan, RunningElement, RunningOwner};
 use crate::vdt::{Role, SectionContent};
 
-pub(super) fn page_element(slot: &Slot<'_>) -> bool {
-    matches!(slot.owner, RunningOwner::Heading(_)) && slot.definition["placement"]["anchor"]["to"] == "page"
+pub(super) fn page_element(master: &Master<'_>, ordinal: usize) -> bool {
+    matches!(master.owner, RunningOwner::Heading(_)) && master.elements[ordinal]["placement"]["anchor"]["to"] == "page"
 }
 
 fn title_matches(text: &str, title: &str) -> bool {

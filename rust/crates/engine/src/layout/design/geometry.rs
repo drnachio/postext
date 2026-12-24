@@ -1,4 +1,4 @@
-//! A heading can refer to a later element. Resolve the graph without
+//! An element can refer to a later one. Resolve the graph without
 //! recursion, then return to authored order for painting.
 use crate::{
     Point, Rect,
@@ -8,25 +8,25 @@ use crate::{
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub(super) fn references(e: &Value) -> [&Value; 5] {
+pub(in crate::layout) fn references(e: &Value) -> [&Value; 5] {
     let p = &e["placement"];
     let size = &p["size"];
     [&p["anchor"], &size["width"], &size["height"], &size["maxWidth"], &size["minHeight"]]
 }
 
-pub(super) struct Order<'a> {
+pub(in crate::layout) struct Order<'a> {
     pub steps: Vec<usize>,
     pub issues: Vec<(usize, &'static str)>,
     names: BTreeMap<&'a str, usize>,
 }
 
 impl<'a> Order<'a> {
-    pub fn new(defs: &'a [Value], mut include: impl FnMut(&Value) -> bool) -> Self {
+    pub fn new(defs: &'a [Value], mut include: impl FnMut(usize, &Value) -> bool) -> Self {
         let mut names = BTreeMap::new();
         let mut state = vec![0; defs.len()];
         let mut issues = Vec::new();
         for (i, e) in defs.iter().enumerate() {
-            if !include(e) {
+            if !include(i, e) {
                 state[i] = 2;
                 continue;
             }
@@ -81,14 +81,36 @@ impl<'a> Order<'a> {
 /// All dimensions are local to the writing frame, including the trim
 /// and bleed rectangles when probing at a provisional origin.
 #[derive(Clone, Copy)]
-pub(super) struct Frames {
+pub(in crate::layout) struct Frames {
     pub band: Rect,
     pub page: Rect,
     pub bleed: Rect,
+    /// The outer margin beside a running head. A title has none and takes
+    /// its band.
+    pub outer: Option<Rect>,
+    /// Lines start on the right. A start edge is then the right one, and
+    /// an offset from it runs towards the left.
+    pub start_right: bool,
     pub dpi: f64,
 }
 
-pub(super) struct Placement {
+/// The edge on the sheet that a start or end edge names, when the lines
+/// start on the right.
+fn turned(edge: &str) -> Option<&'static str> {
+    Some(match edge {
+        "top-start" => "top-right",
+        "start" => "right",
+        "bottom-start" => "bottom-right",
+        "top-end" => "top-left",
+        "end" => "left",
+        "bottom-end" => "bottom-left",
+        "align-start" => "align-right",
+        "align-end" => "align-left",
+        _ => return None,
+    })
+}
+
+pub(in crate::layout) struct Placement {
     point: Point,
     x: Pin,
     y: Pin,
@@ -162,14 +184,17 @@ impl Frames {
         let frame = |to: &str| match to {
             "page" => Some(self.page),
             "bleed" => Some(self.bleed),
-            "container" | "outer" => Some(self.band),
+            "outer" => Some(self.outer.unwrap_or(self.band)),
+            "container" => Some(self.band),
             _ => None,
         };
         let area = frame(to).unwrap_or(self.band);
         let reference = relative(to);
-        let edge = anchor["edge"].as_str().unwrap_or("top-left");
+        let written = anchor["edge"].as_str().unwrap_or("top-left");
+        let turned = self.start_right.then(|| turned(written)).flatten();
+        let edge = turned.unwrap_or(written);
         let (mut point, mut x, mut y) = pins(edge, reference.unwrap_or(area), reference.is_some());
-        // The entire band is in flow coordinates. Its start is at the
+        // The band of a title is in flow coordinates. Its start is at the
         // left even on a mirrored sheet, before the final projection.
         if let (Some(r), Some(at)) = (reference, fraction(&anchor["at"])) {
             match edge {
@@ -180,14 +205,17 @@ impl Frames {
                 }
                 "top" | "top-left" | "top-right" | "top-start" | "top-end" | "bottom" | "bottom-left"
                 | "bottom-right" | "bottom-start" | "bottom-end" | "align-top" | "align-bottom" | "above" | "below" => {
-                    point.x = r.x + at * r.width;
+                    point.x = r.x + if self.start_right { 1. - at } else { at } * r.width;
                     x = Pin::Middle;
                 }
                 _ => {}
             }
         }
-        let em = dim(&e["fontSize"], self.dpi, self.dpi / 6., self.dpi / 6.);
-        point.x += dim(&p["offset"]["x"], self.dpi, em, 0.);
+        // The built-in size of a text is 8 pt.
+        let built_in = self.dpi / if e["kind"] == "text" { 9. } else { 6. };
+        let em = dim(&e["fontSize"], self.dpi, built_in, built_in);
+        let along = dim(&p["offset"]["x"], self.dpi, em, 0.);
+        point.x += if turned.is_some() { -along } else { along };
         point.y += dim(&p["offset"]["y"], self.dpi, em, 0.);
         let w = x.room(point.x, area.x, area.right());
         let h = y.room(point.y, area.y, area.bottom());

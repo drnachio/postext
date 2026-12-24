@@ -282,9 +282,26 @@ impl<'a> Output<'a> {
                     .and_then(|i| self.tags.cell_image(i, row, column));
             }
             Owner::HeadingElement(el, index) => self.heading_element(p, el, index),
-            Owner::SectionElement(e, _) => {
+            Owner::SectionElement(e, index) => {
                 p.state.item = None;
-                p.state.tag = self.tags.section(p.index, e.decorations.start);
+                let content = self.tags.section(p.index, e.decorations.start);
+                p.state.tag = content;
+                let press = self.target.press.is_some();
+                if let Some(action) = self.book.running_action(e).filter(|_| !press && index == e.decorations.start) {
+                    let page = self.book.view.page(p.index).ok_or(Error::InvalidPosition)?;
+                    // The words of a running head are no part of the text.
+                    // Its link is, so that every address can be reached.
+                    let link = Link {
+                        node: self.tags.page_link(content),
+                        span: usize::MAX,
+                        item: usize::MAX,
+                        rect: p.state.map.bounds(e.bounds),
+                        target: self.action(action),
+                        text: self.book.running_label(page, e),
+                        row: p.row,
+                    };
+                    p.links.push(link);
+                }
             }
             Owner::Decoration => {
                 p.state.item = None;

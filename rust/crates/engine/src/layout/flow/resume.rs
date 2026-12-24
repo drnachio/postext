@@ -53,6 +53,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || !plan.outline.parts.is_empty()
         || !plan.outline.sections.is_empty()
         || furniture::depends_on_total(styles)
+        || furniture::marks::used(styles)
         || items.iter().any(|i| matches!(&i.content,Content::Designed(d)if d.depends_on_total))
     {
         return None;
@@ -127,7 +128,8 @@ impl Sheets<'_> {
                 pieces.into(),
             );
             // No definition can read the total. The count is still unknown.
-            Pages::decorate(&mut self.cache, &self.design, self.composer, &mut page, self.heading, 0)?;
+            let heading = furniture::Heading { chapter: self.heading, top: self.heading, words: &Default::default() };
+            Pages::decorate(&mut self.cache, &self.design, self.composer, &mut page, heading, 0)?;
             page
         };
         job.page(&page, None)?;

@@ -48,7 +48,26 @@ export function project(doc){
       source:span(block),frame:rect(slot.bbox),marks});
   }
   const warnings=[...(doc.warnings??[]).map(w=>w.code??String(w)),...(doc.contentWarnings??[]).filter(w=>w.kind==="diagram").map(w=>w.kind)];
-  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),warnings};
+  const design=doc.pages.flatMap(designed);
+  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),...(design.length?{design}:{}),warnings};
+}
+
+// What the running heads, the feet and the page templates draw on the sheet,
+// in the order in which it is painted.
+function designed(p){
+  const rows=[];
+  for(const [slot,design]of [['header',p.header],['footer',p.footer],['template',p.composed?.decoration]]){
+    for(const b of design?.blocks??[]){
+      // A text without a word draws nothing.
+      if(b.artifact||b.kind==='text'&&!b.lines.some(l=>l.text))continue;
+      const lines=(b.lines??[]).map(l=>b.vertical
+        ?[l.text,b.bbox.x+b.bbox.width-l.baselineY,b.bbox.y+l.xOffset,l.width]
+        :[l.text,b.bbox.x+l.xOffset,l.baselineY,l.width]);
+      const ink=b.color??b.box?.backgroundColor??b.stroke?.color??b.fill??null;
+      rows.push([p.index,slot+(b.over?' over':''),b.kind,b.elementId??null,rect(b.bbox),b.kind==='image'?b.fileId:ink?.toLowerCase()??null,lines]);
+    }
+  }
+  return rows;
 }
 
 // The box of the points of some paths, control points included.

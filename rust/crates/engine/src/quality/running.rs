@@ -1,5 +1,5 @@
 //! Coverage of the visible running heads and folios in a revision.
-use crate::{Diagnostic, FontId, FontLibrary, Line, Page, Snapshot, TextStyle, vdt::DecorationSource};
+use crate::{Diagnostic, FontId, FontLibrary, Line, Page, Snapshot, vdt::DecorationSource};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -68,7 +68,7 @@ impl Affected {
 
 pub(crate) fn inspect(
     line: &Line,
-    text: &TextStyle,
+    family: &Arc<str>,
     source: &DecorationSource,
     fonts: &FontLibrary,
     authored: bool,
@@ -78,7 +78,7 @@ pub(crate) fn inspect(
     for run in line.runs.iter() {
         // Inline emphasis can change both weight and slant. Comparing a
         // marked run with the base face reports a spurious fallback.
-        let requested = fonts.select(&text.family, run.weight, run.italic);
+        let requested = fonts.select(family, run.weight, run.italic);
         let key = |problem| (problem, run.font, run.weight, run.italic);
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let missing = glyphs.iter().filter(|g| g.id == 0).count();
@@ -134,7 +134,7 @@ pub(crate) fn inspect(
         .map(|((problem, resolved, weight, italic), hit)| RunningFontIssue {
             source: source.clone(),
             problem,
-            family: text.family.clone(),
+            family: family.clone(),
             weight,
             italic,
             resolved,

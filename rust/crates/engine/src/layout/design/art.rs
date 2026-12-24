@@ -1,28 +1,60 @@
 //! Measure and position each primitive with the same code in both passes.
 //! Projection to a physical page happens only after the reserved area is known.
 use super::{
-    Head, Plan,
-    fields::Fields,
+    Label,
     geometry::{Frames, Order, Placement},
 };
 use crate::{
-    Color, Composer, PlacedLine, Rect, Result, Transform, WritingMode,
+    Color, Composer, ParagraphStyle, PlacedLine, Rect, Result, Transform, WritingMode,
     layout::{design, furniture::artwork},
     style::dim,
     vdt::{HeadingContent, HeadingElement, HeadingText},
 };
 use serde_json::Value;
+use std::ops::Range;
 use std::sync::Arc;
 
-pub(super) struct Layout<'a> {
-    pub head: &'a Head<'a>,
-    pub fields: &'a Fields<'a>,
-    pub plan: &'a Plan<'a>,
+/// What the placeholders of a design stand for.
+pub(in crate::layout) trait Source {
+    /// The text of a template and the place it was written, when it has one.
+    fn label(&self, template: &str, default: bool, rich: bool) -> (Label, Option<Range<usize>>);
+    /// The colour that an entry of the palette has here, if it differs.
+    fn palette(&self, _: &Value) -> Option<Arc<str>> {
+        None
+    }
+    fn origin(&self, _: &str, _marked: bool) -> HeadingText {
+        HeadingText::Generated
+    }
+}
+
+/// The look of a title without a design, which a null element stands for.
+#[derive(Clone, Copy)]
+pub(in crate::layout) struct Title<'a> {
+    pub style: &'a ParagraphStyle,
+    pub color: Option<&'a Arc<str>>,
+}
+
+pub(in crate::layout) struct Layout<'a> {
+    pub defs: &'a [Value],
+    pub title: Option<Title<'a>>,
+    pub source: &'a dyn Source,
+    pub doc: &'a crate::Document,
+    pub styles: &'a crate::Styles,
     pub frames: Frames,
     pub projection: Option<Transform>,
+    /// Set on the sheet, as a running head is: its lines are horizontal
+    /// whatever the flow of the page, and a text too long for its room is
+    /// cut unless its element says otherwise.
+    pub sheet: bool,
+    /// The built-in running heads can take the face of the titles or the
+    /// body where their own lacks the letters.
+    pub inherit: bool,
 }
-pub(super) struct Placed {
+#[derive(Clone)]
+pub(in crate::layout) struct Placed {
     pub bounds: Rect,
+    /// Family a text asks for.
+    pub family: Option<Arc<str>>,
     pub element: HeadingElement,
     pub lines: Vec<PlacedLine>,
     /// The letter standing beside the first lines of a text.
@@ -31,11 +63,20 @@ pub(super) struct Placed {
 /// From the frame of a text set down the page to the page itself.
 const DOWN: Transform = Transform([0., 1., -1., 0., 0., 0.]);
 
-fn ink(v: &Value) -> Option<Arc<str>> {
+pub(in crate::layout) fn ink(v: &Value) -> Option<Arc<str>> {
     v.as_str().or_else(|| v["hex"].as_str()).map(Arc::from)
 }
 
 impl Placed {
+    /// Move a text drawn on the sheet, without a box or an initial.
+    pub fn shift(&mut self, by: crate::Point) {
+        self.bounds = self.bounds.translate(by);
+        self.element.bounds = self.element.bounds.translate(by);
+        for l in &mut self.lines {
+            l.bounds = l.bounds.translate(by);
+        }
+    }
+
     /// Add the lines and elements in reading order: an initial comes
     /// before the text it opens.
     pub fn attach(mut self, lines: &mut Vec<PlacedLine>, elements: &mut Vec<HeadingElement>) {
@@ -52,7 +93,7 @@ impl Placed {
 
 impl Layout<'_> {
     pub fn draw(&self, order: &Order<'_>, worker: &mut Composer) -> Result<Vec<Option<Placed>>> {
-        let defs = self.head.elements();
+        let defs = self.defs;
         let mut boxes = vec![None; defs.len()];
         let mut result: Vec<Option<Placed>> = (0..defs.len()).map(|_| None).collect();
         for &i in &order.steps {
@@ -69,24 +110,30 @@ impl Layout<'_> {
     fn panel(&self, v: &Value, bounds: Rect, em: f64) -> (Arc<crate::vdt::RunningBox>, Option<Arc<str>>) {
         let mut spec = std::borrow::Cow::Borrowed(v);
         for field in ["backgroundColor", "borderColor"] {
-            if let Some(hex) = self.fields.palette(&spec[field]) {
+            if let Some(hex) = self.source.palette(&spec[field]) {
                 spec.to_mut()[field] = Value::from(hex.as_ref());
             }
         }
-        let panel = artwork::panel(&spec, self.plan.styles, bounds, em);
+        let panel = artwork::panel(&spec, self.styles, bounds, em);
         (Arc::new(panel), ink(&spec["backgroundColor"]))
     }
 
-    fn element(&self, e: &Value, p: Placement, worker: &mut Composer) -> Result<Option<Placed>> {
-        let styles = self.plan.styles;
-        let default = e.is_null();
+    fn vertical(&self) -> bool {
+        !self.sheet && self.styles.page.writing.vertical()
+    }
+
+    pub fn element(&self, e: &Value, p: Placement, worker: &mut Composer) -> Result<Option<Placed>> {
+        let styles = self.styles;
+        let title = self.title.filter(|_| e.is_null());
+        let default = title.is_some();
         let kind = if default { "text" } else { e["kind"].as_str().unwrap_or_default() };
         let id = if default { "defaultHeadingOpener" } else { e["id"].as_str().unwrap_or_default() };
         let mut lines = vec![];
         let mut source = None;
         let mut metadata = None;
         let mut initial = None;
-        let mut color = self.fields.palette(&e["color"]).or_else(|| ink(&e["color"]));
+        let mut family = None;
+        let mut color = self.source.palette(&e["color"]).or_else(|| ink(&e["color"]));
         let map = self.projection.unwrap_or(Transform::IDENTITY);
         let (bounds, content) = match kind {
             "box" => {
@@ -106,11 +153,11 @@ impl Layout<'_> {
             }
             "image" => {
                 let key = e["resourceId"].as_str().unwrap_or_default();
-                let (name, _) = self.fields.label(key, false, false);
-                let upright = self.projection.filter(|_| styles.body.writing.vertical());
+                let (name, _) = self.source.label(key, false, false);
+                let upright = self.projection.filter(|_| self.vertical());
                 let size = (p.width, p.height);
                 let Some(mut image) =
-                    artwork::image(e, &name.text, self.plan.doc, styles, size, upright, |w, h| p.rect(w, h))
+                    artwork::image(e, &name.text, self.doc, styles, size, upright, |w, h| p.rect(w, h))
                 else {
                     return Ok(None);
                 };
@@ -120,8 +167,8 @@ impl Layout<'_> {
             }
             "text" => {
                 let text = if default { "{titleText}" } else { e["content"].as_str().unwrap_or_default() };
-                let (label, range) = self.fields.label(text, default, default || e["inlineMarks"] == true);
-                let origin = self.fields.origin(text, label.marked());
+                let (mut label, range) = self.source.label(text, default, default || e["inlineMarks"] == true);
+                let origin = self.source.origin(text, label.marked());
                 source = range;
                 metadata = match text.trim() {
                     "{title}" => Some("title"),
@@ -130,28 +177,33 @@ impl Layout<'_> {
                     "{publishDate}" => Some("publishDate"),
                     _ => None,
                 };
-                let mut style = if default { self.head.style.clone() } else { design::face(styles, e)? };
-                if default {
-                    // As written, so that the level's built-in colour does
-                    // not hide the one of all headings or of the book.
-                    let own = self.plan.doc.config();
-                    let level = own["headings"]["levels"]
-                        .as_array()
-                        .and_then(|levels| levels.iter().find(|v| v["level"] == self.head.level["level"]));
-                    let main = own["colorPalette"].as_array().and_then(|p| p.iter().find(|v| v["id"] == "main-color"));
-                    color = ink(&self.head.named["color"])
-                        .or_else(|| ink(&level?["color"]))
-                        .or_else(|| ink(&own["headings"]["color"]))
-                        .or_else(|| ink(&main?["value"]))
-                        .or_else(|| ink(&styles.settings["headings"]["color"]));
+                let mut style = match title {
+                    Some(title) => title.style.clone(),
+                    None => design::face(styles, e)?,
+                };
+                if let Some(title) = title {
+                    color = title.color.cloned();
+                } else if let Some(dir @ ("rtl" | "ltr")) = e["direction"].as_str() {
+                    style.rtl = dir == "rtl";
                 }
                 if let Some(c) = color.as_deref().and_then(Color::from_hex) {
                     style.text.color = c
                 }
+                if self.inherit {
+                    crate::layout::furniture::inherit(worker, styles, &mut style.text, &label.text)?;
+                }
+                family = Some(style.text.family.clone());
+                if style.uppercase {
+                    label.capitals();
+                }
                 let leading =
                     if default { Some(style.text.leading / style.text.size) } else { design::leading(e, &style) };
-                let down = e["writingMode"] == "vertical-rl" && !styles.page.writing.vertical();
-                let writing = if down { WritingMode::VerticalRl } else { styles.page.writing };
+                let down = e["writingMode"] == "vertical-rl" && !self.vertical();
+                let writing = match self.sheet {
+                    _ if down => WritingMode::VerticalRl,
+                    true => WritingMode::Horizontal,
+                    false => styles.page.writing,
+                };
                 let p = if down { p.turned() } else { p };
                 design::configure(&mut style, leading, writing, default || e["hyphenate"] == true);
                 let width = if default { Some(p.room) } else { p.width };
@@ -171,15 +223,15 @@ impl Layout<'_> {
                 };
                 let area = design::TextBox { padding, tracking: style.text.tracking, align: p.align };
                 let wrap = (width.unwrap_or(p.room) - padding.left - padding.right).max(0.01);
-                let wrapped =
-                    match design::Wrapped::read(e, &style).filter(|_| !styles.page.writing.vertical() && !down) {
-                        Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
-                        None => None,
-                    };
+                let wrapped = match design::Wrapped::read(e, &style).filter(|_| !self.vertical() && !down) {
+                    Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
+                    None => None,
+                };
                 let (rows, truncated, letter) = match wrapped {
                     Some((rows, letter)) => (rows, false, letter),
                     None => {
-                        let overflow = e["overflow"].as_str().unwrap_or("wrap");
+                        let overflow =
+                            e["overflow"].as_str().unwrap_or(if self.sheet { "ellipsis-end" } else { "wrap" });
                         let (rows, truncated) = design::lines(label, worker, &style, wrap, overflow)?;
                         (rows, truncated, None)
                     }
@@ -214,7 +266,7 @@ impl Layout<'_> {
                             panel: None,
                         },
                     };
-                    initial = Some(Box::new(Placed { bounds: at, element, lines, initial: None }));
+                    initial = Some(Box::new(Placed { bounds: at, family: None, element, lines, initial: None }));
                 }
                 if self.projection.is_some() {
                     lines.extend(design::position(
@@ -223,7 +275,7 @@ impl Layout<'_> {
                         style.text.leading,
                         bounds,
                         map,
-                        styles.page.mirrored_flow && !down,
+                        styles.page.mirrored_flow && !self.sheet && !down,
                         area,
                     ));
                 }
@@ -240,17 +292,17 @@ impl Layout<'_> {
         // An explicit override wins even when it expands to an empty
         // or forbidden URL. Never follow a different resource in its place.
         let href = match e["link"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
-            Some(template) => destination(&self.fields.label(template, false, false).0.text),
+            Some(template) => destination(&self.source.label(template, false, false).0.text),
             None => match &content {
                 HeadingContent::Image(img) => {
-                    self.plan.doc.resource(&img.id).and_then(|r| r.metadata()["link"].as_str()).and_then(destination)
+                    self.doc.resource(&img.id).and_then(|r| r.metadata()["link"].as_str()).and_then(destination)
                 }
                 _ => None,
             },
         };
         let element =
             HeadingElement { id: id.into(), source, metadata, href, ink: color, bounds: map.bounds(bounds), content };
-        Ok(Some(Placed { bounds, element, lines, initial }))
+        Ok(Some(Placed { bounds, family, element, lines, initial }))
     }
 }
 
