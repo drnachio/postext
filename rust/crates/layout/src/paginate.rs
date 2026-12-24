@@ -116,6 +116,9 @@ pub const BLK_FLAG_BAND_TEXT: u32 = 1 << 17;
 /// Like a heading, stands level with the first heading below a spanning
 /// opener when it heads another column of that sheet.
 pub const BLK_FLAG_BAND_LEVEL: u32 = 1 << 18;
+/// Repeats the head of a group whose rows go on in another column. It
+/// stands only at the top of a column that the row after it opens.
+pub const BLK_FLAG_REPEAT: u32 = 1 << 19;
 
 /// Per-block `u32` stride in flat staging buffer:
 /// `[0] line_count, [1] flags, [2] widow_min, [3] orphan_min, [4] min_next_lines, [5] space_after_lines`.
@@ -343,6 +346,26 @@ pub struct FlowLead {
     pub whole: bool,
 }
 
+/// Consecutive rows of a list that keep together where they can.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowGroup {
+    /// Its first block in the buffers for this run.
+    pub first: usize,
+    /// The block after its last one.
+    pub end: usize,
+    /// What it asks for.
+    pub rule: FlowGroupRule,
+}
+
+/// How a group of rows may part.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FlowGroupRule {
+    /// At least this many rows on each side of a column break.
+    Edges(u32),
+    /// This much room in the column where it begins, unless it opens it.
+    Room(f64),
+}
+
 /// Optional limits outside the packed kernel ABI. Each list must be
 /// sorted, with one entry per affected frame or paragraph.
 #[derive(Clone, Copy, Debug, Default)]
@@ -356,6 +379,55 @@ pub struct FlowLimits<'a> {
     /// Lines, as (block, line), that no column break may precede unless
     /// the column would stay empty. In ascending order.
     pub joined: &'a [(usize, u32)],
+    /// Rows kept together, in block order and apart from one another.
+    pub groups: &'a [FlowGroup],
+}
+
+/// Rows of a group that leave their column together.
+struct Taken {
+    rows: usize,
+    first: usize,
+    /// Headings right above them, when none of the group stays behind.
+    headings: u32,
+}
+
+/// The rows of a group to move on with its row `at`, which does not fit.
+/// None when the break leaves enough of them on both sides or when no
+/// other break would do better.
+fn rows_to_move(
+    g: FlowGroup,
+    (at, min): (usize, u32),
+    blocks: &[u32],
+    out: &FlowRunOutput,
+    cursor: FlowCursor,
+) -> Option<Taken> {
+    let min = min as usize;
+    let slices = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
+    let here = |s: &&[u32; SLICE_U32_STRIDE]| (s[2], s[3]) == (cursor.page_index, cursor.col_index);
+    let above = slices.iter().rev().take_while(here).take_while(|s| s[0] as usize >= g.first).count();
+    let left = g.end - at;
+    let rows = if above < min {
+        above
+    } else if left < min {
+        if above + left < 2 * min { above } else { min - left }
+    } else {
+        0
+    };
+    if rows == 0 {
+        return None;
+    }
+    let first = slices[slices.len() - rows];
+    let mut headings = 0;
+    if rows == above {
+        let heads =
+            |s: &&[u32; SLICE_U32_STRIDE]| blocks[s[0] as usize * BLOCK_U32_STRIDE + 1] & BLK_FLAG_IS_HEADING != 0;
+        headings = slices.iter().rev().take_while(here).skip(rows).take_while(heads).count() as u32;
+        // Under nothing but headings it opens its column already.
+        if headings + rows as u32 >= cursor.blocks_in_col {
+            return None;
+        }
+    }
+    (first[1] == 0).then_some(Taken { rows, first: first[0] as usize, headings })
 }
 
 /// Paginate with local page reservations and paragraph openings.
@@ -629,7 +701,7 @@ pub fn paginate_by_column(
     events: &mut impl ColumnEvents,
 ) -> u32 {
     let FlowBlocks { count: block_count, ints: blocks_u32, dimensions: blocks_f64 } = blocks;
-    let FlowLimits { frames, openings, leads, joined } = trial.limits;
+    let FlowLimits { frames, openings, leads, joined, groups } = trial.limits;
     let remove_headings = |out: &mut FlowRunOutput, cursor: FlowCursor, events: &mut dyn FnMut(HeadingRewind)| {
         let n = out.slices_u32.len() / SLICE_U32_STRIDE - cursor.trailing_headings as usize;
         let first = out.slices_u32[n * SLICE_U32_STRIDE] as usize;
@@ -698,6 +770,30 @@ pub fn paginate_by_column(
         } else {
             FlowSpace::default()
         };
+        let group = match groups.partition_point(|g| g.end <= i) {
+            at if at < groups.len() && groups[at].first <= i => Some(groups[at]),
+            _ => None,
+        };
+        if flags & BLK_FLAG_REPEAT != 0 {
+            let next = blocks_u32.get(ub + BLOCK_U32_STRIDE).zip(blocks_f64.get(fb + BLOCK_F64_STRIDE..));
+            let Some((&lines, metrics)) = next.filter(|_| i + 1 < block_count) else {
+                i += 1;
+                continue;
+            };
+            if cursor.blocks_in_col > 0 {
+                let cfg = if cursor.page_index == initial.page_index { pages.first } else { pages.following };
+                let height = frames
+                    .binary_search_by_key(&(cursor.page_index, cursor.col_index), |f| (f.page, f.column))
+                    .map_or(cfg.col_height, |at| frames[at].height.min(cfg.col_height).max(0.));
+                let need = f64::from(lines) * metrics[0] + cursor.pending_spacing.max(metrics[1]);
+                if need <= height - cursor.used_height + FIT_EPS {
+                    i += 1;
+                    continue;
+                }
+                advance_col(&mut cursor, cfg.cols_per_page);
+                run_trailing_headings = 0;
+            }
+        }
         let mut start_line: u32 = 0;
         let mut part_idx: u32 = 0;
         // A short frame (for example below a page-wide title) can yield
@@ -789,8 +885,16 @@ pub fn paginate_by_column(
             };
             let total_remain_height = fit.unwrap_or(natural);
 
+            // A group that a fresh column would hold does not begin here,
+            // unless nothing but headings stands above it.
+            let parted = part_idx == 0
+                && cursor.trailing_headings < cursor.blocks_in_col
+                && group.is_some_and(|g| {
+                    matches!(g.rule, FlowGroupRule::Room(room) if g.first == i && room > effective_available + FIT_EPS)
+                });
+
             // --- Case 1: Whole block / remaining lines fit ---
-            if total_remain_height <= effective_available + FIT_EPS {
+            if !parted && total_remain_height <= effective_available + FIT_EPS {
                 // Heading keep-with-next lookahead (exact match to lineFit.ts).
                 if is_heading
                     && keep_with_next
@@ -939,6 +1043,27 @@ pub fn paginate_by_column(
                 break;
             }
 
+            // Too few rows of a group on one side of the break: some or
+            // all of those above it go on with this one.
+            if part_idx == 0
+                && !is_first
+                && let Some(g) = group
+                && let FlowGroupRule::Edges(min) = g.rule
+                && let Some(taken) = rows_to_move(g, (i, min), blocks_u32, out, cursor)
+            {
+                let keep = out.slices_u32.len() / SLICE_U32_STRIDE - taken.rows;
+                out.slices_u32.truncate(keep * SLICE_U32_STRIDE);
+                out.slices_f64.truncate(keep * SLICE_F64_STRIDE);
+                rewound_to = Some(taken.first);
+                if taken.headings > 0 && keep_with_next {
+                    cursor.trailing_headings = taken.headings;
+                    rewound_to = Some(remove_headings(out, cursor, &mut |e| events.rewind(e)));
+                }
+                advance_col(&mut cursor, cfg.cols_per_page);
+                run_trailing_headings = 0;
+                break;
+            }
+
             // --- Case 2: Does not fit whole -> try orphan/widow split ---
             let lines_per_avail = if effective_available > 0.0 && line_height > 0.0 {
                 ((effective_available + FIT_EPS) / line_height).floor().max(0.0) as u32
@@ -947,7 +1072,7 @@ pub fn paginate_by_column(
             };
 
             let mut split_at: u32 = 0;
-            if can_split && lines_per_avail >= 1 {
+            if can_split && !parted && lines_per_avail >= 1 {
                 let mut choice = choose_paragraph_split(
                     remain_lines,
                     lines_per_avail,
@@ -1272,6 +1397,50 @@ mod frame_tests {
             &mut events,
         );
         assert_eq!(events.parts, [(0, (0, 2), true, 20.), (1, (0, 4), false, 40.), (1, (4, 8), true, 40.)]);
+    }
+
+    /// The rows of each column for `count` rows of one line each.
+    fn columns(count: usize, lines: f64, flags: &[(usize, u32)], groups: &[FlowGroup]) -> Vec<Vec<u32>> {
+        let cfg =
+            FlowRunConfig { col_height: lines * 10., baseline_grid: 10., body_line_height: 10., cols_per_page: 2 };
+        let mut ints = [1, 0, 1, 1, 0, 0].repeat(count);
+        for &(row, flag) in flags {
+            ints[row * BLOCK_U32_STRIDE + 1] = flag;
+        }
+        let dimensions = [10., 0., 0., 0., 0., 0.].repeat(count);
+        let mut out = FlowRunOutput::default();
+        let limits = FlowLimits { groups, ..FlowLimits::default() };
+        paginate_with_limits(count, &ints, &dimensions, cfg, FlowCursor::default(), &mut out, limits);
+        let mut columns = vec![vec![]];
+        let mut at = (0, 0);
+        for s in out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0.iter().filter(|s| s[4] < s[5]) {
+            if at != (s[2], s[3]) {
+                at = (s[2], s[3]);
+                columns.push(vec![]);
+            }
+            columns.last_mut().unwrap().push(s[0]);
+        }
+        columns
+    }
+
+    #[test]
+    fn a_group_leaves_two_rows_on_each_side_of_a_break() {
+        let pair = |first, end| FlowGroup { first, end, rule: FlowGroupRule::Edges(2) };
+        assert_eq!(columns(6, 4., &[], &[]), [vec![0, 1, 2, 3], vec![4, 5]]);
+        // Its first row would stand alone at the foot, or its last one at
+        // the head of the next column.
+        assert_eq!(columns(6, 4., &[], &[pair(3, 6)]), [vec![0, 1, 2], vec![3, 4, 5]]);
+        assert_eq!(columns(5, 4., &[], &[pair(0, 5)]), [vec![0, 1, 2], vec![3, 4]]);
+        // Under a heading, the heading goes with it.
+        let heads = [(2, BLK_FLAG_IS_HEADING), (4, BLK_FLAG_KEEP_WITH_NEXT)];
+        assert_eq!(columns(6, 4., &heads, &[pair(3, 6)]), [vec![0, 1], vec![2, 3, 4, 5]]);
+    }
+
+    #[test]
+    fn a_group_asks_for_room_where_it_begins() {
+        let room = |need| [FlowGroup { first: 2, end: 6, rule: FlowGroupRule::Room(need) }];
+        assert_eq!(columns(6, 4., &[], &room(20.)), [vec![0, 1, 2, 3], vec![4, 5]]);
+        assert_eq!(columns(6, 4., &[], &room(30.)), [vec![0, 1], vec![2, 3, 4, 5]]);
     }
 
     #[test]

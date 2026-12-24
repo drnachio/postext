@@ -1,7 +1,7 @@
 use super::{
     Content, Control, Item, Plan, Working, inset, objects,
     opening::{self, Passage},
-    passages::{Container, Margins},
+    passages::{Container, Margins, Seat},
     printed,
     reuse::{Input, Poem},
 };
@@ -603,8 +603,8 @@ pub(super) fn all(
             let ordinal = print.as_ref().and_then(|(_, ordinal)| *ordinal);
             let printed = print.is_some();
             let mut style = print.map_or_else(|| plan.styles.of_in(b, enclosing), |(style, _)| style);
-            let mut kind = if ordinal.is_some() { LineRole::Generated } else { LineRole::Body };
-            let mut semantic = role(b);
+            let kind = if ordinal.is_some() { LineRole::Generated } else { LineRole::Body };
+            let semantic = role(b);
             let mut generated = None;
             match &b.kind {
                 BlockKind::Begin(name)
@@ -729,23 +729,44 @@ pub(super) fn all(
                     }
                     if &**name == "toc" {
                         lists.active = None;
-                        let mut contents = super::contents::Layout { plan, worker, diagnostics, stats, job };
+                        let flowing = frame.is_none() && scopes.is_empty();
+                        let mut contents = super::contents::Layout { plan, worker, diagnostics, stats, job, flowing };
                         contents.append(&mut list, id, b, measure, body)?;
                         continue;
                     }
-                    let value = plan.outline.generated(name, plan.labels);
-                    if value.is_empty() {
-                        if name.as_ref() != "index" {
-                            diagnostics.push(
-                                Diagnostic::warning("unsupported-directive", format!("no native placement for {name}"))
-                                    .at(c.range(index).unwrap()),
-                            )
+                    if &**name == "index" {
+                        let which = b.attrs.get("index").map_or("", |s| s.trim());
+                        if let Some(rows) = plan.outline.indexes.get(which) {
+                            lists.active = None;
+                            stats.measured +=
+                                rows.append(&mut list, plan, worker, (id, b.length.utf16), measure, body)?;
                         }
                         continue;
                     }
-                    generated = Some(value);
-                    kind = LineRole::Generated;
-                    semantic = Role::Navigation;
+                    if &**name == "glossary" {
+                        if let Some(rows) = &plan.outline.glossary {
+                            lists.active = None;
+                            let room = super::glossary::Room {
+                                width: measure,
+                                body: enclosing,
+                                frame: scopes.last().map(|(s, _)| s.text.as_ref()),
+                                flowing: frame.is_none() && scopes.is_empty(),
+                                flush: opens_flush(plan, chapter, index, b, &list),
+                            };
+                            stats.measured +=
+                                rows.append(&mut list, &mut margins, plan, worker, (id, b.length.utf16), room)?;
+                        }
+                        continue;
+                    }
+                    // The entries of a glossary print in its lists.
+                    if &**name == "terms" {
+                        continue;
+                    }
+                    diagnostics.push(
+                        Diagnostic::warning("unsupported-directive", format!("no native placement for {name}"))
+                            .at(c.range(index).unwrap()),
+                    );
+                    continue;
                 }
                 BlockKind::Score(_) => {
                     let measure = scopes.last().map_or(measure, |(s, _)| s.frame.inner);
@@ -807,28 +828,13 @@ pub(super) fn all(
                     Arc::make_mut(&mut style).rtl = dir.as_ref() == "rtl";
                 }
                 let previous = index.checked_sub(1).and_then(|i| c.block(i)).map(|p| &p.kind);
-                let tail = closes && matches!(c.block(index + 1).map(|p| &p.kind), Some(BlockKind::End(_)));
-                let s = Arc::make_mut(&mut style);
-                let collapse = container.collapse && container.tail >= 0.;
-                s.after = if !tail {
-                    container.style.between
-                } else if collapse {
-                    container.tail.max(enclosing.after)
-                } else {
-                    container.tail
+                let seat = Seat {
+                    opens: matches!(previous, Some(BlockKind::Begin(name)) if name.as_ref() == "paragraphs"),
+                    closes: closes && matches!(c.block(index + 1).map(|p| &p.kind), Some(BlockKind::End(_))),
+                    own: closes,
+                    flowing: frame.is_none() && scopes.is_empty(),
                 };
-                if frame.is_none() && scopes.is_empty() {
-                    // The margin above acts on the space already pending
-                    // when the fence opens. See Margins.
-                    s.before = 0.;
-                    s.snap = tail && container.snap;
-                    s.carry_after = s.snap && collapse;
-                    s.snap_top = Some(closes && container.snap_top && matches!(previous, Some(BlockKind::Begin(_))));
-                } else {
-                    // Only the first paragraph of the passage takes it.
-                    let opens = matches!(previous, Some(BlockKind::Begin(name)) if name.as_ref() == "paragraphs");
-                    s.before = if opens { container.before } else { 0. };
-                }
+                container.space(Arc::make_mut(&mut style), seat, enclosing.after);
             }
             if let Some(end) = explained::Explained::unprinted(c, index, &style) {
                 hidden_through = Some(end);

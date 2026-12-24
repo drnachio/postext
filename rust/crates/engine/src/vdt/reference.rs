@@ -51,7 +51,8 @@ impl Snapshot {
     }
     /// Locate the first placed fragment of a named destination in this revision.
     ///
-    /// Text anchors use their owning block. A figure placed by a citation can
+    /// Text anchors use their owning block, and an entry of a glossary the
+    /// row of its list. A figure placed by a citation can
     /// share a block with text and other figures. Only the matching object
     /// qualifies in that case. Missing and unplaced destinations return `None`.
     /// The search visits only the owning block's indexed locations.
@@ -59,7 +60,16 @@ impl Snapshot {
         let (key, target) = find_entry(&self.targets, key)?;
         let locations = self.locations(target.block);
         if !matches!(target.kind, ReferenceKind::Resource(_)) {
-            return locations.first().copied();
+            let first = locations.first().copied();
+            let listed = |at| {
+                self.fragment(at)
+                    .filter(|f| matches!(&f.generated, Some(g) if matches!(g.kind, super::GeneratedKind::Glossary(_))))
+            };
+            if first.and_then(listed).is_none() {
+                return first;
+            }
+            let row = |&at: &super::Location| listed(at).is_some_and(|f| f.anchor.as_ref() == Some(key));
+            return locations.iter().copied().find(row).or(first);
         }
         locations.iter().copied().find(|&at| {
             self.fragment(at).is_some_and(|f| {

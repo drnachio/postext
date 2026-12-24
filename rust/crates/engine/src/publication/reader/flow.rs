@@ -426,6 +426,7 @@ impl Reader<'_> {
                     continue;
                 }
                 Role::Navigation => "div",
+                Role::Other(ref name) if name.as_ref() == "definition" => "aside",
                 _ => "p",
             };
             write!(out, "<{tag}")?;

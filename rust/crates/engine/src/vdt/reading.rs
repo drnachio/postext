@@ -135,7 +135,8 @@ impl Snapshot {
                             None if first.object.is_some() => 2,
                             _ => 1,
                         };
-                        if rank != part || first.first_line != 0 {
+                        let again = first.contents_entry().is_some_and(|e| e.continued);
+                        if rank != part || first.first_line != 0 || again {
                             return None;
                         }
                         let block = block?;

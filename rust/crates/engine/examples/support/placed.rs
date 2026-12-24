@@ -12,9 +12,9 @@ fn rect(r: Rect) -> Value {
 }
 
 fn works(f: &Fragment, gathered: bool) -> bool {
-    use GeneratedKind::{BibliographyEntry, BibliographyHeading, CitationNote, Contents, Exercise};
+    use GeneratedKind::{BibliographyEntry, BibliographyHeading, CitationNote, Contents, Exercise, Glossary, Index};
     f.generated.as_ref().is_some_and(|g| match g.kind {
-        BibliographyEntry(_) | BibliographyHeading | Exercise(_) | Contents(_) => true,
+        BibliographyEntry(_) | BibliographyHeading | Exercise(_) | Contents(_) | Index(_) | Glossary(_) => true,
         CitationNote(_) => gathered,
         _ => false,
     })

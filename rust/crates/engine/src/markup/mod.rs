@@ -17,10 +17,12 @@ mod model;
 pub(crate) mod part;
 mod quotes;
 mod rewrite;
-pub(crate) use rewrite::glossary::BookGlossary;
+mod runs;
+pub(crate) use rewrite::glossary::{self, BookGlossary};
 pub(crate) mod section_break;
 pub(crate) mod space;
 mod strip;
+pub(crate) use runs::Runs;
 pub(crate) use strip::Strip;
 mod text;
 pub(crate) use text::Fragment;
@@ -109,6 +111,8 @@ pub struct Parser {
     scanner: ChapterParser,
     arena: ChapterArena,
     units: Vec<u32>,
+    /// Uses of a glossary that a footnote defines.
+    pub(crate) footnoted: rewrite::glossary::Footnoted,
 }
 
 impl Parser {
@@ -215,7 +219,7 @@ impl Parser {
             }
         }
         let body = &text[front.body.utf8..];
-        let projected = rewrite::read(body, config, book.map(|d| (d, chapter)));
+        let projected = rewrite::read(body, config, book.map(|d| (d, chapter)), &self.footnoted);
         let input = projected.text.as_ref();
         let mut extra = extended::Extra::default();
         let extended = input.contains("::bank")

@@ -587,6 +587,11 @@ impl Reader<'_, '_> {
             return Some(n);
         }
         let next = t[1..].chars().next()?;
+        // The colon of a directive written as text.
+        if next == ':' && t[2..].starts_with(|c: char| c.is_ascii_alphabetic()) {
+            self.emit(":", at + 1, f);
+            return Some(2);
+        }
         if "*_^~+\x60@$[]{}".contains(next) || leading && "-#>:".contains(next) {
             self.emit(&t[1..1 + next.len_utf8()], at + 1, f);
             return Some(1 + next.len_utf8());
@@ -640,6 +645,7 @@ impl Reader<'_, '_> {
                 label: text.into(),
                 attrs: attrs(&suffix[1..stop]),
                 range: at as i64..(at + units(&t[..n])) as i64,
+                anchor: at as i64 + 1,
             });
             self.scan(text, at + 1, f, depth + 1);
             return Some(n);
@@ -764,6 +770,7 @@ impl Reader<'_, '_> {
                     label: label.into(),
                     attrs: props,
                     range: range.start as i64..range.end as i64,
+                    anchor: inner_at as i64,
                 });
                 self.scan(label, inner_at, f, depth + 1);
             }
@@ -782,6 +789,7 @@ impl Reader<'_, '_> {
                     label: text?.into(),
                     attrs: props,
                     range: range.start as i64..range.end as i64,
+                    anchor: inner_at as i64,
                 });
                 self.emit(&t[..n], at, f);
             }

@@ -2,15 +2,18 @@
 //! A generated entry is a flow item, so it travels through the same page
 //! and column machinery as an authored paragraph.
 mod format;
+mod groups;
 mod line;
+mod resources;
 use super::{Content, Control, Item, ListMarker, Plan, measure};
 use crate::{
     Block, BlockId, Composer, Diagnostic, Error, Line, Measures, Paragraph, ParagraphStyle, Result, Statistics,
     markup::Text,
     runtime::Job,
-    style::{PageBreak, dim},
+    style::{PageBreak, Rows, dim},
     vdt::{ContentsEntry, Generated, GeneratedKind, LineRole, Role},
 };
+pub(super) use format::base;
 use format::{Format, Level};
 pub(super) use line::join;
 
@@ -33,11 +36,13 @@ pub(super) struct Target {
     pub number: Arc<str>,
     pub level: u8,
     pub numbered: bool,
+    /// A heading kept out of the contents still names its place in a list of figures.
+    pub listed: bool,
 }
 impl Target {
     pub fn part(id: BlockId, b: &Block) -> Self {
         let n = b.attrs.get("number").map_or("", |s| s.trim());
-        Self { id, number: n.into(), numbered: !n.is_empty(), level: 0 }
+        Self { id, number: n.into(), numbered: !n.is_empty(), level: 0, listed: true }
     }
 }
 
@@ -90,6 +95,8 @@ impl Target {
             destination: placed.map(|(&k, _)| k),
             label: placed.map(|(_, label)| label.clone()),
             leader: None,
+            resource: None,
+            continued: false,
         };
         Ok((entry, title))
     }
@@ -101,11 +108,30 @@ pub(super) struct Layout<'a, 'p, 'q> {
     pub diagnostics: &'a mut Vec<Diagnostic>,
     pub stats: &'a mut Statistics,
     pub job: &'a Job<'q>,
+    /// Set in the columns of a page, where a head can stand again.
+    pub flowing: bool,
 }
 
 struct Row<'a> {
     target: &'a Target,
     marker: Option<Arc<Line>>,
+}
+
+/// A row with its styles, before the blocks of its list are known.
+#[derive(Clone)]
+struct Ready {
+    entry: ContentsEntry,
+    title: Text,
+    style: ParagraphStyle,
+    marker: Option<ListMarker>,
+}
+
+impl Ready {
+    /// Zero for a part, the level of a heading, and one more than the
+    /// last of them for a figure or a table.
+    fn rank(&self) -> u8 {
+        if self.entry.resource.is_some() { 7 } else { self.entry.level }
+    }
 }
 
 impl Layout<'_, '_, '_> {
@@ -119,6 +145,9 @@ impl Layout<'_, '_, '_> {
     ) -> Result<()> {
         let settings = &self.plan.doc.config()["toc"];
         let format = Format::new(settings, self.plan.styles, at)?;
+        if let Some(types) = b.attrs.get("of").and_then(|v| resources::types(v)) {
+            return self.append_resources(list, id, b, width, &format, &types);
+        }
         let selected = levels(b.attrs.get("levels").map_or("", String::as_str));
         let include = |n| match n {
             0 => settings["parts"]["enabled"] != false,
@@ -132,7 +161,7 @@ impl Layout<'_, '_, '_> {
         // neighbour when a wide ordinal appears late in the book.
         for target in &self.plan.outline.contents {
             self.job.cancel.check()?;
-            if !include(target.level) {
+            if !target.listed || !include(target.level) {
                 continue;
             }
             let marker = if target.level > 0 && target.numbered && !target.number.is_empty() {
@@ -151,25 +180,12 @@ impl Layout<'_, '_, '_> {
             };
             rows.push(Row { target, marker });
         }
-        let keep = group_head(b, settings);
-        let mut group = false;
-        let mut had_part = false;
-        for (i, row) in rows.iter().enumerate() {
+        let mut ready = Vec::with_capacity(rows.len());
+        for row in &rows {
             self.job.cancel.check()?;
             let n = row.target.level;
-            if keep == Some(n) {
-                group = true
-            }
-            let (mut entry, title) = row.target.resolve(self.plan, &format)?;
-            let (mut style, marker) = if n == 0 {
-                if had_part && settings["parts"]["breakBefore"] == true {
-                    list.push(Item::control(
-                        id,
-                        Control::Break { target: PageBreak::Page, force: false, manual: false },
-                        self.plan.styles,
-                    ));
-                }
-                had_part = true;
+            let (entry, title) = row.target.resolve(self.plan, &format)?;
+            let (style, marker) = if n == 0 {
                 (format.part()?, None)
             } else {
                 let local;
@@ -180,70 +196,128 @@ impl Layout<'_, '_, '_> {
                         &local
                     }
                 };
-                let mut style = level.style.clone();
-                let mut indent = level.indent;
-                let marker = row.marker.as_ref().map(|line| {
-                    let mut line = line.clone();
-                    let align = (level.width - line.natural).max(0.);
-                    Arc::make_mut(&mut line).offset = indent + align;
-                    indent += level.width + level.gap;
-                    ListMarker { shift: -line.alphabetic_baseline(), line, column: level.width, align }
-                });
-                style.first_indent = indent;
-                style.indent = indent;
-                (style, marker)
+                level.beside(row.marker.as_ref())
             };
-            style.keep_next = group && rows.get(i + 1).is_some_and(|next| keep.is_some_and(|h| next.target.level > h));
-            if !style.keep_next {
-                group = false;
-            }
-            let end = if n == 0 { 0 } else { b.length.utf16 };
-            let Some(paragraph) = compose(self.worker, &format, &mut entry, &title, &style, width, end)? else {
-                continue;
-            };
-            self.stats.measured += 1;
-            measure::check(self.plan, id, &paragraph, &style, self.diagnostics)?;
-            let marker = marker.map(|m| m.place(&paragraph));
-            let text =
-                if n == 0 { title } else { title.contents_text(entry.label.as_deref(), entry.subtitle.as_deref()) };
-            let generated = Generated {
-                ordinal: i,
-                kind: GeneratedKind::Contents(Arc::new(entry)),
-                design: None,
-                text,
-                code: None,
-                before: false,
-                source: 0..end,
-            };
-            list.push(Item {
-                skip: 0.,
-                id,
-                role: Role::Navigation,
-                anchor: None,
-                style: Arc::new(style),
-                content: Content::Text {
-                    paragraph,
-                    kind: LineRole::Generated,
-                    marker,
-                    generated: Some(Arc::new(generated)),
-                },
-            });
+            ready.push(Ready { entry, title, style, marker });
         }
+        self.set(list, id, b, ready, group_head(b, settings), width, &format)
+    }
+
+    /// Set the rows of a list, with those under a head kept on one column.
+    #[allow(clippy::too_many_arguments)]
+    fn set(
+        &mut self,
+        list: &mut Vec<Item>,
+        id: BlockId,
+        b: &Block,
+        rows: Vec<Ready>,
+        head: Option<u8>,
+        width: f64,
+        format: &Format<'_>,
+    ) -> Result<()> {
+        let ranks: Vec<_> = rows.iter().map(Ready::rank).collect();
+        let blocks = head.map(|h| groups::blocks(&ranks, h, format.settings)).unwrap_or_default();
+        let mark = groups::mark(self.plan, format.settings).filter(|_| self.flowing);
+        let mut again = None;
+        let mut parts = 0;
+        let count = rows.len();
+        for (i, mut row) in rows.into_iter().enumerate() {
+            self.job.cancel.check()?;
+            let end = if row.entry.level == 0 { 0 } else { b.length.utf16 };
+            if row.entry.level == 0 {
+                if parts > 0 && format.settings["parts"]["breakBefore"] == true {
+                    list.push(Item::control(
+                        id,
+                        Control::Break { target: PageBreak::Page, force: false, manual: false },
+                        self.plan.styles,
+                    ));
+                }
+                parts += 1;
+            }
+            if let Some((head, rule)) = blocks.get(i).copied().flatten() {
+                row.style.rows = Some(rule);
+                if i == head {
+                    again = mark.map(|mark| {
+                        let (entry, title) = groups::repeated(&row.entry, &row.title, mark);
+                        let mut style = row.style.clone();
+                        style.rows = Some(rule.again());
+                        Ready { entry, title, style, marker: row.marker.clone() }
+                    });
+                } else if i > head
+                    && ranks[i] != 0
+                    && let Some(head) = &again
+                {
+                    let end = if head.entry.level == 0 { 0 } else { end };
+                    self.push(list, id, count + i, head.clone(), (width, end), format)?;
+                }
+            }
+            self.push(list, id, i, row, (width, end), format)?;
+        }
+        Ok(())
+    }
+
+    /// One row, shaped as a paragraph of its own.
+    fn push(
+        &mut self,
+        list: &mut Vec<Item>,
+        id: BlockId,
+        ordinal: usize,
+        Ready { mut entry, title, mut style, marker }: Ready,
+        (width, end): (f64, usize),
+        format: &Format<'_>,
+    ) -> Result<()> {
+        style.rows.get_or_insert(Rows::Free);
+        let Some(paragraph) = compose(self.worker, format, &mut entry, &title, &style, width, end)? else {
+            return Ok(());
+        };
+        self.stats.measured += 1;
+        measure::check(self.plan, id, &paragraph, &style, self.diagnostics)?;
+        let marker = marker.map(|m| m.place(&paragraph));
+        let text = if entry.level == 0 {
+            title
+        } else {
+            title.contents_text(entry.label.as_deref(), entry.subtitle.as_deref())
+        };
+        let generated = Generated {
+            ordinal,
+            kind: GeneratedKind::Contents(Arc::new(entry)),
+            design: None,
+            code: None,
+            text,
+            before: false,
+            source: 0..end,
+        };
+        list.push(Item {
+            skip: 0.,
+            id,
+            role: Role::Navigation,
+            anchor: None,
+            style: Arc::new(style),
+            content: Content::Text {
+                paragraph,
+                kind: LineRole::Generated,
+                marker,
+                generated: Some(Arc::new(generated)),
+            },
+        });
         Ok(())
     }
 }
 
-fn group_head(b: &Block, settings: &Value) -> Option<u8> {
-    let read = |s: &str| match s {
+fn group_rank(s: &str) -> Option<u8> {
+    match s {
         "part" => Some(0),
         _ => s.parse().ok().filter(|v| (1..=6).contains(v)),
-    };
+    }
+}
+
+fn group_head(b: &Block, settings: &Value) -> Option<u8> {
     if let Some(v) = b.attrs.get("keep") {
         let key = v.trim().to_ascii_lowercase();
         if matches!(key.as_str(), "false" | "none" | "off") {
             return None;
         }
-        if let Some(h) = read(&key) {
+        if let Some(h) = group_rank(&key) {
             return Some(h);
         }
     }
@@ -255,12 +329,12 @@ fn group_head(b: &Block, settings: &Value) -> Option<u8> {
     head.as_u64()
         .and_then(|v| u8::try_from(v).ok())
         .filter(|v| (1..=6).contains(v))
-        .or_else(|| read(head.as_str().unwrap_or("part")))
+        .or_else(|| group_rank(head.as_str().unwrap_or("part")))
 }
 
 // Generated material maps to the directive. Earlier lines have its
 // leading insertion point, and secondary lines have its trailing one.
-fn stamp(line: &mut Line, start: usize, end: usize) {
+pub(super) fn stamp(line: &mut Line, start: usize, end: usize) {
     line.source = start..end;
     for glyph in Arc::make_mut(&mut line.glyphs) {
         glyph.source_start = start as u32;
@@ -348,15 +422,24 @@ pub(super) fn remeasure(
     width: f64,
     cut: usize,
 ) -> Result<bool> {
+    if super::book_index::remeasure(item, plan, worker, width, cut)?
+        || super::glossary::remeasure(item, worker, width, cut)?
+    {
+        return Ok(true);
+    }
     let Content::Text { paragraph, generated: Some(generated), .. } = &mut item.content else { return Ok(false) };
     let GeneratedKind::Contents(entry) = &generated.kind else { return Ok(false) };
     let settings = &plan.doc.config()["toc"];
     let format = Format::new(settings, plan.styles, &item.style)?;
     let mut entry = (**entry).clone();
     let target = entry.target;
-    let heading = plan.chapters[target.chapter].block(target.index).ok_or(Error::InvalidPosition)?;
-    let heading = plan.outline.title(target, heading);
-    let title = heading.contents_title(&crate::paragraph::titled(heading, &plan.styles.body));
+    let title = if entry.resource.is_some() || entry.continued {
+        generated.text.head(entry.title.encode_utf16().count().max(1))
+    } else {
+        let heading = plan.chapters[target.chapter].block(target.index).ok_or(Error::InvalidPosition)?;
+        let heading = plan.outline.title(target, heading);
+        heading.contents_title(&crate::paragraph::titled(heading, &plan.styles.body))
+    };
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?.plain.start;
     let mut fresh = if first > title.units() {
         let sub = entry.subtitle.as_deref().ok_or(Error::InvalidPosition)?;

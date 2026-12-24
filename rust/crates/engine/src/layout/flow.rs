@@ -9,6 +9,7 @@ mod events;
 mod fitting;
 pub(super) mod fixed;
 mod floats;
+mod groups;
 mod growth;
 mod heading;
 mod lead;
@@ -277,6 +278,7 @@ struct Flow {
     openings: Vec<FlowOpening>,
     leads: Vec<FlowLead>,
     joined: Vec<(usize, u32)>,
+    groups: Vec<FlowGroup>,
     spaces: Vec<FlowSpace>,
     output: FlowRunOutput,
     live: floats::Live,
@@ -388,12 +390,14 @@ impl Flow {
         }
     }
 
-    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], offset: usize, grid: f64) {
+    fn pack(&mut self, plan: &Geometry<'_>, items: &[Item], offset: usize, config: FlowRunConfig) {
+        let grid = config.baseline_grid;
         self.ints.clear();
         self.dimensions.clear();
         self.openings.clear();
         self.leads.clear();
         self.joined.clear();
+        self.groups.clear();
         self.spaces.clear();
         let body = &plan.styles.settings["bodyText"];
         for (i, item) in items.iter().enumerate() {
@@ -466,6 +470,7 @@ impl Flow {
                             && (!matches!(item.role, Role::Figure | Role::Table) || item.is_strip()),
                     BLK_FLAG_KEEP_WITH_NEXT,
                 ),
+                (style.rows.is_some_and(|r| r.repeats()), BLK_FLAG_REPEAT),
                 (style.snap && !heading_run, BLK_FLAG_SNAP_TO_GRID),
                 (head.is_some_and(|g| g.regain) && !style.snap && !next_heading, BLK_FLAG_REGAIN_GRID),
                 (
@@ -508,6 +513,7 @@ impl Flow {
                     reserve: cap.reserve as u32,
                 });
             }
+            self.groups.extend(groups::starting(items, i, config.col_height));
             if let Some(lead) = next.and_then(|next| lead::between(plan, item, next)) {
                 self.leads.push(FlowLead { block: i, ..lead });
             }
@@ -576,6 +582,16 @@ impl Flow {
         d.picture_fit.as_ref().is_some_and(|p| matches!(p.trial(d, room), Ok(Some(_))))
     }
 
+    /// How far the text of a band starts under the title that opens it. The
+    /// first column holds the title, so its lines count from there.
+    fn under_title(&self, page: u32, begins: FlowCursor, out: &Pagination) -> f64 {
+        if begins.blocks_in_col == 0 {
+            return 0.;
+        }
+        let mut slices = out.slices.iter().rev().take_while(|s| s.page == page as usize);
+        slices.find(|s| s.wide && !s.floating).map_or(0., |s| self.top - s.y)
+    }
+
     fn run(
         &mut self,
         plan: &Geometry<'_>,
@@ -603,7 +619,7 @@ impl Flow {
         let mut live = std::mem::take(&mut self.live);
         let deferred = !wide && std::mem::take(&mut self.deferred_cap);
         let visit = if deferred { balance::Visit::Late } else { balance::Visit::First };
-        self.pack(plan, items, offset, config.baseline_grid);
+        self.pack(plan, items, offset, config);
         if continuation > 0 {
             let total = turns.as_ref().and_then(|v| v.length(offset)).unwrap_or(self.ints[0] as usize);
             self.ints[0] = total.checked_sub(continuation).filter(|n| *n > 0).ok_or(Error::InvalidPosition)? as u32;
@@ -746,6 +762,7 @@ impl Flow {
                         openings: &self.openings,
                         leads: &self.leads,
                         joined: &self.joined,
+                        groups: &self.groups,
                     },
                     measure: &mut |index, room| trials.measure(items, index, room),
                 },
@@ -829,9 +846,11 @@ impl Flow {
                     let frames = plan.styles.page.frames(section as usize, plan.styles.body.rtl);
                     let widths = frames.iter().map(|f| plan.styles.page.writing.measure(*f)).collect::<Vec<_>>();
                     let widths = Some(widths).filter(|w| w.iter().any(|x| (x - w[0]).abs() > 0.5));
+                    let pitch = balance::pitch(&self.output, items, plan.styles, cfg.baseline_grid);
+                    let origin = if pitch == cfg.baseline_grid { 0. } else { self.under_title(section, begins, out) };
                     let cap = balance::cap(
                         &self.output,
-                        cfg,
+                        (cfg, pitch, origin),
                         items,
                         &mut |h, probe| {
                             solve(h, &mut probe.run, false, &mut live);

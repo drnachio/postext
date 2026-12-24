@@ -589,7 +589,8 @@ impl Callout {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct ContentsEntry {
-    /// Heading or part fence that supplied the entry, even without ink.
+    /// Heading, part fence or first citation of a resource that supplied
+    /// the entry, even without ink.
     pub target: BlockId,
     /// Heading level in 1 through 6. A part divider has level zero.
     pub level: u8,
@@ -609,6 +610,11 @@ pub struct ContentsEntry {
     pub leader: Option<Arc<str>>,
     /// First painted block associated with the structural target.
     pub destination: Option<BlockId>,
+    /// The head of a kept block, set again above the entries that go on in
+    /// another column. It is not one more entry.
+    pub continued: bool,
+    /// Figure or table a row of a list of resources names.
+    pub resource: Option<Arc<str>>,
 }
 
 /// Purpose of one paragraph synthesized from authored content.
@@ -617,6 +623,12 @@ pub struct ContentsEntry {
 pub enum GeneratedKind {
     /// A contents row, including its independent navigation target.
     Contents(Arc<ContentsEntry>),
+    /// An entry of an index with its pages, or several that stand together.
+    Index(Arc<IndexEntry>),
+    /// An entry of a glossary with its pages. It names the term.
+    Glossary(Arc<str>),
+    /// The definition of a term, set beside the line that uses it.
+    Definition(Arc<str>),
     /// A standalone run-in label, closing mark, or both in an empty statement.
     Statement,
     /// A paragraph of a printed exercise that joins several blocks or none,
@@ -630,6 +642,25 @@ pub enum GeneratedKind {
     /// A note created by the document's citation style, or for the printed
     /// address of a link.
     CitationNote(Arc<str>),
+}
+
+/// One row of an index. A term without pages of its own is set together
+/// with the first of its subentries.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IndexEntry {
+    /// Letter or word above it when it opens a group of the index.
+    pub head: Option<Arc<str>>,
+    /// Its terms, from the main one down.
+    pub terms: Arc<[IndexTerm]>,
+}
+
+/// A term of an index with its pages and cross-references.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IndexTerm {
+    /// Zero for a main entry.
+    pub level: usize,
+    /// UTF-16 interval in the text of its row.
+    pub range: std::ops::Range<usize>,
 }
 
 /// Placed artwork for a single part row in a generated contents list.

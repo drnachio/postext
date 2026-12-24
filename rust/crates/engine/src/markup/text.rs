@@ -13,6 +13,7 @@ pub(super) struct Builder {
     next: usize,
     jumps: Vec<Jump>,
     spans: Vec<Span>,
+    apart: bool,
 }
 
 impl Builder {
@@ -21,6 +22,11 @@ impl Builder {
     }
     pub fn new(size: usize) -> Self {
         Self { value: String::with_capacity(size), ..Self::default() }
+    }
+
+    /// Start a run of its own, even with the marks of the last one.
+    pub fn part(&mut self) {
+        self.apart = true;
     }
 
     pub fn push(
@@ -42,7 +48,8 @@ impl Builder {
             self.jumps.push(Jump { display: self.units as u32, original: at as u32, escaped: false, reading: false });
         }
         self.value.push_str(text);
-        if replacement.is_none()
+        if !std::mem::take(&mut self.apart)
+            && replacement.is_none()
             && let Some(s) = self.spans.last_mut()
             && s.replacement.is_none()
             && s.marks == *marks
@@ -572,6 +579,29 @@ impl Text {
         }
         let title = b.finish();
         if title.value.is_empty() { Self::plain(self.value.trim(), 0) } else { title }
+    }
+
+    /// Its first `end` units.
+    pub(crate) fn head(&self, end: usize) -> Self {
+        let mut b = Builder::new(self.value.len());
+        for (span, part) in self.runs().filter(|(s, _)| s.range.start < end) {
+            let part = crate::source::byte_of(part, end - span.range.start).map_or(part, |n| &part[..n]);
+            b.push(part, b.units, &span.marks, span.role.clone(), &span.attrs, None);
+        }
+        b.finish()
+    }
+
+    /// Some of its units, with their runs.
+    pub(crate) fn part(&self, range: Range<usize>) -> Self {
+        let mut b = Builder::new(self.value.len());
+        for (span, part) in self.runs().filter(|(s, _)| s.range.start < range.end && s.range.end > range.start) {
+            let byte =
+                |n: usize| crate::source::byte_of(part, n.saturating_sub(span.range.start)).unwrap_or(part.len());
+            let part = &part[byte(range.start)..byte(range.end)];
+            b.part();
+            b.push(part, b.units, &span.marks, span.role.clone(), &span.attrs, None);
+        }
+        b.finish()
     }
 
     pub(crate) fn contents_text(&self, label: Option<&str>, subtitle: Option<&str>) -> Self {

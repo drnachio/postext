@@ -45,6 +45,11 @@ impl ResourceLabel {
         }
     }
 
+    /// The words that name it inside another caption.
+    pub(super) fn brief(&self) -> String {
+        if self.number.is_empty() { self.short.clone() } else { format!("{} {}", self.short, self.number) }
+    }
+
     pub(crate) fn reference(&self, attrs: &crate::markup::Attributes) -> String {
         if let Some(text) = attrs.get("text").filter(|s| !s.is_empty()) {
             return text.clone();
@@ -126,6 +131,9 @@ pub(crate) struct Outline {
     pub(super) sections: BTreeMap<BlockId, Arc<crate::HeadingSection>>,
     pub chapters: BTreeMap<BlockId, super::furniture::RunningChapter>,
     pub(super) contents: Vec<super::contents::Target>,
+    /// Numbered resources in book order, each after so many headings and parts.
+    pub(super) numbered: Vec<(usize, BlockId, Arc<str>)>,
+    pub(super) needs: super::places::Needs,
     pub(super) parts: BTreeMap<BlockId, usize>,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
@@ -135,7 +143,10 @@ pub(crate) struct Outline {
     pub explicit: BTreeSet<Arc<str>>,
     // Text block to subsequent declarations and inline reference order.
     pub(super) cited_declarations: BTreeMap<BlockId, Vec<(BlockId, usize)>>,
-    pub index: BTreeMap<Arc<str>, Vec<BlockId>>,
+    /// The marks of all the indexes, in the order of the text.
+    pub(super) marks: Vec<super::book_index::Mark>,
+    pub(super) indexes: BTreeMap<Arc<str>, super::book_index::Index>,
+    pub(super) glossary: Option<Box<super::glossary::Glossary>>,
     pub dependent: bool,
     pub diagnostics: Vec<Diagnostic>,
     #[cfg(feature = "csl")]
@@ -168,7 +179,7 @@ impl Outline {
     /// the same decision without walking the contents for each heading.
     #[cfg(feature = "publication")]
     pub(crate) fn listed_heading(&self, id: BlockId) -> bool {
-        self.contents.binary_search_by_key(&id, |target| target.id).is_ok()
+        self.contents.binary_search_by_key(&id, |target| target.id).is_ok_and(|i| self.contents[i].listed)
     }
 
     #[cfg(feature = "csl")]
@@ -214,6 +225,8 @@ impl Outline {
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
         let mut in_notes = pictures::InNotes::default();
+        let mut indexes = BTreeSet::<Arc<str>>::new();
+        let mut glossaries = vec![];
         for (c, chapter) in chapters.iter().enumerate() {
             let article = &chapter.front.metadata["article"];
             if scope != Some("chapter") && !article.is_null() && article != false {
@@ -261,13 +274,9 @@ impl Outline {
                     out.notes.insert((c, key.clone()), id);
                 }
                 for a in b.annotations.iter() {
-                    match a.name.as_ref() {
-                        "anchor" => {
-                            let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
-                            out.insert_anchor(key, id, a.attrs.get("title").map_or(&a.label, String::as_str));
-                        }
-                        "index" => out.index.entry(a.label.clone()).or_default().push(id),
-                        _ => (),
+                    if a.name.as_ref() == "anchor" {
+                        let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
+                        out.insert_anchor(key, id, a.attrs.get("title").map_or(&a.label, String::as_str));
                     }
                 }
                 match &b.kind {
@@ -340,15 +349,14 @@ impl Outline {
                                 );
                             }
                         }
-                        if super::contents::listed(b, named) {
-                            out.contents.push(super::contents::Target {
-                                id,
-                                level: *level,
-                                // The number is already in the title's place.
-                                number: if out.titles.contains_key(&id) { "".into() } else { number.clone() },
-                                numbered: counted,
-                            });
-                        }
+                        out.contents.push(super::contents::Target {
+                            id,
+                            level: *level,
+                            // The number is already in the title's place.
+                            number: if out.titles.contains_key(&id) { "".into() } else { number.clone() },
+                            numbered: counted,
+                            listed: super::contents::listed(b, named),
+                        });
                         let dest = ReferenceTarget {
                             block: id,
                             kind: ReferenceKind::Heading(*level),
@@ -397,6 +405,16 @@ impl Outline {
                         #[cfg(feature = "csl")]
                         if matches!(name.as_ref(), "references" | "bibliography") {
                             out.needs_citations = true;
+                        }
+                        out.needs.resources |= name.as_ref() == "toc" && b.attrs.contains_key("of");
+                        if name.as_ref() == "index" {
+                            out.needs.marks = true;
+                            let which = b.attrs.get("index").map_or("", |s| s.trim());
+                            indexes.insert(which.into());
+                        }
+                        if name.as_ref() == "glossary" {
+                            out.needs.marks = true;
+                            glossaries.push(id);
                         }
                         out.dependent = true
                     }
@@ -475,6 +493,13 @@ impl Outline {
             }
         }
         in_notes.finish(&mut out);
+        let beside = super::glossary::margin::settings(doc).is_some();
+        if out.needs.marks || beside {
+            out.read_marks(doc, chapters, indexes);
+            if !glossaries.is_empty() || beside {
+                out.read_glossary(doc, chapters, &glossaries);
+            }
+        }
         // Project the numbered destinations into the same index used for
         // anchors, page references, editor navigation and preflight.
         for (key, t) in out.numbering.targets() {
@@ -509,6 +534,38 @@ impl Outline {
                 reference::find(&out.targets, key).is_some_and(|dest| dest.needs_folio(attrs, &out.defaults))
             });
         out
+    }
+
+    fn read_marks(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], indexes: BTreeSet<Arc<str>>) {
+        use super::book_index::{Index, Mark, target};
+        for (c, chapter) in chapters.iter().enumerate() {
+            for (index, b) in chapter.blocks().enumerate() {
+                let marks = b.annotations.iter().filter(|a| a.name.as_ref() == "index");
+                let id = BlockId { chapter: c, index };
+                let mut base = None;
+                for a in marks {
+                    let base = *base.get_or_insert_with(|| chapter.range(index).unwrap().start.utf16 as i64);
+                    self.marks.push(Mark::read(id, base, a, doc.config()));
+                }
+                if base.is_some() {
+                    self.insert_anchor(&target(id), id, "");
+                }
+            }
+        }
+        for name in indexes {
+            let index = Index::build(&self.marks, &name, &doc.config()["index"], doc.locale());
+            self.diagnostics.extend_from_slice(&index.warnings);
+            self.indexes.insert(name, index);
+        }
+    }
+
+    fn read_glossary(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], lists: &[BlockId]) {
+        use super::glossary::{Glossary, anchor};
+        let glossary = Glossary::build(doc, chapters, &self.marks, lists, &mut self.diagnostics);
+        for (block, id, head) in glossary.printed() {
+            self.insert_anchor(&anchor(id), block, head);
+        }
+        self.glossary = Some(Box::new(glossary));
     }
 
     fn insert_anchor(&mut self, key: &str, block: BlockId, title: &str) {
@@ -576,6 +633,7 @@ impl Outline {
             &Value::Null
         };
         let label = self.next_label(group, kind, counters, headings);
+        self.numbered.push((self.contents.len(), id, key.clone()));
         self.destination(id, key, group, super::objects::text(&resource["caption"]), label);
     }
 
@@ -847,23 +905,6 @@ impl Outline {
     #[cfg(not(feature = "csl"))]
     pub(super) fn note_key<'a>(&'a self, _id: BlockId, _span: usize, role: &'a Inline) -> Option<&'a Arc<str>> {
         if let Inline::Footnote(key) = role { Some(key) } else { None }
-    }
-
-    pub fn generated(&self, which: &str, labels: &Labels) -> String {
-        let label = |id: &BlockId| labels.get(id).map_or("?", AsRef::as_ref);
-        match which {
-            "index" => self
-                .index
-                .iter()
-                .map(|(name, ids)| {
-                    let mut pages: Vec<_> = ids.iter().map(label).collect();
-                    pages.dedup();
-                    format!("{name}   {}", pages.join(", "))
-                })
-                .collect::<Vec<_>>()
-                .join("\n"),
-            _ => String::new(),
-        }
     }
 }
 

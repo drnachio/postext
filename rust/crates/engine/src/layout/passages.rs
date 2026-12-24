@@ -27,7 +27,54 @@ pub(super) struct Container {
     pub collapse: bool,
 }
 
+/// Where a paragraph stands between the fences of its container.
+#[derive(Clone, Copy)]
+pub(super) struct Seat {
+    /// Right under the opening fence.
+    pub opens: bool,
+    /// Right above the closing one.
+    pub closes: bool,
+    /// The nearest fences around it are those of the container.
+    pub own: bool,
+    /// In the columns of the page, not in a box or a frame.
+    pub flowing: bool,
+}
+
 impl Container {
+    pub fn of(style: Arc<ParagraphStyle>) -> Self {
+        Self {
+            tail: if style.after < 0. { style.after } else { style.after.max(style.between) },
+            before: style.before,
+            after: style.after,
+            snap: style.snap_container,
+            snap_top: style.snap_top == Some(true),
+            collapse: style.collapse_containers,
+            style,
+        }
+    }
+
+    /// The spaces of a paragraph of the container, in the style `s` it is
+    /// set in. `after` is the space the text around the container leaves.
+    pub fn space(&self, s: &mut ParagraphStyle, seat: Seat, after: f64) {
+        let collapse = self.collapse && self.tail >= 0.;
+        s.after = match (seat.closes, collapse) {
+            (false, _) => self.style.between,
+            (true, true) => self.tail.max(after),
+            (true, false) => self.tail,
+        };
+        if seat.flowing {
+            // The margin above acts on the space already pending when the
+            // fence opens. See Margins.
+            s.before = 0.;
+            s.snap = seat.closes && self.snap;
+            s.carry_after = s.snap && collapse;
+            s.snap_top = Some(seat.own && self.snap_top && seat.opens);
+        } else {
+            // Only the first paragraph of the passage takes it.
+            s.before = if seat.opens { self.before } else { 0. };
+        }
+    }
+
     /// The container that `b` opens, or None for a fence that leaves the
     /// text as it was. `outer` is the innermost container around it and
     /// `frame` the text settings of the box they stand in.
@@ -81,15 +128,7 @@ impl Container {
             if layout(&mut own) {
                 style = Arc::new(own);
             }
-            return Ok(Some(Arc::new(Self {
-                tail: if style.after < 0. { style.after } else { style.after.max(style.between) },
-                before: style.before,
-                after: style.after,
-                snap: style.snap_container,
-                snap_top: style.snap_top == Some(true),
-                collapse: style.collapse_containers,
-                style,
-            })));
+            return Ok(Some(Arc::new(Self::of(style))));
         }
         // Attributes alone: the text around the fence, with no margins of
         // the fence's own.

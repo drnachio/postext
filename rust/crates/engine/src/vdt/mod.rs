@@ -32,9 +32,10 @@ mod reading;
 pub(crate) mod reference;
 pub use model::{
     BlankReason, Callout, CalloutOrigin, CalloutTab, Cell, Column, ContentsDesign, ContentsEntry, Decoration,
-    DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, LineRole, Location, NoteArea,
-    NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement, PartLeader, PlacedLine, Role,
-    RunningBox, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TableRules, TaskBox,
+    DecorationSource, Fragment, Generated, GeneratedKind, HeadingSection, Image, IndexEntry, IndexTerm, LineRole,
+    Location, NoteArea, NoteCode, Object, Page, PageRole, Part, PartBand, PartContent, PartElement, PartLeader,
+    PlacedLine, Role, RunningBox, RunningElement, RunningKind, RunningOwner, SectionContent, Spread, Table, TableRules,
+    TaskBox,
 };
 pub use postext_layout::vdt::compact;
 pub use reading::ReadingItem;
@@ -428,11 +429,13 @@ impl VisualDocument {
     /// Source interval paired with [Self::exchange_line_text] in the
     /// 1.x format. A trailing unprinted soft hyphen ends that interval
     /// before the control, even if a closing backtick follows it.
-    /// A citation that continues on the next line belongs to that line.
+    /// A citation that continues on the next line belongs to that line, and
+    /// so do the words that stand for a term of the glossary.
     /// Use [Self::line_source] for native editing, including the control.
     pub fn exchange_line_source(&self, fragment: &Fragment, placed: &PlacedLine) -> Option<SourceRange> {
         let line = &placed.line;
-        if let Some(end) = self.divided_citation(fragment, placed)
+        let divided = || self.line_text(fragment, placed.role)?.divided_at(line.plain.end);
+        if let Some(end) = self.divided_citation(fragment, placed).or_else(divided)
             && end >= line.source.start
             && end < line.source.end
             && let Some(source) = self.inline_source(fragment, placed, line.source.start..end)
@@ -456,7 +459,7 @@ impl VisualDocument {
 
     /// Resolve the source of the given placed text line.
     pub fn line_source(&self, fragment: &Fragment, line: &PlacedLine) -> Option<SourceRange> {
-        if fragment.contents_entry().is_some() && line.role == LineRole::Generated {
+        if fragment.is_listed() && line.role == LineRole::Generated {
             return self.source_units(fragment.block, line.line.source.clone());
         }
         if fragment.generated.is_some() {
@@ -548,6 +551,28 @@ impl VisualDocument {
 }
 
 impl Fragment {
+    /// Resource a placed object shows.
+    pub(crate) fn resource_key(&self) -> Option<&Arc<str>> {
+        self.object.as_ref().and(self.anchor.as_ref())
+    }
+
+    /// Whether it is a row of a list the document makes of itself.
+    pub(crate) fn is_listed(&self) -> bool {
+        self.list() != 0
+    }
+
+    /// The kind of list it is a row of, or zero. Rows of two lists can
+    /// have one block and one ordinal.
+    pub(crate) fn list(&self) -> u8 {
+        self.generated.as_ref().map_or(0, |g| match g.kind {
+            GeneratedKind::Contents(_) => 1,
+            GeneratedKind::Index(_) => 2,
+            GeneratedKind::Glossary(_) => 3,
+            GeneratedKind::Definition(_) => 4,
+            _ => 0,
+        })
+    }
+
     /// Entry sharing this directive, including continuations on later pages.
     pub fn contents_entry(&self) -> Option<&ContentsEntry> {
         match &self.generated.as_ref()?.kind {
@@ -582,6 +607,9 @@ impl Snapshot {
     /// its own page points to the first block after the divider. Missing
     /// destinations stay absent, including during an unconverged pass.
     pub fn contents_destination(&self, fragment: &Fragment) -> Option<Location> {
-        self.locations(fragment.contents_entry()?.destination?).first().copied()
+        let entry = fragment.contents_entry()?;
+        let places = self.locations(entry.destination?);
+        let Some(key) = &entry.resource else { return places.first().copied() };
+        places.iter().copied().find(|&at| self.fragment(at).and_then(Fragment::resource_key) == Some(key))
     }
 }

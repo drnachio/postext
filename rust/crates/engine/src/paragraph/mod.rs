@@ -75,7 +75,10 @@ pub(crate) fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
     let whole = !style.text.shaping_language().is_empty()
         && !style.writing.vertical()
         && !(style.optimal && style.align == crate::Alignment::Justify && !style.hard_hyphen);
+    // Rows of the generated lists are set as formatted text: a word wider
+    // than its column is divided with a hyphen.
     !style.rtl
+        && style.rows.is_none()
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
         && style.text.tracking == 0.

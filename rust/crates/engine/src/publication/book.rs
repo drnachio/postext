@@ -38,7 +38,7 @@ pub(super) struct Book<'a> {
     objects: BTreeMap<&'a str, usize>,
     // The ordinal belongs to one generating directive. A bibliography
     // and a contents list can also share the same source address.
-    generated: BTreeMap<(BlockId, bool, usize), usize>,
+    generated: BTreeMap<(BlockId, u8, usize), usize>,
     pictures: BTreeMap<Location, usize>,
     calls: BTreeMap<(usize, usize), usize>,
     notes: BTreeMap<(usize, &'a str), usize>,
@@ -65,18 +65,20 @@ impl<'a> Book<'a> {
                 }
                 format!("o{}", n + 1)
             } else if let Some(g) = read.first.generated.as_ref() {
-                let contents = read.first.contents_entry().is_some();
-                generated.insert((id, contents, g.ordinal), n);
+                let list = read.first.list();
+                generated.insert((id, list, g.ordinal), n);
                 if let Some(key) = read.first.anchor.as_deref() {
                     objects.entry(key).or_insert(n);
                 }
                 if let Role::Note(k) = &read.first.role {
                     notes.insert((id.chapter, k.as_ref()), n);
                 }
-                if contents {
-                    format!("toc{}b{}e{}", id.chapter + 1, id.index + 1, g.ordinal + 1)
-                } else {
-                    format!("g{}", g.ordinal + 1)
+                match list {
+                    0 => format!("g{}", g.ordinal + 1),
+                    _ => {
+                        let name = ["toc", "idx", "gls", "def"][usize::from(list) - 1];
+                        format!("{name}{}b{}e{}", id.chapter + 1, id.index + 1, g.ordinal + 1)
+                    }
                 }
             } else {
                 blocks.insert(id, n);
@@ -96,7 +98,7 @@ impl<'a> Book<'a> {
             for &loc in places {
                 let Some(f) = view.fragment(loc) else { continue };
                 if f.generated.as_ref().map(|g| g.ordinal) != read.first.generated.as_ref().map(|g| g.ordinal)
-                    || f.contents_entry().is_some() != read.first.contents_entry().is_some()
+                    || f.list() != read.first.list()
                 {
                     continue;
                 }
@@ -185,7 +187,7 @@ impl<'a> Book<'a> {
     }
     pub fn locate(&self, f: &Fragment, location: Location) -> Option<usize> {
         if let Some(g) = &f.generated {
-            self.generated.get(&(f.block, f.contents_entry().is_some(), g.ordinal)).copied()
+            self.generated.get(&(f.block, f.list(), g.ordinal)).copied()
         } else if f.object.is_some() {
             self.pictures.get(&location).copied()
         } else {
@@ -201,6 +203,12 @@ impl<'a> Book<'a> {
         self.view.styles().body.references
     }
     pub fn target(&self, key: &str) -> Option<usize> {
+        // An entry of a glossary shares its block with the whole list.
+        if let Some(&n) = self.objects.get(key.trim_start_matches('#'))
+            && self.items[n].read.first.list() != 0
+        {
+            return Some(n);
+        }
         if let Some(at) = self.view.reference_location(key) {
             return self.locate(self.view.fragment(at)?, at);
         }

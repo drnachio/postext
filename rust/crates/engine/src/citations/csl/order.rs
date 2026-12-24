@@ -3,7 +3,10 @@
 use super::{
     Cite, Node, Processor, Result, Value, catalog::language, date::year, evaluate::Eval, list, present, s, scalar,
 };
-use crate::{CancellationToken, format_numeral};
+use crate::{
+    CancellationToken, format_numeral,
+    language::collate::{self, Han},
+};
 use std::collections::BTreeMap;
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use unicode_script::{Script, UnicodeScript};
@@ -46,12 +49,10 @@ fn priority(tag: &str, c: char) -> char {
 // CLDR 48 primary ordering for unified ideographs and Extension A.
 // A fixed offset keeps rank keys disjoint from ordinary Unicode text.
 fn han(tag: &str, c: char) -> Option<char> {
-    const TABLE: &[u8; 2 * 2 * (0xa000 - 0x3400)] = include_bytes!("../../../data/han.bin");
     if !matches!(tag, "zh-CN" | "zh-TW") || !(0x3400..0xa000).contains(&(c as u32)) {
         return None;
     }
-    let offset = (c as usize - 0x3400 + usize::from(tag == "zh-TW") * (0xa000 - 0x3400)) * 2;
-    let rank = u16::from_le_bytes([TABLE[offset], TABLE[offset + 1]]);
+    let rank = collate::rank(if tag == "zh-TW" { Han::Strokes } else { Han::Pinyin }, c);
     char::from_u32(if rank == 0 { 0x100000 + c as u32 } else { 0xf0000 + rank as u32 })
 }
 fn folded(tag: &str, text: &str) -> String {

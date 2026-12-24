@@ -194,7 +194,8 @@ impl Session {
     ) -> Result<Recomposition> {
         job.send(Stage::Parse, 0, None)?;
         let mut change = None;
-        if let Some(previous) = old {
+        // The definitions beside the text are set on whole layouts.
+        if let Some(previous) = old.filter(|_| super::glossary::margin::settings(doc).is_none()) {
             change = local::prepare(self, edit, previous, doc, job.cancel)?;
             job.cancel.check()?;
             if let Some(candidate) = &change {

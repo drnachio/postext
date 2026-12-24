@@ -8959,3 +8959,38 @@ frame and stretches the picture.
 Not done: links from a callout number to its line in the list, and the
 options `tint`, `repeat` and `dotted` of symbol pictures. Scores of
 several systems have not been compared with real engravings.
+
+## 330 — Build the index, the glossary and the lists of figures (#2680)
+
+`:::index`, `:::glossary`, the abbreviations and `:::toc{of=…}` are set as
+generated rows, like the contents. Their page numbers come from the
+finished layout, and the book is set again until they stop changing.
+A definition printed in the margin is set on the finished pages. One that
+finds no room becomes a footnote, and the document is then composed at most
+once more. Local edits are off while margin definitions are on.
+
+Rows that belong together reach the page kernel as `FlowGroup`. An index
+entry leaves at least two rows on each side of a column break, and a block
+of the contents asks for room where it begins.
+
+Alphabetical order comes from `data/collation.txt`, made from the CLDR data
+of ICU by `migration/collation.mjs`. The engine needs neither at run time.
+Against ICU, 4,000 pairs in each of 45 languages give the same order except
+for rare sequences in Arabic, Bengali, Hindi, Danish and Norwegian. The
+reading order of Korean hanja and the accents of Canadian French are not
+covered.
+
+A closing band set on a leading of its own is cut in lines of that leading
+(`trailingStep`), so an index ends level without a hole under it.
+
+Differences with 1.x that are kept: page numbers in a glossary are links,
+unclosed ranges and unknown targets are reported, and formulas in an index
+term are set instead of printing their source.
+
+Known limit: a link from a list goes to the paragraph that holds the mark.
+When that paragraph runs over a page break, the link can reach the page
+before the one printed.
+
+The features of ADRs 326 to 330 cost 3 to 5 % in the benchmark of long
+balanced books. An edit in a book of 320 pages takes 45 ms (p50) against
+43 ms before. The target of 16 ms is still open.

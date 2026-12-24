@@ -73,10 +73,20 @@ fn settle_exercise_sources(markdown: &str, old: &mut Value, new: &Value) {
 
 #[test]
 fn reduced_chapters_keep_the_places_of_the_original_engine() {
-    let engine = engine();
     let data: Value = serde_json::from_str(include_str!("../../../migration/openers/chapter-rules.json")).unwrap();
-    let mut failed = vec![];
     let cases = data["cases"].as_array().unwrap();
+    // The cases do not depend on one another. Each part has its own engine.
+    let part = cases.len().div_ceil(4);
+    let failed: Vec<String> = std::thread::scope(|threads| {
+        let parts = cases.chunks(part).map(|part| threads.spawn(|| compare(part))).collect::<Vec<_>>();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    });
+    assert!(failed.is_empty(), "{} of {}:\n{}", failed.len(), cases.len(), failed.join("\n"));
+}
+
+fn compare(cases: &[Value]) -> Vec<String> {
+    let engine = engine();
+    let mut failed = vec![];
     for case in cases {
         let locale = case["config"]["locale"].as_str().unwrap_or("en");
         let resources = case.get("resources").cloned().unwrap_or(json!([]));
@@ -111,5 +121,5 @@ fn reduced_chapters_keep_the_places_of_the_original_engine() {
             Err(e) => failed.push(format!("{} {e}", case["key"])),
         }
     }
-    assert!(failed.is_empty(), "{} of {}:\n{}", failed.len(), cases.len(), failed.join("\n"));
+    failed
 }

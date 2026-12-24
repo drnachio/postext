@@ -43,8 +43,8 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, referen
         Inline::Math(tex) => math(out, tex, if text == "\u{fffc}" { tex } else { text })?,
         Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,
-        _ if hard && text.contains('\n') => {
-            for (i, piece) in text.split('\n').enumerate() {
+        _ if hard && text.contains(['\n', '\u{2028}']) => {
+            for (i, piece) in text.split(['\n', '\u{2028}']).enumerate() {
                 if i > 0 {
                     out.push_str("<br/>")
                 }

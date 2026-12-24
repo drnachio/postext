@@ -214,6 +214,9 @@ fn fragment(view: &Snapshot, f: &Fragment, glyphs: bool) -> Value {
             GeneratedKind::BibliographyEntry(id) => ("bibliographyEntry", Some(id.as_ref())),
             GeneratedKind::CitationNote(id) => ("citationNote", Some(id.as_ref())),
             GeneratedKind::Contents(_) => ("contents", None),
+            GeneratedKind::Index(_) => ("index", None),
+            GeneratedKind::Glossary(id) => ("glossary", Some(id.as_ref())),
+            GeneratedKind::Definition(id) => ("definition", Some(id.as_ref())),
             GeneratedKind::Statement => ("statement", None),
             _ => ("other", None),
         };

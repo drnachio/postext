@@ -113,6 +113,23 @@ impl Line {
         Ok(())
     }
 
+    /// Address a longer text that holds this one from `start` on. Runs that
+    /// meet there can be one run of it.
+    pub(crate) fn within(&mut self, part: &Text, whole: &Text, start: usize) {
+        self.plain = self.plain.start + start..self.plain.end + start;
+        self.map_inline_offsets(|n| n + start);
+        let place = |n: u32| {
+            let at = part.spans.get(n as usize)?.range.start + start;
+            u32::try_from(whole.spans.partition_point(|s| s.range.end <= at)).ok()
+        };
+        if self.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
+            for run in Arc::make_mut(&mut self.runs) {
+                run.span = run.span.and_then(place);
+                run.link_span = run.link_span.and_then(|n| std::num::NonZeroU32::new(place(n.get() - 1)? + 1));
+            }
+        }
+    }
+
     /// Size in document pixels used to resolve the stops and their rules.
     /// Independent of the line height and of emphasis in adjacent fields.
     pub fn tab_em(&self) -> Option<f64> {

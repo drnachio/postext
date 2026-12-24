@@ -21,6 +21,8 @@ mod marks;
 mod math;
 pub use math::MathStyle;
 mod regional;
+mod rows;
+pub(crate) use rows::{ContentsRow, Rows};
 mod tabs;
 pub use marks::{CropMark, CutLines};
 pub use tabs::{TabAlign, TabLength, TabPosition, TabSettings, TabStop};

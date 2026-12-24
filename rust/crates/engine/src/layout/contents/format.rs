@@ -1,10 +1,12 @@
 //! Resolve an edition's contents style independently of the enclosing
 //! paragraph. Columns use the local writing axes and the edition's faces.
+use super::super::ListMarker;
 use crate::{
-    Alignment, Color, ParagraphStyle, Result, Styles,
+    Alignment, Color, Line, ParagraphStyle, Result, Styles,
     style::{PageBreak, dim},
 };
 use serde_json::Value;
+use std::sync::Arc;
 
 pub(super) struct Format<'a> {
     pub settings: &'a Value,
@@ -22,6 +24,25 @@ pub(super) struct Level {
     pub width: f64,
     pub gap: f64,
     pub indent: f64,
+}
+
+impl Level {
+    /// The style of a row beside its number, which stands at the end of
+    /// the column shared by the numbers of the level.
+    pub fn beside(&self, number: Option<&Arc<Line>>) -> (ParagraphStyle, Option<ListMarker>) {
+        let mut style = self.style.clone();
+        let mut indent = self.indent;
+        let marker = number.map(|line| {
+            let mut line = line.clone();
+            let align = (self.width - line.natural).max(0.);
+            Arc::make_mut(&mut line).offset = indent + align;
+            indent += self.width + self.gap;
+            ListMarker { shift: -line.alphabetic_baseline(), line, column: self.width, align }
+        });
+        style.first_indent = indent;
+        style.indent = indent;
+        (style, marker)
+    }
 }
 
 fn prepare(body: &mut ParagraphStyle) {
@@ -57,21 +78,28 @@ fn prepare_divider(style: &mut ParagraphStyle) {
     style.text.italic_color = style.text.color;
 }
 
+/// The face of the body for the rows of a generated list: ragged, whole
+/// words, and no space around them.
+pub(in crate::layout) fn base(styles: &Styles, at: &ParagraphStyle) -> ParagraphStyle {
+    let mut body = (*styles.body).clone();
+    body.emphasis = crate::Emphasis::Italic;
+    prepare(&mut body);
+    let b = &styles.settings["bodyText"];
+    let avoid = |rule: &str, cost: &str| b[rule] == "avoid" && b[cost].as_f64().is_some_and(|n| n > 0.);
+    body.optimal = b["optimalLineBreaking"] != false
+        && (avoid("stacks", "stackPenalty")
+            || avoid("operatorBreaks", "operatorBreakPenalty")
+            || avoid("citationBreaks", "citationBreakPenalty")
+            || (avoid("wordTies", "wordTiePenalty") && b["wordTieLanguage"].is_string()));
+    body.writing = at.writing;
+    body.rtl = at.rtl;
+    body
+}
+
 impl<'a> Format<'a> {
     pub fn new(settings: &'a Value, styles: &'a Styles, at: &ParagraphStyle) -> Result<Self> {
         let levels = settings["levels"].as_array().map(Vec::as_slice).unwrap_or_default();
-        let mut body = (*styles.body).clone();
-        body.emphasis = crate::Emphasis::Italic;
-        prepare(&mut body);
-        let b = &styles.settings["bodyText"];
-        let avoid = |rule: &str, cost: &str| b[rule] == "avoid" && b[cost].as_f64().is_some_and(|n| n > 0.);
-        body.optimal = b["optimalLineBreaking"] != false
-            && (avoid("stacks", "stackPenalty")
-                || avoid("operatorBreaks", "operatorBreakPenalty")
-                || avoid("citationBreaks", "citationBreakPenalty")
-                || (avoid("wordTies", "wordTiePenalty") && b["wordTieLanguage"].is_string()));
-        body.writing = at.writing;
-        body.rtl = at.rtl;
+        let body = base(styles, at);
         let first = levels.first().unwrap_or(&Value::Null);
         let mut base = body.overlay(first, &styles.page)?;
         base.text.weight = body.text.weight;
@@ -148,6 +176,52 @@ impl<'a> Format<'a> {
             indent: px("indent", 0.),
             width: px("numberWidth", 2. * em),
             gap: px("numberGap", 0.5 * em),
+        })
+    }
+
+    /// A list of figures or of tables follows the first entry, but its
+    /// numbers have the weight of the captions and a wider column.
+    pub fn list(&self, group: &str) -> Result<Level> {
+        let own = &self.settings["lists"][group];
+        let first = self.levels.first().unwrap_or(&Value::Null);
+        let field = |key: &str| own.get(key).unwrap_or(&first[key]);
+        let page = &self.styles.page;
+        let mut style = self.body.overlay(first, page)?;
+        if own.is_object() {
+            style = style.overlay(own, page)?;
+        }
+        let em = style.text.size;
+        let px = |value: &Value, fallback| dim(value, page.dpi, em, fallback);
+        let fallback = dim(&self.styles.settings["bodyText"]["lineHeight"], page.dpi, em, self.body.text.leading);
+        style.text.leading = px(field("lineHeight"), fallback);
+        style.before = px(&own["marginTop"], 0.);
+        style.after = px(&own["marginBottom"], 0.);
+        style.text.bold_weight = style.text.bold_weight.max(style.text.weight);
+        style.text.bold_color = style.text.color;
+        style.text.italic_color = style.text.color;
+        let mut marker = style.clone();
+        let face = &mut marker.text;
+        if let Some(f) = own["numberFontFamily"].as_str() {
+            face.family = f.into();
+        }
+        if !own["numberFontSize"].is_null() {
+            face.size = crate::style::pixels(&own["numberFontSize"], page.dpi, em)?;
+            if !(0.01..=1e6).contains(&face.size) {
+                return Err(crate::Error::Configuration("contents number size out of range".into()));
+            }
+        }
+        if let Some(w) = own["numberFontWeight"].as_u64().filter(|n| (1..=1000).contains(n)) {
+            face.weight = w as u16;
+        }
+        face.italic = false;
+        face.color = Color::read(&own["numberColor"], face.color);
+        marker.align = Alignment::Left;
+        Ok(Level {
+            style,
+            marker,
+            indent: px(field("indent"), 0.),
+            width: px(&own["numberWidth"], 2.5 * em),
+            gap: px(field("numberGap"), 0.5 * em),
         })
     }
 

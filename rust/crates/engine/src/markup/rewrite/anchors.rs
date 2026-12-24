@@ -86,7 +86,7 @@ fn scan(line: &str) -> Vec<Mark<'_>> {
         pos += k;
         let s = &line[pos..];
         if s.starts_with('\x60')
-            && let Some(i) = s[1..].find('\x60')
+            && let Some(i) = s[1..].find('\x60').filter(|i| *i > 0)
         {
             pos += i + 2;
             continue;
@@ -108,9 +108,23 @@ fn scan(line: &str) -> Vec<Mark<'_>> {
     marks
 }
 
+/// Unit of the character a mark without a wording belongs to.
+fn stand(text: &str, byte: usize, unit: usize) -> usize {
+    let blank = [' ', '\t', '\r'];
+    let before = text[..byte].trim_end_matches(blank);
+    if let Some(c) = before.chars().next_back().filter(|c| *c != '\n') {
+        return unit - (byte - before.len()) - c.len_utf16();
+    }
+    let after = &text[byte..];
+    unit + after.len() - after.trim_start_matches([' ', '\t', '\r', '\n']).len()
+}
+
 pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
     let mut out = Writer::default();
     let mut pending = Vec::new();
+    // Where each mark stands in the new text. Without a wording it looks
+    // around once that text is whole.
+    let mut places = Vec::new();
     let mut offset = 0;
     let mut code: Option<&str> = None;
     for raw in projection.text.split_inclusive('\n') {
@@ -140,6 +154,7 @@ pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
             out.push(prefix, base, false);
             base += units(prefix);
             let at = out.units;
+            places.push((out.text.len(), m.label.is_empty()));
             if !m.label.is_empty() {
                 out.push(m.label, base + m.prefix, false);
             }
@@ -151,6 +166,7 @@ pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
                     label: m.label.into(),
                     attrs: m.attrs,
                     range: projection.original(base) as i64..projection.original(end) as i64,
+                    anchor: 0,
                 },
             ));
             last = m.whole.end;
@@ -161,8 +177,9 @@ pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
             out.text.truncate(original);
             out.map.truncate(map);
             out.units = start;
-            for entry in &mut pending[count..] {
+            for (entry, place) in pending[count..].iter_mut().zip(&mut places[count..]) {
                 entry.0 = start;
+                *place = (original, true);
             }
         } else if raw.ends_with('\n') {
             out.push("\n", offset + units(line), false);
@@ -170,6 +187,10 @@ pub(super) fn extract(projection: &mut Projection<'_>, fences: bool) {
         offset += units(raw);
     }
     if !pending.is_empty() {
+        for ((at, mark), (byte, silent)) in pending.iter_mut().zip(places) {
+            let unit = if silent { stand(&out.text, byte, *at) } else { *at };
+            mark.anchor = projection.original(Projection::lookup(&out.map, unit)) as i64;
+        }
         projection.pending = pending;
         projection.install(out);
     }

@@ -416,8 +416,6 @@ impl Trials<'_, '_> {
         inherited: Option<&str>,
     ) -> Result<Option<super::marks::Mark>> {
         let tag = &format.body.text.language;
-        let key =
-            crate::project::label_key(styles.settings["locale"].as_str().filter(|s| !s.is_empty()).unwrap_or(tag));
         let style = styles.settings["calloutStyles"]
             .as_array()
             .and_then(|list| list.iter().find(|it| it["id"] == frame["style"]));
@@ -430,14 +428,7 @@ impl Trials<'_, '_> {
             .as_str()
             .or(inherited)
             .or_else(|| style["continuesMarker"].as_str())
-            .unwrap_or_else(|| {
-                include_str!("../../../../data/continuations.tsv")
-                    .lines()
-                    .filter_map(|line| line.split_once('\t'))
-                    .find(|(k, _)| *k == key)
-                    .and_then(|(_, v)| v.split_once('\t'))
-                    .map_or("Continued", |(label, _)| label)
-            })
+            .unwrap_or_else(|| crate::project::continued(&styles.settings, tag).0)
             .trim();
         if text.is_empty() {
             return Ok(None);

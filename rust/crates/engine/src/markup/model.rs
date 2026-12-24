@@ -287,6 +287,15 @@ impl Text {
         self.expansions.get(i).filter(|r| r.contains(&unit))
     }
 
+    /// Where the expression starts whose printed words `unit` divides.
+    pub(crate) fn divided_at(&self, unit: usize) -> Option<usize> {
+        if self.expansions.is_empty() || unit >= self.units {
+            return None;
+        }
+        let whole = self.expansion(self.original(unit)?)?;
+        whole.contains(&self.original(unit.checked_sub(1)?)?).then_some(whole.start)
+    }
+
     pub(crate) fn escape_at(&self, unit: usize) -> Option<usize> {
         let i = self.jumps.binary_search_by_key(&u32::try_from(unit).ok()?, |j| j.display).ok()?;
         let jump = self.jumps[i];
@@ -340,6 +349,10 @@ pub struct Annotation {
     /// Original UTF-16 interval relative to the owning block. A mark
     /// before the first visible character may start at a negative offset.
     pub range: Range<i64>,
+    /// The character it belongs to, in the same units as the range: the
+    /// first of its own wording, else the one before it on its line, else
+    /// the one after it, which may be in another block.
+    pub anchor: i64,
 }
 
 /// One logical block. Its source position is held by the chapter index

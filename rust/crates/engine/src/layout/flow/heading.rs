@@ -72,7 +72,7 @@ impl Flow {
         self.inset_follows = false;
         self.external_next = false;
         self.following_space = 0.;
-        self.pack(plan, &following[..following.len().min(count + 1)], first + 1, cfg.baseline_grid);
+        self.pack(plan, &following[..following.len().min(count + 1)], first + 1, cfg);
         // The spanning title lives in the preceding run. Pass its keep
         // to the first body block just as pack does within a run.
         if count == 0 {

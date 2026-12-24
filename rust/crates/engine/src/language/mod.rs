@@ -4,6 +4,7 @@ mod breaks;
 mod cjk_words;
 pub(crate) mod dates;
 pub use cjk_words::{CjkWords, WordEnd};
+pub(crate) mod collate;
 mod rules;
 mod syllables;
 pub(crate) mod tag;

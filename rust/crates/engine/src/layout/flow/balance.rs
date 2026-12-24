@@ -58,9 +58,77 @@ pub(super) struct Columns<'a> {
     pub widths: Option<&'a [f64]>,
 }
 
+/// The leading that a closing band is cut by. An index or a list of
+/// references set on a leading of its own is cut by whole lines of it, when
+/// more than half of the lines share it and stand on its lattice.
+pub(super) fn pitch(initial: &FlowRunOutput, items: &[Item], styles: &crate::Styles, grid: f64) -> f64 {
+    let own =
+        |i: &Item| matches!(i.content, Content::Text { .. }) && !matches!(i.role, Role::Heading(_)) && !i.style.hidden;
+    if grid <= 0. || !items.iter().any(|i| own(i) && (i.height() - grid).abs() > 0.01) {
+        return grid;
+    }
+    if styles.settings["headings"]["balancing"]["trailingStep"] == "grid" {
+        return grid;
+    }
+    let slices = || {
+        let positions = initial.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        let depths = initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
+        positions.iter().zip(depths).filter_map(|(at, d)| {
+            let item = &items[at[0] as usize];
+            own(item).then(|| (at[3], at[5].saturating_sub(at[4]) as usize, d[0], item.height()))
+        })
+    };
+    let mut heights: Vec<(f64, usize)> = vec![];
+    let mut total = 0;
+    for (_, lines, _, height) in slices() {
+        total += lines;
+        match heights.iter_mut().find(|(h, _)| (h - height).abs() < 0.005) {
+            Some((_, n)) => *n += lines,
+            None => heights.push((height, lines)),
+        }
+    }
+    let Some(&(pitch, most)) = heights.iter().rev().max_by_key(|(_, n)| *n) else { return grid };
+    if most * 2 <= total || (pitch - grid).abs() <= 0.01 {
+        return grid;
+    }
+    let mut standing = 0;
+    let mut column = None;
+    let mut phases: Vec<(i64, usize)> = vec![];
+    let best = |phases: &[(i64, usize)]| phases.iter().map(|(_, n)| *n).max().unwrap_or(0);
+    for (col, lines, y, height) in slices() {
+        let first = match column {
+            Some((c, first)) if c == col => first,
+            _ => {
+                standing += best(&phases);
+                phases.clear();
+                column = Some((col, y));
+                y
+            }
+        };
+        for line in 0..lines {
+            // Half a line in, clear of the seam of the remainder. A phase
+            // between two quarters of a pixel counts in both.
+            let phase = (y + line as f64 * height - first + pitch / 2.).rem_euclid(pitch) / LATTICE;
+            let low = phase.floor();
+            let near = if low + 0.5 > phase { low - 1. } else { low + 1. };
+            for k in [low as i64, near as i64] {
+                match phases.iter_mut().find(|(p, _)| *p == k) {
+                    Some((_, n)) => *n += 1,
+                    None => phases.push((k, 1)),
+                }
+            }
+        }
+    }
+    standing += best(&phases);
+    if standing as f64 >= total as f64 * 0.8 { pitch } else { grid }
+}
+
+/// Two lines are on one lattice within this many pixels.
+const LATTICE: f64 = 0.25;
+
 pub(super) fn cap(
     initial: &FlowRunOutput,
-    config: FlowRunConfig,
+    (config, grid, origin): (FlowRunConfig, f64, f64),
     items: &[Item],
     solve: &mut impl FnMut(f64, &mut Probe),
     reservations: floats::Reservations,
@@ -70,7 +138,14 @@ pub(super) fn cap(
     let Columns { heads: initial_heads, first_offset, widths } = columns_at;
     let page = initial.cursor.page_index;
     let reserved = reservations.extra;
-    let grid = config.baseline_grid;
+    let depth = |lines: usize| lines as f64 * grid - origin;
+    let count = |depth: f64| ((depth + origin - 0.01) / grid).ceil().max(0.) as usize;
+    // Finer steps take more of them to reach as far.
+    let tries = if grid > 0. && grid < config.baseline_grid - 0.01 {
+        ((RETRIES as f64 * config.baseline_grid / grid - 0.01).ceil() as usize).min(2 * RETRIES)
+    } else {
+        RETRIES
+    };
     let columns = config.cols_per_page as usize;
     // Each slice starts *after* its collapsed before-space. Include
     // that space in the first estimate, just as the flow cursor does.
@@ -79,7 +154,7 @@ pub(super) fn cap(
         first_offset + initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
     // A trailing cut must leave the entire foot reservation
     // below it, even in a column with room left under the last line.
-    let max = ((config.col_height - reservations.foot + 0.01) / grid).floor() as usize;
+    let max = ((config.col_height - reservations.foot + origin + 0.01) / grid).floor() as usize;
     // Text that goes on in a wider column takes fewer lines there. The cut
     // shares it out by area.
     let area = widths.map(|widths| {
@@ -99,8 +174,8 @@ pub(super) fn cap(
         used.iter().zip(widths).map(|(u, w)| u * w).sum::<f64>() / widths.iter().sum::<f64>() + feet / columns as f64
     });
     let mean = |total: f64| area.unwrap_or(total / columns as f64);
-    let mut lo = ((mean(occupied) - 0.01) / grid).ceil().max(1.0) as usize;
-    lo = lo.max(((reservations.min_height - 0.01) / grid).ceil() as usize);
+    let mut lo = count(mean(occupied)).max(1);
+    lo = lo.max(count(reservations.min_height));
     // Even the last grid line can be short of the physical edge.
     // Probe it when the initial estimate consumes every full row.
     if lo > max || grid <= 0.0 {
@@ -143,7 +218,7 @@ pub(super) fn cap(
     // A delivered first cut gets one attempt to reclaim the whole lines
     // that its columns leave empty, below their ink.
     let raise = |lines: usize, probe: &mut Probe, solve: &mut dyn FnMut(f64, &mut Probe)| {
-        let target = lines as f64 * grid;
+        let target = depth(lines);
         let positions = probe.run.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
         let sizes = probe.run.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0;
         let heads = &probe.outcome.heads;
@@ -159,7 +234,7 @@ pub(super) fn cap(
         if slack == 0 || slack >= lines {
             return target;
         }
-        let tighter = (lines - slack) as f64 * grid;
+        let tighter = depth(lines - slack);
         solve(tighter, probe);
         let whole = probe.run.cursor.page_index == page && probe.run.blocks_consumed as usize == items.len();
         if whole && fits_depth(probe, tighter) { tighter } else { target }
@@ -171,15 +246,15 @@ pub(super) fn cap(
         // Heading keeps and unsplit objects make fit non-monotone. As in the trailing-band
         // coordinator, retry at most three grid rows below the mean.
         // Leave the original flow intact when no legal cut is found.
-        let lo = lo.max(((mean(occupied + reserved) - 0.01) / grid).ceil() as usize);
+        let lo = lo.max(count(mean(occupied + reserved)));
         // A cap proposed in a different band needs one pass to
         // acquire its new origin before it can be tried there.
         let retries = match visit {
-            Visit::First => RETRIES,
-            Visit::Late => RETRIES - 1,
+            Visit::First => tries,
+            Visit::Late => tries - 1,
         };
         for lines in lo..=max.min(lo.saturating_add(retries)) {
-            let target = lines as f64 * grid;
+            let target = depth(lines);
             solve(target, &mut probe);
             if probe.run.cursor.page_index == initial.cursor.page_index
                 && probe.run.blocks_consumed as usize == items.len()
@@ -193,12 +268,12 @@ pub(super) fn cap(
     if reserved > 0.0 {
         // Include asymmetric reservations in the first closing-band cut.
         // A tighter trial is kept only when it holds all source slices.
-        let mut lines = lo.max(((mean(occupied + reserved) - 0.01) / grid).ceil() as usize);
+        let mut lines = lo.max(count(mean(occupied + reserved)));
         // A trailing cut under an already occupied column head
         // has the same retry budget as any other proposed band.
-        let max = if reservations.crowded { max.min(lines.saturating_add(RETRIES)) } else { max };
+        let max = if reservations.crowded { max.min(lines.saturating_add(tries)) } else { max };
         let mut fits = |trial: usize, buf: &mut Probe| {
-            let cap = trial as f64 * grid;
+            let cap = depth(trial);
             solve(cap, buf);
             buf.run.cursor.page_index == initial.cursor.page_index
                 && buf.run.blocks_consumed as usize == items.len()
@@ -211,12 +286,12 @@ pub(super) fn cap(
         if lines > max {
             return None;
         }
-        return Some(if lines == first { raise(lines, &mut probe, solve) } else { lines as f64 * grid });
+        return Some(if lines == first { raise(lines, &mut probe, solve) } else { depth(lines) });
     }
     let first = lo;
     while lo <= hi {
         let mid = lo + (hi - lo) / 2;
-        let target = mid as f64 * grid;
+        let target = depth(mid);
         solve(target, &mut probe);
         let fits = probe.run.cursor.page_index == initial.cursor.page_index
             && probe.run.blocks_consumed as usize == items.len()
@@ -230,9 +305,9 @@ pub(super) fn cap(
     }
     let lines = selected?;
     if lines > first {
-        return Some(lines as f64 * grid);
+        return Some(depth(lines));
     }
-    solve(lines as f64 * grid, &mut probe);
+    solve(depth(lines), &mut probe);
     Some(raise(lines, &mut probe, solve))
 }
 

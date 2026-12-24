@@ -64,7 +64,8 @@ impl Projection<'_> {
         for (i, (start, block)) in blocks.iter_mut().enumerate() {
             let from = start.utf16;
             let base = if matches!(block.kind, BlockKind::Paragraph) && from > 0 {
-                self.original(from - 1) + 1
+                // A note added after the text stands at its end.
+                (self.original(from - 1) + 1).min(source.len().utf16 - front.utf16)
             } else {
                 self.original(from)
             };
@@ -98,6 +99,7 @@ impl Projection<'_> {
             if !block.annotations.is_empty() {
                 for a in Arc::make_mut(&mut block.annotations) {
                     a.range = original(a.range.start as usize) as i64..original(a.range.end as usize) as i64;
+                    a.anchor = original(a.anchor as usize) as i64;
                 }
             }
             if is_text(&block.kind) && pending.peek().is_some_and(|(at, _)| *at <= from + block_end || last == Some(i))
@@ -114,6 +116,7 @@ impl Projection<'_> {
                         mark.range.end = interval.end as i64;
                     }
                     mark.range = (mark.range.start - base as i64)..(mark.range.end - base as i64);
+                    mark.anchor -= base as i64;
                     marks.push(mark);
                 }
                 block.annotations = marks.into();
@@ -133,7 +136,7 @@ fn is_text(kind: &BlockKind) -> bool {
     matches!(kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
 }
 mod anchors;
-pub(super) mod glossary;
+pub(crate) mod glossary;
 
 #[derive(Default)]
 struct Writer {
@@ -235,10 +238,15 @@ struct Frame {
     chain: Option<bool>,
 }
 
-pub(super) fn read<'a>(body: &'a str, config: &Value, context: Option<(&crate::Document, usize)>) -> Projection<'a> {
+pub(super) fn read<'a>(
+    body: &'a str,
+    config: &Value,
+    context: Option<(&crate::Document, usize)>,
+    notes: &glossary::Footnoted,
+) -> Projection<'a> {
     let mut p = conditions(body, config);
     if glossary::has_uses(&p.text) {
-        glossary::expand(&mut p, &config["glossary"], context);
+        glossary::expand(&mut p, &config["glossary"], context, notes);
     }
     if p.text.contains(":index") || p.text.contains(":anchor{") || p.text.contains("]{#") {
         anchors::extract(&mut p, config["codeStyle"]["blocks"] != false);

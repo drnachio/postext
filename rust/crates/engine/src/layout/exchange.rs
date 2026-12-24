@@ -19,7 +19,7 @@ pub(crate) struct Exchange {
 impl Exchange {
     pub(crate) fn ordinal(&self, f: &Fragment) -> usize {
         if let Some(g) = &f.generated
-            && f.contents_entry().is_none()
+            && !f.is_listed()
             && let Some(&i) = self.lists.get(&g.ordinal)
         {
             return i;

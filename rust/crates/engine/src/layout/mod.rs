@@ -15,9 +15,11 @@ pub(crate) use folios::positive as folio_start;
 pub(crate) mod furniture;
 #[cfg(feature = "publication")]
 pub(crate) use furniture::running_text;
+mod glossary;
 mod headings;
 #[cfg(feature = "publication")]
 pub(crate) use headings::story as heading_story;
+mod book_index;
 mod galley;
 mod inset;
 mod links;
@@ -27,6 +29,7 @@ mod opening;
 mod outline;
 mod parts;
 mod passages;
+mod places;
 mod printed;
 mod reuse;
 mod scopes;
@@ -212,6 +215,7 @@ struct Plan<'a> {
     outline: &'a Outline,
     exercises: &'a crate::exercises::Exercises,
     labels: &'a Labels,
+    places: &'a places::Places,
     positions: &'a BTreeMap<BlockId, usize>,
     strict: bool,
     max_pages: usize,
@@ -281,6 +285,28 @@ fn compose_reusing(
     revision: Option<Revision<'_>>,
     job: &mut Job<'_>,
 ) -> Result<Snapshot> {
+    let old = revision.as_ref().map(|r| (r.previous, r.changed));
+    let mut beside = glossary::margin::Fallback::default();
+    if let Some(snapshot) = compose_pages(session, doc, revision, &mut beside, job)? {
+        return Ok(snapshot);
+    }
+    // Some definitions go to the foot of the page and move the text.
+    session.parser.footnoted.clone_from(&beside.notes);
+    let revision = old.map(|(previous, changed)| Revision { previous, changed, parsed: None, seed: None });
+    let result = compose_pages(session, doc, revision, &mut beside, job);
+    session.parser.footnoted.clear();
+    result?.ok_or_else(|| Error::Layout("the notes of a margin are set once".into()))
+}
+
+/// Nothing when the document must be composed again with the notes of
+/// `beside`.
+fn compose_pages(
+    session: &mut Session,
+    doc: &Document,
+    revision: Option<Revision<'_>>,
+    beside: &mut glossary::margin::Fallback,
+    job: &mut Job<'_>,
+) -> Result<Option<Snapshot>> {
     let mut stats = Statistics::default();
     let mut chapters = Vec::with_capacity(doc.chapter_count());
     let mut initial = doc.diagnostics().to_vec();
@@ -381,6 +407,7 @@ fn compose_reusing(
     }
     initial.extend_from_slice(&outline.diagnostics);
     let mut labels = Labels::new();
+    let mut places = places::Places::default();
     let mut positions = BTreeMap::new();
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
@@ -396,6 +423,7 @@ fn compose_reusing(
             outline: &outline,
             exercises: &exercises,
             labels: &labels,
+            places: &places,
             positions: &positions,
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
@@ -419,6 +447,7 @@ fn compose_reusing(
                 }
             }
         }
+        let found = outline.locate(&chapters, &pages);
         let renumbered = outline.renumber(&pages, &session.styles);
         // Recto/verso patches and mirrored margins depend on the
         // physical sheet after preceding text and earlier continuations.
@@ -431,18 +460,26 @@ fn compose_reusing(
                     && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
             }
         }
-        let done = labels == next && !renumbered && !shifted && !work.heading_shifted;
+        let done = labels == next && places == found && !renumbered && !shifted && !work.heading_shifted;
         result = pages;
         if done {
             stats.converged = true;
             break;
         }
         labels = next;
+        places = found;
         job.send(Stage::References, pass, Some(session.options.max_passes))?;
     }
     if !stats.converged {
         diagnostics
             .push(Diagnostic::warning("layout-convergence", "page references did not converge within the pass limit"))
+    }
+    if glossary::margin::settings(doc).is_some() {
+        let worker = &mut session.composer;
+        if glossary::margin::place(doc, &session.styles, &chapters, &outline, &mut result, worker, beside)? {
+            return Ok(None);
+        }
+        diagnostics.append(&mut beside.warnings);
     }
     if result.len() > session.options.max_pages {
         return Err(Error::Limit("pages"));
@@ -511,5 +548,5 @@ fn compose_reusing(
         snapshot.locate_media_reports(&mut diagnostics, &media, job.cancel)?;
     }
     snapshot.attach_findings(diagnostics, callout_overflows);
-    Ok(snapshot)
+    Ok(Some(snapshot))
 }

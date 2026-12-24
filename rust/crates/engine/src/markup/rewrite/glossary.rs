@@ -7,6 +7,61 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Entries = BTreeMap<String, Value>;
 
+/// What an entry is, which sets the form of its uses.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Kind {
+    Term,
+    Acronym,
+    Symbol,
+}
+
+/// A field of an entry. YAML reads a bare number as one.
+pub(crate) fn field(e: &Value, key: &str) -> Option<String> {
+    match &e[key] {
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(n.as_f64().map_or_else(|| n.to_string(), |n| n.to_string())),
+        _ => None,
+    }
+}
+
+pub(crate) fn kind(e: &Value) -> Kind {
+    match e["kind"].as_str() {
+        Some("term") => Kind::Term,
+        Some("acronym") => Kind::Acronym,
+        Some("symbol") => Kind::Symbol,
+        _ if field(e, "short").is_some() => Kind::Acronym,
+        _ if field(e, "symbol").is_some() => Kind::Symbol,
+        _ => Kind::Term,
+    }
+}
+
+/// The word an entry is looked up by.
+pub(crate) fn headword(id: &str, e: &Value) -> String {
+    let own = match kind(e) {
+        Kind::Acronym => field(e, "short"),
+        Kind::Symbol => field(e, "symbol"),
+        Kind::Term => None,
+    };
+    own.or_else(|| field(e, "term")).unwrap_or_else(|| id.into())
+}
+
+/// The definition of an entry on its own, beside the text or in a note.
+pub(crate) fn definition(id: &str, e: &Value, head: bool) -> Option<String> {
+    let folded = |s: String| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    let written = |s: &String| !s.is_empty();
+    let kind = kind(e);
+    let long = || field(e, "long").filter(|_| kind == Kind::Acronym);
+    let mut out = field(e, "description").map(folded).filter(written).or_else(long).filter(written)?;
+    if let Some(unit) = field(e, "unit").filter(written).filter(|_| kind == Kind::Symbol) {
+        out += &format!(" ({unit})");
+    }
+    Some(if head { format!("**{}** {out}", headword(id, e)) } else { out })
+}
+
+/// The uses whose definition found no room in the margin, by chapter, entry
+/// and number among the uses of that entry. A footnote defines them.
+pub(crate) type Footnoted = BTreeSet<(usize, String, usize)>;
+
 fn entries(body: &str) -> Entries {
     let mut result = Entries::new();
     let mut lines = body.lines();
@@ -102,25 +157,16 @@ fn wording(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
     if let Some(own) = u.own {
         return own.into();
     }
-    let mut kind = e["kind"].as_str().unwrap_or("");
-    if kind.is_empty() {
-        kind = if e["short"].is_string() {
-            "acronym"
-        } else if e["symbol"].is_string() {
-            "symbol"
-        } else {
-            "term"
-        };
-    }
-    let plural = |word: &str, value: Option<&str>| {
-        if u.plural { value.map_or_else(|| format!("{word}s"), str::to_owned) } else { word.to_owned() }
-    };
-    let term = e["term"].as_str().or_else(|| e["long"].as_str()).unwrap_or(u.id);
+    let kind = kind(e);
+    let get = |key: &str| field(e, key);
+    let plural =
+        |word: String, value: Option<String>| if u.plural { value.unwrap_or_else(|| format!("{word}s")) } else { word };
+    let term = get("term").or_else(|| get("long")).unwrap_or_else(|| u.id.into());
     let words = match kind {
-        "symbol" if matches!(u.form, "" | "symbol") => e["symbol"].as_str().unwrap_or(term).to_owned(),
-        "acronym" => {
-            let short = plural(e["short"].as_str().unwrap_or(u.id), e["shortPlural"].as_str());
-            let long = e["long"].as_str().map_or_else(|| short.clone(), |s| plural(s, e["longPlural"].as_str()));
+        Kind::Symbol if matches!(u.form, "" | "symbol") => get("symbol").unwrap_or(term),
+        Kind::Acronym => {
+            let short = plural(get("short").unwrap_or_else(|| u.id.into()), get("shortPlural"));
+            let long = get("long").map_or_else(|| short.clone(), |s| plural(s, get("longPlural")));
             let form = if first && u.form.is_empty() {
                 settings["firstUse"]["form"].as_str().unwrap_or("long-short")
             } else {
@@ -133,18 +179,18 @@ fn wording(u: &Use<'_>, e: &Value, first: bool, settings: &Value) -> String {
                 _ => short,
             }
         }
-        _ => plural(term, e["plural"].as_str().or_else(|| e["longPlural"].as_str())),
+        _ => plural(term, get("plural").or_else(|| get("longPlural"))),
     };
     let words = match u.case {
         "upper" => words.to_uppercase(),
         "lower" => words.to_lowercase(),
-        "cap" | "capitalize" if !words.is_empty() => {
-            let mut chars = words.chars();
-            format!("{}{}", chars.next().unwrap().to_uppercase(), chars.as_str())
-        }
+        "cap" | "capitalize" => match words.char_indices().find(|(_, c)| c.is_alphabetic()) {
+            Some((at, c)) => format!("{}{}{}", &words[..at], c.to_uppercase(), &words[at + c.len_utf8()..]),
+            None => words,
+        },
         _ => words,
     };
-    if first && settings["firstUse"]["italic"] == true && kind == "term" { format!("*{words}*") } else { words }
+    if first && settings["firstUse"]["italic"] == true && kind == Kind::Term { format!("*{words}*") } else { words }
 }
 
 /// One edition's lazy glossary. A single first-use chapter per entry is
@@ -156,7 +202,12 @@ pub(crate) struct BookGlossary {
 }
 
 impl BookGlossary {
-    pub(super) fn collect(doc: &crate::Document) -> Self {
+    /// Whether an earlier chapter introduced an entry.
+    pub(crate) fn introduced(&self, id: &str, chapter: usize) -> bool {
+        self.first.get(id).is_some_and(|n| *n < chapter)
+    }
+
+    pub(crate) fn collect(doc: &crate::Document) -> Self {
         let mut book = Self::default();
         for chapter in doc.chapters() {
             let raw = chapter.source.text();
@@ -175,7 +226,7 @@ impl BookGlossary {
                 }
                 let fm = front::read(i, &raw, &mut vec![]);
                 let mut p = super::conditions(&raw[fm.body.utf8..], doc.config());
-                for id in expand_from(&mut p, settings, &book.entries, None) {
+                for id in expand_from(&mut p, settings, &book.entries, None, None) {
                     book.first.entry(id).or_insert(i);
                 }
             }
@@ -186,13 +237,19 @@ impl BookGlossary {
 pub(crate) fn has_uses(raw: &str) -> bool {
     raw.contains(":gls") || raw.contains(":Gls")
 }
-pub(super) fn expand(p: &mut Projection<'_>, settings: &Value, context: Option<(&crate::Document, usize)>) {
+pub(super) fn expand(
+    p: &mut Projection<'_>,
+    settings: &Value,
+    context: Option<(&crate::Document, usize)>,
+    footnoted: &Footnoted,
+) {
+    let notes = context.filter(|_| !footnoted.is_empty()).map(|(_, chapter)| (footnoted, chapter));
     if let Some((doc, chapter)) = context.filter(|(doc, _)| doc.chapter_count() > 1) {
         let book = doc.glossary.get_or_init(|| BookGlossary::collect(doc));
-        expand_from(p, settings, &book.entries, Some((&book.first, chapter)));
+        expand_from(p, settings, &book.entries, Some((&book.first, chapter)), notes);
     } else {
         let own = entries(&p.text);
-        expand_from(p, settings, &own, None);
+        expand_from(p, settings, &own, None, notes);
     }
 }
 fn expand_from(
@@ -200,7 +257,10 @@ fn expand_from(
     settings: &Value,
     entries: &Entries,
     before: Option<(&BTreeMap<String, usize>, usize)>,
+    footnoted: Option<(&Footnoted, usize)>,
 ) -> BTreeSet<String> {
+    let mut notes = String::new();
+    let mut count = BTreeMap::<String, usize>::new();
     let mut out = Writer::default();
     let mut seen = BTreeSet::new();
     let mut at = 0;
@@ -233,7 +293,8 @@ fn expand_from(
             continue;
         }
         let heading = line.starts_with('#') && line.trim_start_matches('#').starts_with(' ');
-        if heading && settings["firstUse"]["scope"] == "section" {
+        // A chapter opens at each title of the first level.
+        if heading && settings["firstUse"]["scope"] == "chapter" && !line.starts_with("##") {
             seen.clear();
         }
         let mut last = 0;
@@ -241,17 +302,16 @@ fn expand_from(
         while let Some(i) = raw[pos..].find([':', '\x60', '\\']) {
             pos += i;
             let rest = &raw[pos..];
-            if rest.starts_with('\x60')
-                && let Some(n) = rest[1..].find('\x60')
-            {
-                pos += n + 2;
+            if rest.starts_with('\x60') {
+                let ticks = rest.len() - rest.trim_start_matches('\x60').len();
+                pos += ticks + rest[ticks..].find(&rest[..ticks]).map_or(0, |n| n + ticks);
                 continue;
             }
             if let Some(s) = rest.strip_prefix('\\') {
                 pos += 1 + s.chars().next().map_or(0, char::len_utf8);
                 continue;
             }
-            let Some(u) = parse(rest) else {
+            let Some(u) = parse(rest).filter(|_| !raw[..pos].ends_with(':')) else {
                 pos += 1;
                 continue;
             };
@@ -278,6 +338,18 @@ fn expand_from(
                 } else {
                     out.push(&words, at, true);
                 }
+                if let Some((set, chapter)) = footnoted.filter(|_| !heading) {
+                    let n = count.entry(u.id.to_owned()).or_default();
+                    *n += 1;
+                    if set.contains(&(chapter, u.id.to_owned(), *n))
+                        && let Some(text) = definition(u.id, entry, true)
+                    {
+                        let name = |c: char| if c.is_alphanumeric() || "_.:-".contains(c) { c } else { '-' };
+                        let label = format!("[^gls-margin-{}-{n}]", u.id.chars().map(name).collect::<String>());
+                        out.push(&label, at, true);
+                        notes += &format!("\n\n{label}: {text}");
+                    }
+                }
             } else {
                 out.push(u.own.unwrap_or(u.id), at, true);
             }
@@ -287,6 +359,10 @@ fn expand_from(
         }
         out.push(&raw[last..], at, false);
         at += units(&raw[last..]);
+    }
+    if !notes.is_empty() {
+        notes.push('\n');
+        out.push(&notes, at, true);
     }
     if out.text != p.text {
         p.install(out);

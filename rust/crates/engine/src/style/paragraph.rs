@@ -298,6 +298,8 @@ pub struct ParagraphStyle {
     pub force_separator: bool,
     /// Keep a block with its successor.
     pub keep_next: bool,
+    /// How a row of a generated list keeps with the rows around it.
+    pub(crate) rows: Option<super::Rows>,
     /// Span the full available page width.
     pub span: bool,
     /// Hidden blocks retain semantic information.
@@ -516,6 +518,7 @@ impl ParagraphStyle {
             break_before,
             force_separator,
             keep_next: v["keepWithNext"] == true,
+            rows: None,
             span: v["span"] == "page",
             hidden: v["hidden"] == true,
             orphans: if v["avoidOrphans"] == false {

@@ -84,6 +84,18 @@ pub(super) fn edition<'a>(manifest: &'a Value, request: Option<&str>) -> Edition
     Edition { tag: tag.to_owned(), config_tag: config_tag.to_owned(), chapters, wording, wording_key }
 }
 
+/// "Continued" and the words after a title set again, in the language of
+/// the labels of an edition or else in that of its text.
+pub(crate) fn continued(settings: &serde_json::Value, tag: &str) -> (&'static str, &'static str) {
+    let key = label_key(settings["locale"].as_str().filter(|s| !s.is_empty()).unwrap_or(tag));
+    include_str!("../../data/continuations.tsv")
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .find(|(k, _)| *k == key)
+        .and_then(|(_, words)| words.split_once('\t'))
+        .unwrap_or(("Continued", "(cont.)"))
+}
+
 pub(crate) fn label_key(locale: &str) -> String {
     let tag = normalized(locale);
     let p = parts(&tag);

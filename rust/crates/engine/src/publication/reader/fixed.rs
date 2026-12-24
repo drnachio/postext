@@ -237,6 +237,7 @@ impl Reader<'_> {
                 Role::Quote => "blockquote",
                 Role::Code => "pre",
                 Role::Note(_) => "aside",
+                Role::Other(ref name) if name.as_ref() == "definition" => "aside",
                 _ => "p",
             };
             write!(out, "<{tag}")?;
