@@ -166,13 +166,15 @@ pub(super) fn balance(
         return Ok(false);
     }
     let segments = gaps::collect(round.plan, &policy, round.items, placed);
-    if segments.iter().all(Segment::settled) {
+    // The column that such a box leaves can still fill up without the cut.
+    let exits = placed.caps.values().any(|c| c.exit.is_some());
+    if !exits && segments.iter().all(Segment::settled) {
         return Ok(false);
     }
     for gap in segments.iter().flat_map(|s| &s.gaps) {
         sensitive.extend(gap.candidates.iter().map(|c| round.items[c.item].id));
     }
-    if segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
+    if !exits && segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
         return Ok(false);
     }
     let mut driver = Driver {

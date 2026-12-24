@@ -1,8 +1,8 @@
 //! Cuts through mixed-height child rows. A continuation uses the same
 //! measured paragraphs and can repeat a title of a different height.
 use super::{
-    Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Result, Slice,
-    cuts::Row, floats,
+    Content, Error, FIT_EPS, Flow, FlowCursor, FlowRunConfig, FlowRunOutput, Geometry, Item, PageBreak, Pagination,
+    Result, SLICE_U32_STRIDE, Slice, cuts::Row, floats,
 };
 use crate::{
     BlockKind,
@@ -12,11 +12,66 @@ use crate::{
     },
     markup::ListKind,
     runtime::Job,
+    vdt::Role,
 };
+
+/// A column when a box goes from it to the next one, with the
+/// headings over that box still in it.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct Exit {
+    pub foot: f64,
+    /// The foot of the last heading.
+    pub ink: f64,
+    /// The space over the headings, which stays when they go.
+    pub space: f64,
+    /// It is the last of several columns.
+    pub last: bool,
+}
+
+/// Whether no object may cross to the text after this box.
+pub(super) fn barrier(item: &Item) -> bool {
+    matches!(&item.content, Content::Inset(frame) if frame.barrier)
+}
 
 pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
     matches!(&item.content, Content::Inset(frame) if frame.rows() > 1 &&
         (!frame.keep || item.height() > config.col_height + FIT_EPS))
+}
+
+/// The box that the headings at the start of `items` stand over, or the box
+/// that comes first.
+fn headed(items: &[Item]) -> Option<usize> {
+    let at = items.iter().position(|i| !matches!(i.role, Role::Heading(_)))?;
+    let item = &items[at];
+    let free = items[1..=at].iter().all(|i| i.style.break_before == PageBreak::Auto);
+    (free && !item.style.span && matches!(&item.content, Content::Inset(f) if f.floating.is_none())).then_some(at)
+}
+
+/// Whether `items` start with headings over a box that breaks. The box is
+/// not set in one run with them.
+pub(super) fn titled(items: &[Item], config: FlowRunConfig) -> bool {
+    headed(items).is_some_and(|at| at > 0 && can_split(&items[at], config))
+}
+
+/// Where the headings over a box that breaks begin, `end` being the box.
+pub(super) fn titles(items: &[Item], start: usize, end: usize, config: FlowRunConfig) -> usize {
+    if !items.get(end).is_some_and(|i| can_split(i, config) && !i.style.span) {
+        return end;
+    }
+    let titles = items[start..end].iter().rev().take_while(|i| matches!(i.role, Role::Heading(_))).count();
+    if start + titles < end { end - titles } else { end }
+}
+
+/// The first box after the first item that left the last column of a page,
+/// or the first heading over it.
+pub(super) fn left(items: &[Item], out: &FlowRunOutput, columns: u32) -> Option<usize> {
+    let places = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
+    places.windows(2).find_map(|pair| {
+        let (before, at) = (&pair[0], &pair[1]);
+        let index = at[0] as usize;
+        (at[2] > before[2] && before[3] + 1 == columns && at[4] == 0 && index > 0).then_some(())?;
+        headed(&items[index..]).map(|_| index)
+    })
 }
 
 /// Whether the end of a listing leaves room for the first three lines of
@@ -62,6 +117,44 @@ pub(super) fn origin(cursor: FlowCursor, before: f64, snap_top: bool, grid: f64)
 }
 
 impl Flow {
+    /// What the column holds when the box at the start of `items`, or under
+    /// the headings there, finds no room in it and goes to the next one.
+    pub(super) fn exit(&self, plan: &Geometry<'_>, items: &[Item], config: FlowRunConfig) -> Option<Exit> {
+        let mut cursor = self.cursor;
+        if cursor.blocks_in_col == 0 {
+            return None;
+        }
+        let at = headed(items)?;
+        let height =
+            self.group(cursor.page_index).available(cursor.page_index, cursor.col_index, false, config.col_height);
+        let height = self.cutting.cut.map_or(height, |cut| height.min(cut)) - self.top;
+        let grid = config.baseline_grid;
+        let (mut ink, mut space) = (0., 0.);
+        for title in &items[..at] {
+            let y = origin(cursor, title.style.before, false, grid);
+            ink = self.top + y + title.height();
+            space += y - cursor.used_height;
+            cursor = after(cursor, title, y + title.height(), grid, height).0;
+            if y + title.height() > height + FIT_EPS {
+                return None;
+            }
+        }
+        // Without room for text under them the headings went on by themselves.
+        let least = plan.styles.body.widows.max(1) as f64 * plan.styles.body.text.leading;
+        if at > 0 && height - snap(cursor.used_height + cursor.pending_spacing, grid) < least - FIT_EPS {
+            return None;
+        }
+        let Content::Inset(frame) = &items[at].content else { return None };
+        let room = height - origin(cursor, items[at].style.before, frame.snap_top, grid);
+        let stays = if can_split(&items[at], config) {
+            frame.cut(Cursor::default(), room, config.col_height).is_some()
+        } else {
+            frame.depth(0..frame.rows()) <= room + FIT_EPS
+        };
+        let last = config.cols_per_page > 1 && cursor.col_index + 1 == config.cols_per_page;
+        (!stays).then_some(Exit { foot: self.top + cursor.used_height, ink, space, last })
+    }
+
     /// Returns whether the whole box is placed. The band it stands in may
     /// have to be set again first.
     pub(super) fn split_panel(
@@ -138,16 +231,19 @@ impl Flow {
             }
             let height = self.cutting.cut.filter(|_| !wide).map_or(height, |cut| height.min(cut));
             let mut room = height - y - self.top;
-            if explained && frame.depth(Span { start, end: Cursor::at(frame.rows()) }) <= room + 0.01 {
+            let rest = frame.depth(Span { start, end: Cursor::at(frame.rows()) });
+            if explained && rest <= room + 0.01 {
                 let kept = 3. * grid;
                 room -= if kept < room / 2. { kept } else { 0. };
             }
-            let end = if let Some(end) = frame.cut(start, room, config.col_height) {
+            // The rest of a box taller than a column stays together as soon
+            // as a column can hold it.
+            let divides = !frame.keep || rest > config.col_height + FIT_EPS;
+            let cut = frame.cut(start, room, config.col_height).filter(|end| divides || end.row == frame.rows());
+            let end = if let Some(end) = cut {
                 end
             } else if occupied
-                || (self.top + config.col_height - height > grid
-                    && attempts < 4
-                    && frame.depth(Span { start, end: Cursor::at(frame.rows()) }) <= config.col_height + FIT_EPS)
+                || (self.top + config.col_height - height > grid && attempts < 4 && rest <= config.col_height + FIT_EPS)
             {
                 attempts += 1;
                 self.page(PageBreak::Column, false, cols, out);

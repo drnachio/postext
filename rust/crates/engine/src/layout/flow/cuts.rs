@@ -22,7 +22,7 @@ pub(super) enum Row {
 }
 
 /// What closes a band.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq)]
 pub(super) enum End {
     /// The flow stops: a section ends here.
     Stop,
@@ -30,6 +30,8 @@ pub(super) enum End {
     Title,
     /// A box across the page.
     Box,
+    /// A box of one column that leaves the last one for the next page.
+    Exit(panels::Exit),
 }
 
 pub(super) enum Verdict {
@@ -85,6 +87,8 @@ struct Search {
     /// The cut held before, or comes from the layout being improved.
     sure: bool,
     given: Option<Cut>,
+    /// The box that asked for it by going to the next page.
+    exit: Option<usize>,
 }
 
 /// The open band and the search for its cut.
@@ -236,6 +240,7 @@ impl Flow {
                     held: None,
                     sure: true,
                     given: Some(cut),
+                    exit: cut.exit,
                 });
             }
         }
@@ -370,10 +375,20 @@ impl Flow {
             self.live.open(seats, page, false, None);
             self.live.end_run(seats, index, None, true, &mut self.cursor);
         }
-        let e = self.edges(plan, items, out, columns);
+        let mut e = self.edges(plan, items, out, columns);
+        if let End::Exit(last) = end {
+            let c = columns - 1;
+            (e.bottoms[c], e.ink[c]) = (e.bottoms[c].max(last.foot), e.ink[c].max(last.ink));
+        }
         let text = e.filled.contains(&true);
         let item = items.get(index).filter(|_| end == End::Box);
         let tried = self.cutting.key == Some(key) && self.cutting.search.is_some();
+        let asker = matches!(end, End::Exit(_)).then_some(index);
+        if let Some(s) = self.cutting.search.as_ref().filter(|s| tried && s.exit != asker) {
+            // The cut in force is that of another boundary. Either the text
+            // leaves it here, or the box that asked for it did not.
+            return if asker.is_some() || s.given.is_some() { Verdict::Stands } else { Verdict::Again };
+        }
         if let Some(mut s) = self.cutting.search.take().filter(|_| tried) {
             if let Some(cut) = s.given {
                 out.caps.insert(key, cut);
@@ -404,17 +419,33 @@ impl Flow {
                 }
                 out.caps.insert(
                     key,
-                    Cut { depth: cut, natural: s.natural, after_layout: false, closing: !s.span, for_box: s.span },
+                    Cut {
+                        depth: cut,
+                        natural: s.natural,
+                        after_layout: false,
+                        closing: !s.span,
+                        for_box: s.span,
+                        exit: s.exit,
+                    },
                 );
             }
             self.cutting.settled = true;
         }
         let cut = out.caps.contains_key(&key);
         let Some(item) = item else {
+            if let End::Exit(last) = end
+                && cut
+            {
+                // The columns stay cut, and the box goes on.
+                if last.space > 0. {
+                    out.heading_space.insert((key.0, key.1, columns - 1), last.space);
+                }
+                return Verdict::Leaves;
+            }
             if !text && !self.opener_above || cut {
                 return Verdict::Stands;
             }
-            return self.even(plan, seats, &e, end, out);
+            return self.even(plan, seats, &e, (index, end), out);
         };
         if !text {
             return Verdict::Stands;
@@ -430,18 +461,18 @@ impl Flow {
         if !cut && !level && !self.cutting.settled && self.cutting.key == Some(key) && self.cutting.start.is_some() {
             let lines = self.level_lines(plan, &e, false);
             if self.takes(plan, item, e.top() + lines as f64 * grid, e.floor()) {
-                self.seek(&e, lines, vec![], true, grid);
+                self.seek(&e, lines, vec![], true, None, grid);
                 return Verdict::Again;
             }
         }
         let before = plan.styles.settings["headings"]["balancing"]["beforeSpan"] != false;
-        if before && !cut && matches!(self.even(plan, seats, &e, end, out), Verdict::Again) {
+        if before && !cut && matches!(self.even(plan, seats, &e, (index, end), out), Verdict::Again) {
             return Verdict::Again;
         }
         Verdict::Leaves
     }
 
-    fn seek(&mut self, e: &Edges, lines: usize, homes: Vec<usize>, span: bool, grid: f64) {
+    fn seek(&mut self, e: &Edges, lines: usize, homes: Vec<usize>, span: bool, exit: Option<usize>, grid: f64) {
         let from = e.top();
         self.cutting.cut = Some(from + lines as f64 * grid);
         self.cutting.fresh = true;
@@ -458,6 +489,7 @@ impl Flow {
             held: None,
             sure: false,
             given: None,
+            exit,
         });
     }
 
@@ -467,7 +499,7 @@ impl Flow {
         plan: &Geometry<'_>,
         seats: &floats::Seats<'_>,
         e: &Edges,
-        end: End,
+        (index, end): (usize, End),
         out: &mut Pagination,
     ) -> Verdict {
         let grid = plan.styles.body.text.leading;
@@ -478,9 +510,12 @@ impl Flow {
         if e.spread() <= grid + 0.5 {
             let depth = ((e.low() - 0.01) / grid).ceil() * grid;
             let height = plan.styles.page.writing.depth(plan.styles.page.content_area(key.0));
-            if end != End::Title && depth > 0. && (self.live.crowded() || depth < height - 0.01) {
-                out.caps
-                    .insert(key, Cut { depth, natural: e.low(), after_layout: true, closing: true, for_box: false });
+            if !matches!(end, End::Title | End::Exit(_)) && depth > 0. && (self.live.crowded() || depth < height - 0.01)
+            {
+                out.caps.insert(
+                    key,
+                    Cut { depth, natural: e.low(), after_layout: true, closing: true, for_box: false, exit: None },
+                );
             }
             return Verdict::Stands;
         }
@@ -492,8 +527,10 @@ impl Flow {
             return Verdict::Stands;
         }
         let mut homes = self.live.here(seats);
-        homes.extend(self.live.homes(seats, self.cursor));
-        self.seek(e, lines, homes, false, grid);
+        if !matches!(end, End::Exit(_)) {
+            homes.extend(self.live.homes(seats, self.cursor));
+        }
+        self.seek(e, lines, homes, false, matches!(end, End::Exit(_)).then_some(index), grid);
         Verdict::Again
     }
 

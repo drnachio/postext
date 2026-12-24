@@ -344,6 +344,45 @@ impl Opening<'_> {
     }
 }
 
+/// The design on the back of a part page, when that page has nothing else.
+/// It is furniture: the part is read from its own page.
+pub(in crate::layout) fn verso(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    page: &mut Page,
+    chapter: &RunningChapter,
+    total: usize,
+) -> Result<()> {
+    use crate::vdt::{Decoration, DecorationSource};
+    let authored = plan.styles.settings["parts"]["versoDesign"]["elements"].as_array().filter(|a| !a.is_empty());
+    let after = |p: &&Arc<Part>| p.opening.is_some_and(|opening| opening + 1 == page.index);
+    let (Some(authored), Some(part)) = (authored, page.part.as_ref().filter(after).cloned()) else { return Ok(()) };
+    if !page.fragments.is_empty() || page.composed.is_some() {
+        return Ok(());
+    }
+    // Its pictures that cannot be drawn are reported with the settings.
+    let mut unsupported = vec![];
+    let opening = Opening { page, total, chapter, plan, row: None };
+    let (elements, lines) = opening.art(&part, Some(authored), worker, &mut unsupported)?;
+    let mut pieces = page.decorations.to_vec();
+    let mut sources = page.decoration_sources.to_vec();
+    for e in elements {
+        let from = pieces.len();
+        match e.content {
+            PartContent::Text { lines: own, .. } => pieces.extend(lines[own].iter().cloned().map(Decoration::Text)),
+            PartContent::Box(color) | PartContent::Rule(color) if color.a > 0 => {
+                pieces.push(Decoration::Fill(e.bounds, color));
+            }
+            PartContent::Image(image) => pieces.push(Decoration::Image(Arc::unwrap_or_clone(image))),
+            _ => (),
+        }
+        sources.extend((from..pieces.len()).map(|_| DecorationSource::Part(e.id.clone())));
+    }
+    page.decorations = pieces.into();
+    page.decoration_sources = sources.into();
+    Ok(())
+}
+
 /// Keep the pagination placeholder and its target. The overlay has no
 /// effect on the height of the continuation or the next row.
 pub(in crate::layout) fn design_rows(

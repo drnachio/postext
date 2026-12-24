@@ -4,7 +4,7 @@ mod art;
 mod number;
 use super::Plan;
 use crate::{Block, BlockId, Error, Page, Part, Result, Styles};
-pub(super) use art::{Opening, design_rows};
+pub(super) use art::{Opening, design_rows, verso};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

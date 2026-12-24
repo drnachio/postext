@@ -339,3 +339,41 @@ fn a_text_slot_defaults_to_eight_points_centered_on_both_axes() {
     assert!((placed.bounds.x + l.alignment + l.natural * 0.5 - 180.).abs() < 1e-8);
     assert_eq!(placed.text(), "Dawn");
 }
+
+/// The places are those of 1.x for the same source.
+#[test]
+fn the_blank_back_of_a_part_takes_a_design_of_its_own() {
+    let px = |n: f64| json!({"value":n,"unit":"px"});
+    let place = |edge: &str| json!({"to":"container","edge":edge});
+    let odd = json!({"enabled":true,"parity":"odd"});
+    let config = json!({"parts":{"breakAfter":odd,"versoDesign":{"elements":[
+        {"id":"b","kind":"box","style":{"backgroundColor":{"hex":"#ddeeff","model":"hex"}},
+            "placement":{"anchor":place("top-left"),"size":{"width":px(100.),"height":px(80.)}}},
+        {"id":"t","kind":"text","content":"Part {number}: {titleText}","fontFamily":"EB Garamond","fontSize":px(20.),
+            "placement":{"anchor":place("bottom-left"),"offset":{"x":px(30.),"y":px(-40.)}}}]}}});
+    let source = |after: &str| format!("Before.\n\n:::part{{number=\"2\" title=\"The garden\"}}\n:::\n\n{after}");
+    let compose = |after: &str| {
+        engine().compose(&Document::markdown(source(after)).with_config(config.clone()).unwrap()).unwrap()
+    };
+    let v = compose("Text.");
+    let opening = v.pages().find(|p| p.part_opener().is_some()).unwrap().index;
+    let back = v.page(opening + 1).unwrap();
+    assert!(back.fragments.is_empty());
+    let boxes: Vec<_> = back
+        .decorations
+        .iter()
+        .filter_map(|d| if let Decoration::Fill(r, c) = d { Some((*r, c.hex())) } else { None })
+        .collect();
+    assert!(boxes.contains(&(Rect::new(0., 0., 100., 80.), "#ddeeff".into())), "{boxes:?}");
+    let text = back.decorations.iter().find_map(|d| match d {
+        Decoration::Text(l) if l.line.text.starts_with("Part") => Some(l),
+        _ => None,
+    });
+    let line = text.unwrap();
+    assert_eq!(&*line.line.text, "Part 2: The garden");
+    assert!((line.baseline() - 2789.8457).abs() < 0.01 && (line.origin().x - 30.).abs() < 0.01, "{}", line.baseline());
+    // Another page of the part has no such design.
+    assert!(v.pages().filter(|p| p.index != back.index).all(|p| {
+        !p.decorations.iter().any(|d| matches!(d, Decoration::Text(l) if l.line.text.starts_with("Part")))
+    }));
+}

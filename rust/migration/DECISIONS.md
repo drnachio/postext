@@ -9225,3 +9225,34 @@ Differences from 1.x, all accepted:
   and thickness for it.
 - The uneven edges of a `rough` band depend on its position in the line. In 1.x
   they depend on its position on the page, so they changed when it moved.
+
+## 338 — Boxes that leave a page, barriers and the back of a part (#2680)
+
+A box that finds no room in the last column goes to the next page and leaves
+that column short. As in 1.x, the levers try to fill the column first, and only
+if it is still uneven is its band cut level (`End::Exit`). The band then counts
+as a closing one: no line goes under the float over one of its columns. The
+headings over the box count for the cut and go on with the box. A cut remembers
+the box that asked for it, because another boundary can cut the same band.
+
+Headings before a box that breaks now go on with it when its first part finds
+no room. They used to stay alone at the foot of the column.
+
+`calloutStyles[].floatBarrier` stops the flow before the box until every float
+asked for has a place. In one column the box follows on the same page. A box
+across the page goes under the band, which is cut level unless the floats that
+wait need pages of their own.
+
+The rest of a box that is kept together but is taller than a column stays whole
+once a column can hold it.
+
+`parts.versoDesign` is drawn on the blank page after a part page. It adds no
+fragment, so the page stays blank for the text and for page counts.
+
+Known differences from 1.x:
+
+- After floats that took pages of their own, the empty columns of the band have
+  another height. No text moves.
+- A lever at the head of a column under a float keeps its place when the band is
+  cut again. In 1.x it belongs to the paragraph that was there, so a band that
+  1.x cuts can stay whole here.

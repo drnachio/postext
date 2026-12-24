@@ -1136,15 +1136,23 @@ impl Live {
 
     /// Before the text of item `index` the flow stops: every object asked
     /// for so far takes what is left here, and then pages of its own.
-    /// Returns the last page when it opened any.
-    pub fn close(&mut self, seats: &Seats<'_>, index: usize, cursor: &mut FlowCursor, max: usize) -> Option<u32> {
+    /// Returns the last page when it opened any. The objects at the foot
+    /// follow the text up when `hugs` is set.
+    pub fn close(
+        &mut self,
+        seats: &Seats<'_>,
+        index: usize,
+        cursor: &mut FlowCursor,
+        max: usize,
+        hugs: bool,
+    ) -> Option<u32> {
         if !seats.active || seats.queue.is_empty() {
             return None;
         }
         self.open(seats, cursor.page_index, false, None);
         self.end(seats, index, cursor);
         self.settle(seats, cursor);
-        if seats.hug {
+        if seats.hug && hugs {
             self.hug(seats);
         }
         let mut last = None;
@@ -1162,6 +1170,23 @@ impl Live {
             }
         }
         last
+    }
+
+    /// Whether the objects asked for before item `index` need more pages than
+    /// the open one. Those pages leave the band as the text left it, unless
+    /// the first of them crosses it.
+    pub fn leaves(&self, seats: &Seats<'_>, index: usize, mut cursor: FlowCursor) -> bool {
+        if !seats.active || seats.queue.is_empty() {
+            return false;
+        }
+        let mut trial = Live { sheet: self.sheet.clone(), ..Live::default() };
+        trial.open(seats, cursor.page_index, false, None);
+        trial.follow(&cursor);
+        trial.ask(seats, |e| e.anchor < index || index == seats.regular);
+        let crosses = trial.sheet.waiting.first().is_some_and(|w| seats.across(seats.object(w.entry)).1);
+        trial.end(seats, index, &mut cursor);
+        trial.settle(seats, &mut cursor);
+        !crosses && !trial.sheet.waiting.is_empty()
     }
 
     /// Everything asked for before item `index` is free, and is offered the

@@ -232,6 +232,9 @@ impl Sheet<'_> {
         for (at, c) in columns.iter().enumerate() {
             let last = at + 1 == columns.len();
             let cut = self.placed.caps.get(&(page, c.band)).filter(|cut| !cut.after_layout);
+            // A band cut level over a box that goes to the next page is a
+            // closing band, though its text goes on there.
+            let closing = !self.flows || cut.is_some_and(|cut| cut.closing);
             let closes = last && !self.flows && cut.is_none_or(|cut| cut.for_box);
             let beside = |used: &dyn Fn(&Column<'_>) -> f64| {
                 columns.iter().filter(|k| k.band == c.band && k.index != c.index).map(used).reduce(f64::max)
@@ -274,11 +277,11 @@ impl Sheet<'_> {
                 lines: ((spare + EPS) / grid).floor().max(0.) as usize,
                 candidates: vec![],
             };
-            self.last_box(c, limit, top, grid, count > 1, &mut gap);
+            self.last_box(c, limit, (top, grid), count > 1, closing, &mut gap);
             if gap.lines == 0 && gap.candidates.is_empty() {
                 continue;
             }
-            self.places(c, top, first, &floats().collect::<Vec<_>>(), &mut gap);
+            self.places(c, top, first, &floats().collect::<Vec<_>>(), closing, &mut gap);
             out.gaps.push(gap);
         }
     }
@@ -346,16 +349,23 @@ impl Sheet<'_> {
         (px > grid * 0.1).then_some(px)
     }
 
-    fn last_box(&self, c: &Column<'_>, limit: f64, top: f64, grid: f64, beside: bool, gap: &mut Gap) {
+    fn last_box(
+        &self,
+        c: &Column<'_>,
+        limit: f64,
+        (top, grid): (f64, f64),
+        beside: bool,
+        closing: bool,
+        gap: &mut Gap,
+    ) {
         let s = c.tail();
         if !matches!(self.items[s.item].content, Content::Inset(_)) {
             return;
         }
         let opens = c.slices.len() == 1 && !c.titled;
-        if opens && (c.anchor || c.band > 0 || top <= 0. || !self.flows) {
+        if opens && (c.anchor || c.band > 0 || top <= 0. || closing) {
             return;
         }
-        let closing = !self.flows;
         let part = s.lines.start > 0;
         let foot = if part { limit } else { ((limit + EPS) / grid).floor() * grid };
         let mut px = foot - self.ink(c);
@@ -372,8 +382,7 @@ impl Sheet<'_> {
         }
     }
 
-    fn places(&self, c: &Column<'_>, top: f64, first: usize, floats: &[(usize, &Slice)], gap: &mut Gap) {
-        let closing = !self.flows;
+    fn places(&self, c: &Column<'_>, top: f64, first: usize, floats: &[(usize, &Slice)], closing: bool, gap: &mut Gap) {
         let styles = self.plan.styles;
         let mut visible = c.titled;
         for (i, s) in c.slices.iter().enumerate() {

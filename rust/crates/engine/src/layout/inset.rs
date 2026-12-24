@@ -127,6 +127,8 @@ pub(super) struct Frame {
     /// Printed upside down about its centre.
     pub turned: bool,
     pub keep: bool,
+    /// Every object asked for above it is placed first.
+    pub barrier: bool,
     /// Set in the column of floats beside the text. Whether it follows
     /// the text after it to the next page.
     pub aside: Option<bool>,
@@ -434,6 +436,7 @@ impl Scope {
                 border,
                 stripe,
                 keep: cfg["keepTogether"] != false,
+                barrier: cfg["floatBarrier"] == true,
                 aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
                 floating,
                 pin,

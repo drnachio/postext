@@ -76,6 +76,8 @@ struct Cut {
     // The cut makes room for a box across the page. The last column may
     // still end above it.
     for_box: bool,
+    /// The box of one column that ends the band by going to the next page.
+    exit: Option<usize>,
 }
 #[derive(Default)]
 struct Pagination {
@@ -361,7 +363,10 @@ impl Flow {
 
     /// The flow stops before item `index`. No object crosses that point.
     fn close(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize) -> Result<()> {
-        if let Some(page) = self.live.close(seats, index, &mut self.cursor, plan.max_pages) {
+        self.clear(plan, seats, index, true)
+    }
+    fn clear(&mut self, plan: &Geometry<'_>, seats: &floats::Seats<'_>, index: usize, hugs: bool) -> Result<()> {
+        if let Some(page) = self.live.close(seats, index, &mut self.cursor, plan.max_pages, hugs) {
             if page as usize >= plan.max_pages {
                 return Err(Error::Limit("float pages"));
             }
@@ -840,9 +845,16 @@ impl Flow {
             let cut = self.cutting.cut.filter(|_| here).unwrap_or(f64::INFINITY);
             height.min(cut) - if here { self.top } else { 0. }
         };
+        let levels = plan.styles.page.balance && cfg.cols_per_page > 1 && self.replays;
         if !wide
             && opening.is_none()
-            && let Some(at) = tables::moved(items, &self.output, config, depth)
+            && let Some(at) = [
+                tables::moved(items, &self.output, config, depth),
+                panels::left(items, &self.output, cfg.cols_per_page).filter(|_| levels),
+            ]
+            .into_iter()
+            .flatten()
+            .min()
         {
             // It may be cut where it was reached. The text before it is set
             // again without what follows.
@@ -892,7 +904,14 @@ impl Flow {
                     live.cut_at(Some(cap + self.top), false);
                     out.caps.insert(
                         key,
-                        Cut { depth: cap + self.top, natural, after_layout: true, closing: true, for_box: false },
+                        Cut {
+                            depth: cap + self.top,
+                            natural,
+                            after_layout: true,
+                            closing: true,
+                            for_box: false,
+                            exit: None,
+                        },
                     );
                 } else {
                     let mut reserved =
@@ -933,6 +952,7 @@ impl Flow {
                                 after_layout: false,
                                 closing: self.closing,
                                 for_box: false,
+                                exit: None,
                             },
                         );
                     } else {
@@ -1315,14 +1335,23 @@ fn placement_with(
             skipped = Some(i);
             flow.skip(item.skip, config, &mut out);
         }
+        let across = item.style.span && plan.styles.page.banded();
+        let barrier = resumed.is_none() && panels::barrier(item);
+        if barrier && !across {
+            // The page goes on below the objects.
+            flow.clear(plan, seats, i, false)?;
+        }
         let row = resumed.unwrap_or_default();
         flow.open_band(plan, seats, (i, row), &out);
         // Before the band can be cut: what heads it is not part of the cut.
         flow.turn(seats, i, Some(item), &out);
-        let across = item.style.span && plan.styles.page.banded();
+        let exit = if resumed.is_none() && !across { flow.exit(plan, &items[i..], config) } else { None };
         let end = match &item.content {
+            // Objects that go to pages of their own leave the band uncut.
+            _ if barrier && across && flow.live.leaves(seats, i, flow.cursor) => None,
             _ if across && crosses(item) => Some(cuts::End::Box),
             Content::Designed(head) if item.style.span && !head.start_page => Some(cuts::End::Title),
+            _ if plan.styles.page.balance => exit.filter(|e| e.last).map(cuts::End::Exit),
             _ => None,
         };
         match end.map(|end| flow.settle(plan, seats, items, (i, end), &mut out)) {
@@ -1332,7 +1361,16 @@ fn placement_with(
                 continue;
             }
             Some(cuts::Verdict::Leaves) => flow.page(PageBreak::Page, false, columns, &mut out),
-            _ => (),
+            _ => {
+                if let Some(exit) = exit.filter(|_| panels::titled(&items[i..], config)) {
+                    let c = flow.cursor;
+                    out.heading_space.insert((c.page_index as usize, flow.band, c.col_index as usize), exit.space);
+                    flow.page(PageBreak::Column, false, columns, &mut out);
+                }
+            }
+        }
+        if barrier && across {
+            flow.clear(plan, seats, i, false)?;
         }
         flow.heading_band(plan, &items[i..], i, config, seats, &mut out)?;
         let wide = item.style.span
@@ -1359,6 +1397,7 @@ fn placement_with(
         if !wide {
             while end < items.len()
                 && !panels::can_split(&items[end], config)
+                && !panels::barrier(&items[end])
                 && end - i < RUN_LIMIT
                 && items[end].style.break_before == PageBreak::Auto
                 && !items[end].style.span
@@ -1366,6 +1405,10 @@ fn placement_with(
             {
                 end += 1;
             }
+        }
+        if !wide {
+            // They may go on with the box.
+            end = panels::titles(items, i, end, config);
         }
         if flow.cursor.page_index as usize >= plan.max_pages {
             return Err(Error::Limit("pages"));
@@ -1380,7 +1423,9 @@ fn placement_with(
         flow.heading_follows = items.get(end).is_some_and(|n| matches!(n.role, Role::Heading(_)));
         flow.inset_follows = items.get(end).is_some_and(|n| matches!(n.content, Content::Inset(_)));
         flow.external_next = items.get(end).is_some_and(|n| {
-            panels::can_split(n, config) || matches!(n.content, Content::Control(Control::Break { manual: true, .. }))
+            panels::can_split(n, config)
+                || panels::barrier(n)
+                || matches!(n.content, Content::Control(Control::Break { manual: true, .. }))
         });
         flow.following_space =
             if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
@@ -1388,6 +1433,7 @@ fn placement_with(
         flow.balance = page.balance
             && !items.get(end).is_some_and(|next| {
                 flow.external_next
+                    || panels::titled(&items[end..], config)
                     || crosses(next)
                     || next.style.break_before == PageBreak::Column
                     || end - i == RUN_LIMIT

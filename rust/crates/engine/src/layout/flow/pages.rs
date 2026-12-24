@@ -174,6 +174,7 @@ impl Pages {
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         Self::decorate(&mut self.cache, &design, worker, &mut page, &self.heading, total.unwrap_or_default())?;
+        crate::layout::parts::verso(plan, worker, &mut page, &self.heading, total.unwrap_or_default())?;
         if let Some(numbers) = &mut self.numbers {
             numbers.page(plan, worker, &mut page, &mut self.findings)?;
         }

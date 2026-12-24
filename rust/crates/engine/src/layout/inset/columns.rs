@@ -180,6 +180,7 @@ impl Scope {
                 background: Color::CLEAR,
                 border: None,
                 stripe: None,
+                barrier: false,
                 keep: false,
                 minimum,
                 child_minimum: layout["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
