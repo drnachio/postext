@@ -84,13 +84,7 @@ pub(in crate::layout) fn base(styles: &Styles, at: &ParagraphStyle) -> Paragraph
     let mut body = (*styles.body).clone();
     body.emphasis = crate::Emphasis::Italic;
     prepare(&mut body);
-    let b = &styles.settings["bodyText"];
-    let avoid = |rule: &str, cost: &str| b[rule] == "avoid" && b[cost].as_f64().is_some_and(|n| n > 0.);
-    body.optimal = b["optimalLineBreaking"] != false
-        && (avoid("stacks", "stackPenalty")
-            || avoid("operatorBreaks", "operatorBreakPenalty")
-            || avoid("citationBreaks", "citationBreakPenalty")
-            || (avoid("wordTies", "wordTiePenalty") && b["wordTieLanguage"].is_string()));
+    body.optimal = ParagraphStyle::weighs_edges(&styles.settings["bodyText"]);
     body.writing = at.writing;
     body.rtl = at.rtl;
     body

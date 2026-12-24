@@ -1,5 +1,5 @@
-// Load only the pinned 132 faces used by the independent named-frame
-// controls. Missing families are evidence, never a request to the network.
+// Load only pinned faces: those of the independent named-frame controls,
+// of the published recipes and of the comics. Missing families are evidence, never a request to the network.
 import {strict as assert} from 'node:assert';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -23,12 +23,30 @@ assert.ok(pin.split('\n').some(line=>line.trim().split(/\s+/).join(' ')===signat
 const {version,faces}=JSON.parse(profile);
 assert.equal(version,1);
 assert.equal(faces.length,132);
-for(const face of faces){
+// Families of the published recipes. `postext fonts <family> --weights …
+// --cache-dir $POSTEXT_NAMED_FONTS/public` fetches them.
+const published=JSON.parse(readFileSync(new URL('public-faces.json',import.meta.url),'utf8'));
+// The stored chapters are set in the faces of the command-line package.
+const cli=process.env.POSTEXT_FACES==='cli';
+for(const face of cli?faces.filter(f=>f.origin==='cli'):[...faces,...published]){
   const path=face.origin==='cli'?new URL('../../../packages/postext-cli/fonts/'+face.file,import.meta.url):join(cache,face.file);
   const bytes=readFileSync(path);
   assert.equal(bytes.length,face.bytes,face.file);
   assert.equal(hash(bytes),face.sha256,face.file);
   assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,bytes),face.file);
+  // The figures of `figureStyle` are families of their own.
+  for(const figures of [['lnum'],['tnum'],['lnum','tnum']]){
+    const featureSettings=figures.map(f=>`"${f}"`).join(', ');
+    assert(fonts.noteMeasuredFace(`${face.family}@${figures.join('+')}`,face.weight,face.style,bytes,{featureSettings}),face.file);
+  }
+}
+// Lettering of the comics, from the files of the repository.
+const latin=new Set(['Bangers','Comic Neue']);
+for(const face of JSON.parse(readFileSync(new URL('comic-faces.json',import.meta.url),'utf8'))){
+  if(cli&&!latin.has(face.family))continue;
+  const bytes=readFileSync(new URL('../../../'+face.file,import.meta.url));
+  assert.equal(hash(bytes),face.sha256,face.file);
+  assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,await fonts.decompressWoff2(bytes)),face.file);
 }
 const {findOpenerHeading}=await load('pipeline/pages/headerFooter/openerTitle');
 const {createHeadingLevelResolver,flowHeadingStyleId}=await load('pipeline/sections/headingStyles');

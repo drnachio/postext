@@ -1056,8 +1056,9 @@ impl Live {
             if seats.columns > 1 && !slice.wide
                 || whole_sheet(item)
                 || item.is_strip()
-                || !matches!(item.content, Content::Display(_))
+                || !matches!(&item.content, Content::Display(d) if d.frame.is_none())
             {
+                // Nothing narrower than the page moves, nor what is under it.
                 break;
             }
             if y < slice.y - 0.5 {

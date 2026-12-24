@@ -19,6 +19,18 @@ fn engine() -> Engine {
             engine.register_font(FontDescriptor::new(family).style(weight, italic), bytes).unwrap();
         }
     }
+    let comics = include_str!("../../../migration/openers/comic-faces.json");
+    for face in serde_json::from_str::<Vec<Value>>(comics).unwrap() {
+        let text = |key: &str| face[key].as_str().unwrap();
+        if !matches!(text("family"), "Bangers" | "Comic Neue") {
+            // Another script would stand in for the letters of the text.
+            continue;
+        }
+        let bytes = std::fs::read(format!("{}/../../../{}", env!("CARGO_MANIFEST_DIR"), text("file"))).unwrap();
+        let weight = face["weight"].as_u64().unwrap() as u16;
+        let descriptor = FontDescriptor::new(text("family")).style(weight, text("style") == "italic");
+        engine.register_font(descriptor, bytes).unwrap();
+    }
     engine
 }
 
@@ -116,6 +128,14 @@ fn compare(cases: &[Value]) -> Vec<String> {
             Ok(placed) => {
                 let mut expected = case["placed"].clone();
                 settle_exercise_sources(case["markdown"].as_str().unwrap(), &mut expected, &placed);
+                // A place of our own has to be declared, and has to differ.
+                for (at, own) in case["drawnElsewhere"]["rows"].as_object().into_iter().flatten() {
+                    let row = &mut expected["drawn"][at.parse::<usize>().unwrap()];
+                    if differs("", row, own).is_none() {
+                        failed.push(format!("{} /drawn/{at} is where 1.x has it", case["key"]));
+                    }
+                    *row = own.clone();
+                }
                 failed.extend(differs("", &expected, &placed).map(|d| format!("{} {d}", case["key"])))
             }
             Err(e) => failed.push(format!("{} {e}", case["key"])),

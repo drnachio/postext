@@ -123,7 +123,7 @@ pub(super) fn positive(v: &Value, dpi: f64, em: f64) -> Result<f64> {
     let n = pixels(v, dpi, em)?;
     if (0.01..=1e6).contains(&n) { Ok(n) } else { Err(Error::Configuration("text dimension out of range".into())) }
 }
-fn weight(v: &Value, default: u16) -> u16 {
+pub(crate) fn weight(v: &Value, default: u16) -> u16 {
     v.as_u64().filter(|n| (1..=1000).contains(n)).map_or(default, |n| n as u16)
 }
 fn features(v: &Value) -> Arc<[([u8; 4], u32)]> {
@@ -415,6 +415,31 @@ impl ParagraphStyle {
         self.kashida = b.kashida;
         self.justify_tracking = b.justify_tracking;
     }
+    /// Whether a rule about the ends of lines asks for whole paragraphs to
+    /// be weighed, in text which otherwise fills one line after another.
+    pub(crate) fn weighs_edges(body: &Value) -> bool {
+        let avoid = |rule: &str, cost: &str| body[rule] == "avoid" && body[cost].as_f64().is_some_and(|n| n > 0.);
+        body["optimalLineBreaking"] != false
+            && (avoid("stacks", "stackPenalty")
+                || avoid("operatorBreaks", "operatorBreakPenalty")
+                || avoid("citationBreaks", "citationBreakPenalty")
+                || (avoid("wordTies", "wordTiePenalty") && body["wordTieLanguage"].is_string()))
+    }
+
+    /// Line breaking of a caption, a closing note or a table cell. They
+    /// fill one line after another unless they may divide words.
+    pub(crate) fn snippet_breaks(&mut self, body: &Value, align: Alignment, hyphenate: bool) {
+        let hyp = &body["hyphenation"];
+        let ragged = align != Alignment::Justify;
+        self.optimal = if hyphenate { body["optimalLineBreaking"] != false } else { Self::weighs_edges(body) };
+        self.hyphenate = hyphenate && (!ragged || hyp["ragged"] == true);
+        self.zone = (ragged && self.hyphenate)
+            .then(|| dim(&hyp["zone"], self.dpi, self.text.size, 3. * self.text.size).max(0.));
+        self.justify_tracking = 0.;
+        self.tighten = None;
+        self.fill = None;
+    }
+
     /// The room a heading takes beside its margins. Its indents count in
     /// characters of the body, as the grid does.
     pub(super) fn heading_place(&mut self, v: &Value, body: f64) {

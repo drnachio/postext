@@ -236,6 +236,29 @@ pub(super) fn project(
     project(&cached, requests)
 }
 
+/// Systems a host drew for the scores of a chapter.
+fn engravings(rows: &Value) -> Vec<postext_engine::Engraving> {
+    let text = |v: &Value| v.as_str().unwrap_or_default().into();
+    let size = |v: &Value| v.as_f64().unwrap_or_default();
+    let systems = |v: &Value| -> Vec<_> {
+        let draw = |s: &Value| postext_engine::EngravedSystem {
+            width: size(&s["width"]),
+            height: size(&s["height"]),
+            svg: text(&s["svg"]),
+        };
+        v.as_array().into_iter().flatten().map(draw).collect()
+    };
+    let one = |r: &Value| postext_engine::Engraving {
+        format: text(&r["format"]),
+        source: text(&r["source"]),
+        width: size(&r["width"]),
+        staff_size: size(&r["staffSize"]),
+        systems: systems(&r["systems"]),
+        ..Default::default()
+    };
+    rows.as_array().into_iter().flatten().map(one).collect()
+}
+
 // Exercise the public book path, with no precomputed geometry, host
 // callbacks, parsed fences or expected page numbers in its inputs.
 pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawing: bool) -> Result<Value> {
@@ -248,12 +271,18 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
     let manifest = json!({"id":"comic","name":"Comic","version":2,"locale":locale,
         "configVersion":CONFIG_VERSION,"chapters":[{"file":"sample.md","title":"Sample"}],
         "config":row["config"],"resources":row["resources"]});
-    let doc = OpenOptions::default().from_parts(
-        manifest,
-        vec![Chapter::new("sample.md", "Sample", text)],
-        Default::default(),
-    )?;
+    let doc = OpenOptions::default()
+        .from_parts(manifest, vec![Chapter::new("sample.md", "Sample", text)], Default::default())?
+        .with_engravings(engravings(&row["engravings"]));
     let engine = Engine::with_fonts(faces.fonts().clone());
+    if row["scoreRequests"] == true {
+        let snapshot = engine.compose(&doc)?;
+        let requests = snapshot.score_requests().into_iter().map(|r| {
+            json!({"format":r.format.as_ref(),"source":r.source.as_ref(),"width":r.width,"staffSize":r.staff_size,
+                "musicFont":r.music_font.as_ref(),"textFont":r.text_font.as_ref(),"spacing":r.spacing,"barNumbers":r.bar_numbers.as_ref()})
+        });
+        return Ok(json!(requests.collect::<Vec<_>>()));
+    }
     if row["inspectStatementCaret"] == true {
         return super::mixed::statement_caret(row, &engine, &doc, rec);
     }

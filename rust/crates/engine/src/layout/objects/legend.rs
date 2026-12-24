@@ -128,7 +128,7 @@ impl Legend {
             let mut c = style.overlay(settings, page)?;
             c.emphasis = crate::Emphasis::Italic;
             c.align = alignment(&settings["align"]);
-            c.hyphenate = settings["hyphenation"] == true;
+            c.snippet_breaks(&plan.styles.settings["bodyText"], c.align, settings["hyphenation"] == true);
             c.text.bold_color = c.text.color;
             c.text.italic_color = c.text.color;
             let own =
@@ -141,6 +141,7 @@ impl Legend {
             let source = plan.outline.citation_pages.as_ref().and_then(|v| v.captions.get(key?)).unwrap_or(&plain);
             #[cfg(not(feature = "csl"))]
             let source = &plain;
+            let source = plan.outline.described(source.clone(), plan.labels);
             let full = source.captioned(
                 if caption.is_empty() { prefix.trim_end() } else { &prefix },
                 Marks {
@@ -182,7 +183,7 @@ impl Legend {
                 c.text.set_family(f);
             }
             c.align = alignment(&settings["align"]);
-            c.hyphenate = settings["hyphenation"] == true;
+            c.snippet_breaks(&plan.styles.settings["bodyText"], c.align, settings["hyphenation"] == true);
             c.text.bold_color = c.text.color;
             c.text.italic_color = c.text.color;
             #[cfg(feature = "csl")]
@@ -191,7 +192,7 @@ impl Legend {
             let resolved: Option<&crate::markup::Text> = None;
             let mut source = resolved.cloned().unwrap_or_else(|| crate::Parser::snippet(note, plan.doc.config()));
             crate::layout::symbols::attach(&mut source, plan.doc);
-
+            let source = plan.outline.described(source, plan.labels);
             let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
             Some(Field { source: Arc::new(source), length: note.encode_utf16().count(), style: c, gap })
         };

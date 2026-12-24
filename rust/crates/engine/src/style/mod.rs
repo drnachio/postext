@@ -33,6 +33,7 @@ pub use grid::CharacterGrid;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
 pub use page::{Insets, PageStyle};
+pub(crate) use paragraph::weight;
 pub use paragraph::{Alignment, Emphasis, PageBreak, ParagraphStyle, TextStyle};
 use serde_json::Value;
 use std::collections::BTreeMap;

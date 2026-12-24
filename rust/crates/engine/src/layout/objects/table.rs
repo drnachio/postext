@@ -9,7 +9,7 @@ use crate::{
 use serde_json::Value;
 use std::sync::Arc;
 
-fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -> ParagraphStyle {
+fn cell_style(base: &ParagraphStyle, settings: &Value, body: &Value, header: bool, dpi: f64) -> ParagraphStyle {
     let mut p = base.clone();
     p.emphasis = crate::Emphasis::Italic;
     let prefix = if header { "header" } else { "body" };
@@ -20,14 +20,15 @@ fn cell_style(base: &ParagraphStyle, settings: &Value, header: bool, dpi: f64) -
     p.text.size = dim(field("FontSize"), dpi, p.text.size, p.text.size).max(0.1);
     p.text.leading =
         dim(&settings["lineHeight"], dpi, p.text.size, p.text.size * base.text.leading / base.text.size).max(0.1);
-    p.text.weight = if field("Bold") == true { 700 } else { 400 };
+    let weight = |key: &str, default| crate::style::weight(&body[key], default);
+    p.text.weight = if field("Bold") == true { weight("boldFontWeight", 700) } else { weight("fontWeight", 400) };
     p.text.italic = field("Italic") == true;
     p.text.color = Color::read(field("Color"), base.text.color);
     p.text.bold_color = p.text.color;
     p.text.italic_color = p.text.color;
-    p.hyphenate = settings["hyphenation"] == true;
     p.text.tracking = if header { dim(&settings["headerLetterSpacing"], dpi, p.text.size, 0.) } else { 0. };
     p.align = Alignment::Start;
+    p.snippet_breaks(body, Alignment::Start, settings["hyphenation"] == true);
     p
 }
 
@@ -86,8 +87,9 @@ pub(super) fn table(
         xs.push(xs.last().unwrap() + x * width / sum)
     }
     let dpi = plan.styles.page.dpi;
-    let normal = cell_style(base, settings, false, dpi);
-    let bold = cell_style(base, settings, true, dpi);
+    let body = &plan.styles.settings["bodyText"];
+    let normal = cell_style(base, settings, body, false, dpi);
+    let bold = cell_style(base, settings, body, true, dpi);
     let padding = dim(&settings["cellPadding"], dpi, normal.text.size, normal.text.size * 0.3).max(0.0);
     let mut sizes = vec![0.0_f64; rows.len()];
     let mut occupied = vec![0; cols];
@@ -121,7 +123,10 @@ pub(super) fn table(
             let measure = (xs[col + colspan] - xs[col] - padding * 2.0).max(1.0);
             let mut source = crate::Parser::cell(content, plan.doc.config());
             crate::layout::symbols::attach(&mut source, plan.doc);
-            let p = worker.text(&source, content.encode_utf16().count(), &style, &Measures::uniform(&measure))?;
+            let source = plan.outline.described(source, plan.labels);
+            let capitals = (header && settings["headerTextTransform"] == "uppercase").then(|| source.in_capitals());
+            let printed = capitals.as_ref().unwrap_or(&source);
+            let p = worker.text(printed, content.encode_utf16().count(), &style, &Measures::uniform(&measure))?;
             let attributed = source.value.as_ref() != content
                 || source.spans.iter().any(|s| {
                     s.marks != Marks::default()

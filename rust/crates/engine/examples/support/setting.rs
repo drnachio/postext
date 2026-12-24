@@ -120,6 +120,19 @@ impl Replay {
             assert!(path.components().all(|c| matches!(c, std::path::Component::Normal(_))));
             replay.register(&face, &std::fs::read(root.join(path))?)?;
         }
+        if named {
+            // Families of the published recipes, fetched beside the others.
+            let published = include_str!("../../../../migration/openers/public-faces.json");
+            for face in serde_json::from_str::<Vec<Value>>(published)? {
+                replay.register(&face, &std::fs::read(root.join(string(&face["file"])))?)?;
+            }
+            // Lettering of the comics, from the files of the repository.
+            let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+            let comics = include_str!("../../../../migration/openers/comic-faces.json");
+            for face in serde_json::from_str::<Vec<Value>>(comics)? {
+                replay.register(&face, &std::fs::read(repository.join(string(&face["file"])))?)?;
+            }
+        }
         Ok(replay)
     }
 

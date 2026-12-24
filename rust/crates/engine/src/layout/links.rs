@@ -193,17 +193,18 @@ impl Links {
         let side = if value(&cfg["size"]) > 0. { dim(&cfg["size"], dpi, size, 0.) } else { dpi * 15. / 25.4 };
         let side = side.min(width * 0.4);
         let quiet_zone = cfg["quietZone"].as_f64().unwrap_or(1.).round().clamp(0., 8.) as u8;
-        let start = cfg["side"] == "start";
+        // The sides of a page that runs right to left are the other way round.
+        let left = (cfg["side"] == "start") != styles.body.rtl;
         let module_size = side / (symbol.size() + 2 * usize::from(quiet_zone)) as f64;
         let gap = if value(&cfg["gap"]) >= 0. { dim(&cfg["gap"], dpi, size, size) } else { size };
         Some(Beside {
             // However wide the gap, some of the measure is left to the text.
             room: side + gap.min(width * 0.5),
-            start,
+            left,
             code: Arc::new(NoteCode {
                 symbol,
                 text,
-                offset: if start { 0. } else { width - side },
+                offset: if left { 0. } else { width - side },
                 side,
                 quiet_zone,
                 module_size,
@@ -217,14 +218,14 @@ impl Links {
 pub(super) struct Beside {
     pub code: Arc<NoteCode>,
     pub room: f64,
-    pub start: bool,
+    pub left: bool,
 }
 
 impl Beside {
     /// Pad a note to the height of its code, in whole lines.
     pub fn hang(&self, p: &mut crate::Paragraph, leading: f64) {
         let mut lines = p.lines.to_vec();
-        if self.start {
+        if self.left {
             for line in &mut lines {
                 Arc::make_mut(line).offset += self.room;
             }

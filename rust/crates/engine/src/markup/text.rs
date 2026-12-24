@@ -194,6 +194,33 @@ impl Text {
 }
 
 impl Text {
+    /// The same words in capitals. Labels of references and formulas are
+    /// left as they are.
+    pub(crate) fn in_capitals(&self) -> Self {
+        let mut b = Builder::new(self.value.len());
+        let mut map = Vec::with_capacity(self.units());
+        for (span, part) in self.runs() {
+            let kept = matches!(span.role, Inline::Reference(_) | Inline::Math(_));
+            let upper = if kept { None } else { crate::paragraph::capitalized(part).ok() };
+            let at = self.original(span.range.start).unwrap_or_default();
+            b.push(
+                upper.as_deref().unwrap_or(part),
+                at,
+                &span.marks,
+                span.role.clone(),
+                &span.attrs,
+                span.replacement.clone(),
+            );
+            map.extend(span.range.clone().map(|pos| self.original(pos).unwrap_or(at)));
+        }
+        let mut text = b.finish();
+        text.set_map(map.into_iter());
+        text.carry_boundaries(self);
+        text.expansions = self.expansions.clone();
+        text.label = self.label;
+        text
+    }
+
     /// Keep a generated label outside the description's Markdown mapping.
     pub(crate) fn captioned(&self, prefix: &str, label: Marks, italic: bool) -> Self {
         let mut text = self.expanded(prefix, &Default::default());

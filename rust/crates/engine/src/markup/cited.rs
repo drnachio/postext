@@ -90,20 +90,26 @@ impl Text {
 
     /// A citation in place of its key. In a folded `note` the name that the
     /// sentence needs stays outside, and a closing mark after it is known.
+    /// The text of a `noted` one follows the raised number of its note.
     pub(crate) fn cited(
         span: &Span,
         content: &Rich,
         href: Option<&str>,
         missing: &str,
         note: Option<(&str, bool)>,
+        noted: bool,
     ) -> Self {
         let mut out = Builder::default();
         let at = span.replacement.as_ref().map_or(span.range.start, |r| r.start);
         if let Some((name, _)) = note.filter(|n| !n.0.is_empty()) {
             push(&mut out, name, &span.marks, Inline::Text, &span.attrs);
         }
-        let set =
-            Setting { href, note: note.map(|_| at), closed: note.is_some_and(|n| n.1), formatted: !missing.is_empty() };
+        let set = Setting {
+            href,
+            note: note.map(|_| at),
+            closed: note.is_some_and(|n| n.1),
+            formatted: noted || !missing.is_empty(),
+        };
         rich(&mut out, content, (&span.marks, &span.attrs), set);
         if !missing.is_empty() {
             push(&mut out, " ", &span.marks, Inline::Text, &Attributes::new());

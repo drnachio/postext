@@ -2,8 +2,8 @@
 //! All positions are in the logical 1.x exchange frame and source offsets
 //! refer to UTF-16 code units within the original Markdown chapter.
 use postext_engine::{
-    Fragment, Rect, Snapshot,
-    vdt::{GeneratedKind, HeadingContent, LineRole, Page, Role},
+    Fragment, Point, Rect, Snapshot,
+    vdt::{GeneratedKind, HeadingContent, LineRole, Object, Page, Role},
 };
 use serde_json::{Value, json};
 
@@ -179,5 +179,87 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
 pub fn chapters(snapshot: &Snapshot) -> Value {
     let mut result = project::<true>(snapshot);
     result["warnings"] = json!(snapshot.diagnostics().iter().map(|d| d.code).collect::<Vec<_>>());
+    result["drawn"] = json!(drawn(snapshot));
     result
+}
+
+/// Where everything that is not running text stands, by page and position:
+/// pictures and tables with their captions, boxes and their drawings, comic
+/// panels and balloons, formulas, scores, code and the notes at the foot.
+fn drawn(snapshot: &Snapshot) -> Vec<Value> {
+    let gathered = snapshot.styles().settings["footnotes"]["placement"] == "chapterEnd";
+    let mut rows = vec![];
+    for p in snapshot.pages().filter(|p| p.composed.is_none()) {
+        let axes = snapshot.styles().page.page_to_flow(p.trim);
+        let mut put = |kind, r, text: String| rows.push((p.index, kind, r, text));
+        for f in p.fragments.iter().filter(|f| !f.hidden) {
+            if let Some(comic) = f.comic() {
+                for panel in &comic.sheet().panels {
+                    put("panel", panel.bounds, String::new());
+                }
+                for (b, _) in comic.balloons() {
+                    put("balloon", b.balloon.bounds.translate(b.offset), String::new());
+                }
+                continue;
+            }
+            let turned = |r| axes.bounds(f.transform.bounds(r));
+            let lines = match f.role {
+                _ if f.callout.is_some() => {
+                    put("box", axes.bounds(f.bounds), String::new());
+                    continue;
+                }
+                Role::Formula => {
+                    put("formula", axes.bounds(f.bounds), String::new());
+                    continue;
+                }
+                Role::Figure | Role::Table | Role::Diagram | Role::Score => {
+                    let (kind, r) = match f.object.as_deref() {
+                        Some(Object::Table(table)) if table.answer.is_some() => ("box", f.bounds),
+                        Some(Object::Table(table)) => ("table", table.bounds),
+                        Some(Object::Image(image)) => ("picture", image.bounds),
+                        // 1.x draws the figure of an exercise as a box.
+                        Some(Object::Vector { .. }) if f.role == Role::Figure => ("box", f.bounds),
+                        Some(Object::Vector { bounds, .. }) if f.role == Role::Score => ("score", *bounds),
+                        Some(Object::Vector { bounds, .. }) => ("picture", *bounds),
+                        _ => ("score", f.bounds),
+                    };
+                    put(kind, turned(r), String::new());
+                    if let (Some(Object::Table(table)), "table") = (f.object.as_deref(), kind) {
+                        for cell in table.cells.iter() {
+                            let text: Vec<_> = f.lines[cell.lines.clone()]
+                                .iter()
+                                .map(|l| snapshot.exchange_line_text(f, l).to_string())
+                                .collect();
+                            put("cell", turned(cell.bounds), text.join("\n"));
+                        }
+                    }
+                    "caption"
+                }
+                Role::Code => "code",
+                Role::Quote => "blockquote",
+                Role::Note(_) if !gathered => "note",
+                _ => continue,
+            };
+            for l in f.lines.iter() {
+                if lines != "caption" && l.role != LineRole::Marker
+                    || matches!(l.role, LineRole::Caption | LineRole::ResourceNote)
+                {
+                    let r = if lines == "caption" {
+                        let mut r = l.bounds.translate(Point::new(l.line.alignment, 0.));
+                        // 1.x gives a justified line of a legend its measure.
+                        if l.line.space_ratio.is_some() {
+                            r.width = l.line.advance;
+                        }
+                        turned(r)
+                    } else {
+                        l.exchange_bounds(axes)
+                    };
+                    put(lines, r, snapshot.exchange_line_text(f, l).to_string());
+                }
+            }
+        }
+    }
+    let order = |r: &Rect| (r.y.round() as i64, r.x.round() as i64);
+    rows.sort_by(|a, b| (a.0, a.1, order(&a.2)).cmp(&(b.0, b.1, order(&b.2))));
+    rows.into_iter().map(|(page, kind, r, text)| json!([page, kind, rect(r), text])).collect()
 }

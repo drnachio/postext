@@ -1,0 +1,14 @@
+[
+  {"family": "Bangers", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/Bangers-Regular.woff2", "bytes": 36928, "sha256": "7543ce78be53b789d6330ba4aa2cfc66703de66499186eb04d54bf3f1fe7246a"},
+  {"family": "Comic Neue", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Regular.woff2", "bytes": 23452, "sha256": "41981a1d14a4f3189b3c7556fa78a9713f07394ac8bf438e0d7fdbc5f406c4e4"},
+  {"family": "Comic Neue", "weight": 400, "style": "italic", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Italic.woff2", "bytes": 23468, "sha256": "cbf133e91a040008cea5e20696d80796ad2d3a0011bb9aaee7331aa71c8c3755"},
+  {"family": "Comic Neue", "weight": 700, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-Bold.woff2", "bytes": 23000, "sha256": "2f677ea266f4dee905facaf442cf2ab7d2cf5fc58ab6848febcc932271acecd6"},
+  {"family": "Comic Neue", "weight": 700, "style": "italic", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicNeue-BoldItalic.woff2", "bytes": 23800, "sha256": "003184c0bb8c08147aa5011d4226eff6df457350d47011fb3892a3b212c698e4"},
+  {"family": "Comic Relief", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicRelief-Regular.woff2", "bytes": 35384, "sha256": "aa6f3833673af9553bf2901cb1137229e12fde15175def12acabd66840600cfd"},
+  {"family": "Comic Relief", "weight": 700, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/ComicRelief-Bold.woff2", "bytes": 45156, "sha256": "805d9557b14d75c5748ccb2cb7fc44b084c853cec98a1df17b2abf8172a99a42"},
+  {"family": "Lalezar", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/Lalezar-Regular.woff2", "bytes": 39904, "sha256": "d7dba1c18c6d03139071409d5316d73a959f43fd05116be12d69cbe26658f4c5"},
+  {"family": "Playpen Sans Arabic", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/PlaypenSansArabic-Regular.woff2", "bytes": 129576, "sha256": "16159bff37a3fd41279b0efd01464f788f5b69f2b42df8db357705042c634560"},
+  {"family": "Playpen Sans Arabic", "weight": 700, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/PlaypenSansArabic-Bold.woff2", "bytes": 132428, "sha256": "77d587d24ea5a9d7848b2f435fc4c1a4dffbde37c9495e91e011104cdd9a9e36"},
+  {"family": "Zen Antique", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/ZenAntique-Regular.woff2", "bytes": 118652, "sha256": "ccfda3db9b90ef5b0ffadc363491b0497fc2e22cb04283f05e74d430eddd5a96"},
+  {"family": "Dela Gothic One", "weight": 400, "style": "normal", "file": "apps/web/public/presets/pepper-carrot/fonts/DelaGothicOne-Regular.woff2", "bytes": 66728, "sha256": "ae7435ecfc5c97e5e63498b07a88e22d86755d942ed09bf6a63f021c5109568c"}
+]

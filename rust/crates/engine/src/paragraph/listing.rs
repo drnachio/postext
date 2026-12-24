@@ -71,6 +71,25 @@ fn color(v: &Value, default: &str) -> Color {
 fn wide(s: &str) -> bool {
     s.chars().any(|c|matches!(c,'ᄀ'..='ᅟ'|'⺀'..='〾'|'ぁ'..='㏿'|'㐀'..='䶿'|'一'..='鿿'|'ꀀ'..='꓏'|'가'..='힣'|'豈'..='﫿'|'︰'..='﹏'|'＀'..='｠'|'￠'..='￦'|'\u{20000}'..='\u{2ffff}'))
 }
+/// Down a vertical page code runs sideways, but its CJK characters stand.
+fn turn(s: &str, vertical: bool) -> u8 {
+    let stands = |c: char| postext_measure::cjk::classes::is_vertical_cell(c as u32);
+    u8::from(vertical && !s.chars().next().is_some_and(stands))
+}
+/// The runs of `s` that are turned alike.
+fn turned(mut s: &str, vertical: bool) -> impl Iterator<Item = (&str, u8)> {
+    std::iter::from_fn(move || {
+        let first = turn(s.graphemes(true).next()?, vertical);
+        let end = if vertical {
+            s.grapheme_indices(true).find(|(_, g)| turn(g, true) != first).map_or(s.len(), |(i, _)| i)
+        } else {
+            s.len()
+        };
+        let (run, rest) = s.split_at(end);
+        s = rest;
+        Some((run, first))
+    })
+}
 fn label(worker: &mut Composer, text: &str, style: &ParagraphStyle) -> Result<Option<Arc<Line>>> {
     if text.is_empty() {
         return Ok(None);
@@ -227,12 +246,15 @@ impl Row {
                 if tabs {
                     col += s.graphemes(true).map(|g| 1 + usize::from(wide(g))).sum::<usize>();
                 }
-                let end = at + s.encode_utf16().count();
-                let mut piece = Piece::new(at..end, slot, 0, false, 0.);
-                piece.width = worker.ink.measure(&mut worker.worker, ctx, &piece)?;
-                width += piece.width;
-                pieces.push(piece);
-                at = end;
+                for (s, rotation) in turned(s, ctx.style.writing.vertical()) {
+                    let end = at + s.encode_utf16().count();
+                    let mut piece = Piece::new(at..end, slot, 0, false, 0.);
+                    piece.rotation = rotation;
+                    piece.width = worker.ink.measure(&mut worker.worker, ctx, &piece)?;
+                    width += piece.width;
+                    pieces.push(piece);
+                    at = end;
+                }
             }
         }
         if pieces.is_empty() {
@@ -330,11 +352,9 @@ impl Setter<'_> {
                 let width = if g == "\t" {
                     tabs.next().ok_or(Error::InvalidPosition)?.width
                 } else {
-                    self.worker.ink.measure(
-                        &mut self.worker.worker,
-                        &self.ctx,
-                        &Piece::new(at..end, slot, 0, false, 0.),
-                    )?
+                    let mut piece = Piece::new(at..end, slot, 0, false, 0.);
+                    piece.rotation = turn(g, self.ctx.style.writing.vertical());
+                    self.worker.ink.measure(&mut self.worker.worker, &self.ctx, &piece)?
                 };
                 let space = g.contains(char::is_whitespace);
                 cells.push(Cell {

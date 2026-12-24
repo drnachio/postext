@@ -778,6 +778,26 @@ impl Outline {
         Some(dest.render(attrs, &self.defaults, folio(dest.block)))
     }
 
+    /// Words of a caption, a closing note or a table cell with their
+    /// references and formula numbers written out.
+    pub(super) fn described(&self, text: Text, labels: &Labels) -> Text {
+        let mut changes = BTreeMap::new();
+        for (i, span) in text.spans.iter().enumerate() {
+            match &span.role {
+                Inline::Reference(key) => {
+                    let own = span.attrs.get("text").filter(|s| !s.is_empty());
+                    let label = self.reference_text(key, &span.attrs, |id| labels.get(&id).map(AsRef::as_ref));
+                    changes.insert(i, label.or_else(|| own.cloned()).unwrap_or_else(|| "?".to_owned()));
+                }
+                Inline::Math(tex) if !self.literal_math && needs_math_lookup(tex) => {
+                    changes.insert(i, self.numbering.resolve(tex));
+                }
+                _ => (),
+            }
+        }
+        if changes.is_empty() { text } else { text.decorated("", &changes, None, None, None) }
+    }
+
     /// The words of a heading, or the number that stands for them.
     pub(crate) fn title<'a>(&'a self, id: BlockId, b: &'a Block) -> &'a Text {
         self.titles.get(&id).unwrap_or(&b.text)

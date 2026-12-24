@@ -50,3 +50,63 @@ export function project(doc){
   const warnings=(doc.warnings??[]).map(w=>w.code??String(w));
   return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),warnings};
 }
+
+// Where everything that is not running text stands, by page and position:
+// pictures and tables with their captions, boxes and their drawings, comic
+// panels and balloons, formulas, scores, code and the notes at the foot.
+export function drawn(doc){
+  const rows=[];
+  for(const p of doc.pages){
+    if(p.composed)continue;
+    const put=(kind,r,text='')=>rows.push([p.index,kind,rect(r),text]);
+    const comic=(c,x=0,y=0)=>{
+      const at=r=>({...r,x:r.x+x,y:r.y+y});
+      for(const v of c.panels)put('panel',at(v.bbox));
+      for(const v of c.balloons)put('balloon',at(v.bbox));
+    };
+    if(p.comic)comic(p.comic);
+    for(const b of [...p.floats??[],...p.columns.flatMap(c=>c.blocks)]){
+      if(b.hidden)continue;
+      const lines=kind=>{
+        for(const l of b.lines){
+          // The marks of a listing are no part of its text; the indent of a
+          // line that goes on is.
+          const marks=kind==='code'?l.segments.filter((s,i)=>(s.inserted||s.conum)&&!(l.codeLine?.continued&&i===0)).reduce((n,s)=>n+s.width,0):0;
+          put(kind,{...l.bbox,width:l.bbox.width-marks},l.text);
+        }
+      };
+      if(b.comic)comic(b.comic,b.bbox.x,b.bbox.y);
+      else if(b.resourceBlock){
+        const o=b.resourceBlock,r=o.bodyRect,t=o.rotation;
+        // A turned object keeps its measures upright, from a corner of its own.
+        const turn=q=>t.direction==='ccw'
+          ?{x:t.originX+q.y,y:t.originY-q.x-q.width,width:q.height,height:q.width}
+          :{x:t.originX-q.y-q.height,y:t.originY+q.x,width:q.height,height:q.width};
+        const kind=o.kind==='table'?'table':'picture';
+        put(kind,t?turn(r):{...r,x:b.bbox.x+r.x,y:b.bbox.y+r.y});
+        for(const l of [...o.captionLines,...o.noteLines??[]])put('caption',t?turn(l.bbox):l.bbox,l.text);
+        for(const c of o.table?.cells??[]){
+          put('cell',t?turn(c.rect):c.rect,c.lines.map(l=>l.text).join('\n'));
+        }
+      }else if(b.type==='callout'){
+        // 1.x wraps a wide drawing in a box of its own, which shows nothing.
+        if(b.callout?.styleId!=='__postext-span-embed')put('box',b.bbox);
+      }
+      else if(b.type==='mathDisplay')put('formula',b.bbox);
+      else if(b.type==='score'){
+        // The room of a system can be deeper than its notes.
+        put('score',{...b.bbox,height:b.lines[0]?.bbox.height??b.bbox.height});
+      }
+      else if(b.footnoteNote){
+        // Notes gathered after a chapter are paragraphs of its flow.
+        if(doc.config.footnotes?.placement!=='chapterEnd')lines('note');
+      }
+      else if(b.type==='code'||b.type==='blockquote')lines(b.type);
+    }
+  }
+  const order=([page,kind,r])=>[page,kind,Math.round(r.y),Math.round(r.x)];
+  return rows.map(r=>[order(r),r]).sort(([a],[b])=>{
+    for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]<b[i]?-1:1;
+    return 0;
+  }).map(([,r])=>r);
+}

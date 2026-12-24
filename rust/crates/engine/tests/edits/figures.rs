@@ -123,3 +123,43 @@ fn cancelled_and_reversed_edits_retain_the_correct_anchor_and_figure() {
     }
     assert!(view.pages().eq(initial.pages()));
 }
+
+#[test]
+fn legends_and_cells_follow_the_numbers_they_cite() {
+    let engine = super::engine();
+    let picture = |id: &str, caption: &str| {
+        json!({"id":id,"kind":"svg","typeId":"figure","caption":caption,
+            "svg":{"fileId":"ship.svg","width":100,"height":14}})
+    };
+    let cell = |text: &str| json!({"content":text});
+    let catalog = json!([
+        picture("late", "A late one."),
+        picture("ship", "A ship."),
+        picture("pier", "Not as :ref{#ship}."),
+        {"id":"count","kind":"table","typeId":"table","caption":"Beside :ref{#ship}.","note":"From :ref{#ship}.",
+            "table":{"model":{"rows":[[cell("Head"),cell("As in :ref{#ship}")]],"headerRowCount":0}}}
+    ]);
+    let manifest = json!({"name":"Port","version":2,"id":"port","configVersion":29,"locale":"en","config":{},
+        "chapters":[{"file":"0.md","title":""},{"file":"1.md","title":""}],"resources":catalog});
+    let first = "The port is old. See :ref{#ship} there.";
+    let chapters = [first, "The pier is new. See :ref{#pier} and :ref{#count}."];
+    let chapters = chapters.iter().enumerate().map(|(i, s)| Chapter::new(format!("{i}.md"), "", *s)).collect();
+    let svg = b"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='14'/>";
+    let files = BTreeMap::from([("ship.svg".into(), Arc::<[u8]>::from(svg.as_slice()))]);
+    let doc = OpenOptions::default().from_parts(manifest, chapters, files).unwrap();
+    let mut session = engine.session(doc).unwrap();
+    let texts = |v: &Snapshot| {
+        let lines = v.pages().flat_map(|p| p.fragments.iter()).flat_map(|f| f.lines.iter());
+        lines.map(|l| l.line.text.to_string()).collect::<Vec<_>>().join(" ")
+    };
+    let mut view = session.compose().unwrap();
+    assert_eq!(texts(&view).matches("Fig.\u{a0}1").count(), 5, "{}", texts(&view));
+    // Another figure comes first, and then goes away.
+    let at = first.find(" See").unwrap();
+    let word = " First :ref{#late}.";
+    for (range, new, ship) in [(at..at, word, "Fig.\u{a0}2"), (at..at + word.len(), "", "Fig.\u{a0}1")] {
+        view = session.edit(Edit::new(&view, 0, range, new)).unwrap().snapshot;
+        assert_eq!(texts(&view).matches(ship).count(), 5, "{}", texts(&view));
+        compare(&engine, &view);
+    }
+}

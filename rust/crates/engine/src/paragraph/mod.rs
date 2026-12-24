@@ -289,10 +289,10 @@ impl Composer {
             // Keep normal hyphenation governed by the style. A last-resort
             // break at a protected space or syllable still has to fit.
             self.once(text, length, style, &measures, true, label)
-        } else if style.hyphenate {
-            self.text(text, length, style, &measures)
         } else {
-            self.once(text, length, style, &measures, false, None)
+            // A description keeps the lines it first takes, with no
+            // attempt to save a short last one.
+            self.once(text, length, style, &measures, style.hyphenate, None)
         }
     }
     pub(crate) fn text(

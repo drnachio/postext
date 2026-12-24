@@ -122,6 +122,7 @@ impl Citations {
         span: &Span,
         links: bool,
         note: Option<(&str, bool)>,
+        noted: bool,
     ) -> Option<Text> {
         let marker = edition.output().citations.get(index).filter(|m| !m.is_empty())?;
         let cluster = &edition.context().clusters()[index];
@@ -134,7 +135,7 @@ impl Citations {
             .map(|it| format!("@{}", it.id))
             .collect::<Vec<_>>()
             .join("; ");
-        Some(Text::cited(span, marker, target.as_deref(), &unknown, note))
+        Some(Text::cited(span, marker, target.as_deref(), &unknown, note, noted))
     }
 
     /// Pagination may restart note numbering in a new column or spread.
@@ -229,7 +230,7 @@ impl Outline {
                 for (i, s) in text.spans.iter().enumerate() {
                     if let Inline::Citation(_) = &s.role
                         && let Some(&index) = data.captions.get(&(r.id().into(), field.into(), i))
-                        && let Some(entry) = Citations::replacement(data, index, s, links, None)
+                        && let Some(entry) = Citations::replacement(data, index, s, links, None, false)
                     {
                         replace.insert(i, entry);
                     }
@@ -311,8 +312,10 @@ impl Outline {
                     let Inline::Citation(_) = &span.role else { continue };
                     let Some(n) = data.index(id, j) else { continue };
                     let note = folded.then(|| (data.narrative(n), closings.get(j + 1) == Some(&true)));
-                    let Some(mut text) = Citations::replacement(data, n, span, links, note) else { continue };
-                    if data.notes() && b.footnote.is_none() && !warichu {
+                    let noted = data.notes() && b.footnote.is_none() && !warichu;
+                    let raised = noted || b.footnote.is_some();
+                    let Some(mut text) = Citations::replacement(data, n, span, links, note, raised) else { continue };
+                    if noted {
                         let mut key: Arc<str> = format!("__cite-{n}").into();
                         while self.notes.contains_key(&(chapter, key.clone())) {
                             key = format!("_{key}").into();

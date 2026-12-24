@@ -8994,3 +8994,41 @@ before the one printed.
 The features of ADRs 326 to 330 cost 3 to 5 % in the benchmark of long
 balanced books. An edit in a book of 320 pages takes 45 ms (p50) against
 43 ms before. The target of 16 ms is still open.
+
+## 331 — Compare what is drawn, not only the text (#2680)
+
+The replays compared pages, columns, headings and lines of text. A caption
+that broke in another place, a table with other column widths or a figure
+set lower went unseen. They now also compare the place, size and text of
+every picture, table, cell, caption, box, formula, score, code line, note,
+comic panel and balloon. `drawn` in `migration/openers/projection.mjs`
+reads them from 1.x, and `drawn` in `examples/support/placed.rs` from a
+snapshot. The 1,084 stored cases check the same.
+
+Both engines need the real fonts for that. `faces.mjs` registers the public
+families the samples use, the comic faces and the figure styles, each file
+pinned by its hash in `public-faces.json` and `comic-faces.json`. Before,
+both sides measured such text in different stand-ins. `scores.mjs` gives
+the native engine the systems that the music engine of 1.x draws.
+
+The comparison found these faults in the native engine, now corrected:
+
+- References and formula numbers in captions, notes and table cells were
+  not written.
+- Captions and cells broke lines by the rules of running text.
+- Table headers ignored `headerTextTransform` and the weights of the book.
+- A closing figure narrower than the page was lifted under the text.
+- The comment that hides the number of a callout was the same in every
+  language, and `callouts="1-2-3"` marked nothing instead of being a flag.
+- Code on a vertical page was measured as upright letters.
+- The QR code of a printed link stood on the wrong side in a page that runs
+  right to left.
+- A web address in the note of a citation broke as an ordinary word.
+
+A stored case declares a place of its own in `drawnElsewhere`, with the
+reason. The test fails if 1.x agrees with it again. Two cases do:
+
+- 1.x counts a parenthesis of its internal marks in the width of a glossary
+  term, which widens that column of a table. Rust measures the words.
+- With a gap wider than the note, 1.x sets the text of a printed link off
+  the page. Rust leaves it half of the measure.
