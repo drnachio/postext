@@ -63,9 +63,15 @@ fn sample(out: &mut String, span: &Span, style: &ParagraphStyle) -> Result<()> {
 }
 
 /// The number of a listing's callout, as its style draws it in the text.
-fn callout(out: &mut String, n: &str, style: &ParagraphStyle) -> Result<()> {
+pub(super) fn callout(out: &mut String, n: &str, style: &ParagraphStyle, code: bool) -> Result<()> {
     let look = &style.callout_numbers;
-    let glyph = if look.explain == Explain::Markers { look.list } else { Glyph::Plain };
+    let glyph = if code {
+        look.glyph
+    } else if look.explain == Explain::Markers {
+        look.list
+    } else {
+        Glyph::Plain
+    };
     out.push_str("<span class=\"pt-conum\"");
     if let Some(solid) = glyph.shape() {
         let fill = look.fill.css_hex();
@@ -89,7 +95,7 @@ impl Reader<'_> {
             "swatch" => sample(out, span, style)?,
             "chip" => self.label(out, span, label, style)?,
             "icon" => self.symbol(out, span, label, style)?,
-            "conum" => callout(out, label, style)?,
+            "conum" => callout(out, label, style, false)?,
             _ => return Ok(false),
         }
         Ok(true)

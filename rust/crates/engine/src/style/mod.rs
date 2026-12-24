@@ -331,6 +331,10 @@ impl Styles {
         let palette = palette::Palette::read(config, own);
         let config = &*palette.over(config);
         let mut full = crate::project::with_defaults(config);
+        // References follow the ink of bold words unless they have their own.
+        if config["bodyText"]["referenceColor"].is_null() && !config["bodyText"]["boldColor"].is_null() {
+            full["bodyText"]["referenceColor"] = full["bodyText"]["boldColor"].clone();
+        }
         if let Some(size) = config["page"]["sizePreset"].as_str().and_then(trim::preset) {
             size.supply(&config["page"], &mut full["page"]);
         }
@@ -411,6 +415,7 @@ impl Styles {
             ("tableStyle", "headerFontSize", "fontSize"),
             ("tableStyle", "bodyColor", "color"),
             ("tableStyle", "headerColor", "color"),
+            ("tableStyle", "borderColor", "color"),
             ("captionStyle", "fontFamily", "fontFamily"),
             ("captionStyle", "fontSize", "fontSize"),
             ("captionStyle", "color", "color"),

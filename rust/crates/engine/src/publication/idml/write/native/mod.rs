@@ -6,11 +6,17 @@ mod page;
 mod text;
 use super::{CancellationToken, ExportOptions, Layout, Result, input::*, sections::Target};
 use crate::{
-    Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
-    publication::sheet_rect,
+    BlockId, Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
+    publication::{
+        passages::{Passage, passages, style_of},
+        sheet_rect,
+    },
     vdt::{ComposedFrame, Decoration, DecorationSource, FramePanel, Layer, LineRole, Object, Role},
 };
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 pub(super) fn ink(c: Color) -> String {
     if c.a == 255 { c.hex() } else { format!("{}{:02x}", c.hex(), c.a) }
@@ -41,6 +47,7 @@ impl Layout {
             limit: options.max_bytes,
             assets: &mut layout.resources,
             glyphs: GlyphCache::new(view.fonts(), 64 * 1024),
+            passages: passages(view),
         };
         for page in view.pages() {
             cancel.check()?;
@@ -55,4 +62,5 @@ struct Projection<'a> {
     limit: usize,
     assets: &'a mut HashMap<String, Arc<[u8]>>,
     glyphs: GlyphCache,
+    passages: BTreeMap<BlockId, Passage<'a>>,
 }

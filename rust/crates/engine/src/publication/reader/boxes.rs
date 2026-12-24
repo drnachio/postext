@@ -7,7 +7,7 @@ use super::{
     symbols,
 };
 use crate::{
-    Alignment, BlockKind, CancellationToken, Color, ParagraphStyle, Rect, Result, WritingMode,
+    BlockKind, CancellationToken, Color, ParagraphStyle, Rect, Result, WritingMode,
     layout::{Look, icon_present},
     paint::GradientLine,
     quality::luminance,
@@ -170,7 +170,7 @@ fn exercise(book: &Book<'_>, id: &str) -> Result<Option<Arc<Value>>> {
     Ok(None)
 }
 
-struct Rules<'a> {
+pub(super) struct Rules<'a> {
     cfg: Value,
     lists: Value,
     text: ParagraphStyle,
@@ -233,6 +233,20 @@ impl<'a> Rules<'a> {
         Ok(Self { cfg, lists, text, look, name, sides, pixel: 96. / page.dpi, book })
     }
 
+    /// The box around a listing.
+    pub fn listing(book: &'a Book<'a>) -> Self {
+        let styles = book.view.styles();
+        let cfg = crate::style::listing::frame(styles);
+        let page = &styles.page;
+        let text = styles.code.as_ref().clone();
+        let em = text.text.size;
+        let look = Look::passage(&cfg, Color::CLEAR, (Color::BLACK, 0.), |v, whole| dim(v, page.dpi, em, whole));
+        // Code runs from left to right in every book.
+        let sides = Sides { writing: page.writing, mirror: false };
+        let name = String::from(".chapter .pt-code-box");
+        Self { cfg, lists: Value::Null, text, look, name, sides, pixel: 96. / page.dpi, book }
+    }
+
     fn em(&self, v: &Value) -> f64 {
         let size = self.text.text.size;
         dim(v, self.book.view.styles().page.dpi, size, 0.) / size
@@ -249,6 +263,13 @@ impl<'a> Rules<'a> {
         self.headings(out)?;
         self.heads(out)?;
         self.icon(out)
+    }
+
+    /// The rules of a box that holds no running text.
+    pub fn listed(&self, out: &mut String) -> Result<()> {
+        self.surface(out)?;
+        writeln!(out, "{} p{{padding-inline-start:0;text-indent:0}}", self.name)?;
+        self.heads(out)
     }
 
     fn surface(&self, out: &mut String) -> Result<()> {
@@ -315,12 +336,7 @@ impl<'a> Rules<'a> {
         if self.text.small_caps {
             out.push_str("font-variant-caps:small-caps;");
         }
-        let align = match self.text.align {
-            Alignment::Justify => "justify",
-            Alignment::Center => "center",
-            Alignment::Right | Alignment::End => "end",
-            _ => "start",
-        };
+        let align = super::text::align(self.text.align);
         writeln!(out, "text-align:{align}}}")?;
         Ok(())
     }
@@ -355,49 +371,19 @@ impl<'a> Rules<'a> {
             em(p.after),
             ratio(t.leading / t.size)
         )?;
-        if first > 0. && self.flush() {
-            let after = [">p:first-child", ">.pt-callout-title+p", ">.pt-callout-label+p", ">.pt-callout-icon+p"];
-            for (i, rest) in after.iter().enumerate() {
-                write!(out, "{}{name}{rest}", if i > 0 { "," } else { "" })?;
-            }
-            out.push_str("{text-indent:0}\n");
-        }
-        for (tags, color, weight) in [
-            (["strong", "b"], t.bold_color, (t.bold_weight != 700).then_some(t.bold_weight)),
-            (["em", "i"], t.italic_color, None),
-        ] {
-            if color == t.color && weight.is_none() {
-                continue;
-            }
-            write!(out, "{name} {},{name} {}{{", tags[0], tags[1])?;
-            if color != t.color {
-                write!(out, "color:{};", self.ink(color).css_hex())?;
-            }
-            if let Some(weight) = weight {
-                write!(out, "font-weight:{weight};")?;
-            }
-            out.push_str("}\n");
-        }
+        super::text::emphasis(out, &format!("{name} "), p, Some(&self.book.view.styles().body), |c| self.ink(c))?;
         let own = &self.lists["color"];
         let base = &self.book.view.styles().settings["unorderedLists"]["color"];
         let color = Color::read(own, Color::read(base, t.color));
         if color != t.color {
-            write!(out, "{name} ul>li::marker")?;
+            write!(out, "{name} ul>li>.pt-lbl:first-child")?;
             if own.is_object() {
                 // The numbers take only the color that the box sets itself.
-                write!(out, ",{name} ol>li::marker")?;
+                write!(out, ",{name} ol>li>.pt-lbl:first-child")?;
             }
             writeln!(out, "{{color:{}}}", self.ink(color).css_hex())?;
         }
         Ok(())
-    }
-
-    /// Whether the first paragraph starts at the edge.
-    fn flush(&self) -> bool {
-        match &self.book.view.document().config()["bodyText"]["indentFirstInBox"] {
-            Value::Bool(indent) => !indent,
-            _ => self.book.view.styles().settings["bodyText"]["indentAfterHeading"] == false,
-        }
     }
 
     /// Light headings are darkened for a white page, but not on a dark box.

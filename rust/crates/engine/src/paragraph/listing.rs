@@ -65,6 +65,60 @@ fn highlights(attr: &str) -> Vec<Range<usize>> {
     union
 }
 
+/// Whether the rows carry numbers, and the first of them.
+fn numbering(block: &Block, cfg: &Value) -> (bool, i64) {
+    let attrs = &block.attrs;
+    let start = attrs.get("start").and_then(|v| v.trim().parse::<i64>().ok());
+    let numbered = ["lineNumbers", "linenumbers", "numbered"]
+        .iter()
+        .find_map(|k| attrs.get(*k))
+        .map_or(start.is_some() || cfg["lineNumbers"] == true, |v| {
+            !matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "off" | "no" | "0")
+        });
+    (numbered, start.unwrap_or(1))
+}
+
+/// The rows with callouts and their numbers. A range of rows is marked
+/// once, on its first one.
+fn marks(block: &Block) -> impl Iterator<Item = (usize, u64)> {
+    let marks = block.model.as_deref().and_then(|m| m["callouts"].as_array()).into_iter().flatten();
+    marks
+        .filter_map(|m| Some((m["line"].as_u64()? as usize, m["numbers"].as_array()?)))
+        .flat_map(|(row, numbers)| numbers.iter().filter_map(Value::as_u64).map(move |n| (row, n)))
+}
+
+/// A row of a listing for a medium that breaks the lines itself.
+#[cfg(feature = "publication")]
+pub(crate) struct SourceRow<'a> {
+    pub number: Option<i64>,
+    pub highlight: bool,
+    pub callouts: Vec<u64>,
+    /// Words with their ink, and whether they are bold and italic.
+    pub runs: Vec<(&'a str, Color, bool, bool)>,
+}
+
+#[cfg(feature = "publication")]
+pub(crate) fn rows<'a>(block: &'a Block, styles: &Styles) -> Vec<SourceRow<'a>> {
+    let cfg = &styles.settings["codeStyle"];
+    let (numbered, first) = numbering(block, cfg);
+    let syntax = Syntax::new(block, cfg, styles.code.text.color);
+    let marked = block.attrs.get("highlight").map_or_else(Vec::new, |v| highlights(v));
+    let explained = styles.body.callout_numbers.explain == Explain::Markers;
+    let mut byte = 0;
+    let mut rows = Vec::new();
+    for (row, raw) in block.text.value.split('\n').enumerate() {
+        let runs = syntax.inked(raw, byte).map(|(s, color, slot)| (s, color, slot & 1 != 0, slot & 2 != 0)).collect();
+        byte += raw.len() + 1;
+        rows.push(SourceRow {
+            number: numbered.then(|| first.saturating_add(row as i64)),
+            highlight: marked.iter().any(|r| r.contains(&(row + 1))),
+            callouts: marks(block).filter(|m| explained && m.0 == row).map(|m| m.1).collect(),
+            runs,
+        });
+    }
+    rows
+}
+
 fn color(v: &Value, default: &str) -> Color {
     v["hex"].as_str().and_then(Color::from_hex).unwrap_or_else(|| Color::from_hex(default).unwrap())
 }
@@ -106,14 +160,7 @@ impl<'a> Policy<'a> {
     ) -> Result<Self> {
         let cfg = &options.styles.settings["codeStyle"];
         let attrs = &options.block.attrs;
-        let start = attrs.get("start").and_then(|v| v.trim().parse::<i64>().ok());
-        let first = start.unwrap_or(1);
-        let numbered = ["lineNumbers", "linenumbers", "numbered"]
-            .iter()
-            .find_map(|k| attrs.get(*k))
-            .map_or(start.is_some() || cfg["lineNumbers"] == true, |v| {
-                !matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "off" | "no" | "0")
-            });
+        let (numbered, first) = numbering(options.block, cfg);
         let mut labels = ctx.style.clone();
         labels.text.color = color(&cfg["lineNumberColor"], "#666666");
         let em = labels.text.size;
@@ -174,20 +221,20 @@ struct Badges {
 }
 impl Badges {
     fn new(worker: &mut Composer, block: &Block, style: &ParagraphStyle) -> Result<Self> {
-        let marks = block.model.as_deref().and_then(|m| m["callouts"].as_array());
         let look = &style.callout_numbers;
-        let Some(marks) = marks.filter(|_| look.explain == Explain::Markers) else { return Ok(Self::default()) };
+        if look.explain != Explain::Markers {
+            return Ok(Self::default());
+        }
         let mut rows = BTreeMap::<usize, (Vec<Arc<Line>>, f64)>::new();
         let space = Composer::callout_space(style);
-        for mark in marks {
-            // A range of rows is marked once, on its first one.
-            let Some(row) = mark["line"].as_u64() else { continue };
-            let (lines, width) = rows.entry(row as usize).or_default();
-            for n in mark["numbers"].as_array().into_iter().flatten().filter_map(Value::as_u64) {
-                let line = worker.callout_mark(n, true, style)?;
-                *width += line.natural + if lines.is_empty() { 0. } else { space };
-                lines.push(line);
-            }
+        for (row, n) in marks(block) {
+            let (lines, width) = rows.entry(row).or_default();
+            let line = worker.callout_mark(n, true, style)?;
+            *width += line.natural + if lines.is_empty() { 0. } else { space };
+            lines.push(line);
+        }
+        if rows.is_empty() {
+            return Ok(Self::default());
         }
         let widest = rows.values().fold(0_f64, |w, r| w.max(r.1));
         let gap = dim(&look.gap, style.dpi, style.text.size, style.text.size).max(0.);

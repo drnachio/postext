@@ -46,10 +46,68 @@ LB={"position":"top-left","background":hx("#2f4f7a"),"color":hx("#ffffff"),"font
 add('label',{"label":LB},L); add('label-type',{"label":{**LB,"fontFamily":"Open Sans","fontSize":pt(8),"borderRadius":pt(3)}},L)
 add('label-joined',{"label":{**LB,"joined":True,"color":hx("#112233")}},L); add('label-own',{"label":{**LB,"joined":True,"ownBackground":True}},L)
 add('label-nopad',{"label":{**LB,"paddingX":pt(0)}},L); add('label-both',{"label":LB},T+' label="Tab"'); add('label-default',{"label":{}},L)
+def text(k,cfg,md):
+    out.append(dict(key='text-'+k,markdown=md,config=cfg,resources=RES,files={"ring.svg":SVG},locale='en'))
+TEXT='# Bees\n\nThey **fly** over the *garden* and ***hum***. See [the hive](#hive).\n\nA second paragraph.\n\n> A quote with *stress* and **force**.\n\n## Hive {#hive}\n\nFirst.\n\nThen.\n'
+LIST='Before.\n\n- One\n  - Inner\n    - Deep\n- Two\n\n1. First\n2. Second\n   1. Below\n\nAfter.\n'
+def body(**v): return {"bodyText":v}
+for k,v in {
+ 'plain':{}, 'face':dict(fontFamily="Open Sans",fontSize=pt(10),lineHeight=pt(15),color=hx("#223344"),fontWeight=700,wordSpacing=em(0.1)),
+ 'left':dict(textAlign="left"), 'ragged':dict(textAlign="left",hyphenation={"ragged":True}), 'nohyphen':dict(hyphenation={"enabled":False}),
+ 'space':dict(paragraphSpacing=True), 'spacelen':dict(paragraphSpacing=pt(4),firstLineIndent=pt(0)), 'hang':dict(hangingIndent=True),
+ 'after':dict(indentAfterHeading=False), 'orphans':dict(avoidOrphans=False,widowMinLines=4), 'emph-bold':dict(emphasis="bold"),
+ 'emph-color':dict(emphasis="color"), 'emph-over':dict(emphasis="overline"), 'light':dict(color=hx("#ffffff"),boldColor=hx("#ffff00")),
+ 'weights':dict(boldFontWeight=400,boldColor=hx("#000000"),italicColor=hx("#aa0000")),
+ 'ref':dict(referenceColor=hx("#aa0000"),referenceBold=False,referenceItalic=True),
+ 'quote':dict(blockquote={"color":hx("#118833"),"italic":False,"indent":pt(12),"firstLineIndent":pt(5)})}.items(): text(k,body(**v),TEXT)
+U=dict(marginTop=pt(4),marginBottom=pt(6),itemSpacing=pt(2),color=hx("#aa3300"),fontWeight=400)
+text('lists',{},LIST); text('lists-ul',{"unorderedLists":U},LIST); text('lists-ol',{"orderedLists":{**U,"fontFamily":"Open Sans"}},LIST)
+text('lists-both',{"unorderedLists":U,"orderedLists":U},LIST); text('lists-size',{"orderedLists":{"numberFontSize":em(0.8)}},LIST)
+text('lists-levels',{"unorderedLists":{"levels":[{"level":2,"color":hx("#00aa00"),"bulletChar":"–"}]}},LIST)
+P={'plain':{}, 'type':dict(fontFamily="Open Sans",fontSize=pt(10),lineHeight=pt(12),color=hx("#334455"),fontWeight=700,italic=True,textAlign="center"),
+ 'gaps':dict(marginTop=pt(10),marginBottom=pt(6),spaceBetween=pt(2)), 'inset':dict(indent=pt(12),endIndent=pt(6),firstLineIndent=pt(8)),
+ 'hang':dict(hangingIndent=pt(14)), 'hangown':dict(hangingIndent=pt(14),firstLineIndent=pt(4)), 'caps':dict(smallCaps=True,letterSpacing=em(0.05)),
+ 'upper':dict(textTransform="uppercase",wordSpacing=em(0.1)), 'emph':dict(boldColor=hx("#aa0000"),italicColor=hx("#00aa00"),boldFontWeight=400),
+ 'nohyphen':dict(hyphenation=False), 'keep':dict(wordBreak="keep-all")}
+PAR=':::paragraphs{style=x}\nOne **bold** and *slant*.\n\nTwo.\n\nThree.\n:::\n'
+for k,v in P.items():
+    s={"paragraphStyles":[{"id":"x",**v}]}
+    text('style-'+k,s,'Before.\n\n'+PAR+'\nAfter.\n')
+    text('boxed-'+k,{**s,"calloutStyles":[{"id":"x","body":{"fontSize":pt(9),"color":hx("#112233")}}]},':::callout{type="x"}\nBefore.\n\n'+PAR+":::\n")
+X={"paragraphStyles":[{"id":"x",**P['type']},{"id":"y",**P['gaps']}]}
+for k,m in {'align':':::paragraphs{align=end}\nOne.\n\nTwo.\n:::','indent':':::paragraphs{style=x indent=12pt endIndent=6pt}\nOne.\n\nTwo.\n:::',
+ 'nest':':::paragraphs{style=x}\nOne.\n\n:::paragraphs{style=y}\nTwo.\n\nThree.\n:::\n\n:::paragraphs{align=center}\nFour.\n:::\n\nFive.\n:::',
+ 'unknown':':::paragraphs{style=z}\nOne.\n:::','twice':':::paragraphs{style=y}\nOne.\n:::\n\n:::paragraphs{style=y}\nTwo.\n:::'}.items(): text('fence-'+k,X,'Before.\n\n'+m+'\n\nAfter.\n')
+def cell(t,**v): return {"content":t,**v}
+ROWS=[[cell("Season",isHeader=True,rowSpan=2),cell("Yield",isHeader=True,colSpan=2),{"content":"","hiddenBy":[0,1]}],
+      [{"content":"","hiddenBy":[0,0]},cell("Wax",isHeader=True),cell("Honey",isHeader=True)],
+      [cell("Spring"),cell("**1**",align="right"),cell("2",verticalAlign="middle")],
+      [cell("Summer"),cell("3",align="center",backgroundColor=hx("#ffee99")),cell("*4*")],[cell("Autumn"),cell("5"),cell("6")]]
+def table(k,style={},caption={},kind=None,named=None,cfg={}):
+    c={"tableStyle":style,"captionStyle":caption,**cfg}
+    if kind is not None: c["resourceTypes"]=[{"id":"table","name":"Table","captionPrefix":"Table","numberingTemplate":"{n}","captionStyle":kind}]
+    t={"model":{"rows":ROWS,"columnWidths":[1,1,1],"headerRowCount":2}}
+    if named is not None: c["tableStyles"]=[{"id":"n",**named}]; t["styleId"]="n"
+    r={"id":"t","typeId":"table","kind":"table","createdAt":1,"caption":"Yield of the **hive**","note":"Own *data*.","table":t}
+    out.append(dict(key='table-'+k,markdown='See :ref{id="t"}.\n\nMore.\n',config=c,resources=[r],files={},locale='en'))
+TB=dict(bodyFontFamily="Open Sans",bodyFontSize=pt(7),bodyColor=hx("#223344"),headerFontSize=pt(9),headerColor=hx("#ffffff"),headerBackground=hx("#336699"),
+ headerItalic=True,headerTextTransform="uppercase",headerLetterSpacing=pt(0.5),cellPadding=pt(3),bodyAlternateBackgroundEnabled=True,hyphenation=True)
+CP=dict(fontFamily="Open Sans",fontSize=pt(7),color=hx("#445566"),labelColor=hx("#aa0000"),align="center",gap=pt(5),position="above",descriptionItalic=True,
+ backgroundEnabled=True,background=hx("#eeeeee"),note=dict(fontSize=pt(6),color=hx("#118833"),align="right",italic=True))
+table('plain'); table('type',TB); table('caption',{},CP); table('named',{},{},None,TB); table('named-over',TB,{},None,{}); table('kind',{},{},CP); table('kind-over',{},CP,{"labelBold":False})
+table('own-line',{},dict(labelLine="own",labelAlign="center"))
+for r in('none','outer','horizontal','booktabs'): table('rules-'+r,dict(rules=r,borderWidth=pt(1),borderColor=hx("#aa0000")))
+table('no-borders',dict(borders=False)); table('spans-full',dict(rules='booktabs',spanRules='full')); table('no-head-fill',dict(headerBackgroundEnabled=False,headerBold=False))
+table('light',dict(headerBackgroundEnabled=False,headerColor=hx("#ffffff")))
+CODE='Before.\n\n```js {title="Hive" highlight="2" lineNumbers}\nlet a = 1; // <1>\nreturn "x";\n```\n\nAfter.\n'
+K=dict(fontFamily="Open Sans",fontSize=pt(7),lineHeight=pt(9),color=hx("#223344"),background=hx("#eef2f6"),border=dict(enabled=True,width=pt(1),color=hx("#aa0000")),borderRadius=pt(4),
+ padding=dict(top=pt(2),right=pt(4),bottom=pt(6),left=pt(8)),marginTop=pt(9),marginBottom=pt(3),lineNumberColor=hx("#00aa00"),highlightBackground=hx("#ddffdd"),tabSize=2)
+for k,v in {'plain':{},'set':K,'title':{**K,"titleStyle":dict(fontSize=pt(9),color=hx("#aa00aa"),fontWeight=400)},'label':{**K,"label":dict(background=hx("#223344"),color=hx("#ffffff"))}}.items():
+    text('code-'+k,{"codeStyle":v},CODE)
 base=list(out)
 V={"layout":{"layoutType":"single","writingMode":"vertical-rl"}}
 for c in base:
     for n,extra in(('v',V),('r',{"direction":"rtl"})):
-        if n=='v' and c['key'].split('-')[0] not in('plain','pad','sides','corners','stripe','icon','corner','label','border','margins','gradient','end'): continue
+        if n=='v' and c['key'].split('-')[0] not in('table','text','plain','pad','sides','corners','stripe','icon','corner','label','border','margins','gradient','end'): continue
         out.append({**c,"key":n+':'+c['key'],"config":{**c['config'],**extra}})
 print('\n'.join(json.dumps(c) for c in out))

@@ -61,6 +61,47 @@ pub(super) fn marked(out: &mut String, s: &Span, text: &str, hard: bool, referen
     }
     Ok(())
 }
+/// What a link of the text is for. Each has a class of its own.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Link {
+    Note,
+    /// Words that lead to another place of the book.
+    Reference,
+    /// A citation, to its entry of the bibliography.
+    Citation,
+    /// A term, to its entry of the glossary.
+    Term,
+    Web,
+}
+impl Link {
+    pub fn of(span: &Span) -> Option<Self> {
+        match &span.role {
+            Inline::Footnote(_) => return Some(Self::Note),
+            Inline::Reference(_) => return Some(Self::Reference),
+            _ => (),
+        }
+        let url = authored_link(span)?;
+        Some(match () {
+            _ if url.starts_with("#ref-") => Self::Citation,
+            _ if url.starts_with("#gls-") => Self::Term,
+            _ if url.starts_with('#') => Self::Reference,
+            _ => Self::Web,
+        })
+    }
+    pub fn class(self) -> &'static str {
+        match self {
+            Self::Note => "pt-noteref",
+            Self::Reference => "pt-ref",
+            Self::Citation => "pt-cite",
+            Self::Term => "pt-gls-ref",
+            Self::Web => "",
+        }
+    }
+    /// Whether the settings of the links of the text reach it.
+    fn styled(self, span: &Span) -> bool {
+        matches!(self, Self::Reference | Self::Web) && !matches!(span.role, Inline::Reference(_))
+    }
+}
 impl Reader<'_> {
     pub(super) fn resolve(&self, destination: Destination<'_>) -> Option<String> {
         match destination {
@@ -81,8 +122,11 @@ impl Reader<'_> {
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;
-        if self.assets.has_links && authored_link(span).is_some_and(crate::style::links::authored) {
-            out.push_str(" class=\"link\"");
+        if let Some(kind) = Link::of(span) {
+            let class = if self.assets.has_links && kind.styled(span) { "link" } else { kind.class() };
+            if !class.is_empty() {
+                write!(out, " class=\"{class}\"")?;
+            }
         }
         if note {
             write!(out, " role=\"doc-noteref\"{}", self.kind("noteref"))?;
@@ -120,6 +164,7 @@ impl Reader<'_> {
             super::fields::Fields::default()
         };
         fields.open(out)?;
+        let caption = !self.fixed && read.first.caption.as_deref().is_some_and(|c| std::ptr::eq(c, t));
         let mut written = 0;
         let mut continued = false;
         if let Some(cap) = read.initial()
@@ -181,7 +226,15 @@ impl Reader<'_> {
                         start + super::opening::byte(&text[start..], limit - unit)?
                     };
                     if !self.inline_object(out, i, span)? {
-                        marked(out, span, &text[start..end], hard, self.book.references())?;
+                        let words = &text[start..end];
+                        if k == 0 && caption && span.replacement == Some(0..0) {
+                            out.push_str("<span class=\"pt-label\">");
+                            let words = super::figures::label_words(words);
+                            marked(out, span, words, hard, self.book.references())?;
+                            out.push_str("</span>");
+                        } else {
+                            marked(out, span, words, hard, self.book.references())?;
+                        }
                     }
                     if note {
                         out.push_str("</sup>")

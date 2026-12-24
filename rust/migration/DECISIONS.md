@@ -9811,3 +9811,53 @@ and `reflow-styles.py` compares the declarations. These differences stay:
   the color of the box. 1.x compares them with those of its body text, for
   which the native sheet has no rule yet.
 - A box that its design draws stays text. 1.x makes one picture of it.
+
+## 356. Rules of the text, tables, captions and code in reflowable publications
+
+The style sheet of a reflowable publication takes the look of its text from
+the configuration, as the boxes (355) and the headings do.
+
+**Text.** The body, bold and italic words, quotations, lists and the paragraph
+styles in use have rules in ems of their own text. A paragraph that print
+starts at the edge has the class `pt-flush`, from the measured paragraph and
+not from a list of selectors. The marker of an item is text of the page, in
+the face of its level, so it reads the same as in print.
+
+**Passages.** A `:::paragraphs` fence prints nothing, so no block on the pages
+names it. `publication::passages` finds the innermost fence of each paragraph
+once. The class `ps-…` of a paragraph and its style in IDML come from there.
+The alignment and the indents of the fence itself are an inline style, as they
+hold for that passage alone.
+
+**Tables, captions and code.** Each style is complete under its own class, so
+none has to undo another. A listing is a figure with its title and language.
+Its marked lines are `mark` and its line numbers are hidden from assistive
+technology. A wide table scrolls in its own frame.
+
+**Links.** Internal links, citations, terms and note calls have a class each.
+A link to the web keeps its line.
+
+**Settings that follow another.** References take the ink of bold words, and
+the rules of a table the ink of the text, when they have none of their own.
+Both were missing in print too. `migration/follow-settings.mjs` changes each
+setting of 1.x alone and lists what follows it. The example `settings_probe`
+does the same here. The other settings that follow one are read where they are
+used: contents, index, scores and list separators.
+
+**Evidence.** `reflow-cases.py` writes 389 requests. The comparison also tests
+the text of 1.x, so that a class that is missing here shows as a difference. It
+finds 308 equal. These differences stay:
+
+- Bold and italic words in a paragraph style or a box without inks of its own
+  take those of the body, as both layouts do. 1.x gives them the ink of the
+  passage here.
+- The margins of a paragraph style in a box are ems of the size it has there.
+  1.x scales the font but leaves margins above and at the sides unscaled.
+- Paragraphs with space between them keep the first-line indent that print
+  gives them.
+- The markers of a list keep the size that the configuration gives them.
+- The space between items is a rule of the list and not of each item.
+- Reference words that the author wrote are not made bold. Print does not.
+- A cell keeps its own background, which 1.x drops, and header rows are a
+  `thead` with scopes.
+- The rule for small capitals has another name for the same effect.

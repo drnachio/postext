@@ -64,20 +64,34 @@ impl Syntax {
     /// Intersect a physical source row with its token intervals. Tabs
     /// are resolved later, since they depend on all preceding columns.
     pub fn spans<'a>(&'a self, raw: &'a str, first: usize) -> impl Iterator<Item = (&'a str, usize)> + 'a {
+        self.looks(raw, first).map(|(slice, look)| (slice, look.slot))
+    }
+
+    /// The same with the ink of each part.
+    #[cfg(feature = "publication")]
+    pub fn inked<'a, 's>(
+        &'s self,
+        raw: &'a str,
+        first: usize,
+    ) -> impl Iterator<Item = (&'a str, Color, usize)> + use<'a, 's> {
+        self.looks(raw, first).map(|(slice, look)| (slice, look.color, look.slot))
+    }
+
+    fn looks<'a, 's>(&'s self, raw: &'a str, first: usize) -> impl Iterator<Item = (&'a str, Look)> + use<'a, 's> {
         let mut next = self.tokens.partition_point(|t| t.end <= first);
         let mut at = 0;
         std::iter::from_fn(move || {
             if at == raw.len() {
                 return None;
             }
-            let (end, slot) = self
+            let (end, look) = self
                 .tokens
                 .get(next)
-                .map_or((raw.len(), 0), |t| ((t.end - first).min(raw.len()), self.looks[t.kind as usize].slot));
+                .map_or((raw.len(), self.looks[0]), |t| ((t.end - first).min(raw.len()), self.looks[t.kind as usize]));
             let slice = &raw[at..end];
             next += 1;
             at = end;
-            Some((slice, slot))
+            Some((slice, look))
         })
     }
 

@@ -130,6 +130,8 @@ pub(super) fn readable(styles: &Styles, c: Color, paper: Option<Color>) -> Color
         return c;
     }
     let heading = Color::read(&styles.settings["headings"]["color"], Color::CLEAR);
+    // The text itself has no other ink to take.
+    let heading = if c == styles.body.text.color { Color::CLEAR } else { heading };
     for candidate in [heading, styles.body.text.color] {
         if candidate.a != 0 && luminance(candidate) <= 0.5 {
             return candidate;

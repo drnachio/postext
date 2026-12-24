@@ -157,6 +157,7 @@ fn disabled_fences_are_parsed_as_inline_punctuation() {
 #[test]
 fn a_listing_has_one_semantic_anchor_and_no_gutter_in_readable_text() {
     use postext_engine::Format;
+    let words = |body: &str| body.split('<').map(|s| s.split_once('>').map_or(s, |p| p.1)).collect::<String>();
     let v = engine().compose(&book(FENCE, json!({}))).unwrap();
     for format in [Format::Html, Format::HtmlReflowable] {
         let html = String::from_utf8(v.export(format).unwrap().bytes).unwrap();
@@ -164,8 +165,11 @@ fn a_listing_has_one_semantic_anchor_and_no_gutter_in_readable_text() {
         assert_eq!(html.matches("<pre ").count(), 1);
         let start = html.find("<pre ").unwrap();
         let body = &html[start..html[start..].find("</pre>").unwrap() + start];
-        assert!(!body.contains(">-2<"));
-        assert!(body.contains("a  =  2"));
+        // A page that reflows has no gutter. Its numbers are only for the eye.
+        let hidden = body.contains("<span class=\"pt-code-num\" aria-hidden=\"true\">-2</span>");
+        assert_eq!(hidden, format == Format::HtmlReflowable);
+        assert_eq!(body.matches(">-2<").count(), usize::from(hidden));
+        assert!(words(body).contains("a  =  2"));
         assert!(html.contains("An example"));
     }
 }

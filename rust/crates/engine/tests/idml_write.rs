@@ -332,6 +332,8 @@ fn the_end_inset_survives_a_short_final_line() {
         assert!(words(&book).contains("Inset."));
         let data = xml(&file.bytes);
         assert!(data.contains(r#"RightIndent="41""#), "{breaks:?}");
+        // The paragraph names the style that its fence gives it.
+        assert!(data.contains(r#"AppliedParagraphStyle="ParagraphStyle/asymmetric"#), "{breaks:?}");
     }
 }
 

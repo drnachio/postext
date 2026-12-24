@@ -159,7 +159,8 @@ impl Projection<'_> {
 
     pub(super) fn fragment(&mut self, out: &mut Vec<Item>, f: &Fragment, clip: Option<Rect>) -> Result<()> {
         let b = self.view.block(f.block);
-        let style = b.map(|b| self.view.styles().of(b));
+        let measured = self.view.paragraph_style(f.block).cloned().map(Arc::new);
+        let style = measured.or_else(|| b.map(|b| self.view.styles().of(b)));
         let mut lines = f.lines.as_ref();
         while let Some(first) = lines.first() {
             let role = first.role;
@@ -192,9 +193,7 @@ impl Projection<'_> {
                 t.source = Some(Source { block_key: Some(key(f)) });
                 t.clip = clip;
                 if role == LineRole::Body {
-                    t.paragraph_style = b
-                        .and_then(|b| b.attrs.get("style").or_else(|| b.attrs.get("class")))
-                        .map(|name| name.to_string());
+                    t.paragraph_style = b.and_then(|b| style_of(b, self.passages.get(&f.block))).map(str::to_string);
                 }
             }
             out.push(Item::Text(t));

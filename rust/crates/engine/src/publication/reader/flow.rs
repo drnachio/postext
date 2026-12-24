@@ -1,6 +1,6 @@
 use super::{N, Reader, Xml, assets::Picture};
 use crate::{
-    Alignment, BlockKind, Result,
+    BlockKind, Result,
     markup::ListKind,
     vdt::{Object, Role, Table},
 };
@@ -74,12 +74,16 @@ fn list(
 impl Reader<'_> {
     pub(super) fn table(&self, out: &mut String, i: usize, t: &Table) -> Result<()> {
         let item = &self.book.items[i];
-        write!(out, "<table id=\"{}\">", item.key)?;
+        out.push_str("<div class=\"pt-wide\">");
+        write!(out, "<table id=\"{}\"", item.key)?;
+        self.table_class(out, i)?;
+        out.push('>');
         if let Some(c) = &item.read.first.caption {
             out.push_str("<caption>");
             self.inline(out, i, c, &[], true)?;
             out.push_str("</caption>")
         }
+        self.columns(out, i, t)?;
         let mut cells = t.cells.iter().peekable();
         for row in 0..t.rows {
             if row == 0 && t.header_rows > 0 && t.header_rows < t.rows {
@@ -91,7 +95,10 @@ impl Reader<'_> {
             if row == t.header_rows || row == 0 && t.header_rows == t.rows {
                 out.push_str("<tbody>")
             }
-            out.push_str("<tr>");
+            let place = t.cells.partition_point(|c| c.row < row);
+            let count = t.cells[place..].partition_point(|c| c.row == row);
+            let whole = t.cells[place..place + count].iter().collect::<Vec<_>>();
+            self.row(out, t, row, &whole);
             while let Some(&c) = cells.peek()
                 && c.row == row
             {
@@ -108,12 +115,7 @@ impl Reader<'_> {
                 if c.row_span > 1 {
                     write!(out, " rowspan=\"{}\"", c.row_span)?
                 }
-                if c.alignment == Alignment::Right {
-                    out.push_str(" style=\"text-align:right\"")
-                }
-                if c.alignment == Alignment::Center {
-                    out.push_str(" style=\"text-align:center\"")
-                }
+                self.cell(out, i, t, c)?;
                 out.push('>');
                 if let Some(img) = c.image.as_deref() {
                     let ratio = img.bounds.width / c.bounds.width.max(1.);
@@ -142,12 +144,14 @@ impl Reader<'_> {
             }
             out.push_str("</tr>\n");
         }
-        out.push_str("</tbody></table>\n");
+        out.push_str("</tbody></table></div>\n");
         self.resource_note(out, i)
     }
     fn resource_note(&self, out: &mut String, i: usize) -> Result<()> {
         if let Some(note) = &self.book.items[i].read.first.resource_note {
-            out.push_str("<p class=\"resource-note\">");
+            out.push_str("<p");
+            self.kind_class(out, i, "resource-note")?;
+            out.push('>');
             self.inline(out, i, note, &[], true)?;
             out.push_str("</p>\n");
         }
@@ -155,7 +159,6 @@ impl Reader<'_> {
     }
     fn object(&self, out: &mut String, i: usize, obj: &Object) -> Result<()> {
         let item = &self.book.items[i];
-        let f = item.read.first;
         for &(_, page) in &item.breaks {
             self.page_mark(out, page)?
         }
@@ -177,7 +180,13 @@ impl Reader<'_> {
             Object::Vector { alt, .. } => (alt.as_ref(), false, None),
             _ => unreachable!(),
         };
-        write!(out, "<figure id=\"{}\">", item.key)?;
+        write!(out, "<figure id=\"{}\"", item.key)?;
+        self.kind_class(out, i, "")?;
+        out.push('>');
+        let above = self.caption_above(i);
+        if above {
+            self.figcaption(out, i, false)?;
+        }
         let link = match obj {
             Object::Image(img) => img.video_link(),
             _ => None,
@@ -185,19 +194,35 @@ impl Reader<'_> {
         if let Some(url) = link {
             write!(out, r#"<a href="{}">"#, Xml(url))?;
         }
+        self.picture_width(out, i)?;
         self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+        if self.has_width(i) {
+            out.push_str("</div>");
+        }
         if link.is_some() {
             out.push_str("</a>");
         }
-        if f.caption.is_some() || f.resource_note.is_some() {
-            out.push_str("<figcaption>");
-            if let Some(c) = &f.caption {
-                self.inline(out, i, c, &[], true)?;
-            }
+        if !above {
+            self.figcaption(out, i, true)?;
+        } else {
             self.resource_note(out, i)?;
-            out.push_str("</figcaption>")
         }
         out.push_str("</figure>\n");
+        Ok(())
+    }
+    fn figcaption(&self, out: &mut String, i: usize, note: bool) -> Result<()> {
+        let f = self.book.items[i].read.first;
+        if f.caption.is_none() && !(note && f.resource_note.is_some()) {
+            return Ok(());
+        }
+        out.push_str("<figcaption>");
+        if let Some(c) = &f.caption {
+            self.inline(out, i, c, &[], true)?;
+        }
+        if note {
+            self.resource_note(out, i)?;
+        }
+        out.push_str("</figcaption>");
         Ok(())
     }
     /// Alternative text and address that end an open image tag.
@@ -259,7 +284,8 @@ impl Reader<'_> {
         let heading = self.assets.outline.classes(i, &self.book);
         let cap = item.read.initial();
         let frame = item.read.first.callout.as_ref();
-        if b.verse || cap.is_some() || classes.any() || heading.any() || frame.is_some() {
+        let text = !self.fixed && super::text::any(&self.book, i);
+        if b.verse || cap.is_some() || classes.any() || heading.any() || frame.is_some() || text {
             out.push_str(" class=\"");
             if let Some(frame) = frame {
                 super::boxes::classes(out, &self.book, i, frame)?;
@@ -275,7 +301,15 @@ impl Reader<'_> {
             let more = b.verse || cap.is_some() || frame.is_some();
             heading.write(out, more)?;
             classes.write(out, more || heading.any())?;
+            if text {
+                super::text::classes(out, &self.book, i, more || heading.any() || classes.any())?;
+            }
             out.push('"');
+        }
+        if !self.fixed
+            && let Some(css) = super::text::fenced(&self.book, i)
+        {
+            write!(out, " style=\"{css}\"")?;
         }
         Ok(())
     }
@@ -414,11 +448,8 @@ impl Reader<'_> {
                     "li"
                 }
                 Role::Code => {
-                    if let Some(title) = block.attrs.get("title").filter(|s| !s.is_empty()) {
-                        write!(out, "<figure><figcaption>{}</figcaption>", Xml(title))?;
-                        end = "</figure>";
-                    }
-                    "pre"
+                    self.listing(out, i, block, &item.breaks)?;
+                    continue;
                 }
                 Role::Note(_) => {
                     write!(out, "<aside role=\"doc-footnote\"{} class=\"footnote\"", self.kind("footnote"))?;
@@ -436,9 +467,6 @@ impl Reader<'_> {
             };
             write!(out, "<{tag}")?;
             self.attributes(out, i)?;
-            if is_list && matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..)) {
-                out.push_str(r#" style="list-style-type:none""#);
-            }
             if matches!(f.role, Role::Formula) && !t.spans.iter().any(|s| matches!(s.role, crate::Inline::Math(_))) {
                 write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
             }
@@ -456,15 +484,15 @@ impl Reader<'_> {
                 if let Some(label) =
                     self.book.view.exercises().blocks.get(&item.read.id).and_then(|b| b.marker.as_deref())
                 {
-                    write!(out, "{} ", Xml(label))?
+                    write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(label))?
                 } else if let Some(marker) = f.lines.iter().find(|line| line.role == crate::vdt::LineRole::Marker) {
                     if let Some(task) = marker.line.task {
                         task_box(out, task)?;
                     } else {
-                        write!(out, "{} ", Xml(marker.text()))?;
+                        write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(marker.text()))?;
                     }
                 } else {
-                    out.push_str(if done { "☑ " } else { "☐ " })
+                    write!(out, r#"<span class="pt-lbl">{}</span> "#, if done { '☑' } else { '☐' })?
                 }
                 if done {
                     let (strike, color) = self.book.view.styles().completed_task();
@@ -481,15 +509,16 @@ impl Reader<'_> {
                     }
                 }
             }
-            if tag == "pre" {
-                out.push_str("<code>")
+            if is_list
+                && !has_control
+                && !matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..))
+                && let Some(marker) = f.lines.iter().find(|line| line.role == crate::vdt::LineRole::Marker)
+            {
+                write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(marker.text()))?;
             }
-            self.inline(out, i, t, &item.breaks, tag != "pre")?;
+            self.inline(out, i, t, &item.breaks, true)?;
             if decorated {
                 out.push_str("</span>");
-            }
-            if tag == "pre" {
-                out.push_str("</code>")
             }
             if !is_list {
                 writeln!(out, "</{tag}>{end}")?;

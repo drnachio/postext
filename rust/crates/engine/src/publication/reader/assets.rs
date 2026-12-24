@@ -27,6 +27,7 @@ pub(super) struct Assets {
     /// The links of the text have a look of their own.
     pub has_links: bool,
     pub labels: super::objects::Names,
+    pub figures: super::figures::Figures,
     pub directives: super::directives::Directives,
     pub outline: super::outline::Outline,
 }
@@ -101,6 +102,8 @@ impl Assets {
         let mut directives = super::directives::Directives::default();
         let mut outline = super::outline::Outline::default();
         let mut boxes = super::boxes::Boxes::default();
+        let mut figures = super::figures::Figures::default();
+        let mut passages = super::text::Passages::default();
         let mut previous = None;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
@@ -111,6 +114,8 @@ impl Assets {
                 directives.record(book, i, previous);
                 outline.record(book, i);
                 boxes.record(book, i);
+                passages.record(book, i);
+                figures.record(book, i);
                 previous = Some(i);
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
@@ -299,6 +304,7 @@ impl Assets {
                     book.validate_size(css.len(), options)?;
                 }
             }
+            passages.base(&mut css, book)?;
             css.push_str(include_str!("flow.css"));
             if let Some(link) = &link {
                 link_rule(&mut css, link)?;
@@ -334,16 +340,10 @@ impl Assets {
                     )?;
                 }
             }
-            let body = &styles.body.text;
-            writeln!(
-                css,
-                "body{{{}font-family:\"{}\",serif;line-height:{}}}",
-                if body.features.is_empty() { String::new() } else { body.numeric_css() },
-                family(&body.family),
-                N(body.leading / body.size)
-            )?;
             outline.css(&mut css, book, options, cancel)?;
             boxes.css(&mut css, book, options, cancel)?;
+            figures.css(&mut css, book)?;
+            passages.named(&mut css, book)?;
             book.validate_size(css.len(), options)?;
             let writing = match styles.page.writing {
                 WritingMode::Horizontal => "horizontal-tb",
@@ -362,6 +362,7 @@ impl Assets {
             has_fields,
             has_links: link.is_some(),
             labels,
+            figures,
             directives,
             outline,
         })

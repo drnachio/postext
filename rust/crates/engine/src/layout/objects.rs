@@ -140,6 +140,8 @@ mod sizing;
 mod still;
 pub(super) use still::{PictureFit, Shrink};
 mod table;
+#[cfg(feature = "publication")]
+pub(crate) use table::{Rules as TableLook, cell_style, settings as table_settings};
 mod video;
 
 /// Physical frame inside the wider flow slot. The image within it

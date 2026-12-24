@@ -230,7 +230,7 @@ fn task_labels_keep_their_state_in_fixed_and_reflowable_content() {
     let pages = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
     let svg = String::from_utf8(v.export(Format::Svg).unwrap().bytes).unwrap();
     for doc in [flow, &html] {
-        assert_eq!(doc.matches("list-style-type:none").count(), 2);
+        assert_eq!(doc.matches("class=\"pt-lbl\" role=\"img\"").count(), 2);
         assert!(doc.contains(r#"width="0.6em" height="0.6em" aria-hidden="true""#));
         assert!(doc.contains("text-decoration:line-through;color:#356883;"));
     }
@@ -252,7 +252,7 @@ fn task_labels_keep_their_state_in_fixed_and_reflowable_content() {
     );
     let book = archive(&custom, Format::Epub);
     let doc = std::str::from_utf8(&book["OEBPS/text/chapter-001.xhtml"]).unwrap();
-    assert!(doc.contains("&lt;o&gt; ") && doc.contains("&amp;x "));
+    assert!(doc.contains("&lt;o&gt;</span> ") && doc.contains("&amp;x</span> "));
     assert!(!doc.contains("<svg") && !doc.contains("line-through"));
     assert!(!xml(&book["OEBPS/content.opf"]).descendants().any(|n| n.attribute("properties") == Some("svg")));
 }

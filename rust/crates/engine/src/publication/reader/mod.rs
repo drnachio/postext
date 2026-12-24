@@ -8,6 +8,7 @@ mod css;
 mod directives;
 mod epub;
 mod fields;
+mod figures;
 mod fixed;
 mod flow;
 mod heading;
@@ -18,6 +19,7 @@ mod opening;
 mod outline;
 mod section;
 mod symbols;
+mod text;
 
 use super::{
     ExportOptions, Format,

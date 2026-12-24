@@ -9,7 +9,13 @@ use crate::{
 use serde_json::Value;
 use std::sync::Arc;
 
-fn cell_style(base: &ParagraphStyle, settings: &Value, body: &Value, header: bool, dpi: f64) -> ParagraphStyle {
+pub(crate) fn cell_style(
+    base: &ParagraphStyle,
+    settings: &Value,
+    body: &Value,
+    header: bool,
+    dpi: f64,
+) -> ParagraphStyle {
     let mut p = base.clone();
     p.emphasis = crate::Emphasis::Italic;
     let prefix = if header { "header" } else { "body" };
@@ -253,7 +259,7 @@ pub(super) fn measure(
 }
 
 /// The named style of a table, or the one of the document.
-pub(super) fn settings<'a>(styles: &'a crate::Styles, spec: &Value) -> &'a Value {
+pub(crate) fn settings<'a>(styles: &'a crate::Styles, spec: &Value) -> &'a Value {
     spec["table"]["styleId"]
         .as_str()
         .and_then(|id| styles.settings["tableStyles"].as_array()?.iter().find(|s| s["id"] == id))
@@ -443,21 +449,22 @@ fn fit_image(plan: &Plan<'_>, value: &Value, width: f64, (align, rtl): (Alignmen
 }
 
 /// The rules of a table, with their widths.
-struct Rules {
-    kind: Option<TableRules>,
-    grid: f64,
-    heavy: f64,
-    light: f64,
-    span: f64,
+pub(crate) struct Rules {
+    /// The pattern, or none for the rules of a booktabs table.
+    pub kind: Option<TableRules>,
+    pub grid: f64,
+    pub heavy: f64,
+    pub light: f64,
+    pub span: f64,
     /// How much a rule under a wide header cell loses at each end.
-    trim: Option<f64>,
-    groups: bool,
+    pub trim: Option<f64>,
+    pub groups: bool,
     /// The rule that closes a part which goes on overleaf.
     foot: f64,
 }
 
 impl Rules {
-    fn read(settings: &Value, dpi: f64, em: f64) -> Self {
+    pub(crate) fn read(settings: &Value, dpi: f64, em: f64) -> Self {
         let kind = match settings["rules"].as_str() {
             _ if settings["borders"] == false => Some(TableRules::None),
             Some("none") => Some(TableRules::None),

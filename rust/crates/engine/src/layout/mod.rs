@@ -35,6 +35,8 @@ pub(crate) use {
 mod measure;
 mod objects;
 pub(crate) use objects::Drawings;
+#[cfg(feature = "publication")]
+pub(crate) use objects::{TableLook, cell_style, table_settings};
 mod opening;
 mod outline;
 mod parts;

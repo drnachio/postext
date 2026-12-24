@@ -1,7 +1,7 @@
 //! Borrow the native reading order once. All targets use the same
 //! destinations, cross-chapter labels and note backlinks.
 mod heading;
-use super::{ExportOptions, Metadata};
+use super::{ExportOptions, Metadata, passages::Passage};
 use crate::{
     BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
     vdt::{Fragment, Location, Object, Role},
@@ -37,6 +37,8 @@ pub(super) struct Book<'a> {
     pub chapters: Vec<Range<usize>>,
     pub pages: Vec<usize>,
     pub titles: Vec<String>,
+    /// Only a reflowable target asks: pages have the measured styles.
+    pub passages: BTreeMap<BlockId, Passage<'a>>,
     blocks: BTreeMap<BlockId, usize>,
     objects: BTreeMap<&'a str, usize>,
     // The ordinal belongs to one generating directive. A bibliography
@@ -214,7 +216,22 @@ impl<'a> Book<'a> {
                 }
             }
         }
-        Ok(Self { view, items, chapters, pages, titles, meta, blocks, objects, notes, pictures, calls, generated })
+        let passages = super::passages::passages(view);
+        Ok(Self {
+            view,
+            passages,
+            items,
+            chapters,
+            pages,
+            titles,
+            meta,
+            blocks,
+            objects,
+            notes,
+            pictures,
+            calls,
+            generated,
+        })
     }
     pub fn call_page(&self, item: usize, span: usize) -> usize {
         self.calls.get(&(item, span)).copied().unwrap_or_else(|| self.first_page(item))
