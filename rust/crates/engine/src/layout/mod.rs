@@ -173,6 +173,7 @@ impl Item {
     fn floats(&self) -> Option<(FloatPosition, usize)> {
         match &self.content {
             Content::Display(d) => d.floating.map(|p| (p, d.columns)),
+            Content::Inset(frame) if frame.pin.is_some() => Some((FloatPosition::Auto, 1)),
             Content::Inset(frame) => frame.floating.map(|p| (p.position, p.columns)),
             _ => None,
         }

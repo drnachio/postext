@@ -59,6 +59,54 @@ struct Child {
     before: f64,
 }
 
+/// Where a box set at page coordinates is fastened.
+pub(super) struct Pin {
+    container: Container,
+    edge: Arc<str>,
+    offset: (f64, f64),
+}
+
+enum Container {
+    Content,
+    Page,
+    Bleed,
+}
+
+impl Pin {
+    fn read(v: &Value, dpi: f64, em: f64) -> Self {
+        let container = match v["anchor"]["to"].as_str() {
+            Some("page") => Container::Page,
+            Some("bleed") => Container::Bleed,
+            _ => Container::Content,
+        };
+        let edge =
+            v["anchor"]["edge"].as_str().unwrap_or("bottom-left").replace("start", "left").replace("end", "right");
+        let offset = |k: &str| dim(&v["offset"][k], dpi, em, 0.);
+        Self { container, edge: edge.into(), offset: (offset("x"), offset("y")) }
+    }
+
+    /// The box in the axes of the text on a page, in sheet coordinates.
+    pub fn place(&self, style: &crate::PageStyle, page: usize, width: f64, depth: f64) -> Rect {
+        let container = match self.container {
+            Container::Content => style.content_area(page),
+            Container::Page => style.trim(),
+            Container::Bleed => style.bleed(),
+        };
+        let container = style.page_to_flow(style.trim()).bounds(container);
+        super::furniture::anchor(container, &self.edge, width, depth, self.offset.0, self.offset.1)
+    }
+
+    /// A box is as wide as the text column under its middle, or as the
+    /// whole page of text when that falls between two columns.
+    fn measure(&self, style: &crate::PageStyle, rtl: bool) -> f64 {
+        let axes = style.page_to_flow(style.trim());
+        let full = axes.bounds(style.content_area(0)).width;
+        let middle = self.place(style, 0, full, 0.).center().x;
+        let mut columns = style.frames(0, rtl).into_iter().map(|r| axes.bounds(r));
+        columns.find(|c| middle >= c.x - 0.5 && middle <= c.right() + 0.5).map_or(full, |c| c.width)
+    }
+}
+
 /// The place a floated box asks for and how many columns it covers.
 #[derive(Clone, Copy)]
 pub(super) struct Placement {
@@ -80,6 +128,12 @@ pub(super) struct Frame {
     pub aside: Option<bool>,
     /// Taken out of the text for the head or the foot of a column.
     pub floating: Option<Placement>,
+    /// Set at page coordinates, over the text.
+    pub pin: Option<Pin>,
+    /// Drawn round the title alone. The text of the box is not printed.
+    label: bool,
+    /// Full measure of the box, with its padding.
+    pub width: f64,
     minimum: usize,
     child_minimum: usize,
     rules: Rules,
@@ -186,7 +240,10 @@ impl Scope {
         style.span = span == "page";
         let aside = beside && span == "side" && page.has_float_side();
         let known = |v: &&str| matches!(*v, "here" | "auto" | "top" | "bottom" | "fixed");
-        let position = match attr("placement").filter(known).or_else(|| cfg["placement"].as_str()) {
+        let placement = attr("placement").filter(known).or_else(|| cfg["placement"].as_str());
+        let pin = (placement == Some("fixed") && beside && span != "side")
+            .then(|| Pin::read(&cfg["fixed"], page.dpi, body.text.size));
+        let position = match placement {
             Some("auto") => Some(super::FloatPosition::Auto),
             Some("top") => Some(super::FloatPosition::Top),
             Some("bottom") => Some(super::FloatPosition::Bottom),
@@ -201,7 +258,11 @@ impl Scope {
             }
             Placement { position, columns: if style.span { 1 } else { columns } }
         });
-        let width = if style.span {
+        let label = cfg["width"] == "auto";
+        style.span &= pin.is_none();
+        let mut width = if let Some(pin) = &pin {
+            pin.measure(page, plan.styles.body.rtl)
+        } else if style.span {
             page.writing.measure(page.content_area(0))
         } else if aside {
             page.side_measure()
@@ -248,7 +309,7 @@ impl Scope {
                 };
             }
         }
-        let inner = width - left - right;
+        let mut inner = if label { 1e6 } else { width - left - right };
         if !(inner.is_finite() && inner > 0.) {
             return Err(Error::Layout("callout has no inner measure".into()));
         }
@@ -289,6 +350,11 @@ impl Scope {
         } else {
             Header::default()
         };
+        if label {
+            let natural = first.lines.iter().map(|l| l.offset + l.natural).fold(0., f64::max);
+            inner = natural.max(1.);
+            width = left + inner + right;
+        }
         let border = &cfg["border"];
         let border = (border["enabled"] == true)
             .then(|| (Color::read(&border["color"], Color::BLACK), px(&border["width"])))
@@ -325,6 +391,9 @@ impl Scope {
                 keep: cfg["keepTogether"] != false,
                 aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
                 floating,
+                pin,
+                label,
+                width,
                 minimum: cfg["splitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
                 child_minimum: plan.styles.settings["layout"]["boxChildSplitMinLines"]
                     .as_u64()
@@ -391,7 +460,11 @@ impl Scope {
         }
         let mut pending = 0_f64;
         let mut gap = 0_f64;
-        for mut child in list.split_off(self.start) {
+        let mut children = list.split_off(self.start);
+        if frame.label {
+            children.clear();
+        }
+        for mut child in children {
             if let Content::Control(Control::Skip(amount)) = child.content {
                 gap += amount;
                 continue;
@@ -443,6 +516,10 @@ impl Scope {
         }
         // A trailing directive also sizes an otherwise empty answer box.
         frame.trailing = gap;
+        if frame.children.is_empty() {
+            // Nothing stands under the title to be kept away from it.
+            frame.first.height = frame.first.lines.iter().map(|l| l.height).sum();
+        }
         frame.finish_group();
         list.push(Item {
             skip: 0.,
@@ -455,6 +532,11 @@ impl Scope {
     }
 }
 impl Frame {
+    /// The measure of a box narrower than the column it stands in.
+    pub fn narrow(&self) -> Option<f64> {
+        self.label.then_some(self.width)
+    }
+
     /// The headings of the box that have a design, with their fragments.
     pub fn titles<'a>(
         &'a self,

@@ -2,6 +2,7 @@
 //! reuse their measurements while the receiving measure stays the same.
 mod groups;
 mod notes;
+mod pins;
 mod side;
 pub(super) mod widths;
 
@@ -61,6 +62,13 @@ pub(super) struct Space {
     // The ordinal of a closed group that accepted a picture.
     // The paint order still puts the picture after ordinary text.
     pub(super) owners: BTreeMap<usize, usize>,
+    /// Boxes at page coordinates: distance from the start of the text area
+    /// and width.
+    pub(super) pinned: BTreeMap<usize, (f64, f64)>,
+    // A fastened box that found no room on a page does not come back.
+    refused: std::collections::BTreeSet<(usize, u32)>,
+    /// Feet of the columns that the text left for the page of such a box.
+    left: BTreeMap<(u32, u32), f64>,
     notes: notes::Reservations,
     /// Consumed depth of each side column, by page and band.
     sides: BTreeMap<(usize, usize), side::Depth>,
@@ -85,7 +93,8 @@ impl Space {
         self.bands.get(&(page, column)).copied().unwrap_or_default()
     }
     pub fn area(&self, page: u32, column: u32, depth: f64) -> (f64, f64) {
-        let b = self.slot(page, column);
+        let mut b = self.slot(page, column);
+        b.foot = self.left.get(&(page, column)).copied().unwrap_or(b.foot);
         (b.head, (depth - b.head - b.foot).max(0.))
     }
     /// The open part of a text column that nothing is set in.
@@ -315,7 +324,8 @@ impl Floats {
                 Content::Display(d) => d,
                 // A box no column can hold is cut in the text, if it can be.
                 Content::Inset(frame) => {
-                    return frame.floating.is_some() && (frame.rows() < 2 || item.height() <= height + 0.01);
+                    return frame.pin.is_some()
+                        || frame.floating.is_some() && (frame.rows() < 2 || item.height() <= height + 0.01);
                 }
                 _ => return false,
             };
@@ -478,6 +488,25 @@ impl Floats {
                 .or_else(|| chapters.get(&item.id.chapter).map(|span| span.start));
             let (mut page, mut column) = anchored.unwrap_or((0, 0));
             let (release_band, base) = anchor.filter(|_| !entry.before).map(|s| starts.after(s)).unwrap_or_default();
+            if let Content::Inset(inset) = &item.content
+                && inset.pin.is_some()
+            {
+                let anchor = anchor.filter(|_| !entry.before);
+                let next = if entry.before { entry.anchor } else { entry.anchor + 1 };
+                let closing = items[..self.regular].get(next).is_none_or(|i| {
+                    i.id.chapter != item.id.chapter
+                        || matches!(i.content, Content::Control(_))
+                            && !matches!(i.content, Content::Control(crate::layout::Control::Skip(_)))
+                });
+                // Nothing else is set on the page that a last break opens.
+                let alone = entry.before && flow.slices.last().is_none_or(|s| s.item < entry.anchor);
+                if alone && flow.requested_pages > 0 {
+                    page = flow.requested_pages as u32 - 1;
+                }
+                let sheets = pins::Sheets { plan, items, flow, height, grid };
+                sheets.fasten(&mut space, previous, page, &pins::Request { item: entry.item, anchor, closing });
+                continue;
+            }
             let wide = item.style.span && style.banded();
             if wide {
                 column = 0

@@ -1244,6 +1244,12 @@ fn placed_fragment(
         _ => (slice.depth, item.lines()),
     };
     let mut bounds = writing.physical(frame, 0.0, slice.y, writing.measure(frame), depth);
+    if let Content::Inset(inset) = &item.content
+        && let Some(width) = inset.narrow()
+    {
+        let start = if item.style.rtl && !writing.vertical() { writing.measure(frame) - width } else { 0. };
+        bounds = writing.physical(frame, start, slice.y, width, depth);
+    }
     let mut transform = Transform::IDENTITY;
     let mut slot_bounds = None;
     let mut caption_background = None;

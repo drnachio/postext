@@ -60,6 +60,7 @@ pub(super) struct Bands<'a> {
     frames: Vec<Rect>,
     content: Rect,
     mode: WritingMode,
+    axes: crate::Transform,
     float_side: bool,
     page: usize,
     band: usize,
@@ -91,6 +92,7 @@ impl<'a> Bands<'a> {
             frames,
             content,
             mode: style.writing,
+            axes: style.page_to_flow(style.trim()),
             float_side: style.has_float_side(),
             band: 0,
             start: 0.,
@@ -109,6 +111,12 @@ impl<'a> Bands<'a> {
                 return self.frames[0];
             }
             return self.content;
+        }
+        if let Some(&(x, width)) = self.layout.space.pinned.get(&s.item) {
+            let axes = self.axes;
+            let area = axes.bounds(self.content);
+            let frame = Rect::new(area.x + x, area.y, width, area.height);
+            return axes.inverse().map_or(frame, |back| back.bounds(frame));
         }
         super::floats::widths::frame(&self.frames, s, item)
     }

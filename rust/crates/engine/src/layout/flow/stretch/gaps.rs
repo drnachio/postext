@@ -400,7 +400,7 @@ impl Sheet<'_> {
                 && i + 1 < c.slices.len()
             {
                 add(if under { head } else { Key::Block(s.item) }, Kind::Heading(level));
-            } else if under && !closing {
+            } else if under && !closing && self.lowered(floats, s) {
                 add(head, Kind::Float(self.wide(c, first, floats)));
             } else if heading.is_none()
                 && fresh
@@ -426,6 +426,13 @@ impl Sheet<'_> {
                 add(Key::Block(s.item), Kind::Loose);
             }
         }
+    }
+
+    /// A float of the queue heads the column. Under a box at page
+    /// coordinates the text keeps its place.
+    fn lowered(&self, floats: &[(usize, &Slice)], first: &Slice) -> bool {
+        let pinned = &self.placed.space.pinned;
+        pinned.is_empty() || floats.iter().any(|(_, f)| !pinned.contains_key(&f.item) && f.y + f.depth <= first.y + 0.5)
     }
 
     /// The lowest float over this column that also stands over another one.

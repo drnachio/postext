@@ -8761,3 +8761,24 @@ Three rules are its own. A box taller than the column stays in the text,
 where it can be cut. A box asked for the head of a page waits for the next
 page and never takes a foot. A box at the foot of a closing page does not
 rise to meet the text, and nothing below it does either.
+
+## 323 — Fasten boxes to the page before the text gives way (#2680)
+
+A box with `placement: fixed` waits in the queue of the figures too, but
+its place comes from the page: an edge of the text area, of the trim or of
+the bleed, and a distance from it. `flow/floats/pins.rs` works out the
+lines it covers and takes them from the foot or the head of the columns
+under it. The placed slice keeps its own start and width, and the band
+that draws the page reads them from `Space::pinned`.
+
+Text set before the box never moves for it. When the box would cover that
+text, or another object, it goes to the next page and the text after it
+goes along. A page refused once stays refused, so the passes settle. The
+exception is a box that closes its section: the columns are cut level
+above it, and the ones beside it can take the lines it displaces.
+
+The lever that opens space under a figure at the head of a column does not
+act under a fastened box, as in 1.x.
+
+A box with `width: auto` is drawn round its title and prints nothing else.
+A titled box with no content ends at its title, without the gap below it.

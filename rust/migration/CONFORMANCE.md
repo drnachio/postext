@@ -16138,3 +16138,8 @@ stored regressions and the rule corpus give the same counts as before. The
 bare WebAssembly build gives the native result in the new cases and in the
 71 book chapters. A box with `placement: fixed` and one with `width: auto`
 are still set in the text.
+
+Fastened boxes and boxes as wide as their title (ADR 323) are replayed
+with 28 new cases, 305 in all. 220 of the 431 public chapters now place
+everything as 1.x does and 35 differ in the number of pages. None that
+agreed before differs now.
