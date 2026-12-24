@@ -16130,3 +16130,11 @@ column of another width.
 Benchmark `balance_cost` in 320 pages of two columns, builds alternated
 three times: the medians of a composition go from 399 to 461 ms before
 and from 401 to 453 ms after, with 3,947,448 and 3,947,463 allocations.
+
+Floated boxes (ADR 322) are replayed with 16 new cases, 277 in all. Of the
+431 public chapters, 217 place everything as 1.x does, up from 208, and 37
+differ in the number of pages. None that agreed before differs now. The
+stored regressions and the rule corpus give the same counts as before. The
+bare WebAssembly build gives the native result in the new cases and in the
+71 book chapters. A box with `placement: fixed` and one with `width: auto`
+are still set in the text.

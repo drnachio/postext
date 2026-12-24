@@ -16,12 +16,12 @@ fn works(f: &Fragment) -> bool {
     f.generated.as_ref().is_some_and(|g| matches!(g.kind, BibliographyEntry(_) | BibliographyHeading | Exercise(_)))
 }
 
-/// True within a box that floats beside the text.
+/// True within a box that floats, in a band or beside the text.
 fn outside(page: &Page, f: &Fragment) -> bool {
     let mut parent = f.parent;
     while let Some(i) = parent {
         let frame = &page.fragments[i];
-        if frame.floating && page.columns.get(frame.column).is_some_and(|c| c.reserved_for_floats) {
+        if frame.floating && frame.callout.is_some() {
             return true;
         }
         parent = frame.parent;

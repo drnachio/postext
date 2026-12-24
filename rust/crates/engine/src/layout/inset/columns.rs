@@ -170,6 +170,7 @@ impl Scope {
                 title: Arc::new(Text::plain("", 0)),
                 title_origin: None,
                 aside: None,
+                floating: None,
                 tab: None,
                 background: Color::CLEAR,
                 border: None,

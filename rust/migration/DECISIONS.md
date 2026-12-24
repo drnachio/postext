@@ -8749,3 +8749,15 @@ margins collapse and before the grid line. The head of a column drops it.
 
 At the foot of a closing column a poem, like a list, ends at its text.
 The space to the next grid line does not count against the cut.
+
+## 322 — Put floated boxes in the queue of the figures (#2680)
+
+A box with `placement: top`, `bottom` or `auto` leaves the text and waits
+in the same queue as the figures, in the order of the source. Its placed
+slices cover all its rows, where a figure has one, and the band it takes
+keeps the margin of the box when that is wider than a line.
+
+Three rules are its own. A box taller than the column stays in the text,
+where it can be cut. A box asked for the head of a page waits for the next
+page and never takes a foot. A box at the foot of a closing page does not
+rise to meet the text, and nothing below it does either.

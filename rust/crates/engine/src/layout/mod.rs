@@ -169,6 +169,14 @@ impl Item {
             _ => false,
         }
     }
+    /// The place a floating object asks for and the columns it covers.
+    fn floats(&self) -> Option<(FloatPosition, usize)> {
+        match &self.content {
+            Content::Display(d) => d.floating.map(|p| (p, d.columns)),
+            Content::Inset(frame) => frame.floating.map(|p| (p.position, p.columns)),
+            _ => None,
+        }
+    }
     fn initial(&self) -> Option<&crate::Initial> {
         if let Content::Text { paragraph, .. } = &self.content { paragraph.initial() } else { None }
     }

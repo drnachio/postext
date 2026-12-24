@@ -118,6 +118,23 @@ struct Trailing {
     head: f64,
 }
 
+/// A floated box ends at its frame. A resource can end at its words.
+fn foot_of(item: &Item, height: f64, depth: f64, grid: f64, origin: f64) -> f64 {
+    match &item.content {
+        Content::Display(d) => at_foot(d, height, depth, grid, origin),
+        _ => ((height + 0.01) / grid).floor() * grid - depth,
+    }
+}
+
+/// The space a float keeps from the text on each side. A box keeps its own
+/// margin when that is wider.
+fn gaps(item: &Item, grid: f64) -> (f64, f64) {
+    match &item.content {
+        Content::Inset(_) => (item.style.before.max(grid), item.style.after.max(grid)),
+        _ => (grid, grid),
+    }
+}
+
 fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64, origin: f64) -> f64 {
     // Only text below the picture owns its closing baseline.
     // A description above or beside it leaves the picture as the foot.
@@ -294,7 +311,14 @@ impl Floats {
             matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)))
         };
         let candidate = |item: &Item| {
-            let Content::Display(d) = &item.content else { return false };
+            let d = match &item.content {
+                Content::Display(d) => d,
+                // A box no column can hold is cut in the text, if it can be.
+                Content::Inset(frame) => {
+                    return frame.floating.is_some() && (frame.rows() < 2 || item.height() <= height + 0.01);
+                }
+                _ => return false,
+            };
             d.floating.is_some()
                 && (d.depth + grid < height
                     || matches!(d.frame, Some(Frame::Turn { .. } | Frame::Upright { .. } | Frame::Plate(_)))
@@ -314,6 +338,7 @@ impl Floats {
         }) {
             let mut visible = group.iter().filter(|item| item.lines() > 0);
             if let Some(first) = visible.next()
+                && matches!(first.content, Content::Display(_))
                 && candidate(first)
                 && !dedicated(first)
                 && !(first.style.span && plan.styles.page.columns > 1)
@@ -349,8 +374,7 @@ impl Floats {
             // In an isolated group an uncited opener keeps the break
             // as its anchor. The body cut positions it.
             let citation = earlier.get(&item.id).filter(|_| !dedicated(item));
-            if let Content::Display(d) = &item.content
-                && let Some(position) = d.floating
+            if let Some((position, _)) = item.floats()
                 && candidate(item)
                 && (citation.is_some() || !isolated.contains(&item.id))
             {
@@ -459,9 +483,12 @@ impl Floats {
                 column = 0
             }
             let depth = item.height();
-            let Content::Display(d) = &item.content else { unreachable!() };
-            let dedicated = matches!(d.frame, Some(Frame::Turn { .. } | Frame::Plate(_)));
-            let upright = matches!(d.frame, Some(Frame::Upright { .. }));
+            let display = if let Content::Display(d) = &item.content { Some(d) } else { None };
+            let shape = display.and_then(|d| d.frame.as_ref());
+            let dedicated = matches!(shape, Some(Frame::Turn { .. } | Frame::Plate(_)));
+            let upright = matches!(shape, Some(Frame::Upright { .. }));
+            let (above, below) = gaps(item, grid);
+            let lines = if let Content::Inset(frame) = &item.content { 0..frame.rows() } else { 0..1 };
             // An overheight picture cannot use a later column of the same
             // page. Give it a fresh sheet at its own measure. The overflow
             // remains visible to preflight and cannot displace the prose.
@@ -501,7 +528,7 @@ impl Floats {
                 let y = if upright && entry.position == FloatPosition::Bottom {
                     (height - depth).max(0.)
                 } else if overheight && !dedicated && entry.position == FloatPosition::Bottom {
-                    at_foot(d, height, depth, grid, origin)
+                    foot_of(item, height, depth, grid, origin)
                 } else {
                     0.
                 };
@@ -509,7 +536,7 @@ impl Floats {
                     item: entry.item,
                     page: page as usize,
                     column: 0,
-                    lines: 0..1,
+                    lines,
                     y,
                     depth,
                     wide: if dedicated || upright { cols > 1 } else { wide },
@@ -520,7 +547,7 @@ impl Floats {
                 continue;
             }
             let mut first = true;
-            let across = if wide { cols } else { d.columns as u32 };
+            let across = if wide { cols } else { item.floats().map_or(1, |(_, n)| n as u32) };
             if entry.before
                 && (across > 1 || !item.is_strip())
                 && !wide
@@ -534,6 +561,8 @@ impl Floats {
             }
             let mut closing = None;
             let mut closing_band = None;
+            // A box asked for the head of a page never takes a foot.
+            let strict = display.is_none();
             if turned.is_some() {
                 (page, column, first) = (page + 1, 0, false);
             } else if (wide || cols == 1 && !entry.before)
@@ -552,7 +581,7 @@ impl Floats {
                     && let Some(&y) = flow.closed_before_heading.get(&(page as usize))
                 {
                     closing_band = Some((page, y));
-                } else if page < span.end || only_row {
+                } else if page < span.end || only_row || strict {
                     page += 1;
                     first = false;
                 } else {
@@ -584,7 +613,7 @@ impl Floats {
                 if column + across < cols {
                     column += 1;
                     first = false;
-                } else if chapters.get(&item.id.chapter).is_some_and(|span| page < span.end) {
+                } else if strict || chapters.get(&item.id.chapter).is_some_and(|span| page < span.end) {
                     page += 1;
                     column = 0;
                     first = false;
@@ -623,11 +652,11 @@ impl Floats {
                                 && anchored.is_some_and(|(p, _)| p == page))
                             && (!wide || !first));
                 let (at, band) = if top {
-                    let need = ((depth + grid - 0.01) / grid).ceil() * grid;
+                    let need = ((depth + below - 0.01) / grid).ceil() * grid;
                     (origin_y + head, Band { head: head + need, foot, ..Band::default() })
                 } else {
-                    let at = at_foot(d, height - foot, depth, grid, origin);
-                    (at, Band { head, foot: height - at + grid, ..Band::default() })
+                    let at = foot_of(item, height - foot, depth, grid, origin);
+                    (at, Band { head, foot: height - at + above, ..Band::default() })
                 };
                 // The queue was released by an already placed paragraph.
                 // Its own figure cannot evict that anchor to find room.
@@ -717,7 +746,7 @@ impl Floats {
                         item: entry.item,
                         page: page as usize,
                         column: column as usize,
-                        lines: 0..1,
+                        lines: lines.clone(),
                         y: at,
                         depth,
                         wide,
@@ -725,7 +754,9 @@ impl Floats {
                         grid_end: false,
                         floating: true,
                     };
-                    if let Some(margin) = side::margin(item) {
+                    if let Some(margin) = side::margin(item)
+                        && let Some(d) = display
+                    {
                         let late = !entry.before && entry.mention == usize::MAX;
                         // Judge the room for the words with the figure
                         // set as if they had it.
@@ -839,9 +870,9 @@ impl Floats {
                 .map(|f| f.anchor)
                 .collect(),
             initial_groups: self.queue.iter().any(|entry| {
-                matches!(&items[entry.item].content, Content::Display(d)
-                    if entry.position == FloatPosition::Top && d.columns > 1
-                        || (!entry.before || items[entry.item].style.span) && !items[entry.item].is_strip())
+                let item = &items[entry.item];
+                entry.position == FloatPosition::Top && item.floats().is_some_and(|(_, n)| n > 1)
+                    || (!entry.before || item.style.span) && !item.is_strip()
             }),
             ..Space::default()
         };
@@ -928,10 +959,18 @@ fn hug_closing(
             stacks.entry((chapter, s.page)).or_insert_with(|| (y, vec![])).1.push(i);
         }
     }
-    for (bottom, indices) in stacks.into_values() {
-        // Only ordinary resources can move as a closing stack. A
-        // narrow column float or a comic stays at the reserved foot.
-        if indices.iter().any(|&i| cols > 1 && !floats[i].wide || items[floats[i].item].is_strip()) {
+    for (bottom, mut indices) in stacks.into_values() {
+        // Only ordinary resources can move as a closing stack. A narrow
+        // column float, a box or a comic stays at the reserved foot, and
+        // so does whatever stands below it.
+        // The others keep the order in which they were placed.
+        let fixed = indices.iter().filter(|&&i| {
+            let item = &items[floats[i].item];
+            cols > 1 && !floats[i].wide || item.is_strip() || !matches!(item.content, Content::Display(_))
+        });
+        let limit = fixed.map(|&i| floats[i].y).fold(f64::INFINITY, f64::min);
+        indices.retain(|&i| floats[i].y < limit);
+        if indices.is_empty() {
             continue;
         }
         let mut y = ((bottom - 0.01) / grid).ceil() * grid + grid;

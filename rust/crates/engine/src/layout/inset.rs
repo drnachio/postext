@@ -59,6 +59,13 @@ struct Child {
     before: f64,
 }
 
+/// The place a floated box asks for and how many columns it covers.
+#[derive(Clone, Copy)]
+pub(super) struct Placement {
+    pub position: super::FloatPosition,
+    pub columns: usize,
+}
+
 pub(super) struct Frame {
     /// Last source block for a complete measured inset, including its closing fence.
     pub end: usize,
@@ -71,6 +78,8 @@ pub(super) struct Frame {
     /// Set in the column of floats beside the text. Whether it follows
     /// the text after it to the next page.
     pub aside: Option<bool>,
+    /// Taken out of the text for the head or the foot of a column.
+    pub floating: Option<Placement>,
     minimum: usize,
     child_minimum: usize,
     rules: Rules,
@@ -176,10 +185,28 @@ impl Scope {
         let span = attr("span").unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column"));
         style.span = span == "page";
         let aside = beside && span == "side" && page.has_float_side();
+        let known = |v: &&str| matches!(*v, "here" | "auto" | "top" | "bottom" | "fixed");
+        let position = match attr("placement").filter(known).or_else(|| cfg["placement"].as_str()) {
+            Some("auto") => Some(super::FloatPosition::Auto),
+            Some("top") => Some(super::FloatPosition::Top),
+            Some("bottom") => Some(super::FloatPosition::Bottom),
+            _ => None,
+        };
+        let limit = if page.side.is_some() { 1 } else { page.columns };
+        let floating = position.filter(|_| beside && span != "side").map(|position| {
+            let asked = attr("columns").and_then(|v| v.trim().parse::<f64>().ok()).or_else(|| cfg["columns"].as_f64());
+            let columns = asked.filter(|n| n.is_finite() && *n >= 1.).map_or(1, |n| n.floor() as usize).min(limit);
+            if columns > 1 && columns == limit {
+                style.span = true;
+            }
+            Placement { position, columns: if style.span { 1 } else { columns } }
+        });
         let width = if style.span {
             page.writing.measure(page.content_area(0))
         } else if aside {
             page.side_measure()
+        } else if let Some(p) = floating {
+            super::objects::Measure::Column(available).slot(p.columns, page.gutter)
         } else {
             available
         };
@@ -297,6 +324,7 @@ impl Scope {
                 stripe,
                 keep: cfg["keepTogether"] != false,
                 aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
+                floating,
                 minimum: cfg["splitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000) as usize,
                 child_minimum: plan.styles.settings["layout"]["boxChildSplitMinLines"]
                     .as_u64()

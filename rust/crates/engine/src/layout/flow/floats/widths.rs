@@ -23,11 +23,11 @@ fn ordinary(item: &Item) -> bool {
 pub(in crate::layout::flow) fn frame(frames: &[Rect], s: &Slice, item: &Item) -> Rect {
     let first = frames[s.column];
     if s.floating
-        && let Content::Display(d) = &item.content
-        && (d.columns > 1 || ordinary(item))
+        && let Some((_, columns)) = item.floats()
+        && (columns > 1 || ordinary(item))
     {
         // Frames follow reading order. Union handles either direction.
-        first.union(frames[s.column + d.columns - 1])
+        first.union(frames[s.column + columns - 1])
     } else {
         first
     }
