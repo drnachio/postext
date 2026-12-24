@@ -9,8 +9,18 @@ pub(super) struct Asset {
     /// The one ink of a drawing, when its figures print in one.
     #[cfg_attr(not(all(feature = "pdf", feature = "raster")), allow(dead_code))]
     pub ink: Option<Color>,
+    /// A bitmap that shows this color wherever it is not transparent.
+    #[cfg_attr(not(feature = "pdf"), allow(dead_code))]
+    pub stencil: Option<Color>,
 }
 impl Image {
+    /// Names what is painted for a cache: the file, and its one color.
+    #[cfg(feature = "raster")]
+    pub(crate) fn paint_key(&self) -> Arc<str> {
+        let key = self.file.as_ref().unwrap_or(&self.id);
+        self.tint.map_or_else(|| key.clone(), |c| format!("{key} {}", c.css_hex()).into())
+    }
+
     /// Image identity for publication. Keep the compact file alias of a
     /// movie out of decoders, even if a poster has been omitted.
     pub(crate) fn artwork_file<'a>(&'a self, doc: &'a Document) -> Result<&'a str> {
@@ -38,7 +48,7 @@ impl Asset {
     pub fn artwork(doc: &Document, image: &Image, ink: Option<Color>, limit: usize) -> Result<Self> {
         if let Some(video) = &image.video {
             let svg = super::svg::still(doc, image, video, limit)?;
-            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml", ink: None })
+            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml", ink: None, stencil: None })
         } else {
             Self::read(doc, image, ink)
         }
@@ -53,6 +63,12 @@ impl Asset {
     /// The file of a picture. An SVG is set in tints of `ink`, unless the
     /// engine drew it: then it has its colors already.
     pub fn read(doc: &Document, image: &Image, ink: Option<Color>) -> Result<Self> {
+        match image.tint {
+            Some(tint) => super::tint::asset(Self::original(doc, image, None)?, tint, image.bounds),
+            None => Self::original(doc, image, ink),
+        }
+    }
+    fn original(doc: &Document, image: &Image, ink: Option<Color>) -> Result<Self> {
         if let Some(svg) = image.svg.as_deref() {
             return Ok(Self { ink: ink.filter(|_| image.diagram.is_some()), ..Self::svg(svg) });
         }
@@ -64,12 +80,12 @@ impl Asset {
             && let Ok(svg) = std::str::from_utf8(&bytes)
         {
             let bytes = super::single::recolor(svg, ink).as_bytes().into();
-            return Ok(Self { bytes, mime, ink: Some(ink) });
+            return Ok(Self { bytes, mime, ink: Some(ink), stencil: None });
         }
-        Ok(Self { bytes, mime, ink: None })
+        Ok(Self { bytes, mime, ink: None, stencil: None })
     }
     pub fn svg(svg: &str) -> Self {
-        Self { bytes: Arc::from(svg.as_bytes()), mime: "image/svg+xml", ink: None }
+        Self { bytes: Arc::from(svg.as_bytes()), mime: "image/svg+xml", ink: None, stencil: None }
     }
     pub fn append_url(&self, target: &mut String) {
         target.push_str("data:");

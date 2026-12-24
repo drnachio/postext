@@ -121,9 +121,10 @@ impl Assets {
                 let texts =
                     [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()];
                 let texts = texts.into_iter().flatten().chain(cells.iter().filter_map(|c| c.rich_text.as_deref()));
-                for img in texts.flat_map(super::symbols::pictures) {
+                let palette = &book.view.styles().body.palette;
+                for img in texts.flat_map(|t| super::symbols::pictures(t, palette)) {
                     let key = super::symbols::key(&img);
-                    if symbols.contains_key(key) {
+                    if symbols.contains_key(&*key) {
                         continue;
                     }
                     let asset = Asset::read(book.view.document(), &img, book.view.styles().figure_ink())?;
@@ -133,7 +134,7 @@ impl Assets {
                     if epub {
                         asset.check_standalone()?;
                     }
-                    symbols.insert(key.to_owned(), files.len());
+                    symbols.insert(key.into_owned(), files.len());
                     let path = format!("images/figure-{}.{}", files.len() + 1, suffix(asset.mime)?);
                     files.push(Resource { path, asset });
                 }
@@ -272,6 +273,7 @@ impl Assets {
                         mime: if ext == "otf" { "font/otf" } else { "font/ttf" },
                         bytes: Arc::clone(face.bytes()),
                         ink: None,
+                        stencil: None,
                     };
                     let path = format!("fonts/f{}.{}", id.index(), ext);
                     write!(

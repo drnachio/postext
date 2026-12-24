@@ -126,7 +126,7 @@ impl Writer<'_> {
         let (ext, mime) = kind(&data);
         if !self.media.contains_key(file) {
             if mime == "image/svg+xml" {
-                Asset { mime, bytes: data.clone(), ink: None }.check_standalone()?
+                Asset { mime, bytes: data.clone(), ink: None, stencil: None }.check_standalone()?
             }
             let base = basename(file, self.media.len() + 1, ext);
             let mut path = format!("Links/{base}");

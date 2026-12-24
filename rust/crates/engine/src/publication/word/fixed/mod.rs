@@ -305,10 +305,6 @@ impl PageWriter<'_, '_> {
             if let Some((r, paint)) = &c.stripe {
                 self.panel(*r, paint, axes)?;
             }
-            if let Some(art) = &c.art {
-                self.box_art(art, axes)?;
-            }
-            self.text_box(Some(f), &c.header, "callout", c.body, None, axes)?;
             if let Some(tab) = &c.label {
                 if let Some((rect, color)) = tab.rule {
                     self.block(rect, color, axes)?;
@@ -316,6 +312,12 @@ impl PageWriter<'_, '_> {
                 if let Some(paint) = &tab.paint {
                     self.panel(tab.bounds, paint, axes)?;
                 }
+            }
+            if let Some(art) = &c.art {
+                self.box_art(art, axes)?;
+            }
+            self.text_box(Some(f), &c.header, "callout", c.body, None, axes)?;
+            if let Some(tab) = &c.label {
                 // The fixed 1.x map only grants ownership to the title.
                 self.text_box(None, std::slice::from_ref(&tab.line), "label", tab.bounds, None, axes)?;
             }
@@ -337,6 +339,7 @@ impl PageWriter<'_, '_> {
                     diagram: None,
                     intrinsic: None,
                     slices: None,
+                    tint: None,
                 },
                 false,
                 f.transform,

@@ -11,15 +11,16 @@ use crate::{
 use std::fmt::Write;
 
 /// Name shared by every use of the same picture.
-pub(super) fn key(img: &Image) -> &str {
-    img.file.as_deref().or(img.svg.as_deref()).unwrap_or(&img.id)
+pub(super) fn key(img: &Image) -> std::borrow::Cow<'_, str> {
+    let key = img.file.as_deref().or(img.svg.as_deref()).unwrap_or(&img.id);
+    img.tint.map_or(key.into(), |c| format!("{key} {}", c.css_hex()).into())
 }
 
 /// The pictures set as symbols in a text.
-pub(super) fn pictures(t: &Text) -> impl Iterator<Item = Image> {
+pub(super) fn pictures<'a>(t: &'a Text, palette: &'a symbol::Palette) -> impl Iterator<Item = Image> + 'a {
     let any = t.value.contains('\u{2064}');
     t.spans.iter().filter(move |_| any).filter_map(|s| match &s.role {
-        Inline::Object(kind, alt) if &**kind == "icon" => symbol::picture(s, alt, 1.),
+        Inline::Object(kind, alt) if &**kind == "icon" => symbol::picture(s, alt, 1., symbol::tint(s, palette)),
         _ => None,
     })
 }
@@ -38,7 +39,9 @@ impl Reader<'_> {
             }
         };
         if span.attrs.contains_key("resource") {
-            let file = symbol::picture(span, alt, height).and_then(|img| self.assets.symbols.get(key(&img)).copied());
+            let own = symbol::tint(span, &self.book.view.styles().body.palette);
+            let file =
+                symbol::picture(span, alt, height, own).and_then(|img| self.assets.symbols.get(&*key(&img)).copied());
             if let Some(i) = file {
                 write!(
                     out,

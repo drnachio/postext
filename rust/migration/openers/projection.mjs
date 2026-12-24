@@ -82,13 +82,39 @@ function painted(p,slots){
       else if(b.kind==='box'||b.kind==='text'&&b.lines.some(l=>l.text))box(owner,b.bbox,b.box??null,b.clip);
     }
   };
+  // The words and the icon of a label tab, and every picture that a box draws.
+  const icons=s=>{
+    for(const b of s?.blocks??[]){
+      const r=b.bbox;
+      // 1.x stretches an upright picture that is not square in vertical text.
+      if(b.kind==='image'){if(p.flow?.writingMode!=='vertical-rl'||Math.abs(r.width-r.height)<0.01)rows.push([p.index,'icon',`${b.fileId} ${b.tint?.toLowerCase()??''}`,r.x,r.y,r.width,r.height]);}
+      else if(b.kind==='text'&&words(b))for(const l of b.lines)rows.push([p.index,'tab',l.text,r.x+l.xOffset,l.baselineY,l.width,0]);
+      else if(b.kind==='path'&&b.drawnIcon){
+        const inner=b.subpaths[1]&&Math.min(...b.subpaths[1].map(o=>o.y).filter(Number.isFinite));
+        rows.push([p.index,'icon',`shape ${b.fill.toLowerCase()}`,r.x,r.y,r.width,r.height,inner==null?r.height/2:inner-r.y]);
+      }else if(b.kind==='text'&&beside(b,s.blocks))for(const l of b.lines){
+        const [,weight,size]=/^(?:(\d+) )?([\d.]+)px/.exec(b.fontString);
+        rows.push([p.index,'icon',`${l.text} ${b.color.toLowerCase()} ${weight??400} ${Math.round(size)}`,r.x+l.xOffset,l.baselineY,l.width,0]);
+      }
+    }
+  };
   for(const s of [p.header,p.footer,p.composed?.decoration])slot('sheet',s);
   for(const {page,slot:s}of slots)if(page===p.index)slot('heading',s);
   for(const b of [...p.floats??[],...p.columns.flatMap(c=>c.blocks),...(p.composed?.frames??[]).flatMap(f=>f.facingBlocks??[])]){
-    if(b.type==='callout'&&!b.hidden)slot('box',b.designOverlay);
+    if(b.type==='callout'&&!b.hidden){slot('box',b.designOverlay);icons(b.designOverlay);}
   }
   return ordered(rows);
 }
+
+// Only the words of a label tab stand in the middle of its height, past a
+// padding if it has one. A title of 1.2 lines has its baseline at the same distance.
+const size=b=>parseFloat(/([\d.]+)px/.exec(b.fontString)[1]);
+const words=b=>!b.artifact&&!b.elementId&&b.lines.length===1&&(b.lines[0].xOffset>0||Math.abs(b.lines[0].width-b.bbox.width)<0.01)&&
+  Math.abs(b.lines[0].baselineY-b.bbox.y-b.bbox.height/2-size(b)*0.36)<1e-6;
+
+// The character of a label tab stands on the height of its words.
+const beside=(b,all)=>b.artifact&&!b.elementId&&all.some(t=>
+  t.kind==='text'&&!t.artifact&&t.bbox.y===b.bbox.y&&t.bbox.height===b.bbox.height);
 
 // Two engines paint boxes that are apart in another order.
 export function ordered(rows){
@@ -254,7 +280,7 @@ export function drawn(doc){
         if(b.callout?.styleId!=='__postext-span-embed')put('box',b.bbox);
         // "Continued", in the lower half: a repeated title is above it.
         for(const t of b.designOverlay?.blocks??[])
-          if(t.artifact&&t.bbox.y>b.bbox.y+b.bbox.height/2)
+          if(t.artifact&&!beside(t,b.designOverlay.blocks)&&t.bbox.y>b.bbox.y+b.bbox.height/2)
             for(const l of t.lines)put('onward',{x:t.bbox.x+l.xOffset,y:l.baselineY,width:l.width,height:0},l.text);
       }
       else if(b.type==='mathDisplay')put('formula',b.bbox);

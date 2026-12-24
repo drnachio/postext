@@ -14,7 +14,7 @@ use crate::{
     markup::Text,
     paint::boxes,
     style::dim,
-    vdt::{Callout, Generated, GeneratedKind, LineRole, Role},
+    vdt::{Callout, CalloutArt, Generated, GeneratedKind, LineRole, Role},
 };
 use serde_json::Value;
 use std::{ops::Range, sync::Arc};
@@ -891,8 +891,14 @@ impl Frame {
             let text = marks::Extent { top: self.top, bottom: self.bottom, drop: drop - self.top, start };
             marks.art(mode, area, b, &text, (first, verso))
         });
+        let icon = tab.filter(|tab| tab.icon()).map(|tab| {
+            let own = art.as_deref().cloned().unwrap_or_default();
+            let mut out = (own.elements.to_vec(), own.lines.to_vec());
+            tab.draw(mode, b, &mut out);
+            Arc::new(CalloutArt { elements: out.0.into(), lines: out.1.into(), printed: own.printed })
+        });
         Callout {
-            art: art.filter(|a| !a.elements.is_empty()),
+            art: icon.or(art).filter(|a| !a.elements.is_empty()),
             highlights: Arc::default(),
             groups: Arc::default(),
             backing: b,

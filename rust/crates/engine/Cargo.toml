@@ -41,7 +41,7 @@ uuid = { version = "1", default-features = false, features = ["v5"], optional = 
 pxfm = { version = "=0.2.2", default-features = false }
 # SVG dimensions affect core layout, even without publication or CSL.
 # The same bounded XML reader handles both optional features.
-roxmltree = { version = "0.21.3", default-features = false }
+roxmltree = { version = "0.21.3", default-features = false, features = ["positions"] }
 base64 = { version = "0.22.1", optional = true }
 # CPU only. No implicit font or image lookup, memory mapping or thread pool.
 resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }

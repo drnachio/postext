@@ -36,6 +36,7 @@ impl PageWriter<'_, '_> {
             diagram: None,
             intrinsic: None,
             slices: None,
+            tint: None,
         };
         let picture = self
             .writer

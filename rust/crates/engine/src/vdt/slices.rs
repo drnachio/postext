@@ -134,6 +134,7 @@ impl Cut {
                             y.share * shown.height,
                         )),
                         slices: None,
+                        tint: None,
                         ..image.clone()
                     }));
                 }
@@ -188,6 +189,7 @@ mod tests {
             crop: None,
             intrinsic: None,
             slices: None,
+            tint: None,
         }
     }
     fn cut(size: (f64, f64), insets: [f64; 4], edges: Filling, center: Filling) -> ImageSlices {

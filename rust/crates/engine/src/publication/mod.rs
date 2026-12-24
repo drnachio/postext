@@ -20,6 +20,7 @@ mod metadata;
 pub mod pdf;
 mod reader;
 mod single;
+mod tint;
 pub use metadata::Metadata;
 #[cfg(feature = "raster")]
 mod raster;

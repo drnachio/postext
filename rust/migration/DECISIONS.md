@@ -9753,3 +9753,28 @@ face without Chinese or Arabic. 1.x gives such a character the width of the
 empty box of the face, and the engine gives it the width that the script has in
 a fallback face, as it does in the text. The same chapters in their own faces
 are equal, so the difference stays.
+
+## 354. The icon of a label tab is a drawing of its box, and a tint is a color of the picture
+
+A label tab can carry a picture, a character or a drawn ring (#2693).
+
+**Icon.** It is one more element of `CalloutArt`, with the id `label-icon`, so
+that every painter, exporter and check that knows the drawings of a box has it.
+Inside the tab it stands before the words, on the right when they read from
+right to left, and widens the tab. Beside the tab the rule starts after it.
+
+**Tint.** `Image::tint` says the one color of a picture. `Asset::read` applies
+it, so no output can forget it: a drawing gets the color in each of its paints
+with their opacity, except in masks, whose shades are coverage. A bitmap keeps
+its transparency alone. In PDF it is a one-bit stencil at half opacity, as in
+1.x, painted in the ink of the color and valid in every profile. The cache keys
+include the tint. A symbol in the text uses the same field for the color it
+names.
+
+**Differences from 1.x.** Word shows the tint, which 1.x leaves out with a
+notice.
+
+**Vertical text.** The words of a tab stand on their alphabetic baseline. They
+were 0.38 em off the middle in vertical text, which no comparison showed. The
+stored rows now have the words of each tab and the icons of each box. 95 new
+cases bring the total to 1,848.

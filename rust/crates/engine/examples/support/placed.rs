@@ -243,7 +243,7 @@ fn painted(p: &Page, axes: Transform) -> Vec<Value> {
     }
     let mut elements = |owner: &str, list: &[HeadingElement]| {
         // A drawn icon is a picture there.
-        for e in list.iter().filter(|e| !matches!(&*e.id, "icon" | "marker")) {
+        for e in list.iter().filter(|e| !matches!(&*e.id, "icon" | "marker" | "label-icon")) {
             match &e.content {
                 HeadingContent::Box(panel) => draw(owner, e.bounds, panel, false, axes),
                 HeadingContent::Text { panel: Some(panel), .. } => draw(owner, e.bounds, panel, false, axes),
@@ -282,6 +282,49 @@ fn painted(p: &Page, axes: Transform) -> Vec<Value> {
         for (r, color) in c.highlights.iter() {
             let r = axes.bounds(*r);
             put("box", format!("{} ", hex(*color).unwrap_or_default()), [r.x, r.y, r.width, r.height], vec![0., 0.]);
+        }
+    }
+    let frames = p.composed.iter().flat_map(|sheet| sheet.frames.iter());
+    let tabs = p.fragments.iter().filter_map(|f| Some(&f.callout.as_deref()?.label.as_ref()?.line));
+    for l in tabs.chain(frames.filter_map(|f| f.panel.as_ref()?.label.as_ref())) {
+        let b = axes.bounds(l.advance_bounds());
+        let baseline = axes.bounds(l.bounds).y + l.line.alphabetic_baseline();
+        put("tab", l.text().to_string(), [b.x, baseline, b.width, 0.], vec![]);
+    }
+    for art in p.fragments.iter().filter_map(|f| f.callout.as_deref()?.art.as_deref()) {
+        for e in art.elements.iter() {
+            let r = axes.bounds(e.bounds);
+            let r = [r.x, r.y, r.width, r.height];
+            let drawn = matches!(&*e.id, "icon" | "marker" | "label-icon");
+            match &e.content {
+                // 1.x stretches an upright picture that is not square in
+                // vertical text.
+                HeadingContent::Image(_) if axes.0[0] == 0. && (r[2] - r[3]).abs() >= 0.01 => (),
+                HeadingContent::Image(img) => {
+                    let tint = img.tint.and_then(hex).unwrap_or_default();
+                    put("icon", format!("{} {tint}", img.file.as_deref().unwrap_or_default()), r, vec![]);
+                }
+                HeadingContent::Box(paint) if drawn => {
+                    let line = paint.line();
+                    let (color, line) = line.unwrap_or((paint.fill, r[3] / 2.));
+                    put("icon", format!("shape {}", hex(color).unwrap_or_default()), r, vec![line]);
+                }
+                HeadingContent::Text { lines, .. } if &*e.id == "label-icon" => {
+                    for l in &art.lines[lines.clone()] {
+                        let b = axes.bounds(l.advance_bounds());
+                        let run = &l.line.runs[0];
+                        let ink = hex(run.color).unwrap_or_default();
+                        let look = format!("{} {ink} {} {}", l.line.text, run.weight, run.size.round());
+                        put(
+                            "icon",
+                            look,
+                            [b.x, axes.bounds(l.bounds).y + l.line.alphabetic_baseline(), b.width, 0.],
+                            vec![],
+                        );
+                    }
+                }
+                _ => (),
+            }
         }
     }
     rows.sort_by(|a, b| a.0.cmp(&b.0));

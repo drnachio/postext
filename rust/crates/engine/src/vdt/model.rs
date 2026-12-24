@@ -354,6 +354,8 @@ pub struct Image {
     pub intrinsic: Option<(u32, u32)>,
     /// Its pieces, when it frames a box of other proportions.
     pub slices: Option<Arc<super::ImageSlices>>,
+    /// The picture is painted in this color alone. Its own colors are not used.
+    pub tint: Option<Color>,
 }
 
 impl Image {

@@ -20,9 +20,11 @@ pub(super) fn present(v: &Value) -> bool {
 }
 
 #[derive(Clone)]
-struct Mark {
+pub(super) struct Mark {
     element: Option<HeadingElement>,
     line: Option<PlacedLine>,
+    /// Start and width of the drawing in its room.
+    pub drawn: (f64, f64),
     /// Room across the text and along the page.
     width: f64,
     size: f64,
@@ -30,7 +32,21 @@ struct Mark {
 }
 
 impl Mark {
-    fn new(
+    /// What it draws, where it goes and the lines of its text.
+    pub fn draw(&self, at: Rect, out: &mut (Vec<HeadingElement>, Vec<PlacedLine>)) {
+        place_art(self.element.as_slice(), self.line.as_slice(), at.origin(), out);
+    }
+
+    /// Distance from the top of its room to the baseline of its character.
+    pub fn baseline(&self) -> Option<f64> {
+        self.line.as_ref().map(|l| l.line.alphabetic_baseline())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.element.is_none()
+    }
+
+    pub fn new(
         plan: &Plan<'_>,
         worker: &mut Composer,
         v: &Value,
@@ -42,7 +58,8 @@ impl Mark {
         let mode = plan.styles.page.writing;
         let hex = v["color"]["hex"].as_str();
         let ink = hex.and_then(Color::from_hex).unwrap_or(Color::BLACK);
-        let mut mark = Self { element: None, line: None, width, size, centred: v["align"] == "center" };
+        let mut mark =
+            Self { element: None, line: None, drawn: (0., size), width, size, centred: v["align"] == "center" };
         let element = |bounds: Rect, content: HeadingContent| HeadingElement {
             id: id.into(),
             bounds,
@@ -77,6 +94,11 @@ impl Mark {
                         mark.width = img.bounds.width;
                     }
                     let b = img.bounds;
+                    mark.drawn = (b.x, b.width);
+                    img.tint = match &v["tint"] {
+                        Value::Bool(true) => Some(ink),
+                        tint => tint["hex"].as_str().and_then(Color::from_hex),
+                    };
                     let (w, h) = if mode.vertical() { (size, width) } else { (width, size) };
                     img.bounds = mode.physical(Rect::new(0., 0., w, h), b.x, b.y, b.width, b.height);
                     img.decorative = true;
@@ -101,6 +123,7 @@ impl Mark {
                 p.lines.first().map(|line| {
                     let x = ((size - line.natural) / 2.).max(0.);
                     let bounds = mode.physical(area, x, 0., line.natural, line.height);
+                    mark.drawn = (x, line.natural);
                     mark.line = Some(PlacedLine::new(bounds, line.clone(), LineRole::Generated));
                     let content = HeadingContent::Text {
                         origin: HeadingText::Generated,
@@ -256,13 +279,10 @@ impl Marks {
             let x = if self.mirror { mode.measure(b) - x - w } else { x };
             mode.physical(b, x, y, w, h)
         };
-        let draw = |mark: &Mark, at: Rect, out: &mut (Vec<_>, Vec<_>)| {
-            place_art(mark.element.as_slice(), mark.line.as_slice(), at.origin(), out);
-        };
         if let Some(mark) = &self.marker {
             let total = mode.depth(area);
             let y = if mark.centred { (total - mark.size) / 2. } else { 0. };
-            draw(mark, on(area, 0., y, mark.size, mark.size), &mut out);
+            mark.draw(on(area, 0., y, mark.size, mark.size), &mut out);
             if let Some((width, length, color)) = self.rule {
                 let length = length.max(mode.depth(frame));
                 let y = if mark.centred { (total - length) / 2. } else { 0. };
@@ -297,7 +317,7 @@ impl Marks {
                     (if right { width } else { 0. } - mark.width / 2., 0.)
                 }
             };
-            draw(mark, on(frame, x, y, mark.width, mark.size), &mut out);
+            mark.draw(on(frame, x, y, mark.width, mark.size), &mut out);
         }
         if let Some((band, y)) = self.design.as_ref().filter(|_| first) {
             // It was measured at the start of the flow.

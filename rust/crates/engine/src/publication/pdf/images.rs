@@ -58,13 +58,33 @@ impl Output<'_> {
             p
         };
         let r = super::path::points(r, self.scale);
+        // A stencil prints in the ink of its color, on its own plate.
+        let mut paint = String::new();
+        if let Some(color) = asset.stencil {
+            self.inks.set(&mut paint, color, false, false)?;
+        }
         let (w, h, y) = if let Some((w, h)) = placement.vector {
             (r.width / w, r.height / h, r.y)
         } else {
             (r.width, -r.height, r.bottom())
         };
-        writeln!(out, "q {} 0 0 {} {} {} cm /I{} Do Q", Num(w), Num(h), Num(r.x), Num(y), placement.index)?;
+        writeln!(out, "q {paint}{} 0 0 {} {} {} cm /I{} Do Q", Num(w), Num(h), Num(r.x), Num(y), placement.index)?;
         Ok(())
+    }
+    /// One bit for each pixel that is at least half opaque. It needs no
+    /// transparency, so every PDF profile takes it.
+    #[cfg(feature = "raster")]
+    fn stencil(&mut self, bitmap: &crate::publication::raster::Bitmap) -> Result<Embedded> {
+        let row = bitmap.width.div_ceil(8) as usize;
+        let mut bits = vec![0xffu8; row * bitmap.height as usize];
+        for (i, _) in bitmap.rgba.as_chunks::<4>().0.iter().enumerate().filter(|(_, p)| p[3] >= 128) {
+            let (x, y) = (i % bitmap.width as usize, i / bitmap.width as usize);
+            bits[y * row + x / 8] &= !(0x80 >> (x % 8));
+        }
+        let (w, h) = (bitmap.width, bitmap.height);
+        let fields =
+            format!("/Type /XObject /Subtype /Image /Width {w} /Height {h} /ImageMask true /BitsPerComponent 1");
+        Ok(Embedded { id: self.file.stream(&fields, &bits, true)?, vector: None })
     }
     #[cfg(not(feature = "raster"))]
     fn embed(&mut self, _asset: &Asset, _svg: bool, _width: u32, _height: u32) -> Result<Embedded> {
@@ -101,6 +121,9 @@ impl Output<'_> {
             (width, height, canvas.take())
         } else {
             let bitmap = codec::decode(&asset.bytes, self.options.max_pixels)?;
+            if asset.stencil.is_some() {
+                return self.stencil(&bitmap);
+            }
             (bitmap.width, bitmap.height, bitmap.rgba)
         };
         let mut data = Vec::with_capacity(pixels.len());

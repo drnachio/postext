@@ -100,6 +100,7 @@ impl Slot {
             diagram: None,
             intrinsic: None,
             slices: None,
+            tint: None,
             bounds,
         };
         Self { image, align, small }

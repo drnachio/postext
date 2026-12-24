@@ -19,20 +19,24 @@ pub(crate) const ASPECT: &str = "postext-aspect";
 /// Height of a capital in ems.
 pub(crate) const CAPITAL: f64 = 0.75;
 
+pub(crate) type Palette = std::collections::BTreeMap<Arc<str>, Color>;
+
+/// The color that a symbol names, by its code or its entry in the palette.
+pub(crate) fn tint(span: &Span, palette: &Palette) -> Option<Color> {
+    let name = span.attrs.get("color")?.trim();
+    Color::from_hex(name).or_else(|| palette.get(name).copied())
+}
+
 /// Height, reach below the baseline and tint of a symbol.
 pub(crate) fn dimensions(span: &Span, style: &ParagraphStyle) -> (f64, f64, Option<Color>) {
     let em = style.text.size;
     let number = |k: &str| span.attrs.get(k)?.trim().parse::<f64>().ok().filter(|v| *v > 0. && *v <= 1e4);
-    let tint = span
-        .attrs
-        .get("color")
-        .map(|s| s.trim())
-        .and_then(|v| Color::from_hex(v).or_else(|| style.palette.get(v).copied()));
+    let tint = tint(span, &style.palette);
     ((number("size").unwrap_or(CAPITAL) * em).max(1.), number("drop").unwrap_or(0.) * em, tint)
 }
 
 /// The picture of a symbol in a box of its own proportions.
-pub(crate) fn picture(span: &Span, alt: &str, height: f64) -> Option<Image> {
+pub(crate) fn picture(span: &Span, alt: &str, height: f64, tint: Option<Color>) -> Option<Image> {
     let attr = |k: &str| span.attrs.get(k).map(|s| Arc::from(s.as_str()));
     let (file, svg) = (attr(FILE), attr(SOURCE));
     (file.is_some() || svg.is_some()).then(|| Image {
@@ -47,6 +51,7 @@ pub(crate) fn picture(span: &Span, alt: &str, height: f64) -> Option<Image> {
         crop: None,
         intrinsic: None,
         slices: None,
+        tint,
     })
 }
 
@@ -92,7 +97,7 @@ impl Composer {
         };
         if span.attrs.contains_key("resource") {
             chip.width = height * aspect(span);
-            chip.picture = picture(span, alt, height).map(Arc::new);
+            chip.picture = picture(span, alt, height, tint).map(Arc::new);
             if chip.picture.is_none() {
                 // An empty outline holds the place of an unknown picture.
                 chip.border = (height * 0.06).max(0.5);

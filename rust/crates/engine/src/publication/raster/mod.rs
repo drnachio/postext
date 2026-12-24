@@ -90,8 +90,8 @@ impl<'a> Rasterizer<'a> {
         Ok(path)
     }
     fn picture(&mut self, image: &Image, limit: u64) -> Result<Arc<Picture>> {
-        let key = image.file.as_ref().unwrap_or(&image.id);
-        if let Some(pic) = self.images.get(key) {
+        let key = image.paint_key();
+        if let Some(pic) = self.images.get(&key) {
             if let Picture::Pixels(p) = pic.as_ref() {
                 codec::guard(p.width(), p.height(), limit)?;
             }
@@ -100,7 +100,7 @@ impl<'a> Rasterizer<'a> {
         let asset = Asset::read(self.view.document(), image, self.view.styles().figure_ink())?;
         let pic = Arc::new(Picture::read(self.view, &asset, limit)?);
         if self.charge(pic.charge().saturating_add(key.len()).saturating_add(128)) {
-            self.images.insert(key.clone(), pic.clone());
+            self.images.insert(key, pic.clone());
         }
         Ok(pic)
     }
