@@ -395,9 +395,16 @@ fn justify(
     }
 }
 
-/// A line that would end at a space which resists a break ends at an earlier
-/// one, when that leaves it full enough.
-fn back_off(ctx: &Context<'_>, tokens: &[Unit], start: usize, z: usize, width: f64) -> usize {
+/// A line that would end at a space which resists a break, or as the line
+/// above ends, does so at an earlier space when that leaves it full enough.
+fn back_off(
+    ctx: &Context<'_>,
+    tokens: &[Unit],
+    start: usize,
+    z: usize,
+    width: f64,
+    above: Option<(&super::stacks::Paragraph<'_>, &super::stacks::Edge)>,
+) -> usize {
     let space = |i: usize| tokens.get(i).is_some_and(|t| t.piece.space);
     let after = |mut i: usize| {
         while space(i) {
@@ -412,10 +419,14 @@ fn back_off(ctx: &Context<'_>, tokens: &[Unit], start: usize, z: usize, width: f
     while end > start && space(end - 1) {
         end -= 1;
     }
-    if end == start || !resists(end, after(z)) {
+    let faulty = |to: usize, after: usize| {
+        let runs = || tokens[start..to].iter().map(|t| (t.piece.units.clone(), t.piece.space));
+        resists(to, after) || above.is_some_and(|(p, edge)| p.line_end(runs()).stacks(edge))
+    };
+    if end == start || end == z && !space(z) || !faulty(end, after(z)) {
         return z;
     }
-    let Some(k) = (start + 1..end).rev().find(|&k| space(k) && !space(k - 1) && !resists(k, after(k))) else {
+    let Some(k) = (start + 1..end).rev().find(|&k| space(k) && !space(k - 1) && !faulty(k, after(k))) else {
         return z;
     };
     let natural = tokens[start..k].iter().map(|t| t.piece.width).sum::<f64>();
@@ -441,6 +452,7 @@ pub(super) fn set(
     let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
     let plain = ctx.input.addresses.is_empty()
         && ctx.input.costs.is_empty()
+        && ctx.style.stacks.is_none()
         && super::plain_words(ctx.text, ctx.style)
         && !(super::script::mask(worker, ctx) != 0 && super::script::needs_context(&ctx.input.units))
         && !tokens.iter().any(|t| {
@@ -450,6 +462,8 @@ pub(super) fn set(
                     || super::script::mixed(worker, ctx, &t.piece) != 0
                     || ctx.input.units[t.piece.units.clone()].iter().copied().any(super::number::group))
         });
+    let stacks = ctx.style.stacks.map(|stacks| super::stacks::Paragraph { stacks, input: ctx.input });
+    let mut above = None;
     // A language's own shaping measures a word whole, and its two
     // sides again at the cut a line uses.
     let divided_words = !ctx.style.optimal && ctx.input.divided(ctx.style);
@@ -628,8 +642,8 @@ pub(super) fn set(
                     forced |= z != start || !number;
                     z = z.max(start + 1);
                 }
-                if !hyphen && !ctx.input.costs.is_empty() {
-                    z = back_off(ctx, &tokens, start, z, width);
+                if !hyphen && (!ctx.input.costs.is_empty() || above.is_some()) {
+                    z = back_off(ctx, &tokens, start, z, width, stacks.as_ref().zip(above.as_ref()));
                 }
             }
             for token in &tokens[start..z] {
@@ -688,6 +702,7 @@ pub(super) fn set(
         if !is_last && ctx.style.align == Alignment::Justify && ctx.style.kashida.is_some() {
             justify(worker, segmentation.rich, ctx, &mut pieces, width);
         }
+        above = stacks.as_ref().map(|s| s.line_end(pieces.iter().map(|p| (p.units.clone(), p.space))));
         let mut natural = pieces.iter().map(|p| p.width).sum::<f64>() + adjustment;
         // The fit can borrow the last gap, but only on the line where
         // it was needed. Never stretch an ordinary internal gap here.

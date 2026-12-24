@@ -662,6 +662,9 @@ pub struct FlowEdges<'a> {
     /// End a snapped block at the column foot when its text fits but its
     /// margin or grid line does not. A trial cut keeps the overrun.
     pub keep_foot: bool,
+    /// A heading may close the last column of an even page, its text then
+    /// opening the page that faces it.
+    pub facing: bool,
 }
 
 /// Space around a block that is not a plain collapsing margin.
@@ -683,6 +686,33 @@ pub struct FlowSpace {
     pub skip: f64,
     /// Room a heading needs under itself for the space that follows it.
     pub below: f64,
+    /// A heading that opens a column keeps the part of its space above
+    /// that is no whole grid line.
+    pub kept: Option<FlowRemainder>,
+}
+
+/// The space above a heading and the box it takes to the grid, or that of
+/// the run of headings it opens.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FlowRemainder {
+    /// Space above the heading under other text.
+    pub above: f64,
+    /// From the top of the heading to the foot of the margin that goes to
+    /// the grid.
+    pub depth: f64,
+}
+
+impl FlowRemainder {
+    /// What stays of the space at the head of a column. The box ends on the
+    /// grid line it would end on without it.
+    fn kept(self, used: f64, grid: f64, height: f64) -> f64 {
+        let foot = snap_up(used + self.depth, grid);
+        if foot > height + FIT_EPS {
+            return 0.;
+        }
+        let kept = self.above - (snap_up(used + self.above + self.depth, grid) - foot);
+        if kept > 0.01 { kept } else { 0. }
+    }
 }
 
 /// Room added between the head of a column and its first block.
@@ -757,6 +787,13 @@ pub trait ColumnEvents {
     /// its head. The depth of the page configuration is still a limit.
     fn room(&mut self, _turn: ColumnTurn, _cursor: &mut FlowCursor) -> f64 {
         f64::INFINITY
+    }
+    /// The column takes `at` of the `remaining` lines of the block and the
+    /// rest goes on. The host may set the lines again. It then returns their
+    /// total count, including the prefix already placed, and the column is
+    /// tried again. It may do so only a bounded number of times.
+    fn split(&mut self, _turn: ColumnTurn, _at: u32, _remaining: u32) -> Option<u32> {
+        None
     }
     /// A part was placed. A later rewind can only take headings away.
     fn placed(&mut self, _part: ColumnPart) {}
@@ -902,6 +939,11 @@ pub fn paginate_by_column(
             let remain_lines = total_lines - start_line;
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
+            let mut remainder = space.kept.filter(|_| is_first && part_idx == 0);
+            let faces = edges.facing && cursor.page_index % 2 == 1 && cursor.col_index + 1 == cfg.cols_per_page;
+            // A run of headings does not part even there.
+            let keep_run = keep_with_next && (!faces || is_heading);
+            let keep_with_next = keep_with_next && !faces;
 
             if !is_first {
                 spacing_before = cursor.pending_spacing;
@@ -932,6 +974,7 @@ pub fn paginate_by_column(
                 let text = edges.text_start.filter(|_| level || flags & BLK_FLAG_BAND_TEXT != 0);
                 if let Some(at) = start.or(text).filter(|x| x.is_finite()) {
                     spacing_before = at;
+                    remainder = None;
                 }
             }
 
@@ -949,6 +992,9 @@ pub fn paginate_by_column(
                 .map_or(cfg.col_height, |i| frames[i].height.min(cfg.col_height))
                 .min(offered)
                 .max(0.0);
+            if let Some(remainder) = remainder {
+                spacing_before += remainder.kept(cursor.used_height, cfg.baseline_grid, height);
+            }
             if flags & (BLK_FLAG_LIST | BLK_FLAG_LIST_GIVES) == BLK_FLAG_LIST && !is_first && part_idx == 0 {
                 let rules = OrphanWidowConfig {
                     avoid_orphans,
@@ -1231,6 +1277,10 @@ pub fn paginate_by_column(
             }
 
             if split_at > 0 && split_at < remain_lines {
+                if let Some(count) = events.split(turn, split_at, remain_lines).filter(|n| *n > start_line) {
+                    total_lines = count;
+                    continue;
+                }
                 let y = cursor.used_height + spacing_before;
                 let part_height = (split_at as f64) * line_height;
                 let sflags = if is_first { SLICE_FLAG_FIRST_IN_COL } else { 0 };
@@ -1264,7 +1314,7 @@ pub fn paginate_by_column(
             if !is_first {
                 // Roll back preceding heading run if keepWithNext applies.
                 if part_idx == 0
-                    && keep_with_next
+                    && keep_run
                     && cursor.trailing_headings > 0
                     && cursor.trailing_headings < cursor.blocks_in_col
                 {

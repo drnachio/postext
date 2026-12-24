@@ -1,7 +1,9 @@
-//! Word spaces a line should not end at (`bodyText.citationBreaks` and
-//! `operatorBreaks`): those before and inside a numbered citation, and
-//! those around an operator. They stretch with the others, but a break
+//! Word spaces a line should not end at (`bodyText.citationBreaks`,
+//! `operatorBreaks` and `wordTies`): those before and inside a numbered
+//! citation, those around an operator and those between words the language
+//! keeps together. They stretch with the others, but a break
 //! there costs demerits.
+use super::ties::Language;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -15,6 +17,12 @@ const OPERATORS: &str = "=<>≤≥±×≈≠÷−+·→";
 pub(crate) struct Costs {
     citations: f64,
     operators: f64,
+    /// A strict tie costs this much, a soft one half.
+    ties: f64,
+    language: Option<Language>,
+    /// What a tie costs in a passage whose language has them, in a
+    /// document whose own has none.
+    passage: f64,
 }
 
 impl Costs {
@@ -22,19 +30,54 @@ impl Costs {
         let cost = |rule: &str, cost: &str| {
             if body[rule] == "avoid" { body[cost].as_f64().unwrap_or(10_000.).max(0.) } else { 0. }
         };
+        let language = body["wordTieLanguage"].as_str().and_then(Language::of);
+        let penalty = body["wordTiePenalty"].as_f64().unwrap_or(50_000.).max(0.);
         Self {
             citations: cost("citationBreaks", "citationBreakPenalty"),
             operators: cost("operatorBreaks", "operatorBreakPenalty"),
+            ties: if body["wordTies"] == "avoid" { penalty } else { 0. },
+            language,
+            passage: if language.is_none() { penalty } else { 0. },
         }
     }
 
     pub fn any(&self) -> bool {
-        self.citations > 0. || self.operators > 0.
+        self.citations > 0. || self.operators > 0. || self.ties()
     }
 
-    /// Position and cost of the ruled spaces of a text, in order.
-    pub fn spaces(&self, text: &[u16]) -> Vec<(u32, f64)> {
+    fn ties(&self) -> bool {
+        self.ties > 0. && self.language.is_some()
+    }
+
+    /// The same costs in a passage in another language.
+    pub fn speak(&mut self, tag: &str) {
+        self.language = Language::of(tag);
+        if self.language.is_some() && self.passage > 0. {
+            self.ties = self.passage;
+        }
+    }
+
+    /// Position and cost of the ruled spaces of a text, in order. A run
+    /// that names its language takes the ties of that language.
+    pub fn spaces(&self, text: &[u16], runs: &[(std::ops::Range<usize>, Option<Language>)]) -> Vec<(u32, f64)> {
         let mut out = vec![];
+        if self.ties() {
+            let at = |space: u32| {
+                let space = space as usize;
+                let run = runs.get(runs.partition_point(|(r, _)| r.end <= space));
+                run.filter(|(r, _)| r.start <= space).map_or(self.language, |r| r.1)
+            };
+            let mut languages = vec![self.language];
+            for (_, language) in runs {
+                if !languages.contains(language) {
+                    languages.push(*language);
+                }
+            }
+            for language in languages.into_iter().flatten() {
+                let ties = language.ties(text).into_iter().filter(|&(space, _)| at(space) == Some(language));
+                out.extend(ties.map(|(space, strict)| (space, if strict { self.ties } else { self.ties / 2. })));
+            }
+        }
         if self.citations > 0. {
             let mut at = 0;
             while let Some(space) = find(text, at) {
@@ -64,16 +107,16 @@ impl Costs {
                     at = space + 3;
                 }
             }
-            out.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
-            out.dedup_by_key(|s| s.0);
         }
+        out.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
+        out.dedup_by_key(|s| s.0);
         out
     }
 }
 
 /// Whether a text has any of the spaces its style rules.
 pub(super) fn ruled(text: &str, style: &crate::ParagraphStyle) -> bool {
-    !style.writing.vertical() && !style.spaces.spaces(&text.encode_utf16().collect::<Vec<_>>()).is_empty()
+    !style.writing.vertical() && !style.spaces.spaces(&text.encode_utf16().collect::<Vec<_>>(), &[]).is_empty()
 }
 
 fn find(text: &[u16], from: usize) -> Option<usize> {
@@ -180,8 +223,8 @@ mod tests {
     use super::*;
 
     fn ruled(text: &str) -> Vec<u32> {
-        let costs = Costs { citations: 1., operators: 1. };
-        costs.spaces(&text.encode_utf16().collect::<Vec<_>>()).into_iter().map(|s| s.0).collect()
+        let costs = Costs { citations: 1., operators: 1., ..Costs::default() };
+        costs.spaces(&text.encode_utf16().collect::<Vec<_>>(), &[]).into_iter().map(|s| s.0).collect()
     }
 
     #[test]

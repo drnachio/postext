@@ -59,15 +59,14 @@ pub(super) fn place(
     fit: Option<&mut Fitting<'_, '_>>,
 ) -> Result<Pagination> {
     let page = &plan.styles.page;
-    let Some(fit) = fit.filter(|_| page.side.is_some() && page.side_text) else {
+    let guard = Guard::read(&plan.styles.settings["bodyText"]["hyphenateAcrossColumns"]);
+    let slots = page.frames(0, plan.styles.body.rtl);
+    let widths = slots.iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
+    let uniform = widths.iter().all(|w| (w - widths[0]).abs() <= WIDTH_TOLERANCE);
+    let uneven = page.side.is_some() && page.side_text && !uniform;
+    let Some(fit) = fit.filter(|_| uneven || guard.is_some()) else {
         return placement_with(plan, items, seats, job, None);
     };
-    let slots = page.frames(0, plan.styles.body.rtl);
-    let [main, side] = slots.as_slice() else { return placement_with(plan, items, seats, job, None) };
-    let widths = [page.writing.measure(*main), page.writing.measure(*side)];
-    if (widths[0] - widths[1]).abs() <= WIDTH_TOLERANCE {
-        return placement_with(plan, items, seats, job, None);
-    }
     for (index, prior) in std::mem::take(fit.original) {
         let item = &mut items[index];
         // A tracking change selected by the final balancing pass
@@ -80,6 +79,10 @@ pub(super) fn place(
     }
     let mut turns = Turns {
         widths,
+        uniform,
+        guard,
+        full: page.writing.depth(page.content_area(0)),
+        asked: None,
         worker: fit.worker,
         measured: &fit.work.measured,
         cancel: job.cancel,
@@ -104,10 +107,43 @@ struct Current {
     index: usize,
     width: f64,
     paragraph: Paragraph,
+    /// Lines, counted from one, that were broken again to end on a word.
+    guarded: Vec<usize>,
+}
+
+/// Which ends of a column keep a divided word off their last line.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Guard {
+    Columns,
+    Pages,
+}
+
+impl Guard {
+    fn read(value: &serde_json::Value) -> Option<Self> {
+        match value.as_str() {
+            Some("withinPage") => Some(Self::Pages),
+            _ => (*value == false).then_some(Self::Columns),
+        }
+    }
+}
+
+/// Where a column cuts a paragraph.
+pub(super) struct Ends {
+    /// Lines the column takes, of those that `remaining` counts.
+    pub at: u32,
+    pub remaining: u32,
+    /// Columns of the page that can still take text after this one.
+    pub later: usize,
 }
 
 pub(super) struct Turns<'a> {
-    widths: [f64; 2],
+    widths: Vec<f64>,
+    uniform: bool,
+    guard: Option<Guard>,
+    /// Depth of a full column.
+    full: f64,
+    /// The paragraph and first line whose end was looked at last.
+    asked: Option<(usize, usize)>,
     worker: &'a mut Composer,
     measured: &'a [Vec<Option<Arc<Measured>>>],
     stats: &'a mut Statistics,
@@ -117,9 +153,14 @@ pub(super) struct Turns<'a> {
     failure: Option<Error>,
 }
 
-impl Turns<'_> {
+impl<'a> Turns<'a> {
     pub fn begin(&mut self) {
         self.active = None;
+        self.asked = None;
+    }
+
+    pub fn columns(&self) -> u32 {
+        self.widths.len() as u32
     }
 
     /// The text from item `index` on is about to be set again.
@@ -158,25 +199,30 @@ impl Turns<'_> {
     }
 
     fn visit(&mut self, item: &Item, index: usize, skip: usize, record: bool, t: ColumnTurn) -> Result<Option<u32>> {
-        let Content::Text { paragraph, kind: LineRole::Body, generated: None, .. } = &item.content else {
-            return Ok(None);
-        };
-        if item.style.span || !eligible(&item.role) {
-            return Ok(None);
-        }
-        let id = item.id;
-        let Some(base) = self.measured.get(id.chapter).and_then(|v| v.get(id.index)).and_then(Option::as_deref) else {
-            return Ok(None);
-        };
-        if !Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines)
-            || (base.width - self.widths[0]).abs() > WIDTH_TOLERANCE
-            || base.poem.is_some()
-        {
-            return Ok(None);
-        }
+        let Some((base, paragraph)) = self.source(item) else { return Ok(None) };
         let width = self.widths[t.column as usize];
         let first = t.first_line as usize + skip;
         let mut current = self.active.take().filter(|v| v.index == index);
+        if self.uniform {
+            // Only a paragraph broken again for its ends has other lines.
+            if skip > 0 && current.is_none() {
+                let set = self.proposals.get(&index).cloned();
+                current = set.map(|paragraph| Current { index, width, paragraph, guarded: vec![] });
+            }
+            let count = current.as_ref().map(|c| (c.paragraph.lines.len() - skip) as u32);
+            if first == 0 && count.is_none() && record {
+                self.proposals.remove(&index);
+            }
+            self.active = current;
+            return Ok(count);
+        }
+        if first == 0
+            && current.as_ref().is_some_and(|c| !c.guarded.is_empty() && (c.width - width).abs() <= WIDTH_TOLERANCE)
+        {
+            let count = current.as_ref().map(|c| c.paragraph.lines.len() as u32);
+            self.active = current;
+            return Ok(count);
+        }
         let next = if first == 0 {
             // The whole paragraph can move back into its original
             // measure after a heading rewind or a tight reservation.
@@ -215,7 +261,112 @@ impl Turns<'_> {
         if record {
             self.proposals.insert(index, next.clone());
         }
-        self.active = Some(Current { index, width, paragraph: next });
+        self.active = Some(Current { index, width, paragraph: next, guarded: vec![] });
         Ok(Some(remaining))
+    }
+
+    /// The measurement of a paragraph that can be set again, as it stands.
+    fn source<'i>(&self, item: &'i Item) -> Option<(&'a Measured, &'i Paragraph)> {
+        let Content::Text { paragraph, kind: LineRole::Body, generated: None, .. } = &item.content else {
+            return None;
+        };
+        if item.style.span || !eligible(&item.role) {
+            return None;
+        }
+        let id = item.id;
+        let base = self.measured.get(id.chapter)?.get(id.index)?.as_deref()?;
+        let own = Arc::ptr_eq(&base.paragraph.lines, &paragraph.lines)
+            && (base.width - self.widths[0]).abs() <= WIDTH_TOLERANCE
+            && base.poem.is_none();
+        own.then_some((base, paragraph))
+    }
+
+    /// The column cuts the paragraph. Break it again if a line that must
+    /// not divide a word does, and if that helps.
+    pub fn split(
+        &mut self,
+        items: &[Item],
+        offset: usize,
+        continuation: usize,
+        record: bool,
+        t: ColumnTurn,
+        ends: Ends,
+    ) -> Option<u32> {
+        let guard = self.guard.filter(|_| self.failure.is_none())?;
+        let index = offset + t.block;
+        let skip = if t.block == 0 { continuation } else { 0 };
+        let item = &items[t.block];
+        match self.mend(guard, (item, index), (t, skip), record, ends) {
+            Ok(n) => n,
+            Err(e) => {
+                self.failure = Some(e);
+                Some(0)
+            }
+        }
+    }
+
+    fn mend(
+        &mut self,
+        guard: Guard,
+        (item, index): (&Item, usize),
+        (t, skip): (ColumnTurn, usize),
+        record: bool,
+        ends: Ends,
+    ) -> Result<Option<u32>> {
+        let first = t.first_line as usize + skip;
+        if self.asked == Some((index, first)) {
+            return Ok(None);
+        }
+        let Some((base, natural)) = self.source(item) else { return Ok(None) };
+        let current = self.active.as_ref().filter(|c| c.index == index);
+        let paragraph = current.map_or(natural, |c| &c.paragraph);
+        let full = ((self.full + 0.01) / item.height()).floor().max(1.) as usize;
+        let columns = self.widths.len();
+        let closes = |j: usize| match guard {
+            Guard::Columns => true,
+            Guard::Pages => j >= ends.later && (j - ends.later).is_multiple_of(columns),
+        };
+        let later = (ends.at as usize..ends.remaining as usize).step_by(full).enumerate();
+        let later = later.filter(|(j, _)| closes(*j)).map(|(_, n)| first + n).collect::<Vec<_>>();
+        let here = first + ends.at as usize;
+        let divided = |p: &Paragraph, n: usize| p.lines.get(n - 1).is_some_and(|l| l.hyphenated);
+        let count = |p: &Paragraph| later.iter().filter(|&&n| divided(p, n)).count();
+        // The end of this column is certain. The others assume full columns.
+        let ours = later.first() == Some(&here) && divided(paragraph, here);
+        if if first == 0 { count(paragraph) == 0 } else { !ours } {
+            return Ok(None);
+        }
+        self.asked = Some((index, first));
+        self.cancel.check()?;
+        self.stats.measured += 1;
+        let width = self.widths[t.column as usize];
+        // Broken as a whole, the paragraph often keeps the lines that are
+        // placed. If not, only the rest is broken again.
+        let before = current.map_or(&[][..], |c| &c.guarded).iter().copied().filter(|&n| n <= first);
+        let kept = before.chain(later.iter().copied()).collect::<Vec<_>>();
+        let avoid = |ends: &[usize], from: usize| ends.iter().map(|n| (n - from) as u32).collect::<Vec<_>>();
+        let whole = Measures { avoid_hyphens: &avoid(&kept, 0), ..Measures::uniform(&width) };
+        let mut next = base.reflow(self.worker, &base.style, &whole)?;
+        let placed = |p: &Paragraph| p.lines.iter().take(first).map(|l| l.plain.clone()).collect::<Vec<_>>();
+        if first > 0 && (!self.uniform || placed(&next) != placed(paragraph)) {
+            next = paragraph.clone();
+            let rest = Measures { avoid_hyphens: &avoid(&later, first), ..Measures::uniform(&width) };
+            fixed::tail(self.worker, base, &base.style, &mut next, first, &rest)?;
+        }
+        let still = divided(&next, here);
+        let better = if first == 0 && ours != (later.first() == Some(&here) && still) {
+            ours
+        } else {
+            first > 0 && !still || count(&next) < count(paragraph)
+        };
+        if !better || next.tightened != paragraph.tightened || next.lines.len() <= first {
+            return Ok(None);
+        }
+        let total = (next.lines.len() - skip) as u32;
+        if record {
+            self.proposals.insert(index, next.clone());
+        }
+        self.active = Some(Current { index, width, paragraph: next, guarded: kept });
+        Ok(Some(total))
     }
 }

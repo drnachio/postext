@@ -47,8 +47,10 @@ pub(crate) mod spaces;
 mod spread;
 pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
+pub(crate) mod stacks;
 pub(crate) mod symbol;
 mod tabs;
+pub(crate) mod ties;
 pub(crate) mod verse;
 pub use tabs::{TabLeader, TabLeaderKind, TabPlacement};
 
@@ -438,7 +440,11 @@ impl Composer {
                 let mut widths = Widths::new(style, measures, start)?;
                 widths.looseness = looseness;
                 if start > 0 && !widths.avoid.is_empty() {
-                    shifted = widths.avoid.iter().filter_map(|&i| i.checked_sub(start as u32)).collect::<Vec<_>>();
+                    shifted = widths
+                        .avoid
+                        .iter()
+                        .filter_map(|&n| n.checked_sub(start as u32).filter(|&n| n > 0))
+                        .collect::<Vec<_>>();
                     widths.avoid = &shifted;
                 }
                 let prepared = inputs.as_deref_mut().is_some_and(|cache| cache.select(offset, &mut self.input));

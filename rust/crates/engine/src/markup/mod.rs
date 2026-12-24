@@ -7,6 +7,7 @@ mod comic;
 mod conditions;
 mod container;
 pub(crate) use conditions::Scope as EditionScope;
+mod customs;
 mod decode;
 mod extended;
 mod figure;
@@ -282,6 +283,7 @@ impl Parser {
         }
         extra.finish(&cursor, &mut blocks);
         quotes::resolve(&mut blocks, config);
+        customs::apply(&mut blocks, config, book.map_or("en-us", Document::default_text_language));
         for (code, start, end) in extra.issues {
             let start = source.at_utf16(front.body.utf16 + projected.original(start))?;
             let end = source.at_utf16(front.body.utf16 + projected.original(end))?;

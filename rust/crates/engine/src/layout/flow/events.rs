@@ -48,6 +48,16 @@ impl ColumnEvents for Events<'_, '_, '_> {
         self.live.depth(self.seats, turn.column, self.wide)
     }
 
+    fn split(&mut self, turn: ColumnTurn, at: u32, remaining: u32) -> Option<u32> {
+        let record = self.rewinds.is_some();
+        let turns = self.turns.as_deref_mut()?;
+        let leading = self.items[turn.block].height();
+        let later = (turn.column + 1..turns.columns())
+            .filter(|&c| !self.seats.active() || self.live.depth(self.seats, c, self.wide) >= leading - 0.01)
+            .count();
+        turns.split(self.items, self.offset, self.continuation, record, turn, turns::Ends { at, remaining, later })
+    }
+
     fn placed(&mut self, part: ColumnPart) {
         let skip = if part.block == 0 { self.continuation } else { 0 };
         let index = self.offset + part.block;

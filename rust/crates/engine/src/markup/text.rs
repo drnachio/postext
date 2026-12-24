@@ -178,6 +178,24 @@ impl Text {
         }
     }
 
+    /// Take a new wording, each unit of which stands for one of the old.
+    pub(super) fn rewrite(&mut self, value: String, from: &[usize]) {
+        let original = self.clone();
+        self.set_map(from.iter().map(|&i| original.original(i).unwrap()));
+        self.carry_boundaries(&original);
+        if from.len() != self.units() {
+            for span in std::sync::Arc::make_mut(&mut self.spans) {
+                span.range =
+                    from.partition_point(|&i| i < span.range.start)..from.partition_point(|&i| i < span.range.end);
+            }
+            if self.spans.iter().any(|s| s.range.is_empty()) {
+                self.spans = self.spans.iter().filter(|s| !s.range.is_empty()).cloned().collect();
+            }
+        }
+        self.units = from.len();
+        self.value = value.into();
+    }
+
     pub(super) fn carry_boundaries(&mut self, from: &Self) {
         if !from.jumps.iter().any(|j| j.escaped || j.reading) {
             return;

@@ -543,7 +543,7 @@ pub struct Measures<'a> {
     pub widths: &'a [f64],
     /// Leading displacement, or use paragraph style when empty.
     pub indents: &'a [f64],
-    /// Zero-based line indices where a discretionary hyphen is undesirable.
+    /// Lines, counted from one, that should not end on a divided word.
     pub avoid_hyphens: &'a [u32],
     /// Requested difference from the natural line count.
     pub looseness: i32,

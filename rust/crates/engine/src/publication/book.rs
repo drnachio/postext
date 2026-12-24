@@ -12,7 +12,8 @@ pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,
     pub key: String,
     pub breaks: Vec<(usize, usize)>,
-    /// Rows of a table that stand on the pages.
+    /// Rows of a table that stand on the pages. Only a tagged PDF asks.
+    #[cfg_attr(not(feature = "pdf"), allow(dead_code))]
     pub rows: usize,
     pub backlinks: Vec<Back>,
 }

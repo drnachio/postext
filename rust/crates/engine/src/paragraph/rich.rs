@@ -37,7 +37,7 @@ pub(super) fn set(
     {
         return Ok(None);
     }
-    if (input.hang_spaces || !input.costs.is_empty()) && !p.optimal {
+    if (input.hang_spaces || !input.costs.is_empty() || p.stacks.is_some()) && !p.optimal {
         return Ok(None);
     }
     let space = ctx.faces.space;
@@ -104,7 +104,9 @@ pub(super) fn set(
     let retain = !input.character_spaces.is_empty();
     let isolates = super::direction::isolates(ctx);
     let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
+    let stacks = p.stacks.map(|stacks| super::stacks::Paragraph { stacks, input });
     let breaks = NativeBreaks {
+        edges: stacks.as_ref().map(|s| s as _),
         isolates: &isolates,
         points: &input.breaks,
         fixed: if retain && !options.greedy { &input.character_spaces } else { &input.fixed },

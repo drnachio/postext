@@ -9108,3 +9108,35 @@ Of 645 generated chapters with tables, 602 have the same lines in both
 engines. The rest are the differences above, places where Rust ends a page
 sooner or more evenly, and two gaps that stay open in #2680: boxes in the
 text of a column and a half, and the cut of a band that a box leaves.
+
+## 334 — Word ties, stacks and the head of a column (#2680)
+
+A search for settings that no native code reads found several rules missing.
+These now follow 1.x:
+
+- `bodyText.wordTies` keeps together the short words and pairs that Polish,
+  Czech, Slovak, Slovenian, Croatian, Hungarian and the languages in Cyrillic
+  do not part. It is on by default in those languages, and a passage or run
+  that names its language takes the ties of that language.
+- `bodyText.stacks` weighs two lines in a row that end or start alike. The
+  measuring kernel asks its host for the edges of each possible line through
+  the `Edges` trait, so 1.x pays nothing for it.
+- `bodyText.hyphenateAcrossColumns` sets again a paragraph whose last line in
+  a column would end on a hyphen. The packing kernel offers each split to its
+  host before it takes it (`ColumnEvents::split`).
+- `bodyText.tashkil` takes the vowel marks out as the chapter is read, so the
+  contents and the running heads agree with the text.
+- `headings.columnHeadSpace: 'remainder'` keeps the part of a space above that
+  is no whole grid line. `headings.keepWithNextSpread` lets a heading close
+  the last column of an even page.
+- `lang` on a passage changes its hyphenation, letterforms and ties. Only
+  `dir` changes its direction.
+
+The dash that opens a line of dialogue is followed by a fixed space in the
+languages with word ties, also as the chapter is read.
+
+Line numbers in `Measures::avoid_hyphens` count from one, as in the line
+breaker. They were passed as if they counted from zero.
+
+Of 334 generated chapters for these settings, 323 have the same lines in both
+engines. The other 11 also differ with the settings off.

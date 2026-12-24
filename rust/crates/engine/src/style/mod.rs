@@ -21,6 +21,7 @@ mod marks;
 mod math;
 pub use math::MathStyle;
 mod regional;
+pub(crate) use regional::text_locale;
 mod rows;
 pub(crate) use rows::{ContentsRow, Rows};
 mod tabs;
@@ -403,6 +404,14 @@ impl Styles {
         figures::write(&mut full["tableStyle"], "headerFontFamily");
         caption::resolve(&mut full["captionStyle"], &config["captionStyle"])?;
         let locale = regional::resolve(&mut full, config, locale)?;
+        let ties = crate::paragraph::ties::Language::code(locale);
+        let body = &mut full["bodyText"];
+        if !matches!(config["bodyText"]["wordTies"].as_str(), Some("allow" | "warn" | "avoid")) {
+            body["wordTies"] = if ties.is_some() { "avoid" } else { "allow" }.into();
+        }
+        if let Some(language) = ties {
+            body["wordTieLanguage"] = language.into();
+        }
         let numerals = crate::DigitSystem::resolve(config["numerals"].as_str(), locale);
         if numerals == crate::DigitSystem::Latin {
             full.as_object_mut().unwrap().shift_remove("numerals");
@@ -532,6 +541,22 @@ impl Styles {
     }
     /// The patterns that divide a passage in another language. One in the
     /// language of the text keeps those of the text.
+    /// Set a paragraph in the language its passage names.
+    pub(crate) fn speak(&self, style: &mut ParagraphStyle, lang: &Arc<str>) {
+        style.text.language = lang.clone();
+        style.dictionary = self.dictionary(lang);
+        let ruled = style.spaces.any();
+        style.spaces.speak(lang);
+        let body = &self.settings["bodyText"];
+        if style.align != Alignment::Justify
+            && ruled != style.spaces.any()
+            && style.stacks.is_none()
+            && body["optimalRagged"] == false
+            && body["optimalLineBreaking"] != false
+        {
+            style.optimal = !ruled;
+        }
+    }
     pub(crate) fn dictionary(&self, lang: &Arc<str>) -> Arc<str> {
         if crate::Languages::resolve(lang).is_none() && crate::language::tag::same(lang, &self.body.text.language) {
             self.body.dictionary.clone()
@@ -591,10 +616,7 @@ impl Styles {
         if let Some(lang) = &b.language
             && lang != &base.text.language
         {
-            let s = Arc::make_mut(&mut result);
-            s.text.language = lang.clone();
-            s.dictionary = self.dictionary(lang);
-            s.rtl = rtl(lang);
+            self.speak(Arc::make_mut(&mut result), lang);
         }
         if let Some(dir) = &b.direction {
             Arc::make_mut(&mut result).rtl = dir.as_ref() == "rtl"

@@ -422,6 +422,7 @@ impl Flow {
         self.spaces.clear();
         let body = &plan.styles.settings["bodyText"];
         let shrinks = lists::give(plan.styles);
+        let remainder = plan.styles.settings["headings"]["columnHeadSpace"] == "remainder";
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
@@ -455,9 +456,12 @@ impl Flow {
             let skip = if i > 0 { item.skip } else { 0. };
             let extra = plan.levers.above(offset + i);
             let below = next.map_or(0., |n| n.skip);
-            let spaced = style.pull != 0. || carry.is_some() || extra != 0. || skip != 0. || below != 0.;
+            let kept =
+                remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
+            let spaced =
+                style.pull != 0. || carry.is_some() || extra != 0. || skip != 0. || below != 0. || kept.is_some();
             if spaced {
-                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra, skip, below });
+                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra, skip, below, kept });
             }
             let running = matches!(item.role, Role::Paragraph | Role::Quote);
             let mut flags = 0;
@@ -810,6 +814,7 @@ impl Flow {
                     // A trial cut keeps the overrun, which is how the
                     // margin of its last block reaches the next band.
                     keep_foot: cap >= cfg.col_height,
+                    facing: plan.styles.settings["headings"]["keepWithNextSpread"] == true,
                 },
                 &mut events::Events {
                     live,

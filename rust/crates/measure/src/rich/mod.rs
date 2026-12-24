@@ -50,6 +50,23 @@ impl BreakClasses<'_> {
     }
 }
 
+/// What an item of the line breaker shows on its line.
+#[derive(Clone, Copy, Debug)]
+pub enum Part {
+    /// UTF-16 interval of the input.
+    Text(u32, u32),
+    Space,
+    /// The end of the paragraph.
+    End,
+    Nothing,
+}
+
+/// The edges a paragraph gives to its lines at each break, for the rules
+/// that compare a line with the one before.
+pub trait Edges: std::fmt::Debug {
+    fn write(&self, parts: &mut dyn Iterator<Item = Part>, rules: &mut Rules);
+}
+
 /// Extra input from the native parser. Old projects can specify the
 /// independent syllable metrics of the historical plain-text path.
 #[derive(Clone, Copy, Debug)]
@@ -64,6 +81,8 @@ pub struct NativeBreaks<'a> {
     pub objects: &'a [(u32, f64)],
     /// Extra demerits of a break at a space, by its position.
     pub costs: &'a [(u32, f64)],
+    /// Compares the edges of the lines, if the paragraph avoids stacks.
+    pub edges: Option<&'a dyn Edges>,
     /// Passages with a direction of their own.
     pub isolates: &'a [postext_bidi::Isolate],
     /// Those which set words of their own. Their line takes no tracking.
@@ -122,6 +141,7 @@ pub struct Measured<'a> {
 
 use postext_bidi::{WorkBuf as BidiWorkBuf, resolve_paragraph};
 use postext_hyphen::HyphenDict;
+pub use postext_linebreak::Rules;
 use postext_linebreak::{Breaker, ItemKind, Items, KP_INFINITY, LoosenessMode, Options, adjust_line};
 use postext_shaping::ShaperRegistry;
 
@@ -599,6 +619,19 @@ impl RichParagraphMeasurer {
 
                 // 6. Run Knuth–Plass DP solver directly on `self.kp_items`.
                 self.fill_kp_options(params);
+                if let Some(edges) = native.and_then(|n| n.breaks.edges) {
+                    let tokens = &self.tok_scratch.tokens;
+                    let mut parts = self.kp_meta.iter().enumerate().map(|(i, m)| match self.kp_items.kind[i] {
+                        ItemKind::Box => {
+                            let start = tokens[m.token_idx as usize].start;
+                            Part::Text(start + m.sub_start, start + m.sub_end)
+                        }
+                        ItemKind::Glue if m.token_idx >= 0 => Part::Space,
+                        ItemKind::Penalty if self.kp_items.penalty[i] <= -KP_INFINITY => Part::End,
+                        _ => Part::Nothing,
+                    });
+                    edges.write(&mut parts, &mut self.kp_opts.rules);
+                }
                 let breaks = self.breaker.breakpoints(&self.kp_items, &self.kp_opts);
                 if breaks.is_empty() {
                     return 0;
@@ -1850,6 +1883,7 @@ mod tests {
             stacked: &[],
             objects: &[],
             costs: &[],
+            edges: None,
             isolates: &[],
             labels: &[],
             label: None,
@@ -1889,6 +1923,7 @@ mod tests {
             stacked: &[],
             objects: &[],
             costs: &[],
+            edges: None,
             isolates: &[],
             labels: &[],
             label: None,
@@ -1964,6 +1999,7 @@ mod tests {
             stacked: &[],
             objects: &[],
             costs: &[],
+            edges: None,
             isolates: &[],
             labels: &[],
             label: None,
@@ -2009,6 +2045,7 @@ mod tests {
             stacked: &[],
             objects: &[],
             costs: &[],
+            edges: None,
             isolates: &[],
             labels: &[],
             label: None,
@@ -2051,6 +2088,7 @@ mod tests {
             stacked: &[],
             objects: &[],
             costs: &[],
+            edges: None,
             isolates: &[],
             labels: &[],
             label: None,

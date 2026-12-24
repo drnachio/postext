@@ -154,6 +154,15 @@ fn notes(tag: &Parts<'_>, config: &Value, full: &mut Value, vertical: bool) {
     }
 }
 
+/// The language the text of these settings is in.
+pub(crate) fn text_locale<'a>(config: &'a Value, fallback: &'a str) -> &'a str {
+    let hyphen = &config["bodyText"]["hyphenation"];
+    present(&config["locale"])
+        .or_else(|| present(&hyphen["tag"]))
+        .or_else(|| present(&hyphen["locale"]))
+        .unwrap_or(fallback)
+}
+
 pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str) -> Result<&'a str> {
     for section in ["page", "bodyText", "headings", "cjk"] {
         if !full[section].is_object() && !full[section].is_null() {
@@ -161,10 +170,7 @@ pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str
         }
     }
     let hyphen = &config["bodyText"]["hyphenation"];
-    let locale = present(&config["locale"])
-        .or_else(|| present(&hyphen["tag"]))
-        .or_else(|| present(&hyphen["locale"]))
-        .unwrap_or(fallback);
+    let locale = text_locale(config, fallback);
     let requested = present(&hyphen["tag"]).or_else(|| present(&hyphen["locale"])).unwrap_or(locale);
     let written = hyphen["enabled"].as_bool();
     if undivided(requested) || written.is_none() && present(&config["locale"]).is_some_and(undivided) {

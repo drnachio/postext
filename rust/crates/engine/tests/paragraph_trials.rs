@@ -71,7 +71,7 @@ fn forced_retries_keep_the_same_insets_fallback_and_source() {
             for looseness in [-1, 0, 1] {
                 for width in [190., 228., 298., 312.] {
                     let widths = [140., 215., width];
-                    let m = Measures { widths: &widths, indents: &[14., 26., 0.], avoid_hyphens: &[0, 2], looseness };
+                    let m = Measures { widths: &widths, indents: &[14., 26., 0.], avoid_hyphens: &[1, 3], looseness };
                     let (expected, attempts) = trials::control(&mut oracle, b, &style, &m).unwrap();
                     if looseness != 0 {
                         assert_eq!(attempts, 0);

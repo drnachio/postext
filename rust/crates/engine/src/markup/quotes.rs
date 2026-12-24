@@ -192,19 +192,9 @@ fn replace(text: &mut Text, cfg: &Value, lang: &str) {
         }
         at += 1;
     }
-    if out == *text.value {
-        return;
+    if out != *text.value {
+        text.rewrite(out, &from);
     }
-    let original = text.clone();
-    text.set_map(from.iter().map(|&i| original.original(i).unwrap()));
-    text.carry_boundaries(&original);
-    if from.len() != text.units() {
-        for span in Arc::make_mut(&mut text.spans) {
-            span.range = from.partition_point(|&i| i < span.range.start)..from.partition_point(|&i| i < span.range.end);
-        }
-    }
-    text.units = from.len();
-    text.value = out.into();
 }
 
 pub(super) fn resolve(blocks: &mut [At], settings: &Value) {

@@ -827,10 +827,7 @@ pub(super) fn all(
                 if let Some(lang) = &b.language
                     && lang != &style.text.language
                 {
-                    let s = Arc::make_mut(&mut style);
-                    s.text.language = lang.clone();
-                    s.dictionary = plan.styles.dictionary(lang);
-                    s.rtl = crate::style::rtl(lang);
+                    plan.styles.speak(Arc::make_mut(&mut style), lang);
                 }
                 if let Some(dir) = &b.direction {
                     Arc::make_mut(&mut style).rtl = dir.as_ref() == "rtl";

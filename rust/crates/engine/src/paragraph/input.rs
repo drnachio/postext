@@ -37,6 +37,9 @@ pub(super) struct Input {
     pub oriented: Vec<(Range<usize>, u8)>,
     pub stacked: Vec<u32>,
     pub fixed: Vec<u32>,
+    /// Calls of notes, in a text whose stacks are avoided. They are no part
+    /// of the words a line ends on.
+    pub calls: Vec<Range<usize>>,
     pub label: Option<(u32, bool)>,
     /// Spacing of the named character styles, one per group of slots.
     pub groups: Vec<SlotGroup>,
@@ -249,6 +252,7 @@ impl Input {
         self.oriented.clear();
         self.stacked.clear();
         self.fixed.clear();
+        self.calls.clear();
         self.label = None;
         self.scripts.clear();
         self.apart.clear();
@@ -536,6 +540,9 @@ impl Input {
                     _ => 0.0,
                 };
                 let call = matches!(span.role, Inline::Footnote(_));
+                if call && style.stacks.is_some() {
+                    self.calls.push(start..end);
+                }
                 let whole = call || matches!(span.role, Inline::Reference(_));
                 let marker = style.note_marker.as_deref().filter(|_| call);
                 let over = marker.is_some_and(|m| m.over);
@@ -588,7 +595,9 @@ impl Input {
         }
         self.costs.clear();
         if style.spaces.any() && !style.writing.vertical() {
-            self.costs = style.spaces.spaces(&self.units);
+            let run = |s: &Span| isolated(s).map(|tag| (s.range.clone(), super::ties::Language::of(tag)));
+            let runs: Vec<_> = text.spans.iter().filter_map(run).collect();
+            self.costs = style.spaces.spaces(&self.units, &runs);
         }
         use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
         if self.fixed.is_empty()

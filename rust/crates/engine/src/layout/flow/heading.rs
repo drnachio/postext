@@ -4,7 +4,7 @@ use super::{
     Content, Control, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Role, floats,
 };
 
-use postext_layout::paginate::{BLOCK_F64_STRIDE, SLICE_F64_STRIDE, paginate_flow_run};
+use postext_layout::paginate::{BLOCK_F64_STRIDE, FlowRemainder, SLICE_F64_STRIDE, paginate_flow_run};
 
 #[derive(Clone, Copy)]
 pub(super) struct Boundary {
@@ -228,4 +228,42 @@ impl Flow {
         self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
         Ok(())
     }
+}
+
+/// The part of the space above a heading that a column head keeps when it
+/// may drop whole grid lines only. A run of headings counts as one box,
+/// down to the margin of the last one.
+pub(super) fn remainder(
+    plan: &Geometry<'_>,
+    items: &[Item],
+    at: usize,
+    (run, follows): (bool, bool),
+) -> Option<FlowRemainder> {
+    let plain = |item: &Item| {
+        matches!((&item.role, &item.content), (Role::Heading(_), Content::Text { .. }))
+            && !item.style.span
+            && !item.style.hidden
+            && item.style.band.is_none()
+    };
+    let first = &items[at];
+    if !plain(first) || !first.style.snap {
+        return None;
+    }
+    let above = plan.styles.body.after.max(first.style.before);
+    let mut depth = first.height() * first.lines() as f64;
+    let mut last = first;
+    if run {
+        for item in items[at + 1..].iter().take_while(|i| matches!(i.role, Role::Heading(_))) {
+            if !plain(item) {
+                return None;
+            }
+            depth += last.style.after.max(item.style.before) + item.height() * item.lines() as f64;
+            last = item;
+        }
+        // The run goes on in a page-wide title.
+        if follows && items[at + 1..].iter().all(|i| matches!(i.role, Role::Heading(_))) {
+            return None;
+        }
+    }
+    last.style.snap.then_some(FlowRemainder { above, depth: depth + last.style.after })
 }
