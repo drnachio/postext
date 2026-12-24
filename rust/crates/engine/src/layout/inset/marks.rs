@@ -9,7 +9,7 @@ use crate::{
 use std::sync::Arc;
 
 /// Whether an icon or a marker draws anything.
-pub(super) fn present(v: &Value) -> bool {
+pub(crate) fn present(v: &Value) -> bool {
     let named = |key: &str| v[key].as_str().is_some_and(|s| !s.is_empty());
     match v["kind"].as_str() {
         Some("glyph") => named("glyph"),

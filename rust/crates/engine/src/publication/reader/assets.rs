@@ -100,6 +100,7 @@ impl Assets {
         let mut labels = super::objects::Names::default();
         let mut directives = super::directives::Directives::default();
         let mut outline = super::outline::Outline::default();
+        let mut boxes = super::boxes::Boxes::default();
         let mut previous = None;
         for (i, item) in book.items.iter().enumerate() {
             cancel.check()?;
@@ -109,6 +110,7 @@ impl Assets {
             if !fixed {
                 directives.record(book, i, previous);
                 outline.record(book, i);
+                boxes.record(book, i);
                 previous = Some(i);
             }
             has_fields |= !fixed && !has_fields && super::fields::any(book, i);
@@ -122,7 +124,8 @@ impl Assets {
                     [item.read.text, item.read.first.caption.as_deref(), item.read.first.resource_note.as_deref()];
                 let texts = texts.into_iter().flatten().chain(cells.iter().filter_map(|c| c.rich_text.as_deref()));
                 let palette = &book.view.styles().body.palette;
-                for img in texts.flat_map(|t| super::symbols::pictures(t, palette)) {
+                let icon = item.read.first.callout.as_ref().and_then(|frame| super::boxes::picture(frame));
+                for img in texts.flat_map(|t| super::symbols::pictures(t, palette)).chain(icon.cloned()) {
                     let key = super::symbols::key(&img);
                     if symbols.contains_key(&*key) {
                         continue;
@@ -340,6 +343,7 @@ impl Assets {
                 N(body.leading / body.size)
             )?;
             outline.css(&mut css, book, options, cancel)?;
+            boxes.css(&mut css, book, options, cancel)?;
             book.validate_size(css.len(), options)?;
             let writing = match styles.page.writing {
                 WritingMode::Horizontal => "horizontal-tb",

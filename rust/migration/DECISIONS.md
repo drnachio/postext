@@ -9778,3 +9778,36 @@ notice.
 were 0.38 em off the middle in vertical text, which no comparison showed. The
 stored rows now have the words of each tab and the icons of each box. 95 new
 cases bring the total to 1,848.
+
+## 355. A reflowable publication writes the rules of the boxes that it uses
+
+The HTML page and the EPUB that reflow showed every box as plain text between
+its neighbours. Now each style in use is a class with the rules that 1.x gives
+its EPUB: background or gradient, borders, stripe, corners, padding, margins,
+text, title, tab and icon (#2694). Styles that no box has are left out.
+
+**One source.** The rules read the same resolved settings as the layout:
+`Look::passage`, `callout_configuration`, `callout_body` and `callout_label`.
+The box that prints an exercise is in no setting, so its declaration comes from
+the looks of the exercise.
+
+**Units.** Lengths are ems of the text of the box. Borders and the stripe are
+CSS pixels. What the letters of a box share with the text around it is not
+written.
+
+**Evidence.** `migration/reflow-cases.py` writes 179 requests, also in vertical
+and right-to-left books. `reflow_styles` and `reflow-styles.mjs` answer them,
+and `reflow-styles.py` compares the declarations. These differences stay:
+
+- 1.x puts the sides and corners of a vertical box, and the gradients of
+  vertical and mirrored boxes, on the sides of the page. Here they follow the
+  text, as both layouts do.
+- 1.x has one class for the title and the words of the tab, with the look of
+  the tab. Here each has its own class and look.
+- Letter spacing of the body does not reach the title or the icon.
+- A light ink is darkened when its box has no background, as headings are.
+- The color that a box gives its lists reaches the numbers, as in the layout.
+- The colors of bold and italic words are written whenever they differ from
+  the color of the box. 1.x compares them with those of its body text, for
+  which the native sheet has no rule yet.
+- A box that its design draws stays text. 1.x makes one picture of it.

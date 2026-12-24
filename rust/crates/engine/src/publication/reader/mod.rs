@@ -1,8 +1,10 @@
 //! Fixed and reflowable reading formats share destinations, text marks,
 //! publication metadata, assets and navigation.
 mod assets;
+mod boxes;
 #[cfg(feature = "course")]
 pub(super) mod course;
+mod css;
 mod directives;
 mod epub;
 mod fields;

@@ -1,6 +1,6 @@
 //! Separate the author level, accessible rank and navigation depth.
 mod typography;
-use super::{Book, ExportOptions, N, assets::family};
+use super::{Book, ExportOptions, css::token};
 use crate::{CancellationToken, Result, vdt::Role};
 use std::fmt::Write;
 
@@ -85,22 +85,8 @@ impl Classes<'_> {
             if more {
                 out.push(' ');
             }
-            name_class(out, name)?;
+            token(out, "hs-", name)?;
         }
         Ok(())
     }
-}
-
-// Use the same token for the selector and the element. In particular
-// punctuation and non-ASCII input cannot escape a CSS or XML context.
-fn name_class(out: &mut String, name: &str) -> Result<()> {
-    out.push_str("hs-");
-    for c in name.chars() {
-        if c.is_ascii_alphanumeric() || matches!(c, '-' | '_') {
-            out.push(c);
-        } else {
-            write!(out, "_{:x}", u32::from(c))?;
-        }
-    }
-    Ok(())
 }

@@ -3,6 +3,8 @@
 mod columns;
 pub(super) use columns::{Cursor, Span, length};
 mod marks;
+#[cfg(feature = "publication")]
+pub(crate) use marks::present as icon_present;
 mod nested;
 mod tab;
 use super::headings::boxes as designs;

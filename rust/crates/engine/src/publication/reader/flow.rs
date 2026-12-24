@@ -258,8 +258,12 @@ impl Reader<'_> {
         let classes = self.assets.directives.at(i);
         let heading = self.assets.outline.classes(i, &self.book);
         let cap = item.read.initial();
-        if b.verse || cap.is_some() || classes.any() || heading.any() {
+        let frame = item.read.first.callout.as_ref();
+        if b.verse || cap.is_some() || classes.any() || heading.any() || frame.is_some() {
             out.push_str(" class=\"");
+            if let Some(frame) = frame {
+                super::boxes::classes(out, &self.book, i, frame)?;
+            }
             if b.verse {
                 out.push_str("verse");
             } else if let Some(cap) = cap {
@@ -268,7 +272,7 @@ impl Reader<'_> {
                     write!(out, " pt-rise-{}-{}", cap.lines, cap.sink)?;
                 }
             }
-            let more = b.verse || cap.is_some();
+            let more = b.verse || cap.is_some() || frame.is_some();
             heading.write(out, more)?;
             classes.write(out, more || heading.any())?;
             out.push('"');
@@ -360,35 +364,36 @@ impl Reader<'_> {
                 // These are plain fields on the opening directive. Use
                 // the first frame's spelling, including style capitals.
                 // The logical item never contains a continuation suffix.
-                let heading = !frame.header.is_empty() || frame.label.is_some();
-                if heading {
-                    out.push_str("<p><strong>");
-                }
-                for &(_, page) in &item.breaks {
-                    self.page_mark(out, page)?;
-                }
-                for (j, row) in frame.header.iter().enumerate() {
-                    if j > 0 {
-                        let prev = &frame.header[j - 1];
-                        if prev.line.last {
-                            out.push_str("<br/>");
-                        } else if prev.title_separator(row) {
-                            out.push(' ');
+                self.box_icon(out, frame)?;
+                let mut pages = Some(&item.breaks);
+                let mut open = |out: &mut String, class: &str| -> Result<()> {
+                    write!(out, "<p class=\"pt-callout-{class}\">")?;
+                    pages.take().into_iter().flatten().try_for_each(|&(_, page)| self.page_mark(out, page))
+                };
+                if !frame.header.is_empty() {
+                    open(out, "title")?;
+                    for (j, row) in frame.header.iter().enumerate() {
+                        if j > 0 {
+                            let prev = &frame.header[j - 1];
+                            if prev.line.last {
+                                out.push_str("<br/>");
+                            } else if prev.title_separator(row) {
+                                out.push(' ');
+                            }
+                        }
+                        write!(out, "{}", Xml(super::opening::copy_text(row)))?;
+                        if super::opening::replaced_dot(row) {
+                            out.push('·');
                         }
                     }
-                    write!(out, "{}", Xml(super::opening::copy_text(row)))?;
-                    if super::opening::replaced_dot(row) {
-                        out.push('·');
-                    }
+                    out.push_str("</p>\n");
                 }
                 if let Some(tab) = &frame.label {
-                    if !frame.header.is_empty() {
-                        out.push(' ');
-                    }
-                    write!(out, "{}", Xml(tab.line.text()))?;
+                    open(out, "label")?;
+                    writeln!(out, "{}</p>", Xml(tab.line.text()))?;
                 }
-                if heading {
-                    out.push_str("</strong></p>\n");
+                for &(_, page) in pages.into_iter().flatten() {
+                    self.page_mark(out, page)?;
                 }
                 for text in frame.art.iter().flat_map(|art| art.printed.lines()) {
                     writeln!(out, "<p>{}</p>", Xml(text))?;

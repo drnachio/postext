@@ -7,7 +7,7 @@ use super::design::{gradient, is_gradient};
 use crate::{
     Color, Rect, Transform,
     paint::{
-        Ink, Shape, Winding,
+        Gradient, Ink, Shape, Winding,
         boxes::{Borders, Outline, RIGHT, Radii, TOP, Tab, strip},
     },
     vdt::BoxPaint,
@@ -18,7 +18,7 @@ use std::sync::Arc;
 /// Background of a box. `graded` keeps the settings of a gradient, as its
 /// line depends on the size of the box.
 #[derive(Clone)]
-pub(super) struct Fill {
+pub(crate) struct Fill {
     pub color: Color,
     graded: Option<Arc<Value>>,
 }
@@ -34,24 +34,26 @@ impl Fill {
         let some = v["stops"].as_array().is_some_and(|s| !s.is_empty());
         Self { color, graded: some.then(|| Arc::new(v.clone())) }
     }
+    /// The gradient on a box, if the background is one.
+    pub fn gradient(&self, bounds: Rect) -> Option<Gradient> {
+        gradient(self.graded.as_ref()?, bounds, |c| Color::read(c, Color::CLEAR))
+    }
     fn ink(&self, bounds: Rect) -> Option<Ink> {
-        let graded = self.graded.as_ref();
-        let graded = graded.and_then(|v| gradient(v, bounds, |c| Color::read(c, Color::CLEAR)));
-        let ink = graded.map_or(Ink::Solid(self.color), |g| Ink::Gradient(Arc::new(g)));
+        let ink = self.gradient(bounds).map_or(Ink::Solid(self.color), |g| Ink::Gradient(Arc::new(g)));
         (!ink.is_clear()).then_some(ink)
     }
 }
 
 /// The surface of a box.
 #[derive(Clone)]
-pub(super) struct Look {
+pub(crate) struct Look {
     pub fill: Fill,
     pub radii: Radii,
     pub borders: Borders,
 }
 
 /// One radius for the four corners, or one for each that is named.
-pub(super) fn radii(v: &Value, px: impl Fn(&Value) -> f64) -> Radii {
+pub(crate) fn radii(v: &Value, px: impl Fn(&Value) -> f64) -> Radii {
     if v["value"].is_number() || !v.is_object() {
         return [px(v).max(0.); 4];
     }

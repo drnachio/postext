@@ -215,6 +215,7 @@ fn idml_and_fixed_html_expose_one_copy_of_each_field() {
 #[test]
 #[cfg(feature = "publication")]
 fn the_reader_uses_the_placed_title_once_and_embeds_a_label_only_face() {
+    const HEAD: &str = "STRAßE COAST</p>\n<p class=\"pt-callout-label\">Plan Á</p>";
     use postext_engine::{Engine, FontDescriptor, Format};
     let mut fonts = Engine::new();
     fonts.register_font("EB Garamond", super::ROMAN).unwrap();
@@ -227,13 +228,13 @@ fn the_reader_uses_the_placed_title_once_and_embeds_a_label_only_face() {
     let view = fonts.compose(&book(&source, cfg)).unwrap();
     assert!(view.locations(id(1)).len() > 1);
     let html = String::from_utf8(view.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
-    assert_eq!(html.matches("STRAßE COAST Plan Á").count(), 1);
+    assert_eq!(html.matches(HEAD).count(), 1);
     assert!(!html.contains("(CONTINUED)"));
     let epub = view.export(Format::Epub).unwrap();
     let entries = postext_compress::unzip(&epub.bytes, 8_000_000).unwrap();
     let story = entries.iter().find(|f| f.name == b"OEBPS/text/chapter-001.xhtml").unwrap();
     let src = std::str::from_utf8(&story.data).unwrap();
-    assert_eq!(src.matches("STRAßE COAST Plan Á").count(), 1);
+    assert_eq!(src.matches(HEAD).count(), 1);
     assert!(!src.contains("(CONTINUED)"));
     let embedded = entries.iter().filter(|f| f.name.starts_with(b"OEBPS/fonts/")).collect::<Vec<_>>();
     assert_eq!(embedded.len(), 1);
@@ -247,7 +248,10 @@ fn a_wrapped_heading_and_a_label_without_a_title_keep_their_own_words() {
     use postext_engine::Format;
     let title = "The coast and the sea in a sheltered harbour in the north";
     for (attr, expected) in [
-        (format!("title=\"{title}\""), format!("{} A &amp; B", title.to_uppercase())),
+        (
+            format!("title=\"{title}\""),
+            format!("{}</p>\n<p class=\"pt-callout-label\">A &amp; B", title.to_uppercase()),
+        ),
         (String::new(), "A &amp; B".to_string()),
     ] {
         let source = format!(":::callout{{type=\"card\" {attr} label=\"A & B\"}}\nInside.\n:::");

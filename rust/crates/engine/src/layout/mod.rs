@@ -27,6 +27,11 @@ mod galley;
 mod inset;
 mod links;
 mod looks;
+#[cfg(feature = "publication")]
+pub(crate) use {
+    inset::icon_present,
+    looks::{Look, radii},
+};
 mod measure;
 mod objects;
 pub(crate) use objects::Drawings;

@@ -475,7 +475,8 @@ fn a_callout_carries_its_first_boundary_without_duplicating_internal_space() {
         let items: Vec<_> = doc
             .descendants()
             .filter_map(|n| {
-                n.attribute("class").filter(|c| c.starts_with("pt-space")).map(|c| (n.tag_name().name(), c))
+                let space = n.attribute("class")?.split(' ').find(|c| c.starts_with("pt-space"))?;
+                Some((n.tag_name().name(), space))
             })
             .collect();
         assert_eq!(items, [("aside", "pt-space-2"), ("p", "pt-space-3")]);
@@ -508,7 +509,7 @@ fn the_first_child_on_the_sheet_carries_the_callout_milestone() {
     let src = &book["OEBPS/text/chapter-001.xhtml"];
     let doc = xml(src);
     let note = doc.descendants().find(|n| n.has_tag_name("aside")).unwrap();
-    assert_eq!(note.attribute("class"), Some("pt-break-before"));
+    assert!(note.attribute("class").unwrap().split(' ').any(|c| c == "pt-break-before"));
     let mut paragraphs = note.children().filter(|n| n.has_tag_name("p"));
     let title = paragraphs.next().unwrap();
     let first = paragraphs.next().unwrap();

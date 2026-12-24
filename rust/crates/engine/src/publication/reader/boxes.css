@@ -1,0 +1,3 @@
+.pt-callout{break-inside:avoid;page-break-inside:avoid}
+.pt-callout>.pt-callout:first-child{margin-block-start:0}
+.pt-callout>.pt-callout-title,.pt-callout>.pt-callout-label{padding-inline-start:0;text-indent:0;text-align:start}
