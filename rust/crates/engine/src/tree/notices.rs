@@ -217,9 +217,14 @@ fn number(v: f64) -> Value {
     if v.fract() == 0. && v.abs() < 1e15 { json!(v as i64) } else { json!(v) }
 }
 
+/// The language that the settings name.
+fn locale(book: &Snapshot) -> Option<String> {
+    book.styles().settings["locale"].as_str().filter(|s| !s.is_empty()).map(str::to_owned)
+}
+
 /// Words on pictures that cannot be set as written.
 fn labels(book: &Snapshot) -> impl Iterator<Item = Value> {
-    let locale = book.styles().settings["locale"].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+    let locale = locale(book);
     book.label_notices().into_iter().map(move |n| {
         let mut item = notice(n.concern.code(), Some(n.source), Some(n.page));
         item.set("resourceId", n.resource.as_ref()).some("locale", locale.as_deref());
@@ -459,8 +464,9 @@ fn drawn(pages: &[Value], out: &mut Vec<Value>) {
 
 /// What meets on a composed page.
 fn overlaps(book: &Snapshot) -> impl Iterator<Item = Value> {
+    let locale = locale(book);
     let notices = book.overlap_notices();
-    notices.into_iter().map(|n| {
+    notices.into_iter().map(move |n| {
         let mut item = notice(n.code(), n.source, Some(n.page));
         item.set("template", n.template.as_ref()).set("fenceIndex", n.fence);
         item.some("frame", n.frame.as_deref()).some("configPath", n.path.as_deref());
@@ -494,6 +500,7 @@ fn overlaps(book: &Snapshot) -> impl Iterator<Item = Value> {
                 item.set("displacementMm", distance).set("displacementPt", distance_pt).set("direction", direction);
             }
         }
+        item.some("locale", locale.as_deref());
         if proposed {
             item.set("proposals", n.changes.iter().map(change).collect::<Vec<_>>());
         }

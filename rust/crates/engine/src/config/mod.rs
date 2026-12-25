@@ -7,6 +7,7 @@ pub use content::{ContentInConfig, ContentRule, DesignTextVerdict, content_in_co
 mod effective;
 pub use effective::effective;
 mod notices;
+pub(crate) use notices::fence_attributes;
 pub use notices::{SettingNotice, setting_notices};
 mod schema;
 pub use schema::{schema, section_schema, sections};

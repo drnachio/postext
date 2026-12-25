@@ -12,6 +12,8 @@ mod exercises;
 mod production;
 mod versions;
 
+pub(crate) use design::fence_attributes;
+
 use super::closest;
 use crate::composed::string;
 use serde_json::{Map, Value};

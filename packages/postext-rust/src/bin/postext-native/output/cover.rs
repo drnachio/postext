@@ -33,7 +33,7 @@ fn compose(view: &Snapshot, version: Option<&str>, kind: SheetKind, args: &Args)
     Ok((cover, sheet))
 }
 
-fn panel(cover: &Cover, sheet: &Snapshot, name: &str) -> Result<ExportOptions> {
+fn panel(cover: &Cover, sheet: &Snapshot, name: &str, dpi: f64) -> Result<ExportOptions> {
     let mut options = ExportOptions::default();
     if name != "sheet" {
         let zone = cover.sheet.zones.iter().find(|zone| zone.panel.name() == name).ok_or_else(|| {
@@ -43,7 +43,7 @@ fn panel(cover: &Cover, sheet: &Snapshot, name: &str) -> Result<ExportOptions> {
                 names.join(", ")
             ))
         })?;
-        options.region = cover.region(sheet, zone.rect);
+        options.region = cover.picture(sheet, zone.rect, dpi);
     }
     Ok(options)
 }
@@ -87,7 +87,7 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         }
         cover.proof(&sheet, &own, edge, &cancel)?.encode(format, own.quality)?
     } else {
-        let options = panel(&cover, &sheet, args.get("zone").unwrap_or("front"))?;
+        let options = panel(&cover, &sheet, args.get("zone").unwrap_or("front"), own.dpi)?;
         let options = ExportOptions { dpi: own.dpi, quality: own.quality, print_preview: own.print_preview, ..options };
         sheet.export_with(format, &options, &cancel, |_| {})?.bytes
     };
@@ -101,8 +101,8 @@ pub(super) fn front(book: &Book, view: &Snapshot, args: &Args, report: &mut Repo
         let paint = || -> Result<Option<Vec<u8>>> {
             let (cover, sheet) = compose(view, None, SheetKind::Cover, args)?;
             let Some(front) = cover.sheet.zone(Panel::Front) else { return Ok(None) };
-            let region = cover.region(&sheet, front.rect);
             let dpi = FRONT * 25.4 / front.rect.width.max(front.rect.height);
+            let region = cover.picture(&sheet, front.rect, dpi);
             let options = ExportOptions { dpi, region, quality: 90, ..ExportOptions::default() };
             Ok(Some(sheet.export_with(Format::Jpeg, &options, &CancellationToken::new(), |_| {})?.bytes))
         };

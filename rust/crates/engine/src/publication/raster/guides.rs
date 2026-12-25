@@ -10,10 +10,27 @@ impl Bitmap {
         let mut pixels =
             sk::PixmapMut::from_bytes(&mut self.rgba, self.width, self.height).ok_or(Error::Limit("raster buffer"))?;
         let width = (k * 0.25).max(1.);
+        let (right, bottom) = (pixels.width() as f32, pixels.height() as f32);
         for (guide, shape) in guides {
             let [r8, g8, b8] = guide.color();
             let mut paint = sk::Paint::default();
             paint.set_color_rgba8(r8, g8, b8, 255);
+            // The edge of the bleed is the edge of the picture: whole pixels.
+            if *guide == Guide::Bleed {
+                let line = width.round() as f32;
+                let sides = [
+                    (0., 0., right, line),
+                    (0., bottom - line, right, line),
+                    (0., 0., line, bottom),
+                    (right - line, 0., line, bottom),
+                ];
+                for (x, y, w, h) in sides {
+                    if let Some(side) = sk::Rect::from_xywh(x, y, w, h) {
+                        pixels.fill_rect(side, &paint, sk::Transform::identity(), None);
+                    }
+                }
+                continue;
+            }
             let mut path = sk::PathBuilder::new();
             match *shape {
                 GuideShape::Line(a, b) => {
@@ -21,9 +38,7 @@ impl Bitmap {
                     path.line_to((b.x * k) as f32, (b.y * k) as f32);
                 }
                 GuideShape::Box(area) => {
-                    // The line at the edge of the picture is drawn inside it.
-                    let inset = if *guide == Guide::Bleed { width / 2. } else { 0. };
-                    let r = Rect::new(area.x * k, area.y * k, area.width * k, area.height * k).expand(-inset);
+                    let r = Rect::new(area.x * k, area.y * k, area.width * k, area.height * k);
                     let Some(r) = sk::Rect::from_xywh(r.x as f32, r.y as f32, r.width as f32, r.height as f32) else {
                         continue;
                     };

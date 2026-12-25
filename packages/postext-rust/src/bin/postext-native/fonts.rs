@@ -114,9 +114,7 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         };
         let files = wanted(&family).into_iter().filter(|cut| family.has(*cut)).count();
         let source = if family.is_fontsource() { "fontsource" } else { "google" };
-        if !args.flag("quiet") && !args.flag("json") {
-            eprintln!("{name}: {files} face{} in {}", if files == 1 { "" } else { "s" }, cache.root().display());
-        }
+        report.info(&format!("{name}: {} in {}", crate::terminal::count(files, "face"), cache.root().display()));
         families.push(json!({"family":name,"files":files,"source":source}));
     }
     report.data["fonts"] = json!({"cacheDir":cache.root(),"families":families});

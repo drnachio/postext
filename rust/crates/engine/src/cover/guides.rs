@@ -73,6 +73,18 @@ impl Cover {
         Some(Rect::new(trim.x + x * k, trim.y + y * k, area.width * k, area.height * k))
     }
 
+    /// [Self::region] for a picture at `dpi`. It starts at a whole pixel of
+    /// the sheet, so a panel has the pixels of its size wherever it stands.
+    pub fn picture(&self, view: &Snapshot, area: Rect, dpi: f64) -> Option<Rect> {
+        let region = self.region(view, area)?;
+        let scale = dpi / view.styles().page.dpi;
+        if !scale.is_finite() || scale <= 0. {
+            return Some(region);
+        }
+        let whole = |v: f64| (v * scale).round() / scale;
+        Some(Rect::new(whole(region.x), whole(region.y), region.width, region.height))
+    }
+
     /// [Self::region] of a panel, if the sheet has it.
     pub fn panel(&self, view: &Snapshot, panel: Panel) -> Option<Rect> {
         self.region(view, self.sheet.zone(panel)?.rect)

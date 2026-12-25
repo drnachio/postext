@@ -186,7 +186,8 @@ fn check_known(
         }
         diagnostics.push(
             Diagnostic::warning("font-substitution", format!("using a registered fallback for {}", style.text.family))
-                .at(source),
+                .at(source)
+                .with("family", style.text.family.as_ref()),
         );
     }
     if let Some(family) = p.initial().and_then(|i| i.unavailable_family.as_deref())
@@ -200,7 +201,8 @@ fn check_known(
                 "font-substitution",
                 format!("using a registered fallback for the initial in {family}"),
             )
-            .at(source),
+            .at(source)
+            .with("family", family),
         );
     }
     if clean {

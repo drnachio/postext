@@ -1,5 +1,5 @@
 use crate::{BlockKind, CancellationToken, FontId, Result, Snapshot, SourceRange, vdt::LineRole};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 /// Details of a conversion or a potentially unintended caption.
@@ -55,30 +55,52 @@ impl Snapshot {
 
     /// Cancellable form of [Snapshot::face_substitutions].
     pub fn face_substitutions_with(&self, cancel: &CancellationToken) -> Result<Vec<FaceSubstitution>> {
+        self.replaced_faces(false, cancel)
+    }
+
+    /// Find the faces of families that no registered font has, once per
+    /// requested face, in physical reading order. Another family set them.
+    pub fn missing_faces(&self) -> Vec<FaceSubstitution> {
+        self.replaced_faces(true, &CancellationToken::new()).unwrap_or_default()
+    }
+
+    fn replaced_faces(&self, absent: bool, cancel: &CancellationToken) -> Result<Vec<FaceSubstitution>> {
         let mut out = vec![];
         let mut seen = BTreeSet::new();
+        let mut known = BTreeMap::<Arc<str>, bool>::new();
         for p in self.pages() {
             cancel.check()?;
             for f in p.fragments.iter() {
                 let Some(style) = self.paragraph_style(f.block) else { continue };
+                let family = &style.text.family;
+                if absent {
+                    let known = known
+                        .entry(family.clone())
+                        .or_insert_with(|| self.fonts().select(family, 400, false).is_some());
+                    if *known {
+                        continue;
+                    }
+                }
                 for l in f.lines.iter().filter(|l| l.role.is_text()) {
                     for r in l.line.runs.iter().filter(|r| !r.space) {
                         let Some(face) = self.fonts().get(r.font) else { continue };
                         let d = face.descriptor();
-                        if d.italic == r.italic && d.weight == r.weight
-                            || !d.family.eq_ignore_ascii_case(&style.text.family)
-                        {
+                        let own = d.family.eq_ignore_ascii_case(family);
+                        if !absent && (!own || d.italic == r.italic && d.weight == r.weight) {
                             continue;
                         }
                         let Some(source) = self.source(f.block) else { continue };
-                        if !seen.insert((d.family.as_ref(), r.weight, r.italic)) {
+                        if !seen.insert((family.to_ascii_lowercase(), r.weight, r.italic)) {
                             continue;
                         }
-                        if d.italic == r.italic && d.axes.get(b"wght").is_some_and(|&w| w == f32::from(r.weight)) {
+                        if !absent
+                            && d.italic == r.italic
+                            && d.axes.get(b"wght").is_some_and(|&w| w == f32::from(r.weight))
+                        {
                             continue;
                         }
                         out.push(FaceSubstitution {
-                            family: style.text.family.clone(),
+                            family: family.clone(),
                             weight: r.weight,
                             italic: r.italic,
                             resolved: r.font,

@@ -355,3 +355,41 @@ impl Review {
         self.keys(&style["padding"], &format!("{path}.padding"), "top right bottom left");
     }
 }
+
+/// Every element that a page fence can turn on or off, and every
+/// attribute that an element prints: its path, `when`, `unless` or
+/// `attr`, and the name of the attribute.
+pub(crate) fn fence_attributes(settings: &Value) -> Vec<(String, &'static str, &str)> {
+    let slots = slots(settings);
+    let mut out = Vec::new();
+    for (path, element) in slots.iter().filter(|slot| slot.kind != Kind::Other).flat_map(Slot::each) {
+        for key in ["when", "unless"] {
+            if let Some(name) = element[key].as_str().map(str::trim).filter(|name| !name.is_empty()) {
+                out.push((format!("{path}.{key}"), key, name));
+            }
+        }
+    }
+    for (path, element) in slots.iter().flat_map(Slot::each) {
+        printed(element, &path, &mut out);
+    }
+    out
+}
+
+fn printed<'a>(node: &'a Value, path: &str, out: &mut Vec<(String, &'static str, &'a str)>) {
+    match node {
+        Value::String(text) => {
+            for piece in text.split("{attr.").skip(1) {
+                let name = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-');
+                if let Some((key, _)) = piece.split_once('}')
+                    && !key.is_empty()
+                    && key.chars().all(name)
+                {
+                    out.push((path.to_owned(), "attr", key));
+                }
+            }
+        }
+        Value::Array(list) => list.iter().enumerate().for_each(|(i, v)| printed(v, &format!("{path}[{i}]"), out)),
+        Value::Object(map) => map.iter().for_each(|(k, v)| printed(v, &format!("{path}.{k}"), out)),
+        _ => (),
+    }
+}

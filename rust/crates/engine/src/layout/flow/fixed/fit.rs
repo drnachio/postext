@@ -396,13 +396,20 @@ fn collect(
                         job,
                     )?;
                     if seat.is_none() {
-                        diagnostics.push(
-                            Diagnostic::warning(
-                                "continueTargetMissing",
-                                format!("Frame {name} has no later page named {target}"),
-                            )
-                            .at(input.source.fence.range),
-                        );
+                        // The page is there, and comes too early.
+                        let before = trials.as_deref().is_some_and(|t| t.has_page(&target, input.chapter));
+                        let message = format!("Frame {name} has no later page named {target}");
+                        let mut warning = Diagnostic::warning("continueTargetMissing", message)
+                            .at(input.source.fence.range)
+                            .with("template", input.source.fence.template())
+                            .with("frame", name)
+                            .with("fenceIndex", input.source.index)
+                            .with("target", target.as_str())
+                            .with("configPath", f["configPath"].as_str().unwrap_or_default());
+                        if before {
+                            warning = warning.with("before", true);
+                        }
+                        diagnostics.push(warning);
                     }
                 }
                 if next_page

@@ -1,84 +1,42 @@
 use crate::{Failure, Result};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const HELP: &str = "\
-postext-native COMMAND INPUT... [OPTIONS]
-
-  info [--pages]                 Print an inventory and optional page counts
-  check [--preflight]            Check a book and report editorial problems
-  pack [--no-auto-thumbnail]     Build a .postext archive
-  design [--parts LIST]          Take the design of a book into a design file
-  config --json-schema|--effective [--section PATH]
-                                 Print the schema or the settings with defaults
-  build --pdf F --epub F ...     Compose once and write several files (--watch)
-  diagram FILE|BOOK              Draw one diagram cropped, or --all, with its check
-  fonts FAMILY...|BOOK [--weights LIST]
-                                 Download font families into the cache of the user
-  diff BASE HEAD                 Compare the pages of two books
-  join BOOK PART... [--dry-run]  Add chapters of other books and Markdown files
-  unpack [--force]               Extract an archive to a project directory
-  image --page LABEL             Write one page (use '#1' for physical page 1)
-  images [--pages SET]           Write pages to a folder
-  pdf                            Publish a tagged or press-ready PDF
-  cover                          Write the print cover of a version, or a picture of it
-  html | epub | scorm            Publish a fixed or reflowable book
-  docx                           Export an editable Word document
-  idml                           Export editable InDesign pages and stories
-  import-idml FILE               Convert an InDesign document or a bundled delivery
-  import-docx FILE [BOOK]        Convert Word, or apply a returned review to its book
-  jats | bits                    Export XML, figure files or a delivery archive
-  brf | pef                      Transcribe a logical edition without print layout
-
-Read a .postext file, a project directory, Markdown files or '-' for stdin.
-Use -o PATH or -o - for the publication on stdout. --json appends a report.
---locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
---hyphenation-exceptions [LANG=]FILE
---all-variants  --variants a,b  --out-pattern {name}.{variant}.{ext}  --jobs N
---threads N|auto  Set the paragraphs of a long book on N threads (default auto)
---images DIR  --summary FILE  --title TEXT  --max-images N  --fail-on-change (diff)
---comment gitlab|bitbucket|azure  --artifacts-url URL (diff)
---docx-variant NAME  --idml-lines keep  --jats-math tex  --braille-grade 1 (build)
---id ID  --index N  --all  --lang mermaid|dot|d2|plantuml  --width column|page|8cm|60%
---fit column|natural  --theme NAME  --nudge ID:X,Y  --pad LENGTH  --svg-fonts embed|none
---background transparent|paper|COLOR  --check-only  --watch (diagram)
---chapters add:5,replace,skip  --rename OLD=NEW (join)
---design FILE  --design-parts LIST  --composition TAG|auto  --preset article
---resources DIR  --fonts DIR  --font-dir DIR  --system-fonts  --cache-dir DIR
---no-offline  Download the fonts that a book names and nothing has
---strict
---review-conditions  Keep the text of every version, marked (pdf, html)
---switcher  Write every version in one page with a list to choose from (html)
---answer-key FILE  --exercise-keys embed|omit (html, epub)  --mode multi|single (html)
---optimize-images  --max-image-side PX  --image-quality N  --convert-webp
---marketplace com|co.uk|de|... (epub)
---fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
---path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
---pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
---color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
---die-line page|none  --formula-mathml auto|associated|structure|none
---no-viewer-actions  --with-pdf (jats, bits)
---print-version ID  --sheet cover|jacket|endpaper-front|endpaper-back
---zone front|back|spine|flapFront|flapBack|sheet  --guides  --bleed-guide (cover)
---dpi N  --quality N  --print-preview  --pattern page-{n:03}  --scorm-version 1.2|2004
---format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
---math-code nemeth|latex  --duplex  --date YYYY-MM-DD
---tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
---variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
---images embed|link  --lines keep|reflow  --text thread|frames (idml)
---spreads single|facing  --conditions all|active  --fonts (collect redistributable IDML faces)
---document PATH  --links DIR  --layout auto|pages|flow (import-idml)
---conditions when|all|visible  --changes accept|reject  --hidden
---non-printing  --pasteboard  --no-masters  --force (project folder)
---template FILE  --report  --no-split  --no-auto-thumbnail  --dry-run (review)
---citation-style configured|numbered (default configured)
---profile none|pmc|scielo  --math mathml+tex|mathml|tex  --references both|element|mixed
---figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
---crossref FILE  --depositor-name NAME  --depositor-email ADDRESS  --registrant NAME
---resource-url URL  --timestamp YYYYMMDDhhmmss
-Work is offline without --no-offline, except for the fonts command. Unsupported options fail without invoking a host program.";
-
 /// The publications of `build`, in the order that they are written.
 pub const TARGETS: &[&str] = &["pdf", "html", "epub", "images", "docx", "idml", "jats", "bits", "brf"];
+
+const COMMANDS: &[&str] = &[
+    "info",
+    "check",
+    "pack",
+    "unpack",
+    "design",
+    "config",
+    "build",
+    "diff",
+    "diagram",
+    "fonts",
+    "join",
+    "image",
+    "images",
+    "pdf",
+    "cover",
+    "html",
+    "epub",
+    "scorm",
+    "brf",
+    "pef",
+    "docx",
+    "idml",
+    "import-idml",
+    "import-docx",
+    "jats",
+    "bits",
+];
+
+pub fn unknown(name: &str) -> Failure {
+    let hint = crate::help::closest(name).map_or_else(String::new, |s| format!(" — did you mean {s:?}?"));
+    Failure::usage(format!("Unknown command {name:?}{hint}"))
+}
 
 #[derive(Clone, Default)]
 pub struct Args {
@@ -134,20 +92,21 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     if command == "unpack" {
         return (key == "force").then_some(Flag);
     }
-    if key == "cache-dir" && command != "pack" {
+    if key == "cache-dir" {
         return Some(Value);
     }
     if matches!(key, "config" | "locale" | "name" | "identifier" | "resources" | "fonts" | "font-dir") {
         return Some(Value);
     }
-    if key == "system-fonts" && command != "pack" {
+    if key == "system-fonts" {
         return Some(Flag);
     }
     if command == "pack" {
         return match key {
             "id" | "description" | "thumbnail" => Some(Value),
             "auto-thumbnail" => Some(Flag),
-            _ => None,
+            // The rest is for the page that becomes the cover.
+            _ => option("info", key).filter(|_| key != "pages"),
         };
     }
     if command == "design" && matches!(key, "parts" | "design-name" | "id" | "description") {
@@ -288,36 +247,8 @@ impl Args {
     }
 
     pub fn parse(command: &str, args: &[String]) -> Result<Self> {
-        if !matches!(
-            command,
-            "info"
-                | "check"
-                | "pack"
-                | "unpack"
-                | "design"
-                | "config"
-                | "build"
-                | "diff"
-                | "diagram"
-                | "fonts"
-                | "join"
-                | "image"
-                | "images"
-                | "pdf"
-                | "cover"
-                | "html"
-                | "epub"
-                | "scorm"
-                | "brf"
-                | "pef"
-                | "docx"
-                | "idml"
-                | "import-idml"
-                | "import-docx"
-                | "jats"
-                | "bits"
-        ) {
-            return Err(Failure::usage(format!("Unknown native command {command:?}. See --help.")));
+        if !COMMANDS.contains(&command) {
+            return Err(unknown(command));
         }
         let mut out = Self { command: command.into(), ..Self::default() };
         let mut rest = args.iter();
@@ -357,7 +288,7 @@ impl Args {
                         .ok_or_else(|| Failure::usage(format!("--{name} needs a value")))?
                         .to_owned()
                 }
-                _ => return Err(Failure::usage(format!("Unsupported option --{name} for native {command}"))),
+                _ => return Err(Failure::usage(format!("Unknown option --{name} for {command}"))),
             };
             out.values.entry(key.to_owned()).or_default().push(value);
         }
@@ -439,9 +370,13 @@ impl Args {
             }
             out.fail_on = names;
         }
-        if command == "idml" && out.get("out") == Some("-") && (out.flag("fonts") || out.get("images") == Some("link"))
-        {
-            return Err(Failure::usage("Linked pictures and font companions require an IDML output filename"));
+        if command == "idml" && out.get("out") == Some("-") {
+            if out.get("images") == Some("link") {
+                return Err(Failure::usage("--images link writes files beside the package: give -o a file"));
+            }
+            if out.flag("fonts") {
+                return Err(Failure::usage("--fonts writes files beside the package: give -o a file"));
+            }
         }
         if command == "docx" && !matches!(out.word_design(), "semantic" | "formatted" | "facsimile") {
             return Err(Failure::usage("Expected --variant semantic, formatted or facsimile"));

@@ -3,6 +3,7 @@ use crate::{
     Args, Failure, Report, Result,
     input::{self, Files},
     output,
+    terminal::{bold, count, dim, yellow},
 };
 use postext::Document;
 use postext::engine::join::{Action, Choice, Join, Part, Problem, Review, Target};
@@ -114,7 +115,7 @@ fn describe(join: &Join, locale: &str, choices: &[Choice], review: &Review) -> V
     };
     let choice = |choice: &Choice| match choice.target {
         Target::Number(number) => json!({"action": name(choice.action), "number": number}),
-        Target::Chapter(at) => json!({"action": name(choice.action), "at": at.map_or(-1, |at| at as i64)}),
+        Target::Chapter(at) => json!({"action": name(choice.action), "number": 1, "at": at.map_or(-1, |at| at as i64)}),
     };
     let chapters = join.chapters();
     json!({
@@ -134,17 +135,18 @@ fn describe(join: &Join, locale: &str, choices: &[Choice], review: &Review) -> V
     })
 }
 
-fn print(join: &Join, locale: &str, choices: &[Choice], review: &Review) {
+fn print(join: &Join, locale: &str, choices: &[Choice], review: &Review, report: &Report) {
     let number = |number: Option<u32>| number.map_or("–".into(), |number| number.to_string());
     let book = join.book();
-    eprintln!("Book ({locale})");
+    let several = join.chapters().windows(2).any(|pair| pair[0].file != pair[1].file);
+    report.info(&format!("{}{}", bold("Book"), dim(&format!(" ({locale})"))));
     for chapter in &book {
-        eprintln!("  {:>2}  {}  {}", number(chapter.number), chapter.title, chapter.file);
+        report.info(&format!("  {:>2}  {}  {}", number(chapter.number), chapter.title, dim(&chapter.file)));
     }
-    eprintln!("Part");
+    report.info(&bold("Part"));
     for (index, chapter) in join.chapters().iter().enumerate() {
         let what = match (choices[index].action, choices[index].target, review.replaces[index]) {
-            (Action::Skip, ..) => "left out".into(),
+            (Action::Skip, ..) => dim("left out"),
             (_, _, Some(at)) => format!("replaces {:?}", book[at].title),
             (_, Target::Number(number), _) => format!("added as chapter {number}"),
             (_, Target::Chapter(Some(at)), _) => {
@@ -152,10 +154,12 @@ fn print(join: &Join, locale: &str, choices: &[Choice], review: &Review) {
             }
             _ => "added first".into(),
         };
-        eprintln!("  {:>2}  {}: {what}  {}", number(chapter.number), chapter.title, chapter.file);
+        let file = if several { dim(&format!("  {}", chapter.file)) } else { String::new() };
+        report.info(&format!("  {:>2}  {}: {what}{file}", number(chapter.number), chapter.title));
     }
     for clash in &review.clashes {
-        eprintln!("  rename {} → {} (the book keeps using its own)", clash.id, clash.rename);
+        let note = dim("(the book keeps using its own)");
+        report.info(&format!("  {} {} → {} {note}", yellow("rename"), clash.id, clash.rename));
     }
 }
 
@@ -176,10 +180,7 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         }
     }
     report.data["join"] = describe(&join, &locale, &chosen, &review);
-    let quiet = args.flag("json") || args.flag("quiet");
-    if !quiet {
-        print(&join, &locale, &chosen, &review);
-    }
+    print(&join, &locale, &chosen, &review, report);
     if !review.problems.is_empty() {
         let chapters = join.chapters();
         let lines = review.problems.iter().map(|issue| {
@@ -202,9 +203,7 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         return Err(Failure::new("No chapter of the part is chosen to join the book"));
     }
     if args.flag("dry-run") {
-        if !quiet {
-            eprintln!("dry run: nothing was written");
-        }
+        report.info("dry run: nothing was written");
         return Ok(());
     }
     let joined = join.apply(&chosen, &names)?;
@@ -233,13 +232,15 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         }
         report.output(json!({"kind": "folder", "path": folder}));
     }
-    if !quiet {
-        eprintln!(
-            "{} added, {} replaced, {} resources",
-            joined.added.len(),
-            joined.replaced.len(),
-            joined.resources.len()
-        );
-    }
+    let renamed: Vec<_> = joined.renamed.iter().map(|c| format!("{} → {}", c.id, c.rename)).collect();
+    let renamed = if renamed.is_empty() { String::new() } else { format!(" ({})", renamed.join(", ")) };
+    let fonts: Vec<String> = joined.fonts.iter().map(ToString::to_string).collect();
+    let fonts = if fonts.is_empty() { String::new() } else { format!(", fonts added: {}", fonts.join(", ")) };
+    report.info(&format!(
+        "{} added, {} replaced, {}{renamed}{fonts}",
+        count(joined.added.len(), "chapter"),
+        joined.replaced.len(),
+        count(joined.resources.len(), "resource")
+    ));
     Ok(())
 }

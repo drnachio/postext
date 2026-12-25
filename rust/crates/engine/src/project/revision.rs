@@ -125,6 +125,13 @@ impl Document {
             return Ok(self.clone());
         }
         let mut project = (*self.project).clone();
+        // The book is the same one without its first chapter, whose front
+        // matter names it.
+        if !keep.contains(&0)
+            && let Some(name) = self.named_by_front_matter()
+        {
+            project.meta["identifier"] = name;
+        }
         let omitted = self.chapters().enumerate().filter(|(i, _)| !keep.contains(i)).map(|(_, c)| c);
         project.retained = project.retained.iter().chain(omitted).cloned().collect();
         let chapters = Sequence::from_items(indices.iter().map(|&i| {
@@ -132,6 +139,14 @@ impl Document {
             (chapter.clone(), chapter.source.len())
         }));
         Ok(Self { project: project.into(), chapters, revision: self.revision + 1, glossary: Default::default() })
+    }
+}
+
+impl Document {
+    fn named_by_front_matter(&self) -> Option<Value> {
+        let first = self.chapter(0)?;
+        let front = crate::markup::front::read(0, &first.source.text(), &mut vec![]);
+        ["isbn", "identifier"].iter().map(|key| &front.metadata[key]).find(|v| !v.is_null()).cloned()
     }
 }
 

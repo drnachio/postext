@@ -171,6 +171,10 @@ impl Routes {
     }
 }
 impl Trials<'_, '_> {
+    /// Whether a page of the chapter has this name, wherever it stands.
+    pub(super) fn has_page(&self, target: &str, chapter: usize) -> bool {
+        self.routes.index.as_ref().and_then(|i| i.get(target)).is_some_and(|pages| pages.contains_key(&chapter))
+    }
     pub(super) fn reserve(
         &mut self,
         input: &Prepared,

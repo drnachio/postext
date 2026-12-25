@@ -1,5 +1,6 @@
 use crate::{Error, Result, Snapshot};
 use serde_json::Value;
+use std::borrow::Cow;
 use uuid::Uuid;
 
 /// Metadata shared by publication writers. Nonempty values override
@@ -29,14 +30,23 @@ pub struct Metadata {
     /// Subjects in declared order.
     pub subjects: Vec<String>,
 }
-fn text(v: &Value) -> Option<&str> {
-    v.as_str().or_else(|| v["text"].as_str()).or_else(|| v["name"].as_str()).map(str::trim).filter(|s| !s.is_empty())
+/// The words of a value. YAML reads `isbn: 9780306406157` and
+/// `title: 1984` as numbers.
+fn text(v: &Value) -> Option<Cow<'_, str>> {
+    match v {
+        Value::Number(n) => Some(n.as_i64().map_or_else(|| n.to_string(), |n| n.to_string()).into()),
+        Value::Bool(b) => Some(b.to_string().into()),
+        _ => {
+            let words = v.as_str().or_else(|| v["text"].as_str()).or_else(|| v["name"].as_str());
+            words.map(str::trim).filter(|s| !s.is_empty()).map(Cow::Borrowed)
+        }
+    }
 }
 fn list(v: &Value) -> Vec<String> {
     if let Some(a) = v.as_array() {
         a.iter()
             .filter_map(|x| {
-                text(x).map(str::to_owned).or_else(|| {
+                text(x).map(Cow::into_owned).or_else(|| {
                     let parts: Vec<_> =
                         ["given", "givenNames", "family", "surname"].into_iter().filter_map(|k| text(&x[k])).collect();
                     (!parts.is_empty()).then(|| parts.join(" "))
@@ -44,7 +54,7 @@ fn list(v: &Value) -> Vec<String> {
             })
             .collect()
     } else {
-        text(v).map_or_else(Vec::new, |s| vec![s.into()])
+        text(v).map_or_else(Vec::new, |s| vec![s.into_owned()])
     }
 }
 fn uuid(name: &str) -> String {
@@ -99,7 +109,7 @@ impl Metadata {
         let article = &fm["article"];
         let pick = |given: &str, values: &[&Value], fallback: &str| {
             if given.trim().is_empty() {
-                values.iter().find_map(|v| text(v)).unwrap_or(fallback).to_owned()
+                values.iter().find_map(|v| text(v)).map_or_else(|| fallback.to_owned(), Cow::into_owned)
             } else {
                 given.trim().to_owned()
             }

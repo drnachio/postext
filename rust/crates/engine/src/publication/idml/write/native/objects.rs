@@ -82,7 +82,8 @@ impl Projection<'_> {
             return Ok(out);
         }
         let resource = doc.resource(&image.id);
-        let spec = resource.map(|r| r.metadata());
+        let spec = resource.map(|r| r.editorial(doc));
+        let spec = spec.as_deref();
         let pdf_file_id = self.companion(spec.and_then(|m| m["svg"]["pdfFileId"].as_str()));
         let alt = authored(image);
         let original = self.companion(spec.and_then(|m| m["bitmap"]["printFileId"].as_str()));

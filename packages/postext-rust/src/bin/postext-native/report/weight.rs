@@ -3,12 +3,7 @@ use super::Report;
 use postext::engine::publication::EpubWeight;
 
 fn size(bytes: usize) -> String {
-    let n = bytes as f64;
-    match bytes {
-        0..1024 => format!("{bytes} B"),
-        1024..1_048_576 => format!("{:.1} KB", n / 1024.),
-        _ => format!("{:.1} MB", n / 1_048_576.),
-    }
+    crate::terminal::size(bytes as u64)
 }
 
 fn lines(w: &EpubWeight) -> Vec<String> {
@@ -58,7 +53,7 @@ impl Report {
             output["report"] = weight.to_json();
         }
         if weight.shown {
-            self.notes.extend(lines(weight));
+            lines(weight).iter().for_each(|line| self.info(line));
         }
     }
 }

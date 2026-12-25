@@ -1,5 +1,10 @@
 //! Every version of a book in one run, each one in its own files.
-use crate::{Args, Failure, Report, Result, args::TARGETS, input};
+use crate::{
+    Args, Failure, Report, Result,
+    args::TARGETS,
+    input,
+    terminal::{bold, dim, red, size},
+};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -144,15 +149,14 @@ pub fn run(args: &Args, report: &mut Report, one: fn(&Args, &mut Report) -> Resu
             output["bookVariant"] = variant.as_str().into();
             report.output(output);
         }
-        report.notes.extend(outcome.report.notes.iter().map(|line| format!("[{variant}] {line}")));
         for mut warning in warnings {
             warning["message"] = format!("[{variant}] {}", warning["message"].as_str().unwrap_or_default()).into();
             warning["data"]["variant"] = variant.as_str().into();
             report.warn(warning);
         }
-        if !args.flag("json") && !args.flag("quiet") {
-            let end = outcome.error.as_deref().map_or_else(String::new, |error| format!(": {error}"));
-            eprintln!("{variant}  {} pages  {:.0} ms{end}", data["pages"].as_u64().unwrap_or(0), outcome.time);
+        if let Some(error) = &outcome.error {
+            report.warn(json!({"kind":"variantFailed","severity":"error","message":format!("[{variant}] {error}"),
+                "data":{"variant":variant}}));
         }
         if outcome.code != 0 {
             failed.push(variant);
@@ -161,11 +165,37 @@ pub fn run(args: &Args, report: &mut Report, one: fn(&Args, &mut Report) -> Resu
     for row in rows.iter_mut().filter_map(Value::as_object_mut) {
         row.retain(|_, value| !value.is_null());
     }
+    summary(&rows).iter().for_each(|line| report.info(line));
     report.data["variants"] = rows.into();
     if failed.is_empty() {
         return Ok(());
     }
     Err(Failure::new(format!("{} of {} variants failed: {}", failed.len(), variants.len(), failed.join(", "))))
+}
+
+/// One row for each variant, for a reader.
+fn summary(rows: &[Value]) -> Vec<String> {
+    let name = |row: &Value| row["variant"].as_str().unwrap_or_default().to_owned();
+    let width = rows.iter().map(|row| name(row).chars().count()).max().unwrap_or(0).max(7);
+    let titles = [format!("{:<width$}", "variant"), "pages".into(), "warnings".into(), format!("{:>8}", "time")];
+    let titles = titles.iter().map(|title| bold(title)).collect::<Vec<_>>();
+    let mut out = vec![format!("{}  {}", titles.join("  "), bold("files"))];
+    for row in rows {
+        let file = |o: &Value| {
+            let path = o["path"].as_str().filter(|path| *path != "-")?;
+            let size = o["bytes"].as_u64().map(|n| format!(" {}", dim(&format!("({})", size(n)))));
+            Some(format!("{path}{}", size.unwrap_or_default()))
+        };
+        let files = match row["error"].as_str() {
+            Some(error) => red(&format!("failed: {error}")),
+            None => row["outputs"].as_array().into_iter().flatten().filter_map(file).collect::<Vec<_>>().join(", "),
+        };
+        let pages = row["pages"].as_u64().map_or("-".into(), |n| n.to_string());
+        let time = format!("{} ms", row["ms"].as_f64().unwrap_or(0.));
+        let warnings = row["warnings"].as_u64().unwrap_or(0);
+        out.push(format!("{:<width$}  {pages:>5}  {warnings:>8}  {time:>8}  {files}", name(row)));
+    }
+    out
 }
 
 #[cfg(test)]

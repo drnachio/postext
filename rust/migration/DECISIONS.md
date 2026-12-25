@@ -10746,3 +10746,37 @@ in 1.x.
 
 38 stored cases of labels and 19 of narrow pictures give the same lines,
 plates, halos and leaders as 1.x.
+
+## 388. The tests of the 1.x command run on the native one
+
+Status: accepted (2026-12-25), #2710.
+
+`rust/migration/command-suite.sh` runs every test of `packages/postext-cli`
+that takes `POSTEXT_BIN` on the native command. 33 tests failed at first. The
+command changed until 6 were left, and each of those is named here.
+
+- The help comes from `help.json`, which `rust/migration/cli-help.ts` writes
+  from the tables of the 1.x command, so both print the same words.
+- `--watch` keeps the session of the last build. When only Markdown files are
+  others since, their differences go in as edits of that session, and a page
+  that is equal to its last self keeps its image. Any other change starts
+  again. A round that fails keeps nothing.
+- `info` lists a family that no font has as `fallback`. `font="…"` names a
+  family only inside braces.
+- `conditionNeverMet` reads the attributes of fences and headings from the
+  parsed chapters. It is told for a whole book only.
+- A selection without the first chapter keeps the identifier that the front
+  matter of that chapter gives. Numbers in front matter are words, so
+  `isbn: 9780306406157` is an ISBN.
+- An IDML package takes the TIFF or PDF original of a picture from its
+  resolved resource.
+
+Four tests wait for work of their own: a Word file that lost its export map,
+a book that continues a longer one, the log of the changes to a composed page
+and the remedies for a frame that is too small. Two tests of `--switcher`
+look for the markup of the 1.x writer: a `<span>` for each word, and the name
+of the resource in that of its file. The native page has other markup for
+the same versions, and shares its files too.
+
+Two differences stay. The native command does not use the network unless
+`--no-offline` asks for it, and it has no `--validate`.

@@ -9,6 +9,7 @@ mod diagram;
 mod diff;
 mod digest;
 mod fonts;
+mod help;
 mod import_idml;
 mod import_word;
 mod input;
@@ -19,6 +20,7 @@ mod report;
 mod selection;
 mod settings;
 mod switcher;
+mod terminal;
 mod variants;
 
 use args::Args;
@@ -128,6 +130,7 @@ fn publish(args: &Args, report: &mut Report) -> Result<()> {
         }
     })?;
     report.time("layout", start);
+    report.threads(&view, args)?;
     if let Some(first) = first {
         report.data["timings"]["firstPage"] = first.into();
     }
@@ -156,6 +159,21 @@ fn publish(args: &Args, report: &mut Report) -> Result<()> {
     }
 }
 
+/// The help of a command, or of the whole program.
+fn screen(topic: Option<&str>) -> ExitCode {
+    let help = help::read();
+    let Some(name) = topic else {
+        println!("{}", help::main());
+        return ExitCode::SUCCESS;
+    };
+    let Some(command) = help.commands.iter().find(|c| c.name == name) else {
+        eprintln!("{} {}", terminal::red("error"), args::unknown(name).message);
+        return ExitCode::from(2);
+    };
+    println!("{}", help::of(command, &help));
+    ExitCode::SUCCESS
+}
+
 fn main() -> ExitCode {
     let mut argv = Vec::new();
     for arg in std::env::args_os().skip(1) {
@@ -165,15 +183,21 @@ fn main() -> ExitCode {
         };
         argv.push(value);
     }
+    terminal::set_color(None);
+    // The colours are the one option that can stand before the command.
+    if let Some(color) = argv.first().and_then(|s| ["--no-color", "--color"].iter().position(|c| s == c)) {
+        terminal::set_color(Some(color == 1));
+        argv.remove(0);
+    }
     let command = argv.first().map_or("--help", String::as_str);
-    if matches!(command, "-V" | "--version" | "version") {
+    if matches!(command, "-V" | "-v" | "--version" | "version") {
         let v = env!("CARGO_PKG_VERSION");
         println!("postext {v} (engine {v}, native {}-{})", std::env::consts::OS, std::env::consts::ARCH);
         return ExitCode::SUCCESS;
     }
     if matches!(command, "help" | "--help" | "-h") {
-        println!("{}", args::HELP);
-        return ExitCode::SUCCESS;
+        let topic = argv.get(1).filter(|_| command == "help");
+        return screen(topic.map(String::as_str));
     }
     let start = Instant::now();
     let mut report = Report::new(command);
@@ -187,15 +211,25 @@ fn main() -> ExitCode {
     });
     let result = match &parsed {
         Ok(args) if args.flag("help") => {
-            println!("{}", args::HELP);
-            return ExitCode::SUCCESS;
+            return screen(Some(command));
         }
-        Ok(args) => run(args, &mut report).map(|()| report.finish(args)),
+        Ok(args) => {
+            terminal::set_color(args.get("color").map(|v| v == "true"));
+            report = report.aloud(args);
+            let done = run(args, &mut report);
+            if done.is_ok() && args.command == "info" && !json {
+                println!("{}", report.inventory());
+            }
+            done.map(|()| report.finish(args))
+        }
         Err(failure) => Err(Failure { code: failure.code, message: failure.message.clone() }),
     };
     let code = result.unwrap_or_else(|failure| {
-        if !json {
-            eprintln!("error {}", failure.message);
+        if !json || !parsed.as_ref().is_ok_and(|args| args.flag("quiet")) {
+            eprintln!("{} {}", terminal::red("error"), failure.message);
+            if failure.code == 2 {
+                eprintln!("Run \"postext help {command}\" for the options.");
+            }
         }
         report.data["error"] = failure.message.into();
         failure.code

@@ -107,6 +107,15 @@ impl Project {
             }
             spec["file"] = file.into();
         }
+        // The files that go with the picture stand in the same folder.
+        for key in ["poster", "pdfFile", "printFile"] {
+            if let Some(name) = spec[key].as_str() {
+                let file = format!("resources/{name}");
+                if self.files.contains_key(&file) {
+                    spec[key] = file.into();
+                }
+            }
+        }
         if spec["typeId"].is_null() {
             spec["typeId"] = "figure".into();
         }

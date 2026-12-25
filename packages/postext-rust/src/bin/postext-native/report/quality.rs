@@ -180,14 +180,20 @@ impl Report {
 }
 
 impl Report {
-    pub(super) fn faces(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
+    /// The faces that the pages are set in instead of those asked for.
+    /// `list` also gives them as data.
+    pub(super) fn faces(&mut self, view: &Snapshot, book: &Book, args: &super::Args, list: bool) -> Result<()> {
+        use super::fonts::{Problem, Request};
+        use postext::engine::quality::RunningFontProblem;
         let mut places = Sources::new(view, book);
         let style = |italic: bool| if italic { "italic" } else { "normal" };
         let label = |n: usize| view.page(n).map(|p| p.label.as_ref());
         let bundled = postext::engine::FontLibrary::bundled()?;
-        let resolved = |face: &postext::engine::FontFace| {
+        let resolved = |face: &postext::engine::FontFace, problem: Problem| {
             let d = face.descriptor();
-            let source = if bundled.iter().any(|(_, f)| std::sync::Arc::ptr_eq(f.bytes(), face.bytes())) {
+            let source = if problem == Problem::Family {
+                "fallback"
+            } else if bundled.iter().any(|(_, f)| std::sync::Arc::ptr_eq(f.bytes(), face.bytes())) {
                 "embedded"
             } else if book.doc.fonts().iter().any(|f| f.family == d.family.as_ref()) {
                 "book"
@@ -196,53 +202,41 @@ impl Report {
             };
             json!({"family":d.family.as_ref(),"weight":d.weight,"style":style(d.italic),"source":source})
         };
-        use super::fonts::Variant;
-        let mut variants = Vec::new();
-        for sub in view.face_substitutions() {
+        let mut requests = Vec::new();
+        let text = view.missing_faces().into_iter().map(|sub| (Problem::Family, sub));
+        for (problem, sub) in text.chain(view.face_substitutions().into_iter().map(|sub| (Problem::Face, sub))) {
             let Some(face) = view.fonts().get(sub.resolved) else { continue };
-            let detail = json!({
-                "kind":"faceSubstituted","expected":true,
+            let record = json!({
                 "requested":{"family":sub.family.as_ref(),"weight":sub.weight,"style":style(sub.italic)},
-                "resolved":resolved(face),
+                "resolved":resolved(face, problem),
                 "at":places.at(sub.source)?,"page":label(sub.page)
             });
-            variants.push(Variant {
+            requests.push(Request {
                 page: sub.page,
+                problem,
+                cut: (sub.weight, sub.italic),
                 family: sub.family,
-                weight: sub.weight,
-                italic: sub.italic,
-                record: detail,
+                record,
             });
         }
         for (page, sub) in view.running_font_issues() {
-            use postext::engine::quality::RunningFontProblem as Problem;
             let Some(face) = view.fonts().get(sub.resolved) else { continue };
-            let kind = match sub.problem {
-                Problem::Face => "faceSubstituted",
-                Problem::Family => "faceNotLoaded",
+            let problem = match sub.problem {
+                RunningFontProblem::Face => Problem::Face,
+                RunningFontProblem::Family => Problem::Family,
                 // Those are among the faces below.
                 _ => continue,
             };
-            let expected = sub.problem == Problem::Face;
-            let mut record = json!({
-                "kind":kind,"expected":expected,
+            let record = json!({
                 "requested":{"family":sub.family.as_ref(),"weight":sub.weight,"style":style(sub.italic)},
-                "page":label(page)
+                "resolved":resolved(face, problem),"page":label(page)
             });
-            record["resolved"] = resolved(face);
-            if expected {
-                variants.push(Variant {
-                    page,
-                    family: sub.family.clone(),
-                    weight: sub.weight,
-                    italic: sub.italic,
-                    record,
-                });
-            } else {
-                self.fallback(record);
-            }
+            let family = sub.family.clone();
+            // A running head is painted before the text of its page.
+            requests.insert(0, Request { page, problem, cut: (sub.weight, sub.italic), family, record });
         }
-        self.variants(args, variants);
+        self.requests(args, requests, list);
+        self.absent(view, args);
         for face in view.incomplete_faces() {
             let requested = json!({"family":face.family.as_ref(),"weight":face.weight,"style":style(face.italic)});
             let (characters, count) = (json!(face.characters), face.count);
@@ -272,7 +266,9 @@ impl Report {
                     item["page"] = page.into();
                 }
             }
-            self.fallback(record);
+            if list {
+                self.fallback(record);
+            }
             self.warn(warning);
         }
         Ok(())

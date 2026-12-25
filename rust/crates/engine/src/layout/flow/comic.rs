@@ -125,7 +125,8 @@ fn letter(
             if !substituted.contains(&s.family) {
                 diagnostics.push(
                     Diagnostic::warning("font-substitution", format!("using a registered fallback for {}", s.family))
-                        .at(source),
+                        .at(source)
+                        .with("family", s.family.as_ref()),
                 );
                 substituted.push(s.family.clone());
             }

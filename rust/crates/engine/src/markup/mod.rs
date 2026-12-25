@@ -17,7 +17,7 @@ mod decode;
 mod extended;
 pub(crate) use extended::{properties as line_attributes, tokens as attribute_tokens};
 mod figure;
-mod front;
+pub(crate) mod front;
 mod gfm;
 pub(crate) use gfm::{definitions as link_definitions, key as link_label};
 mod inline;
@@ -294,15 +294,19 @@ impl Parser {
                 ISSUE_UNCLOSED_CONTAINER => "unclosedContainer",
                 _ => "unclosedMathBlock",
             };
-            extra.issues.push((code, issue[1] as usize, issue[2] as usize));
+            let mut found = extended::Issue::new(code, issue[1] as usize, issue[2] as usize);
+            if code == "strayFence" {
+                found.name = decode::DIRECTIVES.get(issue[3] as usize).map(|name| Arc::from(*name));
+            }
+            extra.issues.push(found);
         }
         extra.finish(&cursor, &mut blocks);
         quotes::resolve(&mut blocks, config);
         customs::apply(&mut blocks, config, book.map_or("en-us", Document::default_text_language));
-        for (code, start, end) in extra.issues {
-            let start = source.at_utf16(front.body.utf16 + projected.original(start))?;
-            let end = source.at_utf16(front.body.utf16 + projected.original(end))?;
-            issues.push(Diagnostic::warning(code, code).at(SourceRange { chapter, start, end }));
+        for issue in extra.issues {
+            let start = source.at_utf16(front.body.utf16 + projected.original(issue.start))?;
+            let end = source.at_utf16(front.body.utf16 + projected.original(issue.end))?;
+            issues.push(Diagnostic::warning(issue.code, issue.message()).at(SourceRange { chapter, start, end }));
         }
         if projected.changed() {
             projected.restore(source, front.body, &mut blocks)?;

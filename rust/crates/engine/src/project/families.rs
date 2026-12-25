@@ -34,10 +34,14 @@ fn walk(node: &Value, out: &mut BTreeSet<String>) {
     }
 }
 
-/// The values of the `font` attributes of a text.
+/// The values of the `font` attributes of a text, which stand in braces.
 fn attributes(text: &str, out: &mut BTreeSet<String>) {
     for (at, _) in text.match_indices("font") {
         if text[..at].chars().next_back().is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '-')) {
+            continue;
+        }
+        let line = &text[text[..at].rfind('\n').map_or(0, |n| n + 1)..at];
+        if line.rfind('{').is_none_or(|open| line[open..].contains('}')) {
             continue;
         }
         let Some(value) = text[at + 4..].trim_start().strip_prefix('=').map(str::trim_start) else { continue };

@@ -312,12 +312,14 @@ fn installed_fonts_are_read_only_when_asked() {
             .output()
             .unwrap();
         let data: Value = serde_json::from_slice(&out.stdout).unwrap();
-        (data["fonts"].to_string(), data["warnings"].to_string())
+        let fonts = data["fonts"].as_array().unwrap();
+        let own = fonts.iter().find(|font| font["family"] == "Opxn Sans").unwrap();
+        (own["source"].clone(), data["warnings"].to_string())
     };
-    let (fonts, warnings) = info(&[]);
-    assert!(!fonts.contains("Opxn") && warnings.contains("missingFont"), "{fonts} {warnings}");
-    let (fonts, warnings) = info(&["--system-fonts"]);
-    assert!(fonts.contains("Opxn Sans") && !warnings.contains("missingFont"), "{fonts} {warnings}");
+    let (source, warnings) = info(&[]);
+    assert!(source == "fallback" && warnings.contains("missingFont"), "{source} {warnings}");
+    let (source, warnings) = info(&["--system-fonts"]);
+    assert!(source != "fallback" && !warnings.contains("missingFont"), "{source} {warnings}");
 }
 
 #[test]

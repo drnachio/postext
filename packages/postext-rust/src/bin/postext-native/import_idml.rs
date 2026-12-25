@@ -1,7 +1,7 @@
 //! The command selects a document and authorizes local directories.
 //! The Rust reader resolves styles, packages, links and fonts in memory.
 mod files;
-use crate::{Args, Failure, Report, Result, input, output};
+use crate::{Args, Failure, Report, Result, input, output, terminal};
 use postext::engine::{
     CancellationToken, Limits,
     publication::idml::{
@@ -12,13 +12,15 @@ use postext::engine::{
 use serde_json::json;
 use std::{cell::Cell, path::Path, time::Instant};
 
+fn no_package(file: &str) -> Failure {
+    Failure::usage(format!("--document names an IDML inside a zipped InDesign package; {file} is no such package"))
+}
+
 fn select<'a>(archive: &'a Archive<'_>, file: &str, wanted: Option<&str>) -> Result<&'a str> {
     let documents = archive.documents();
     if documents.first().is_some_and(String::is_empty) {
         if wanted.is_some() {
-            return Err(Failure::usage(format!(
-                "--document names an IDML inside a zipped InDesign package; {file} is no such package"
-            )));
+            return Err(no_package(file));
         }
         return Ok("");
     }
@@ -89,29 +91,51 @@ fn describe(report: &mut Report, book: &Book, args: &Args) {
         report.warn(json!({"kind":"idml.link.missing","severity":"warning","message":
             format!("{}: linked picture not found (used {}×); give its folder with --links",link.name,link.uses)}));
     }
-    if args.flag("json") || args.flag("quiet") {
+    if args.flag("json") {
         return;
     }
     let c = &book.report.counts;
-    eprintln!("Import {:?} as {:?} ({})", book.report.verdict, book.layout, book.reason);
-    eprintln!(
-        "{} pages, {} stories, {} paragraphs, {} pictures, {} tables, {} notes, {} links",
+    let layout = if book.layout == Layout::Pages { "composed pages" } else { "a flowing book" };
+    let verdict = json!(book.report.verdict);
+    let verdict = verdict.as_str().unwrap_or_default();
+    report.info(&format!("{}: {verdict}, as {layout} ({})", terminal::bold("Import"), book.reason));
+    report.info(&format!(
+        "  {} pages, {} stories, {} paragraphs, {} pictures, {} tables, {} notes, {} links",
         c.pages, c.stories, c.paragraphs, c.pictures, c.tables, c.footnotes, c.hyperlinks
-    );
-    eprintln!("{} lost, {} approximated, {} noted", c.losses, c.warnings, c.info);
+    ));
+    report.info(&format!("  {} lost, {} approximated, {} noted", c.losses, c.warnings, c.info));
     for f in &book.report.findings {
         if f.severity != Severity::Info || args.flag("report") {
-            let detail = f.examples.first().map_or_else(String::new, |s| format!("  {s:?}"));
-            eprintln!("{:?} {} ×{}  {}{detail}", f.severity, f.id, f.count, f.message);
+            let sample = f.examples.first().map_or_else(String::new, |s| terminal::dim(&format!("  \"{s}\"")));
+            let name = json!(f.severity);
+            let name = format!("{:<7}", name.as_str().unwrap_or_default());
+            let name = match f.severity {
+                Severity::Info => terminal::cyan(&name),
+                Severity::Loss => terminal::red(&name),
+                _ => terminal::yellow(&name),
+            };
+            report.info(&format!("  {name} {} ×{}: {}{sample}", f.id, f.count, f.message));
         }
     }
     if args.flag("report") {
         for s in &book.report.styles {
-            eprintln!("Style {} ×{} → {} ({})", s.style, s.paragraphs, s.target, s.reason);
+            let reason = terminal::dim(&format!("({})", s.reason));
+            report.info(&format!(
+                "  {}   {} ×{} → {} {reason}",
+                terminal::dim("style"),
+                s.style,
+                s.paragraphs,
+                s.target
+            ));
         }
     }
+    let mut fonts = vec![];
     for f in &book.fonts {
-        eprintln!("Font {} ({})", f.family, f.styles.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(", "));
+        let styles: Vec<_> = f.styles.iter().map(|s| s.name.as_str()).collect();
+        fonts.push(format!("{} ({})", f.family, styles.join(", ")));
+    }
+    if !fonts.is_empty() {
+        report.info(&format!("  fonts the book needs: {}", fonts.join("; ")));
     }
 }
 
@@ -124,6 +148,10 @@ pub(super) fn run(args: &Args, report: &mut Report) -> Result<()> {
         return Err(Failure::new(format!("No such file: {file}")));
     }
     let data = input::bytes(path, Limits::default().archive_bytes)?;
+    // The choice is made before a document is read.
+    if args.get("document").is_some() && !data.starts_with(b"PK") {
+        return Err(no_package(file));
+    }
     let fail = |e: idml::Error| Failure::new(format!("{file}: {e}"));
     let archive = Archive::open(&data).map_err(fail)?;
     let member = select(&archive, file, args.get("document"))?;
@@ -158,12 +186,13 @@ pub(super) fn run(args: &Args, report: &mut Report) -> Result<()> {
             .collect::<Vec<_>>();
         report.data["package"] = json!({"document":member,"documents":archive.documents(),"fonts":archive.fonts().len(),
             "links":result.package_links,"carriedFonts":names});
-        if !args.flag("json") && !args.flag("quiet") {
-            eprintln!(
-                "Package {member}, {} linked picture(s), {} font file(s)",
-                result.package_links.len(),
-                archive.fonts().len()
-            );
+        if !args.flag("json") {
+            report.info(&format!(
+                "{}: {member}, {} and {} in it",
+                terminal::bold("Package"),
+                terminal::count(result.package_links.len(), "linked picture"),
+                terminal::count(archive.fonts().len(), "font file")
+            ));
         }
         result.book
     };
@@ -178,5 +207,7 @@ pub(super) fn run(args: &Args, report: &mut Report) -> Result<()> {
     } else {
         output::unpack(&book, args, report)?;
     }
+    let resources = book.doc.resources().len();
+    report.info(&format!("{}, {resources} resources", terminal::count(book.doc.chapter_count(), "chapter")));
     Ok(())
 }

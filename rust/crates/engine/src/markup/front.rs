@@ -108,7 +108,7 @@ pub(super) fn yaml(text: &str) -> std::result::Result<Value, String> {
     Err("metadata event limit exceeded".into())
 }
 
-pub(super) fn read(chapter: usize, text: &str, issues: &mut Vec<Diagnostic>) -> FrontMatter {
+pub(crate) fn read(chapter: usize, text: &str, issues: &mut Vec<Diagnostic>) -> FrontMatter {
     let source = text.strip_prefix('\u{feff}').unwrap_or(text);
     let bom = text.len() - source.len();
     let mut out = FrontMatter { metadata: json!({}), body: Offset::len_of(&text[..bom]), fields: BTreeMap::new() };

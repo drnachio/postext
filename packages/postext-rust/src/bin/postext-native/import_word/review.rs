@@ -2,10 +2,12 @@
 //! from the locally opened book, never from the returned XML or its map.
 mod resources;
 mod save;
+mod words;
 use super::diff;
 use crate::{
     Args, Failure, Report, Result,
     input::{self, Book},
+    terminal,
 };
 use postext::engine::ResourceTarget;
 use postext::engine::publication::word::{ChangeKind, ChangeStatus, Revision, WordDocument, WordVariant};
@@ -53,7 +55,7 @@ impl<'a> Locations<'a> {
     }
 }
 
-fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
+fn describe(book: &Book, result: &Revision, file: &str, report: &mut Report) {
     let (variant, writer) = match result.variant {
         WordVariant::Semantic => ("semantic", "semantic"),
         WordVariant::Formatted => ("formatted", "semantic"),
@@ -86,13 +88,17 @@ fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
         if let Some(reason) = e.reason {
             v["reason"] = reason.into();
         }
-        if !quiet {
-            let reason = e.reason.map_or_else(String::new, |s| format!(" ({s})"));
-            eprintln!("{status} {at} {kind}  {:?} → {:?}{reason}", e.before, e.after);
-        }
+        let reason = e.reason.map_or_else(String::new, |s| terminal::dim(&format!("  ({})", words::reason(s))));
+        let mark = match e.status {
+            ChangeStatus::Applied => terminal::green(status),
+            ChangeStatus::Conflict => terminal::yellow(status),
+            ChangeStatus::Rejected => terminal::red(status),
+        };
+        report.info(&format!("  {mark} {at} {kind}: {}{reason}", words::change(&e.before, &e.after)));
         edits.push(v);
     }
     report.data["edits"] = Value::Array(edits);
+    let mut told = vec![];
     report.data["comments"] = Value::Array(
         result
             .comments
@@ -104,9 +110,8 @@ fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
                 if let Some(author) = &c.author {
                     v["author"] = author.as_str().into();
                 }
-                if !quiet {
-                    eprintln!("Comment {at}  {:?}  {:?}", c.author.as_deref().unwrap_or(""), c.text);
-                }
+                let author = c.author.as_ref().map(|name| format!(" {name}")).unwrap_or_default();
+                told.push(format!("  {} {at}{author}: {}", terminal::cyan("comment"), words::clip(&c.text)));
                 v
             })
             .collect(),
@@ -117,12 +122,14 @@ fn describe(book: &Book, result: &Revision, report: &mut Report, quiet: bool) {
             .diagnostics
             .iter()
             .any(|d| matches!(d.code, "docxLostBookmarks" | "docxResourceReview" | "docxGeneratedReview"));
-    if !quiet {
-        eprintln!(
-            "{variant} — {accepted} applied, {conflicts} in conflict, {rejected} rejected, {} comments",
-            result.comments.len()
-        );
-    }
+    told.iter().for_each(|line| report.info(line));
+    let comments = match result.comments.len() {
+        0 => String::new(),
+        n => format!(", {n} comments"),
+    };
+    report.info(&format!(
+        "{file} ({variant}): {accepted} applied, {conflicts} in conflict, {rejected} rejected{comments}"
+    ));
 }
 
 struct Update {
@@ -183,8 +190,7 @@ pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Re
         }
         changes.push(item);
     }
-    let quiet = args.flag("quiet") || args.flag("json");
-    describe(&book, &result, report, quiet);
+    describe(&book, &result, &args.inputs[0], report);
     report.data["files"] = Value::Array(changes.iter().map(|change| json!(change.name)).collect());
     report.time("edits", start);
     if args.flag("dry-run") {
@@ -197,9 +203,10 @@ pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Re
         } else {
             io::stdout().lock().write_all(text.as_bytes())?;
         }
-        if !quiet {
-            eprintln!("Dry run — {} file(s) would change", changes.len());
-        }
+        report.info(&match changes.len() {
+            0 => "dry run: nothing would change".into(),
+            n => format!("dry run: {} would change", terminal::count(n, "file")),
+        });
     } else if !changes.is_empty() {
         save::write(&project.inputs[0], &book, archive, &changes, report)?;
     }

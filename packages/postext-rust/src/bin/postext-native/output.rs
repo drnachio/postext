@@ -129,6 +129,7 @@ pub fn unpack(book: &Book, args: &Args, report: &mut Report) -> Result<()> {
     }
     report.data["files"] = files.len().into();
     report.output(json!({"kind":"folder","path":dir}));
+    report.detail(&format!("  {} files", files.len()));
     Ok(())
 }
 
@@ -309,7 +310,7 @@ pub fn written(
         pdf::configure(&mut options, args)?;
     }
     if matches!(args.command.as_str(), "image" | "images") {
-        return images(book, view, args, report, options);
+        return images(book, view, None, args, report, options);
     }
     if args.command == "cover" {
         return cover::publish(book, view, args, report);
@@ -376,7 +377,20 @@ pub fn written(
     Ok(())
 }
 
-fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, options: ExportOptions) -> Result<()> {
+/// Paints the pages that are not as they were in `previous`, whose images
+/// are there.
+pub fn repaint(book: &Book, view: &Snapshot, previous: &Snapshot, args: &Args, report: &mut Report) -> Result<()> {
+    images(book, view, Some(previous), args, report, settings(args)?)
+}
+
+fn images(
+    book: &Book,
+    view: &Snapshot,
+    previous: Option<&Snapshot>,
+    args: &Args,
+    report: &mut Report,
+    options: ExportOptions,
+) -> Result<()> {
     let single = args.command == "image";
     let spec = if single {
         Some(args.get("page").ok_or_else(|| Failure::usage("Choose a page with --page LABEL or --page '#1'"))?)
@@ -415,6 +429,22 @@ fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, option
             child(dir, &name)?
         };
         paths.push(path);
+    }
+    let before = previous.map(selection::pages).unwrap_or_default();
+    let mut kept = 0;
+    if let Some(previous) = previous {
+        let stands = |page: &selection::PageRef<'_>, path: &Path| {
+            let at = page.position - 1;
+            before.get(at).is_some_and(|b| b.label == page.label && b.chapter == page.chapter)
+                && previous.page(at) == view.page(at)
+                && path.is_file()
+        };
+        let changed: Vec<bool> = pages.iter().zip(&paths).map(|(page, path)| !stands(page, path)).collect();
+        let mut keep = changed.iter();
+        pages.retain(|_| *keep.next().unwrap());
+        let mut keep = changed.iter();
+        paths.retain(|_| *keep.next().unwrap());
+        kept = changed.iter().filter(|changed| !**changed).count();
     }
     preview(format, &options)?;
     // A decoded picture is kept for the pages of one painter.
@@ -458,12 +488,23 @@ fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, option
         }
         paint();
     });
+    let mut total = 0;
     for (path, result) in paths.iter().zip(done) {
         match result.into_inner().ok().flatten() {
-            Some(Ok(bytes)) => report.output(json!({"kind":"image","path":path,"bytes":bytes})),
+            Some(Ok(bytes)) => {
+                let record = json!({"kind":"image","path":path,"bytes":bytes});
+                total += bytes as u64;
+                if single { report.output(record) } else { report.record(record) }
+            }
             Some(Err(failure)) => return Err(failure),
             None => (),
         }
+    }
+    if !single {
+        let name = if extension == "jpg" { "JPEG".into() } else { extension.to_uppercase() };
+        let size = crate::terminal::size(total);
+        let unchanged = if kept > 0 { format!(", {kept} unchanged") } else { String::new() };
+        report.info(&format!("wrote {} {name} images to {} ({size}){unchanged}", paths.len(), dir.display()));
     }
     Ok(())
 }

@@ -5,10 +5,45 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+/// What the text does not close or cannot mean, between two UTF-16 offsets.
+pub(super) struct Issue {
+    pub code: &'static str,
+    /// The directive or the block it is about.
+    pub name: Option<Arc<str>>,
+    pub start: usize,
+    pub end: usize,
+}
+
+impl Issue {
+    pub fn new(code: &'static str, start: usize, end: usize) -> Self {
+        Self { code, name: None, start, end }
+    }
+
+    pub fn of(self, name: &str) -> Self {
+        Self { name: Some(name.into()), ..self }
+    }
+
+    /// What it is, and what to do.
+    pub fn message(&self) -> String {
+        let name = self.name.as_deref();
+        match self.code {
+            "strayFence" => format!(
+                "a bare ::: after :::{} closes nothing (the directive is one line): the fence is dropped, delete it",
+                name.unwrap_or("directive")
+            ),
+            "unclosedContainer" if name == Some("composedPage") => {
+                "a ::::page is never closed by a fence of as many colons".into()
+            }
+            "unclosedContainer" => "a ::: block is never closed".into(),
+            code => code.into(),
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Extra {
     pub items: BTreeMap<u32, Vec<At>>,
-    pub issues: Vec<(&'static str, usize, usize)>,
+    pub issues: Vec<Issue>,
     stack: Vec<(Arc<str>, usize, usize, usize)>,
     diagrams: BTreeMap<String, usize>,
 }
@@ -165,7 +200,7 @@ impl Extra {
             let allowed =
                 options.config["diagrams"]["inputs"].as_array().is_none_or(|a| a.iter().any(|entry| entry == format));
             if end == n {
-                self.issues.push(("unclosedCodeBlock", item.0.utf16, item.0.utf16 + item.1.length.utf16));
+                self.issues.push(Issue::new("unclosedCodeBlock", item.0.utf16, item.0.utf16 + item.1.length.utf16));
                 item.1.text = text;
             } else if !item.1.attrs.contains_key("listing")
                 && options.has(OPT_SCORES)
@@ -245,7 +280,7 @@ impl Extra {
         if let Some(tail) = t.strip_prefix("::section")
             && (tail.trim().is_empty() || tail.trim_start().starts_with('{'))
         {
-            self.issues.push(("partStyleMidChapter", lines[i].u16_start as usize, lines[i].u16_end as usize));
+            self.issues.push(Issue::new("partStyleMidChapter", lines[i].u16_start as usize, lines[i].u16_end as usize));
             return Some(i + 1);
         }
         if t.starts_with("::resource") {
@@ -287,7 +322,7 @@ impl Extra {
                 let here = Offset { utf8: lines[i].byte_start as usize, utf16: lines[i].u16_start as usize };
                 while self.stack.len() > until {
                     let (name, _, a, b) = self.stack.pop().unwrap();
-                    self.issues.push(("unclosedContainer", a, b));
+                    self.issues.push(Issue::new("unclosedContainer", a, b).of(&name));
                     self.save(i, i + 1, (here, Block::new(BlockKind::End(name), Offset::ZERO)));
                 }
             }
@@ -328,7 +363,7 @@ impl Extra {
             .unwrap_or(lines.len());
         let end = (close + 1).min(lines.len());
         if close == lines.len() {
-            self.issues.push(("unclosedContainer", lines[i].u16_start as usize, lines[i].u16_end as usize));
+            self.issues.push(Issue::new("unclosedContainer", lines[i].u16_start as usize, lines[i].u16_end as usize));
         }
         let properties = properties(t);
         if name == "verse" {
@@ -351,7 +386,11 @@ impl Extra {
             match front::yaml(&body) {
                 Ok(data) => item.1.model = Some(data.into()),
                 Err(error) => {
-                    self.issues.push(("invalidDefinitions", item.0.utf16, item.0.utf16 + item.1.length.utf16));
+                    self.issues.push(Issue::new(
+                        "invalidDefinitions",
+                        item.0.utf16,
+                        item.0.utf16 + item.1.length.utf16,
+                    ));
                     item.1.model = Some(json!({"raw":body,"error":error}).into());
                 }
             }
@@ -371,7 +410,7 @@ impl Extra {
         }
         let end = Offset::len_of(cursor.text);
         while let Some((name, _, a, b)) = self.stack.pop() {
-            self.issues.push(("unclosedContainer", a, b));
+            self.issues.push(Issue::new("unclosedContainer", a, b).of(&name));
             items.push((end, Block::new(BlockKind::End(name), Offset::ZERO)));
         }
     }

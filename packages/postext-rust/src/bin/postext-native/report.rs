@@ -2,9 +2,10 @@
 //! Preserve the first field and the indentation of the trailer after -o -.
 mod findings;
 mod fonts;
+mod info;
 mod quality;
 mod weight;
-use crate::{Args, Result, input::Book, selection};
+use crate::{Args, Result, input::Book, selection, terminal};
 use postext::engine::{
     CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot,
     quality::{ConditionProblem, ReviewOptions},
@@ -19,8 +20,20 @@ pub struct Report {
     pub unresolved_edits: bool,
     /// Two books differ and the run has to say so.
     pub changed: bool,
-    /// Lines for a reader, after the names of the files.
-    pub notes: Vec<String>,
+    /// The chapters laid out again, when the others stand as they were.
+    pub laid_out: Option<usize>,
+    level: Level,
+    /// The warnings told already, and how many of each kind.
+    seen: BTreeSet<String>,
+    kinds: BTreeMap<String, usize>,
+}
+#[derive(Clone, Copy, PartialEq, PartialOrd)]
+enum Level {
+    /// Collects, for another report to tell.
+    Silent,
+    Quiet,
+    Normal,
+    Verbose,
 }
 /// Whether a face is a file of the font cache.
 fn cached(cache: &Option<postext::FontCache>, face: &postext::engine::FontFace) -> bool {
@@ -34,14 +47,63 @@ impl Report {
         Self {
             unresolved_edits: false,
             changed: false,
-            notes: vec![],
+            laid_out: None,
+            level: Level::Silent,
+            seen: BTreeSet::new(),
+            kinds: BTreeMap::new(),
             data: json!({"ok":true,"command":command,"version":env!("CARGO_PKG_VERSION"),"engine":"native","outputs":[],"warnings":[],"timings":{}}),
+        }
+    }
+    /// Tells what happens on standard error as it happens.
+    pub fn aloud(mut self, args: &Args) -> Self {
+        self.level = match () {
+            () if args.flag("quiet") => Level::Quiet,
+            () if args.flag("verbose") => Level::Verbose,
+            () => Level::Normal,
+        };
+        self
+    }
+    /// A line for a reader.
+    pub fn info(&self, line: &str) {
+        if self.level >= Level::Normal {
+            eprintln!("{line}");
+        }
+    }
+    pub fn detail(&self, line: &str) {
+        if self.level == Level::Verbose {
+            eprintln!("{}", terminal::dim(line));
         }
     }
     pub fn time(&mut self, stage: &str, start: Instant) {
         self.data["timings"][stage] = (start.elapsed().as_secs_f64() * 1000.).into();
     }
+    /// Adds a warning, once, and tells it. A long run of one kind is cut
+    /// short.
     pub fn warn(&mut self, record: Value) {
+        let text = |key: &str| record[key].as_str().unwrap_or_default();
+        let (kind, at, page) = (text("kind"), text("at"), text("page"));
+        if !self.seen.insert(format!("{kind}|{}|{at}|{page}", text("message"))) {
+            return;
+        }
+        let same = self.kinds.entry(kind.to_owned()).or_default();
+        *same += 1;
+        let loud = self.level >= Level::Normal || (self.level == Level::Quiet && text("severity") == "error");
+        if loud && self.level != Level::Verbose && *same > 5 {
+            if *same == 6 {
+                let line = format!("  … more \"{kind}\" warnings (--verbose shows them all)");
+                eprintln!("{}", terminal::dim(&line));
+            }
+        } else if loud {
+            let tag = match text("severity") {
+                "error" => terminal::red("error"),
+                "info" => terminal::cyan("note"),
+                _ => terminal::yellow("warning"),
+            };
+            let page = if page.is_empty() { String::new() } else { format!("page {page}") };
+            let place = [at, &page].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
+            let place = if place.is_empty() { place } else { format!(" {}", terminal::dim(&format!("({place})"))) };
+            eprintln!("{tag} {}{place}: {}", terminal::dim(kind), text("message"));
+        }
         self.data["warnings"].as_array_mut().unwrap().push(record);
     }
     pub fn diagnostics(&mut self, list: &[Diagnostic]) {
@@ -57,8 +119,12 @@ impl Report {
                 self.warn(json!({"kind":"bundle","severity":"warning","message":d.message}));
                 continue;
             }
+            // The report of the fonts has each family once.
+            if fonts::is_absence(d.code) {
+                continue;
+            }
             let code = match d.code {
-                "font-resource" | "font-substitution" | "running-font" => "missingFont",
+                "font-resource" => "missingFont",
                 "missing-resource" => "unknownResourceId",
                 "missing-glyphs" => "missingGlyph",
                 other => other,
@@ -70,7 +136,7 @@ impl Report {
             };
             let mut record = json!({"kind":code,"severity":severity,"message":d.message,"code":d.code});
             if let Some(page) = d.page {
-                record["page"] = (page + 1).into();
+                record["page"] = (page + 1).to_string().into();
             }
             if let Some(source) = &d.source {
                 record["chapter"] = (source.chapter + 1).into();
@@ -84,11 +150,25 @@ impl Report {
         }
     }
     pub fn output(&mut self, record: Value) {
+        if let Some(path) = record["path"].as_str().filter(|path| *path != "-") {
+            let pages = record["pages"].as_u64().map(|n| format!(" {}", terminal::dim(&format!("{n} pages"))));
+            let size = record["bytes"].as_u64().map(|n| format!(" {}", terminal::dim(&terminal::size(n))));
+            let more = pages.unwrap_or_default() + &size.unwrap_or_default();
+            self.info(&format!("{} {path}{more}", terminal::green("wrote")));
+        }
+        self.record(record);
+    }
+    /// Adds an output that is told with others.
+    pub fn record(&mut self, record: Value) {
         self.data["outputs"].as_array_mut().unwrap().push(record);
     }
     pub fn describe(&mut self, book: &Book, args: &Args, session: &Session) -> Result<()> {
         let doc = &book.doc;
         let preset = doc.manifest();
+        // The settings of this run, with its design.
+        let config = session.document().config();
+        let (chapters, resources) = (doc.chapter_count(), doc.resources().len());
+        self.detail(&format!("{} ({}): {chapters} chapters, {resources} resources", doc.name(), doc.locale()));
         let mut info =
             json!({"name":doc.name(),"id":preset["id"],"locale":doc.locale(),"chapters":doc.chapter_count()});
         if args.command == "info" {
@@ -102,13 +182,13 @@ impl Report {
             if let Some(locales) = preset.get("locales") {
                 info["locales"] = locales.clone();
             }
-            if let Some(size) = doc.config()["page"].get("sizePreset") {
+            if let Some(size) = config["page"].get("sizePreset") {
                 info["pageSize"] = size.clone();
             }
-            if let Some(list) = doc.config()["production"]["versions"].as_array() {
+            if let Some(list) = config["production"]["versions"].as_array() {
                 info["versions"] = Value::Array(list.iter().filter_map(|v| v.get("id").cloned()).collect());
             }
-            if let Some(map) = doc.config()["conditions"]["variants"].as_object() {
+            if let Some(map) = config["conditions"]["variants"].as_object() {
                 info["variants"] = json!(map.keys().collect::<Vec<_>>());
             }
             let mut kinds = BTreeMap::<&str, usize>::new();
@@ -138,6 +218,22 @@ impl Report {
                 };
                 add(&d.family, source, d.weight, d.italic);
             }
+            // A family that no font has is set in that of the text.
+            let mut absent = vec![];
+            for name in session.document().font_families() {
+                if session.fonts().select(&name, 400, false).is_none() {
+                    for (_, face) in embedded.iter().filter(|(_, f)| f.descriptor().family.as_ref() == "EB Garamond") {
+                        add(&name, "fallback", face.descriptor().weight, face.descriptor().italic);
+                    }
+                    // The pages tell it with the place that asks for it.
+                    if !args.flag("pages") {
+                        absent.push(name);
+                    }
+                }
+            }
+            for name in absent {
+                self.missing(args, &name, "EB Garamond", &Value::Null);
+            }
             self.data["fonts"]=Value::Array(fonts.into_iter().map(|(family,(sources,variants))|
                 json!({"family":family,"source":sources.into_iter().collect::<Vec<_>>().join("+"),"variants":variants})).collect());
             self.data["chapters"] = Value::Array(
@@ -158,6 +254,7 @@ impl Report {
         Ok(())
     }
     pub fn layout(&mut self, view: &Snapshot, book: &Book, args: &Args) -> Result<()> {
+        self.composed(view);
         self.data["pages"] = view.page_count().into();
         self.findings(view, book);
         self.add_diagnostics(view.other_diagnostics(), Some(&mut Sources::new(view, book)));
@@ -170,15 +267,10 @@ impl Report {
                 let chapter = book.chapters.as_ref().map_or(i, |selected| selected[i]);
                 self.data["chapters"][chapter]["pages"] = pages.into();
             }
+            self.faces(view, book, args, false)?;
         } else {
-            let fallbacks: BTreeSet<_> = view
-                .diagnostics()
-                .iter()
-                .filter(|d| matches!(d.code, "font-resource" | "font-substitution"))
-                .map(|d| d.message.as_str())
-                .collect();
-            self.data["fonts"] = json!({"fallbacks":fallbacks,"unexpected":fallbacks.len()});
-            self.faces(view, book, args)?;
+            self.data["fonts"] = json!({"fallbacks":[],"unexpected":0});
+            self.faces(view, book, args, true)?;
         }
         Ok(())
     }
@@ -220,6 +312,13 @@ impl Report {
         self.data["reflow"] = json!([]);
         self.contrast(&review.contrast, &mut places)?;
         self.reading(review, &mut places)?;
+        // A selection may leave out the page that sets the attribute.
+        if book.chapters.is_none() {
+            for unmet in view.unmet_conditions() {
+                self.warn(json!({"kind":"conditionNeverMet","severity":"info","message":unmet.to_string(),
+                    "data":unmet.exchange()}));
+            }
+        }
         if args.flag("all-variants") { self.versions(view, &mut places) } else { Ok(()) }
     }
 
@@ -249,60 +348,61 @@ impl Report {
         self.data["variants"] = counts;
         Ok(())
     }
-    pub fn finish(&mut self, args: &Args) -> u8 {
+    /// The warnings that `--strict` and `--fail-on` do not let pass.
+    fn failing(&self, args: &Args) -> Vec<String> {
         // A diagram is judged by its own problems, not by those of its faces.
         let strict = args.flag("strict") && args.command != "diagram";
-        let (mut warnings, mut errors, mut failed) = (0, 0, 0);
-        let quiet = args.flag("json") || args.flag("quiet");
+        let mut out = vec![];
         for w in self.data["warnings"].as_array().unwrap() {
             let kind = w["kind"].as_str().unwrap_or("unknown");
-            let level = w["severity"].as_str().unwrap_or("warning");
-            if level == "warning" {
-                warnings += 1;
-            }
-            if level == "error" {
-                errors += 1;
-            }
-            if level != "info" && (strict || args.fail_on.contains(kind)) {
-                failed += 1;
-            }
-            if !quiet && (level != "info" || args.flag("verbose")) {
-                eprintln!("{level} {kind}  {}", w["message"].as_str().unwrap_or(""));
+            let problem = w["data"]["problem"].as_str().filter(|_| kind == "diagram");
+            let name = problem.map_or(kind.to_owned(), |problem| format!("diagram.{problem}"));
+            let named = [kind, &name].into_iter().chain(problem).any(|name| args.fail_on.contains(name));
+            if w["severity"] != "info" && (strict || named) {
+                out.push(name);
             }
         }
-        let passed = failed == 0 && !self.changed && !self.unresolved_edits && (args.command != "check" || errors == 0);
-        if args.command == "check" {
+        out
+    }
+
+    /// Judges a finished run. Gives its exit code.
+    pub fn finish(&mut self, args: &Args) -> u8 {
+        let strict = args.flag("strict") && args.command != "diagram";
+        let failing = self.failing(args);
+        let of =
+            |level: &str| self.data["warnings"].as_array().unwrap().iter().filter(|w| w["severity"] == level).count();
+        let (errors, warnings) = (of("error"), of("warning"));
+        let check = args.command == "check";
+        let passed = failing.is_empty() && !self.changed && !self.unresolved_edits && !(check && errors > 0);
+        if check {
             self.data["check"] = json!({"errors":errors,"warnings":warnings,"passed":passed});
-            if !quiet {
-                eprintln!("{}  {errors} errors, {warnings} warnings", if passed { "Passed" } else { "Failed" });
-            }
-        } else if matches!(args.command.as_str(), "html" | "epub" | "scorm" | "pdf")
+            let (errors, count) = (terminal::count(errors, "error"), terminal::count(warnings, "warning"));
+            self.info(&if !passed {
+                terminal::red(&format!("check failed: {errors}, {count}"))
+            } else if warnings > 0 {
+                terminal::green(&format!("check passed with {count}"))
+            } else {
+                terminal::green("check passed")
+            });
+        } else if matches!(args.command.as_str(), "html" | "epub" | "scorm" | "pdf" | "build")
             || strict
             || !args.fail_on.is_empty()
         {
-            self.data["failPolicy"] = json!({"strict":strict,"failing":failed,"passed":passed});
+            self.data["failPolicy"] = json!({"strict":strict,"failing":failing.len(),"passed":failing.is_empty()});
             if !args.fail_on.is_empty() {
                 self.data["failPolicy"]["failOn"] = json!(args.fail_on);
             }
-        }
-        if !quiet {
-            if args.command == "info" {
-                println!(
-                    "{}  ({})",
-                    self.data["book"]["name"].as_str().unwrap_or(""),
-                    self.data["book"]["locale"].as_str().unwrap_or("")
-                );
-                for c in self.data["chapters"].as_array().unwrap() {
-                    let pages = c["pages"].as_u64().map(|n| format!("  {n} pages")).unwrap_or_default();
-                    println!("  {}  {}  {} words{pages}", c["index"], c["title"].as_str().unwrap_or(""), c["words"]);
+            if !failing.is_empty() {
+                let count = terminal::count(failing.len(), "problem");
+                let cause = if strict { "under --strict" } else { "named by --fail-on" };
+                let mut kinds: Vec<&str> = vec![];
+                for kind in &failing {
+                    if !kinds.contains(&kind.as_str()) {
+                        kinds.push(kind);
+                    }
                 }
+                self.info(&terminal::red(&format!("failed: {count} {cause} ({})", kinds.join(", "))));
             }
-            for file in self.data["outputs"].as_array().unwrap() {
-                if file["path"] != "-" {
-                    eprintln!("Wrote {}", file["path"].as_str().unwrap_or("output"));
-                }
-            }
-            self.notes.iter().for_each(|line| eprintln!("{line}"));
         }
         if passed { 0 } else { 3 }
     }

@@ -6,7 +6,7 @@ use crate::{Error, Result};
 use postext_parse::arena::*;
 use serde_json::json;
 
-const DIRECTIVES: [&str; 15] = [
+pub(super) const DIRECTIVES: [&str; 15] = [
     "pagebreak",
     "numbering",
     "columnbreak",

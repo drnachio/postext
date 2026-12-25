@@ -336,14 +336,12 @@ fn compare(
         report.time("images", start);
     }
     let markdown = pages.markdown(title, &images);
-    if !args.flag("json") && !args.flag("quiet") {
-        let prefix = sub.map_or_else(String::new, |name| format!("{name}: "));
-        eprintln!("{prefix}{}", pages.line());
-        let most = if args.flag("verbose") { usize::MAX } else { 12 };
-        for change in pages.changes.iter().take(most) {
-            let label = pages.page(change)["label"].as_str().unwrap_or_default();
-            eprintln!("  {:<8} p. {label}", change.kind.name());
-        }
+    let prefix = sub.map_or_else(String::new, |name| format!("{name}: "));
+    report.info(&format!("{prefix}{}", pages.line()));
+    let most = if args.flag("verbose") { usize::MAX } else { 12 };
+    for change in pages.changes.iter().take(most) {
+        let label = pages.page(change)["label"].as_str().unwrap_or_default();
+        report.info(&format!("  {:<8} p. {label}", change.kind.name()));
     }
     Ok((pages, markdown))
 }
@@ -358,7 +356,7 @@ fn comment(args: &Args, summary: &str, changed: bool, report: &mut Report) {
     match note::post(host, summary, args.get("artifacts-url"), changed) {
         Ok(sent) => {
             let action = sent["action"].as_str().unwrap_or_default();
-            report.notes.push(match sent["reason"].as_str().filter(|_| action == "skipped") {
+            report.info(&match sent["reason"].as_str().filter(|_| action == "skipped") {
                 Some(reason) => format!("no {host} note: {reason}"),
                 None => format!("{action} the {host} note"),
             });

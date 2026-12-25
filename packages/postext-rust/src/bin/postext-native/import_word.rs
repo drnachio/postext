@@ -5,7 +5,7 @@ mod review;
 use crate::{
     Args, Report, Result,
     input::{self, Book},
-    output, settings,
+    output, settings, terminal,
 };
 use postext::engine::{
     Limits, Severity,
@@ -17,20 +17,24 @@ use postext::engine::{
 use serde_json::json;
 use std::{path::Path, time::Instant};
 
-fn describe(quality: &QualityReport) {
-    eprintln!(
-        "Quality {} — {}/{} paragraphs styled, {} pictures, {} tables, {} notes",
+fn describe(quality: &QualityReport, report: &Report) {
+    report.info(&format!(
+        "{}: {} — {}/{} paragraphs styled, {} pictures, {} tables, {} notes",
+        terminal::bold("Quality"),
         quality.verdict.as_str(),
         quality.styled,
         quality.paragraphs,
         quality.pictures,
         quality.tables,
         quality.footnotes
-    );
+    ));
     for f in &quality.findings {
-        let severity = if f.severity == Severity::Warning { "warn" } else { "info" };
-        let sample = f.examples.first().map_or_else(String::new, |s| format!("  {s:?}"));
-        eprintln!("  {severity} {} ×{}{sample}", f.id, f.count);
+        let severity = match f.severity {
+            Severity::Warning => terminal::yellow("warn"),
+            _ => terminal::cyan("info"),
+        };
+        let sample = f.examples.first().map_or_else(String::new, |s| terminal::dim(&format!("  \"{s}\"")));
+        report.info(&format!("  {severity} {} ×{}{sample}", f.id, f.count));
     }
 }
 
@@ -55,16 +59,14 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         ..Default::default()
     };
     let seen = word.inspect(&options)?;
-    let quiet = args.flag("json") || args.flag("quiet");
-    if !quiet {
-        if word.export_id().is_some() {
-            eprintln!(
-                "Creating a new project from an exported review. Name its original book as a second argument to apply edits."
-            );
-        }
-        if args.flag("report") {
-            describe(&seen.report);
-        }
+    if word.export_id().is_some() {
+        let file = path.display();
+        report.info(&terminal::dim(&format!(
+            "{file} was exported by postext: name its book (postext import-docx {file} book/) to apply the edits made in Word; converting it into a new book instead"
+        )));
+    }
+    if args.flag("report") && !args.flag("json") {
+        describe(&seen.report, report);
     }
     if args.flag("json") || args.flag("report") {
         report.data["report"] = seen.report.to_value();
@@ -73,11 +75,14 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
     if !tracking.applied.is_empty() || !tracking.skipped.is_empty() {
         let applied = describe_styles(&tracking.applied);
         let skipped = describe_styles(&tracking.skipped);
-        if !quiet && !applied.is_empty() {
-            eprintln!("Character spacing from Word styles — {}", applied.join(", "));
+        if !applied.is_empty() {
+            report.info(&format!("character spacing from Word styles: {}", applied.join(", ")));
         }
-        if !quiet && !skipped.is_empty() {
-            eprintln!("Character spacing left out — {}", skipped.join(", "));
+        if !skipped.is_empty() {
+            report.info(&format!(
+                "character spacing left out (the book sets its own, or has no such style): {}",
+                skipped.join(", ")
+            ));
         }
         report.data["styleTracking"] = json!({"applied":applied,"skipped":skipped});
     }
@@ -102,8 +107,6 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
     } else {
         output::unpack(&book, args, report)?;
     }
-    if !quiet {
-        eprintln!("Converted {count} chapter(s)");
-    }
+    report.info(&format!("{}, {} resources", terminal::count(count, "chapter"), book.doc.resources().len()));
     Ok(())
 }

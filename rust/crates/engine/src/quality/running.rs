@@ -83,9 +83,6 @@ pub(crate) fn inspect(
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let missing = glyphs.iter().filter(|g| g.id == 0).count();
         let same = Some(run.font) == requested;
-        if missing == 0 && same && !authored {
-            continue;
-        }
         let Some(face) = fonts.get(run.font) else { continue };
         if missing == 0 && same {
             let d = face.descriptor();
@@ -185,6 +182,7 @@ pub(crate) fn findings<'a>(
             Face => continue,
             Family => {
                 Diagnostic::warning("running-font", format!("using a registered fallback for {family} in the {slot}"))
+                    .with("family", family.as_ref())
             }
             Fallback => Diagnostic::warning(
                 "glyphFallback",

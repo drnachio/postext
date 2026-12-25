@@ -3,7 +3,7 @@
 use crate::{
     Args, Failure, Report, Result, build,
     input::{self, Book},
-    output, settings,
+    output, settings, terminal,
 };
 use postext::engine::{
     CancellationToken, Chapter, Color, Document, Format, Limits,
@@ -425,7 +425,6 @@ fn once(args: &Args, report: &mut Report) -> Result<()> {
     let engine = input::engine(args, &document)?;
     report.time("fonts", start);
     let strict = args.flag("strict");
-    let quiet = args.flag("quiet") || args.flag("json");
     let pattern = args.get("pattern").unwrap_or("{id}.{ext}");
     let cancel = CancellationToken::new();
     let (mut draw, mut write) = (0., 0.);
@@ -486,16 +485,19 @@ fn once(args: &Args, report: &mut Report) -> Result<()> {
         let told = warnings(target, &d);
         let named = |name: &str| told.iter().any(|w| w["data"]["problem"] == name);
         report.changed |= d.failed || (strict && !told.is_empty()) || args.fail_on.iter().any(|name| named(name));
-        if !quiet {
-            let (w, h) = d.size();
-            let mm = |px: f64| ((px + padding * 2.) * 254. / d.dpi).round() / 10.;
-            let place = if d.slot == DiagramSlot::Page { "text block" } else { "column" };
-            if d.failed {
-                eprintln!("{}: not drawn", d.id);
-            } else {
-                eprintln!("{}: {} % in its {place}, {} × {} mm", d.id, (d.scale * 100.).round(), mm(w), mm(h));
-            }
-        }
+        let (w, h) = d.size();
+        let mm = |px: f64| ((px + padding * 2.) * 254. / d.dpi).round() / 10.;
+        let place = if d.slot == DiagramSlot::Page { "text block" } else { "column" };
+        let drawn = || format!("{} % in its {place}, {} × {} mm", (d.scale * 100.).round(), mm(w), mm(h));
+        let state = if d.failed { terminal::red("not drawn") } else { drawn() };
+        let mut problems = vec![];
+        told.iter().filter_map(|w| w["data"]["problem"].as_str()).for_each(|name| problems.push(name));
+        let problems = match problems.as_slice() {
+            [] => String::new(),
+            list => terminal::yellow(&format!(" — {}", list.join(", "))),
+        };
+        let file = path.as_deref().map(|path| terminal::dim(&format!(" → {}", path.display())));
+        report.info(&format!("{}: {state}{problems}{}", d.id, file.unwrap_or_default()));
         entries.push(entry(target, &d, &told, path.as_deref().and_then(Path::to_str)));
         told.into_iter().for_each(|w| report.warn(w));
     }
@@ -506,5 +508,5 @@ fn once(args: &Args, report: &mut Report) -> Result<()> {
 }
 
 pub fn run(args: &Args, report: &mut Report) -> Result<()> {
-    build::watch(args, report, "diagram", once)
+    build::watch(args, report, "diagram", |args, report, _| once(args, report))
 }
