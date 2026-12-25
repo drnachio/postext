@@ -57,7 +57,7 @@ fn link_rule(css: &mut String, look: &LinkLook) -> Result<()> {
     }
     Ok(())
 }
-pub(super) fn suffix(mime: &str) -> Result<&'static str> {
+pub(in crate::publication) fn suffix(mime: &str) -> Result<&'static str> {
     match mime {
         "image/png" => Ok("png"),
         "image/jpeg" => Ok("jpg"),

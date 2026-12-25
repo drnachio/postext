@@ -33,6 +33,7 @@ use super::{
 };
 use crate::{Diagnostic, Error, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
 use assets::Assets;
+pub(super) use assets::suffix;
 use std::fmt::Write;
 
 pub(super) struct Reader<'a> {
@@ -151,7 +152,7 @@ impl Reader<'_> {
             s.push_str("</details>")
         }
         s.push_str("<main>");
-        let mut paths = svg::Definitions::new();
+        let mut paths = svg::Definitions::default();
         for n in 0..self.count() {
             self.body(n, &mut s, job, &mut paths)?;
             job.send(Stage::Export, n + 1, Some(self.count()))?

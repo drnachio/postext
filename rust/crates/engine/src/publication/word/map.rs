@@ -380,7 +380,7 @@ impl Writer<'_> {
         job.cancel.check()?;
         let data = serde_json::to_vec(&map).map_err(|e| Error::Export(e.to_string()))?;
         drop(map);
-        let compressed = postext_compress::deflate_raw(&data, 9);
+        let compressed = postext_compress::deflate_raw(&data, 6);
         job.cancel.check()?;
         drop(data);
         let payload = STANDARD.encode(compressed);

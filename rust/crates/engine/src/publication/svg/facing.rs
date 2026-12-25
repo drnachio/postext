@@ -67,7 +67,7 @@ fn drawing(
         link_depth: None,
         standalone: false,
         copy: true,
-        paths: &mut Definitions::new(),
+        paths: &mut Definitions::default(),
         defs: String::new(),
         body: String::new(),
         max_bytes,

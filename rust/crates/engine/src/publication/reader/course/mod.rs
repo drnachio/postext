@@ -7,6 +7,7 @@ mod selection;
 use super::super::{
     container::Container,
     course::{CourseItem, CourseLayout, ScormVersion},
+    svg,
 };
 use super::{Assets, Book, ExportOptions, N, Reader, Xml};
 use crate::{
@@ -164,6 +165,7 @@ pub(in crate::publication) fn publish(
     let mut scos = vec![];
     let total = plan.units.len();
     let mut art = BTreeSet::new();
+    let mut plates = svg::Definitions::sharing("../images/");
     for unit in plan.units {
         job.cancel.check()?;
         reader.unit = Some(unit);
@@ -191,11 +193,16 @@ pub(in crate::publication) fn publish(
                 let p = view.page(n).ok_or(Error::InvalidPosition)?;
                 let (w, h) = reader.viewport(p);
                 write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
-                if art.insert(n) {
-                    let path = format!("content/art/page-{}.svg", n + 1);
-                    let svg = reader.svg(n, job, &mut Default::default())?;
-                    zip.add(&path, svg, 6)?;
-                    shared.push(path);
+                let path = format!("content/art/page-{}.svg", n + 1);
+                if !art.contains(&n) {
+                    let svg = reader.svg(n, job, &mut plates)?;
+                    if plates.close_page() {
+                        plates.drawn = Some(svg);
+                    } else {
+                        art.insert(n);
+                        zip.add(&path, svg, 6)?;
+                        shared.push(path);
+                    }
                 }
             } else {
                 s.push_str(r#"<meta name="viewport" content="width=device-width, initial-scale=1"/>"#)
@@ -205,7 +212,7 @@ pub(in crate::publication) fn publish(
                 s.push_str(r#"<script src="../scripts/exercises.js" defer="defer"></script>"#)
             }
             s.push_str("</head><body>");
-            reader.body(n, &mut s, job, &mut Default::default())?;
+            reader.body(n, &mut s, job, &mut plates)?;
             if interactive {
                 reader.exercise_payload(&mut s, n, unit)?
             }
@@ -219,6 +226,11 @@ pub(in crate::publication) fn publish(
         zip.add(&sco.launch, launch, 9)?;
         scos.push(sco);
         job.send(Stage::Export, scos.len(), Some(total))?
+    }
+    for (name, asset) in plates.gallery.iter().flat_map(|g| &g.files) {
+        let path = format!("content/images/{name}");
+        zip.add(&path, &asset.bytes, if asset.mime == "image/svg+xml" { 6 } else { 0 })?;
+        shared.push(path);
     }
     let m = &reader.book.meta;
     let manifest = Manifest {

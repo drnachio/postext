@@ -128,7 +128,59 @@ fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
 
 // A document can reuse the first definition of a glyph across inline SVG pages.
 // Standalone SVG documents (including individual EPUB assets) get a fresh map.
-pub(super) type Definitions = BTreeMap<(FontId, u16), Option<(usize, usize)>>;
+#[derive(Default)]
+pub(super) struct Definitions {
+    glyphs: BTreeMap<(FontId, u16), Option<(usize, usize)>>,
+    /// Files for the pictures of the pages. Without them a drawing carries
+    /// its pictures.
+    pub gallery: Option<Gallery>,
+    /// The drawing of the next page, when it goes inside the page.
+    pub drawn: Option<String>,
+}
+
+impl Definitions {
+    /// For pages that show their pictures from the files of a folder.
+    pub fn sharing(base: &'static str) -> Self {
+        let gallery = Gallery { base, files: vec![], known: BTreeMap::new(), placed: 0 };
+        Self { gallery: Some(gallery), ..Self::default() }
+    }
+    /// Ends the drawing of a page that is a file of its own. Tells whether it
+    /// has pictures from the gallery.
+    pub fn close_page(&mut self) -> bool {
+        self.glyphs.clear();
+        self.gallery.as_mut().is_some_and(|g| std::mem::take(&mut g.placed) > 0)
+    }
+}
+
+/// The pictures of several drawings, each one once.
+pub(super) struct Gallery {
+    /// Address of the folder from the pages.
+    base: &'static str,
+    pub files: Vec<(String, Asset)>,
+    known: BTreeMap<(u64, usize), Vec<usize>>,
+    /// Pictures placed on this page.
+    placed: usize,
+}
+impl Gallery {
+    fn address(&mut self, asset: Asset) -> Result<String> {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        self.placed += 1;
+        let mut hash = DefaultHasher::new();
+        asset.bytes.hash(&mut hash);
+        let same = self.known.entry((hash.finish(), asset.bytes.len())).or_default();
+        let found = same.iter().copied().find(|&i| self.files[i].1.bytes == asset.bytes);
+        let index = found.map_or_else(
+            || {
+                let name = format!("plate-{:03}.{}", self.files.len() + 1, super::reader::suffix(asset.mime)?);
+                same.push(self.files.len());
+                self.files.push((name, asset));
+                Ok(self.files.len() - 1)
+            },
+            Ok::<_, Error>,
+        )?;
+        Ok(format!("{}{}", self.base, self.files[index].0))
+    }
+}
 struct Writer<'a> {
     view: &'a Snapshot,
     cache: GlyphCache,
@@ -411,20 +463,20 @@ impl Writer<'_> {
         self.body.push('>');
         for glyph in letters.glyphs {
             let key = (font, glyph.id);
-            let id = if let Some(&known) = self.paths.get(&key) {
+            let id = if let Some(&known) = self.paths.glyphs.get(&key) {
                 known
             } else {
                 let contour = self.cache.outline(font, glyph.id)?;
                 let id = if contour.is_empty() {
                     None
                 } else {
-                    let i = self.paths.len();
+                    let i = self.paths.glyphs.len();
                     write!(self.defs, r#"<path id="p{}g{i}" d=""#, self.page)?;
                     contours(&mut self.defs, &contour)?;
                     self.defs.push_str("\"/>");
                     Some((self.page, i))
                 };
-                self.paths.insert(key, id);
+                self.paths.glyphs.insert(key, id);
                 id
             };
             if let Some((page, id)) = id {
@@ -442,7 +494,8 @@ impl Writer<'_> {
 
     fn image(&mut self, rect: Rect, asset: Asset, alt: &str, decorative: bool) -> Result<()> {
         let s = &mut self.body;
-        let length = asset.bytes.len().div_ceil(3).saturating_mul(4);
+        let carried = self.paths.gallery.is_none();
+        let length = if carried { asset.bytes.len().div_ceil(3).saturating_mul(4) } else { 0 };
         if length > self.max_bytes.saturating_sub(s.len()) {
             return Err(Error::Limit("publication bytes"));
         }
@@ -453,7 +506,10 @@ impl Writer<'_> {
             write!(s, r#" role="img" aria-label="{}""#, Xml(alt))?;
         }
         s.push_str(" xlink:href=\"");
-        asset.append_url(s);
+        match &mut self.paths.gallery {
+            Some(gallery) => write!(s, "{}", Xml(&gallery.address(asset)?))?,
+            None => asset.append_url(s),
+        }
         s.push_str("\"/>");
         Ok(())
     }
@@ -618,7 +674,7 @@ impl Writer<'_> {
 }
 
 pub(super) fn page(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>) -> Result<String> {
-    page_shared(view, options, job, &mut Definitions::new(), None)
+    page_shared(view, options, job, &mut Definitions::default(), None)
 }
 pub(super) fn page_shared(
     view: &Snapshot,

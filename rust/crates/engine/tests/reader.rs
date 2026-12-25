@@ -4,10 +4,14 @@ use postext_engine::{
     CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, Metadata, Snapshot, Stage,
 };
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 const BOOK: &[u8] = include_bytes!("../../../../docs/examples/open-bundle/lantern.postext");
 const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+const PNG: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
 const ALL: [Format; 4] = [Format::Html, Format::HtmlReflowable, Format::Epub, Format::EpubFixed];
 fn compose(content: &[&str], config: Value) -> Snapshot {
     let mut engine = Engine::new();
@@ -679,4 +683,42 @@ fn fixed_readers_keep_authored_dashes_and_omit_discretionary_hyphens_from_copy()
     let (_, copy) = html.split_once("<div class=\"copy\">").unwrap();
     assert!(!copy.contains("consid-</span>"));
     assert!(copy.contains("long-distance") || copy.contains("long-</span><span"));
+}
+
+/// Two pages that show the same picture and one without any.
+#[test]
+fn the_pages_of_a_fixed_book_share_the_files_of_their_pictures() {
+    let list = ["a", "b"].map(|id| {
+        json!({"id":id,"kind":"bitmap","typeId":"figure","altText":id,"file":format!("{id}.png"),
+            "width":64,"height":84,"placement":{}})
+    });
+    let manifest = json!({"version":2,"id":"t","name":"T","locale":"en","configVersion":postext_engine::CONFIG_VERSION,
+        "config":{"layout":{"layoutType":"single"}},"chapters":[{"title":"One","file":"1.md"}],"resources":list});
+    let shown = |id: &str| format!("Text.\n\n::resource{{id=\"{id}\"}}\n\n:::pagebreak\n\n");
+    let text = format!("{}{}Last.\n", shown("a"), shown("b"));
+    let files =
+        [("1.md", text.as_bytes()), ("a.png", PNG), ("b.png", PNG), ("preset.json", manifest.to_string().as_bytes())]
+            .map(|(name, s)| (name.to_owned(), Arc::<[u8]>::from(s)));
+    let files = BTreeMap::from(files);
+    let doc = postext_engine::OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let view = engine.compose(&doc).unwrap();
+    assert_eq!(view.page_count(), 3);
+    let book = archive(&view, Format::EpubFixed);
+    let pictures: Vec<_> = book.keys().filter(|k| k.starts_with("OEBPS/images/")).collect();
+    assert_eq!(pictures, ["OEBPS/images/plate-001.png"]);
+    assert_eq!(book["OEBPS/images/plate-001.png"], PNG);
+    let drawings: Vec<_> = book.keys().filter(|k| k.starts_with("OEBPS/art/")).collect();
+    assert_eq!(drawings, ["OEBPS/art/page-3.svg"]);
+    let package = std::str::from_utf8(&book["OEBPS/content.opf"]).unwrap();
+    assert!(package.contains("href=\"images/plate-001.png\" media-type=\"image/png\""));
+    for n in 1..=3 {
+        let page = std::str::from_utf8(&book[&format!("OEBPS/pages/page-000{n}.xhtml")]).unwrap();
+        xml(page.as_bytes());
+        assert_eq!(page.matches("xlink:href=\"../images/plate-001.png\"").count(), usize::from(n < 3));
+        let item = format!("href=\"pages/page-000{n}.xhtml\" media-type=\"application/xhtml+xml\"");
+        assert!(package.contains(&if n < 3 { format!("{item} properties=\"svg\"/>") } else { format!("{item}/>") }));
+        assert!(!page.contains("data:image"));
+    }
 }

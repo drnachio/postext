@@ -1,9 +1,11 @@
 use super::super::{
     container::Container,
     media::{Asset, identify},
+    svg,
 };
 use super::{N, Reader, Xml, assets::suffix};
 use crate::{Error, Result, Stage, runtime::Job};
+use std::collections::BTreeSet;
 use std::fmt::Write;
 
 const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -25,7 +27,7 @@ impl Reader<'_> {
         asset.check_standalone()?;
         Ok(Some(asset))
     }
-    fn opf(&self, cover: Option<&Asset>) -> Result<String> {
+    fn opf(&self, cover: Option<&Asset>, plates: &[(String, Asset)], drawn: &BTreeSet<usize>) -> Result<String> {
         let m = &self.book.meta;
         let progression = if self.book.view.styles().page.right_binding { "rtl" } else { "ltr" };
         let mut opf = format!(
@@ -115,18 +117,22 @@ impl Reader<'_> {
         for (i, r) in self.assets.files.iter().enumerate() {
             writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
         }
+        for (i, (name, asset)) in plates.iter().enumerate() {
+            writeln!(opf, r#"<item id="p{i}" href="images/{name}" media-type="{}"/>"#, asset.mime)?
+        }
         for i in 0..self.count() {
             let svg = !self.fixed
                 && self.book.chapters[i].clone().any(|k| {
                     self.included(k) && self.book.items[k].read.first.lines.iter().any(|l| l.line.task.is_some())
                 });
-            let properties = if svg { r#" properties="svg""# } else { "" };
+            let drawn = drawn.contains(&i);
+            let properties = if svg || drawn { r#" properties="svg""# } else { "" };
             writeln!(
                 opf,
                 r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"{properties}/>"#,
                 self.path(i)
             )?;
-            if self.fixed {
+            if self.fixed && !drawn {
                 writeln!(opf, r#"<item id="g{i}" href="art/page-{}.svg" media-type="image/svg+xml"/>"#, i + 1)?
             }
         }
@@ -147,7 +153,6 @@ impl Reader<'_> {
         zip.add("mimetype", &b"application/epub+zip"[..], 0)?;
         zip.add("META-INF/container.xml", CONTAINER.as_bytes(), 9)?;
         let cover = self.cover()?;
-        zip.add("OEBPS/content.opf", self.opf(cover.as_ref())?.into_bytes(), 9)?;
         let mut nav = self.root(&self.book.meta.title);
         nav.push_str("</head><body>");
         self.navigation(&mut nav)?;
@@ -155,10 +160,10 @@ impl Reader<'_> {
         zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
         zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
         zip.add("OEBPS/styles/book.css", self.assets.css.as_bytes(), 9)?;
-        if let Some(asset) = cover {
+        if let Some(asset) = &cover {
             zip.add(
                 &format!("OEBPS/images/cover.{}", suffix(asset.mime)?),
-                asset.bytes,
+                &asset.bytes,
                 if asset.mime == "image/svg+xml" { 6 } else { 0 },
             )?
         }
@@ -167,6 +172,10 @@ impl Reader<'_> {
             let level = if r.asset.mime.starts_with("font/") || r.asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/{}", r.path), &r.asset.bytes, level)?
         }
+        // The pages with pictures carry their drawing, because a drawing in
+        // a file of its own cannot show other files.
+        let mut shared = svg::Definitions::sharing("../images/");
+        let mut drawn = BTreeSet::new();
         for i in 0..self.count() {
             job.cancel.check()?;
             let mut s = if self.fixed {
@@ -174,18 +183,29 @@ impl Reader<'_> {
                 let (w, h) = self.viewport(p);
                 let mut s = self.root(&format!("{} ({})", self.book.meta.title, p.label));
                 write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
-                let svg = self.svg(i, job, &mut Default::default())?;
-                zip.add(&format!("OEBPS/art/page-{}.svg", i + 1), svg.into_bytes(), 6)?;
+                let svg = self.svg(i, job, &mut shared)?;
+                if shared.close_page() {
+                    drawn.insert(i);
+                    shared.drawn = Some(svg);
+                } else {
+                    zip.add(&format!("OEBPS/art/page-{}.svg", i + 1), svg.into_bytes(), 6)?;
+                }
                 s
             } else {
                 self.root(&self.book.titles[i])
             };
             s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/></head><body>"#);
-            self.body(i, &mut s, job, &mut Default::default())?;
+            self.body(i, &mut s, job, &mut shared)?;
             s.push_str("</body></html>\n");
             zip.add(&format!("OEBPS/{}", self.path(i)), s.into_bytes(), 9)?;
             job.send(Stage::Export, i + 1, Some(self.count()))?
         }
+        let plates = shared.gallery.map_or(vec![], |g| g.files);
+        for (name, asset) in &plates {
+            let level = if asset.mime == "image/svg+xml" { 6 } else { 0 };
+            zip.add(&format!("OEBPS/images/{name}"), &asset.bytes, level)?
+        }
+        zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn)?.into_bytes(), 9)?;
         zip.finish(job.cancel)
     }
 }

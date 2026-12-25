@@ -228,7 +228,9 @@ impl Reader<'_> {
         };
         write!(out, r#"<div class="sheet" data-page-label="{}" style="{style}">"#, Xml(&p.label))?;
         self.page_mark(out, n)?;
-        if self.epub {
+        if let Some(svg) = paths.drawn.take() {
+            write!(out, r#"<div class="art" aria-hidden="true">{svg}</div>"#)?;
+        } else if self.epub {
             write!(out, r#"<img class="art" alt="" aria-hidden="true" src="../art/page-{}.svg"/>"#, n + 1)?
         } else {
             let svg = self.svg(n, job, paths)?;
