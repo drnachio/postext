@@ -1,7 +1,7 @@
 use super::{At, Attributes, Block, BlockKind, Cursor, Options, front, gfm, inline, text::Builder};
 use crate::Offset;
 use postext_parse::{arena::*, attrs::scan_directive_attrs, utf16::LineSpan};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -13,9 +13,45 @@ pub(super) struct Extra {
     diagrams: BTreeMap<String, usize>,
 }
 
-pub(super) fn attrs(blob: &str) -> Attributes {
+/// The works of a `:::references` block. `None` for one without text.
+fn references(body: &str, format: Option<&String>) -> Option<Value> {
+    let start = body.trim_start();
+    if start.is_empty() {
+        return None;
+    }
+    let format = format.map_or_else(
+        || {
+            let found = match start.as_bytes()[0] {
+                b'@' => "bibtex",
+                b'[' | b'{' => "csl-json",
+                _ => "csl-yaml",
+            };
+            found.to_owned()
+        },
+        |s| s.to_lowercase(),
+    );
+    let read = match format.as_str() {
+        "bibtex" | "biblatex" | "bib" => return Some(json!({"format":format,"source":body})),
+        "csl-json" | "json" => serde_json::from_str::<Value>(body).map_err(|e| e.to_string()).and_then(|v| {
+            let works = v.get("references").filter(|w| !w.is_null());
+            if v.is_null() || works.is_some_and(|w| !w.is_array()) { Err("no list of works".into()) } else { Ok(v) }
+        }),
+        _ => front::yaml(body),
+    };
+    Some(read.unwrap_or_else(|e| {
+        let reason = e.lines().next().unwrap_or_default();
+        json!({"raw":body,"error":format!("unreadable {format} references: {reason}")})
+    }))
+}
+
+pub(crate) fn tokens(blob: &str) -> Vec<postext_parse::attrs::AttrToken> {
     let mut tokens = Vec::new();
     scan_directive_attrs(blob, &mut tokens);
+    tokens
+}
+
+pub(super) fn attrs(blob: &str) -> Attributes {
+    let tokens = tokens(blob);
     let mut result = Attributes::new();
     for token in tokens {
         let key = if token.is_id_shorthand { "id" } else { &blob[token.key_start..token.key_end] };
@@ -25,7 +61,8 @@ pub(super) fn attrs(blob: &str) -> Attributes {
     result
 }
 
-fn properties(raw: &str) -> Attributes {
+/// The attributes in braces at the end of a line.
+pub(crate) fn properties(raw: &str) -> Attributes {
     raw.split_once('{').and_then(|(_, s)| s.strip_suffix('}')).map(attrs).unwrap_or_default()
 }
 
@@ -308,18 +345,14 @@ impl Extra {
             BlockKind::Directive(name.into())
         };
         let mut item = at(lines, i, end, kind);
-        if name == "references"
-            && (properties.get("format").is_some_and(|s| matches!(s.as_str(), "bibtex" | "biblatex" | "bib" | "ris"))
-                || body.trim_start().starts_with('@'))
-        {
-            item.1.model =
-                Some(json!({"format":properties.get("format").map_or("bibtex",String::as_str),"source":body}).into());
-        } else if matches!(name, "references" | "terms") {
+        if name == "references" {
+            item.1.model = references(&body, properties.get("format")).map(Arc::new);
+        } else if name == "terms" {
             match front::yaml(&body) {
                 Ok(data) => item.1.model = Some(data.into()),
-                Err(_) => {
+                Err(error) => {
                     self.issues.push(("invalidDefinitions", item.0.utf16, item.0.utf16 + item.1.length.utf16));
-                    item.1.model = Some(json!({"raw":body}).into());
+                    item.1.model = Some(json!({"raw":body,"error":error}).into());
                 }
             }
         } else {

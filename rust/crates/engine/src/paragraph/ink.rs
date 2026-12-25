@@ -968,6 +968,7 @@ impl Ink {
             alphabetic_offset,
             space_ratio: spec.ratio,
             ragged_space_ratio,
+            cjk_loose: false,
             letter_spacing: style.text.tracking,
             tracking: spec.tracking,
             hyphenated: spec.hyphenated,

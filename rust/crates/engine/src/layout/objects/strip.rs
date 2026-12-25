@@ -73,6 +73,7 @@ pub(in crate::layout) fn build(
         caption_background,
         resource_note: None,
         picture_fit: None,
+        scale: None,
         divided: None,
         margin: None,
         floating,

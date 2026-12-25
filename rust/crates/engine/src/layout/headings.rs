@@ -44,6 +44,9 @@ pub(super) struct Prepared {
     /// What its design draws, from the head of the title, where a column
     /// of floats runs beside the text.
     pub marks: Box<[Rect]>,
+    /// The element of an in-column design that needs more than the title, or
+    /// none when its least height does.
+    claim: Option<Option<Arc<str>>>,
     probe: Option<Location>,
 }
 
@@ -152,15 +155,14 @@ impl<'a> Head<'a> {
     }
 
     /// How deep the elements reach below the top of a band that is not
-    /// closed yet, and the least depth that holds the texts riding on
-    /// its foot.
+    /// closed yet, with the one that reaches deepest, and the least depth
+    /// that holds the texts riding on its foot.
     fn reach(
         &self,
         layout: &mut Layout<'_>,
         order: &Order<'_>,
-        least: f64,
         worker: &mut Composer,
-    ) -> Result<(f64, f64)> {
+    ) -> Result<(f64, Option<usize>, f64)> {
         let marks = layout.draw(order, worker)?;
         let other = if marks.iter().flatten().any(|r| r.bounds.bottom() > DEEP / 4.) {
             layout.frames.band.height = 2. * DEEP;
@@ -168,7 +170,8 @@ impl<'a> Head<'a> {
         } else {
             None
         };
-        let mut depth = least;
+        let mut depth = 0.;
+        let mut deepest = None;
         let mut floor = 0_f64;
         for (i, m) in marks.iter().enumerate() {
             let Some(m) = m else { continue };
@@ -189,9 +192,12 @@ impl<'a> Head<'a> {
                     continue;
                 }
             }
-            depth = depth.max(r.bottom());
+            if r.bottom() > depth {
+                depth = r.bottom();
+                deepest = Some(i);
+            }
         }
-        Ok((depth, floor))
+        Ok((depth, deepest, floor))
     }
 
     pub fn prepare(
@@ -223,8 +229,14 @@ impl<'a> Head<'a> {
         let order = self.order(loc.page);
         let color = self.color(plan);
         let mut layout = self.layout(plan, &fields, &color, frames, None);
-        let least = paragraph.depth.max(dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.));
-        let (mut depth, floor) = self.reach(&mut layout, &order, least, worker)?;
+        let least = dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.);
+        let (reach, deepest, floor) = self.reach(&mut layout, &order, worker)?;
+        let mut depth = reach.max(least).max(paragraph.depth);
+        let claims = self.advanced() && !style.span && !boxed && reach.max(least) > paragraph.depth;
+        let claim = claims.then(|| {
+            let id = |i: usize| self.elements()[i]["id"].as_str().map(Arc::from);
+            deepest.filter(|_| least <= reach).and_then(id)
+        });
         let adjustment = if style.snap && !boxed { style.after } else { 0. };
         depth = depth.max(floor - adjustment);
         let defs = self.elements();
@@ -252,6 +264,7 @@ impl<'a> Head<'a> {
             start_page,
             depends_on_total,
             marks: marks.into(),
+            claim,
             probe: dependent.then_some(loc),
         })
     }
@@ -352,6 +365,8 @@ pub(super) fn publish(
             style: head.named["id"].as_str().map(Arc::from),
             bounds: projection.bounds(band),
             ordinary,
+            claim: prepared.claim.clone(),
+            starts_page: prepared.start_page,
             elements: elements.into(),
         });
     }

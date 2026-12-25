@@ -72,6 +72,15 @@ fn ruby(text: &crate::markup::Text) -> Option<String> {
     (found && !out.is_empty() && !japanese::has_ideographs(&out)).then_some(out)
 }
 
+/// Whether a mark of the index has no words to list.
+pub(crate) fn names_nothing(a: &Annotation, config: &Value) -> bool {
+    let any = |key: &str| a.attrs.get(key).is_some_and(|s| levels(s).next().is_some());
+    a.name.as_ref() == "index"
+        && !any("term")
+        && !any("sub")
+        && collapsed(&Parser::snippet(&a.label.replace("\\[", "[").replace("\\]", "]"), config).value).is_empty()
+}
+
 impl Mark {
     pub fn read((block, number): (BlockId, usize), base: i64, a: &Annotation, config: &Value) -> Self {
         let get = |key: &str| a.attrs.get(key).map(|s| s.trim()).filter(|s| !s.is_empty()).map(str::to_owned);

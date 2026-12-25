@@ -4,8 +4,8 @@ use crate::{
     Diagnostic, Snapshot, SourceRange,
     paragraph::number,
     quality::{
-        ColumnConcern, ContentChange, Finding, FrameEdge, LineFault, MediaChange, MissingCharacters, NameProblem,
-        Overlap, OverlapChange, Written,
+        ColumnConcern, ComicConcern, ContentChange, ExerciseConcern, Finding, FrameEdge, LineFault, MarkProblem,
+        MediaChange, MissingCharacters, NameProblem, OpeningConcern, Overlap, OverlapChange, OverlayConcern, Written,
     },
     vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind},
 };
@@ -32,17 +32,22 @@ fn listed(d: &Diagnostic) -> bool {
     const REVIEWED: &[&str] = &[
         "calloutOverflow",
         "contentInConfig",
+        "duplicate-anchor",
         "glossarySeeUnknown",
         "glossaryUndefinedTerm",
         "gfm-image-unresolved",
         "glyphFallback",
+        "invalidDefinitions",
         "math-unknown-macro",
         "missing-resource",
+        "partStyleMidChapter",
         "resourceMoved",
         "rotateIgnoredVertical",
         "unknownBoxStyle",
         "unknownConfigKey",
         "unknownNumerals",
+        "unknown-citation-key",
+        "unreadableReferences",
         "unresolved-note",
         "unsupported-directive",
     ];
@@ -152,13 +157,20 @@ fn names(book: &Snapshot) -> impl Iterator<Item = Value> {
         let key = match n.problem {
             UnknownEmbed | UnknownReference | HereNotEmbedded | ListCaptionMissing | ListCaptionLonger => "resourceId",
             UndefinedNote | UnusedNote => "id",
+            UnknownTableStyle => "styleId",
+            RaggedTable { .. } => "resourceId",
             _ => "style",
         };
-        item.set(key, n.name.as_ref()).some("inResource", n.within.as_deref());
+        let within = if n.problem == UnknownTableStyle { "resourceId" } else { "inResource" };
+        item.set(key, n.name.as_ref()).some(within, n.within.as_deref());
         match n.problem {
             UnknownReference => _ = item.set("usage", "ref"),
             UnknownEmbed => _ = item.set("usage", if n.within.is_some() { "cellImage" } else { "embed" }),
             UnknownHeadingStyle(level) => _ = item.set("level", level),
+            RaggedTable { missing, row, column, count } => {
+                item.set("reason", if missing { "missingCells" } else { "spanOverlap" });
+                item.set("row", row).set("col", column).set("count", count);
+            }
             // The place where it is only cited is in the text, not on a page.
             HereNotEmbedded => _ = item.0.remove("pageIndex"),
             ListCaptionMissing | ListCaptionLonger => {
@@ -176,7 +188,11 @@ fn names(book: &Snapshot) -> impl Iterator<Item = Value> {
 fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
     book.written_notices().into_iter().map(|n| {
         let problem = n.form.problem();
-        let code = if problem.is_some() { "codeCallout" } else { "gfmConverted" };
+        let code = match n.form {
+            Written::InlineImage(_) => "gfmInlineImage",
+            _ if problem.is_some() => "codeCallout",
+            _ => "gfmConverted",
+        };
         let mut item = notice(code, Some(n.source), n.page);
         item.some("problem", problem).some("lang", n.language.as_deref());
         match n.form {
@@ -186,6 +202,7 @@ fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
             Written::MarkWithoutItem(n) | Written::ItemWithoutMark(n) | Written::MarkOutOfOrder(n) => {
                 item.set("number", n);
             }
+            Written::InlineImage(address) => _ = item.set("src", address.as_ref()),
             Written::MarkPastEnd(line) => _ = item.set("line", line),
             _ => (),
         }
@@ -193,8 +210,115 @@ fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
     })
 }
 
+/// Comic pages that cannot be shown as written.
+fn comics(book: &Snapshot) -> impl Iterator<Item = Value> {
+    book.comic_notices().into_iter().map(|n| {
+        let mut item = notice(n.concern.code(), Some(n.source), n.page);
+        match n.concern {
+            ComicConcern::SplitSyntax { message } => item.set("message", message.as_ref()),
+            ComicConcern::SplitOverflow { total } => item.set("total", total),
+            ComicConcern::PanelCount { panels, cells } => item.set("panels", panels).set("cells", cells),
+            ComicConcern::StrayText { text } => item.set("text", text.as_ref()),
+            ComicConcern::UnknownBalloonStyle { style } => item.set("style", style.as_ref()),
+            ComicConcern::UnknownArt { resource } => item.set("resourceId", resource.as_ref()),
+            ComicConcern::AnchorOutsideSafeArea { resource, anchor } => {
+                item.set("resourceId", resource.as_ref()).set("anchorId", anchor.as_ref())
+            }
+            ComicConcern::UnknownSpeaker { speaker } => item.set("speaker", speaker.as_ref()),
+            ComicConcern::UnknownBox { panel, style } => {
+                item.set("reason", "unknownBox").set("panel", panel).set("style", style.as_ref())
+            }
+            ComicConcern::Letterbox { resource, panel } => {
+                item.set("resourceId", resource.as_ref()).set("panel", panel)
+            }
+            ComicConcern::BalloonOverflow { panel, reasons, fallbacks } => {
+                item.set("panel", panel).set("reasons", reasons).set("fallbacks", fallbacks)
+            }
+        };
+        item.into()
+    })
+}
+
+/// Names and marks of the text that lead nowhere.
+fn marks(book: &Snapshot) -> impl Iterator<Item = Value> {
+    book.mark_notices().into_iter().map(|n| {
+        let mut item = notice(n.problem.code(), Some(n.source), n.page);
+        match n.problem {
+            MarkProblem::InvalidAttribute(key) | MarkProblem::UnknownCitation(key) => {
+                item.set("key", key.as_ref());
+            }
+            MarkProblem::DuplicateAnchor(id) => _ = item.set("anchorId", id.as_ref()),
+            MarkProblem::UnresolvedImage { file, resource } => {
+                item.set("src", file.as_ref()).set("resourceId", resource.as_ref());
+            }
+            MarkProblem::UnmarkedUse { id, text } => _ = item.set("id", id.as_ref()).set("text", text.as_ref()),
+            MarkProblem::UnreadableGlossary(message) => {
+                item.set("problem", "unreadable").set("message", message.as_ref());
+            }
+            MarkProblem::UnnamedEntry => _ = item.set("problem", "noId"),
+            MarkProblem::DuplicateEntry(id) => _ = item.set("problem", "duplicateId").set("id", id.as_ref()),
+            MarkProblem::UnreadableReferences(message) => _ = item.set("message", message.as_ref()),
+            MarkProblem::FullwidthMarkup { typed, ascii } => {
+                item.set("typed", typed.as_ref()).set("ascii", ascii.as_ref());
+            }
+            MarkProblem::UnknownChapterStyle { style, part } => {
+                item.set("style", style.as_ref()).set("source", if part { "part" } else { "frontmatter" });
+            }
+            MarkProblem::StyleMidChapter { style, section } => {
+                item.set("style", style.as_ref()).some("source", section.then_some("section"));
+            }
+            _ => (),
+        }
+        item.into()
+    })
+}
+
+/// Exercises that cannot be used as written.
+fn exercises(book: &Snapshot) -> impl Iterator<Item = Value> {
+    book.exercise_notices().into_iter().map(|n| {
+        let mut item = notice(n.concern.code(), Some(n.source), n.page);
+        match n.concern {
+            ExerciseConcern::UnknownType(name) => _ = item.set("type", name.as_ref()),
+            ExerciseConcern::UnknownStyle(name) => _ = item.set("style", name.as_ref()),
+            ExerciseConcern::UnreadItem(text) => _ = item.set("text", text.as_ref()),
+            ExerciseConcern::NoAnswer(kind) => _ = item.set("exerciseKind", kind),
+            ExerciseConcern::WordUnplaced(word) => _ = item.set("word", word.as_ref()),
+            _ => (),
+        }
+        item.into()
+    })
+}
+
+/// Exercises laid over a composed page.
+fn overlays(book: &Snapshot) -> impl Iterator<Item = Value> {
+    book.overlays().1.into_iter().map(|n| {
+        let mut item = notice(n.concern.code(), Some(n.source), n.page);
+        if let Some((template, index)) = &n.template {
+            item.set("template", template.as_ref()).set("fenceIndex", *index);
+        }
+        match &n.concern {
+            OverlayConcern::Outside { exercise, anchor } => {
+                item.set("exercise", *exercise).some("anchor", anchor.as_deref());
+            }
+            OverlayConcern::UnknownFrame { frame, slot, known } => {
+                item.set("frame", frame.as_ref()).some("slot", slot.as_deref());
+                item.set("known", known.iter().map(|n| n.as_ref()).collect::<Vec<_>>());
+            }
+            OverlayConcern::NoRegion { slot } => _ = item.set("slot", slot.as_ref()),
+            OverlayConcern::OutOfPage { slot, excess_mm } => {
+                item.set("slot", slot.as_ref()).set("excessMm", *excess_mm);
+            }
+            OverlayConcern::Shared { slot, with, area_mm2 } => {
+                item.set("slot", slot.as_ref()).set("withSlot", with.as_ref()).set("overlapMm2", *area_mm2);
+            }
+        }
+        item.into()
+    })
+}
+
 /// The diagnostics that 1.x reports under the same name.
 const KINDS: &[&str] = &[
+    "afterText",
     "continueTargetMissing",
     "diagram",
     "dieCutUnknown",
@@ -202,6 +326,7 @@ const KINDS: &[&str] = &[
     "duplicatePageId",
     "duplicatePageLabel",
     "figureWordsShared",
+    "floatShrunk",
     "frameContinuationLimit",
     "glossaryMarginUnplaced",
     "hyphenationFallback",
@@ -230,6 +355,7 @@ const KINDS: &[&str] = &[
     "textWrap",
     "unbreakableWordOverflow",
     "unknownCalloutType",
+    "unplaced",
     "wordDividedByCharacter",
     "wordDividedBySyllable",
 ];
@@ -415,9 +541,28 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         }
         out.push(item.into());
     }
+    for n in book.spacing_notices() {
+        let mut item = notice(n.concern.code(), n.source, Some(n.page));
+        item.set("text", n.text.as_ref());
+        out.push(item.into());
+    }
     out.extend(lines(book));
     out.extend(names(book));
     out.extend(written(book));
+    out.extend(comics(book));
+    out.extend(marks(book));
+    out.extend(exercises(book));
+    out.extend(overlays(book));
+    for n in book.opening_notices() {
+        let mut item = notice(n.concern.code(), n.source, Some(n.page));
+        match &n.concern {
+            OpeningConcern::ClaimsColumn { level, element } => {
+                item.set("level", *level).some("element", element.as_deref());
+            }
+            OpeningConcern::FloatOnOpener { resource } => _ = item.some("resourceId", resource.as_deref()),
+        }
+        out.push(item.into());
+    }
     for n in book.contents_notices() {
         let mut item = notice("tocGroupSplit", Some(n.source), Some(n.page));
         item.set("title", n.title.as_ref()).set("columns", n.columns);
@@ -453,7 +598,8 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             continue;
         }
         let page = d.page.or_else(|| {
-            let source = d.source?;
+            // What is on no page has a source in the text around it.
+            let source = d.source.filter(|_| d.code != "unplaced")?;
             let at = crate::Position { chapter: source.chapter, byte: source.start.utf8 };
             book.page_with(book.block_at(at)?, source.start.utf16)
         });
@@ -493,6 +639,11 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         let mut item = notice("math", n.source, Some(n.page));
         item.set("problem", n.problem.code()).set("name", n.name);
         item.some("text", n.tex.as_deref());
+        out.push(item.into());
+    }
+    for n in book.interlinear_notices() {
+        let mut item = notice(n.kind.code(), n.source, Some(n.page));
+        item.set("text", n.text.as_ref()).set("gapEm", n.gap_em).set("neededEm", n.needed_em);
         out.push(item.into());
     }
     for n in book.vowel_notices() {

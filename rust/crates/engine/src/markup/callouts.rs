@@ -121,12 +121,18 @@ fn markers<'a>(line: &'a str, strip: bool, openers: &[&str]) -> Option<(&'a str,
     Some((before[..empty.unwrap_or(before.len())].trim_end(), vec![n]))
 }
 
+/// Whether the numbered marks of a listing are read.
+pub(crate) fn reads(block: &Block, cfg: &Value) -> bool {
+    matches!(block.kind, BlockKind::Code(_))
+        && block.attrs.get("callouts").map_or_else(|| cfg["enabled"] == true, |s| enabled(s))
+}
+
 pub(super) fn read(block: &mut Block, cfg: &Value) {
-    let BlockKind::Code(lang) = &block.kind else { return };
-    let setting = block.attrs.get("callouts");
-    if !setting.map_or_else(|| cfg["enabled"] == true, |s| enabled(s)) {
+    if !reads(block, cfg) {
         return;
     }
+    let BlockKind::Code(lang) = &block.kind else { return };
+    let setting = block.attrs.get("callouts");
     let mut result = vec![];
     let mut problems = vec![];
     if let Some(ranges) = setting.and_then(|s| placed(s)) {

@@ -47,7 +47,6 @@ impl Report {
                 "font-resource" | "font-substitution" | "running-font" => "missingFont",
                 "missing-resource" => "unknownResourceId",
                 "missing-glyphs" => "missingGlyph",
-                "gfm-image-unresolved" => "gfmImageUnresolved",
                 other => other,
             };
             let severity = match d.severity {

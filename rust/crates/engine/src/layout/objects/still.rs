@@ -239,6 +239,11 @@ impl PictureFit {
             let fits = excess(&d) <= EPS;
             // Nothing makes it grow again past the room it was given.
             d.picture_fit = None;
+            let width = |d: &Display| match d.object.as_deref() {
+                Some(Object::Image(img)) => img.bounds.width,
+                _ => 0.,
+            };
+            d.scale = Some(width(&d) / width(original)).filter(|k| *k < 1. - 1e-6);
             (d, fits)
         }))
     }

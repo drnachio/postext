@@ -70,6 +70,11 @@ pub struct HeadingBand {
     /// Underlying title at its ordinary measure, before the design is
     /// substituted. Kept for editing and interchange. Never painted twice.
     pub ordinary: Arc<[PlacedLine]>,
+    /// The element of a design in a column that takes more than its title,
+    /// or none when the least height of the design does.
+    pub(crate) claim: Option<Option<Arc<str>>>,
+    /// Whether its level opens a page across the columns.
+    pub(crate) starts_page: bool,
     /// Placed primitives in paint order, independent of anchor dependencies.
     pub elements: Arc<[HeadingElement]>,
 }

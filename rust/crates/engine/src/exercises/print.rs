@@ -4,7 +4,7 @@
 //! its caret, its notes and its published structure are the block's own.
 use super::{
     Exercise, Exercises, Kind,
-    build::{attr, options, pair, visible_text},
+    build::{attr, options, visible_text},
     looks::{Looks, ems, number_band},
     random::Random,
     settings::{Settings, words},
@@ -699,7 +699,13 @@ impl<'a> Sheet<'a> {
         ordinals: &mut usize,
         mut head: Option<(Strip, bool)>,
     ) -> Result<()> {
-        let items: Vec<usize> = self.body.iter().copied().filter(|&i| level(self.block(i)).is_some()).collect();
+        let mut items = vec![];
+        for &i in &self.body {
+            // An item that the exercise cannot read is set as written.
+            if level(self.block(i)).is_some() && self.ex.reads(self.block(i), &self.set)? {
+                items.push(i);
+            }
+        }
         let questions = if self.ex.kind == Kind::Choice { self.questions() } else { vec![] };
         let mut text = vec![];
         let mut depth = 0usize;
@@ -731,7 +737,7 @@ impl<'a> Sheet<'a> {
                     consumed.insert(i);
                     true
                 }
-                Kind::Match if level(b).is_some() && pair(&b.text.value).is_some() => {
+                Kind::Match if items.contains(&i) => {
                     if consumed.is_empty() {
                         self.pairs(&mut group, ctx, &items)?;
                     }
@@ -752,13 +758,13 @@ impl<'a> Sheet<'a> {
                     }
                     true
                 }
-                Kind::Sort if level(b).is_some() => {
+                Kind::Sort if items.contains(&i) => {
                     if first {
                         self.categories(&mut group, ctx, &items);
                     }
                     true
                 }
-                Kind::Crossword | Kind::WordSearch | Kind::Arithmetic if level(b).is_some() => {
+                Kind::Crossword | Kind::WordSearch | Kind::Arithmetic if items.contains(&i) => {
                     if first && !self.ex.grids.is_empty() {
                         self.grid(&mut group, ctx, &items, ordinals)?;
                     }
@@ -1140,13 +1146,11 @@ impl<'a> Sheet<'a> {
     }
 
     fn categories(&self, out: &mut Vec<Part>, ctx: &mut dyn Setter, items: &[usize]) {
-        let known: Vec<_> =
-            items.iter().copied().filter(|&i| visible_text(self.block(i)).contains([':', '：'])).collect();
-        let Some(&first) = known.first() else { return };
-        let count = known.len().min(4).to_string();
+        let Some(&first) = items.first() else { return };
+        let count = items.len().min(4).to_string();
         let attrs = Attributes::from([("count".to_owned(), count)]);
         out.push(Part::Open(self.id(first), Box::new(Block::fence("columns", true, attrs))));
-        for (k, &index) in known.iter().enumerate() {
+        for (k, &index) in items.iter().enumerate() {
             let text = ctx.resolve(self.id(index), self.block(index));
             let end = text.value.find([':', '：']).unwrap_or(text.value.len());
             let end = text.value[..end].trim_end().encode_utf16().count();

@@ -139,6 +139,7 @@ fn is_text(kind: &BlockKind) -> bool {
 }
 mod anchors;
 pub(crate) mod glossary;
+pub(crate) mod unmarked;
 
 #[derive(Default)]
 struct Writer {

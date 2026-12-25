@@ -220,8 +220,8 @@ impl References {
                     for item in read.items {
                         result.add(item);
                     }
-                } else if v.get("raw").is_some() || v.get("source").is_some() {
-                    warn("could not read bibliography in this format".into());
+                } else if let Some(message) = v["error"].as_str().filter(|_| v.get("raw").is_some()) {
+                    warn(message.into());
                 } else {
                     let data = v.get("references").filter(|d| d.is_array()).unwrap_or(v);
                     for item in as_list(data).iter().filter_map(normalize) {

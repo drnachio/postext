@@ -1,11 +1,13 @@
 use super::{AnswerPolicy, N, Reader, Unit, Xml, data, json, words};
 use crate::{
-    BlockId, Error, Page, Rect, Result,
+    BlockId, Error, Page, Rect, Result, Transform,
     exercises::{AnswerBox, Exercise, Pen, SlotKind},
     markup::Text,
     publication::svg,
+    quality::{OverlayRegion, PlacedOverlay},
     vdt::{Object, Table},
 };
+use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
@@ -29,7 +31,72 @@ fn placed(rect: Rect) -> String {
     )
 }
 
+/// A region that turns or grows with its frame. The style moves the origin
+/// of the box and not that of the page.
+fn turned(rect: Rect, map: Transform) -> String {
+    let mut out = placed(rect);
+    if map != Transform::IDENTITY {
+        let to = map.apply(rect.origin()) - rect.origin();
+        let [a, b, c, d, ..] = map.0;
+        let _ = write!(
+            out,
+            ";transform-origin:0 0;transform:matrix({},{},{},{},{},{})",
+            N(a),
+            N(b),
+            N(c),
+            N(d),
+            N(to.x),
+            N(to.y)
+        );
+    }
+    out
+}
+
+fn rectangle(r: Rect, map: Option<Transform>) -> Value {
+    let mut out = json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height});
+    if let Some(Transform(map)) = map {
+        out["matrix"] = json!(map);
+    }
+    out
+}
+
+/// Adds to a record where the exercise and its responses are on the page.
+fn located(record: &mut Value, o: &PlacedOverlay<'_>, dpi: f64) {
+    record["overlay"] = json!({"pageIndex":o.page,"bbox":rectangle(o.flow, None)});
+    for (n, slot) in o.exercise.slots.iter().enumerate() {
+        let several = !matches!(slot.kind, SlotKind::Gap | SlotKind::Mark | SlotKind::Rank | SlotKind::Text);
+        for r in o.regions.iter().filter(|r| r.slot == n) {
+            let place = rectangle(r.flow, r.turn);
+            if several && r.key != slot.key {
+                record["slots"][n]["regions"][&r.key] = place;
+                continue;
+            }
+            record["slots"][n]["region"] = place;
+            if let Some(lines) = r.lines.filter(|_| slot.kind == SlotKind::Text) {
+                record["slots"][n]["linePt"] = json!(r.flow.height / lines * 72. / dpi);
+            }
+        }
+    }
+}
+
 impl Reader<'_> {
+    /// The exercises laid over this page, with the box of each one on it.
+    fn overlaid(&self, p: &Page, unit: &Unit) -> Vec<(PlacedOverlay<'_>, Rect)> {
+        let all = self.book.view.overlays().0.into_iter();
+        let own = all.filter(|o| o.exercise.start.chapter == unit.chapter && unit.owned.contains(&o.exercise.id));
+        own.filter_map(|o| {
+            let here = |r: &&OverlayRegion| r.page == p.index;
+            let bounds = if o.page == p.index {
+                o.bounds
+            } else {
+                let mut boxes = o.regions.iter().filter(here).map(|r| r.transform.bounds(r.bounds));
+                let first = boxes.next()?;
+                boxes.fold(first, Rect::union)
+            };
+            Some((o, bounds))
+        })
+        .collect()
+    }
     fn visible_exercises<'a>(&'a self, p: &Page, chapter: usize) -> BTreeMap<usize, (&'a Exercise, Rect)> {
         let mut visible = BTreeMap::new();
         for f in p.fragments.iter().filter(|f| f.block.chapter == chapter) {
@@ -49,12 +116,17 @@ impl Reader<'_> {
             e.interchange(d.answers, at)
         };
         let records: Vec<_> = if self.fixed {
-            self.visible_exercises(view.page(n).ok_or(Error::InvalidPosition)?, unit.chapter)
-                .values()
-                .map(|(e, _)| record(e))
-                .collect()
+            let page = view.page(n).ok_or(Error::InvalidPosition)?;
+            let printed = self.visible_exercises(page, unit.chapter);
+            let over = self.overlaid(page, unit).into_iter().map(|(o, _)| {
+                let mut record = record(o.exercise);
+                located(&mut record, &o, view.styles().page.dpi);
+                record
+            });
+            printed.values().map(|(e, _)| record(e)).chain(over).collect()
         } else {
-            view.exercises().chapter(unit.chapter).iter().filter(|e| unit.owned.contains(&e.id)).map(record).collect()
+            let printed = view.exercises().chapter(unit.chapter).iter().filter(|e| e.overlay.is_none());
+            printed.filter(|e| unit.owned.contains(&e.id)).map(record).collect()
         };
         if records.is_empty() {
             return Ok(());
@@ -257,7 +329,8 @@ impl Reader<'_> {
             return Ok(());
         }
         let visible = self.visible_exercises(p, unit.chapter);
-        if visible.is_empty() {
+        let over = self.overlaid(p, unit);
+        if visible.is_empty() && over.is_empty() {
             return Ok(());
         }
         // Retain layout pixels inside the layer. The same transform covers
@@ -280,6 +353,25 @@ impl Reader<'_> {
                 }
                 let name = f.slot.places.iter().find(|p| p.key == f.key).map_or("", |p| p.label.as_str());
                 slot(out, e.id, f.key, name, &placed(f.bounds))?;
+            }
+        }
+        let body = view.styles().body.text.size;
+        for (o, bounds) in over {
+            let e = o.exercise;
+            self.exercise_group(out, e, &placed(bounds))?;
+            out.push_str("</div>");
+            for r in o.regions.iter().filter(|r| r.page == p.index) {
+                let position = turned(r.bounds, r.transform);
+                if let Some(area) = e.slots[r.slot].area {
+                    write!(
+                        out,
+                        r#"<div class="pt-ex-box{position}" data-pt-box="{area}" data-pt-ex="{}"></div>"#,
+                        e.id
+                    )?;
+                } else {
+                    let size = body.min(r.bounds.height * 0.72).max(8.);
+                    slot(out, e.id, &r.key, "", &format!("{position};font-size:{}px", N(size)))?;
+                }
             }
         }
         for f in p.fragments.iter() {

@@ -148,6 +148,9 @@ struct Stack<'a> {
     y: f64,
     out: Vec<Placed>,
     excess: Vec<(usize, f64)>,
+    after: BTreeMap<usize, usize>,
+    lost: BTreeSet<usize>,
+    sized: BTreeMap<usize, Arc<Item>>,
 }
 
 struct Placed {
@@ -166,6 +169,12 @@ pub(super) struct Sides {
     pub used: BTreeMap<(usize, usize), Depth>,
     pub captions: Verdict,
     pub excess: Vec<(usize, f64)>,
+    /// Objects on the pages opened after the text, and those pages.
+    pub after: BTreeMap<usize, usize>,
+    /// Objects that no page took.
+    pub lost: BTreeSet<usize>,
+    /// Pictures reduced to the room of their column.
+    pub sized: BTreeMap<usize, Arc<Item>>,
     /// Pages that only what is left over at the end of a run opens.
     pub opened: Vec<usize>,
 }
@@ -216,6 +225,9 @@ pub(super) fn stack(
         y: 0.,
         out: vec![],
         excess: vec![],
+        after: BTreeMap::new(),
+        lost: BTreeSet::new(),
+        sized: BTreeMap::new(),
     };
     let mut sides = Sides::default();
     let (mut a, mut k) = (0, 0);
@@ -294,6 +306,7 @@ pub(super) fn stack(
         .collect();
     sides.captions = s.verdict;
     sides.excess = s.excess;
+    (sides.after, sides.lost, sides.sized) = (s.after, s.lost, s.sized);
     sides
 }
 
@@ -502,20 +515,22 @@ impl Stack<'_> {
             self.page += 1;
             (self.band, self.column, self.y) = (0, 0, 0.);
             self.open(self.page);
+            self.after.extend(self.out[before..].iter().map(|p| (p.item, p.page)));
             if self.out.len() > before {
                 opened.push(self.page);
             } else if self.captions.is_empty() {
                 break;
             }
         }
-        self.figures.clear();
-        self.boxes.clear();
+        let boxes = std::mem::take(&mut self.boxes).into_iter().map(|b| b.0);
+        self.lost.extend(boxes.chain(std::mem::take(&mut self.figures)));
     }
 
     fn set(&mut self, item: usize, page: usize, band: usize, beside: Option<f64>, fit: Fit) -> bool {
         let (grid, height) = (self.grid, self.height);
-        let entry = &self.items[item];
-        let depth = entry.height();
+        let items = self.items;
+        let entry = &items[item];
+        let mut depth = entry.height();
         let boxed = matches!(entry.content, Content::Inset(_));
         let below = if boxed { grid.max(entry.style.after) } else { grid };
         let Some(c) = self.side(page, band) else { return false };
@@ -525,8 +540,8 @@ impl Stack<'_> {
         let raw = beside.map_or(foot, |y| y.max(foot));
         let mut y = c.clear(up(raw, grid), depth, below, grid);
         // The gap below is owed only to what follows a box.
-        let fits = |y: f64| y - foot + depth + if boxed { 0. } else { below } <= free + EPS;
-        if !fits(y) && raw > foot + 0.5 {
+        let over = |y: f64, depth: f64| y - foot + depth + if boxed { 0. } else { below } - free;
+        if over(y, depth) > EPS && raw > foot + 0.5 {
             // Beside its text the box runs off the column. Slide it up to
             // the lowest place that holds it.
             let low = ((bottom - depth + EPS) / grid).floor() * grid;
@@ -534,7 +549,24 @@ impl Stack<'_> {
                 y = low;
             }
         }
-        if !fits(y) {
+        let mut small = None;
+        if over(y, depth) > EPS {
+            let short = bottom - top < height - 0.5;
+            let last = fit == Fit::Fresh && foot <= top + 0.5 && !standing && !(short && depth <= height + EPS);
+            // A picture is reduced to the room of any slot when it may, and
+            // to that of the column that has to take it.
+            if let Content::Display(d) = &entry.content
+                && let Some(picture) = d.picture_fit.as_ref().filter(|p| p.shrink().is_some_and(|s| s.any || last))
+            {
+                let head = |d: &crate::layout::Display| c.clear(up(raw, grid), d.depth, below, grid);
+                let found = picture.shrunk(d, |d| over(head(d), d.depth)).ok().flatten();
+                if let Some((d, _)) = found.filter(|(_, fits)| *fits || last) {
+                    (y, depth) = (head(&d), d.depth);
+                    small = Some(Arc::new(Item { content: Content::Display(d), ..entry.clone() }));
+                }
+            }
+        }
+        if over(y, depth) > EPS {
             let short = bottom - top < height - 0.5;
             if fit == Fit::Strict || foot > top + 0.5 || standing || short && depth <= height + EPS {
                 return false;
@@ -545,6 +577,7 @@ impl Stack<'_> {
                 self.excess.push((item, over));
             }
         }
+        self.sized.extend(small.map(|small| (item, small)));
         let c = self.side(page, band).expect("side column");
         c.foot = (y + depth + below).min(bottom);
         self.out.push(Placed { item, page, band, y, depth });

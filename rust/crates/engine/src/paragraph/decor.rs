@@ -767,6 +767,21 @@ impl Line {
     pub fn highlights(&self) -> &[LineMark] {
         &self.drawings().bands
     }
+    /// The sides where the text asks for dots and lines beside its East Asian
+    /// characters: over it, and under it.
+    pub(crate) fn mark_sides(&self) -> [bool; 2] {
+        let mut out = [false; 2];
+        for run in self.runs.iter() {
+            let Some(look) = run.decor.as_ref().and_then(|d| d.look.as_ref()) else { continue };
+            let text = self.text.get(run.text.clone()).unwrap_or_default();
+            let dots = look.dots.as_ref().filter(|d| !d.eastern || text.chars().any(eastern));
+            for over in dots.map(|d| d.over).into_iter().chain(look.side.as_ref().map(|s| s.over)) {
+                out[usize::from(!over)] = true;
+            }
+            out[1] |= look.name.is_some() || look.title.is_some();
+        }
+        out
+    }
     /// Underlines, strikes and the marks beside the characters, to be
     /// painted over the letters.
     pub fn marks(&self) -> &[LineMark] {

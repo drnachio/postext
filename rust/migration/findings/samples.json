@@ -1,0 +1,1904 @@
+{
+ "kinds": [
+  "attributeKeyInvalid",
+  "duplicateAnchor",
+  "exerciseNested",
+  "exerciseNoAnswer",
+  "exerciseUnknownStyle",
+  "exerciseUnknownType",
+  "exerciseUnreadItem",
+  "exerciseWordUnplaced",
+  "gfmImageUnresolved",
+  "gfmInlineImage",
+  "glossary",
+  "glossaryUnmarkedUse",
+  "indexMarkInvalid",
+  "referencesUnreadable",
+  "solutionOutside",
+  "unknownCitationKey",
+  "comicSplitSyntax",
+  "comicSplitOverflow",
+  "comicPanelCount",
+  "comicStrayText",
+  "comicUnknownBalloonStyle",
+  "comicUnknownArt",
+  "gfmConverted",
+  "fullwidthMarkup",
+  "raggedTableGrid",
+  "unknownTableStyle",
+  "pageFenceLength",
+  "chapterStyleUnknown",
+  "partStyleMidChapter"
+ ],
+ "samples": [
+  {
+   "text": "# T {作者=x}\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "作者",
+     "sourceStart": 5,
+     "sourceEnd": 7
+    }
+   ]
+  },
+  {
+   "text": "# T {हिंदी=x}\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "# T {ⓐ=x Ⅷa=x año=x añoé=x}\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "añoé",
+     "sourceStart": 21,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": "T\n\n:::index{作者=x}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "作者",
+     "sourceStart": 12,
+     "sourceEnd": 14
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "作者",
+     "sourceStart": 12,
+     "sourceEnd": 14
+    }
+   ]
+  },
+  {
+   "text": "# T :ref{año=1}\n\n# U {\"é=1\" x=\"ü=2\" ñ ñ =3 _é＝4}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "año",
+     "sourceStart": 9,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "año",
+     "sourceStart": 9,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ñ",
+     "sourceStart": 38,
+     "sourceEnd": 39
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "_é",
+     "sourceStart": 43,
+     "sourceEnd": 45
+    }
+   ]
+  },
+  {
+   "text": "T :ref{año=1 id=\"é=1\"} and `x :swatch{ß=1}` :chip[a\\]b]{ñ＝2} :chip{é=1} :mark[a]{é=1}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "año",
+     "sourceStart": 7,
+     "sourceEnd": 10
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ß",
+     "sourceStart": 38,
+     "sourceEnd": 39
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ñ",
+     "sourceStart": 56,
+     "sourceEnd": 57
+    }
+   ]
+  },
+  {
+   "text": "$$\nx {ñ=1}\n$$\n\n```\n:ref{ñ=1}\n```\n\n😀 :index[]{“é=1” ñ=1}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ñ",
+     "sourceStart": 24,
+     "sourceEnd": 25
+    },
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 37,
+     "sourceEnd": 56
+    },
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ñ",
+     "sourceStart": 52,
+     "sourceEnd": 53
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: Ñ\n---\n\n## É {é=1}   \n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "é",
+     "sourceStart": 24,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": ":::callout {tipo=é ñ=2}\nBox.\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "attributeKeyInvalid",
+     "key": "ñ",
+     "sourceStart": 19,
+     "sourceEnd": 20
+    }
+   ]
+  },
+  {
+   "text": "# Uno {#a}\n\nText [word]{#a} more.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 17,
+     "sourceEnd": 27
+    }
+   ]
+  },
+  {
+   "text": "# U {#a}\n\n## Dos {#a}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 10,
+     "sourceEnd": 16
+    }
+   ]
+  },
+  {
+   "text": "# U {#a}\n\n## Dos {sort=1 id=\"a\" z=1}\n\n## Tres {id=a}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 10,
+     "sourceEnd": 30
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 38,
+     "sourceEnd": 45
+    }
+   ]
+  },
+  {
+   "text": "$$\nx \\label{e}\n$$\n\n$$\ny \\label{e} \\label{}\n$$\n\n[x]{#e}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "e",
+     "sourceStart": 24,
+     "sourceEnd": 33
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "e",
+     "sourceStart": 47,
+     "sourceEnd": 54
+    }
+   ]
+  },
+  {
+   "text": "```js {#c callouts}\nx; // (1)\ny; // (2)\n```\n\n1. One\n2. Two\n\nText.\n\n```js {#c callouts}\nx; // (1)\ny; // (2)\n```\n\n1. One\n2. Two\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c",
+     "sourceStart": 87,
+     "sourceEnd": 87
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c-1",
+     "sourceStart": 87,
+     "sourceEnd": 87
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c-2",
+     "sourceStart": 97,
+     "sourceEnd": 97
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c-1-item",
+     "sourceStart": 115,
+     "sourceEnd": 115
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c-2-item",
+     "sourceStart": 122,
+     "sourceEnd": 122
+    }
+   ]
+  },
+  {
+   "text": "```js {#c}\nx; // (1)\ny; // (2)\n```\n\n1. One\n2. Two\n\nText.\n\n```js {#c}\nx; // (1)\ny; // (2)\n```\n\n1. One\n2. Two\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "```js {#c callouts}\nx\n```\n\n# T {#c}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "c",
+     "sourceStart": 27,
+     "sourceEnd": 30
+    }
+   ]
+  },
+  {
+   "text": ":::callout{#a}\n:::\n\n:::callout{#a}\n:::\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 0,
+     "sourceEnd": 14
+    }
+   ]
+  },
+  {
+   "text": ":::callout{#a}\nA :anchor{#b} and :anchor{id=b}.\n:::\n\n# T {#a}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "b",
+     "sourceStart": 33,
+     "sourceEnd": 46
+    },
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "a",
+     "sourceStart": 53,
+     "sourceEnd": 56
+    }
+   ]
+  },
+  {
+   "text": "# T\n\nText with :index{main=true} mark.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 15,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": "Text :index[]{term=\"!\"} and :index{sub=x} and :index[a] :index.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 5,
+     "sourceEnd": 23
+    }
+   ]
+  },
+  {
+   "text": ":index[ ]{see=x} :index{} `:index{}` \\:index{}\n\n:index{range=start}\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 0,
+     "sourceEnd": 16
+    },
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 17,
+     "sourceEnd": 25
+    },
+    {
+     "kind": "indexMarkInvalid",
+     "sourceStart": 48,
+     "sourceEnd": 67
+    }
+   ]
+  },
+  {
+   "text": "# T\n\nText.\n\n![Alt](missing/pic.png)\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "missing/pic.png",
+     "resourceId": "gfm-image-ba6e130817",
+     "sourceStart": 12,
+     "sourceEnd": 35
+    }
+   ]
+  },
+  {
+   "text": "![Alt](missing/pic.png \"Title\")\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "missing/pic.png",
+     "resourceId": "gfm-image-b08c86ce1f",
+     "sourceStart": 0,
+     "sourceEnd": 31
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n![A [b] \\] c](a\\_b.png){#one}\n\nMore.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "a_b.png",
+     "resourceId": "one",
+     "sourceStart": 7,
+     "sourceEnd": 36
+    }
+   ]
+  },
+  {
+   "text": "[![k](<f g.png>)](h)\n\n![a][b]\n\n![b][]\n\n![c][no]\n\n[b]: https://x.test/p.png \"T\"\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "f g.png",
+     "resourceId": "gfm-image-03f6732514",
+     "sourceStart": 0,
+     "sourceEnd": 20
+    },
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "https://x.test/p.png",
+     "resourceId": "gfm-image-cb56bbb97",
+     "sourceStart": 22,
+     "sourceEnd": 29
+    },
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "https://x.test/p.png",
+     "resourceId": "gfm-image-5b7f4c386",
+     "sourceStart": 31,
+     "sourceEnd": 37
+    }
+   ]
+  },
+  {
+   "text": "![x]()\n\n![x](a(1).png)\n\n![x](a.png (t))\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmInlineImage",
+     "src": "",
+     "sourceStart": 0,
+     "sourceEnd": 6
+    },
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "a(1).png",
+     "resourceId": "gfm-image-1956fddde",
+     "sourceStart": 8,
+     "sourceEnd": 22
+    },
+    {
+     "kind": "gfmImageUnresolved",
+     "src": "a.png",
+     "resourceId": "gfm-image-61ef5b60f",
+     "sourceStart": 24,
+     "sourceEnd": 39
+    }
+   ]
+  },
+  {
+   "text": "# T\n\nSee ![x](a.png) now.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmInlineImage",
+     "src": "a.png",
+     "sourceStart": 9,
+     "sourceEnd": 20
+    }
+   ]
+  },
+  {
+   "text": "- ![x](<a.png> \"T\")\n- \\![x](b) `![x](c)` ![a [b]](d)\n\n> ![y](e f) ![](g)\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmInlineImage",
+     "src": "a.png",
+     "sourceStart": 2,
+     "sourceEnd": 19
+    },
+    {
+     "kind": "gfmInlineImage",
+     "src": "g",
+     "sourceStart": 66,
+     "sourceEnd": 72
+    }
+   ]
+  },
+  {
+   "text": "# T\n\n`ñ` ![x](a.png) and <https://a.test>.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmInlineImage",
+     "src": "a.png",
+     "sourceStart": 9,
+     "sourceEnd": 20
+    },
+    {
+     "kind": "gfmConverted",
+     "construct": "autolink",
+     "sourceStart": 25,
+     "sourceEnd": 41
+    }
+   ]
+  },
+  {
+   "text": "a ```![x](a)`` b\n\n``![x](a)` c\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "gfmInlineImage",
+     "src": "a",
+     "sourceStart": 20,
+     "sourceEnd": 27
+    }
+   ]
+  },
+  {
+   "text": "See ![x](a.png) now.\n\n***\n\n<https://a.test>\n",
+   "config": {
+    "markdown": {
+     "compat": "none"
+    }
+   },
+   "findings": []
+  },
+  {
+   "text": "# T\n\nText [@ghost].\n\n:::references\n- id: known\n  title: T\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownCitationKey",
+     "key": "ghost",
+     "sourceStart": 10,
+     "sourceEnd": 18
+    }
+   ]
+  },
+  {
+   "text": "Text @handle and [see @known; @doe] and @o [p. 3].\n\n:::references\n- id: known\n  title: T\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownCitationKey",
+     "key": "doe",
+     "sourceStart": 17,
+     "sourceEnd": 35
+    },
+    {
+     "kind": "unknownCitationKey",
+     "key": "o",
+     "sourceStart": 40,
+     "sourceEnd": 49
+    }
+   ]
+  },
+  {
+   "text": "Text [@ghost].\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "Text[^1].\n\n[^1]: Note [@nope].\n\n:::references\n- id: known\n  title: T\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownCitationKey",
+     "key": "nope",
+     "sourceStart": 22,
+     "sourceEnd": 29
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::references{format=bibtex}\n@book{, title={X}}\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "referencesUnreadable",
+     "message": "@book without a key",
+     "sourceStart": 7,
+     "sourceEnd": 58
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::references{format=BibTeX}\n@book{k, title}\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "referencesUnreadable",
+     "message": "@book{k: field title without =",
+     "sourceStart": 7,
+     "sourceEnd": 55
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::references{format=ris}\nTY  - JOUR\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "Text.\n\n:::references\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "Text.\n\n:::references\nfoo: bar\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "Text.\n\n:::references\n[{\"id\":\"a\"}]\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "# T\n\nA kerning x.\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 7,
+     "sourceEnd": 14
+    }
+   ]
+  },
+  {
+   "text": "Kerning, KERNING, kernings and PDF/UAs in the text: words. pdf/ua PDF/UA\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "Kerning",
+     "sourceStart": 0,
+     "sourceEnd": 7
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kernings",
+     "sourceStart": 18,
+     "sourceEnd": 26
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "pdf",
+     "text": "PDF/UAs",
+     "sourceStart": 31,
+     "sourceEnd": 38
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "pdf",
+     "text": "PDF/UA",
+     "sourceStart": 66,
+     "sourceEnd": 72
+    }
+   ]
+  },
+  {
+   "text": "# Kerning\n\nKerning\n---\n\n`kerning` [kerning](x) $kerning$ :gls{kern} kerning_x 日kerning本 <b kerning> https://a.kerning ``kerning\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "gfmConverted",
+     "construct": "break",
+     "sourceStart": 19,
+     "sourceEnd": 22
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 79,
+     "sourceEnd": 86
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 120,
+     "sourceEnd": 127
+    }
+   ]
+  },
+  {
+   "text": "A Page  Layout, page layout, page  layouts and 新漢字的 漢字s.\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "two",
+     "text": "Page  Layout",
+     "sourceStart": 2,
+     "sourceEnd": 14
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "two",
+     "text": "page  layouts",
+     "sourceStart": 29,
+     "sourceEnd": 42
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "han",
+     "text": "漢字",
+     "sourceStart": 48,
+     "sourceEnd": 50
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "han",
+     "text": "漢字s",
+     "sourceStart": 52,
+     "sourceEnd": 55
+    }
+   ]
+  },
+  {
+   "text": "x <!-- kerning --> kerning <!-- kerning\nkerning\nkerning --> kerning\nkerning\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 19,
+     "sourceEnd": 26
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 68,
+     "sourceEnd": 75
+    }
+   ]
+  },
+  {
+   "text": "- kerning\n\n> kerning\n\n| a | kerning |\n|---|---|\n| b | c |\n\n[^1]: kerning\n\n[kerning]: x\n\n$$\nkerning\n$$\n\n~~~\nkerning\n~~~\n\n😀 kerning\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {
+    "glossary": {
+     "checks": {
+      "unmarkedUse": true
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 2,
+     "sourceEnd": 9
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 13,
+     "sourceEnd": 20
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 28,
+     "sourceEnd": 35
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 65,
+     "sourceEnd": 72
+    },
+    {
+     "kind": "glossaryUnmarkedUse",
+     "id": "kern",
+     "text": "kerning",
+     "sourceStart": 123,
+     "sourceEnd": 130
+    }
+   ]
+  },
+  {
+   "text": "A kerning.\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "Text.\n\n:::terms\na:\n  term: A\n:::\n\n:::terms\n- id: a\n  term: B\n- term: C\n- 3\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "glossary",
+     "problem": "noId",
+     "sourceStart": 34,
+     "sourceEnd": 78
+    },
+    {
+     "kind": "glossary",
+     "problem": "noId",
+     "sourceStart": 34,
+     "sourceEnd": 78
+    },
+    {
+     "kind": "glossary",
+     "problem": "duplicateId",
+     "id": "a",
+     "sourceStart": 34,
+     "sourceEnd": 78
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::terms\nonly words\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "glossary",
+     "problem": "unreadable",
+     "message": "not a map of entries",
+     "sourceStart": 7,
+     "sourceEnd": 30
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::terms\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{type=\"quizz\" style=\"nope\"}\nQ\n\n- [ ] a\n- [ ] b\n:::\n",
+   "config": {
+    "exerciseStyles": [
+     {
+      "id": "main"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "exerciseUnknownType",
+     "type": "quizz",
+     "sourceStart": 0,
+     "sourceEnd": 38
+    },
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "choice",
+     "sourceStart": 0,
+     "sourceEnd": 38
+    },
+    {
+     "kind": "exerciseUnknownStyle",
+     "style": "nope",
+     "sourceStart": 0,
+     "sourceEnd": 0
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"\" style=\"nope\"}\nQ\n\n- [x] a\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseUnknownType",
+     "type": "",
+     "sourceStart": 0,
+     "sourceEnd": 33
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"choice\"}\nQ\n\n\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "choice",
+     "sourceStart": 0,
+     "sourceEnd": 26
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"order\"}\nQ\n\n1. one\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "order",
+     "sourceStart": 0,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"order\"}\nQ\n\n1. one\n2. two\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{type=\"Gaps \"}\nQ\n\nA [[b]]\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{type=\"mark\"}\nQ\n\nA b\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "mark",
+     "sourceStart": 0,
+     "sourceEnd": 24
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [ ] a\n- [x] b\n\nMore.\n\n- [ ] c\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "choice",
+     "sourceStart": 0,
+     "sourceEnd": 13
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [ ] a\n\n:::callout\nB\n:::\n\n- [x] b\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "choice",
+     "sourceStart": 0,
+     "sourceEnd": 13
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [ ] a\n\n:::exercise\n:::\n\n- [x] b\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNested",
+     "sourceStart": 26,
+     "sourceEnd": 37
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [ ] a\n\n:::hint\nB\n:::\n\n- [x] b\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [x] a\n  - [ ] b\n- [x] c\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "choice",
+     "sourceStart": 0,
+     "sourceEnd": 13
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{}\nQ\n\n- [ ] a\n- plain\n- [x] c\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{type=\"match\"}\nQ\n\n- → x -> y\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "match",
+     "sourceStart": 0,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"match\"}\nQ\n\n- [[a -> b]]\n- one -> uno\n- two dos\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "",
+     "sourceStart": 29,
+     "sourceEnd": 41
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "two dos",
+     "sourceStart": 55,
+     "sourceEnd": 64
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"match\"}\nQ\n\n- a -> b\n\n:::exercise\n:::hint\n- unread one\n:::\n:::\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNested",
+     "sourceStart": 39,
+     "sourceEnd": 50
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "unread one",
+     "sourceStart": 59,
+     "sourceEnd": 71
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"arithmetic\"}\nQ\n\n- 2 + 3 =\n- 2 + foo\n- 4 : 0\n- 4 : 1,5\n- 1.000.000 + 1\n- 2 + 3 ==\n- [[5]] + 3\n- ٣ + ٤\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "2 + foo",
+     "sourceStart": 44,
+     "sourceEnd": 53
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "4 : 0",
+     "sourceStart": 54,
+     "sourceEnd": 61
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "4 : 1,5",
+     "sourceStart": 62,
+     "sourceEnd": 71
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "1.000.000 + 1",
+     "sourceStart": 72,
+     "sourceEnd": 87
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "2 + 3 ==",
+     "sourceStart": 88,
+     "sourceEnd": 98
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": " + 3",
+     "sourceStart": 99,
+     "sourceEnd": 110
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"arithmetic\"}\nQ\n\n- [[5]] + 3\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "arithmetic",
+     "sourceStart": 0,
+     "sourceEnd": 30
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": " + 3",
+     "sourceStart": 34,
+     "sourceEnd": 45
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"sort\"}\nQ\n\n- a: b\n- no colon here\n- [[a: b]]\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "no colon here",
+     "sourceStart": 35,
+     "sourceEnd": 50
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": "",
+     "sourceStart": 51,
+     "sourceEnd": 61
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"crossword\"}\nQ\n\n- : clue\n- word: clue\n- a-b c: x\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "abc",
+     "sourceStart": 0,
+     "sourceEnd": 69
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": ": clue",
+     "sourceStart": 33,
+     "sourceEnd": 41
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"wordsearch\"}\nQ\n\n- : clue\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "wordsearch",
+     "sourceStart": 0,
+     "sourceEnd": 30
+    },
+    {
+     "kind": "exerciseUnreadItem",
+     "text": ": clue",
+     "sourceStart": 34,
+     "sourceEnd": 42
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"scramble\"}\nQ\n\nNo list\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "scramble",
+     "sourceStart": 0,
+     "sourceEnd": 28
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"truefalse\"}\nQ\n\n- a\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "exerciseKind": "truefalse",
+     "sourceStart": 0,
+     "sourceEnd": 29
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"open\"}\nQ\n\n\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": ":::exercise{type=\"crossword\"}\n- ab\n- cd\n- efg\n- hijk\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "efg",
+     "sourceStart": 0,
+     "sourceEnd": 56
+    },
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "ab",
+     "sourceStart": 0,
+     "sourceEnd": 56
+    },
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "cd",
+     "sourceStart": 0,
+     "sourceEnd": 56
+    }
+   ]
+  },
+  {
+   "text": ":::exercise{type=\"crossword\"}\nQ\n\n- cat: pet\n- xyz: none\n- dog: other\n- cow: moo\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "xyz",
+     "sourceStart": 0,
+     "sourceEnd": 83
+    },
+    {
+     "kind": "exerciseWordUnplaced",
+     "word": "dog",
+     "sourceStart": 0,
+     "sourceEnd": 83
+    }
+   ]
+  },
+  {
+   "text": "a\n\n:::hint\nx\n:::\n\n:::solution\n\n:::hint\ny\n:::\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "solutionOutside",
+     "sourceStart": 3,
+     "sourceEnd": 10
+    },
+    {
+     "kind": "solutionOutside",
+     "sourceStart": 18,
+     "sourceEnd": 29
+    },
+    {
+     "kind": "solutionOutside",
+     "sourceStart": 31,
+     "sourceEnd": 38
+    }
+   ]
+  },
+  {
+   "text": "Start.\n\n:::callout\nBox.\n\n:::hint\nlast\n:::\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "solutionOutside",
+     "sourceStart": 25,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": ":::exercise\n- [x] a\n:::\n\n:::hint\nlast\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "solutionOutside",
+     "sourceStart": 25,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": ":::page{split=\"30 / x | *\"}\n::panel\n::panel\n::panel\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicSplitSyntax",
+     "message": "\"x\" is not a size",
+     "sourceStart": 20,
+     "sourceEnd": 22
+    },
+    {
+     "kind": "comicSplitSyntax",
+     "message": "a list mixes \"/\" and \"|\": put one of them inside brackets",
+     "sourceStart": 22,
+     "sourceEnd": 23
+    }
+   ]
+  },
+  {
+   "text": ":::page{split=\"30 [10 / 20 / 90] / 80~x ] foo /5~99\"}\n::panel\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicPanelCount",
+     "panels": 1,
+     "cells": 5,
+     "sourceStart": 0,
+     "sourceEnd": 53
+    },
+    {
+     "kind": "comicSplitOverflow",
+     "total": 115,
+     "sourceStart": 15,
+     "sourceEnd": 51
+    },
+    {
+     "kind": "comicSplitSyntax",
+     "message": "a bracketed list splits its cell on the other axis: use \"|\" inside it",
+     "sourceStart": 19,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "comicSplitOverflow",
+     "total": 120,
+     "sourceStart": 19,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "comicSplitSyntax",
+     "message": "a slant needs a number after \"~\"",
+     "sourceStart": 37,
+     "sourceEnd": 38
+    },
+    {
+     "kind": "comicSplitSyntax",
+     "message": "\"x ] foo\" is not a size",
+     "sourceStart": 38,
+     "sourceEnd": 46
+    }
+   ]
+  },
+  {
+   "text": "Text.\n\n:::page{split=\"70 / 50.04\"}\n::panel\n::panel\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicSplitOverflow",
+     "total": 120,
+     "sourceStart": 22,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": "😀 a\n\n:::strip{split=\"*\"}\n::panel\n::panel\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicPanelCount",
+     "panels": 2,
+     "cells": 1,
+     "sourceStart": 6,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": ":::page{split}\n::panel\n::panel\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicPanelCount",
+     "panels": 2,
+     "cells": 1,
+     "sourceStart": 0,
+     "sourceEnd": 14
+    }
+   ]
+  },
+  {
+   "text": "  :::page{split=\"*\"}\n::panel\n::panel{inset=}\n::panel{inset=\"10 10 10 10\"}\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicPanelCount",
+     "panels": 2,
+     "cells": 1,
+     "sourceStart": 0,
+     "sourceEnd": 20
+    }
+   ]
+  },
+  {
+   "text": ":::page\nStray *one*\n  more\n::panel\nNo key\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicStrayText",
+     "text": "Stray one more",
+     "sourceStart": 8,
+     "sourceEnd": 26
+    },
+    {
+     "kind": "comicStrayText",
+     "text": "No key",
+     "sourceStart": 35,
+     "sourceEnd": 41
+    }
+   ]
+  },
+  {
+   "text": ":::page\n漢字\n  仮名\nmore\\\n  next\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicStrayText",
+     "text": "漢字仮名",
+     "sourceStart": 8,
+     "sourceEnd": 15
+    },
+    {
+     "kind": "comicStrayText",
+     "text": "more next",
+     "sourceStart": 16,
+     "sourceEnd": 28
+    }
+   ]
+  },
+  {
+   "text": ":::page\nana{zz}: hi\n::panel{text}\nHello\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicStrayText",
+     "text": "hi",
+     "sourceStart": 8,
+     "sourceEnd": 19
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "zz",
+     "sourceStart": 8,
+     "sourceEnd": 14
+    }
+   ]
+  },
+  {
+   "text": ":::page\n::panel\nana{wisper loud style=loud}: Hi\nana{style=zz wisper}: Hi\nana{a b b a .cls x=}: Hi\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "loud",
+     "sourceStart": 16,
+     "sourceEnd": 42
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "wisper",
+     "sourceStart": 16,
+     "sourceEnd": 42
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "zz",
+     "sourceStart": 48,
+     "sourceEnd": 67
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "wisper",
+     "sourceStart": 48,
+     "sourceEnd": 67
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "a",
+     "sourceStart": 73,
+     "sourceEnd": 92
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "b",
+     "sourceStart": 73,
+     "sourceEnd": 92
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "b",
+     "sourceStart": 73,
+     "sourceEnd": 92
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "cls",
+     "sourceStart": 73,
+     "sourceEnd": 92
+    },
+    {
+     "kind": "comicUnknownBalloonStyle",
+     "style": "x",
+     "sourceStart": 73,
+     "sourceEnd": 92
+    }
+   ]
+  },
+  {
+   "text": ":::page\n::panel{art=nope pop=\" nope2 \"}\n::panel{art=nope}\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "comicUnknownArt",
+     "resourceId": "nope",
+     "sourceStart": 20,
+     "sourceEnd": 24
+    },
+    {
+     "kind": "comicUnknownArt",
+     "resourceId": "nope2",
+     "sourceStart": 30,
+     "sourceEnd": 37
+    },
+    {
+     "kind": "comicUnknownArt",
+     "resourceId": "nope",
+     "sourceStart": 52,
+     "sourceEnd": 56
+    }
+   ]
+  },
+  {
+   "text": ":::page{template=\"t\"}\nWords.\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "pageFenceLength",
+     "sourceStart": 0,
+     "sourceEnd": 21
+    },
+    {
+     "kind": "comicStrayText",
+     "text": "Words.",
+     "sourceStart": 22,
+     "sourceEnd": 28
+    }
+   ]
+  },
+  {
+   "text": "Text first.\n\n  :::page{template=\"\" x=1}\n::panel\n  :::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "pageFenceLength",
+     "sourceStart": 13,
+     "sourceEnd": 39
+    }
+   ]
+  },
+  {
+   "text": ":::strip{template=\"t\"}\n::panel\n:::\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "---\ntitle: x\n---\n\n😀＃ 甲\n\n＃ 第一回\n\n见[^1]与［＾2］。\n\n```\n＃ 甲\n```\n\n[^1]: 注。\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃",
+     "ascii": "#",
+     "sourceStart": 25,
+     "sourceEnd": 26
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "［＾2］",
+     "ascii": "[^…]",
+     "sourceStart": 38,
+     "sourceEnd": 42
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃",
+     "ascii": "#",
+     "sourceStart": 49,
+     "sourceEnd": 50
+    }
+   ]
+  },
+  {
+   "text": "见[^a，b]甲\n\n见[^a，b]甲：乙\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "[^a，b]",
+     "ascii": "[^…]",
+     "sourceStart": 11,
+     "sourceEnd": 17
+    }
+   ]
+  },
+  {
+   "text": "$$\n＃ x\n$$\n＃ 甲\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃",
+     "ascii": "#",
+     "sourceStart": 10,
+     "sourceEnd": 11
+    }
+   ]
+  },
+  {
+   "text": "：：：callout｛type=\"note\"｝\n甲\n：：：\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "：：：",
+     "ascii": ":::",
+     "sourceStart": 0,
+     "sourceEnd": 3
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "：：：",
+     "ascii": ":::",
+     "sourceStart": 26,
+     "sourceEnd": 29
+    }
+   ]
+  },
+  {
+   "text": ":::callout｛type=\"note\"｝\n甲\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "｛type=\"note\"｝",
+     "ascii": "{…}",
+     "sourceStart": 10,
+     "sourceEnd": 23
+    }
+   ]
+  },
+  {
+   "text": "::: callout ｛x｝ y\n甲\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "｛x｝",
+     "ascii": "{…}",
+     "sourceStart": 12,
+     "sourceEnd": 15
+    }
+   ]
+  },
+  {
+   "text": "# a [^1] ｛x｝ \n\n[^1]: n\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "｛x｝",
+     "ascii": "{…}",
+     "sourceStart": 9,
+     "sourceEnd": 12
+    }
+   ]
+  },
+  {
+   "text": "# ｛a｝ b\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "甲\n\n  ＃＃　回目\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃＃",
+     "ascii": "##",
+     "sourceStart": 5,
+     "sourceEnd": 7
+    }
+   ]
+  },
+  {
+   "text": "#＃ a\n\n＃a\n\n：：：：\n\n::：\n\n：：：Foo\n\n：：： foo\n\n：：：  \n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "#＃",
+     "ascii": "##",
+     "sourceStart": 0,
+     "sourceEnd": 2
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "：：：：",
+     "ascii": ":::",
+     "sourceStart": 10,
+     "sourceEnd": 14
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "::：",
+     "ascii": ":::",
+     "sourceStart": 16,
+     "sourceEnd": 19
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "：：：",
+     "ascii": ":::",
+     "sourceStart": 38,
+     "sourceEnd": 41
+    }
+   ]
+  },
+  {
+   "text": "＊＊a＊＊［＾1］\n\n`＊＊a＊＊` ＊＊＊ ＊＊ a＊＊\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＊＊a＊＊",
+     "ascii": "**…**",
+     "sourceStart": 0,
+     "sourceEnd": 5
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＊＊a＊＊",
+     "ascii": "**…**",
+     "sourceStart": 12,
+     "sourceEnd": 17
+    }
+   ]
+  },
+  {
+   "text": "甲\r\n\r\n＃ 乙\r\n\r\n［^］[＾a b]［＾a］\r\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃",
+     "ascii": "#",
+     "sourceStart": 5,
+     "sourceEnd": 6
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "［＾a］",
+     "ascii": "[^…]",
+     "sourceStart": 21,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": ":::callout\n＃ 内\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "＃",
+     "ascii": "#",
+     "sourceStart": 11,
+     "sourceEnd": 12
+    }
+   ]
+  },
+  {
+   "text": "＃＃＃＃＃＃＃ a\n\n#＃ ＊＊b＊＊ ｛c｝\n\n# ｛a｝｛b｝\n\n甲：｛a｝\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "#＃",
+     "ascii": "##",
+     "sourceStart": 11,
+     "sourceEnd": 13
+    },
+    {
+     "kind": "fullwidthMarkup",
+     "typed": "｛b｝",
+     "ascii": "{…}",
+     "sourceStart": 30,
+     "sourceEnd": 33
+    }
+   ]
+  },
+  {
+   "text": "---\nchapterStyle: nope\n---\n:::part{style=\"gone\"}\nTitle\n:::\n\nText.\n\n:::part{style=\"gone\"}\nU\n:::\n\nMore.\n",
+   "config": {
+    "chapterStyles": [
+     {
+      "id": "known",
+      "config": {}
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "chapterStyleUnknown",
+     "style": "nope",
+     "source": "frontmatter",
+     "sourceStart": 18,
+     "sourceEnd": 22
+    },
+    {
+     "kind": "chapterStyleUnknown",
+     "style": "gone",
+     "source": "part",
+     "sourceStart": 27,
+     "sourceEnd": 48
+    },
+    {
+     "kind": "chapterStyleUnknown",
+     "style": "gone",
+     "source": "part",
+     "sourceStart": 67,
+     "sourceEnd": 88
+    },
+    {
+     "kind": "partStyleMidChapter",
+     "style": "gone",
+     "sourceStart": 67,
+     "sourceEnd": 88
+    }
+   ]
+  },
+  {
+   "text": "---\nchapterStyle: \"known\"\n---\n\nText.\n\n:::part{style=known}\nU\n:::\n\n  ::section{style=\"a b\"} \n\nMore.\n\n::section\n\nEnd. ::section{style=x}\n",
+   "config": {
+    "chapterStyles": [
+     {
+      "id": "known",
+      "config": {}
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "partStyleMidChapter",
+     "style": "known",
+     "sourceStart": 38,
+     "sourceEnd": 58
+    },
+    {
+     "kind": "partStyleMidChapter",
+     "style": "a b",
+     "source": "section",
+     "sourceStart": 68,
+     "sourceEnd": 90
+    },
+    {
+     "kind": "partStyleMidChapter",
+     "style": "",
+     "source": "section",
+     "sourceStart": 100,
+     "sourceEnd": 109
+    }
+   ]
+  },
+  {
+   "text": "---\nchapterStyle: ' x '\n---\n\nText.\n\n:::part{style=\" \"}\nU\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "chapterStyleUnknown",
+     "style": "x",
+     "source": "frontmatter",
+     "sourceStart": 19,
+     "sourceEnd": 22
+    }
+   ]
+  },
+  {
+   "text": "```\n::section{style=x}\n```\n\n:::part\nU\n:::\n\nT\n",
+   "config": {},
+   "findings": []
+  }
+ ]
+}

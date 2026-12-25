@@ -16,6 +16,9 @@ pub enum Written {
     Autolink,
     /// A link that names its address elsewhere, set as a link.
     ReferenceLink,
+    /// An image within a text, which the book leaves as it is written, by
+    /// its address.
+    InlineImage(Arc<str>),
     /// A mark of a listing without an item in the list after it.
     MarkWithoutItem(u64),
     /// An item of the list after a listing that explains no mark.
@@ -35,7 +38,7 @@ impl Written {
     /// converted form, which is information and no problem.
     pub fn problem(&self) -> Option<&'static str> {
         Some(match self {
-            Self::SectionBreak | Self::Autolink | Self::ReferenceLink => return None,
+            Self::SectionBreak | Self::Autolink | Self::ReferenceLink | Self::InlineImage(_) => return None,
             Self::MarkWithoutItem(_) => "missingItem",
             Self::ItemWithoutMark(_) => "orphanItem",
             Self::MarksWithoutList => "noList",
@@ -67,12 +70,12 @@ fn without_code(text: &str) -> String {
         out.push_str(&rest[..open]);
         rest = &rest[open..];
         let run = rest.len() - rest.trim_start_matches('`').len();
-        // The text between two runs holds no other mark, so a longer run
-        // closes with its first characters.
-        let inner = rest[run..].find('`').filter(|at| rest[run + at..].starts_with(&rest[..run]));
-        let end = inner.map_or(run, |at| at + 2 * run);
-        out.extend(std::iter::repeat_n(' ', if inner.is_some() { end } else { 0 }));
-        if inner.is_none() {
+        // A run that nothing closes is read again with one mark less.
+        let closed = (1..=run).rev().find_map(|n| Some(rest[n..].find(&rest[..n])? + 2 * n));
+        let end = closed.unwrap_or(run);
+        if closed.is_some() {
+            out.extend(std::iter::repeat_n(' ', end));
+        } else {
             out.push_str(&rest[..end]);
         }
         rest = &rest[end..];
@@ -153,6 +156,42 @@ fn links(text: &str, defined: &dyn Fn(&str) -> bool, mut found: impl FnMut(Writt
         };
         at += next;
     }
+}
+
+/// The images within a text with their addresses, as byte ranges.
+fn images(text: &str, mut found: impl FnMut(Written, std::ops::Range<usize>)) {
+    let mut at = 0;
+    while let Some(n) = text[at..].find("![") {
+        let start = at + n;
+        at = start + 2;
+        let Some((address, length)) = inline_image(&text[start..]) else { continue };
+        if !text[..start].ends_with('\\') {
+            found(Written::InlineImage(address.into()), start..start + length);
+        }
+        at = start + length;
+    }
+}
+
+fn inline_image(text: &str) -> Option<(&str, usize)> {
+    let words = &text[2..];
+    let mut escaped = false;
+    let close = words.find(|c| {
+        let found = c == ']' && !escaped;
+        escaped = c == '\\' && !escaped;
+        found
+    })?;
+    let rest = words[close + 1..].strip_prefix('(')?.trim_start();
+    let rest = rest.strip_prefix('<').unwrap_or(rest);
+    let end = rest.find(|c: char| matches!(c, ')' | '>') || c.is_whitespace())?;
+    let (address, tail) = rest.split_at(end);
+    let tail = tail.strip_prefix('>').unwrap_or(tail);
+    let mut last = tail.trim_start();
+    if last.len() < tail.len()
+        && let Some(quote) = last.chars().next().filter(|c| matches!(c, '"' | '\''))
+    {
+        last = last[1..].split_once(quote)?.1.trim_start();
+    }
+    Some((address, text.len() - last.strip_prefix(')')?.len()))
 }
 
 /// How much of the text the brackets at its start take, and whether they
@@ -245,6 +284,7 @@ impl Snapshot {
     /// Cancellable form of [Snapshot::written_notices].
     pub fn written_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<WrittenNotice>> {
         let mut review = Review { book: self, out: vec![] };
+        let converted = self.document().config()["markdown"]["compat"] != "none";
         for (chapter, c) in self.chapters.iter().enumerate() {
             let Some(ch) = self.document().chapter(chapter) else { continue };
             // Labels are declared anywhere in the chapter. Most have none.
@@ -258,7 +298,7 @@ impl Snapshot {
                 cancel.check()?;
                 let id = BlockId { chapter, index };
                 if section_break::stands(b) {
-                    if let Some(source) = self.source(id) {
+                    if let Some(source) = self.source(id).filter(|_| converted) {
                         review.push(Written::SectionBreak, id, source, None);
                     }
                     continue;
@@ -267,18 +307,23 @@ impl Snapshot {
                     BlockKind::Code(_) => {
                         review.listing(id, b, c.parsed.blocks().skip(index + 1));
                     }
-                    BlockKind::Paragraph | BlockKind::Heading(..) | BlockKind::ListItem(..) | BlockKind::Quote => {
+                    BlockKind::Paragraph | BlockKind::Heading(..) | BlockKind::ListItem(..) | BlockKind::Quote
+                        if converted =>
+                    {
                         let Some(range) = c.parsed.range(index) else { continue };
                         let raw = ch.source.slice(range.bytes())?;
                         if !raw.contains(['<', '[']) {
                             continue;
                         }
-                        let raw = without_code(&raw);
-                        links(&raw, &declared, |form, part| {
+                        // The bytes keep their places. The units do not.
+                        let text = without_code(&raw);
+                        let mut tell = |form, part: std::ops::Range<usize>| {
                             let start = range.start + Offset::len_of(&raw[..part.start]);
                             let end = start + Offset::len_of(&raw[part]);
                             review.push(form, id, SourceRange { chapter, start, end }, None);
-                        });
+                        };
+                        links(&text, &declared, &mut tell);
+                        images(&text, tell);
                     }
                     _ => {}
                 }
@@ -317,6 +362,6 @@ mod tests {
     #[test]
     fn code_is_not_read() {
         assert_eq!(without_code("a `<b>` c"), "a       c");
-        assert_eq!(without_code("a ``b` c"), "a ``b` c");
+        assert_eq!(without_code("a ``b` c"), "a   b` c");
     }
 }

@@ -37,7 +37,7 @@ pub struct MarkupNotice {
 }
 
 // ECMAScript whitespace includes the BOM and excludes NEXT LINE.
-fn space(c: char) -> bool {
+pub(super) fn space(c: char) -> bool {
     c != '\u{85}' && postext_parse::edges::is_js_whitespace(c)
 }
 

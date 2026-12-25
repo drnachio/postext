@@ -69,7 +69,8 @@ pub(super) fn build(
                 inserted = true;
                 break;
             }
-            if !inserted {
+            // The last attempt keeps every word that fits.
+            if !inserted && tries < 5 {
                 break;
             }
         }

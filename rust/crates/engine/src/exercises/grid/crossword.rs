@@ -24,6 +24,8 @@ struct Puzzle<'a> {
     map: BTreeMap<Coord, Cell<'a>>,
     order: Vec<Coord>,
     placed: Vec<Placement>,
+    /// Words without a place, in the order in which they were tried.
+    rest: Vec<usize>,
     top: i32,
     left: i32,
     bottom: i32,
@@ -116,6 +118,7 @@ impl<'a> Puzzle<'a> {
             }
             rest = left;
         }
+        puzzle.rest = rest;
         Ok(puzzle)
     }
 }
@@ -190,9 +193,9 @@ pub(super) fn build(
         let change = over.entry(entry.id).or_default();
         if change.replacement.is_none() {
             change.hidden = true;
-            grid.unplaced.push(entry.name.clone());
         }
     }
+    grid.unplaced = best.rest.iter().map(|&i| entries[i].name.clone()).collect();
     ex.key = key.join("\n");
     ex.grids.push(grid);
     Ok(())

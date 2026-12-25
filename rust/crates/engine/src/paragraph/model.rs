@@ -230,6 +230,7 @@ impl Line {
             alphabetic_offset: 0.,
             space_ratio: None,
             ragged_space_ratio: None,
+            cjk_loose: false,
             letter_spacing: 0.,
             tracking: 0.,
             hyphenated: false,
@@ -319,6 +320,9 @@ pub struct Line {
     /// above three the line retains natural word spaces, with no added
     /// tracking, and `space_ratio` is absent.
     pub ragged_space_ratio: Option<f64>,
+    /// A justified line of ideographs that would need more space between its
+    /// characters than the settings allow.
+    pub cjk_loose: bool,
     /// Tracking in the base text style, before justification.
     pub letter_spacing: f64,
     /// Additional tracking used for justification.
@@ -376,6 +380,7 @@ impl Line {
             advance: 0.,
             space_ratio: None,
             ragged_space_ratio: None,
+            cjk_loose: false,
             hyphenated: false,
             hard_hyphen: false,
             inserted_hyphen: false,

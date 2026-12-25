@@ -105,6 +105,9 @@ fn absolute(v: &Value, dpi: f64, default: f64) -> Result<f64> {
 }
 
 impl Catalogue {
+    /// The styles that every book has.
+    pub const BUILT_IN: [&'static str; 9] = resolve::ROLES;
+
     /// Resolve directly from document styles at a sheet's effective DPI.
     pub fn from_styles(styles: &Styles, dpi: f64) -> Result<Self> {
         let mut book = Self::resolve(&styles.settings, &styles.locale, dpi)?;

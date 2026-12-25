@@ -64,6 +64,16 @@ pub(crate) type Footnoted = BTreeSet<(usize, String, usize)>;
 
 fn entries(body: &str) -> Entries {
     let mut result = Entries::new();
+    for (id, value) in ordered(body) {
+        result.entry(id).or_insert(value);
+    }
+    result
+}
+
+/// The entries of a text in the order in which they are written, with those
+/// that repeat a name.
+pub(super) fn ordered(body: &str) -> Vec<(String, Value)> {
+    let mut result = vec![];
     let mut lines = body.lines();
     let mut marker: Option<&str> = None;
     while let Some(line) = lines.next() {
@@ -83,14 +93,12 @@ fn entries(body: &str) -> Entries {
         let data = lines.by_ref().take_while(|line| line.trim() != ":::").collect::<Vec<_>>().join("\n");
         match front::yaml(&data) {
             Ok(Value::Object(map)) => {
-                for (id, value) in map {
-                    result.entry(id).or_insert(value);
-                }
+                result.extend(map);
             }
             Ok(Value::Array(entries)) => {
                 for value in entries {
-                    if let Some(id) = value["id"].as_str() {
-                        result.entry(id.to_owned()).or_insert(value);
+                    if let Some(id) = field(&value, "id") {
+                        result.push((id, value));
                     }
                 }
             }

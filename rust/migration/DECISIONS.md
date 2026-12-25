@@ -10362,3 +10362,40 @@ pictures with a palette of another book come out of its PDF as they are in the b
 
 **Not done.** The pages of a fixed EPUB carry their pictures inside the drawing, in base 64. 1.x stores each picture once as
 a file.
+
+## 373. Findings about comics, exercises, marks and the places of a page
+
+**Context.** ADR 370 has one list of findings, in the names and words of 1.x. Some fifty kinds had no source in the native
+composition: faults in comic scripts, in exercises, in marks that nothing reads, and notes about where the pages put an object or
+a title.
+
+**Decision.** Each kind comes from the stage that knows it, and is read when somebody asks for the list. The composition keeps only what
+the pages do not show afterwards: the scale of a figure made smaller, the object that found no room, and the design element that
+takes the column of its title. All the rest is worked out from the document, the settings and the finished pages, so composing
+costs the same.
+
+- `quality/comics.rs`, `exercises.rs`, `marks.rs`, `typed.rs` and `names.rs` read the text and the resources.
+- `quality/spacing.rs`, `interlinear.rs` and `openings.rs` read the pages.
+- `quality/overlays.rs` finds where the responses of an exercise go on a composed page. `:::exercise{overlay}` prints nothing.
+  Its controls are in the fixed pages of a course, turned with their frame. A reflowable course leaves the exercise out.
+- `Snapshot::heading_cuts` tells which titles go on past the foot of their page. It is a query apart and not a finding, as in 1.x.
+
+**Evidence.** `migration/findings/samples.json` has the findings of 1.x for 112 short chapters, and `books.json` those of 41
+small books with their page and words. `tests/samples_of_findings.rs` and `tests/books_of_findings.rs` compare both.
+
+**Differences from 1.x, on purpose.**
+
+- `citationsUnavailable` does not occur: the engine formats citations itself.
+- Two equal findings about one place are told once. The order of the findings of one place can differ.
+- A glossary entry defined again in a later chapter has a place in the text.
+- After the words "unreadable" the message of a wrong YAML or JSON is that of the native reader.
+- An exercise type called `constructor`, or like another property of a JavaScript object, is unknown.
+- A word search whose words have no place is reported. 1.x stops with an error.
+- A hidden title gives no finding about its leading. 1.x reports a gap of -1.
+- A box that 1.x leaves out, because a section without a side column follows it, gets a page here.
+- `frame-overflow` is an extra diagnostic of the engine. It is not given with `floatShrunk`, which tells the same.
+- An exercise without an answer, laid over a page, has its page. 1.x gives none.
+- The turn of a region on the screen is around the corner of its box. 1.x moves it by the place of the box as well.
+
+**Not done.** Texts and labels that run over their frame, cropped floats, formulas in
+MathML, and the findings of the exports: missing pictures and the fonts of drawings. Issue #2702.

@@ -29,7 +29,12 @@ pub struct SettingNotice {
 }
 
 impl SettingNotice {
-    fn new(kind: &'static str, path: impl Into<String>, value: impl Into<String>, used: impl Into<String>) -> Self {
+    pub(crate) fn new(
+        kind: &'static str,
+        path: impl Into<String>,
+        value: impl Into<String>,
+        used: impl Into<String>,
+    ) -> Self {
         Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None }
     }
 

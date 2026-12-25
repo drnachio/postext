@@ -97,7 +97,8 @@ pub(in crate::layout) fn band(
     let frames = |area| Frames { band: area, page: area, bleed: area, outer: None, start_right: false, dpi: page.dpi };
     let mut layout = head.layout(plan, &fields, &None, frames(area), None);
     let least = dim(&design["minHeight"], page.dpi, style.text.size, 0.);
-    let (depth, floor) = head.reach(&mut layout, &order, least, worker)?;
+    let (reach, _, floor) = head.reach(&mut layout, &order, worker)?;
+    let depth = reach.max(least);
     let depth = depth.max(floor);
     let area = Rect::new(0., 0., width, depth);
     let projection = page.flow_to_page(page.trim());

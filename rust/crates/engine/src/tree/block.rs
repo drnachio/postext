@@ -346,7 +346,7 @@ fn kind(sheet: Sheet<'_>, f: &Fragment) -> &'static str {
     }
 }
 
-fn style<'a>(book: &'a Snapshot, f: &'a Fragment) -> &'a ParagraphStyle {
+pub(crate) fn style<'a>(book: &'a Snapshot, f: &'a Fragment) -> &'a ParagraphStyle {
     if let Some(style) = &f.written {
         return style;
     }

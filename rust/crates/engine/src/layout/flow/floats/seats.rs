@@ -1288,6 +1288,8 @@ impl Live {
             last = Some(page);
             let after = self.sheet.waiting.iter().map(|w| 1 + usize::from(w.passed.0)).collect::<Vec<_>>();
             if before == after && self.sheet.columns.iter().all(|c| c.head == 0. && c.foot == 0.) {
+                let Sheet { waiting, space, .. } = &mut self.sheet;
+                space.lost.extend(waiting.iter().map(|w| seats.queue[w.entry].item));
                 break;
             }
         }

@@ -98,7 +98,10 @@ impl Document {
         if model["kind"] != "image" {
             return Some(Cow::Borrowed(model));
         }
-        let picture = self.picture(model["file"].as_str()?)?;
+        let Some(picture) = self.picture(model["file"].as_str()?) else {
+            // The name after an image can be that of a picture of the book.
+            return self.resource(key).map(|r| r.with_figure_words(None));
+        };
         let mut spec = picture.metadata().clone();
         for field in ["caption", "note", "placement"] {
             spec.as_object_mut()?.shift_remove(field);

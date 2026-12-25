@@ -1,6 +1,7 @@
 //! Native structured reading of Postext Markdown.
 mod boundary;
 mod callouts;
+pub(crate) use callouts::reads as reads_callouts;
 #[cfg(feature = "csl")]
 mod cited;
 mod comic;
@@ -10,6 +11,7 @@ pub(crate) use conditions::Scope as EditionScope;
 mod customs;
 mod decode;
 mod extended;
+pub(crate) use extended::{properties as line_attributes, tokens as attribute_tokens};
 mod figure;
 mod front;
 mod gfm;
@@ -21,6 +23,7 @@ mod quotes;
 mod rewrite;
 mod runs;
 pub(crate) use rewrite::glossary::{self, BookGlossary};
+pub(crate) use rewrite::unmarked::unmarked;
 pub(crate) mod section_break;
 pub(crate) mod space;
 mod strip;

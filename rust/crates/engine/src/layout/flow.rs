@@ -2093,6 +2093,7 @@ fn publish(
         let content = style.content_area(index);
         let mut titles = Vec::new();
         let mut bands = bands::Bands::new(placed, index, content, style, frames);
+        let begin = from;
         while from < placed.slices.len() && placed.slices[from].page == index {
             let s = &placed.slices[from];
             from += 1;
@@ -2145,22 +2146,25 @@ fn publish(
                 if s.lines.end == inset.rows()
                     && let Some(&overflow_px) = placed.callout_excess.get(&s.item)
                 {
-                    let chapter = &plan.chapters[item.id.chapter];
                     let mut d = Diagnostic::warning(
                         "calloutOverflow",
                         format!("Callout extends {overflow_px} px beyond column {}", s.column),
                     );
                     d.page = Some(index);
-                    d.source = chapter.range(item.id.index).map(|mut range| {
-                        if let Some(last) = chapter.range(inset.end) {
-                            range.end = last.end;
-                        }
-                        range
-                    });
+                    d.source = authored(plan, item);
                     let detail = crate::vdt::CalloutOverflow { column: s.column, overflow_px };
                     work.callout_overflows.push((diagnostics.len(), detail));
                     diagnostics.push(d);
                 }
+            } else if let Content::Display(crate::layout::Display { scale: Some(scale), .. }) = &item.content
+                && s.floating
+            {
+                let mut d = Diagnostic::warning("floatShrunk", "a picture is smaller to fit the room of its slot");
+                d.page = Some(index);
+                d.source = authored(plan, item);
+                d = d.with("resourceId", item.anchor.as_deref()).with("scale", (scale * 1000.).round() / 1000.);
+                let over = (s.y + s.depth - style.writing.depth(frame)).round();
+                diagnostics.push(if over > 0. { d.with("overflowPx", over) } else { d });
             } else if (s.floating && s.y < -FIT_EPS) || s.y + s.depth > style.writing.depth(frame) + FIT_EPS {
                 let mut d = Diagnostic::warning("frame-overflow", format!("block extends beyond frame {}", s.column));
                 d.page = Some(index);
@@ -2180,6 +2184,14 @@ fn publish(
             bands.push(&geometry, item, s, piece, &mut fragments);
             if let Content::Inset(inset) = &item.content {
                 inset.titles(&fragments, first, &mut titles);
+            }
+        }
+        if placed.slices[begin..from].iter().all(|s| s.floating) {
+            let after = |s: &&Slice| placed.space.after.get(&s.item) == Some(&index);
+            for s in placed.slices[begin..from].iter().filter(after) {
+                let mut d = beside(plan, &items[s.item], "afterText", "an object stands beside no text");
+                d.page = Some(index);
+                diagnostics.push(d);
             }
         }
         let columns = bands.finish();
@@ -2220,5 +2232,34 @@ fn publish(
         super::parts::design_rows(plan, worker, &mut page, &pages.heading, count, diagnostics)?;
         pages.deliver(plan, worker, page, Some(count), job)?;
     }
+    if !placed.space.lost.is_empty() {
+        let set: std::collections::BTreeSet<_> = placed.slices.iter().map(|s| s.item).collect();
+        for &item in placed.space.lost.difference(&set) {
+            diagnostics.push(beside(plan, &items[item], "unplaced", "an object found no place on any page"));
+        }
+    }
     Ok(())
+}
+
+/// The source of an object: a box with its closing fence, or the block that
+/// calls for a figure.
+fn authored(plan: &Plan<'_>, item: &Item) -> Option<crate::SourceRange> {
+    let chapter = &plan.chapters[item.id.chapter];
+    match &item.content {
+        Content::Inset(inset) => chapter.range(item.id.index).map(|range| {
+            let last = chapter.range(inset.end);
+            crate::SourceRange { end: last.map_or(range.end, |r| r.end), ..range }
+        }),
+        _ => crate::vdt::placement_source(plan.doc, chapter, item.id.index, &item.role, item.anchor.as_deref()),
+    }
+}
+
+/// A finding about an object that stands apart from the text.
+fn beside(plan: &Plan<'_>, item: &Item, code: &'static str, message: &str) -> Diagnostic {
+    let mut d = Diagnostic::warning(code, message);
+    d.source = authored(plan, item);
+    match (&item.content, &item.anchor) {
+        (Content::Display(_), Some(id)) => d.with("resourceId", id.as_ref()),
+        _ => d,
+    }
 }

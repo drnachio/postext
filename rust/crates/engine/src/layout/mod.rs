@@ -24,7 +24,7 @@ mod leaves;
 #[cfg(feature = "publication")]
 pub(crate) use headings::story as heading_story;
 pub(crate) use leaves::defined as die_defined;
-mod book_index;
+pub(crate) mod book_index;
 mod galley;
 mod inset;
 mod links;
@@ -100,6 +100,8 @@ struct Display {
     caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     picture_fit: Option<Arc<objects::PictureFit>>,
+    /// A picture set at this part of its size to fit the room of its slot.
+    scale: Option<f64>,
     /// A table that can be cut between its rows.
     divided: Option<Arc<objects::divide::Divided>>,
     /// The words of the figure beside it and under it.

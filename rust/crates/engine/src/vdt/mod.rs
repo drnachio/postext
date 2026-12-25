@@ -177,6 +177,16 @@ impl VisualDocument {
             // Unknown keys are among the notices of the document.
             out.extend(issues.iter().filter(|issue| issue.kind != "unknownConfigKey").map(Into::into));
         }
+        for (key, asked, used) in styles.grid.iter().flat_map(|g| {
+            [("charsPerLine", g.clamped_chars, g.chars_per_line), ("linesPerPage", g.clamped_lines, g.lines_per_page)]
+        }) {
+            let path = format!("cjk.grid.{key}");
+            out.extend(
+                asked.map(|n| {
+                    crate::config::SettingNotice::new("cjkGridClamped", path, n.to_string(), used.to_string())
+                }),
+            );
+        }
         out
     }
     /// Physical indices where an authored directive restarted numbering.

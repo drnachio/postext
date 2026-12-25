@@ -217,3 +217,81 @@ fn markup_in_course_names_is_text_and_svg_pages_are_independent() {
     let token = CancellationToken::new();
     assert!(matches!(s.export_with(Format::Scorm, &o, &token, |_| token.cancel()), Err(Error::Cancelled)));
 }
+
+const SHEET: &str = "::::page{template=\"sheet\"}\nComplete the sheet.\n";
+const OVER: &str = ":::exercise{#one overlay type=\"gaps\" bar=\"#bar\"}\n- a: [[oxygen | Oxygen]] {at=\"#blank\"}\n- b: [[water]] {rect=\"70mm 80mm 40mm 10mm\"}\n- c: [[iron]] {at=\"#turned\"}\n:::\n\n:::exercise{overlay type=\"choice\"}\n- [ ] A {rect=\"20mm 96mm 8mm 8mm\"}\n- [x] B {rect=\"36mm 96mm 8mm 8mm\"}\n:::\n\n:::exercise{overlay type=\"open\"}\n- t {at=\"#lines\" lines=\"3\"}\n\n:::solution\nPlants turn light into energy.\n:::\n:::\n";
+
+fn sheet(inside: &str, keys: &str) -> Snapshot {
+    let mm = |n: f64| json!({"value":n,"unit":"mm"});
+    let frame = |name: &str, [x, y, w, h]: [f64; 4], rotate: f64| {
+        json!({"name":name,"optional":true,"rotate":rotate,"width":mm(w),"height":mm(h),
+            "placement":{"anchor":{"to":"page","edge":"top-left"},"offset":{"x":mm(x),"y":mm(y)}}})
+    };
+    let mut frames = vec![
+        frame("main", [15., 15., 118., 50.], 0.),
+        frame("blank", [20., 80., 40., 10.], 0.),
+        frame("turned", [70., 100., 40., 10.], 90.),
+        frame("lines", [20., 110., 100., 30.], 0.),
+        frame("bar", [20., 150., 100., 10.], 0.),
+    ];
+    frames[0]["flow"] = true.into();
+    let cfg = json!({
+        "page":{"sizePreset":"custom","width":mm(148.),"height":mm(210.),"dpi":254},
+        "layout":{"layoutType":"single"},"exercises":{"digital":{"keys":keys}},
+        "pageTemplates":[{"id":"sheet","area":"trim","frames":frames}],
+    });
+    compose(&format!("{SHEET}\n{inside}::::\n"), cfg)
+}
+
+#[test]
+fn an_exercise_over_a_page_prints_nothing_and_answers_on_its_regions() {
+    let (plain, over) = (sheet("", "include"), sheet(OVER, "include"));
+    let text = |s: &Snapshot| s.pages().map(|p| (p.fragments.len(), p.columns.len())).collect::<Vec<_>>();
+    assert_eq!(text(&plain), text(&over));
+    assert_eq!(over.exercises().all().len(), 3);
+    assert!(over.overlays().1.is_empty(), "{:?}", over.overlays().1);
+
+    let files = course(&over, &opts(CourseLayout::Fixed));
+    let page = files.iter().find(|(_, b)| String::from_utf8_lossy(b).contains("class=\"pt-exercises\"")).unwrap().1;
+    let page = std::str::from_utf8(page).unwrap();
+    let data = page.split_once("class=\"pt-exercises\"").unwrap().1.split_once('>').unwrap().1;
+    let data: Value = serde_json::from_str(data.split_once("</script>").unwrap().0).unwrap();
+    let list = data["exercises"].as_array().unwrap();
+    // One millimetre is ten pixels.
+    let near = |v: &Value, expected: [f64; 4]| {
+        for (key, n) in ["x", "y", "width", "height"].into_iter().zip(expected) {
+            assert!((v[key].as_f64().unwrap() - n).abs() < 1e-6, "{key} {n} {v}");
+        }
+    };
+    assert_eq!(list[0]["overlay"]["pageIndex"], 0);
+    near(&list[0]["overlay"]["bbox"], [200., 1500., 1000., 100.]);
+    near(&list[0]["slots"][0]["region"], [200., 800., 400., 100.]);
+    assert_eq!(list[0]["slots"][0]["key"], "a");
+    assert_eq!(list[0]["slots"][0]["accept"], json!(["oxygen", "Oxygen"]));
+    near(&list[0]["slots"][1]["region"], [700., 800., 400., 100.]);
+    assert!(list[0]["slots"][1]["region"].get("matrix").is_none());
+    assert!(list[0]["slots"][2]["region"]["matrix"].is_array());
+    assert_eq!(list[1]["slots"][0]["correct"], json!([2]));
+    near(&list[1]["slots"][0]["regions"]["q1o2"], [360., 960., 80., 80.]);
+    let lines = list[2]["slots"][0]["linePt"].as_f64().unwrap();
+    assert!((lines - 100. * 72. / 254.).abs() < 1e-6, "{lines}");
+    for key in ["a", "b", "c", "q1o1", "q1o2"] {
+        assert_eq!(page.matches(&format!("data-pt-slot=\"{key}\"")).count(), 1, "{key}");
+    }
+    assert!(page.contains(&format!("data-pt-box=\"{}\"", list[2]["slots"][0]["box"])));
+    // The third frame turns around its centre, at 90 by 105 mm: the corner
+    // on the left of its top goes to 95 by 85 mm.
+    assert!(page.contains("left:700px;top:1000px;width:400px;height:100px;transform-origin:0 0;"), "{page}");
+    assert!(page.contains("transform:matrix(0,1,-1,0,250,-150)"), "{page}");
+    assert_eq!(launch(&files, 1)["exercises"].as_array().unwrap().len(), 2);
+
+    let hidden = course(&sheet(OVER, "omit"), &opts(CourseLayout::Fixed));
+    for (name, bytes) in &hidden {
+        let text = String::from_utf8_lossy(bytes);
+        assert!(!text.contains("oxygen") && !text.contains("into energy"), "{name}");
+    }
+    // The text of a reflowable course has no page to answer on.
+    let flow = course(&over, &opts(CourseLayout::Reflowable));
+    assert!(flow.values().all(|b| !String::from_utf8_lossy(b).contains("oxygen")));
+    assert!(launch(&flow, 1)["exercises"].as_array().unwrap().is_empty());
+}

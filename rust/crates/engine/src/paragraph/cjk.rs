@@ -683,6 +683,9 @@ pub(super) fn set(
         if loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 {
             Arc::make_mut(&mut line).space_ratio = Some(dim[2])
         }
+        if loc[2] & CJK_LINE_FLAG_LOOSE != 0 {
+            Arc::make_mut(&mut line).cjk_loose = true;
+        }
         lines.push(line);
     }
     Ok(Some(false))

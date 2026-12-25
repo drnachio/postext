@@ -1,0 +1,846 @@
+{
+ "kinds": [
+  "afterText",
+  "floatShrunk",
+  "unplaced",
+  "openerFloat",
+  "headingClaimsColumn",
+  "cjkMarksExceedLeading",
+  "rubyExceedsLeading",
+  "kuntenExceedsLeading",
+  "cjkLooseLine",
+  "overlayOutsideComposedPage",
+  "overlayFrameUnknown",
+  "overlayRegionMissing",
+  "overlayRegionOutOfBounds",
+  "overlayRegionOverlap",
+  "exerciseNoAnswer",
+  "exerciseWordUnplaced"
+ ],
+ "books": [
+  {
+   "name": "shrink",
+   "files": {
+    "1.md": "See :ref{#f} here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"900\" viewBox=\"0 0 300 900\"><rect width=\"300\" height=\"900\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"shrink\", \"name\": \"shrink\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 170, \"unit\": \"mm\"}, \"height\": {\"value\": 240, \"unit\": \"mm\"}, \"dpi\": 96}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"layout\": {\"layoutType\": \"double\"}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 300, \"height\": 900, \"placement\": {\"shrink\": \"page\", \"span\": \"column\"}}]}"
+   },
+   "findings": [
+    {
+     "kind": "floatShrunk",
+     "severity": "warning",
+     "message": "The picture \"f\" is set at 93 % of its size to fit the room left on its page (page 2, offset 0)",
+     "at": "1.md:1",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "over",
+   "files": {
+    "1.md": "See :ref{#f} here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"1500\" viewBox=\"0 0 300 1500\"><rect width=\"300\" height=\"1500\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"over\", \"name\": \"over\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 170, \"unit\": \"mm\"}, \"height\": {\"value\": 240, \"unit\": \"mm\"}, \"dpi\": 96}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"layout\": {\"layoutType\": \"double\"}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 300, \"height\": 1500, \"placement\": {\"shrink\": \"page\", \"span\": \"column\", \"minScale\": 0.9}}]}"
+   },
+   "findings": [
+    {
+     "kind": "floatShrunk",
+     "severity": "warning",
+     "message": "The picture \"f\" is set at its smallest scale, 90 % of its size, and still runs 400 px past the foot of the page's text block (page 2, offset 0)",
+     "at": "1.md:1",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "sideslot",
+   "files": {
+    "1.md": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nSee :ref{#f} here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"3500\" viewBox=\"0 0 600 3500\"><rect width=\"600\" height=\"3500\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"sideslot\", \"name\": \"sideslot\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 170, \"unit\": \"mm\"}, \"height\": {\"value\": 240, \"unit\": \"mm\"}, \"dpi\": 96}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 30, \"sideColumnRole\": \"floats\"}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 600, \"height\": 3500, \"placement\": {\"span\": \"side\", \"shrink\": \"slot\", \"minScale\": 0.3}}]}"
+   },
+   "findings": [
+    {
+     "kind": "floatShrunk",
+     "severity": "warning",
+     "message": "The picture \"f\" is set at 77 % of its size to fit the room left on its page (page 1, offset 321)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "sidepage",
+   "files": {
+    "1.md": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nSee :ref{#f} here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"6000\" viewBox=\"0 0 600 6000\"><rect width=\"600\" height=\"6000\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"sidepage\", \"name\": \"sidepage\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 170, \"unit\": \"mm\"}, \"height\": {\"value\": 240, \"unit\": \"mm\"}, \"dpi\": 96}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 30, \"sideColumnRole\": \"floats\"}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 600, \"height\": 6000, \"placement\": {\"span\": \"side\", \"shrink\": \"page\", \"minScale\": 0.3}}]}"
+   },
+   "findings": [
+    {
+     "kind": "floatShrunk",
+     "severity": "warning",
+     "message": "The picture \"f\" is set at 45 % of its size to fit the room left on its page (page 2, offset 321)",
+     "at": "1.md:3",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "sideover",
+   "files": {
+    "1.md": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nSee :ref{#f} here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n\nLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat.\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"6000\" viewBox=\"0 0 600 6000\"><rect width=\"600\" height=\"6000\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"sideover\", \"name\": \"sideover\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 170, \"unit\": \"mm\"}, \"height\": {\"value\": 240, \"unit\": \"mm\"}, \"dpi\": 96}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 30, \"sideColumnRole\": \"floats\"}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 600, \"height\": 6000, \"placement\": {\"span\": \"side\", \"shrink\": \"page\"}}]}"
+   },
+   "findings": [
+    {
+     "kind": "floatShrunk",
+     "severity": "warning",
+     "message": "The picture \"f\" is set at its smallest scale, 70 % of its size, and still runs 384 px past the foot of the page's text block (page 2, offset 321)",
+     "at": "1.md:3",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "after",
+   "files": {
+    "1.md": ":::paragraphs{style=\"v\"}\nLine 1 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 2 of the text.\n:::\n\n:::paragraphs{style=\"v\"}\nLine 3 of the text.\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nA1\n:::\n\n:::paragraphs{style=\"v\"}\nA2\n:::\n\n:::paragraphs{style=\"v\"}\nA3\n:::\n\n:::paragraphs{style=\"v\"}\nA4\n:::\n\n:::paragraphs{style=\"v\"}\nA5\n:::\n\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nB1\n:::\n\n:::paragraphs{style=\"v\"}\nB2\n:::\n\n:::paragraphs{style=\"v\"}\nB3\n:::\n\n:::paragraphs{style=\"v\"}\nB4\n:::\n\n:::paragraphs{style=\"v\"}\nB5\n:::\n\n:::\n\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"after\", \"name\": \"after\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 60, \"unit\": \"mm\"}, \"dpi\": 150, \"margins\": {\"top\": {\"value\": 10, \"unit\": \"mm\"}, \"bottom\": {\"value\": 10.48, \"unit\": \"mm\"}, \"left\": {\"value\": 10, \"unit\": \"mm\"}, \"right\": {\"value\": 10, \"unit\": \"mm\"}}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 20, \"sideColumnRole\": \"floats\", \"gutterWidth\": {\"value\": 3, \"unit\": \"mm\"}}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}, \"textAlign\": \"left\", \"firstLineIndent\": {\"value\": 0, \"unit\": \"pt\"}}, \"paragraphStyles\": [{\"id\": \"v\"}], \"calloutStyles\": [{\"id\": \"n\", \"backgroundEnabled\": false, \"padding\": {\"value\": 0, \"unit\": \"pt\"}}], \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "afterText",
+     "severity": "warning",
+     "message": "A side box stands in the side column of a page with no text — the text ended before the side column had room for it; fence it earlier or make it shorter (page 2, offset 353)",
+     "at": "1.md:36",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "unplaced",
+   "files": {
+    "1.md": ":::paragraphs{style=\"v\"}\nLine 1 of the text.\n:::\n\n## Section {style=\"plain\"}\n\n:::paragraphs{style=\"v\"}\nLine 1 of the text.\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nA1\n:::\n\n:::paragraphs{style=\"v\"}\nA2\n:::\n\n:::paragraphs{style=\"v\"}\nA3\n:::\n\n:::paragraphs{style=\"v\"}\nA4\n:::\n\n:::paragraphs{style=\"v\"}\nA5\n:::\n\n:::paragraphs{style=\"v\"}\nA6\n:::\n\n:::\n\n:::callout{type=\"n\" span=\"side\"}\n:::paragraphs{style=\"v\"}\nB1\n:::\n\n:::paragraphs{style=\"v\"}\nB2\n:::\n\n:::paragraphs{style=\"v\"}\nB3\n:::\n\n:::paragraphs{style=\"v\"}\nB4\n:::\n\n:::paragraphs{style=\"v\"}\nB5\n:::\n\n:::paragraphs{style=\"v\"}\nB6\n:::\n\n:::\n\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"unplaced\", \"name\": \"unplaced\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 60, \"unit\": \"mm\"}, \"dpi\": 150, \"margins\": {\"top\": {\"value\": 10, \"unit\": \"mm\"}, \"bottom\": {\"value\": 10.48, \"unit\": \"mm\"}, \"left\": {\"value\": 10, \"unit\": \"mm\"}, \"right\": {\"value\": 10, \"unit\": \"mm\"}}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 20, \"sideColumnRole\": \"floats\", \"gutterWidth\": {\"value\": 3, \"unit\": \"mm\"}}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}, \"textAlign\": \"left\", \"firstLineIndent\": {\"value\": 0, \"unit\": \"pt\"}}, \"paragraphStyles\": [{\"id\": \"v\"}], \"calloutStyles\": [{\"id\": \"n\", \"backgroundEnabled\": false, \"padding\": {\"value\": 0, \"unit\": \"pt\"}}], \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 2, \"breakBefore\": {\"enabled\": false}}]}, \"headingStyles\": [{\"id\": \"plain\", \"layout\": {\"layoutType\": \"single\"}}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "unplaced",
+     "severity": "warning",
+     "message": "A box found no slot before the layout ended — it is on no page (offset 364)",
+     "at": "1.md:38"
+    }
+   ]
+  },
+  {
+   "name": "afterfig",
+   "files": {
+    "1.md": ":::paragraphs{style=\"v\"}\nLine 1 of the text. See :ref{#f}, :ref{#g} and :ref{#h}.\n:::\n\n",
+    "f.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"900\" viewBox=\"0 0 300 900\"><rect width=\"300\" height=\"900\"/></svg>",
+    "g.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"900\" viewBox=\"0 0 300 900\"><rect width=\"300\" height=\"900\"/></svg>",
+    "h.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"900\" viewBox=\"0 0 300 900\"><rect width=\"300\" height=\"900\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"afterfig\", \"name\": \"afterfig\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 60, \"unit\": \"mm\"}, \"dpi\": 150, \"margins\": {\"top\": {\"value\": 10, \"unit\": \"mm\"}, \"bottom\": {\"value\": 10.48, \"unit\": \"mm\"}, \"left\": {\"value\": 10, \"unit\": \"mm\"}, \"right\": {\"value\": 10, \"unit\": \"mm\"}}}, \"layout\": {\"layoutType\": \"oneAndHalf\", \"sideColumnPercent\": 20, \"sideColumnRole\": \"floats\", \"gutterWidth\": {\"value\": 3, \"unit\": \"mm\"}}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}, \"textAlign\": \"left\", \"firstLineIndent\": {\"value\": 0, \"unit\": \"pt\"}}, \"paragraphStyles\": [{\"id\": \"v\"}], \"calloutStyles\": [{\"id\": \"n\", \"backgroundEnabled\": false, \"padding\": {\"value\": 0, \"unit\": \"pt\"}}], \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}}, \"resources\": [{\"id\": \"f\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"f.svg\", \"width\": 300, \"height\": 900, \"placement\": {\"span\": \"side\"}}, {\"id\": \"g\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"g.svg\", \"width\": 300, \"height\": 900, \"placement\": {\"span\": \"side\"}}, {\"id\": \"h\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"h.svg\", \"width\": 300, \"height\": 900, \"placement\": {\"span\": \"side\"}}]}"
+   },
+   "findings": [
+    {
+     "kind": "afterText",
+     "severity": "warning",
+     "message": "The resource \"f\" stands in the side column of a page with no text — the text ended before the side column had room for it; fence it earlier or make it shorter (page 2, offset 25)",
+     "at": "1.md:2",
+     "page": "2"
+    },
+    {
+     "kind": "afterText",
+     "severity": "warning",
+     "message": "The resource \"g\" stands in the side column of a page with no text — the text ended before the side column had room for it; fence it earlier or make it shorter (page 3, offset 25)",
+     "at": "1.md:2",
+     "page": "3"
+    },
+    {
+     "kind": "afterText",
+     "severity": "warning",
+     "message": "The resource \"h\" stands in the side column of a page with no text — the text ended before the side column had room for it; fence it earlier or make it shorter (page 4, offset 25)",
+     "at": "1.md:2",
+     "page": "4"
+    }
+   ]
+  },
+  {
+   "name": "m1",
+   "files": {
+    "1.md": ":dots[不可]輕忽\n\n`x` *，*甲\n\n*不可*輕忽\n\n*abc*輕忽\n\nText[^1].\n\n[^1]: 注 :dots[不可]\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"m1\", \"name\": \"m1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hans\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"不可輕忽\" has emphasis dots or name and title lines in a line gap of 0.4 em — they need 0.5 em; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"x ，甲\" has emphasis dots or name and title lines in a line gap of 0.4 em — they need 0.5 em; set it with more leading (page 1, offset 13)",
+     "at": "1.md:3",
+     "page": "1"
+    },
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"不可輕忽\" has emphasis dots or name and title lines in a line gap of 0.4 em — they need 0.5 em; set it with more leading (page 1, offset 23)",
+     "at": "1.md:5",
+     "page": "1"
+    },
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"1 注 不可\" has emphasis dots or name and title lines in a line gap of 0.25 em — they need 0.5 em; set it with more leading (page 1, offset 57)",
+     "at": "1.md:11",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "m2",
+   "files": {
+    "1.md": ":dots[甲]{position=\"over\"}:dots[丙]\n\n:side[大切]な :book[牡丹亭] :name[李白]\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"m2\", \"name\": \"m2\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 31, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "m3",
+   "files": {
+    "1.md": "# 紅樓:dots[不可]夢\n\n甲乙\n\n## 二:dots[不可]\n\n甲 [x](https://a.b) :dots[乙]\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"m3\", \"name\": \"m3\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hans\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 12, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"紅樓不可夢\" has emphasis dots or name and title lines in a line gap of 0.2 em — they need 0.5 em; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"二不可\" has emphasis dots or name and title lines in a line gap of 0.2 em — they need 0.5 em; set it with more leading (page 1, offset 20)",
+     "at": "1.md:5",
+     "page": "1"
+    },
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"甲 x 乙\" has emphasis dots or name and title lines in a line gap of 0.2 em — they need 0.5 em; set it with more leading (page 1, offset 35)",
+     "at": "1.md:7",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "r1",
+   "files": {
+    "1.md": "{紅樓|hóng|lóu}夢\n\n甲乙{紅樓|hóng|lóu}夢甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸{紅樓|hóng|lóu}\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r1\", \"name\": \"r1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hans\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"紅樓夢\" has ruby readings 0.625 em high in a line gap of 0.4 em — they touch the next line; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"甲乙紅樓夢甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬癸甲乙丙丁戊己庚辛壬\" has ruby readings 0.625 em high in a line gap of 0.4 em — they touch the next line; set it with more leading (page 1, offset 16)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "r2",
+   "files": {
+    "1.md": "1. {漢字|かん|じ}\n2. {漢字|かんじ}\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r2\", \"name\": \"r2\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 24, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"漢字\" has ruby readings 0.5 em high in a line gap of 0.2 em — they touch the next line; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"漢字\" has ruby readings 0.5 em high in a line gap of 0.2 em — they touch the next line; set it with more leading (page 1, offset 13)",
+     "at": "1.md:2",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "r3",
+   "files": {
+    "1.md": "春[^1]。\n\n[^1]: 注。\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r3\", \"name\": \"r3\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 12, \"unit\": \"pt\"}}, \"footnotes\": {\"markerPosition\": \"side\"}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"春1。\" has ruby readings 0.6 em high in a line gap of 0.2 em — they touch the next line; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "r4",
+   "files": {
+    "1.md": "{紅|ㄏㄨㄥˊ}{樓|ㄌㄡˊ}\n\n{紅|ㄏㄨㄥ}\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r4\", \"name\": \"r4\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hant-TW\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 24, \"unit\": \"pt\"}}, \"ruby\": {\"position\": \"over\"}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "r5",
+   "files": {
+    "1.md": "{紅|ㄏㄨㄥˊ}{樓|ㄌㄡˊ}\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r5\", \"name\": \"r5\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hant-TW\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 24, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "r6",
+   "files": {
+    "1.md": "讀:book[牡丹亭]，:dots[不可]{style=\"sesame\"}輕忽。\n\n作者{都云|dōu|yún}痴，{誰解|shuí|jiě}\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"r6\", \"name\": \"r6\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"zh-Hant-TW\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 32, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"作者都云痴，誰解\" has ruby readings 0.625 em high in a line gap of 0.6 em — they touch the next line; set it with more leading (page 1, offset 42)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "k1",
+   "files": {
+    "1.md": ":kunten[學]{okuri=\"ビ\"}而時\n\n:kunten[不]{kaeri=\"二\"}亦説乎\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"k1\", \"name\": \"k1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 13, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "kuntenExceedsLeading",
+     "severity": "warning",
+     "message": "The kanbun \"學而時\" has reading marks 0.5 em out of its lines in a line gap of 0.3 em — they touch the next line; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "k2",
+   "files": {
+    "1.md": ":kunten[不]{kaeri=\"二\"}二三四五六七八九十甲乙丙丁戊己庚辛壬癸:kunten[説]{okuri=\"ニ\"}乎\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"k2\", \"name\": \"k2\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 36, \"unit\": \"pt\"}}, \"cjk\": {\"kunten\": {\"placement\": \"interlinear\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "kuntenExceedsLeading",
+     "severity": "warning",
+     "message": "The kanbun \"庚辛壬癸説乎\" has reading marks 1 em out of its lines in a line gap of 0.8 em — they touch the next line; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "v1",
+   "files": {
+    "1.md": ":dots[不可]輕忽\n\n{漢字|かんじ}甲:side[大切]な\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"v1\", \"name\": \"v1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\", \"writingMode\": \"vertical-rl\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 28, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"不可輕忽\" has emphasis dots or name and title lines in a line gap of 0.4 em — they need 0.5 em; set it with more leading (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "rubyExceedsLeading",
+     "severity": "warning",
+     "message": "The paragraph \"漢字甲:side[大切]な\" has ruby readings 0.5 em high in a line gap of 0.4 em — they touch the next line; set it with more leading (page 1, offset 13)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "t1",
+   "files": {
+    "1.md": "甲\n\n| a :dots[大切] | b |\n|---|---|\n| {漢字|かんじ} | :dots[乙] |\n\n甲\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"t1\", \"name\": \"t1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ja\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 150, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 24, \"unit\": \"pt\"}}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "cjkMarksExceedLeading",
+     "severity": "warning",
+     "message": "The paragraph \"a 大切\" has emphasis dots or name and title lines in a line gap of 0.2 em — they need 0.5 em; set it with more leading (page 1, offset 3)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "c1",
+   "files": {
+    "1.md": "# Letter\n\nText.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c1\", \"name\": \"c1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 360, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "headingClaimsColumn",
+     "severity": "warning",
+     "message": "The design of an H1 reserves its whole column: the element \"lead\" reaches the foot of it, so the text after the heading starts in the next column — set reserve: false on the element if it is decoration, or span: 'page' on the level if the page is meant to be the heading's (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "c2",
+   "files": {
+    "1.md": "# Letter\n\nText.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c2\", \"name\": \"c2\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 300, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "c3",
+   "files": {
+    "1.md": "# Letter\n\nText.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c3\", \"name\": \"c3\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"single\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 360, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "c4",
+   "files": {
+    "1.md": "# Letter\n\n:::columnbreak\n\nText.\n\n# Next\n\n::pagebreak\n\nMore.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c4\", \"name\": \"c4\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 360, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "headingClaimsColumn",
+     "severity": "warning",
+     "message": "The design of an H1 reserves its whole column: the element \"lead\" reaches the foot of it, so the text after the heading starts in the next column — set reserve: false on the element if it is decoration, or span: 'page' on the level if the page is meant to be the heading's (page 2, offset 33)",
+     "at": "1.md:7",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "c5",
+   "files": {
+    "1.md": "# Letter\n\nText.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c5\", \"name\": \"c5\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"minHeight\": {\"value\": 350, \"unit\": \"pt\"}, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 10, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "headingClaimsColumn",
+     "severity": "warning",
+     "message": "The design of an H1 reserves its whole column: its minHeight is as tall as the column, so the text after the heading starts in the next column — lower minHeight, or set span: 'page' on the level if the page is meant to be the heading's (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "c6",
+   "files": {
+    "1.md": "Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\n# Letter\n\nText.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\n# B\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c6\", \"name\": \"c6\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 330, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "headingClaimsColumn",
+     "severity": "warning",
+     "message": "The design of an H1 reserves its whole column: the element \"lead\" reaches the foot of it, so the text after the heading starts in the next column — set reserve: false on the element if it is decoration, or span: 'page' on the level if the page is meant to be the heading's (page 1, offset 343)",
+     "at": "1.md:3",
+     "page": "1"
+    },
+    {
+     "kind": "headingClaimsColumn",
+     "severity": "warning",
+     "message": "The design of an H1 reserves its whole column: the element \"lead\" reaches the foot of it, so the text after the heading starts in the next column — set reserve: false on the element if it is decoration, or span: 'page' on the level if the page is meant to be the heading's (page 2, offset 1389)",
+     "at": "1.md:13",
+     "page": "2"
+    }
+   ]
+  },
+  {
+   "name": "c7",
+   "files": {
+    "1.md": "Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\n# Letter\n\nText.\n\n## C\n\nT\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c7\", \"name\": \"c7\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 200, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "c8",
+   "files": {
+    "1.md": "# Letter\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"c8\", \"name\": \"c8\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 400, \"unit\": \"pt\"}, \"height\": {\"value\": 400, \"unit\": \"pt\"}, \"dpi\": 72, \"margins\": {\"top\": {\"value\": 20, \"unit\": \"pt\"}, \"bottom\": {\"value\": 20, \"unit\": \"pt\"}, \"left\": {\"value\": 20, \"unit\": \"pt\"}, \"right\": {\"value\": 20, \"unit\": \"pt\"}}}, \"layout\": {\"layoutType\": \"double\"}, \"bodyText\": {\"fontSize\": {\"value\": 10, \"unit\": \"pt\"}, \"lineHeight\": {\"value\": 14, \"unit\": \"pt\"}}, \"header\": {\"elements\": []}, \"footer\": {\"elements\": []}, \"headings\": {\"levels\": [{\"level\": 1, \"span\": \"column\", \"breakBefore\": {\"enabled\": false}, \"advancedDesign\": {\"enabled\": true, \"slot\": {\"elements\": [{\"kind\": \"text\", \"id\": \"lead\", \"content\": \"{titleText}\", \"fontSize\": {\"value\": 20, \"unit\": \"pt\"}, \"overflow\": \"wrap\", \"placement\": {\"anchor\": {\"to\": \"container\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 0, \"unit\": \"pt\"}, \"y\": {\"value\": 360, \"unit\": \"pt\"}}}}]}}}]}}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "o1",
+   "files": {
+    "1.md": "# Title\n\n:::callout{placement=\"top\"}\nBoxed.\n:::\n\nWords.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"o1\", \"name\": \"o1\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"layout\": {\"openerFloats\": \"warn\"}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "A floated box is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 1, offset 9)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "o2",
+   "files": {
+    "1.md": "# Title\n\nSee :ref{#pic} here.\n\nMore words.\n",
+    "pic.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"150\" viewBox=\"0 0 300 150\"><rect width=\"300\" height=\"150\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"o2\", \"name\": \"o2\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"layout\": {\"openerFloats\": \"warn\"}}, \"resources\": [{\"id\": \"pic\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"pic.svg\", \"width\": 300, \"height\": 150}]}"
+   },
+   "findings": [
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "The resource \"pic\" is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 1, offset 9)",
+     "at": "1.md:3",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "o3",
+   "files": {
+    "1.md": "# Title\n\n:::callout{placement=\"top\"}\nBoxed.\n:::\n\n:::callout{placement=\"top\"}\nBoxed.\n:::\n\nWords.\n\n# Next\n\n:::callout{placement=\"top\"}\nBoxed.\n:::\n\nWords.\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"o3\", \"name\": \"o3\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"layout\": {\"openerFloats\": \"warn\"}}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "A floated box is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 1, offset 9)",
+     "at": "1.md:3",
+     "page": "1"
+    },
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "A floated box is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 1, offset 49)",
+     "at": "1.md:7",
+     "page": "1"
+    },
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "A floated box is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 3, offset 105)",
+     "at": "1.md:15",
+     "page": "3"
+    }
+   ]
+  },
+  {
+   "name": "o4",
+   "files": {
+    "1.md": "Words.\n\nSee :ref{#pic} here.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\nWords of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column. Words of the text that fill a line or two of the column.\n\n## Sub\n\nSee :ref{#two}.\n\n:::part{title=\"P\"}\n:::\n\nMore :ref{#three}\n",
+    "pic.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"150\" viewBox=\"0 0 300 150\"><rect width=\"300\" height=\"150\"/></svg>",
+    "two.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"150\" viewBox=\"0 0 300 150\"><rect width=\"300\" height=\"150\"/></svg>",
+    "three.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"150\" viewBox=\"0 0 300 150\"><rect width=\"300\" height=\"150\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"o4\", \"name\": \"o4\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"layout\": {\"openerFloats\": \"warn\"}}, \"resources\": [{\"id\": \"pic\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"pic.svg\", \"width\": 300, \"height\": 150}, {\"id\": \"two\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"two.svg\", \"width\": 300, \"height\": 150}, {\"id\": \"three\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"three.svg\", \"width\": 300, \"height\": 150}]}"
+   },
+   "findings": []
+  },
+  {
+   "name": "o5",
+   "files": {
+    "1.md": "# Title\n\n:::callout{span=side}\nBoxed.\n:::\n\nSee :ref{#pic} here.\n",
+    "pic.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"150\" viewBox=\"0 0 300 150\"><rect width=\"300\" height=\"150\"/></svg>",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"o5\", \"name\": \"o5\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"layout\": {\"openerFloats\": \"warn\", \"layoutType\": \"oneAndHalf\", \"sideColumnRole\": \"floats\"}}, \"resources\": [{\"id\": \"pic\", \"kind\": \"svg\", \"typeId\": \"figure\", \"file\": \"pic.svg\", \"width\": 300, \"height\": 150, \"placement\": {\"span\": \"side\"}}]}"
+   },
+   "findings": [
+    {
+     "kind": "openerFloat",
+     "severity": "warning",
+     "message": "The resource \"pic\" is set on an opener page — layout.openerFloats: \"avoid\" moves it to the first slot after that page (page 1, offset 43)",
+     "at": "1.md:7",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "overlay-gaps",
+   "files": {
+    "1.md": ":::exercise{overlay type=\"gaps\" #lost}\n- {a}{rect=\"0 0 10mm 5mm\"}\n:::\n\n::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"gaps\" #ex bar=\"#nobar\"}\n- one {at=\"#nowhere\"}\n- two {rect=\"1 2 3\"}\n- three {rect=\"10mm 10mm 20mm 10mm\"}\n- four {rect=\"15mm 12mm 20mm 10mm\"}\n- five {rect=\"-5mm 40mm 20mm 10mm\"}\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-gaps\", \"name\": \"overlay-gaps\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "exerciseNoAnswer",
+     "severity": "warning",
+     "message": "A gaps exercise has no right answer to check — tick an option with [x], or write the answers as [[…]] (page 1, offset 0)",
+     "at": "1.md:1",
+     "page": "1"
+    },
+    {
+     "kind": "exerciseNoAnswer",
+     "severity": "warning",
+     "message": "A gaps exercise has no right answer to check — tick an option with [x], or write the answers as [[…]] (offset 102)",
+     "at": "1.md:8"
+    },
+    {
+     "kind": "overlayOutsideComposedPage",
+     "severity": "warning",
+     "message": "Overlay exercise (#lost) stands outside any ::::page fence — move it inside a composed page or drop overlay (offset 0)",
+     "at": "1.md:1"
+    },
+    {
+     "kind": "overlayFrameUnknown",
+     "severity": "warning",
+     "message": "Overlay slot \"g1\" names frame \"nowhere\", which template \"t\" does not have (known: main, blank, turned, lines) (page 1, offset 152)",
+     "at": "1.md:9",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"g2\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 174)",
+     "at": "1.md:10",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"g4\" overlaps \"g3\" on template \"t\" (120 mm²) (page 1, offset 232)",
+     "at": "1.md:12",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOutOfBounds",
+     "severity": "warning",
+     "message": "Overlay slot \"g5\" on template \"t\" runs 5 mm past the page trim (page 1, offset 268)",
+     "at": "1.md:13",
+     "page": "1"
+    },
+    {
+     "kind": "overlayFrameUnknown",
+     "severity": "warning",
+     "message": "Overlay bar names frame \"nobar\", which template \"t\" does not have (known: main, blank, turned, lines) (page 1, offset 102)",
+     "at": "1.md:8",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "overlay-marks",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"gaps\"}\n- name: [[a | b]] {at=\"#blank\"}\n- [[c]]{key=\"k\" at=\"#blank\" rect=\"50% 0 60% 1cm\"} and [[d]]\n- [[e]] {at=\"#turned\"}\n- last\n:::\n\n:::exercise{overlay type=\"mark\"}\n- [x] yes {at=\"blank\"}\n- no {rect=\"1in 7em 72pt 40\"}\n- [[none]]\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-marks\", \"name\": \"overlay-marks\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"k\" overlaps \"name\" on template \"t\" (200 mm²) (page 1, offset 96)",
+     "at": "1.md:6",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"g3\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 96)",
+     "at": "1.md:6",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"w1\" overlaps \"name\" on template \"t\" (400 mm²) (page 1, offset 224)",
+     "at": "1.md:12",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"w1\" overlaps \"k\" on template \"t\" (200 mm²) (page 1, offset 224)",
+     "at": "1.md:12",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"w3\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 277)",
+     "at": "1.md:14",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "overlay-choice",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"choice\"}\n- [ ] A {rect=\"20mm 96mm 8mm 8mm\"}\n- [x] B {rect=\"22mm 98mm 8mm 8mm\"}\n- [ ] C\n:::\n\n:::exercise{overlay type=\"truefalse\"}\n- [x] a {trueAt=\"#blank\" falseAt=\"#lines\"}\n- [ ] b {trueAt=\"#blank\"}\n- [ ] c {at=\"#blank\" falseAt=\"#zzz\"}\n- [ ] d {at=\"#lines\" rect=\"0 0 200mm 5mm\"}\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-choice\", \"name\": \"overlay-choice\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"q1o2\" overlaps \"q1o1\" on template \"t\" (36 mm²) (page 1, offset 66)",
+     "at": "1.md:5",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"tf2\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 230)",
+     "at": "1.md:12",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"tf3t\" overlaps \"tf1t\" on template \"t\" (400 mm²) (page 1, offset 256)",
+     "at": "1.md:13",
+     "page": "1"
+    },
+    {
+     "kind": "overlayFrameUnknown",
+     "severity": "warning",
+     "message": "Overlay slot \"tf3f\" names frame \"zzz\", which template \"t\" does not have (known: main, blank, turned, lines) (page 1, offset 256)",
+     "at": "1.md:13",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOutOfBounds",
+     "severity": "warning",
+     "message": "Overlay slot \"tf4\" on template \"t\" runs 72 mm past the page trim (page 1, offset 293)",
+     "at": "1.md:14",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"tf4\" overlaps \"tf1f\" on template \"t\" (500 mm²) (page 1, offset 293)",
+     "at": "1.md:14",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "overlay-open",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"open\" at=\"#none\" bar=\"10mm 200mm\"}\nWrite.\n:::solution\nAnswer.\n:::\n:::\n\n:::exercise{overlay type=\"open\"}\n- t1 {at=\"#lines\" lines=\"3\"}\n- t2\n:::\n\n:::exercise{overlay type=\"order\"}\n- first {at=\"#lines\"}\n- second\n:::\n\n:::exercise{overlay type=\"choice\"}\nPick [[(a) | b]] now.\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-open\", \"name\": \"overlay-open\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "overlayFrameUnknown",
+     "severity": "warning",
+     "message": "Overlay slot \"t1\" names frame \"none\", which template \"t\" does not have (known: main, blank, turned, lines) (page 1, offset 31)",
+     "at": "1.md:4",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"t2\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 190)",
+     "at": "1.md:13",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"o1\" overlaps \"t1\" on template \"t\" (3000 mm²) (page 1, offset 234)",
+     "at": "1.md:17",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"o2\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 256)",
+     "at": "1.md:18",
+     "page": "1"
+    },
+    {
+     "kind": "overlayRegionMissing",
+     "severity": "warning",
+     "message": "Overlay slot \"g1\" on template \"t\" has no valid at=\"#frame\" or rect=\"x y w h\" region (page 1, offset 305)",
+     "at": "1.md:22",
+     "page": "1"
+    }
+   ]
+  },
+  {
+   "name": "overlay-mirror",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"gaps\"}\n- [[a]] {rect=\"140mm 10mm 20mm 8mm\"}\n- [[b]] {at=\"#blank\"}\n- [[c]] {rect=\"20mm 80mm 10mm 5mm\"}\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-mirror\", \"name\": \"overlay-mirror\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"ar\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": [
+    {
+     "kind": "overlayRegionOutOfBounds",
+     "severity": "warning",
+     "message": "Overlay slot \"g1\" on template \"t\" runs 12 mm past the page trim (page 1, offset 64)",
+     "at": "1.md:5",
+     "page": "١"
+    },
+    {
+     "kind": "overlayRegionOverlap",
+     "severity": "warning",
+     "message": "Overlay slot \"g3\" overlaps \"g2\" on template \"t\" (50 mm²) (page 1, offset 123)",
+     "at": "1.md:7",
+     "page": "١"
+    }
+   ]
+  },
+  {
+   "name": "overlay-grid",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay type=\"crossword\"}\n- ab {at=\"#blank\"}\n- cd {at=\"#lines\"}\n:::\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-grid\", \"name\": \"overlay-grid\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": []
+  },
+  {
+   "name": "overlay-off",
+   "files": {
+    "1.md": "::::page{template=\"t\"}\nWords.\n\n:::exercise{overlay overlay=\"false\" type=\"gaps\"}\n- [[a]] {rect=\"1 2\"}\n:::\n::::\n\n::::page{template=\"unknown\"}\n:::exercise{overlay type=\"gaps\"}\n- [[a]]\n:::\n\n\n::::\n",
+    "preset.json": "{\"version\": 2, \"configVersion\": 29, \"id\": \"overlay-off\", \"name\": \"overlay-off\", \"locale\": \"en\", \"chapters\": [{\"title\": \"One\", \"file\": \"1.md\"}], \"config\": {\"locale\": \"en\", \"page\": {\"sizePreset\": \"custom\", \"width\": {\"value\": 148, \"unit\": \"mm\"}, \"height\": {\"value\": 210, \"unit\": \"mm\"}}, \"layout\": {\"layoutType\": \"single\"}, \"pageTemplates\": [{\"id\": \"t\", \"area\": \"trim\", \"frames\": [{\"name\": \"main\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 15, \"unit\": \"mm\"}, \"y\": {\"value\": 15, \"unit\": \"mm\"}}}, \"width\": {\"value\": 118, \"unit\": \"mm\"}, \"height\": {\"value\": 50, \"unit\": \"mm\"}, \"optional\": true, \"flow\": true}, {\"name\": \"blank\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true}, {\"name\": \"turned\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 70, \"unit\": \"mm\"}, \"y\": {\"value\": 80, \"unit\": \"mm\"}}}, \"width\": {\"value\": 40, \"unit\": \"mm\"}, \"height\": {\"value\": 10, \"unit\": \"mm\"}, \"optional\": true, \"rotate\": 30}, {\"name\": \"lines\", \"placement\": {\"anchor\": {\"to\": \"page\", \"edge\": \"top-left\"}, \"offset\": {\"x\": {\"value\": 20, \"unit\": \"mm\"}, \"y\": {\"value\": 110, \"unit\": \"mm\"}}}, \"width\": {\"value\": 100, \"unit\": \"mm\"}, \"height\": {\"value\": 30, \"unit\": \"mm\"}, \"optional\": true}]}]}, \"resources\": []}"
+   },
+   "findings": []
+  }
+ ]
+}

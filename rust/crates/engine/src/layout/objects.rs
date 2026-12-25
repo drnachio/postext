@@ -552,6 +552,7 @@ pub(super) fn build(
         caption_background,
         resource_note: legend.note(),
         picture_fit: None,
+        scale: None,
         divided: None,
         margin: None,
         floating,

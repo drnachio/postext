@@ -90,9 +90,10 @@ pub(super) struct Operation {
 }
 impl Operation {
     pub fn parse(raw: &str, s: &Settings<'_>) -> Result<Option<Self>> {
-        let ascii: String = raw
-            .trim()
-            .trim_end_matches('=')
+        let body = raw.trim();
+        let ascii: String = body
+            .strip_suffix('=')
+            .unwrap_or(body)
             .trim()
             .chars()
             .map(|c| match c {

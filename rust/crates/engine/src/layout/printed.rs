@@ -112,7 +112,7 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             match &b.kind {
                 BlockKind::Begin(name) if name.as_ref() == "exercise" => {
                     if let Some(ex) = plan.exercises.at(id).filter(|ex| ex.start == id) {
-                        self.exercise(ex, b, plan, story, worker, diagnostics)?;
+                        self.exercise(ex, plan, story, worker, diagnostics)?;
                         continue;
                     }
                 }
@@ -165,7 +165,6 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
     fn exercise(
         &mut self,
         ex: &'a Exercise,
-        b: &Block,
         plan: &Plan<'a>,
         story: &Plan<'_>,
         worker: &mut Composer,
@@ -179,13 +178,8 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             }
         }
         // The page template already draws an overlay exercise.
-        if b.attrs.get("overlay").is_some_and(|v| v != "false" && v != "0") {
+        if ex.overlay.is_some() {
             return Ok(());
-        }
-        for grid in ex.grids.iter().filter(|g| !g.unplaced.is_empty()) {
-            let message = format!("{} words did not fit the exercise grid", grid.unplaced.len());
-            let at = self.chapter.range(ex.start.index).ok_or(crate::Error::InvalidPosition)?;
-            diagnostics.push(Diagnostic::warning("unplaced-words", message).at(at));
         }
         let looks = self.looks(story, &ex.style)?;
         let locale = &story.styles.locale;

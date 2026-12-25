@@ -1,5 +1,5 @@
 use super::{
-    BlockSettings, DigitalSettings, Exercise, Exercises, Kind, Slot, SlotKind, grid,
+    BlockSettings, DigitalSettings, Exercise, Exercises, Issue, Kind, Slot, SlotKind, grid,
     random::Random,
     settings::{Settings, words},
 };
@@ -50,7 +50,12 @@ impl Exercises {
         }
     }
     fn empty(styles: &Styles, locale: &str) -> Self {
-        Self { values: vec![], blocks: BTreeMap::new(), digital: DigitalSettings::new(&styles.settings, locale) }
+        Self {
+            values: vec![],
+            blocks: BTreeMap::new(),
+            outside: vec![],
+            digital: DigitalSettings::new(&styles.settings, locale),
+        }
     }
     /// Read a chapter independently, with fresh counters and without font
     /// access. A book snapshot also carries counters across chapter boundaries.
@@ -72,6 +77,7 @@ impl Exercises {
         let locale = config["locale"].as_str().unwrap_or(locale);
         let page = &styles.page;
         let mut container = 0;
+        let mut open_page = false;
         let mut ordinal = 0;
         let mut after = 0;
         let mut area = BASE - 1;
@@ -83,11 +89,19 @@ impl Exercises {
             if i % 64 == 0 {
                 cancel.check()?;
             }
-            if matches!(b.kind, BlockKind::Begin(_)) {
-                container += 1;
+            match &b.kind {
+                BlockKind::Begin(name) => {
+                    container += 1;
+                    open_page |= &**name == "composedPage";
+                }
+                BlockKind::End(name) if &**name == "composedPage" => open_page = false,
+                _ => (),
             }
             if i < after {
                 continue;
+            }
+            if matches!(&b.kind, BlockKind::Begin(name) if matches!(&**name, "solution" | "hint")) {
+                self.outside.push(BlockId { chapter: c.number, index: i });
             }
             if matches!(&b.kind,BlockKind::Directive(name) if name.as_ref()=="solutions")
                 || matches!(b.kind, BlockKind::Heading(1)) && pending.iter().any(|p: &Deferred| p.on_heading)
@@ -149,10 +163,25 @@ impl Exercises {
                 grids: vec![],
                 truth: self.digital.truth(style),
                 legacy_areas: vec![],
+                overlay: None,
                 keys: vec![],
+                issues: vec![],
             };
             let first = area;
             item.expand(c, b, &settings, &mut self.blocks, &mut area, cancel)?;
+            let over_page = item.overlay.is_some();
+            if over_page && !open_page {
+                // Nothing shows it, so nothing can be answered.
+                item.slots.clear();
+                item.keys.clear();
+                item.key.clear();
+                item.overlay = Some(Default::default());
+            }
+            if let Some((list, name)) = config["exerciseStyles"].as_array().zip(b.attrs.get("style"))
+                && !list.iter().any(|s| s["id"] == **name)
+            {
+                item.issues.push((item.start, Issue::UnknownStyle(name.clone())));
+            }
             let setting = |prop: &str| {
                 style["solutions"][prop].as_str().or_else(|| config["exercises"]["solutions"][prop].as_str())
             };
@@ -165,6 +194,7 @@ impl Exercises {
                 full: setting("layout") != Some("compact"),
             };
             match placement {
+                _ if over_page => (),
                 "chapterEnd" | "directive" => pending.push(deferred),
                 "after" | "inverted" => {
                     let shown = deferred.emit(&mut item, &mut area);
@@ -235,7 +265,9 @@ fn kind(name: &str) -> Option<Kind> {
     })
 }
 pub(super) fn pair(s: &str) -> Option<(&str, &str)> {
-    ["->", "→", "⟶"].iter().find_map(|sep| s.split_once(sep)).map(|(a, b)| (a.trim(), b.trim()))
+    let marks = ["->", "→", "⟶"].iter().filter_map(|sep| Some((s.find(sep)?, sep.len())));
+    let (at, length) = marks.min()?;
+    Some((s[..at].trim(), s[at + length..].trim()))
 }
 fn has_gap(b: &Block) -> bool {
     b.text.spans.iter().any(|s| matches!(&s.role,Inline::Object(k,_) if &**k=="gap"))
@@ -317,6 +349,10 @@ impl Exercise {
     ) -> Result<()> {
         let mut layer = 0;
         let mut internal = None;
+        // The level of an exercise inside this one, set as part of it.
+        let mut nested = None;
+        // Where the fence of a container parts the body.
+        let mut breaks = vec![];
         let mut body = vec![];
         let mut lead = vec![];
         let mut leading = true;
@@ -337,8 +373,16 @@ impl Exercise {
                     text = false;
                     leading = false;
                     layer += 1;
-                    if internal.is_none() && matches!(n.as_ref(), "hint" | "solution") {
+                    if internal.is_some() {
+                        continue;
+                    }
+                    if nested.is_none() && matches!(n.as_ref(), "hint" | "solution") {
                         internal = Some((layer, n.as_ref() == "solution"));
+                    } else if nested.is_none() && n.as_ref() == "exercise" {
+                        nested = Some(layer);
+                        self.issues.push((id, Issue::Nested));
+                    } else {
+                        breaks.push(body.len());
                     }
                     continue;
                 }
@@ -349,11 +393,15 @@ impl Exercise {
                     }
                     if internal.is_some_and(|(level, _)| level == layer) {
                         internal = None;
+                    } else if nested == Some(layer) {
+                        nested = None;
+                    } else if internal.is_none() {
+                        breaks.push(body.len());
                     }
                     layer -= 1;
                     continue;
                 }
-                BlockKind::Directive(n) if n.as_ref() == "bank" => {
+                BlockKind::Directive(n) if n.as_ref() == "bank" && nested.is_none() => {
                     over.entry(id).or_default().hidden = true;
                     bank = true;
                     text = false;
@@ -387,6 +435,9 @@ impl Exercise {
             pairs |= is_list(b) && pair(&b.text.value).is_some();
             body.push((id, b));
         }
+        if let Some(name) = start.attrs.get("type").filter(|name| kind(name).is_none()) {
+            self.issues.push((self.start, Issue::UnknownType(name.clone())));
+        }
         self.kind = kind(attr(start, "type")).unwrap_or(if has_tasks {
             Kind::Choice
         } else if pairs {
@@ -398,6 +449,7 @@ impl Exercise {
         });
         if self.kind == Kind::Open && lead.len() > 1 {
             let mut rest = lead.split_off(1);
+            breaks.iter_mut().for_each(|at| *at += rest.len());
             paragraph_groups += 1;
             rest.append(&mut body);
             body = rest;
@@ -430,6 +482,12 @@ impl Exercise {
             over.entry(id).or_default().prefix = prefix;
         }
         let lists: Vec<_> = body.iter().copied().filter(|(_, b)| is_list(b)).collect();
+        for &(id, b) in &lists {
+            if !self.reads(b, s)? {
+                self.issues.push((id, Issue::UnreadItem(b.text.value.clone())));
+            }
+        }
+        let before = *area;
         let mut keys = vec![];
         let example = start.attrs.contains_key("example") && attr(start, "example") != "false";
         if !lead.is_empty() || self.title.is_some() || s.style["number"]["show"] != false {
@@ -437,7 +495,7 @@ impl Exercise {
         }
         match self.kind {
             Kind::Choice if has_tasks => {
-                self.choices(&body, start, s, over, &mut keys);
+                self.choices(&body, &breaks, start, s, over, &mut keys);
                 *area += self.slots.len() + lists.iter().filter(|(_, b)| !is_task(b)).count();
             }
             Kind::TrueFalse => {
@@ -480,14 +538,54 @@ impl Exercise {
         }
         self.key = keys.join(" · ");
         self.keys = keys;
+        let read = |b: &Block| self.reads(b, s);
+        let unanswered = match self.kind {
+            Kind::Choice if has_tasks => self.slots.iter().any(|s| s.correct.is_empty()),
+            Kind::Choice | Kind::Gaps | Kind::Mark => !gaps,
+            Kind::TrueFalse => !has_tasks,
+            Kind::Match => !lists.iter().any(|(_, b)| pair(&b.text.value).is_some_and(|(a, _)| !a.is_empty())),
+            Kind::Order => self.slots.len() < 2,
+            Kind::Scramble => lists.is_empty(),
+            Kind::Sort | Kind::WordSearch | Kind::Crossword | Kind::Arithmetic => {
+                let mut any = false;
+                for (_, b) in &lists {
+                    any |= read(b)?;
+                }
+                !any
+            }
+            Kind::Open => false,
+        };
+        if unanswered {
+            self.issues.push((self.start, Issue::NoAnswer));
+        }
+        if super::overlay::asked(&start.attrs) {
+            *area = before;
+            self.lay_over(start, &body, over, area);
+        }
         Ok(())
     }
 }
 
 impl Exercise {
+    /// Whether this kind of exercise finds what it needs in an item. The
+    /// words of a gap are its answer, not a part of the item.
+    pub(super) fn reads(&self, item: &Block, s: &Settings<'_>) -> Result<bool> {
+        let text = &*item.text.value;
+        Ok(match self.kind {
+            Kind::Match => pair(text).is_some(),
+            Kind::Sort => text.contains([':', '：']),
+            Kind::WordSearch | Kind::Crossword => {
+                let word = text.split([':', '：']).next().unwrap_or_default();
+                word.chars().any(|c| !c.is_whitespace() && !matches!(c, '-' | '‐'))
+            }
+            Kind::Arithmetic => grid::operation(text, s)?,
+            _ => true,
+        })
+    }
     fn choices(
         &mut self,
         body: &Body<'_>,
+        breaks: &[usize],
         start: &Block,
         s: &Settings<'_>,
         over: &mut Overrides,
@@ -495,7 +593,10 @@ impl Exercise {
     ) {
         let mut questions: Vec<Vec<_>> = vec![];
         let mut depth = None;
-        for &(id, b) in body {
+        for (i, &(id, b)) in body.iter().enumerate() {
+            if breaks.contains(&i) {
+                depth = None;
+            }
             if let BlockKind::ListItem(kind, level, _) = b.kind {
                 if let ListKind::Task(done) = kind {
                     if depth != Some(level) {
@@ -736,8 +837,12 @@ impl Exercise {
             } else {
                 *area += 1;
                 let value = visible_text(lists[i].1);
+                let read = lists[i].1.text.value.contains([':', '：']);
                 let change = over.entry(id).or_default();
                 if sort {
+                    if !read {
+                        continue;
+                    }
                     let Some((name, items)) = value.split_once([':', '：']) else {
                         continue;
                     };

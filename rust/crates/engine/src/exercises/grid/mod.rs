@@ -64,6 +64,9 @@ pub(super) fn make(
     let mut entries = vec![];
     for &(id, b) in lists {
         cancel.check()?;
+        if !ex.reads(b, s)? {
+            continue;
+        }
         let text = visible_text(b);
         let (word, clue) = text.split_once([':', '：']).unwrap_or((&text, ""));
         let name: String = word.chars().filter(|c| !c.is_whitespace() && !matches!(c, '-' | '‐')).collect();
@@ -94,6 +97,11 @@ pub(super) fn make(
     }
 }
 
+/// Whether a text is an operation of two numbers.
+pub(super) fn operation(text: &str, s: &Settings<'_>) -> Result<bool> {
+    Ok(decimal::Operation::parse(text, s)?.is_some())
+}
+
 fn matching(
     ex: &mut Exercise,
     lists: &Body<'_>,
@@ -105,6 +113,7 @@ fn matching(
     let pairs: Vec<_> = lists
         .iter()
         .filter_map(|&(id, b)| {
+            pair(&b.text.value)?;
             let text = visible_text(b);
             let (a, b) = pair(&text)?;
             Some((id, a.to_owned(), b.to_owned()))

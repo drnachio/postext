@@ -152,6 +152,7 @@ impl Divided {
             caption_background: background,
             resource_note: whole.resource_note.clone(),
             picture_fit: None,
+            scale: None,
             margin: None,
             floating: whole.floating,
             wrap: whole.wrap.clone(),

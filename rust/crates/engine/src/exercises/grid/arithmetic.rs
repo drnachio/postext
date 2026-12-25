@@ -136,6 +136,9 @@ pub(super) fn build(
     let mut total = 0usize;
     for &(id, b) in lists {
         cancel.check()?;
+        if !ex.reads(b, s)? {
+            continue;
+        }
         let Some(op) = Operation::parse(&visible_text(b), s)? else { continue };
         let ordinal = items.len() + 1;
         let mut key = format!("{} {} {} = {}", op.a, op.sign, op.b, op.result);

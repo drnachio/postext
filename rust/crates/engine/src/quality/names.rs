@@ -40,6 +40,20 @@ pub enum NameProblem {
     ListCaptionMissing,
     /// A short caption that is longer than the caption.
     ListCaptionLonger,
+    /// A table in a style that the settings do not have.
+    UnknownTableStyle,
+    /// The rows of a table do not make a whole grid.
+    RaggedTable {
+        /// The first fault is a row without all its cells, and not a cell
+        /// under a merged one.
+        missing: bool,
+        /// Its row, from zero.
+        row: usize,
+        /// Its column, from zero.
+        column: usize,
+        /// Faults in the whole table.
+        count: usize,
+    },
 }
 
 impl NameProblem {
@@ -57,6 +71,8 @@ impl NameProblem {
             Self::HereNotEmbedded => "hereNotEmbedded",
             Self::ListCaptionMissing => "listCaptionMissing",
             Self::ListCaptionLonger => "listCaptionLonger",
+            Self::UnknownTableStyle => "unknownTableStyle",
+            Self::RaggedTable { .. } => "raggedTableGrid",
         }
     }
 }
@@ -84,6 +100,7 @@ struct Declared<'a> {
     chips: BTreeSet<&'a str>,
     headings: BTreeSet<&'a str>,
     paragraphs: BTreeSet<&'a str>,
+    tables: BTreeSet<&'a str>,
 }
 
 impl<'a> Declared<'a> {
@@ -95,6 +112,7 @@ impl<'a> Declared<'a> {
             chips: ids("chipStyles"),
             headings: ids("headingStyles"),
             paragraphs: ids("paragraphStyles"),
+            tables: ids("tableStyles"),
         }
     }
 
@@ -129,12 +147,45 @@ impl<'a> Declared<'a> {
     }
 }
 
+/// The first place where the cells of a table do not make a grid, and how
+/// many there are.
+fn grid_fault(rows: &[Value]) -> Option<NameProblem> {
+    let rows: Vec<&[Value]> = rows.iter().map(|r| r.as_array().map_or(&[][..], Vec::as_slice)).collect();
+    let columns = rows.iter().map(|r| r.len()).max()?;
+    let span = |cell: &Value, key: &str| cell[key].as_f64().map_or(1, |n| (n.ceil() as usize).max(1));
+    let mut covered = vec![false; rows.len() * columns];
+    let mut first = None;
+    let mut count = 0;
+    let mut tell = |missing, row, column| {
+        count += 1;
+        first.get_or_insert((missing, row, column));
+    };
+    for (r, row) in rows.iter().enumerate() {
+        for (c, cell) in row.iter().enumerate().filter(|(_, cell)| cell["hiddenBy"].is_null()) {
+            if covered[r * columns + c] {
+                tell(false, r, c);
+            }
+            for down in r..r.saturating_add(span(cell, "rowSpan")).min(rows.len()) {
+                let last = c.saturating_add(span(cell, "colSpan")).min(columns);
+                let from = c + usize::from(down == r);
+                covered[down * columns..][from.min(last)..last].fill(true);
+            }
+        }
+        if let Some(c) = (row.len()..columns).find(|c| !covered[r * columns + c]) {
+            tell(true, r, c);
+        }
+    }
+    first.map(|(missing, row, column)| NameProblem::RaggedTable { missing, row, column, count })
+}
+
 struct Review<'a> {
     book: &'a Snapshot,
     declared: Declared<'a>,
     embedded: BTreeSet<&'a str>,
     /// The figures that the text has used, in its order.
     used: BTreeSet<&'a str>,
+    /// The tables that each chapter has used.
+    tables: BTreeSet<(usize, &'a str)>,
     out: Vec<NameNotice>,
 }
 
@@ -243,9 +294,27 @@ impl<'a> Review<'a> {
 
     /// The words of a figure or table, where the text first uses it.
     fn resource(&mut self, r: &'a crate::project::Resource, source: Option<SourceRange>, page: Option<usize>) {
-        let Some(source) = source.filter(|_| self.used.insert(r.id())) else { return };
+        let Some(source) = source else { return };
         let doc = self.book.document();
         let spec = r.metadata();
+        let model = &spec["table"]["model"]["rows"];
+        if let Some(rows) = model.as_array().filter(|_| self.tables.insert((source.chapter, r.id()))) {
+            let page = self.book.reference_location(r.id()).map(|at| at.page).or(page);
+            let mut push = |problem, name: &str, within| {
+                self.out.push(NameNotice { problem, name: name.into(), within, source, page });
+            };
+            let style =
+                spec["table"]["styleId"].as_str().filter(|s| !s.is_empty() && !self.declared.tables.contains(s));
+            if let Some(style) = style {
+                push(NameProblem::UnknownTableStyle, style, Some(r.id().into()));
+            }
+            if let Some(problem) = grid_fault(rows) {
+                push(problem, r.id(), None);
+            }
+        }
+        if !self.used.insert(r.id()) {
+            return;
+        }
         let cells = spec["table"]["model"]["rows"].as_array().into_iter().flatten().filter_map(Value::as_array);
         let cells = cells.flatten().filter(|c| c["hiddenBy"].is_null());
         let words = [&spec["caption"], &spec["note"]].into_iter().chain(cells.clone().map(|c| &c["content"]));
@@ -342,6 +411,7 @@ impl Snapshot {
             declared: Declared::of(&self.styles().settings),
             embedded: embedded.collect(),
             used: BTreeSet::new(),
+            tables: BTreeSet::new(),
             out: vec![],
         };
         let mut listed = BTreeSet::new();

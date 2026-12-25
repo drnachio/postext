@@ -8,6 +8,7 @@ mod build;
 mod grading;
 mod grid;
 mod looks;
+pub(crate) mod overlay;
 pub(crate) mod print;
 mod random;
 mod settings;
@@ -232,8 +233,20 @@ pub struct Exercise {
     // The 1.x player expects a second set of box identifiers for
     // ungraded areas emitted again by a worked solution.
     legacy_areas: Vec<(usize, usize)>,
+    // Set for an exercise laid over a composed page, which prints nothing.
+    pub(crate) overlay: Option<overlay::Overlay>,
     // One entry of the key per item, before they are joined.
     keys: Vec<String>,
+    pub(crate) issues: Vec<(BlockId, Issue)>,
+}
+/// What the author has to look at in an exercise.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Issue {
+    Nested,
+    UnknownType(String),
+    UnreadItem(std::sync::Arc<str>),
+    NoAnswer,
+    UnknownStyle(String),
 }
 impl Exercise {
     /// Source interval, including the opening and closing directives.
@@ -266,6 +279,8 @@ impl Exercise {
 pub struct Exercises {
     pub(crate) values: Vec<Exercise>,
     pub(crate) blocks: BTreeMap<BlockId, BlockSettings>,
+    /// Solutions and hints that belong to no exercise.
+    pub(crate) outside: Vec<BlockId>,
     /// Effective student-facing policy.
     pub digital: DigitalSettings,
 }

@@ -4,6 +4,7 @@
 //! its flow, as they expect.
 mod activity;
 mod block;
+pub(crate) use block::style as style_of;
 mod chip;
 mod composed;
 mod drawing;

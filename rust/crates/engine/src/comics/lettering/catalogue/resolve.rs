@@ -13,7 +13,8 @@ use crate::{
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::Arc};
 
-const ROLES: [&str; 9] = ["speech", "thought", "whisper", "shout", "radio", "caption", "inner", "note", "sfx"];
+pub(super) const ROLES: [&str; 9] =
+    ["speech", "thought", "whisper", "shout", "radio", "caption", "inner", "note", "sfx"];
 
 fn families(tag: &Parts<'_>) -> (&'static str, &'static str) {
     match (tag.language, tag.script) {

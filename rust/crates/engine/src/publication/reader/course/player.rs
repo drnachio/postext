@@ -51,7 +51,7 @@ impl Reader<'_> {
         if digital.interactive && digital.answers == AnswerPolicy::Include {
             let scope = u.scope(self.fixed);
             for e in view.exercises().chapter(u.chapter) {
-                if !u.owned.contains(&e.id) || e.points() == 0 {
+                if !u.owned.contains(&e.id) || e.points() == 0 || e.overlay.is_some() && !self.fixed {
                     continue;
                 }
                 sco.points += e.points();

@@ -1,0 +1,111 @@
+//! What a book reports about its exercises. The expected values are those
+//! of the engine of 1.x for the same text.
+use postext_engine::{Chapter, Document, Engine};
+use serde_json::{Value, json};
+
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+
+/// The kind, the offsets, the page and the other fields of each finding.
+fn same(text: &str, config: Value, expected: Value) {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let doc = Document::book("Test", "en", vec![Chapter::new("0.md", "Chapter", text)], config).unwrap();
+    let book = engine.compose(&doc).unwrap();
+    let list =
+        book.findings().into_iter().filter(|f| f.kind().starts_with("exercise") || f.kind().ends_with("Outside"));
+    let found: Vec<_> = list
+        .map(|f| {
+            let d = f.details.as_object().unwrap();
+            let rest =
+                d.iter().filter(|(k, _)| !matches!(k.as_str(), "kind" | "sourceStart" | "sourceEnd" | "pageIndex"));
+            let mut row = vec![d["kind"].clone(), d["sourceStart"].clone(), d["sourceEnd"].clone()];
+            row.push(d.get("pageIndex").cloned().unwrap_or_default());
+            row.extend(rest.map(|(_, v)| v.clone()));
+            Value::from(row)
+        })
+        .collect();
+    assert_eq!(Value::from(found), expected, "{text}");
+}
+
+#[test]
+fn a_type_a_style_or_an_answer_that_does_not_exist_is_reported() {
+    same(
+        ":::exercise{type=\"quizz\" style=\"nope\"}\nPick one.\n\n- [ ] a\n- [ ] b\n:::\n",
+        json!({"exerciseStyles": [{"id": "main"}]}),
+        json!([
+            ["exerciseUnknownType", 0, 38, 0, "quizz"],
+            ["exerciseNoAnswer", 0, 38, 0, "choice"],
+            ["exerciseUnknownStyle", 0, 0, 0, "nope"]
+        ]),
+    );
+    let none = |kind: &str, body: &str, count: usize| {
+        let text = format!(":::exercise{{type=\"{kind}\"}}\nQ\n\n{body}\n:::\n");
+        let row = json!(["exerciseNoAnswer", 0, 20 + kind.len(), 0, kind]);
+        same(&text, json!({}), Value::from(vec![row; count]));
+    };
+    none("choice", "", 1);
+    none("order", "1. one", 1);
+    none("choice", "- [ ] a\n- [x] b\n\nMore.\n\n- [ ] c", 1);
+    none("choice", "- [ ] a\n\n:::callout\nB\n:::\n\n- [x] b", 1);
+    none("match", "- → x -> y", 1);
+    none("open", "", 0);
+}
+
+#[test]
+fn items_that_an_exercise_cannot_read_are_reported() {
+    same(
+        ":::exercise{type=\"match\"}\nJoin.\n\n- one -> uno\n- two dos\n:::\n",
+        json!({}),
+        json!([["exerciseUnreadItem", 46, 55, 0, "two dos"]]),
+    );
+    let unread = |kind: &str, good: &str, items: &[&str]| {
+        let mut text = format!(":::exercise{{type=\"{kind}\"}}\nQ\n\n- {good}\n");
+        let mut rows = vec![];
+        for item in items {
+            let start = text.encode_utf16().count();
+            text += &format!("- {item}\n");
+            rows.push(json!(["exerciseUnreadItem", start, text.encode_utf16().count() - 1, 0, item]));
+        }
+        text += ":::\n";
+        same(&text, json!({}), Value::from(rows));
+    };
+    unread("arithmetic", "2 + 3 =", &["2 + foo", "4 : 0", "4 : 1,5", "1.000.000 + 1", "2 + 3 =="]);
+    unread("sort", "a: b", &["no colon here"]);
+    unread("crossword", "word: clue", &[": clue"]);
+    // The answer of a gap is no part of what is read.
+    let gap = "\u{e1a0}";
+    same(
+        ":::exercise{type=\"arithmetic\"}\nQ\n\n- [[5]] + 3\n:::\n",
+        json!({}),
+        json!([["exerciseNoAnswer", 0, 30, 0, "arithmetic"], ["exerciseUnreadItem", 34, 45, 0, format!("{gap} + 3")]]),
+    );
+}
+
+#[test]
+fn words_without_a_place_are_told_one_by_one() {
+    same(
+        ":::exercise{type=\"crossword\"}\n- ab\n- cd\n- efg\n- hijk\n:::\n",
+        json!({}),
+        json!([
+            ["exerciseWordUnplaced", 0, 56, 0, "efg"],
+            ["exerciseWordUnplaced", 0, 56, 0, "ab"],
+            ["exerciseWordUnplaced", 0, 56, 0, "cd"]
+        ]),
+    );
+}
+
+#[test]
+fn parts_out_of_their_place_are_reported() {
+    same(
+        ":::exercise{type=\"choice\"}\nQ\n\n- [ ] a\n\n:::exercise\n:::\n\n- [x] b\n:::\n",
+        json!({}),
+        json!([["exerciseNested", 39, 50, 0]]),
+    );
+    same(
+        "a\n\n:::hint\nx\n:::\n\n:::solution\n\n:::hint\ny\n:::\n:::\n\nEnd.\n",
+        json!({}),
+        json!([["solutionOutside", 3, 10, 0], ["solutionOutside", 18, 29, 0], ["solutionOutside", 31, 38, 0]]),
+    );
+    same("Start.\n\n:::callout\nBox.\n\n:::hint\nlast\n:::\n:::\n", json!({}), json!([["solutionOutside", 25, 32, 0]]));
+    same(":::exercise\n- [x] a\n:::\n\n:::hint\nlast\n:::\n", json!({}), json!([["solutionOutside", 25, 32, null]]));
+}

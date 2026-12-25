@@ -115,7 +115,12 @@ fn compare(cases: &[Value]) -> Vec<String> {
         let title = case["key"].as_str().unwrap().starts_with("wrapped title");
         let placed = placed.map(|mut v| {
             v["warnings"].as_array_mut().unwrap().retain(|code| match code.as_str().unwrap() {
-                "missing-glyphs" | "raggedLine" | "glossaryUndefinedTerm" | "hyphenationFallback" => false,
+                "missing-glyphs"
+                | "raggedLine"
+                | "glossaryUndefinedTerm"
+                | "hyphenationFallback"
+                | "floatShrunk"
+                | "afterText" => false,
                 code => !(title && code.starts_with("wordDivided")),
             });
             // A notice 1.x never gives has to be declared, and has to appear.

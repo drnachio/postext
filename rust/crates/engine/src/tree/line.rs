@@ -101,7 +101,8 @@ pub(super) fn write(
     out.set("isLastLine", line.last);
     out.some("justifiedSpaceRatio", line.space_ratio);
     let set = !line.tabs().is_empty() || line.listing.is_some();
-    out.flag("ragged", line.ragged_space_ratio.is_some() || set);
+    out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
+    out.flag("cjkLoose", line.cjk_loose);
     out.some("raggedSpaceRatio", line.ragged_space_ratio);
     out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
     out.some("wordDivided", divided(line));

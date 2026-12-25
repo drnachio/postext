@@ -66,6 +66,11 @@ pub(super) struct Space {
     /// Consumed depth of each side column, by page and band.
     sides: BTreeMap<(usize, usize), side::Depth>,
     excess: Vec<(usize, f64)>,
+    /// Objects of the side column on a page opened after the text, by item
+    /// and page.
+    pub(super) after: BTreeMap<usize, usize>,
+    /// Objects that no page took.
+    pub(super) lost: std::collections::BTreeSet<usize>,
     beside: BTreeMap<u32, Band>,
     captions: side::Verdict,
     /// Pages that only the side column fills, with what the figures of
@@ -436,6 +441,9 @@ impl Floats {
             space.owners.extend(sides.owners);
             space.sides = sides.used;
             space.excess = sides.excess;
+            space.after = sides.after;
+            space.lost = sides.lost;
+            space.sized = sides.sized;
             space.captions = sides.captions;
             space.captions.follow(&previous.captions);
             // Text after the end of a run starts past the pages that
@@ -528,7 +536,7 @@ impl Floats {
             }
         }
         space.owners.append(&mut base.owners);
-        for (i, item) in std::mem::take(&mut space.sized) {
+        for (i, item) in std::mem::take(&mut space.sized).into_iter().chain(std::mem::take(&mut base.sized)) {
             items[i] = Arc::unwrap_or_clone(item);
         }
         body.pieces.append(&mut space.parts);
@@ -539,6 +547,8 @@ impl Floats {
         space.sides = base.sides;
         space.captions = base.captions;
         space.unread = base.unread;
+        space.after = base.after;
+        space.lost.extend(base.lost);
         self.hang(plan, items, body, &body.space.captions);
         body.callout_excess.extend(base.excess);
         body.slices.sort_by_key(|s| s.page);
