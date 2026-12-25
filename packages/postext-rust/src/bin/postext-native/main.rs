@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 mod args;
 mod build;
+mod ci;
 mod config;
 mod design;
 mod diff;
@@ -169,14 +170,21 @@ fn main() -> ExitCode {
     }
     let start = Instant::now();
     let mut report = Report::new(command);
-    let json = argv.iter().take_while(|s| *s != "--").any(|s| s == "--json");
-    let result = match Args::parse(command, &argv[1..]) {
+    let mut json = argv.iter().take_while(|s| *s != "--").any(|s| s == "--json");
+    let parsed = Args::parse(command, &argv[1..]).and_then(|mut args| {
+        if ci::targets(&args)?.contains(&("json", None)) {
+            json = true;
+            args.set("json", "true");
+        }
+        Ok(args)
+    });
+    let result = match &parsed {
         Ok(args) if args.flag("help") => {
             println!("{}", args::HELP);
             return ExitCode::SUCCESS;
         }
-        Ok(args) => run(&args, &mut report).map(|()| report.finish(&args)),
-        Err(failure) => Err(failure),
+        Ok(args) => run(args, &mut report).map(|()| report.finish(args)),
+        Err(failure) => Err(Failure { code: failure.code, message: failure.message.clone() }),
     };
     let code = result.unwrap_or_else(|failure| {
         if !json {
@@ -189,6 +197,12 @@ fn main() -> ExitCode {
     report.data["exitCode"] = code.into();
     report.time("total", start);
     if json && writeln!(io::stdout().lock(), "{:#}", report.data).is_err() {
+        return ExitCode::FAILURE;
+    }
+    if let Ok(args) = &parsed
+        && let Err(error) = ci::write(&ci::targets(args).unwrap_or_default(), args.get("path-prefix"), &report.data)
+    {
+        eprintln!("error {error}");
         return ExitCode::FAILURE;
     }
     ExitCode::from(code)

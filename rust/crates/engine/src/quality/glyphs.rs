@@ -1,0 +1,238 @@
+//! Characters that the font of a text does not have.
+use super::running::printable;
+use crate::{
+    FontId, FontLibrary, Snapshot, SourceRange,
+    paragraph::{GlyphRun, Line},
+    vdt::{Decoration, Fragment, Page},
+};
+use std::{collections::BTreeMap, sync::Arc};
+
+/// How many characters a finding lists.
+const LISTED: usize = 24;
+/// Places that a chapter reports.
+const PLACES: usize = 200;
+
+/// Characters that a face has no glyph for, in one block of a page or in the
+/// whole book.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MissingCharacters {
+    /// The family asked for.
+    pub family: Arc<str>,
+    /// Its weight.
+    pub weight: u16,
+    /// Its slant.
+    pub italic: bool,
+    /// Each one once, in the order of the text. No more than 24.
+    pub characters: Vec<char>,
+    /// All of them.
+    pub count: usize,
+    /// The family that draws them. Without one an empty box prints.
+    pub supplier: Option<Arc<str>>,
+    /// The block that sets them. The first one, for a whole book.
+    pub source: Option<SourceRange>,
+    /// Zero-based page, also the first one.
+    pub page: usize,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Asked {
+    font: FontId,
+    weight: u16,
+    italic: bool,
+}
+
+/// The characters that one face lacks, with what draws each one.
+type Lost = Vec<(Asked, Vec<(char, Option<FontId>)>)>;
+
+struct Scan<'a> {
+    fonts: &'a FontLibrary,
+    known: BTreeMap<(FontId, char), bool>,
+}
+
+impl Scan<'_> {
+    fn has(&mut self, font: FontId, c: char) -> bool {
+        let fonts = self.fonts;
+        *self.known.entry((font, c)).or_insert_with(|| fonts.get(font).is_none_or(|f| f.covers(c)))
+    }
+
+    fn run(&mut self, line: &Line, run: &GlyphRun, out: &mut Lost) {
+        let whole = run.font == run.asked && line.glyphs[run.glyphs.clone()].iter().all(|g| g.id != 0);
+        if run.space || whole {
+            return;
+        }
+        let key = Asked { font: run.asked, weight: run.weight, italic: run.italic };
+        for c in line.text[run.text.clone()].chars().filter(|&c| printable(c)) {
+            if self.has(run.asked, c) {
+                continue;
+            }
+            let by = (run.font != run.asked && self.has(run.font, c)).then_some(run.font);
+            let at = out.iter().position(|(k, _)| *k == key).unwrap_or_else(|| {
+                out.push((key, vec![]));
+                out.len() - 1
+            });
+            if out[at].1.iter().all(|(known, _)| *known != c) {
+                out[at].1.push((c, by));
+            }
+        }
+    }
+
+    fn line(&mut self, line: &Line, out: &mut Lost) {
+        for run in line.runs.iter() {
+            if let Some(chip) = &run.chip {
+                if let Some(label) = &chip.label {
+                    self.line(&label.line, out);
+                }
+            } else if run.equation.is_none() {
+                self.run(line, run, out);
+            }
+        }
+        for reading in line.annotations() {
+            for piece in reading.runs.iter() {
+                self.line(&piece.line, out);
+            }
+        }
+    }
+
+    fn fragment(&mut self, f: &Fragment) -> Lost {
+        let mut out = vec![];
+        for l in f.painted_lines() {
+            self.line(&l.line, &mut out);
+        }
+        if let Some(c) = &f.callout {
+            let tab = c.label.as_ref().map(|t| &t.line);
+            let art = c.art.iter().flat_map(|a| a.lines.iter());
+            for l in c.header.iter().chain(c.onward.iter()).chain(tab).chain(art) {
+                self.line(&l.line, &mut out);
+            }
+        }
+        out
+    }
+
+    fn margins(&mut self, page: &Page) -> Lost {
+        let mut out = vec![];
+        for d in page.decorations.iter() {
+            if let Decoration::Text(l) = d {
+                self.line(&l.line, &mut out);
+            }
+        }
+        out
+    }
+}
+
+impl Snapshot {
+    /// The part of a paragraph that a page has.
+    pub(super) fn piece_source(&self, f: &Fragment) -> Option<SourceRange> {
+        let own = || f.lines.iter().filter(|l| l.role.is_text());
+        let ends = own().next().zip(own().next_back()).filter(|_| f.generated.is_none() && f.object.is_none());
+        let ends = ends.and_then(|(a, b)| self.exchange_line_source(f, a).zip(self.exchange_line_source(f, b)));
+        let (start, end) = match ends {
+            Some((a, b)) if a.start.utf16 <= b.end.utf16 => (a.start, b.end),
+            _ => return self.fragment_source(f).or_else(|| self.source(f.block)),
+        };
+        Some(SourceRange { chapter: f.block.chapter, start, end })
+    }
+
+    /// The paragraphs that set characters their face lacks, apart for each
+    /// face and each family that draws them. A chapter reports 200 at most.
+    pub fn missing_characters(&self) -> Vec<MissingCharacters> {
+        self.characters().0
+    }
+
+    /// The faces that lack some of the characters of the book. Those that the
+    /// symbol font of the settings draws are as they were asked for.
+    pub fn incomplete_faces(&self) -> Vec<MissingCharacters> {
+        self.characters().1
+    }
+
+    pub(crate) fn characters(&self) -> (Vec<MissingCharacters>, Vec<MissingCharacters>) {
+        let fonts = self.fonts();
+        let mut scan = Scan { fonts, known: BTreeMap::new() };
+        let family = |id: FontId| fonts.get(id).map(|f| f.descriptor().family.clone()).unwrap_or_default();
+        let (mut places, mut faces) = (vec![], Faces::default());
+        let mut counts = BTreeMap::<usize, usize>::new();
+        for page in self.pages() {
+            let mut blocks: Vec<_> = page.fragments.iter().filter(|f| !f.hidden).collect();
+            blocks.sort_by_key(|f| f.floating);
+            for f in blocks {
+                let lost = scan.fragment(f);
+                if lost.is_empty() {
+                    continue;
+                }
+                let source = self.piece_source(f);
+                let place = |asked: Asked, characters: Vec<char>, supplier| MissingCharacters {
+                    family: family(asked.font),
+                    weight: asked.weight,
+                    italic: asked.italic,
+                    count: characters.len(),
+                    characters: characters.into_iter().take(LISTED).collect(),
+                    supplier,
+                    source,
+                    page: page.index,
+                };
+                for (asked, list) in &lost {
+                    let mut by = Vec::<(Option<FontId>, Vec<char>)>::new();
+                    for &(c, font) in list {
+                        match by.iter_mut().find(|(known, _)| *known == font) {
+                            Some((_, list)) => list.push(c),
+                            None => by.push((font, vec![c])),
+                        }
+                    }
+                    for (font, list) in by {
+                        let count = counts.entry(f.block.chapter).or_default();
+                        *count += 1;
+                        if *count <= PLACES {
+                            places.push(place(*asked, list, font.map(family)));
+                        }
+                    }
+                }
+                faces.add(lost, source, page.index);
+            }
+            faces.add(scan.margins(page), None, page.index);
+        }
+        (places, faces.finish(fonts, family))
+    }
+}
+
+/// What each face lacks in the whole book, and the first place of it.
+#[derive(Default)]
+struct Faces(Vec<(Asked, Supplied, Option<SourceRange>, usize)>);
+/// Characters and the face that draws each one.
+type Supplied = Vec<(char, Option<FontId>)>;
+
+impl Faces {
+    fn add(&mut self, lost: Lost, source: Option<SourceRange>, page: usize) {
+        for (asked, list) in lost {
+            let at = self.0.iter().position(|(k, ..)| *k == asked).unwrap_or_else(|| {
+                self.0.push((asked, vec![], source, page));
+                self.0.len() - 1
+            });
+            let own = &mut self.0[at].1;
+            for (c, by) in list {
+                if own.iter().all(|(known, _)| *known != c) {
+                    own.push((c, by));
+                }
+            }
+        }
+    }
+
+    fn finish(self, fonts: &FontLibrary, family: impl Fn(FontId) -> Arc<str>) -> Vec<MissingCharacters> {
+        let symbols = fonts.symbol_family();
+        let symbol =
+            |id: Option<FontId>| symbols.is_some_and(|s| id.is_some_and(|id| family(id).eq_ignore_ascii_case(s)));
+        let rows = self.0.into_iter().filter_map(|(asked, mut list, source, page)| {
+            list.retain(|(_, by)| !symbol(*by));
+            let first = list.first()?.1;
+            Some(MissingCharacters {
+                family: family(asked.font),
+                weight: asked.weight,
+                italic: asked.italic,
+                count: list.len(),
+                supplier: first.filter(|_| list.iter().all(|(_, by)| *by == first)).map(&family),
+                characters: list.iter().map(|(c, _)| *c).take(LISTED).collect(),
+                source,
+                page,
+            })
+        });
+        rows.collect()
+    }
+}

@@ -1,5 +1,6 @@
 //! Text in positioned design slots. Keep generated prefixes out of
 //! the editable clusters even when they share the title's font run.
+use crate::vdt::{CutText, TextCut};
 use crate::{Composer, Line, ParagraphStyle, Result, WordDivision};
 use postext_measure::rich::tokenize::joins_letters;
 use std::sync::Arc;
@@ -316,7 +317,9 @@ impl Label {
             shorten(self, overflow, width, style, worker)?;
             return Ok((self.row(worker, style, &self.text, 0, width)?, true));
         }
-        Ok((line, cut && overflow == "clip"))
+        // A fraction of a pixel over the edge is no loss.
+        let lost = overflow == "clip" && line.natural > width + 0.5;
+        Ok((line, lost))
     }
     fn measured(
         &self,
@@ -507,8 +510,10 @@ pub(super) fn lines(
     style: &ParagraphStyle,
     width: f64,
     overflow: &str,
-) -> Result<(Vec<Row>, bool)> {
+) -> Result<(Vec<Row>, Option<Arc<CutText>>)> {
     let mut result = vec![];
+    let mode = TextCut::read(overflow);
+    let whole = mode.map(|_| label.text.clone());
     let mut shortened = false;
     let mut add = |mut arc: Arc<Line>, start: usize, src: &Label| {
         let line = Arc::make_mut(&mut arc);
@@ -587,7 +592,8 @@ pub(super) fn lines(
             at += paragraph.encode_utf16().count() + 1;
         }
     }
-    Ok((result, shortened))
+    let cut = mode.zip(whole).filter(|_| shortened);
+    Ok((result, cut.map(|(mode, text)| Arc::new(CutText { text: text.into(), mode }))))
 }
 
 #[cfg(test)]

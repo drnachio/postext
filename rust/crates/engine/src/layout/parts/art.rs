@@ -234,14 +234,14 @@ impl Opening<'_> {
             }
         };
         let room = width.unwrap_or(container.width).max(0.01);
-        let (rows, truncated, leader) = if let Some(at) = label.leader {
+        let (rows, cut, leader) = if let Some(at) = label.leader {
             let division =
                 design::Division { style, styles, width: room, overflow, toc: &self.plan.doc.config()["toc"] };
-            let (line, truncated, leader) = division.shape(worker, &label, at)?;
-            (vec![line], truncated, Some(leader))
+            let (line, cut, leader) = division.shape(worker, &label, at)?;
+            (vec![line], cut, Some(leader))
         } else {
-            let (lines, truncated) = design::lines(label, worker, style, room, overflow)?;
-            (lines, truncated, None)
+            let (lines, cut) = design::lines(label, worker, style, room, overflow)?;
+            (lines, cut, None)
         };
         let h = rows.len() as f64 * style.text.leading;
         let w = rows.iter().map(|r| r.line.natural).fold(0., f64::max);
@@ -256,11 +256,7 @@ impl Opening<'_> {
             styles.page.mirrored_flow,
             design::TextBox { tracking: style.text.tracking, ..Default::default() },
         ));
-        Ok(Some(PartElement {
-            id,
-            bounds,
-            content: PartContent::Text { lines: first..lines.len(), leader, truncated },
-        }))
+        Ok(Some(PartElement { id, bounds, content: PartContent::Text { lines: first..lines.len(), leader, cut } }))
     }
 
     pub(in crate::layout) fn compose(

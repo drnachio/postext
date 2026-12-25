@@ -106,6 +106,7 @@ pub(super) fn lines(
             kind: crate::vdt::RunningKind::Rule,
             bounds,
             clip: false,
+            cut: None,
             panel: None,
             content: None,
             href: None,

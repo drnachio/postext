@@ -8,6 +8,50 @@ use crate::{
 use std::ops::Range;
 use std::sync::Arc;
 
+/// The words of a design that did not fit in the width of their element.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CutText {
+    /// All of them, as they were written.
+    pub text: Arc<str>,
+    /// What prints instead.
+    pub mode: TextCut,
+}
+
+/// How a line of a design loses the words that do not fit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextCut {
+    /// An ellipsis stands for the first ones.
+    Start,
+    /// For the ones in the middle.
+    Middle,
+    /// For the last ones.
+    End,
+    /// The line prints up to the edge of its box.
+    Clip,
+}
+
+impl TextCut {
+    /// Its name in the settings of an element.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Start => "ellipsis-start",
+            Self::Middle => "ellipsis-middle",
+            Self::End => "ellipsis-end",
+            Self::Clip => "clip",
+        }
+    }
+    /// Lines that wrap lose nothing.
+    pub(crate) fn read(overflow: &str) -> Option<Self> {
+        Some(match overflow {
+            "wrap" => return None,
+            "clip" => Self::Clip,
+            "ellipsis-start" => Self::Start,
+            "ellipsis-middle" => Self::Middle,
+            _ => Self::End,
+        })
+    }
+}
+
 /// One placed heading design. The owning fragment retains its block,
 /// level, destination and column. Its lines contain the visible text.
 /// All rectangles use the same physical coordinates as the fragment.
@@ -88,8 +132,8 @@ pub enum HeadingContent {
         origin: HeadingText,
         /// Lines of the visible element in layout order.
         lines: Range<usize>,
-        /// The available space required shortening the authored label.
-        truncated: bool,
+        /// The whole label, when it did not fit.
+        cut: Option<Arc<CutText>>,
         /// Optional background and border behind the padded content.
         panel: Option<Arc<BoxPaint>>,
     },

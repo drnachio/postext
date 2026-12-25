@@ -18,8 +18,8 @@ fn elements(items: &[PartElement]) -> Value {
             .iter()
             .map(|item| {
                 let mut value = match &item.content {
-                    PartContent::Text { lines, leader, truncated } => json!({
-                        "kind":"text","lines":[lines.start,lines.end],"truncated":truncated,
+                    PartContent::Text { lines, leader, cut } => json!({
+                        "kind":"text","lines":[lines.start,lines.end],"truncated":cut.is_some(),
                         "leader":leader.as_ref().map(|l| json!({"at":l.at,"text":&*l.text})),
                     }),
                     PartContent::Box(ink) => json!({"kind":"box","color":color(*ink)}),

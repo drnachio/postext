@@ -47,6 +47,9 @@ pub struct GlyphRun {
     pub text: Range<usize>,
     /// Selected face, including any variation coordinates.
     pub font: FontId,
+    /// First face of its list. Another one draws the run when this one lacks
+    /// its characters.
+    pub asked: FontId,
     /// Authored weight after emphasis. The selected face may be heavier or lighter.
     pub weight: u16,
     /// Requested slant, independent of whether the selected face has an italic design.

@@ -36,7 +36,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --chapters add:5,replace,skip  --rename OLD=NEW (join)
 --design FILE  --design-parts LIST  --composition TAG|auto  --preset article
 --resources DIR  --fonts DIR  --font-dir DIR  --cache-dir DIR  --offline  --strict
---fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
+--fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
+--path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
 --color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
 --no-viewer-actions  --with-pdf (jats, bits)
@@ -80,6 +81,9 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     use Kind::*;
     if matches!(key, "json" | "quiet" | "color" | "verbose" | "offline" | "help") {
         return Some(Flag);
+    }
+    if matches!(key, "report-format" | "report-file" | "path-prefix") {
+        return Some(Value);
     }
     if key == "out" && !matches!(command, "info" | "check") {
         return Some(Value);

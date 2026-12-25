@@ -49,18 +49,14 @@ impl Slot<'_> {
         let Some(range) = &self.element.source else { return Ok(()) };
         if !matches!(
             self.element.content,
-            HeadingContent::Text { origin: HeadingText::Title | HeadingText::Attribute { .. }, truncated: false, .. }
+            HeadingContent::Text { origin: HeadingText::Title | HeadingText::Attribute { .. }, cut: None, .. }
         ) {
             return Ok(());
         }
         if self.band.elements[..self.index].iter().any(|e| {
             matches!(
                 e.content,
-                HeadingContent::Text {
-                    origin: HeadingText::Title | HeadingText::Attribute { .. },
-                    truncated: false,
-                    ..
-                }
+                HeadingContent::Text { origin: HeadingText::Title | HeadingText::Attribute { .. }, cut: None, .. }
             ) && e.source.as_ref().is_some_and(|s| s.start < range.end && range.start < s.end)
         }) {
             return Ok(());

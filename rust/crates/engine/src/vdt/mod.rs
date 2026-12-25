@@ -24,7 +24,9 @@ pub use composed::{
 pub use findings::CalloutOverflow;
 pub(crate) use findings::Findings;
 mod heading;
-pub use heading::{HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText, RunningLink};
+pub use heading::{
+    CutText, HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText, RunningLink, TextCut,
+};
 mod columns;
 pub use columns::{ColumnGroup, GroupColumn};
 mod diagram;

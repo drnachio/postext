@@ -58,6 +58,14 @@ fn reading_order_follows_the_logical_blocks_across_pages_and_resets_at_chapters(
 }
 
 #[test]
+fn a_poem_does_not_leave_a_sentence_open() {
+    let poem = ":::verse\nA line without a full stop\nand the second\n:::\n\n";
+    let text = format!("Words.\n\n{poem}:::callout\nA remark.\n:::\n\nmore words.");
+    let view = view(&[&text], json!({}));
+    assert!(view.reading_order_issues().is_empty(), "{:#?}", view.reading_order_issues());
+}
+
+#[test]
 fn tables_can_interrupt_sentences_and_cancelled_checks_never_return_partial_reports() {
     let a = "It was\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nnever too late.";
     let view = view(&[a], json!({}));
@@ -121,6 +129,29 @@ fn contrast_uses_requested_weights_and_full_precision_before_reporting() {
             assert!(matches!(c.issues[0].problem, ContrastProblem::LowContrast { failing: ContrastMedia::Screen }));
         }
     }
+}
+#[test]
+fn a_heading_design_is_read_on_its_own_box() {
+    let color = |hex: &str| json!({"model": "hex", "hex": hex});
+    let mm = |value: f64| json!({"value": value, "unit": "mm"});
+    let at = |y: f64, height: f64| {
+        json!({"anchor": {"to": "page", "edge": "top-left"}, "offset": {"x": mm(0.), "y": mm(y)},
+            "size": {"width": "fill", "height": mm(height)}})
+    };
+    let elements = json!([
+        {"kind": "box", "id": "ground", "placement": at(0., 30.), "style": {"backgroundColor": color("#101010")}},
+        {"kind": "text", "id": "title", "placement": at(5., 15.), "content": "{titleText}", "color": color("#ffffff"),
+            "fontSize": {"value": 20, "unit": "pt"}}
+    ]);
+    let v = view(
+        &["# White title {style=\"night\"}\n\nText."],
+        json!({"header": {"elements": []}, "footer": {"elements": []}, "headingStyles": [{"id": "night",
+            "advancedDesign": {"enabled": true, "minHeight": mm(30.), "slot": {"elements": elements}}}]}),
+    );
+    let report = v.contrast().unwrap();
+    let title = report.pairs.iter().find(|pair| pair.color.hex() == "#ffffff").unwrap();
+    assert_eq!((title.background.hex().as_str(), title.text.as_ref()), ("#101010", "White title"));
+    assert!(report.issues.is_empty(), "{:?}", report.issues);
 }
 #[test]
 fn exceptions_accept_matching_pairs_only_and_do_not_hide_the_measurement() {

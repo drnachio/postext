@@ -28,6 +28,12 @@ impl<'a> Sources<'a> {
         let line = 1 + breaks.partition_point(|&i| i < source.start.utf8);
         Ok(format!("{name}:{line}"))
     }
+
+    /// The file and line of an offset that counts UTF-16 units.
+    pub(super) fn line(&mut self, chapter: usize, start: usize) -> Option<String> {
+        let start = self.view.document().chapter(chapter)?.source.at_utf16(start).ok()?;
+        self.at(SourceRange { chapter, start, end: start }).ok()
+    }
 }
 impl Report {
     pub(super) fn reading(&mut self, review: Review, places: &mut Sources<'_>) -> Result<()> {
@@ -174,8 +180,7 @@ impl Report {
 }
 
 impl Report {
-    pub(super) fn fonts_and_content(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
-        use postext::engine::quality::{ContentChange, MarkupKind, MediaChange};
+    pub(super) fn faces(&mut self, view: &Snapshot, book: &Book, args: &super::Args) -> Result<()> {
         let mut places = Sources::new(view, book);
         let style = |italic: bool| if italic { "italic" } else { "normal" };
         let label = |n: usize| view.page(n).map(|p| p.label.as_ref());
@@ -215,7 +220,7 @@ impl Report {
             let kind = match sub.problem {
                 Problem::Face => "faceSubstituted",
                 Problem::Family => "faceNotLoaded",
-                Problem::Fallback | Problem::Missing => "glyph",
+                // Those are among the faces below.
                 _ => continue,
             };
             let expected = sub.problem == Problem::Face;
@@ -224,13 +229,7 @@ impl Report {
                 "requested":{"family":sub.family.as_ref(),"weight":sub.weight,"style":style(sub.italic)},
                 "page":label(page)
             });
-            if sub.problem != Problem::Missing {
-                record["resolved"] = resolved(face);
-            }
-            if kind == "glyph" {
-                record["characters"] = json!(&*sub.characters);
-                record["count"] = sub.characters.len().into();
-            }
+            record["resolved"] = resolved(face);
             if expected {
                 variants.push(Variant {
                     page,
@@ -244,78 +243,37 @@ impl Report {
             }
         }
         self.variants(args, variants);
-        for item in view.markup_notices() {
-            let name = &item.name;
-            let text = match item.kind {
-                MarkupKind::UnknownDirective => format!("Unknown directive \":::{name}\" — the line is set as text"),
-                MarkupKind::MalformedEmbed => format!(
-                    "The embed line \"::{name}\" is set as text — write ::resource{{id=\"…\"}} alone on its line, after a blank line"
-                ),
-                _ => format!("Warning \"{}\"", item.kind.code()),
-            };
-            let page = item.page.map(|i| format!("page {}, ", i + 1)).unwrap_or_default();
-            let mut record = json!({"at":places.at(item.source)?,"kind":item.kind.code(),"severity":"warning",
-                "message":format!("{text} ({page}offset {})", item.source.start.utf16)});
-            if let Some(page) = item.page.and_then(label) {
-                record["page"] = page.into();
+        for face in view.incomplete_faces() {
+            let requested = json!({"family":face.family.as_ref(),"weight":face.weight,"style":style(face.italic)});
+            let (characters, count) = (json!(face.characters), face.count);
+            let mut record =
+                json!({"kind":"glyph","expected":false,"requested":requested,"characters":characters,"count":count});
+            let mut data = requested.clone();
+            for (key, value) in [("characters", characters), ("count", count.into())] {
+                data[key] = value;
             }
-            self.warn(record);
-        }
-        let resources = view.resource_review_with(&postext::engine::CancellationToken::new())?;
-        for item in resources.conversions {
-            let id = item.resource.as_ref();
-            let page = label(item.page).unwrap_or_default();
-            let at = places.at(item.source)?;
-            let mut record = json!({"at":at,"page":page,"severity":"info"});
-            let text = match item.change {
-                ContentChange::EmptyCaption { .. } => continue,
-                ContentChange::PipeTable | ContentChange::Image => {
-                    let (key, what) = if item.change == ContentChange::PipeTable {
-                        ("table", "A pipe table is set as the table")
-                    } else {
-                        ("image", "An image is set as the picture")
-                    };
-                    record["kind"] = "gfmConverted".into();
-                    record["data"] = json!({"construct":key,"resourceId":id});
-                    format!("{what} resource \"{id}\"")
-                }
-            };
-            record["message"] = format!("{text} (page {page}, offset {})", item.source.start.utf16).into();
-            self.warn(record);
-        }
-        for item in resources.media {
-            let id = item.resource.as_ref();
-            let kind = item.change.code();
-            let mut record = json!({"at":places.at(item.source)?,"kind":kind,"severity":"warning"});
-            if let Some(page) = item.page.and_then(label) {
-                record["page"] = page.into();
+            if let Some(name) = &face.supplier {
+                data["supplier"] = name.as_ref().into();
+                record["resolved"] = json!({"family":name.as_ref()});
             }
-            let text = match item.change {
-                MediaChange::EmptyCaption { label } => {
-                    record["severity"] = "info".into();
-                    format!(
-                        "The resource \"{id}\" has no caption, so its caption line prints \"{label}\" alone — write its caption, or leave it as a numbered label if that is meant"
-                    )
+            let mut told = data.clone();
+            told["kind"] = "glyphFallback".into();
+            data["requested"] = requested;
+            if let Some(resolved) = record.get("resolved") {
+                data["resolved"] = resolved.clone();
+            }
+            let mut warning = json!({"kind":"glyphFallback","severity":"warning",
+                "message":postext::engine::quality::describe(&told),"data":data});
+            for item in [&mut record, &mut warning] {
+                if let Some(source) = face.source {
+                    item["at"] = places.at(source)?.into();
                 }
-                MediaChange::PictureBelowPrintSize { scale, print_width_px, width_px, page_width_px } => {
-                    let percent = (scale * 100.).round();
-                    format!(
-                        "The picture \"{id}\" is set at {percent} % of its print size: its column is {width_px} px wide, the picture {print_width_px} px at its resolution, the text block {page_width_px} px. A picture in the flow is never wider than its column, and the default page has two. Span the page (placement.span: 'page'), set the page in one column (layout.layoutType: 'single'), or give the picture a higher resolution if this size is the one you want"
-                    )
+                if let Some(page) = label(face.page) {
+                    item["page"] = page.into();
                 }
-                MediaChange::ResourceMoved { empty_mm, .. } => {
-                    record["data"] = json!({"resourceId":id,"emptyMm":empty_mm});
-                    format!(
-                        "The resource \"{id}\" set in the text is too tall for the room left in its column and moved on to the next, leaving {empty_mm} mm of the column empty — make it smaller, move its ::resource line, or float it (placement.position: 'auto')"
-                    )
-                }
-                // The public 1.x formatter has no extended prose for
-                // video or rotation warnings. Keep its exact spelling.
-                _ => format!("Warning \"{kind}\""),
-            };
-            let page = item.page.map(|i| format!("page {}, ", i + 1)).unwrap_or_default();
-            record["message"] = format!("{text} ({page}offset {})", item.source.start.utf16).into();
-            self.warn(record);
+            }
+            self.fallback(record);
+            self.warn(warning);
         }
         Ok(())
     }

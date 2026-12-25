@@ -815,6 +815,7 @@ impl Ink {
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
+                    asked: ctx.faces.stack(p.slot)[0],
                     weight,
                     italic,
                     script_size: p.slot & 4 != 0,

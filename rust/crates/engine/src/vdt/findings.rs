@@ -257,7 +257,7 @@ impl super::VisualDocument {
         let mut d = match kind {
             LineNotice::Spacing(ratio) => Diagnostic::warning(
                 "raggedLine",
-                format!("Justification would require {ratio} times the normal word space in '{}'", line.text()),
+                format!("Justification would require {ratio:.1} times the normal word space in '{}'", line.text()),
             ),
             LineNotice::Number => {
                 let mut message = format!("The number '{}' is wider than its line", line.text());

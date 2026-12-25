@@ -1,12 +1,13 @@
 //! The findings of a book under the names that 1.x gives them.
 use super::Record;
 use crate::{
-    Snapshot, SourceRange,
+    Diagnostic, Snapshot, SourceRange,
     paragraph::number,
     quality::{
-        ColumnConcern, ContentChange, FrameEdge, LineFault, MediaChange, NameProblem, Overlap, OverlapChange, Written,
+        ColumnConcern, ContentChange, Finding, FrameEdge, LineFault, MediaChange, MissingCharacters, NameProblem,
+        Overlap, OverlapChange, Written,
     },
-    vdt::{LineRole, ReferenceKind},
+    vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind},
 };
 use serde_json::{Value, json};
 
@@ -15,9 +16,86 @@ fn notice(kind: &str, source: Option<SourceRange>, page: Option<usize>) -> Recor
     out.set("kind", kind);
     if let Some(source) = source {
         out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
+        out.set(CHAPTER, source.chapter);
     }
     out.some("pageIndex", page);
     out
+}
+
+/// The chapter of the offsets, which 1.x does not need: it has a document
+/// for each one.
+pub(super) const CHAPTER: &str = "chapterIndex";
+
+/// Whether a diagnostic of the composition is among the findings, by itself
+/// or as one of the lists of the review.
+fn listed(d: &Diagnostic) -> bool {
+    const REVIEWED: &[&str] = &[
+        "calloutOverflow",
+        "contentInConfig",
+        "glossarySeeUnknown",
+        "glossaryUndefinedTerm",
+        "gfm-image-unresolved",
+        "glyphFallback",
+        "math-unknown-macro",
+        "missing-resource",
+        "resourceMoved",
+        "rotateIgnoredVertical",
+        "unknownBoxStyle",
+        "unknownConfigKey",
+        "unknownNumerals",
+        "unresolved-note",
+        "unsupported-directive",
+    ];
+    KINDS.contains(&d.code) || REVIEWED.contains(&d.code)
+}
+
+/// The pages whose designs [drawn] looks into.
+fn marked(book: &Snapshot) -> impl Iterator<Item = Value> {
+    let clamped = |i: &Image| i.slices.as_ref().is_some_and(|s| s.clamped.is_some());
+    let shown = move |page: &&Page| {
+        let bands = page.heading_bands.iter().flat_map(|b| b.elements.iter());
+        let art = page.fragments.iter().filter_map(|f| f.callout.as_ref()?.art.as_ref());
+        let words = page.fragments.iter().flat_map(|f| f.lines.iter()).chain(art.clone().flat_map(|a| a.lines.iter()));
+        page.decorations.iter().any(|d| match d {
+            Decoration::Text(l) => l.line.word_divided.is_some(),
+            Decoration::Image(i) => clamped(i),
+            _ => false,
+        }) || words.into_iter().any(|l| l.line.word_divided.is_some())
+            || bands.chain(art.flat_map(|a| a.elements.iter())).any(|e| match &e.content {
+                HeadingContent::Image(i) => clamped(i),
+                _ => false,
+            })
+    };
+    let mut names = super::block::Names::of(book);
+    book.pages().filter(shown).map(move |page| super::page::write(book, page, &mut names))
+}
+
+impl Snapshot {
+    /// Everything that the composition found out about the text, the pages
+    /// and the settings, under the names and with the fields of 1.x. The
+    /// reviews of contrast, references and reading order are apart.
+    pub fn findings(&self) -> Vec<Finding> {
+        let pages: Vec<_> = marked(self).collect();
+        let written = write(self, &pages).into_iter().map(|mut details| {
+            let chapter = details.as_object_mut().and_then(|d| d.shift_remove(CHAPTER));
+            Finding { chapter: chapter.and_then(|n| usize::try_from(n.as_u64()?).ok()), details }
+        });
+        written.chain(settings(self).into_iter().map(|details| Finding { chapter: None, details })).collect()
+    }
+
+    /// The diagnostics that [Self::findings] does not have: missing fonts and
+    /// glyphs, files of the project, and formulas with an error.
+    pub fn other_diagnostics(&self) -> impl Iterator<Item = &Diagnostic> {
+        let places = self.missing_characters();
+        let told = move |d: &Diagnostic| {
+            let within = |s: SourceRange| {
+                let holds = |p: &SourceRange| p.chapter == s.chapter && s.bytes().contains(&p.start.utf8);
+                places.iter().filter_map(|p| p.source).any(|p| holds(&p))
+            };
+            d.code == "missing-glyphs" && d.source.is_none_or(within)
+        };
+        self.diagnostics().iter().filter(move |d| !listed(d) && !told(d))
+    }
 }
 
 /// The figure or table whose words have the fault.
@@ -126,7 +204,6 @@ const KINDS: &[&str] = &[
     "figureWordsShared",
     "frameContinuationLimit",
     "glossaryMarginUnplaced",
-    "glyphFallback",
     "hyphenationFallback",
     "indexRangeUnclosed",
     "indexReadingMissing",
@@ -273,8 +350,21 @@ fn change(c: &OverlapChange) -> Value {
 
 pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
     let mut out: Vec<Value> = vec![];
+    for (i, d) in book.diagnostics().iter().enumerate() {
+        if let Some(o) = book.diagnostic_callout(i) {
+            let mut item = notice(d.code, d.source, d.page);
+            item.set("columnIndex", o.column).set("overflowPx", o.overflow_px);
+            out.push(item.into());
+        }
+    }
     drawn(pages, &mut out);
     out.extend(overlaps(book));
+    for n in book.design_text_notices() {
+        let mut item = notice("designTextTruncated", n.source, Some(n.page));
+        item.set("slot", n.slot).set("elementId", n.element.as_deref().unwrap_or_default());
+        item.set("text", n.cut.text.as_ref()).set("mode", n.cut.mode.code());
+        out.push(item.into());
+    }
     for n in book.furniture_notices() {
         let mut item = notice(n.code(), n.source, Some(n.page));
         item.set("template", n.template.as_ref()).set("elementId", n.element.as_ref()).set("slot", n.slot);
@@ -397,6 +487,35 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             }
         }
         item.0.extend(d.details.iter().flat_map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone()))));
+        out.push(item.into());
+    }
+    for n in book.formula_notices() {
+        let mut item = notice("math", n.source, Some(n.page));
+        item.set("problem", n.problem.code()).set("name", n.name);
+        item.some("text", n.tex.as_deref());
+        out.push(item.into());
+    }
+    for n in book.vowel_notices() {
+        let mut item = notice("arabicMarksExceedLeading", n.source, Some(n.page));
+        item.set("text", n.text.as_ref()).set("lineHeightEm", n.pitch_em).set("neededEm", n.needed_em);
+        out.push(item.into());
+    }
+    let (places, faces) = book.characters();
+    let lost = |item: &mut Record, n: &MissingCharacters| {
+        item.set("family", n.family.as_ref()).set("weight", n.weight);
+        item.set("style", if n.italic { "italic" } else { "normal" });
+        item.set("characters", n.characters.iter().map(char::to_string).collect::<Vec<_>>());
+        item.some("supplier", n.supplier.as_deref());
+    };
+    for n in &faces {
+        let mut item = notice("glyphFallback", None, None);
+        lost(&mut item, n);
+        item.set("count", n.count);
+        out.push(item.into());
+    }
+    for n in &places {
+        let mut item = notice("glyphFallbackAt", n.source, Some(n.page));
+        lost(&mut item, n);
         out.push(item.into());
     }
     out

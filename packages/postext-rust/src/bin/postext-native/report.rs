@@ -1,5 +1,6 @@
 //! The --json envelope is shared by Rust and Python command clients.
 //! Preserve the first field and the indentation of the trailer after -o -.
+mod findings;
 mod fonts;
 mod quality;
 use crate::{Args, Result, input::Book, selection};
@@ -30,9 +31,13 @@ impl Report {
         self.data["warnings"].as_array_mut().unwrap().push(record);
     }
     pub fn diagnostics(&mut self, list: &[Diagnostic]) {
-        self.add_diagnostics(list.iter());
+        self.add_diagnostics(list.iter(), None);
     }
-    fn add_diagnostics<'a>(&mut self, list: impl Iterator<Item = &'a Diagnostic>) {
+    fn add_diagnostics<'a>(
+        &mut self,
+        list: impl Iterator<Item = &'a Diagnostic>,
+        mut places: Option<&mut Sources<'_>>,
+    ) {
         for d in list {
             if matches!(d.code, "bundle-video" | "bundle-poster") {
                 self.warn(json!({"kind":"bundle","severity":"warning","message":d.message}));
@@ -58,6 +63,9 @@ impl Report {
                 record["chapter"] = (source.chapter + 1).into();
                 record["sourceStart"] = source.start.utf16.into();
                 record["sourceEnd"] = source.end.utf16.into();
+                if let Some(at) = places.as_mut().and_then(|places| places.at(*source).ok()) {
+                    record["at"] = at.into();
+                }
             }
             self.warn(record);
         }
@@ -135,13 +143,8 @@ impl Report {
     }
     pub fn layout(&mut self, view: &Snapshot, book: &Book, args: &Args) -> Result<()> {
         self.data["pages"] = view.page_count().into();
-        // The richer content pass below supplies these two historical
-        // codes with their original page and source exactly once.
-        self.add_diagnostics(
-            view.diagnostics()
-                .iter()
-                .filter(|d| args.command == "info" || !matches!(d.code, "resourceMoved" | "rotateIgnoredVertical")),
-        );
+        self.findings(view, book);
+        self.add_diagnostics(view.other_diagnostics(), Some(&mut Sources::new(view, book)));
         if args.command == "info" {
             let mut counts = vec![0usize; view.document().chapter_count()];
             for page in selection::pages(view) {
@@ -159,7 +162,7 @@ impl Report {
                 .map(|d| d.message.as_str())
                 .collect();
             self.data["fonts"] = json!({"fallbacks":fallbacks,"unexpected":fallbacks.len()});
-            self.fonts_and_content(view, book, args)?;
+            self.faces(view, book, args)?;
         }
         Ok(())
     }
@@ -174,7 +177,7 @@ impl Report {
         )?;
         self.time("review", start);
         if let Some(report) = &review.preflight {
-            self.diagnostics(&report.diagnostics);
+            self.add_diagnostics(report.diagnostics.iter(), Some(&mut places));
             for issue in &report.issues {
                 let severity = match issue.severity.as_str() {
                     "critical" => "error",

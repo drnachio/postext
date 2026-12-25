@@ -119,6 +119,7 @@ impl Buffer {
             glyphs: first..out.result.glyphs.len(),
             text: s.run.bytes.start + p.bytes.start..s.run.bytes.start + p.bytes.end,
             font: face.id,
+            asked: face.id,
             weight: face.weight,
             italic: face.italic,
             script_size: s.run.shift != 0.,

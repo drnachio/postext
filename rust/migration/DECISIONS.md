@@ -10258,3 +10258,40 @@ three languages with the 20 built-in bindings, the recorded recipes and nine des
 that the engine draws differ by one level at most. `migration/covers` makes that comparison and `tests/print_covers.rs`
 keeps 21 of them. The four designs painted as PNG and as PDF were compared with 1.x by eye. Covers add 110 KB to the
 compressed WebAssembly session, from 8.43 to 8.54 MB. Issue #2704.
+
+## 370. One list of findings, in the words of 1.x
+
+**Decision.** `Snapshot::findings()` returns everything that a composition has to say about a book, each finding with its
+chapter, the fields that 1.x gives to that kind and its sentence. The document tree, the session and the `check` command
+read that list. `other_diagnostics()` returns what the native engine reports and 1.x has no kind for. A diagnostic that a
+finding already tells is not repeated.
+
+**Sentences.** `quality::describe` writes the sentence of every kind of 1.x from the stored fields, also for the kinds that
+the engine does not produce yet. 696 samples, written by the 1.x function, are kept in `migration/findings/wording.json`.
+
+**New checks.**
+
+- A text that its design cuts keeps the whole text and the way it was cut (`CutText`), so that a heading, an opener, a
+  running head or a box can tell what is lost.
+- A run of glyphs keeps the first face that its text asked for. The characters that this face lacks are told once for each
+  paragraph, and once for each face in the book.
+- Unknown macros, MathML that a formula cannot use and formulas without speech.
+- Arabic vowel marks that meet the ink of the line above.
+
+**Differences from 1.x.** Each one gives the reader more accurate information.
+
+- 1.x lays out each chapter by itself in its command, so the page in its sentences is that of the chapter. The native
+  sentence has the page of the book.
+- When a face lacks a character the native engine draws it with another registered family, and the finding names that
+  family. 1.x says that the reader will see an empty box.
+- Vowel marks are compared by the outline of each glyph at the place where it is printed. 1.x compares profiles of whole
+  words, and in justified lines some of them are not where the words are painted. In the Arabian Nights of the public
+  books, the page that only the native engine reports shows the two marks touching; the page seen that only 1.x reports
+  shows a clear space.
+- A poem ends the sentence before it. A verse has no full stop, and each one gave a false finding of an interrupted
+  paragraph.
+
+**Performance.** A tree is built only for pages with something to report, and not for the whole book.
+
+**Evidence.** `check --report-format github` gives the same report as 1.x in seven public books, but for the page in the
+sentences. `tests/findings.rs` and `tests/quality.rs`. Issues #2702 and #2703.

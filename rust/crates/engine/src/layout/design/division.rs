@@ -1,7 +1,11 @@
 //! A single field can contain both ends of a contents part row.
 //! Keep the fitted leader out of its spoken and editable text.
 use super::{Label, Row};
-use crate::{Composer, Line, ParagraphStyle, Result, Styles, style::dim, vdt::PartLeader};
+use crate::{
+    Composer, Line, ParagraphStyle, Result, Styles,
+    style::dim,
+    vdt::{CutText, PartLeader, TextCut},
+};
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -14,12 +18,12 @@ pub(in crate::layout) struct Division<'a> {
 }
 
 impl Division<'_> {
-    fn end(&self, worker: &mut Composer, text: &str, room: f64) -> Result<(Arc<Line>, bool)> {
+    fn end(&self, worker: &mut Composer, text: &str, room: f64) -> Result<(Arc<Line>, Option<TextCut>)> {
         let mode = if self.overflow == "wrap" { "ellipsis-end" } else { self.overflow };
         let mut label = Label::default();
         label.literal(text);
-        let (mut rows, truncated) = super::lines(label, worker, self.style, room.max(0.), mode)?;
-        Ok((rows.pop().expect("single-line label").line, truncated))
+        let (mut rows, cut) = super::lines(label, worker, self.style, room.max(0.), mode)?;
+        Ok((rows.pop().expect("single-line label").line, cut.map(|c| c.mode)))
     }
 
     fn ink(&self, worker: &mut Composer, room: f64) -> Result<Option<Arc<Line>>> {
@@ -43,7 +47,12 @@ impl Division<'_> {
         worker.fit_leader(pattern, &style, room, false)
     }
 
-    pub fn shape(&self, worker: &mut Composer, label: &Label, split: usize) -> Result<(Row, bool, PartLeader)> {
+    pub fn shape(
+        &self,
+        worker: &mut Composer,
+        label: &Label,
+        split: usize,
+    ) -> Result<(Row, Option<Arc<CutText>>, PartLeader)> {
         let (a, b) = label.text.split_at(split);
         let head = a.trim_end();
         let tail = b.trim_start();
@@ -66,6 +75,10 @@ impl Division<'_> {
             g.source_start = 0;
             g.source_end = 0;
         }
-        Ok((Row { line: title, editable: false, lead: 0. }, first || last, fill))
+        Ok((
+            Row { line: title, editable: false, lead: 0. },
+            first.or(last).map(|mode| Arc::new(CutText { text: label.text.as_str().into(), mode })),
+            fill,
+        ))
     }
 }

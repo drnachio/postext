@@ -242,6 +242,7 @@ impl<'a> Master<'a> {
             effect: None,
             decorations: 0..0,
             clip: false,
+            cut: None,
             content: None,
             panel: None,
             href: None,

@@ -96,7 +96,10 @@ impl Snapshot {
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         out.set("metadata", serde_json::Value::Object(Default::default()));
         out.set("converged", self.statistics().converged);
-        let notices = notices::write(self, &pages);
+        let mut notices = notices::write(self, &pages);
+        for item in notices.iter_mut().filter_map(serde_json::Value::as_object_mut) {
+            item.shift_remove(notices::CHAPTER);
+        }
         out.set("pages", pages);
         if !notices.is_empty() {
             out.set("contentWarnings", notices);

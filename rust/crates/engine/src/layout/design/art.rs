@@ -243,13 +243,13 @@ impl Layout<'_> {
                     Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
                     None => None,
                 };
-                let (rows, truncated, letter) = match wrapped {
-                    Some((rows, letter)) => (rows, false, letter),
+                let (rows, cut, letter) = match wrapped {
+                    Some((rows, letter)) => (rows, None, letter),
                     None => {
                         let overflow =
                             e["overflow"].as_str().unwrap_or(if self.sheet { "ellipsis-end" } else { "wrap" });
-                        let (rows, truncated) = design::lines(label, worker, &style, wrap, overflow)?;
-                        (rows, truncated, None)
+                        let (rows, cut) = design::lines(label, worker, &style, wrap, overflow)?;
+                        (rows, cut, None)
                     }
                 };
                 let w = width.unwrap_or_else(|| {
@@ -279,7 +279,7 @@ impl Layout<'_> {
                         content: HeadingContent::Text {
                             origin: HeadingText::Initial,
                             lines: 0..lines.len(),
-                            truncated: false,
+                            cut: None,
                             panel: None,
                         },
                     };
@@ -299,7 +299,7 @@ impl Layout<'_> {
                 let panel = (self.projection.is_some() && box_style.is_object())
                     .then(|| self.panel(box_style, bounds, style.text.size).0);
                 let bounds = if down { DOWN.bounds(bounds) } else { bounds };
-                (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), truncated, panel })
+                (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), cut, panel })
             }
             _ => return Ok(None),
         };

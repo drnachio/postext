@@ -104,7 +104,7 @@ fn inspect(
             issues.extend_from_slice(&found);
         }
     }
-    let whole = matches!(placed.element.content, HeadingContent::Text { truncated: false, .. });
+    let whole = matches!(placed.element.content, HeadingContent::Text { cut: None, .. });
     let content = (whole && e["overflow"] != "clip" && section::page_element(master, ordinal)).then(|| {
         let rich = (e["inlineMarks"] == true).then(|| crate::markup::inline_affix(text));
         Arc::new(rich.unwrap_or_else(|| crate::markup::Text::plain(text, 0)))

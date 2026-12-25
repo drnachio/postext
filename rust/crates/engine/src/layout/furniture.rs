@@ -323,7 +323,7 @@ fn emit(
         running.push(element);
     };
     match placed.element.content {
-        HeadingContent::Text { panel, .. } => {
+        HeadingContent::Text { panel, cut, .. } => {
             if let Some(panel) = panel {
                 let fill = Decoration::Fill(bounds, panel.fill);
                 // The words over the panel open the address of both.
@@ -336,6 +336,9 @@ fn emit(
             if !lines.is_empty() {
                 let content = content.map(|t| Arc::new(crate::vdt::SectionContent::Paragraph(t)));
                 add(RunningKind::Text, content, None, href, lines, e["overflow"] == "clip");
+                if let Some(element) = running.last_mut() {
+                    element.cut = cut;
+                }
             }
         }
         HeadingContent::Image(image) => {

@@ -1110,6 +1110,8 @@ pub struct RunningElement {
     pub clip: bool,
     /// Fill, outline and rounded corners of a box.
     pub panel: Option<Arc<super::BoxPaint>>,
+    /// The whole text, when it did not fit.
+    pub cut: Option<Arc<super::CutText>>,
     /// Reading role on an independent section opener, when applicable.
     pub content: Option<Arc<SectionContent>>,
     /// Address that the element opens.
@@ -1245,8 +1247,8 @@ pub enum PartContent {
         lines: Range<usize>,
         /// Present only on an element containing a leader field.
         leader: Option<PartLeader>,
-        /// The available space required shortening the label.
-        truncated: bool,
+        /// The whole label, when it did not fit.
+        cut: Option<Arc<super::CutText>>,
     },
     /// Solid background.
     Box(Color),

@@ -1,0 +1,121 @@
+//! What a composition reports about a book, and how it says it.
+use postext_engine::{
+    Chapter, Document, Engine, Snapshot,
+    quality::{Finding, describe},
+};
+use serde_json::{Value, json};
+
+const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+/// Sentences of the engine of 1.x. See `migration/findings/wording.ts`.
+const WORDING: &str = include_str!("../../../migration/findings/wording.json");
+
+fn view(chapters: &[&str], config: Value) -> Snapshot {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    let chapters = chapters.iter().enumerate().map(|(i, &s)| Chapter::new(format!("{i}.md"), "Chapter", s)).collect();
+    engine.compose(&Document::book("Test", "en", chapters, config).unwrap()).unwrap()
+}
+fn of<'a>(list: &'a [Finding], kind: &str) -> Vec<&'a Finding> {
+    list.iter().filter(|f| f.kind() == kind).collect()
+}
+
+#[test]
+fn every_kind_reads_as_in_1_x() {
+    let samples: Vec<Value> = serde_json::from_str(WORDING).unwrap();
+    assert!(samples.len() > 600);
+    let wrong: Vec<_> =
+        samples.iter().filter(|s| describe(&s["finding"]) != s["text"]).map(|s| describe(&s["finding"])).collect();
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn findings_know_their_chapter_and_place() {
+    let v = view(&["# One\n\nWords.", "# Two\n\n😀 Words.\n\n:::nothing\n\nMore."], json!({}));
+    let list = v.findings();
+    let found = of(&list, "unknownDirective");
+    assert_eq!(found.len(), 1, "{list:?}");
+    let f = found[0];
+    assert_eq!((f.chapter, f.page(), f.is_note()), (Some(1), Some(2), false));
+    // UTF-16 units: the face takes two.
+    assert_eq!(f.details["sourceStart"], 18);
+    assert!(f.message().starts_with("Unknown directive \":::nothing\""), "{}", f.message());
+    // The tree of a whole book keeps the fields of 1.x alone.
+    let tree = v.document_tree();
+    assert!(!tree.to_string().contains("chapterIndex"));
+}
+
+#[test]
+fn a_design_tells_the_words_it_cannot_print() {
+    let mm = |value: f64| json!({"value": value, "unit": "mm"});
+    let text = |id: &str, content: &str, overflow: &str| {
+        json!({"kind": "text", "id": id, "content": content, "overflow": overflow,
+            "placement": {"anchor": {"to": "slot", "edge": "top-left"}, "offset": {"x": mm(0.), "y": mm(0.)},
+                "size": {"width": mm(20.), "height": "auto"}}})
+    };
+    let long = "A title far too long for its narrow box";
+    let body = "\n\nA paragraph.".repeat(120);
+    let v = view(
+        &[&format!("# {long}{body}\n\n# Short{body}")],
+        json!({"footer": {"elements": []}, "header": {"elements": [
+            text("cut", "{chapterTitle}", "ellipsis-end"), text("wrapped", "{chapterTitle}", "wrap")]}}),
+    );
+    assert!(v.page_count() > 3);
+    let list = v.design_text_notices();
+    assert_eq!(list.len(), 1, "{list:?}");
+    assert_eq!((list[0].slot, list[0].element.as_deref()), ("header", Some("cut")));
+    assert_eq!((list[0].cut.text.as_ref(), list[0].cut.mode.code()), (long, "ellipsis-end"));
+    let findings = v.findings();
+    let message = of(&findings, "designTextTruncated")[0].message();
+    assert!(message.contains(long) && message.contains("ends in an ellipsis"), "{message}");
+}
+
+#[test]
+fn characters_and_formulas_a_book_cannot_set_are_reported() {
+    let v = view(&["# One\n\nWords with 漢字 in them.\n\nThen $\\nosuch{x}$ here."], json!({}));
+    let missing = v.missing_characters();
+    assert_eq!(missing.len(), 1, "{missing:?}");
+    assert_eq!((missing[0].family.as_ref(), missing[0].characters.as_slice()), ("EB Garamond", &['漢', '字'][..]));
+    assert_eq!((missing[0].count, missing[0].page), (2, 0));
+    assert!(missing[0].source.is_some());
+    let formulas = v.formula_notices();
+    assert_eq!(formulas.len(), 1, "{formulas:?}");
+    assert_eq!((formulas[0].problem.code(), formulas[0].name.as_str()), ("macroUnknown", "\\nosuch"));
+    let complete = view(&["# One\n\nWords alone."], json!({}));
+    assert!(complete.missing_characters().is_empty() && complete.formula_notices().is_empty());
+}
+
+#[test]
+fn vowel_marks_are_compared_with_the_line_above() {
+    const ARABIC: &[u8] = include_bytes!("../../../../apps/web/public/presets/alf-layla/fonts/Amiri-Regular.ttf");
+    let compose = |words: &str, height: f64| {
+        let mut engine = Engine::new();
+        engine.register_font("Amiri", ARABIC).unwrap();
+        let text = format!("# ا\n\nا\n\n{}", words.repeat(40));
+        let config = json!({"bodyText": {"fontFamily": "Amiri", "lineHeight": {"value": height, "unit": "em"}},
+            "headings": {"fontFamily": "Amiri"}, "header": {"elements": []}, "footer": {"elements": []}});
+        let chapter = Chapter::new("a.md", "ا", &*text);
+        (engine.compose(&Document::book("T", "ar", vec![chapter], config).unwrap()).unwrap(), text)
+    };
+    let (v, text) = compose("سَعْيٍ إِلَىٰ سَيَّافٍ ", 1.1);
+    let found = v.vowel_notices();
+    // The paragraph is told once for each of the two columns, at its first line there.
+    assert_eq!(found.iter().filter(|n| n.page == 0).count(), 2, "{found:?}");
+    let first = &found[0];
+    assert!(first.needed_em > first.pitch_em, "{first:?}");
+    let start = first.source.unwrap().start.utf8;
+    assert!(text[start..].starts_with('س') && start >= "# ا\n\nا\n\n".len());
+    assert!(compose("سَعْيٍ إِلَىٰ سَيَّافٍ ", 3.).0.vowel_notices().is_empty());
+    assert!(compose("سعي إلى سياف ", 1.1).0.vowel_notices().is_empty());
+}
+
+#[test]
+fn a_drawn_title_may_begin_with_any_letter() {
+    let element = json!({"kind": "text", "id": "t", "content": "{titleText}", "overflow": "wrap",
+        "placement": {"anchor": {"to": "slot", "edge": "top-left"},
+            "offset": {"x": {"value": 0, "unit": "mm"}, "y": {"value": 0, "unit": "mm"}},
+            "size": {"width": "fill", "height": "auto"}}});
+    let config = json!({"headings": {"levels": [{"level": 1, "advancedDesign": true,
+        "designSlot": {"elements": [element]}}]}});
+    let v = view(&["# Ébano y ñandú\n\nWords."], config);
+    assert!(v.document_tree().to_string().contains("Ébano"));
+}

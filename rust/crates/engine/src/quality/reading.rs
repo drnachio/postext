@@ -165,7 +165,10 @@ impl Snapshot {
                     continue;
                 }
                 if matches!(b.kind, BlockKind::Paragraph) && b.footnote.is_none() {
-                    if b.attrs.contains_key("marginGloss") {
+                    if b.verse {
+                        // A poem closes what comes before it.
+                        sentence = Sentence::default();
+                    } else if b.attrs.contains_key("marginGloss") {
                         sentence.insert(Interruption::MarginNote, Some(source));
                     } else {
                         sentence.prose(&self.resolved_text(id).unwrap_or(&b.text).value, source, &mut interruptions);

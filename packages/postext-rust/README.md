@@ -119,6 +119,13 @@ of a chapter can have an `at` reference without a page. Use the
 direct Rust `Snapshot::resource_review_with` method for typed
 findings in both source encodings.
 
+`check --report-format github|gitlab|sarif|junit|json` writes the findings
+in the form that a continuous integration service reads, with the file and
+line of each one. `--report-file` sends that report to a file and
+`--path-prefix` places the book inside its repository. The kinds, messages
+and places are those of the 1.x command. In Rust, `Snapshot::findings()`
+returns the same list, and `Finding::message()` its text.
+
 With a release containing this feature use
 `cargo install postext --no-default-features --features cli --bin postext-native`.
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.

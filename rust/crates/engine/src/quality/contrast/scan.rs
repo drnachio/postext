@@ -1,8 +1,8 @@
 use super::{ContrastPair, ContrastReport, Policy, luminance, ratio};
 use crate::{
-    CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot,
+    CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot, Transform,
     color::{D50, OutputTransform, Separation},
-    vdt::{ComposedFrame, Decoration, Layer, LineRole, Object},
+    vdt::{ComposedFrame, Decoration, HeadingContent, HeadingElement, Layer, LineRole, Object},
 };
 use std::collections::HashMap;
 
@@ -32,7 +32,7 @@ struct Fills {
 }
 impl Fills {
     /// What a filled path leaves under a word is not measured.
-    fn drawing(&mut self, shapes: &[crate::paint::Shape], map: crate::Transform) {
+    fn drawing(&mut self, shapes: &[crate::paint::Shape], map: Transform) {
         let filled = shapes.iter().filter(|s| s.fill.as_ref().is_some_and(|ink| !ink.is_clear()));
         self.areas.extend(filled.filter_map(crate::paint::Shape::bounds).map(|r| (map.bounds(r), None)));
     }
@@ -195,6 +195,33 @@ impl Scan<'_> {
         }
     }
 
+    /// A part of the design of a heading or a box, on the parts before it.
+    fn element(
+        &mut self,
+        page: usize,
+        (owner, lines): (Option<&Fragment>, &[PlacedLine]),
+        e: &HeadingElement,
+        map: Transform,
+        fills: &mut Fills,
+    ) {
+        let area = map.bounds(e.bounds);
+        match &e.content {
+            HeadingContent::Rule(c) => fills.areas.push((area, Some(*c))),
+            HeadingContent::Box(p) => fills.areas.push((area, Some(p.fill))),
+            HeadingContent::Image(_) => fills.areas.push((area, None)),
+            HeadingContent::Drawing(shapes) => fills.drawing(shapes, map),
+            HeadingContent::Text { lines: range, panel, .. } => {
+                if let Some(p) = panel {
+                    fills.areas.push((area, Some(p.fill)));
+                }
+                for l in &lines[range.clone()] {
+                    let r = map.bounds(l.advance_bounds());
+                    self.line(page, owner, l, r, fills.at(r.center()));
+                }
+            }
+        }
+    }
+
     fn page(&mut self, page: &Page, cancel: &CancellationToken) -> Result<()> {
         let paper = Ground { paint: blend(page.background, Color::WHITE), raw: page.background };
         let mut fills = Fills { paper, areas: vec![] };
@@ -202,7 +229,7 @@ impl Scan<'_> {
             match decoration {
                 Decoration::Fill(rect, c) => fills.areas.push((*rect, Some(*c))),
                 Decoration::Image(image) => fills.areas.push((image.bounds, None)),
-                Decoration::Drawing(shapes) => fills.drawing(shapes, crate::Transform::IDENTITY),
+                Decoration::Drawing(shapes) => fills.drawing(shapes, Transform::IDENTITY),
                 Decoration::Text(l) => {
                     let r = l.advance_bounds();
                     self.line(page.index, None, l, r, fills.at(r.center()));
@@ -221,7 +248,16 @@ impl Scan<'_> {
                     self.panel(page, frame, &mut fills);
                     continue;
                 }
-                Layer::Fragment(i) => &page.fragments[i],
+                Layer::Fragment(i) => {
+                    let f = &page.fragments[i];
+                    if let Some(band) = page.heading_band(i) {
+                        for e in band.elements.iter() {
+                            self.element(page.index, (Some(f), &f.lines), e, f.transform, &mut fills);
+                        }
+                        continue;
+                    }
+                    f
+                }
             };
             if let Some(frame) = &f.callout {
                 fills.areas.push((f.transform.bounds(frame.backing), Some(frame.paint.fill)));
@@ -235,24 +271,8 @@ impl Scan<'_> {
                     fills.areas.push((f.transform.bounds(tab.bounds), Some(tab.background)));
                 }
                 if let Some(art) = &frame.art {
-                    use crate::vdt::HeadingContent;
                     for e in art.elements.iter() {
-                        let area = f.transform.bounds(e.bounds);
-                        match &e.content {
-                            HeadingContent::Rule(c) => fills.areas.push((area, Some(*c))),
-                            HeadingContent::Box(p) => fills.areas.push((area, Some(p.fill))),
-                            HeadingContent::Image(_) => fills.areas.push((area, None)),
-                            HeadingContent::Drawing(shapes) => fills.drawing(shapes, f.transform),
-                            HeadingContent::Text { lines, panel, .. } => {
-                                if let Some(p) = panel {
-                                    fills.areas.push((area, Some(p.fill)));
-                                }
-                                for l in &art.lines[lines.clone()] {
-                                    let r = f.transform.bounds(l.advance_bounds());
-                                    self.line(page.index, None, l, r, fills.at(r.center()));
-                                }
-                            }
-                        }
+                        self.element(page.index, (None, &art.lines), e, f.transform, &mut fills);
                     }
                 }
                 for l in f.positioned_lines().skip(f.lines.len()) {

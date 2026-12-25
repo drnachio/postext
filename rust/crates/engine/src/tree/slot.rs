@@ -4,11 +4,20 @@ use crate::{
     markup::Text,
     quality::clamped,
     vdt::{
-        BoxPaint, Callout, Decoration, DecorationSource, Fragment, HeadingBand, HeadingContent, HeadingElement, Image,
-        LineRole, PartContent, PartElement, PlacedLine, RunningElement, RunningKind, RunningOwner,
+        BoxPaint, Callout, CutText, Decoration, DecorationSource, Fragment, HeadingBand, HeadingContent,
+        HeadingElement, Image, LineRole, PartContent, PartElement, PlacedLine, RunningElement, RunningKind,
+        RunningOwner,
     },
 };
 use serde_json::{Value, json};
+
+/// The whole text of an element that did not fit.
+fn cut(out: &mut Record, slot: &str, element: Option<&str>, cut: Option<&CutText>) {
+    if let Some(c) = cut {
+        let text = c.text.as_ref();
+        out.set("truncated", json!({"elementId":element,"slot":slot,"mode":c.mode.code(),"text":text}));
+    }
+}
 
 /// What the page draws for one of its slots, in the order of painting.
 pub(super) fn running(sheet: Sheet<'_>, slot: &str, ours: impl Fn(&DecorationSource) -> bool) -> Vec<Value> {
@@ -59,6 +68,9 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
             text(&mut out, sheet, e.bounds, &lines, e.clip, Transform::IDENTITY);
             let panel = e.panel.as_deref().or(under);
             out.some("box", panel.map(|p| ink::frame(p, Transform::IDENTITY)));
+            if slot != "decoration" {
+                cut(&mut out, slot, e.source.element().map(AsRef::as_ref), e.cut.as_deref());
+            }
             list.push(out);
         }
         RunningKind::Rule => {
@@ -222,18 +234,19 @@ fn icon(e: &HeadingElement) -> bool {
     matches!(&*e.id, "icon" | "marker" | "label-icon")
 }
 
-fn designed(sheet: Sheet<'_>, list: &[HeadingElement], lines: &[PlacedLine]) -> Vec<(Value, Rect)> {
+fn designed(sheet: Sheet<'_>, list: &[HeadingElement], lines: &[PlacedLine], title: bool) -> Vec<(Value, Rect)> {
     let axes = sheet.axes;
     let mut out = vec![];
     for e in list {
         let bounds = axes.bounds(e.bounds);
         let drawn = icon(e);
         let parts = match &e.content {
-            HeadingContent::Text { lines: range, panel, .. } => {
+            HeadingContent::Text { lines: range, panel, cut: lost, .. } => {
                 let mut out = Record::default();
                 let lines = &lines[range.clone()];
                 text(&mut out, sheet, e.bounds, &lines.iter().collect::<Vec<_>>(), false, axes);
                 out.some("box", panel.as_deref().map(|p| ink::frame(p, axes)));
+                cut(&mut out, "heading", Some(&e.id), lost.as_deref().filter(|_| title));
                 vec![out]
             }
             HeadingContent::Rule(color) => vec![rule(bounds, *color)],
@@ -277,9 +290,10 @@ fn written(out: &mut Value, book: &Snapshot, id: BlockId, printed: &str, span: S
         return;
     }
     let prefix = whole.units().saturating_sub(title.units());
-    let numbered = prefix > 0
-        && bare(&whole.value).starts_with(&own[..own.len().min(own.find(&words).unwrap_or(0) + 1)])
-        && !own.starts_with(&words);
+    // The number of the title, and the first letter after it.
+    let at = own.find(&words).unwrap_or(0);
+    let opening = own[at..].chars().next().map_or(own.len(), |c| at + c.len_utf8());
+    let numbered = prefix > 0 && bare(&whole.value).starts_with(&own[..opening]) && !own.starts_with(&words);
     let (text, prefix) = if numbered { (whole, prefix) } else { (title, 0) };
     let place = Some(line::Made::Part(span.start.utf16));
     out["sourceMap"] = line::Words::new(Some(text)).map(0, base.start.utf16, place).into();
@@ -299,9 +313,10 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
     let element = |e: &PartElement| {
         let bounds = axes.bounds(e.bounds);
         let mut out = match &e.content {
-            PartContent::Text { lines, .. } => {
+            PartContent::Text { lines, cut: lost, .. } => {
                 let mut out = Record::default();
                 text(&mut out, sheet, e.bounds, &f.lines[lines.clone()].iter().collect::<Vec<_>>(), false, axes);
+                cut(&mut out, "part", e.id.as_deref(), lost.as_deref());
                 out
             }
             PartContent::Box(color) => {
@@ -337,7 +352,7 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
 }
 
 pub(super) fn heading(sheet: Sheet<'_>, at: usize, f: &Fragment, band: &HeadingBand) -> Value {
-    let mut blocks = designed(sheet, &band.elements, &f.lines);
+    let mut blocks = designed(sheet, &band.elements, &f.lines, true);
     if blocks.len() == band.elements.len() {
         let place = crate::vdt::Location { page: sheet.page.index, fragment: at };
         for (i, (block, _)) in blocks.iter_mut().enumerate() {
@@ -375,7 +390,7 @@ pub(super) fn boxed(sheet: Sheet<'_>, f: &Fragment, c: &Callout) -> Value {
     let art = c.art.as_deref();
     let (drawn, design) =
         art.map_or_else(Default::default, |a| a.elements.iter().cloned().partition::<Vec<_>, _>(icon));
-    let art = |list: &[HeadingElement]| art.map_or(vec![], |a| designed(sheet, list, &a.lines));
+    let art = |list: &[HeadingElement]| art.map_or(vec![], |a| designed(sheet, list, &a.lines, false));
     blocks.extend(art(&design).into_iter().map(|(b, _)| b));
     let authored = |key: &str| sheet.book.block(f.block).is_some_and(|b| b.attrs.contains_key(key));
     let mut words = |lines: &[&PlacedLine], role: LineRole, source: Option<&Text>| {
