@@ -20,7 +20,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 fn parent(path: &Path) -> &Path {
@@ -47,6 +48,24 @@ pub(crate) fn write(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// Write an output, unless it is one of the inputs.
+fn store(args: &Args, path: &Path, bytes: &[u8]) -> Result<()> {
+    if let Ok(target) = path.canonicalize()
+        && args.inputs.iter().any(|src| Path::new(src).canonicalize().ok().as_ref() == Some(&target))
+    {
+        return Err(Failure::new("Refusing to overwrite a source file"));
+    }
+    write(path, bytes)
+}
+
+/// The colours of a print are those of its pixels.
+fn preview(format: Format, options: &ExportOptions) -> Result<()> {
+    if options.print_preview && format == Format::Svg {
+        return Err(Failure::usage("--print-preview needs a png, jpeg or webp picture"));
+    }
+    Ok(())
+}
+
 pub(crate) fn file(
     args: &Args,
     report: &mut Report,
@@ -55,12 +74,7 @@ pub(crate) fn file(
     bytes: &[u8],
     pages: Option<usize>,
 ) -> Result<()> {
-    if let Ok(target) = path.canonicalize()
-        && args.inputs.iter().any(|src| Path::new(src).canonicalize().ok().as_ref() == Some(&target))
-    {
-        return Err(Failure::new("Refusing to overwrite a source file"));
-    }
-    write(path, bytes)?;
+    store(args, path, bytes)?;
     let mut record = json!({"kind":kind,"path":path,"bytes":bytes.len()});
     if kind == "docx" {
         record["variant"] = args.word_design().into();
@@ -171,6 +185,7 @@ pub(crate) fn settings(args: &Args) -> Result<ExportOptions> {
         embed_fonts: args.get("embed-fonts") != Some("false"),
         dpi: args.number("dpi", 1., 2400., 150.)?,
         quality: args.number("quality", 1, 100, 90)?,
+        print_preview: args.flag("print-preview"),
         ..Default::default()
     };
     if args.command == "idml" {
@@ -353,7 +368,7 @@ pub fn written(
     Ok(())
 }
 
-fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, mut options: ExportOptions) -> Result<()> {
+fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, options: ExportOptions) -> Result<()> {
     let single = args.command == "image";
     let spec = if single {
         Some(args.get("page").ok_or_else(|| Failure::usage("Choose a page with --page LABEL or --page '#1'"))?)
@@ -393,19 +408,54 @@ fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, mut op
         };
         paths.push(path);
     }
-    let mut renderer = Rasterizer::new(view);
-    let cancel = CancellationToken::new();
-    for (page, path) in pages.into_iter().zip(paths) {
-        options.page = page.position - 1;
-        let bytes = if format == Format::Svg {
-            view.export_with(format, &options, &cancel, |_| {})?.bytes
-        } else {
-            renderer.render(&options, &cancel)?.encode(format, options.quality)?
-        };
-        if bytes.len() > options.max_bytes {
-            return Err(Failure::new("Image exceeds output budget"));
+    preview(format, &options)?;
+    // A decoded picture is kept for the pages of one painter.
+    let jobs = if args.get("jobs").is_some() {
+        args.number("jobs", 1usize, 256, 1)?
+    } else {
+        std::thread::available_parallelism().map_or(1, |n| n.get())
+    };
+    let next = AtomicUsize::new(0);
+    let done: Vec<Mutex<Option<Result<usize>>>> = pages.iter().map(|_| Mutex::new(None)).collect();
+    let paint = || -> Option<()> {
+        let mut renderer = Rasterizer::new(view);
+        let cancel = CancellationToken::new();
+        loop {
+            let at = next.fetch_add(1, Ordering::Relaxed);
+            let page = pages.get(at)?;
+            let options = ExportOptions { page: page.position - 1, ..options.clone() };
+            let run = |renderer: &mut Rasterizer<'_>| {
+                let bytes = if format == Format::Svg {
+                    view.export_with(format, &options, &cancel, |_| {})?.bytes
+                } else {
+                    renderer.render(&options, &cancel)?.encode(format, options.quality)?
+                };
+                if bytes.len() > options.max_bytes {
+                    return Err(Failure::new("Image exceeds output budget"));
+                }
+                store(args, &paths[at], &bytes)?;
+                Ok(bytes.len())
+            };
+            let result = run(&mut renderer);
+            if result.is_err() {
+                // No other page starts after a failure.
+                next.store(pages.len(), Ordering::Relaxed);
+            }
+            *done[at].lock().ok()? = Some(result);
         }
-        file(args, report, &path, "image", &bytes, None)?;
+    };
+    std::thread::scope(|scope| {
+        for _ in 1..jobs.min(pages.len()) {
+            scope.spawn(paint);
+        }
+        paint();
+    });
+    for (path, result) in paths.iter().zip(done) {
+        match result.into_inner().ok().flatten() {
+            Some(Ok(bytes)) => report.output(json!({"kind":"image","path":path,"bytes":bytes})),
+            Some(Err(failure)) => return Err(failure),
+            None => (),
+        }
     }
     Ok(())
 }

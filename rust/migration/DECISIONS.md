@@ -10570,3 +10570,22 @@ the snapshots of the versions, so a host can compose them as it likes.
 `Snapshot::answer_key` is `exerciseAnswerKey` of 1.x, with equal content.
 With `--all-variants` each version writes its own file, where 1.x writes the
 same one again.
+
+## 381. A page in the colours of its print, and pages painted together
+
+Status: accepted (2026-12-25), #2703.
+
+`ExportOptions::print_preview` is `--print-preview` of 1.x: the colours go
+through a table of the output profile, and rich black covers the black
+areas that hold a square of the smallest side.
+
+- 1.x looks for large areas by sampling the canvas. Here `PrintProof` finds
+  the union of all the black squares in two passes over the pixels, and a
+  test compares it with that definition.
+- A region is painted with as much margin as the side of the square, then
+  cropped. It is equal to the same part of the whole page.
+- SVG keeps the colours of the document, so asking for a preview of an SVG
+  is a usage error.
+- `images` gives each worker its own `Rasterizer`. The files are the same
+  with one worker or several. A book of 24 pages at 100 dpi goes from
+  1.74 s to 0.26 s with 8.

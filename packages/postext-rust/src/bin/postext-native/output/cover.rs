@@ -1,5 +1,5 @@
 //! `postext-native cover`: the print cover of a version of a book.
-use super::{file, pdf, settings};
+use super::{file, pdf, preview, settings};
 use crate::{
     Args, Failure, Report, Result,
     input::{self, Book},
@@ -79,15 +79,16 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         _ => return Err(Failure::usage("Choose png, jpeg, webp or svg")),
     };
     let own = settings(args)?;
+    preview(format, &own)?;
     let edge = args.flag("bleed-guide");
     let bytes = if args.flag("guides") || edge {
         if format == Format::Svg {
             return Err(Failure::usage("A proof with its guides is a png, jpeg or webp picture"));
         }
-        cover.proof(&sheet, own.dpi, edge, &cancel)?.encode(format, own.quality)?
+        cover.proof(&sheet, &own, edge, &cancel)?.encode(format, own.quality)?
     } else {
         let options = panel(&cover, &sheet, args.get("zone").unwrap_or("front"))?;
-        let options = ExportOptions { dpi: own.dpi, quality: own.quality, ..options };
+        let options = ExportOptions { dpi: own.dpi, quality: own.quality, print_preview: own.print_preview, ..options };
         sheet.export_with(format, &options, &cancel, |_| {})?.bytes
     };
     file(args, report, path, "image", &bytes, None)

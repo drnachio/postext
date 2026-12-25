@@ -140,7 +140,7 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
         doc = doc.select_chapters(chapters)?;
     }
     if !((args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram"))
-        && (args.get("pdfx").is_some() || args.get("profile").is_some()))
+        && ["pdfx", "profile", "die-line"].iter().any(|k| args.get(k).is_some()))
         && ![
             "markdown",
             "config",

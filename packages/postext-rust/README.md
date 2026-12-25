@@ -337,6 +337,11 @@ another, and `--zone sheet` shows them all. `--guides` draws the trim,
 the folds and the safe areas over the sheet. An unknown version, sheet or
 panel is an error. From Rust use `Snapshot::cover`.
 
+`--print-preview` paints an `image`, `images`, a `diff` or a cover with
+the colours of its print, on the white of the paper. From Rust set
+`ExportOptions::print_preview`. `images` paints its pages in `--jobs`
+workers, and `pdf --die-line none` leaves the plate of the die out.
+
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default still
 selects the established CLI, which supports the wider command set.

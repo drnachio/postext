@@ -297,7 +297,11 @@ fn compare(
             _ => return Err(Failure::usage("--format takes png, jpeg or webp")),
         };
         let quality = args.number("quality", 1, 100, 90)?;
-        let mut options = ExportOptions { dpi: args.number("dpi", 1., 600., 72.)?, ..Default::default() };
+        let mut options = ExportOptions {
+            dpi: args.number("dpi", 1., 600., 72.)?,
+            print_preview: args.flag("print-preview"),
+            ..Default::default()
+        };
         let mut painters = [Rasterizer::new(base), Rasterizer::new(head)];
         for change in pages.changes.iter().take(most) {
             let mut paint = |side: usize, page: Option<usize>| {

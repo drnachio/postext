@@ -10,10 +10,12 @@ pub use inks::{PrintPolicy, Separation, Spot, ink_name_problem, printable_ink_na
 pub use plates::{Mix, Plate, Plates};
 mod lookup;
 mod pixel;
+mod proof;
 mod transform;
 pub use catalog::{PressProfile, press_profiles, srgb_profile_bytes};
 pub use icc::{ColorSpace, IccProfile, Pcs, ProfileInfo};
 pub use pixel::{ProofLut, SeparationLut};
+pub use proof::PrintProof;
 pub use transform::{Intent, OutputTransform, TransformOptions};
 
 /// Normalized sRGB channels in red, green, blue order.

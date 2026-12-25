@@ -52,10 +52,10 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
 --color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
---no-viewer-actions  --with-pdf (jats, bits)
+--die-line page|none  --no-viewer-actions  --with-pdf (jats, bits)
 --print-version ID  --sheet cover|jacket|endpaper-front|endpaper-back
 --zone front|back|spine|flapFront|flapBack|sheet  --guides  --bleed-guide (cover)
---dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
+--dpi N  --quality N  --print-preview  --pattern page-{n:03}  --scorm-version 1.2|2004
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
@@ -173,7 +173,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ("diff", "images" | "max-images" | "image-url" | "summary" | "title" | "dpi" | "format" | "quality") => {
             Some(Value)
         }
-        ("diff", "fail-on-change") => Some(Flag),
+        ("diff", "fail-on-change" | "print-preview") => Some(Flag),
         (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions" | "threads") => Some(Value),
         (
             "diagram",
@@ -188,7 +188,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         (
             "pdf" | "cover",
             "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
-            | "description" | "date" | "rights",
+            | "description" | "date" | "rights" | "die-line",
         ) => Some(Value),
         ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
         ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
@@ -196,6 +196,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ("docx", "embed-fonts" | "include-source") => Some(Flag),
         ("jats" | "bits", "with-pdf") | ("cover", "guides" | "bleed-guide") => Some(Flag),
         ("cover", "print-version" | "sheet" | "zone" | "format" | "dpi" | "quality") => Some(Value),
+        ("image" | "images" | "cover", "print-preview") => Some(Flag),
+        ("images", "jobs") => Some(Value),
         ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
         ("image" | "images", "format" | "dpi" | "quality") => Some(Value),
         (
@@ -231,6 +233,7 @@ fn own(key: &str) -> Option<(&'static str, &str)> {
         ("braille", "math") => Some(("brf", "math-code")),
         ("braille", name) => Some(("brf", name)),
         ("docx", "fonts") => Some(("docx", "embed-fonts")),
+        ("jats" | "bits", "version") => Some((if first == "jats" { "jats" } else { "bits" }, key)),
         ("docx" | "idml" | "jats" | "bits", name) => Some((TARGETS.iter().find(|target| **target == first)?, name)),
         _ => None,
     }

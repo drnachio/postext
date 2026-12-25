@@ -133,7 +133,7 @@ pub fn engine(args: &Args, doc: &Document) -> Result<Engine> {
     library.add_fallbacks(&postext::engine::FontLibrary::bundled()?);
     postext::engine::set_worker_limit(match args.get("threads") {
         // Several versions at once already use the machine.
-        None if args.number("jobs", 1usize, 256, 1)? > 1 => 1,
+        None if args.command != "images" && args.number("jobs", 1usize, 256, 1)? > 1 => 1,
         None | Some("auto") => 0,
         Some(_) => args.number("threads", 1usize, 256, 1)?,
     });

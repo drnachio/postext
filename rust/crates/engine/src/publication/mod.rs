@@ -141,6 +141,10 @@ pub struct ExportOptions {
     /// targets. Without it the holes are transparent. Fixed-page books always
     /// draw them, and a PDF marks the cut on a plate of its own instead.
     pub beneath: bool,
+    /// Show the page in raster targets as the press prints it: its colours
+    /// through the output profile (`print.outputProfile`), on the white of
+    /// the paper, with rich black in large areas.
+    pub print_preview: bool,
     /// Raster output resolution in dots per inch. Defaults to 150.
     pub dpi: f64,
     /// JPEG quality from 1 to 100.
@@ -168,6 +172,7 @@ impl Default for ExportOptions {
             region: None,
             paper: Color::WHITE,
             beneath: false,
+            print_preview: false,
             dpi: 150.0,
             quality: 90,
             max_pixels: 64_000_000,

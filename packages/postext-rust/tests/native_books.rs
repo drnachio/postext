@@ -88,6 +88,37 @@ fn one_composition_writes_every_publication() {
 }
 
 #[test]
+fn pages_are_painted_as_printed_and_by_several_workers() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE), ("2.md", TWO)]);
+    let read = |name: &str| fs::read(dir.join(name)).unwrap();
+    report(dir, &["images", "book", "--dpi", "50", "--jobs", "1", "-o", "one"], 0);
+    let out = report(dir, &["images", "book", "--dpi", "50", "--jobs", "4", "-o", "many"], 0);
+    let names: Vec<_> = out["outputs"].as_array().unwrap().iter().map(|o| o["path"].as_str().unwrap()).collect();
+    assert!(names.is_sorted() && names.len() == 3, "{names:?}");
+    for n in 1..=3 {
+        assert!(read(&format!("one/page-00{n}.png")) == read(&format!("many/page-00{n}.png")));
+    }
+    report(dir, &["image", "book", "--page", "#1", "--dpi", "50", "--print-preview", "-o", "print.png"], 0);
+    assert!(read("print.png") != read("one/page-001.png"));
+    report(dir, &["image", "book", "--page", "#1", "--print-preview", "-o", "print.svg"], 2);
+}
+
+#[test]
+fn a_build_takes_the_versions_of_its_schemas() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    let files = ["build", "book", "--jats", "b.xml", "--bits", "c.xml"];
+    report(dir, &[&files[..], &["--jats-version", "1.3", "--bits-version", "2.1"]].concat(), 0);
+    assert!(fs::read_to_string(dir.join("b.xml")).unwrap().contains("dtd-version=\"1.3\""));
+    assert!(fs::read_to_string(dir.join("c.xml")).unwrap().contains("dtd-version=\"2.1\""));
+    report(dir, &["pdf", "book", "--die-line", "none", "-o", "d.pdf"], 0);
+    report(dir, &["pdf", "book", "--die-line", "ink", "-o", "d.pdf"], 2);
+}
+
+#[test]
 fn each_variant_goes_to_its_own_file() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();

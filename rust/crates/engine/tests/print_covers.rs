@@ -158,7 +158,7 @@ fn shadows_gradients_and_pictures_reach_every_writer() -> Result<()> {
     // Drawings stay as paths, with their bitmaps inside.
     assert!(shapes("/Subtype /Form") > 3 && shapes("/Subtype /Image") > 2);
     assert!(out.diagnostics.iter().all(|d| d.code != "pdfRasterizedSvg"), "{:?}", out.diagnostics);
-    let proof = cover.proof(&sheet, 40., true, &cancel)?;
+    let proof = cover.proof(&sheet, &ExportOptions { dpi: 40., ..Default::default() }, true, &cancel)?;
     let red = proof.rgba.as_chunks::<4>().0.iter().filter(|p| p[0] > 200 && p[1] < 80 && p[2] < 80).count();
     assert!(red > 100, "{red}");
     Ok(())

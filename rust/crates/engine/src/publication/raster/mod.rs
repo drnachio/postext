@@ -2,6 +2,7 @@ pub(super) mod codec;
 mod draw;
 mod guides;
 use super::{ExportOptions, holes, media::Asset};
+use crate::color::{PrintPolicy, PrintProof};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};
 use codec::Picture;
 pub(super) use draw::poster;
@@ -34,6 +35,27 @@ pub struct Rasterizer<'a> {
     images: BTreeMap<Arc<str>, Arc<Picture>>,
     budget: usize,
     bytes: usize,
+    proof: Option<Arc<PrintProof>>,
+}
+
+/// The device pixels of a region, whose edges are rounded once.
+struct Region([u32; 4]);
+impl Region {
+    fn new(r: Rect, scale: f64) -> Self {
+        Self([r.x, r.y, r.right(), r.bottom()].map(|v| (v * scale).round() as u32))
+    }
+    /// This part of a picture that has it all.
+    fn cut(&self, from: Bitmap) -> Bitmap {
+        let [x, y, right, bottom] = self.0;
+        let (right, bottom) = (right.min(from.x + from.width), bottom.min(from.y + from.height));
+        let (width, height) = (right.saturating_sub(x), bottom.saturating_sub(y));
+        let row = |n: u32| {
+            let at = 4 * ((y - from.y + n) as usize * from.width as usize + (x - from.x) as usize);
+            &from.rgba[at..at + 4 * width as usize]
+        };
+        let rgba = (0..height).flat_map(row).copied().collect();
+        Bitmap { x, y, width, height, rgba }
+    }
 }
 
 const TILE: u32 = 512;
@@ -54,6 +76,7 @@ impl<'a> Rasterizer<'a> {
             images: BTreeMap::new(),
             bytes: 0,
             budget,
+            proof: None,
         }
     }
     /// Charged cache entries. Vector source size uses a conservative
@@ -138,11 +161,39 @@ impl<'a> Rasterizer<'a> {
         tile.punch(view, page);
         Ok(tile)
     }
+    /// A page or region with the colours of its print. A black area can go
+    /// on outside the region, so a little more than the region is painted.
+    fn preview(&mut self, options: &ExportOptions, cancel: &CancellationToken) -> Result<Bitmap> {
+        let view = self.view;
+        let dpi = view.styles().page.dpi;
+        let proof = if let Some(proof) = &self.proof {
+            proof.clone()
+        } else {
+            let policy = PrintPolicy::resolve(&view.styles().settings, dpi);
+            let proof = PrintProof::new(&policy, &policy.transform(view.document())?, true, cancel)?;
+            self.proof.insert(Arc::new(proof)).clone()
+        };
+        let scale = options.dpi / dpi;
+        let plain = ExportOptions { print_preview: false, ..options.clone() };
+        let Some(region) = options.region else {
+            let mut out = self.render(&plain, cancel)?;
+            proof.apply(&mut out.rgba, out.width as usize, out.height as usize, scale)?;
+            return Ok(out);
+        };
+        let own = Region::new(options.area(view)?, scale);
+        let around = f64::from(proof.margin(scale)) / scale;
+        let mut out = self.render(&ExportOptions { region: Some(region.expand(around)), ..plain }, cancel)?;
+        proof.apply(&mut out.rgba, out.width as usize, out.height as usize, scale)?;
+        Ok(own.cut(out))
+    }
     /// Rasterize a page or region on a fixed global pixel grid. Adjacent
     /// regions share edges rounded once in device space. Complete and partial
     /// draws use the same internal tiles, including an antialiasing margin.
     pub fn render(&mut self, options: &ExportOptions, cancel: &CancellationToken) -> Result<Bitmap> {
         cancel.check()?;
+        if options.print_preview {
+            return self.preview(options, cancel);
+        }
         let view = self.view;
         let area = options.area(view)?;
         let page = view.page(options.page).ok_or(Error::InvalidPosition)?;

@@ -80,22 +80,23 @@ impl Cover {
 
     /// The whole sheet, without the room of its marks, with the guides over
     /// it: a proof to check against the template of a printer. The edge of
-    /// the bleed is drawn when `edge` asks for it.
+    /// the bleed is drawn when `edge` asks for it. `options` say the
+    /// resolution and whether the colours are those of the print.
     #[cfg(feature = "raster")]
     pub fn proof(
         &self,
         view: &Snapshot,
-        dpi: f64,
+        options: &crate::publication::ExportOptions,
         edge: bool,
         cancel: &crate::CancellationToken,
     ) -> crate::Result<crate::publication::Bitmap> {
         use crate::publication::{ExportOptions, Rasterizer};
         let region = self.region(view, self.sheet.whole());
-        let options = ExportOptions { dpi, region, ..Default::default() };
+        let options = ExportOptions { region, ..options.clone() };
         let mut out = Rasterizer::new(view).render(&options, cancel)?;
         let mut guides = self.guides();
         guides.retain(|(guide, _)| edge || *guide != Guide::Bleed);
-        out.guides(&guides, dpi / 25.4)?;
+        out.guides(&guides, options.dpi / 25.4)?;
         Ok(out)
     }
 }

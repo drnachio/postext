@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::path::Path;
 
 pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
-    for name in ["profile", "pdfx"] {
+    for name in ["profile", "pdfx", "die-line"] {
         let Some(value) = args.get(name) else { continue };
         let print = &mut v["print"];
         if print.is_null() {
@@ -22,6 +22,14 @@ pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
                 _ => return Err(Failure::usage("--pdfx takes none, x1a or x4")),
             }
             .into();
+        } else if name == "die-line" {
+            if !matches!(value, "page" | "none") {
+                return Err(Failure::usage("--die-line takes page or none"));
+            }
+            if !print["dieLine"].is_object() {
+                print["dieLine"] = json!({});
+            }
+            print["dieLine"]["output"] = value.into();
         } else if PressProfile::find(value).is_some() {
             print["outputProfile"] = value.into();
         } else {
