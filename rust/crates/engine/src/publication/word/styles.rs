@@ -343,6 +343,9 @@ impl Writer<'_> {
                 size(n)
             )?;
         }
+        if self.labelled {
+            s.push_str(r#"<w:style w:type="paragraph" w:styleId="PostextFigurelabels" w:customStyle="1"><w:name w:val="Postext Figure labels"/><w:basedOn w:val="Caption"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="60"/></w:pPr></w:style>"#);
+        }
         style(&mut s, "ListParagraph", "List Paragraph", false, &format!("{no_indent}<w:contextualSpacing/>"), "")?;
         style(&mut s, "FootnoteReference", "footnote reference", true, "", r#"<w:vertAlign w:val="superscript"/>"#)?;
         let link = if plain { "" } else { r#"<w:color w:val="295AA3"/>"# };

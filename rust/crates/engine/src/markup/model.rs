@@ -401,6 +401,11 @@ pub struct Block {
 }
 
 impl Block {
+    /// The spans of its text and of the words it sets on a picture.
+    pub(crate) fn own_spans(&self) -> impl Iterator<Item = &Span> {
+        let labels = self.figure.iter().flat_map(|f| f.labels.iter());
+        self.text.spans.iter().chain(labels.flat_map(|l| l.text.spans.iter()))
+    }
     #[cfg(feature = "publication")]
     pub(crate) fn is_markdown_table(&self) -> bool {
         matches!(self.kind, BlockKind::Resource(_))
@@ -435,6 +440,8 @@ pub struct ParsedChapter {
     pub(crate) number: usize,
     pub(crate) glossary_uses: bool,
     pub(crate) figures: super::figure::Index,
+    /// The first figure that sets words on each picture.
+    pub(crate) labels: super::label::Index,
     pub(crate) comics: crate::comics::Index,
     pub(crate) boundaries: super::boundary::Index,
     pub(crate) leading: Offset,

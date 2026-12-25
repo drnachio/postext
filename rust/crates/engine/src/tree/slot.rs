@@ -215,18 +215,20 @@ pub(super) fn text(
     }
     // A column of vertical text on a page that is read across.
     if axes == Transform::IDENTITY && lines.iter().any(|l| l.line.writing.vertical()) {
-        let mut centres = serde_json::Map::new();
-        for run in lines.iter().flat_map(|l| l.line.runs.iter()) {
-            if let Some(font) = fonts.get(run.font) {
-                centres.insert(font.descriptor().family.to_string(), font.central_baseline().into());
-            }
-        }
-        let cjk = &sheet.book.styles().settings["cjk"];
-        out.set(
-            "vertical",
-            json!({"region":cjk["region"],"uprightDigits":cjk["uprightDigits"],"centralBaselines":centres}),
-        );
+        out.set("vertical", vertical(sheet.book, lines));
     }
+}
+
+/// How columns of text are painted on a page that is read across.
+pub(super) fn vertical(book: &crate::Snapshot, lines: &[&PlacedLine]) -> Value {
+    let mut centres = serde_json::Map::new();
+    for run in lines.iter().flat_map(|l| l.line.runs.iter()) {
+        if let Some(font) = book.fonts().get(run.font) {
+            centres.insert(font.descriptor().family.to_string(), font.central_baseline().into());
+        }
+    }
+    let cjk = &book.styles().settings["cjk"];
+    json!({"region":cjk["region"],"uprightDigits":cjk["uprightDigits"],"centralBaselines":centres})
 }
 
 /// An icon that the engine draws beside the words of a box.

@@ -52,23 +52,22 @@ impl Measure {
         image: &Image,
         spec: &Value,
         placement: Placement<'_>,
-        width: f64,
-        gutter: f64,
+        (width, sheet): (f64, &crate::PageStyle),
         page: Option<f64>,
         inside: Option<f64>,
     ) -> Self {
         let align = placement.get("align").as_str();
+        // Its sides are those of the flow, which a page read from the right
+        // reverses.
+        let last = matches!(align, Some("right" | "end")) != sheet.mirrored_flow;
         let beside = inside.and_then(|body| {
-            let text = width - body - gutter;
-            (text >= width * 0.2).then_some(Slot {
-                x: if matches!(align, Some("right" | "end")) { 0. } else { body + gutter },
-                width: text,
-                beside: true,
-            })
+            let text = width - body - sheet.gutter;
+            let x = if last { 0. } else { body + sheet.gutter };
+            (text >= width * 0.2).then_some(Slot { x, width: text, beside: true })
         });
         let edge = match align {
-            Some("right" | "end") => 1.,
             Some("center") if beside.is_none() => 0.5,
+            _ if last => 1.,
             _ => 0.,
         };
         let maximum = if beside.is_some() { inside.unwrap_or(width) } else { width };

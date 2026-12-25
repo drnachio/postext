@@ -16,6 +16,7 @@ mod fixed;
 mod flow;
 mod heading;
 mod inline;
+mod labels;
 pub(super) mod lighten;
 mod lists;
 mod marks;

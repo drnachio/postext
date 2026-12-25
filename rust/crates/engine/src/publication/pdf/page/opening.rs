@@ -22,7 +22,7 @@ impl Output<'_> {
             .map(|(k, s)| (s.range.start, Some(k)))
             .chain(std::iter::once((units, None)));
         for (end, span) in boundaries {
-            let link = span.filter(|&k| self.link(i, LineRole::Body, k).is_some());
+            let link = span.filter(|&k| self.link(i, super::Words::Line(LineRole::Body), k).is_some());
             if end > start && (end == units || owner != link) {
                 let bytes = byte_of(&cap.word[from..], end - start).ok_or(Error::InvalidPosition)?;
                 let word = &cap.word[from..from + bytes];

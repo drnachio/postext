@@ -73,7 +73,7 @@ impl<'a> Output<'a> {
         let reading = line.line.reading_index(r.run);
         if !p.state.nested
             && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
-            && let Some(target) = self.link(i, line.role, k as usize)
+            && let Some(target) = self.link(i, p.state.words(line.role), k as usize)
         {
             let span = k as usize;
             node = self.tags.inline(node, span, "Link");

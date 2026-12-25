@@ -530,6 +530,13 @@ impl Outline {
             }
         }
         in_notes.finish(&mut out);
+        for chapter in chapters.iter().filter(|c| c.labels.is_some() && !out.dependent) {
+            let labels = chapter.blocks().filter_map(|b| b.figure.as_ref()).flat_map(|f| f.labels.iter());
+            refs.extend(labels.flat_map(|l| l.text.spans.iter()).filter_map(|s| match &s.role {
+                Inline::Reference(key) => Some((key.as_ref(), &s.attrs)),
+                _ => None,
+            }));
+        }
         let beside = super::glossary::margin::settings(doc).is_some();
         if out.needs.marks || beside {
             out.read_marks(doc, chapters, indexes);

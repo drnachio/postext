@@ -100,6 +100,7 @@ impl Slot {
             diagram: None,
             intrinsic: None,
             slices: None,
+            labels: None,
             tint: None,
             bounds,
         };
@@ -340,6 +341,12 @@ impl Writer<'_> {
                 above,
                 s.boxes.last().map(|o| o.inner as f64 * self.styles.page.dpi / 1440.),
             )?;
+            let chapter = &s.source.chapters[id.chapter];
+            let owner =
+                if explicit { Some(id.index) } else { chapter.labels.as_ref().and_then(|l| l.get(res.id()).copied()) };
+            if let Some(index) = owner {
+                self.figure_labels(s, BlockId { index, ..id })?;
+            }
         }
         if !above {
             self.caption_paragraph(s, id, figure, "caption", settings, above)?;
@@ -361,6 +368,35 @@ impl Writer<'_> {
             s.section.gap(self.body.len());
         }
         self.gap_paragraph(gap)
+    }
+
+    /// The words on a picture as one paragraph under it, for Word does not
+    /// set them over a picture that moves with the text.
+    fn figure_labels(&mut self, s: &mut Story<'_>, id: BlockId) -> Result<()> {
+        let chapter = &s.source.chapters[id.chapter];
+        let Some(figure) = chapter.block(id.index).and_then(|b| b.figure.as_ref()) else { return Ok(()) };
+        let block = chapter.range(id.index);
+        let doc = s.source.document;
+        let mut open = false;
+        for label in figure.labels.iter().filter(|l| !l.text.value.trim().is_empty()) {
+            let Some((block, words)) = block.and_then(|b| Some((b, b.units(doc, label.words.clone())?))) else {
+                continue;
+            };
+            if open {
+                let separator = self.generated_text(s, " · ")?;
+                self.body.push_str(&separator);
+            } else {
+                self.body.push_str(r#"<w:p><w:pPr><w:pStyle w:val="PostextFigurelabels"/></w:pPr>"#);
+                self.labelled = true;
+                open = true;
+            }
+            let (runs, log) = self.runs(s, id, block, &label.text, false)?;
+            self.review.wrap(&mut self.body, &runs, log, s.origin(words, "figure:label", false))?;
+        }
+        if open {
+            self.body.push_str("</w:p>");
+        }
+        Ok(())
     }
 
     fn gap_paragraph(&mut self, gap: i64) -> Result<()> {

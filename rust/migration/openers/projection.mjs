@@ -50,7 +50,8 @@ export function project(doc){
   const warnings=[...(doc.warnings??[]).map(w=>w.code??String(w)),...(doc.contentWarnings??[]).filter(w=>w.kind==="diagram").map(w=>w.kind)];
   const design=doc.pages.flatMap(designed);
   const surfaces=doc.pages.flatMap(p=>painted(p,openings(doc)));
-  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),...(design.length?{design}:{}),...(surfaces.length?{surfaces}:{}),warnings};
+  const labels=doc.pages.flatMap(lettered);
+  return {pages,columns,heads,body,slots,...(beside.length?{beside}:{}),...(design.length?{design}:{}),...(surfaces.length?{surfaces}:{}),...(labels.length?{labels}:{}),warnings};
 }
 
 // The surface of every box: its inks with one border and one radius, or the
@@ -104,6 +105,50 @@ function painted(p,slots){
     if(b.type==='callout'&&!b.hidden){slot('box',b.designOverlay);icons(b.designOverlay);}
   }
   return ordered(rows);
+}
+
+// The words on the pictures, on the sheet: the lines of each label, what it
+// stands on, the outline of its letters and its leader.
+function lettered(p){
+  const rows=[];
+  const sheet=([x,y])=>{const q=engine.flowToPage(p,x,y);return [q.x,q.y];};
+  const visit=(b,frame)=>{
+    const o=b.resourceBlock;
+    if(b.hidden||!o?.labels)return;
+    const t=o.rotation,[x,y]=t?[o.bodyRect.x,o.bodyRect.y]:[b.bbox.x+o.bodyRect.x,b.bbox.y+o.bodyRect.y];
+    const turn=([x,y])=>!t?[x,y]:t.direction==='ccw'?[t.originX+y,t.originY-x]:[t.originX-y,t.originY+x];
+    const laid=q=>sheet(frame(turn(q)));
+    const move=path=>path.map(c=>{
+      const out={...c};
+      for(const [i,j]of [['x','y'],['x1','y1'],['x2','y2']])if(i in c)[out[i],out[j]]=laid([c[i],c[j]]);
+      return out;
+    });
+    const area=paths=>Object.values(hull(paths.map(move)));
+    o.labels.forEach((label,i)=>{
+      const l=label.layout;
+      if(!l)return rows.push([p.index,o.resource.id,i,null]);
+      const m=engine.figureLabelMatrix(l,x,y);
+      const own=r=>area([[[0,0],[1,0],[0,1],[1,1]].map(([u,v])=>{
+        const [a,b]=[r.x+u*r.width,r.y+v*r.height];
+        return {op:'L',x:m[0]*a+m[2]*b+m[4],y:m[1]*a+m[3]*b+m[5]};
+      })]);
+      const plate=l.background,line=engine.figureLabelLeaderPath(l,x,y);
+      const leader=!line?[]:[line,...(line.markers??[]).map(marker)].map(s=>[vector({...s,subpaths:[]},line.bbox)[0],...area(s.subpaths),...vector(s,line.bbox).slice(5)]);
+      rows.push([p.index,o.resource.id,i,l.scale??1,!!l.overflow,l.lines.map(q=>[q.text,...own(q.bbox)]),
+        plate?[plate.color?.toLowerCase()??null,plate.border?.color.toLowerCase()??null,plate.border?.widthPx??0,plate.radiusPx??0,...own(plate.rect)]:null,
+        l.halo?[l.halo.color.toLowerCase(),l.halo.widthPx]:null,leader]);
+    });
+  };
+  const same=q=>q,done=new Set();
+  for(const f of p.composed?.frames??[]){
+    const m=engine.frameMatrix(f)??[1,0,0,1,0,0],to=([x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+    const own=f.facingBlocks??[...p.floats??[],...p.columns.flatMap(c=>c.blocks)].filter(b=>f.blockIds.includes(b.id));
+    for(const b of own){done.add(b);visit(b,to);}
+  }
+  for(const b of [...p.floats??[],...p.columns.flatMap(c=>c.blocks)])if(!done.has(b))visit(b,same);
+  // A half of a spread copies the labels of the other half off its sheet.
+  const seen=r=>!r[5]?.length||r[5].some(q=>q[1]<p.width&&q[1]+q[3]>0);
+  return rows.filter(seen).map(r=>[[r[1],r[2],Math.round(r[5]?.[0]?.[2]??0)].join(' '),r]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(r=>r[1]);
 }
 
 // Only the words of a label tab stand in the middle of its height, past a

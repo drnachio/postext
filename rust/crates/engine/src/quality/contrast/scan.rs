@@ -1,10 +1,11 @@
 use super::{ContrastPair, ContrastReport, Policy, luminance, ratio};
 use crate::{
-    CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot, Transform,
+    CancellationToken, Color, Fragment, Inline, Page, PlacedLine, Point, Rect, Result, Snapshot, SourceRange,
+    Transform,
     color::{D50, OutputTransform, Separation},
-    vdt::{ComposedFrame, Decoration, HeadingContent, HeadingElement, Layer, LineRole, Object},
+    vdt::{ComposedFrame, Decoration, HeadingContent, HeadingElement, Image, Layer, LineRole, Object},
 };
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
 #[derive(Clone, Copy)]
 struct Ground {
@@ -75,6 +76,8 @@ struct Scan<'a> {
     colors: HashMap<Color, Sample>,
     pairs: HashMap<Key, usize>,
     seen: Vec<Face>,
+    /// The label whose words are read: its place and its style.
+    label: Option<(Option<SourceRange>, Option<Arc<str>>)>,
 }
 impl Scan<'_> {
     fn color(&mut self, c: Color) -> Sample {
@@ -137,7 +140,8 @@ impl Scan<'_> {
                 a.fg.is_none_or(|c| c == color || c == fg)
                     && a.bg.is_none_or(|c| c == ground.raw || c == ground.paint)
                     && a.style.as_ref().is_none_or(|id| {
-                        attrs.is_some_and(|p| p.get("style") == Some(id) || p.get("class") == Some(id))
+                        self.label.as_ref().is_some_and(|(_, style)| style.as_deref() == Some(id))
+                            || attrs.is_some_and(|p| p.get("style") == Some(id) || p.get("class") == Some(id))
                             || span.is_some_and(|s| {
                                 s.attrs.get("style") == Some(id) || matches!(&s.role,Inline::Mark(k) if k.as_ref()==id)
                             })
@@ -171,7 +175,10 @@ impl Scan<'_> {
                 italic: run.italic,
                 page,
                 rect,
-                source: owner.and_then(|f| self.view.line_source(f, line)),
+                source: match &self.label {
+                    Some((source, _)) => *source,
+                    None => owner.and_then(|f| self.view.line_source(f, line)),
+                },
                 text: excerpt.into(),
                 count: 1,
                 required: self.policy.level.threshold(point, run.weight),
@@ -181,6 +188,22 @@ impl Scan<'_> {
                 accepted: accepted.map(|i| self.policy.allow[i].clone()),
             });
         }
+    }
+
+    /// The words on a picture, read on their plate or in their outline. What
+    /// the picture itself shows under the others is not known.
+    fn labels(&mut self, page: usize, image: &Image, map: Transform) {
+        let Some(labels) = &image.labels else { return };
+        for label in labels.items.iter() {
+            let plate = label.plate.as_ref().and_then(|(_, paint)| over(None, paint.fill));
+            let ground = plate.or_else(|| over(None, label.halo?.0));
+            let rect = label.placement(image.bounds.origin()).then(map).bounds(label.extent());
+            self.label = Some((self.view.label_source(labels.owner, label.index), label.style.clone()));
+            for l in label.lines.iter() {
+                self.line(page, None, l, rect, ground);
+            }
+        }
+        self.label = None;
     }
 
     /// The box of a frame of a composed page, its tab and its title.
@@ -284,6 +307,7 @@ impl Scan<'_> {
                 Some(Object::Table(t)) => Some(t),
                 Some(Object::Image(i)) => {
                     fills.areas.push((f.transform.bounds(i.bounds), None));
+                    self.labels(page.index, i, f.transform);
                     None
                 }
                 Some(Object::Vector { bounds, .. }) => {
@@ -320,8 +344,16 @@ pub(super) fn collect(
     report: &mut ContrastReport,
     cancel: &CancellationToken,
 ) -> Result<()> {
-    let mut scan =
-        Scan { view, policy, transform, report, colors: HashMap::new(), pairs: HashMap::new(), seen: vec![] };
+    let mut scan = Scan {
+        view,
+        policy,
+        transform,
+        report,
+        colors: HashMap::new(),
+        pairs: HashMap::new(),
+        seen: vec![],
+        label: None,
+    };
     for page in view.pages() {
         cancel.check()?;
         scan.page(page, cancel)?;

@@ -1,5 +1,8 @@
 use super::*;
-use crate::vdt::{self, Image, TableRules};
+use crate::{
+    Alignment,
+    vdt::{self, Image, TableRules},
+};
 
 // Some merged cells hide a whole row or column boundary. Fill only those
 // coordinates between known endpoints, without changing either endpoint.
@@ -15,6 +18,13 @@ fn complete(edge: &mut [f64]) {
         }
         left = right;
     }
+}
+
+/// The description that the author wrote. The caption is no substitute here:
+/// it has a frame of its own.
+fn authored(image: &Image) -> &str {
+    let labels = image.labels.as_ref().filter(|_| !image.decorative);
+    labels.and_then(|l| l.alternative.as_deref()).unwrap_or(&image.alt)
 }
 
 impl Projection<'_> {
@@ -42,7 +52,7 @@ impl Projection<'_> {
     pub(super) fn image(&mut self, image: &Image, transform: Transform) -> Result<Picture> {
         let doc = self.view.document();
         if let Some(video) = &image.video {
-            let alt = image.alternative(doc);
+            let alt = authored(image);
             let mut out = if image.file.is_some() {
                 let id = image.artwork_file(doc)?;
                 let still = crate::publication::media::Asset::poster(doc, image)?;
@@ -74,9 +84,10 @@ impl Projection<'_> {
         let resource = doc.resource(&image.id);
         let spec = resource.map(|r| r.metadata());
         let pdf_file_id = self.companion(spec.and_then(|m| m["svg"]["pdfFileId"].as_str()));
+        let alt = authored(image);
         let original = self.companion(spec.and_then(|m| m["bitmap"]["printFileId"].as_str()));
         let mut out = if let Some(svg) = &image.svg {
-            self.vector(svg, &image.alt, image.bounds, transform)
+            self.vector(svg, alt, image.bounds, transform)
         } else {
             let id = image.artwork_file(doc)?;
             if !self.assets.contains_key(id) {
@@ -89,7 +100,7 @@ impl Projection<'_> {
                 rect,
                 rotate,
                 image_kind: if svg { "svg" } else { "bitmap" }.into(),
-                alt: image.alt.to_string(),
+                alt: alt.to_string(),
                 ..Default::default()
             }
         };
@@ -99,10 +110,51 @@ impl Projection<'_> {
         out.original = original;
         Ok(out)
     }
+    /// The words on a picture: a text frame each, over its plate, and the
+    /// lines that join them to their points.
+    fn labels(&mut self, items: &mut Vec<Item>, image: &Image, axes: Transform) -> Result<()> {
+        let Some(labels) = &image.labels else { return Ok(()) };
+        let origin = image.bounds.origin();
+        let place = Transform::translation(origin).then(axes);
+        for shape in labels.items.iter().flat_map(|l| l.leader.iter()) {
+            items.push(super::heading::drawn(&shape.transformed(place), None));
+        }
+        for label in labels.items.iter() {
+            let map = label.placement(origin).then(axes);
+            if let Some((area, paint)) = &label.plate {
+                super::heading::panel(items, *area, paint, None, map);
+            }
+            // Another program can measure the widest line a little wider.
+            let mut room = label.bounds;
+            let slack = 0.15 * label.face.text.size;
+            if label.vertical() {
+                (room.y, room.height) = (room.y - slack, room.height + 2. * slack);
+            } else {
+                (room.x, room.width) = match label.align {
+                    Alignment::Left => (room.x, room.width + slack),
+                    Alignment::Right => (room.x - slack, room.width + slack),
+                    _ => (room.x - slack, room.width + 2. * slack),
+                };
+            }
+            let area = super::text::Area::Design(room);
+            let mut text = self.framed_text(&label.lines, Some(&label.text), "label", map, Some(label.align), area)?;
+            // The lines share the measure of the frame.
+            for line in &mut text.lines {
+                (line.x, line.width) = (text.bbox.x, text.bbox.width);
+            }
+            text.halo =
+                label.halo.map(|(color, width)| super::super::input::Halo { color: ink(color), width_px: width });
+            items.push(Item::Text(text));
+        }
+        Ok(())
+    }
     pub(super) fn object(&mut self, items: &mut Vec<Item>, f: &Fragment, obj: &Object) -> Result<()> {
         match obj {
             Object::Comic(board) => self.comic(items, f, board)?,
-            Object::Image(img) => items.push(Item::Image(self.image(img, f.transform)?)),
+            Object::Image(img) => {
+                items.push(Item::Image(self.image(img, f.transform)?));
+                self.labels(items, img, f.transform)?;
+            }
             Object::Vector { bounds, svg, alt } => items.push(Item::Image(self.vector(svg, alt, *bounds, f.transform))),
             Object::Table(table) => {
                 items.push(Item::Table(self.table(f, table)?));

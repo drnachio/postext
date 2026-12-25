@@ -15,8 +15,10 @@ use std::fmt::{self, Write};
 use std::sync::Arc;
 
 pub(super) mod facing;
+mod labels;
 mod letter;
 mod still;
+pub(super) use labels::labels;
 pub(super) use still::still;
 
 struct XY(Point);
@@ -331,6 +333,9 @@ impl Writer<'_> {
             }
             Owner::Video(img) if !img.decorative && self.link_depth.is_none() => {
                 write!(s, r#" role="img" aria-label="{}""#, Xml(img.alternative(self.view.document())))?;
+            }
+            Owner::PictureLabel(_, label) if !self.copy => {
+                write!(s, r#" role="img" aria-label="{}""#, Xml(&label.reading()))?;
             }
             Owner::Printed(text, _) => write!(s, r#" role="img" aria-label="{}""#, Xml(text))?,
             Owner::Video(_) => s.push_str(" aria-hidden=\"true\""),

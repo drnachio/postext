@@ -4,8 +4,9 @@ use crate::{
     Diagnostic, Snapshot, SourceRange,
     paragraph::number,
     quality::{
-        ColumnConcern, ComicConcern, ContentChange, ExerciseConcern, Finding, FrameEdge, LineFault, MarkProblem,
-        MediaChange, MissingCharacters, NameProblem, OpeningConcern, Overlap, OverlapChange, OverlayConcern, Written,
+        ColumnConcern, ComicConcern, ContentChange, ExerciseConcern, Finding, FrameEdge, LabelConcern, LabelNeighbour,
+        LineFault, MarkProblem, MediaChange, MissingCharacters, NameProblem, OpeningConcern, Overlap, OverlapChange,
+        OverlayConcern, Written,
     },
     vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind},
 };
@@ -206,6 +207,44 @@ fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
             Written::InlineImage(address) => _ = item.set("src", address.as_ref()),
             Written::MarkPastEnd(line) => _ = item.set("line", line),
             _ => (),
+        }
+        item.into()
+    })
+}
+
+/// A number without a fraction as an integer, as JavaScript writes it.
+fn number(v: f64) -> Value {
+    if v.fract() == 0. && v.abs() < 1e15 { json!(v as i64) } else { json!(v) }
+}
+
+/// Words on pictures that cannot be set as written.
+fn labels(book: &Snapshot) -> impl Iterator<Item = Value> {
+    let locale = book.styles().settings["locale"].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+    book.label_notices().into_iter().map(move |n| {
+        let mut item = notice(n.concern.code(), Some(n.source), Some(n.page));
+        item.set("resourceId", n.resource.as_ref()).some("locale", locale.as_deref());
+        match n.concern {
+            LabelConcern::UnknownAnchor { anchor, known } => {
+                item.set("anchor", anchor.as_ref());
+                item.set("known", known.iter().map(|n| n.as_ref()).collect::<Vec<_>>());
+            }
+            LabelConcern::Overflow { text, anchor, percent, scale } => {
+                item.set("text", text.as_ref()).some("anchor", anchor.as_deref());
+                item.set("widthPct", number(percent)).set("scale", number(scale));
+            }
+            LabelConcern::Overlap { text, anchor, with, count } => {
+                item.set("text", text.as_ref()).some("anchor", anchor.as_deref());
+                match with {
+                    LabelNeighbour::Label { text, anchor } => {
+                        item.set("with", text.as_ref()).some("withAnchor", anchor.as_deref());
+                    }
+                    LabelNeighbour::Symbol(n) => _ = item.set("with", format!("symbol {n}")).set("withSymbol", n),
+                }
+                item.set("count", count);
+            }
+            LabelConcern::Unlabelled { anchor, style } => {
+                item.set("anchor", anchor.as_ref()).set("style", style.as_ref());
+            }
         }
         item.into()
     })
@@ -558,6 +597,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
     out.extend(lines(book));
     out.extend(names(book));
     out.extend(written(book));
+    out.extend(labels(book));
     out.extend(comics(book));
     out.extend(marks(book));
     out.extend(exercises(book));

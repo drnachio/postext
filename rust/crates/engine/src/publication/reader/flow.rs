@@ -197,12 +197,25 @@ impl Reader<'_> {
             write!(out, r#"<a href="{}">"#, Xml(url))?;
         }
         self.picture_width(out, i)?;
+        let labelled = match obj {
+            Object::Image(img) if super::labels::drawn(Some(obj)) => Some(img),
+            _ => None,
+        };
+        if let Some(img) = labelled {
+            self.open_labels(out, img);
+        }
         self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+        if let Some(img) = labelled {
+            self.close_labels(out, i, img)?;
+        }
         if self.has_width(i) {
             out.push_str("</div>");
         }
         if link.is_some() {
             out.push_str("</a>");
+        }
+        if let Some(img) = labelled {
+            self.label_list(out, img)?;
         }
         if !above {
             self.figcaption(out, i, true)?;

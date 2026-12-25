@@ -73,6 +73,8 @@ struct Writer<'a> {
     media: media::Catalog,
     picture_ids: BTreeSet<String>,
     figures: usize,
+    /// Some figure writes words on its picture.
+    labelled: bool,
     table_styles: BTreeMap<String, String>,
     design_styles: BTreeMap<String, String>,
     drawing: usize,
@@ -168,6 +170,7 @@ impl<'a> Writer<'a> {
             media: media::Catalog::default(),
             picture_ids: Default::default(),
             figures: 0,
+            labelled: false,
             table_styles: BTreeMap::new(),
             design_styles: BTreeMap::new(),
             drawing: 0,

@@ -9,6 +9,7 @@ mod chip;
 mod composed;
 mod drawing;
 mod ink;
+mod label;
 mod line;
 mod marks;
 mod math;

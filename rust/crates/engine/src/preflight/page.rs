@@ -1,7 +1,7 @@
 use super::{Check, Level, Limits, PreflightIssue, Scan};
 use crate::{
-    CancellationToken, Color, Page, PlacedLine, Rect, Result, SourceRange,
-    vdt::{Decoration, DecorationSource, LineRole, Object, Role},
+    CancellationToken, Color, Page, PlacedLine, Rect, Result, SourceRange, Transform,
+    vdt::{Decoration, DecorationSource, Image, LineRole, Object, Role},
 };
 use std::collections::HashSet;
 pub(super) fn excerpt(s: &str) -> String {
@@ -142,6 +142,44 @@ impl Scan<'_> {
             self.color(color, s.page, Some(r));
         }
     }
+    /// The words on a picture: their type, their inks, the lines that join
+    /// them to their points and their distance to the edge of the sheet.
+    fn labels(&mut self, s: &mut State<'_>, img: &Image, map: Transform) {
+        let Some(labels) = &img.labels else { return };
+        let origin = img.bounds.origin();
+        for label in labels.items.iter() {
+            let source = self.view.label_source(labels.owner, label.index);
+            for l in label.lines.iter() {
+                self.text(s, l, source, false, false);
+            }
+            if self.cmyk {
+                let plate = label.plate.iter().flat_map(|(_, paint)| {
+                    [Some(paint.fill), (paint.border > 0.).then_some(paint.stroke)].into_iter().flatten()
+                });
+                for c in label.halo.map(|h| h.0).into_iter().chain(plate).filter(|c| c.a > 0) {
+                    self.color(c, s.page, None);
+                }
+            }
+            let place = Transform::translation(origin).then(map);
+            for shape in label.leader.iter() {
+                if let (Some(pen), Some(r)) = (shape.line(), shape.bounds()) {
+                    self.rule(s, pen.width, pen.color, place.bounds(r));
+                }
+            }
+            let rect = label.placement(origin).then(map).bounds(label.extent());
+            let limits = self.limits;
+            let (d, _) = closest(s.page.bounds, rect);
+            if d < limits.safe - 1e-6 && d > -limits.safe {
+                let words: Vec<_> = label.lines.iter().map(PlacedLine::text).collect();
+                let check = Check::SafeZone {
+                    distance: limits.mm(d.max(0.)),
+                    minimum: limits.mm(limits.safe),
+                    text: excerpt(&words.join(" ")),
+                };
+                self.report.issues.push(PreflightIssue::new(check, Level::Warning, s.number).at(Some(rect), source));
+            }
+        }
+    }
     pub(super) fn page(&mut self, p: &Page, cancel: &CancellationToken) -> Result<()> {
         let limits = self.limits;
         let mut s = State {
@@ -196,6 +234,7 @@ impl Scan<'_> {
                     Object::Comic(_) => ("comic", None),
                     Object::Image(img) => {
                         self.image(p, img, f.transform, source)?;
+                        self.labels(&mut s, img, f.transform);
                         if img.svg.is_none() && !img.file.as_deref().is_some_and(|f| f.ends_with(".svg")) {
                             self.near(&s, f.transform.bounds(img.bounds))
                         }

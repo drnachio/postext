@@ -338,6 +338,43 @@ fn drawn(path: Vec<PathElement>, pen: Pen) -> Shape {
     Shape { path: path.into(), fill: None, winding: Winding::NonZero, pen, opacity: 1., blend: Blend::Normal }
 }
 
+/// The look of a line drawn through points that are known.
+pub(in crate::layout) struct Stroke {
+    pub color: Color,
+    pub width: f64,
+    pub dash: Vec<f64>,
+    /// Size of the marks at the ends.
+    pub size: f64,
+}
+
+/// A line through some points, with the marks named for its ends.
+pub(in crate::layout) fn line(points: &mut [Point], look: &Stroke, caps: [&Value; 2]) -> Vec<Shape> {
+    let Stroke { color, width, size, .. } = *look;
+    let e = &Value::Null;
+    let mut lines = Lines { e, dpi: 1., em: 1., start_right: false, color, width, size, marks: vec![] };
+    lines.cap(points, false, Mark::read(caps[0]));
+    lines.cap(points, true, Mark::read(caps[1]));
+    let mut path = vec![];
+    polyline(points, 0., &mut path);
+    let mut shapes = vec![];
+    if !path.is_empty() {
+        shapes.push(drawn(path, Pen { dash: look.dash.as_slice().into(), ..lines.pen() }));
+    }
+    shapes.extend(lines.marks.iter().map(|&m| lines.mark(m)));
+    shapes
+}
+
+/// The lengths of a pattern, or none when it leaves a line whole.
+pub(in crate::layout) fn dashes(written: &Value, dpi: f64, em: f64) -> Vec<f64> {
+    let mut dash: Vec<f64> = array(written).iter().map(|d| dim(d, dpi, em, 0.).max(0.)).collect();
+    if dash.iter().all(|d| *d == 0.) {
+        dash.clear();
+    } else if dash.len() % 2 == 1 {
+        dash.extend_from_within(..);
+    }
+    dash
+}
+
 /// The line of a connector and its marks, on the sheet.
 pub(in crate::layout) fn connector(
     e: &Value,
@@ -373,12 +410,7 @@ pub(in crate::layout) fn connector(
     for line in &drawn_lines {
         polyline(line, radius, &mut path);
     }
-    let mut dash: Vec<f64> = array(&e["dash"]).iter().map(|d| px(d, 0.)).collect();
-    if dash.iter().all(|d| *d == 0.) {
-        dash.clear();
-    } else if dash.len() % 2 == 1 {
-        dash.extend_from_within(..);
-    }
+    let dash = dashes(&e["dash"], dpi, em);
     let join = if radius > 0. { Join::Round } else { Join::Miter };
     let mut shapes = vec![];
     if !path.is_empty() {

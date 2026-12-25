@@ -39,6 +39,8 @@ pub(super) struct Tags {
     heading_images: BTreeMap<(usize, usize), usize>,
     panels: BTreeMap<(usize, usize), usize>,
     balloons: BTreeMap<(usize, usize, usize), usize>,
+    /// The words on a picture, by block, label and row of a key.
+    picture_labels: BTreeMap<(usize, usize, usize), usize>,
     nodes: Vec<Node>,
     destinations: Vec<Ref>,
     items: Vec<Option<usize>>,
@@ -188,6 +190,7 @@ impl Tags {
             let mut alt = match f.object.as_deref() {
                 Some(Object::Image(img)) if img.decorative => {
                     t.items.push(None);
+                    t.picture(i, parent, img);
                     continue;
                 }
                 Some(Object::Image(img)) => book.alternative(img),
@@ -247,6 +250,9 @@ impl Tags {
                     t.line(i, LineRole::Caption);
                 }
                 t.comic(i, node, board, log)?;
+            }
+            if let Some(Object::Image(img)) = f.object.as_deref() {
+                t.picture(i, parent, img);
             }
             if f.resource_note.is_some() {
                 // A resource note follows the entire table or figure. It
@@ -426,6 +432,30 @@ impl Tags {
             }
         }
         Ok(())
+    }
+    /// The words on a picture are read after it, in the order of the
+    /// figure. A key is a list with an item for each row.
+    fn picture(&mut self, item: usize, parent: usize, img: &crate::vdt::Image) {
+        let Some(labels) = img.labels.as_deref().filter(|l| !l.items.is_empty()) else { return };
+        let group = self.child(Some(parent), "Div");
+        for label in labels.items.iter() {
+            if !label.legend {
+                let node = self.child(Some(group), "P");
+                self.picture_labels.insert((item, label.index, 0), node);
+                continue;
+            }
+            let list = self.child(Some(group), "L");
+            self.nodes[list].attrs = " /A << /O /List /ListNumbering /None >>".into();
+            for row in 0..label.lines.len() {
+                let entry = self.child(Some(list), "LI");
+                let body = self.child(Some(entry), "LBody");
+                self.picture_labels.insert((item, label.index, row), body);
+            }
+        }
+    }
+    pub fn picture_label(&self, item: usize, label: &crate::PictureLabel, row: usize) -> Option<usize> {
+        let row = if label.legend { row } else { 0 };
+        self.picture_labels.get(&(item, label.index, row)).copied()
     }
     pub fn panel(&self, item: usize, panel: usize) -> Option<usize> {
         self.panels.get(&(item, panel)).copied()

@@ -50,6 +50,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
             out.some("fileId", image.file.as_deref()).some("bodySource", image.crop.map(rect));
             out.some("format", spec["bitmap"]["format"].as_str()).some("href", spec["href"].as_str());
             let body = &book.styles().body.text;
+            out.some("labels", super::label::write(sheet, f, image));
             out.some("score", super::drawing::diagram(image, &body.family, body.color));
         }
         Object::Table(t) => {
@@ -79,7 +80,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
     Some(out.into())
 }
 
-fn faces(out: &mut Record, prefix: &str, style: &ParagraphStyle) {
+pub(super) fn faces(out: &mut Record, prefix: &str, style: &ParagraphStyle) {
     let t = &style.text;
     let mut face = |key: &str, weight: u16, italic: bool| {
         let key = if prefix.is_empty() {
@@ -139,7 +140,7 @@ fn lines(sheet: Sheet<'_>, f: &Fragment, role: LineRole, style: &ParagraphStyle,
 }
 
 /// A line of a field of the resource, which is no part of the manuscript.
-fn field(
+pub(super) fn field(
     sheet: Sheet<'_>,
     f: &Fragment,
     placed: &PlacedLine,

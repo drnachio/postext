@@ -359,7 +359,7 @@ impl Extra {
             item.1.model = Some(json!({"kind":name,"source":body}).into());
         }
         if name == "figure" {
-            item.1.figure = super::figure::read(src, &lines[i..close], &properties);
+            item.1.figure = super::figure::read(src, &lines[i..close], &properties, options);
         }
         item.1.attrs = properties;
         self.save(i, end, item)

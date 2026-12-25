@@ -27,6 +27,7 @@ pub(crate) use leaves::defined as die_defined;
 pub(crate) mod book_index;
 mod galley;
 mod inset;
+mod labels;
 mod links;
 mod looks;
 #[cfg(feature = "publication")]

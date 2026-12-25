@@ -117,6 +117,7 @@ pub(super) fn image(
         video: None,
         diagram: None,
         slices: None,
+        labels: None,
         tint: None,
         intrinsic: if media["width"].is_number() && media["height"].is_number() {
             Some((w.round() as u32, h.round() as u32))
@@ -464,7 +465,7 @@ pub(super) fn build(
     } else if ordinary && let Object::Image(img) = &mut object {
         let smaller = plan.styles.settings["layout"]["fitFiguresToPage"] == true;
         let room = (fits_page || smaller).then_some(area.height - grid);
-        let mut sizing = still::Measure::new(img, spec, place, width, page.gutter, room, side_width);
+        let mut sizing = still::Measure::new(img, spec, place, (width, page), room, side_width);
         sizing.inline = smaller;
         let (body, slot, measured) = sizing.measure(worker, &legend, f64::INFINITY)?;
         sizing_plan = Some(sizing);

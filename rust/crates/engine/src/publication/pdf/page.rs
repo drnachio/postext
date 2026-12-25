@@ -23,6 +23,8 @@ struct Context<'a> {
     line: Option<&'a PlacedLine>,
     lettering: Option<(&'a crate::comics::lettering::LetterPaint, usize)>,
     panel: Option<Rect>,
+    // Words on a picture, and the rows painted before them.
+    label: Option<(&'a crate::PictureLabel, usize)>,
     annotation: bool,
     vertical: bool,
     nested: bool,
@@ -30,6 +32,16 @@ struct Context<'a> {
     grouped_ink: bool,
     widget: bool,
     marks: bool,
+}
+/// Where the spans of a painted line are.
+enum Words<'a> {
+    Label(&'a crate::PictureLabel),
+    Line(crate::vdt::LineRole),
+}
+impl<'a> Context<'a> {
+    fn words(&self, role: crate::vdt::LineRole) -> Words<'a> {
+        self.label.map_or(Words::Line(role), |l| Words::Label(l.0))
+    }
 }
 struct Link {
     node: Option<usize>,
@@ -343,7 +355,11 @@ impl<'a> Output<'a> {
                             crate::vdt::LineRole::Generated => true,
                             _ => false,
                         });
-                        p.state.tag = if again { None } else { self.tags.line(i, line.role) };
+                        p.state.tag = match p.state.label {
+                            Some((label, before)) => self.tags.picture_label(i, label, p.row - before - 1),
+                            None if again => None,
+                            None => self.tags.line(i, line.role),
+                        };
                     }
                 }
                 if let Some(task) = line.line.task {
@@ -412,7 +428,7 @@ impl<'a> Output<'a> {
                     p.state.tag = None;
                 } else if self.target.press.is_none()
                     && let (Some(item), Some(line), Some(span)) = (p.state.item, p.state.line, run.hyperlink_span())
-                    && let Some(target) = self.link(item, line.role, span as usize)
+                    && let Some(target) = self.link(item, p.state.words(line.role), span as usize)
                 {
                     // The run itself has no text glyphs. The nested label
                     // has its own local spans, unrelated to the outer link.
@@ -484,6 +500,7 @@ impl<'a> Output<'a> {
                 p.state.tag = p.state.item.and_then(|i| self.tags.balloon(i, placed.panel.index(), placed.index));
                 p.state.lettering = Some((ink, 0));
             }
+            Owner::PictureLabel(_, label) => p.state.label = Some((label, p.row)),
             Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::VideoOverlay => (),
         }
         Ok(())
@@ -733,9 +750,13 @@ impl<'a> Output<'a> {
             Destination::Url(href) => format!(" /A << /Type /Action /S /URI /URI {} >>", string(href)),
         }
     }
-    fn link(&self, i: usize, role: crate::vdt::LineRole, k: usize) -> Option<String> {
+    fn link(&self, i: usize, words: Words<'a>, k: usize) -> Option<String> {
         let read = self.book.items[i].read;
-        let span = read.line_text(role)?.spans.get(k)?;
+        let text = match words {
+            Words::Label(label) => &label.text,
+            Words::Line(role) => read.line_text(role)?,
+        };
+        let span = text.spans.get(k)?;
         let url = |href: &str| self.book.destination(href).map(|dest| self.action(dest));
         match &span.role {
             Inline::Reference(key) => self.book.target(key).map(|p| self.destination(p)),

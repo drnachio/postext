@@ -344,7 +344,7 @@ impl PageWriter<'_, '_> {
         else {
             return Ok(());
         };
-        let alt = if img.decorative { "" } else { &img.alt };
+        let alt = if img.decorative { "" } else { img.alternative(self.view.document()) };
         let (r, turn) = sheet_rect(img.bounds, transform);
         let dims = self.start_anchor("picture", r, alt, in_table, img.video_link())?;
         picture.graphic(
@@ -355,6 +355,31 @@ impl PageWriter<'_, '_> {
             super::media::PictureFrame { size: dims, turn, crop: img.crop.filter(|_| img.video.is_none()) },
         )?;
         self.end_anchor();
+        Ok(())
+    }
+    fn over_picture(&mut self, shape: &crate::paint::Shape) -> Result<()> {
+        self.foreground.extend(shape.bounds());
+        self.layered(shape)
+    }
+    /// The words on a picture, each line in a box of its own at its place.
+    fn picture_labels(&mut self, img: &Image, axes: Transform) -> Result<()> {
+        let Some(labels) = &img.labels else { return Ok(()) };
+        let origin = img.bounds.origin();
+        let place = Transform::translation(origin).then(axes);
+        for shape in labels.items.iter().flat_map(|l| l.leader.iter()) {
+            self.over_picture(&shape.transformed(place))?;
+        }
+        for label in labels.items.iter() {
+            let map = label.placement(origin).then(axes);
+            if let Some((area, paint)) = &label.plate {
+                for shape in paint.drawn(*area) {
+                    self.over_picture(&shape.transformed(map))?;
+                }
+            }
+            for line in label.lines.iter() {
+                self.text_box(None, std::slice::from_ref(line), "label", line.bounds, None, map)?;
+            }
+        }
         Ok(())
     }
     fn fragment(&mut self, f: &Fragment, next: Option<f64>) -> Result<()> {
@@ -387,7 +412,10 @@ impl PageWriter<'_, '_> {
         match f.object.as_deref() {
             Some(Object::Comic(board)) => self.comic(board, f.transform)?,
             Some(Object::Table(t)) => self.table(f, t)?,
-            Some(Object::Image(img)) => self.placed_image(img, false, f.transform)?,
+            Some(Object::Image(img)) => {
+                self.placed_image(img, false, f.transform)?;
+                self.picture_labels(img, f.transform)?;
+            }
             Some(Object::Vector { bounds, svg, alt }) => {
                 let image = Image { alt: alt.clone(), decorative: false, ..Image::drawing(svg.clone(), *bounds) };
                 self.placed_image(&image, false, f.transform)?;

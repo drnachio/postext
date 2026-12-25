@@ -21,6 +21,7 @@ mod front;
 mod gfm;
 pub(crate) use gfm::{definitions as link_definitions, key as link_label};
 mod inline;
+mod label;
 mod model;
 pub(crate) mod part;
 mod quotes;
@@ -41,6 +42,7 @@ use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
 pub use boundary::AuthoredBoundary;
 pub use figure::{Figure, FigureWord, FigureWords};
 pub use front::FrontMatter;
+pub use label::{FigureLabel, LabelSite};
 pub use model::{
     Annotation, Attributes, Block, BlockId, BlockKind, Inline, Isolate, ListKind, Marks, ParsedChapter, Span, Text,
 };
@@ -311,6 +313,7 @@ impl Parser {
         }
         let figures =
             if input.contains(":::figure") { figure::bind(&mut blocks, chapter, source, &mut issues)? } else { None };
+        let labels = label::index(&blocks);
         let leading = blocks.first().map_or(source.len(), |entry| entry.0);
         let mut iter = blocks.into_iter().peekable();
         let mut parts = Vec::with_capacity(iter.len());
@@ -331,6 +334,7 @@ impl Parser {
             number: chapter,
             glossary_uses: rewrite::glossary::has_uses(body),
             figures,
+            labels,
             comics: (!comics.is_empty()).then(|| comics.into()),
             front,
             diagnostics: issues.into(),

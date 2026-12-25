@@ -150,6 +150,9 @@ pub enum Owner<'a> {
     ComicOverlay(&'a crate::comics::PanelBox),
     /// Dialogue, caption, note or sound effect in uncut board coordinates.
     Balloon(BalloonInk<'a>),
+    /// Words set on a picture, on their own axes: the line to their point,
+    /// what they stand on, and their lines.
+    PictureLabel(&'a crate::PictureLabels, &'a crate::PictureLabel),
     /// An additional clip scoped to this group. Apply the nonzero rule.
     ContourClip(&'a [PathElement]),
     /// Clip, mask and mixing of one element of a design.

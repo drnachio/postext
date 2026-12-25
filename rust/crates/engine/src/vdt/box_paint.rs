@@ -24,6 +24,9 @@ pub struct BoxPaint {
     pub(crate) paths: FramePaths,
 }
 
+#[cfg(feature = "publication")]
+use crate::paint::{Cap, Join, Pen, Winding, outline};
+
 impl BoxPaint {
     /// A rectangle with the same radius and border all round. A border that
     /// leaves no room fills it.
@@ -66,6 +69,27 @@ impl BoxPaint {
     /// The shapes, when no rounded rectangle has the same outline and border.
     pub(crate) fn outline(&self) -> Option<&[Shape]> {
         (!self.even).then_some(&self.shapes)
+    }
+    /// Everything it paints as shapes: the background, and the border inside
+    /// the bounds.
+    #[cfg(feature = "publication")]
+    pub(crate) fn drawn(&self, bounds: Rect) -> Vec<Shape> {
+        if let Some(shapes) = self.outline() {
+            return shapes.to_vec();
+        }
+        let mut out = vec![];
+        if self.fill.a > 0 {
+            let path = outline::rounded_corners(bounds, [self.radius; 4]);
+            out.push(Shape::filled(path, Ink::Solid(self.fill), Winding::NonZero));
+        }
+        if let Some((color, width)) = self.line() {
+            let inner = bounds.expand(-width / 2.);
+            let path = outline::rounded_corners(inner, [(self.radius - width / 2.).max(0.); 4]);
+            let pen = Pen { color, width, dash: Arc::default(), cap: Cap::Butt, join: Join::Miter };
+            let shape = Shape::filled(path, Ink::Solid(color), Winding::NonZero);
+            out.push(Shape { fill: None, pen: Some(pen), ..shape });
+        }
+        out
     }
     /// Its ink on the bounds that the box has after a move.
     pub(crate) fn moved(&self, bounds: Rect, by: Point) -> Self {

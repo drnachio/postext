@@ -3,7 +3,7 @@ use super::running::printable;
 use crate::{
     FontId, FontLibrary, Snapshot, SourceRange,
     paragraph::{GlyphRun, Line},
-    vdt::{Decoration, Fragment, Page},
+    vdt::{Decoration, Fragment, Object, Page},
 };
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -97,6 +97,10 @@ impl Scan<'_> {
         let mut out = vec![];
         for l in f.painted_lines() {
             self.line(&l.line, &mut out);
+        }
+        if let Some(Object::Image(image)) = f.object.as_deref() {
+            let words = image.labels.iter().flat_map(|all| all.items.iter()).flat_map(|label| label.lines.iter());
+            words.for_each(|l| self.line(&l.line, &mut out));
         }
         if let Some(c) = &f.callout {
             let tab = c.label.as_ref().map(|t| &t.line);

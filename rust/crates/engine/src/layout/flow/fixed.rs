@@ -27,6 +27,19 @@ use std::sync::Arc;
 pub(in crate::layout) use trials::Trials;
 pub(super) use trials::{rest, tail};
 
+/// Where the sheet of a spread folds, on one of its pages.
+pub(super) fn fold(styles: &crate::Styles, page: &crate::Page) -> Option<crate::layout::labels::Fold> {
+    let info = page.composed.as_ref()?;
+    let half = info.half?;
+    let style = &styles.page;
+    let template = styles.templates().resolve(&info.template, Side::Base)?;
+    let band = crate::style::dim(&template.settings()["gutter"], style.dpi, styles.body.text.size, 0.).max(0.);
+    let leftward = style.mirrored_flow || style.writing == crate::WritingMode::VerticalRl;
+    let second = (half == 1) != design::reverse_sides(style);
+    let at = if second == leftward { page.trim.right() } else { page.trim.x };
+    Some(crate::layout::labels::Fold { at, band, leftward })
+}
+
 // The physical owner is known only after flow has inserted parity
 // blanks and resolved facing sheets. Reuse the public frame extent,
 // including its original chapter when a story has jumped across files.

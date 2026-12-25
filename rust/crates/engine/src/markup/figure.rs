@@ -1,6 +1,6 @@
 //! Figure words are authored in Markdown and shared by references to
 //! the same project resource within this chapter.
-use super::{At, Attributes, BlockId, BlockKind, ParsedChapter, extended, inline};
+use super::{At, Attributes, BlockId, BlockKind, FigureLabel, Options, ParsedChapter, extended, inline, label};
 use crate::{Diagnostic, ResourceField, Result, Source, SourceRange};
 use postext_parse::{attrs::scan_directive_attrs, utf16::LineSpan};
 use std::{collections::BTreeMap, ops::Range, sync::Arc};
@@ -69,17 +69,23 @@ impl FigureWords {
 }
 
 /// A placement's original and chapter-resolved words. The block's model
-/// retains the complete authored body, including label directives.
+/// retains the complete authored body.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Figure {
     /// Local declarations, even those superseded by an earlier fence.
     pub authored: Option<Arc<FigureWords>>,
     /// First group of words supplied for the same resource in this chapter.
     pub displayed: Option<Arc<FigureWords>>,
+    /// The words set on the picture, in their order.
+    pub labels: Arc<[FigureLabel]>,
 }
 
 pub(super) fn restore(figure: &mut Arc<Figure>, original: impl Fn(usize) -> usize) {
-    if let Some(words) = &mut Arc::make_mut(figure).authored {
+    let figure = Arc::make_mut(figure);
+    if !figure.labels.is_empty() {
+        Arc::make_mut(&mut figure.labels).iter_mut().for_each(|l| l.restore(&original));
+    }
+    if let Some(words) = &mut figure.authored {
         let w = Arc::make_mut(words);
         for word in [&mut w.alt, &mut w.caption, &mut w.note].into_iter().flatten() {
             let start = original(word.source.start);
@@ -95,7 +101,7 @@ fn word(src: &str, line: LineSpan, base: u32, bytes: Range<usize>) -> FigureWord
     FigureWord { text: line.slice(src)[bytes].into(), source, short: None, verbatim: true }
 }
 
-pub(super) fn read(src: &str, lines: &[LineSpan], attrs: &Attributes) -> Option<Arc<Figure>> {
+pub(super) fn read(src: &str, lines: &[LineSpan], attrs: &Attributes, options: &Options<'_>) -> Option<Arc<Figure>> {
     let first = lines[0];
     let base = first.u16_start;
     let mut group = FigureWords::default();
@@ -153,8 +159,10 @@ pub(super) fn read(src: &str, lines: &[LineSpan], attrs: &Attributes) -> Option<
     {
         caption.short = attrs.get("listCaption").map(|s| s.as_str().into());
     }
-    (group.alt.is_some() || group.caption.is_some() || group.note.is_some())
-        .then(|| Arc::new(Figure { authored: Some(Arc::new(group)), displayed: None }))
+    let labels: Arc<[_]> = label::read(src, lines, options).into();
+    let worded = group.alt.is_some() || group.caption.is_some() || group.note.is_some();
+    (worded || !labels.is_empty())
+        .then(|| Arc::new(Figure { authored: worded.then(|| Arc::new(group)), displayed: None, labels }))
 }
 
 #[derive(Debug)]

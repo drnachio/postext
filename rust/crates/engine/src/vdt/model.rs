@@ -367,6 +367,8 @@ pub struct Image {
     pub slices: Option<Arc<super::ImageSlices>>,
     /// The picture is painted in this color alone. Its own colors are not used.
     pub tint: Option<Color>,
+    /// Words that its figure sets on it.
+    pub labels: Option<Arc<super::PictureLabels>>,
 }
 
 impl Image {
@@ -386,6 +388,7 @@ impl Image {
             intrinsic: None,
             slices: None,
             tint: None,
+            labels: None,
         }
     }
     /// Accessible description, with an authored resource caption as a
@@ -394,6 +397,9 @@ impl Image {
     pub fn alternative<'a>(&'a self, document: &'a crate::Document) -> &'a str {
         if self.decorative {
             return "";
+        }
+        if let Some(alt) = self.labels.as_ref().and_then(|l| l.alternative.as_deref()) {
+            return alt;
         }
         if !self.alt.trim().is_empty() {
             return &self.alt;
@@ -931,7 +937,10 @@ impl Fragment {
             .contents_design()
             .map_or(self.bounds, |design| design.elements.iter().fold(self.bounds, |rect, e| rect.union(e.bounds)));
         let base = match self.object.as_deref() {
-            Some(Object::Image(img)) => base.union(img.bounds),
+            Some(Object::Image(img)) => {
+                let labels = img.labels.as_ref().and_then(|l| l.paint_bounds(img.bounds.origin()));
+                labels.map_or(base, |r| base.union(r)).union(img.bounds)
+            }
             _ => base,
         };
         let base = self.caption_background.as_deref().map_or(base, |(area, _)| base.union(*area));

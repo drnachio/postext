@@ -152,7 +152,8 @@ impl Reader<'_> {
                     let first = self.book.items[k].read.first;
                     self.included(k)
                         && (first.lines.iter().any(|l| l.line.task.is_some())
-                            || super::comic::drawn(first.object.as_deref()))
+                            || super::comic::drawn(first.object.as_deref())
+                            || super::labels::drawn(first.object.as_deref()))
                 });
             let drawn = drawn.contains(&i);
             let names = [(svg || drawn, "svg"), (scripted.contains(&i), "scripted")];

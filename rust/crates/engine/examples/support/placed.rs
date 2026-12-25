@@ -218,7 +218,69 @@ pub fn chapters(snapshot: &Snapshot) -> Value {
     if !surfaces.is_empty() {
         result["surfaces"] = json!(surfaces);
     }
+    let labels: Vec<_> = snapshot.pages().flat_map(lettered).collect();
+    if !labels.is_empty() {
+        result["labels"] = json!(labels);
+    }
     result
+}
+
+/// The words on the pictures, on the sheet: the lines of each label, what it
+/// stands on, the outline of its letters and its leader.
+fn lettered(p: &Page) -> Vec<Value> {
+    let mut rows = vec![];
+    for f in p.fragments.iter().filter(|f| !f.hidden) {
+        let Some(Object::Image(image)) = f.object.as_deref() else { continue };
+        let Some(labels) = &image.labels else { continue };
+        let origin = image.bounds.origin();
+        let mut put = |index: usize, x: f64, row: Vec<Value>| {
+            let start = vec![json!(p.index), json!(&*image.id), json!(index)];
+            let key = format!("{} {index} {}", image.id, x.round());
+            rows.push((key, Value::Array(start.into_iter().chain(row).collect())));
+        };
+        for label in labels.undrawn.iter() {
+            put(label.index, 0., vec![Value::Null]);
+        }
+        for label in labels.items.iter() {
+            let to = label.placement(origin).then(f.transform);
+            let area = |r: Rect| {
+                let r = to.bounds(r);
+                [r.x, r.y, r.width, r.height]
+            };
+            let lines: Vec<_> = label
+                .lines
+                .iter()
+                .map(|l| {
+                    let [x, y, w, h] = area(l.bounds);
+                    json!([l.text(), x, y, w, h])
+                })
+                .collect();
+            let first = lines[0][1].as_f64().unwrap();
+            // A half of a spread has the labels of the other half off its sheet.
+            if label.lines.iter().all(|l| {
+                let [x, _, w, _] = area(l.bounds);
+                x >= p.bounds.width || x + w <= 0.
+            }) {
+                continue;
+            }
+            let plate = label.plate.as_ref().map(|(r, paint)| {
+                let line = paint.line();
+                let [x, y, w, h] = area(*r);
+                let ink = line.and_then(|l| hex(l.0));
+                json!([hex(paint.fill), ink, line.map_or(0., |l| l.1), paint.radius, x, y, w, h])
+            });
+            let halo = label.halo.map(|(ink, width)| json!([hex(ink), width]));
+            let map = Transform::translation(origin).then(f.transform);
+            let leader: Vec<_> = label.leader.iter().map(|s| vector(s, map)).collect();
+            put(
+                label.index,
+                first,
+                vec![json!(label.scale), json!(label.overflow), json!(lines), json!(plate), json!(halo), json!(leader)],
+            );
+        }
+    }
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    rows.into_iter().map(|r| r.1).collect()
 }
 
 fn graded(paint: &BoxPaint) -> bool {

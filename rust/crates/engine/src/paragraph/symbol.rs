@@ -51,6 +51,7 @@ pub(crate) fn picture(span: &Span, alt: &str, height: f64, tint: Option<Color>) 
         crop: None,
         intrinsic: None,
         slices: None,
+        labels: None,
         tint,
     })
 }

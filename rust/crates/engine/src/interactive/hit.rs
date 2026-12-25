@@ -13,6 +13,8 @@ pub enum Target {
     Text(Caret),
     /// An image or vector object.
     Image,
+    /// Words that a figure sets on its picture, by their number.
+    Label(usize),
     /// Table cell at zero-based logical coordinates.
     Cell(usize, usize),
     /// A marker, generated caption, annotation or navigation line.
@@ -403,6 +405,12 @@ impl Snapshot {
                     }
                 }
             }
+            if let Some(Object::Image(image)) = f.object.as_deref()
+                && let Some(found) = self.label_hit(image, local)
+            {
+                let (bounds, source) = (f.transform.bounds(found.bounds).translate(projected.offset), found.source);
+                return Some(Hit { location, bounds, source, ..found });
+            }
             if let Some(object) = f.object.as_deref() {
                 match object {
                     Object::Table(table) => {
@@ -451,6 +459,22 @@ impl Snapshot {
             }
         }
         None
+    }
+
+    /// The topmost label at a point, on the axes that hold the picture.
+    fn label_hit(&self, image: &crate::vdt::Image, local: Point) -> Option<Hit> {
+        let labels = image.labels.as_ref()?;
+        let origin = image.bounds.origin();
+        let label = labels.items.iter().rev().find(|label| {
+            label.placement(origin).inverse().is_some_and(|back| label.extent().contains(back.apply(local)))
+        })?;
+        Some(Hit {
+            location: Location { page: 0, fragment: 0 },
+            block: labels.owner,
+            target: Target::Label(label.index),
+            bounds: label.placement(origin).bounds(label.extent()),
+            source: self.label_source(labels.owner, label.index)?,
+        })
     }
 
     /// One edge for each distinct insertion location on a painted line,

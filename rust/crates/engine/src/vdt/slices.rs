@@ -134,6 +134,7 @@ impl Cut {
                             y.share * shown.height,
                         )),
                         slices: None,
+                        labels: None,
                         tint: None,
                         ..image.clone()
                     }));
@@ -189,6 +190,7 @@ mod tests {
             crop: None,
             intrinsic: None,
             slices: None,
+            labels: None,
             tint: None,
         }
     }

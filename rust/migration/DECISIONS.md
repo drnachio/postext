@@ -10707,3 +10707,42 @@ The fitting, notes, pictures and boxes of composed pages work there unchanged.
 
 29 stored cases give the same lines, boxes and columns as 1.x: 24 with text
 panels and 5 plain strips.
+
+## 387. The labels of a figure on its picture
+
+Status: accepted (2026-12-25), #2709.
+
+A `:::figure` can write words at the points of its picture, with `::label`
+lines or `:::label` fences. They take no room, so they are set once a page is
+final, on the last bounds of the picture. `Image::labels` holds them on axes
+with their origin at the top left corner of the visible picture.
+
+- The search for a size follows 1.x: the widest word gives a first guess, and
+  six steps go down to `minScale`. A word that is still too wide is divided
+  with a hyphen.
+- Leaders are shapes painted below every label. A plate, a halo and the words
+  follow, one label after another.
+- A label that names no point of the picture, or any label of a video, is not
+  drawn. The description of the picture then names its words.
+- PDF has a `Div` beside the figure with a paragraph for each label, or a
+  list for the key of a map. A book for readers has a drawing over the
+  picture and a hidden list with the same words. 1.x leaves labels with
+  symbols, marks or columns out of that drawing; the outlines here have no
+  such limit. A fixed page has the words over its drawing as text.
+- Facsimile Word has shapes and a text box for each line. The halo is not
+  written, for Word paints an outline over the letters. Flowing Word has a
+  paragraph under the picture, and its changes return to the Markdown. IDML
+  has a frame for each label. 1.x writes no labels in facsimile Word or IDML.
+- `Target::Label` answers for a point on a label, with its words as source.
+- The four findings about labels, missing glyphs, preflight and contrast read
+  them. Findings have the place of the label in the source, which 1.x leaves
+  out for `anchorUnlabelled` and `glyphFallbackAt`.
+- A `:ref` to a heading prints its number or its page. 1.x prints a question
+  mark. References to pages in a label count for the passes of a book.
+
+A picture narrower than its measure stood on the wrong side of the pages of
+a book that runs from right to left. It now follows the side of the page, as
+in 1.x.
+
+38 stored cases of labels and 19 of narrow pictures give the same lines,
+plates, halos and leaders as 1.x.

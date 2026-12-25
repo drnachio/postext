@@ -377,6 +377,9 @@ impl Assets {
             if book.items.iter().any(|item| super::comic::drawn(item.read.first.object.as_deref())) {
                 css.push_str(include_str!("comic.css"));
             }
+            if book.items.iter().any(|item| super::labels::drawn(item.read.first.object.as_deref())) {
+                css.push_str(include_str!("labels.css"));
+            }
             outline.css(&mut css, book, options, cancel)?;
             boxes.css(&mut css, book, options, cancel)?;
             figures.css(&mut css, book)?;

@@ -40,7 +40,7 @@ impl Changes {
         chapter.blocks().any(|b| {
             matches!(&b.kind, BlockKind::Resource(key) if named(key))
                 || b.attrs.values().any(|v| v.split([' ', ',']).any(named))
-                || b.text.spans.iter().any(|s| match &s.role {
+                || b.own_spans().any(|s| match &s.role {
                     Inline::Reference(key) => named(key),
                     Inline::Link(to) => to.strip_prefix('#').is_some_and(named),
                     _ => false,
@@ -133,7 +133,7 @@ impl Outline {
         self.dependent
             && chapter.blocks().any(|b| {
                 lists(&b.kind)
-                    || b.text.spans.iter().any(|s| {
+                    || b.own_spans().any(|s| {
                         matches!(&s.role, Inline::Reference(key) if reference::find(&self.targets, key)
                             .is_some_and(|dest| dest.needs_folio(&s.attrs, &self.defaults)))
                     })

@@ -213,6 +213,8 @@ impl Pages {
             self.heading = chapter.clone();
         }
         self.leaves.stamp(&mut page);
+        let fold = super::fixed::fold(plan.styles, &page);
+        crate::layout::labels::set(plan, worker, &mut page, fold)?;
         // A parity blank has no body but still belongs to the master.
         let design = furniture::Design::page(plan, &page);
         let before = std::mem::take(&mut self.before);

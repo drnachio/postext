@@ -1,0 +1,156 @@
+//! The words of a figure on its picture, as 1.x keeps them with it.
+use super::{Record, Sheet, font, hex, line, rect, resource};
+use crate::{
+    Point, Rect, Transform,
+    markup::LabelSite,
+    vdt::{Fragment, Image, PictureLabel},
+};
+use serde_json::{Value, json};
+use std::ops::Range;
+
+pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec<Value>> {
+    let labels = image.labels.as_ref()?;
+    let book = sheet.book;
+    let block = book.block(labels.owner)?;
+    let base = book.source(labels.owner)?.start.utf16;
+    let authored = &block.figure.as_ref()?.labels;
+    let one = |(i, label): (usize, &crate::markup::FigureLabel)| {
+        let mut out = Record::default();
+        out.set("text", label.text.value.as_ref());
+        match &label.site {
+            LabelSite::Anchor(name) => out.set("at", json!({"anchor": name.as_ref()})),
+            LabelSite::Point(p) => out.set("at", json!({"x": p.x, "y": p.y})),
+        };
+        out.some("style", label.style.as_deref());
+        let source = book.label_source(labels.owner, i)?;
+        out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
+        let units = 0..label.text.units();
+        out.set("sourceMap", units.filter_map(|u| label.text.original(u)).map(|u| base + u).collect::<Vec<_>>());
+        out.some("leader", label.leader);
+        if let LabelSite::Anchor(name) = &label.site {
+            out.set("anchorRef", format!("{}#{name}", image.id));
+        }
+        if let Some(at) = placed(sheet, labels.owner, label) {
+            out.set("atSource", json!({"start": base + at.start, "end": base + at.end}));
+        }
+        let drawn = labels.items.iter().find(|l| l.index == i);
+        if let Some(l) = drawn {
+            let place = l.placement(image.bounds.origin()).then(f.transform).then(sheet.axes);
+            out.set("rect", rect(place.bounds(l.extent())));
+            out.set("layout", layout(sheet, f, image, l));
+        }
+        Some(Value::from(out))
+    };
+    authored.iter().enumerate().map(one).collect()
+}
+
+/// The value of the attribute that places a label, from the start of the
+/// figure in UTF-16 units.
+fn placed(sheet: Sheet<'_>, figure: crate::BlockId, label: &crate::markup::FigureLabel) -> Option<Range<usize>> {
+    let book = sheet.book;
+    let source = book.source_units(figure, label.source.clone())?;
+    let words = book.source_units(figure, label.words.clone())?;
+    let text = book.document().chapter(source.chapter)?.source.slice(source.bytes()).ok()?;
+    // The words can say the same, before the attributes of a line and after
+    // those of a fence.
+    let skip = words.end.utf8.checked_sub(source.start.utf8)?;
+    let line = text.starts_with("::label");
+    let from = if line { skip } else { 0 };
+    let head = text.get(from..)?;
+    let at = from + ["{at=", " at="].iter().filter_map(|key| head.find(key)).min()? + 4;
+    let rest = text.get(at..)?;
+    let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''));
+    let start = at + usize::from(quote.is_some());
+    let end = start + text[start..].find(|c: char| quote.map_or(c == '}' || c.is_whitespace(), |q| c == q))?;
+    let units = |byte: usize| label.source.start + text[..byte].encode_utf16().count();
+    Some(units(start)..units(end))
+}
+
+fn layout(sheet: Sheet<'_>, f: &Fragment, image: &Image, label: &PictureLabel) -> Value {
+    let vertical = label.vertical();
+    // On a page that is painted through a mirror each label is a reflection.
+    let mirrored = sheet.axes.0[0] < 0.;
+    let flip = |r: Rect| if mirrored { Rect::new(-r.right(), r.y, r.width, r.height) } else { r };
+    // The words of a vertical label run along the first axis of its frame.
+    let turned = Transform([0., -1., 1., 0., 0., 0.]);
+    let frame = |r: Rect| flip(if vertical { turned.bounds(r) } else { r });
+    let place = |p: Point| Point::new(if mirrored { image.bounds.width - p.x } else { p.x }, p.y);
+    let mut out = Record::default();
+    let at = place(label.at);
+    out.set("x", at.x).set("y", at.y);
+    let turn = (label.turn + if vertical { 90. } else { 0. }) % 360.;
+    if turn != 0. {
+        out.set("rotate", if mirrored { -turn } else { turn });
+    }
+    let own = match (vertical, mirrored) {
+        (true, false) => turned,
+        (true, true) => turned.then(Transform([-1., 0., 0., 1., 0., 0.])),
+        (false, true) => Transform([-1., 0., 0., 1., 0., 0.]),
+        (false, false) => Transform::IDENTITY,
+    };
+    let own = Sheet { axes: own, ..sheet };
+    let words = line::Words::new(Some(&label.text));
+    let style = &label.face;
+    let line = |l| {
+        let mut out = resource::field(own, f, l, &words, style, 0);
+        if style.text.tracking != 0. {
+            out["letterSpacing"] = style.text.tracking.into();
+        }
+        out
+    };
+    out.set("lines", label.lines.iter().map(line).collect::<Vec<_>>());
+    out.set("box", rect(frame(label.bounds)));
+    resource::faces(&mut out, "", style);
+    if style.text.italic {
+        // Emphasis in slanted words stands upright.
+        let t = &style.text;
+        out.set("italicFontString", font(&t.family, t.weight, false, t.size));
+        out.set("boldItalicFontString", font(&t.family, t.bold_weight, false, t.size));
+    }
+    out.set("color", hex(style.text.color));
+    out.some("halo", label.halo.map(|(color, width)| json!({"color": hex(color), "widthPx": width})));
+    if let Some((area, paint)) = &label.plate {
+        let mut plate = Record::default();
+        if paint.fill.a > 0 {
+            plate.set("color", hex(paint.fill));
+        }
+        plate.set("rect", rect(frame(*area)));
+        if paint.border > 0. {
+            plate.set("border", json!({"color": hex(paint.stroke), "widthPx": paint.border}));
+        }
+        if paint.radius > 0. {
+            plate.set("radiusPx", paint.radius);
+        }
+        out.set("background", plate);
+    }
+    out.flag("legend", label.legend);
+    if label.scale < 1. - 1e-6 {
+        out.set("scale", label.scale);
+    }
+    out.flag("overflow", label.overflow).some("styleId", label.style.as_deref());
+    if label.lines.iter().any(|l| l.line.rtl) {
+        out.set("direction", "rtl");
+    }
+    if vertical {
+        let lines: Vec<_> = label.lines.iter().collect();
+        out.set("vertical", super::slot::vertical(sheet.book, &lines));
+        out.flag("mirrored", mirrored);
+    }
+    if let Some(leader) = &label.line {
+        let to = place(leader.to);
+        let mut stroke = json!({"color": hex(leader.color), "widthPx": leader.width});
+        if leader.dash.iter().any(|d| *d > 0.) {
+            stroke["dash"] = json!(leader.dash);
+        }
+        let mut line = Record::default();
+        line.set("x", to.x).set("y", to.y).set("routing", if leader.elbow { "elbow" } else { "straight" });
+        line.set("stroke", stroke).some("startCap", leader.caps[0]).some("endCap", leader.caps[1]);
+        line.set("capSizePx", leader.size);
+        if leader.opacity < 1. {
+            line.set("opacity", leader.opacity);
+        }
+        line.set("gapPx", leader.gap);
+        out.set("leader", line);
+    }
+    out.into()
+}

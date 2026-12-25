@@ -7,6 +7,7 @@ use crate::{
 };
 
 mod comic;
+mod labels;
 mod video;
 struct Stream<'a, 'b> {
     view: &'a Snapshot,
@@ -22,12 +23,20 @@ impl<'a> Stream<'a, '_> {
         Ok(())
     }
     fn glyphs(&mut self, origin: Point, line: &'a crate::Line, run: &'a crate::GlyphRun) -> Result<()> {
+        let letters = self.letters(origin, line, run)?;
+        (self.send)(Command::Glyphs(letters))
+    }
+    fn halo(&mut self, placed: &'a PlacedLine, run: &'a crate::GlyphRun, color: Color, width: f64) -> Result<()> {
+        let letters = self.letters(placed.origin(), &placed.line, run)?;
+        (self.send)(Command::Halo(letters, color, width))
+    }
+    fn letters(&self, origin: Point, line: &'a crate::Line, run: &'a crate::GlyphRun) -> Result<Letters<'a>> {
         let face =
             self.view.fonts().get(run.font).ok_or_else(|| Error::InvalidFont("unknown glyph run face".into()))?;
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let text = &line.text[run.text.clone()];
         let ink = self.links.as_ref().filter(|_| run.linked).and_then(|l| l.color);
-        (self.send)(Command::Glyphs(Letters { origin, run, face, glyphs, text, color: ink.unwrap_or(run.color) }))
+        Ok(Letters { origin, run, face, glyphs, text, color: ink.unwrap_or(run.color) })
     }
     /// The lines under the links of a line, for the outputs that have them.
     fn link_lines(&mut self, line: &'a PlacedLine, origin: Point) -> Result<()> {
@@ -541,7 +550,10 @@ impl<'a> Stream<'a, '_> {
         }
         match f.object.as_deref() {
             Some(Object::Comic(sheet)) => self.comic(sheet, mapping)?,
-            Some(Object::Image(img)) => self.image(img, mapping)?,
+            Some(Object::Image(img)) => {
+                self.image(img, mapping)?;
+                self.labels(img, mapping)?;
+            }
             Some(Object::Table(table)) => self.table(table)?,
             Some(Object::Vector { bounds, svg, alt }) => (self.send)(Command::Vector(*bounds, svg, alt))?,
             None => (),
@@ -675,6 +687,20 @@ impl Snapshot {
         visit: impl FnMut(Command<'a>) -> Result<()>,
     ) -> Result<()> {
         self.paint_for(Medium::Screen, page, region, visit)
+    }
+
+    /// The words on a picture, on the axes that hold the picture.
+    #[cfg(feature = "publication")]
+    pub(crate) fn paint_labels<'a>(
+        &'a self,
+        image: &'a crate::vdt::Image,
+        mut visit: impl FnMut(Command<'a>) -> Result<()>,
+    ) -> Result<()> {
+        let Some(area) = image.labels.as_ref().and_then(|l| l.paint_bounds(image.bounds.origin())) else {
+            return Ok(());
+        };
+        let links = LinkLook::read(&self.styles().settings, Medium::Screen);
+        Stream { view: self, visible: area, links, send: &mut visit }.labels(image, Transform::IDENTITY)
     }
 
     /// What a frame of a composed page holds, without its box, cut at the

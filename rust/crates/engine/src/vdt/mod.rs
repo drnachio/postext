@@ -29,7 +29,9 @@ pub use heading::{
     CutText, HeadingBand, HeadingContent, HeadingElement, HeadingLink, HeadingText, RunningLink, TextCut,
 };
 mod columns;
+pub(crate) mod label;
 pub use columns::{ColumnGroup, GroupColumn};
+pub use label::{PictureLabel, PictureLabels, UndrawnLabel};
 mod diagram;
 pub(crate) mod die;
 pub use die::{DieCut, DieHole, Paper, Relief, ReliefPlate};
