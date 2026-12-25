@@ -15,7 +15,7 @@ use crate::{
     style::PageBreak,
     vdt::{Generated, GeneratedKind, LineRole, Role},
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 fn role(b: &Block) -> Role {
@@ -355,7 +355,10 @@ pub(super) fn all(
     work: &mut Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<super::Run>> {
-    let total = plan.outline.body_len(plan.chapters);
+    let total = match plan.only {
+        Some(only) => plan.chapters[only.chapter].len(),
+        None => plan.outline.body_len(plan.chapters),
+    };
     // A template can collapse thousands of source blocks into a few
     // sheet controls. Bound the initial reservation in that case.
     let capacity = if plan
@@ -383,14 +386,18 @@ pub(super) fn all(
         cuts: vec![],
     };
     let mut owner = first;
-    let mut seen = BTreeSet::new();
+    let mut seen = plan.only.map(super::chapter::Only::seen).unwrap_or_default();
     let mut told = Default::default();
     let mut poem_style;
     let mut seen_notes = BTreeSet::new();
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
     let boxes = inset::first_style(plan).is_some();
-    for (chapter, c) in plan.chapters.iter().enumerate() {
+    if let Some(only) = plan.only {
+        only.lead(plan, worker, &mut list)?;
+    }
+    for (chapter, c) in plan.chapters.iter().enumerate().skip(plan.only.map_or(0, |o| o.chapter)) {
+        work.enter(chapter, c.len());
         let own = plan.scopes.chapter(chapter);
         let styled = Plan { styles: own, main: own, ..*plan };
         let plan = &styled;
@@ -510,7 +517,7 @@ pub(super) fn all(
                 printed::Step::Body(_, super::BodyBlock::Authored(b)) => b,
                 printed::Step::Body(_, super::BodyBlock::Picture(key)) => {
                     if let Some(resource) = plan.doc.resource(key)
-                        && seen.insert(key.clone())
+                        && first_use(&mut seen, key, chapter)
                     {
                         let frame = active.as_ref().and_then(|p| p.format(index));
                         let width = frame.map_or(width, |f| f.measure);
@@ -828,7 +835,7 @@ pub(super) fn all(
                     if let Some(v) = spec.as_deref() {
                         // A named floating resource is scheduled once.
                         // Repeated inline placements are independent.
-                        if seen.insert(key.clone()) || frame.is_some() || objects::inline(plan, key, v) {
+                        if first_use(&mut seen, key, chapter) || frame.is_some() || objects::inline(plan, key, v) {
                             list.extend(objects::build(
                                 plan,
                                 worker,
@@ -1140,7 +1147,7 @@ pub(super) fn all(
                 match &span.role {
                     Inline::Reference(key) => {
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
-                            && seen.insert(key.clone())
+                            && first_use(&mut seen, key, chapter)
                         {
                             let slot = resource_measure(&scopes, measure);
                             list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);
@@ -1192,11 +1199,26 @@ pub(super) fn all(
             )?;
         }
         flush(&mut list, &mut notes);
+        if plan.only.is_some_and(|o| o.ends(chapter, &mut list)) {
+            break;
+        }
+    }
+    if !plan.main_measure {
+        work.seen = seen;
     }
     routes.finish(&mut list)?;
     work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
     Ok(sheets.runs(list))
+}
+
+/// Whether nothing before asked for the resource.
+fn first_use(seen: &mut BTreeMap<Arc<str>, usize>, key: &Arc<str>, chapter: usize) -> bool {
+    let first = !seen.contains_key(key);
+    if first {
+        seen.insert(key.clone(), chapter);
+    }
+    first
 }
 
 /// The measures of the sheets in effect.

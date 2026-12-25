@@ -20,11 +20,12 @@ fn same(a: &Snapshot, b: &Snapshot) -> Option<String> {
         let block = p.fragments.iter().zip(q.fragments.iter()).find(|(x, y)| x != y).map(|(x, _)| x.block.index);
         return Some(format!("page {} block {block:?}: {}", p.index, apart(&format!("{p:?}"), &format!("{q:?}"))));
     }
-    let chapter = a.chapter(0)?;
-    for index in 0..chapter.len() {
-        let id = BlockId { chapter: 0, index };
-        if a.source(id) != b.source(id) || a.locations(id) != b.locations(id) {
-            return Some(format!("block {index}"));
+    for chapter in 0..a.document().chapter_count() {
+        for index in 0..a.chapter(chapter)?.len() {
+            let id = BlockId { chapter, index };
+            if a.source(id) != b.source(id) || a.locations(id) != b.locations(id) {
+                return Some(format!("chapter {chapter} block {index}"));
+            }
         }
     }
     (a.diagnostics() != b.diagnostics()).then(|| "findings".into())
@@ -39,7 +40,7 @@ fn kind(kind: &BlockKind) -> Option<&'static str> {
     }
 }
 
-/// `count` places, spread over the text blocks of the chapter.
+/// `count` places, spread over the text blocks of the chapters.
 pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Value> {
     let mut session = engine.session(doc)?;
     let mut view = session.compose()?;
@@ -50,17 +51,18 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
         return Ok(json!({"pages":pages,"unstable":why}));
     }
     for i in 0..count {
-        let chapter = view.chapter(0).unwrap();
+        let at = i % view.document().chapter_count();
+        let chapter = view.chapter(at).unwrap();
         let blocks: Vec<_> = (0..chapter.len())
             .filter_map(|index| Some((index, kind(&chapter.block(index)?.kind)?)))
-            .filter(|&(index, _)| !view.locations(BlockId { chapter: 0, index }).is_empty())
+            .filter(|&(index, _)| !view.locations(BlockId { chapter: at, index }).is_empty())
             .collect();
         if blocks.is_empty() {
-            break;
+            continue;
         }
         let (index, kind) = blocks[(i * 7919 + blocks.len() / 2) % blocks.len()];
-        let range = view.source(BlockId { chapter: 0, index }).unwrap().bytes();
-        let raw = view.document().chapter(0).unwrap().source.slice(range.clone())?.into_owned();
+        let range = view.source(BlockId { chapter: at, index }).unwrap().bytes();
+        let raw = view.document().chapter(at).unwrap().source.slice(range.clone())?.into_owned();
         let letter = |c: char| c.is_alphabetic() && !c.is_ascii_uppercase();
         let inside: Vec<_> = raw
             .char_indices()
@@ -68,9 +70,9 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
             .filter(|&((_, a), b)| letter(a) && letter(b))
             .map(|((at, a), _)| at + a.len_utf8())
             .collect();
-        let Some(&at) = inside.get(inside.len() * (1 + i % 5) / 6) else { continue };
+        let Some(&offset) = inside.get(inside.len() * (1 + i % 5) / 6) else { continue };
         let text = if i % 4 == 3 { "a few more words in ".repeat(3) } else { "e".to_owned() };
-        let edit = Edit::new(&view, 0, range.start + at..range.start + at, &text);
+        let edit = Edit::new(&view, at, range.start + offset..range.start + offset, &text);
         let now = Instant::now();
         let update = session.edit(edit)?;
         let ms = now.elapsed().as_secs_f64() * 1e3;

@@ -115,7 +115,7 @@ pub(super) type Labels = BTreeMap<BlockId, Arc<str>>;
 
 #[derive(Default)]
 pub(crate) struct Outline {
-    pub targets: reference::Targets,
+    pub targets: Arc<reference::Targets>,
     pub numbering: Numbering,
     defaults: Value,
     caption_gap: Arc<str>,
@@ -389,7 +389,7 @@ impl Outline {
                             title: title.clone(),
                         };
                         if let Some(key) = explicit {
-                            out.targets.entry(key.as_str().into()).or_insert_with(|| dest.clone());
+                            Arc::make_mut(&mut out.targets).entry(key.as_str().into()).or_insert_with(|| dest.clone());
                         }
                         aliases.push(dest);
                     }
@@ -397,7 +397,7 @@ impl Outline {
                         // Only the first declaration can supersede an earlier
                         // citation. Keep its assigned number in either order.
                         if out.explicit.insert(key.clone())
-                            && let Some(dest) = out.targets.get_mut(key)
+                            && let Some(dest) = Arc::make_mut(&mut out.targets).get_mut(key)
                             && matches!(dest.kind, ReferenceKind::Resource(_))
                         {
                             if let Some(first) = cited.remove(key.as_ref()) {
@@ -542,7 +542,7 @@ impl Outline {
                 continue;
             }
             let title = out.numbering.statement(t.block).map_or("", |stmt| stmt.note.as_str());
-            out.targets.insert(
+            Arc::make_mut(&mut out.targets).insert(
                 key.into(),
                 ReferenceTarget {
                     block: t.block,
@@ -559,7 +559,7 @@ impl Outline {
         for dest in aliases {
             let key = heading_anchor(&dest.title);
             if !key.is_empty() {
-                out.targets.entry(key.into()).or_insert(dest);
+                Arc::make_mut(&mut out.targets).entry(key.into()).or_insert(dest);
             }
         }
         out.diagnostics.append(&mut out.fences.warnings);
@@ -605,7 +605,7 @@ impl Outline {
     }
 
     fn insert_anchor(&mut self, key: &str, block: BlockId, title: &str) {
-        self.targets.entry(key.into()).or_insert_with(|| ReferenceTarget {
+        Arc::make_mut(&mut self.targets).entry(key.into()).or_insert_with(|| ReferenceTarget {
             block,
             kind: ReferenceKind::Anchor,
             title: title.into(),
@@ -674,7 +674,7 @@ impl Outline {
     }
 
     fn destination(&mut self, id: BlockId, key: &Arc<str>, group: &str, title: &str, label: ResourceLabel) {
-        self.targets.insert(
+        Arc::make_mut(&mut self.targets).insert(
             key.clone(),
             ReferenceTarget {
                 block: id,
@@ -763,6 +763,42 @@ impl Outline {
             ordinal: *count,
             gap: gap.into(),
         }
+    }
+
+    /// Whether the numbers of the notes start again on some page.
+    pub fn counts_by_page(&self, styles: &Styles) -> bool {
+        let mode = styles.settings["footnotes"]["numbering"].as_str();
+        !self.note_numbers.is_empty() && matches!(mode, Some("page" | "column" | "spread"))
+    }
+
+    /// Start from the numbers that the pages of `other` gave to the notes.
+    pub fn recall_numbers(&mut self, other: &Self, styles: &Styles) {
+        if self.counts_by_page(styles) && self.note_numbers.keys().eq(other.note_numbers.keys()) {
+            self.note_numbers.clone_from(&other.note_numbers);
+            #[cfg(feature = "csl")]
+            if let Some(pages) = self.citation_pages.as_mut() {
+                pages.refresh(&self.note_numbers);
+            }
+        }
+    }
+
+    /// Whether the notes of these pages, which no spread shares with
+    /// others, keep their numbers.
+    pub fn keeps_numbers(&self, pages: &[Arc<crate::Page>], styles: &Styles) -> bool {
+        let mode = styles.settings["footnotes"]["numbering"].as_str();
+        if self.note_numbers.is_empty() || !matches!(mode, Some("page" | "column")) {
+            return true;
+        }
+        pages.iter().all(|page| {
+            let mut counts = BTreeMap::<usize, usize>::new();
+            page.notes().filter(|f| f.first_line == 0).all(|note| {
+                let crate::vdt::Role::Note(id) = &note.role else { return true };
+                let n = counts.entry(if mode == Some("page") { 0 } else { note.column }).or_default();
+                *n += 1;
+                let known = self.note_numbers.get(&(note.block.chapter, id.clone()));
+                known.is_none_or(|v| *v == note_label(*n, styles))
+            })
+        })
     }
 
     pub fn renumber(&mut self, pages: &[Arc<crate::Page>], styles: &Styles) -> bool {

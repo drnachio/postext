@@ -22526,3 +22526,27 @@ of lines, and still place the whole book. The p95 of the long book is
 therefore over 16 ms. The first composition costs 4 to 5% more than in A.
 Other work landed between the two builds, and the cause has not been
 isolated.
+
+### Sentences in books of many chapters (#2701)
+
+`cargo run --release --no-default-features --example book_edits --
+5000 200 20 double` writes a sentence of 17 words in chapters all over a
+book and takes it away again. A places the whole book, and B has ADR 363.
+Both ran on the same machine on the same day, one pass each, with 40 to 80
+samples. p50 / p95 / p99 in ms
+([receipt](results/typography/chapter-edits.json)):
+
+| Book | A | B |
+| --- | --- | --- |
+| 175 pages, 12 chapters, one column | 4.86 / 5.34 / 5.60 | 0.64 / 0.83 / 5.93 |
+| 142 pages, 12 chapters, two columns | 6.09 / 6.92 / 7.06 | 0.73 / 1.28 / 1.68 |
+| 479 pages, 40 chapters, two columns | 22.54 / 24.04 / 26.80 | 0.74 / 2.28 / 4.83 |
+| 2,399 pages, 200 chapters, two columns | 129.91 / 131.71 / 134.07 | 0.76 / 2.51 / 4.93 |
+| 2,958 pages, 200 chapters, one column | 96.28 / 98.04 / 99.23 | 0.69 / 1.65 / 1.88 |
+
+The time no longer follows the size of the book. The p99 of the first row
+is a chapter that needed another sheet, which still composes the book.
+
+In the 390 books made from the public chapters, which have boxes, tables,
+notes and composed pages, starting from the numbers of the last revision
+lowered the p95 of an edited heading from 32.6 to 18.5 ms.

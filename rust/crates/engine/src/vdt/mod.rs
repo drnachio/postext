@@ -139,6 +139,8 @@ pub struct VisualDocument {
     pub(crate) restarts: Arc<[usize]>,
     pub(crate) sheets: Arc<std::collections::BTreeMap<BlockId, crate::layout::SheetPlan>>,
     pub(crate) targets: Arc<reference::Targets>,
+    // What an edit of one chapter reads from the others.
+    pub(crate) book: Option<Arc<crate::layout::Book>>,
     #[cfg(feature = "csl")]
     pub(crate) citations: Option<Arc<crate::citations::csl::Edition>>,
     pub(crate) content_review: Arc<crate::config::ContentReview>,

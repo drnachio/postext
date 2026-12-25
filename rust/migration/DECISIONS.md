@@ -10010,3 +10010,57 @@ now takes no room.
 the same text composed from nothing. 9,043 edits in the 431 public chapters are identical, positions and findings
 included. `tests/edits/balanced.rs` does the same in balanced columns, with short columns filled and with words kept whole.
 Issue #2701.
+
+## 362. Words beside a reference stay in their block
+
+**The case.** The local path read an edited paragraph again on its own, so it only took paragraphs whose reading needs
+nothing else. A list item, or a paragraph with a reference, a citation or a note, laid the chapter out again for one
+letter.
+
+**Structure and words.** What the rest of a publication reads from such a block is its structure: the marker, the
+references in their order, the notes it calls. The block is read alone before and after the edit. Both readings must have
+the same spans, with the same roles, marks and attributes, and the first must equal the block that the chapter holds. The
+printed numbers are then taken from the retained measurement. The edit itself can only write letters, digits, spaces and
+the stops of a sentence, and must stay clear of the signs already there, since any other sign can open or close markup.
+
+**The same line.** A note goes to the foot of the column that calls it, and a figure after its citation. The result is
+published alone only if every reference stays on its line. An item keeps its marker, and nested items are read with their
+indentation.
+
+**Evidence.** `tests/edits/structured.rs` writes beside references, in nested items and in links, and then writes and
+removes signs that change the structure. In the public chapters 380 of 715 letters written in list items are now local,
+where none were. All 9,043 edits of the replay equal a clean composition.
+
+## 363. An edit composes its chapter, not the book
+
+**The case.** A sentence that adds a line moves the text after it. Unless the change stopped inside a run of plain
+paragraphs, every chapter was measured, placed and published again: 130 ms in a book of 2,400 pages, almost all of it to
+reach the same pages.
+
+**One solver.** The new path does not place anything in its own way. Measuring, floats, balancing, notes and furniture run as
+in a whole composition, over the items of one chapter. A line stands for the end of the chapter before it, and the first
+line of the next chapter closes it, so that breaks to odd pages leave the same blank sheets. Balancing already judges the
+pages between two forced breaks on their own. When it runs out of rounds in a book, the decisions of one stretch depend on
+the others, and that book does not take this path.
+
+**What a chapter reads.** A composition keeps its outline, the folio of each block, the places of the resources and which
+chapter first asked for each one. Folios continue from the page before the chapter, and the running head from the title in
+force there.
+
+**When it stands.** The chapter must fill the same sheets, with the folio after them unchanged. Titles in the contents,
+destinations of references and resources in a list must have the same folios, and notes the same numbers. The findings
+must be the same, in the same order. Otherwise the whole book is composed as before. Books with parts, composed pages,
+cut leaves, an index, numbered lines or guide words also take the long way for now.
+
+**A better first guess.** Numbers that depend on pages need a pass to find them and another to confirm them. A revision now
+starts from the numbers of the last one, for contents, notes numbered by page, composed sheets and titles whose design
+reads their place. Most edits confirm them in one pass. A book is still said to be free of such numbers only when nothing
+printed reads a page.
+
+**Moved lines.** A running text was set once and moved to the other pages, so its last bit depended on the first page that
+printed it. It is now shared only between pages where it stands in the same place.
+
+**Evidence.** `examples/book_edits.rs` measures a sentence in books of up to 200 chapters. `inspectEdits` in the replay
+also accepts several chapters: 390 books made from the public chapters, 4,019 edits in different chapters, all equal to a
+clean composition in positions, sources and findings. `tests/edits/chapters.rs` covers figures cited in every chapter,
+notes, odd pages, totals, a second column of another width and contents in another chapter. Issue #2701.

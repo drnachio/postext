@@ -23,7 +23,7 @@ impl Folio {
     }
 }
 
-#[derive(Default, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 pub(super) struct Places {
     /// The first page of each resource and the block that placed it there.
     pub resources: BTreeMap<Arc<str>, (BlockId, Folio)>,

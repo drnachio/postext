@@ -304,11 +304,18 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
     };
     let text = row["markdown"].as_str().unwrap();
     let locale = row["config"]["locale"].as_str().unwrap_or("en");
+    // More chapters of the same book, for the edits of one among others.
+    let more = row["chapters"].as_array().map_or(&[][..], Vec::as_slice).iter().filter_map(Value::as_str);
+    let texts: Vec<_> = std::iter::once(text).chain(more).collect();
+    let files: Vec<_> =
+        (0..texts.len()).map(|i| if i == 0 { "sample.md".to_owned() } else { format!("sample-{i}.md") }).collect();
+    let list: Vec<_> = files.iter().map(|f| json!({"file":f,"title":"Sample"})).collect();
     let manifest = json!({"id":"comic","name":"Comic","version":2,"locale":locale,
-        "configVersion":CONFIG_VERSION,"chapters":[{"file":"sample.md","title":"Sample"}],
+        "configVersion":CONFIG_VERSION,"chapters":list,
         "config":row["config"],"resources":row["resources"]});
+    let chapters = files.iter().zip(texts).map(|(f, t)| Chapter::new(f.as_str(), "Sample", t)).collect();
     let doc = OpenOptions::default()
-        .from_parts(manifest, vec![Chapter::new("sample.md", "Sample", text)], Default::default())?
+        .from_parts(manifest, chapters, Default::default())?
         .with_engravings(engravings(&row["engravings"]));
     let engine = Engine::with_fonts(faces.fonts().clone());
     if row["scoreRequests"] == true {

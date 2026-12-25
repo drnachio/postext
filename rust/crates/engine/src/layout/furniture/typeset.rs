@@ -1,5 +1,6 @@
 //! Measure a running text once for each effective design and width.
-//! A later page only moves the retained lines.
+//! Another page takes the retained lines when they stand in the same place.
+//! Moved lines would keep the rounding of the page they were first set for.
 use super::{Design, Fields, Master, master::Slot, section};
 use crate::{
     Composer, Error, Result,
@@ -22,6 +23,7 @@ struct Key {
     /// The address can change with the page while the words do not.
     link: String,
     room: [u64; 4],
+    at: [u64; 2],
     align: Option<&'static str>,
     /// A part can change it on some pages.
     color: [u8; 4],
@@ -52,9 +54,8 @@ impl Texts {
         let e = &master.elements[ordinal];
         let text = fields.label(e["content"].as_str().unwrap_or_default(), false, false).0.text;
         let link = e["link"].as_str().map(|l| fields.label(l, false, false).0.text).unwrap_or_default();
-        // Corners and an initial are drawn at their place on the sheet.
-        let fixed = e["box"].is_object() || e["dropCap"].is_object();
         let bits = |v: Option<f64>| v.map_or(u64::MAX, f64::to_bits);
+        let at = place.rect(0., 0.);
         let key = Key {
             slot: master.slot,
             owner: master.written(ordinal),
@@ -62,19 +63,16 @@ impl Texts {
             text,
             link,
             room: [bits(place.width), bits(place.height), place.room.to_bits(), place.depth.to_bits()],
+            at: [at.x.to_bits(), at.y.to_bits()],
             align: place.align,
             color: layout.color(&e["color"]).map_or([0; 4], |c| [c.r, c.g, c.b, c.a]),
         };
-        if let Some(known) = self.0.get(&key).filter(|_| !fixed) {
-            let mut text = known.clone();
-            let from = text.placed.bounds;
-            let to = place.rect(from.width, from.height);
-            text.placed.shift(crate::Point::new(to.x - from.x, to.y - from.y));
-            return Ok(Some(text));
+        if let Some(known) = self.0.get(&key) {
+            return Ok(Some(known.clone()));
         }
         let Some(placed) = layout.element(e, place, worker)? else { return Ok(None) };
         let text = inspect(plan, master, ordinal, &key.text, placed, worker)?;
-        if !fixed && self.0.len() < 2048 {
+        if self.0.len() < 2048 {
             self.0.insert(key, text.clone());
         }
         Ok(Some(text))

@@ -104,12 +104,14 @@ impl Citations {
             let label = e.label.plain();
             self.label_width = self.label_width.max(label.chars().count());
             let text = Text::bibliography(e, right, rtl);
-            outline.targets.entry(format!("ref-{}", e.id).into()).or_insert_with(|| ReferenceTarget {
-                block: list.owner,
-                kind: ReferenceKind::Anchor,
-                number: label.into(),
-                title: text.value.clone(),
-                label: e.id.as_str().into(),
+            Arc::make_mut(&mut outline.targets).entry(format!("ref-{}", e.id).into()).or_insert_with(|| {
+                ReferenceTarget {
+                    block: list.owner,
+                    kind: ReferenceKind::Anchor,
+                    number: label.into(),
+                    title: text.value.clone(),
+                    label: e.id.as_str().into(),
+                }
             });
             append(GeneratedKind::BibliographyEntry(e.id.as_str().into()), text)?;
         }

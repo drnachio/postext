@@ -97,6 +97,10 @@ pub(super) struct Working<'a> {
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub influence: BTreeMap<BlockId, crate::vdt::Influence>,
     pub unreserved: bool,
+    /// A page or a decision belongs to more than one chapter.
+    pub whole: bool,
+    /// The chapter that first asks for each resource.
+    pub seen: BTreeMap<Arc<str>, usize>,
     pub heading_positions: std::collections::BTreeMap<BlockId, super::headings::Location>,
     pub heading_shifted: bool,
     pub tail: Option<super::Tail>,
@@ -119,10 +123,21 @@ impl<'a> Working<'a> {
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             influence: BTreeMap::new(),
             unreserved: false,
+            whole: false,
+            seen: BTreeMap::new(),
             heading_positions: Default::default(),
             heading_shifted: false,
             tail: None,
         }
+    }
+
+    /// For a few chapters of the book, which ask for their room.
+    pub fn part(chapters: &[Arc<ParsedChapter>], previous: &'a Snapshot) -> Self {
+        Self { measured: vec![Vec::new(); chapters.len()], ..Self::new(&[], Some(previous)) }
+    }
+
+    pub fn enter(&mut self, chapter: usize, blocks: usize) {
+        self.measured[chapter].resize(blocks, None);
     }
 
     /// Set every stanza of a poem whose first paragraph is `first`.

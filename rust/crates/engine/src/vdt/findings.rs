@@ -209,6 +209,26 @@ impl super::VisualDocument {
         self.diagnostics.reset(false, self.pages.extent());
     }
 
+    /// Whether a chapter set again on `pages` has the findings that this
+    /// snapshot holds for it. The first `kept` precede the layout.
+    pub(crate) fn keeps_findings(
+        &self,
+        chapter: usize,
+        pages: &std::ops::Range<usize>,
+        kept: usize,
+        found: &[Diagnostic],
+    ) -> bool {
+        let here = |d: &Diagnostic| match (d.source, d.page) {
+            (Some(s), _) => s.chapter == chapter,
+            (None, Some(page)) => pages.contains(&page),
+            (None, None) => false,
+        };
+        let index = &self.diagnostics.index;
+        let known = index.original.iter().enumerate().skip(kept).filter(|(_, d)| here(d));
+        known.map(|(i, d)| self.resolve_finding(i, d.clone())).eq(found.iter().filter(|d| here(d)).cloned())
+            && found.iter().all(|d| d.source.is_some() || d.page.is_some())
+    }
+
     fn resolve_finding(&self, i: usize, mut d: Diagnostic) -> Diagnostic {
         if let Some(s) = &mut d.source
             && let Some(parsed) = self.chapter(s.chapter)

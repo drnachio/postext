@@ -215,6 +215,9 @@ impl Session {
                         return Ok(update);
                     }
                 }
+                if let Some(update) = super::flow::chapter::attempt(previous, doc, candidate, self, job)? {
+                    return Ok(update);
+                }
             }
         }
         let revision = old.map(|previous| Revision {

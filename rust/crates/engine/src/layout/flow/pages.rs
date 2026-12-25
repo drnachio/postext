@@ -60,6 +60,15 @@ impl Pages {
         }
     }
 
+    /// Go on after `last`, in the chapter in force there.
+    pub(super) fn follow(&mut self, last: &Page, heading: furniture::RunningChapter, styles: &crate::Styles) {
+        self.number_at = last.number.saturating_add(1);
+        self.format = last.number_format.clone();
+        self.is_decimal = *self.format == *styles.numerals.style("decimal");
+        self.before = heading.clone();
+        self.heading = heading;
+    }
+
     pub(super) fn change(&mut self, change: &super::Numbering, digits: crate::DigitSystem) {
         if let Some(start) = change.start {
             self.number_at = start

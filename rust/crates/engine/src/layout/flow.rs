@@ -2,6 +2,7 @@
 //! slices once, then retain only directly addressable physical fragments.
 mod balance;
 mod bands;
+pub(super) mod chapter;
 mod children;
 pub(super) mod comic;
 mod cuts;
@@ -1850,9 +1851,10 @@ pub(super) fn paginate(
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
     work.influence.clear();
+    work.whole = false;
     let several = runs.len() > 1 || !plan.scopes.uniform();
     let mut settled = Vec::with_capacity(runs.len());
-    let mut start = 0;
+    let mut start = plan.only.map_or(0, |o| o.start);
     let mut left = runs.len();
     for run in runs {
         left -= 1;
@@ -1861,6 +1863,7 @@ pub(super) fn paginate(
         let mut run = place(&local, worker, run, start, diagnostics, stats, work, job)?;
         if several {
             work.unreserved = false;
+            work.whole = true;
             run.terminal = None;
         }
         if left == 0 && run.pages.end == 0 {
@@ -1868,20 +1871,35 @@ pub(super) fn paginate(
             run.pages.end = 1;
         }
         start = run.pages.end;
+        work.whole |= !run.placed.fixed.is_empty() || !run.placed.parts.is_empty();
         settled.push(run);
     }
-    let mut pages = work.pages.take().unwrap_or_else(|| Pages::new(plan));
+    let kept = work.pages.take();
+    let mut pages = if let Some(only) = plan.only {
+        // The chapter must fill the same sheets, and none of the others.
+        if work.whole || !only.stands(&settled[0], start) {
+            return Ok(Vec::new());
+        }
+        start = only.total();
+        settled[0].pages.end = only.pages.end;
+        only.resume(plan)
+    } else {
+        kept.unwrap_or_else(|| Pages::new(plan))
+    };
     pages.ready.reserve(start.saturating_sub(pages.ready.len()));
     pages.leaves = leaves::Leaves::read(plan, &settled, start);
     work.restarts.clear();
     let mut parts = super::parts::Marks::new(plan);
     let mut terminal = None;
-    for run in settled {
+    for run in &settled {
         terminal = run.terminal;
         let local = Plan { styles: &run.styles, ..*plan };
-        publish(&local, worker, &run, start, (&mut pages, &mut parts), diagnostics, stats, work, job)?;
+        publish(&local, worker, run, start, (&mut pages, &mut parts), diagnostics, stats, work, job)?;
     }
     diagnostics.append(&mut pages.findings);
+    if let Some(only) = plan.only {
+        return Ok(only.finish(&mut pages, &settled[0]));
+    }
     work.tail = terminal.map(|start| Tail::new(start, pages.heading));
     Ok(pages.ready)
 }
@@ -1924,12 +1942,12 @@ fn place(
     let mut round = stretch::Round { plan: &geometry, floats: &floats, items: &mut items, job, fit };
     let mut placed = floats.place(&geometry, round.items, round.job, diagnostics, Some(round.fit.again()))?;
     let mut influence = BTreeMap::new();
-    let mut moved = false;
+    let mut balanced = stretch::Outcome::default();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false {
         if floats.growth {
             growth::fill(&geometry, &floats, round.items, &mut placed, round.job)?;
         }
-        moved = stretch::balance(round, &mut placed, diagnostics, &mut influence)?;
+        balanced = stretch::balance(round, &mut placed, diagnostics, &mut influence)?;
     }
     influence.extend(original.keys().map(|&i| (items[i].id, Influence::Pinned)));
     // Beside an object and in a side column, a trial that leaves no trace
@@ -1937,7 +1955,8 @@ fn place(
     if !original.is_empty() || floats.alongside || plan.styles.page.side.is_some() {
         influence.values_mut().for_each(|h| *h = Influence::Pinned);
     }
-    work.unreserved = floats.is_empty() && !moved;
+    work.unreserved = floats.is_empty() && !balanced.moved;
+    work.whole |= balanced.exhausted;
     work.influence.append(&mut influence);
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
@@ -1993,7 +2012,7 @@ fn publish(
     };
     let first = pages.ready.len();
     if first > span.end
-        || placed.slices.first().is_some_and(|s| s.page < first)
+        || plan.only.is_none() && placed.slices.first().is_some_and(|s| s.page < first)
         || placed.numbers.first_key_value().is_some_and(|(&p, _)| p < first)
     {
         return Err(Error::Layout("invalidated template prefix".into()));
@@ -2001,7 +2020,7 @@ fn publish(
     let labels = placed.printed_labels(items, plan, job)?;
     let mut changes = placed.numbers.iter().peekable();
     let mut padding = placed.blanks.iter().peekable();
-    let mut from = 0;
+    let mut from = placed.slices.partition_point(|s| s.page < first);
     job.send(Stage::Paginate, items.len(), Some(items.len()))?;
     let mut facing = None;
     for index in first..span.end {

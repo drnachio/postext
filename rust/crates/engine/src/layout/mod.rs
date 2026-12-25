@@ -59,7 +59,8 @@ mod scopes;
 mod sections;
 mod symbols;
 mod verse;
-pub(crate) use flow::{Tail, fixed::SheetPlan};
+use flow::chapter;
+pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Trial, Tried, Working};
 
@@ -279,6 +280,8 @@ struct Plan<'a> {
     strict: bool,
     max_pages: usize,
     max_continuations: usize,
+    /// Compose one chapter and leave the others as they were.
+    only: Option<&'a chapter::Only<'a>>,
     /// Measure what has no measure of its own for the main column of the
     /// page instead of the narrowest one.
     main_measure: bool,
@@ -455,7 +458,7 @@ fn compose_pages(
             })
         {
             let block = BlockId { index, ..ex.start };
-            outline.targets.insert(
+            Arc::make_mut(&mut outline.targets).insert(
                 key.as_str().into(),
                 crate::vdt::ReferenceTarget {
                     block,
@@ -468,9 +471,16 @@ fn compose_pages(
         }
     }
     initial.extend_from_slice(&outline.diagnostics);
-    let mut labels = Labels::new();
-    let mut places = places::Places::default();
-    let mut positions = BTreeMap::new();
+    // The pages of the last revision are the best guess for this one, and
+    // most edits confirm it in a single pass.
+    let known = previous.and_then(|p| p.book.as_deref());
+    let mut labels = known.map(|b| b.labels.clone()).unwrap_or_default();
+    let mut places = known.map(|b| b.places.clone()).unwrap_or_default();
+    let mut positions = known.map(|b| b.positions.clone()).unwrap_or_default();
+    if let Some(book) = known {
+        work.heading_positions.clone_from(&book.headings);
+        outline.recall_numbers(&book.outline, &session.styles);
+    }
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
     for pass in 1..=session.options.max_passes {
@@ -491,6 +501,7 @@ fn compose_pages(
             strict: session.options.strict_fonts,
             max_pages: session.options.max_pages,
             max_continuations: session.continuations.limit(),
+            only: None,
             main_measure: false,
         };
         work.heading_shifted = false;
@@ -571,6 +582,7 @@ fn compose_pages(
             }
         }
     }
+    let seen = std::mem::take(&mut work.seen);
     let sheets = Arc::new(std::mem::take(&mut work.sheets));
     let restarts: Arc<[usize]> = std::mem::take(&mut work.restarts).into();
     if result.iter().any(|page| page.composed.is_some()) {
@@ -581,10 +593,18 @@ fn compose_pages(
     if !session.composer.drawings.is_empty() {
         objects::diagram_findings(&session.styles, &result, &chapters, &mut diagnostics);
     }
+    let apart = chapter::Book::holds(&session.styles, &outline, &work, &result);
     let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
     let media = std::mem::take(&mut work.media);
     let callout_overflows = std::mem::take(&mut work.callout_overflows);
-    let unreserved = work.unreserved && stats.passes == 1;
+    // Nothing printed depends on a page.
+    let unreserved = work.unreserved
+        && stats.passes == 1
+        && labels.is_empty()
+        && places == places::Places::default()
+        && work.heading_positions.is_empty()
+        && !outline.counts_by_page(&session.styles);
+    let headings = std::mem::take(&mut work.heading_positions);
     let tail = work.tail.take().filter(|_| unreserved && stats.converged).map(|mut tail| {
         tail.running = running;
         Arc::new(tail)
@@ -605,9 +625,13 @@ fn compose_pages(
         unreserved,
         tail,
         sheets,
-        targets: Arc::new(outline.targets),
+        targets: outline.targets.clone(),
         #[cfg(feature = "csl")]
-        citations: outline.citations.into_inner(),
+        citations: outline.citations.get().cloned(),
+        book: stats.converged.then(|| {
+            let findings = initial.len();
+            Arc::new(Book { outline, labels, places, seen, findings, positions, headings, apart })
+        }),
         content_review,
         diagnostics: Default::default(),
         statistics: stats,

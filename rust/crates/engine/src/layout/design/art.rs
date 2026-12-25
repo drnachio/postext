@@ -69,15 +69,6 @@ pub(in crate::layout) fn ink(v: &Value) -> Option<Arc<str>> {
 }
 
 impl Placed {
-    /// Move a text drawn on the sheet, without a box or an initial.
-    pub fn shift(&mut self, by: crate::Point) {
-        self.bounds = self.bounds.translate(by);
-        self.element.bounds = self.element.bounds.translate(by);
-        for l in &mut self.lines {
-            l.bounds = l.bounds.translate(by);
-        }
-    }
-
     /// Add the lines and elements in reading order: an initial comes
     /// before the text it opens.
     pub fn attach(mut self, lines: &mut Vec<PlacedLine>, elements: &mut Vec<HeadingElement>) {

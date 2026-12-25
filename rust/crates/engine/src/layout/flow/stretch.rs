@@ -155,32 +155,43 @@ struct Driver<'r, 'a, 'b, 'p, 'j> {
     read: BTreeMap<BlockId, Influence>,
     // The items or the placement at hand belong to a refused round.
     stale: bool,
+    exhausted: bool,
+}
+
+/// What balancing did to a run.
+#[derive(Default)]
+pub(super) struct Outcome {
+    /// Something moved.
+    pub moved: bool,
+    /// The rounds of the document ran out, so that what one stretch of
+    /// pages got depends on the others.
+    pub exhausted: bool,
 }
 
 /// Improve `placed`. The blocks whose place depended on it are added to
-/// those held. Returns whether anything moved.
+/// those held.
 pub(super) fn balance(
     mut round: Round<'_, '_, '_, '_>,
     placed: &mut Pagination,
     diagnostics: &mut Vec<Diagnostic>,
     influence: &mut BTreeMap<BlockId, Influence>,
-) -> Result<bool> {
-    let Some(policy) = Policy::read(round.plan.styles) else { return Ok(false) };
+) -> Result<Outcome> {
+    let Some(policy) = Policy::read(round.plan.styles) else { return Ok(Outcome::default()) };
     let grid = round.plan.styles.body.text.leading;
     if grid <= 0. {
-        return Ok(false);
+        return Ok(Outcome::default());
     }
     let segments = gaps::collect(round.plan, &policy, round.items, placed);
     // The column that such a box leaves can still fill up without the cut.
     let exits = placed.caps.values().any(|c| c.exit.is_some());
     if !exits && segments.iter().all(Segment::settled) {
-        return Ok(false);
+        return Ok(Outcome::default());
     }
     for gap in segments.iter().flat_map(|s| &s.gaps) {
         influence.extend(gap.candidates.iter().map(|c| (round.items[c.item].id, Influence::Offered)));
     }
     if !exits && segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
-        return Ok(false);
+        return Ok(Outcome::default());
     }
     let mut driver = Driver {
         on: &mut round,
@@ -192,10 +203,11 @@ pub(super) fn balance(
         notes: vec![],
         read: BTreeMap::new(),
         stale: false,
+        exhausted: false,
     };
     driver.settle(placed)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
-    let Driver { applied, notes, mut read, .. } = driver;
+    let Driver { applied, notes, mut read, exhausted, .. } = driver;
     if moved {
         influence.extend(applied.loose.keys().map(|&i| (round.items[i].id, Influence::Offered)));
         influence.extend(applied.lines.keys().filter_map(|k| match k {
@@ -205,7 +217,7 @@ pub(super) fn balance(
         diagnostics.extend(notes);
     }
     influence.append(&mut read);
-    Ok(moved)
+    Ok(Outcome { moved, exhausted })
 }
 
 impl Driver<'_, '_, '_, '_, '_> {
@@ -275,6 +287,7 @@ impl Driver<'_, '_, '_, '_, '_> {
     fn rounds(&mut self, placed: &mut Pagination) -> Result<()> {
         let grid = self.on.plan.styles.body.text.leading;
         self.levers.caps = Some(placed.caps.clone());
+        let mut ended = false;
         for _ in 0..DOCUMENT_ROUNDS {
             let accepted = std::mem::take(&mut self.applied.lines);
             let mut lines = accepted.clone();
@@ -285,6 +298,7 @@ impl Driver<'_, '_, '_, '_, '_> {
             }
             if trials.iter().all(Option::is_none) {
                 self.applied.lines = accepted;
+                ended = true;
                 break;
             }
             let quiet = trials.iter().flatten().all(|t| t.lines.is_empty() && t.won.is_empty());
@@ -317,6 +331,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 }
             }
         }
+        self.exhausted |= !ended;
         Ok(())
     }
 

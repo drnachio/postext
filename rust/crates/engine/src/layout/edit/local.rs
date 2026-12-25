@@ -169,7 +169,8 @@ pub(super) fn prepare(
         None
     } else {
         let at = edit.bytes.start - range.start.utf8..edit.bytes.end - range.start.utf8;
-        if !prose::words(edit.text) || !before.get(at.clone()).is_some_and(prose::words) {
+        // What was found in the block can move with its words.
+        if old.diagnostics.covers(id) || !prose::words(edit.text) || !before.get(at.clone()).is_some_and(prose::words) {
             return Ok(None);
         }
         let Some(read) = alone(&before)? else { return Ok(None) };
