@@ -10360,8 +10360,7 @@ compressed bytes have not changed either. It is about 18 % faster.
 pictures with a palette of another book come out of its PDF as they are in the bundle. veraPDF accepts the files as PDF/A-1a,
 1b, 2u and PDF/UA-1. Eleven formats of four books are the same, byte for byte, with one worker and with eight. Issue #2706.
 
-**Not done.** The pages of a fixed EPUB carry their pictures inside the drawing, in base 64. 1.x stores each picture once as
-a file.
+ADR 374 does the same for the pictures of a fixed EPUB.
 
 ## 373. Findings about comics, exercises, marks and the places of a page
 
@@ -10399,3 +10398,36 @@ small books with their page and words. `tests/samples_of_findings.rs` and `tests
 
 **Not done.** Texts and labels that run over their frame, cropped floats, formulas in
 MathML, and the findings of the exports: missing pictures and the fonts of drawings. Issue #2702.
+
+## 374. The pages of a fixed book share their pictures and say each letter in few characters
+
+**Context.** Each page of a fixed EPUB was a drawing in a file of its own. A drawing shown as a picture cannot show other
+files, so it carried its bitmaps in base 64, again on each page. Most of the time went to compressing: a page of vocalised Arabic had
+160 KB of text, and four fifths of what was left after the compression were the outlines of its letters.
+
+**Pictures.** A page with bitmaps carries its drawing in the XHTML, and the drawing shows files of `images/`. The manifest gives
+that page the property `svg`. A page without bitmaps keeps its drawing in `art/`. The name of a file comes from its content, so
+it does not depend on the order in which the pages are written. The fixed pages of a course work in the same way.
+
+**Letters.** `publication/svg/letter.rs` writes an outline with relative coordinates and the short commands of SVG. The points are
+the same. A run of letters is a group with the size and the turn, and each letter has only its distance in design units, to
+a thousandth. This is for every SVG of the engine, also inside HTML.
+
+**Workers.** Several workers write the pages or chapters of an EPUB, sixteen for each worker at a time, and the book takes them in
+their order. The bytes are the same with any number of workers.
+
+**Measurements.** Release build, ten cores. The time is that of the writer, in milliseconds:
+
+| Book | Before | After | Size before | Size after |
+| --- | --- | --- | --- | --- |
+| Don Quijote, fixed EPUB | 503 | 173 | 25.4 MB | 23.3 MB |
+| Deep sky, fixed EPUB | 454 | 262 | 15.2 MB | 13.2 MB |
+| Alf layla, 2,700 pages, fixed EPUB | 5,444 | 2,057 | 186.8 MB | 117.1 MB |
+| Alf layla, fixed HTML | 1,540 | 1,084 | 430.9 MB | 238.2 MB |
+
+**Evidence.** EPUBCheck accepts the books. Chrome draws the pages with pictures, and the new outlines, with the same pixels as
+before. The distances in design units change about 800 of the 17 million colour values of a page, nearly all by one or two
+levels out of 255. Issue #2706.
+
+**Not done.** HTML and the fixed pages of a course are written by one worker. The text of a fixed page is still drawn as outlines, with a
+transparent copy to read and select. 1.x uses the fonts.

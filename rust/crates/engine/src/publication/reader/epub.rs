@@ -4,9 +4,10 @@ use super::super::{
     svg,
 };
 use super::{N, Reader, Xml, assets::suffix};
-use crate::{Error, Result, Stage, runtime::Job};
-use std::collections::BTreeSet;
+use crate::{CancellationToken, Error, Result, Stage, parallel, runtime::Job};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
+use std::sync::Mutex;
 
 const CONTAINER: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -27,7 +28,7 @@ impl Reader<'_> {
         asset.check_standalone()?;
         Ok(Some(asset))
     }
-    fn opf(&self, cover: Option<&Asset>, plates: &[(String, Asset)], drawn: &BTreeSet<usize>) -> Result<String> {
+    fn opf(&self, cover: Option<&Asset>, plates: &BTreeMap<String, Asset>, drawn: &BTreeSet<usize>) -> Result<String> {
         let m = &self.book.meta;
         let progression = if self.book.view.styles().page.right_binding { "rtl" } else { "ltr" };
         let mut opf = format!(
@@ -172,35 +173,38 @@ impl Reader<'_> {
             let level = if r.asset.mime.starts_with("font/") || r.asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/{}", r.path), &r.asset.bytes, level)?
         }
-        // The pages with pictures carry their drawing, because a drawing in
-        // a file of its own cannot show other files.
-        let mut shared = svg::Definitions::sharing("../images/");
+        // Pages are independent of one another. A few at a time are written
+        // by several workers and go into the book in their order.
+        let mut plates = BTreeMap::new();
         let mut drawn = BTreeSet::new();
-        for i in 0..self.count() {
-            job.cancel.check()?;
-            let mut s = if self.fixed {
-                let p = self.book.view.page(i).ok_or(Error::InvalidPosition)?;
-                let (w, h) = self.viewport(p);
-                let mut s = self.root(&format!("{} ({})", self.book.meta.title, p.label));
-                write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
-                let svg = self.svg(i, job, &mut shared)?;
-                if shared.close_page() {
+        let pages: Vec<_> = (0..self.count()).collect();
+        let workers = parallel::workers();
+        let cancel = job.cancel;
+        // The outlines and the names of the pictures serve every page.
+        let tool = || svg::Definitions::sharing("../images/");
+        let tools: Vec<_> = (0..workers).map(|_| Mutex::new(tool())).collect();
+        for some in pages.chunks(16 * workers) {
+            let written = parallel::map(
+                some,
+                workers,
+                || (),
+                |(), &i| match tools.iter().find_map(|t| t.try_lock().ok()) {
+                    Some(mut shared) => self.write(i, cancel, &mut shared),
+                    None => self.write(i, cancel, &mut tool()),
+                },
+            );
+            for (&i, part) in some.iter().zip(written) {
+                let part = part?;
+                if let Some(svg) = part.drawing {
+                    zip.add(&format!("OEBPS/art/page-{}.svg", i + 1), svg, 6)?;
+                } else if self.fixed {
                     drawn.insert(i);
-                    shared.drawn = Some(svg);
-                } else {
-                    zip.add(&format!("OEBPS/art/page-{}.svg", i + 1), svg.into_bytes(), 6)?;
                 }
-                s
-            } else {
-                self.root(&self.book.titles[i])
-            };
-            s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/></head><body>"#);
-            self.body(i, &mut s, job, &mut shared)?;
-            s.push_str("</body></html>\n");
-            zip.add(&format!("OEBPS/{}", self.path(i)), s.into_bytes(), 9)?;
-            job.send(Stage::Export, i + 1, Some(self.count()))?
+                svg::gather(&mut plates, part.plates)?;
+                zip.add(&format!("OEBPS/{}", self.path(i)), part.text, 9)?;
+                job.send(Stage::Export, i + 1, Some(self.count()))?
+            }
         }
-        let plates = shared.gallery.map_or(vec![], |g| g.files);
         for (name, asset) in &plates {
             let level = if asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/images/{name}"), &asset.bytes, level)?
@@ -208,4 +212,41 @@ impl Reader<'_> {
         zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn)?.into_bytes(), 9)?;
         zip.finish(job.cancel)
     }
+    /// Writes a page or a chapter.
+    fn write(&self, i: usize, cancel: &CancellationToken, shared: &mut svg::Definitions) -> Result<Part> {
+        let job = &mut Job { cancel, report: &mut |_| {}, pass: 1 };
+        cancel.check()?;
+        let mut part = Part::default();
+        let mut s = if self.fixed {
+            let p = self.book.view.page(i).ok_or(Error::InvalidPosition)?;
+            let (w, h) = self.viewport(p);
+            let mut s = self.root(&format!("{} ({})", self.book.meta.title, p.label));
+            write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
+            let svg = self.svg(i, job, shared)?;
+            part.plates = shared.close_page();
+            // A drawing in a file of its own cannot show other files.
+            if part.plates.is_empty() {
+                part.drawing = Some(svg);
+            } else {
+                shared.drawn = Some(svg);
+            }
+            s
+        } else {
+            self.root(&self.book.titles[i])
+        };
+        s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/></head><body>"#);
+        self.body(i, &mut s, job, shared)?;
+        s.push_str("</body></html>\n");
+        part.text = s;
+        Ok(part)
+    }
+}
+
+/// A page or a chapter of the book.
+#[derive(Default)]
+struct Part {
+    text: String,
+    /// The drawing of a page, when it is a file.
+    drawing: Option<String>,
+    plates: Vec<(String, Asset)>,
 }

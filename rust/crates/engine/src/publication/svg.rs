@@ -9,10 +9,11 @@ use crate::{
     paint::{Blend, Gradient, GradientLine, GradientStop},
     runtime::Job,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, btree_map::Entry};
 use std::fmt::{self, Write};
 
 pub(super) mod facing;
+mod letter;
 mod still;
 pub(super) use still::still;
 
@@ -131,56 +132,68 @@ fn path(s: &mut String, path: Path<'_>, brush: Brush) -> fmt::Result {
 #[derive(Default)]
 pub(super) struct Definitions {
     glyphs: BTreeMap<(FontId, u16), Option<(usize, usize)>>,
-    /// Files for the pictures of the pages. Without them a drawing carries
-    /// its pictures.
-    pub gallery: Option<Gallery>,
+    /// Outlines that several drawings write again, each one as text.
+    outlines: BTreeMap<(FontId, u16), String>,
+    gallery: Option<Gallery>,
     /// The drawing of the next page, when it goes inside the page.
     pub drawn: Option<String>,
 }
-
 impl Definitions {
     /// For pages that show their pictures from the files of a folder.
     pub fn sharing(base: &'static str) -> Self {
-        let gallery = Gallery { base, files: vec![], known: BTreeMap::new(), placed: 0 };
-        Self { gallery: Some(gallery), ..Self::default() }
+        Self { gallery: Some(Gallery { base, ..Gallery::default() }), ..Self::default() }
     }
-    /// Ends the drawing of a page that is a file of its own. Tells whether it
-    /// has pictures from the gallery.
-    pub fn close_page(&mut self) -> bool {
+    /// Ends the drawing of a page that is a file of its own, and gives the
+    /// pictures that it shows.
+    pub fn close_page(&mut self) -> Vec<(String, Asset)> {
         self.glyphs.clear();
-        self.gallery.as_mut().is_some_and(|g| std::mem::take(&mut g.placed) > 0)
+        self.gallery.as_mut().map(|g| std::mem::take(&mut g.shown)).unwrap_or_default()
     }
 }
 
-/// The pictures of several drawings, each one once.
-pub(super) struct Gallery {
+/// Names for the pictures of several drawings. A name comes from the
+/// content, so it does not depend on the order of the pages.
+#[derive(Default)]
+struct Gallery {
     /// Address of the folder from the pages.
     base: &'static str,
-    pub files: Vec<(String, Asset)>,
-    known: BTreeMap<(u64, usize), Vec<usize>>,
-    /// Pictures placed on this page.
-    placed: usize,
+    /// Pictures on this page.
+    shown: Vec<(String, Asset)>,
+    /// Names by the place of the file in memory, which stays there.
+    known: BTreeMap<(usize, usize), (String, Asset)>,
 }
 impl Gallery {
     fn address(&mut self, asset: Asset) -> Result<String> {
-        use std::hash::{DefaultHasher, Hash, Hasher};
-        self.placed += 1;
-        let mut hash = DefaultHasher::new();
-        asset.bytes.hash(&mut hash);
-        let same = self.known.entry((hash.finish(), asset.bytes.len())).or_default();
-        let found = same.iter().copied().find(|&i| self.files[i].1.bytes == asset.bytes);
-        let index = found.map_or_else(
-            || {
-                let name = format!("plate-{:03}.{}", self.files.len() + 1, super::reader::suffix(asset.mime)?);
-                same.push(self.files.len());
-                self.files.push((name, asset));
-                Ok(self.files.len() - 1)
-            },
-            Ok::<_, Error>,
-        )?;
-        Ok(format!("{}{}", self.base, self.files[index].0))
+        let key = (asset.bytes.as_ptr() as usize, asset.bytes.len());
+        let (name, asset) = match self.known.entry(key) {
+            Entry::Occupied(known) => known.into_mut(),
+            Entry::Vacant(place) => {
+                let sum = postext_compress::crc32(&asset.bytes);
+                let name = format!("plate-{sum:08x}-{}.{}", asset.bytes.len(), super::reader::suffix(asset.mime)?);
+                place.insert((name, asset))
+            }
+        };
+        if !self.shown.iter().any(|(shown, _)| shown == name) {
+            self.shown.push((name.clone(), asset.clone()));
+        }
+        Ok(format!("{}{name}", self.base))
     }
 }
+
+/// Adds the pictures of a page to those of the book, each one once.
+pub(super) fn gather(all: &mut BTreeMap<String, Asset>, page: Vec<(String, Asset)>) -> Result<()> {
+    for (name, asset) in page {
+        match all.get(&name) {
+            Some(known) if known.bytes != asset.bytes => {
+                return Err(Error::Export(format!("two pictures have the name {name}")));
+            }
+            Some(_) => (),
+            None => _ = all.insert(name, asset),
+        }
+    }
+    Ok(())
+}
+
 struct Writer<'a> {
     view: &'a Snapshot,
     cache: GlyphCache,
@@ -451,7 +464,14 @@ impl Writer<'_> {
             )));
         }
         let font = letters.run.font;
-        self.body.push_str("<g");
+        // The letters of a run differ only in their place. The group has the
+        // size and the turn, and each letter its distance in design units.
+        let Some(first) = letters.glyphs.first() else { return Ok(()) };
+        let origin = letters.placement(first);
+        let back = origin.inverse().unwrap_or(Transform::IDENTITY);
+        let opening = self.body.len();
+        let mut any = false;
+        write!(self.body, r#"<g transform="{}""#, Matrix(origin))?;
         if let Some((ink, width)) = halo {
             let width = width * letters.face.metrics().units_per_em as f64 / letters.run.size;
             paint(&mut self.body, "fill", ink)?;
@@ -466,27 +486,35 @@ impl Writer<'_> {
             let id = if let Some(&known) = self.paths.glyphs.get(&key) {
                 known
             } else {
-                let contour = self.cache.outline(font, glyph.id)?;
-                let id = if contour.is_empty() {
-                    None
-                } else {
-                    let i = self.paths.glyphs.len();
-                    write!(self.defs, r#"<path id="p{}g{i}" d=""#, self.page)?;
-                    contours(&mut self.defs, &contour)?;
-                    self.defs.push_str("\"/>");
-                    Some((self.page, i))
+                let paths = &mut *self.paths;
+                let outline = match paths.outlines.entry(key) {
+                    Entry::Occupied(known) => known.into_mut(),
+                    Entry::Vacant(place) => place.insert(letter::outline(&self.cache.outline(font, glyph.id)?)),
                 };
+                let id = (!outline.is_empty()).then_some((self.page, paths.glyphs.len()));
+                if let Some((page, i)) = id {
+                    write!(self.defs, r#"<path id="p{page}g{i}" d="{outline}"/>"#)?;
+                }
                 self.paths.glyphs.insert(key, id);
                 id
             };
             if let Some((page, id)) = id {
-                write!(
-                    self.body,
-                    r##"<use xlink:href="#p{}g{id}" transform="{}"/>"##,
-                    page,
-                    Matrix(letters.placement(glyph))
-                )?;
+                any = true;
+                write!(self.body, r##"<use xlink:href="#p{page}g{id}""##)?;
+                let at = back.apply(letters.placement(glyph).apply(Point::default()));
+                for (name, v) in [("x", at.x), ("y", at.y)] {
+                    let v = (v * 1e3).round() / 1e3;
+                    if v != 0. {
+                        write!(self.body, r#" {name}="{}""#, N(v))?;
+                    }
+                }
+                self.body.push_str("/>");
             }
+        }
+        if !any {
+            // Spaces.
+            self.body.truncate(opening);
+            return Ok(());
         }
         self.body.push_str("</g>");
         Ok(())

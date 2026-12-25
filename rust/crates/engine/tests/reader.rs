@@ -707,16 +707,17 @@ fn the_pages_of_a_fixed_book_share_the_files_of_their_pictures() {
     assert_eq!(view.page_count(), 3);
     let book = archive(&view, Format::EpubFixed);
     let pictures: Vec<_> = book.keys().filter(|k| k.starts_with("OEBPS/images/")).collect();
-    assert_eq!(pictures, ["OEBPS/images/plate-001.png"]);
-    assert_eq!(book["OEBPS/images/plate-001.png"], PNG);
+    let [file] = pictures[..] else { panic!("{pictures:?}") };
+    assert_eq!(book[file], PNG);
+    let picture = file.strip_prefix("OEBPS/").unwrap();
     let drawings: Vec<_> = book.keys().filter(|k| k.starts_with("OEBPS/art/")).collect();
     assert_eq!(drawings, ["OEBPS/art/page-3.svg"]);
     let package = std::str::from_utf8(&book["OEBPS/content.opf"]).unwrap();
-    assert!(package.contains("href=\"images/plate-001.png\" media-type=\"image/png\""));
+    assert!(package.contains(&format!("href=\"{picture}\" media-type=\"image/png\"")));
     for n in 1..=3 {
         let page = std::str::from_utf8(&book[&format!("OEBPS/pages/page-000{n}.xhtml")]).unwrap();
         xml(page.as_bytes());
-        assert_eq!(page.matches("xlink:href=\"../images/plate-001.png\"").count(), usize::from(n < 3));
+        assert_eq!(page.matches(&format!("xlink:href=\"../{picture}\"")).count(), usize::from(n < 3));
         let item = format!("href=\"pages/page-000{n}.xhtml\" media-type=\"application/xhtml+xml\"");
         assert!(package.contains(&if n < 3 { format!("{item} properties=\"svg\"/>") } else { format!("{item}/>") }));
         assert!(!page.contains("data:image"));

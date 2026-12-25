@@ -165,7 +165,8 @@ pub(in crate::publication) fn publish(
     let mut scos = vec![];
     let total = plan.units.len();
     let mut art = BTreeSet::new();
-    let mut plates = svg::Definitions::sharing("../images/");
+    let mut plates = BTreeMap::new();
+    let mut shown = svg::Definitions::sharing("../images/");
     for unit in plan.units {
         job.cancel.check()?;
         reader.unit = Some(unit);
@@ -195,9 +196,11 @@ pub(in crate::publication) fn publish(
                 write!(s, r#"<meta name="viewport" content="width={}, height={}"/>"#, N(w), N(h))?;
                 let path = format!("content/art/page-{}.svg", n + 1);
                 if !art.contains(&n) {
-                    let svg = reader.svg(n, job, &mut plates)?;
-                    if plates.close_page() {
-                        plates.drawn = Some(svg);
+                    let svg = reader.svg(n, job, &mut shown)?;
+                    let pictures = shown.close_page();
+                    if !pictures.is_empty() {
+                        svg::gather(&mut plates, pictures)?;
+                        shown.drawn = Some(svg);
                     } else {
                         art.insert(n);
                         zip.add(&path, svg, 6)?;
@@ -212,7 +215,7 @@ pub(in crate::publication) fn publish(
                 s.push_str(r#"<script src="../scripts/exercises.js" defer="defer"></script>"#)
             }
             s.push_str("</head><body>");
-            reader.body(n, &mut s, job, &mut plates)?;
+            reader.body(n, &mut s, job, &mut shown)?;
             if interactive {
                 reader.exercise_payload(&mut s, n, unit)?
             }
@@ -227,7 +230,7 @@ pub(in crate::publication) fn publish(
         scos.push(sco);
         job.send(Stage::Export, scos.len(), Some(total))?
     }
-    for (name, asset) in plates.gallery.iter().flat_map(|g| &g.files) {
+    for (name, asset) in &plates {
         let path = format!("content/images/{name}");
         zip.add(&path, &asset.bytes, if asset.mime == "image/svg+xml" { 6 } else { 0 })?;
         shared.push(path);
