@@ -16,6 +16,7 @@ pub(super) struct Format<'a> {
     pub label: ParagraphStyle,
     pub leader: ParagraphStyle,
     pub subtitle: ParagraphStyle,
+    look: std::cell::OnceCell<usize>,
 }
 
 pub(super) struct Level {
@@ -107,7 +108,19 @@ impl<'a> Format<'a> {
         }
         base.text.italic = true;
         let subtitle = base.overlay(&settings["subtitle"], &styles.page)?;
-        Ok(Self { settings, levels, styles, body, label, leader, subtitle })
+        Ok(Self { settings, levels, styles, body, label, leader, subtitle, look: Default::default() })
+    }
+
+    /// The name that the worker gives to what all rows share.
+    pub fn look(&self, worker: &mut crate::Composer) -> usize {
+        *self.look.get_or_init(|| {
+            worker.contents_look(crate::paragraph::kept::Look {
+                settings: self.settings.clone(),
+                label: self.label.clone(),
+                leader: self.leader.clone(),
+                subtitle: self.subtitle.clone(),
+            })
+        })
     }
 
     pub fn lists(&self, level: u8) -> bool {

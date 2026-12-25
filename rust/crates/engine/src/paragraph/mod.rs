@@ -33,7 +33,7 @@ mod ideographic;
 mod ink;
 pub(crate) use ink::orientation;
 mod input;
-mod kept;
+pub(crate) mod kept;
 mod label;
 mod leader;
 mod links;
@@ -292,16 +292,40 @@ impl Composer {
         style: &ParagraphStyle,
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
-        self.keep(kept::Key { text, length, style, measures, kind: Kind::Text })
+        self.keep(kept::Key { text, length, style, measures, kind: Kind::Text, more: [None; 2] })
+    }
+    pub(crate) fn contents_look(&mut self, look: kept::Look) -> usize {
+        self.kept.look(look)
+    }
+    /// A row of a list of contents with its folio and its second line. Its
+    /// source ends at `end`. Returns the leader as text too.
+    pub(crate) fn contents_row(
+        &mut self,
+        look: usize,
+        (title, style): (&Text, &ParagraphStyle),
+        more: [Option<&Arc<str>>; 2],
+        (width, end): (f64, usize),
+        set: impl FnOnce(&mut Self) -> Result<Option<(Paragraph, Option<Arc<str>>)>>,
+    ) -> Result<Option<(Paragraph, Option<Arc<str>>)>> {
+        let measures = Measures::uniform(&width);
+        let key = kept::Key { text: title, length: end, style, measures: &measures, kind: Kind::Contents(look), more };
+        if let Some(row) = self.kept.contents.get(&key) {
+            return Ok(Some(row));
+        }
+        let row = set(self)?;
+        if let Some(row) = &row {
+            self.kept.contents.keep(&key, row.clone());
+        }
+        Ok(row)
     }
     fn keep(&mut self, key: kept::Key<'_>) -> Result<Paragraph> {
         if let Some(p) = self.kept.paragraphs.get(&key) {
             return Ok(p);
         }
-        let kept::Key { text, length, style, measures, kind } = key;
+        let kept::Key { text, length, style, measures, kind, .. } = key;
         let width = measures.widths.first().copied().unwrap_or_default();
         let p = match kind {
-            Kind::Text | Kind::Rows => self.text(text, length, style, measures),
+            Kind::Text | Kind::Rows | Kind::Contents(_) => self.text(text, length, style, measures),
             Kind::Cell(gap) => self.set_cell(text, length, style, width, gap),
             Kind::Legend(label) => self.set_legend(text, length, style, width, label),
             Kind::Strip(label) => self.set_strip_legend(text, length, style, width, label),
@@ -331,7 +355,14 @@ impl Composer {
         width: f64,
         label: Option<Label>,
     ) -> Result<Paragraph> {
-        self.keep(kept::Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Strip(label) })
+        self.keep(kept::Key {
+            text,
+            length,
+            style,
+            measures: &Measures::uniform(&width),
+            kind: Kind::Strip(label),
+            more: [None; 2],
+        })
     }
     fn set_strip_legend(
         &mut self,
@@ -356,7 +387,14 @@ impl Composer {
         width: f64,
         label: Option<Label>,
     ) -> Result<Paragraph> {
-        self.keep(kept::Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Legend(label) })
+        self.keep(kept::Key {
+            text,
+            length,
+            style,
+            measures: &Measures::uniform(&width),
+            kind: Kind::Legend(label),
+            more: [None; 2],
+        })
     }
     fn set_legend(
         &mut self,

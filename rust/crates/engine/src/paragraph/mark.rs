@@ -116,7 +116,14 @@ impl Composer {
         // Asking for the rows can change how the line is set.
         let wanted = rows.is_some();
         let kind = if wanted { Kind::Rows } else { Kind::Text };
-        let key = Key { text, length: text.units(), style, measures: &super::Measures::uniform(&width), kind };
+        let key = Key {
+            text,
+            length: text.units(),
+            style,
+            measures: &super::Measures::uniform(&width),
+            kind,
+            more: [None; 2],
+        };
         let (line, breaks) = match self.kept.rows.get(&key) {
             Some(set) => set,
             None => {

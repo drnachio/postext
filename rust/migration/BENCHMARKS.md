@@ -22566,3 +22566,25 @@ A has ADR 363, and B has ADR 364. Same machine, one pass each:
 
 First compositions gain as well, because labels, rules of tables and fonts
 repeat inside a book.
+
+### Edits that change blocks, titles or sheets (#2701)
+
+`examples/book_edits.rs` changes a word of a title, parts a paragraph in two
+and inserts a text of 900 phrases, and puts each back. A has ADR 364, and B
+has ADR 365. Same machine and sample places, times in ms:
+
+| Book | Edit | A p50 | A p95 | B p50 | B p95 | B p99 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 287 pages, 24 chapters, two columns | Title | 12.59 | 13.02 | 1.22 | 1.31 | 1.69 |
+| | Parting | 17.48 | 22.70 | 1.30 | 1.43 | 1.75 |
+| | Sheet | 13.54 | 16.42 | 3.49 | 6.53 | 7.10 |
+| 295 pages, with contents | Title | 16.78 | 17.19 | 2.35 | 2.59 | 3.06 |
+| | Parting | 36.76 | 42.26 | 2.51 | 3.55 | 3.69 |
+| | Sheet | 33.38 | 36.11 | 5.89 | 8.21 | 9.45 |
+| 2,443 pages, 200 chapters, with contents | Title | 165.41 | 166.58 | 19.93 | 21.65 | 21.80 |
+| | Parting | 323.79 | 325.71 | 19.93 | 31.52 | 31.55 |
+| | Sheet | 312.18 | 321.22 | 36.80 | 49.01 | 56.38 |
+
+The third book was measured with 10 edits of each kind in A and 40 in B.
+What is left there goes to the outline and the list of contents of 200
+chapters, which are read again for each of these edits.

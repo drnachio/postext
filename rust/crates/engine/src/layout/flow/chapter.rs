@@ -15,9 +15,8 @@ use crate::{
     sequence::Sequence,
     vdt::{Entry, Location},
 };
-use std::collections::BTreeMap;
-use std::ops::Range;
 use std::sync::Arc;
+use std::{cell::RefCell, collections::BTreeMap, ops::Range};
 
 /// What a chapter reads from the rest of a composed book.
 pub(crate) struct Book {
@@ -34,6 +33,12 @@ pub(crate) struct Book {
     pub(in crate::layout) headings: BTreeMap<BlockId, crate::layout::headings::Location>,
     /// Its chapters can be set again one by one.
     pub(in crate::layout) apart: bool,
+    /// End of the findings of the flow. Those after it come from the pages.
+    pub(in crate::layout) laid: usize,
+    /// Ends of the steps of the flow in them.
+    pub(in crate::layout) steps: [usize; 3],
+    /// Some findings of the flow have a detail that names them by number.
+    pub(in crate::layout) detailed: bool,
 }
 
 impl std::fmt::Debug for Book {
@@ -72,8 +77,15 @@ pub(in crate::layout) struct Only<'a> {
     pub start: usize,
     /// The sheets to fill, up to the first of the next chapter.
     pub pages: Range<usize>,
-    old: &'a Snapshot,
-    book: &'a Book,
+    /// The resources that an earlier chapter already placed.
+    pub seen: BTreeMap<Arc<str>, usize>,
+    pub total: usize,
+    /// The section in force before it.
+    pub section: Option<Arc<crate::HeadingSection>>,
+    /// Its sheets in the book, when it has to keep them.
+    old: Option<(&'a Snapshot, &'a Book)>,
+    /// The sheets before it.
+    from: RefCell<Option<Pages>>,
 }
 
 impl<'a> Only<'a> {
@@ -95,16 +107,27 @@ impl<'a> Only<'a> {
             .find(|&n| of(n).is_some_and(|mut c| c.next().is_some()))
             .unwrap_or(old.page_count());
         let own = (first..=last).all(|n| of(n).is_some_and(|mut c| c.all(|c| c == chapter)));
-        own.then_some(Self { chapter, start, pages: begins..end, old, book })
+        let seen = book.seen.iter().filter(|(_, c)| **c < chapter).map(|(k, c)| (k.clone(), *c)).collect();
+        let total = old.page_count();
+        let from = RefCell::default();
+        let section = old.page(start).filter(|_| chapter > 0).and_then(|p| p.section.clone());
+        own.then_some(Self { chapter, start, pages: begins..end, seen, total, section, old: Some((old, book)), from })
     }
 
-    /// The resources that an earlier chapter already placed.
-    pub fn seen(&self) -> BTreeMap<Arc<str>, usize> {
-        self.book.seen.iter().filter(|(_, c)| **c < self.chapter).map(|(k, c)| (k.clone(), *c)).collect()
-    }
-
-    pub fn total(&self) -> usize {
-        self.old.page_count()
+    /// A chapter that goes on after `from` and can take any number of
+    /// sheets. The last of them has text of the chapter before.
+    pub(super) fn after(from: Pages, chapter: usize, seen: BTreeMap<Arc<str>, usize>, total: usize) -> Self {
+        let first = from.ready.len();
+        Self {
+            chapter,
+            start: first.saturating_sub(1),
+            pages: first..usize::MAX,
+            seen,
+            total,
+            section: from.ready.last().and_then(|p| p.section.clone()),
+            old: None,
+            from: RefCell::new(Some(from)),
+        }
     }
 
     /// A line for the page of the chapter before, which is not published.
@@ -137,27 +160,37 @@ impl<'a> Only<'a> {
         false
     }
 
-    /// Whether the placed chapter has its former sheets for itself.
-    pub(super) fn stands(&self, run: &Settled, count: usize) -> bool {
+    /// The end of its sheets, if the placed chapter has them for itself.
+    pub(super) fn stands(&self, run: &Settled, count: usize) -> Option<usize> {
         let mut next = count;
+        let mut last = None;
         for s in &run.placed.slices {
             let chapter = run.items[s.item].id.chapter;
             if chapter > self.chapter {
                 next = next.min(s.page);
-            } else if chapter == self.chapter && !self.pages.contains(&s.page) {
-                return false;
+            } else if chapter == self.chapter {
+                if !self.pages.contains(&s.page) {
+                    return None;
+                }
+                last = last.max(Some(s.page));
             }
         }
-        next == self.pages.end
+        if self.old.is_some() {
+            return (next == self.pages.end).then_some(next);
+        }
+        // The blank sheets before the next chapter are part of it.
+        let end = last? + 1;
+        if next < count { (end <= next).then_some(end) } else { Some(count) }
     }
 
     /// The state in which the chapter before left the pages.
     pub fn resume(&self, plan: &Plan<'_>) -> Pages {
-        let mut pages = Pages::new(plan);
-        if self.chapter == 0 {
+        if let Some(pages) = self.from.take() {
             return pages;
         }
-        pages.ready = self.old.pages.iter().take(self.pages.start).cloned().collect();
+        let mut pages = Pages::new(plan);
+        let Some((old, _)) = self.old.filter(|_| self.chapter > 0) else { return pages };
+        pages.ready = old.pages.iter().take(self.pages.start).cloned().collect();
         let begins = BlockId { chapter: self.chapter, index: 0 };
         let heading = plan.outline.chapters.range(..begins).next_back().map(|(_, c)| c.clone()).unwrap_or_default();
         if let Some(last) = pages.ready.last().cloned() {
@@ -167,8 +200,13 @@ impl<'a> Only<'a> {
     }
 
     /// The new sheets, when the folios after them go on as before.
-    pub(super) fn finish(&self, pages: &mut Pages, run: &Settled) -> Vec<Arc<Page>> {
-        let next = self.old.page(self.pages.end);
+    pub(super) fn finish(&self, mut pages: Pages, run: &Settled, work: &mut Working<'_>) -> Vec<Arc<Page>> {
+        let Some((old, _)) = self.old else {
+            let own = pages.ready[self.pages.start..].to_vec();
+            work.pages = Some(pages);
+            return own;
+        };
+        let next = old.page(self.pages.end);
         let restarts = run.placed.numbers.contains_key(&self.pages.end);
         if next.is_some_and(|p| !restarts && (p.number != pages.number_at || p.number_format != pages.format)) {
             return Vec::new();
@@ -178,8 +216,9 @@ impl<'a> Only<'a> {
 
     /// Whether the lists, references and notes of the book say the same.
     fn quiet(&self, new: &[Arc<Page>], styles: &crate::Styles) -> bool {
-        let outline = &self.book.outline;
-        let before = || self.old.pages.iter_from(self.pages.start).take(self.pages.len());
+        let Some((old, book)) = self.old else { return true };
+        let outline = &book.outline;
+        let before = || old.pages.iter_from(self.pages.start).take(self.pages.len());
         if outline.needs.resources {
             let list = |pages: &mut dyn Iterator<Item = &Arc<Page>>| {
                 let mut found = BTreeMap::new();

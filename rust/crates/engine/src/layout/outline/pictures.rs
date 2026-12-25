@@ -13,8 +13,8 @@ pub(crate) enum BodyBlock<'a> {
 #[derive(Default)]
 pub(super) struct Pictures {
     omitted: usize,
-    placed: BTreeSet<Arc<str>>,
-    after: BTreeMap<BlockId, Vec<Arc<str>>>,
+    pub(super) placed: BTreeSet<Arc<str>>,
+    pub(super) after: BTreeMap<BlockId, Vec<Arc<str>>>,
 }
 
 impl Pictures {

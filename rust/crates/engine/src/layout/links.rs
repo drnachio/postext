@@ -141,6 +141,11 @@ impl Links {
         }
     }
 
+    /// Whether links have notes, which count through the book.
+    pub fn noted(&self) -> bool {
+        !self.notes.is_empty()
+    }
+
     /// The note called after a run of a block.
     pub fn call(&self, id: BlockId, span: usize) -> Option<&Arc<str>> {
         match self.mentions.get(&id)?.get(&span)? {

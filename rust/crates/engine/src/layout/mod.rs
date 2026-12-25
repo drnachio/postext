@@ -62,7 +62,7 @@ mod verse;
 use flow::chapter;
 pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
-use reuse::{Trial, Tried, Working};
+use reuse::{Moved, Trial, Tried, Working};
 pub(crate) use scopes::Cache as ScopeCache;
 
 use crate::{
@@ -75,6 +75,7 @@ use crate::{
 };
 use outline::Labels;
 pub(crate) use outline::{BodyBlock, Outline, number};
+use outline::{Changes, lists_book};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -295,8 +296,14 @@ fn index(
     chapters: Vec<Arc<ParsedChapter>>,
     pages: &[Arc<Page>],
     work: Working<'_>,
+    kept: &[Option<Arc<ChapterIndex>>],
 ) -> Sequence<Arc<ChapterIndex>> {
-    let mut locations: Vec<Vec<Vec<Location>>> = chapters.iter().map(|chapter| vec![vec![]; chapter.len()]).collect();
+    let kept = |chapter: usize| kept.get(chapter).and_then(Option::as_ref);
+    let mut locations: Vec<Vec<Vec<Location>>> = chapters
+        .iter()
+        .enumerate()
+        .map(|(i, chapter)| if kept(i).is_some() { vec![] } else { vec![vec![]; chapter.len()] })
+        .collect();
     let mut links = BTreeMap::<usize, crate::vdt::FrameIndex>::new();
     for page in pages {
         if let Some(sheet) = &page.composed {
@@ -307,11 +314,18 @@ fn index(
             }
         }
         for (i, f) in page.fragments.iter().enumerate() {
+            if kept(f.block.chapter).is_some() {
+                // A sheet belongs to one of these chapters.
+                break;
+            }
             locations[f.block.chapter][f.block.index].push(Location { page: page.index, fragment: i })
         }
     }
     Sequence::from_items(chapters.into_iter().zip(locations).zip(work.measured).enumerate().map(
         |(chapter, ((parsed, places), records))| {
+            if let Some(index) = kept(chapter) {
+                return (index.clone(), Offset::ZERO);
+            }
             let seeds: Vec<_> = parsed
                 .comics()
                 .filter_map(|(i, _)| {
@@ -427,6 +441,9 @@ fn compose_pages(
     initial
         .extend(content_review.findings.iter().map(|w| crate::Diagnostic::warning("contentInConfig", w.to_string())));
     let mut work = Working::new(&chapters, previous);
+    let changed = revision.as_ref().map(|r| (r.previous, r.changed));
+    let moved = changed.and_then(|(old, at)| Moved::between(at, &old.chapters.get(at)?.parsed, chapters.get(at)?));
+    work.moved = moved;
     if let Some((id, paragraph, measurements)) = revision.and_then(|r| r.seed) {
         stats.measured += measurements;
         work.measured[id.chapter][id.index] = Some(paragraph);
@@ -482,8 +499,35 @@ fn compose_pages(
         work.heading_positions.clone_from(&book.headings);
         outline.recall_numbers(&book.outline, &session.styles);
     }
+    if let Some(moved) = moved.filter(|_| known.is_some()) {
+        moved.rename(&mut labels);
+        moved.rename(&mut positions);
+        moved.rename(&mut work.heading_positions);
+        places.resources.values_mut().for_each(|(id, _)| *id = moved.renamed(*id));
+    }
     let mut result = Vec::new();
     let mut diagnostics = Vec::new();
+    let mut parts = None;
+    if scopes.uniform() && exercises.all().is_empty() && previous.is_some_and(|p| p.exercises.all().is_empty()) {
+        let plan = Plan {
+            doc,
+            chapters: &chapters,
+            styles: &session.styles,
+            main: &session.styles,
+            scopes: &scopes,
+            outline: &outline,
+            exercises: &exercises,
+            labels: &labels,
+            places: &places,
+            positions: &positions,
+            strict: session.options.strict_fonts,
+            max_pages: session.options.max_pages,
+            max_continuations: session.continuations.limit(),
+            only: None,
+            main_measure: false,
+        };
+        parts = previous.and_then(|old| flow::revision::Revision::new(old, &chapters, &outline, &plan));
+    }
     for pass in 1..=session.options.max_passes {
         job.pass = pass;
         stats.passes = pass;
@@ -509,10 +553,22 @@ fn compose_pages(
         work.sheets.clear();
         work.media.clear();
         work.callout_overflows.clear();
-        let mut runs = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
-        flow::others::measure(&plan, &mut session.composer, &mut runs, &work, job)?;
-        job.send(Stage::Paginate, 0, Some(runs.iter().map(|r| r.items.len()).sum()))?;
-        let pages = flow::paginate(&plan, &mut session.composer, runs, &mut diagnostics, &mut stats, &mut work, job)?;
+        let revised = match &mut parts {
+            Some(parts) => parts.pass(&plan, &mut session.composer, &mut stats, &mut work, job)?,
+            None => None,
+        };
+        let pages = if let Some(pages) = revised {
+            pages
+        } else {
+            parts = None;
+            work.sheets.clear();
+            work.media.clear();
+            work.callout_overflows.clear();
+            let mut runs = measure::all(&plan, &mut session.composer, &mut diagnostics, &mut stats, &mut work, job)?;
+            flow::others::measure(&plan, &mut session.composer, &mut runs, &work, job)?;
+            job.send(Stage::Paginate, 0, Some(runs.iter().map(|r| r.items.len()).sum()))?;
+            flow::paginate(&plan, &mut session.composer, runs, &mut diagnostics, &mut stats, &mut work, job)?
+        };
         let mut next = BTreeMap::new();
         if outline.dependent {
             for page in &pages {
@@ -525,6 +581,7 @@ fn compose_pages(
             }
         }
         let found = outline.locate(&chapters, &pages);
+        let numbers = parts.is_some().then(|| outline.note_numbers.clone());
         let renumbered = outline.renumber(&pages, &session.styles);
         // Recto/verso patches and mirrored margins depend on the
         // physical sheet after preceding text and earlier continuations.
@@ -537,16 +594,41 @@ fn compose_pages(
                     && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
             }
         }
-        let done = labels == next && places == found && !renumbered && !shifted && !work.heading_shifted;
+        let placed = places == found && (labels == next || outline.same_folios(&labels, &next));
+        let done = placed && !renumbered && !shifted && !work.heading_shifted;
         result = pages;
         if done {
             stats.converged = true;
+            labels = next;
             break;
+        }
+        if let Some(parts) = &mut parts {
+            if !placed {
+                parts.places_moved(&chapters, &outline);
+            }
+            if let Some(before) = numbers.filter(|_| renumbered) {
+                parts.notes_moved(&before, &outline);
+            }
         }
         labels = next;
         places = found;
         job.send(Stage::References, pass, Some(session.options.max_passes))?;
     }
+    let mut kept = Vec::new();
+    if let Some(parts) = parts {
+        let drawn = !session.composer.drawings.is_empty();
+        match parts.findings(drawn).filter(|_| stats.converged) {
+            Some(found) => {
+                let ends = |step| initial.len() + found.partition_point(|(s, _)| *s <= step);
+                work.steps = [ends(0), ends(1), ends(2)];
+                diagnostics.extend(found.into_iter().map(|(_, d)| d));
+            }
+            // Their order is only known in the whole book.
+            None => return compose_pages(session, doc, None, beside, job),
+        }
+        kept = parts.finish(&mut work);
+    }
+    let (laid, steps) = (diagnostics.len(), work.steps);
     if !stats.converged {
         diagnostics
             .push(Diagnostic::warning("layout-convergence", "page references did not converge within the pass limit"))
@@ -566,7 +648,7 @@ fn compose_pages(
         for index in 0..result.len() {
             let page = &result[index];
             if let Some(old) = previous.pages.get(index)
-                && old == page
+                && (Arc::ptr_eq(old, page) || old == page)
                 && page.facing_page().is_none_or(|other| {
                     // A facing page stores no second copy of the story.
                     // Treat a change in the borrowed ink as damage even
@@ -598,6 +680,7 @@ fn compose_pages(
     let running = crate::quality::running::findings(result.iter().map(AsRef::as_ref), &[], &mut diagnostics);
     let media = std::mem::take(&mut work.media);
     let callout_overflows = std::mem::take(&mut work.callout_overflows);
+    let detailed = !media.is_empty() || !callout_overflows.is_empty();
     // Nothing printed depends on a page.
     let unreserved = work.unreserved
         && stats.passes == 1
@@ -610,9 +693,11 @@ fn compose_pages(
         tail.running = running;
         Arc::new(tail)
     });
-    let chapters = index(doc, &outline, session.styles.page.flow, chapters, &result, work);
+    let chapters = index(doc, &outline, session.styles.page.flow, chapters, &result, work, &kept);
     let pages = Sequence::from_items(result.into_iter().map(|page| {
-        let count = page.finding_lines().count();
+        let at = page.index;
+        let known = previous.map(|p| &p.pages).filter(|p| p.get(at).is_some_and(|old| Arc::ptr_eq(old, &page)));
+        let count = known.map_or_else(|| page.finding_lines().count(), |p| p.prefix(at + 1) - p.prefix(at));
         (page, count)
     }));
     let mut snapshot = Snapshot {
@@ -631,7 +716,19 @@ fn compose_pages(
         citations: outline.citations.get().cloned(),
         book: stats.converged.then(|| {
             let findings = initial.len();
-            Arc::new(Book { outline, labels, places, seen, findings, positions, headings, apart })
+            Arc::new(Book {
+                outline,
+                labels,
+                places,
+                seen,
+                findings,
+                positions,
+                headings,
+                apart,
+                laid,
+                steps,
+                detailed,
+            })
         }),
         content_review,
         diagnostics: Default::default(),

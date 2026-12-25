@@ -3,7 +3,7 @@
 use super::{BlockId, BlockKind, Numbering, ParsedChapter, Value};
 use std::sync::Arc;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum EndMark {
     Text { value: Arc<str>, italic: bool },
     Math(&'static str),

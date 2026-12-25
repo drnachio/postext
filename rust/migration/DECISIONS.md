@@ -10090,3 +10090,40 @@ is the same allocation.
 
 **Evidence.** The replay times a letter written and removed in a heading (`timeTitles`), in 390 books made from the public
 chapters. 9,043 edits in the public chapters and 4,019 in those books equal a clean composition. Issue #2701.
+
+## 365. A structural edit composes the chapters that it reaches
+
+**The case.** ADR 363 keeps the book when a chapter fills the same sheets. Enter in a paragraph, a letter in a title or a
+text that needs another sheet still composed all of it: 165 to 320 ms in a book of 2,443 pages, for one changed chapter.
+
+**Chapter by chapter.** A chapter starts on a fresh sheet, so it reads only a few things of the ones before it: the folio,
+the running title, the section in force, and which resources have been placed. A revision goes through the book in order.
+A chapter with the same text, the same numbers and the same start keeps its sheets. One whose start has moved keeps its
+text, and its sheets are renumbered and their running matter drawn again. The others go through the usual flow with the
+sheets composed so far before them. References and notes are then checked as in any pass, and a folio that changes
+composes only the chapters that name it.
+
+**What reaches a chapter.** Two outlines are compared: numbers of titles, labels of resources, notes, equations and
+destinations. A chapter is composed when it has or names one that changed. Lists of titles and figures follow every
+entry in them, and their rows go through the store of ADR 364.
+
+**Moved blocks.** Inserting or removing blocks renumbers those after them. Their measures, folios and places follow the
+new number, so that a new paragraph does not measure the rest of its chapter again.
+
+**Sides.** An odd shift swaps left and right sheets. The chapters after it can keep their text only when margins, columns,
+floats and titles do not depend on the side. With titles that open on odd pages the shift is even, or a blank sheet
+absorbs it.
+
+**Findings.** They must have the order of a whole composition, which goes through the book once per step: measures,
+placement, sheets, running matter. Each finding keeps its step, and the lists of the chapters are merged by step and
+chapter. The placement can return to a chapter, so when several have findings there the book is composed as a whole. So is
+a book with diagrams whose notices change, because each notice is given once.
+
+**Left out.** Books with parts, fences, an index or a glossary of marked words, a formatted bibliography, notes made from
+links, exercises, cut leaves, composed or comic pages, numbered lines, guide words, chapters with their own styles, and
+chapters that end in a page break are composed as a whole.
+
+**Evidence.** 390 books made from the public chapters are edited by letters, words, new and removed blocks and texts of
+260 phrases, and each revision equals a clean composition in positions, sources and findings. `tests/edits/revision.rs`
+covers odd and free openings, running heads with folios, lists, totals, notes numbered by page and the colours of a
+section. Issue #2701.

@@ -209,6 +209,12 @@ impl super::VisualDocument {
         self.diagnostics.reset(false, self.pages.extent());
     }
 
+    /// The findings of a range, in publication order.
+    pub(crate) fn findings_in(&self, range: std::ops::Range<usize>) -> impl Iterator<Item = Diagnostic> {
+        let original = &self.diagnostics.index.original;
+        range.filter_map(|i| Some(self.resolve_finding(i, original.get(i)?.clone())))
+    }
+
     /// Whether a chapter set again on `pages` has the findings that this
     /// snapshot holds for it. The first `kept` precede the layout.
     pub(crate) fn keeps_findings(

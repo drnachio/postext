@@ -1,6 +1,9 @@
 //! Cost of writing in a book of many chapters. A letter keeps the lines of
 //! its paragraph in most places, and a sentence moves the text after it.
-//! Arguments: approximate pages, chapters, samples, and `single` or `double`.
+//! The other edits change a title, part a paragraph in two, and add enough
+//! text for another sheet.
+//! Arguments: approximate pages, chapters, samples, `single` or `double`, and
+//! `contents` for a book that opens with a list of its titles.
 #[path = "support/allocations.rs"]
 mod allocations;
 use postext_engine::{Chapter, Document, Edit, Engine, FontDescriptor, Reflow, Result};
@@ -34,7 +37,11 @@ fn main() -> Result<()> {
         FontDescriptor::new("Open Sans").style(600, false),
         std::fs::read(format!("{fonts}OpenSans-600.ttf")).unwrap(),
     )?;
-    let sources: Vec<_> = (0..chapters).map(|c| source(c, (pages * 4 / 5 / chapters).max(1))).collect();
+    let mut sources: Vec<_> = (0..chapters).map(|c| source(c, (pages * 4 / 5 / chapters).max(1))).collect();
+    if args.get(5).is_some_and(|a| a == "contents") {
+        sources.insert(0, "# Contents\n\n:::toc{levels=2}\n:::\n".into());
+    }
+    let first = sources.len() - chapters;
     let parts = sources.iter().enumerate().map(|(i, s)| Chapter::new(format!("{i}.md"), "", s.as_str())).collect();
     let doc = Document::book("Survey", "en", parts, json!({"layout":{"layoutType":kind}}))?;
     let mut session = engine.session(doc)?;
@@ -51,10 +58,13 @@ fn main() -> Result<()> {
             "stand and",
             "stand, some of them empty since the winter when the bridge was lost to the water, and",
         ),
+        ("title", "of the survey\n", "of the surveys\n"),
+        ("parting", " fine sand", "\n\nfine sand"),
+        ("sheet", " fine sand", &" fine sand".repeat(900)),
     ] {
         let (mut times, mut ways, mut calls) = (vec![], [0; 3], 0);
         for i in 0..n {
-            let chapter = i * 7919 % chapters;
+            let chapter = first + i * 7919 % chapters;
             let places: Vec<_> = sources[chapter].match_indices(old).map(|m| m.0).collect();
             let at = places[i * 104_729 % places.len()];
             // Each place is written and put back, so that offsets hold.

@@ -7,7 +7,7 @@ mod line;
 mod resources;
 use super::{Content, Control, Item, ListMarker, Plan, measure};
 use crate::{
-    Block, BlockId, Composer, Diagnostic, Error, Line, Measures, Paragraph, ParagraphStyle, Result, Statistics,
+    Block, BlockId, Composer, Diagnostic, Error, Line, Paragraph, ParagraphStyle, Result, Statistics,
     markup::Text,
     runtime::Job,
     style::{PageBreak, Rows, dim},
@@ -31,6 +31,7 @@ pub(super) fn listed(b: &Block, named: &Value) -> bool {
     }
 }
 
+#[derive(PartialEq)]
 pub(super) struct Target {
     pub id: BlockId,
     pub number: Arc<str>,
@@ -367,15 +368,37 @@ fn compose(
             tightened: None,
         }));
     }
+    let look = format.look(worker);
+    let (label, subtitle) = (entry.label.clone(), entry.subtitle.clone());
+    let more = [label.as_ref(), subtitle.as_ref()];
+    let row = worker.contents_row(look, (title, style), more, (width, end), |worker| {
+        row(worker, format, more, title, style, (width, end))
+    })?;
+    Ok(row.map(|(paragraph, leader)| {
+        entry.leader = leader;
+        paragraph
+    }))
+}
+
+/// The lines of a title with its folio and its second line, and the leader.
+fn row(
+    worker: &mut Composer,
+    format: &Format<'_>,
+    [label, subtitle]: [Option<&Arc<str>>; 2],
+    title: &Text,
+    style: &ParagraphStyle,
+    (width, end): (f64, usize),
+) -> Result<Option<(Paragraph, Option<Arc<str>>)>> {
+    let depth = style.text.leading;
     let em = style.text.size;
     let available = (width - style.indent).max(1.);
     let shape = |w: &mut Composer, room: f64| {
         let measure = style.indent + room.max(1.);
-        w.text(title, title.units(), style, &Measures::uniform(&measure))
+        w.short(title, style, measure)
     };
     let mut p = shape(worker, available)?;
     let Some(last) = p.lines.last() else { return Ok(None) };
-    let label = entry.label.as_deref().filter(|v| !v.is_empty());
+    let label = label.map(AsRef::as_ref).filter(|v| !v.is_empty());
     let (reserved, gap) = line::reserve(format, em);
     if label.is_some() && last.natural + reserved + gap > available + 0.01 {
         let narrow = shape(worker, available - reserved - gap)?;
@@ -389,10 +412,9 @@ fn compose(
         stamp(Arc::make_mut(line), 0, 0);
     }
     let last = Arc::make_mut(last);
-    entry.leader =
-        if let Some(label) = label { line::finish(worker, format, last, label, em, available)? } else { None };
+    let leader = if let Some(label) = label { line::finish(worker, format, last, label, em, available)? } else { None };
     stamp(last, 0, end);
-    if let Some(subtitle) = entry.subtitle.as_deref() {
+    if let Some(subtitle) = subtitle {
         let sub = subtitle_style(format, style);
         let secondary = worker.plain(subtitle, &sub, width.max(sub.indent + 1.))?;
         let mut all = p.lines.to_vec();
@@ -409,7 +431,7 @@ fn compose(
         p.lines = all.into();
     }
     p.depth = p.lines.len() as f64 * depth;
-    Ok(Some(p))
+    Ok(Some((p, leader)))
 }
 
 // The normal paragraph cache is keyed by authored block. Several rows

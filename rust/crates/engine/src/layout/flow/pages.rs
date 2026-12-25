@@ -166,6 +166,24 @@ impl Pages {
         }
     }
 
+    /// The same sheet at the end of these, before its furniture is drawn.
+    pub(super) fn renumber(&self, page: Page) -> Page {
+        Page {
+            index: self.ready.len(),
+            number: self.number_at,
+            label: if self.is_decimal && self.number_at == 0 {
+                "".into()
+            } else {
+                crate::format_numeral(self.number_at, &self.format).into()
+            },
+            decorations: Arc::default(),
+            decoration_sources: Arc::default(),
+            running: Arc::default(),
+            running_font_issues: Arc::default(),
+            ..page
+        }
+    }
+
     pub(super) fn sheet(&self, leaf: &Sheet) -> Page {
         self.compose_sheet(leaf, leaf.info.clone())
     }

@@ -94,6 +94,8 @@ impl Measured {
 /// measured entries retained by an older snapshot, even during balancing.
 pub(super) struct Working<'a> {
     pub previous: Option<&'a Snapshot>,
+    /// Blocks of the edited chapter that have another place in it.
+    pub moved: Option<Moved>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
     pub influence: BTreeMap<BlockId, crate::vdt::Influence>,
     pub unreserved: bool,
@@ -106,17 +108,66 @@ pub(super) struct Working<'a> {
     pub tail: Option<super::Tail>,
     pub pages: Option<super::flow::Pages>,
     pub restarts: Vec<usize>,
+    /// Ends of the findings of the measures, the placement and the sheets.
+    pub steps: [usize; 3],
     // Indices of legacy media reports and their catalog keys for this pass.
     pub media: Vec<(usize, Arc<str>)>,
     pub callout_overflows: Vec<(usize, crate::vdt::CalloutOverflow)>,
     pub sheets: std::collections::BTreeMap<BlockId, super::SheetPlan>,
 }
+/// The blocks after an edit that adds or removes some.
+#[derive(Clone, Copy)]
+pub(super) struct Moved {
+    chapter: usize,
+    /// The first of them before and after the edit.
+    from: usize,
+    to: usize,
+}
+
+impl Moved {
+    pub fn between(chapter: usize, old: &ParsedChapter, new: &ParsedChapter) -> Option<Self> {
+        if old.len() == new.len() {
+            return None;
+        }
+        let end = (1..=old.len().min(new.len())).take_while(|n| old.block(old.len() - n) == new.block(new.len() - n));
+        let same = end.count();
+        (same > 0).then_some(Self { chapter, from: old.len() - same, to: new.len() - same })
+    }
+
+    /// Rename the blocks of what the last revision knows.
+    pub fn rename<T>(&self, map: &mut BTreeMap<BlockId, T>) {
+        let id = |index| BlockId { chapter: self.chapter, index };
+        let mut tail = map.split_off(&id(self.from));
+        map.retain(|k, _| k.chapter != self.chapter || k.index < self.to);
+        let mut rest = tail.split_off(&BlockId { chapter: self.chapter + 1, index: 0 });
+        map.extend(tail.into_iter().map(|(k, v)| (id(k.index - self.from + self.to), v)));
+        map.append(&mut rest);
+    }
+
+    pub fn renamed(&self, id: BlockId) -> BlockId {
+        if id.chapter == self.chapter && id.index >= self.from {
+            return BlockId { index: id.index - self.from + self.to, ..id };
+        }
+        id
+    }
+}
+
 impl<'a> Working<'a> {
+    /// The place of a block in the last revision.
+    fn before(&self, id: BlockId) -> BlockId {
+        match self.moved {
+            Some(m) if m.chapter == id.chapter && id.index >= m.to => BlockId { index: id.index - m.to + m.from, ..id },
+            _ => id,
+        }
+    }
+
     pub fn new(chapters: &[Arc<ParsedChapter>], previous: Option<&'a Snapshot>) -> Self {
         Self {
             previous,
+            moved: None,
             pages: None,
             restarts: Vec::new(),
+            steps: [0; 3],
             media: Vec::new(),
             callout_overflows: Vec::new(),
             sheets: Default::default(),
@@ -152,7 +203,7 @@ impl<'a> Working<'a> {
         let ids = (0..poem.stanzas.len()).map(|n| BlockId { index: first.index + n, ..first });
         let known = |id: BlockId| {
             let slot = self.measured[id.chapter][id.index].as_ref();
-            slot.or_else(|| self.previous?.entry(id)?.measured.as_ref())
+            slot.or_else(|| self.previous?.entry(self.before(id))?.measured.as_ref())
         };
         let kept = known(first).and_then(|r| r.poem.as_ref()).filter(|p| ***p == poem).cloned();
         let same = |r: &&Arc<Measured>| {
@@ -200,8 +251,9 @@ impl<'a> Working<'a> {
         listing: Option<crate::paragraph::listing::Options<'_>>,
     ) -> Result<Paragraph> {
         let Input { text, length, style, width } = input;
+        let before = self.before(id);
         let slot = &mut self.measured[id.chapter][id.index];
-        let cached = slot.as_ref().or_else(|| self.previous?.entry(id)?.measured.as_ref());
+        let cached = slot.as_ref().or_else(|| self.previous?.entry(before)?.measured.as_ref());
         let value = if let Some(record) = cached
             && record.length == length
             && record.width == width
@@ -209,7 +261,7 @@ impl<'a> Working<'a> {
             && record.opening == opening
             && record.text == text
             && listing.as_ref().is_none_or(|opt| {
-                slot.is_some() || self.previous.and_then(|v| v.block(id)).is_some_and(|b| b == opt.block)
+                slot.is_some() || self.previous.and_then(|v| v.block(before)).is_some_and(|b| b == opt.block)
             }) {
             stats.reused_paragraphs += 1;
             record.clone()

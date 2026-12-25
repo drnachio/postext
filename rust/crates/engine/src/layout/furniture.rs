@@ -25,7 +25,7 @@ use std::{borrow::Cow, collections::BTreeMap, sync::Arc};
 
 /// The full printed prefix excludes the separator between prefix and title.
 /// Empty pages may inherit this pair from either adjacent chapter.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct RunningChapter {
     pub title: Arc<str>,
     pub number: Arc<str>,

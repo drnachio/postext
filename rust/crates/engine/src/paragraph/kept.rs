@@ -20,6 +20,8 @@ pub(super) enum Kind {
     Cell(f64),
     Legend(Option<Label>),
     Strip(Option<Label>),
+    /// A row of a list of contents, in one of the looks known.
+    Contents(usize),
 }
 
 #[derive(Clone, Copy)]
@@ -29,6 +31,8 @@ pub(super) struct Key<'a> {
     pub style: &'a ParagraphStyle,
     pub measures: &'a Measures<'a>,
     pub kind: Kind,
+    /// The folio and the second line of a row of a list.
+    pub more: [Option<&'a Arc<str>>; 2],
 }
 
 impl Key<'_> {
@@ -36,6 +40,7 @@ impl Key<'_> {
         let mut h = DefaultHasher::new();
         self.text.value.hash(&mut h);
         self.length.hash(&mut h);
+        self.more.hash(&mut h);
         self.measures.looseness.hash(&mut h);
         for x in self.measures.widths.iter().chain(self.measures.indents) {
             x.to_bits().hash(&mut h);
@@ -75,6 +80,7 @@ struct Entry<T> {
     style: Arc<ParagraphStyle>,
     measures: Lines,
     kind: Kind,
+    more: [Option<Arc<str>>; 2],
     set: T,
 }
 
@@ -83,6 +89,7 @@ impl<T> Entry<T> {
         self.measures.same(key.measures)
             && self.length == key.length
             && self.kind == key.kind
+            && self.more.each_ref().map(Option::as_ref) == key.more
             && self.text == *key.text
             && *self.style == *key.style
     }
@@ -136,7 +143,18 @@ impl<T: Clone> Store<T> {
             }
         };
         let (text, length) = (key.text.clone(), key.length);
-        self.push(key.hash(), Entry { text, length, style, measures: Lines::new(key.measures), kind: key.kind, set });
+        self.push(
+            key.hash(),
+            Entry {
+                text,
+                length,
+                style,
+                measures: Lines::new(key.measures),
+                kind: key.kind,
+                more: key.more.map(Option::<&Arc<str>>::cloned),
+                set,
+            },
+        );
     }
 
     fn push(&mut self, hash: u64, entry: Entry<T>) {
@@ -156,6 +174,31 @@ pub(super) type Row = (Option<Arc<Line>>, Vec<Range<usize>>);
 pub(super) struct Kept {
     pub paragraphs: Store<Paragraph>,
     pub rows: Store<Row>,
+    pub contents: Store<(Paragraph, Option<Arc<str>>)>,
+    looks: Vec<Look>,
+}
+
+/// What the rows of a list of contents share.
+#[derive(Clone, PartialEq)]
+pub(crate) struct Look {
+    pub settings: serde_json::Value,
+    pub label: ParagraphStyle,
+    pub leader: ParagraphStyle,
+    pub subtitle: ParagraphStyle,
+}
+
+impl Kept {
+    pub fn look(&mut self, look: Look) -> usize {
+        if let Some(known) = self.looks.iter().position(|l| *l == look) {
+            return known;
+        }
+        if self.looks.len() >= 16 {
+            self.looks.clear();
+            self.contents = Default::default();
+        }
+        self.looks.push(look);
+        self.looks.len() - 1
+    }
 }
 
 #[cfg(test)]
@@ -171,7 +214,14 @@ mod tests {
         let mut store = Store::<u8>::default();
         let (text, other) = (Text::plain("a", 0), Text::plain("a", 1));
         let style = style();
-        let key = Key { text: &text, length: 1, style: &style, measures: &Measures::uniform(&10.), kind: Kind::Text };
+        let key = Key {
+            text: &text,
+            length: 1,
+            style: &style,
+            measures: &Measures::uniform(&10.),
+            kind: Kind::Text,
+            more: [None; 2],
+        };
         store.keep(&key, 7);
         assert_eq!(store.get(&key), Some(7));
         assert_eq!(store.get(&Key { text: &other, ..key }), None);
@@ -189,7 +239,7 @@ mod tests {
         let texts = ["used", "unused", "more"].map(|t| Text::plain(t, 0));
         let long = [0, 1].map(|at| Text::plain(&long, at));
         let measures = Measures::uniform(&10.);
-        let key = |text| Key { text, length: 1, style: &style, measures: &measures, kind: Kind::Text };
+        let key = |text| Key { text, length: 1, style: &style, measures: &measures, kind: Kind::Text, more: [None; 2] };
         for text in texts[..2].iter().chain(&long) {
             store.keep(&key(text), 1);
             assert_eq!(store.get(&key(&texts[0])), Some(1));

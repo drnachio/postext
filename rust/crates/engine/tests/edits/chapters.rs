@@ -7,7 +7,7 @@ use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
 const WORDS: &str = "the river carries fine sand along the bank where the older houses stand and the road turns north ";
 
-fn chapter(n: usize) -> String {
+pub(super) fn chapter(n: usize) -> String {
     let mut s = format!("# The survey of year {n}\n\n");
     for i in 0..4 {
         let _ = write!(s, "## Part {i} of {n} {{#part-{n}-{i}}}\n\n");

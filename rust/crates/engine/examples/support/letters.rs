@@ -71,8 +71,17 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
             .map(|((at, a), _)| at + a.len_utf8())
             .collect();
         let Some(&offset) = inside.get(inside.len() * (1 + i % 5) / 6) else { continue };
-        let text = if i % 4 == 3 { "a few more words in ".repeat(3) } else { "e".to_owned() };
-        let edit = Edit::new(&view, at, range.start + offset..range.start + offset, &text);
+        // Besides letters and words: a new paragraph, enough text for more
+        // sheets, and a block taken away.
+        let (what, text) = match i % 8 {
+            3 | 7 => ("words", "a few more words in ".repeat(3)),
+            4 => ("parting", "\n\n".to_owned()),
+            5 => ("sheet", " and some more words".repeat(260)),
+            6 => ("removal", String::new()),
+            _ => ("letter", "e".to_owned()),
+        };
+        let place = range.start + offset..range.start + offset;
+        let edit = Edit::new(&view, at, if i % 8 == 6 { range } else { place }, &text);
         let now = Instant::now();
         let update = session.edit(edit)?;
         let ms = now.elapsed().as_secs_f64() * 1e3;
@@ -84,7 +93,7 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
             _ => "publication",
         };
         let wrong = same(&view, &engine.compose(view.document())?);
-        out.push(json!([kind, if i % 4 == 3 { "words" } else { "letter" }, how, ms, wrong, index]));
+        out.push(json!([kind, what, how, ms, wrong, index]));
     }
     Ok(json!({"pages":pages,"edits":out}))
 }

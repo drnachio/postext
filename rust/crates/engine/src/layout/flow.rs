@@ -26,6 +26,7 @@ pub(super) use pages::Pages;
 mod region;
 mod rejoin;
 mod resume;
+pub(super) mod revision;
 mod stretch;
 mod tables;
 pub(super) mod turns;
@@ -1852,6 +1853,7 @@ pub(super) fn paginate(
 ) -> Result<Vec<Arc<Page>>> {
     work.influence.clear();
     work.whole = false;
+    work.steps = [diagnostics.len(); 3];
     let several = runs.len() > 1 || !plan.scopes.uniform();
     let mut settled = Vec::with_capacity(runs.len());
     let mut start = plan.only.map_or(0, |o| o.start);
@@ -1874,14 +1876,13 @@ pub(super) fn paginate(
         work.whole |= !run.placed.fixed.is_empty() || !run.placed.parts.is_empty();
         settled.push(run);
     }
+    work.steps[1] = diagnostics.len();
     let kept = work.pages.take();
     let mut pages = if let Some(only) = plan.only {
         // The chapter must fill the same sheets, and none of the others.
-        if work.whole || !only.stands(&settled[0], start) {
-            return Ok(Vec::new());
-        }
-        start = only.total();
-        settled[0].pages.end = only.pages.end;
+        let Some(end) = only.stands(&settled[0], start).filter(|_| !work.whole) else { return Ok(Vec::new()) };
+        start = only.total;
+        settled[0].pages.end = end;
         only.resume(plan)
     } else {
         kept.unwrap_or_else(|| Pages::new(plan))
@@ -1896,9 +1897,10 @@ pub(super) fn paginate(
         let local = Plan { styles: &run.styles, ..*plan };
         publish(&local, worker, run, start, (&mut pages, &mut parts), diagnostics, stats, work, job)?;
     }
+    work.steps[2] = diagnostics.len();
     diagnostics.append(&mut pages.findings);
     if let Some(only) = plan.only {
-        return Ok(only.finish(&mut pages, &settled[0]));
+        return Ok(only.finish(pages, &settled[0], work));
     }
     work.tail = terminal.map(|start| Tail::new(start, pages.heading));
     Ok(pages.ready)

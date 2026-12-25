@@ -1,7 +1,9 @@
 //! Counters and destinations are resolved in logical order before line
 //! measurement. Page labels are supplied by the previous pass.
 mod pictures;
+mod reads;
 pub(crate) use pictures::BodyBlock;
+pub(super) use reads::{Changes, lists as lists_book};
 
 use crate::math::numbering::{self, Numbering};
 use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
@@ -20,7 +22,7 @@ fn heading_anchor(title: &str) -> String {
         .collect::<Vec<_>>()
         .join("-")
 }
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub(crate) struct ResourceLabel {
     pub caption: String,
     full: String,

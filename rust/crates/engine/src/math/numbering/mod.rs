@@ -54,7 +54,7 @@ impl Statement {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct CountedStatement {
     pub label: Statement,
     pub body_italic: bool,
@@ -81,6 +81,22 @@ pub struct Numbering {
     generated: usize,
 }
 impl Numbering {
+    /// Whether a chapter has the numbers that it has in `other`.
+    pub(crate) fn same_in(&self, other: &Self, chapter: usize) -> bool {
+        fn same<T: PartialEq>(a: &BTreeMap<BlockId, T>, b: &BTreeMap<BlockId, T>, chapter: usize) -> bool {
+            let of = |m| BTreeMap::range(m, BlockId { chapter, index: 0 }..BlockId { chapter: chapter + 1, index: 0 });
+            of(a).eq(of(b))
+        }
+        // The counters and the targets show in what they number.
+        let Self {
+            headings: _, counters: _, targets: _, equations, statements, run_ins, end_marks, closing_rows, ..
+        } = self;
+        same(equations, &other.equations, chapter)
+            && same(statements, &other.statements, chapter)
+            && same(run_ins, &other.run_ins, chapter)
+            && same(end_marks, &other.end_marks, chapter)
+            && same(closing_rows, &other.closing_rows, chapter)
+    }
     /// Resolve numbering in reading order. Chapter indices start at zero.
     pub fn from_chapters<'a>(chapters: impl IntoIterator<Item = &'a ParsedChapter>, styles: &Styles) -> Self {
         let mut result = Self::default();

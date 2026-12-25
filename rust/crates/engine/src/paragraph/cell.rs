@@ -69,7 +69,14 @@ impl Composer {
         width: f64,
         gap: f64,
     ) -> Result<Paragraph> {
-        self.keep(Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Cell(gap) })
+        self.keep(Key {
+            text,
+            length,
+            style,
+            measures: &Measures::uniform(&width),
+            kind: Kind::Cell(gap),
+            more: [None; 2],
+        })
     }
     pub(super) fn set_cell(
         &mut self,

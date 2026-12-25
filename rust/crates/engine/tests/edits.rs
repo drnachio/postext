@@ -121,7 +121,8 @@ fn structural_changes_invalidate_dependencies_and_return_removed_pages() {
     let update = session.edit(Edit::new(&base, 0, at..at + ":::pagebreak\n\n".len(), "")).unwrap();
     assert_eq!(update.reflow, Reflow::Publication);
     assert_eq!(update.removed_pages, 1..2);
-    assert_eq!(update.snapshot.statistics().reused_paragraphs, 2);
+    // The paragraph after the break moves up one block and keeps its lines.
+    assert_eq!(update.snapshot.statistics().reused_paragraphs, 3);
     compare(&e, &update.snapshot);
     let head = session.edit(Edit::new(&update.snapshot, 0, 0..0, "# ")).unwrap();
     assert_eq!(head.reflow, Reflow::Publication);
@@ -464,6 +465,8 @@ mod figures;
 mod inline;
 #[path = "edits/rejoin.rs"]
 mod rejoin;
+#[path = "edits/revision.rs"]
+mod revision;
 #[path = "edits/structured.rs"]
 mod structured;
 

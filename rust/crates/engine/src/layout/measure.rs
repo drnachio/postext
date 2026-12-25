@@ -374,10 +374,10 @@ pub(super) fn all(
     let mut list = Vec::with_capacity(capacity);
     let mut part_scope: Option<Arc<(crate::Styles, Arc<crate::PageStyle>)>> = None;
     let mut pages = super::flow::Pages::new(plan);
-    let mut section = None;
+    let mut section = plan.only.and_then(|o| o.section.clone());
     let mut palette = None::<super::scopes::Palette>;
     let first = plan.scopes.chapter(0);
-    let mut local = plan.scopes.local(plan.doc, 0, None, None)?;
+    let mut local = plan.scopes.local(plan.doc, 0, section.as_deref(), None)?;
     let mut sheets = Sheets {
         room: Room::new(first, plan.main_measure),
         main: plan.main_measure,
@@ -386,7 +386,7 @@ pub(super) fn all(
         cuts: vec![],
     };
     let mut owner = first;
-    let mut seen = plan.only.map(super::chapter::Only::seen).unwrap_or_default();
+    let mut seen = plan.only.map(|o| o.seen.clone()).unwrap_or_default();
     let mut told = Default::default();
     let mut poem_style;
     let mut seen_notes = BTreeSet::new();
