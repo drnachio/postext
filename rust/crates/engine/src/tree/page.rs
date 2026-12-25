@@ -1,0 +1,166 @@
+use super::{Record, Sheet, block, composed, marks, rect, slot};
+use crate::{
+    Snapshot, WritingMode,
+    style::PageBreak,
+    vdt::{BlankReason, Fragment, Page, PageRole, Role},
+};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> Value {
+    let style = &book.styles().page;
+    let sheet = Sheet { book, page, axes: page.flow_axes(style) };
+    let axes = sheet.axes;
+    let mut out = Record::default();
+    out.set("index", page.index).set("width", page.bounds.width).set("height", page.bounds.height);
+    out.set("contentArea", rect(axes.bounds(page.content)));
+    let composed = page.composed.as_deref().map(|c| composed::write(sheet, c, names));
+    let (floats, columns) = match composed {
+        Some((record, blocks)) => {
+            out.set("composed", record);
+            (blocks, vec![])
+        }
+        None => block::flow(sheet, names),
+    };
+    let bands = page.columns.iter().any(|c| c.band > 0);
+    let columns: Vec<_> = page
+        .columns
+        .iter()
+        .zip(columns)
+        .map(|(c, blocks)| {
+            let bounds = axes.bounds(c.flow_bounds);
+            let mut out = Record::default();
+            out.set("index", c.index).set("bbox", rect(bounds)).set("blocks", blocks);
+            out.set("availableHeight", bounds.height - c.used).set("baselineOffset", 0);
+            if c.reserved_for_floats || c.spanning {
+                out.set("kind", if c.spanning { "span" } else { "side" });
+            }
+            if bands {
+                out.set("band", c.band);
+            }
+            Value::from(out)
+        })
+        .collect();
+    let columns = if page.composed.is_some() {
+        let area = axes.bounds(page.content);
+        vec![json!({"index":0,"bbox":rect(area),"blocks":[],"availableHeight":area.height,"baselineOffset":0})]
+    } else {
+        columns
+    };
+    out.set("columns", columns).set("marginNotes", json!([]));
+    out.set("pageNumberValue", page.number).set("pageLabel", page.label.as_ref());
+    out.set("pageNumberFormat", page.number_format.as_ref());
+    out.set("role", role(book, page));
+    out.flag("blankForForce", page.blank_reason == Some(BlankReason::Forced));
+    out.flag("blankForParity", page.blank_reason == Some(BlankReason::Parity));
+    if !floats.is_empty() {
+        out.set("floats", floats);
+    }
+    if page.writing != WritingMode::Horizontal {
+        let left = page.writing == WritingMode::VerticalRl;
+        let mut flow = json!({"writingMode":if left {"vertical-rl"} else {"vertical-lr"},
+            "rotation":{"direction":"cw","originX":page.trim.width,"originY":0,"width":page.trim.height,"height":page.trim.width}});
+        let axes = central_axes(book, page);
+        if !axes.is_empty() {
+            flow["centralBaselines"] = axes.into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Value>();
+        }
+        out.set("flow", flow);
+    } else if axes.0[0] < 0. {
+        out.set("flow", json!({"writingMode":"horizontal-tb","direction":"rtl","mirror":{"originX":axes.0[4]}}));
+    }
+    let opener = page.heading_bands.iter().find(|b| b.opener).filter(|_| page.composed.is_none());
+    out.some("openerBand", opener.map(|b| slot::heading(sheet, b.fragment, &page.fragments[b.fragment], b)));
+    if let Some(band) = slot::part(sheet) {
+        out.set("openerBand", band);
+    }
+    out.some("paper", page.paper.as_deref().map(paper));
+    out.some("partInfo", page.part_opener().map(|p| part(book, page.index, p)));
+    out.some("lineNumbers", marks::line_numbers(sheet)).some("dieCut", marks::die(page));
+    out.some("header", slot::margin(sheet, true)).some("footer", slot::margin(sheet, false));
+    let notes: Vec<_> = page
+        .note_areas
+        .iter()
+        .map(|area| {
+            let ids = page.fragments[area.fragments.clone()].iter().filter_map(|f| f.anchor.as_deref());
+            let mut out = Record::default();
+            out.set("columnIndex", area.column).set("bbox", rect(axes.bounds(area.bounds)));
+            out.set("noteIds", ids.collect::<Vec<_>>());
+            out.some(
+                "rule",
+                area.rule.map(|(r, c)| {
+                    let r = axes.bounds(r);
+                    json!({"x":r.x,"y":r.center().y,"width":r.width,"lineWidthPx":r.height,"color":super::hex(c)})
+                }),
+            );
+            Value::from(out)
+        })
+        .collect();
+    if !notes.is_empty() {
+        out.set("footnoteAreas", notes);
+    }
+    out.into()
+}
+
+fn paper(p: &crate::vdt::Paper) -> Record {
+    let mut out = Record::default();
+    out.some("type", p.stock.as_deref()).some("finish", p.finish.as_deref()).some("texture", p.texture.as_deref());
+    out.some("textureStrength", p.texture_strength).some("grammage", p.grammage).some("bulk", p.bulk);
+    out.some("shade", p.shade.map(super::hex)).some("showThrough", p.show_through);
+    out
+}
+
+fn part(book: &Snapshot, index: usize, part: &crate::vdt::Part) -> Record {
+    let mut out = Record::default();
+    out.set("number", part.number.as_ref()).set("title", part.title.as_ref());
+    if !part.palette.is_empty() {
+        let palette = part.palette.iter().map(|(k, v)| (k.to_string(), Value::from(v.as_ref())));
+        out.set("palette", palette.collect::<serde_json::Map<_, _>>());
+    }
+    if let Some(span) = book.part_title_source(index) {
+        out.set("titleSourceStart", span.start.utf16).set("titleSourceEnd", span.end.utf16);
+    }
+    out
+}
+
+/// The axis that each family of a vertical page is centred on, in ems.
+fn central_axes(book: &Snapshot, page: &Page) -> BTreeMap<std::sync::Arc<str>, f64> {
+    let runs = page.fragments.iter().flat_map(|f| {
+        let art = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(|a| a.lines.iter());
+        f.positioned_lines().chain(art).flat_map(|l| l.line.runs.iter())
+    });
+    let fonts = book.fonts();
+    let of = |id| fonts.get(id).map(|f| (f.descriptor().family.clone(), f.central_baseline()));
+    runs.filter_map(|r| of(r.font)).collect()
+}
+
+fn role(book: &Snapshot, page: &Page) -> &'static str {
+    if page.role == PageRole::Blank {
+        "blank"
+    } else if page.part_opener().is_some() {
+        "part"
+    } else if page.comic().is_some() {
+        "comic"
+    } else if page.composed.is_some() {
+        "composed"
+    } else if book.plate(page.index).is_some() {
+        "plate"
+    } else if page.fragments.is_empty() {
+        "blank"
+    } else if opens_chapter(book, page) {
+        "opener"
+    } else {
+        "body"
+    }
+}
+
+/// True when the first block of the text is a title that stands across the
+/// page or opens one.
+fn opens_chapter(book: &Snapshot, page: &Page) -> bool {
+    let sheet = Sheet { book, page, axes: Default::default() };
+    let text = |f: &&Fragment| !f.floating && !block::outside(sheet, f) && !matches!(f.role, Role::Note(_));
+    let first = page.fragments.iter().filter(text).min_by_key(|f| f.column);
+    first.is_some_and(|f| {
+        matches!(f.role, Role::Heading(_))
+            && book.paragraph_style(f.block).is_some_and(|s| s.span || s.break_before != PageBreak::Auto)
+    })
+}

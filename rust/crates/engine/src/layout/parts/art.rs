@@ -295,6 +295,7 @@ impl Opening<'_> {
             caption_background: None,
             resource_note: None,
             generated: None,
+            written: None,
             object: None,
         };
         let prefix = format!("{}{}", part.number, if part.title.is_empty() { "" } else { separator(styles, part) });

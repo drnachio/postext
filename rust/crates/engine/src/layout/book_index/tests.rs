@@ -11,7 +11,7 @@ fn mark(attrs: &str) -> Mark {
     let text = crate::Source::new(source.as_str());
     let chapter = Parser::new().read(0, &text, &Value::Null).unwrap();
     let block = chapter.block(0).unwrap();
-    Mark::read(BlockId { chapter: 0, index: 0 }, 0, &block.annotations[0], &Value::Null)
+    Mark::read((BlockId { chapter: 0, index: 0 }, 0), 0, &block.annotations[0], &Value::Null)
 }
 
 fn index(marks: &[&str], cfg: Value, tag: &str) -> Index {

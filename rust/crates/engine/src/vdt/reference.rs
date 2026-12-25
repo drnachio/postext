@@ -49,6 +49,10 @@ impl Snapshot {
     pub fn reference_target(&self, key: &str) -> Option<&ReferenceTarget> {
         find(&self.targets, key)
     }
+    /// The registered name of a destination.
+    pub(crate) fn reference_key(&self, key: &str) -> Option<&str> {
+        find_entry(&self.targets, key).map(|(key, _)| key.as_ref())
+    }
     /// Locate the first placed fragment of a named destination in this revision.
     ///
     /// Text anchors use their owning block, and an entry of a glossary or
@@ -64,13 +68,33 @@ impl Snapshot {
             let row = |&at: &super::Location| {
                 self.fragment(at).is_some_and(|f| f.generated.is_some() && f.anchor.as_ref() == Some(key))
             };
-            return locations.iter().copied().find(row).or(first);
+            let row = locations.iter().copied().find(row);
+            return row.or_else(|| self.marked(key, target.block, locations)).or(first);
         }
         locations.iter().copied().find(|&at| {
             self.fragment(at).is_some_and(|f| {
                 matches!(f.role, super::Role::Figure | super::Role::Table) && f.anchor.as_ref() == Some(key)
             })
         })
+    }
+    /// The part of a block that holds the character an inline anchor or a
+    /// mark of the index stands at.
+    fn marked(&self, key: &str, id: crate::BlockId, locations: &[super::Location]) -> Option<super::Location> {
+        let marks = &self.block(id).filter(|_| locations.len() > 1)?.annotations;
+        let mark = match key.strip_prefix("index-mark-") {
+            Some(place) => {
+                let number = place.split('-').nth(2).map_or(Some(1), |n| n.parse::<usize>().ok())?;
+                marks.iter().filter(|m| m.name.as_ref() == "index").nth(number.checked_sub(1)?)
+            }
+            None => marks.iter().find(|m| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key)),
+        }?;
+        let at = self.source(id)?.start.utf16 as i64 + mark.anchor;
+        let starts = |l: &&super::Location| {
+            let Some(f) = self.fragment(**l) else { return false };
+            let first = f.lines.first().and_then(|line| self.exchange_line_source(f, line));
+            first.is_some_and(|s| s.start.utf16 as i64 <= at)
+        };
+        locations.iter().rev().find(starts).copied()
     }
     /// Borrow the destination page. Its zero-based index and printed label
     /// remain available even when a reference prints only the resource number.

@@ -1,10 +1,10 @@
 //! Borrow the native reading order once. All targets use the same
 //! destinations, cross-chapter labels and note backlinks.
 mod heading;
-use super::{ExportOptions, Metadata, passages::Passage};
+use super::{ExportOptions, Metadata};
 use crate::{
     BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
-    vdt::{Fragment, Location, Object, Role},
+    vdt::{Fragment, Location, Object, Role, passages::Passage},
 };
 pub(super) use heading::Destination;
 use std::{collections::BTreeMap, ops::Range};
@@ -216,7 +216,7 @@ impl<'a> Book<'a> {
                 }
             }
         }
-        let passages = super::passages::passages(view);
+        let passages = crate::vdt::passages::passages(view);
         Ok(Self {
             view,
             passages,
@@ -288,14 +288,6 @@ impl<'a> Book<'a> {
     }
     pub fn validate_size(&self, bytes: usize, options: &ExportOptions) -> Result<()> {
         if bytes > options.max_bytes { Err(Error::Limit("publication bytes")) } else { Ok(()) }
-    }
-}
-/// Keep explicit destinations on attributed markup as well as native
-/// hyperlinks. Each writer still resolves and validates the target.
-pub(super) fn authored_link(span: &crate::markup::Span) -> Option<&str> {
-    match span.role {
-        Inline::Mark(_) => span.attrs.get("href").map(String::as_str),
-        _ => span.hyperlink(),
     }
 }
 /// Restrict active links to external communications and navigation.

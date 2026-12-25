@@ -1758,6 +1758,7 @@ fn placed_fragment(
             Content::Text { generated, .. } => generated.clone(),
             _ => None,
         },
+        written: matches!(&item.content, Content::Text { generated: Some(_), .. }).then(|| item.style.clone()),
         caption_background,
         resource_note: match &item.content {
             Content::Display(d) => d.resource_note.clone(),

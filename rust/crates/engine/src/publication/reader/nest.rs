@@ -6,7 +6,7 @@ use crate::{
     Inline, ParagraphStyle, Result,
     markup::{Block, Span, Text},
     paragraph::decor::{dotted, eastern, emphasis_mark},
-    publication::{book::authored_link, cells},
+    publication::cells,
     style::annotations::{
         BOOK, DOTS, FOLD, FOLD_CLOSE, FOLD_OPEN, ISOLATE, KAERI, KUNTEN, MARK, MARK_STYLE, NAME, OKURI, SIDE, TATE,
     },
@@ -393,7 +393,7 @@ fn turned(s: &Span) -> bool {
     }
 }
 fn linked(s: &Span) -> bool {
-    matches!(s.role, Inline::Footnote(_) | Inline::Reference(_)) || authored_link(s).is_some()
+    matches!(s.role, Inline::Footnote(_) | Inline::Reference(_)) || s.hyperlink().is_some()
 }
 
 /// The upright cells in the words of a link, which stay in one element.

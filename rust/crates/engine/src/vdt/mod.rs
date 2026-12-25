@@ -40,6 +40,7 @@ pub use table_frame::TableFrame;
 mod video;
 pub use diagram::{Diagram, DiagramNode};
 pub use video::{PlayMark, PlayShape, Video, VideoInk, VideoPlayer, VideoQr};
+pub(crate) mod passages;
 mod plate;
 pub use plate::{Plate, PlateArea};
 mod reading;

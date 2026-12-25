@@ -10127,3 +10127,38 @@ chapters that end in a page break are composed as a whole.
 260 phrases, and each revision equals a clean composition in positions, sources and findings. `tests/edits/revision.rs`
 covers odd and free openings, running heads with folios, lists, totals, notes numbered by page and the colours of a
 section. Issue #2701.
+
+## 366. A composed book as the document tree of 1.x
+
+The canvas, the PDF writer, the HTML reader, Folio and the Sandbox read the `VDTDocument` of 1.x. `Snapshot::document_tree`
+writes that tree from the native one, so a host can change its engine before its renderers, and one renderer at a time.
+`Snapshot::page_tree` writes a single page.
+
+**One direction.** The tree is an exchange format. The native engine never reads it, and its own renderers use the
+native tree. Nothing of its shape enters the model.
+
+**What is compared.** `migration/tree/reference.mjs` writes the trees of 1.x for the 1,848 reduced chapters,
+`examples/document_tree.rs` writes the native ones, and `compare.py` compares every field. A field is only settled there
+when both forms print the same or no reader uses it:
+
+- Notes of the composer to itself: layout keys, logs, balancing marks, grid marks, iteration counts and whether the last
+  pass changed nothing.
+- Names of blocks. The names have to agree inside each tree.
+- Words of one look cut into another number of pieces, joined with their order of painting.
+- Fonts and colours, compared as painted and not as defaults of the block with exceptions.
+- A box with sides or corners of its own, which is one rectangle in 1.x and the shapes of its ink here.
+- Generated rows, whose characters all map to one place, compared without the place of each line.
+- Parts of an exercise. 1.x places them where the exercise opens, and here they keep the place of their words.
+- The first row of a table that is not divided, before or after its header.
+- Pages known here and absent in 1.x: links of glossary rows.
+- The markup of a diagram, whose places are compared through its nodes and texts.
+
+**Corrections found.** A number of the index led to the first page of the paragraph that holds the mark. Each mark is now
+a destination of its own, so the number leads to the page that it prints, also in PDF, HTML and EPUB. A link inside a
+superscript or a subscript was printed as plain text by the exports and is now a link.
+
+**Open.** 1,040 trees are equal and 1,235 are equal without the findings of the content and the settings. The others are
+listed in issue #2702: findings not written yet, exercises answered on screen, QR codes in notes, article metadata, joined
+annotations of Chinese and Japanese lines and boxes with unequal sides.
+
+**Evidence.** `tests/document_tree.rs` compares 48 stored trees and covers both corrections. Issue #2702.

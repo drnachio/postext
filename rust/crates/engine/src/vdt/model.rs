@@ -833,6 +833,8 @@ pub struct Fragment {
     pub resource_note: Option<Arc<crate::markup::Text>>,
     /// Text of a generated paragraph sharing the source block's address.
     pub generated: Option<Arc<Generated>>,
+    /// The type of a generated paragraph, which has no block of its own.
+    pub(crate) written: Option<Arc<crate::ParagraphStyle>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
     pub block: BlockId,
     /// Semantic role for reading order and accessible output.

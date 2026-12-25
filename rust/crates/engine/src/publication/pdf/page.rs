@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{
     Brush, Command, Error, Group, Inline, Owner, PlacedLine, Rect, Result, Transform, Winding,
-    publication::book::{Destination, authored_link},
+    publication::book::Destination,
 };
 use std::fmt::Write;
 
@@ -740,7 +740,7 @@ impl<'a> Output<'a> {
         match &span.role {
             Inline::Reference(key) => self.book.target(key).map(|p| self.destination(p)),
             Inline::Footnote(key) => self.book.note(read.id.chapter, key).map(|p| self.destination(p)),
-            _ => authored_link(span).and_then(url),
+            _ => span.hyperlink().and_then(url),
         }
     }
     pub(super) fn destination(&self, item: usize) -> String {

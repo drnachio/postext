@@ -12,8 +12,10 @@ mod qr;
 mod shape;
 mod stream;
 pub use qr::QrInk;
+#[cfg(feature = "publication")]
+pub(crate) use shape::settled;
 pub use shape::{Cap, Effect, Gradient, GradientLine, GradientStop, Ink, Join, Pen, Shape};
-pub(crate) use shape::{area, faded, settled};
+pub(crate) use shape::{area, faded};
 
 use crate::{BlockId, FontFace, Glyph, GlyphRun, LineId, Location, PlacedLine, Point, Rect, Transform, vdt::Image};
 pub use path::{Brush, GlyphCache, Path, PathElement, Winding, contours};

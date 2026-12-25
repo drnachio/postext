@@ -179,7 +179,7 @@ impl Span {
     pub fn hyperlink(&self) -> Option<&str> {
         match &self.role {
             Inline::Link(url) => Some(url),
-            Inline::Ruby(..) | Inline::Code => self.attrs.get("href").map(String::as_str),
+            Inline::Ruby(..) | Inline::Code | Inline::Mark(_) => self.attrs.get("href").map(String::as_str),
             Inline::Object(kind, _) if matches!(kind.as_ref(), "chip" | "swatch" | "conum" | "icon") => {
                 self.attrs.get("href").map(String::as_str)
             }
@@ -284,7 +284,6 @@ impl Text {
 
     /// The text that comes from an interval of the block. The inverse of
     /// [Self::original_range] for the words that replace an expression.
-    #[cfg(feature = "publication")]
     pub(crate) fn written_at(&self, source: Range<usize>) -> Option<Range<usize>> {
         let first = |at: usize| {
             let (mut low, mut high) = (0, self.units);

@@ -575,18 +575,17 @@ impl Outline {
     }
 
     fn read_marks(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], indexes: BTreeSet<Arc<str>>) {
-        use super::book_index::{Index, Mark, target};
+        use super::book_index::{Index, Mark};
         for (c, chapter) in chapters.iter().enumerate() {
             for (index, b) in chapter.blocks().enumerate() {
                 let marks = b.annotations.iter().filter(|a| a.name.as_ref() == "index");
                 let id = BlockId { chapter: c, index };
                 let mut base = None;
-                for a in marks {
+                for (number, a) in marks.enumerate() {
                     let base = *base.get_or_insert_with(|| chapter.range(index).unwrap().start.utf16 as i64);
-                    self.marks.push(Mark::read(id, base, a, doc.config()));
-                }
-                if base.is_some() {
-                    self.insert_anchor(&target(id), id, "");
+                    let mark = Mark::read((id, number), base, a, doc.config());
+                    self.insert_anchor(&mark.target(), id, "");
+                    self.marks.push(mark);
                 }
             }
         }

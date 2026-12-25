@@ -35,6 +35,7 @@ mod sequence;
 pub mod shaping;
 mod source;
 pub mod style;
+mod tree;
 pub mod vdt;
 mod xml;
 

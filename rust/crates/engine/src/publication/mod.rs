@@ -10,7 +10,6 @@ pub mod ink;
 mod literal;
 mod manuscript;
 mod names;
-mod passages;
 pub mod scholarly;
 pub mod word;
 pub use manuscript::Manuscript;

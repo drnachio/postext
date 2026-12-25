@@ -1,4 +1,4 @@
-use super::super::book::{Destination, authored_link};
+use super::super::book::Destination;
 use super::{Reader, Xml};
 use crate::{
     Inline, Result,
@@ -101,7 +101,7 @@ impl Link {
             Inline::Reference(_) => return Some(Self::Reference),
             _ => (),
         }
-        let url = authored_link(span)?;
+        let url = span.hyperlink()?;
         Some(match () {
             _ if url.starts_with("#ref-") => Self::Citation,
             _ if url.starts_with("#gls-") => Self::Term,
@@ -141,7 +141,7 @@ impl Reader<'_> {
                 note = true;
                 self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
             }
-            _ => authored_link(span).and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
+            _ => span.hyperlink().and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;

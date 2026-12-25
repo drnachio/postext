@@ -1,0 +1,396 @@
+use super::{Record, Sheet, block::face, hex, ink, line, rect};
+use crate::{
+    BlockId, Color, Rect, Snapshot, SourceRange, Transform,
+    markup::Text,
+    vdt::{
+        BoxPaint, Callout, Decoration, DecorationSource, Fragment, HeadingBand, HeadingContent, HeadingElement, Image,
+        LineRole, PartContent, PartElement, PlacedLine, RunningElement, RunningKind, RunningOwner,
+    },
+};
+use serde_json::{Value, json};
+
+/// What the page draws for one of its slots, in the order of painting.
+pub(super) fn running(sheet: Sheet<'_>, slot: &str, ours: impl Fn(&DecorationSource) -> bool) -> Vec<Value> {
+    let list = &sheet.page.running;
+    let mut out = vec![];
+    let mut under = None;
+    for (i, e) in list.iter().enumerate().filter(|(_, e)| ours(&e.source)) {
+        // The box of a text is part of its text.
+        let next = list.get(i + 1).filter(|n| n.source == e.source && n.kind == RunningKind::Text);
+        if e.kind == RunningKind::Box && next.is_some_and(|n| n.ordinal == e.ordinal && n.owner == e.owner) {
+            under = e.panel.as_deref();
+            continue;
+        }
+        out.extend(element(sheet, slot, e, under.take()));
+    }
+    out
+}
+
+/// The band above or below the text of a page.
+pub(super) fn margin(sheet: Sheet<'_>, head: bool) -> Option<Value> {
+    let page = sheet.page;
+    let ours = |s: &DecorationSource| match s {
+        DecorationSource::Header(_) => head,
+        DecorationSource::Footer(_) => !head,
+        _ => false,
+    };
+    let blocks = running(sheet, if head { "header" } else { "footer" }, ours);
+    if blocks.is_empty() {
+        return None;
+    }
+    let area = page.content;
+    let bounds = if head {
+        Rect::new(area.x, page.trim.y, area.width, area.y - page.trim.y)
+    } else {
+        Rect::new(area.x, area.bottom(), area.width, page.trim.bottom() - area.bottom())
+    };
+    Some(json!({"bbox":rect(bounds),"blocks":blocks}))
+}
+
+fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxPaint>) -> Vec<Value> {
+    let items = &sheet.page.decorations[e.decorations.clone()];
+    let mut list = vec![];
+    match e.kind {
+        RunningKind::Text => {
+            let lines: Vec<_> =
+                items.iter().filter_map(|d| if let Decoration::Text(l) = d { Some(l) } else { None }).collect();
+            let mut out = Record::default();
+            text(&mut out, sheet, e.bounds, &lines, e.clip, Transform::IDENTITY);
+            let panel = e.panel.as_deref().or(under);
+            out.some("box", panel.map(|p| ink::frame(p, Transform::IDENTITY)));
+            list.push(out);
+        }
+        RunningKind::Rule => {
+            let color = items.iter().find_map(|d| if let Decoration::Fill(_, c) = d { Some(*c) } else { None });
+            list.push(rule(e.bounds, color.unwrap_or(Color::CLEAR)));
+        }
+        RunningKind::Image => list.extend(
+            items
+                .iter()
+                .filter_map(|d| if let Decoration::Image(i) = d { Some(image(sheet, i, i.bounds)) } else { None }),
+        ),
+        RunningKind::Drawing => {
+            let shapes = items.iter().filter_map(|d| if let Decoration::Drawing(s) = d { Some(s) } else { None });
+            list.extend(shapes.map(|s| drawing(s, e.bounds, Transform::IDENTITY)));
+        }
+        RunningKind::Box => {
+            if let Some(panel) = &e.panel {
+                list.extend(ink::surface(e.bounds, panel, Transform::IDENTITY));
+            }
+        }
+    }
+    let path = match &e.owner {
+        RunningOwner::Document => format!("/{slot}/elements/{}", e.ordinal),
+        RunningOwner::Heading(i) => format!("/headingStyles/{i}/{slot}/elements/{}", e.ordinal),
+        RunningOwner::Template(path) if path.contains("/elements/") => path.to_string(),
+        RunningOwner::Template(path) => format!("{path}/elements/{}", e.ordinal),
+    };
+    let finish = |mut out: Record| {
+        out.some("elementId", e.source.element().map(AsRef::as_ref));
+        out.set("configPath", path.clone());
+        out.some("href", e.href.as_deref());
+        out.some("compositing", e.effect.as_deref().map(|m| ink::mixed(m, e.bounds)));
+        out.flag("over", matches!(e.source, DecorationSource::Template { over: true, .. }));
+        out.into()
+    };
+    list.into_iter().map(finish).collect()
+}
+
+fn drawing(shapes: &[crate::Shape], bounds: Rect, axes: Transform) -> Record {
+    if let [shape] = shapes { ink::path(shape, axes) } else { ink::group(shapes, bounds) }
+}
+
+fn rule(bounds: Rect, color: Color) -> Record {
+    let mut out = Record::default();
+    let flat = bounds.width >= bounds.height;
+    out.set("kind", "rule").set("bbox", rect(bounds)).set("color", hex(color));
+    out.set("thicknessPx", if flat { bounds.height } else { bounds.width });
+    out.set("direction", if flat { "horizontal" } else { "vertical" });
+    out
+}
+
+fn image(sheet: Sheet<'_>, i: &Image, bounds: Rect) -> Record {
+    let mut out = Record::default();
+    out.set("kind", "image").set("bbox", rect(bounds));
+    out.set("fileId", i.file.as_deref().unwrap_or_default());
+    let vector = sheet.book.document().resource(&i.id).map(|r| r.metadata()["kind"] == "svg");
+    let vector = vector.unwrap_or_else(|| i.file.as_deref().is_some_and(|f| f.ends_with(".svg")));
+    out.set("imageKind", if vector { "svg" } else { "bitmap" });
+    if !i.decorative && !i.alt.is_empty() {
+        out.set("altText", i.alt.as_ref());
+    }
+    out.some("crop", i.crop.map(rect));
+    out.some("tint", i.tint.map(hex));
+    if let Some(slices) = &i.slices {
+        let at = i.bounds.origin();
+        let whole = Rect::new(0., 0., 1., 1.);
+        let piece = |p: &Image| json!({"src":rect(p.crop.unwrap_or(whole)),"dst":rect(p.bounds.translate(at))});
+        out.set("slices", slices.pieces.iter().map(piece).collect::<Vec<_>>());
+    }
+    out
+}
+
+/// Lines of a design, each on its own row, from the start of their box.
+pub(super) fn text(
+    out: &mut Record,
+    sheet: Sheet<'_>,
+    bounds: Rect,
+    lines: &[&PlacedLine],
+    clip: bool,
+    axes: Transform,
+) {
+    let whole = bounds;
+    let bounds = axes.bounds(bounds);
+    out.set("kind", "text").set("bbox", rect(bounds)).set("clip", clip);
+    let first = lines.iter().flat_map(|l| l.line.runs.iter()).min_by_key(|r| r.text.start);
+    if let Some(run) = first {
+        out.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
+    }
+    let fonts = sheet.book.fonts();
+    let rows = lines.iter().map(|l| {
+        let line = &l.line;
+        let line_ = line;
+        let width = if line.space_ratio.is_some() { line.advance } else { line.natural };
+        let area = axes.bounds(l.bounds);
+        let baseline = if line.writing.vertical() && axes == Transform::IDENTITY {
+            bounds.right() - area.right() + l.exchange_baseline(fonts)
+        } else if line.writing.vertical() {
+            area.y + l.exchange_baseline(fonts)
+        } else {
+            l.baseline()
+        };
+        let mut row = Record::default();
+        let offset = if axes.0[0] < 0. { -line.alignment } else { line.alignment };
+        // A line can start further along than its box.
+        let inset = if line.writing.vertical() { l.bounds.y - whole.y } else { l.bounds.x - whole.x };
+        row.set("text", l.text()).set("xOffset", offset + inset).set("baselineY", baseline).set("width", width);
+        if line.runs.len() > 1 {
+            let mut runs: Vec<_> = line.runs.iter().collect();
+            runs.sort_by_key(|r| r.text.start);
+            let runs = runs.into_iter().map(|r| {
+                json!({"text":&line.text[r.text.clone()],"fontString":face(sheet.book, r),"width":r.advance,"color":hex(r.color)})
+            });
+            row.set("runs", runs.collect::<Vec<_>>());
+        }
+        row.some("wordDivided", line::divided(line_));
+        Value::from(row)
+    });
+    out.set("lines", rows.collect::<Vec<_>>());
+    if lines.iter().any(|l| l.line.rtl) {
+        out.set("direction", "rtl");
+    }
+}
+
+/// An icon that the engine draws beside the words of a box.
+fn icon(e: &HeadingElement) -> bool {
+    matches!(&*e.id, "icon" | "marker" | "label-icon")
+}
+
+fn designed(sheet: Sheet<'_>, list: &[HeadingElement], lines: &[PlacedLine]) -> Vec<(Value, Rect)> {
+    let axes = sheet.axes;
+    let mut out = vec![];
+    for e in list {
+        let bounds = axes.bounds(e.bounds);
+        let drawn = icon(e);
+        let parts = match &e.content {
+            HeadingContent::Text { lines: range, panel, .. } => {
+                let mut out = Record::default();
+                let lines = &lines[range.clone()];
+                text(&mut out, sheet, e.bounds, &lines.iter().collect::<Vec<_>>(), false, axes);
+                out.some("box", panel.as_deref().map(|p| ink::frame(p, axes)));
+                vec![out]
+            }
+            HeadingContent::Rule(color) => vec![rule(bounds, *color)],
+            HeadingContent::Box(panel) if drawn => vec![ink::ring(bounds, panel)],
+            HeadingContent::Box(panel) => ink::surface(e.bounds, panel, axes),
+            HeadingContent::Image(i) => vec![image(sheet, i, bounds)],
+            HeadingContent::Drawing(shapes) => vec![drawing(shapes, bounds, axes)],
+        };
+        out.extend(parts.into_iter().map(|mut out| {
+            if !drawn {
+                out.set("elementId", e.id.as_ref());
+            } else if out.0["kind"] == "path" {
+                out.set("drawnIcon", true);
+            }
+            out.some("href", e.href.as_deref());
+            out.some("compositing", e.effect.as_deref().map(|m| ink::mixed(m, bounds)));
+            (out.into(), bounds)
+        }));
+    }
+    out
+}
+
+/// The words of the manuscript that a design prints, and the place of each
+/// character. Those that a line leaves out or adds are not looked at.
+fn written(out: &mut Value, book: &Snapshot, id: BlockId, printed: &str, span: SourceRange) {
+    let bare = |s: &str| {
+        let letters = s.chars().filter(|c| !c.is_whitespace() && !matches!(c, '-' | '\u{ad}' | '\u{2026}'));
+        letters.flat_map(char::to_lowercase).collect::<String>()
+    };
+    let own = bare(printed);
+    let source = book.document().chapter(id.chapter).and_then(|c| c.source.slice(span.bytes()).ok());
+    if let Some(source) = source.filter(|s| bare(s) == own) {
+        out["sourceText"] = source.into();
+        out["sourceMap"] = (span.start.utf16..span.end.utf16).collect::<Vec<_>>().into();
+        return;
+    }
+    let (Some(whole), Some(title)) = (book.resolved_text(id), book.block(id).map(|b| &b.text)) else { return };
+    let (Some(base), words) = (book.source(id), bare(&title.value)) else { return };
+    // The capital that opens the text is painted apart.
+    if words.is_empty() || !(own.contains(&words) || words.ends_with(&own) || words.starts_with(&own)) {
+        return;
+    }
+    let prefix = whole.units().saturating_sub(title.units());
+    let numbered = prefix > 0
+        && bare(&whole.value).starts_with(&own[..own.len().min(own.find(&words).unwrap_or(0) + 1)])
+        && !own.starts_with(&words);
+    let (text, prefix) = if numbered { (whole, prefix) } else { (title, 0) };
+    let place = Some(line::Made::Part(span.start.utf16));
+    out["sourceMap"] = line::Words::new(Some(text)).map(0, base.start.utf16, place).into();
+    out["sourceText"] = text.value.as_ref().into();
+    if prefix > 0 {
+        out["sourcePrefixLen"] = prefix.into();
+    }
+}
+
+/// The design of the page that opens a part.
+pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
+    let page = sheet.page;
+    let band = page.part_band.as_deref()?;
+    let f = &page.fragments[band.fragment];
+    let axes = sheet.axes;
+    let span = page.part_opener().and_then(|_| sheet.book.part_title_source(page.index));
+    let element = |e: &PartElement| {
+        let bounds = axes.bounds(e.bounds);
+        let mut out = match &e.content {
+            PartContent::Text { lines, .. } => {
+                let mut out = Record::default();
+                text(&mut out, sheet, e.bounds, &f.lines[lines.clone()].iter().collect::<Vec<_>>(), false, axes);
+                out
+            }
+            PartContent::Box(color) => {
+                return ink::surface(e.bounds, &BoxPaint::solid(*color), axes).pop().map(Value::from);
+            }
+            PartContent::Rule(color) => rule(bounds, *color),
+            PartContent::Image(i) => image(sheet, i, axes.bounds(i.bounds)),
+        };
+        out.some("elementId", e.id.as_deref());
+        let mut out = Value::from(out);
+        if let (PartContent::Text { lines, .. }, Some(span)) = (&e.content, span) {
+            let printed = f.lines[lines.clone()].iter().map(|l| l.text()).collect::<String>();
+            let title = page.part_opener().map_or("", |p| p.title.as_ref());
+            // The number stands before the title with a space of its own.
+            if let Some(prefix) = printed.strip_suffix(title).map(|p| p.encode_utf16().count())
+                && !title.is_empty()
+            {
+                let units = printed.encode_utf16().count();
+                out["sourceStart"] = span.start.utf16.into();
+                out["sourceEnd"] = span.end.utf16.into();
+                out["sourceMap"] =
+                    (0..units).map(|n| span.start.utf16 + n.saturating_sub(prefix)).collect::<Vec<_>>().into();
+                out["sourceText"] = printed.into();
+                if prefix > 0 {
+                    out["sourcePrefixLen"] = prefix.into();
+                }
+            }
+        }
+        Some(out)
+    };
+    let blocks: Vec<_> = band.elements.iter().filter_map(element).collect();
+    Some(json!({"bbox":rect(page.trim),"blocks":blocks}))
+}
+
+pub(super) fn heading(sheet: Sheet<'_>, at: usize, f: &Fragment, band: &HeadingBand) -> Value {
+    let mut blocks = designed(sheet, &band.elements, &f.lines);
+    if blocks.len() == band.elements.len() {
+        let place = crate::vdt::Location { page: sheet.page.index, fragment: at };
+        for (i, (block, _)) in blocks.iter_mut().enumerate() {
+            if let Some(span) = sheet.book.heading_element_source(place, i)
+                && block["kind"] == "text"
+            {
+                block["sourceStart"] = span.start.utf16.into();
+                block["sourceEnd"] = span.end.utf16.into();
+                let HeadingContent::Text { lines, .. } = &band.elements[i].content else { continue };
+                let text = f.lines[lines.clone()].iter().map(|l| l.text()).collect::<String>();
+                written(block, sheet.book, f.block, &text, span);
+            }
+        }
+    }
+    let blocks: Vec<_> = blocks.into_iter().map(|(b, _)| b).collect();
+    json!({"bbox":rect(sheet.axes.bounds(band.bounds)),"blocks":blocks})
+}
+
+/// Everything that a box draws around its text.
+pub(super) fn boxed(sheet: Sheet<'_>, f: &Fragment, c: &Callout) -> Value {
+    let axes = sheet.axes;
+    let mut blocks: Vec<Value> = vec![];
+    let mut put = |list: Vec<Record>| blocks.extend(list.into_iter().map(Value::from));
+    let seen = |p: &BoxPaint| p.fill.a != 0 || p.line().is_some() || !p.shapes.is_empty();
+    if seen(&c.paint) {
+        put(ink::surface(c.backing, &c.paint, axes));
+    }
+    if let Some((r, paint)) = &c.stripe {
+        put(ink::surface(*r, paint, axes));
+    }
+    for (r, color) in c.highlights.iter() {
+        put(ink::surface(*r, &BoxPaint::solid(*color), axes));
+    }
+    // An icon is painted over the title and the tab.
+    let art = c.art.as_deref();
+    let (drawn, design) =
+        art.map_or_else(Default::default, |a| a.elements.iter().cloned().partition::<Vec<_>, _>(icon));
+    let art = |list: &[HeadingElement]| art.map_or(vec![], |a| designed(sheet, list, &a.lines));
+    blocks.extend(art(&design).into_iter().map(|(b, _)| b));
+    let authored = |key: &str| sheet.book.block(f.block).is_some_and(|b| b.attrs.contains_key(key));
+    let mut words = |lines: &[&PlacedLine], role: LineRole, source: Option<&Text>| {
+        let Some(first) = lines.first() else { return };
+        let bounds = lines.iter().fold(first.bounds, |r, l| r.union(l.bounds));
+        let across = if first.line.writing.vertical() {
+            Rect { y: c.body.y, height: c.body.height, ..bounds }
+        } else {
+            Rect { x: c.body.x, width: c.body.width, ..bounds }
+        };
+        let mut out = Record::default();
+        let place = if role == LineRole::CalloutLabel { bounds } else { across };
+        text(&mut out, sheet, place, lines, false, axes);
+        let span = sheet.book.callout_source(f, role).filter(|_| source.is_some());
+        // A title of the style is no text of the manuscript.
+        let written = role == LineRole::CalloutTitle && authored("title");
+        let (source, span) = (source, span.filter(|_| written));
+        if written && source.is_some() {
+            out.set("attr", "title");
+            out.set("sourceText", source.map(|t| t.value.as_ref()));
+        }
+        if let Some(span) = span {
+            out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
+            if c.origin(role).is_some_and(|o| o.direct) {
+                out.set("sourceMap", (span.start.utf16..span.end.utf16).collect::<Vec<_>>());
+            }
+        }
+        out.flag("artifact", source.is_none());
+        blocks.push(out.into());
+    };
+    let title: Vec<_> = c.header.iter().collect();
+    let continued = f.first_line > 0 || c.title_origin.is_none();
+    words(&title, LineRole::CalloutTitle, (!continued).then_some(&*c.title));
+    let onward: Vec<_> = c.onward.iter().collect();
+    words(&onward, LineRole::Generated, None);
+    if let Some(tab) = &c.label {
+        let mut list = vec![];
+        if let Some(paint) = &tab.paint {
+            list = ink::surface(tab.bounds, paint, axes);
+        } else if tab.background.a != 0 {
+            list = ink::surface(tab.bounds, &BoxPaint::solid(tab.background), axes);
+        }
+        let mut out = Record::default();
+        text(&mut out, sheet, tab.bounds, &[&tab.line], false, axes);
+        list.push(out);
+        if let Some((r, color)) = tab.rule {
+            list.push(rule(axes.bounds(r), color));
+        }
+        blocks.extend(list.into_iter().map(Value::from));
+    }
+    blocks.extend(art(&drawn).into_iter().map(|(b, _)| b));
+    blocks.extend(c.column_rules().map(|(r, color)| Value::from(rule(axes.bounds(*r), *color))));
+    json!({"bbox":rect(axes.bounds(f.transform.bounds(f.bounds))),"blocks":blocks})
+}

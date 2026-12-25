@@ -1,0 +1,103 @@
+//! The document tree of 1.x written by the native engine. The stored part
+//! of each tree comes from 1.x through `migration/tree/sample.py`.
+//! `migration/tree/compare.py` compares every field of every case.
+use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions, Snapshot};
+use serde_json::{Value, json};
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../");
+
+fn engine() -> Engine {
+    let mut engine = Engine::new();
+    for (family, file) in [("EB Garamond", "EBGaramond"), ("Open Sans", "OpenSans")] {
+        for (weight, italic, name) in
+            [(400, false, "400"), (400, true, "400i"), (600, false, "600"), (700, false, "700"), (700, true, "700i")]
+        {
+            let Ok(bytes) = std::fs::read(format!("{ROOT}packages/postext-cli/fonts/{file}-{name}.ttf")) else {
+                continue;
+            };
+            engine.register_font(FontDescriptor::new(family).style(weight, italic), bytes).unwrap();
+        }
+    }
+    engine
+}
+
+fn compose(markdown: &str, config: Value, resources: Value) -> Snapshot {
+    let locale = config["locale"].as_str().unwrap_or("en").to_owned();
+    let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"a.md","title":"A"}],"config":config,"resources":resources});
+    let chapter = Chapter::new("a.md", "A", markdown);
+    let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
+    engine().compose(&doc).unwrap()
+}
+
+/// The first field of the reference that the tree has otherwise.
+fn differs(path: &str, a: &Value, b: &Value) -> Option<String> {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            ((x.as_f64()? - y.as_f64()?).abs() > 0.02).then(|| format!("{path}: {x} is now {y}"))
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().find_map(|(i, (x, y))| differs(&format!("{path}/{i}"), x, y))
+        }
+        (Value::Object(x), Value::Object(_)) => x.iter().find_map(|(k, x)| differs(&format!("{path}/{k}"), x, &b[k])),
+        _ => (a != b).then(|| format!("{path}: {a} is now {b}")),
+    }
+}
+
+#[test]
+fn a_book_is_written_as_the_document_tree_of_1x() {
+    let read = |file: &str| -> Value {
+        serde_json::from_str(&std::fs::read_to_string(format!("{ROOT}rust/migration/{file}")).unwrap()).unwrap()
+    };
+    let (cases, sample) = (read("openers/chapter-rules.json"), read("tree/sample.json"));
+    let mut bad = vec![];
+    let mut seen = 0;
+    for case in cases["cases"].as_array().unwrap() {
+        let key = case["key"].as_str().unwrap();
+        let Some(old) = sample.get(key) else { continue };
+        seen += 1;
+        let resources = case.get("resources").cloned().unwrap_or(json!([]));
+        let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), resources);
+        bad.extend(differs(key, old, &book.document_tree()));
+    }
+    assert_eq!(seen, sample.as_object().unwrap().len());
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A page small enough for a paragraph to cross to the next one.
+fn small() -> Value {
+    json!({"locale":"en","page":{"sizePreset":"custom","width":{"value":8,"unit":"cm"},"height":{"value":6,"unit":"cm"}},
+        "layout":{"layoutType":"single"}})
+}
+
+#[test]
+fn an_index_number_leads_to_the_page_of_its_own_mark() {
+    let words = "the river goes down to the sea and the boats go with it ".repeat(12);
+    let text = format!("Here :index[Alpha] {words} and there :index[Omega] it ends.\n\n:::index\n");
+    let book = compose(&text, small(), json!([]));
+    let tree = book.document_tree();
+    let mut links = vec![];
+    for page in tree["pages"].as_array().unwrap() {
+        for block in page["columns"].as_array().unwrap().iter().flat_map(|c| c["blocks"].as_array().unwrap()) {
+            for line in block["lines"].as_array().unwrap() {
+                for s in line["segments"].as_array().unwrap() {
+                    if let Some(link) = s["pageLink"].as_u64() {
+                        links.push((s["text"].as_str().unwrap().trim().parse::<u64>().unwrap(), link));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(links.len(), 2, "{links:?}");
+    assert!(links[0].0 < links[1].0, "{links:?}");
+    assert!(links.iter().all(|(label, page)| *label == page + 1), "{links:?}");
+}
+
+#[test]
+fn a_reference_in_superscript_stays_a_link() {
+    let config = json!({"locale":"en","citations":{"style":"vancouver"},
+        "references":[{"id":"doe","type":"book","title":"A book","author":[{"family":"Doe","given":"J"}],"issued":{"date-parts":[[2020]]}}]});
+    let book = compose("One claim.^[a link](https://example.org)^ And more.\n", config, json!([]));
+    let linked = book.document_tree()["pages"][0].to_string().contains("https://example.org");
+    assert!(linked);
+}

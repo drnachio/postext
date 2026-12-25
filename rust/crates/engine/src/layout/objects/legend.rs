@@ -374,7 +374,7 @@ impl Legend {
     }
 }
 
-fn note_style(cs: &Value, style: &ParagraphStyle, page: &crate::PageStyle) -> Result<ParagraphStyle> {
+pub(crate) fn note_style(cs: &Value, style: &ParagraphStyle, page: &crate::PageStyle) -> Result<ParagraphStyle> {
     let mut c = style.overlay(&cs["note"], page)?;
     c.emphasis = crate::Emphasis::Italic;
     if let Some(f) = cs["fontFamily"].as_str() {

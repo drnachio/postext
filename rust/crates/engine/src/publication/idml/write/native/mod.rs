@@ -8,11 +8,11 @@ mod text;
 use super::{CancellationToken, ExportOptions, Layout, Result, input::*, sections::Target};
 use crate::{
     BlockId, Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
-    publication::{
+    publication::sheet_rect,
+    vdt::{
+        ComposedFrame, Decoration, DecorationSource, FramePanel, Layer, LineRole, Object, Role,
         passages::{Passage, passages, style_of},
-        sheet_rect,
     },
-    vdt::{ComposedFrame, Decoration, DecorationSource, FramePanel, Layer, LineRole, Object, Role},
 };
 use std::{
     collections::{BTreeMap, HashMap},

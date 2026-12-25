@@ -19,6 +19,8 @@ pub(super) use words::{Words, labels};
 /// One mark of the text, taken apart.
 pub(super) struct Mark {
     pub block: BlockId,
+    /// Its place among the marks of its block.
+    number: usize,
     /// Position in its chapter of the character it stands at.
     pub anchor: i64,
     /// It follows that character on its line.
@@ -71,7 +73,7 @@ fn ruby(text: &crate::markup::Text) -> Option<String> {
 }
 
 impl Mark {
-    pub fn read(block: BlockId, base: i64, a: &Annotation, config: &Value) -> Self {
+    pub fn read((block, number): (BlockId, usize), base: i64, a: &Annotation, config: &Value) -> Self {
         let get = |key: &str| a.attrs.get(key).map(|s| s.trim()).filter(|s| !s.is_empty()).map(str::to_owned);
         let mut path: Vec<_> = levels(a.attrs.get("term").map_or("", String::as_str)).collect();
         let mut reading = get("yomi").or_else(|| get("reading"));
@@ -89,6 +91,7 @@ impl Mark {
         path.extend(levels(a.attrs.get("sub").map_or("", String::as_str)));
         Self {
             block,
+            number,
             anchor: base + a.anchor,
             follows: a.anchor < a.range.start,
             index: a.attrs.get("index").map_or("", |s| s.trim()).into(),
@@ -108,12 +111,13 @@ impl Mark {
 
     /// Name of the anchor its page number leads to.
     pub fn target(&self) -> String {
-        target(self.block)
+        let (chapter, block) = (self.block.chapter + 1, self.block.index + 1);
+        // A block can cross pages, so each mark is a place of its own.
+        match self.number {
+            0 => format!("index-mark-{chapter}-{block}"),
+            n => format!("index-mark-{chapter}-{block}-{}", n + 1),
+        }
     }
-}
-
-pub(super) fn target(id: BlockId) -> String {
-    format!("index-mark-{}-{}", id.chapter + 1, id.index + 1)
 }
 
 type Folios = [Option<Folio>];

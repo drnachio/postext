@@ -6,8 +6,8 @@ use super::{
     inline::Link,
 };
 use crate::{
-    Alignment, BlockKind, Color, Emphasis, ParagraphStyle, Result, WritingMode, markup::ListKind,
-    publication::passages::style_of, style::ListSettings, vdt::Role,
+    Alignment, BlockKind, Color, Emphasis, ParagraphStyle, Result, WritingMode, markup::ListKind, style::ListSettings,
+    vdt::Role, vdt::passages::style_of,
 };
 use serde_json::Value;
 use std::{

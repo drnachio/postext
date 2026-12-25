@@ -47,7 +47,8 @@ pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) 
     Some(shape.spans)
 }
 #[cfg(feature = "publication")]
-pub(crate) use objects::{TableLook, cell_style, table_settings};
+pub(crate) use objects::TableLook;
+pub(crate) use objects::{cell_style, note_style, table_settings};
 mod opening;
 mod outline;
 mod parts;

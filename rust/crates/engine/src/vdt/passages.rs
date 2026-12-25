@@ -4,7 +4,7 @@ use crate::{Block, BlockId, BlockKind, Snapshot};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy)]
-pub(super) struct Passage<'a> {
+pub(crate) struct Passage<'a> {
     /// The style it names, or that of the passage around it.
     pub style: Option<&'a str>,
     /// Its own alignment and indents.
@@ -12,7 +12,7 @@ pub(super) struct Passage<'a> {
 }
 
 /// The innermost passage of each paragraph that stands in one.
-pub(super) fn passages(view: &Snapshot) -> BTreeMap<BlockId, Passage<'_>> {
+pub(crate) fn passages(view: &Snapshot) -> BTreeMap<BlockId, Passage<'_>> {
     let named = &view.styles().named;
     let mut out = BTreeMap::new();
     let mut open: Vec<Option<Passage<'_>>> = vec![];
@@ -51,6 +51,6 @@ pub(super) fn passages(view: &Snapshot) -> BTreeMap<BlockId, Passage<'_>> {
 }
 
 /// The style that a block names itself or takes from the passage around it.
-pub(super) fn style_of<'a>(b: &'a Block, passage: Option<&Passage<'a>>) -> Option<&'a str> {
+pub(crate) fn style_of<'a>(b: &'a Block, passage: Option<&Passage<'a>>) -> Option<&'a str> {
     b.attrs.get("style").or_else(|| b.attrs.get("class")).map(String::as_str).or_else(|| passage?.style)
 }
