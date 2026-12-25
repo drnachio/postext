@@ -47,6 +47,31 @@ pub(crate) struct Poem {
 }
 
 impl Measured {
+    /// Every stanza of a poem.
+    pub(super) fn poem(
+        poem: Poem,
+        style: &Arc<ParagraphStyle>,
+        width: f64,
+        worker: &mut Composer,
+    ) -> Result<Vec<Arc<Self>>> {
+        let set = worker.poem(&poem.stanzas, style, width, &poem.settings)?;
+        let poem = Arc::new(poem);
+        let record = |(s, p): (&Stanza, Paragraph)| {
+            Arc::new(Self::new(s.text.clone(), s.length, style.clone(), width, p).with_poem(poem.clone()))
+        };
+        Ok(poem.stanzas.iter().zip(set).map(record).collect())
+    }
+    /// The paragraph prints something and has nothing to report.
+    pub(super) fn silent(&self) -> bool {
+        let initial = self.paragraph.initial().is_some_and(|i| i.unavailable_family.is_some());
+        let clean = self.clean
+            || self.paragraph.missing_glyphs() == 0 && {
+                let mut told = false;
+                super::measure::check_equations(&self.paragraph, |_| told = true);
+                !told
+            };
+        clean && !self.paragraph.substituted && !initial && !self.paragraph.lines.is_empty()
+    }
     pub(super) fn with_poem(mut self, poem: Arc<Poem>) -> Self {
         self.plain_greedy = false;
         self.poem = Some(poem);
@@ -97,6 +122,8 @@ pub(super) struct Working<'a> {
     /// Blocks of the edited chapter that have another place in it.
     pub moved: Option<Moved>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
+    /// How many workers can set paragraphs at the same time.
+    pub workers: usize,
     pub influence: BTreeMap<BlockId, crate::vdt::Influence>,
     pub unreserved: bool,
     /// A page or a decision belongs to more than one chapter.
@@ -171,6 +198,7 @@ impl<'a> Working<'a> {
             media: Vec::new(),
             callout_overflows: Vec::new(),
             sheets: Default::default(),
+            workers: 1,
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             influence: BTreeMap::new(),
             unreserved: false,
@@ -185,6 +213,12 @@ impl<'a> Working<'a> {
     /// For a few chapters of the book, which ask for their room.
     pub fn part(chapters: &[Arc<ParsedChapter>], previous: &'a Snapshot) -> Self {
         Self { measured: vec![Vec::new(); chapters.len()], ..Self::new(&[], Some(previous)) }
+    }
+
+    /// Whether neither this composition nor the last one has set the poem.
+    pub fn unknown(&self, id: BlockId) -> bool {
+        self.measured[id.chapter][id.index].is_none()
+            && self.previous.and_then(|p| p.entry(self.before(id))?.measured.as_ref()).is_none()
     }
 
     pub fn enter(&mut self, chapter: usize, blocks: usize) {
@@ -216,14 +250,8 @@ impl<'a> Working<'a> {
             stats.reused_paragraphs += records.len();
             records
         } else {
-            let set = worker.poem(&poem.stanzas, style, width, &poem.settings)?;
-            stats.measured += set.len();
-            let poem = Arc::new(poem);
-            let record = |(s, p): (&Stanza, Paragraph)| {
-                let record = Measured::new(s.text.clone(), s.length, style.clone(), width, p);
-                Arc::new(record.with_poem(poem.clone()))
-            };
-            poem.stanzas.iter().zip(set).map(record).collect()
+            stats.measured += poem.stanzas.len();
+            Measured::poem(poem, style, width, worker)?
         };
         for (id, record) in ids.zip(records) {
             self.measured[id.chapter][id.index] = Some(record);
@@ -250,33 +278,50 @@ impl<'a> Working<'a> {
         opening: Option<Arc<super::opening::Rule>>,
         listing: Option<crate::paragraph::listing::Options<'_>>,
     ) -> Result<Paragraph> {
+        if let Some(known) = self.known(id, &input, stats, opening.as_ref(), listing.as_ref()) {
+            return Ok(known);
+        }
         let Input { text, length, style, width } = input;
+        let paragraph = if let Some(opts) = &listing {
+            worker.listing(opts, &style, width)?
+        } else {
+            super::opening::first(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
+        };
+        stats.measured += 1;
+        let value = Measured::new(text, length, style, width, paragraph).with_opening(opening);
+        let paragraph = value.paragraph.clone();
+        self.measured[id.chapter][id.index] = Some(Arc::new(value));
+        Ok(paragraph)
+    }
+
+    /// The paragraph of an earlier pass or revision, set in the same way.
+    pub fn known(
+        &mut self,
+        id: BlockId,
+        input: &Input,
+        stats: &mut Statistics,
+        opening: Option<&Arc<super::opening::Rule>>,
+        listing: Option<&crate::paragraph::listing::Options<'_>>,
+    ) -> Option<Paragraph> {
         let before = self.before(id);
         let slot = &mut self.measured[id.chapter][id.index];
-        let cached = slot.as_ref().or_else(|| self.previous?.entry(before)?.measured.as_ref());
-        let value = if let Some(record) = cached
-            && record.length == length
-            && record.width == width
-            && (Arc::ptr_eq(&record.style, &style) || record.style == style)
-            && record.opening == opening
-            && record.text == text
-            && listing.as_ref().is_none_or(|opt| {
+        let record = slot.as_ref().or_else(|| self.previous?.entry(before)?.measured.as_ref())?;
+        let same = record.length == input.length
+            && record.width == input.width
+            && (Arc::ptr_eq(&record.style, &input.style) || record.style == input.style)
+            && record.opening.as_ref() == opening
+            && record.text == input.text
+            && listing.is_none_or(|opt| {
                 slot.is_some() || self.previous.and_then(|v| v.block(before)).is_some_and(|b| b == opt.block)
-            }) {
-            stats.reused_paragraphs += 1;
-            record.clone()
-        } else {
-            let paragraph = if let Some(opts) = &listing {
-                worker.listing(opts, &style, width)?
-            } else {
-                super::opening::first(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
-            };
-            stats.measured += 1;
-            Arc::new(Measured::new(text, length, style, width, paragraph).with_opening(opening))
-        };
-        let paragraph = value.paragraph.clone();
-        *slot = Some(value);
-        Ok(paragraph)
+            });
+        if !same {
+            return None;
+        }
+        stats.reused_paragraphs += 1;
+        let record = record.clone();
+        let paragraph = record.paragraph.clone();
+        *slot = Some(record);
+        Some(paragraph)
     }
 }
 

@@ -219,6 +219,7 @@ fn check_known(
     Ok(())
 }
 
+mod crew;
 pub(super) mod explained;
 pub(super) mod lists;
 use lists::Lists;
@@ -253,7 +254,8 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) ->
 }
 
 /// A note at a width. `kept` holds the notes of the build before, at the
-/// width that the block of the text gives them.
+/// width that the block of the text gives them. With a crew, a new one waits
+/// for its lines until the walk ends.
 pub(super) fn note(
     plan: &Plan<'_>,
     worker: &mut Composer,
@@ -261,6 +263,7 @@ pub(super) fn note(
     id: BlockId,
     width: f64,
     kept: Option<(&mut Working<'_>, &mut Statistics)>,
+    crew: Option<&mut crew::Crew>,
 ) -> Result<Option<Item>> {
     let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
     let b = plan.chapters[target.chapter].block(target.index).unwrap();
@@ -298,11 +301,21 @@ pub(super) fn note(
     // Generated notes can share the citing paragraph's BlockId. Only
     // authored definitions own an independent measurement cache slot.
     let mut generated = generated;
+    let mut waits = false;
     let p = if generated.is_none()
         && b.footnote.is_some()
         && let Some((work, stats)) = kept
     {
-        work.paragraph(target, Input { text, length: b.length.utf16, style: style.clone(), width }, worker, stats)?
+        let input = Input { text, length: b.length.utf16, style: style.clone(), width };
+        match (crew, work.known(target, &input, stats, None, None)) {
+            (_, Some(known)) => known,
+            (Some(crew), None) => {
+                waits = true;
+                crew.paragraph(target, input, None);
+                crew.wait(target, None, false)
+            }
+            (None, None) => work.paragraph(target, input, worker, stats)?,
+        }
     } else {
         let beside = plan.outline.links.code(id.chapter, key, width, &style.text, plan.styles);
         let width = beside.as_ref().map_or(width, |b| width - b.room);
@@ -321,7 +334,7 @@ pub(super) fn note(
         }
         p
     };
-    if p.lines.is_empty() {
+    if p.lines.is_empty() && !waits {
         return Ok(None);
     }
     Ok(Some(Item {
@@ -347,6 +360,7 @@ fn frame_body<'a>(
     page.and_then(|p| p.format(index)).map_or(&plan.styles.body, |f| &f.body)
 }
 
+/// Set the text and the objects of the book in the measures of its pages.
 pub(super) fn all(
     plan: &Plan<'_>,
     worker: &mut Composer,
@@ -355,6 +369,34 @@ pub(super) fn all(
     work: &mut Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<super::Run>> {
+    let crew = if plan.only.is_none() { crew::Crew::new(worker, work.workers, job.cancel) } else { None };
+    if crew.is_some() {
+        let ends = (diagnostics.len(), work.media.len(), work.callout_overflows.len());
+        let walked = walk(plan, worker, diagnostics, stats, work, job, crew);
+        if let Ok(Some(runs)) = walked {
+            return Ok(runs);
+        }
+        job.cancel.check()?;
+        // One worker tells the findings and the errors in their order.
+        diagnostics.truncate(ends.0);
+        work.media.truncate(ends.1);
+        work.callout_overflows.truncate(ends.2);
+        work.sheets.clear();
+    }
+    let runs = walk(plan, worker, diagnostics, stats, work, job, None)?;
+    Ok(runs.unwrap_or_default())
+}
+
+/// None when a paragraph that the crew set has something to report.
+fn walk(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    diagnostics: &mut Vec<Diagnostic>,
+    stats: &mut Statistics,
+    work: &mut Working<'_>,
+    job: &mut Job<'_>,
+    mut crew: Option<crew::Crew>,
+) -> Result<Option<Vec<super::Run>>> {
     let total = match plan.only {
         Some(only) => plan.chapters[only.chapter].len(),
         None => plan.outline.body_len(plan.chapters),
@@ -1036,6 +1078,17 @@ pub(super) fn all(
                     &style,
                 )
             };
+            // Nothing before the end of the walk looks at the lines of a
+            // paragraph of the main text.
+            let mut hands = crew.as_mut().filter(|crew| {
+                scopes.is_empty()
+                    && frame.is_none()
+                    && active.is_none()
+                    && generated.is_none()
+                    && matches!(b.kind, BlockKind::Paragraph | BlockKind::ListItem(..) | BlockKind::Quote)
+                    && (verse.is_none() || work.unknown(id) || crew.has(id))
+            });
+            let mut marker = marker;
             let paragraph = if generated.is_some() {
                 worker.text(&text, length, &style, &Measures::uniform(&width))?
             } else if let Some(verse) = verse {
@@ -1060,16 +1113,31 @@ pub(super) fn all(
                         Some(Stanza { text, length: n.length.utf16, rows: super::verse::rows(n) })
                     };
                     let stanzas = (index..index + count).filter_map(stanza).collect();
-                    work.poem(first, Poem { stanzas, settings: verse.settings }, (&poem_style, width), worker, stats)?;
-                }
-                let record = work.measured[id.chapter][id.index].as_ref().ok_or(Error::InvalidPosition)?;
-                let mut paragraph = record.paragraph.clone();
-                if verse.whole {
-                    for line in Arc::make_mut(&mut paragraph.lines).iter_mut().skip(1) {
-                        Arc::make_mut(line).joined = true;
+                    let poem = Poem { stanzas, settings: verse.settings };
+                    match &mut hands {
+                        Some(crew) => crew.poem(first, poem, poem_style.clone(), width),
+                        None => work.poem(first, poem, (&poem_style, width), worker, stats)?,
                     }
                 }
-                paragraph
+                if let Some(crew) = hands.as_mut().filter(|crew| crew.has(id)) {
+                    crew.wait(id, marker.take(), verse.whole)
+                } else {
+                    let record = work.measured[id.chapter][id.index].as_ref().ok_or(Error::InvalidPosition)?;
+                    let mut paragraph = record.paragraph.clone();
+                    if verse.whole {
+                        join(&mut paragraph);
+                    }
+                    paragraph
+                }
+            } else if let Some(crew) = hands {
+                let input = Input { text, length, style: style.clone(), width };
+                match work.known(id, &input, stats, opening.as_ref(), None) {
+                    Some(known) => known,
+                    None => {
+                        crew.paragraph(id, input, opening);
+                        crew.wait(id, marker.take(), false)
+                    }
+                }
             } else {
                 work.measure(
                     id,
@@ -1092,7 +1160,8 @@ pub(super) fn all(
                         .at(c.range(index).ok_or(Error::InvalidPosition)?),
                 );
             }
-            if paragraph.lines.is_empty() {
+            let waits = crew.as_ref().is_some_and(|crew| crew.has(id));
+            if paragraph.lines.is_empty() && !waits {
                 continue;
             }
             if let Some(lines) = style.line_span
@@ -1107,7 +1176,9 @@ pub(super) fn all(
             let clean = work.measured[id.chapter][id.index]
                 .as_ref()
                 .is_some_and(|m| m.clean && Arc::ptr_eq(&m.paragraph.lines, &paragraph.lines));
-            check_known(plan, id, &paragraph, &style, clean, diagnostics)?;
+            if !waits {
+                check_known(plan, id, &paragraph, &style, clean, diagnostics)?;
+            }
             // A box gives the design the measure of the heading, whatever
             // its span.
             let boxed = !scopes.is_empty();
@@ -1169,9 +1240,12 @@ pub(super) fn all(
                             column_measure
                         };
                         let link = plan.outline.links.call(id, i);
+                        let calm = frame.is_none() && active.is_none();
                         for key in plan.outline.note_key(id, i, &span.role).into_iter().chain(link) {
+                            let hands = crew.as_mut().filter(|_| calm);
                             if seen_notes.insert((chapter, key.clone()))
-                                && let Some(item) = note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)))?
+                                && let Some(item) =
+                                    note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
                             {
                                 notes.push(item)
                             }
@@ -1207,9 +1281,21 @@ pub(super) fn all(
         work.seen = seen;
     }
     routes.finish(&mut list)?;
+    if let Some(crew) = crew
+        && !crew.settle(&mut list, worker, work, stats)?
+    {
+        return Ok(None);
+    }
     work.pages = Some(pages);
     job.send(Stage::Measure, count, Some(count))?;
-    Ok(sheets.runs(list))
+    Ok(Some(sheets.runs(list)))
+}
+
+/// The lines of a verse that one line was too short for are read as one.
+fn join(paragraph: &mut Paragraph) {
+    for line in Arc::make_mut(&mut paragraph.lines).iter_mut().skip(1) {
+        Arc::make_mut(line).joined = true;
+    }
 }
 
 /// Whether nothing before asked for the resource.

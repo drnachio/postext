@@ -10295,3 +10295,70 @@ the engine does not produce yet. 696 samples, written by the 1.x function, are k
 
 **Evidence.** `check --report-format github` gives the same report as 1.x in seven public books, but for the page in the
 sentences. `tests/findings.rs` and `tests/quality.rs`. Issues #2702 and #2703.
+
+## 371. Several workers set the paragraphs of a book
+
+**Context.** In a book of 2,700 pages, setting the paragraphs took three quarters of the time of a first composition, on one
+core. Most books are one or two long chapters, so the chapters cannot be shared out.
+
+**Decision.** The walk over the blocks gives each paragraph its style and its width, and that takes about a hundredth of
+the time. A paragraph, list item, poem or note whose lines the walk does not look at is left empty and goes to a crew of
+workers. The walk puts the lines in place when it ends. Each worker has its own caches and shares the fonts and the
+dictionaries. `EngineOptions::threads` is the number of workers. Zero, the default, follows `set_worker_limit`, a
+limit for the whole process: the cores of the machine up to eight unless the host sets another. The command has
+`--threads N|auto`. The threads start when 24,000 units of text wait for them, so a short
+document does not pay for them, and they end with the walk. WebAssembly has one.
+
+**Same result.** What the crew sets depends only on the text, the style and the width. When a paragraph has something to
+report (a missing character, another face, a formula in error, no line at all) or a worker fails, the walk is made again by one worker,
+which finds the paragraphs already set and tells the findings and the errors in their order.
+
+**Not in the crew.** Text in boxes, frames and composed pages, headings, listings and tables: the walk measures them at
+once. The attempts of the balancing to set a paragraph with another number of lines depend on the pages.
+
+**Measurements.** Time of the whole layout in milliseconds, release build, ten cores, idle machine:
+
+| Book | Pages | 1 worker | 2 | 4 | 8 |
+| --- | --- | --- | --- | --- | --- |
+| Señales | 56 | 44 | 34 | 29 | 29 |
+| Don Quijote | 142 | 127 | 87 | 61 | 55 |
+| Paradise Lost, notes numbered by page | 17 chapters | 419 | 262 | 177 | 149 |
+| Alf layla, Arabic with vowel marks | 2,700 | 3,810 | | 1,710 | 1,436 |
+
+Memory at its highest grows by 5 to 10 %.
+
+**Evidence.** `tests/workers.rs` compares the pages, the tree and the findings of one worker and of five. The report of `check`
+and the PDF of the eleven public books are the same, byte for byte, with one worker and with eight. Issue #2705.
+
+## 372. A PDF keeps the picture files of a book, and streams are compressed by several workers
+
+**Context.** The PDF writer decoded every picture, turned it to RGB and deflated it again. The PDF of a public book of 142 pages
+took 8.3 s and 70 MB, against 2.5 s and 21 MB in 1.x.
+
+**Pictures.** A JPEG with one or three components of eight bits goes into the file as a `DCTDecode` stream. The data of a PNG
+without transparency or interlacing goes in as a `FlateDecode` stream with its predictor, in grey, RGB or with its palette.
+The headers, the end of a JPEG and the checksums of a PNG are read first. A file that is unusual or damaged goes to the decoder, which
+gives the error. A decoded picture that is all grey is stored in one channel. Press separation, greyscale output of a
+colour picture, stencils and pictures with transparency keep the old path. Bitmaps inside a drawing follow the same rules.
+
+**Compression.** The PDF file and the ZIP container collect up to 16 MB of streams or members, compress them on several
+workers and write them in the order in which they were asked for. With less than 256 KB one worker does it. The bytes are the same with any number
+of workers. The match finder compares eight bytes at a time and finds the same matches as before, so the
+compressed bytes have not changed either. It is about 18 % faster.
+
+**Measurements.** Time of the writer in milliseconds, ten cores, and size of the file:
+
+| Book | Before | After | Size before | Size after | 1.x |
+| --- | --- | --- | --- | --- | --- |
+| Don Quijote, PDF | 8,291 | 136 | 70.3 MB | 21.2 MB | 21.1 MB |
+| Alf layla, 2,700 pages, PDF | 26,712 | 1,355 | 185.1 MB | 49.7 MB | |
+| Física, PDF | 1,570 | 292 | 19.0 MB | 10.5 MB | |
+| Don Quijote, fixed EPUB | 1,357 | 444 | 25.4 MB | 25.4 MB | 22.9 MB |
+| Alf layla, fixed EPUB | 26,676 | 5,770 | 186.8 MB | 186.8 MB | |
+
+**Evidence.** The 142 pages of Don Quijote, drawn by Poppler from the old file and from the new one, have the same pixels. The 144
+pictures with a palette of another book come out of its PDF as they are in the bundle. veraPDF accepts the files as PDF/A-1a,
+1b, 2u and PDF/UA-1. Eleven formats of four books are the same, byte for byte, with one worker and with eight. Issue #2706.
+
+**Not done.** The pages of a fixed EPUB carry their pictures inside the drawing, in base 64. 1.x stores each picture once as
+a file.

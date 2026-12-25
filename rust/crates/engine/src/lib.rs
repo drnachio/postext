@@ -29,6 +29,7 @@ pub mod media;
 mod numerals;
 pub mod paint;
 pub mod paragraph;
+mod parallel;
 pub mod preflight;
 mod project;
 #[cfg(feature = "publication")]
@@ -64,6 +65,7 @@ pub use paragraph::{
     Line, LineMark, LineMarkKind, LinkUnderline, ListingLine, MeasuredSegment, Measures, Opening, Paragraph, Reading,
     ReadingRun, RubyPosition, TabLeader, TabLeaderKind, TabPlacement, TaskMark, WordDivision,
 };
+pub use parallel::set_worker_limit;
 pub use preflight::{PreflightIssue, PreflightOptions, PreflightReport};
 pub use project::{
     CONFIG_VERSION, Chapter, Document, FontVariant, Limits, OpenOptions, Resource, ResourceField, ResourceProvider,

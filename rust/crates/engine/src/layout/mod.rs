@@ -444,6 +444,7 @@ fn compose_pages(
     initial
         .extend(content_review.findings.iter().map(|w| crate::Diagnostic::warning("contentInConfig", w.to_string())));
     let mut work = Working::new(&chapters, previous);
+    work.workers = session.options.workers();
     let changed = revision.as_ref().map(|r| (r.previous, r.changed));
     let moved = changed.and_then(|(old, at)| Moved::between(at, &old.chapters.get(at)?.parsed, chapters.get(at)?));
     work.moved = moved;
@@ -468,6 +469,7 @@ fn compose_pages(
         // Every word depends on the names, also those measured before.
         if session.composer.keep_names(works.into_iter().flat_map(|works| works.names())) {
             work = Working::new(&chapters, None);
+            work.workers = session.options.workers();
         }
     }
     for ex in exercises.all() {

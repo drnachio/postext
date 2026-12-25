@@ -118,10 +118,25 @@ pub(crate) fn mostly_joining(value: &str) -> bool {
         return false;
     }
     let (mut letters, mut joining) = (0usize, 0usize);
-    for c in value.chars().filter(|c| c.general_category_group() == GeneralCategoryGroup::Letter) {
-        letters += 1;
-        if joins_letters(c) {
-            joining += 1;
+    // The bytes that are left limit the letters that are left.
+    let mut left = value.len();
+    for c in value.chars() {
+        left -= c.len_utf8();
+        let letter = match c {
+            '\0'..='\u{7f}' => c.is_ascii_alphabetic(),
+            // The letters of Arabic, without the marks.
+            '\u{620}'..='\u{64a}' => true,
+            _ => c.general_category_group() == GeneralCategoryGroup::Letter,
+        };
+        if letter {
+            letters += 1;
+            joining += usize::from(joins_letters(c));
+            if joining > (letters + left) / 2 {
+                return true;
+            }
+            if joining + left <= letters / 2 {
+                return false;
+            }
         }
     }
     joining > letters / 2

@@ -126,6 +126,10 @@ line of each one. `--report-file` sends that report to a file and
 and places are those of the 1.x command. In Rust, `Snapshot::findings()`
 returns the same list, and `Finding::message()` its text.
 
+The paragraphs of a long book are set on several threads. The pages do
+not depend on how many. `--threads 1` uses one, and in Rust the option is
+`engine.options_mut().threads`.
+
 With a release containing this feature use
 `cargo install postext --no-default-features --features cli --bin postext-native`.
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.

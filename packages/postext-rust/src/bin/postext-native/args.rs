@@ -31,6 +31,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
 --hyphenation-exceptions [LANG=]FILE
 --all-variants  --variants a,b  --out-pattern {name}.{variant}.{ext}  --jobs N
+--threads N|auto  Set the paragraphs of a long book on N threads (default auto)
 --images DIR  --summary FILE  --title TEXT  --max-images N  --fail-on-change (diff)
 --docx-variant NAME  --idml-lines keep  --jats-math tex  --braille-grade 1 (build)
 --chapters add:5,replace,skip  --rename OLD=NEW (join)
@@ -152,7 +153,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             Some(Value)
         }
         ("diff", "fail-on-change") => Some(Flag),
-        (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions") => Some(Value),
+        (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions" | "threads") => Some(Value),
         ("config", "section") => Some(Value),
         ("config", "json-schema" | "effective") => Some(Flag),
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),

@@ -81,7 +81,7 @@ pub(super) fn slots(
         let Role::Note(key) = &items[i].role else { continue };
         let set = widths
             .iter()
-            .map(|w| crate::layout::measure::note(plan, worker, key, owner, *w, None))
+            .map(|w| crate::layout::measure::note(plan, worker, key, owner, *w, None, None))
             .collect::<Result<Option<Vec<_>>>>()?;
         if let Some(set) = set {
             slots.insert(i, set.into_iter().map(Arc::new).collect());

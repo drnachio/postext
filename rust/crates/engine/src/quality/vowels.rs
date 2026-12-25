@@ -245,58 +245,64 @@ impl Snapshot {
 
     /// Cancellable form of [Self::vowel_notices].
     pub fn vowel_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<VowelNotice>> {
+        let pages: Vec<_> = self.pages().collect();
+        let tool = || Outlines { cache: GlyphCache::new(self.fonts(), 4 << 20), view: self, heights: HashMap::new() };
+        let workers = if pages.len() < 32 { 1 } else { crate::parallel::workers() };
+        let found = crate::parallel::map(&pages, workers, tool, |outlines, page| {
+            if cancel.is_cancelled() { vec![] } else { self.vowels_of(page, outlines) }
+        });
+        cancel.check()?;
+        Ok(found.into_iter().flatten().collect())
+    }
+
+    fn vowels_of(&self, page: &crate::vdt::Page, outlines: &mut Outlines<'_>) -> Vec<VowelNotice> {
         let round = |n: f64| (n * 1000.).round() / 1000.;
-        let mut outlines =
-            Outlines { cache: GlyphCache::new(self.fonts(), 4 << 20), view: self, heights: HashMap::new() };
         let mut out = vec![];
-        for page in self.pages() {
-            cancel.check()?;
-            let mut columns = BTreeMap::<usize, Vec<Row<'_>>>::new();
-            for (fragment, f) in page.fragments.iter().enumerate() {
-                let designed = f.callout.is_some() || page.heading_band(fragment).is_some();
-                if f.hidden || f.object.is_some() || designed {
+        let mut columns = BTreeMap::<usize, Vec<Row<'_>>>::new();
+        for (fragment, f) in page.fragments.iter().enumerate() {
+            let designed = f.callout.is_some() || page.heading_band(fragment).is_some();
+            if f.hidden || f.object.is_some() || designed {
+                continue;
+            }
+            let lines = f.lines.iter().filter(|l| l.role.is_text() && !l.line.writing.vertical());
+            let rows = lines.map(|line| Row { fragment, f, line, marked: words(&line.line), ink: None });
+            columns.entry(f.column).or_default().extend(rows);
+        }
+        for rows in columns.values_mut().filter(|rows| rows.iter().any(|r| r.marked.is_some())) {
+            rows.sort_by(|a, b| a.line.baseline().total_cmp(&b.line.baseline()));
+            let mut told = None;
+            for i in 1..rows.len() {
+                let (over, under) = rows.split_at_mut(i);
+                let (a, b) = (&mut over[i - 1], &mut under[0]);
+                let pitch = b.line.baseline() - a.line.baseline();
+                if a.marked.is_none() && b.marked.is_none() || told == Some(b.fragment) || pitch <= 0. {
                     continue;
                 }
-                let lines = f.lines.iter().filter(|l| l.role.is_text() && !l.line.writing.vertical());
-                let rows = lines.map(|line| Row { fragment, f, line, marked: words(&line.line), ink: None });
-                columns.entry(f.column).or_default().extend(rows);
-            }
-            for rows in columns.values_mut().filter(|rows| rows.iter().any(|r| r.marked.is_some())) {
-                rows.sort_by(|a, b| a.line.baseline().total_cmp(&b.line.baseline()));
-                let mut told = None;
-                for i in 1..rows.len() {
-                    let (over, under) = rows.split_at_mut(i);
-                    let (a, b) = (&mut over[i - 1], &mut under[0]);
-                    let pitch = b.line.baseline() - a.line.baseline();
-                    if a.marked.is_none() && b.marked.is_none() || told == Some(b.fragment) || pitch <= 0. {
-                        continue;
-                    }
-                    let most = outlines.limits(&b.line.line)[0] + outlines.limits(&a.line.line)[1];
-                    if most <= pitch + TOUCH {
-                        continue;
-                    }
-                    for row in [&mut *a, &mut *b] {
-                        if row.ink.is_none() {
-                            row.ink = Some(outlines.ink(row.line, row.marked.as_deref().unwrap_or_default()));
-                        }
-                    }
-                    let (Some(above), Some(below)) = (&a.ink, &b.ink) else { continue };
-                    let need = above.all.need(&below.marked).max(above.marked.need(&below.all));
-                    if need <= pitch + TOUCH {
-                        continue;
-                    }
-                    told = Some(b.fragment);
-                    let em = b.line.line.runs.first().map_or(1., |r| r.size);
-                    out.push(VowelNotice {
-                        text: b.line.text().into(),
-                        pitch_em: round(pitch / em),
-                        needed_em: round(need / em),
-                        source: self.piece_source(b.f),
-                        page: page.index,
-                    });
+                let most = outlines.limits(&b.line.line)[0] + outlines.limits(&a.line.line)[1];
+                if most <= pitch + TOUCH {
+                    continue;
                 }
+                for row in [&mut *a, &mut *b] {
+                    if row.ink.is_none() {
+                        row.ink = Some(outlines.ink(row.line, row.marked.as_deref().unwrap_or_default()));
+                    }
+                }
+                let (Some(above), Some(below)) = (&a.ink, &b.ink) else { continue };
+                let need = above.all.need(&below.marked).max(above.marked.need(&below.all));
+                if need <= pitch + TOUCH {
+                    continue;
+                }
+                told = Some(b.fragment);
+                let em = b.line.line.runs.first().map_or(1., |r| r.size);
+                out.push(VowelNotice {
+                    text: b.line.text().into(),
+                    pitch_em: round(pitch / em),
+                    needed_em: round(need / em),
+                    source: self.piece_source(b.f),
+                    page: page.index,
+                });
             }
         }
-        Ok(out)
+        out
     }
 }

@@ -108,10 +108,22 @@ pub struct EngineOptions {
     pub strict_fonts: bool,
     /// Accept fonts declared inside the project.
     pub project_fonts: bool,
+    /// How many threads set the paragraphs of a long book. The pages are
+    /// always the same. Zero, the default, follows [`crate::set_worker_limit`],
+    /// which the exports follow too.
+    pub threads: usize,
+}
+impl EngineOptions {
+    pub(crate) fn workers(&self) -> usize {
+        match self.threads {
+            0 => crate::parallel::workers(),
+            n => n,
+        }
+    }
 }
 impl Default for EngineOptions {
     fn default() -> Self {
-        Self { max_pages: 100_000, max_passes: 8, strict_fonts: false, project_fonts: true }
+        Self { max_pages: 100_000, max_passes: 8, strict_fonts: false, project_fonts: true, threads: 0 }
     }
 }
 
