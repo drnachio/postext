@@ -15,7 +15,7 @@ use std::sync::{
 fn codec(e: impl std::fmt::Display) -> Error {
     Error::Export(e.to_string())
 }
-pub(super) fn guard(width: u32, height: u32, limit: u64) -> Result<usize> {
+pub(crate) fn guard(width: u32, height: u32, limit: u64) -> Result<usize> {
     let pixels = u64::from(width) * u64::from(height);
     if pixels == 0 || pixels > limit || width > 1_048_576 || height > 1_048_576 || pixels > (isize::MAX as u64) / 4 {
         return Err(Error::Limit("raster pixels"));

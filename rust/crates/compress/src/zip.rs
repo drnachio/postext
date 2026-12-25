@@ -23,6 +23,24 @@ pub struct ZipEntryInput<'a> {
     pub dos_date: u16,
 }
 
+/// Buffers that a thread keeps between members.
+#[derive(Default)]
+pub struct ZipScratch(Workspace);
+
+/// The stored form of a member, ready for [`ZipWriter::push_packed`].
+pub struct ZipPacked {
+    data: Option<Vec<u8>>,
+    crc: u32,
+}
+
+impl ZipEntryInput<'_> {
+    /// Compress the member apart from its archive, for example in another
+    /// thread. The archive has the same bytes as with [`ZipWriter::push`].
+    pub fn pack(&self, scratch: &mut ZipScratch) -> ZipPacked {
+        ZipPacked { data: compress(self, &mut scratch.0), crc: crc32(self.data) }
+    }
+}
+
 /// Output entry from [`unzip`].
 pub struct ZipEntryOutput {
     pub name: Vec<u8>,
@@ -48,10 +66,10 @@ fn read_u64(b: &[u8], at: usize) -> u64 {
 /// Use [ZipWriter] for checked ZIP32 limits and incremental output.
 pub fn zip(entries: &[ZipEntryInput<'_>]) -> Vec<u8> {
     let mut w =
-        ZipWriter { out: Vec::new(), cd: Vec::new(), count: 0, limit: usize::MAX, scratch: Workspace::default() };
+        ZipWriter { out: Vec::new(), cd: Vec::new(), count: 0, limit: usize::MAX, scratch: ZipScratch::default() };
     for entry in entries {
-        let compressed = compress(entry, &mut w.scratch);
-        w.append(entry, compressed.as_deref());
+        let packed = entry.pack(&mut w.scratch);
+        w.append(entry, &packed);
     }
     w.finish()
 }
@@ -68,7 +86,7 @@ pub struct ZipWriter {
     cd: Vec<u8>,
     count: usize,
     limit: usize,
-    scratch: Workspace,
+    scratch: ZipScratch,
 }
 
 impl ZipWriter {
@@ -82,7 +100,7 @@ impl ZipWriter {
             out: Vec::new(),
             cd: Vec::new(),
             count: 0,
-            scratch: Workspace::default(),
+            scratch: ZipScratch::default(),
             limit: max_bytes.min(u32::MAX as usize - 1),
         })
     }
@@ -108,6 +126,17 @@ impl ZipWriter {
     /// Compress and append a borrowed member. Failure leaves the previous
     /// archive intact. Callers are responsible for path policy and duplicates.
     pub fn push(&mut self, entry: &ZipEntryInput<'_>) -> Result<(), CompressError> {
+        let remaining = self.room(entry)?;
+        let packed = entry.pack(&mut self.scratch);
+        self.place(entry, &packed, remaining)
+    }
+    /// Append a member that [`ZipEntryInput::pack`] made from this entry.
+    pub fn push_packed(&mut self, entry: &ZipEntryInput<'_>, packed: &ZipPacked) -> Result<(), CompressError> {
+        let remaining = self.room(entry)?;
+        self.place(entry, packed, remaining)
+    }
+    /// The bytes that are left for the payload of a member.
+    fn room(&self, entry: &ZipEntryInput<'_>) -> Result<usize, CompressError> {
         if self.count >= usize::from(u16::MAX) - 1
             || entry.name.len() > usize::from(u16::MAX)
             || entry.data.len() >= u32::MAX as usize
@@ -116,23 +145,23 @@ impl ZipWriter {
         }
         let remaining = self.limit - self.encoded_len();
         let overhead = 76 + 2 * entry.name.len();
-        if remaining < overhead {
+        remaining.checked_sub(overhead).ok_or(CompressError::OutputLimitExceeded)
+    }
+    fn place(&mut self, entry: &ZipEntryInput<'_>, packed: &ZipPacked, room: usize) -> Result<(), CompressError> {
+        if packed.data.as_deref().unwrap_or(entry.data).len() > room {
             return Err(CompressError::OutputLimitExceeded);
         }
-        let compressed = compress(entry, &mut self.scratch);
-        if compressed.as_deref().unwrap_or(entry.data).len() > remaining - overhead {
-            return Err(CompressError::OutputLimitExceeded);
-        }
-        self.append(entry, compressed.as_deref());
+        self.append(entry, packed);
         Ok(())
     }
-    fn append(&mut self, entry: &ZipEntryInput<'_>, compressed: Option<&[u8]>) {
+    fn append(&mut self, entry: &ZipEntryInput<'_>, packed: &ZipPacked) {
+        let compressed = packed.data.as_deref();
         let out = &mut self.out;
         let cd = &mut self.cd;
         let method: u16 = if compressed.is_some() { 8 } else { 0 };
         let payload = compressed.unwrap_or(entry.data);
         let lfh_offset = out.len() as u32;
-        let crc = crc32(entry.data);
+        let crc = packed.crc;
         let uncomp_len = entry.data.len() as u32;
 
         let comp_len = payload.len() as u32;

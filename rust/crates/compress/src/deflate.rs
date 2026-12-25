@@ -32,20 +32,20 @@ impl<'a> BitWriter<'a> {
         }
         self.bit_buf |= u64::from(bits) << self.bit_cnt;
         self.bit_cnt += count;
-        while self.bit_cnt >= 8 {
-            self.out.push((self.bit_buf & 0xff) as u8);
-            self.bit_buf >>= 8;
-            self.bit_cnt -= 8;
+        // At most 31 bits wait here, and a code adds 15.
+        if self.bit_cnt >= 32 {
+            self.out.extend_from_slice(&(self.bit_buf as u32).to_le_bytes());
+            self.bit_buf >>= 32;
+            self.bit_cnt -= 32;
         }
     }
 
     #[inline]
     fn align_byte(&mut self) {
-        if self.bit_cnt > 0 {
-            self.out.push((self.bit_buf & 0xff) as u8);
-            self.bit_buf = 0;
-            self.bit_cnt = 0;
-        }
+        let bytes = self.bit_cnt.div_ceil(8) as usize;
+        self.out.extend_from_slice(&self.bit_buf.to_le_bytes()[..bytes]);
+        self.bit_buf = 0;
+        self.bit_cnt = 0;
     }
 
     fn write_bytes_aligned(&mut self, bytes: &[u8]) {
@@ -480,11 +480,30 @@ fn flush_block(
     }
 }
 
+#[inline]
+fn pair(data: &[u8], at: usize) -> u16 {
+    data.get(at..).and_then(|d| d.first_chunk()).map_or(0, |b| u16::from_le_bytes(*b))
+}
+
+/// How many bytes two slices have in common at their start.
+#[inline]
+fn common(a: &[u8], b: &[u8]) -> usize {
+    let (x, y) = (a.as_chunks::<8>(), b.as_chunks::<8>());
+    for (i, (p, q)) in x.0.iter().zip(y.0).enumerate() {
+        let other = u64::from_le_bytes(*p) ^ u64::from_le_bytes(*q);
+        if other != 0 {
+            return i * 8 + (other.trailing_zeros() / 8) as usize;
+        }
+    }
+    let done = x.0.len().min(y.0.len()) * 8;
+    done + a[done..].iter().zip(&b[done..]).take_while(|(p, q)| p == q).count()
+}
+
 fn find_longest_match(
     input: &[u8],
     pos: usize,
     mut chain_head: u32,
-    prev: &[u32],
+    prev: &[u32; W_SIZE],
     max_chain: usize,
     nice_len: usize,
     prev_len: usize,
@@ -499,9 +518,11 @@ fn find_longest_match(
     let limit = pos.saturating_sub(W_SIZE);
     let mut steps = max_chain;
 
-    let b0 = input[pos];
-    let b1 = input[pos + 1];
-    let mut end_byte = input[pos + best_len];
+    // A longer match has the same first two bytes and the same two bytes
+    // where the best one ends.
+    let here = &input[pos..pos + max_len];
+    let start = pair(input, pos);
+    let mut end = pair(input, pos + best_len - 1);
 
     while chain_head != 0 && steps > 0 {
         let cand = (chain_head - 1) as usize;
@@ -510,18 +531,15 @@ fn find_longest_match(
         }
         steps -= 1;
 
-        if input[cand + best_len] == end_byte && input[cand] == b0 && input[cand + 1] == b1 {
-            let mut mlen = 2;
-            while mlen < max_len && input[cand + mlen] == input[pos + mlen] {
-                mlen += 1;
-            }
+        if pair(input, cand + best_len - 1) == end && pair(input, cand) == start {
+            let mlen = common(here, &input[cand..cand + max_len]);
             if mlen > best_len {
                 best_len = mlen;
                 best_dist = pos - cand;
                 if best_len >= nice {
                     break;
                 }
-                end_byte = input[pos + best_len];
+                end = pair(input, pos + best_len - 1);
             }
         }
 
@@ -546,9 +564,16 @@ pub fn deflate_raw(input: &[u8], level: u8) -> Vec<u8> {
 /// ZIP and zlib writers can share allocations across independent streams.
 #[derive(Default)]
 pub(crate) struct Workspace {
-    head: Vec<u32>,
-    prev: Vec<u32>,
+    /// The last place of each hash.
+    head: Option<Box<[u32; HASH_SIZE]>>,
+    /// The place before each one with the same hash.
+    prev: Option<Box<[u32; W_SIZE]>>,
     tokens: Vec<u32>,
+}
+
+/// A table that never stands on the stack.
+fn zeros<const N: usize>() -> Box<[u32; N]> {
+    vec![0; N].into_boxed_slice().try_into().unwrap_or_else(|_| unreachable!("the length is N"))
 }
 
 pub(crate) fn deflate_with(input: &[u8], level: u8, buffers: &mut Workspace) -> Vec<u8> {
@@ -586,9 +611,10 @@ pub(crate) fn append(input: &[u8], level: u8, buffers: &mut Workspace, out: &mut
     let mut bw = BitWriter::new(out);
 
     let Workspace { head, prev, tokens } = buffers;
-    if head.is_empty() {
-        *head = vec![0; HASH_SIZE];
-        *prev = vec![0; W_SIZE];
+    let fresh = head.is_none();
+    let head = head.get_or_insert_with(zeros);
+    let prev = prev.get_or_insert_with(zeros);
+    if fresh {
         tokens.reserve_exact(MAX_BLOCK_TOKENS);
     } else {
         // Hash heads are the only entry points to match chains. Each
@@ -604,7 +630,7 @@ pub(crate) fn append(input: &[u8], level: u8, buffers: &mut Workspace, out: &mut
     let mut pos = 0usize;
     let n = input.len();
 
-    let insert = |p: usize, head: &mut [u32], prev: &mut [u32]| -> u32 {
+    let insert = |p: usize, head: &mut [u32; HASH_SIZE], prev: &mut [u32; W_SIZE]| -> u32 {
         let h = hash3(input, p);
         let old = head[h];
         prev[p & W_MASK] = old;

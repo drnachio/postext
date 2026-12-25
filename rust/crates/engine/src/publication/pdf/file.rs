@@ -1,6 +1,6 @@
 //! Object offsets are the only part of the finished byte stream retained
 //! separately. Callers may refer to a page or a font before writing it.
-use crate::{Error, Result};
+use crate::{Error, Result, parallel};
 use postext_compress::ZlibEncoder;
 use std::fmt::{self, Write};
 use uuid::Uuid;
@@ -13,19 +13,53 @@ impl fmt::Display for Ref {
     }
 }
 
+/// Bytes that wait at most to be compressed together.
+const WINDOW: usize = 16 << 20;
+/// Bytes under which threads cost more than they give.
+const ENOUGH: usize = 256 << 10;
+
+/// A stream that several workers will compress.
+struct Waiting {
+    id: Ref,
+    fields: String,
+    data: Vec<u8>,
+    /// How many of the later objects come before it.
+    after: usize,
+}
+
 pub(super) struct File {
     data: Vec<u8>,
     encoder: ZlibEncoder,
+    workers: usize,
+    waiting: Vec<Waiting>,
+    weight: usize,
+    /// Objects written while some stream waits. They stand in the file
+    /// after the ones that were asked for before them.
+    later: Vec<(Ref, Vec<u8>)>,
     positions: Vec<usize>,
     limit: usize,
 }
 impl File {
     pub fn new(version: &str, limit: usize, mut data: Vec<u8>) -> Result<Self> {
         data.clear();
-        let mut file = Self { data, encoder: ZlibEncoder::default(), positions: vec![0], limit };
+        let mut file = Self {
+            data,
+            encoder: ZlibEncoder::default(),
+            workers: 1,
+            waiting: Vec::new(),
+            weight: 0,
+            later: Vec::new(),
+            positions: vec![0],
+            limit,
+        };
         file.push(format!("%PDF-{version}\n").as_bytes())?;
         file.push(b"%\xC4\xE5\xF2\xE5\n")?;
         Ok(file)
+    }
+    /// Let several workers compress the streams. The bytes stay the same.
+    pub fn with_workers(mut self, workers: usize) -> Self {
+        self.workers = workers;
+        self
     }
     fn push(&mut self, data: &[u8]) -> Result<()> {
         if self.limit - self.data.len() < data.len() {
@@ -47,8 +81,15 @@ impl File {
         self.push(format!("{} 0 obj\n", id.0).as_bytes())
     }
     pub fn write(&mut self, id: Ref, body: &str) -> Result<()> {
+        if !self.waiting.is_empty() {
+            self.later.push((id, body.as_bytes().to_vec()));
+            return Ok(());
+        }
+        self.object(id, body.as_bytes())
+    }
+    fn object(&mut self, id: Ref, body: &[u8]) -> Result<()> {
         self.start(id)?;
-        self.push(body.as_bytes())?;
+        self.push(body)?;
         self.push(b"\nendobj\n")
     }
     pub fn add(&mut self, body: &str) -> Result<Ref> {
@@ -58,23 +99,63 @@ impl File {
     }
     /// Stream dictionaries are supplied without the outer brackets.
     pub fn stream(&mut self, fields: &str, data: &[u8], compress: bool) -> Result<Ref> {
+        let compress = compress && data.len() > 64;
+        if self.workers > 1 && (compress || !self.waiting.is_empty()) {
+            return self.wait(fields, data, compress);
+        }
         // The borrowed encoded bytes stay live while writing the object header.
         let mut encoder = std::mem::take(&mut self.encoder);
-        let (filter, bytes) = if compress && data.len() > 64 {
-            let packed = encoder.compress(data, 6);
-            if packed.len() < data.len() { (" /Filter /FlateDecode", packed) } else { ("", data) }
-        } else {
-            ("", data)
-        };
+        let (filter, bytes) = if compress { encode(&mut encoder, data) } else { ("", data) };
         let id = self.reserve();
+        self.stored(id, fields, filter, bytes)?;
+        self.encoder = encoder;
+        Ok(id)
+    }
+    fn stored(&mut self, id: Ref, fields: &str, filter: &str, bytes: &[u8]) -> Result<()> {
         self.start(id)?;
         self.push(format!("<< {fields}{filter} /Length {} >>\nstream\n", bytes.len()).as_bytes())?;
         self.push(bytes)?;
-        self.encoder = encoder;
-        self.push(b"\nendstream\nendobj\n")?;
+        self.push(b"\nendstream\nendobj\n")
+    }
+    fn wait(&mut self, fields: &str, data: &[u8], compress: bool) -> Result<Ref> {
+        let id = self.reserve();
+        if compress {
+            self.waiting.push(Waiting { id, fields: fields.into(), data: data.into(), after: self.later.len() });
+        } else {
+            let mut body = format!("<< {fields} /Length {} >>\nstream\n", data.len()).into_bytes();
+            body.extend_from_slice(data);
+            body.extend_from_slice(b"\nendstream");
+            self.later.push((id, body));
+        }
+        self.weight += data.len();
+        if self.weight >= WINDOW {
+            self.settle()?;
+        }
         Ok(id)
     }
+    /// Compress the streams that wait and write every object in the order
+    /// in which it was asked for.
+    fn settle(&mut self) -> Result<()> {
+        let (waiting, later) = (std::mem::take(&mut self.waiting), std::mem::take(&mut self.later));
+        let workers = if std::mem::take(&mut self.weight) < ENOUGH { 1 } else { self.workers };
+        let packed = parallel::map(&waiting, workers, ZlibEncoder::default, |encoder, w| {
+            let (filter, bytes) = encode(encoder, &w.data);
+            (!filter.is_empty()).then(|| bytes.to_vec())
+        });
+        let mut later = later.into_iter();
+        let mut written = 0;
+        for (w, packed) in waiting.iter().zip(&packed) {
+            for (id, body) in later.by_ref().take(w.after - written) {
+                self.object(id, &body)?;
+            }
+            written = w.after;
+            let filter = if packed.is_some() { FLATE } else { "" };
+            self.stored(w.id, &w.fields, filter, packed.as_deref().unwrap_or(&w.data))?;
+        }
+        later.try_for_each(|(id, body)| self.object(id, &body))
+    }
     pub fn finish(mut self, root: Ref, info: Option<Ref>) -> Result<Vec<u8>> {
+        self.settle()?;
         let count = self.positions.len();
         let start = self.data.len();
         if start as u64 > 9_999_999_999 {
@@ -99,6 +180,14 @@ impl File {
         )?;
         Ok(self.data)
     }
+}
+
+const FLATE: &str = " /Filter /FlateDecode";
+
+/// The shorter form of a stream and its filter.
+fn encode<'a>(encoder: &'a mut ZlibEncoder, data: &'a [u8]) -> (&'static str, &'a [u8]) {
+    let packed = encoder.compress(data, 6);
+    if packed.len() < data.len() { (FLATE, packed) } else { ("", data) }
 }
 
 pub(super) use super::super::xml::Number as Num;
@@ -179,6 +268,25 @@ mod tests {
         }
         let mut file = File::new("1.7", 96, Vec::new()).unwrap();
         assert_eq!(file.stream("", &input, true), Err(Error::Limit("publication bytes")));
+    }
+
+    #[test]
+    fn several_workers_write_the_same_file() {
+        let build = |workers: usize| {
+            let mut file = File::new("1.7", 100_000_000, Vec::new()).unwrap().with_workers(workers);
+            let root = file.reserve();
+            for n in 0..400_usize {
+                let text = format!("{n} a line of a page\n").repeat(n * 3);
+                file.stream("/A 1", text.as_bytes(), n % 7 != 0).unwrap();
+                if n % 3 == 0 {
+                    file.add("<< /B 2 >>").unwrap();
+                }
+            }
+            file.write(root, "<< /C 3 >>").unwrap();
+            file.finish(root, None).unwrap()
+        };
+        let one = build(1);
+        assert!([2, 5].into_iter().all(|n| build(n) == one));
     }
 
     #[test]

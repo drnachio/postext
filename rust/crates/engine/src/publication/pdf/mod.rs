@@ -3,6 +3,8 @@
 //! Painting and semantic order are independent. Publication neither runs
 //! validators nor has access to a clock, font directories or a network.
 mod attachments;
+#[cfg(feature = "raster")]
+mod carried;
 mod die;
 mod file;
 mod fonts;
@@ -106,7 +108,7 @@ pub(super) fn publish(
     }
     let book = Book::new(view, options, job.cancel)?;
     let target = Target::resolve(view.document().config(), &options.pdf, view.styles().print(), log)?;
-    let mut file = File::new(target.version(), options.max_bytes, buffer)?;
+    let mut file = File::new(target.version(), options.max_bytes, buffer)?.with_workers(crate::parallel::workers());
     let root = file.reserve();
     let tree = file.reserve();
     let resources = file.reserve();

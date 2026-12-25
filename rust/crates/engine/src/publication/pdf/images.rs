@@ -124,6 +124,11 @@ impl Output<'_> {
             ));
             (width, height, canvas.take())
         } else {
+            if asset.stencil.is_none()
+                && let Some(id) = self.carry(&asset.bytes)?
+            {
+                return Ok(Embedded { id, vector: None });
+            }
             let bitmap = codec::decode(&asset.bytes, self.options.max_pixels)?;
             if asset.stencil.is_some() {
                 return self.stencil(&bitmap);
@@ -139,10 +144,31 @@ impl Output<'_> {
         if let Some(&id) = self.images.nested.get(&key) {
             return Ok(id);
         }
-        let image = crate::publication::raster::codec::decode(bytes, self.options.max_pixels)?;
-        let id = self.bitmap((image.width, image.height), &image.rgba, false)?;
+        let id = if let Some(id) = self.carry(bytes)? {
+            id
+        } else {
+            let image = crate::publication::raster::codec::decode(bytes, self.options.max_pixels)?;
+            self.bitmap((image.width, image.height), &image.rgba, false)?
+        };
         self.images.nested.insert(key, id);
         Ok(id)
+    }
+    /// A picture whose file is already what this PDF needs.
+    #[cfg(feature = "raster")]
+    fn carry(&mut self, bytes: &[u8]) -> Result<Option<Ref>> {
+        use super::ColorSpace;
+        self.cancel.check()?;
+        if self.inks.press.is_some() {
+            return Ok(None);
+        }
+        let found = super::carried::read(bytes, self.options.max_pixels)?.filter(|c| match self.target.space {
+            ColorSpace::Rgb => true,
+            ColorSpace::Grayscale => c.grey,
+            ColorSpace::Cmyk => false,
+        });
+        let Some(c) = found else { return Ok(None) };
+        let fields = format!("/Type /XObject /Subtype /Image /Width {} /Height {} {}", c.width, c.height, c.fields);
+        self.file.stream(&fields, &c.data, false).map(Some)
     }
     #[cfg(feature = "raster")]
     fn bitmap(&mut self, (w, h): (u32, u32), pixels: &[u8], premultiplied: bool) -> Result<Ref> {
@@ -150,6 +176,7 @@ impl Output<'_> {
         let mut alpha = Vec::new();
         let mut opaque = true;
         let space = self.target.space;
+        let mut grey = self.inks.press.is_none() && space == super::ColorSpace::Rgb;
         for (i, &[r, g, b, a]) in pixels.as_chunks::<4>().0.iter().enumerate() {
             if i % 65536 == 0 {
                 self.cancel.check()?
@@ -172,6 +199,7 @@ impl Output<'_> {
             } else if space == super::ColorSpace::Grayscale {
                 data.push((super::inks::luma(c) * 255.).round() as u8);
             } else {
+                grey &= c.r == c.g && c.g == c.b;
                 data.extend_from_slice(&[c.r, c.g, c.b])
             }
         }
@@ -182,7 +210,12 @@ impl Output<'_> {
             let id = self.file.stream(&format!("{fields} /ColorSpace /DeviceGray"), &alpha, true)?;
             format!(" /SMask {id}")
         };
-        let space = space.device();
+        let space = if grey {
+            data = data.iter().step_by(3).copied().collect();
+            "DeviceGray"
+        } else {
+            space.device()
+        };
         self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)
     }
 }
