@@ -131,6 +131,23 @@ impl Writer<'_> {
         text: &Text,
         note: bool,
     ) -> Result<(String, Fragment)> {
+        let source = &s.source.document.chapter(range.chapter).unwrap().source;
+        let raw = if self.review.enabled() { source.slice(range.bytes())? } else { Default::default() };
+        self.runs_of(s, id, range, &raw, text, note)
+    }
+
+    /// As [Self::runs], for a text that is not of the chapter. `raw` is what
+    /// the author wrote.
+    pub(super) fn runs_of(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        range: SourceRange,
+        raw: &str,
+        text: &Text,
+        note: bool,
+    ) -> Result<(String, Fragment)> {
+        let written: Vec<u16> = if self.review.enabled() { raw.encode_utf16().collect() } else { vec![] };
         let mut f = Fragment::default();
         let mut xml = String::new();
         let base = range.start.utf16;
@@ -298,9 +315,7 @@ impl Writer<'_> {
                     let n = c.len_utf16();
                     if !matches!(c,'\0'..='\u{8}'|'\u{b}'|'\u{c}'|'\u{e}'..='\u{1f}'|'\u{fffe}'|'\u{ffff}') {
                         f.text.push(if c == '\u{2028}' { ' ' } else { c });
-                        for j in 0..n {
-                            f.unit(text.original(pos + j).map(|u| base + u));
-                        }
+                        f.written(c, n, text.original(pos), &written, base);
                     }
                     pos += n;
                 }

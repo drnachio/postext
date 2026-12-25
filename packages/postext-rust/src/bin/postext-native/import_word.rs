@@ -46,10 +46,10 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
     let path = Path::new(&args.inputs[0]);
     let start = Instant::now();
     let data = input::bytes(path, Limits::default().archive_bytes)?;
-    let word = WordDocument::open(data)?;
+    let mut word = WordDocument::open(data)?;
     report.time("read", start);
     if args.inputs.len() == 2 {
-        return review::apply(&word, args, report);
+        return review::apply(&mut word, args, report);
     }
     let start = Instant::now();
     let options = ImportOptions {
@@ -59,7 +59,7 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         ..Default::default()
     };
     let seen = word.inspect(&options)?;
-    if word.export_id().is_some() {
+    if word.export_id().is_some() || word.map_lost() {
         let file = path.display();
         report.info(&terminal::dim(&format!(
             "{file} was exported by postext: name its book (postext import-docx {file} book/) to apply the edits made in Word; converting it into a new book instead"

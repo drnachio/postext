@@ -5,7 +5,7 @@ use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
 const MAX_D: usize = 1200;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Hunk {
+pub(in super::super) struct Hunk {
     pub a: usize,
     pub end: usize,
     pub b: usize,
@@ -40,7 +40,11 @@ pub(super) fn through(diff: &[Hunk], i: usize) -> usize {
     };
     if i < h.end { h.b } else { h.to + (i - h.end) }
 }
-fn shortest<T: PartialEq>(a: &[T], b: &[T], cancel: &CancellationToken) -> Result<Option<Vec<Hunk>>> {
+pub(in super::super) fn shortest<T: PartialEq>(
+    a: &[T],
+    b: &[T],
+    cancel: &CancellationToken,
+) -> Result<Option<Vec<Hunk>>> {
     if a.len().abs_diff(b.len()) > MAX_D {
         return Ok(None);
     }
@@ -142,7 +146,7 @@ fn tokens(a: &[u16], b: &[u16], lines: bool, cancel: &CancellationToken) -> Resu
     Ok(shortest(&aa, &bb, cancel)?
         .map(|v| v.into_iter().map(|h| Hunk { a: i[h.a], end: i[h.end], b: j[h.b], to: j[h.to] }).collect()))
 }
-pub(super) fn difference(a: &[u16], b: &[u16], cancel: &CancellationToken) -> Result<Vec<Hunk>> {
+pub(in super::super) fn difference(a: &[u16], b: &[u16], cancel: &CancellationToken) -> Result<Vec<Hunk>> {
     cancel.check()?;
     if a == b {
         return Ok(Vec::new());

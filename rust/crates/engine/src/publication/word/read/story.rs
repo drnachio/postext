@@ -2,8 +2,9 @@
 //! an anchor arbitrarily. A field's instructions and deleted text do not
 //! contribute characters to the accepted view.
 use super::{
-    Block, Cell, Diagnostic, Error, Flags, Grid, Item, MATH, Node, Paragraph, Picture, REL, Record, Result, Review,
-    WordDocument, attr, child, enabled, equations, invalid,
+    Block, Cell, Diagnostic, Error, Flags, Grid, Item, MATH, Node, Paragraph, Picture, Place, REL, Reading, Record,
+    Result, Review, WordDocument, attr, child, enabled, equations, invalid,
+    look::{CAPITALS, Look},
     opc::{Links, Parts},
     props, val, w,
 };
@@ -48,21 +49,108 @@ impl Review {
                 && n.next_siblings().skip(1).find(Node::is_element).is_some_and(|end| {
                     w(end, "bookmarkEnd") && attr(end, "id").is_some_and(|other| self.active.contains_key(other))
                 });
-            if (!self.active.is_empty() && !shared)
-                || self.records.contains_key(name)
-                || name.is_empty()
-                || name.len() > 40
-            {
+            if !self.active.is_empty() && !shared {
                 self.damaged = true;
                 return;
             }
-            self.active.insert(id.into(), name.into());
-            self.records.insert(name.into(), Record::default());
-        } else if let Some(name) = self.active.remove(id)
-            && let Some(r) = self.records.get_mut(&name)
+            self.open(id, name);
+        } else if let Some(name) = self.active.remove(id) {
+            self.clock += 1;
+            if let Some(r) = self.records.get_mut(&name) {
+                r.complete = true;
+                r.place.to = self.clock;
+            }
+            if let Some(p) = &mut self.paragraph {
+                p.loose = Record::default();
+                p.closed = Some(name);
+                self.next();
+            }
+        } else if let Some(at) = self.waiting.iter().position(|w| w.0 == id)
+            && let Some((id, name)) = self.waiting.remove(at)
         {
-            r.complete = true;
+            // It ended before any paragraph. It holds nothing.
+            self.open(&id, &name);
+            self.active.remove(&id);
+            if let Some(r) = self.records.get_mut(&name) {
+                r.complete = true;
+            }
         }
+    }
+    fn open(&mut self, id: &str, name: &str) {
+        if self.records.contains_key(name) || name.is_empty() || name.len() > 40 {
+            self.damaged = true;
+            return;
+        }
+        self.clock += 1;
+        let place = self.place();
+        if let Some(p) = &mut self.paragraph {
+            p.marked = true;
+            p.loose = Record::default();
+        }
+        self.active.insert(id.into(), name.into());
+        self.records.insert(name.into(), Record { place, ..Record::default() });
+    }
+    /// Google Docs writes the start of a bookmark that opens a paragraph
+    /// before the paragraph, and several one after the other.
+    fn hoist(&mut self, n: Node<'_, '_>) {
+        if let Some(id) = attr(n, "id")
+            && let Some(name) = attr(n, "name").and_then(|v| v.strip_prefix("_ptx_"))
+        {
+            self.waiting.push_back((id.into(), name.into()));
+        }
+    }
+    fn next(&mut self) {
+        if self.active.is_empty()
+            && let Some((id, name)) = self.waiting.pop_front()
+        {
+            self.open(&id, &name);
+        }
+    }
+    fn place(&self) -> Place {
+        Place {
+            from: self.clock,
+            to: self.clock,
+            style: self.paragraph.as_ref().map(|p| p.style.clone()).unwrap_or_default(),
+            table: self.tables.last().copied(),
+            container: self.container,
+            note: self.note.clone(),
+        }
+    }
+    /// Whether text without bookmark can say something.
+    fn gathers(&self) -> bool {
+        self.study || self.source.is_some() || self.trace.is_some() || !self.records.is_empty()
+    }
+    fn begin(&mut self, style: &str, look: Look) -> Option<Reading> {
+        let outer = self.paragraph.replace(Reading { style: style.into(), look, ..Reading::default() });
+        self.next();
+        outer
+    }
+    fn end(&mut self, outer: Option<Reading>, top: bool) {
+        let Some(p) = std::mem::replace(&mut self.paragraph, outer) else {
+            return;
+        };
+        if !self.active.is_empty() || !self.gathers() {
+            return;
+        }
+        self.clock += 1;
+        let blank = p.loose.text.trim().is_empty() && p.loose.equations.is_empty();
+        if blank {
+            if !p.marked
+                && let Some(&table) = self.tables.last()
+            {
+                self.blanks.push((self.clock, table));
+            }
+        } else if !p.marked || p.closed.is_some() {
+            let mut record = p.loose;
+            record.place = Place { style: p.style, ..self.place() };
+            record.complete = true;
+            self.loose.push(super::Loose { record, after: p.closed, top });
+        }
+    }
+    /// Text of a container of its own, a note or a box.
+    fn contain(&mut self) -> usize {
+        self.containers += 1;
+        std::mem::replace(&mut self.container, self.containers)
     }
     fn field(&mut self, kind: &str) -> Result<()> {
         match kind {
@@ -100,13 +188,18 @@ impl Review {
         Ok(())
     }
     fn append(&mut self, text: &str, flags: Option<&Flags>, eq: Option<(String, String)>) {
-        if self.fields.iter().any(|f| !f.reading_result || f.skip) {
+        // What a list of contents shows is the writer's. A file of ours
+        // tells which text that is.
+        let own = self.study && self.active.is_empty();
+        if self.fields.iter().any(|f| !f.reading_result || (f.skip && !own)) {
             return;
         }
-        let Some(id) = self.active.values().next() else {
-            return;
+        let gathers = self.gathers();
+        let rec = match self.active.values().next() {
+            Some(id) => self.records.get_mut(id),
+            None => self.paragraph.as_mut().filter(|_| gathers).map(|p| &mut p.loose),
         };
-        let Some(rec) = self.records.get_mut(id) else {
+        let Some(rec) = rec else {
             return;
         };
         if let Some(eq) = eq {
@@ -115,22 +208,40 @@ impl Review {
         let start = rec.units;
         rec.units += text.encode_utf16().count();
         rec.text.push_str(text);
+        if start == rec.units {
+            return;
+        }
         if let Some(f) = flags {
             if let Some(last) = rec.runs.last_mut()
                 && &last.2 == f
                 && last.1 == start
             {
                 last.1 = rec.units;
-            } else if start != rec.units {
+            } else {
                 rec.runs.push((start, rec.units, f.clone()));
             }
+        }
+        if let Some(last) = rec.looks.last_mut()
+            && last.2 == self.look
+            && last.1 == start
+        {
+            last.1 = rec.units;
+        } else {
+            rec.looks.push((start, rec.units, self.look));
+        }
+    }
+    fn mark(&mut self, note: &str) {
+        self.append("\u{fffc}", None, None);
+        if let Some(rec) = self.active.values().next().and_then(|id| self.records.get_mut(id)) {
+            rec.notes.push(note.into());
         }
     }
     pub(super) fn close(&mut self) {
         // A missing field end can otherwise turn the rest of the
         // manuscript into a cached result and propose its deletion.
         // Wait for the end of the story, not the end of an XML batch.
-        self.damaged |= !self.fields.is_empty() || !self.active.is_empty();
+        self.damaged |= !self.fields.is_empty() || !self.active.is_empty() || !self.waiting.is_empty();
+        self.waiting.clear();
         self.fields.clear();
         self.active.clear();
     }
@@ -170,7 +281,11 @@ pub(super) fn notes(
         }
         let key = if end { format!("end{id}") } else { id.to_owned() };
         let mut blocks = vec![];
+        let outer = reader.out.review.contain();
+        reader.out.review.note = Some(key.clone());
         reader.blocks(n, &mut blocks, 0)?;
+        reader.out.review.note = None;
+        reader.out.review.container = outer;
         if reader.out.notes.insert(key, blocks).is_some() {
             return Err(invalid("duplicate note id"));
         }
@@ -203,7 +318,12 @@ impl Reader<'_, '_> {
                 if anchored {
                     self.out.review.append("\u{2029}", None, None);
                 }
+                let look = self.out.paragraph_look(&p.style);
+                let outer = self.out.review.begin(&p.style, look);
+                let over = std::mem::replace(&mut self.out.review.look, look.bits());
                 self.inline(n, &mut p.items, &Flags::default(), depth + 1)?;
+                self.out.review.look = over;
+                self.out.review.end(outer, depth == 0);
                 if self.out.review.source.is_some()
                     && !anchored
                     && before == self.out.review.records.len()
@@ -215,6 +335,9 @@ impl Reader<'_, '_> {
                 equations::numbered(&mut p);
                 out.push(Block::Text(p));
             } else if w(n, "tbl") {
+                self.out.review.table += 1;
+                let table = self.out.review.table;
+                self.out.review.tables.push(table);
                 let mut rows = vec![];
                 let mut header = 0;
                 let widths = child(n, "tblGrid")
@@ -247,8 +370,11 @@ impl Reader<'_, '_> {
                     }
                     rows.push(row);
                 }
+                self.out.review.tables.pop();
                 out.push(Block::Table(Grid { rows, header, widths }));
-            } else if w(n, "bookmarkStart") || w(n, "bookmarkEnd") {
+            } else if w(n, "bookmarkStart") {
+                self.out.review.hoist(n);
+            } else if w(n, "bookmarkEnd") {
                 self.out.review.boundary(n);
             } else if w(n, "sdt") || w(n, "sdtContent") || w(n, "customXml") || w(n, "ins") || w(n, "moveTo") {
                 self.blocks(n, out, depth + 1)?;
@@ -273,6 +399,10 @@ impl Reader<'_, '_> {
                 let p = child(n, "rPr");
                 let mut flags = p.map(props::flags).unwrap_or_default();
                 flags.href.clone_from(&f.href);
+                let base = self.out.review.paragraph.as_ref().map(|p| p.look).unwrap_or_default();
+                let look = self.out.run_look(base, p).bits();
+                self.out.capitals |= look & CAPITALS != 0;
+                self.out.review.look = look;
                 if p.is_some_and(|pr| enabled(pr, "vanish")) {
                     // Inspection and visible conversion have separate
                     // requirements from source review. Reuse normal run
@@ -344,8 +474,9 @@ impl Reader<'_, '_> {
                 self.out.review.boundary(n);
             } else if w(n, "footnoteReference") || w(n, "endnoteReference") {
                 if let Some(id) = attr(n, "id") {
-                    self.out.review.append("\u{fffc}", None, None);
-                    items.push(Item::Note(if w(n, "endnoteReference") { format!("end{id}") } else { id.to_string() }));
+                    let key = if w(n, "endnoteReference") { format!("end{id}") } else { id.to_owned() };
+                    self.out.review.mark(&key);
+                    items.push(Item::Note(key));
                 }
             } else if n.has_tag_name((MATH, "oMath")) || n.has_tag_name((MATH, "oMathPara")) {
                 let display = n.has_tag_name((MATH, "oMathPara"));
@@ -399,7 +530,9 @@ impl Reader<'_, '_> {
     fn drawing(&mut self, n: Node<'_, '_>, items: &mut Vec<Item>, depth: usize) -> Result<()> {
         if let Some(boxes) = n.descendants().find(|c| w(*c, "txbxContent")) {
             let mut blocks = vec![];
+            let outer = self.out.review.contain();
             self.blocks(boxes, &mut blocks, depth + 1)?;
+            self.out.review.container = outer;
             items.push(Item::Box(blocks));
             return Ok(());
         }

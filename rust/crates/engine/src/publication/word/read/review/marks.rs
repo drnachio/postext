@@ -62,7 +62,8 @@ fn from_flags(f: &Flags) -> u8 {
     }
     bits
 }
-fn parse(s: &str) -> u8 {
+/// The marks that a string of the map names, as bits.
+pub(in super::super) fn parse(s: &str) -> u8 {
     s.bytes().fold(0, |v, c| {
         v | match c {
             b'b' => B,

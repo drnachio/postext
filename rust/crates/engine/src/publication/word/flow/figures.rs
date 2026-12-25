@@ -204,7 +204,7 @@ impl Writer<'_> {
             } else {
                 (id, range(s.chapter, raw), Some(json!({"kind":"resource","resourceId":key,"field":field})))
             };
-            let (runs, log) = self.runs(s, owner, r, &snippet, false)?;
+            let (runs, log) = self.runs_of(s, owner, r, raw, &snippet, false)?;
             let (open, close) = self.review.delimit(log, s.origin(r, field, false), target)?;
             self.body.push_str(&open);
             self.body.push_str(&runs);

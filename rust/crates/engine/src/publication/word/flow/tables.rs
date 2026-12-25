@@ -129,7 +129,7 @@ impl Writer<'_> {
                     let text = Parser::cell(raw, doc.config());
                     let extent = range(s.chapter, raw);
                     s.in_resource = false;
-                    let (content, log) = self.runs(s, id, extent, &text, false)?;
+                    let (content, log) = self.runs_of(s, id, extent, raw, &text, false)?;
                     s.in_resource = true;
                     let target = json!({"kind":"resource","resourceId":res.id(),"field":"cell","row":r,"col":c});
                     let (open, close) = self.review.delimit(log, s.origin(extent, "cell", false), Some(target))?;

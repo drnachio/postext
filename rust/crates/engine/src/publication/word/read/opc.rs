@@ -2,6 +2,7 @@
 //! relationship is data, never a request to the operating system.
 use super::{
     Archive, CancellationToken, Error, Index, ReadOptions, Result, Value, WordDocument, invalid, map, props, story,
+    trace::Trace,
 };
 use crate::{Diagnostic, ResourceProvider};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -125,7 +126,8 @@ impl<'a> Parts<'a> {
     fn extensions(&mut self, out: &mut WordDocument, links: &Links) -> Result<()> {
         let mut visited = BTreeSet::new();
         for link in links.values().filter(|v| !v.external && v.kind == "customXml") {
-            if !visited.insert(&link.target) {
+            // An editor can drop the part and keep the relationship.
+            if !self.names.contains(&link.target) || !visited.insert(&link.target) {
                 continue;
             }
             self.xml(&link.target, |this, doc| {
@@ -191,14 +193,34 @@ impl<'a> Parts<'a> {
         self.xml(path, |this, doc| story::main(this, links, out, doc.root_element()))
     }
 
-    pub fn read(mut self) -> Result<WordDocument> {
+    /// The strings that an export left in the custom properties. A part that
+    /// is no XML says nothing.
+    fn trace(&mut self, path: &str) -> Result<Option<Trace>> {
+        let read = self.xml(path, |_, doc| {
+            let list = doc.root_element().children().filter(|n| n.tag_name().name() == "property");
+            Ok(list
+                .filter_map(|n| {
+                    let name = n.attribute("name")?.strip_prefix("postext.")?;
+                    let text = n.descendants().filter(|t| t.is_text()).filter_map(|t| t.text()).collect::<String>();
+                    Some((name.to_owned(), text))
+                })
+                .collect::<Index<_>>())
+        });
+        match read {
+            Ok(props) => Ok(Trace::read(&props)),
+            Err(Error::Archive(_)) => Ok(None),
+            Err(e) => Err(e),
+        }
+    }
+
+    pub fn read(mut self, study: bool) -> Result<WordDocument> {
         let root = self.links("")?;
         let part = |links: &Links, kind: &str| {
             links.values().find(|r| !r.external && r.kind == kind).map(|r| r.target.clone())
         };
         let main = part(&root, "officeDocument").ok_or_else(|| invalid("missing main story"))?;
         let mut out = WordDocument::default();
-        if let Some(core) = part(&root, "core-properties") {
+        if let Some(core) = part(&root, "core-properties").filter(|p| self.names.contains(p)) {
             self.xml(&core, |_, doc| {
                 let property = |k: &str| {
                     doc.root_element()
@@ -214,6 +236,13 @@ impl<'a> Parts<'a> {
         }
         let links = self.links(&main)?;
         self.extensions(&mut out, &links)?;
+        out.review.study = study;
+        if self.options.review_map
+            && (study || out.review.source.is_none())
+            && let Some(path) = part(&root, "custom-properties").filter(|p| self.names.contains(p))
+        {
+            out.review.trace = self.trace(&path)?;
+        }
         if let Some(path) = part(&links, "styles") {
             self.xml(&path, |_, doc| {
                 props::styles(&mut out, doc.root_element());
@@ -226,7 +255,18 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
-        if out.review.source.is_some()
+        self.main_story(&main, &links, &mut out)?;
+        out.review.close();
+        for kind in ["footnotes", "endnotes"] {
+            if let Some(path) = part(&links, kind) {
+                let related = self.links(&path)?;
+                self.xml(&path, |this, doc| {
+                    story::notes(this, &related, &mut out, doc.root_element(), kind == "endnotes")
+                })?;
+            }
+        }
+        if self.options.review_map
+            && (out.review.source.is_some() || !out.review.records.is_empty())
             && let Some(path) = part(&links, "comments")
         {
             self.xml(&path, |_, doc| {
@@ -250,20 +290,14 @@ impl<'a> Parts<'a> {
                 Ok(())
             })?;
         }
-        self.main_story(&main, &links, &mut out)?;
-        out.review.close();
-        for kind in ["footnotes", "endnotes"] {
-            if let Some(path) = part(&links, kind) {
-                let related = self.links(&path)?;
-                self.xml(&path, |this, doc| {
-                    story::notes(this, &related, &mut out, doc.root_element(), kind == "endnotes")
-                })?;
-            }
-        }
         if !out.review.active.is_empty() {
             out.review.damaged = true;
         }
         self.cancel.check()?;
+        if !study && let Some(source) = out.review.source.take() {
+            out.review.repair(super::review::array(&source["fragments"])?, None);
+            out.review.source = Some(source);
+        }
         Ok(out)
     }
 }

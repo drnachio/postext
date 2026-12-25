@@ -60,6 +60,63 @@ pub(super) struct Fragment {
     runs: Vec<i64>,
     formats: Vec<Value>,
     atoms: Vec<Value>,
+    /// The source position that the last characters stand for, and where
+    /// they end.
+    stands: Option<(usize, usize)>,
+}
+
+/// The units that an expression takes at the start of a source.
+fn expression(raw: &[u16]) -> usize {
+    let is = |i: usize, c: u8| raw.get(i) == Some(&u16::from(c));
+    if is(0, b'\\') {
+        return if is(1, b'\r') && is(2, b'\n') { 3 } else { raw.len().min(2) };
+    }
+    if is(0, b'|') && is(1, b'|') {
+        return 2;
+    }
+    let name = |from: usize| {
+        let word = |u: &&u16| u8::try_from(**u).is_ok_and(|b| b.is_ascii_alphanumeric() || b == b'-');
+        from + raw[from..].iter().take_while(word).count()
+    };
+    if is(0, b'&') {
+        let end = name(1 + usize::from(is(1, b'#')));
+        return if is(end, b';') { end + 1 } else { 1 };
+    }
+    // Points and hyphens that the typography drew as one mark.
+    for (mark, most) in [(b'.', 3), (b'-', 3)] {
+        if is(0, mark) {
+            return (1..most).take_while(|&i| is(i, mark)).count() + 1;
+        }
+    }
+    if !is(0, b':') {
+        return 1;
+    }
+    let mut end = name(1);
+    if end == 1 {
+        return 1;
+    }
+    for (open, close) in [(b'[', b']'), (b'{', b'}')] {
+        if !is(end, open) {
+            continue;
+        }
+        let mut depth = 0;
+        let mut at = end;
+        while at < raw.len() {
+            if is(at, b'\\') {
+                at += 1;
+            } else if is(at, open) {
+                depth += 1;
+            } else if is(at, close) {
+                depth -= 1;
+                if depth == 0 {
+                    end = at + 1;
+                    break;
+                }
+            }
+            at += 1;
+        }
+    }
+    end
 }
 impl Fragment {
     pub fn unit(&mut self, source: Option<usize>) {
@@ -88,6 +145,37 @@ impl Fragment {
         for _ in text.encode_utf16() {
             self.unit(None)
         }
+    }
+    /// Adds the units of a character of the text, which is already in
+    /// `text`. Its source is `at` in `raw`, when it is the same character. A
+    /// character that the source writes otherwise (a break, a tab, a quote
+    /// that the typography turned, a word of a variable) stands for all that
+    /// the author wrote there.
+    pub fn written(&mut self, c: char, units: usize, at: Option<usize>, raw: &[u16], base: usize) {
+        let Some(at) = at.filter(|&at| at < raw.len()) else {
+            // Without a review there is nothing to compare.
+            (0..units).for_each(|i| self.unit(at.filter(|_| raw.is_empty()).map(|at| base + at + i)));
+            return;
+        };
+        let mut buffer = [0; 2];
+        let shown = c.encode_utf16(&mut buffer);
+        let blank = |u: u16| matches!(u, 9 | 10 | 13 | 32 | 0xa0 | 0x2028 | 0x202f);
+        let repeated = self.stands.is_some_and(|(from, end)| at == from && end == self.units);
+        if !repeated && (raw.get(at..at + units) == Some(shown) || (units == 1 && blank(raw[at]) && blank(shown[0]))) {
+            (0..units).for_each(|i| self.unit(Some(base + at + i)));
+            return;
+        }
+        if !repeated {
+            let kind = match c {
+                '\t' => "tab",
+                _ if raw[at] == u16::from(b'\\') => "break",
+                _ => "char",
+            };
+            let end = base + at + expression(&raw[at..]);
+            self.position(self.units, kind, base + at..end);
+        }
+        (0..units).for_each(|_| self.unit(None));
+        self.stands = Some((at, self.units));
     }
     pub fn position(&mut self, at: usize, kind: &str, source: Range<usize>) {
         self.atoms.push(json!({"at":at,"start":source.start,"end":source.end,"kind":kind}));
@@ -168,6 +256,9 @@ impl Log {
     pub fn new(enabled: bool) -> Self {
         Self { enabled, ..Self::default() }
     }
+    pub fn enabled(&self) -> bool {
+        self.enabled
+    }
     pub fn resource(&mut self, doc: &crate::Document, resource: &crate::Resource) -> Result<()> {
         if self.enabled {
             let value = resource.editorial(doc);
@@ -241,6 +332,16 @@ pub(super) struct MapPart {
     pub guid: String,
     pub props: Vec<(&'static str, String)>,
     pub batches: Vec<String>,
+}
+
+/// The digest of the settings of a book, as every writer of these files
+/// gives it, and of where the book goes on from.
+pub(super) fn settings(doc: &crate::Document) -> String {
+    let mut text = String::new();
+    stable(&mut text, doc.config(), false);
+    text.push('\u{1}');
+    stable(&mut text, &doc.manifest()["start"], false);
+    hash(&text)
 }
 
 fn stable(s: &mut String, v: &Value, resource: bool) {
@@ -331,7 +432,8 @@ impl Writer<'_> {
             return Err(Error::Configuration("invalid Word export id".into()));
         }
         let variant = if self.fixed { "formatted" } else { "semantic" };
-        let engine = format!("postext-word-{variant}/1 config/{CONFIG_VERSION}");
+        // The 1.x writer sets other passages, so it has another name.
+        let engine = format!("postext-native-word-{variant}/1 config/{CONFIG_VERSION}");
         let design = if self.plain { "plain" } else { "book" };
         let name = if self.fixed {
             "facsimile"
@@ -352,8 +454,6 @@ impl Writer<'_> {
             map["holders"] = Value::Bool(true);
         } else {
             map["design"] = json!(design);
-            let mut config = String::new();
-            stable(&mut config, &self.styles.settings, false);
             let mut resources = String::new();
             let value = Value::Object(std::mem::take(&mut log.resources));
             stable(&mut resources, &value, true);
@@ -361,11 +461,10 @@ impl Writer<'_> {
                 log.resources = o;
             }
             write!(resources, "\u{1}{}", self.picture_ids.len())?;
-            config.push_str("\u{1}null");
             let digest = format!(
                 "text={all:016x} resources={} config={} fragments={}",
                 hash(&resources),
-                hash(&config),
+                self.settings,
                 log.main.len()
             );
             props.extend([("design", design.into()), ("digest", digest), ("chapters", sources.len().to_string())]);

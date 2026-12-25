@@ -16143,3 +16143,10 @@ Fastened boxes and boxes as wide as their title (ADR 323) are replayed
 with 28 new cases, 305 in all. 220 of the 431 public chapters now place
 everything as 1.x does and 35 differ in the number of pages. None that
 agreed before differs now.
+
+Word files without their export map (#2713, ADR 393). The 248 sample books are
+exported by both writers, saved as Google Docs saves them by the helper of the
+1.x tests, and read by the native command. Native files: 248 of 248 without an
+edit, formatted and semantic, with and without their map. 1.x files, formatted:
+247 with their map (one book was not written) and 205 without it. The rest are
+listed in #2718.

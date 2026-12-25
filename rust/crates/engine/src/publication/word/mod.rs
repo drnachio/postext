@@ -17,8 +17,8 @@ mod package;
 mod read;
 pub use read::inspection;
 pub use read::{
-    Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, Picture, ReadOptions, Revision,
-    Table, WordDocument, WordVariant,
+    Change, ChangeKind, ChangeStatus, ChapterMode, Comment, Import, ImportOptions, LeftAlone, Picture, ReadOptions,
+    RecoveryNote, Revision, Table, WordDocument, WordVariant,
 };
 mod styles;
 use super::{ExportOptions, Format, Manuscript, Metadata, Publication};
@@ -91,6 +91,7 @@ struct Writer<'a> {
     callouts: flow::callout::Catalog,
     extra: BTreeSet<String>,
     review: map::Log,
+    settings: String,
     warnings: Vec<Diagnostic>,
     warned_body_lines: bool,
 }
@@ -186,6 +187,11 @@ impl<'a> Writer<'a> {
             callouts: Default::default(),
             extra: BTreeSet::new(),
             review: map::Log::new(options.word.include_source),
+            settings: if options.word.include_source && format != Format::DocxFacsimile {
+                map::settings(doc)
+            } else {
+                String::new()
+            },
             warnings: vec![],
             warned_body_lines: false,
         })

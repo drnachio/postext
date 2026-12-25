@@ -3198,6 +3198,13 @@ If an older Rust preview processed a hidden title or an older JS reader
 processed missing bookmarks, compare the result with your original
 source before saving it.
 
+Google Docs drops the review map of a file. `WordDocument::map_lost`
+says so, and `recover(&book)` writes the map again from the book before
+`apply`. It returns the `RecoveryNote`s to show to the reader: whether
+the book changed since the export, which chapters did, and how many
+passages were left alone. It returns `None` when the file never had a
+map or holds nothing of the book. A page facsimile cannot be recovered.
+
 When saving a review, `OpenOptions::replace_bundle_files` takes the
 original archive and a map of existing relative names to their updated
 bytes. It keeps enclosing directories and attachments. A regular
@@ -3205,7 +3212,8 @@ bytes. It keeps enclosing directories and attachments. A regular
 Check for changes to the original before replacing the stored file.
 
 The original and returned files can live entirely in memory. A version
-1 map and its embedded snapshots are required for `apply`. Chapter
+1 map and its embedded snapshots are required for `apply`, unless
+`recover` has written the map again. Chapter
 filenames survive reordering. Text changed since export must match at a
 translated position or the return is reported as a conflict. An export
 id and source digest help detect mismatches but do not authenticate the

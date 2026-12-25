@@ -128,7 +128,11 @@ fn generated_cross_reference_and_missing_anchor_do_not_overwrite_source() {
     assert_eq!(rev.changes[0].reason, Some("generated"));
     assert!(!rev.changed());
     assert_eq!(text(&rev.document), text(&original));
-    let lost = visible(&bytes, |xml| xml.replace("_ptx_0", "_no_0"));
+    // A heading without its bookmark is known by its place.
+    let renamed = visible(&bytes, |xml| xml.replace("_ptx_0", "_no_0"));
+    let rev = renamed.apply(&original).unwrap();
+    assert!(!rev.changed() && rev.diagnostics.is_empty());
+    let lost = visible(&bytes, |xml| xml.replace("_ptx_0", "_no_0").replace(">Start<", "><"));
     let rev = lost.apply(&original).unwrap();
     assert!(!rev.changed());
     assert!(rev.diagnostics.iter().any(|d| d.code == "docxLostBookmarks"));

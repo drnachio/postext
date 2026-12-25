@@ -12,6 +12,8 @@ mod marks;
 mod merge;
 mod resources;
 mod statement;
+pub(super) use diff::{Hunk, difference, shortest};
+pub(super) use marks::parse as marked;
 
 use super::{CancellationToken, Diagnostic, Document, Index, Record, Result, Value, WordDocument, invalid, map};
 use crate::{Offset, ResourceTarget};
@@ -113,6 +115,9 @@ pub struct Revision {
     pub recovered_code_ranges: usize,
     /// Annotations that could be placed on the input source.
     pub comments: Vec<Comment>,
+    /// What to know of a file whose map was written again from the book.
+    /// See [WordDocument::recover].
+    pub notes: Vec<super::RecoveryNote>,
     /// Findings including unsupported and unanchored material.
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -150,12 +155,19 @@ impl WordDocument {
             changes: vec![],
             recovered_code_ranges: 0,
             comments: vec![],
+            notes: self.review.recovery.clone(),
             diagnostics: self.diagnostics.clone(),
         };
         if self.review.unmapped != 0 {
             result.diagnostics.push(Diagnostic::warning(
                 "docxUnmapped",
                 format!("{} unanchored paragraphs were left out", self.review.unmapped),
+            ));
+        }
+        if self.review.alike != 0 {
+            result.diagnostics.push(Diagnostic::warning(
+                "docxPlacedBookmark",
+                format!("{} passages without bookmark were told from the text beside them", self.review.alike),
             ));
         }
         let mut bases = chapters(source)?;
@@ -265,7 +277,7 @@ fn chapters(map: &Value) -> Result<Vec<Base<'_>>> {
     }
     Ok(out)
 }
-fn array(v: &Value) -> Result<&[Value]> {
+pub(super) fn array(v: &Value) -> Result<&[Value]> {
     v.as_array().map(Vec::as_slice).ok_or_else(|| invalid("expected review array"))
 }
 fn number(v: &Value) -> Result<usize> {
@@ -274,7 +286,7 @@ fn number(v: &Value) -> Result<usize> {
 fn string(v: &Value) -> Result<&str> {
     v.as_str().ok_or_else(|| invalid("expected review string"))
 }
-fn utf16(v: &[u16]) -> Result<String> {
+pub(super) fn utf16(v: &[u16]) -> Result<String> {
     String::from_utf16(v).map_err(|_| invalid("split UTF-16 scalar"))
 }
 

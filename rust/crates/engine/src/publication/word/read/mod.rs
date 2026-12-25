@@ -1,16 +1,23 @@
 //! Office Open XML reader for conversion and review, without host I/O.
+mod align;
 mod batches;
 mod contents;
 mod convert;
 mod equations;
 mod inline;
 pub mod inspection;
+mod look;
+mod lost;
 mod opc;
 mod props;
+mod recover;
 mod review;
+pub use recover::{LeftAlone, RecoveryNote};
 pub use review::{Change, ChangeKind, ChangeStatus, Comment, Revision, WordVariant};
+mod settle;
 mod story;
 mod targets;
+mod trace;
 
 use super::{
     map, math,
@@ -152,6 +159,7 @@ struct Style {
     list: Option<(String, usize)>,
     tabs: Vec<String>,
     flags: Flags,
+    look: look::Look,
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Flags {
@@ -220,6 +228,41 @@ struct Record {
     complete: bool,
     tracked: Vec<(usize, usize)>,
     comments: Vec<(String, usize, usize)>,
+    /// How each stretch looked, whatever set it (`look`).
+    looks: Vec<(usize, usize, u8)>,
+    /// The notes that its marks call, in order.
+    notes: Vec<String>,
+    place: Place,
+}
+/// Where a text stands in the file.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Place {
+    /// Reading order of its start and its end.
+    from: usize,
+    to: usize,
+    style: String,
+    table: Option<usize>,
+    /// The body, a note or a text box.
+    container: usize,
+    note: Option<String>,
+}
+/// A paragraph, or the end of one, that no bookmark holds.
+#[derive(Debug, Clone, Default)]
+struct Loose {
+    record: Record,
+    /// The fragment that closed before it in its paragraph.
+    after: Option<String>,
+    /// A paragraph of the body, not of a table or a box.
+    top: bool,
+}
+/// The paragraph being read.
+#[derive(Debug, Default)]
+struct Reading {
+    loose: Record,
+    marked: bool,
+    closed: Option<String>,
+    style: String,
+    look: look::Look,
 }
 #[derive(Debug, Default)]
 struct Field {
@@ -242,6 +285,26 @@ struct Review {
     comment_at: Index<(String, usize)>,
     comments: Index<(Option<String>, String)>,
     unmapped: usize,
+    /// Fragments that only their likeness told from the text beside them.
+    alike: usize,
+    trace: Option<trace::Trace>,
+    /// Read a file of ours for what it says about the writer.
+    study: bool,
+    loose: Vec<Loose>,
+    /// Empty paragraphs of tables, with the table.
+    blanks: Vec<(usize, usize)>,
+    /// Bookmarks that start between paragraphs. Each opens with the
+    /// paragraph that follows, or where the one before it ends.
+    waiting: std::collections::VecDeque<(String, String)>,
+    paragraph: Option<Reading>,
+    look: u8,
+    clock: usize,
+    container: usize,
+    containers: usize,
+    tables: Vec<usize>,
+    table: usize,
+    note: Option<String>,
+    recovery: Vec<RecoveryNote>,
 }
 
 /// An owned, parsed Word file. No temporary file or network location is
@@ -255,6 +318,9 @@ pub struct WordDocument {
     styles: Index<Style>,
     default_style: String,
     default_size: Option<i32>,
+    default_look: look::Look,
+    /// Some style or run sets text in capitals, so its editor keeps the mark.
+    capitals: bool,
     revisions: usize,
     comment_count: usize,
     numbering: Numbering,
@@ -272,9 +338,12 @@ impl WordDocument {
     }
     /// Read XML, relationships and embedded assets with explicit limits.
     pub fn open_with(bytes: impl Into<Arc<[u8]>>, options: &ReadOptions, cancel: &CancellationToken) -> Result<Self> {
+        Self::parse(bytes.into(), options, false, cancel)
+    }
+    fn parse(bytes: Arc<[u8]>, options: &ReadOptions, study: bool, cancel: &CancellationToken) -> Result<Self> {
         cancel.check()?;
-        let archive = Archive::container(bytes.into(), options.limits)?;
-        let mut doc = opc::Parts::new(archive, options, cancel)?.read()?;
+        let archive = Archive::container(bytes, options.limits)?;
+        let mut doc = opc::Parts::new(archive, options, cancel)?.read(study)?;
         doc.output_limit = options.limits.total_bytes;
         Ok(doc)
     }

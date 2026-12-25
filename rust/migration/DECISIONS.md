@@ -10938,3 +10938,45 @@ and more for columns. 161 trees are equal, and 24 of them are stored for
   instead. We end it there;
 - 1.x divides a group between frames of different width. We move the whole
   group to the next frame. A box is never divided, in either engine.
+
+## 393. Write a lost export map again from the book
+
+Status: accepted (2026-12-25), #2713 and #2717.
+
+Google Docs drops the custom XML parts of a Word file, and the export map with
+them. It keeps the custom properties and the names of the bookmarks. The writer
+is deterministic, so `WordDocument::recover` exports the book again in memory,
+with the chapters and the design that the properties name, and reads the map of
+that export. `map_lost` tells such a file from one that never had a map.
+
+When the digests say that the book stands as it did, the names are taken as they
+are. Otherwise the passages are matched by their text, in order and chapter by
+chapter. What has no partner is left alone and counted in the notes
+(`RecoveryNote`). A passage whose bookmark is gone is looked for in its place,
+between the neighbours that kept theirs. This is also done for files that have
+their map.
+
+An editor writes each style on the runs and types out capitals. So the export
+made in memory also says how each character looked, and only the difference with
+that look is an edit (`read/settle.rs`).
+
+The two engines divide a book into passages in their own way. The files of the
+native writer now say `postext-native-word-…` in `postext.version`. 1.x and we
+both compare that name, and match by text when it is another. In a file of the
+other writer, a space for a line break, the case of a whole passage and a mark
+on every character of it are taken for its style. A change like that made by the
+editor is then lost, and the notes say that another version wrote the file.
+
+The import does not delete a passage that is gone nor insert a paragraph typed
+between two others. It reports them (#2719).
+
+The writer gave a false address to characters that the source writes otherwise,
+as `\` at a line break, `:tab`, or a quote that the typography turned. The
+import refused those files. They are atoms now, which stand for all that the
+author wrote (`map::Fragment::written`).
+
+All 248 sample books come back without an edit, formatted and semantic, as
+written and as Google Docs saves them. 247 files of 1.x come back with their own
+map. Without it, 205 of them do. In the others the native writer still prints
+Markdown where 1.x sets content, exercises above all (#2718). Until that is done
+the edits of such a file have to be looked at before they are applied.

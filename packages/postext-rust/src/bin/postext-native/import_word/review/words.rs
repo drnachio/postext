@@ -1,4 +1,6 @@
 //! The changes of a returned Word file in the words of the 1.x command.
+use crate::terminal::count;
+use postext::engine::publication::word::{LeftAlone, RecoveryNote};
 
 /// Why a change was not applied.
 pub(super) fn reason(code: &str) -> &str {
@@ -49,5 +51,69 @@ pub(super) fn change(before: &str, after: &str) -> String {
         ("", after) => format!("+ \"{after}\""),
         (before, "") => format!("- \"{before}\""),
         (before, after) => format!("\"{before}\" → \"{after}\""),
+    }
+}
+
+/// The passages that a changed book leaves out of the comparison.
+fn left_alone(left: &LeftAlone) -> String {
+    let mut out = vec![];
+    if left.unplaced > 0 {
+        out.push(format!("{} of the book not found in the file", count(left.unplaced, "passage")));
+    }
+    if left.foreign > 0 {
+        out.push(format!("{} of the file no longer in the book", count(left.foreign, "passage")));
+    }
+    if out.is_empty() { String::new() } else { format!("; left alone: {}", out.join(", ")) }
+}
+
+/// What an import says of the file as a whole, and whether it warns.
+pub(super) fn note(note: &RecoveryNote, file: &str) -> (bool, String) {
+    match note {
+        RecoveryNote::MapRebuilt => (
+            false,
+            format!(
+                "{file} came back without its export map (Google Docs leaves it out): the map was written again from the book"
+            ),
+        ),
+        RecoveryNote::BookUnverified => (
+            false,
+            format!(
+                "{file} does not say what the book was like when it was exported: if the book changed since, those changes may show below as edits that undo them"
+            ),
+        ),
+        RecoveryNote::WriterChanged { left } => (
+            true,
+            format!(
+                "{file} was written by another version of postext: its text was matched with the book's passage by passage{}",
+                left.as_ref().map(left_alone).unwrap_or_default()
+            ),
+        ),
+        RecoveryNote::BookChanged { chapters, unverified, left } => {
+            let what = if *unverified {
+                format!("the book, or the version of postext that writes it, changed since {file} was exported")
+            } else if chapters.is_empty() {
+                format!("the book's settings or resources changed since {file} was exported")
+            } else {
+                format!("the book changed since {file} was exported ({})", chapters.join(", "))
+            };
+            (
+                true,
+                format!(
+                    "{what}, and the file carries no copy of the text it was exported with: it was compared with the book as it is now, so a change made in the book since then may show below as an edit that undoes it{}",
+                    left_alone(left)
+                ),
+            )
+        }
+        RecoveryNote::ChaptersMissing { count: n } => {
+            let (verb, whose) = if *n == 1 { ("is", "its") } else { ("are", "their") };
+            (
+                true,
+                format!(
+                    "{} of {file} {verb} no longer in the book: {whose} edits were not applied",
+                    count(*n, "chapter")
+                ),
+            )
+        }
+        other => (true, other.code().to_owned()),
     }
 }

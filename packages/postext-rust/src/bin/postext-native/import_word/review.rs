@@ -64,6 +64,17 @@ fn describe(book: &Book, result: &Revision, file: &str, report: &mut Report) {
     report.data["variant"] = variant.into();
     report.data["writer"] = writer.into();
     report.data["exportId"] = json!(result.export_id);
+    for note in &result.notes {
+        let (warns, message) = words::note(note, file);
+        if warns {
+            report.warn(json!({"kind":format!("docx.{}", note.code()),"severity":"warning","message":message}));
+        } else {
+            report.info(&terminal::dim(&message));
+        }
+    }
+    if !result.notes.is_empty() {
+        report.data["notes"] = result.notes.iter().map(|note| note.to_value()).collect();
+    }
     report.diagnostics(&result.diagnostics);
     let locations = Locations::new(book, result);
     let mut counts = [0usize; 3];
@@ -169,9 +180,10 @@ fn updates(book: &Book, result: &Revision) -> Result<Vec<Update>> {
     Ok(changes)
 }
 
-pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Result<()> {
+pub(super) fn apply(word: &mut WordDocument, args: &Args, report: &mut Report) -> Result<()> {
     let start = Instant::now();
-    if word.export_id().is_none() {
+    let lost = word.map_lost();
+    if word.export_id().is_none() && !lost {
         return Err(Failure::new(
             "This file has no usable Postext export map. To convert a Word document, omit the original book.",
         ));
@@ -181,6 +193,16 @@ pub(super) fn apply(word: &WordDocument, args: &Args, report: &mut Report) -> Re
     project.inputs.remove(0);
     let (book, archive) = input::open_original(&project, Some(report))?;
     report.time("book", start);
+    if lost {
+        let start = Instant::now();
+        if word.recover(&book.doc)?.is_none() {
+            return Err(Failure::new(format!(
+                "{}: comes from a postext export, but its export map is gone and cannot be written again from this book: none of its text is in the book, or it is a page facsimile, which needs the file as it was exported",
+                args.inputs[0]
+            )));
+        }
+        report.time("map", start);
+    }
     let start = Instant::now();
     let result = word.apply(&book.doc)?;
     let mut changes = updates(&book, &result)?;

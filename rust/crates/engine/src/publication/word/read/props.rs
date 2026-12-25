@@ -1,5 +1,9 @@
 //! Styles, run properties, tabs and numbering definitions.
-use super::{Flags, Node, Style, WordDocument, attr, child, enabled, val, w};
+use super::{
+    Flags, Node, Style, WordDocument, attr, child, enabled,
+    look::{self, Look},
+    val, w,
+};
 use std::collections::BTreeMap;
 
 fn manual(n: Node<'_, '_>) -> bool {
@@ -88,6 +92,11 @@ pub(super) fn styles(doc: &mut WordDocument, root: Node<'_, '_>) {
         .and_then(|d| child(d, "rPrDefault"))
         .and_then(|d| child(d, "rPr"))
         .and_then(|r| metric(r, "sz"));
+    doc.default_look = child(root, "docDefaults")
+        .and_then(|d| child(d, "rPrDefault"))
+        .and_then(|d| child(d, "rPr"))
+        .map(Look::of)
+        .unwrap_or_default();
     for s in root.children().filter(|s| w(*s, "style")) {
         let Some(id) = attr(s, "styleId") else {
             continue;
@@ -106,6 +115,8 @@ pub(super) fn styles(doc: &mut WordDocument, root: Node<'_, '_>) {
             style.list = list(p);
             style.tabs = tabs(p);
         }
+        style.look = Look::of_style(id, child(s, "rPr"));
+        doc.capitals |= style.look.bits() & look::CAPITALS != 0;
         if let Some(r) = child(s, "rPr") {
             style.flags = flags(r);
             style.spacing = metric(r, "spacing");
