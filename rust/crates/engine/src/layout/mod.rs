@@ -569,17 +569,7 @@ fn compose_pages(
             job.send(Stage::Paginate, 0, Some(runs.iter().map(|r| r.items.len()).sum()))?;
             flow::paginate(&plan, &mut session.composer, runs, &mut diagnostics, &mut stats, &mut work, job)?
         };
-        let mut next = BTreeMap::new();
-        if outline.dependent {
-            for page in &pages {
-                if let Some(part) = page.part_opener() {
-                    next.insert(part.block, page.label.clone());
-                }
-                for f in page.fragments.iter() {
-                    next.entry(f.block).or_insert_with(|| page.label.clone());
-                }
-            }
-        }
+        let next = if outline.dependent { folios::labels(&pages) } else { Default::default() };
         let found = outline.locate(&chapters, &pages);
         let numbers = parts.is_some().then(|| outline.note_numbers.clone());
         let renumbered = outline.renumber(&pages, &session.styles);

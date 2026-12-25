@@ -1,9 +1,33 @@
 //! Page numbers follow the occupied page stream. A printed label can
 //! override one sheet's identity without changing the running counter.
 use super::Numbering;
-use crate::{Diagnostic, Document, Page, ParsedChapter, SourceRange, Styles, format_numeral, parse_number_format};
+use crate::{
+    BlockId, Diagnostic, Document, Page, ParsedChapter, SourceRange, Styles, format_numeral, parse_number_format,
+};
 use std::collections::BTreeMap;
 use std::sync::Arc;
+
+/// The page where each block starts, as it is printed.
+pub(super) fn labels(pages: &[Arc<Page>]) -> super::outline::Labels {
+    let mut all: Vec<(BlockId, &Arc<str>)> = Vec::new();
+    for page in pages {
+        for f in page.fragments.iter() {
+            if all.last().is_none_or(|(id, _)| *id != f.block) {
+                all.push((f.block, &page.label));
+            }
+        }
+    }
+    // A stable sort keeps the first page of a block before the others.
+    all.sort_by_key(|(id, _)| *id);
+    all.dedup_by_key(|(id, _)| *id);
+    let mut labels: BTreeMap<_, _> = all.into_iter().map(|(id, label)| (id, label.clone())).collect();
+    for page in pages {
+        if let Some(part) = page.part_opener() {
+            labels.insert(part.block, page.label.clone());
+        }
+    }
+    labels
+}
 
 impl Numbering {
     pub(super) fn read(start: Option<&str>, format: Option<&str>, locale: &str) -> Self {
