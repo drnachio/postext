@@ -12,6 +12,7 @@ use crate::{
 use serde_json::Value;
 use std::fmt::Write;
 
+#[derive(Default)]
 pub(super) struct Object {
     pub text: String,
     /// Character style, or empty.
@@ -78,7 +79,73 @@ fn circled(text: &str, filled: bool) -> Option<char> {
     }
 }
 
+/// The part of an exercise that a label prints.
+fn answers(span: &Span) -> Option<&'static str> {
+    const NAMES: [&str; 20] = [
+        "mark-on-box",
+        "mark-on-underline",
+        "mark-on-highlight",
+        "blank-answer",
+        "rank-answer",
+        "choice-ring",
+        "mark-plain",
+        "mark-on",
+        "tick-on",
+        "choice",
+        "answer",
+        "number",
+        "blank",
+        "level",
+        "tick",
+        "rank",
+        "word",
+        "icon",
+        "mark",
+        "",
+    ];
+    let id = span.attrs.get("style")?.strip_prefix("__postext-ex-")?;
+    NAMES.into_iter().find(|name| id.strip_suffix(name).is_some_and(|rest| name.is_empty() || rest.ends_with('-')))
+}
+
 impl Writer<'_> {
+    /// A label of an exercise. A hidden answer is a blank, a box to tick is a
+    /// square or a ring, and what a teacher reads is bold.
+    fn answer(&mut self, name: &str, value: &str, span: &Span) -> Result<Object> {
+        const BOLD: &str = "<w:b/><w:bCs/>";
+        let looks = self.look.clone();
+        let id = &span.attrs["style"];
+        let style = looks.as_ref().and_then(|l| l.chips.as_array()?.iter().find(|c| c["id"] == **id));
+        let v = style.unwrap_or(&Value::Null);
+        let words = chip::label_text(value).value.trim().replace('\u{2028}', " ");
+        let own = |v: &Value| match Color::read(v, Color::BLACK) {
+            c if self.plain || v.is_null() || c == Color::BLACK => String::new(),
+            c => ink(c),
+        };
+        let room = span.attrs.get(crate::exercises::print::ROOM).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.);
+        let set = |text: String, props: String| Object { text, style: String::new(), props };
+        let sign = |ring: bool| {
+            let text = if ring { "\u{25cb}" } else { "\u{25a1}" };
+            set(text.into(), styles::fonts("Arial"))
+        };
+        Ok(match name {
+            "number" if v["backgroundEnabled"] == true && !self.plain => {
+                self.label(&words, v, &chip::LabelStyle::new(v, &self.styles.body))?
+            }
+            "number" => {
+                set(words, if v["bold"] == false { own(&v["color"]) } else { format!("{BOLD}{}", own(&v["color"])) })
+            }
+            "level" => set(words, own(&v["color"])),
+            "blank" => set("_".repeat((room as usize + 1).clamp(6, 24)), String::new()),
+            "icon" if words.is_empty() => set("\u{2003}\u{2003}".into(), String::new()),
+            "tick" => sign(v["borderRadius"]["value"].as_f64().is_some_and(|r| r >= 0.5)),
+            "tick-on" => set("\u{2713}".into(), BOLD.into()),
+            "rank" => sign(false),
+            "blank-answer" | "answer" | "rank-answer" | "choice-ring" => set(words, BOLD.into()),
+            _ if name.starts_with("mark-on") => set(words, format!(r#"{BOLD}<w:u w:val="single"/>"#)),
+            _ => set(words, String::new()),
+        })
+    }
+
     pub(super) fn object(&mut self, kind: &str, value: &str, span: &Span, own: &ParagraphStyle) -> Result<Object> {
         let plain = self.plain;
         let bare = |text: String| Object { text, style: String::new(), props: String::new() };
@@ -99,6 +166,7 @@ impl Writer<'_> {
                 let glyph = if look.explain == Explain::Markers { look.list } else { crate::style::Glyph::Plain };
                 bare(glyph.text(value))
             }
+            "chip" if let Some(name) = answers(span) => self.answer(name, value, span)?,
             "chip" => {
                 let words = chip::label_text(value).value.trim().replace('\u{2028}', " ");
                 let v = chip::pick(span, own);

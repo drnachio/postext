@@ -479,27 +479,7 @@ fn compose_pages(
             work.workers = session.options.workers();
         }
     }
-    for ex in exercises.all() {
-        if let Some(key) = &ex.anchor
-            && let Some(index) = (ex.start.index + 1..ex.end).find(|&index| {
-                let id = BlockId { index, ..ex.start };
-                !exercises.blocks.get(&id).is_some_and(|s| s.hidden)
-                    && chapters[id.chapter].block(index).is_some_and(|b| !b.text.value.is_empty())
-            })
-        {
-            let block = BlockId { index, ..ex.start };
-            Arc::make_mut(&mut outline.targets).insert(
-                key.as_str().into(),
-                crate::vdt::ReferenceTarget {
-                    block,
-                    kind: crate::vdt::ReferenceKind::Anchor,
-                    number: ex.number.as_str().into(),
-                    title: ex.title.as_deref().unwrap_or("").into(),
-                    label: ex.anchor_text.as_deref().unwrap_or(&ex.number).into(),
-                },
-            );
-        }
-    }
+    outline.place_exercises(&exercises, &chapters);
     initial.extend_from_slice(&outline.diagnostics);
     // The pages of the last revision are the best guess for this one, and
     // most edits confirm it in a single pass.

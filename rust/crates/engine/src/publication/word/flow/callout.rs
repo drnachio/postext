@@ -88,7 +88,9 @@ impl Writer<'_> {
         }
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{extra}</w:pPr>"#)?;
         let source = &s.source.document.chapter(id.chapter).unwrap().source;
-        if let Some(at) = s.source.chapters[id.chapter].container_attribute(source, id.index, key)? {
+        let own = b.attrs.contains_key(key);
+        let at = if own { s.source.chapters[id.chapter].container_attribute(source, id.index, key)? } else { None };
+        if let Some(at) = at {
             let mut f = Fragment::default();
             f.text.push_str(text);
             for (i, _) in text.encode_utf16().enumerate() {

@@ -89,6 +89,9 @@ struct Writer<'a> {
     lists: flow::lists::Catalog,
     /// The styles of the book on the sheets of its styled sections.
     sheets: BTreeMap<usize, Option<Arc<Styles>>>,
+    /// The styles of the exercises, and those of the one being written.
+    looks: BTreeMap<String, Arc<crate::exercises::Looks>>,
+    look: Option<Arc<crate::exercises::Looks>>,
     headers: Vec<String>,
     footers: Vec<String>,
     links: Vec<String>,
@@ -113,7 +116,7 @@ pub(super) fn publish(
     options: &ExportOptions,
     job: &mut Job<'_>,
 ) -> Result<Publication> {
-    let cited = source.cited(job.cancel)?;
+    let cited = source.printed(job.cancel)?;
     let source = cited.as_ref().unwrap_or(source);
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
     let styles = writer.styles.clone();
@@ -195,6 +198,8 @@ impl<'a> Writer<'a> {
             headings: BTreeMap::new(),
             lists: BTreeMap::new(),
             sheets: BTreeMap::new(),
+            looks: BTreeMap::new(),
+            look: None,
             headers: vec![],
             footers: vec![],
             links: vec![],

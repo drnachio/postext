@@ -129,6 +129,9 @@ pub(crate) struct Sheet<'a> {
     longest: String,
     bank: bool,
     example: bool,
+    /// Each option on its own line, words to mark as plain text and pairs
+    /// with letters, for an output that flows.
+    pub flat: bool,
 }
 
 pub(crate) fn plain(value: &str) -> String {
@@ -209,6 +212,7 @@ impl Exercises {
             longest: String::new(),
             bank: ex.kind == Kind::Sort || start.attrs.get("bank").is_some_and(|v| v != "false"),
             example: start.attrs.get("example").is_some_and(|v| v != "false"),
+            flat: false,
         };
         sheet.read();
         sheet
@@ -238,6 +242,8 @@ impl<'a> Sheet<'a> {
         while i < last {
             let b = self.block(i);
             match &b.kind {
+                // The words of a note are at the foot of the page.
+                _ if b.footnote.is_some() => {}
                 BlockKind::Begin(name) if matches!(name.as_ref(), "solution" | "hint") => {
                     let end = self.closing(i, last);
                     if name.as_ref() == "solution" {
@@ -408,7 +414,7 @@ impl<'a> Sheet<'a> {
                 };
                 return true;
             }
-            if !mark || !matches!(span.role, Inline::Text | Inline::Mark(_)) {
+            if !mark || self.flat || !matches!(span.role, Inline::Text | Inline::Mark(_)) {
                 return false;
             }
             let mut last = 0;
@@ -616,7 +622,8 @@ impl<'a> Sheet<'a> {
                     / (text * self.set.size),
             )
         });
-        for name in attr(start, "icon").split_whitespace() {
+        let icons = if self.flat { "" } else { attr(start, "icon") };
+        for name in icons.split_whitespace() {
             let icon = &style["icons"][name];
             let source = if let Some(key) = icon["resourceId"].as_str().filter(|s| !s.is_empty()) {
                 ("resource", key)
@@ -854,7 +861,7 @@ impl<'a> Sheet<'a> {
         let marker = o["marker"].as_str().unwrap_or("none") != "none";
         let start = self.block(self.ex.start.index);
         let asked = leading_number(attr(start, "columns")).filter(|n| *n >= 1.).map(|n| n as usize);
-        let rows = asked.is_some() || o["layout"] == "row";
+        let rows = !self.flat && (asked.is_some() || o["layout"] == "row");
         let order = if o["shuffle"] == true {
             Random::new(self.set.seed, self.ex.ordinal, "q", Some(qi)).order(q.options.len(), false)
         } else {
@@ -1019,8 +1026,17 @@ impl<'a> Sheet<'a> {
         Some([all.start..left.max(all.start), right.min(all.end)..all.end])
     }
 
+    /// The name of an answer of the second column when the style has none for
+    /// options. Without the lines of a page a number would name both columns.
+    fn side(&self, k: usize, bare: bool) -> String {
+        if !self.flat {
+            return self.set.num(k + 1);
+        }
+        format!("{}{}", crate::layout::number(k as i64 + 1, "alpha-lower"), if bare { "" } else { ")" })
+    }
+
     fn pairs(&self, out: &mut Vec<Part>, ctx: &mut dyn Setter, items: &[usize]) -> Result<()> {
-        if self.set.style["match"]["look"] != "letters" {
+        if !self.flat && self.set.style["match"]["look"] != "letters" {
             if !self.ex.grids.is_empty() {
                 out.push(Part::Grid(self.drawn_id()));
             }
@@ -1053,7 +1069,7 @@ impl<'a> Sheet<'a> {
                 line.say(" ", 0, false);
                 let position = order.iter().position(|&n| n == k).unwrap_or(0);
                 let label = self.set.label(position, true);
-                let label = if label.is_empty() { self.set.num(position + 1) } else { label };
+                let label = if label.is_empty() { self.side(position, true) } else { label };
                 self.field(
                     &mut line,
                     ctx,
@@ -1069,7 +1085,7 @@ impl<'a> Sheet<'a> {
             }
             line.tab(0);
             let label = self.set.label(row, false);
-            let label = if label.is_empty() { self.set.num(row + 1) } else { label };
+            let label = if label.is_empty() { self.side(row, false) } else { label };
             line.say(&format!("{label} "), 0, false);
             let (index, text, sides) = &pairs[right];
             if right == own {

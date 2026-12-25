@@ -2,6 +2,7 @@
 //! and a separate footnote part. No page composition is required.
 pub(super) mod callout;
 mod equations;
+mod exercises;
 mod figures;
 mod folios;
 pub(super) mod group;
@@ -21,7 +22,11 @@ use crate::{
     Block, BlockId, BlockKind, CancellationToken, SourceRange,
     markup::{ListKind, Text, section_break},
 };
-use std::{fmt::Write, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt::Write,
+    sync::Arc,
+};
 
 fn can_place(resource: &crate::Resource) -> bool {
     let d = resource.metadata();
@@ -51,6 +56,19 @@ pub(super) struct Story<'a> {
     styled: Option<Arc<crate::HeadingSection>>,
     sheet: Option<Arc<crate::Styles>>,
     folios: Folios,
+    /// Only a piece of a block is being written.
+    pub(super) piece: bool,
+    /// The exercises whose solutions are still to be printed.
+    pending: Vec<&'a crate::exercises::Exercise>,
+    /// The next block with its gaps as they are printed.
+    passage: Option<(Arc<crate::exercises::Looks>, Text)>,
+}
+/// What the first pass over the book found: the names of each block, where
+/// each scope ends, and the pictures already in place.
+struct Track {
+    anchors: BTreeMap<BlockId, Vec<String>>,
+    scopes: BTreeMap<BlockId, usize>,
+    placed: BTreeSet<Arc<str>>,
 }
 impl Story<'_> {
     pub(super) fn callout_style(&self) -> Option<&Arc<crate::ParagraphStyle>> {
@@ -94,8 +112,8 @@ impl Writer<'_> {
         let mut chapter_names = vec![];
         let mut numbering = Vec::with_capacity(source.chapters.len());
         let mut folios = if self.plain { Folios::default() } else { Folios::book(&self.styles) };
-        let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
-        let mut scopes = std::collections::BTreeMap::new();
+        let mut anchors = BTreeMap::<BlockId, Vec<String>>::new();
+        let mut scopes = BTreeMap::new();
         for (id, name) in self.plan_contents(source, job.cancel)? {
             anchors.entry(id).or_default().push(name);
         }
@@ -182,7 +200,7 @@ impl Writer<'_> {
             numbering.push(folios);
             folios = folios.next();
         }
-        let mut placed = std::collections::BTreeSet::new();
+        let mut track = Track { anchors, scopes, placed: BTreeSet::new() };
         let mut styled = None;
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
@@ -203,6 +221,9 @@ impl Writer<'_> {
                 sheet: None,
                 styled: styled.take(),
                 folios: numbering[c],
+                piece: false,
+                pending: vec![],
+                passage: None,
             };
             s.sheet = self.sheet_of(s.styled.as_deref())?;
             let mut kept = 0;
@@ -218,7 +239,7 @@ impl Writer<'_> {
                     BodyBlock::Picture(key) => {
                         if let Some(resource) = source.document.resource(key)
                             && can_place(resource)
-                            && placed.insert(key.clone())
+                            && track.placed.insert(key.clone())
                         {
                             s.last_list = None;
                             self.figure(&mut s, id, resource, false)?;
@@ -242,110 +263,139 @@ impl Writer<'_> {
                 if chapter.comic(index).is_some() {
                     kept = r.end.utf8;
                 }
-                if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
-                    continue;
-                }
                 if index < silent {
                     continue;
                 }
-                self.turn_column(&mut s, index)?;
-                let level = match &b.kind {
-                    BlockKind::Heading(level) => Some(Some(*level)),
-                    BlockKind::Begin(name) if name.as_ref() == "part" => Some(None),
-                    _ => None,
-                };
-                if let Some(level) = level {
-                    source.outline.enter(&mut s.styled, id, level);
-                    s.sheet = self.sheet_of(s.styled.as_deref())?;
-                }
-                self.works(&mut s, id, true)?;
-                if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, scopes.get(&id)) {
-                    let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
-                    if name.as_ref() == "callout" {
-                        self.open_callout(&mut s, id, b, end, targets)?;
-                        continue;
-                    }
-                    if group::groups(name) {
-                        if self.open_group(&mut s, id, b, name, end, targets)? {
-                            silent = end + 1;
-                        }
-                        continue;
-                    }
-                }
-                if s.groups.last().is_some_and(|open| open.end == index) {
-                    self.close_group(&mut s)?;
-                    continue;
-                }
-                if s.boxes.last().is_some_and(|open| open.end == index) {
-                    self.close_callout(&mut s)?;
-                    continue;
-                }
-                if b.is_markdown_table() {
-                    self.band(&mut s, id, Piece::Flow(false))?;
-                    self.literal_table(&mut s, id, r, anchors.get(&id).map_or(&[], Vec::as_slice))?;
-                    continue;
-                }
-                if let BlockKind::Resource(key) = &b.kind
-                    && let Some(resource) = source.document.resource(key)
-                    && can_place(resource)
-                {
-                    s.last_list = None;
-                    self.figure(&mut s, id, resource, true)?;
-                    continue;
-                }
-                if let BlockKind::Directive(name) = &b.kind {
-                    match name.as_ref() {
-                        // Data for the citations and the terms is not
-                        // reading matter. Its source stays as it is.
-                        "numbering" | "references" | "terms" | "bibliography" => continue,
-                        "toc" => {
-                            self.contents(&mut s, id)?;
-                            continue;
-                        }
-                        "index" => {
-                            self.index(&mut s, id, b)?;
-                            continue;
-                        }
-                        "glossary" => {
-                            self.glossary(&mut s, id)?;
-                            continue;
-                        }
-                        "space" => {
-                            self.space(&mut s, id, b)?;
-                            continue;
-                        }
-                        "pagebreak" | "columnbreak" => {
-                            self.flow_break(&mut s, id, name)?;
-                            continue;
-                        }
-                        _ => {}
-                    }
-                }
-                let heading = matches!(b.kind, BlockKind::Heading(_)).then(|| self.styles.of(b));
-                let piece = heading.as_deref().map_or(Piece::Flow(false), |h| Piece::Heading(b, h));
-                self.band(&mut s, id, piece)?;
-                let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
-                let mut designed = false;
-                if let Some(style) = heading {
-                    designed = self.designed_heading(&mut s, id, b, r, targets, &style)?;
-                }
-                if !designed {
-                    self.paragraph(&mut s, id, b, r, targets)?;
-                }
-                for span in b.text.spans.iter() {
-                    if let crate::Inline::Reference(key) = &span.role
-                        && let Some((key, resource)) = source.outline.cited_float(source.document, key)
-                        && placed.insert(key.clone())
-                    {
-                        self.figure(&mut s, id, resource, false)?;
-                    }
-                }
+                silent = self.step(&mut s, &mut track, id, b)?;
             }
+            self.solutions(&mut s, &mut track, last, None)?;
             self.works(&mut s, last, false)?;
             self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
             styled = s.styled;
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
+    }
+
+    /// Writes one block. Returns the first block after what it printed, when
+    /// that is more than itself.
+    fn step(&mut self, s: &mut Story<'_>, track: &mut Track, id: BlockId, b: &Block) -> Result<usize> {
+        let source = s.source;
+        let chapter = &source.chapters[id.chapter];
+        let index = id.index;
+        let r = chapter.range(index).unwrap();
+        if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
+            return Ok(0);
+        }
+        self.turn_column(s, index)?;
+        let level = match &b.kind {
+            BlockKind::Heading(level) => Some(Some(*level)),
+            BlockKind::Begin(name) if name.as_ref() == "part" => Some(None),
+            _ => None,
+        };
+        if let Some(level) = level {
+            source.outline.enter(&mut s.styled, id, level);
+            s.sheet = self.sheet_of(s.styled.as_deref())?;
+        }
+        self.works(s, id, true)?;
+        match &b.kind {
+            BlockKind::Begin(name) if name.as_ref() == "exercise" => return self.exercise(s, track, id, b),
+            BlockKind::Heading(1) => self.solutions(s, track, id, None)?,
+            BlockKind::Directive(name) if name.as_ref() == "solutions" => {
+                self.solutions(s, track, id, Some(b))?;
+                return Ok(0);
+            }
+            _ => {}
+        }
+        if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, track.scopes.get(&id)) {
+            let targets = track.anchors.get(&id).map_or(&[][..], Vec::as_slice);
+            if name.as_ref() == "callout" {
+                self.open_callout(s, id, b, end, targets)?;
+                return Ok(0);
+            }
+            if group::groups(name) {
+                if self.open_group(s, id, b, name, end, targets)? {
+                    return Ok(end + 1);
+                }
+                return Ok(0);
+            }
+        }
+        if s.groups.last().is_some_and(|open| open.end == index) {
+            self.close_group(s)?;
+            return Ok(0);
+        }
+        if s.boxes.last().is_some_and(|open| open.end == index) {
+            self.close_callout(s)?;
+            return Ok(0);
+        }
+        if b.is_markdown_table() {
+            self.band(s, id, Piece::Flow(false))?;
+            self.literal_table(s, id, r, track.anchors.get(&id).map_or(&[], Vec::as_slice))?;
+            return Ok(0);
+        }
+        if let BlockKind::Resource(key) = &b.kind
+            && let Some(resource) = source.document.resource(key)
+            && can_place(resource)
+        {
+            s.last_list = None;
+            self.figure(s, id, resource, true)?;
+            return Ok(0);
+        }
+        if let BlockKind::Directive(name) = &b.kind {
+            match name.as_ref() {
+                // Data for the citations and the terms is not
+                // reading matter. Its source stays as it is.
+                "numbering" | "references" | "terms" | "bibliography" => return Ok(0),
+                "toc" => {
+                    self.contents(s, id)?;
+                    return Ok(0);
+                }
+                "index" => {
+                    self.index(s, id, b)?;
+                    return Ok(0);
+                }
+                "glossary" => {
+                    self.glossary(s, id)?;
+                    return Ok(0);
+                }
+                "space" => {
+                    self.space(s, id, b)?;
+                    return Ok(0);
+                }
+                "pagebreak" | "columnbreak" => {
+                    self.flow_break(s, id, name)?;
+                    return Ok(0);
+                }
+                _ => {}
+            }
+        }
+        let heading = matches!(b.kind, BlockKind::Heading(_)).then(|| self.styles.of(b));
+        let piece = heading.as_deref().map_or(Piece::Flow(false), |h| Piece::Heading(b, h));
+        self.band(s, id, piece)?;
+        let targets = track.anchors.get(&id).map_or(&[][..], Vec::as_slice);
+        let mut designed = false;
+        if let Some(style) = heading {
+            designed = self.designed_heading(s, id, b, r, targets, &style)?;
+        }
+        if !designed {
+            self.paragraph(s, id, b, r, targets)?;
+        }
+        self.cited_pictures(s, track, id)?;
+        Ok(0)
+    }
+
+    /// The pictures that a paragraph is the first to cite.
+    fn cited_pictures(&mut self, s: &mut Story<'_>, track: &mut Track, id: BlockId) -> Result<()> {
+        let source = s.source;
+        let Some(b) = source.chapters[id.chapter].block(id.index) else { return Ok(()) };
+        for span in b.text.spans.iter() {
+            if let crate::Inline::Reference(key) = &span.role
+                && let Some((key, resource)) = source.outline.cited_float(source.document, key)
+                && track.placed.insert(key.clone())
+            {
+                self.figure(s, id, resource, false)?;
+            }
+        }
+        Ok(())
     }
 
     pub(super) fn footnote(&mut self, s: &mut Story<'_>, key: &Arc<str>) -> Result<Option<usize>> {
@@ -396,6 +446,7 @@ impl Writer<'_> {
             s.cancel.check()?;
             let sub = parsed.range(i).unwrap();
             let at = SourceRange { chapter: id.chapter, start: range.start + sub.start, end: range.start + sub.end };
+            s.passage = self.blanked(s, id, &b.text)?;
             self.paragraph(s, id, b, at, if i == 0 { anchors } else { &[] })?;
         }
         Ok(())
@@ -505,6 +556,15 @@ impl Writer<'_> {
             }
         }
         s.no_indent = matches!(b.kind, BlockKind::Heading(_));
+        if let Some((looks, text)) = s.passage.take() {
+            write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{p}</w:pPr>"#)?;
+            for name in anchors {
+                self.review.anchor(name, &mut self.body)?;
+            }
+            self.words_of(s, (id, &looks), &text, "exercise:gaps", false)?;
+            self.body.push_str("</w:p>");
+            return Ok(());
+        }
         let (runs, f) =
             self.runs(s, id, r, replacement.as_ref().unwrap_or_else(|| s.source.outline.title(id, b)), false)?;
         write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{p}</w:pPr>"#)?;

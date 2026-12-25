@@ -2,8 +2,8 @@
 //! layers serves selection, paint and publication.
 use super::{Content, Display, Item, Plan, design::Label, objects::paragraph_lines};
 use crate::{
-    Alignment, BlockId, CancellationToken, Color, Composer, Error, ParagraphStyle, PathElement as P, Point, Rect,
-    Result, WritingMode,
+    Alignment, BlockId, CancellationToken, Color, Composer, Error, ParagraphStyle, ParsedChapter, PathElement as P,
+    Point, Rect, Result, WritingMode,
     exercises::{AnswerBox, Exercise, Grid, Inks, Kind, Layer, Paper, Pen, ems},
     paint::circle,
     vdt::{Cell, LineRole, Object, PlacedLine, Role, Table},
@@ -13,6 +13,33 @@ use std::{collections::BTreeSet, sync::Arc};
 use unicode_segmentation::UnicodeSegmentation;
 
 const MAX_CELLS: usize = 100_000;
+
+impl super::Outline {
+    /// The exercises with a name are places that a reference can lead to.
+    pub(crate) fn place_exercises(&mut self, exercises: &crate::exercises::Exercises, chapters: &[Arc<ParsedChapter>]) {
+        for ex in exercises.all() {
+            if let Some(key) = &ex.anchor
+                && let Some(index) = (ex.start.index + 1..ex.end).find(|&index| {
+                    let id = BlockId { index, ..ex.start };
+                    !exercises.blocks.get(&id).is_some_and(|s| s.hidden)
+                        && chapters[id.chapter].block(index).is_some_and(|b| !b.text.value.is_empty())
+                })
+            {
+                let block = BlockId { index, ..ex.start };
+                Arc::make_mut(&mut self.targets).insert(
+                    key.as_str().into(),
+                    crate::vdt::ReferenceTarget {
+                        block,
+                        kind: crate::vdt::ReferenceKind::Anchor,
+                        number: ex.number.as_str().into(),
+                        title: ex.title.as_deref().unwrap_or("").into(),
+                        label: ex.anchor_text.as_deref().unwrap_or(&ex.number).into(),
+                    },
+                );
+            }
+        }
+    }
+}
 
 pub(super) struct Drawing<'a, 'b> {
     pub plan: &'b Plan<'a>,

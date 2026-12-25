@@ -16164,3 +16164,8 @@ as their directive before. In the files checked, every field that opens closes, 
 has its bookmark and every style exists. In a glossary 1.x prints the directive
 as text and the native writer lists the terms, which is kept. Exercises, composed
 frames and scores are still printed as source.
+
+Exercises in Word (#2718, ADR 396). Kept differences with 1.x: true and false
+print as on the page, a match is a table with one cell for each side, and the
+grids of crosswords and word searches are real tables. Overlay exercises on
+composed frames are not written yet.

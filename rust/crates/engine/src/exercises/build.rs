@@ -55,6 +55,11 @@ impl Exercises {
             vertical: styles.body.writing.vertical(),
         }
     }
+    /// A number in the digits of the book.
+    #[cfg(feature = "publication")]
+    pub(crate) fn number(&self, styles: &Styles, n: usize) -> String {
+        self.settings(self.digital.style(None), styles, &styles.locale, 0.).num(n)
+    }
     fn empty(styles: &Styles, locale: &str) -> Self {
         Self {
             values: vec![],

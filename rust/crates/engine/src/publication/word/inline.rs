@@ -93,6 +93,16 @@ pub(super) fn properties(span: &Span, style: &str, plain: bool, base: &crate::Te
     (r, flags)
 }
 
+/// Which span of its block this is, when the text is only a piece of it.
+fn place(s: &Story<'_>, id: BlockId, text: &Text, span: &Span, i: usize) -> usize {
+    let block = s.source.chapters[id.chapter].block(id.index).filter(|_| s.piece);
+    let same = |b: &crate::Block| {
+        let at = text.original(span.range.start);
+        b.text.spans.iter().position(|own| b.text.original(own.range.start) == at)
+    };
+    block.and_then(same).unwrap_or(i)
+}
+
 impl Writer<'_> {
     /// Finish wp:docPr and register an external relationship for an
     /// active poster. A drawing link does not add a run to the review text.
@@ -163,7 +173,7 @@ impl Writer<'_> {
         let body = local.is_some()
             || !s.in_resource && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
         let mut marks = Vec::new().into_iter().peekable();
-        if !note && !s.in_resource {
+        if !note && !s.in_resource && !s.piece {
             marks = self.index_marks(s, id).into_iter().peekable();
         }
         for (i, (span, raw)) in text.runs().enumerate() {
@@ -283,7 +293,9 @@ impl Writer<'_> {
                     if let Some((resource, field)) = &s.citing {
                         let edition = s.source.citations_with(s.cancel)?;
                         label = edition.caption(resource, field, i).map_or_else(|| raw.to_string(), |m| m.plain());
-                    } else if let Some((text, own)) = s.source.outline.cited(id, i).filter(|_| !s.in_resource) {
+                    } else if let Some((text, own)) =
+                        s.source.outline.cited(id, place(s, id, text, span, i)).filter(|_| !s.in_resource)
+                    {
                         let source = origin();
                         if let Some(own) = own.filter(|_| !note) {
                             let number = self.cited_note(s, &own.text, source.clone())?;

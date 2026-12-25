@@ -9,7 +9,7 @@ use crate::{
     publication::word::{
         Xml,
         inline::{page_field, properties, text_run},
-        objects::arranged,
+        objects::{Object, arranged},
         styles,
     },
     vdt::GeneratedKind,
@@ -88,7 +88,7 @@ impl Writer<'_> {
     }
 
     /// The measure of the text where the story stands, in twips.
-    fn measure(&self, s: &Story<'_>) -> i64 {
+    pub(super) fn measure(&self, s: &Story<'_>) -> i64 {
         if let Some(inner) = s.inner() {
             return inner;
         }
@@ -104,7 +104,7 @@ impl Writer<'_> {
 
     /// The type of a paragraph of a list. The style of that name is made of
     /// the first one, and the others say what they have of their own.
-    fn listed(&mut self, id: &str, name: &str, p: String, r: String) -> Result<(String, String)> {
+    pub(super) fn listed(&mut self, id: &str, name: &str, p: String, r: String) -> Result<(String, String)> {
         if let Some((known, face, _)) = self.lists.get(id) {
             return Ok((if *known == p { String::new() } else { p }, if *face == r { String::new() } else { r }));
         }
@@ -114,7 +114,7 @@ impl Writer<'_> {
         Ok(Default::default())
     }
 
-    fn face(&self, style: &ParagraphStyle) -> Result<String> {
+    pub(super) fn face(&self, style: &ParagraphStyle) -> Result<String> {
         if self.plain {
             return Ok(String::new());
         }
@@ -123,7 +123,7 @@ impl Writer<'_> {
 
     /// The space around a paragraph and its indents. `first` is where the
     /// first line begins and `left` where the others do.
-    fn setting(&self, style: &ParagraphStyle, (first, left): (i64, i64)) -> String {
+    pub(super) fn setting(&self, style: &ParagraphStyle, (first, left): (i64, i64)) -> String {
         let t = |px| twips(px, style.dpi);
         let space = if self.plain {
             r#"<w:spacing w:before="0" w:after="60"/>"#.to_owned()
@@ -159,6 +159,12 @@ impl Writer<'_> {
             let part = match &span.role {
                 Inline::Mark(name) if name.as_ref() == "label-lead" => continue,
                 Inline::Mark(name) if name.as_ref() == "label-gap" => "\t",
+                Inline::Footnote(_) => continue,
+                Inline::Reference(key) => {
+                    let label = s.source.outline.reference_text(key, &span.attrs, |_| None);
+                    object = Object { text: label.unwrap_or_else(|| part.into()), ..Object::default() };
+                    &object.text
+                }
                 Inline::Object(kind, value) => {
                     object = self.object(kind, value, span, &own)?;
                     ink.clone_from(&object.props);

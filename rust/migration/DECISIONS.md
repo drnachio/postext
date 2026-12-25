@@ -11027,3 +11027,28 @@ Both outputs therefore select, order and word the entries with one rule.
 - A heading style with its own columns or margins gives them to its section, as
   in 1.x. The measure of tables, figures, boxes and page numbers follows it.
 - An equation that Word cannot set keeps its anchors, so that links to it work.
+
+## 396. Exercises in Word are the printed exercises
+
+Status: accepted (2026-12-26), #2718.
+
+An exercise came out in Word as its Markdown, answers included, so a pupil's file
+gave the answers away. The Word writer now sets the same parts as the page
+(`Sheet::print`, `solution`, `summary`), so the two outputs cannot disagree about
+what a pupil sees or about where the solutions go. `flow/exercises.rs` gives each
+part a Word form.
+
+- The sheet is asked for a flat form: one option on each line, words to mark as
+  plain text, and letters for the second column of a match, which has no lines to
+  tell the columns apart.
+- Gaps are blanks in the text. A teacher's edition prints the answer in them.
+  This holds inside lists, quotations and tables as well.
+- Crosswords and word searches are tables, a match is a table of two columns, and
+  room for an answer is a run of ruled paragraphs. 1.x refers the reader to the
+  PDF for the grids.
+- Text that stands in the source keeps its place there and can be edited. What
+  the engine makes (numbers, word banks, letters, keys) is generated.
+- An exercise is a `ptx:exercise` control and its solutions `ptx:solutions`.
+
+A note defined inside an exercise was also printed in the body of the page by the
+native layout. It is now printed only as a note, as in 1.x.

@@ -21,6 +21,11 @@ pub(super) struct Group {
     body: usize,
     columns: Option<Columns>,
 }
+impl Group {
+    pub fn plain(end: usize, depth: usize, body: usize) -> Self {
+        Self { end, style: None, depth, body, columns: None }
+    }
+}
 /// Columns within a box, which Word can only set as a table.
 struct Columns {
     /// Where each column after the first begins, the next one last.

@@ -157,6 +157,27 @@ impl Fragment {
             self.formats.push(f);
         }
     }
+    /// Goes on with another fragment.
+    pub fn join(&mut self, next: Self) {
+        let at = self.units;
+        for &[from, count] in next.runs.as_chunks::<2>().0 {
+            for i in 0..count {
+                self.unit(usize::try_from(from).ok().map(|from| from + i as usize));
+            }
+        }
+        for mut atom in next.atoms {
+            atom["at"] = json!(atom["at"].as_u64().unwrap_or(0) as usize + at);
+            self.atoms.push(atom);
+        }
+        for mut f in next.formats {
+            for key in ["start", "end"] {
+                f[key] = json!(f[key].as_u64().unwrap_or(0) as usize + at);
+            }
+            self.formats.push(f);
+        }
+        self.text.push_str(&next.text);
+        self.stands = None;
+    }
     /// Adds the units of a character of the text, which is already in
     /// `text`. Its source is `at` in `raw`, when it is the same character. A
     /// character that the source writes otherwise (a break, a tab, a quote

@@ -11,6 +11,7 @@ pub use box_art::CalloutArt;
 pub(crate) use box_art::place as place_art;
 pub use box_paint::BoxPaint;
 mod comic;
+#[cfg(feature = "publication")]
 pub(crate) use comic::PanelDrawing;
 pub use comic::{Comic, ComicReading, ComicText, StripLine, StripNumber, StripPlacement};
 mod composed;

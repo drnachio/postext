@@ -14,6 +14,8 @@ pub struct Manuscript<'a> {
     pub(super) chapters: Vec<Arc<ParsedChapter>>,
     pub(super) outline: Outline,
     pub(super) fonts: Option<&'a crate::FontLibrary>,
+    /// Its exercises, once it is prepared to be printed.
+    pub(super) exercises: Option<Arc<crate::exercises::Exercises>>,
 }
 impl Document {
     /// Parse the current edition without selecting fonts or composing print pages.
@@ -38,7 +40,7 @@ impl Document {
         }
         let outline = Outline::build(self, &chapters, self.resolved_styles()?.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
-        Ok(Manuscript { document: self, chapters, outline, fonts: None })
+        Ok(Manuscript { document: self, chapters, outline, fonts: None, exercises: None })
     }
 }
 impl Snapshot {
@@ -49,7 +51,7 @@ impl Snapshot {
         if let Some(resolved) = &self.citations {
             let _ = outline.citations.set(resolved.clone());
         }
-        Manuscript { document: self.document(), chapters, outline, fonts: Some(self.fonts()) }
+        Manuscript { document: self.document(), chapters, outline, fonts: Some(self.fonts()), exercises: None }
     }
 }
 impl crate::Session {
@@ -83,13 +85,21 @@ impl<'a> Manuscript<'a> {
         self.outline.citations(self.document, &self.chapters, cancel).map(AsRef::as_ref)
     }
 
-    /// The same manuscript with its citations as they are printed, when it
-    /// has any.
-    pub(super) fn cited(&self, cancel: &CancellationToken) -> Result<Option<Self>> {
+    /// The same manuscript with its citations and exercises as they are
+    /// printed, when it has any.
+    pub(super) fn printed(&self, cancel: &CancellationToken) -> Result<Option<Self>> {
         let styles = self.document.resolved_styles()?;
-        let outline = self.outline.printing_citations(self.document, &self.chapters, &styles, cancel)?;
+        let mut outline = self.outline.printing_citations(self.document, &self.chapters, &styles, cancel)?;
+        let locale = self.document.locale();
+        let exercises = crate::exercises::resolve(&self.chapters, &styles, |_| &*styles, locale, cancel)?;
+        let exercises = (!exercises.all().is_empty()).then(|| Arc::new(exercises));
+        if let Some(exercises) = &exercises {
+            outline
+                .get_or_insert_with(|| Outline::build(self.document, &self.chapters, &styles))
+                .place_exercises(exercises, &self.chapters);
+        }
         let chapters = self.chapters.clone();
-        Ok(outline.map(|outline| Self { document: self.document, chapters, outline, fonts: self.fonts }))
+        Ok(outline.map(|outline| Self { document: self.document, chapters, outline, fonts: self.fonts, exercises }))
     }
 
     /// Source edition borrowed by this manuscript.
