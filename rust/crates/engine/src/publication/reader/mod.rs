@@ -3,6 +3,7 @@
 mod apparatus;
 mod assets;
 mod boxes;
+mod comic;
 mod controls;
 #[cfg(feature = "course")]
 pub(super) mod course;

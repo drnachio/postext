@@ -10,3 +10,4 @@ html,body{padding:0;margin:0}
 .art>svg{display:block;width:100%;height:100%}
 .copy figure,.copy table{margin:0;padding:0}
 .copy a{pointer-events:auto}
+.copy .pt-who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

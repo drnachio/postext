@@ -56,6 +56,12 @@ fn table_places(view: &Snapshot, read: &ReadingItem<'_>, out: &mut Vec<Location>
         Some(Object::Table(t)) => t.part.clone(),
         _ => None,
     };
+    if read.first.comic().is_some_and(|c| c.spread().is_some()) {
+        // The other half of a spread.
+        let mine = |at: &Location| view.fragment(*at).and_then(Fragment::comic).is_some_and(|c| c.spread().is_some());
+        out.extend(view.locations(read.id).iter().filter(|at| **at != read.location && mine(at)));
+        return 0;
+    }
     let Some(mut last) = part(read.first) else {
         return match read.first.object.as_deref() {
             Some(Object::Table(t)) => t.rows,
@@ -90,6 +96,10 @@ impl<'a> Book<'a> {
         let mut parts = vec![];
         for read in view.reading_order() {
             cancel.check()?;
+            if pictures.contains_key(&read.location) {
+                // The second half of a spread is read with the first.
+                continue;
+            }
             let n = items.len();
             let id = read.id;
             let mut rows = 0;

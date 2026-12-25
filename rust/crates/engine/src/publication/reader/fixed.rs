@@ -257,6 +257,8 @@ impl Reader<'_> {
             let item = &self.book.items[i];
             let tag = match f.role {
                 Role::Heading(level) => ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1],
+                // Its panels and its balloons are parts of their own.
+                Role::Figure if f.comic().is_some() => "div",
                 Role::Figure | Role::Table => "figure",
                 Role::Quote => "blockquote",
                 Role::Code => "pre",
@@ -310,6 +312,7 @@ impl Reader<'_> {
                             )?;
                         }
                     }
+                    Object::Comic(board) => self.comic_copy(out, p, board)?,
                     Object::Vector { alt, .. } => {
                         write!(out, "<span role=\"img\" aria-label=\"{}\"></span>", Xml(alt))?
                     }

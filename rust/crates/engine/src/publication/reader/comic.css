@@ -1,0 +1,4 @@
+.pt-comic{margin:1em 0;text-align:start;break-inside:auto;page-break-inside:auto}
+.pt-comic-panel{margin:1em 0 .5em;break-inside:avoid;page-break-inside:avoid}
+.pt-comic-panel svg{display:block;margin:0 auto}
+.chapter .pt-comic p{text-indent:0;padding-inline-start:0;margin:.25em 0}

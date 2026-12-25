@@ -196,79 +196,85 @@ fn fill(xml: &mut String, ink: Option<&Ink>) -> Result<()> {
 impl PageWriter<'_, '_> {
     /// The paths of a drawing, one shape for each.
     pub(super) fn drawing(&mut self, shapes: &[crate::paint::Shape]) -> Result<()> {
-        for shape in shapes {
-            let ink = shape.fill.as_ref().filter(|ink| !ink.is_clear());
-            let pen = shape.line();
-            let Some(area) = outline::hull(&shape.path).filter(|_| ink.is_some() || pen.is_some()) else { continue };
-            let (w, h) = self.start_anchor("path", area, "", false, None)?;
-            let dpi = self.dpi;
-            let xml = &mut self.writer.body;
-            write!(
-                xml,
-                concat!(
-                    r#"<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/>"#,
-                    r#"<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{0}" cy="{1}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/>"#,
-                    r#"<a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="{2}" h="{3}">"#
-                ),
-                w,
-                h,
-                w.max(1),
-                h.max(1)
-            )?;
-            let mut open = false;
-            for e in shape.path.iter() {
-                let (tag, points) = match e {
-                    PathElement::Move(p) => ("moveTo", &[*p][..]),
-                    PathElement::Line(p) => ("lnTo", &[*p][..]),
-                    PathElement::Quad(a, p) => ("quadBezTo", &[*a, *p][..]),
-                    PathElement::Cubic(a, b, p) => ("cubicBezTo", &[*a, *b, *p][..]),
-                    PathElement::Close => {
-                        xml.push_str("<a:close/>");
-                        continue;
-                    }
-                };
-                // A path needs a first point.
-                if !open && tag != "moveTo" {
-                    xml.push_str(r#"<a:moveTo><a:pt x="0" y="0"/></a:moveTo>"#);
+        shapes.iter().try_for_each(|shape| self.path(shape, "<wps:bodyPr/>"))
+    }
+    /// A path that keeps its place between pictures and text. LibreOffice
+    /// takes a shape without text out of their order.
+    pub(super) fn layered(&mut self, shape: &crate::paint::Shape) -> Result<()> {
+        self.path(shape, "<wps:txbx><w:txbxContent><w:p/></w:txbxContent></wps:txbx><wps:bodyPr/>")
+    }
+    fn path(&mut self, shape: &crate::paint::Shape, body: &str) -> Result<()> {
+        let ink = shape.fill.as_ref().filter(|ink| !ink.is_clear());
+        let pen = shape.line();
+        let Some(area) = outline::hull(&shape.path).filter(|_| ink.is_some() || pen.is_some()) else { return Ok(()) };
+        let (w, h) = self.start_anchor("path", area, "", false, None)?;
+        let dpi = self.dpi;
+        let xml = &mut self.writer.body;
+        write!(
+            xml,
+            concat!(
+                r#"<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/>"#,
+                r#"<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{0}" cy="{1}"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/>"#,
+                r#"<a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="{2}" h="{3}">"#
+            ),
+            w,
+            h,
+            w.max(1),
+            h.max(1)
+        )?;
+        let mut open = false;
+        for e in shape.path.iter() {
+            let (tag, points) = match e {
+                PathElement::Move(p) => ("moveTo", &[*p][..]),
+                PathElement::Line(p) => ("lnTo", &[*p][..]),
+                PathElement::Quad(a, p) => ("quadBezTo", &[*a, *p][..]),
+                PathElement::Cubic(a, b, p) => ("cubicBezTo", &[*a, *b, *p][..]),
+                PathElement::Close => {
+                    xml.push_str("<a:close/>");
+                    continue;
                 }
-                open = true;
-                write!(xml, "<a:{tag}>")?;
-                for p in points {
-                    write!(xml, r#"<a:pt x="{}" y="{}"/>"#, emu(p.x - area.x, dpi), emu(p.y - area.y, dpi))?;
-                }
-                write!(xml, "</a:{tag}>")?;
+            };
+            // A path needs a first point.
+            if !open && tag != "moveTo" {
+                xml.push_str(r#"<a:moveTo><a:pt x="0" y="0"/></a:moveTo>"#);
             }
-            xml.push_str("</a:path></a:pathLst></a:custGeom>");
-            fill(xml, ink)?;
-            if let Some(pen) = pen {
-                let cap = match pen.cap {
-                    Cap::Butt => "flat",
-                    Cap::Round => "rnd",
-                    Cap::Square => "sq",
-                };
-                write!(xml, r#"<a:ln w="{}" cap="{cap}">"#, emu(pen.width, dpi).max(1))?;
-                paint(xml, pen.color)?;
-                if !pen.dash.is_empty() {
-                    // Lengths in thousandths of a percent of the width.
-                    let part = |v: f64| (v / pen.width * 100_000.).round() as i64;
-                    xml.push_str("<a:custDash>");
-                    for [ink, gap] in pen.dash.as_chunks().0 {
-                        write!(xml, r#"<a:ds d="{}" sp="{}"/>"#, part(*ink), part(*gap))?;
-                    }
-                    xml.push_str("</a:custDash>");
-                }
-                xml.push_str(match pen.join {
-                    Join::Miter => r#"<a:miter lim="800000"/>"#,
-                    Join::Round => "<a:round/>",
-                    Join::Bevel => "<a:bevel/>",
-                });
-                xml.push_str("</a:ln>");
-            } else {
-                xml.push_str("<a:ln><a:noFill/></a:ln>");
+            open = true;
+            write!(xml, "<a:{tag}>")?;
+            for p in points {
+                write!(xml, r#"<a:pt x="{}" y="{}"/>"#, emu(p.x - area.x, dpi), emu(p.y - area.y, dpi))?;
             }
-            xml.push_str("</wps:spPr><wps:bodyPr/></wps:wsp>");
-            self.end_anchor();
+            write!(xml, "</a:{tag}>")?;
         }
+        xml.push_str("</a:path></a:pathLst></a:custGeom>");
+        fill(xml, ink)?;
+        if let Some(pen) = pen {
+            let cap = match pen.cap {
+                Cap::Butt => "flat",
+                Cap::Round => "rnd",
+                Cap::Square => "sq",
+            };
+            write!(xml, r#"<a:ln w="{}" cap="{cap}">"#, emu(pen.width, dpi).max(1))?;
+            paint(xml, pen.color)?;
+            if !pen.dash.is_empty() {
+                // Lengths in thousandths of a percent of the width.
+                let part = |v: f64| (v / pen.width * 100_000.).round() as i64;
+                xml.push_str("<a:custDash>");
+                for [ink, gap] in pen.dash.as_chunks().0 {
+                    write!(xml, r#"<a:ds d="{}" sp="{}"/>"#, part(*ink), part(*gap))?;
+                }
+                xml.push_str("</a:custDash>");
+            }
+            xml.push_str(match pen.join {
+                Join::Miter => r#"<a:miter lim="800000"/>"#,
+                Join::Round => "<a:round/>",
+                Join::Bevel => "<a:bevel/>",
+            });
+            xml.push_str("</a:ln>");
+        } else {
+            xml.push_str("<a:ln><a:noFill/></a:ln>");
+        }
+        write!(xml, "</wps:spPr>{body}</wps:wsp>")?;
+        self.end_anchor();
         Ok(())
     }
 }

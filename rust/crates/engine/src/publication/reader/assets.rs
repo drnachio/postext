@@ -14,6 +14,8 @@ pub(super) enum Picture {
     Section(usize, usize),
     Heading(usize, usize),
     Cell(usize, usize, usize),
+    /// The art of a comic panel, or its cut-out.
+    Panel(usize, usize, bool),
 }
 pub(super) struct Assets {
     pub css: String,
@@ -21,6 +23,8 @@ pub(super) struct Assets {
     pub images: BTreeMap<Picture, usize>,
     /// Pictures set in lines of text, by file or by source.
     pub symbols: BTreeMap<String, usize>,
+    /// The panel of a comic that shows each picture first.
+    pub first_panel: BTreeMap<usize, Picture>,
     pub has_pictures: bool,
     pub has_alt: bool,
     pub has_fields: bool,
@@ -252,7 +256,16 @@ impl Assets {
             }
             let Some(obj) = obj else { continue };
             match obj {
-                Object::Comic(_) => return Err(Error::Unsupported("comic page in reader publication".into())),
+                Object::Comic(board) => {
+                    let (sheet, drawings) = board.whole()?;
+                    for (panel, drawing) in sheet.panels.iter().zip(&drawings) {
+                        for (image, over) in [(&drawing.art, false), (&drawing.overlay, true)] {
+                            if let Some(image) = image {
+                                add(Picture::Panel(i, panel.index, over), Some(image))?;
+                            }
+                        }
+                    }
+                }
                 Object::Image(img) => add(Picture::Block(i), Some(img))?,
                 Object::Vector { .. } => add(Picture::Block(i), None)?,
                 Object::Table(t) => {
@@ -266,6 +279,10 @@ impl Assets {
                     }
                 }
             }
+        }
+        let mut first_panel = BTreeMap::new();
+        for (&slot, &file) in images.iter().filter(|(slot, _)| matches!(slot, Picture::Panel(..))) {
+            first_panel.entry(file).or_insert(slot);
         }
         let styles = book.view.styles();
         let mut css = String::new();
@@ -357,6 +374,9 @@ impl Assets {
                     )?;
                 }
             }
+            if book.items.iter().any(|item| super::comic::drawn(item.read.first.object.as_deref())) {
+                css.push_str(include_str!("comic.css"));
+            }
             outline.css(&mut css, book, options, cancel)?;
             boxes.css(&mut css, book, options, cancel)?;
             figures.css(&mut css, book)?;
@@ -375,6 +395,7 @@ impl Assets {
             css,
             files,
             images,
+            first_panel,
             symbols,
             has_pictures,
             has_alt,

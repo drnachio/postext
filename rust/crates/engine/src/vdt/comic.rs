@@ -277,7 +277,26 @@ fn picture(art: &crate::comics::PlacedPicture, panel: &crate::comics::PanelBox, 
         tint: None,
     }
 }
+fn drawings(sheet: &Sheet, seed: usize) -> crate::Result<Vec<PanelDrawing>> {
+    let panel = |p: &crate::comics::PanelBox| {
+        let repeat = sheet.continues(p);
+        Ok(PanelDrawing {
+            paths: p.paths(seed)?,
+            art: p.art.as_ref().map(|a| picture(a, p, repeat)),
+            overlay: p.overlay.as_ref().map(|a| picture(a, p, repeat || p.art.is_some())),
+        })
+    };
+    sheet.panels.iter().map(panel).collect()
+}
 impl Comic {
+    /// The uncut comic for an output without pages, and the drawing of each
+    /// of its panels.
+    pub(crate) fn whole(&self) -> crate::Result<(std::borrow::Cow<'_, Sheet>, Vec<PanelDrawing>)> {
+        use std::borrow::Cow;
+        let sheet = self.spread().map_or(Cow::Borrowed(self.sheet()), |pair| Cow::Owned(pair.joined()));
+        let drawings = drawings(&sheet, self.cache.seed.unwrap_or_default())?;
+        Ok((sheet, drawings))
+    }
     pub(crate) fn seeded(&self) -> bool {
         self.cache.seed.is_some()
     }
@@ -290,20 +309,7 @@ impl Comic {
     pub(crate) fn drawings(&self) -> crate::Result<&[PanelDrawing]> {
         self.cache
             .panels
-            .get_or_init(|| {
-                self.sheet()
-                    .panels
-                    .iter()
-                    .map(|p| {
-                        let repeat = self.sheet().continues(p);
-                        Ok(PanelDrawing {
-                            paths: p.paths(self.cache.seed.unwrap_or_default())?,
-                            art: p.art.as_ref().map(|a| picture(a, p, repeat)),
-                            overlay: p.overlay.as_ref().map(|a| picture(a, p, repeat || p.art.is_some())),
-                        })
-                    })
-                    .collect()
-            })
+            .get_or_init(|| Ok(drawings(self.sheet(), self.cache.seed.unwrap_or_default())?.into()))
             .as_deref()
             .map_err(Clone::clone)
     }

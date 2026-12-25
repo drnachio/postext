@@ -10657,3 +10657,27 @@ text variables. The names, colours and sets are those of 1.x.
   markers of 1.x, so either program edits the note of the other. The token
   goes only to the host of the request, and redirects are not followed.
 - `pdf --validate` is left out. It starts an external program.
+
+## 385. Comics in HTML, EPUB, Word and InDesign
+
+Status: accepted (2026-12-25), #2587.
+
+Every output except PDF, SVG, images and editable Word refused a book with
+comic pages. The others now write it from the same placed sheet.
+
+- In the text of a book, each panel is its picture cut to its outline, with
+  its words below: the name of the speaker, captions, and sounds in italics.
+  A spread is one comic, with a panel across the spine whole.
+- A fixed page keeps its drawing and has the words over it in reading order.
+  An EPUB also has `regions.xhtml` with the panels and balloons as areas in
+  percent of the page. A panel across the spine has an area on both pages.
+  The pages turn in the direction of most of the comics.
+- 1.x writes no comics in facsimile Word or IDML. Here a panel without
+  slants or mirroring is a cropped picture, and any other is an SVG with its
+  cut. Balloons are shapes under a frame with their words, one paragraph per
+  balloon with forced breaks.
+- Word has neither the lean nor the halo of a sound. IDML has the halo and
+  no lean.
+- The panel view of Kindle (`kindlePanelView`) is not written.
+- The Markdown of a text panel (`::panel{text}`) is still not placed on any
+  page. The composition reports it as `unsupported-comic-text`.

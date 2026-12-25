@@ -4,6 +4,7 @@
 mod book;
 pub mod braille;
 mod cells;
+mod comic;
 mod detach;
 mod diagram;
 mod holes;

@@ -1,5 +1,6 @@
 //! Position editable DrawingML text boxes, native tables and images on a
 //! page-sized section. Only the anchor paragraph participates in Word flow.
+mod comic;
 mod equations;
 mod fit;
 mod groups;
@@ -384,7 +385,7 @@ impl PageWriter<'_, '_> {
             }
         }
         match f.object.as_deref() {
-            Some(Object::Comic(_)) => return Err(crate::Error::Unsupported("comic page in fixed Word".into())),
+            Some(Object::Comic(board)) => self.comic(board, f.transform)?,
             Some(Object::Table(t)) => self.table(f, t)?,
             Some(Object::Image(img)) => self.placed_image(img, false, f.transform)?,
             Some(Object::Vector { bounds, svg, alt }) => {

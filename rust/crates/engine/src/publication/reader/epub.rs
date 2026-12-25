@@ -34,9 +34,14 @@ impl Reader<'_> {
         plates: &BTreeMap<String, Asset>,
         drawn: &BTreeSet<usize>,
         scripted: &BTreeSet<usize>,
+        regions: bool,
     ) -> Result<String> {
         let m = &self.book.meta;
-        let progression = if self.book.view.styles().page.right_binding { "rtl" } else { "ltr" };
+        // A comic turns its pages the way it is read, in any language.
+        let comic = if self.fixed { super::comic::direction(self.book.view) } else { None };
+        let right = self.book.view.styles().page.right_binding;
+        let right = comic.map_or(right, |d| d == crate::comics::Direction::Rtl);
+        let progression = if right { "rtl" } else { "ltr" };
         let mut opf = format!(
             r##"<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="{}" dir="{}">
@@ -103,6 +108,10 @@ impl Reader<'_> {
                 "Reflowable chapters with navigation by heading and print page."
             },
         )?;
+        if comic.is_some() && right && !self.book.view.styles().page.writing.vertical() {
+            // Kindle takes the progression from this.
+            opf.push_str("<meta name=\"primary-writing-mode\" content=\"horizontal-rl\"/>")
+        }
         if cover.is_some() {
             opf.push_str("<meta name=\"cover\" content=\"cover-image\"/>")
         }
@@ -113,6 +122,11 @@ impl Reader<'_> {
 <item id="style" href="styles/book.css" media-type="text/css"/>
 "#,
         );
+        if regions {
+            opf.push_str(
+                "<item id=\"regions\" href=\"regions.xhtml\" media-type=\"application/xhtml+xml\" properties=\"data-nav\"/>\n",
+            )
+        }
         if let Some(img) = cover {
             writeln!(
                 opf,
@@ -135,7 +149,10 @@ impl Reader<'_> {
         for i in 0..self.count() {
             let svg = !self.fixed
                 && self.book.chapters[i].clone().any(|k| {
-                    self.included(k) && self.book.items[k].read.first.lines.iter().any(|l| l.line.task.is_some())
+                    let first = self.book.items[k].read.first;
+                    self.included(k)
+                        && (first.lines.iter().any(|l| l.line.task.is_some())
+                            || super::comic::drawn(first.object.as_deref()))
                 });
             let drawn = drawn.contains(&i);
             let names = [(svg || drawn, "svg"), (scripted.contains(&i), "scripted")];
@@ -238,7 +255,15 @@ impl Reader<'_> {
         if !scripted.is_empty() {
             zip.add("OEBPS/scripts/exercises.js", controls::script(false), 9)?
         }
-        zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn, &scripted)?.into_bytes(), 9)?;
+        let regions = if self.fixed { self.regions()? } else { None };
+        if let Some(regions) = &regions {
+            zip.add("OEBPS/regions.xhtml", regions.as_bytes(), 9)?
+        }
+        zip.add(
+            "OEBPS/content.opf",
+            self.opf(cover.as_ref(), &plates, &drawn, &scripted, regions.is_some())?.into_bytes(),
+            9,
+        )?;
         changes.extend(self.lighter.iter().flat_map(|l| l.changes()));
         Ok((zip.finish(job.cancel)?, changes))
     }

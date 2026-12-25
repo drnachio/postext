@@ -1,5 +1,6 @@
 //! Borrow the native tree and project its physical placements directly.
 //! No display serializer or intermediate document JSON is involved.
+mod comic;
 mod frames;
 mod heading;
 mod objects;

@@ -147,7 +147,7 @@ impl Reader<'_> {
         out.push_str("</tbody></table></div>\n");
         self.resource_note(out, i)
     }
-    fn resource_note(&self, out: &mut String, i: usize) -> Result<()> {
+    pub(super) fn resource_note(&self, out: &mut String, i: usize) -> Result<()> {
         if let Some(note) = &self.book.items[i].read.first.resource_note {
             out.push_str("<p");
             self.kind_class(out, i, "resource-note")?;
@@ -159,6 +159,9 @@ impl Reader<'_> {
     }
     fn object(&self, out: &mut String, i: usize, obj: &Object) -> Result<()> {
         let item = &self.book.items[i];
+        if let Object::Comic(board) = obj {
+            return self.comic(out, i, board);
+        }
         for &(_, page) in &item.breaks {
             self.page_mark(out, page)?
         }
@@ -209,7 +212,7 @@ impl Reader<'_> {
         out.push_str("</figure>\n");
         Ok(())
     }
-    fn figcaption(&self, out: &mut String, i: usize, note: bool) -> Result<()> {
+    pub(super) fn figcaption(&self, out: &mut String, i: usize, note: bool) -> Result<()> {
         let f = self.book.items[i].read.first;
         if f.caption.is_none() && !(note && f.resource_note.is_some()) {
             return Ok(());
