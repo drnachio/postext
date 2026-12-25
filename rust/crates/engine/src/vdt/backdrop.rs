@@ -41,6 +41,28 @@ pub(crate) struct Backdrop {
     pub pictures: BTreeMap<Arc<str>, Box<[Pictured]>>,
 }
 
+/// The template of a sheet as it was laid, for the checks that read its
+/// frames in the axes of the template.
+#[derive(Clone, Debug)]
+pub(crate) struct Laid {
+    /// The template with the modules of this page in it.
+    pub template: Arc<Template>,
+    /// Final boxes of its groups.
+    pub groups: Box<[(Arc<str>, Rect)]>,
+    /// Trim and bleed of the sheet, of both pages when it is a spread.
+    pub sheet: [Rect; 2],
+    /// From the coordinates of each half to those axes.
+    pub maps: [Transform; 2],
+}
+
+impl PartialEq for Laid {
+    fn eq(&self, other: &Self) -> bool {
+        let same =
+            Arc::ptr_eq(&self.template, &other.template) || self.template.settings() == other.template.settings();
+        same && self.groups == other.groups && self.sheet == other.sheet && self.maps == other.maps
+    }
+}
+
 impl PartialEq for Backdrop {
     fn eq(&self, other: &Self) -> bool {
         let same =

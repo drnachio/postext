@@ -367,6 +367,7 @@ pub struct ComposedPage {
     pub(crate) overflows: Box<[usize]>,
     /// Set when the template has a decoration.
     pub(crate) backdrop: Option<Arc<super::Backdrop>>,
+    pub(crate) laid: Arc<super::Laid>,
 }
 impl ComposedPage {
     /// Frames with a reportable overset, in design order. Consecutive

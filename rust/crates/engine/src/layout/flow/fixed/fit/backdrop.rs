@@ -4,7 +4,7 @@ use crate::{
     Point, Rect, Transform, WritingMode,
     layout::flow::fixed::Sheet,
     style::array,
-    vdt::{Backdrop, Fragment, Image, Object, Place, Role},
+    vdt::{Backdrop, Fragment, Image, Laid, Object, Place, Role},
 };
 use serde_json::Value;
 use std::{collections::BTreeMap, sync::Arc};
@@ -31,6 +31,34 @@ fn on_page(f: &Fragment, image: &Image) -> Option<Transform> {
 }
 
 impl SheetBuilder<'_> {
+    /// Distance of each half from the left of the sheet, and of the trim of
+    /// the first page in writing order, where the boxes stand from.
+    fn offsets(&self) -> ([f64; 2], f64) {
+        let page = &self.input.page;
+        let reversed = page.mirrored_flow || page.writing == WritingMode::VerticalRl;
+        let pair = self.input.plan.template.spread();
+        let offsets = [0, 1].map(|half| {
+            let second = (half == 1) != design::reverse_sides(page);
+            if pair && second != reversed { page.width } else { 0. }
+        });
+        (offsets, if pair && reversed { page.width } else { 0. })
+    }
+
+    /// What the checks of a laid sheet need of its template.
+    pub(super) fn laid(&self) -> Arc<Laid> {
+        let page = &self.input.page;
+        let template = &self.input.plan.template;
+        let (offsets, first) = self.offsets();
+        let axes = page.page_to_flow(page.trim());
+        let across = if page.writing.vertical() { Point::new(0., page.width) } else { Point::new(page.width, 0.) };
+        let sheet = [page.trim(), page.bleed()].map(|r| {
+            let r = axes.bounds(r);
+            if template.spread() { r.union(r.translate(across)) } else { r }
+        });
+        let maps = offsets.map(|x| Transform::translation(Point::new(x - first, 0.)).then(axes));
+        Arc::new(Laid { template: template.clone(), groups: self.placement.groups.clone(), sheet, maps })
+    }
+
     /// Keep the boxes with the pages of a sheet whose template has a
     /// decoration.
     pub(super) fn back(&self, sheets: &mut [Sheet], boxes: &[BoxContent]) {
@@ -47,20 +75,15 @@ impl SheetBuilder<'_> {
             return;
         }
         let page = &input.page;
-        let reversed = page.mirrored_flow || page.writing == WritingMode::VerticalRl;
         let pair = template.spread();
-        let offsets = [0, 1].map(|half| {
-            let second = (half == 1) != design::reverse_sides(page);
-            if pair && second != reversed { page.width } else { 0. }
-        });
+        // The boxes stand from the trim of the first page in writing order.
+        let (offsets, first) = self.offsets();
         let across = |r: Rect, by: f64| r.translate(Point::new(by, 0.));
         let spread = pair.then(|| {
             let both = |r: Rect| r.union(across(r, page.width));
             let halves = [0, 1].map(|half| across(page.content_area(input.at + half), offsets[half]));
             [both(page.trim()), both(page.bleed()), halves[0].union(halves[1])]
         });
-        // The boxes stand from the trim of the first page in writing order.
-        let first = if pair && reversed { page.width } else { 0. };
         let declared = elements.iter().any(|e| e["pin"] == true).then(|| {
             let mut sizing = super::measurements(input, self.stories);
             for (height, f) in sizing.heights.iter_mut().zip(template.frames()) {

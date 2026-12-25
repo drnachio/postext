@@ -50,6 +50,54 @@ pub(super) fn slices(view: &Snapshot) -> Result<Value> {
     Ok(view.slice_notices()?.into_iter().map(item).collect())
 }
 
+/// The warnings of 1.x, with their lengths as numbers of millimetres.
+pub(super) fn overlaps(view: &Snapshot) -> Value {
+    use postext_engine::quality::{FrameEdge, Overlap, OverlapChange as Change, OverlapNotice};
+    let change = |c: &Change| match c {
+        Change::Layer { path, value } => json!({"kind":"layer","path":path,"value":value}),
+        Change::Push { path } => json!({"kind":"exclude","path":path,"value":"push"}),
+        Change::Move { frame, dx, dy } => json!({"kind":"move","frame":frame,"dxMm":dx,"dyMm":dy}),
+        Change::MaxHeight { path, value } => json!({"kind":"maxHeight","path":path,"valueMm":value}),
+        Change::ContinueNextPage { path } => json!({"kind":"continueNextPage","path":path,"value":"next-page"}),
+        Change::MinHeight { path, value, frame } => {
+            json!({"kind":"minHeight","path":path,"valueMm":value,"frame":frame})
+        }
+    };
+    let item = |n: OverlapNotice| {
+        let detail = match &n.overlap {
+            Overlap::Covered { by, by_path, area, text, picture } => {
+                json!({"coveredBy":by,"coveredByPath":by_path,"overlapMm2":area,"text":text,"picture":picture})
+            }
+            Overlap::Outside { past, excess, sides: [top, right, bottom, left] } => {
+                let (past, target) = match past {
+                    FrameEdge::Trim => ("trim", None),
+                    FrameEdge::Bleed => ("bleed", None),
+                    FrameEdge::Frame(name) => ("frame", Some(name)),
+                    FrameEdge::Group(name) => ("group", Some(name)),
+                };
+                json!({"past":past,"target":target,"excessMm":excess,
+                    "sides":{"top":top,"right":right,"bottom":bottom,"left":left}})
+            }
+            Overlap::Decoration { element, element_path, words, text, area } => {
+                json!({"element":element,"elementPath":element_path,"decorationText":words,"text":text,
+                    "overlapMm2":area})
+            }
+            Overlap::Elements { element, element_path, other, other_path, area, direction, distance, distance_pt } => {
+                json!({"element":element,"elementPath":element_path,"withElement":other,"withElementPath":other_path,
+                    "overlapMm2":area,"direction":direction,"displacementMm":distance,"displacementPt":distance_pt})
+            }
+        };
+        let mut out = json!({"kind":n.code(),"template":n.template,"fenceIndex":n.fence,"frame":n.frame,
+            "configPath":n.path,"proposals":n.changes.iter().map(change).collect::<Vec<_>>(),
+            "source":n.source.map(source),"page":n.page});
+        if let (Some(out), Value::Object(detail)) = (out.as_object_mut(), detail) {
+            out.extend(detail);
+        }
+        out
+    };
+    view.overlap_notices().into_iter().map(item).collect()
+}
+
 pub(super) fn furniture(view: &Snapshot) -> Value {
     let item = |n: postext_engine::quality::FurnitureNotice| {
         json!({"kind":n.code(),"template":n.template,"elementId":n.element,"slot":n.slot,"folio":n.folio,

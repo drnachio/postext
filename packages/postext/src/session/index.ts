@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, MediaNotice, MarkupNotice, Video,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, Video,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -274,6 +274,10 @@ export class NativeSession {
   /** Composed pages without a folio or a running head their siblings draw. Check capabilities().furnitureNotices. */
   furnitureNotices(revision = this.revision) {
     return this.request<FurnitureNotice[]>('furnitureNotices', { revision });
+  }
+  /** Overlaps on composed pages, with the changes that clear them. Check capabilities().overlapNotices. */
+  overlapNotices(revision = this.revision) {
+    return this.request<OverlapNotice[]>('overlapNotices', { revision });
   }
   /** Markdown conversions and empty captions in this revision. Check capabilities().contentNotices. */
   contentNotices(revision = this.revision) {

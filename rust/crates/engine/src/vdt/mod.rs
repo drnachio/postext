@@ -6,7 +6,7 @@ pub use crate::markup::AuthoredBoundary;
 mod backdrop;
 mod box_art;
 mod box_paint;
-pub(crate) use backdrop::{Backdrop, Place};
+pub(crate) use backdrop::{Backdrop, Laid, Place};
 pub use box_art::CalloutArt;
 pub(crate) use box_art::place as place_art;
 pub use box_paint::BoxPaint;

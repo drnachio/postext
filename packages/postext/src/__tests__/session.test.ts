@@ -131,6 +131,8 @@ describe('postext/session', () => {
       expect(send).toHaveBeenLastCalledWith('sliceNotices', { revision: 0 });
       session.furnitureNotices();
       expect(send).toHaveBeenLastCalledWith('furnitureNotices', { revision: 0 });
+      session.overlapNotices();
+      expect(send).toHaveBeenLastCalledWith('overlapNotices', { revision: 0 });
       session.contentNotices();
       expect(send).toHaveBeenLastCalledWith('contentNotices', { revision: 0 });
       session.contentNotices(2);

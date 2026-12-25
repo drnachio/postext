@@ -9949,3 +9949,29 @@ the decoration stays on its page as in 1.x.
 
 **Evidence.** `tests/furniture_notices.rs` has the cases of 1.x, the source of the notice and the empty label.
 `tests/composed_export.rs` sets a band under a running foot and reads the masters.
+
+## 360. Overlaps on composed pages are read from the pages
+
+**Four warnings, one pass over the page.** `Snapshot::overlap_notices` has `frameCovered`, `frameOutsideArea`,
+`decorationOverlap` and `decorationPairOverlap` of 1.x. 1.x finds the first two while it lays a page out and keeps them
+with the document. Here they are read from the retained pages when someone asks, so composition and edits do nothing for
+them. The ink of a frame is a list of boxes made from the same placed objects that the painters read: surfaces, words,
+pictures, tables and the elements of designs, each through its own transform. A picture with an outline covers by its rows.
+
+**The axes of the template.** The boxes are compared in the reading axes of the sheet, with the two halves of a spread
+side by side, since offsets, sides and heights are written in those axes. A page keeps for this its resolved template, the
+final boxes of the groups, and one map per half (`Laid`). The template was already shared, and the groups are few.
+
+**Changes.** The proposals are those of 1.x: layer, exclusion, heights, continuation, and the shortest move that takes one
+frame off another without landing on a third or leaving its host. They are data, not text.
+
+**Differences from 1.x.** A justified line is measured as it is painted, where 1.x takes its width before justification.
+On a vertical page 1.x reads the box of a picture with its sides exchanged, and native uses its place on the page. Pictures
+cover by their outline in vertical writing too. A turned element of a design or a decoration is read where it is painted.
+A drawing of a design covers nothing, since its box is not its shape.
+
+**Evidence.** `migration/composed/overlaps.mjs` and `inspectOverlaps` in the replay compare both engines on the 80
+replays of public chapters with composed pages and on the fixture of 1.x in six forms: as it is, right to left, vertical, as a spread, with
+turned frames and with an outline. 24 of the 27 findings of 1.x are equal, changes included, and the other three have the
+first two causes above. `tests/overlap_notices.rs` ports the 1.x cases, and applies every offered change to see that it
+clears its notice and makes no other.

@@ -866,6 +866,7 @@ impl SheetBuilder<'_> {
             limits,
             overflows: overflows.into(),
             backdrop: None,
+            laid: self.laid(),
         };
         Sheet {
             pending: furniture.pending.into(),

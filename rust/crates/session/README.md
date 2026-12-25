@@ -215,6 +215,7 @@ source geometry, including visual reordering.
 | `columnNotices` | With `columnGroups`, read [column group notices](#column-group-notices) for the retained revision |
 | `sliceNotices` | With the matching capability, read the nine-slice pictures whose insets do not fit in the retained revision: `element`, `resourceId`, `axis`, `insetsMm`, `availableMm` and `page` |
 | `furnitureNotices` | With the matching capability, read the composed pages without a folio or a running head that most pages of their template and side draw: `template`, `elementId`, `slot`, `folio`, `side`, `drawnOn`, `siblings`, `source` and `page` |
+| `overlapNotices` | With the matching capability, read the frames of composed pages that cover each other (`frameCovered`) or run past what holds them (`frameOutsideArea`), and the template decoration over their words (`decorationOverlap`) or over other elements it was asked to avoid (`decorationPairOverlap`). `proposals` has the changes that clear the first two |
 | `contentNotices` | With the matching capability, read [conversions and empty captions](#content-notices) for the retained revision |
 | `mediaNotices` | With the matching capability, read [media findings](#media-notices) for the retained revision |
 | `pageDesign` | With `pageDesigns`, read the [page design](#page-designs-and-reading-roles) by `page`, optional `revision` and `glyphs`. A `page` query with `designs: true` includes the same projection |

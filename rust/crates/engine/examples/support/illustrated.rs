@@ -261,6 +261,42 @@ fn engravings(rows: &Value) -> Vec<postext_engine::Engraving> {
 
 // Exercise the public book path, with no precomputed geometry, host
 // callbacks, parsed fences or expected page numbers in its inputs.
+/// Overlaps on composed pages, as `migration/composed/overlaps.mjs` writes
+/// those of 1.x.
+fn overlaps(view: &postext_engine::Snapshot) -> Value {
+    use postext_engine::quality::{FrameEdge, Overlap, OverlapChange as Change};
+    let change = |c: &Change| match c {
+        Change::Layer { path, value } => json!(["layer", path, value]),
+        Change::Push { path } => json!(["exclude", path, "push"]),
+        Change::Move { frame, dx, dy } => json!(["move", &**frame, dx, dy]),
+        Change::MaxHeight { path, value } => json!(["maxHeight", path, value]),
+        Change::ContinueNextPage { path } => json!(["continueNextPage", path, "next-page"]),
+        Change::MinHeight { path, value, frame } => json!(["minHeight", path, value, &**frame]),
+    };
+    let row = |n: postext_engine::quality::OverlapNotice| {
+        let detail = match &n.overlap {
+            Overlap::Covered { by, area, text, picture, .. } => json!([&**by, area, text, picture.as_deref()]),
+            Overlap::Outside { past, excess, sides } => {
+                let (past, target) = match past {
+                    FrameEdge::Trim => ("trim", None),
+                    FrameEdge::Bleed => ("bleed", None),
+                    FrameEdge::Frame(name) => ("frame", Some(&**name)),
+                    FrameEdge::Group(name) => ("group", Some(&**name)),
+                };
+                json!([past, target, excess, sides])
+            }
+            Overlap::Decoration { element, element_path, words, text, area } => {
+                json!([&**element, element_path, area, words, text])
+            }
+            Overlap::Elements { element, other, area, direction, distance, .. } => {
+                json!([&**element, &**other, area, direction, distance])
+            }
+        };
+        json!([n.code(), n.page, n.frame.as_deref(), detail, n.changes.iter().map(change).collect::<Vec<_>>()])
+    };
+    view.overlap_notices().into_iter().map(row).collect()
+}
+
 pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawing: bool) -> Result<Value> {
     use postext_engine::{
         CONFIG_VERSION, Chapter, Engine, OpenOptions, Snapshot,
@@ -282,6 +318,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
                 "musicFont":r.music_font.as_ref(),"textFont":r.text_font.as_ref(),"spacing":r.spacing,"barNumbers":r.bar_numbers.as_ref()})
         });
         return Ok(json!(requests.collect::<Vec<_>>()));
+    }
+    if row["inspectOverlaps"] == true {
+        return Ok(overlaps(&engine.compose(&doc)?));
     }
     if row["inspectStatementCaret"] == true {
         return super::mixed::statement_caret(row, &engine, &doc, rec);

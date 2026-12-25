@@ -341,6 +341,13 @@ class Session:
         """
         return self.request("furnitureNotices", revision=self.revision if revision is None else revision)
 
+    def overlap_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """List overlaps on composed pages, with the changes that clear them.
+
+        Check capabilities().get("overlapNotices") before use.
+        """
+        return self.request("overlapNotices", revision=self.revision if revision is None else revision)
+
     def content_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Read Markdown conversions and empty captions on a retained revision.
 

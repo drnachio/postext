@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) fn target(v: &Value) -> Option<&str> {
     v.as_str()?.strip_prefix('#').filter(|s| !s.is_empty())
 }
-pub(super) fn anchor(v: &Value) -> Option<&str> {
+pub(crate) fn anchor(v: &Value) -> Option<&str> {
     if v["grid"].is_object() { None } else { target(&v["placement"]["anchor"]["to"]) }
 }
 pub(crate) fn member(name: &str) -> Option<(&str, usize)> {

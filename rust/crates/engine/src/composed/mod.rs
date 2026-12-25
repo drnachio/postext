@@ -105,6 +105,7 @@ impl Issue {
         Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None, resource_id: None }
     }
 }
+pub(crate) use references::anchor;
 /// Resolved template. An instance may be shared by multiple pages.
 #[derive(Debug)]
 pub struct Template {

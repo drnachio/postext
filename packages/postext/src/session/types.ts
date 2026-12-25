@@ -56,6 +56,8 @@ export interface Capabilities {
   sliceNotices?: boolean;
   /** Composed pages without a folio or a running head that their siblings draw. */
   furnitureNotices?: boolean;
+  /** Frames that cover each other or run past what holds them, and decoration over their words. */
+  overlapNotices?: boolean;
   /** Callout overflow diagnostics include the column and excess in layout pixels. */
   calloutOverflow?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
@@ -957,6 +959,63 @@ export interface FurnitureNotice {
   source: SourceRange | null;
   page: number;
 }
+
+/** A change that clears an overlap. Paths are JSON pointers in the configuration. */
+export type OverlapProposal =
+  | { kind: 'layer'; path: string; value: number }
+  | { kind: 'exclude'; path: string; value: 'push' }
+  | { kind: 'move'; frame: string; dxMm: number; dyMm: number }
+  | { kind: 'maxHeight'; path: string; valueMm: number }
+  | { kind: 'continueNextPage'; path: string; value: 'next-page' }
+  | { kind: 'minHeight'; path: string; valueMm: number; frame: string };
+
+/** Two things that share a place on a composed page. */
+export type OverlapNotice = {
+  template: string;
+  fenceIndex: number;
+  /** Absent when both parts belong to the decoration. */
+  frame: string | null;
+  configPath: string | null;
+  proposals: OverlapProposal[];
+  source: SourceRange | null;
+  page: number;
+} & (
+  | {
+      kind: 'frameCovered';
+      coveredBy: string;
+      coveredByPath: string;
+      overlapMm2: number;
+      text: string | null;
+      picture: string | null;
+    }
+  | {
+      kind: 'frameOutsideArea';
+      past: 'trim' | 'bleed' | 'frame' | 'group';
+      /** The frame or the group that holds it. */
+      target: string | null;
+      excessMm: number;
+      sides: Record<'top' | 'right' | 'bottom' | 'left', number | null>;
+    }
+  | {
+      kind: 'decorationOverlap';
+      element: string;
+      elementPath: string;
+      decorationText: string;
+      text: string | null;
+      overlapMm2: number;
+    }
+  | {
+      kind: 'decorationPairOverlap';
+      element: string;
+      elementPath: string;
+      withElement: string;
+      withElementPath: string;
+      overlapMm2: number;
+      direction: 'up' | 'down' | 'left' | 'right';
+      displacementMm: number;
+      displacementPt: number;
+    }
+);
 
 /** A converted Markdown object or an empty caption. Empty captions also appear in mediaNotices. */
 export type ContentNotice = {

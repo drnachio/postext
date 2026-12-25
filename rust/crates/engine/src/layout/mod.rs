@@ -38,6 +38,14 @@ pub(crate) use {
 mod measure;
 mod objects;
 pub(crate) use objects::Drawings;
+/// The rows where a placed picture is opaque, when its outline is known.
+pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) -> Option<Vec<crate::Rect>> {
+    let spans = flow::contour::rows(spec)?;
+    let mut shape = flow::contour::Shape::default();
+    let crop = image.crop.unwrap_or(crate::Rect::new(0., 0., 1., 1.));
+    shape.image(&spans, image.bounds, image.bounds, crop, false);
+    Some(shape.spans)
+}
 #[cfg(feature = "publication")]
 pub(crate) use objects::{TableLook, cell_style, table_settings};
 mod opening;

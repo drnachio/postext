@@ -51,6 +51,8 @@ pub(super) struct Boxes {
     pub short: BTreeMap<usize, f64>,
     pub clipped: BTreeMap<usize, usize>,
     pub modules: Vec<Option<Rect>>,
+    /// Groups by name, in the axes of the template.
+    pub groups: Box<[(std::sync::Arc<str>, Rect)]>,
     pub first: usize,
     pub next: Option<usize>,
     pub omitted: Vec<bool>,
@@ -211,6 +213,7 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         short: solver.short,
         clipped: solver.clipped,
         modules: solver.modules,
+        groups: solver.groups.into_iter().map(|(name, r)| (name.into(), r)).collect(),
     }
 }
 
