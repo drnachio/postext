@@ -221,3 +221,23 @@ fn installed_fonts_are_read_only_when_asked() {
     let (fonts, warnings) = info(&["--system-fonts"]);
     assert!(fonts.contains("Opxn Sans") && !warnings.contains("missingFont"), "{fonts} {warnings}");
 }
+
+#[test]
+fn the_conditions_of_every_version_are_checked() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let text = format!("{ONE}\nSold by :var{{shop}} for the :when[class]{{audience=pupil}}.\n");
+    book(dir, "book", &[("1.md", &text)]);
+    let out = report(dir, &["check", "book", "--all-variants"], 0);
+    assert_eq!(out["variants"], json!({"student": 2, "teacher": 2}));
+    let warnings = out["warnings"].as_array().unwrap();
+    let of = |kind: &str| warnings.iter().filter(|w| w["kind"] == kind).collect::<Vec<_>>();
+    // What the version checked shows, and then each version with its name.
+    assert_eq!(of("condition").len(), 3);
+    let missing = of("condition.variableUndefined");
+    assert_eq!((missing.len(), &missing[1]["data"]["variant"]), (2, &json!("teacher")));
+    assert!(missing[0]["message"].as_str().unwrap().starts_with("[student] The variable \"shop\""));
+    fs::write(dir.join("one.md"), "Text.").unwrap();
+    let out = report(dir, &["check", "one.md", "--all-variants"], 0);
+    assert_eq!((&out["warnings"][0]["severity"], out.get("variants")), (&json!("info"), None));
+}

@@ -4,7 +4,10 @@ mod findings;
 mod fonts;
 mod quality;
 use crate::{Args, Result, input::Book, selection};
-use postext::engine::{CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot, quality::ReviewOptions};
+use postext::engine::{
+    CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot,
+    quality::{ConditionProblem, ReviewOptions},
+};
 use quality::Sources;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -202,7 +205,35 @@ impl Report {
         // Ordinary flow has no template reflow events.
         self.data["reflow"] = json!([]);
         self.contrast(&review.contrast, &mut places)?;
-        self.reading(review, &mut places)
+        self.reading(review, &mut places)?;
+        if args.flag("all-variants") { self.versions(view, &mut places) } else { Ok(()) }
+    }
+
+    /// The conditions of the text in each version that the book declares.
+    fn versions(&mut self, view: &Snapshot, places: &mut Sources<'_>) -> Result<()> {
+        let config = view.document().config();
+        let names: Vec<_> =
+            config["conditions"]["variants"].as_object().into_iter().flatten().map(|(k, _)| k).collect();
+        if names.is_empty() {
+            let message = "--all-variants: the book declares no variants (conditions.variants)";
+            self.warn(json!({"kind":"condition","severity":"info","message":message}));
+            return Ok(());
+        }
+        let mut counts = json!({});
+        for name in names {
+            let found = view.document().with_variant(name)?.condition_notices()?;
+            // What no version shows is told once, with the version checked.
+            let own = found.into_iter().filter(|n| n.problem != ConditionProblem::NeverShown);
+            let mut count = 0;
+            for notice in own {
+                count += 1;
+                self.warn(json!({"kind":format!("condition.{}", notice.problem.code()),"severity":"warning",
+                    "message":format!("[{name}] {notice}"),"at":places.at(notice.source)?,"data":{"variant":name}}));
+            }
+            counts[name] = count.into();
+        }
+        self.data["variants"] = counts;
+        Ok(())
     }
     pub fn finish(&mut self, args: &Args) -> u8 {
         // A diagram is judged by its own problems, not by those of its faces.

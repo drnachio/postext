@@ -10482,3 +10482,19 @@ Collections (`.ttc`) are not read, as in 1.x. A damaged file of the system is le
 the run, because the user named that folder.
 
 `build` refuses `--review-conditions`: a proof is not a delivery, and 1.x offers it for `pdf` and `html` only.
+
+## 377. The conditions of the text are checked by the reader that applies them
+
+The faults of conditions, variables and references are noted by the same functions that choose the text of a version:
+a scope with a log records what it cannot resolve, and an ordinary scope records nothing. A second scanner would have to
+agree with the first about fences, code, nesting and inline marks. The stored cases compare the text and the faults of
+both modes with 1.x.
+
+`Document::condition_notices` needs no composition, so `check --all-variants` composes the book once and reads the text
+once for each version. A document with no mark of a condition, a variable or a reference is not read at all.
+
+Two reports differ from 1.x on purpose. `unknownConfigValue` and `pdfConformanceConflict` name the setting, its value and
+what applies in its place; the 1.x command prints `Warning "unknownConfigValue"` once for all of them. References that
+name nothing are told once, as `unknownResourceId`.
+
+Of 4,000 random settings, 20 differ: they write `axes`, `active` or `variants` as lists, which no manifest accepts.

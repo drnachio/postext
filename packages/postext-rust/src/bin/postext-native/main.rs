@@ -64,6 +64,7 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         "diagram" => diagram::run(args, report),
         "build" if variants::asked(args) => variants::run(args, report, build::once),
         "build" => build::run(args, report),
+        "check" => publish(args, report),
         _ if variants::asked(args) => variants::run(args, report, publish),
         _ => publish(args, report),
     }

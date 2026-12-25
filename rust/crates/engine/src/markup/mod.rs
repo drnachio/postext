@@ -8,7 +8,8 @@ mod comic;
 mod conditions;
 mod container;
 pub(crate) use conditions::Scope as EditionScope;
-pub(crate) use rewrite::review;
+pub(crate) use conditions::Scope;
+pub(crate) use rewrite::{faults, review};
 mod customs;
 mod decode;
 mod extended;
@@ -47,6 +48,10 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// Read the inline marks of a design template, preserving whitespace.
+/// Where the text of a chapter begins, after its front matter.
+pub(crate) fn body_start(chapter: usize, text: &str) -> Offset {
+    front::read(chapter, text, &mut Vec::new()).body
+}
 pub(crate) fn design_text(value: &str) -> Text {
     inline::design(value)
 }

@@ -23,9 +23,27 @@ fn of<'a>(list: &'a [Finding], kind: &str) -> Vec<&'a Finding> {
 fn every_kind_reads_as_in_1_x() {
     let samples: Vec<Value> = serde_json::from_str(WORDING).unwrap();
     assert!(samples.len() > 600);
-    let wrong: Vec<_> =
-        samples.iter().filter(|s| describe(&s["finding"]) != s["text"]).map(|s| describe(&s["finding"])).collect();
+    // 1.x has no words for these settings: see ADR 377.
+    let worded = |s: &&Value| s["finding"]["kind"] != "unknownConfigValue";
+    let found = samples.iter().filter(worded).filter(|s| describe(&s["finding"]) != s["text"]);
+    let wrong: Vec<_> = found.map(|s| describe(&s["finding"])).collect();
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_setting_that_nothing_reads_is_named() {
+    let say = |kind: &str, path: &str, value: &str, used: &str, suggestion: &str| {
+        describe(&json!({"kind": kind, "path": path, "value": value, "used": used, "suggestion": suggestion}))
+    };
+    let text = say("unknownConfigValue", "conditions.active", "techer", "", "teacher");
+    assert!(
+        text.starts_with("conditions.active: \"techer\" cannot be used here") && text.contains("teacher"),
+        "{text}"
+    );
+    let text = say("unknownConfigValue", "production.versions[0].isbn", "badText", "", "");
+    assert_eq!(text, "production.versions[0].isbn: has a value of the wrong kind — left out");
+    let text = say("pdfConformanceConflict", "pdfGenerator.conformance", "pdf-a4", "pdf-ua1", "pdfA4WithUa1");
+    assert!(text.contains("pdf-ua1 is kept and pdf-a4 is left out"), "{text}");
 }
 
 #[test]

@@ -141,6 +141,7 @@ fn is_text(kind: &BlockKind) -> bool {
     matches!(kind, BlockKind::Heading(_) | BlockKind::Paragraph | BlockKind::Quote | BlockKind::ListItem(..))
 }
 mod anchors;
+pub(crate) mod faults;
 pub(crate) mod glossary;
 pub(crate) mod review;
 pub(crate) mod unmarked;
@@ -199,6 +200,7 @@ impl Writer {
                     self.push(value, at, true);
                     copy = false;
                 } else if !name.trim().is_empty() {
+                    scope.no_value(name.trim(), at..at + units(&s[..end]));
                     self.push(&format!("[{}]", name.trim()), at, true);
                     copy = false;
                 }
@@ -210,8 +212,10 @@ impl Writer {
                 end = 9 + close + test.len();
                 if let Some(hidden) = hidden {
                     self.phrase(&rest[..close], test, at, scope, depth, hidden);
-                } else if scope.test(test) {
+                } else if scope.check(test, at..at + units(&s[..end]), true) {
                     self.inline(&rest[..close], at + 6, scope, depth + 1, None);
+                } else {
+                    scope.leave(&s[..end]);
                 }
                 copy = false;
             }
@@ -293,20 +297,19 @@ pub(super) fn read<'a>(
 }
 
 fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
-    let unchanged = || Projection::unchanged(body);
-    if !(body.contains(":when") || body.contains(":var{") || body.contains("when=") || body.contains("when ")) {
-        return unchanged();
-    }
-    let scope = Scope::new(config);
+    if faults::marked(body) { project(body, config, &Scope::new(config)) } else { Projection::unchanged(body) }
+}
+
+fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projection<'a> {
     if review::asked(config) {
-        return review::read(body, &scope);
+        return review::read(body, scope);
     }
     let mut stack = Vec::<Frame>::new();
     let mut section = None;
     let mut code: Option<&str> = None;
     let mut last = None;
     let mut out = Writer::default();
-    let mut run = Run { body, scope: &scope, start: None };
+    let mut run = Run { body, scope, start: None };
     let mut at = 0;
     let mut end = 0;
     for raw in body.split_inclusive('\n') {
@@ -333,13 +336,20 @@ fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
             code = Some(marker);
         } else {
             literal = false;
+            let place = || {
+                let start = at + units(&line[..line.len() - line.trim_start().len()]);
+                start..start + units(t)
+            };
             let rest = t.trim_start_matches(':');
             let n = t.len() - rest.len();
             let name = rest.trim_start().split(['{', ' ', '\t']).next().unwrap_or("");
             let blob = t.strip_suffix('}').and_then(|s| s.rsplit_once('{')).map_or("", |(_, x)| x);
             if n >= 3 && matches!(name, "when" | "otherwise") {
+                if name == "otherwise" && last.is_none() {
+                    scope.stray(place());
+                }
                 let already = name == "otherwise" && last.take().unwrap_or(true);
-                let show = visible && !already && scope.test(blob);
+                let show = visible && scope.check(blob, place(), false) && !already;
                 stack.push(Frame { colons: n, visible: show, chain: Some(already || show) });
                 keep = false;
                 last = None;
@@ -362,7 +372,7 @@ fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
                     && (heading != 0 || n >= 2)
                     && blob.contains("when")
                     && let Some(test) = attrs(blob).get("when")
-                    && !scope.test(test)
+                    && !scope.check(test, place(), false)
                 {
                     if heading != 0 {
                         section = Some((heading, stack.len()));
@@ -395,6 +405,8 @@ fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
         run.flush(&mut out, byte);
         if keep {
             out.push(line, at, false);
+        } else {
+            scope.leave(line);
         }
         at += units(line);
         if raw.ends_with('\n') {
@@ -404,7 +416,7 @@ fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
     }
     run.flush(&mut out, body.len());
     if out.text == body {
-        return unchanged();
+        return Projection::unchanged(body);
     }
     out.map.push(Segment { unit: out.units, source: at, fixed: false });
     Projection { text: Cow::Owned(out.text), map: out.map, ..Projection::unchanged(body) }

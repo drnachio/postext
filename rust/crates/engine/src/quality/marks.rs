@@ -313,7 +313,7 @@ fn anchors(chapter: &ParsedChapter, source: impl Fn(Range<usize>) -> String, cal
 
 impl Snapshot {
     /// The page of a place in a chapter, or that of the text after it.
-    fn page_of(&self, chapter: usize, at: Offset) -> Option<usize> {
+    pub(super) fn page_of(&self, chapter: usize, at: Offset) -> Option<usize> {
         let id = self.block_at(Position { chapter, byte: at.utf8 }).or_else(|| {
             let parsed = self.chapter(chapter)?;
             let after = |i: &usize| parsed.range(*i).is_some_and(|r| r.start.utf8 >= at.utf8);

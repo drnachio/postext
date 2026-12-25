@@ -48,6 +48,7 @@ fn listed(d: &Diagnostic) -> bool {
         "unknownNumerals",
         "unknown-citation-key",
         "unreadableReferences",
+        "unresolved-reference",
         "unresolved-note",
         "unsupported-directive",
     ];
@@ -482,6 +483,11 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             item.set("columnIndex", o.column).set("overflowPx", o.overflow_px);
             out.push(item.into());
         }
+    }
+    for (n, page) in book.condition_notices() {
+        let mut item = notice("condition", Some(n.source), page);
+        item.0.extend(n.fields());
+        out.push(item.into());
     }
     drawn(pages, &mut out);
     out.extend(overlaps(book));

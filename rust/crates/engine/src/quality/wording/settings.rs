@@ -21,6 +21,8 @@ pub(super) fn text(w: &Value) -> Option<String> {
         "columnCountClamped" => {
             format!("{value} is not a column count from 3 to 8 — the page is cut into {used} columns")
         }
+        "unknownConfigValue" => unused(w, &path, &value, &used),
+        "pdfConformanceConflict" => conflict(&s(w, "suggestion"), &value, &used)?,
         "wrapUnsupported" => format!(
             "text wraps in horizontal text only — in this vertical document \"{value}\" is ignored and the \
              figures keep their bands whole"
@@ -79,6 +81,44 @@ pub(super) fn text(w: &Value) -> Option<String> {
         _ => return None,
     };
     Some(format!("{path}: {rest}"))
+}
+
+/// A value that nothing can use, and what applies in its place.
+fn unused(w: &Value, path: &str, value: &str, used: &str) -> String {
+    let reason = match value {
+        "badText" => "has a value of the wrong kind",
+        "badNumber" => "has no number that can be used",
+        "badMeasure" => "is no measure of a binding",
+        "missingId" => "needs an identifier that no other entry has",
+        "unknownStyle" => "names no binding style",
+        _ => "",
+    };
+    if path.starts_with("production") && !reason.is_empty() {
+        return format!("{reason} — left out");
+    }
+    let applies = if used.is_empty() { String::new() } else { format!(" — {used} applies") };
+    let what = if value.is_empty() { "this value".into() } else { format!("\"{value}\"") };
+    format!("{what} cannot be used here{applies}{}", hint(w))
+}
+
+/// Two things asked of a PDF that no file can have together.
+fn conflict(problem: &str, value: &str, used: &str) -> Option<String> {
+    Some(match problem {
+        "unknown" => format!("\"{value}\" names no conformance target — left out"),
+        "twoPdfA" => format!("a file meets one PDF/A target — the first is kept and {value} is left out"),
+        "twoPdfUa" => format!("a file meets one part of PDF/UA — {used} is kept"),
+        "pdfA4WithUa1" => format!("{value} is PDF 2.0 and PDF/UA-1 is not — {used} is kept and {value} is left out"),
+        "pdfA4WithPdfX" => {
+            format!("{value} is PDF 2.0 and the PDF/X standard of the book is not — {value} is left out")
+        }
+        "pdfUa2WithEarlierPdfA" => format!("PDF/UA-2 needs PDF 2.0, which this PDF/A part is not — tagged as {used}"),
+        "pdfUa2WithPdfX" => format!("PDF/UA-2 needs PDF 2.0, which PDF/X is not — tagged as {used}"),
+        "untagged" => format!("{value} needs an accessible file — the file is tagged"),
+        "attachNotAllowed" => format!("this PDF/A part takes no attachments — {value} not attached"),
+        "mathmlWithoutUa2" => "only PDF/UA-2 has a place for MathML — the formulas keep their descriptions".into(),
+        "mathmlFileWithPdfA4" => "PDF/A-4 takes no attachments — the MathML is written as structure elements".into(),
+        _ => return None,
+    })
 }
 
 /// Words of the book written in a design instead of the Markdown.

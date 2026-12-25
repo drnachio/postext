@@ -5,8 +5,12 @@
 //! The check reads the authored settings alone. It resolves no style and
 //! loads no font, so it can run before a book is composed.
 mod choices;
+mod conformance;
+mod cover;
 mod design;
 mod exercises;
+mod production;
+mod versions;
 
 use super::closest;
 use crate::composed::string;
@@ -83,8 +87,7 @@ impl fmt::Display for SettingNotice {
 /// closed lists, numbers and shapes, in the order of the public checker.
 ///
 /// Settings that need a resolved page (the share of a side column) are
-/// reported by the composed document. Print, cover and accessibility
-/// targets are checked by the exports that read them.
+/// reported by the composed document.
 ///
 /// ```
 #[doc = concat!(" use postext_engine::config::setting_notices;")]
@@ -106,6 +109,10 @@ pub fn setting_notices(settings: &Value) -> Vec<SettingNotice> {
     list.exercises(settings);
     list.chapter_styles(settings);
     list.die_cuts(settings);
+    list.production(settings);
+    list.cover(settings);
+    list.versions(settings);
+    list.conformance(settings);
     list.0
 }
 
@@ -363,7 +370,7 @@ fn first_family(value: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{first_family, names_a_page, setting_notices};
+    use super::*;
     use serde_json::json;
 
     #[test]
@@ -379,6 +386,36 @@ mod tests {
         assert!(names_a_page("x, 3 - 5"));
         assert!(!names_a_page("0"));
         assert!(!names_a_page("a-b"));
+    }
+
+    /// Settings with faults and the reports of 1.x, see
+    /// `migration/config/notice-cases.ts`.
+    #[test]
+    fn versions_editions_covers_and_conformance_are_told_as_in_1_x() {
+        let stored: Value =
+            serde_json::from_str(include_str!("../../../../../migration/config/notice-cases.json")).unwrap();
+        let mut wrong = Vec::new();
+        for (i, case) in stored.as_array().unwrap().iter().enumerate() {
+            let mut list = Review(Vec::new());
+            list.production(&case["config"]);
+            list.cover(&case["config"]);
+            list.versions(&case["config"]);
+            list.conformance(&case["config"]);
+            let found: Vec<_> = list.0.iter().map(SettingNotice::exchange).collect();
+            let mut expected = case["notices"].as_array().unwrap().clone();
+            for notice in &mut expected {
+                notice["value"] = string(&notice["value"]).into();
+            }
+            if found != expected {
+                if wrong.len() < 9 {
+                    let odd = found.iter().zip(&expected).position(|(a, b)| a != b);
+                    let odd = odd.unwrap_or(found.len().min(expected.len()));
+                    println!("{}\n{:?}\n{:?}\n", case["config"], expected.get(odd), found.get(odd));
+                }
+                wrong.push(i);
+            }
+        }
+        assert!(wrong.is_empty(), "{} cases differ: {wrong:?}", wrong.len());
     }
 
     #[test]

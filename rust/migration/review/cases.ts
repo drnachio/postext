@@ -1,7 +1,7 @@
 // Texts with conditions and what 1.x makes of them in a review of every
 // version. Run from the repository root:
 //   bun rust/migration/review/cases.ts > rust/migration/review/cases.json
-import { applyConditions, resolveConditionsConfig } from '../../../packages/postext/src/index.ts';
+import { applyConditions, conditionWarnings, resolveConditionsConfig } from '../../../packages/postext/src/index.ts';
 import { reviewStyles } from '../../../packages/postext/src/conditions/review.ts';
 
 const axes = {
@@ -9,7 +9,7 @@ const axes = {
   region: { values: ['eu', 'us', 'latam'], default: 'us', labels: { eu: 'Europe' } },
   'print run': { values: ['first', 'second'] },
 };
-const variables = { price: { $by: 'region', eu: '10 €', us: '$11' }, name: 'Ada' };
+const variables = { price: { $by: 'region', eu: '10 €', us: '$11' }, name: 'Ada', pages: { $by: 'audience', student: '90' } };
 
 // A small generator with a fixed seed, so that the file can be made again.
 let seed = 20261225;
@@ -18,8 +18,8 @@ const next = (n: number) => {
   return (seed >>> 8) % n;
 };
 const pick = <T,>(list: readonly T[]): T => list[next(list.length)]!;
-const TESTS = ['audience=teacher', 'audience=student', 'region=eu', 'region!=us', 'region="eu latam"', 'teacher', 'output=html', 'not teacher', 'teacher and region=us', '(eu or us) and student', 'locale=en', 'unknown=1', 'eu', 'print', ''];
-const PHRASES = ['plain words', 'a :when[phrase]{region=eu} here', 'x :when[one :when[two]{us} three]{teacher} y', ':var{price} and :var{missing}', '`:when[code]{eu}`', 'ñandú 😀 :when[ñ😀]{student} z', '\\:when[a]{eu}', ':when[a \\] b]{audience!=teacher}.', '- item :when[in list]{eu}', 'over :when[two\nlines]{us} and :var{name}\nor\n:when[three\n\nlines]{eu}', 'open `code :when[a]{us}\nshut` :when[b]{us}'];
+const TESTS = ['audience=teacher', 'audience=student', 'region=eu', 'region!=us', 'region="eu latam"', 'teacher', 'output=html', 'not teacher', 'teacher and region=us', '(eu or us) and student', 'locale=en', 'unknown=1', 'eu', 'print', '', 'region="eu mars"', 'nonsense', 'output!=paper'];
+const PHRASES = [':::otherwise\nstray\n:::', ':var{pages} and :var{ pages }', 'plain words', 'a :when[phrase]{region=eu} here', 'x :when[one :when[two]{us} three]{teacher} y', ':var{price} and :var{missing}', '`:when[code]{eu}`', 'ñandú 😀 :when[ñ😀]{student} z', '\\:when[a]{eu}', ':when[a \\] b]{audience!=teacher}.', '- item :when[in list]{eu}', 'over :when[two\nlines]{us} and :var{name}\nor\n:when[three\n\nlines]{eu}', 'open `code :when[a]{us}\nshut` :when[b]{us}', 'text {#one} and :when[here {#two}]{region=eu}', 'see :ref{id="one"}, :ref[two] and @fig:three', '[link](#two) with a note[^n] :ref{#one}', '[^n]: The note.', '\\ref{fig:three} :when[![](a.png){#fig:three}]{teacher and region=eu}'];
 const quote = (t: string) => (t.includes('"') ? `'${t}'` : `"${t}"`);
 
 function blocks(depth: number, inside: number): string[] {
@@ -41,15 +41,18 @@ function blocks(depth: number, inside: number): string[] {
   return out;
 }
 
+const variants = { first: { audience: 'student' }, second: { audience: 'teacher', region: 'us' } };
 const actives = [{ audience: 'student', region: 'eu' }, { audience: 'teacher', region: 'us' }, {}];
 const usual = (text: string, active: object) => applyConditions(text, resolveConditionsConfig({ axes, active }, variables))!.text;
+const warnings = (text: string, conditions: object) =>
+  conditionWarnings(text, resolveConditionsConfig({ axes, variants, ...conditions }, variables)).map(({ kind, ...w }) => w);
 const cases = [];
 for (let i = 0; i < 400; i++) {
   const text = blocks(0, 0).join('\n') + (next(3) ? '\n' : '');
   const conditions = { axes, active: pick(actives), review: true as const };
   const ctx = resolveConditionsConfig(conditions, variables);
   const made = applyConditions(text, ctx);
-  if (made && text.length < 700 && cases.length < 160) cases.push({ text, active: conditions.active, review: made.text, usual: usual(text, conditions.active) });
+  if (made && text.length < 700 && cases.length < 160) cases.push({ text, active: conditions.active, review: made.text, usual: usual(text, conditions.active), warnings: { review: warnings(text, conditions), usual: warnings(text, { active: conditions.active }) } });
 }
 const { markStyles, chipStyles, calloutStyles } = reviewStyles(axes);
-console.log(JSON.stringify({ axes, variables, styles: { markStyles, chipStyles, calloutStyles }, cases }));
+console.log(JSON.stringify({ axes, variants, variables, styles: { markStyles, chipStyles, calloutStyles }, cases }));

@@ -165,7 +165,8 @@ impl Writer {
         hidden: bool,
     ) {
         let mark = Mark::read(test, scope);
-        let shown = scope.test(test) && !hidden;
+        let whole = at..at + 9 + super::units(words) + super::units(test);
+        let shown = scope.check(test, whole, true) && !hidden;
         let mut label = String::new();
         for c in mark.label.chars() {
             if matches!(c, '\\' | '[' | ']') {
@@ -323,6 +324,10 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
             literal = true;
             action = if r.kept() { Line::Keep } else { Line::Drop };
         } else {
+            let place = || {
+                let start = at + super::units(&line[..line.len() - line.trim_start().len()]);
+                start..start + super::units(t)
+            };
             let level = t.len() - t.trim_start_matches('#').len();
             let heading =
                 if (1..=6).contains(&level) && t[level..].starts_with(char::is_whitespace) { level } else { 0 };
@@ -343,13 +348,14 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
                     let (keep, satisfied);
                     match (name, chain.take()) {
                         ("when", _) => {
-                            keep = was && scope.test(source);
+                            keep = was && scope.check(source, place(), false);
                             satisfied = keep;
                             labels.push(mark.label.clone());
                         }
                         (_, Some(last)) if last.depth == depth => {
                             let bare = source.trim().is_empty();
-                            keep = !last.satisfied && (bare || was && scope.test(source));
+                            let holds = bare || was && scope.check(source, place(), false);
+                            keep = !last.satisfied && holds;
                             satisfied = last.satisfied || keep;
                             let earlier = format!("not {}", last.labels.join(" · "));
                             labels = last.labels;
@@ -358,6 +364,7 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
                             mark.axis = last.axis.or(mark.axis);
                         }
                         _ => {
+                            scope.stray(place());
                             (keep, satisfied) = (false, true);
                             mark.label = "otherwise".into();
                         }
@@ -383,7 +390,7 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
                 Some((colons, name, attrs)) => {
                     chain = None;
                     let source = attrs.filter(|_| scope.read_attrs).and_then(condition);
-                    let keep = source.is_none_or(|s| !was || scope.test(s));
+                    let keep = source.is_none_or(|s| !was || scope.check(s, place(), false));
                     let one_line = ONE_LINE.contains(&name);
                     let wrap =
                         source.filter(|_| !one_line && was_kept && WRAPS.contains(&name) && r.can_wrap()).is_some();
@@ -431,7 +438,7 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
                     let mut keep = true;
                     let mut wrap = false;
                     if let Some(source) = source {
-                        keep = scope.test(source);
+                        keep = scope.check(source, place(), false);
                         wrap = r.can_wrap();
                         if !keep && heading > 0 {
                             r.skip = Some(Skip { level: heading, depth, reviewed: wrap });
@@ -474,7 +481,7 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
             Line::Keep if literal => out.push(line, at, false),
             Line::Keep => (),
             Line::Replace(text) => out.push(&text, at, true),
-            Line::Drop => (),
+            Line::Drop => scope.leave(line),
         }
         if after {
             out.push("\n:::", end, true);
@@ -501,6 +508,30 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
 mod tests {
     use super::*;
 
+    fn told(fault: &super::super::faults::Fault) -> Value {
+        use super::super::faults::ConditionProblem::*;
+        let mut out = json!({"problem": fault.problem.code()});
+        match &fault.problem {
+            UnknownAxis(axis) => out["axis"] = axis.as_ref().into(),
+            UnknownValue { axis, value } => {
+                if let Some(axis) = axis {
+                    out["axis"] = axis.as_ref().into();
+                }
+                out["value"] = value.as_ref().into();
+            }
+            VariableUndefined(name) | VariableWithoutValue(name) | ReferenceLeftOut(name) => {
+                out["name"] = name.as_ref().into();
+            }
+            _ => (),
+        }
+        if let Some(text) = &fault.condition {
+            out["text"] = text.as_ref().into();
+        }
+        out["sourceStart"] = fault.range.start.into();
+        out["sourceEnd"] = fault.range.end.into();
+        out
+    }
+
     /// Texts and styles written by 1.x, see `migration/review/cases.ts`.
     #[test]
     fn marks_the_versions_as_1_x_does() {
@@ -524,6 +555,18 @@ mod tests {
                 wrong.push(i);
                 if wrong.len() == 1 {
                     println!("{text}\n=== 1.x\n{}\n=== here\n{}", case["usual"].as_str().unwrap(), version.text);
+                }
+            }
+            for (settings, list) in [(&config, "review"), (&usual, "usual")] {
+                let mut settings = settings.clone();
+                settings["conditions"]["variants"] = stored["variants"].clone();
+                let found: Vec<_> = super::super::faults::read(text, &settings).iter().map(told).collect();
+                let expected = case["warnings"][list].as_array().unwrap();
+                if found != *expected {
+                    wrong.push(i);
+                    if wrong.len() == 1 {
+                        println!("{list} {text}\n=== 1.x\n{expected:#?}\n=== here\n{found:#?}");
+                    }
                 }
             }
             // Each unit that was copied has the place that it came from.

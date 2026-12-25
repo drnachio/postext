@@ -1,13 +1,18 @@
 //! Resolve active editions before tokenisation. A term with an unknown axis
 //! never selects content, even with the inequality operator.
+use super::rewrite::faults::Log;
 use serde_json::Value;
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 pub(crate) struct Scope<'a> {
     pub axes: &'a Value,
-    variables: &'a Value,
+    pub variables: &'a Value,
+    pub variants: &'a Value,
     values: BTreeMap<&'a str, &'a str>,
     pub read_attrs: bool,
+    /// What cannot be read, when somebody asks for it.
+    pub log: Option<RefCell<Log>>,
 }
 
 impl<'a> Scope<'a> {
@@ -43,7 +48,19 @@ impl<'a> Scope<'a> {
         if read_attrs && let Some(locale) = config["locale"].as_str() {
             values.entry("locale").or_insert(locale);
         }
-        Self { axes, variables, values, read_attrs }
+        Self { axes, variables, variants: &c["variants"], values, read_attrs, log: None }
+    }
+
+    /// The same settings with the values of a variant.
+    pub fn with(&self, variant: &'a Value) -> Self {
+        let mut values = self.values.clone();
+        values.extend(variant.as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.as_str(), v.as_str()?))));
+        Self { values, log: None, ..*self }
+    }
+
+    /// The value of an axis in this version.
+    pub fn value(&self, axis: &str) -> Option<&'a str> {
+        self.values.get(axis).copied()
     }
 
     pub fn variable(&self, name: &str) -> Option<&'a str> {
@@ -59,7 +76,7 @@ impl<'a> Scope<'a> {
     }
 
     /// The axis of a bare value: the first that lists it, or the output.
-    fn axis_of(&self, value: &str) -> Option<&'a str> {
+    pub(super) fn axis_of(&self, value: &str) -> Option<&'a str> {
         let lists = |axis: &Value| axis["values"].as_array().is_some_and(|items| items.iter().any(|v| v == value));
         let own = self.axes.as_object().and_then(|axes| axes.iter().find(|(_, axis)| lists(axis)));
         let output = matches!(value, "pdf" | "canvas" | "html" | "epub" | "print" | "screen");
@@ -218,6 +235,9 @@ impl<'a> Outline<'a> {
             out.tests.push(Test { axis: explicit.then_some(name), negate, value });
         }
         out
+    }
+    pub fn tests(&self) -> &[Test<'a>] {
+        &self.tests
     }
     /// The condition when it is a single test.
     pub fn single(&self) -> Option<&Test<'a>> {

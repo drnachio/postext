@@ -174,7 +174,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ("config", "section") => Some(Value),
         ("config", "json-schema" | "effective") => Some(Flag),
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
-        (_, "strict") | ("info", "pages") | ("check", "preflight") => Some(Flag),
+        (_, "strict") | ("info", "pages") | ("check", "preflight" | "all-variants") => Some(Flag),
         (
             "pdf" | "cover",
             "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
