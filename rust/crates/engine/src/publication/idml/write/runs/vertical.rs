@@ -18,7 +18,7 @@ fn track(piece: &mut Piece, pt: f64) {
 }
 pub(super) fn room(pieces: &mut Vec<Piece>, pt: f64) -> bool {
     let Some(last) = pieces.last_mut() else { return false };
-    if last.object.is_some() || !last.extra.is_empty() {
+    if last.object.is_some() || !last.extra.is_empty() || last.variable.is_some() {
         return false;
     }
     let Some(c) = last.text.pop() else { return false };
@@ -31,6 +31,7 @@ pub(super) fn room(pieces: &mut Vec<Piece>, pt: f64) -> bool {
             props: last.props.clone(),
             named: last.named.clone(),
             target: last.target.clone(),
+            mark: last.mark.clone(),
             ..Default::default()
         };
         track(&mut tail, pt);
@@ -101,6 +102,8 @@ impl Writer<'_> {
                         props: p.props.clone(),
                         target: p.target.clone(),
                         named: p.named.clone(),
+                        mark: p.mark.clone(),
+                        variable: p.variable.clone(),
                         object: None,
                     },
                 )
@@ -127,6 +130,8 @@ impl Writer<'_> {
                             props: p.props.clone(),
                             target: p.target.clone(),
                             named: p.named.clone(),
+                            mark: p.mark.clone(),
+                            variable: p.variable.clone(),
                             object: None,
                         },
                     )

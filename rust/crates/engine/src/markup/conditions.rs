@@ -13,6 +13,24 @@ pub(crate) struct Scope<'a> {
     pub read_attrs: bool,
     /// What cannot be read, when somebody asks for it.
     pub log: Option<RefCell<Log>>,
+    /// Keep the text of every version, without marks.
+    pub plain: bool,
+    /// Tell where the text of the versions stands.
+    pub record: bool,
+}
+
+/// The value that each axis has when no version gives another.
+fn defaults(axes: &Value) -> BTreeMap<&str, &str> {
+    let mut values = BTreeMap::new();
+    for (name, axis) in axes.as_object().into_iter().flatten() {
+        if let Some(items) = axis["values"].as_array() {
+            let pick = items.iter().find(|&v| v == &axis["default"]).or_else(|| items.first());
+            if let Some(v) = pick.and_then(Value::as_str) {
+                values.insert(name.as_str(), v);
+            }
+        }
+    }
+    values
 }
 
 impl<'a> Scope<'a> {
@@ -21,17 +39,7 @@ impl<'a> Scope<'a> {
         let axes = &c["axes"];
         let variables = &config["variables"];
         let read_attrs = !c.is_null() || variables.as_object().is_some_and(|o| !o.is_empty());
-        let mut values = BTreeMap::new();
-        if let Some(axes) = axes.as_object() {
-            for (name, axis) in axes {
-                if let Some(items) = axis["values"].as_array() {
-                    let pick = items.iter().find(|&v| v == &axis["default"]).or_else(|| items.first());
-                    if let Some(v) = pick.and_then(Value::as_str) {
-                        values.insert(name.as_str(), v);
-                    }
-                }
-            }
-        }
+        let mut values = defaults(axes);
         let active = &c["active"];
         let variant = active.as_str().map_or(active, |key| &c["variants"][key]);
         if let Some(variant) = variant.as_object() {
@@ -48,7 +56,16 @@ impl<'a> Scope<'a> {
         if read_attrs && let Some(locale) = config["locale"].as_str() {
             values.entry("locale").or_insert(locale);
         }
-        Self { axes, variables, variants: &c["variants"], values, read_attrs, log: None }
+        Self {
+            axes,
+            variables,
+            variants: &c["variants"],
+            values,
+            read_attrs,
+            log: None,
+            plain: super::versions::plain(config),
+            record: false,
+        }
     }
 
     /// The same settings with the values of a variant.
@@ -56,6 +73,25 @@ impl<'a> Scope<'a> {
         let mut values = self.values.clone();
         values.extend(variant.as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.as_str(), v.as_str()?))));
         Self { values, log: None, ..*self }
+    }
+
+    /// The same settings with one value.
+    pub fn at(&self, axis: &'a str, value: &'a str) -> Self {
+        let mut values = self.values.clone();
+        values.insert(axis, value);
+        Self { values, log: None, ..*self }
+    }
+
+    /// The settings of a declared version: its values over the defaults of
+    /// the axes, for the output and the language of this one.
+    pub fn declared(&self, variant: &'a Value) -> Self {
+        let mut out = Self { values: defaults(self.axes), log: None, ..*self }.with(variant);
+        for name in ["output", "locale"] {
+            if let Some((name, value)) = self.values.get_key_value(name) {
+                out.values.insert(name, value);
+            }
+        }
+        out
     }
 
     /// The value of an axis in this version.
@@ -193,7 +229,7 @@ fn take<'a>(s: &mut &'a str, name: bool) -> &'a str {
 }
 
 /// One test of a condition: `axis=value`, `axis!=value` or a bare value.
-pub(super) struct Test<'a> {
+pub(crate) struct Test<'a> {
     pub axis: Option<&'a str>,
     pub negate: bool,
     value: &'a str,
@@ -206,7 +242,7 @@ impl<'a> Test<'a> {
 }
 
 /// The tests of a condition, for the words that describe it.
-pub(super) struct Outline<'a> {
+pub(crate) struct Outline<'a> {
     tests: Vec<Test<'a>>,
     joined: bool,
 }

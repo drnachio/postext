@@ -5,7 +5,7 @@ use crate::{
     input::{self, Book},
     output, settings,
 };
-use postext::engine::{CancellationToken, Snapshot};
+use postext::engine::{CancellationToken, Snapshot, publication::idml::every_version};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
@@ -44,7 +44,14 @@ pub fn once(args: &Args, report: &mut Report) -> Result<()> {
     };
     for target in &targets {
         let start = Instant::now();
-        write(&book, &document, view.as_ref().filter(|_| paged(target)), target, report)?;
+        // An InDesign document with every version has pages of its own.
+        let mut config = document.config().clone();
+        let own = target.command == "idml" && settings::every_version(target)? && every_version(&mut config);
+        let versions = own.then(|| document.with_config(config)).transpose()?;
+        let versions =
+            versions.map(|doc| input::engine(args, &doc)?.compose(&doc).map_err(Failure::from)).transpose()?;
+        let view = versions.as_ref().or(view.as_ref()).filter(|_| paged(target));
+        write(&book, &document, view, target, report)?;
         report.time(&target.command, start);
     }
     Ok(())

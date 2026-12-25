@@ -8,7 +8,7 @@ use super::{
     input::Text,
     markup::{attr, part},
     parts::Part,
-    runs::{Piece, join},
+    runs::{Piece, common, join},
     style::{Format, Tab},
 };
 use format::{Edges, alignment, dominant};
@@ -150,7 +150,12 @@ impl Writer<'_> {
                     && let Some(p) = rows[0].pieces.first_mut()
                     && !p.text.starts_with(char::is_whitespace)
                 {
-                    p.text.insert(0, ' ')
+                    if p.variable.is_some() {
+                        let space = Piece { text: " ".into(), variable: None, ..p.clone() };
+                        rows[0].pieces.insert(0, space)
+                    } else {
+                        p.text.insert(0, ' ')
+                    }
                 }
                 if !joins && prior.frame == e.frame {
                     let gap = (head.baseline - tail.baseline) * self.k - leading;
@@ -211,7 +216,8 @@ impl Writer<'_> {
                 attrs.push_str(r#" Composer="$ID/HL Composer J" LeadingModel="LeadingModelRoman""#);
                 self.warn("text.vertical.kinsoku","Vertical text left to InDesign's composer takes the document's line-breaking (kinsoku) and spacing (mojikumi) sets: choose them in InDesign");
             }
-            paras.push(Paragraph { style, attrs, format, before, ranges, joins, ending: None, vertical: false });
+            let marks = common(rows[0].pieces.iter());
+            paras.push(Paragraph { style, attrs, format, before, ranges, joins, ending: None, vertical: false, marks });
         }
         if next_page && let Some(last) = paras.last_mut() {
             last.ending = Some("NextPage")

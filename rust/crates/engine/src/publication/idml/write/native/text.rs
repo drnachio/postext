@@ -1,4 +1,5 @@
 use super::{
+    super::conditions::Cut,
     page::{key, tag},
     *,
 };
@@ -353,6 +354,13 @@ impl Projection<'_> {
                 ascent_px: Some(equation.layout.ascent),
                 ..Default::default()
             }))
+        }
+        if let (Some(plan), Some(place)) = (self.plan, &self.place) {
+            let own = source.is_some_and(|text| std::ptr::eq(text, place.text));
+            out.cuts = if own { plan.cuts(place, l, r) } else { vec![] };
+            if !own && place.whole.is_some() {
+                out.cuts.push(Cut { at: 0, mark: place.whole.clone(), variable: None });
+            }
         }
         Ok(out)
     }

@@ -1,0 +1,250 @@
+//! The versions of a book as the conditional text of an InDesign document,
+//! and its variables as text variables.
+#![cfg(feature = "publication")]
+#[path = "common/pages.rs"]
+mod pages;
+
+use postext_engine::{
+    CancellationToken, ExportOptions, Snapshot,
+    publication::idml::{self, Layout, LineBreaks, TextMode, every_version},
+};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+const TEXT: &str = "# Lantern
+
+Call :when[900 123 456]{region=eu}:when[1-800-555-0100]{region=us} for help with :var{product}.
+
+:::when{audience=teacher}
+Start with the diagram before the definition.
+:::
+:::otherwise
+Try the exercise before you read on.
+:::
+
+:::when{audience=teacher and region=us}
+Grade the answers with the state rubric.
+:::
+
+- One for all
+- One for teachers :when[only]{audience=teacher}
+
+:::when{audience=teacher}
+- A point of theirs
+:::
+
+## Notes for teachers {when=\"audience=teacher\"}
+
+Keep the key with $x^2$ apart.
+
+## End
+
+Everyone reads this line.
+";
+
+fn config() -> Value {
+    json!({
+        "conditions":{
+            "axes":{
+                "audience":{"values":["student","teacher"],"label":"Audience",
+                    "labels":{"student":"Student","teacher":"Teacher"},"color":"#c0392b"},
+                "region":{"values":["eu","us"],"label":"Region"}},
+            "variants":{"student-eu":{"audience":"student","region":"eu"},
+                "teacher-us":{"audience":"teacher","region":"us"}},
+            "active":"student-eu"},
+        "variables":{"product":"Magic *Lantern*"}
+    })
+}
+
+fn view(all: bool, more: Value) -> Snapshot {
+    let mut config = config();
+    if let Some(more) = more.as_object() {
+        config.as_object_mut().unwrap().extend(more.clone());
+    }
+    assert!(!all || every_version(&mut config));
+    pages::view(TEXT, config, &[])
+}
+
+fn export(view: &Snapshot, text: TextMode, line_breaks: LineBreaks) -> (Vec<u8>, Vec<String>) {
+    let mut options = ExportOptions { embed_fonts: false, ..Default::default() };
+    options.idml.text = text;
+    options.idml.line_breaks = line_breaks;
+    let made = Layout::from_snapshot(view).unwrap().export(&options, &CancellationToken::new(), |_| {}).unwrap();
+    (made.bytes, made.diagnostics.iter().map(|d| d.code.to_string()).collect())
+}
+
+struct Files {
+    map: String,
+    stories: Vec<String>,
+}
+
+/// The parts of a package, each well formed and with its own identifiers.
+fn files(bytes: &[u8]) -> Files {
+    let package = idml::Package::open(bytes).unwrap();
+    let mut ids = BTreeMap::new();
+    let mut out = Files { map: String::new(), stories: vec![] };
+    for path in package.names().filter(|n| n.ends_with(".xml")) {
+        let part = package.text(path).unwrap().unwrap();
+        for node in roxmltree::Document::parse(&part).unwrap().descendants() {
+            if let Some(id) = node.attribute("Self") {
+                *ids.entry(id.to_owned()).or_insert(0) += 1;
+            }
+        }
+        if path == "designmap.xml" {
+            out.map = part
+        } else if path.starts_with("Stories/") {
+            out.stories.push(part)
+        }
+    }
+    assert!(ids.values().all(|n| *n == 1), "{:?}", ids.iter().filter(|e| *e.1 > 1).collect::<Vec<_>>());
+    out
+}
+
+/// The words under each set of conditions, and whether they are hidden.
+fn words(stories: &[String]) -> BTreeMap<(String, bool), String> {
+    let mut out = BTreeMap::<_, String>::new();
+    for story in stories {
+        for range in roxmltree::Document::parse(story).unwrap().descendants() {
+            if !range.has_tag_name("CharacterStyleRange") {
+                continue;
+            }
+            let hidden = range.ancestors().any(|n| n.has_tag_name("HiddenText"));
+            let text = out.entry((range.attribute("AppliedConditions").unwrap_or_default().to_owned(), hidden));
+            let text = text.or_default();
+            for part in range.children() {
+                match part.tag_name().name() {
+                    "Content" => text.push_str(&part.text().unwrap_or_default().replace(['\u{a0}', '\u{2028}'], " ")),
+                    "TextVariableInstance" => text.push_str(part.attribute("ResultText").unwrap()),
+                    "Br" => text.push('¶'),
+                    "Properties" => (),
+                    _ => text.push('◆'),
+                }
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn each_version_stands_under_its_conditions() {
+    let view = view(true, json!({}));
+    for text in [TextMode::Thread, TextMode::Frames] {
+        for breaks in [LineBreaks::Keep, LineBreaks::Reflow] {
+            let (bytes, codes) = export(&view, text, breaks);
+            assert!(codes.is_empty(), "{codes:?}");
+            let made = files(&bytes);
+            let words = words(&made.stories);
+            let under = |name: &str, hidden: bool| {
+                assert!(!words.contains_key(&(name.into(), !hidden)), "{name}");
+                words.get(&(name.into(), hidden)).cloned().unwrap_or_default()
+            };
+            assert_eq!(under("Condition/Region:%20eu", false), "900 123 456");
+            assert_eq!(under("Condition/Region:%20us", true), "1-800-555-0100");
+            let student = under("Condition/Audience:%20Student", false);
+            assert!(student.contains("Try the exercise") && !student.contains("diagram"), "{student}");
+            let both = under("Condition/audience=teacher%20and%20region=us", true);
+            assert!(both.contains("Grade the answers"), "{both}");
+            // The mark of an item, a heading and a formula go with their text.
+            let teacher = under("Condition/Audience:%20Teacher", true);
+            for part in ["diagram before", "only", "•", "A point of theirs", "Notes for teachers", "Keep the key", "◆"]
+            {
+                assert!(teacher.contains(part), "{part}: {teacher}");
+            }
+            assert_eq!(teacher.matches('•').count(), 1, "{teacher}");
+            let every = under("", false);
+            assert!(every.contains("Everyone reads") && every.contains("Magic Lantern"), "{every}");
+            for part in ["diagram", "rubric", "exercise", "theirs", "◆"] {
+                assert!(!every.contains(part), "{part}: {every}");
+            }
+            if text == TextMode::Thread {
+                assert!(teacher.contains('¶'), "{teacher}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_design_map_tells_the_axes_and_the_versions() {
+    let made = files(&export(&view(true, json!({})), TextMode::Thread, LineBreaks::Keep).0);
+    let map = roxmltree::Document::parse(&made.map).unwrap();
+    let all = |name: &str| map.descendants().filter(|n| n.has_tag_name(name)).collect::<Vec<_>>();
+    let conditions: Vec<_> =
+        all("Condition").iter().map(|c| (c.attribute("Name").unwrap(), c.attribute("Visible").unwrap())).collect();
+    assert_eq!(
+        conditions,
+        [
+            ("Audience: Student", "true"),
+            ("Audience: Teacher", "false"),
+            ("Region: eu", "true"),
+            ("Region: us", "false"),
+            ("audience=teacher and region=us", "false")
+        ]
+    );
+    let color: Vec<_> = all("IndicatorColor")[1].children().filter_map(|n| n.text()).collect();
+    assert_eq!(color, ["192", "57", "43"]);
+    let sets: Vec<_> = all("ConditionSet")
+        .iter()
+        .map(|s| {
+            let shown = s.descendants().filter(|n| n.attribute("type") == Some("boolean")).filter_map(|n| n.text());
+            (s.attribute("Name").unwrap(), shown.collect::<Vec<_>>().join(" "))
+        })
+        .collect();
+    assert_eq!(
+        sets,
+        [("student-eu", "true false true false false".into()), ("teacher-us", "false true false true true".into())]
+    );
+    assert_eq!(all("ConditionalTextPreference")[0].attribute("ActiveConditionSet"), Some("ConditionSet/student-eu"));
+}
+
+#[test]
+fn a_variable_is_a_text_variable_unless_it_follows_an_axis() {
+    let plain = json!({"variables":{"product":"Lantern"}});
+    for all in [true, false] {
+        let (bytes, codes) = export(&view(all, plain.clone()), TextMode::Thread, LineBreaks::Keep);
+        assert!(codes.is_empty(), "{codes:?}");
+        let made = files(&bytes);
+        assert!(
+            made.map.contains(r#"VariableType="CustomTextType"><CustomTextVariablePreference Contents="Lantern"/>"#)
+        );
+        let story = made.stories.concat();
+        assert!(
+            story.contains(r#"Name="product" ResultText="Lantern" AssociatedTextVariable="dTextVariablenproduct"/>"#)
+        );
+        assert_eq!(made.map.contains("<Condition "), all);
+        assert_eq!(story.contains("diagram"), all);
+        assert_eq!(story.contains("AppliedConditions"), all);
+    }
+    let follows = json!({"variables":{"product":{"$by":"region","eu":"Lantern EU","us":"Lantern US"}}});
+    let (bytes, codes) = export(&view(true, follows), TextMode::Thread, LineBreaks::Keep);
+    assert_eq!(codes, ["variable.byAxis"]);
+    let story = files(&bytes).stories.concat();
+    assert!(!story.contains("TextVariableInstance") && story.contains("EU"));
+}
+
+#[test]
+fn an_import_gets_the_versions_back() {
+    let options = idml::import::Options { layout: Some(idml::import::Layout::Flow), ..Default::default() };
+    for text in [TextMode::Thread, TextMode::Frames] {
+        let (bytes, _) = export(&view(true, json!({"variables":{"product":"Lantern"}})), text, LineBreaks::Keep);
+        let book = idml::Document::read(&bytes).unwrap().import(&options).unwrap();
+        let made = &book.config["conditions"];
+        let mut axes = config()["conditions"]["axes"].clone();
+        axes["audience"].as_object_mut().unwrap().shift_remove("color");
+        assert_eq!(made["axes"], axes);
+        assert_eq!(made["variants"], config()["conditions"]["variants"]);
+        assert_eq!(made["active"], "student-eu");
+        assert_eq!(book.config["variables"], json!({"product":"Lantern"}));
+        let words = book.chapters.iter().map(|c| &*c.markdown).collect::<Vec<_>>().join("\n");
+        for part in [
+            ":when[900 123 456]{region=eu}",
+            ":when[1-800-555-0100]{region=us}",
+            ":::when{audience=teacher}\nStart with the diagram before the definition.\n:::",
+            ":::when{audience=student}\nTry the exercise",
+            ":::when{audience=teacher and region=us}\nGrade the answers",
+            ":var{product}",
+        ] {
+            assert!(words.contains(part), "{part}\n{words}");
+        }
+        assert!(words.contains("\nEveryone reads this line."), "{words}");
+    }
+}

@@ -44,6 +44,15 @@ function blocks(depth: number, inside: number): string[] {
 const variants = { first: { audience: 'student' }, second: { audience: 'teacher', region: 'us' } };
 const actives = [{ audience: 'student', region: 'eu' }, { audience: 'teacher', region: 'us' }, {}];
 const usual = (text: string, active: object) => applyConditions(text, resolveConditionsConfig({ axes, active }, variables))!.text;
+// Every version's text without marks, and where each condition holds.
+const plain = (text: string, active: object) => {
+  const made = applyConditions(text, resolveConditionsConfig({ axes, active, review: 'plain' }, variables))!;
+  return {
+    text: made.text,
+    parts: made.conditional!.map((c) => [c.start, c.end, c.when.map((t) => t.source)]),
+    variables: made.variableUses.map((v) => [v.start, v.end, v.name]),
+  };
+};
 const warnings = (text: string, conditions: object) =>
   conditionWarnings(text, resolveConditionsConfig({ axes, variants, ...conditions }, variables)).map(({ kind, ...w }) => w);
 const cases = [];
@@ -52,7 +61,7 @@ for (let i = 0; i < 400; i++) {
   const conditions = { axes, active: pick(actives), review: true as const };
   const ctx = resolveConditionsConfig(conditions, variables);
   const made = applyConditions(text, ctx);
-  if (made && text.length < 700 && cases.length < 160) cases.push({ text, active: conditions.active, review: made.text, usual: usual(text, conditions.active), warnings: { review: warnings(text, conditions), usual: warnings(text, { active: conditions.active }) } });
+  if (made && text.length < 700 && cases.length < 160) cases.push({ text, active: conditions.active, review: made.text, usual: usual(text, conditions.active), plain: plain(text, conditions.active), warnings: { review: warnings(text, conditions), usual: warnings(text, { active: conditions.active }) } });
 }
 const { markStyles, chipStyles, calloutStyles } = reviewStyles(axes);
 console.log(JSON.stringify({ axes, variants, variables, styles: { markStyles, chipStyles, calloutStyles }, cases }));

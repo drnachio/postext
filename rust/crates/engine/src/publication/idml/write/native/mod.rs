@@ -5,6 +5,7 @@ mod heading;
 mod objects;
 mod page;
 mod text;
+use super::conditions::{Place, Plan};
 use super::{CancellationToken, ExportOptions, Layout, Result, input::*, sections::Target};
 use crate::{
     BlockId, Color, Fragment, GlyphCache, Page, PlacedLine, Rect, Snapshot, Transform,
@@ -41,6 +42,7 @@ impl Layout {
             title: options.metadata.resolve(view)?.title,
             pages: Vec::with_capacity(view.page_count()),
             resources: HashMap::new(),
+            plan: Plan::read(view),
         };
         let mut projection = Projection {
             view,
@@ -49,6 +51,8 @@ impl Layout {
             assets: &mut layout.resources,
             glyphs: GlyphCache::new(view.fonts(), 64 * 1024),
             passages: passages(view),
+            plan: layout.plan.as_ref(),
+            place: None,
         };
         for page in view.pages() {
             cancel.check()?;
@@ -64,4 +68,7 @@ struct Projection<'a> {
     assets: &'a mut HashMap<String, Arc<[u8]>>,
     glyphs: GlyphCache,
     passages: BTreeMap<BlockId, Passage<'a>>,
+    plan: Option<&'a Plan>,
+    /// The block that is projected, if its text has conditions.
+    place: Option<Place<'a>>,
 }

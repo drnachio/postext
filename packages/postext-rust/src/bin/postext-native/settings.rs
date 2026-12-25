@@ -6,7 +6,7 @@ use crate::{
 };
 use postext::Document;
 use postext::engine::language::{ExceptionFile, Languages};
-use postext::engine::publication::EpubWeight;
+use postext::engine::publication::{EpubWeight, idml};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -195,7 +195,19 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
         crate::output::pdf::apply(args, &mut config)?;
     }
     run(&mut config, args)?;
+    if args.command == "idml" && every_version(args)? {
+        idml::every_version(&mut config);
+    }
     Ok(doc.with_config(config)?)
+}
+
+/// Whether an InDesign document holds every version of its book.
+pub fn every_version(args: &Args) -> Result<bool> {
+    match args.get("conditions") {
+        None | Some("all") => Ok(true),
+        Some("active") => Ok(false),
+        _ => Err(Failure::usage("--conditions takes all or active")),
+    }
 }
 
 /// The options for the pictures of an EPUB and for its delivery.

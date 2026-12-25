@@ -174,9 +174,11 @@ independent blocks, `--lines reflow` to let the receiving application
 break the lines or `--spreads single` to disable facing pages. Images
 are embedded by default. Give a filename when requesting linked pictures
 with `--images link` or redistributable font companions with `--fonts`.
-Use `--font-dir` to supply additional faces for composition. The native
-command currently accepts `--conditions active`. Documents that need
-all variants in one IDML must still use the existing 1.x workflow.
+Use `--font-dir` to supply additional faces for composition. A book
+with conditional text carries every version in the document, as InDesign
+conditions, condition sets and text variables. Give `--conditions active`
+to write only the version of the settings. `build` takes the same choice
+as `--idml-conditions`.
 
 Use `postext-native import-idml book.idml -o book.postext --report` to
 create an editable project. Give a directory instead of a .postext path
@@ -307,6 +309,16 @@ use `Document::with_variant` and `publication::HtmlVersion::publish`.
 `--answer-key FILE` writes the answers of the exercises beside an HTML page
 or an EPUB, to correct them on a server. `--exercise-keys omit` leaves them
 out of the page itself.
+
+`--mode single` puts the pages of an HTML file in one column. The default,
+`--mode multi`, sets them side by side in rows as wide as the window.
+
+`diff --comment gitlab|bitbucket|azure` puts the summary on the request that
+the CI job runs for, and later runs edit the same note. `--artifacts-url`
+adds a link to the pictures. The token comes from `POSTEXT_GITLAB_TOKEN`,
+`POSTEXT_BITBUCKET_TOKEN` (with `POSTEXT_BITBUCKET_USER` for an API token)
+or `SYSTEM_ACCESSTOKEN`. A note that cannot be written is a warning and does
+not change the exit code.
 
 `diff` compares two builds page by page and says which pages changed,
 moved, came or went. `--images` shows each one before, after and with the

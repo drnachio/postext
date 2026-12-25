@@ -10633,3 +10633,27 @@ takes no such file, so there the choice is elements or nothing.
 
 veraPDF accepts the twelve combinations of the four modes with PDF/UA-2
 alone, with PDF/A-4 and with PDF/A-4f.
+
+## 384. Every version of a book in one IDML, and the last options of the command
+
+Status: accepted (2026-12-25), #2703.
+
+`idml --conditions all` is the default, as in 1.x. Conditional text becomes
+InDesign conditions with one set per version, and document variables become
+text variables. The names, colours and sets are those of 1.x.
+
+- Every version is projected as plain text and composed once. `versions`
+  keeps the source range of each conditional part, and the writer finds the
+  parts again by the source positions of the glyphs. 160 stored cases of 1.x
+  give the same text, ranges and variables.
+- A paragraph whose whole text is conditional ends under its conditions, so
+  hiding it leaves no empty line. If its end carries a frame break, the end
+  stays visible and the text after it keeps its frame. 1.x does the same.
+- The bullet of a hidden list item and a hidden formula are hidden too. 1.x
+  leaves both visible.
+- `html --mode multi` sets the pages in rows as wide as the window. 1.x puts
+  each chapter in one row without end.
+- `diff --comment` writes to GitLab, Bitbucket and Azure DevOps with the
+  markers of 1.x, so either program edits the note of the other. The token
+  goes only to the host of the request, and redirects are not followed.
+- `pdf --validate` is left out. It starts an external program.

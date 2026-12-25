@@ -4,7 +4,7 @@
 use super::super::{
     input::Line,
     markup::attr,
-    runs::{Piece, Row, join},
+    runs::{Piece, Row, common, join},
     style::{Format, Style},
 };
 use super::{
@@ -104,6 +104,7 @@ impl Writer<'_> {
                         text: "\u{2028}".into(),
                         props: last.map_or(&style.props, |p| &p.props).clone(),
                         named: last.and_then(|p| p.named.clone()),
+                        mark: common(pieces.iter()).mark,
                         ..Default::default()
                     };
                     self.range(&mut ranges, &br, &style.props, extra, false, vertical);
@@ -131,6 +132,7 @@ impl Writer<'_> {
                 vertical,
                 joins: false,
                 ending: None,
+                marks: common(rows[a..b].iter().flat_map(|r| &r.pieces)),
             });
         }
     }

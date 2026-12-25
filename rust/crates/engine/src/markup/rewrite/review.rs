@@ -59,6 +59,18 @@ fn axes(config: &Value) -> Vec<&str> {
     own.into_iter().chain(more).collect()
 }
 
+fn tint<'a>(config: &'a Value, axis: &str, index: usize) -> &'a str {
+    let own = config["conditions"]["axes"][axis]["color"].as_str().map(str::trim).filter(|text| {
+        text.strip_prefix('#').is_some_and(|s| (3..=8).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit()))
+    });
+    own.unwrap_or(PALETTE[index % PALETTE.len()])
+}
+
+/// The colour that tells an axis of the book from the others.
+pub(crate) fn color<'a>(config: &'a Value, axis: &str) -> &'a str {
+    axes(config).iter().position(|name| *name == axis).map_or(OTHER, |i| tint(config, axis, i))
+}
+
 /// The styles of the marks for a list of the settings: `markStyles`,
 /// `chipStyles` or `calloutStyles`. Two for each axis, shown and left out,
 /// and two for the other conditions.
@@ -69,12 +81,7 @@ pub(crate) fn styles(config: &Value, list: &str) -> Vec<Value> {
     let mut out = Vec::new();
     let names = axes(config);
     for (i, axis) in names.iter().map(|name| Some(*name)).chain([None]).enumerate() {
-        let own = axis.and_then(|name| config["conditions"]["axes"][name]["color"].as_str()).map(str::trim);
-        let own = own.filter(|text| {
-            text.strip_prefix('#')
-                .is_some_and(|s| (3..=8).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_hexdigit()))
-        });
-        let color = hex(own.unwrap_or(if axis.is_none() { OTHER } else { PALETTE[i % PALETTE.len()] }));
+        let color = hex(axis.map_or(OTHER, |axis| tint(config, axis, i)));
         for shown in [true, false] {
             let id = style(axis, shown);
             let line = |at: &str| json!({"position":at, "style":"solid", "color":color, "thickness":pt(0.6)});
@@ -300,7 +307,7 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
     let mut r = Review { stack: Vec::new(), skip: None, sections: Vec::new() };
     let mut chain: Option<Chain<'a>> = None;
     let mut code: Option<&str> = None;
-    let mut out = Writer::default();
+    let mut out = Writer::new(scope);
     let mut run = Run { body, scope, start: None };
     let mut at = 0;
     let mut next = 0;
@@ -497,11 +504,12 @@ pub(super) fn read<'a>(body: &'a str, scope: &Scope<'a>) -> Projection<'a> {
         let closing = ":::\n".repeat(r.sections.len());
         out.push(&format!("{}{closing}", if body.ends_with('\n') { "" } else { "\n" }), at, true);
     }
+    let versions = out.versions.take();
     if out.text == body {
-        return Projection::unchanged(body);
+        return Projection { versions, ..Projection::unchanged(body) };
     }
     out.map.push(Segment { unit: out.units, source: at, fixed: false });
-    Projection { text: Cow::Owned(out.text), map: out.map, ..Projection::unchanged(body) }
+    Projection { text: Cow::Owned(out.text), map: out.map, versions, ..Projection::unchanged(body) }
 }
 
 #[cfg(test)]

@@ -35,6 +35,10 @@ impl Writer<'_> {
         keep: bool,
         vertical: bool,
     ) {
+        let hidden = r.mark.as_ref().is_some_and(|m| m.hidden);
+        if hidden {
+            out.push_str("<HiddenText>")
+        }
         if let Some(target) = &r.target {
             let id = self.ids.next();
             write!(
@@ -77,6 +81,9 @@ impl Writer<'_> {
         if keep {
             out.push_str(r#" NoBreak="true""#)
         }
+        if let Some(mark) = &r.mark {
+            mark.attr(out)
+        }
         out.push('>');
         if p.font != style.font || leading.is_some() {
             out.push_str("<Properties>");
@@ -90,12 +97,17 @@ impl Writer<'_> {
         }
         if let Some(xml) = &r.object {
             out.push_str(xml)
+        } else if let Some(variable) = &r.variable {
+            self.variable(out, variable)
         } else {
             content(out, &r.text)
         }
         out.push_str("</CharacterStyleRange>");
         if r.target.is_some() {
             out.push_str("</HyperlinkTextSource>")
+        }
+        if hidden {
+            out.push_str("</HiddenText>")
         }
     }
 }

@@ -3,6 +3,7 @@
 //! The [Layout] adapter also accepts versioned migration traces for
 //! comparing the writer independently of pagination.
 mod colors;
+mod conditions;
 mod controls;
 mod defaults;
 mod dies;
@@ -30,6 +31,7 @@ use crate::{
     publication::{ExportOptions, Format, Publication},
     runtime::Job,
 };
+pub use conditions::every_version;
 use indexmap::IndexMap;
 use serde::Deserialize;
 use serde_json::Value;
@@ -130,6 +132,8 @@ pub struct Layout {
     resources: HashMap<String, Arc<[u8]>>,
     #[serde(skip)]
     title: String,
+    #[serde(skip)]
+    plan: Option<conditions::Plan>,
 }
 impl Layout {
     /// Number of physical pages.
@@ -225,6 +229,8 @@ impl Layout {
                 titles: Default::default(),
                 title_styles: Default::default(),
                 diagnostics: vec![],
+                plan: self.plan.as_ref(),
+                variables: Default::default(),
             };
             if self.pages.iter().any(|p| p.die.is_some()) {
                 let line = crate::publication::holes::DieLine::read(design);
@@ -286,6 +292,9 @@ struct Writer<'a> {
     titles: HashSet<String>,
     title_styles: IndexMap<String, usize>,
     diagnostics: Vec<Diagnostic>,
+    plan: Option<&'a conditions::Plan>,
+    /// The text variables that the stories print, with their values.
+    variables: IndexMap<String, String>,
 }
 impl Writer<'_> {
     fn keep(&self) -> bool {
@@ -302,6 +311,7 @@ impl Writer<'_> {
     }
     fn finish(mut self, title: &str) -> Result<Publication> {
         self.cancel.check()?;
+        self.conditions();
         let mut files = vec![];
         if self.options.link_images {
             files.extend(self.media.values().map(pictures::Media::file))

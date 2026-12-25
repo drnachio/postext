@@ -69,7 +69,7 @@ impl Scope<'_> {
         if self.log.is_some() {
             self.examine(source, at, words);
         }
-        self.test(source)
+        self.test(source) || self.open(source).is_some()
     }
     fn examine(&self, source: &str, at: Range<usize>, words: bool) {
         let outline = Outline::read(source);

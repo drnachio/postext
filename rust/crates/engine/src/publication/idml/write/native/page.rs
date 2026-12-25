@@ -80,6 +80,10 @@ impl Projection<'_> {
         });
         for layer in p.layers() {
             self.cancel.check()?;
+            self.place = match (&layer, self.plan) {
+                (Layer::Fragment(i), Some(plan)) => plan.place(self.view, p.fragments[*i].block),
+                _ => None,
+            };
             let i = match layer {
                 Layer::Template(over) => {
                     self.template(&mut s, p, over)?;
@@ -166,6 +170,7 @@ impl Projection<'_> {
             self.fragment(&mut s.items, f, clip, stories.get(&i).map(String::as_str))?;
             frames::shrink(&mut s.items[from..], f.transform);
         }
+        self.place = None;
         s.start = Some(s.items.len());
         for (i, source) in p.decoration_sources.iter().enumerate() {
             if !matches!(source, DecorationSource::Template { .. }) {

@@ -1,6 +1,6 @@
 use super::super::{
     markup::{Attr, N, attr},
-    runs::NO_CHARACTER,
+    runs::{Common, NO_CHARACTER},
     style::{Format, Style},
 };
 use std::{fmt::Write, sync::Arc};
@@ -14,6 +14,8 @@ pub(super) struct Paragraph {
     pub joins: bool,
     pub ending: Option<&'static str>,
     pub vertical: bool,
+    /// The conditions of its text.
+    pub marks: Common,
 }
 impl Paragraph {
     pub fn render(&self, out: &mut String, end: bool) {
@@ -40,6 +42,18 @@ impl Paragraph {
         if !end {
             if let Some(kind) = self.ending {
                 write!(out,r#"<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}" ParagraphBreakType="{kind}"><Br/></CharacterStyleRange>"#).expect("String writer");
+            } else if self.marks.any {
+                // A paragraph whose whole text is conditional ends under its
+                // conditions. One with some conditional words does not.
+                let mark = self.marks.mark.as_deref();
+                let (open, close) =
+                    if mark.is_some_and(|m| m.hidden) { ("<HiddenText>", "</HiddenText>") } else { ("", "") };
+                write!(out, r#"{open}<CharacterStyleRange AppliedCharacterStyle="{NO_CHARACTER}""#)
+                    .expect("String writer");
+                if let Some(mark) = mark {
+                    mark.attr(out)
+                }
+                write!(out, "><Br/></CharacterStyleRange>{close}").expect("String writer");
             } else if out.ends_with("</CharacterStyleRange>") {
                 out.truncate(out.len() - "</CharacterStyleRange>".len());
                 out.push_str("<Br/></CharacterStyleRange>");

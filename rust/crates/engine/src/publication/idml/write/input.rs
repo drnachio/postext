@@ -166,6 +166,9 @@ pub(super) struct Run {
     pub pad_start: f64,
     pub pad_end: f64,
     pub inline: Option<Box<Inline>>,
+    /// Where its conditions or its variable change.
+    #[serde(skip)]
+    pub cuts: Vec<super::conditions::Cut>,
     pub ruby: Option<Box<Ruby>>,
 }
 

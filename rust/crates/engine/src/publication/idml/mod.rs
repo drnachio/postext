@@ -17,7 +17,7 @@ pub mod resources;
 pub mod spreads;
 pub mod story;
 pub mod write;
-pub use write::{Layout, LineBreaks, Options, Spreads, TextMode};
+pub use write::{Layout, LineBreaks, Options, Spreads, TextMode, every_version};
 pub mod xml;
 use crate::CancellationToken;
 pub use package::{MIMETYPE, Package};

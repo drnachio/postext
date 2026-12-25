@@ -3,13 +3,15 @@
 mod range;
 mod vertical;
 use super::{
-    Writer, fonts,
+    Writer,
+    conditions::{Mark, Printed},
+    fonts,
     input::{Line, Run, Text},
     sections::Target,
     style::{Props, Tab, round},
 };
 pub(super) use range::NO_CHARACTER;
-use std::borrow::Cow;
+use std::{borrow::Cow, sync::Arc};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Piece {
@@ -19,6 +21,9 @@ pub(super) struct Piece {
     pub object: Option<String>,
     pub extra: String,
     pub named: Option<String>,
+    /// The conditions under which it shows.
+    pub mark: Option<Arc<Mark>>,
+    pub variable: Option<Arc<Printed>>,
 }
 #[derive(Default)]
 pub(super) struct Row {
@@ -74,12 +79,56 @@ fn push(out: &mut Vec<Piece>, p: Piece) {
         && p.extra.is_empty()
         && last.target == p.target
         && last.named == p.named
+        && last.mark == p.mark
+        && last.variable == p.variable
         && last.props.same(&p.props)
     {
         last.text.push_str(&p.text);
     } else {
         out.push(p)
     }
+}
+
+/// A stretch of a run, with its conditions and the variable it prints.
+type Stretch<'t> = (&'t str, Option<Arc<Mark>>, Option<Arc<Printed>>);
+
+/// A text cut where the conditions of its run change. One that is not the
+/// text of the run takes those of its beginning.
+fn cuts<'t>(run: &Run, text: &'t str) -> Vec<Stretch<'t>> {
+    let Some(first) = run.cuts.first() else { return vec![(text, None, None)] };
+    if !run.text.starts_with(text) {
+        return vec![(text, first.mark.clone(), None)];
+    }
+    let ends = run.cuts.iter().skip(1).map(|c| c.at).chain([text.len()]);
+    let part = |(cut, end): (&super::conditions::Cut, usize)| {
+        let text = text.get(cut.at..end.min(text.len()))?;
+        Some((text, cut.mark.clone(), cut.variable.clone()))
+    };
+    run.cuts.iter().zip(ends).filter_map(part).collect()
+}
+
+/// A variable that is not whole, for a line or a style cuts it, is text.
+fn settle(pieces: &mut Vec<Piece>) {
+    if pieces.iter().all(|p| p.variable.is_none()) {
+        return;
+    }
+    for mut p in std::mem::take(pieces) {
+        p.variable = p.variable.filter(|v| v.is(&p.text));
+        push(pieces, p)
+    }
+}
+
+/// The conditions that a group of pieces shares, and whether any has some.
+#[derive(Clone, Default)]
+pub(super) struct Common {
+    pub any: bool,
+    pub mark: Option<Arc<Mark>>,
+}
+
+pub(super) fn common<'p>(pieces: impl Iterator<Item = &'p Piece> + Clone) -> Common {
+    let first = pieces.clone().next().and_then(|p| p.mark.as_ref());
+    let any = pieces.clone().any(|p| p.mark.is_some());
+    Common { any, mark: first.filter(|_| pieces.clone().all(|p| p.mark.as_ref() == first)).cloned() }
 }
 
 fn target(run: &Run) -> Option<Target> {
@@ -145,7 +194,8 @@ impl Writer<'_> {
                 let before = previous_leader;
                 previous_leader = r.leader;
                 if let Some(object) = painted[j].1.take() {
-                    row.pieces.push(Piece { props: self.props(r), object: Some(object), ..Default::default() });
+                    let mark = r.cuts.first().and_then(|c| c.mark.clone());
+                    row.pieces.push(Piece { props: self.props(r), object: Some(object), mark, ..Default::default() });
                     continue;
                 }
                 let mut value = paint_text(r, self.is_field(r));
@@ -183,8 +233,16 @@ impl Writer<'_> {
                 }
                 let target = if keep && words == "\t" { None } else { target(r) };
                 let named = r.named_style.as_deref().and_then(|s| s["id"].as_str()).map(str::to_owned);
-                let p = Piece { text: words.to_string(), props: self.props(r), target, named, ..Default::default() };
-                if line.vertical { self.vertical(&mut row.pieces, line, r, p, keep) } else { push(&mut row.pieces, p) }
+                let props = self.props(r);
+                for (words, mark, variable) in cuts(r, words) {
+                    let (props, target, named) = (props.clone(), target.clone(), named.clone());
+                    let p = Piece { text: words.into(), props, target, named, mark, variable, ..Default::default() };
+                    if line.vertical {
+                        self.vertical(&mut row.pieces, line, r, p, keep)
+                    } else {
+                        push(&mut row.pieces, p)
+                    }
+                }
             }
             if keep {
                 if let Some(p) = row.pieces.last_mut()
@@ -195,6 +253,7 @@ impl Writer<'_> {
                         row.pieces.pop();
                     }
                 }
+                settle(&mut row.pieces);
                 rows.push(std::mem::take(&mut row))
             } else if let Some(next) = text.lines.get(i + 1)
                 && !painted.is_empty()
@@ -213,11 +272,13 @@ impl Writer<'_> {
                 if let Some(s) = boundary {
                     let props = row.pieces.last().map(|p| p.props.clone()).unwrap_or_else(|| self.props(painted[0].0));
                     let named = row.pieces.last().and_then(|p| p.named.clone());
-                    push(&mut row.pieces, Piece { text: s.into(), props, named, ..Default::default() })
+                    let mark = row.pieces.last().and_then(|p| p.mark.clone());
+                    push(&mut row.pieces, Piece { text: s.into(), props, named, mark, ..Default::default() })
                 }
             }
         }
         if !keep {
+            settle(&mut row.pieces);
             rows.push(row)
         }
         rows

@@ -2,6 +2,19 @@
 //! exactly as before are matched in order. What lies between two matches is
 //! paired: a page with the same lines elsewhere has moved, and one with
 //! other lines has changed.
+#[cfg(feature = "download")]
+mod note;
+
+/// A build without the network sends no notes.
+#[cfg(not(feature = "download"))]
+mod note {
+    use crate::{Failure, Result};
+
+    pub fn post(_: &str, _: &str, _: Option<&str>, _: bool) -> Result<serde_json::Value> {
+        Err(Failure::new("this executable was built without the `download` feature, which it needs to send a note"))
+    }
+}
+
 use crate::{
     Args, Failure, Report, Result, digest,
     input::{self, Book},
@@ -335,7 +348,31 @@ fn compare(
     Ok((pages, markdown))
 }
 
+/// The hosts that take a note.
+const HOSTS: [&str; 3] = ["gitlab", "bitbucket", "azure"];
+
+/// Put the summary on the request that the job runs for. The comparison
+/// stands when the note cannot be sent.
+fn comment(args: &Args, summary: &str, changed: bool, report: &mut Report) {
+    let Some(host) = args.get("comment") else { return };
+    match note::post(host, summary, args.get("artifacts-url"), changed) {
+        Ok(sent) => {
+            let action = sent["action"].as_str().unwrap_or_default();
+            report.notes.push(match sent["reason"].as_str().filter(|_| action == "skipped") {
+                Some(reason) => format!("no {host} note: {reason}"),
+                None => format!("{action} the {host} note"),
+            });
+            report.data["comment"] = sent;
+        }
+        Err(e) => report.warn(json!({"kind":"diff.commentFailed", "severity":"warning", "data":{"host":host},
+            "message":format!("The {host} note was not sent: {}", e.message)})),
+    }
+}
+
 pub fn run(args: &Args, report: &mut Report) -> Result<()> {
+    if let Some(host) = args.get("comment").filter(|host| !HOSTS.contains(host)) {
+        return Err(Failure::usage(format!("--comment takes {} (got {host:?})", HOSTS.join(", "))));
+    }
     let title = args.get("title").unwrap_or("Page changes");
     let mut found = Vec::new();
     let mut summary = String::new();
@@ -379,6 +416,10 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
     }
     if !found.is_empty() && found.iter().all(|pages| pages.before.is_empty() && pages.after.is_empty()) {
         return Err(Failure::new("Neither book has pages"));
+    }
+    if !found.is_empty() {
+        let changed = found.iter().any(|pages| !pages.changes.is_empty());
+        comment(args, &summary, changed, report);
     }
     report.changed = args.flag("fail-on-change") && found.iter().any(|pages| !pages.changes.is_empty());
     Ok(())

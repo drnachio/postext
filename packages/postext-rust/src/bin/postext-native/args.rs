@@ -36,6 +36,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --all-variants  --variants a,b  --out-pattern {name}.{variant}.{ext}  --jobs N
 --threads N|auto  Set the paragraphs of a long book on N threads (default auto)
 --images DIR  --summary FILE  --title TEXT  --max-images N  --fail-on-change (diff)
+--comment gitlab|bitbucket|azure  --artifacts-url URL (diff)
 --docx-variant NAME  --idml-lines keep  --jats-math tex  --braille-grade 1 (build)
 --id ID  --index N  --all  --lang mermaid|dot|d2|plantuml  --width column|page|8cm|60%
 --fit column|natural  --theme NAME  --nudge ID:X,Y  --pad LENGTH  --svg-fonts embed|none
@@ -47,7 +48,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --strict
 --review-conditions  Keep the text of every version, marked (pdf, html)
 --switcher  Write every version in one page with a list to choose from (html)
---answer-key FILE  --exercise-keys embed|omit (html, epub)
+--answer-key FILE  --exercise-keys embed|omit (html, epub)  --mode multi|single (html)
 --optimize-images  --max-image-side PX  --image-quality N  --convert-webp
 --marketplace com|co.uk|de|... (epub)
 --fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
@@ -64,7 +65,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --tag-set publishing|archiving|authoring  --jats-version 1.4|1.3  --bits-version 2.2|2.1
 --variant semantic|formatted|facsimile (docx)  --no-embed-fonts  --no-include-source
 --images embed|link  --lines keep|reflow  --text thread|frames (idml)
---spreads single|facing  --fonts (collect redistributable IDML faces)
+--spreads single|facing  --conditions all|active  --fonts (collect redistributable IDML faces)
 --document PATH  --links DIR  --layout auto|pages|flow (import-idml)
 --conditions when|all|visible  --changes accept|reject  --hidden
 --non-printing  --pasteboard  --no-masters  --force (project folder)
@@ -173,9 +174,11 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     match (command, key) {
         ("html", "assets") | ("html" | "epub", "answer-key" | "exercise-keys") => Some(Value),
         ("html", "switcher") => Some(Flag),
-        ("diff", "images" | "max-images" | "image-url" | "summary" | "title" | "dpi" | "format" | "quality") => {
-            Some(Value)
-        }
+        (
+            "diff",
+            "comment" | "artifacts-url" | "images" | "max-images" | "image-url" | "summary" | "title" | "dpi"
+            | "format" | "quality",
+        ) => Some(Value),
         ("diff", "fail-on-change" | "print-preview") => Some(Flag),
         (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions" | "threads") => Some(Value),
         (
@@ -207,6 +210,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             "html" | "epub" | "scorm",
             "layout" | "title" | "author" | "publisher" | "description" | "language" | "date" | "rights" | "cover",
         ) => Some(Value),
+        ("html", "mode") => Some(Value),
         ("html" | "epub" | "scorm", "embed-fonts") | ("epub", "optimize-images" | "convert-webp") => Some(Flag),
         ("epub", "max-image-side" | "image-quality" | "marketplace") => Some(Value),
         ("scorm", "scorm-version" | "passing-score") => Some(Value),

@@ -213,9 +213,14 @@ pub(crate) fn settings(args: &Args) -> Result<ExportOptions> {
             Some("facing") => Spreads::Facing,
             _ => return Err(Failure::usage("--spreads takes single or facing")),
         };
-        if !matches!(args.get("conditions"), None | Some("active")) {
-            return Err(Failure::usage("This writer exports the current composition. Use --conditions active"));
-        }
+        crate::settings::every_version(args)?;
+    }
+    if args.command == "html" {
+        options.side_by_side = match args.get("mode") {
+            None | Some("multi") => true,
+            Some("single") => false,
+            _ => return Err(Failure::usage("--mode takes single or multi")),
+        };
     }
     if matches!(args.command.as_str(), "brf" | "pef") {
         options.braille.code = match args.get("code") {

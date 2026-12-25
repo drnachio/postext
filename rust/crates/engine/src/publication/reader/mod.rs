@@ -153,7 +153,16 @@ impl Reader<'_> {
         }
         write!(s, "<style>{css}")?;
         if self.fixed {
-            s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}")
+            s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}");
+            if self.options.side_by_side {
+                // A book bound on the right runs to the left.
+                let turned = self.book.view.styles().page.right_binding != (self.direction() == "rtl");
+                let run = if turned { "row-reverse" } else { "row" };
+                write!(
+                    s,
+                    "@media screen{{main{{display:flex;flex-flow:{run} wrap;justify-content:center;align-items:flex-start;column-gap:1.5rem}}}}"
+                )?;
+            }
         }
         if practice {
             s.push_str(controls::CSS);

@@ -25,11 +25,20 @@ pub(super) struct Projection<'a> {
     pending: Vec<(usize, Annotation)>,
     /// Uses of a term that no glossary defines, in units of the body.
     pub undefined: Vec<(std::ops::Range<usize>, String)>,
+    /// Where its versions stand, if somebody asks for it.
+    versions: Option<Box<versions::Versions>>,
 }
 
 impl<'a> Projection<'a> {
     fn unchanged(body: &'a str) -> Self {
-        Self { text: Cow::Borrowed(body), map: vec![], layers: vec![], pending: vec![], undefined: vec![] }
+        Self {
+            text: Cow::Borrowed(body),
+            map: vec![],
+            layers: vec![],
+            pending: vec![],
+            undefined: vec![],
+            versions: None,
+        }
     }
     pub fn changed(&self) -> bool {
         !self.map.is_empty() || !self.layers.is_empty()
@@ -145,12 +154,16 @@ pub(crate) mod faults;
 pub(crate) mod glossary;
 pub(crate) mod review;
 pub(crate) mod unmarked;
+pub(crate) mod versions;
 
 #[derive(Default)]
 struct Writer {
     text: String,
     units: usize,
     map: Vec<Segment>,
+    /// The conditions of the text that is copied, and where they are told.
+    holds: Vec<String>,
+    versions: Option<Box<versions::Versions>>,
 }
 
 fn units(text: &str) -> usize {
@@ -158,6 +171,18 @@ fn units(text: &str) -> usize {
 }
 
 impl Writer {
+    fn new(scope: &Scope<'_>) -> Self {
+        Self { versions: scope.record.then(Box::default), ..Default::default() }
+    }
+    /// Text that stands under the current conditions.
+    fn part(&mut self, range: std::ops::Range<usize>) {
+        if let Some(versions) = &mut self.versions
+            && !self.holds.is_empty()
+            && !range.is_empty()
+        {
+            versions.parts.push(versions::Part { range, when: self.holds.clone() });
+        }
+    }
     fn push(&mut self, text: &str, at: usize, fixed: bool) {
         if text.is_empty() {
             return;
@@ -198,6 +223,9 @@ impl Writer {
                 end = 6 + name.len();
                 if let Some(value) = scope.variable(name.trim()) {
                     self.push(value, at, true);
+                    if let Some(versions) = &mut self.versions {
+                        versions.variables.push((at..at + units(&s[..end]), name.trim().to_owned()));
+                    }
                     copy = false;
                 } else if !name.trim().is_empty() {
                     scope.no_value(name.trim(), at..at + units(&s[..end]));
@@ -213,7 +241,14 @@ impl Writer {
                 if let Some(hidden) = hidden {
                     self.phrase(&rest[..close], test, at, scope, depth, hidden);
                 } else if scope.check(test, at..at + units(&s[..end]), true) {
+                    let open = scope.open(test);
+                    let (inner, outer) = (open.is_some(), self.holds.len());
+                    self.holds.extend(open);
+                    if inner {
+                        self.part(at + 6..at + 6 + units(&rest[..close]));
+                    }
                     self.inline(&rest[..close], at + 6, scope, depth + 1, None);
+                    self.holds.truncate(outer);
                 } else {
                     scope.leave(&s[..end]);
                 }
@@ -308,7 +343,8 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
     let mut section = None;
     let mut code: Option<&str> = None;
     let mut last = None;
-    let mut out = Writer::default();
+    let mut out = Writer::new(scope);
+    let mut terms = scope.plain.then(versions::Terms::default);
     let mut run = Run { body, scope, start: None };
     let mut at = 0;
     let mut end = 0;
@@ -325,6 +361,11 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
         {
             section = None;
         }
+        if let Some(terms) = terms.as_mut().filter(|_| code.is_none() && heading > 0) {
+            terms.heading(heading);
+        }
+        // The conditions of a line, if they are not those after it.
+        let (mut own, mut within) = (None, None);
         let visible = stack.last().is_none_or(|f| f.visible) && section.is_none();
         let mut keep = visible;
         let mut literal = true;
@@ -350,7 +391,8 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
                 }
                 let already = name == "otherwise" && last.take().unwrap_or(true);
                 let show = visible && scope.check(blob, place(), false) && !already;
-                stack.push(Frame { colons: n, visible: show, chain: Some(already || show) });
+                let every = terms.as_mut().is_some_and(|t| t.branch(name == "otherwise", scope.open(blob)));
+                stack.push(Frame { colons: n, visible: show, chain: Some(already || show && !every) });
                 keep = false;
                 last = None;
             } else if n >= 3 && rest.is_empty() {
@@ -359,6 +401,10 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
                     last = frame.chain;
                     keep &= last.is_none();
                     stack.truncate(i);
+                    if let Some(terms) = &mut terms {
+                        within = Some(terms.here(None));
+                        terms.close(i);
+                    }
                     if section.is_some_and(|(_, d)| d > i) {
                         section = None;
                     }
@@ -366,18 +412,29 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
             } else {
                 if !t.is_empty() {
                     last = None;
+                    if let Some(terms) = &mut terms {
+                        terms.end_chain();
+                    }
                 }
                 if visible
                     && scope.read_attrs
                     && (heading != 0 || n >= 2)
                     && blob.contains("when")
                     && let Some(test) = attrs(blob).get("when")
-                    && !scope.check(test, place(), false)
                 {
-                    if heading != 0 {
-                        section = Some((heading, stack.len()));
+                    if scope.check(test, place(), false) {
+                        own = scope.open(test);
+                    } else {
+                        if heading != 0 {
+                            section = Some((heading, stack.len()));
+                        }
+                        keep = false;
                     }
-                    keep = false;
+                }
+                if heading != 0
+                    && let Some(terms) = &mut terms
+                {
+                    terms.section(heading, own.take());
                 }
                 if n >= 3
                     && !name.is_empty()
@@ -394,8 +451,19 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
                     )
                 {
                     stack.push(Frame { colons: n, visible: keep, chain: None });
+                    if let Some(terms) = &mut terms {
+                        terms.open(own.take());
+                    }
                 }
             }
+        }
+        if keep && let Some(terms) = &terms {
+            let here = within.unwrap_or_else(|| terms.here(own));
+            if here != out.holds {
+                run.flush(&mut out, byte);
+                out.holds = here;
+            }
+            out.part(at..at + units(line));
         }
         if keep && !literal {
             run.add(&mut out, byte, at, None);
@@ -415,9 +483,10 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
         }
     }
     run.flush(&mut out, body.len());
+    let versions = out.versions.take();
     if out.text == body {
-        return Projection::unchanged(body);
+        return Projection { versions, ..Projection::unchanged(body) };
     }
     out.map.push(Segment { unit: out.units, source: at, fixed: false });
-    Projection { text: Cow::Owned(out.text), map: out.map, ..Projection::unchanged(body) }
+    Projection { text: Cow::Owned(out.text), map: out.map, versions, ..Projection::unchanged(body) }
 }

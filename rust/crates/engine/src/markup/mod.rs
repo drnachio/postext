@@ -7,9 +7,11 @@ mod cited;
 mod comic;
 mod conditions;
 mod container;
+#[cfg(feature = "publication")]
+pub(crate) use conditions::Outline;
 pub(crate) use conditions::Scope as EditionScope;
 pub(crate) use conditions::Scope;
-pub(crate) use rewrite::{faults, review};
+pub(crate) use rewrite::{faults, review, versions};
 mod customs;
 mod decode;
 mod extended;

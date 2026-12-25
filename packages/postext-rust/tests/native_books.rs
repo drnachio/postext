@@ -366,3 +366,121 @@ fn downloaded_families_are_read_from_the_cache() {
     );
     report(dir, &["fonts", "River Serif", "--offline", "--cache-dir", "cache", "--weights", "bold"], 2);
 }
+
+#[test]
+fn an_indesign_document_holds_every_version() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    // The names of the conditions of a document, and whether it has the answer.
+    let read = |name: &str| {
+        report(dir, &["import-idml", name, "-o", "back", "--force"], 0);
+        let preset: Value = serde_json::from_slice(&fs::read(dir.join("back/preset.json")).unwrap()).unwrap();
+        let text = preset["chapters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| fs::read_to_string(dir.join("back").join(c["file"].as_str().unwrap())));
+        let text = text.map(Result::unwrap).collect::<String>();
+        fs::remove_dir_all(dir.join("back")).unwrap();
+        (preset["config"]["conditions"]["axes"].is_object(), text)
+    };
+    report(dir, &["idml", "book", "--variant", "student", "-o", "all.idml"], 0);
+    let (axes, text) = read("all.idml");
+    assert!(axes && text.contains(":::when{audience=teacher}") && text.contains("Answer: a mill."), "{text}");
+    report(dir, &["idml", "book", "--conditions", "active", "-o", "one.idml"], 0);
+    let (axes, text) = read("one.idml");
+    assert!(!axes && !text.contains("Answer"), "{text}");
+    report(dir, &["idml", "book", "--conditions", "both", "-o", "two.idml"], 2);
+    // The other files of a build show the active version alone.
+    report(dir, &["build", "book", "--idml", "b.idml", "--html", "b.html"], 0);
+    assert!(read("b.idml").1.contains("Answer"));
+    assert!(!fs::read_to_string(dir.join("b.html")).unwrap().contains("Answer"));
+    report(dir, &["build", "book", "--idml", "c.idml", "--idml-conditions", "active"], 0);
+    assert!(!read("c.idml").1.contains("Answer"));
+}
+
+#[test]
+fn the_pages_of_an_html_file_stand_in_rows_or_in_a_column() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    for (mode, rows) in [("multi", true), ("single", false)] {
+        report(dir, &["html", "book", "--mode", mode, "-o", "b.html"], 0);
+        assert_eq!(fs::read_to_string(dir.join("b.html")).unwrap().contains("flex-flow:row wrap"), rows);
+    }
+    report(dir, &["html", "book", "--mode", "grid", "-o", "b.html"], 2);
+}
+
+/// Answer each request with the next text. Returns what was asked.
+#[cfg(feature = "download")]
+fn serve(answers: Vec<(&'static str, &'static str)>) -> (String, std::thread::JoinHandle<Vec<String>>) {
+    use std::io::{BufRead, BufReader, Read, Write};
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", server.local_addr().unwrap());
+    let run = move || {
+        let mut asked = Vec::new();
+        for (status, answer) in answers {
+            let (stream, _) = server.accept().unwrap();
+            let mut input = BufReader::new(stream);
+            let (mut head, mut length) = (String::new(), 0);
+            loop {
+                let mut line = String::new();
+                input.read_line(&mut line).unwrap();
+                if line.trim().is_empty() {
+                    break;
+                }
+                if let Some(n) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    length = n.trim().parse().unwrap();
+                }
+                head += &line;
+            }
+            let mut data = vec![0; length];
+            input.read_exact(&mut data).unwrap();
+            asked.push(head + &String::from_utf8(data).unwrap());
+            let size = answer.len();
+            let mut stream = input.into_inner();
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n{answer}").unwrap();
+        }
+        asked
+    };
+    (address, std::thread::spawn(run))
+}
+
+#[cfg(feature = "download")]
+#[test]
+fn a_comparison_is_told_on_the_request_of_the_job() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "base", &[("1.md", ONE)]);
+    book(dir, "head", &[("1.md", &ONE.replace("mill", "bridge"))]);
+    let compare = |address: &str, host: &str| {
+        let out = Command::new(env!("CARGO_BIN_EXE_postext-native"))
+            .current_dir(dir)
+            .env_clear()
+            .envs([("CI_API_V4_URL", address), ("CI_PROJECT_ID", "42"), ("CI_MERGE_REQUEST_IID", "7")])
+            .env("POSTEXT_GITLAB_TOKEN", "secret")
+            .args(["diff", "base", "head", "--json", "--artifacts-url", "https://git.example/pages", "--comment", host])
+            .output()
+            .unwrap();
+        (out.status.code(), serde_json::from_slice::<Value>(&out.stdout).unwrap())
+    };
+    let (address, server) = serve(vec![("200 OK", "[]"), ("201 Created", "{}")]);
+    let (code, out) = compare(&address, "gitlab");
+    assert_eq!((code, &out["comment"]["action"]), (Some(0), &json!("posted")), "{out}");
+    let asked = server.join().unwrap();
+    assert!(asked[0].starts_with("GET /projects/42/merge_requests/7/notes?per_page=100"), "{asked:?}");
+    assert!(asked.iter().all(|a| a.to_ascii_lowercase().contains("private-token: secret")));
+    assert!(asked[1].starts_with("POST /projects/42/merge_requests/7/notes "), "{asked:?}");
+    assert!(asked[1].contains("1 changed") && asked[1].contains("[download](https://git.example/pages)"), "{asked:?}");
+    // A host that refuses the note does not undo the comparison.
+    let (address, server) = serve(vec![("403 Forbidden", "no access")]);
+    let (code, out) = compare(&address, "gitlab");
+    server.join().unwrap();
+    assert_eq!((code, &out["warnings"][0]["kind"]), (Some(0), &json!("diff.commentFailed")));
+    let message = out["warnings"][0]["message"].as_str().unwrap();
+    assert!(message.contains("HTTP 403 no access") && !message.contains("secret"), "{message}");
+    let (code, out) = compare("", "azure");
+    assert_eq!((code, &out["comment"]["action"]), (Some(0), &json!("skipped")));
+    assert_eq!(compare("", "github").0, Some(2));
+}

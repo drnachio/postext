@@ -146,6 +146,9 @@ pub struct ExportOptions {
     /// through the output profile (`print.outputProfile`), on the white of
     /// the paper, with rich black in large areas.
     pub print_preview: bool,
+    /// Set the pages of an HTML book with fixed pages in rows, as many as
+    /// the window has room for. Otherwise they stand one below another.
+    pub side_by_side: bool,
     /// Raster output resolution in dots per inch. Defaults to 150.
     pub dpi: f64,
     /// JPEG quality from 1 to 100.
@@ -174,6 +177,7 @@ impl Default for ExportOptions {
             paper: Color::WHITE,
             beneath: false,
             print_preview: false,
+            side_by_side: false,
             dpi: 150.0,
             quality: 90,
             max_pixels: 64_000_000,
