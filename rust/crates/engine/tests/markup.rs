@@ -274,3 +274,25 @@ fn links_around_atomic_labels_are_explicit_and_never_come_from_arbitrary_attribu
         assert_eq!(links, [Some("https://example.org?q=1&x=3"), None]);
     }
 }
+
+#[test]
+fn a_block_after_a_line_of_the_review_keeps_its_own_start() {
+    let md =
+        "Before.\n\n:::when{audience=teacher}\nAnswer: a mill.\n\nMore.\n:::\n\nAfter :when[all]{audience=teacher}.\n";
+    let settings = json!({"conditions": {"review": true, "active": {"audience": "student"},
+        "axes": {"audience": {"values": ["student", "teacher"]}}}});
+    let source = Source::new(md);
+    let parsed = Parser::new().read(0, &source, &settings).unwrap();
+    let mut texts = 0;
+    for i in 0..parsed.len() {
+        let block = parsed.block(i).unwrap();
+        for word in ["Before", "Answer", "More", "After"] {
+            if block.kind == BlockKind::Paragraph && block.text.value.starts_with(word) {
+                let range = parsed.range(i).unwrap();
+                assert!(md[range.start.utf8..range.end.utf8].starts_with(word), "{word} {range:?}");
+                texts += 1;
+            }
+        }
+    }
+    assert_eq!(texts, 4);
+}

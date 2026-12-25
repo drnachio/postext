@@ -231,6 +231,9 @@ fn run(config: &mut Value, args: &Args) -> Result<()> {
                 }
             }
         }
+        if args.flag("review-conditions") {
+            conditions["review"] = true.into();
+        }
         if conditions["output"].is_null() {
             match args.command.as_str() {
                 "image" | "images" | "pdf" | "cover" => conditions["output"] = "pdf".into(),

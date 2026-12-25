@@ -1,3 +1,5 @@
+mod system_fonts;
+
 use crate::{Args, Failure, Result, args, loose};
 use postext::engine::{Document, Engine, FontDescriptor, Limits, OpenOptions};
 use serde_json::Value;
@@ -114,7 +116,8 @@ pub fn fonts(dir: &str, mut add: impl FnMut(&str, FontDescriptor, Arc<[u8]>) -> 
     Ok(())
 }
 
-pub fn engine(args: &Args) -> Result<Engine> {
+/// The engine of a run, with the fonts that `doc` can ask for.
+pub fn engine(args: &Args, doc: &Document) -> Result<Engine> {
     let mut library = postext::engine::FontLibrary::new();
     library.set_matching(postext::engine::FontMatching::Css);
     for dir in args.list("font-dir") {
@@ -122,6 +125,9 @@ pub fn engine(args: &Args) -> Result<Engine> {
             library.register(desc, data)?;
             Ok(())
         })?;
+    }
+    if args.flag("system-fonts") {
+        system_fonts::add(&mut library, &doc.font_families());
     }
     library.add_fallbacks(&postext::engine::FontLibrary::bundled()?);
     postext::engine::set_worker_limit(match args.get("threads") {

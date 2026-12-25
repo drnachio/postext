@@ -40,7 +40,9 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --background transparent|paper|COLOR  --check-only  --watch (diagram)
 --chapters add:5,replace,skip  --rename OLD=NEW (join)
 --design FILE  --design-parts LIST  --composition TAG|auto  --preset article
---resources DIR  --fonts DIR  --font-dir DIR  --cache-dir DIR  --offline  --strict
+--resources DIR  --fonts DIR  --font-dir DIR  --system-fonts  --cache-dir DIR
+--offline  --strict
+--review-conditions  Keep the text of every version, marked (pdf, html)
 --fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
 --path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
@@ -126,6 +128,9 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     if matches!(key, "config" | "locale" | "name" | "identifier" | "resources" | "fonts" | "font-dir") {
         return Some(Value);
     }
+    if key == "system-fonts" && command != "pack" {
+        return Some(Flag);
+    }
     if command == "pack" {
         return match key {
             "id" | "description" | "thumbnail" => Some(Value),
@@ -139,6 +144,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     if command == "build" {
         return match key {
             "watch" => Some(Flag),
+            // A proof is not a delivery.
+            "review-conditions" => None,
             _ if TARGETS.contains(&key) => Some(Value),
             _ => own(key).and_then(|(target, key)| option(target, key)).or_else(|| shared(key)),
         };
@@ -175,6 +182,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         ) => Some(Value),
         ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
         ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
+        ("pdf" | "html", "review-conditions") => Some(Flag),
         ("docx", "embed-fonts" | "include-source") => Some(Flag),
         ("jats" | "bits", "with-pdf") | ("cover", "guides" | "bleed-guide") => Some(Flag),
         ("cover", "print-version" | "sheet" | "zone" | "format" | "dpi" | "quality") => Some(Value),

@@ -31,7 +31,7 @@ pub fn once(args: &Args, report: &mut Report) -> Result<()> {
     let document = settings::apply(&book, args, report)?;
     let view = if targets.iter().any(paged) {
         let start = Instant::now();
-        let mut session = input::engine(args)?.session(document.clone())?;
+        let mut session = input::engine(args, &document)?.session(document.clone())?;
         report.time("fonts", start);
         report.describe(&book, args, &session)?;
         let start = Instant::now();

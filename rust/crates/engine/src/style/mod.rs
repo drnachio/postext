@@ -337,6 +337,18 @@ impl Styles {
         if !config.is_object() {
             return Err(Error::Configuration("expected editorial settings".into()));
         }
+        let review = crate::markup::review::asked(config);
+        let marked = review.then(|| {
+            // The marks of a review follow the styles of the book.
+            let mut config = config.clone();
+            for list in ["markStyles", "chipStyles"] {
+                let mut styles = array(&config[list]).to_vec();
+                styles.extend(crate::markup::review::styles(&config, list));
+                config[list] = styles.into();
+            }
+            config
+        });
+        let config = marked.as_ref().unwrap_or(config);
         let palette = palette::Palette::read(config, own);
         let config = &*palette.over(config);
         let mut full = crate::project::with_defaults(config);
@@ -376,6 +388,9 @@ impl Styles {
                     title["fontSize"] = size;
                 }
             }
+        }
+        if review && let Some(styles) = full["calloutStyles"].as_array_mut() {
+            styles.extend(crate::markup::review::styles(config, "calloutStyles"));
         }
         let callout_issues =
             if let Some(styles) = full.get_mut("calloutStyles") { callouts::resolve(styles)? } else { Vec::new() };

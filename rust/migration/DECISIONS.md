@@ -10463,3 +10463,22 @@ covers every coordinate, is the same in 399 of 419 for the column. A run with th
 - The PDF has the drawing at its exact size. 1.x lays the source out again on the cropped page and reduces it a little.
 - WebP pictures have no loss, as in the other native commands, so `--quality` only applies to JPEG.
 - `--strict` looks at the diagrams and their settings, not at faces that are missing. Issue #2703.
+
+## 376. A proof of every version, and the fonts of the system
+
+`conditions.review` keeps the text of every version and marks it, as in 1.x. The rewrite that already projects the
+active version writes the marks: a box line around a block, and a chip and a mark around a phrase. The parser and the
+layout then read ordinary Markdown, and offsets go back to the author's text through the same map. The styles of the
+marks join the settings of the composition only, so the book's own settings do not show them. The cases of 1.x are
+stored in `migration/review`, and 2,000 random texts gave the same result in both engines.
+
+Phrases with a condition may run over the end of a line, in a proof and in an ordinary version. Reading them line by
+line was a difference from 1.x, and is corrected.
+
+`Document::font_families` lists the families that a book can ask for without composing it. With `--system-fonts` the
+native command reads the name table of each installed file once, and whole files only for those families. A machine can
+hold hundreds of megabytes of fonts; registering all of them would also change the characters that a fallback finds.
+Collections (`.ttc`) are not read, as in 1.x. A damaged file of the system is left out, while one in `--font-dir` stops
+the run, because the user named that folder.
+
+`build` refuses `--review-conditions`: a proof is not a delivery, and 1.x offers it for `pdf` and `html` only.

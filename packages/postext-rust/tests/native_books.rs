@@ -164,3 +164,60 @@ fn the_cover_of_a_version_is_written_with_its_sheet() {
     let epub = fs::read(dir.join("b.epub")).unwrap();
     assert!(epub.windows(9).any(|name| name == b"cover.jpg"));
 }
+
+#[test]
+fn a_proof_keeps_the_text_of_every_version() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE), ("2.md", TWO)]);
+    let text = |name: &str| fs::read_to_string(dir.join(name).join("index.html")).unwrap();
+    report(dir, &["html", "book", "--variant", "student", "-o", "student"], 0);
+    assert!(!text("student").contains("Answer"));
+    let out = report(dir, &["html", "book", "--variant", "student", "--review-conditions", "-o", "proof"], 0);
+    assert!(text("proof").contains("Answer") && text("proof").contains("audience: teacher"), "{out}");
+    assert_eq!(out["warnings"], json!([]));
+    let pages = report(dir, &["pdf", "book", "--review-conditions", "-o", "proof.pdf"], 0);
+    assert_eq!(pages["pages"], out["pages"]);
+    report(dir, &["build", "book", "--review-conditions", "--pdf", "a.pdf"], 2);
+}
+
+/// The regular Open Sans under a name that no machine has.
+fn installed(root: &Path) {
+    let library = postext::engine::FontLibrary::bundled().unwrap();
+    let id = library.select("Open Sans", 400, false).unwrap();
+    let mut data = library.iter().find(|(own, _)| *own == id).unwrap().1.bytes().to_vec();
+    let wide = |text: &str| text.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<_>>();
+    let (from, to) = (wide("Open Sans"), wide("Opxn Sans"));
+    while let Some(at) = data.windows(from.len()).position(|part| part == from) {
+        data[at..at + to.len()].copy_from_slice(&to);
+    }
+    for folder in ["Library/Fonts", ".local/share/fonts/more", "Microsoft/Windows/Fonts"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+        fs::write(root.join(folder).join("opxn.ttf"), &data).unwrap();
+        fs::write(root.join(folder).join("broken.otf"), "none").unwrap();
+    }
+}
+
+#[test]
+fn installed_fonts_are_read_only_when_asked() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    installed(dir);
+    fs::write(dir.join("a.md"), "Text of the book.\n").unwrap();
+    let info = |more: &[&str]| {
+        let set = "bodyText.fontFamily=Opxn Sans";
+        let out = Command::new(env!("CARGO_BIN_EXE_postext-native"))
+            .current_dir(dir)
+            .env_clear()
+            .envs([("HOME", dir), ("LOCALAPPDATA", dir)])
+            .args([&["info", "a.md", "--pages", "--json", "--set", set], more].concat())
+            .output()
+            .unwrap();
+        let data: Value = serde_json::from_slice(&out.stdout).unwrap();
+        (data["fonts"].to_string(), data["warnings"].to_string())
+    };
+    let (fonts, warnings) = info(&[]);
+    assert!(!fonts.contains("Opxn") && warnings.contains("missingFont"), "{fonts} {warnings}");
+    let (fonts, warnings) = info(&["--system-fonts"]);
+    assert!(fonts.contains("Opxn Sans") && !warnings.contains("missingFont"), "{fonts} {warnings}");
+}

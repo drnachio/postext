@@ -422,7 +422,7 @@ fn once(args: &Args, report: &mut Report) -> Result<()> {
         _ => return Err(Failure::usage("--svg-fonts takes embed or none")),
     };
     let start = Instant::now();
-    let engine = input::engine(args)?;
+    let engine = input::engine(args, &document)?;
     report.time("fonts", start);
     let strict = args.flag("strict");
     let quiet = args.flag("quiet") || args.flag("json");

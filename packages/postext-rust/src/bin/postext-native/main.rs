@@ -106,7 +106,7 @@ fn publish(args: &Args, report: &mut Report) -> Result<()> {
         report.time("braille", start);
         return result;
     }
-    let engine = input::engine(args)?;
+    let engine = input::engine(args, &document)?;
     let mut session = engine.session(document)?;
     report.time("fonts", start);
     report.describe(&book, args, &session)?;

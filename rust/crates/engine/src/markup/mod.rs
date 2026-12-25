@@ -8,6 +8,7 @@ mod comic;
 mod conditions;
 mod container;
 pub(crate) use conditions::Scope as EditionScope;
+pub(crate) use rewrite::review;
 mod customs;
 mod decode;
 mod extended;

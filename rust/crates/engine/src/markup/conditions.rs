@@ -4,7 +4,7 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 pub(crate) struct Scope<'a> {
-    axes: &'a Value,
+    pub axes: &'a Value,
     variables: &'a Value,
     values: BTreeMap<&'a str, &'a str>,
     pub read_attrs: bool,
@@ -56,6 +56,14 @@ impl<'a> Scope<'a> {
             .and_then(|axis| self.values.get(axis))
             .and_then(|value| v[*value].as_str())
             .or_else(|| v["$default"].as_str())
+    }
+
+    /// The axis of a bare value: the first that lists it, or the output.
+    fn axis_of(&self, value: &str) -> Option<&'a str> {
+        let lists = |axis: &Value| axis["values"].as_array().is_some_and(|items| items.iter().any(|v| v == value));
+        let own = self.axes.as_object().and_then(|axes| axes.iter().find(|(_, axis)| lists(axis)));
+        let output = matches!(value, "pdf" | "canvas" | "html" | "epub" | "print" | "screen");
+        own.map(|(name, _)| name.as_str()).or(output.then_some("output"))
     }
 
     fn accepts(&self, axis: Option<&str>, value: &str) -> bool {
@@ -165,4 +173,67 @@ fn take<'a>(s: &mut &'a str, name: bool) -> &'a str {
     let (word, tail) = s.split_at(cut.max(c.len_utf8()));
     *s = tail.trim_start();
     word
+}
+
+/// One test of a condition: `axis=value`, `axis!=value` or a bare value.
+pub(super) struct Test<'a> {
+    pub axis: Option<&'a str>,
+    pub negate: bool,
+    value: &'a str,
+}
+
+impl<'a> Test<'a> {
+    pub fn values(&self) -> impl Iterator<Item = &'a str> + use<'a> {
+        self.value.split(|c: char| c.is_whitespace() || matches!(c, ',' | '|')).filter(|s| !s.is_empty())
+    }
+}
+
+/// The tests of a condition, for the words that describe it.
+pub(super) struct Outline<'a> {
+    tests: Vec<Test<'a>>,
+    joined: bool,
+}
+
+impl<'a> Outline<'a> {
+    pub fn read(source: &'a str) -> Self {
+        let mut s = source.trim();
+        let mut out = Self { tests: Vec::new(), joined: false };
+        while !s.is_empty() {
+            if eat(&mut s, "(") || eat(&mut s, ")") {
+                continue;
+            }
+            if !s.starts_with("!=") && eat(&mut s, "!") {
+                out.joined = true;
+                continue;
+            }
+            let quoted = s.starts_with(['"', '\'']);
+            let name = take(&mut s, true);
+            if !quoted && ["not", "and", "or"].iter().any(|word| name.eq_ignore_ascii_case(word)) {
+                out.joined |= name.eq_ignore_ascii_case("not") || !out.tests.is_empty();
+                continue;
+            }
+            let negate = !quoted && eat(&mut s, "!=");
+            let explicit = negate || !quoted && eat(&mut s, "=");
+            let value = if explicit { take(&mut s, false) } else { name };
+            out.tests.push(Test { axis: explicit.then_some(name), negate, value });
+        }
+        out
+    }
+    /// The condition when it is a single test.
+    pub fn single(&self) -> Option<&Test<'a>> {
+        self.tests.first().filter(|_| self.tests.len() == 1 && !self.joined)
+    }
+    /// The axes that it names, each once.
+    pub fn axes(&self, scope: &Scope<'a>) -> Vec<&'a str> {
+        let mut out = Vec::new();
+        for test in &self.tests {
+            let named = test.axis.map(|axis| vec![axis]);
+            for axis in named.unwrap_or_else(|| test.values().filter_map(|v| scope.axis_of(v)).collect()) {
+                if !out.contains(&axis) {
+                    out.push(axis);
+                }
+            }
+        }
+        out
+    }
 }

@@ -27,7 +27,10 @@ pub(super) struct Projection<'a> {
     pub undefined: Vec<(std::ops::Range<usize>, String)>,
 }
 
-impl Projection<'_> {
+impl<'a> Projection<'a> {
+    fn unchanged(body: &'a str) -> Self {
+        Self { text: Cow::Borrowed(body), map: vec![], layers: vec![], pending: vec![], undefined: vec![] }
+    }
     pub fn changed(&self) -> bool {
         !self.map.is_empty() || !self.layers.is_empty()
     }
@@ -139,6 +142,7 @@ fn is_text(kind: &BlockKind) -> bool {
 }
 mod anchors;
 pub(crate) mod glossary;
+pub(crate) mod review;
 pub(crate) mod unmarked;
 
 #[derive(Default)]
@@ -163,7 +167,10 @@ impl Writer {
         self.text.push_str(text);
         self.units += units(text);
     }
-    fn inline(&mut self, mut s: &str, mut at: usize, scope: &Scope<'_>, depth: usize) {
+    /// Copy a line with the values of its variables and its phrases with a
+    /// condition. In a review of every version `hidden` says whether the
+    /// active one leaves the line out.
+    fn inline<'a>(&mut self, mut s: &'a str, mut at: usize, scope: &Scope<'a>, depth: usize, hidden: Option<bool>) {
         if depth >= 32 {
             self.push(s, at, false);
             return;
@@ -185,6 +192,7 @@ impl Writer {
                 }
             } else if let Some(rest) = s.strip_prefix(":var{")
                 && let Some((name, _)) = rest.split_once('}')
+                && !name.contains('\n')
             {
                 end = 6 + name.len();
                 if let Some(value) = scope.variable(name.trim()) {
@@ -200,8 +208,10 @@ impl Writer {
                 && let Some((test, _)) = tail.split_once('}')
             {
                 end = 9 + close + test.len();
-                if scope.test(test) {
-                    self.inline(&rest[..close], at + 6, scope, depth + 1);
+                if let Some(hidden) = hidden {
+                    self.phrase(&rest[..close], test, at, scope, depth, hidden);
+                } else if scope.test(test) {
+                    self.inline(&rest[..close], at + 6, scope, depth + 1, None);
                 }
                 copy = false;
             }
@@ -215,6 +225,7 @@ impl Writer {
     }
 }
 
+/// The end of a phrase. A blank line ends the search.
 fn bracket(s: &str) -> Option<usize> {
     let mut nesting = 0;
     let mut escaped = false;
@@ -225,6 +236,7 @@ fn bracket(s: &str) -> Option<usize> {
         }
         match c {
             '\\' => escaped = true,
+            '\n' if s[i + 1..].starts_with('\n') => return None,
             '[' => nesting += 1,
             ']' if nesting == 0 => return Some(i),
             ']' => nesting -= 1,
@@ -232,6 +244,29 @@ fn bracket(s: &str) -> Option<usize> {
         }
     }
     None
+}
+
+/// Lines that follow each other, read together: a phrase may run over the end
+/// of a line.
+struct Run<'a, 's> {
+    body: &'a str,
+    scope: &'s Scope<'a>,
+    /// First byte and unit, and the state of the lines in a review.
+    start: Option<(usize, usize, Option<bool>)>,
+}
+
+impl<'a> Run<'a, '_> {
+    fn add(&mut self, out: &mut Writer, byte: usize, unit: usize, hidden: Option<bool>) {
+        if self.start.is_some_and(|(_, _, state)| state != hidden) {
+            self.flush(out, byte);
+        }
+        self.start.get_or_insert((byte, unit, hidden));
+    }
+    fn flush(&mut self, out: &mut Writer, end: usize) {
+        if let Some((byte, unit, hidden)) = self.start.take() {
+            out.inline(&self.body[byte..end], unit, self.scope, 0, hidden);
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -243,7 +278,7 @@ struct Frame {
 
 pub(super) fn read<'a>(
     body: &'a str,
-    config: &Value,
+    config: &'a Value,
     context: Option<(&crate::Document, usize)>,
     notes: &glossary::Footnoted,
 ) -> Projection<'a> {
@@ -257,25 +292,26 @@ pub(super) fn read<'a>(
     p
 }
 
-fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
-    let unchanged = || Projection {
-        text: Cow::Borrowed(body),
-        map: Vec::new(),
-        layers: vec![],
-        pending: vec![],
-        undefined: vec![],
-    };
+fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
+    let unchanged = || Projection::unchanged(body);
     if !(body.contains(":when") || body.contains(":var{") || body.contains("when=") || body.contains("when ")) {
         return unchanged();
     }
     let scope = Scope::new(config);
+    if review::asked(config) {
+        return review::read(body, &scope);
+    }
     let mut stack = Vec::<Frame>::new();
     let mut section = None;
     let mut code: Option<&str> = None;
     let mut last = None;
     let mut out = Writer::default();
+    let mut run = Run { body, scope: &scope, start: None };
     let mut at = 0;
+    let mut end = 0;
     for raw in body.split_inclusive('\n') {
+        let byte = end;
+        end += raw.len();
         let line = raw.strip_suffix('\n').unwrap_or(raw);
         let t = line.trim();
         let heading = t.len() - t.trim_start_matches('#').len();
@@ -351,12 +387,14 @@ fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
                 }
             }
         }
+        if keep && !literal {
+            run.add(&mut out, byte, at, None);
+            at += units(raw);
+            continue;
+        }
+        run.flush(&mut out, byte);
         if keep {
-            if literal {
-                out.push(line, at, false);
-            } else {
-                out.inline(line, at, &scope, 0);
-            }
+            out.push(line, at, false);
         }
         at += units(line);
         if raw.ends_with('\n') {
@@ -364,9 +402,10 @@ fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
             at += 1;
         }
     }
+    run.flush(&mut out, body.len());
     if out.text == body {
         return unchanged();
     }
     out.map.push(Segment { unit: out.units, source: at, fixed: false });
-    Projection { text: Cow::Owned(out.text), map: out.map, layers: vec![], pending: vec![], undefined: vec![] }
+    Projection { text: Cow::Owned(out.text), map: out.map, ..Projection::unchanged(body) }
 }

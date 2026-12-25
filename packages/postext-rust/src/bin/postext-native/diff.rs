@@ -246,7 +246,7 @@ fn beside(before: Option<&Bitmap>, after: Option<&Bitmap>) -> Bitmap {
 fn compose(book: &Book, args: &Args, report: &mut Report) -> Result<Snapshot> {
     let mut own = Report::new(&args.command);
     let document = settings::apply(book, args, &mut own)?;
-    let mut session = input::engine(args)?.session(document)?;
+    let mut session = input::engine(args, &document)?.session(document)?;
     own.describe(book, args, &session)?;
     let view = session.compose_with(&CancellationToken::new(), |_| {})?;
     own.layout(&view, book, args)?;
