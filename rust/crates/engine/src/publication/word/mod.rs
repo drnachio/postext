@@ -81,6 +81,14 @@ struct Writer<'a> {
     drawing: usize,
     controls: usize,
     note_ids: BTreeMap<crate::BlockId, usize>,
+    notes_written: usize,
+    /// The contents still to print, and the bookmarks of the headings that
+    /// they lead to.
+    contents: BTreeMap<crate::BlockId, crate::layout::Listing>,
+    headings: BTreeMap<crate::BlockId, String>,
+    lists: flow::lists::Catalog,
+    /// The styles of the book on the sheets of its styled sections.
+    sheets: BTreeMap<usize, Option<Arc<Styles>>>,
     headers: Vec<String>,
     footers: Vec<String>,
     links: Vec<String>,
@@ -105,6 +113,8 @@ pub(super) fn publish(
     options: &ExportOptions,
     job: &mut Job<'_>,
 ) -> Result<Publication> {
+    let cited = source.cited(job.cancel)?;
+    let source = cited.as_ref().unwrap_or(source);
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
     let styles = writer.styles.clone();
     writer.plan_fonts(source.document(), &styles, source.fonts, job.cancel)?;
@@ -180,6 +190,11 @@ impl<'a> Writer<'a> {
             drawing: 0,
             controls: 0,
             note_ids: BTreeMap::new(),
+            notes_written: 0,
+            contents: BTreeMap::new(),
+            headings: BTreeMap::new(),
+            lists: BTreeMap::new(),
+            sheets: BTreeMap::new(),
             headers: vec![],
             footers: vec![],
             links: vec![],

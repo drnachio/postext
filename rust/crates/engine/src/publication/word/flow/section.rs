@@ -1,8 +1,8 @@
 //! A section describes the content before its end marker. Start the
 //! chapter at its first real width and coalesce adjacent pieces.
 use super::{BlockId, Result, Story, Writer, twips};
-use crate::{Block, ParagraphStyle, layout::heading_story, style::PageBreak};
-use std::fmt::Write;
+use crate::{Block, HeadingSection, PageStyle, ParagraphStyle, Styles, layout::heading_story, style::PageBreak};
+use std::{fmt::Write, sync::Arc};
 
 #[derive(Copy, Clone, PartialEq)]
 pub(super) enum SectionEnd {
@@ -38,6 +38,10 @@ pub(super) struct Section {
     pending: Option<usize>,
     table: bool,
     gap: Option<usize>,
+    sheet: Option<Arc<Styles>>,
+    /// It begins with a heading, which may leave no room under it.
+    led: bool,
+    fills: bool,
 }
 
 impl Section {
@@ -71,7 +75,28 @@ impl Section {
     }
 }
 
+/// The columns that text runs in.
+fn columns(page: &PageStyle) -> (usize, i64) {
+    if page.columns > 1 { (page.columns, twips(page.gutter, page.dpi)) } else { (1, 0) }
+}
+
 impl Writer<'_> {
+    /// The sheets of a styled section that has its own columns or margins.
+    pub(super) fn sheet_of(&mut self, section: Option<&HeadingSection>) -> Result<Option<Arc<Styles>>> {
+        let Some(section) = section.filter(|_| !self.plain) else { return Ok(None) };
+        if let Some(known) = self.sheets.get(&section.index) {
+            return Ok(known.clone());
+        }
+        let sheet = self.styles.section(section.index)?.sheet.map(Arc::new);
+        self.sheets.insert(section.index, sheet.clone());
+        Ok(sheet)
+    }
+
+    /// The styles of the book with the page that the story is on.
+    pub(super) fn sheet(&self, s: &Story<'_>) -> Arc<Styles> {
+        s.sheet.as_ref().unwrap_or(&self.styles).clone()
+    }
+
     /// Returns true only for the first table in a new page-wide
     /// continuous band. A heading can also open a fresh page at the
     /// same measure. Inside a cell there are no section changes.
@@ -79,7 +104,9 @@ impl Writer<'_> {
         if story.nested() {
             return Ok(false);
         }
-        let (span, start) = match piece {
+        let sheet = self.sheet(story);
+        let page = &sheet.page;
+        let (span, mut start) = match piece {
             Piece::Heading(block, style) if !self.plain => {
                 let start = match style.break_before {
                     PageBreak::Odd => Start::Odd,
@@ -91,15 +118,29 @@ impl Writer<'_> {
             Piece::Flow(span) => (span, Start::Continuous),
             _ => (false, Start::Continuous),
         };
-        let wide = !self.plain && self.styles.page.columns > 1 && span;
-        let change = story.section.first.is_some() && (story.section.wide != wide || start != Start::Continuous);
+        let wide = !self.plain && page.columns > 1 && span;
+        if story.section.fills && start == Start::Continuous && !matches!(piece, Piece::Break) {
+            start = Start::Page;
+        }
+        let old = columns(&story.section.sheet.as_ref().unwrap_or(&self.styles).page);
+        let other = !self.plain && columns(page) != old;
+        let change =
+            story.section.first.is_some() && (story.section.wide != wide || other || start != Start::Continuous);
         if change {
             self.section(story, if start == Start::Continuous { SectionEnd::Band } else { SectionEnd::Page })?;
             story.section = Section { start, ..Section::default() };
         }
+        let own = story.sheet.clone();
         let s = &mut story.section;
         s.wide = wide;
-        s.first.get_or_insert(id);
+        if s.first.is_none() {
+            s.first = Some(id);
+            s.led = matches!(piece, Piece::Heading(..));
+            // The title stands where the margins put it and takes the page.
+            let body = |page: &PageStyle| page.height - page.margins.top - page.margins.bottom;
+            s.fills = s.led && own.as_ref().is_some_and(|s| body(&s.page) < s.page.height / 4.);
+        }
+        s.sheet = own;
         s.last = Some(id);
         if matches!(piece, Piece::Break) {
             if s.content || s.start == Start::Continuous {
@@ -141,6 +182,7 @@ impl Writer<'_> {
         let last = end == SectionEnd::Document;
         let notes = !story.source.outline.notes.is_empty();
         let wide = section.wide;
+        let sheet = section.sheet.as_ref().unwrap_or(&self.styles).clone();
         // Word balances columns above a continuous section break.
         // Leave an empty single-column section on this same page. A
         // trailing table must keep its own row heights and spans.
@@ -148,7 +190,7 @@ impl Writer<'_> {
         let level = end != SectionEnd::Band
             && !wide
             && !self.plain
-            && self.styles.page.columns > 1
+            && sheet.page.columns > 1
             && self.styles.page.balance
             && !section.table
             && !self.body.ends_with("</w:tbl>");
@@ -226,7 +268,16 @@ impl Writer<'_> {
                 self.body.push_str(&start);
                 let page = &self.styles.page;
                 let t = |px| twips(px, page.dpi);
-                let m = page.margins;
+                // The page of a heading keeps the margins of the book: its
+                // design is written in the flow.
+                let own = section.start == Start::Page && !section.led;
+                let mut m = if own { sheet.page.margins } else { page.margins };
+                // Text that stands low on its page is given twice the room,
+                // and set at the foot of it.
+                let low = m.top > page.margins.top.max(page.height / 2.);
+                if low {
+                    m.top = page.margins.top.max(2. * m.top + m.bottom - page.height);
+                }
                 write!(
                     self.body,
                     r#"<w:pgSz w:w="{}" w:h="{}"/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>"#,
@@ -236,14 +287,18 @@ impl Writer<'_> {
                     t(m.right),
                     t(m.bottom),
                     t(m.left),
-                    t(m.top / 2.),
-                    t(m.bottom / 2.)
+                    t(page.margins.top / 2.),
+                    t(page.margins.bottom / 2.)
                 )?;
                 story.folios.write(&mut self.body, &self.styles, first)?;
-                if page.columns > 1 && !wide && !tail {
-                    write!(self.body, r#"<w:cols w:num="{}" w:space="{}"/>"#, page.columns, t(page.gutter))?;
+                let (count, gutter) = columns(&sheet.page);
+                if count > 1 && !wide && !tail {
+                    write!(self.body, r#"<w:cols w:num="{count}" w:space="{gutter}"/>"#)?;
                 } else {
                     self.body.push_str(r#"<w:cols w:space="720"/>"#);
+                }
+                if low {
+                    self.body.push_str(r#"<w:vAlign w:val="bottom"/>"#);
                 }
                 if opener.is_some() {
                     self.body.push_str("<w:titlePg/>");

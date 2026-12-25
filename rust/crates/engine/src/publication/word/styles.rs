@@ -447,6 +447,9 @@ impl Writer<'_> {
         for style in self.design_styles.values().chain(self.table_styles.values()) {
             s.push_str(style);
         }
+        for (_, _, style) in self.lists.values() {
+            s.push_str(style);
+        }
         for (_, style) in self.chips.values() {
             s.push_str(style);
         }

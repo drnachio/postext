@@ -11004,3 +11004,26 @@ blocks, tagged `ptx:<name>`, and its fences are never text (`flow/group.rs`).
 
 An attribute that is printed says the scope it belongs to in its role,
 `attr:part:title`. An edit is applied only when the scope still has that name.
+
+## 395. The lists of a book in Word are fields over what the outline lists
+
+Status: accepted (2026-12-25), #2718.
+
+A contents, an index, a bibliography and a glossary were laid out from the
+composed pages, so the Word writer, which has no pages, could not ask for them.
+What they list is now read from the outline alone (`layout/logical.rs`,
+`layout/contents/logical.rs`), and the layout adds the pages to the same rows.
+Both outputs therefore select, order and word the entries with one rule.
+
+- `:::toc` is a `TOC` field. Each row links to a bookmark on its heading and has
+  its page in a `PAGEREF` field, for Word to fill in. A list that Word could not
+  make again without losing entries (figures of several types, or numbers that
+  restart by chapter) is locked.
+- `:::index` is an `INDEX` field, and each mark in the text an `XE` field.
+- A bibliography and a glossary are generated paragraphs. Word can show them but
+  an edit there has no place in the Markdown, and the import says so.
+- A style that cites in notes, such as OSCOLA, writes Word footnotes. The
+  footnote stands for the citation it came from.
+- A heading style with its own columns or margins gives them to its section, as
+  in 1.x. The measure of tables, figures, boxes and page numbers follows it.
+- An equation that Word cannot set keeps its anchors, so that links to it work.

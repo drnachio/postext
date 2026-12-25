@@ -83,6 +83,15 @@ impl<'a> Manuscript<'a> {
         self.outline.citations(self.document, &self.chapters, cancel).map(AsRef::as_ref)
     }
 
+    /// The same manuscript with its citations as they are printed, when it
+    /// has any.
+    pub(super) fn cited(&self, cancel: &CancellationToken) -> Result<Option<Self>> {
+        let styles = self.document.resolved_styles()?;
+        let outline = self.outline.printing_citations(self.document, &self.chapters, &styles, cancel)?;
+        let chapters = self.chapters.clone();
+        Ok(outline.map(|outline| Self { document: self.document, chapters, outline, fonts: self.fonts }))
+    }
+
     /// Source edition borrowed by this manuscript.
     pub fn document(&self) -> &'a Document {
         self.document

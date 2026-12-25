@@ -9,9 +9,9 @@ use super::places::Folio;
 use crate::{BlockId, Inline, Parser, language::collate::japanese, markup::Annotation};
 pub(super) use entries::Index;
 pub(super) use pages::{Use, locators};
-#[cfg(feature = "publication")]
-pub(crate) use row::Format;
 pub(super) use row::remeasure;
+#[cfg(feature = "publication")]
+pub(crate) use row::{Format, IndexRow};
 use serde_json::Value;
 use std::sync::Arc;
 pub(super) use words::{Words, labels};
@@ -30,9 +30,9 @@ pub(super) struct Mark {
     pub path: Vec<String>,
     sort: Option<String>,
     reading: Option<String>,
-    see: Option<String>,
-    also: Option<String>,
-    main: bool,
+    pub see: Option<String>,
+    pub also: Option<String>,
+    pub main: bool,
     end: Option<End>,
 }
 
@@ -129,7 +129,7 @@ impl Mark {
     }
 }
 
-type Folios = [Option<Folio>];
+pub(super) type Folios = [Option<Folio>];
 
 #[cfg(test)]
 mod tests;

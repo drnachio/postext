@@ -7,6 +7,7 @@ mod fields;
 pub(crate) mod story;
 
 use self::fields::Fields;
+pub(crate) use self::fields::HeadingSource;
 use super::{
     Plan, Working,
     design::{

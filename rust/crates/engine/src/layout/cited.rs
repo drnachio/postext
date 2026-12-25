@@ -26,7 +26,7 @@ pub(super) struct Citations {
     pub resource_notes: BTreeMap<Arc<str>, Text>,
     pub calls: BTreeMap<(BlockId, usize), Arc<str>>,
     pub(super) lists: BTreeMap<(BlockId, bool), Vec<Arc<Generated>>>,
-    label_width: usize,
+    pub(super) label_width: usize,
     pub(super) seq: usize,
 }
 #[derive(Default)]
@@ -186,6 +186,15 @@ pub(crate) fn entries(styles: &Styles, label: usize) -> Result<ParagraphStyle> {
 }
 
 impl Outline {
+    pub(super) fn may_cite(&self, doc: &Document, chapters: &[Arc<ParsedChapter>]) -> bool {
+        let given =
+            |c: &Arc<ParsedChapter>| !c.front.metadata["nocite"].is_null() || !c.front.metadata["references"].is_null();
+        let cites = |r: &crate::Resource| {
+            ["caption", "note"].iter().any(|key| r.metadata()[key].as_str().is_some_and(|s| s.contains('@')))
+        };
+        self.needs_citations || chapters.iter().any(given) || doc.resources().iter().any(cites)
+    }
+
     pub(super) fn prepare_citations(
         &mut self,
         doc: &Document,
@@ -193,14 +202,7 @@ impl Outline {
         styles: &Styles,
         cancel: &CancellationToken,
     ) -> Result<()> {
-        if !self.needs_citations
-            && !chapters
-                .iter()
-                .any(|c| !c.front.metadata["nocite"].is_null() || !c.front.metadata["references"].is_null())
-            && !doc.resources().iter().any(|r| {
-                ["caption", "note"].iter().any(|key| r.metadata()[key].as_str().is_some_and(|s| s.contains('@')))
-            })
-        {
+        if !self.may_cite(doc, chapters) {
             return Ok(());
         }
         let edition = self.citations(doc, chapters, cancel)?.clone();

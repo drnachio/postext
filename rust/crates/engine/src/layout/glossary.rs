@@ -3,8 +3,8 @@
 //! pages come from the marks that the uses leave in the text.
 pub(crate) mod margin;
 use super::{
-    Content, Item, Plan,
-    book_index::{Mark, Use, Words, labels, locators},
+    Content, Item, Outline, Plan,
+    book_index::{Folios, Mark, Use, Words, labels, locators},
     contents::stamp,
     passages::{Container, Margins, Seat},
 };
@@ -232,8 +232,8 @@ impl Glossary {
             .flat_map(move |(&id, list)| list.iter().map(move |&n| (id, &*self.entries[n].id, &*self.entries[n].head)))
     }
 
-    fn text(&self, plan: &Plan<'_>, e: &Entry) -> Text {
-        let config = plan.doc.config();
+    fn text(&self, doc: &Document, outline: &Outline, places: &Folios, e: &Entry) -> Text {
+        let config = doc.config();
         let cfg = &config["glossary"];
         let index = &config["index"];
         let plain = Marks::default();
@@ -248,7 +248,7 @@ impl Glossary {
         let list = if cfg["lists"][&e.list]["pages"] == false {
             vec![]
         } else {
-            locators(&e.uses, &plan.places.marks, index["mergeRanges"] != false)
+            locators(&e.uses, places, index["mergeRanges"] != false)
         };
         let separator = cfg["separator"].as_str().unwrap_or("\u{2002}");
         let mut stop = "";
@@ -288,7 +288,7 @@ impl Glossary {
                     runs.push(&self.words.between, &plain);
                 }
                 let label = l.label(&self.words.range, index["rangeFormat"] == "chicago");
-                runs.linked(&label, &plain, Some(&plan.outline.marks[l.mark].target()));
+                runs.linked(&label, &plain, Some(&outline.marks[l.mark].target()));
             }
             runs.push(stop, &plain);
         }
@@ -308,6 +308,13 @@ impl Glossary {
             }
         }
         runs.finish()
+    }
+
+    /// The entries of a list without their pages.
+    #[cfg(feature = "publication")]
+    pub(super) fn rows(&self, doc: &Document, outline: &Outline, at: BlockId) -> Vec<Text> {
+        let chosen = self.lists.get(&at).into_iter().flatten();
+        chosen.map(|&n| self.text(doc, outline, &[], &self.entries[n])).collect()
     }
 
     /// The container its entries stand in: the style named for them, or the
@@ -356,7 +363,7 @@ impl Glossary {
             if i == 0 && room.flush && style.indent == 0. {
                 style.first_indent = 0.;
             }
-            let text = self.text(plan, e);
+            let text = self.text(plan.doc, plan.outline, &plan.places.marks, e);
             let mut paragraph = worker.short(&text, &style, room.width)?;
             address(&mut paragraph, end);
             let generated = Generated {

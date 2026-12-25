@@ -1,6 +1,6 @@
 //! Word uses a percentage width for the actual box and an absolute
 //! grid for layout hints. Only the inner grid is available to children.
-use super::{Design, Result, Writer, twips};
+use super::{Design, Result, Story, Writer, twips};
 use crate::{
     publication::word::furniture::hex,
     style::{CalloutLabel, dim},
@@ -23,8 +23,9 @@ pub(super) struct Frame {
 }
 
 impl Frame {
-    pub fn new(writer: &Writer<'_>, design: &Design, parent: Option<i64>, span: bool, label: &str) -> Result<Self> {
-        let page = &writer.styles.page;
+    pub fn new(writer: &Writer<'_>, design: &Design, s: &Story<'_>, span: bool, label: &str) -> Result<Self> {
+        let sheet = writer.sheet(s);
+        let page = &sheet.page;
         let dpi = page.dpi;
         let tw = |v| twips(v, dpi);
         let full = page.content_area(0).width;
@@ -35,7 +36,7 @@ impl Frame {
         } else {
             page.frames(0, false).first().map_or(full, |r| r.width)
         };
-        let width = parent.unwrap_or_else(|| tw(measure)).max(240);
+        let width = s.inner().unwrap_or_else(|| tw(measure)).max(240);
         let mut frame = Self {
             inner: (width - 216).max(240),
             before: 0,
@@ -85,7 +86,7 @@ impl Frame {
             // allowed one quarter of the grid before the marker gap.
             let mut pad = SIDES.map(|k| tw(px(&cfg["padding"][k])));
             let print = measure * 1440. / dpi;
-            let mut scale = if parent.is_none() && print > width as f64 { width as f64 / print } else { 1. };
+            let mut scale = if s.inner().is_none() && print > width as f64 { width as f64 / print } else { 1. };
             let sides = pad[LEFT] as f64 + pad[RIGHT] as f64;
             if sides > 0. {
                 scale = scale.min(width as f64 * 0.25 / sides);

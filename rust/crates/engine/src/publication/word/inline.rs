@@ -28,7 +28,7 @@ pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> 
 }
 // Word decides the final page. Emit one field per page reference,
 // retaining the localized words on either side as ordinary styled runs.
-fn page_field(xml: &mut String, bookmark: &str, props: &str) -> Result<()> {
+pub(super) fn page_field(xml: &mut String, bookmark: &str, props: &str) -> Result<()> {
     let run = format!("<w:r><w:rPr>{props}</w:rPr>");
     write!(
         xml,
@@ -37,7 +37,7 @@ fn page_field(xml: &mut String, bookmark: &str, props: &str) -> Result<()> {
     )?;
     Ok(())
 }
-fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) -> (String, String) {
+pub(super) fn properties(span: &Span, style: &str, plain: bool, base: &crate::TextStyle) -> (String, String) {
     let mut r = String::new();
     let mut flags = String::new();
     if !style.is_empty() {
@@ -162,7 +162,15 @@ impl Writer<'_> {
             .cloned();
         let body = local.is_some()
             || !s.in_resource && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
+        let mut marks = Vec::new().into_iter().peekable();
+        if !note && !s.in_resource {
+            marks = self.index_marks(s, id).into_iter().peekable();
+        }
         for (i, (span, raw)) in text.runs().enumerate() {
+            let begins = text.original(span.range.start).map(|at| (base + at) as i64);
+            while let Some((_, mark)) = marks.next_if(|(at, _)| begins.is_some_and(|b| *at <= b)) {
+                xml.push_str(&mark);
+            }
             if i % 256 == 0 {
                 s.cancel.check()?;
             }
@@ -272,14 +280,32 @@ impl Writer<'_> {
                     continue;
                 }
                 Inline::Citation(raw) => {
-                    label = s
-                        .source
-                        .citations_with(s.cancel)?
-                        .marker(id, i)
-                        .map(|m| m.plain())
-                        .unwrap_or_else(|| raw.to_string());
+                    if let Some((resource, field)) = &s.citing {
+                        let edition = s.source.citations_with(s.cancel)?;
+                        label = edition.caption(resource, field, i).map_or_else(|| raw.to_string(), |m| m.plain());
+                    } else if let Some((text, own)) = s.source.outline.cited(id, i).filter(|_| !s.in_resource) {
+                        let source = origin();
+                        if let Some(own) = own.filter(|_| !note) {
+                            let number = self.cited_note(s, &own.text, source.clone())?;
+                            let name = text.runs().next().filter(|(s, _)| !matches!(s.role, Inline::Footnote(_)));
+                            let name = name.map_or("", |(_, name)| name);
+                            text_run(&mut xml, name, &properties(span, "", true, &self.styles.body.text).0)?;
+                            write!(
+                                xml,
+                                r#"<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="{number}"/></w:r>"#
+                            )?;
+                            f.atom("citation-note", &format!("{name}\u{fffc}"), source, None);
+                        } else {
+                            let (runs, made) = self.words(s, text, r#"<w:rStyle w:val="PostextCitation"/>"#, false)?;
+                            xml.push_str(&runs);
+                            f.cover("citation", made, source);
+                        }
+                        continue;
+                    } else {
+                        label = raw.to_string();
+                    }
                     visible = &label;
-                    atom = Some("cite");
+                    atom = Some("citation");
                     style = "PostextCitation";
                 }
                 Inline::Object(kind, value) => {
@@ -305,12 +331,20 @@ impl Writer<'_> {
                 properties(span, style, self.plain || !body, &local.as_ref().unwrap_or(&self.styles.body).text);
             let props = if ink.is_empty() { props } else { super::objects::arranged(&props, &ink) };
             let start = f.units;
-            let from = f.text.len();
+            let mut from = f.text.len();
             if let Some(kind) = atom {
                 f.atom(kind, visible, origin(), None);
             } else {
                 let mut pos = span.range.start;
                 for c in visible.chars() {
+                    let at = text.original(pos).map(|at| (base + at) as i64);
+                    while page.is_none()
+                        && let Some((_, mark)) = marks.next_if(|(mark, _)| at.is_some_and(|at| *mark <= at))
+                    {
+                        text_run(&mut xml, &f.text[from..], &props)?;
+                        from = f.text.len();
+                        xml.push_str(&mark);
+                    }
                     let n = c.len_utf16();
                     if !matches!(c,'\0'..='\u{8}'|'\u{b}'|'\u{c}'|'\u{e}'..='\u{1f}'|'\u{fffe}'|'\u{ffff}') {
                         f.text.push(if c == '\u{2028}' { ' ' } else { c });
@@ -340,6 +374,7 @@ impl Writer<'_> {
                 xml.push_str("</w:hyperlink>");
             }
         }
+        marks.for_each(|(_, mark)| xml.push_str(&mark));
         Ok((xml, f))
     }
 }

@@ -95,10 +95,6 @@ impl Style {
                 if !self.plain && self.spec["headerTextTransform"] == "uppercase" {
                     run.push_str("<w:caps/>");
                 }
-                let spacing = dim(&self.spec["headerLetterSpacing"], self.dpi, self.px[1], 0.);
-                if !self.plain && spacing != 0. {
-                    write!(run, r#"<w:spacing w:val="{}"/>"#, twips(spacing, self.dpi))?;
-                }
             }
             if !self.plain {
                 write!(
@@ -106,6 +102,10 @@ impl Style {
                     r#"<w:color w:val="{}"/>"#,
                     hex(&self.spec[if header { "headerColor" } else { "bodyColor" }])
                 )?;
+            }
+            let spacing = dim(&self.spec["headerLetterSpacing"], self.dpi, self.px[1], 0.);
+            if header && !self.plain && spacing != 0. {
+                write!(run, r#"<w:spacing w:val="{}"/>"#, twips(spacing, self.dpi))?;
             }
             run.push_str(&size(half));
             write!(

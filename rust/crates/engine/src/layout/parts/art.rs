@@ -4,6 +4,8 @@ use super::super::{
     design::{self, Label},
     furniture::{RunningChapter, anchor, artwork, running_text},
 };
+#[cfg(feature = "publication")]
+use crate::layout::headings::HeadingSource;
 use crate::{
     Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles, Transform,
     article::Front,
@@ -66,6 +68,50 @@ fn style(styles: &Styles, part: &Part, v: &Value) -> Result<ParagraphStyle> {
     };
     design::configure(&mut result, height, styles.page.writing, v.is_null() || v["hyphenate"] == true);
     Ok(result)
+}
+
+/// The words of the row of a part in the contents as its design prints
+/// them, their type and the box that stands beside them.
+#[cfg(feature = "publication")]
+pub(in crate::layout) fn row_look(
+    source: HeadingSource<'_>,
+    b: &crate::Block,
+    entry: &ContentsEntry,
+) -> Result<(String, ParagraphStyle, Option<Color>)> {
+    let attr = |name: &str| b.attrs.get(name).map_or("", String::as_str);
+    let part = Part {
+        block: entry.target,
+        opening: None,
+        title: entry.title.clone(),
+        title_range: 0..0,
+        number: entry.number.clone(),
+        palette: super::palette(attr("palette")),
+        style: None,
+    };
+    let styles = source.styles;
+    let settings = &source.doc.config()["toc"];
+    let elements = settings["parts"]["design"]["elements"].as_array().map_or(&[][..], Vec::as_slice);
+    let drawn = || elements.iter().filter(|e| e["enabled"] != false);
+    let named = |e: &&Value| e["content"].as_str().is_some_and(|s| s.contains("{titleText}") || s.contains("{number"));
+    let Some(element) = drawn().find(|e| e["kind"] == "text" && named(e)) else {
+        let words = format!("{}{}{}", part.number, separator(styles, &part), part.title);
+        let [title, _] = super::super::contents::divider_styles(styles, settings)?;
+        return Ok((words, title, None));
+    };
+    let mut words = String::new();
+    for piece in element["content"].as_str().unwrap_or_default().split_inclusive('}') {
+        let (before, field) = piece.rsplit_once('{').unwrap_or((piece, ""));
+        words.push_str(before);
+        match field.trim_end_matches('}') {
+            "number" => words.push_str(&part.number),
+            "titleText" => words.push_str(&part.title),
+            field => words.push_str(&design::number_field(field, part.numeric_value(), styles).unwrap_or_default()),
+        }
+    }
+    let words = words.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mark =
+        drawn().filter(|e| e["kind"] == "box").map(|e| color(&e["style"]["backgroundColor"], &part, Color::CLEAR));
+    Ok((words, style(styles, &part, element)?, mark.into_iter().find(|c| c.a > 0)))
 }
 
 impl Opening<'_> {

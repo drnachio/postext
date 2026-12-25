@@ -125,7 +125,7 @@ impl Writer<'_> {
         }
         let span = attr("span").map_or(design.cfg["span"] == "page", |v| v == "page");
         self.band(s, id, super::Piece::Flow(span))?;
-        let frame = Frame::new(self, &design, s.inner(), span, attr("label").unwrap_or(""))?;
+        let frame = Frame::new(self, &design, s, span, attr("label").unwrap_or(""))?;
         if frame.before >= 20 {
             self.spacer(frame.before, true)?;
         }

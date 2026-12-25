@@ -16157,3 +16157,10 @@ before. What is still printed as source is contents, indexes, bibliographies,
 exercises, composed frames and scores. The 248 books come back into the native
 engine without an edit, formatted and semantic, as written and as Google Docs
 saves them.
+
+Lists of a book in Word (#2718, ADR 395). The passages now agree with 1.x in 149
+of the 247 books. Pictures declared by their `file` are placed; they were printed
+as their directive before. In the files checked, every field that opens closes, every link
+has its bookmark and every style exists. In a glossary 1.x prints the directive
+as text and the native writer lists the terms, which is kept. Exercises, composed
+frames and scores are still printed as source.

@@ -29,11 +29,14 @@ mod galley;
 mod inset;
 mod labels;
 mod links;
+#[cfg(feature = "publication")]
+mod logical;
 mod looks;
 #[cfg(feature = "publication")]
 pub(crate) use {
-    book_index::Format as IndexLook,
+    book_index::{Format as IndexLook, IndexRow},
     cited::entries as bibliography_look,
+    contents::Listing,
     glossary::{entries as glossary_look, margin::face as definition_look},
     inset::icon_present,
     looks::{Look, radii},

@@ -115,7 +115,7 @@ impl Writer<'_> {
         Ok(Some(named))
     }
 
-    fn named_look(&self, s: &ParagraphStyle, align: &str) -> Result<(String, String)> {
+    pub(super) fn named_look(&self, s: &ParagraphStyle, align: &str) -> Result<(String, String)> {
         let mut p = String::new();
         if self.plain || !s.hyphenate {
             p.push_str("<w:suppressAutoHyphens/>");

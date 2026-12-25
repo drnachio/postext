@@ -40,6 +40,12 @@ pub(super) struct Fields<'a> {
     pub words: Option<super::boxes::Words<'a>>,
 }
 
+impl<'a> Plan<'a> {
+    pub(in crate::layout) fn headings(&self) -> HeadingSource<'a> {
+        HeadingSource { doc: self.doc, chapters: self.chapters, outline: self.outline, styles: self.styles }
+    }
+}
+
 impl<'a> Fields<'a> {
     pub fn new(
         plan: &'a Plan<'_>,
@@ -49,14 +55,7 @@ impl<'a> Fields<'a> {
         total: usize,
         part: Option<&'a Part>,
     ) -> Result<Self> {
-        Self::from_source(
-            HeadingSource { doc: plan.doc, chapters: plan.chapters, outline: plan.outline, styles: plan.styles },
-            id,
-            head,
-            label,
-            total,
-            part,
-        )
+        Self::from_source(plan.headings(), id, head, label, total, part)
     }
     pub fn from_source(
         plan: HeadingSource<'a>,

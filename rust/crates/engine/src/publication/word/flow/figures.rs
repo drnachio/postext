@@ -107,6 +107,12 @@ impl Slot {
         Self { image, align, small }
     }
 }
+/// The name that Word counts the resources of a type under.
+pub(super) fn sequence(kind: &str) -> String {
+    let name: String = kind.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+    if name.is_empty() { "Figure".into() } else { name }
+}
+
 impl Writer<'_> {
     fn figure_label(&mut self, s: &mut Story<'_>, res: &Resource, settings: &Value) -> Result<()> {
         let Some(label) = s.source.outline.resources.get(res.id()) else { return Ok(()) };
@@ -145,8 +151,7 @@ impl Writer<'_> {
         let seq = number == label.ordinal.to_string();
         let run = format!("<w:r><w:rPr>{props}</w:rPr>");
         if seq {
-            let name: String = res.type_id().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-            let name = if name.is_empty() { "Figure" } else { &name };
+            let name = sequence(res.type_id());
             write!(
                 body,
                 r#"{run}<w:fldChar w:fldCharType="begin"/></w:r>{run}<w:instrText xml:space="preserve"> SEQ {name} \* ARABIC </w:instrText></w:r>{run}<w:fldChar w:fldCharType="separate"/></w:r>"#
@@ -204,7 +209,9 @@ impl Writer<'_> {
             } else {
                 (id, range(s.chapter, raw), Some(json!({"kind":"resource","resourceId":key,"field":field})))
             };
+            s.citing = Some((key.into(), field.into()));
             let (runs, log) = self.runs_of(s, owner, r, raw, &snippet, false)?;
+            s.citing = None;
             let (open, close) = self.review.delimit(log, s.origin(r, field, false), target)?;
             self.body.push_str(&open);
             self.body.push_str(&runs);
@@ -216,9 +223,15 @@ impl Writer<'_> {
     pub(in crate::publication::word) fn figure_gap(&self) -> i64 {
         if self.plain { 253 } else { twips(self.styles.body.text.leading, self.styles.page.dpi).max(120) }
     }
-    fn inline_picture(&mut self, doc: &Document, figure: Figure<'_>, above: bool, max: Option<f64>) -> Result<()> {
+    fn inline_picture(
+        &mut self,
+        (doc, sheet): (&Document, &Styles),
+        figure: Figure<'_>,
+        above: bool,
+        max: Option<f64>,
+    ) -> Result<()> {
         let res = figure.resource;
-        let mut slot = Slot::new(doc, res, &self.styles, self.plain);
+        let mut slot = Slot::new(doc, res, sheet, self.plain);
         if let Some(alt) = figure.words.and_then(|words| words.alt.as_ref()) {
             slot.image.alt = alt.text.clone();
         }
@@ -305,11 +318,12 @@ impl Writer<'_> {
         };
         let figure = Figure { resource: res, words };
         let styles = self.styles.clone();
+        let sheet = self.sheet(s);
         let settings = styles.caption_style(doc.type_for_resource(res.type_id()))?;
         let settings = settings.as_ref();
         let above = settings["position"] == "above";
         let gap = self.figure_gap();
-        let span = res.placement_in(doc).spans_page(styles.page.columns, true);
+        let span = res.placement_in(doc).spans_page(sheet.page.columns, true);
         let crossing = self.band(s, id, super::Piece::Flow(span))?;
         if let Some(name) = self.anchors.get(res.id())
             && (!explicit || s.source.outline.targets.get(res.id()).is_some_and(|t| t.block == id))
@@ -335,7 +349,12 @@ impl Writer<'_> {
         if res.metadata()["table"]["model"]["rows"].is_array() {
             self.flow_table(s, id, res, above)?;
         } else {
-            self.inline_picture(doc, figure, above, s.inner().map(|w| w as f64 * self.styles.page.dpi / 1440.))?;
+            self.inline_picture(
+                (doc, &sheet),
+                figure,
+                above,
+                s.inner().map(|w| w as f64 * self.styles.page.dpi / 1440.),
+            )?;
             let chapter = &s.source.chapters[id.chapter];
             let owner =
                 if explicit { Some(id.index) } else { chapter.labels.as_ref().and_then(|l| l.get(res.id()).copied()) };

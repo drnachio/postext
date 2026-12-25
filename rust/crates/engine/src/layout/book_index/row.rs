@@ -1,19 +1,30 @@
 //! The rows of an index: each entry a paragraph of its own, under the head
 //! of its group and the terms that only stand above a subentry.
 use super::{
+    Folios,
     entries::{Entry, Index},
     levels,
     pages::locators,
 };
 use crate::{
-    Alignment, BlockId, Color, Composer, Error, Line, Paragraph, ParagraphStyle, Parser, Result, Styles,
-    layout::{Content, Item, Plan, contents},
+    Alignment, BlockId, Color, Composer, Document, Error, Line, Paragraph, ParagraphStyle, Parser, Result, Styles,
+    layout::{Content, Item, Outline, Plan, contents},
     markup::{Marks, Runs, Text},
     style::{Rows, dim, pixels},
     vdt::{Generated, GeneratedKind, IndexEntry, IndexTerm, LineRole, Role},
 };
 use serde_json::Value;
 use std::sync::Arc;
+
+/// An entry of an index as a paragraph of its own.
+#[cfg(feature = "publication")]
+pub(crate) struct IndexRow {
+    /// Zero for a main entry.
+    pub level: usize,
+    pub opens: bool,
+    pub head: Option<Arc<str>>,
+    pub text: Text,
+}
 
 /// The type of an index.
 pub(crate) struct Format {
@@ -79,14 +90,14 @@ impl Format {
 
 impl Index {
     /// The term, its pages and where else to look.
-    fn text(&self, plan: &Plan<'_>, e: &Entry) -> (Text, bool) {
-        let cfg = &plan.doc.config()["index"];
+    fn text(&self, doc: &Document, outline: &Outline, places: &Folios, e: &Entry) -> (Text, bool) {
+        let cfg = &doc.config()["index"];
         let plain = Marks::default();
         let words = &self.words;
         let mut runs = Runs::default();
-        runs.extend(&Parser::snippet(&e.term, plan.doc.config()));
-        let marks = &plan.outline.marks;
-        let list = locators(&e.uses, &plan.places.marks, cfg["mergeRanges"] != false);
+        runs.extend(&Parser::snippet(&e.term, doc.config()));
+        let marks = &outline.marks;
+        let list = locators(&e.uses, places, cfg["mergeRanges"] != false);
         let main =
             Marks { bold: cfg["main"]["bold"] != false, italic: cfg["main"]["italic"] == true, ..Marks::default() };
         for (i, l) in list.iter().enumerate() {
@@ -108,11 +119,29 @@ impl Index {
                     runs.own(words.join, &plain);
                 }
                 let name = levels(target).collect::<Vec<_>>().join(": ");
-                runs.extend(&Parser::snippet(&name, plan.doc.config()));
+                runs.extend(&Parser::snippet(&name, doc.config()));
             }
             runs.own(after, &label);
         }
         (runs.finish(), !list.is_empty() || !e.see.is_empty() || !e.also.is_empty())
+    }
+
+    /// The entries without their pages, for a format that counts its own.
+    #[cfg(feature = "publication")]
+    pub(in crate::layout) fn rows(&self, doc: &Document, outline: &Outline) -> Vec<IndexRow> {
+        let row = |e: &Entry| IndexRow {
+            level: e.level,
+            opens: e.opens,
+            head: e.head.clone(),
+            text: self.text(doc, outline, &[], e).0,
+        };
+        self.entries.iter().map(row).collect()
+    }
+
+    /// What stands before the entries that a reader is sent to.
+    #[cfg(feature = "publication")]
+    pub(in crate::layout) fn words(&self) -> (&str, &str) {
+        (&self.words.see, &self.words.also)
     }
 
     pub fn append(
@@ -132,7 +161,7 @@ impl Index {
             if e.level == 0 {
                 opening = Some((e.head.clone(), e.opens && e.group > 0));
             }
-            let (text, printed) = self.text(plan, e);
+            let (text, printed) = self.text(plan.doc, plan.outline, &plan.places.marks, e);
             terms.push((e.level, text));
             // A term without a page is set with the first one under it.
             if !printed && self.entries.get(i + 1).is_some_and(|next| next.level > e.level) {

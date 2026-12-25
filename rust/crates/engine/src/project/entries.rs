@@ -57,6 +57,11 @@ impl Resource {
         let spec = self.metadata();
         spec["video"]["poster"].is_object() || spec["poster"].as_str().and_then(bitmap).is_some()
     }
+    /// Whether its declaration names the file of a picture.
+    pub(crate) fn is_picture_file(&self) -> bool {
+        let file = self.metadata()["file"].as_str().unwrap_or_default();
+        extension(file) == "svg" || bitmap(file).is_some()
+    }
     /// Resolve file-backed media to the editor's nested resource shape.
     /// Reads image headers through this edition only when the declaration
     /// lacks dimensions. Already expanded resources are borrowed. Missing

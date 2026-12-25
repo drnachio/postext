@@ -3,8 +3,8 @@
 //! on, which is rarely the page that cites it.
 use super::{Format, Layout, Level, Ready, group_rank};
 use crate::{
-    Block, BlockId, Document, Inline, Result,
-    layout::{Item, Plan},
+    Block, BlockId, CancellationToken, Document, Inline, Result,
+    layout::{Item, headings::HeadingSource},
     markup::{Marks, Parser, Runs, Text},
     vdt::ContentsEntry,
 };
@@ -40,8 +40,8 @@ fn sentence(text: &str) -> Option<usize> {
 /// The runs of a caption in a list. References print their label,
 /// formulas their source and chips their words. A citation, a note, a
 /// swatch or an icon would be out of place there.
-fn runs(plan: &Plan<'_>, raw: &str) -> Runs {
-    let text = Parser::snippet(raw, plan.doc.config());
+fn runs(source: HeadingSource<'_>, raw: &str) -> Runs {
+    let text = Parser::snippet(raw, source.doc.config());
     let mut out = Runs::default();
     for (span, part) in text.runs() {
         let marks = Marks { bold: span.marks.bold, italic: span.marks.italic, ..Default::default() };
@@ -53,7 +53,7 @@ fn runs(plan: &Plan<'_>, raw: &str) -> Runs {
             Inline::Reference(key) => match span.attrs.get("text") {
                 Some(text) => text.into(),
                 None => {
-                    let known = plan.outline.resource_key(key).and_then(|key| plan.outline.resources.get(key));
+                    let known = source.outline.resource_key(key).and_then(|key| source.outline.resources.get(key));
                     known.map(|label| label.brief()).unwrap_or_default().into()
                 }
             },
@@ -64,22 +64,22 @@ fn runs(plan: &Plan<'_>, raw: &str) -> Runs {
     out
 }
 
-struct Row<'a> {
+pub(super) struct Row<'a> {
     head: Option<&'a super::Target>,
-    entry: ContentsEntry,
-    text: Text,
-    group: &'a str,
+    pub entry: ContentsEntry,
+    pub text: Text,
+    pub group: &'a str,
 }
 
 /// The resource as cited. Its words can come from a `:::figure` of the
 /// chapter and those of a table from the block that contains it.
-fn model<'a>(plan: &Plan<'a>, at: BlockId, key: &str) -> Option<Cow<'a, Value>> {
-    let chapter = &plan.chapters[at.chapter];
+fn model<'a>(source: HeadingSource<'a>, at: BlockId, key: &str) -> Option<Cow<'a, Value>> {
+    let chapter = &source.chapters[at.chapter];
     let block = chapter.block(at.index)?;
     if matches!(&block.kind, crate::BlockKind::Resource(own) if own.as_ref() == key) {
-        return plan.doc.block_resource(block);
+        return source.doc.block_resource(block);
     }
-    Some(plan.doc.resource(key)?.with_figure_words(chapter.figure_words(key)))
+    Some(source.doc.resource(key)?.with_figure_words(chapter.figure_words(key)))
 }
 
 fn setting<'a>(b: &'a Block, own: &'a Value, key: &str, choices: [&str; 2]) -> &'a str {
@@ -88,6 +88,82 @@ fn setting<'a>(b: &'a Block, own: &'a Value, key: &str, choices: [&str; 2]) -> &
 
 fn prefix<'a>(doc: &'a Document, group: &str) -> &'a str {
     doc.type_for_resource(group).and_then(|t| t["captionPrefix"].as_str()).unwrap_or_default().trim()
+}
+
+/// The rows of a list in the order of the book, without their pages.
+pub(super) fn rows<'a>(
+    source: HeadingSource<'a>,
+    b: &Block,
+    format: &Format<'_>,
+    types: &[&'a str],
+    cancel: &CancellationToken,
+) -> Result<Vec<Row<'a>>> {
+    let head = head(b);
+    let mut rows = Vec::new();
+    let mut opened = 0;
+    let mut pending = None;
+    for (before, at, key) in &source.outline.numbered {
+        cancel.check()?;
+        // A heading above the rank of the groups closes the last one.
+        for target in &source.outline.contents[opened..*before] {
+            if let Some(head) = head
+                && (1..=head).contains(&target.level)
+            {
+                pending = (target.level == head).then_some(target);
+            }
+        }
+        opened = *before;
+        let Some(label) = source.outline.resources.get(key) else { continue };
+        let Some(spec) = model(source, *at, key) else { continue };
+        let group = spec["typeId"].as_str().unwrap_or("figure");
+        let Some(&group) = types.iter().find(|t| **t == group) else { continue };
+        let own = &format.settings["lists"][group];
+        let number: Arc<str> = if setting(b, own, "label", ["number", "prefixed"]) == "prefixed" {
+            let prefix = prefix(source.doc, group);
+            match (prefix.is_empty(), label.number.is_empty()) {
+                (false, false) => format!("{prefix}\u{a0}{}", label.number).into(),
+                (false, true) => prefix.into(),
+                _ => label.number.as_str().into(),
+            }
+        } else {
+            label.number.as_str().into()
+        };
+        let caption = |raw: &str| runs(source, raw).folded();
+        let short = spec.get("listCaption").map(crate::layout::objects::text).map(caption);
+        let mut text = short.unwrap_or_else(|| {
+            let full = caption(crate::layout::objects::text(&spec["caption"]));
+            match sentence(&full.value) {
+                Some(end) if setting(b, own, "caption", ["full", "sentence"]) == "sentence" => {
+                    full.head(full.value[..end].trim_end().encode_utf16().count())
+                }
+                _ => full,
+            }
+        });
+        let title = text.value.clone();
+        if title.is_empty() {
+            // It holds the line of the leader and of the folio.
+            text = Text::plain("\u{a0}", 0);
+        }
+        let entry = ContentsEntry {
+            target: *at,
+            level: 1,
+            numbered: !number.is_empty(),
+            number,
+            title,
+            subtitle: None,
+            label: None,
+            leader: None,
+            destination: None,
+            continued: false,
+            resource: Some(key.clone()),
+        };
+        rows.push(Row { head: pending.take(), entry, text, group });
+    }
+    Ok(rows)
+}
+
+fn head(b: &Block) -> Option<u8> {
+    b.attrs.get("keep").and_then(|v| group_rank(&v.trim().to_ascii_lowercase())).filter(|&n| n > 0)
 }
 
 impl Layout<'_, '_, '_> {
@@ -101,71 +177,17 @@ impl Layout<'_, '_, '_> {
         types: &[&str],
     ) -> Result<()> {
         let plan = self.plan;
-        let head = b.attrs.get("keep").and_then(|v| group_rank(&v.trim().to_ascii_lowercase())).filter(|&n| n > 0);
-        let mut rows = Vec::new();
+        let head = head(b);
+        let mut rows = rows(plan.headings(), b, format, types, self.job.cancel)?;
         let mut levels = BTreeMap::<&str, Level>::new();
-        let mut opened = 0;
-        let mut pending = None;
-        for (before, at, key) in &plan.outline.numbered {
-            self.job.cancel.check()?;
-            // A heading above the rank of the groups closes the last one.
-            for target in &plan.outline.contents[opened..*before] {
-                if let Some(head) = head
-                    && (1..=head).contains(&target.level)
-                {
-                    pending = (target.level == head).then_some(target);
-                }
+        for row in &mut rows {
+            if let Some((block, folio)) = row.entry.resource.as_ref().and_then(|key| plan.places.resources.get(key)) {
+                row.entry.destination = Some(*block);
+                row.entry.label = Some(folio.label.clone());
             }
-            opened = *before;
-            let Some(label) = plan.outline.resources.get(key) else { continue };
-            let Some(spec) = model(plan, *at, key) else { continue };
-            let group = spec["typeId"].as_str().unwrap_or("figure");
-            let Some(&group) = types.iter().find(|t| **t == group) else { continue };
-            let own = &format.settings["lists"][group];
-            let number: Arc<str> = if setting(b, own, "label", ["number", "prefixed"]) == "prefixed" {
-                let prefix = prefix(plan.doc, group);
-                match (prefix.is_empty(), label.number.is_empty()) {
-                    (false, false) => format!("{prefix}\u{a0}{}", label.number).into(),
-                    (false, true) => prefix.into(),
-                    _ => label.number.as_str().into(),
-                }
-            } else {
-                label.number.as_str().into()
-            };
-            let caption = |raw: &str| runs(plan, raw).folded();
-            let short = spec.get("listCaption").map(crate::layout::objects::text).map(caption);
-            let mut text = short.unwrap_or_else(|| {
-                let full = caption(crate::layout::objects::text(&spec["caption"]));
-                match sentence(&full.value) {
-                    Some(end) if setting(b, own, "caption", ["full", "sentence"]) == "sentence" => {
-                        full.head(full.value[..end].trim_end().encode_utf16().count())
-                    }
-                    _ => full,
-                }
-            });
-            let title = text.value.clone();
-            if title.is_empty() {
-                // It holds the line of the leader and of the folio.
-                text = Text::plain("\u{a0}", 0);
+            if !levels.contains_key(row.group) {
+                levels.insert(row.group, format.list(row.group)?);
             }
-            let place = plan.places.resources.get(key);
-            let entry = ContentsEntry {
-                target: *at,
-                level: 1,
-                numbered: !number.is_empty(),
-                number,
-                title,
-                subtitle: None,
-                label: place.map(|(_, folio)| folio.label.clone()),
-                leader: None,
-                destination: place.map(|(block, _)| *block),
-                continued: false,
-                resource: Some(key.clone()),
-            };
-            if !levels.contains_key(group) {
-                levels.insert(group, format.list(group)?);
-            }
-            rows.push(Row { head: pending.take(), entry, text, group });
         }
         // The numbers of each list, and those of its headings, share the
         // width of the widest.
@@ -197,8 +219,7 @@ impl Layout<'_, '_, '_> {
             if let Some(target) = row.head
                 && let Some((numbered, plain)) = &heads
             {
-                let (mut entry, title) = target.resolve(plan, format)?;
-                entry.label = None;
+                let (mut entry, title) = target.resolve(plan.headings(), format)?;
                 entry.subtitle = None;
                 let level = if target.numbered { numbered } else { plain };
                 let mark = if target.numbered { self.worker.mark(&target.number, &level.marker, page)? } else { None };

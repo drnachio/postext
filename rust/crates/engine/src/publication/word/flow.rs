@@ -5,6 +5,7 @@ mod equations;
 mod figures;
 mod folios;
 pub(super) mod group;
+pub(super) mod lists;
 mod section;
 use folios::Folios;
 use section::{Piece, Section, SectionEnd};
@@ -26,6 +27,7 @@ fn can_place(resource: &crate::Resource) -> bool {
     let d = resource.metadata();
     d["bitmap"].is_object()
         || !d["svg"].is_null()
+        || resource.is_picture_file()
         || resource.video_declaration().is_some()
         || d["video"]["poster"].is_object()
         || d["table"]["model"]["rows"].is_array()
@@ -40,8 +42,14 @@ pub(super) struct Story<'a> {
     boxes: Vec<callout::Open>,
     groups: Vec<group::Group>,
     pub(super) in_resource: bool,
+    /// The resource and the field whose words are being written.
+    pub(super) citing: Option<(Arc<str>, Arc<str>)>,
     no_indent: bool,
     section: Section,
+    /// The styled section that the text is in, and its sheets when they are
+    /// not those of the book.
+    styled: Option<Arc<crate::HeadingSection>>,
+    sheet: Option<Arc<crate::Styles>>,
     folios: Folios,
 }
 impl Story<'_> {
@@ -88,6 +96,9 @@ impl Writer<'_> {
         let mut folios = if self.plain { Folios::default() } else { Folios::book(&self.styles) };
         let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
         let mut scopes = std::collections::BTreeMap::new();
+        for (id, name) in self.plan_contents(source, job.cancel)? {
+            anchors.entry(id).or_default().push(name);
+        }
         for (c, chapter) in source.document.chapters().enumerate() {
             let mut stack = Vec::new();
             job.cancel.check()?;
@@ -172,6 +183,7 @@ impl Writer<'_> {
             folios = folios.next();
         }
         let mut placed = std::collections::BTreeSet::new();
+        let mut styled = None;
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
             self.review.chapter();
@@ -186,10 +198,15 @@ impl Writer<'_> {
                 groups: Vec::new(),
                 no_indent: false,
                 in_resource: false,
+                citing: None,
                 section: Section::default(),
+                sheet: None,
+                styled: styled.take(),
                 folios: numbering[c],
             };
+            s.sheet = self.sheet_of(s.styled.as_deref())?;
             let mut kept = 0;
+            let mut last = BlockId { chapter: c, index: 0 };
             let mut silent = 0;
             for (index, step) in source.outline.body(chapter) {
                 if index % 128 == 0 {
@@ -209,6 +226,7 @@ impl Writer<'_> {
                         continue;
                     }
                 };
+                last = id;
                 if b.footnote.is_some() {
                     continue;
                 }
@@ -231,6 +249,16 @@ impl Writer<'_> {
                     continue;
                 }
                 self.turn_column(&mut s, index)?;
+                let level = match &b.kind {
+                    BlockKind::Heading(level) => Some(Some(*level)),
+                    BlockKind::Begin(name) if name.as_ref() == "part" => Some(None),
+                    _ => None,
+                };
+                if let Some(level) = level {
+                    source.outline.enter(&mut s.styled, id, level);
+                    s.sheet = self.sheet_of(s.styled.as_deref())?;
+                }
+                self.works(&mut s, id, true)?;
                 if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, scopes.get(&id)) {
                     let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
                     if name.as_ref() == "callout" {
@@ -269,7 +297,19 @@ impl Writer<'_> {
                     match name.as_ref() {
                         // Data for the citations and the terms is not
                         // reading matter. Its source stays as it is.
-                        "numbering" | "references" | "terms" => continue,
+                        "numbering" | "references" | "terms" | "bibliography" => continue,
+                        "toc" => {
+                            self.contents(&mut s, id)?;
+                            continue;
+                        }
+                        "index" => {
+                            self.index(&mut s, id, b)?;
+                            continue;
+                        }
+                        "glossary" => {
+                            self.glossary(&mut s, id)?;
+                            continue;
+                        }
                         "space" => {
                             self.space(&mut s, id, b)?;
                             continue;
@@ -301,7 +341,9 @@ impl Writer<'_> {
                     }
                 }
             }
+            self.works(&mut s, last, false)?;
             self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
+            styled = s.styled;
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
     }
@@ -313,7 +355,8 @@ impl Writer<'_> {
         if let Some(&number) = self.note_ids.get(&id) {
             return Ok(Some(number));
         }
-        let number = self.note_ids.len() + 1;
+        self.notes_written += 1;
+        let number = self.notes_written;
         self.note_ids.insert(id, number);
         let chapter = &s.source.chapters[id.chapter];
         let b = chapter.block(id.index).unwrap();

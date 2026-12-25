@@ -146,6 +146,17 @@ impl Fragment {
             self.unit(None)
         }
     }
+    /// A generated text that stands for one expression of the source.
+    pub fn cover(&mut self, kind: &str, made: Self, source: Range<usize>) {
+        let at = self.units;
+        self.atom(kind, &made.text, source, None);
+        for mut f in made.formats {
+            for key in ["start", "end"] {
+                f[key] = json!(f[key].as_u64().unwrap_or(0) as usize + at);
+            }
+            self.formats.push(f);
+        }
+    }
     /// Adds the units of a character of the text, which is already in
     /// `text`. Its source is `at` in `raw`, when it is the same character. A
     /// character that the source writes otherwise (a break, a tab, a quote

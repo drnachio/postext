@@ -4,8 +4,10 @@
 mod format;
 mod groups;
 mod line;
+#[cfg(feature = "publication")]
+mod logical;
 mod resources;
-use super::{Content, Control, Item, ListMarker, Plan, measure};
+use super::{Content, Control, Item, ListMarker, Plan, headings::HeadingSource, measure};
 use crate::{
     Block, BlockId, Composer, Diagnostic, Error, Line, Paragraph, ParagraphStyle, Result, Statistics,
     markup::Text,
@@ -16,6 +18,8 @@ use crate::{
 pub(super) use format::base;
 use format::{Format, Level};
 pub(super) use line::join;
+#[cfg(feature = "publication")]
+pub(crate) use logical::Listing;
 
 pub(super) fn divider_styles(styles: &crate::Styles, settings: &Value) -> Result<[ParagraphStyle; 2]> {
     Format::new(settings, styles, &styles.body)?.divider_styles()
@@ -65,15 +69,16 @@ fn levels(s: &str) -> u8 {
 }
 
 impl Target {
-    fn resolve(&self, plan: &Plan<'_>, format: &Format<'_>) -> Result<(ContentsEntry, Text)> {
-        let b = plan.chapters[self.id.chapter].block(self.id.index).ok_or(Error::InvalidPosition)?;
+    /// The entry without its page.
+    fn resolve(&self, source: HeadingSource<'_>, format: &Format<'_>) -> Result<(ContentsEntry, Text)> {
+        let b = source.chapters[self.id.chapter].block(self.id.index).ok_or(Error::InvalidPosition)?;
         let part = self.level == 0;
         let title = if part {
             let raw = b.attrs.get("title").map_or("", |s| s.trim());
             Text::plain(&crate::markup::part::running(raw).replace(['\n', '\u{2028}'], " "), 0)
         } else {
-            let title = plan.outline.title(self.id, b);
-            title.contents_title(&crate::paragraph::titled(title, &plan.styles.body))
+            let title = source.outline.title(self.id, b);
+            title.contents_title(&crate::paragraph::titled(title, &source.styles.body))
         };
         let settings = &format.settings["subtitle"];
         let subtitle = if !part && settings["enabled"] == true {
@@ -85,7 +90,6 @@ impl Target {
         } else {
             None
         };
-        let placed = plan.labels.range(self.id..).next().filter(|(k, _)| k.chapter == self.id.chapter);
         let entry = ContentsEntry {
             target: self.id,
             level: self.level,
@@ -93,13 +97,34 @@ impl Target {
             numbered: self.numbered,
             title: title.value.clone(),
             subtitle,
-            destination: placed.map(|(&k, _)| k),
-            label: placed.map(|(_, label)| label.clone()),
+            destination: None,
+            label: None,
             leader: None,
             resource: None,
             continued: false,
         };
         Ok((entry, title))
+    }
+
+    fn place(&self, plan: &Plan<'_>, format: &Format<'_>) -> Result<(ContentsEntry, Text)> {
+        let (mut entry, title) = self.resolve(plan.headings(), format)?;
+        if let Some((k, label)) = plan.labels.range(self.id..).next().filter(|(k, _)| k.chapter == self.id.chapter) {
+            entry.destination = Some(*k);
+            entry.label = Some(label.clone());
+        }
+        Ok((entry, title))
+    }
+}
+
+/// The levels that a contents lists. Zero stands for the parts.
+fn selection(b: &Block, format: &Format<'_>) -> impl Fn(u8) -> bool {
+    let selected = levels(b.attrs.get("levels").map_or("", String::as_str));
+    let parts = format.settings["parts"]["enabled"] != false;
+    move |n| match n {
+        0 => parts,
+        1..=6 if selected != 0 => selected & (1u8 << n) != 0,
+        1..=6 => format.lists(n),
+        _ => false,
     }
 }
 
@@ -149,13 +174,7 @@ impl Layout<'_, '_, '_> {
         if let Some(types) = b.attrs.get("of").and_then(|v| resources::types(v)) {
             return self.append_resources(list, id, b, width, &format, &types);
         }
-        let selected = levels(b.attrs.get("levels").map_or("", String::as_str));
-        let include = |n| match n {
-            0 => settings["parts"]["enabled"] != false,
-            1..=6 if selected != 0 => selected & (1u8 << n) != 0,
-            1..=6 => format.lists(n),
-            _ => false,
-        };
+        let include = selection(b, &format);
         let mut styles: [Option<Level>; 7] = Default::default();
         let mut rows = Vec::new();
         // Shape each included counter once. No title moves over its
@@ -185,7 +204,7 @@ impl Layout<'_, '_, '_> {
         for row in &rows {
             self.job.cancel.check()?;
             let n = row.target.level;
-            let (entry, title) = row.target.resolve(self.plan, &format)?;
+            let (entry, title) = row.target.place(self.plan, &format)?;
             let (style, marker) = if n == 0 {
                 (format.part()?, None)
             } else {

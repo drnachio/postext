@@ -17,6 +17,16 @@ impl Writer<'_> {
         let numbering = &s.source.outline.numbering;
         let tagged = numbering.tagged(id).unwrap_or(tex);
         let expression = numbering.resolve_if_needed(tagged);
+        // The labels of its rows are places too.
+        let mut names = anchors.to_vec();
+        for (_, key) in labels(tex) {
+            if numbering.get(key).is_some_and(|t| t.block == id)
+                && let Some(name) = self.anchors.get(key)
+                && !names.contains(name)
+            {
+                names.push(name.clone());
+            }
+        }
         let equation = match math::display(&expression, self.equation_size()) {
             Ok(eq) => eq,
             Err(error) => {
@@ -24,7 +34,7 @@ impl Writer<'_> {
                     Diagnostic::warning("docxTexSource", format!("preserved display TeX as editable source: {error}"))
                         .at(range),
                 );
-                return self.raw_equation(s, range);
+                return self.raw_equation(s, range, &names);
             }
         };
         let mut f = Fragment::default();
@@ -32,7 +42,8 @@ impl Writer<'_> {
         self.body.push_str(r#"<w:p><w:pPr><w:pStyle w:val="PostextEquation"/>"#);
         let mut lead = String::new();
         if equation.label.is_some() {
-            let page = &self.styles.page;
+            let sheet = self.sheet(s);
+            let page = &sheet.page;
             let col = page.frames(0, false).first().map_or_else(|| page.content_area(0).width, |r| r.width);
             // Plain Word uses A4 with 25 mm margins. Round the 160 mm
             // measure once, independently of the rounded section margins.
@@ -46,16 +57,8 @@ impl Writer<'_> {
         }
         self.body.push_str("</w:pPr>");
         let (open, close) = self.review.delimit(f, s.origin(range, "math", false), None)?;
-        for name in anchors {
-            self.review.anchor(name, &mut self.body)?
-        }
-        for (_, key) in labels(tex) {
-            if numbering.get(key).is_some_and(|t| t.block == id)
-                && let Some(name) = self.anchors.get(key)
-                && !anchors.contains(name)
-            {
-                self.review.anchor(name, &mut self.body)?;
-            }
+        for name in &names {
+            self.review.anchor(name, &mut self.body)?;
         }
         write!(self.body, "{lead}{open}{}{close}", equation.xml)?;
         if let Some(label) = equation.label {
@@ -83,7 +86,7 @@ impl Writer<'_> {
         Ok(xml)
     }
 
-    fn raw_equation(&mut self, s: &mut Story<'_>, mut r: SourceRange) -> Result<()> {
+    fn raw_equation(&mut self, s: &mut Story<'_>, mut r: SourceRange, names: &[String]) -> Result<()> {
         let raw = s.source.document.chapter(r.chapter).unwrap().source.slice(r.bytes())?;
         let text = raw.trim_end_matches(['\n', '\r']);
         if text.is_empty() {
@@ -107,6 +110,9 @@ impl Writer<'_> {
             r#"<w:sdt><w:sdtPr><w:alias w:val="Postext source: math"/><w:tag w:val="ptx:raw:math"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent><w:p><w:pPr><w:pStyle w:val="PostextSource"/></w:pPr>"#,
             self.controls
         )?;
+        for name in names {
+            self.review.anchor(name, &mut self.body)?;
+        }
         let mut runs = String::new();
         text_run(&mut runs, &f.text, "")?;
         self.review.wrap(&mut self.body, &runs, f, s.origin(r, "raw:math", false))?;

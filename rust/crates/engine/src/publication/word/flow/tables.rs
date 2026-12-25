@@ -32,7 +32,8 @@ impl Writer<'_> {
         let headers = index(&model["headerRowCount"], 0).min(rows.len());
         let style = self.table_style(table["styleId"].as_str())?;
         let dpi = style.dpi;
-        let page = &self.styles.page;
+        let sheet = self.sheet(s);
+        let page = &sheet.page;
         let span = res.placement_in(doc).spans_page(page.columns, true);
         let full = page.content_area(0).width;
         let width = if self.plain {
