@@ -728,7 +728,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
                 item.set("text", number::overflowing(line.text()));
                 object(&mut item, f.anchor.as_deref().unwrap_or_default(), line.role);
             } else if text {
-                item.set("text", line.text());
+                item.set("text", book.exchange_line_text(f, line).as_ref());
             } else {
                 // Only a number is reported in the words of a table.
                 continue;

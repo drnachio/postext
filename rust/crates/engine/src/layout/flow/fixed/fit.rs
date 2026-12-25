@@ -776,8 +776,9 @@ impl SheetBuilder<'_> {
                     } else {
                         0.
                     };
+                    let across = bounds.union(format.column_at(r, format.count - 1 - n, scale));
                     for (d, mark) in &data.marks {
-                        furniture.place(mark, frames.len(), bounds, *d + shift, &mut marks);
+                        furniture.place(mark, frames.len(), across, *d + shift, &mut marks);
                     }
                     for (piece_number, part) in data.pieces.iter().enumerate() {
                         let item = &self.stories[story][part.item];
@@ -839,12 +840,12 @@ impl SheetBuilder<'_> {
                     bounds,
                     paint: crate::vdt::BoxPaint::solid(fill),
                 });
-                let (label, title, below) = match panel.as_deref() {
-                    Some(p) => (p.label.clone(), p.title.clone(), p.surfaces.clone()),
+                let ((label, tab), title, below) = match panel.as_deref() {
+                    Some(p) => ((p.label.clone(), p.tab), p.title.clone(), p.surfaces.clone()),
                     None => Default::default(),
                 };
                 let surfaces = below.iter().cloned().chain(lines).collect();
-                panel = Some(Arc::new(crate::vdt::FramePanel { surfaces, label, title }));
+                panel = Some(Arc::new(crate::vdt::FramePanel { surfaces, label, tab, title }));
             }
             let name: Arc<str> = f["name"].as_str().unwrap_or_default().into();
             if facing.is_none() {
@@ -876,6 +877,17 @@ impl SheetBuilder<'_> {
                 fence,
                 rotate: angle,
                 contour_wrap: f["exclude"] == "push" && f["wrap"] == "contour" && angle == 0. && !mode.vertical(),
+                pushes: f["exclude"] == "push",
+                // A frame whose whole story goes to another page takes no room.
+                collapsed: self.placement.hidden.contains(&k)
+                    || content.to.is_some() && content.columns.iter().all(|c| c.pieces.is_empty()),
+                picture_scale: self
+                    .placement
+                    .drawn
+                    .pictures
+                    .get(&k)
+                    .map(|p| p.0)
+                    .filter(|_| content.columns.iter().any(|c| !c.pieces.is_empty())),
                 writing: mode,
                 transform,
                 layer: f["layer"].as_f64().unwrap_or(1.),

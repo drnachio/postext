@@ -32,18 +32,25 @@ impl<'a> ReadingItem<'a> {
     /// Whitespace consumed by the first indent after a one-word initial.
     /// No separator is invented at an ideographic word boundary.
     pub fn initial_separator(self) -> &'a str {
-        let Some(cap) = self.initial() else { return "" };
-        if cap.word_rest != cap.exchange_plain.start {
-            return "";
-        }
-        let Some(rest) = self.text.and_then(|t| t.value.strip_prefix(&*cap.word)) else { return "" };
-        &rest[..rest.len() - rest.trim_start().len()]
+        self.initial().map_or("", |cap| cap.separator(self.text))
     }
 
     /// Resolve a line against its own text run index. Plain cells and
     /// markers carry no inline markup, even when a caption has links.
     pub fn line_text(self, role: super::LineRole) -> Option<&'a Text> {
         line_text(self.first, role, || self.text)
+    }
+}
+
+impl crate::Initial {
+    /// The white space of the paragraph that its first line lost to an
+    /// initial that is a word of its own.
+    pub(crate) fn separator<'a>(&self, text: Option<&'a Text>) -> &'a str {
+        if self.word_rest != self.exchange_plain.start {
+            return "";
+        }
+        let Some(rest) = text.and_then(|t| t.value.strip_prefix(&*self.word)) else { return "" };
+        &rest[..rest.len() - rest.trim_start().len()]
     }
 }
 

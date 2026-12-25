@@ -49,8 +49,32 @@ pub(in crate::layout) fn check_overflows(
     doc: &crate::Document,
     chapters: &[Arc<crate::ParsedChapter>],
     limit: usize,
+    dpi: f64,
     out: &mut Vec<Diagnostic>,
 ) {
+    let span = |sheet: &ComposedPage, k: usize, page: &crate::Page| {
+        sheet.frame_span(k, &page.fragments, doc, |id| chapters.get(id.chapter)?.range(id.index))
+    };
+    // A frame that does not find the page it names is known now, with the
+    // text that it holds.
+    let mut senders = pages.iter().filter_map(|p| Some((p, p.composed.as_ref()?))).flat_map(|(page, sheet)| {
+        let sending = sheet.frames.iter().enumerate().filter(|(_, f)| f.continues_to.is_some() && f.facing.is_none());
+        sending.map(move |(k, frame)| (page, sheet, k, frame))
+    });
+    for issue in out.iter_mut().filter(|d| d.code == "continueTargetMissing") {
+        let Some(chapter) = issue.source.map(|s| s.chapter) else { continue };
+        let detail = |key: &str| issue.details.as_ref().and_then(|d| d.get(key));
+        let (name, index) = (detail("frame").cloned(), detail("fenceIndex").cloned());
+        let own = |sheet: &ComposedPage, frame: &crate::ComposedFrame| {
+            sheet.first.chapter == chapter
+                && index.as_ref().is_some_and(|v| *v == sheet.index)
+                && name.as_ref().is_some_and(|v| *v == *frame.name)
+        };
+        if let Some((page, sheet, k, _)) = senders.find(|(_, sheet, _, frame)| own(sheet, frame)) {
+            issue.page = Some(page.index);
+            issue.source = span(sheet, k, page).or(issue.source);
+        }
+    }
     for page in pages {
         let Some(sheet) = &page.composed else { continue };
         for frame in sheet.frames.iter().filter(|f| f.contour_wrap) {
@@ -63,6 +87,7 @@ pub(in crate::layout) fn check_overflows(
                         "textWrap",
                         format!("noContour for image {} in frame {}", img.id, frame.name),
                     );
+                    issue = issue.with("reason", "noContour").with("resourceId", img.id.as_ref());
                     issue.page = Some(page.index);
                     issue.source = chapters.get(part.block.chapter).and_then(|c| c.range(part.block.index));
                     out.push(issue);
@@ -79,8 +104,17 @@ pub(in crate::layout) fn check_overflows(
                 message.push_str(&format!(" after {limit} continuations"));
             }
             let mut warning = Diagnostic::warning(code, message);
+            if code == "frameContinuationLimit" {
+                warning = warning
+                    .with("template", sheet.template.as_ref())
+                    .with("frame", frame.name.as_ref())
+                    .with("fenceIndex", sheet.index)
+                    .with("pages", limit)
+                    .with("overflowMm", (frame.overflow / dpi * 254.).round() / 10.)
+                    .with("configPath", frame.config_path.as_ref());
+            }
             warning.page = Some(page.index);
-            warning.source = sheet.frame_span(k, &page.fragments, doc, |id| chapters.get(id.chapter)?.range(id.index));
+            warning.source = span(sheet, k, page);
             out.push(warning);
         }
     }
@@ -483,8 +517,9 @@ impl<I: Iterator<Item = Result<PageSource>>> SourcePages<'_, I> {
             return;
         }
         let warnings = self.checks.slots.into_iter().chain(self.checks.looks).map(|issue| {
-            Diagnostic::warning(issue.kind(), format!("{} in page template {}", issue.kind(), issue.template))
-                .at(issue.range)
+            let message = format!("{} in page template {}", issue.kind(), issue.template);
+            let warning = Diagnostic::warning(issue.kind(), message).at(issue.range);
+            issue.details().into_iter().fold(warning, |w, (key, value)| w.with(key, value))
         });
         diagnostics.splice(self.before..self.before, warnings);
     }

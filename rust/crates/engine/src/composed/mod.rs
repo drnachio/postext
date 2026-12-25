@@ -320,9 +320,17 @@ impl Catalog {
         &self.issues
     }
     pub(crate) fn has_variants(&self, id: &str) -> bool {
+        self.inherits(id, |t| t["variants"].is_object())
+    }
+    /// Whether a design changes on this side of a sheet.
+    pub(crate) fn varies(&self, id: &str, side: &str) -> bool {
+        self.inherits(id, |t| t["variants"][side].is_object())
+    }
+    /// Whether a design or one that it extends meets a condition.
+    fn inherits(&self, id: &str, meets: impl Fn(&Value) -> bool) -> bool {
         let Some(mut index) = self.ids.get(id).copied().filter(|&i| !self.entries[i].cyclic) else { return false };
         loop {
-            if self.settings["pageTemplates"][index]["variants"].is_object() {
+            if meets(&self.settings["pageTemplates"][index]) {
                 return true;
             }
             let Some(next) = self.entries[index].parent else { return false };

@@ -8,14 +8,14 @@ pub(super) use art::{Opening, design_rows, verso};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-pub(super) fn hidden(styles: &Styles, b: &Block) -> bool {
+pub(crate) fn hidden(styles: &Styles, b: &Block) -> bool {
     styles.settings["parts"]["page"] == false
         || b.attrs
             .get("page")
             .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "no" | "0" | "off"))
 }
 
-pub(super) fn palette(mut s: &str) -> BTreeMap<Arc<str>, Arc<str>> {
+pub(crate) fn palette(mut s: &str) -> BTreeMap<Arc<str>, Arc<str>> {
     let separator = |c: char| c.is_whitespace() || c == ',' || c == ';';
     let mut colors = BTreeMap::new();
     while !s.is_empty() {

@@ -3,7 +3,7 @@
 use super::{Record, Sheet, block, ink, rect, slot};
 use crate::{
     Rect, SourceRange,
-    vdt::{ComposedFrame, ComposedPage, DecorationSource, FrameSurface, PlacedLine},
+    vdt::{ComposedFrame, ComposedPage, DecorationSource, PlacedLine},
 };
 use serde_json::{Value, json};
 
@@ -26,7 +26,14 @@ fn attributes<'a>(
 pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block::Names) -> (Value, Vec<Value>) {
     let Sheet { book, page, axes, .. } = sheet;
     let mut out = Record::default();
+    // The pages that go on from one with a name have it here.
+    out.some("id", composed.attrs.get("id").filter(|v| !v.is_empty()).map(String::as_str));
+    out.some("label", composed.attrs.get("label").map(String::as_str));
     out.set("template", composed.template.as_ref()).set("fenceIndex", composed.index).set("role", "composed");
+    if composed.half.is_none() {
+        let side = if book.styles().page.recto(page.index) { "recto" } else { "verso" };
+        out.some("variant", book.styles().templates().varies(&composed.template, side).then_some(side));
+    }
     out.set("attrs", json!(composed.attrs.as_ref()));
     out.set("attrSources", attributes(composed.attrs.keys(), |k| book.page_attribute(page.index, k)));
     out.set("configPath", composed.config_path.as_ref());
@@ -36,10 +43,19 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block
         out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
     }
     if composed.continuation > 0 {
-        out.set("continuationOf", page.index - composed.continuation);
+        // The first side of a spread, as its sheet is written.
+        let style = &book.styles().page;
+        let turned = axes.0[0] < 0. || style.writing == crate::WritingMode::VerticalRl;
+        let second = Some(u8::from(turned == style.right_binding).into());
+        let own = |p: &crate::Page| {
+            p.composed.as_ref().is_some_and(|c| c.first == composed.first && c.continuation == 0 && c.half != second)
+        };
+        out.some("continuationOf", (0..page.index).rev().find(|&i| book.page(i).is_some_and(own)));
     }
     if let Some(half) = composed.half {
-        out.set("spread", if half == 0 { "left" } else { "right" }).some("facingPage", page.facing_page());
+        let style = &book.styles().page;
+        let turned = axes.0[0] < 0. || style.writing == crate::WritingMode::VerticalRl || style.right_binding;
+        out.set("spread", if (half == 0) != turned { "left" } else { "right" }).some("facingPage", page.facing_page());
         out.set("sheetClip", rect(axes.bounds(page.bleed)));
     }
     let modules: Vec<_> = composed
@@ -67,6 +83,13 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block
     let frames = composed.frames.iter().enumerate().map(|(i, f)| frame(sheet, composed, (i, f), &mut blocks, names));
     let frames: Vec<_> = frames.collect();
     out.set("frames", frames);
+    // What stands on the page outside its frames: the notes at its foot.
+    for (at, f) in page.fragments.iter().enumerate() {
+        if !composed.frames.iter().any(|b| b.fragments.contains(&at)) {
+            let id = names.fragment(f);
+            blocks.push(block::write(sheet, at, f, id, None, names));
+        }
+    }
     (out.into(), blocks)
 }
 
@@ -82,40 +105,110 @@ fn frame(
     let (outer, rotate) = frame.exchange_on(style, page.trim);
     let inner = Sheet { axes: frame.exchange_content_on(style, page.trim), frame: Some(frame), ..sheet };
     let place = rect(outer.bounds(frame.rect));
-    let drawn = rect(inner.place(frame.rect));
+    let drawn = inner.place(frame.rect);
     let mut out = Record::default();
     out.set("id", frame.id.as_ref()).set("name", frame.name.as_ref()).set("rect", place);
     out.some("declaredRect", frame.declared.map(|r| rect(outer.bounds(r))));
     out.set("rotate", rotate).set("layer", frame.layer).set("scale", frame.scale).set("overflowPx", frame.overflow);
+    out.some("repeat", repeated(&frame.name)).some("imageScale", frame.picture_scale);
+    if frame.writing != style.writing {
+        out.set("writingMode", if frame.writing.vertical() { "vertical-rl" } else { "horizontal-tb" });
+        out.some("unmirrorX", (style.mirrored_flow && frame.writing.vertical()).then_some(page.trim.width));
+    }
+    out.flag("push", frame.pushes).flag("collapsed", frame.collapsed);
     out.some("styleId", frame.style.as_deref()).set("configPath", frame.config_path.as_ref());
     out.some("continuedFrom", frame.continued_from.as_deref()).some("continuesTo", frame.continues_to.as_deref());
     out.some("continuedFromChapter", frame.continued_from_chapter);
     out.some("continuesToChapter", frame.continues_to_chapter);
-    let mut span = Record::default();
     if let Some(s) = book.exchange_frame_source(page.index, &frame.name) {
-        span.set("sourceStart", s.start.utf16).set("sourceEnd", s.end.utf16);
-        out.0.extend(span.0.clone());
+        out.set("sourceStart", s.start.utf16).set("sourceEnd", s.end.utf16);
     }
     let mut own = vec![];
-    let overlay = panel(inner, composed, index, frame);
-    if frame.facing.is_none() && (!frame.fragments.is_empty() || !overlay.is_empty()) {
-        let number = FRAMES + names.frame(frame.fence);
-        let mut held = Record(span.0);
-        held.set("id", frame.id.as_ref()).set("type", "callout").set("bbox", drawn.clone()).set("lines", json!([]));
-        held.set("pageIndex", page.index).set("columnIndex", 0).set("containerId", number);
-        held.some("contentIndex", frame.fence.map(|b| names.index(book, b)));
-        held.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or("__postext-frame")}));
-        held.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
-        own.push(frame.id.to_string());
-        blocks.push(held.into());
-        for (n, at) in frame.fragments.clone().enumerate() {
-            let id = format!("{}-c{n}", frame.id);
-            own.push(id.clone());
-            blocks.push(block::write(inner, at, &page.fragments[at], id, Some(number), names));
-        }
+    if frame.facing.is_some() {
+        out.some("facingBlocks", facing(sheet, frame, drawn, names));
+    } else {
+        let made = held(inner, composed, (index, frame), names);
+        own = made.iter().map(|b| b["id"].clone()).collect();
+        blocks.extend(made);
     }
     out.set("blockIds", own);
     out.into()
+}
+
+/// The frame of a grid that an instance repeats, and its number.
+fn repeated(name: &str) -> Option<Value> {
+    let (frame, item) = name.strip_suffix(']')?.rsplit_once('[')?;
+    Some(json!({"frame":frame,"item":item.parse::<usize>().ok()?}))
+}
+
+/// The box of a frame and what stands in it.
+fn held(
+    sheet: Sheet<'_>,
+    composed: &ComposedPage,
+    (index, frame): (usize, &ComposedFrame),
+    names: &mut block::Names,
+) -> Vec<Value> {
+    let Sheet { book, page, .. } = sheet;
+    let overlay = panel(sheet, composed, index, frame);
+    if frame.fragments.is_empty() && overlay.is_empty() {
+        return vec![];
+    }
+    let drawn = rect(sheet.place(frame.rect));
+    let (number, name, at) = names.frame(page.index, index, frame);
+    let number = FRAMES + number;
+    let mut out = Record::default();
+    if let Some(s) = book.exchange_frame_source(page.index, &frame.name) {
+        out.set("sourceStart", s.start.utf16).set("sourceEnd", s.end.utf16);
+    }
+    out.set("id", name.as_str()).set("type", "callout").set("bbox", drawn.clone()).set("lines", json!([]));
+    out.set("pageIndex", page.index).set("columnIndex", 0).set("containerId", number);
+    out.some("contentIndex", at);
+    out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or("__postext-frame")}));
+    out.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
+    let mut blocks = vec![out.into()];
+    // The blocks stand on the axes of the frame, before its scale and turn.
+    let back = frame.content_transform.inverse().filter(|_| frame.scale != 1. || frame.rotate != 0.);
+    let within = Sheet { frame: sheet.frame.filter(|_| back.is_none()), ..sheet };
+    for (n, at) in frame.fragments.clone().enumerate() {
+        let mut f = std::borrow::Cow::Borrowed(&page.fragments[at]);
+        if let Some(back) = back {
+            let own = f.transform.then(back);
+            f.to_mut().transform = if own.0.iter().zip([1., 0., 0., 1., 0., 0.]).all(|(a, b)| (a - b).abs() < 1e-6) {
+                crate::Transform::IDENTITY
+            } else {
+                own
+            };
+        }
+        blocks.push(block::write(within, at, &f, format!("{name}-c{n}"), Some(number), names));
+    }
+    // A paragraph that goes on in the next column ends with its last part.
+    for n in (2..blocks.len()).rev() {
+        let same = |f: &crate::Fragment| f.callout.is_none() && f.object.is_none();
+        let [a, b] = [&page.fragments[frame.fragments.start + n - 2], &page.fragments[frame.fragments.start + n - 1]];
+        if a.block == b.block && b.first_line > 0 && same(a) && same(b) && a.generated == b.generated {
+            blocks[n - 1]["sourceEnd"] = blocks[n]["sourceEnd"].clone();
+        }
+    }
+    blocks
+}
+
+/// Copies of the blocks of a frame that crosses the spine, for the page that
+/// shows its other half. `drawn` is the frame on that page.
+fn facing(sheet: Sheet<'_>, frame: &ComposedFrame, drawn: Rect, names: &mut block::Names) -> Option<Vec<Value>> {
+    let Sheet { book, page, .. } = sheet;
+    let (owner, own, _) = book.frame_owner(page.index, &frame.name)?;
+    let composed = owner.composed.as_deref()?;
+    let index = composed.frames.iter().position(|f| std::ptr::eq(f, own))?;
+    let axes = own.exchange_content_on(&book.styles().page, owner.trim);
+    let there = Sheet { page: owner, axes, frame: Some(own), ..sheet };
+    let shift = drawn.origin() - there.place(own.rect).origin();
+    let there = Sheet { axes: axes.then(crate::Transform::translation(shift)), ..there };
+    let mut blocks = held(there, composed, (index, own), names);
+    for b in &mut blocks {
+        b["id"] = format!("{}-facing", b["id"].as_str().unwrap_or_default()).into();
+        b["pageIndex"] = page.index.into();
+    }
+    Some(blocks)
 }
 
 /// What a frame draws around its text, in the order of painting.
@@ -127,13 +220,23 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
         let value = block.attrs.get(key)?;
         Some((value, sheet.book.frame_attribute(sheet.page.index, &frame.name, key)?))
     };
-    let line = |lines: &[&PlacedLine], bounds: Rect, key: &str| {
+    let line = |lines: &[&PlacedLine], shown: &str, bounds: Rect, key: &str| {
         let mut out = Record::default();
         slot::text(&mut out, sheet, bounds, lines, false, axes);
-        if let Some((value, span)) = written(key) {
-            out.set("attr", key).set("sourceText", value.as_str());
+        // It reads as the page does, whatever the frame holds.
+        out.0.remove("direction");
+        if axes.0[0] < 0. {
+            out.set("direction", "rtl");
+        }
+        let Some((value, span)) = written(key) else { return out };
+        out.set("attr", key);
+        if key == "title" || shown == value {
+            out.set("sourceText", value.as_str());
+        }
+        // A title that lost its breaks has no place of its own there.
+        if shown.trim().to_lowercase() == value.trim().to_lowercase() {
             out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
-            if span.end.utf16 - span.start.utf16 == value.encode_utf16().count() {
+            if shown == value && span.end.utf16 - span.start.utf16 == value.encode_utf16().count() {
                 out.set("sourceMap", (span.start.utf16..span.end.utf16).collect::<Vec<_>>());
             }
         }
@@ -141,19 +244,46 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
     };
     if let Some(panel) = &frame.panel {
         for s in panel.surfaces.iter() {
-            out.extend(ink::surface(frame.exchange_surface(s.bounds), &s.paint, axes));
+            // The outline of a scaled frame grows with its box.
+            let grown = match frame.scale {
+                1. => axes,
+                scale => crate::Transform::scale_about(frame.rect.origin(), 1. / scale).then(axes),
+            };
+            let mut drawn = ink::surface(s.bounds, &s.paint, grown);
+            if let [one] = &mut drawn[..]
+                && one.0.contains_key("box")
+            {
+                *one = ink::surface(frame.exchange_surface(s.bounds), &s.paint, axes).remove(0);
+            }
+            out.extend(drawn);
         }
         if let Some(first) = panel.title.first() {
             let title: Vec<_> = panel.title.iter().collect();
-            let bounds = title.iter().fold(first.bounds, |r, l| r.union(l.bounds));
-            let width = if first.line.writing.vertical() { bounds.width } else { first.line.measure.max(bounds.width) };
-            out.push(line(&title, Rect { width, ..bounds }, "title"));
+            let mut bounds = title.iter().fold(first.bounds, |r, l| r.union(l.bounds));
+            // Its box reaches the end of the column under it.
+            if let Some(column) = sheet.page.columns.get(frame.columns.start).map(|c| c.bounds) {
+                if first.line.writing.vertical() {
+                    bounds.height = column.bottom() - bounds.y;
+                } else if axes.0[0] < 0. {
+                    bounds.width = bounds.right() - column.x;
+                    bounds.x = column.x;
+                } else {
+                    bounds.width = column.right() - bounds.x;
+                }
+            }
+            let words: Vec<_> = (0..title.len()).filter_map(|n| panel.exchange_title_text(n)).collect();
+            // It starts at the edge of its box, whatever its direction.
+            let mut title = line(&title, &words.join(" "), bounds, "title");
+            for (row, text) in title.0["lines"].as_array_mut().into_iter().flatten().zip(words) {
+                row["text"] = text.into();
+                row["xOffset"] = 0.into();
+            }
+            out.push(title);
         }
         if let Some(label) = &panel.label {
-            // The wording stands in the middle of its tab.
-            let on = |s: &&FrameSurface| s.bounds.contains(label.bounds.center());
-            let tab = panel.surfaces.iter().skip(1).rfind(on).map_or(label.bounds, |s| s.bounds);
-            out.push(line(&[label], tab, "label"));
+            let tab = panel.tab.map_or(label.bounds, |t| frame.exchange_surface(t));
+            let label = line(&[label], label.text(), tab, "label");
+            out.push(label);
         }
     }
     for mark in composed.continuation_marks(index) {
@@ -161,6 +291,9 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
         let mut words = Record::default();
         slot::text(&mut words, sheet, mark.bounds, &lines, false, axes);
         words.set("artifact", true);
+        if let Some(text) = &mark.template {
+            words.set("pageMark", json!({"text":text.as_ref(),"page":if mark.incoming {"from"} else {"to"}}));
+        }
         out.push(words);
     }
     out.into_iter().map(Value::from).collect()

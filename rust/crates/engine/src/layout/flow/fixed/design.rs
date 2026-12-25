@@ -318,6 +318,10 @@ impl Format {
     pub fn column(&self, r: Rect, index: usize) -> Rect {
         self.column_at(r, index, self.scale)
     }
+    /// The width of all its columns, for a line that goes across them.
+    pub(super) fn whole_measure(&self) -> f64 {
+        self.measure * self.count as f64 + self.gap * self.count.saturating_sub(1) as f64
+    }
     pub(super) fn column_at(&self, r: Rect, index: usize, scale: f64) -> Rect {
         let mode = self.body.writing;
         let mut padding = self.padding;

@@ -122,6 +122,48 @@ impl SlotWarning {
             SlotProblem::LookUnknown { .. } => "lookUnknown",
         }
     }
+
+    /// The fields of the warning in the 1.x interchange format.
+    pub fn details(&self) -> Vec<(&'static str, Value)> {
+        let mut out: Vec<(_, Value)> = vec![("template", self.template.as_str().into())];
+        match &self.problem {
+            SlotProblem::TemplateUnknown | SlotProblem::ModuleAsPage => (),
+            SlotProblem::SpreadMismatch { fence, template_spread } => {
+                out.extend([("fence", (*fence).into()), ("templateSpread", (*template_spread).into())]);
+            }
+            SlotProblem::SlotEmpty { frame } => out.push(("frame", frame.as_str().into())),
+            SlotProblem::SlotUnknown { slot, frame } => {
+                out.push(("slot", slot.as_str().into()));
+                out.extend(frame.as_deref().map(|f| ("frame", f.into())));
+            }
+            SlotProblem::ModuleUnknown { module, name, reason } => {
+                let reason = match reason {
+                    ModuleError::Unknown => "unknown",
+                    ModuleError::NotModule => "notModule",
+                    ModuleError::NoGroup => "noGroup",
+                };
+                out.extend([("module", module.as_str().into()), ("name", name.as_str().into())]);
+                out.push(("reason", reason.into()));
+            }
+            SlotProblem::ModuleNameRejected { module, name, used, reason } => {
+                let reason = if *reason == NameError::Taken { "taken" } else { "invalid" };
+                out.extend([("module", module.as_str().into()), ("name", name.as_str().into())]);
+                out.extend([("used", used.as_str().into()), ("reason", reason.into())]);
+            }
+            SlotProblem::ModuleNested { module } => out.push(("module", module.as_str().into())),
+            SlotProblem::RepeatOverflow { group, frame, item, max, flow_frame } => {
+                out.extend([("group", group.as_str().into()), ("frame", frame.as_str().into())]);
+                out.extend([("item", (*item).into()), ("max", (*max).into())]);
+                out.extend(flow_frame.as_deref().map(|f| ("flowFrame", f.into())));
+            }
+            SlotProblem::LookUnknown { frame, look, suggestion } => {
+                out.extend([("frame", frame.as_str().into()), ("look", look.as_str().into())]);
+                out.extend(suggestion.as_deref().map(|s| ("suggestion", s.into())));
+            }
+        }
+        out.push(("fenceIndex", self.index.into()));
+        out
+    }
 }
 
 impl PageSource {

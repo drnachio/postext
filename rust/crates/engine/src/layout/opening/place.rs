@@ -62,6 +62,16 @@ pub(in crate::layout) fn findings(
                 InitialNotice::Split => "The opening lines span more than one frame or column.",
             };
             let mut d = Diagnostic::warning("dropCap", message);
+            d = d.with("reason", note.reason());
+            if let Some(handling) = note.handling() {
+                d = d.with("handling", handling);
+            }
+            if let InitialNotice::Shrink(lines) = note {
+                d = d.with("lines", lines);
+            }
+            let letter = f.opening.as_deref().and_then(|o| o.initial.as_ref()).map_or("", |i| i.letter.text.as_ref());
+            let first = f.lines.iter().find(|l| l.role == LineRole::Body).map_or("", |l| l.text());
+            d = d.with("text", format!("{letter}{first}"));
             d.page = Some(page.index);
             let chapter = &chapters[f.block.chapter];
             d.source = chapter.range(f.block.index).and_then(|block| {

@@ -2,7 +2,7 @@ use super::{Record, Sheet, hex, rect, segment};
 use crate::{
     Inline, ParagraphStyle, Snapshot, WordDivision,
     markup::{Span, Text},
-    vdt::{Fragment, GeneratedKind, LineRole, NoteCode, PlacedLine, Role},
+    vdt::{Fragment, GeneratedKind, LineRole, NoteCode, Page, PlacedLine, Role},
 };
 use serde_json::{Value, json};
 use std::ops::Range;
@@ -98,7 +98,8 @@ pub(super) fn write(
     out.flag("hardHyphen", line.hard_hyphen && line.hyphenated);
     let (segments, order) = segment::write(sheet, f, placed, words, style);
     out.set("segments", segments).some("order", order);
-    out.set("isLastLine", line.last);
+    let forced = line.last && placed.role == LineRole::Body && breaks(words.text, line.plain.end);
+    out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some())).flag("hardBreak", forced);
     out.some("justifiedSpaceRatio", line.space_ratio);
     let set = !line.tabs().is_empty() || line.listing.is_some();
     out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
@@ -136,7 +137,14 @@ pub(super) fn write(
     if placed.role == LineRole::Body {
         out.some(
             "measure",
-            measure(f, placed, style, bounds.x, (book.block(f.block).is_some_and(|b| b.verse), axes.0[0] < 0.)),
+            measure(
+                sheet.page,
+                f,
+                placed,
+                style,
+                bounds.x,
+                (book.block(f.block).is_some_and(|b| b.verse), axes.0[0] < 0.),
+            ),
         );
     }
     if let Some(code) = f.generated.as_ref().and_then(|g| g.code.as_deref()) {
@@ -150,6 +158,11 @@ pub(super) fn write(
     out.some("verseLine", verse(book, f, placed, words));
     drawings(&mut out, placed, underlined(book));
     out.into()
+}
+
+/// The author ends a line of the paragraph here.
+fn breaks(text: Option<&Text>, at: usize) -> bool {
+    text.is_some_and(|t| t.value.encode_utf16().nth(at) == Some(0x2028))
 }
 
 /// The code beside a note, from the start of its first line.
@@ -167,6 +180,7 @@ fn symbol(code: &NoteCode, dx: f64, style: &ParagraphStyle) -> Record {
 /// The span of a line that is not set in the whole width of its paragraph,
 /// or that starts at the other side of the page.
 fn measure(
+    page: &Page,
     f: &Fragment,
     placed: &PlacedLine,
     style: &ParagraphStyle,
@@ -177,11 +191,21 @@ fn measure(
     if style.rtl != mirrored {
         return Some(json!({"x":x,"width":line.measure}));
     }
-    if verse || line.listing.is_some() || matches!(f.role, Role::Heading(_)) || style.writing.vertical() {
+    let at = f.lines.iter().filter(|l| l.role == LineRole::Body).position(|l| std::ptr::eq(l, placed));
+    let first = f.first_line == 0 && at == Some(0);
+    // In a composed page only a frame that the text goes round narrows it.
+    let whole = page.composed.as_ref().is_some_and(|c| !c.frames.iter().any(|b| b.pushes));
+    if whole || verse || line.listing.is_some() || matches!(f.role, Role::Heading(_)) {
         return None;
     }
-    let first = f.first_line == 0 && f.lines.first().is_some_and(|l| std::ptr::eq(l, placed));
-    let start = style.inset + if first { style.first_indent } else { style.indent };
+    if style.writing.vertical() && page.composed.is_none() {
+        return None;
+    }
+    let cap = f.opening.as_ref().and_then(|o| o.initial.as_ref()).filter(|c| at.is_some_and(|n| n < c.sink));
+    let room = cap.map_or(0., |c| c.room);
+    let start = style.inset + room + if first { style.first_indent } else { style.indent };
+    // Nor is the space after an initial that is a word of its own.
+    let start = if first && cap.is_some() && line.offset - start < style.text.size { line.offset } else { start };
     let whole = f.bounds.width - start - style.end_inset.unwrap_or(style.inset);
     let short = !mirrored && (line.offset - start).abs() > 0.01 || (line.measure - whole).abs() > 0.01;
     short.then(|| json!({"x":x,"width":line.measure,"wrap":true}))

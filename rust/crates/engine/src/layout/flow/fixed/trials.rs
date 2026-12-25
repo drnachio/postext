@@ -458,7 +458,8 @@ impl Trials<'_, '_> {
         }
         let opts = format.body.onward(style);
         self.stats.measured += 1;
-        super::marks::Mark::measure(self.worker, text, incoming, page, opts, format.measure).map(Some)
+        super::marks::Mark::measure(self.worker, text, incoming, page, format.mirror, opts, format.whole_measure())
+            .map(Some)
     }
 }
 

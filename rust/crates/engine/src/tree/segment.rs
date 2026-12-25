@@ -173,7 +173,14 @@ pub(super) fn write(
     let mut edge: Option<(f64, bool)> = None;
     for (n, &run) in runs.iter().enumerate() {
         let end = if style.rtl { run.start } else { run.start + run.advance };
-        if let Some((from, _)) = edge.filter(|&(_, leader)| leader || run.is_leader()) {
+        // So is the one before the page of a contents row without a leader.
+        let apart = |before: &GlyphRun| {
+            let gap = line.text.get(before.text.end..run.text.start);
+            matches!(made, Some(GeneratedKind::Contents(_)))
+                && gap.is_some_and(|s| !s.is_empty() && s.trim().is_empty())
+        };
+        let apart = n > 0 && apart(runs[n - 1]);
+        if let Some((from, _)) = edge.filter(|&(_, leader)| leader || apart || run.is_leader()) {
             let gap = if style.rtl { from - run.start - run.advance } else { run.start - from };
             if gap > 0.01 {
                 out.push(room(gap));
@@ -199,7 +206,19 @@ pub(super) fn write(
                 chip::segment(&mut segment, sheet, chip);
             }
             if run.is_leader() {
-                segment.set("leader", "text").set("text", ".".repeat(glyphs.len()));
+                let pattern = sheet.book.styles().settings["toc"]["leader"]["char"].as_str();
+                let pattern = pattern.filter(|p| !p.is_empty() && matches!(made, Some(GeneratedKind::Contents(_))));
+                // The parts of a pattern can be runs of their own.
+                let count = |s: &Record| s.0["text"].as_str().map_or(0, |t| t.chars().count());
+                let follows = n > 0 && runs[n - 1].is_leader() && (runs[n - 1].start - run.start).abs() > 1e-9;
+                if let Some(before) = out.last_mut().filter(|_| follows) {
+                    let text = pattern.unwrap_or(".").chars().cycle().take(count(before) + glyphs.len());
+                    let width = before.0["width"].as_f64().unwrap_or_default() + run.advance;
+                    before.set("text", text.collect::<String>()).set("width", width);
+                    continue;
+                }
+                let text = pattern.unwrap_or(".").chars().cycle().take(glyphs.len());
+                segment.set("leader", "text").set("text", text.collect::<String>());
             }
             out.push(segment);
             pens.push(run.start);

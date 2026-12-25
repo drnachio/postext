@@ -320,6 +320,7 @@ impl Panel {
             let (bounds, paint) = self.look.stripe(stripe, b, joint.as_ref().map(|(tab, _)| tab), map);
             surfaces.push(FrameSurface { bounds, paint });
         }
+        let tab = label.map(|t| physical(seat(t)));
         let label = label.map(|t| {
             let area = seat(t);
             if t.joined.is_none() {
@@ -343,6 +344,6 @@ impl Panel {
                 y += line.height * scale;
             }
         }
-        FramePanel { surfaces: surfaces.into(), label, title: title.into() }.into()
+        FramePanel { surfaces: surfaces.into(), label, tab, title: title.into() }.into()
     }
 }

@@ -147,12 +147,27 @@ def grouped(floats):
     return [f for g in out for f in g]
 
 
+def framed(page):
+    """The blocks of the frames of a template, in the order of its frames.
+    1.x writes a frame when it is laid: those that push others come first, and
+    it names a block by the first frame of its story."""
+    held = {b['id']: b for b in page.get('floats', [])}
+    frames, blocks = [], []
+    for n, f in enumerate(page['composed']['frames']):
+        frames.append({**f, 'blockIds': [f'{n}-{i}' for i in range(len(f['blockIds']))]})
+        blocks += [held.pop(i) for i in f['blockIds'] if i in held]
+    rest = [b for b in page.get('floats', []) if b['id'] in held]
+    return {**page, 'composed': {**page['composed'], 'frames': frames}, 'floats': blocks + grouped(rest)}
+
+
 def settle(v):
     if isinstance(v, list):
         return [settle(x) for x in v]
     if not isinstance(v, dict):
         return v
     out = {}
+    if 'frames' in (v.get('composed') or {}):
+        v = framed(v)
     if v.get('paragraphStyleId', '').startswith('__postext-ex'):
         v = {**{k: x for k, x in v.items() if k != 'paragraphStyleId'}, 'ex': True}
     if v.get('callout', {}).get('styleId', '').startswith('__postext-ex'):
@@ -194,7 +209,7 @@ def settle(v):
             x = {**x, 'blocks': sorted(map(worded, surfaces(x['blocks'])), key=place)}
         if k == 'runs' and len({(FONT.sub('', r['fontString']), r.get('color')) for r in x}) == 1 and 'baselineY' in v:
             continue  # A design line in one face.
-        if k == 'floats':
+        if k == 'floats' and 'composed' not in v:
             x = grouped(x)
         if k == 'svg' and ('viewBox' in v or 'items' in v):
             continue  # The markup of a drawing. Its paths are compared.

@@ -305,6 +305,34 @@ fn written(out: &mut Value, book: &Snapshot, id: BlockId, printed: &str, span: S
     }
 }
 
+/// The design of a part in a list of contents.
+pub(super) fn contents(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
+    let design = f.contents_design()?;
+    let axes = f.transform.then(sheet.axes);
+    let blocks = design.elements.iter().filter_map(|e| piece(sheet, e, &design.lines, axes));
+    let blocks: Vec<_> = blocks.map(Value::from).collect();
+    Some(json!({"bbox":rect(axes.bounds(f.bounds)),"blocks":blocks}))
+}
+
+/// One element of the design of a part.
+fn piece(sheet: Sheet<'_>, e: &PartElement, set: &[PlacedLine], axes: Transform) -> Option<Record> {
+    let mut out = match &e.content {
+        PartContent::Text { lines, cut: lost, .. } => {
+            let mut out = Record::default();
+            // The number of the page is never shortened.
+            let clip = e.id.as_deref() == Some("tocPartPage");
+            text(&mut out, sheet, e.bounds, &set[lines.clone()].iter().collect::<Vec<_>>(), clip, axes);
+            cut(&mut out, "part", e.id.as_deref(), lost.as_deref());
+            out
+        }
+        PartContent::Box(color) => return ink::surface(e.bounds, &BoxPaint::solid(*color), axes).pop(),
+        PartContent::Rule(color) => rule(axes.bounds(e.bounds), *color),
+        PartContent::Image(i) => image(sheet, i, axes.bounds(i.bounds)),
+    };
+    out.some("elementId", e.id.as_deref());
+    Some(out)
+}
+
 /// The design of the page that opens a part.
 pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
     let page = sheet.page;
@@ -313,21 +341,7 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
     let axes = sheet.axes;
     let span = page.part_opener().and_then(|_| sheet.book.part_title_source(page.index));
     let element = |e: &PartElement| {
-        let bounds = axes.bounds(e.bounds);
-        let mut out = match &e.content {
-            PartContent::Text { lines, cut: lost, .. } => {
-                let mut out = Record::default();
-                text(&mut out, sheet, e.bounds, &f.lines[lines.clone()].iter().collect::<Vec<_>>(), false, axes);
-                cut(&mut out, "part", e.id.as_deref(), lost.as_deref());
-                out
-            }
-            PartContent::Box(color) => {
-                return ink::surface(e.bounds, &BoxPaint::solid(*color), axes).pop().map(Value::from);
-            }
-            PartContent::Rule(color) => rule(bounds, *color),
-            PartContent::Image(i) => image(sheet, i, axes.bounds(i.bounds)),
-        };
-        out.some("elementId", e.id.as_deref());
+        let out = piece(sheet, e, &f.lines, axes)?;
         let mut out = Value::from(out);
         if let (PartContent::Text { lines, .. }, Some(span)) = (&e.content, span) {
             let printed = f.lines[lines.clone()].iter().map(|l| l.text()).collect::<String>();

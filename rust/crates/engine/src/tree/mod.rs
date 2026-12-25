@@ -120,7 +120,15 @@ impl Snapshot {
         if !settings.is_empty() {
             out.set("configWarnings", settings);
         }
-        for (key, list) in [("anchors", marks::anchors(self)), ("indexMarks", marks::index(self))] {
+        if !self.restarts.is_empty() {
+            out.set("pageNumberRestarts", self.restarts.to_vec());
+        }
+        let lists = [
+            ("anchors", marks::anchors(self)),
+            ("indexMarks", marks::index(self)),
+            ("partMarks", marks::parts(self, &names)),
+        ];
+        for (key, list) in lists {
             if !list.is_empty() {
                 out.set(key, list);
             }

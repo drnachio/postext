@@ -10853,3 +10853,44 @@ finding. The rest is deliberate:
 In a stack, 1.x gives no height to a frame that goes on with the text of
 another frame of the same stack, and cuts all of it. Here it gets the height of
 the text that is left.
+
+## 391. The tree of a composed page describes its frames in their own coordinates
+
+Status: accepted (2026-12-25), #2715.
+
+1.x writes the text of a frame at the size of its content and lets the frame
+scale and turn it. `Snapshot::document_tree` now does the same: `Sheet` carries
+the frame that it writes, and boxes, lines and overlays go through its axes. A
+frame says what it takes from its neighbours (`push`), whether it stands empty
+(`collapsed`), what it repeats, and the box that its template gave it. The
+other half of a spread writes its share as `facingBlocks`.
+
+`migration/tree/composed-cases.mjs` collects the composed pages of all the
+comparisons: 2,285 cases. `reference.mjs`, `examples/document_tree.rs` and
+`compare.py` do the rest. 517 trees were equal before this work, and 1,980 are
+now. 60 of them are stored with their case for `tests/document_tree.rs`.
+
+The comparison found four faults of layout, now corrected:
+
+- the mark of continuation of a frame with columns stood in one column, and not
+  across the frame;
+- on a page that is read from the right, the marks stood on the wrong side;
+- a part in a list of contents, and the parts without a page of their own, were
+  not in the tree, so its readers did not draw them;
+- a frame whose whole story goes to another page was not marked as empty.
+
+What is still different, and why:
+
+- a notice for a character that no font of the book has, which only the native
+  engine knows (153 pages), and the faces it chooses for it;
+- the pieces of a line of Chinese or Japanese, and the levels of a line with
+  two directions, which are cut in other places with the same result;
+- tracking of a narrow justified line (ADR 313), the steps of ADR 390, and
+  `vertical-lr`, which 1.x ignores;
+- the page number in a mark on the half that crosses the fold: 1.x keeps the one
+  that it guessed before the pages were counted;
+- the name of a box in a frame that opens with an empty one, and the number of
+  a block after a list of contents. They only say which parts belong together;
+- `declaredRect` in a grid with a limited height: 1.x gives the place after the
+  limit, and we give the one of the template;
+- repeated names of anchors: only the first is a destination.

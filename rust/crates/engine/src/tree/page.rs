@@ -13,6 +13,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     let axes = sheet.axes;
     let mut out = Record::default();
     out.set("index", page.index).set("width", page.bounds.width).set("height", page.bounds.height);
+    out.some("id", page.stable_id()).flag("explicitPageLabel", page.has_explicit_label());
     out.set("contentArea", rect(axes.bounds(page.content)));
     let composed = page.composed.as_deref().map(|c| composed::write(sheet, c, names));
     let (floats, columns) = match composed {
@@ -59,7 +60,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     if page.writing != WritingMode::Horizontal {
         let left = page.writing == WritingMode::VerticalRl;
         let mut flow = json!({"writingMode":if left {"vertical-rl"} else {"vertical-lr"},
-            "rotation":{"direction":"cw","originX":page.trim.width,"originY":0,"width":page.trim.height,"height":page.trim.width}});
+            "rotation":{"direction":"cw","originX":page.bounds.width,"originY":0,"width":page.bounds.height,"height":page.bounds.width}});
         let axes = central_axes(book, page);
         if !axes.is_empty() {
             flow["centralBaselines"] = axes.into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Value>();
@@ -83,7 +84,8 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
         .map(|area| {
             let ids = page.fragments[area.fragments.clone()].iter().filter_map(|f| f.anchor.as_deref());
             let mut out = Record::default();
-            out.set("columnIndex", area.column).set("bbox", rect(axes.bounds(area.bounds)));
+            out.set("columnIndex", if page.composed.is_some() { 0 } else { area.column })
+                .set("bbox", rect(axes.bounds(area.bounds)));
             out.set("noteIds", ids.collect::<Vec<_>>());
             out.some(
                 "rule",
@@ -112,10 +114,7 @@ fn paper(p: &crate::vdt::Paper) -> Record {
 fn part(book: &Snapshot, index: usize, part: &crate::vdt::Part) -> Record {
     let mut out = Record::default();
     out.set("number", part.number.as_ref()).set("title", part.title.as_ref());
-    if !part.palette.is_empty() {
-        let palette = part.palette.iter().map(|(k, v)| (k.to_string(), Value::from(v.as_ref())));
-        out.set("palette", palette.collect::<serde_json::Map<_, _>>());
-    }
+    out.some("palette", super::marks::palette(&part.palette));
     if let Some(span) = book.part_title_source(index) {
         out.set("titleSourceStart", span.start.utf16).set("titleSourceEnd", span.end.utf16);
     }

@@ -153,8 +153,9 @@ pub(super) fn check(
 ) {
     let mut ids = BTreeMap::new();
     let mut explicit = false;
-    let mut warn = |p: &Page, key: &str, code, message| {
-        let mut d = Diagnostic::warning(code, message);
+    let mut warn = |p: &Page, key: &str, code, message, details: Vec<(&str, serde_json::Value)>| {
+        let d = Diagnostic::warning(code, message);
+        let mut d = details.into_iter().fold(d, |d, (key, value)| d.with(key, value));
         d.source = source(p, key, doc, chapters);
         d.page = Some(p.index);
         out.push(d);
@@ -163,7 +164,13 @@ pub(super) fn check(
         if let Some(id) = p.stable_id() {
             let first = *ids.entry(id).or_insert(p.index);
             if first != p.index {
-                warn(p, "id", "duplicatePageId", format!("Page id {id:?} was first used on page {}.", first + 1));
+                warn(
+                    p,
+                    "id",
+                    "duplicatePageId",
+                    format!("Page id {id:?} was first used on page {}.", first + 1),
+                    vec![("id", id.into()), ("firstPageIndex", first.into())],
+                );
             }
         }
         explicit |= p.has_explicit_label();
@@ -171,8 +178,8 @@ pub(super) fn check(
     if !explicit {
         return;
     }
-    let mut labels = BTreeMap::new();
-    let mut previous = None;
+    let mut labels = BTreeMap::<&str, (usize, bool)>::new();
+    let mut previous: Option<(i64, &str, &str)> = None;
     for p in pages {
         let label = p.label.as_ref();
         let authored = p.has_explicit_label();
@@ -185,6 +192,7 @@ pub(super) fn check(
                     "label",
                     "duplicatePageLabel",
                     format!("Label {label:?} was first used on page {}.", first + 1),
+                    vec![("label", label.into()), ("firstPageIndex", first.into())],
                 );
             } else {
                 labels.insert(label, (p.index, authored));
@@ -195,7 +203,7 @@ pub(super) fn check(
         }
         if let Some((value, format)) = ordered(label) {
             if authored
-                && let Some((last, kind)) = previous
+                && let Some((last, kind, before)) = previous
                 && kind == format
                 && value != last + 1
             {
@@ -204,9 +212,14 @@ pub(super) fn check(
                     "label",
                     "pageLabelOutOfSequence",
                     format!("Expected label {:?}. Found {label:?}.", format_numeral(last + 1, format)),
+                    vec![
+                        ("label", label.into()),
+                        ("previousLabel", before.into()),
+                        ("expectedLabel", format_numeral(last + 1, format).into()),
+                    ],
                 );
             }
-            previous = Some((value, format));
+            previous = Some((value, format, label));
         }
     }
 }

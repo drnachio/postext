@@ -218,7 +218,7 @@ fn parents_stop_at_missing_names_and_at_the_first_declaration_of_a_cycle() {
     let styles = doc.resolved_styles().unwrap();
     let issues = styles.callout_issues();
     assert_eq!(issues.len(), 3);
-    assert_eq!(issues[0].path, "/calloutStyles/1/extends");
+    assert_eq!(issues[0].path, "calloutStyles[1].extends");
     assert_eq!(issues[0].value, "b → c → a → b");
     assert_eq!(issues[1].suggestion.as_deref(), Some("reed"));
     assert_eq!(issues[2].value, "self → self");

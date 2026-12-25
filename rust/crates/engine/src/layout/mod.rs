@@ -41,6 +41,7 @@ pub(crate) use {
 mod measure;
 mod objects;
 pub(crate) use objects::Drawings;
+pub(crate) use parts::{hidden as part_hidden, palette as part_palette};
 /// The rows where a placed picture is opaque, when its outline is known.
 pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) -> Option<Vec<crate::Rect>> {
     let spans = flow::contour::rows(spec)?;
@@ -676,7 +677,14 @@ fn compose_pages(
     let sheets = Arc::new(std::mem::take(&mut work.sheets));
     let restarts: Arc<[usize]> = std::mem::take(&mut work.restarts).into();
     if result.iter().any(|page| page.composed.is_some()) {
-        flow::fixed::check_overflows(&result, doc, &chapters, session.continuations.limit(), &mut diagnostics);
+        flow::fixed::check_overflows(
+            &result,
+            doc,
+            &chapters,
+            session.continuations.limit(),
+            session.styles.page.dpi,
+            &mut diagnostics,
+        );
         folios::check(&result, &restarts, doc, &chapters, &mut diagnostics);
     }
     opening::findings(doc, &result, &chapters, &mut diagnostics);

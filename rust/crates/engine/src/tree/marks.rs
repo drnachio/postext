@@ -2,6 +2,7 @@
 use super::{Record, ink, rect};
 use crate::{
     BlockId, BlockKind, Rect, Snapshot,
+    layout::{part_hidden, part_palette},
     markup::Annotation,
     vdt::{Decoration, DecorationSource, Page, ReferenceKind},
 };
@@ -63,6 +64,15 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         let anchor = json!({"id":key,"kind":kind,"pageIndex":page.index,"x":bounds.x,"y":bounds.y});
         out.push((id, base, page.index, bounds.y, anchor));
     }
+    // The pages with a name stand after the text.
+    let mut named = std::collections::BTreeSet::new();
+    for page in book.pages() {
+        // A name that is written twice leads to the first page.
+        if let Some(id) = page.stable_id().filter(|id| named.insert(*id)) {
+            let at = BlockId { chapter: usize::MAX, index: 1 };
+            out.push((at, 0, page.index, 0., json!({"id":id,"kind":"anchor","pageIndex":page.index,"x":0,"y":0})));
+        }
+    }
     // A list of contents is a destination without a name in the text.
     let first = |p: &&Page| p.fragments.iter().any(|f| f.contents_entry().is_some());
     if book.reference_target("toc").is_none()
@@ -75,6 +85,39 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
     }
     out.sort_by(|a, b| (a.0, a.1, a.2).cmp(&(b.0, b.1, b.2)).then(a.3.total_cmp(&b.3)));
     out.into_iter().map(|(.., v)| v).collect()
+}
+
+/// The parts that take effect without a page of their own.
+pub(super) fn parts(book: &Snapshot, names: &super::block::Names) -> Vec<Value> {
+    let mut out = vec![];
+    for chapter in 0.. {
+        let Some(text) = book.chapter(chapter) else { break };
+        let mut open = vec![];
+        for (index, block) in text.blocks().enumerate() {
+            match &block.kind {
+                BlockKind::Begin(name) if name.as_ref() == "part" => open.push(block),
+                BlockKind::End(name) if name.as_ref() == "part" => {
+                    let Some(part) = open.pop().filter(|b| open.is_empty() && part_hidden(book.styles(), b)) else {
+                        continue;
+                    };
+                    let attr = |key: &str| part.attrs.get(key).map_or("", |v| v.trim());
+                    let mut mark = Record::default();
+                    mark.set("afterContentIndex", names.index(BlockId { chapter, index }));
+                    mark.set("number", attr("number")).set("title", attr("title"));
+                    mark.some("palette", palette(&part_palette(attr("palette"))));
+                    out.push(mark.into());
+                }
+                _ => (),
+            }
+        }
+    }
+    out
+}
+
+/// The colours that a part changes, if it changes any.
+pub(super) fn palette(colors: &std::collections::BTreeMap<std::sync::Arc<str>, std::sync::Arc<str>>) -> Option<Value> {
+    let named = colors.iter().map(|(k, v)| (k.to_string(), Value::from(v.as_ref())));
+    (!colors.is_empty()).then(|| Value::Object(named.collect()))
 }
 
 /// The marks of the index and their pages.

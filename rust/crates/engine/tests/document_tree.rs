@@ -64,6 +64,41 @@ fn a_book_is_written_as_the_document_tree_of_1x() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+#[test]
+fn a_composed_page_is_written_as_the_document_tree_of_1x() {
+    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/composed-sample.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    let mut bad = vec![];
+    for case in &cases {
+        let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
+        bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &book.document_tree()));
+    }
+    assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A part in a list of contents is drawn by its design, and one that opens no
+/// page is still listed with the place where it ends.
+#[test]
+fn the_parts_of_a_book_are_in_its_tree() {
+    let part = |n: &str, title: &str| {
+        format!(
+            ":::part{{number=\"{n}\" title=\"{title}\" page=false palette=\"main=#AA0000\"}}\n:::\n\n# After {title}\n\nWords.\n\n"
+        )
+    };
+    let text = format!(":::toc\n\n{}{}", part("A", "The river"), part("B", "The sea"));
+    let tree = compose(&text, json!({"locale":"en","toc":{"parts":{"enabled":true}}}), json!([])).document_tree();
+    let marks = tree["partMarks"].as_array().unwrap();
+    assert_eq!(marks.iter().map(|m| m["title"].as_str().unwrap()).collect::<Vec<_>>(), ["The river", "The sea"]);
+    assert_eq!(marks[0]["palette"], json!({"main":"#aa0000"}));
+    let columns = tree["pages"].as_array().unwrap().iter().flat_map(|p| p["columns"].as_array().unwrap());
+    let rows: Vec<_> =
+        columns.flat_map(|c| c["blocks"].as_array().unwrap()).filter(|b| b["tocPart"].is_object()).collect();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[1]["tocPart"]["number"], "B");
+    let words = rows[1]["designOverlay"]["blocks"][0]["lines"][0]["text"].as_str().unwrap();
+    assert!(words.contains("The sea"), "{words}");
+}
+
 /// A page small enough for a paragraph to cross to the next one.
 fn small() -> Value {
     json!({"locale":"en","page":{"sizePreset":"custom","width":{"value":8,"unit":"cm"},"height":{"value":6,"unit":"cm"}},

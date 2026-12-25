@@ -11,6 +11,7 @@ use std::{collections::BTreeMap, sync::Arc};
 pub(super) struct Mark {
     pub paragraph: Paragraph,
     incoming: bool,
+    mirror: bool,
     template: Option<Arc<Template>>,
 }
 
@@ -19,6 +20,7 @@ struct Template {
     guess: Box<str>,
     style: ParagraphStyle,
     measure: f64,
+    mirror: bool,
 }
 
 pub(super) struct Pending {
@@ -32,9 +34,11 @@ pub(super) struct Furniture {
     pub pending: Vec<Pending>,
 }
 
-fn placed(p: &Paragraph, bounds: Rect, mut y: f64) -> impl Iterator<Item = PlacedLine> + '_ {
+/// `mirror` is that of the page: the lines are set from its first edge.
+fn placed(p: &Paragraph, bounds: Rect, mut y: f64, mirror: bool) -> impl Iterator<Item = PlacedLine> + '_ {
     p.lines.iter().map(move |line| {
-        let area = line.writing.physical(bounds, line.offset, y, line.natural, line.height);
+        let from = if mirror { line.writing.measure(bounds) - line.offset - line.natural } else { line.offset };
+        let area = line.writing.physical(bounds, from, y, line.natural, line.height);
         y += line.height;
         PlacedLine::new(area, line.clone(), LineRole::Generated)
     })
@@ -46,17 +50,18 @@ impl Mark {
         text: &str,
         incoming: bool,
         guessed: usize,
+        mirror: bool,
         style: ParagraphStyle,
         measure: f64,
     ) -> Result<Self> {
         if !text.contains("{page}") {
-            return Ok(Self { paragraph: worker.plain(text, &style, measure)?, incoming, template: None });
+            return Ok(Self { paragraph: worker.plain(text, &style, measure)?, incoming, mirror, template: None });
         }
         let guess = guessed.to_string().into_boxed_str();
         let value = text.replace("{page}", &guess);
         let paragraph = worker.plain(&value, &style, measure)?;
-        let template = Template { text: text.into(), guess, style, measure };
-        Ok(Self { paragraph, incoming, template: Some(Arc::new(template)) })
+        let template = Template { text: text.into(), guess, style, measure, mirror };
+        Ok(Self { paragraph, incoming, mirror, template: Some(Arc::new(template)) })
     }
 }
 
@@ -67,13 +72,14 @@ impl Furniture {
             return;
         };
         let mode = line.writing;
-        marks.extend(placed(&mark.paragraph, bounds, offset));
+        marks.extend(placed(&mark.paragraph, bounds, offset, mark.mirror));
         if let Some(template) = &mark.template {
             self.pending.push(Pending { template: template.clone(), at: self.reservations.len() });
         }
         self.reservations.push(ContinuationMark {
             frame,
             incoming: mark.incoming,
+            template: mark.template.as_ref().map(|t| t.text.trim().into()),
             lines: start..marks.len(),
             bounds: mode.physical(bounds, 0., offset, mode.measure(bounds), mark.paragraph.depth),
         });
@@ -184,7 +190,7 @@ impl super::Sheet {
                 continue;
             }
             let mut lines = f.marks.to_vec();
-            lines.splice(mark.lines.clone(), placed(&p, mark.bounds, 0.));
+            lines.splice(mark.lines.clone(), placed(&p, mark.bounds, 0., t.mirror));
             let sheet = Arc::make_mut(&mut info);
             Arc::make_mut(&mut sheet.frames)[k].marks = lines.into();
             let (head, rest) = sheet.reservations.split_at_mut(pending.at + 1);

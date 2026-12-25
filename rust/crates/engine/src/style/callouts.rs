@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::{borrow::Cow, collections::BTreeMap};
 
 fn issue(k: usize, code: &'static str, text: String) -> Issue {
-    Issue::new(code, format!("/calloutStyles/{k}/extends"), text, "")
+    Issue::new(code, format!("calloutStyles[{k}].extends"), text, "")
 }
 
 fn parents(styles: &[Value], findings: &mut Vec<(usize, Issue)>) -> Vec<Option<usize>> {

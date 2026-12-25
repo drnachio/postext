@@ -43,6 +43,9 @@ pub struct FramePanel {
     pub surfaces: Arc<[FrameSurface]>,
     /// Tab wording, with its own face and position.
     pub label: Option<PlacedLine>,
+    /// The box of the tab, on the axes of [Self::surfaces]. A tab that is
+    /// part of the outline has no surface of its own.
+    pub tab: Option<Rect>,
     /// Title lines, before the first block in this frame.
     pub title: Arc<[PlacedLine]>,
 }
@@ -72,6 +75,8 @@ pub struct ContinuationMark {
     pub frame: usize,
     /// True for a reference to the preceding frame, false for the next.
     pub incoming: bool,
+    /// The words as the template writes them, if they name a page.
+    pub template: Option<Arc<str>>,
     /// Range of final painted lines in [ComposedFrame::marks].
     pub lines: Range<usize>,
     /// Reserved area, before [ComposedFrame::content_transform].
@@ -127,6 +132,13 @@ pub struct ComposedFrame {
     /// A pushing frame requests wrapping around its pictures. A missing
     /// silhouette is reported in the snapshot's diagnostics.
     pub contour_wrap: bool,
+    /// The text of the other frames goes round this one.
+    pub pushes: bool,
+    /// The frame takes no room on this sheet: it holds nothing of what goes
+    /// on in it, or it follows a frame that was cut.
+    pub collapsed: bool,
+    /// What the pictures in it were reduced to, if they were.
+    pub picture_scale: Option<f64>,
     /// Applied text fitting factor, one at the authored size.
     pub scale: f64,
     /// Tab, title and shape geometry. See [FramePanel] for the two transforms.

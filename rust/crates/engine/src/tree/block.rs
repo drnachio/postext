@@ -1,8 +1,8 @@
 use super::{Record, Sheet, activity, chip, font, hex, line, rect, resource, slot};
 use crate::{
-    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Snapshot, SourceRange,
+    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Snapshot, SourceRange, Transform,
     markup::ListKind,
-    vdt::{Callout, Fragment, GeneratedKind, LineRole, Location, Page, Role, passages::passages},
+    vdt::{Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, Role, passages::passages},
 };
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, ops::Range};
@@ -15,8 +15,18 @@ const ORDINAL: usize = (1 << 30) - 1;
 pub(super) struct Names {
     next: usize,
     parts: BTreeMap<BlockId, usize>,
-    frames: BTreeMap<BlockId, usize>,
+    /// The number of the story of a frame, the name of its first frame and
+    /// the frames that it filled.
+    frames: BTreeMap<BlockId, (usize, String, usize)>,
     bare: usize,
+    /// The story of each frame, by page and frame: its fence, or its first
+    /// block if it has none.
+    stories: BTreeMap<(usize, usize), BlockId>,
+    /// The last block of each story without a fence. 1.x counts a start and
+    /// an end around them.
+    ends: BTreeMap<BlockId, BlockId>,
+    /// The boxes already named, by page and frame.
+    boxes: BTreeMap<(usize, usize), (usize, String, Option<usize>)>,
     /// The style that a passage gives to its paragraphs.
     styles: BTreeMap<BlockId, String>,
     /// Rows and entries that each block of the manuscript makes, less one.
@@ -39,15 +49,37 @@ impl Names {
                 *last = count.max(*last);
             }
         }
+        // The last frame with each name, for those that go on from it.
+        let mut owners = BTreeMap::new();
+        for (page, frames) in book.pages().filter_map(|p| Some((p, &p.composed.as_ref()?.frames))) {
+            for (n, frame) in frames.iter().enumerate() {
+                if frame.facing.is_some() {
+                    continue;
+                }
+                let held = || page.fragments[frame.fragments.clone()].iter().map(|f| f.block);
+                let from = frame.continued_from.as_deref().and_then(|id| owners.get(id)).copied();
+                let Some((story, fenced)) =
+                    from.or_else(|| Some((frame.fence?, true))).or_else(|| Some((held().min()?, false)))
+                else {
+                    continue;
+                };
+                owners.insert(frame.id.as_ref(), (story, fenced));
+                out.stories.insert((page.index, n), story);
+                if !fenced {
+                    let end = out.ends.entry(story).or_insert(story);
+                    *end = held().max().unwrap_or(story).max(*end);
+                }
+            }
+        }
         out
     }
 
     /// The number of a block among those of its chapter, where every row that
     /// the book makes counts as one.
-    pub fn index(&self, book: &Snapshot, id: BlockId) -> usize {
-        let _ = book;
+    pub fn index(&self, id: BlockId) -> usize {
         let first = BlockId { index: 0, ..id };
-        id.index + self.made.range(first..id).map(|(_, n)| n).sum::<usize>()
+        let opened = self.ends.range(first..=id).map(|(_, end)| 1 + usize::from(*end < id)).sum::<usize>();
+        id.index + self.made.range(first..id).map(|(_, n)| n).sum::<usize>() + opened
     }
 
     fn content(&self, book: &Snapshot, f: &Fragment) -> usize {
@@ -56,24 +88,37 @@ impl Names {
             GeneratedKind::Exercise(_) => (g.ordinal & ORDINAL) + 1,
             _ => g.ordinal,
         });
-        let base = self.index(book, f.block) - f.block.index;
+        let base = self.index(f.block) - f.block.index;
         book.interchange_index(f) + base + own
     }
 
     /// The number of the story that a frame holds, the same in every frame
-    /// that it goes on to.
-    pub fn frame(&mut self, story: Option<BlockId>) -> usize {
-        let next = self.frames.len() + self.bare;
-        match story {
-            Some(id) => *self.frames.entry(id).or_insert(next),
-            None => {
-                self.bare += 1;
-                next
-            }
+    /// that it goes on to, the name of its box in this frame, and the number
+    /// of the box among the blocks of its chapter.
+    pub fn frame(&mut self, page: usize, at: usize, frame: &ComposedFrame) -> (usize, String, Option<usize>) {
+        if let Some(known) = self.boxes.get(&(page, at)) {
+            return known.clone();
         }
+        let named = self.name(page, at, frame);
+        self.boxes.insert((page, at), named.clone());
+        named
     }
 
-    fn fragment(&mut self, f: &Fragment) -> String {
+    fn name(&mut self, page: usize, at: usize, frame: &ComposedFrame) -> (usize, String, Option<usize>) {
+        let next = self.frames.len() + self.bare;
+        let id = frame.id.as_ref();
+        let own = self.stories.get(&(page, at)).copied();
+        let index = own.map(|b| self.index(b) - usize::from(self.ends.contains_key(&b)));
+        let Some(story) = own else {
+            self.bare += 1;
+            return (next, id.into(), index);
+        };
+        let (number, head, filled) = self.frames.entry(story).or_insert_with(|| (next, id.into(), 0));
+        *filled += 1;
+        (*number, if *filled == 1 { head.clone() } else { format!("{head}-cont-{}", *filled - 1) }, index)
+    }
+
+    pub fn fragment(&mut self, f: &Fragment) -> String {
         if f.generated.is_none() && f.first_line > 0 {
             let n = self.parts.entry(f.block).or_default();
             *n += 1;
@@ -139,7 +184,7 @@ pub(super) fn write(
     words.terms = terms(book, f, text);
     let own: Vec<_> = lines.iter().filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated)).collect();
     out.set("lines", own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect::<Vec<_>>());
-    out.set("pageIndex", page.index).set("columnIndex", if frame.is_some() { 0 } else { f.column });
+    out.set("pageIndex", page.index).set("columnIndex", if page.composed.is_some() { 0 } else { f.column });
     out.set("dirty", false).set("snappedToGrid", false);
     match kind {
         "resource" | "callout" | "mathDisplay" | "score" => {
@@ -155,6 +200,9 @@ pub(super) fn write(
     let tracking = own.first().map_or(style.text.tracking, |l| l.line.letter_spacing + l.line.tracking);
     if tracking != 0. {
         out.set("letterSpacing", tracking);
+    }
+    if style.text.word_spacing != 0. && matches!(kind, "paragraph" | "listItem") {
+        out.set("wordSpacing", style.text.word_spacing);
     }
     let mut prefix = 0;
     if let Role::Heading(level) = f.role
@@ -176,6 +224,9 @@ pub(super) fn write(
             out.set("sourceMap", words.map(prefix, span.start.utf16, made.map(|m| m.1))).set("plainPrefixLen", prefix);
         }
     }
+    if let Some(cap) = f.opening.as_ref().and_then(|o| o.initial.as_ref()) {
+        initial(&mut out, sheet, f, cap, text);
+    }
     named(&mut out, sheet, f, names);
     before(&mut out, book, f);
     if let Some(GeneratedKind::Index(entry)) = f.generated.as_ref().map(|g| &g.kind) {
@@ -183,8 +234,15 @@ pub(super) fn write(
     }
     if kind == "resource" {
         if !f.floating {
-            // It takes the place of a line in the column.
-            let area = rect(sheet.place(f.transform.bounds(f.bounds)));
+            // It takes the place of a line in the column. In a frame the
+            // line is as wide as its picture.
+            let mut area = sheet.place(f.transform.bounds(f.bounds));
+            if frame.is_some() {
+                let drawn = f.exchange_resource_line(Transform::IDENTITY, f.bounds).unwrap_or(f.bounds);
+                area.width = sheet.place(f.transform.bounds(drawn)).width;
+                out.set("sourceMap", json!([])).set("plainPrefixLen", 0);
+            }
+            let area = rect(area);
             let line =
                 json!({"text":"","baseline":area["y"],"bbox":area,"hyphenated":false,"segments":[],"isLastLine":true});
             out.set("lines", json!([line]));
@@ -368,6 +426,42 @@ pub(crate) fn style<'a>(book: &'a Snapshot, f: &'a Fragment) -> &'a ParagraphSty
     })
 }
 
+/// The large letter that opens a paragraph, out of its lines.
+fn initial(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, cap: &crate::Initial, text: Option<&crate::markup::Text>) {
+    let Sheet { book, axes, .. } = sheet;
+    let place = |role| f.lines.iter().find(|l| l.role == role);
+    let Some((letter, run)) = place(LineRole::Initial).and_then(|l| Some((l, l.line.runs.first()?))) else { return };
+    let base = |l: &crate::vdt::PlacedLine| {
+        let r = l.exchange_bounds(axes);
+        (r.x, r.y + l.exchange_baseline(book.fonts()))
+    };
+    let (x, y) = base(letter);
+    let mut it = Record::default();
+    it.set("text", letter.text()).set("fontString", face(book, run)).set("color", hex(run.color));
+    it.set("x", x).set("baselineY", y).set("width", letter.line.advance).set("fontSizePx", run.size);
+    it.set("lines", cap.lines).set("sink", cap.sink);
+    if let Some(span) = book.source(f.block) {
+        let start = span.start.utf16 + cap.exchange_source.start;
+        it.set("sourceStart", start).set("sourceEnd", span.start.utf16 + cap.exchange_source.end);
+        let first = out.0.get("sourceStart").and_then(Value::as_u64).map_or(start, |v| start.min(v as usize));
+        out.set("sourceStart", first);
+    }
+    it.set("plainStart", cap.exchange_plain.start).set("plainEnd", cap.exchange_plain.end);
+    it.set("word", cap.word.as_ref()).set("wordRest", cap.word_rest);
+    let gap = cap.separator(text);
+    it.some("spaceAfter", (!gap.is_empty()).then_some(gap));
+    let own = text.and_then(|t| t.spans.iter().find(|s| s.range.contains(&cap.exchange_plain.start)));
+    it.some("href", own.and_then(|s| s.hyperlink()));
+    if let Some((l, run)) = place(LineRole::Hanging).and_then(|l| Some((l, l.line.runs.first()?))) {
+        let (x, y) = base(l);
+        it.set(
+            "hang",
+            json!({"text":l.text(),"fontString":face(book, run),"x":x,"baselineY":y,"width":l.line.advance}),
+        );
+    }
+    out.set("dropCap", it);
+}
+
 /// The number and the attributes of a title. Returns the length of its number.
 fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize {
     let book = sheet.book;
@@ -375,6 +469,7 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
     if let Some(block) = book.block(f.block)
         && !block.attrs.is_empty()
     {
+        out.flag("unnumbered", !crate::math::numbering::counted(block, &book.styles().settings));
         out.set("attrs", json!(block.attrs));
         let places = book.document().chapter(f.block.chapter).zip(book.source(f.block));
         // The passage of a title ends with its words, before its attributes.
@@ -491,6 +586,10 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
     }
     out.set("bulletText", number);
     out.some("bulletFontString", run.map(|r| face(book, r)));
+    let style = style(book, f);
+    if style.rtl && !style.writing.vertical() {
+        out.set("bulletDirection", if style.arabic_numbers { "rtl-arabic" } else { "rtl" });
+    }
 }
 
 fn style_rtl(line: &crate::Line) -> bool {
@@ -551,6 +650,24 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
         GeneratedKind::Contents(entry) => {
             let mut row = Record::default();
             let place = entry.destination.or(Some(entry.target)).and_then(|id| book.locations(id).first().copied());
+            if entry.level == 0 {
+                // The words of a part are the ones of its design.
+                row.flag("continued", entry.continued).set("number", entry.number.as_ref());
+                row.set("title", entry.title.as_ref()).set("pageLabel", entry.label.as_deref().unwrap_or_default());
+                let colors = book.block(entry.target).and_then(|b| b.attrs.get("palette"));
+                let colors = colors.and_then(|p| super::marks::palette(&crate::layout::part_palette(p)));
+                row.some("palette", colors).some("pageIndex", place.map(|l| l.page));
+                out.set("tocPart", row).set("sourceMap", json!([]));
+                let start = out.0.get("sourceStart").cloned();
+                if let Some(at) = start {
+                    if let Some(line) = out.0.get_mut("lines").and_then(|l| l.get_mut(0)) {
+                        line["sourceEnd"] = at.clone();
+                    }
+                    out.set("sourceEnd", at);
+                }
+                out.some("designOverlay", slot::contents(sheet, f));
+                return;
+            }
             row.some("pageIndex", place.map(|l| l.page)).flag("continued", entry.continued);
             row.some("resourceId", entry.resource.as_deref());
             if entry.resource.is_none() {
