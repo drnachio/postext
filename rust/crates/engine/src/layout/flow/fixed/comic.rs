@@ -306,6 +306,7 @@ impl Prepared {
             start: 0,
             colours: None,
             place,
+            onward: None,
             comic: Some(Box::new(Cells {
                 comic: id,
                 shifts: vec![0.; cells.len()],

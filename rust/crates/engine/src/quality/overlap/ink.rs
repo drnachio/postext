@@ -177,7 +177,13 @@ pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Tran
         }
         for l in f.lines.iter() {
             let kind = match l.role {
-                LineRole::Cell(..) => continue,
+                // The boxes of an initial and of a marker carry leading that
+                // reaches past the lines beside them.
+                LineRole::Cell(..)
+                | LineRole::Initial
+                | LineRole::Hanging
+                | LineRole::Marker
+                | LineRole::Annotation => continue,
                 LineRole::Caption | LineRole::ResourceNote => Kind::Fixed,
                 _ => Kind::Line,
             };

@@ -156,6 +156,12 @@ impl Template {
         let frames: Vec<_> = frames.into_iter().map(frame).collect();
         Self::new(serde_json::json!({"id": id, "frames": frames}), vec![])
     }
+    /// The same design with another value for one of its frames.
+    pub(crate) fn with_frame(&self, index: usize, change: impl FnOnce(&mut Value)) -> Self {
+        let mut data = self.data.clone();
+        change(&mut data["frames"][index]);
+        Self::new(data, self.issues.clone())
+    }
     /// Stable design ID in the source book.
     pub fn id(&self) -> &str {
         self.data["id"].as_str().unwrap_or_default()

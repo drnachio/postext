@@ -10,6 +10,7 @@ use std::{
     sync::Arc,
 };
 
+#[derive(Clone)]
 pub(super) struct Origin {
     pub item: usize,
     pub cursor: Cursor,

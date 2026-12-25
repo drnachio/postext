@@ -3,6 +3,10 @@
 use serde_json::Value;
 
 use super::{has, js, num, round, s, say, truthy};
+use crate::{
+    quality::FrameEdge,
+    vdt::{ReflowChange, ReflowEvent},
+};
 
 /// A step the layout tried to make a frame fit. `v` is the step's name, or an object with the name in `step`
 /// and where the frame's text and pictures were left in `scale` and `imageScale`.
@@ -101,4 +105,53 @@ fn percent(v: f64) -> String {
 /// A length with its unit, to a tenth.
 fn length(v: &Value) -> String {
     format!("{} {}", js(round(num(v, "value") * 10.0) / 10.0), s(v, "unit"))
+}
+
+/// What a page changed in one of its frames. `label` gives the printed number
+/// of a page.
+pub(crate) fn reflow(e: &ReflowEvent, label: impl Fn(usize) -> Option<String>) -> String {
+    let frame = &e.frame;
+    let tenth = |v: f64| js(round(v * 10.0) / 10.0);
+    let cause = |word: &str| e.cause.as_ref().map_or_else(String::new, |c| format!(" {word} {c}"));
+    match &e.change {
+        &ReflowChange::Size { across, from, to } => {
+            let by = tenth((to - from).abs());
+            match (to > from, across) {
+                (true, false) => format!("{frame} grew {by} mm"),
+                (true, true) => format!("{frame} grew {by} mm wider"),
+                (false, false) => format!("{frame} gave up {by} mm{}", cause("for")),
+                (false, true) => format!("{frame} narrowed {by} mm{}", cause("for")),
+            }
+        }
+        &ReflowChange::Move { across, from, to } => {
+            let way = match (across, to > from) {
+                (true, true) => "right",
+                (true, false) => "left",
+                (false, true) => "down",
+                (false, false) => "up",
+            };
+            format!("{frame} moved {way} {} mm", tenth((to - from).abs()))
+        }
+        &ReflowChange::Pictures { scale } => format!("{frame}: picture at {}", percent(scale)),
+        &ReflowChange::Text { scale } => format!("{frame}: text at {}", percent(scale)),
+        &ReflowChange::Overflow { excess } => format!("{frame} overflows by {} mm", tenth(excess)),
+        &ReflowChange::Continued { page, .. } => {
+            format!("{frame} continued on page {}", label(page).unwrap_or_else(|| (page + 1).to_string()))
+        }
+        &ReflowChange::Covered { area } => {
+            format!("{frame} lies under {} ({} mm²)", e.cause.as_deref().unwrap_or("another frame"), tenth(area))
+        }
+        ReflowChange::Outside { excess, past } => {
+            let past = match past {
+                FrameEdge::Trim => "the trim",
+                FrameEdge::Bleed => "the bleed",
+                FrameEdge::Frame(name) | FrameEdge::Group(name) => name,
+            };
+            format!("{frame} runs {} mm past {past}", tenth(*excess))
+        }
+        ReflowChange::Unconnected => {
+            let name = e.cause.as_deref().unwrap_or_default();
+            format!("connector {name} left out {frame} (not on the page)")
+        }
+    }
 }

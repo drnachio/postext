@@ -290,6 +290,7 @@ impl Isolated {
         if !placement.short.is_empty() {
             return Ok(None);
         }
+        placement.drawn = sizing.draw(input, em, &placement);
         let rects = &placement.rects;
         for (i, story) in stories.iter().enumerate() {
             let Some(k) = input.plan.template.frame_index(&input.plan.stories[i].head) else { return Ok(None) };

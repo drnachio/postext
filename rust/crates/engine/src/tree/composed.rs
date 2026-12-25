@@ -24,12 +24,14 @@ fn attributes<'a>(
 
 /// The record of the page and the blocks of its frames.
 pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block::Names) -> (Value, Vec<Value>) {
-    let Sheet { book, page, axes } = sheet;
+    let Sheet { book, page, axes, .. } = sheet;
     let mut out = Record::default();
     out.set("template", composed.template.as_ref()).set("fenceIndex", composed.index).set("role", "composed");
     out.set("attrs", json!(composed.attrs.as_ref()));
     out.set("attrSources", attributes(composed.attrs.keys(), |k| book.page_attribute(page.index, k)));
-    out.set("configPath", composed.config_path.as_ref()).set("log", json!([]));
+    out.set("configPath", composed.config_path.as_ref());
+    let log = book.page_reflow(page.index).map(|r| r.events);
+    out.set("log", log.iter().flatten().map(crate::ReflowEvent::exchange).collect::<Vec<_>>());
     if let Some(span) = book.page_source(page.index) {
         out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
     }
@@ -78,10 +80,12 @@ fn frame(
     let Sheet { book, page, .. } = sheet;
     let style = &book.styles().page;
     let (outer, rotate) = frame.exchange_on(style, page.trim);
-    let inner = Sheet { axes: frame.exchange_content_on(style, page.trim), ..sheet };
+    let inner = Sheet { axes: frame.exchange_content_on(style, page.trim), frame: Some(frame), ..sheet };
     let place = rect(outer.bounds(frame.rect));
+    let drawn = rect(inner.place(frame.rect));
     let mut out = Record::default();
-    out.set("id", frame.id.as_ref()).set("name", frame.name.as_ref()).set("rect", place.clone());
+    out.set("id", frame.id.as_ref()).set("name", frame.name.as_ref()).set("rect", place);
+    out.some("declaredRect", frame.declared.map(|r| rect(outer.bounds(r))));
     out.set("rotate", rotate).set("layer", frame.layer).set("scale", frame.scale).set("overflowPx", frame.overflow);
     out.some("styleId", frame.style.as_deref()).set("configPath", frame.config_path.as_ref());
     out.some("continuedFrom", frame.continued_from.as_deref()).some("continuesTo", frame.continues_to.as_deref());
@@ -95,13 +99,13 @@ fn frame(
     let mut own = vec![];
     let overlay = panel(inner, composed, index, frame);
     if frame.facing.is_none() && (!frame.fragments.is_empty() || !overlay.is_empty()) {
-        let number = FRAMES + names.frame();
+        let number = FRAMES + names.frame(frame.fence);
         let mut held = Record(span.0);
-        held.set("id", frame.id.as_ref()).set("type", "callout").set("bbox", place.clone()).set("lines", json!([]));
+        held.set("id", frame.id.as_ref()).set("type", "callout").set("bbox", drawn.clone()).set("lines", json!([]));
         held.set("pageIndex", page.index).set("columnIndex", 0).set("containerId", number);
         held.some("contentIndex", frame.fence.map(|b| names.index(book, b)));
         held.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or("__postext-frame")}));
-        held.set("designOverlay", json!({"bbox":place,"blocks":overlay}));
+        held.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
         own.push(frame.id.to_string());
         blocks.push(held.into());
         for (n, at) in frame.fragments.clone().enumerate() {

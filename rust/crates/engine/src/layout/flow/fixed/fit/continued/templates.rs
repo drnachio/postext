@@ -208,6 +208,7 @@ fn receive(
     let local = plan.scopes.sheet(plan.doc, input.chapter, &input.place, own)?;
     let styles = &*local.design;
     let design = styles.templates().shared(&target.template, side).ok_or(Error::InvalidPosition)?.clone();
+    let design = input.onward.clone().filter(|t| t.id() == design.id()).unwrap_or(design);
     if target.collapse {
         turn.hidden.extend(0..design.frames().len());
     }

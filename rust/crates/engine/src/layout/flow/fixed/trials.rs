@@ -57,7 +57,7 @@ pub(super) fn initial_fit(
         let f = &input.plan.template.frames()[k];
         let px = |v: &Value| crate::style::dim(v, input.page.dpi, em, 0.);
         let h = px(&f["height"]);
-        if f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5 {
+        if f["pin"] != true && f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5 {
             sizing.grown.insert(k, h.max(px(&f["minHeight"])));
             *boxes = sizing.resolve(input, em);
             *budget -= 1;
@@ -314,11 +314,13 @@ impl Trials<'_, '_> {
                 }
                 continue;
             }
-            let whole = !lacks && divides(&story[start.item..]);
+            // A frame held to its height can divide a word wider than its lines.
+            let held = f["height"].is_object() || f["maxHeight"].is_object();
+            let mut whole = !lacks && held && divides(&story[start.item..]);
             if !(lacks || whole) {
                 continue;
             }
-            let candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
+            let mut candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
             if candidates.is_empty() {
                 if lacks && can_continue {
                     pictures.release(input, k, sizing, boxes, em);
@@ -329,6 +331,8 @@ impl Trials<'_, '_> {
             let mut hi = candidates.len() - 1;
             let mut lo = 0;
             let mut best = None;
+            // The largest text that fits, while a smaller one is sought.
+            let mut kept = None;
             let mut index = hi;
             let base = sizing.heights[k];
             // Only automatic heights feed grid placement. Stack
@@ -363,23 +367,40 @@ impl Trials<'_, '_> {
                     && height - mode.depth(bounds.rects[k]) <= 0.5
                     && !sizing.turn.as_ref().is_some_and(|t| t.squeezes(input, k, bounds))
                     && (!whole || !divides(&candidate[start.item..]));
-                if fits || (best.is_none() && lacks && !can_continue) {
-                    best = Some((scale, candidate, next, sizing.heights[k], title));
+                let split = fits && !whole && divides(&candidate[start.item..]);
+                if fits || (best.is_none() && lacks && !whole && !can_continue) {
+                    best = Some((scale, candidate, next, sizing.heights[k], title, split));
                 }
-                if !fits && index == hi {
-                    break;
-                }
+                let mut done = !fits && index == hi;
                 if fits {
                     hi = index
                 } else {
                     lo = index + 1
                 }
-                if lo >= hi || budget == 0 {
+                done |= lo >= hi || budget == 0;
+                // To divide a word is the last resort: a size at which it
+                // is whole comes first.
+                if done
+                    && !whole
+                    && budget > 0
+                    && let Some((scale, .., true)) = best
+                {
+                    candidates.retain(|&s| s < scale);
+                    if !candidates.is_empty() {
+                        kept = best.take();
+                        whole = true;
+                        (lo, hi) = (0, candidates.len() - 1);
+                        index = hi;
+                        continue;
+                    }
+                }
+                if done {
                     break;
                 }
                 index = (lo + hi) / 2;
             }
-            if let Some((scale, chosen, next, height, title)) = best {
+            let smaller = kept.is_some() && best.is_some();
+            if let Some((scale, chosen, next, height, title, _)) = best.or(kept) {
                 stories[owner.ok_or(crate::Error::InvalidPosition)?] = chosen;
                 sizing.heights[k] = height;
                 if let Some(next) = next {
@@ -391,6 +412,7 @@ impl Trials<'_, '_> {
                 }
                 input.formats[k].measure = measure(scale);
                 input.formats[k].scale = scale;
+                input.formats[k].whole = smaller;
                 input.formats[k].apply_title(title);
             } else {
                 sizing.heights[k] = base;
@@ -404,6 +426,7 @@ impl Trials<'_, '_> {
             self.exclusions(input, stories, sizing, boxes, job)?;
         }
         self.originals = fitter.originals;
+        boxes.drawn = sizing.draw(input, em, boxes);
         Ok(())
     }
     pub(super) fn mark(

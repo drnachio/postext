@@ -38,8 +38,15 @@ struct Placement {
     stretch: Option<f64>,
 }
 impl Solver<'_> {
+    /// Where the cells of a module lie while its template is drawn.
+    fn follow(&mut self, id: usize, at: Rect) {
+        let settled = self.sizing.settled.as_ref().and_then(|s| s.modules[id]);
+        self.drift = settled.map_or_else(Default::default, |r| crate::Point { x: at.x - r.x, y: at.y - r.y });
+    }
+
     fn measure(&mut self, areas: Areas, id: usize) -> f64 {
         let design = self.design;
+        self.follow(id, areas.area);
         let instance = &design.instances()[id];
         let pins = self.pins.len();
         for step in &instance.steps {
@@ -64,6 +71,7 @@ impl Solver<'_> {
                 }
             }
         }
+        self.drift = Default::default();
         self.pins.truncate(pins);
         independent.unwrap_or(reach) - areas.area.y
     }
@@ -72,6 +80,7 @@ impl Solver<'_> {
         let design = self.design;
         let instance = &design.instances()[id];
         let mut area = placement.rect;
+        self.follow(id, area);
         let mut bottom = if placement.stretch.is_some() { area.bottom() } else { area.y };
         for step in &instance.steps {
             self.step(Areas { area, ..areas }, step);
@@ -88,16 +97,18 @@ impl Solver<'_> {
                 {
                     r.height = area.bottom() - r.y;
                 }
-                if let Some(foot) = placement.cut
+                if let Some(foot) = placement.cut.filter(|_| self.sizing.settled.is_none())
                     && r.bottom() > foot + 0.5
                 {
                     self.clipped.insert(k, instance.root);
+                    self.uncut.insert(k, *r);
                     r.y = r.y.min(foot);
                     r.height = (foot - r.y).max(0.);
                 }
                 bottom = bottom.max(r.bottom());
             }
         }
+        self.drift = Default::default();
         area.height = bottom - area.y;
         self.modules[id] = Some(area);
         self.gather(id, area);
@@ -162,6 +173,7 @@ impl Solver<'_> {
             .collect::<Vec<_>>();
         let mut plan = Rows::new(areas, design, root, &ids, bounds);
         let can_move = !self.sizing.final_module_turn
+            && self.sizing.settled.is_none()
             && !design.spread()
             && self.sizing.turn.is_none()
             && !self.sizing.heights.is_empty()

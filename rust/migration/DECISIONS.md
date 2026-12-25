@@ -10808,3 +10808,48 @@ The `NUMPAGES` field of Word counts only the pages of its own file.
 
 36 differential cases compare the start with 1.x. Four sample books laid out
 from a start have the same number of pages in both engines.
+
+## 390. What a composed page changed, and what a frame still needs
+
+Status: accepted (2026-12-25), #2712.
+
+A sheet keeps a log of what its fit did: frames that grew, gave way or moved
+and what moved them, smaller pictures and text, overflow, continuation, ink
+under another frame or past the trim. The log compares the boxes of the page
+with a second solution of the template that takes the heights it writes, so the
+fit itself carries no bookkeeping. `Snapshot::reflow` adds what only the
+finished pages show.
+
+A frame that stays short also keeps the steps that were tried and the changes
+that would make it fit. Each change is tried on the page before it is offered:
+the sheet is laid out again with the stories and the settings that it had
+before the fit. This runs only for sheets with overflow, and costs 0.1 to 4 ms
+for each. A page that is edited in place never overflows (it takes the whole
+path instead), so its findings are complete too.
+
+The comparison with 1.x found these faults of the native fit, now corrected:
+
+- a chain whose text ends before its last frame kept the smallest size that was
+  tried, instead of the largest that fits;
+- a frame of a chain with a height of its content had no height, and the last
+  frame did not grow up to its `maxHeight`;
+- a pinned frame grew;
+- the modules of one track gave one notice for each grid that was cut, not one
+  for the track;
+- the document tree wrote the boxes of scaled frames at their final size, and
+  left out `declaredRect`.
+
+Of 2,285 pages, 2,283 give the same log and 343 of 347 overset frames the same
+finding. The rest is deliberate:
+
+- 1.x measures a justified line at its natural width to find ink that is
+  covered. We measure the width that is painted (2 pages);
+- an empty frame that a neighbour cut lists the steps that its group took. 1.x
+  lists none of them (1);
+- a frame that sets off a change in a group is tried with the same change in
+  the settings, and not only in that frame, so the size that is offered is the
+  one that the author gets (1).
+
+In a stack, 1.x gives no height to a frame that goes on with the text of
+another frame of the same stack, and cuts all of it. Here it gets the height of
+the text that is left.

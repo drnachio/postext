@@ -112,7 +112,7 @@ impl Fitter<'_> {
             job.cancel.check()?;
             let dim = |key: &str| crate::style::dim(&f[key], input.page.dpi, em, 0.);
             let h = dim("height");
-            if f["height"].is_object() && dim("maxHeight") > h + 0.5 {
+            if f["pin"] != true && f["height"].is_object() && dim("maxHeight") > h + 0.5 {
                 sizing.grown.insert(k, h.max(dim("minHeight")));
                 *boxes = sizing.resolve(input, em);
                 if short(boxes) <= 0.5 {
@@ -132,6 +132,7 @@ impl Fitter<'_> {
             }
             let scale = steps(min, images, short(boxes));
             self.place(input, k, s, at, story, scale);
+            sizing.pictures.insert(k, (scale, k));
             if let Some(turn) = &mut sizing.turn {
                 turn.clear_extent(k);
             }

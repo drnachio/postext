@@ -75,6 +75,16 @@ struct Sheet<'a> {
     book: &'a Snapshot,
     page: &'a Page,
     axes: Transform,
+    /// The frame that holds what is written.
+    frame: Option<&'a crate::ComposedFrame>,
+}
+
+impl Sheet<'_> {
+    /// A box on the axes of the flow. The text of a frame is written at its
+    /// own size, and the frame scales the whole of it.
+    fn place(&self, bounds: crate::Rect) -> crate::Rect {
+        self.axes.bounds(self.frame.map_or(bounds, |f| f.exchange_surface(bounds)))
+    }
 }
 
 impl Snapshot {

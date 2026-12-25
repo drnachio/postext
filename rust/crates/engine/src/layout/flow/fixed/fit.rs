@@ -14,9 +14,11 @@ pub(super) mod columns;
 pub(super) mod continued;
 mod cut;
 mod linked;
+mod log;
 mod unread;
 
 pub(super) use crate::layout::galley::EPS;
+pub(super) use log::Drawn;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Cursor {
     pub item: usize,
@@ -304,7 +306,7 @@ fn collect(
                 leaves.push(empty(rects.len()));
             }
         }
-        let mut search = linked::Search::default();
+        let mut search = linked::Search::found(placement.linked.get(&s).copied());
         let width = input.formats[chain[0]].measure;
         let multi = chain.iter().any(|&k| input.formats[k].count > 1);
         // A named delivery transfers a whole suffix with a single
@@ -320,6 +322,18 @@ fn collect(
             let first = at;
             for (p, &k) in chain.iter().enumerate() {
                 if at.item >= story.len() && p > 0 {
+                    // Smaller text can end before the last frame.
+                    let end = p + 1 == chain.len() && leaf == 0;
+                    if end && trials.is_some() && search.retry(story, &design.frames()[k]["fit"], 0.) {
+                        for &slot in &chain {
+                            leaves[leaf][slot] = BoxContent::default();
+                        }
+                        at = first;
+                        prev = None;
+                        masked_width = None;
+                        measured.rewind();
+                        continue 'story;
+                    }
                     leaves[leaf][k].linked_scale = search.scale();
                     // A declared empty receiver points back to the last
                     // placed piece. It never advances the source cursor.
@@ -640,6 +654,35 @@ impl SheetBuilder<'_> {
         self.input.formats[k].panel.is_some() && (fed(k) || design.containing_chain(name).into_iter().any(fed))
     }
 
+    /// Where the box of a frame stands on the sheet of a spread: whether it
+    /// reaches the first and the second page, and whether the second has its
+    /// larger part.
+    fn sides(&self, k: usize) -> [bool; 3] {
+        let page = &self.input.page;
+        let r = self.placement.rects[k];
+        let angle = self.input.plan.template.frames()[k]["rotate"].as_f64().unwrap_or_default();
+        let reversed = page.mirrored_flow || page.writing == crate::WritingMode::VerticalRl;
+        let b = turn(r, angle).bounds(r);
+        // Signed distances from the fold along the physical sheet.
+        let at = if reversed { page.trim().x - b.right() } else { b.x - page.trim().right() };
+        let first = at < -design::SPINE_EPS;
+        let second = at + b.width > design::SPINE_EPS;
+        [first, second, second && (!first || at + b.width / 2. > design::SPINE_EPS)]
+    }
+
+    /// The changes to the frames whose larger part stands on this half.
+    fn log(&self, boxes: &[BoxContent]) -> Box<[crate::vdt::ReflowEvent]> {
+        let mut all = log::events(self.input, self.placement, boxes);
+        if let Some(half) = self.half
+            && !all.is_empty()
+        {
+            let template = &self.input.plan.template;
+            let second = (half == 1) != design::reverse_sides(&self.input.page);
+            all.retain(|e| template.frame_index(&e.frame).is_some_and(|k| self.sides(k)[2] == second));
+        }
+        all.into()
+    }
+
     fn build(&self, boxes: &[BoxContent]) -> Sheet {
         let input = self.input;
         let design = &input.plan.template;
@@ -655,9 +698,13 @@ impl SheetBuilder<'_> {
         // Keep only the last overflowing cut in each track. Resolve
         // before splitting the spread, so only one half can report it.
         let mut last_cut = BTreeMap::new();
+        // The modules of a track are cut as one, whatever cuts inside them.
+        let track = |k: usize, group: usize| {
+            design.instances().iter().find(|m| m.frames().any(|i| i == k)).map_or(group, |m| m.root)
+        };
         for (&k, &group) in &self.placement.clipped {
             if boxes[k].overflow > 0.5 && !self.placement.skip(k) {
-                last_cut.insert(group, k);
+                last_cut.insert(track(k, group), k);
             }
         }
         let chapter = input.chapter;
@@ -681,12 +728,7 @@ impl SheetBuilder<'_> {
                 let page = &input.page;
                 let reversed = page.mirrored_flow || page.writing == crate::WritingMode::VerticalRl;
                 let second = (half == 1) != design::reverse_sides(page);
-                let b = turn(r, angle).bounds(r);
-                // Signed distances from the fold along the physical sheet.
-                let at = if reversed { page.trim().x - b.right() } else { b.x - page.trim().right() };
-                let first_hit = at < -design::SPINE_EPS;
-                let second_hit = at + b.width > design::SPINE_EPS;
-                let owner_second = second_hit && (!first_hit || at + b.width / 2. > design::SPINE_EPS);
+                let [first_hit, second_hit, owner_second] = self.sides(k);
                 let delta = if reversed { page.width } else { -page.width };
                 if second != owner_second {
                     if !(first_hit && second_hit) {
@@ -698,6 +740,14 @@ impl SheetBuilder<'_> {
                     r.x += delta;
                 }
             }
+            let near = |a: Rect, b: Rect| {
+                [a.x - b.x, a.y - b.y, a.width - b.width, a.height - b.height].iter().all(|d| d.abs() < 0.01)
+            };
+            let declared = self.placement.drawn.rects.get(k).map(|d| {
+                let by = r.x - self.placement.rects[k].x;
+                Rect { x: d.x + by, ..*d }
+            });
+            let declared = declared.filter(|&d| !near(d, r));
             let start = fragments.len();
             let from = columns.len();
             let format = &input.formats[k];
@@ -810,7 +860,7 @@ impl SheetBuilder<'_> {
             }
             if facing.is_none()
                 && content.overflow > 0.5
-                && self.placement.clipped.get(&k).is_none_or(|group| last_cut.get(group) == Some(&k))
+                && self.placement.clipped.get(&k).is_none_or(|&group| last_cut.get(&track(k, group)) == Some(&k))
             {
                 overflows.push(frames.len());
             }
@@ -821,6 +871,7 @@ impl SheetBuilder<'_> {
                 config_path: f["configPath"].as_str().unwrap_or_default().into(),
                 style: design::nonempty(&f["style"]).map(Arc::from),
                 rect: r,
+                declared,
                 facing,
                 fence,
                 rotate: angle,
@@ -874,6 +925,8 @@ impl SheetBuilder<'_> {
             overflows: overflows.into(),
             backdrop: None,
             laid: self.laid(),
+            log: self.log(boxes),
+            shortfalls: Default::default(),
         };
         Sheet {
             pending: furniture.pending.into(),
@@ -907,6 +960,10 @@ pub(super) fn place(
         }
         let mut boxes = sizing.resolve(input, geometry.styles.body.text.size);
         trials.adjust(input, stories, &mut sizing, &mut boxes, job)?;
+        if linked::follow(input, geometry, stories, &mut sizing, &mut boxes, job, trials)? {
+            boxes.linked.clone_from(&sizing.linked);
+            boxes.drawn = sizing.draw(input, geometry.styles.body.text.size, &boxes);
+        }
         if pages.is_empty() && boxes.next.is_none() {
             return assemble(input, geometry, stories, diagnostics, job, &boxes, Some(trials));
         }

@@ -309,8 +309,20 @@ impl Report {
             self.data["preflight"] =
                 json!({"standard":print.standard,"profile":print.profile,"issues":report.issues.len()});
         }
-        // Ordinary flow has no template reflow events.
-        self.data["reflow"] = json!([]);
+        let log = view.reflow();
+        let log = log.iter().map(|page| {
+            let (label, lines) = (&page.label, page.lines.join("; "));
+            self.info(&format!("{} p. {label} ({}): {lines}", terminal::dim("reflow"), page.template));
+            let mut record = page.exchange();
+            let chapter = view.document().chapters().nth(page.chapter);
+            let original = book.chapters.as_ref().map_or(page.chapter, |selected| selected[page.chapter]);
+            let file = book.sources.get(original).cloned();
+            if let Some(name) = file.or_else(|| Some(chapter?.file.to_string())) {
+                record["chapter"] = name.into();
+            }
+            record
+        });
+        self.data["reflow"] = log.collect::<Vec<_>>().into();
         self.contrast(&review.contrast, &mut places)?;
         self.reading(review, &mut places)?;
         // A selection may leave out the page that sets the attribute.

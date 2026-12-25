@@ -9,7 +9,7 @@ use crate::{
         geometry::{Order, Target},
     },
     style::array,
-    vdt::{Backdrop, HeadingContent, HeadingElement},
+    vdt::{Backdrop, HeadingContent, HeadingElement, ReflowChange, ReflowEvent},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -25,6 +25,8 @@ pub(super) struct Ends<'a> {
     /// From the sheet to this page.
     pub shift: crate::Point,
     pub issues: &'a mut Vec<Diagnostic>,
+    /// The ends that connectors leave out.
+    pub loose: &'a mut Vec<ReflowEvent>,
 }
 
 /// Where a point of a frame's picture is.
@@ -55,6 +57,11 @@ impl Ends<'_> {
         Aim::Unknown(id, known.unwrap_or_default())
     }
 
+    fn leave(&mut self, id: &str, frame: &str) {
+        let change = ReflowChange::Unconnected;
+        self.loose.push(ReflowEvent { frame: frame.into(), change, cause: Some(id.into()) });
+    }
+
     fn end<'v>(&mut self, e: &Value, spec: &'v Value, name: &str) -> Option<End<'v>> {
         let own = match self.order.relative(&format!("#{name}"), self.boxes) {
             Some(Target::Element(r) | Target::Frame(r)) => Some(r),
@@ -63,7 +70,10 @@ impl Ends<'_> {
         let id = e["id"].as_str().unwrap_or_default();
         let place = self.back.places.get(name).filter(|p| !p.absent);
         let frame = place.map(|p| if e["pin"] == true { p.declared } else { p.rect }.translate(self.shift));
-        let bounds = own.or(frame)?;
+        let Some(bounds) = own.or(frame) else {
+            self.leave(id, name);
+            return None;
+        };
         let anchor = spec["anchor"].as_str().filter(|a| own.is_none() && !a.is_empty());
         let Some(anchor) = anchor else { return Some(End { bounds, spec }) };
         match self.aim(name, anchor) {
@@ -71,7 +81,10 @@ impl Ends<'_> {
                 let p = p + self.shift;
                 Some(End { bounds: Rect::new(p.x, p.y, 0., 0.), spec })
             }
-            Aim::Hidden => None,
+            Aim::Hidden => {
+                self.leave(id, name);
+                None
+            }
             Aim::Unknown(resource, known) => {
                 let picture = resource.map_or_else(|| format!("frame {name}"), |r| format!("{r} in frame {name}"));
                 let known = if known.is_empty() { "none".into() } else { known.join(", ") };

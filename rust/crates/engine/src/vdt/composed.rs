@@ -113,6 +113,9 @@ pub struct ComposedFrame {
     pub facing: Option<Point>,
     /// Frame in page coordinates before rotation.
     pub rect: Rect,
+    /// The box that the template draws, if the content of the page changed
+    /// it. On the axes of [Self::rect].
+    pub declared: Option<Rect>,
     /// Actual physical axes used for text and hit testing.
     pub writing: crate::WritingMode,
     /// Clockwise rotation in degrees.
@@ -368,6 +371,10 @@ pub struct ComposedPage {
     /// Set when the template has a decoration.
     pub(crate) backdrop: Option<Arc<super::Backdrop>>,
     pub(crate) laid: Arc<super::Laid>,
+    /// What the page changed of the drawing of its template, without what
+    /// only the finished book tells.
+    pub(crate) log: Box<[super::ReflowEvent]>,
+    pub(crate) shortfalls: super::Shortfalls,
 }
 impl ComposedPage {
     /// Frames with a reportable overset, in design order. Consecutive

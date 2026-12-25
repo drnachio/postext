@@ -1,7 +1,7 @@
 //! The findings of a book under the names that 1.x gives them.
 use super::Record;
 use crate::{
-    Diagnostic, Snapshot, SourceRange,
+    Diagnostic, FitChange, Snapshot, SourceRange,
     paragraph::number,
     quality::{
         ColumnConcern, ComicConcern, ContentChange, ExerciseConcern, Finding, FrameEdge, LabelConcern, LabelNeighbour,
@@ -101,7 +101,12 @@ impl Snapshot {
             };
             d.code == "missing-glyphs" && d.source.is_none_or(within)
         };
-        self.diagnostics().iter().filter(move |d| !listed(d) && !told(d))
+        // The frames of composed pages are among the findings, with more to say.
+        let framed = |d: &Diagnostic| {
+            let composed = |page: usize| self.page(page).is_some_and(|p| p.composed.is_some());
+            d.code == "frame-overflow" && d.page.is_some_and(composed)
+        };
+        self.diagnostics().iter().filter(move |d| !listed(d) && !told(d) && !framed(d))
     }
 }
 
@@ -508,6 +513,52 @@ fn overlaps(book: &Snapshot) -> impl Iterator<Item = Value> {
     })
 }
 
+fn oversets(book: &Snapshot) -> impl Iterator<Item = Value> {
+    let locale = locale(book);
+    book.overset_notices().into_iter().map(move |n| {
+        let mut item = notice("frameOverflow", n.source, Some(n.page));
+        item.set("template", n.template.as_ref()).set("frame", n.frame.as_ref()).set("fenceIndex", n.fence);
+        item.set("overflowMm", n.excess).set("configPath", n.path.as_ref()).some("locale", locale.as_deref());
+        item.set("stepsTried", n.steps.iter().map(|s| s.code()).collect::<Vec<_>>());
+        item.set("scale", n.scale).some("imageScale", n.pictures);
+        let changes = n.changes.iter().map(|c| fit(c, n.source, n.template_source));
+        item.set("proposals", changes.collect::<Vec<_>>());
+        item.into()
+    })
+}
+
+fn fit(c: &FitChange, text: Option<SourceRange>, fence: Option<SourceRange>) -> Value {
+    let mm = |value: &f64| json!({"value":value,"unit":"mm"});
+    let at = |mut v: Value, source: Option<SourceRange>| {
+        if let Some(s) = source {
+            v["sourceStart"] = s.start.utf16.into();
+            v["sourceEnd"] = s.end.utf16.into();
+        }
+        v
+    };
+    match c {
+        FitChange::Text { path, scale, also, word } => {
+            let mut v = json!({"kind":"allowShrink","path":path.as_ref(),"value":scale});
+            if let Some(path) = also {
+                v["also"] = json!([{"path":path.as_ref(),"value":true}]);
+            }
+            if let Some(whole) = word {
+                v["word"] = if *whole { "whole" } else { "divided" }.into();
+            }
+            v
+        }
+        FitChange::Highest { path, height } => json!({"kind":"raiseMax","path":path.as_ref(),"value":mm(height)}),
+        FitChange::Lowest { path, height, frame } => {
+            json!({"kind":"lowerMin","path":path.as_ref(),"value":mm(height),"frame":frame.as_ref()})
+        }
+        FitChange::Continue { path } => {
+            json!({"kind":"continueNextPage","path":path.as_ref(),"value":"next-page"})
+        }
+        FitChange::Template { id } => at(json!({"kind":"useTemplate","value":id.as_ref()}), fence),
+        FitChange::Shorter { characters } => at(json!({"kind":"shortenText","value":characters}), text),
+    }
+}
+
 fn change(c: &OverlapChange) -> Value {
     let mm = |value: &f64| json!({"value":value,"unit":"mm"});
     match c {
@@ -539,6 +590,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         out.push(item.into());
     }
     drawn(pages, &mut out);
+    out.extend(oversets(book));
     out.extend(overlaps(book));
     for n in book.design_text_notices() {
         let mut item = notice("designTextTruncated", n.source, Some(n.page));

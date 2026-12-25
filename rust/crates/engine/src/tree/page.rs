@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> Value {
     let style = &book.styles().page;
-    let sheet = Sheet { book, page, axes: page.flow_axes(style) };
+    let sheet = Sheet { book, page, axes: page.flow_axes(style), frame: None };
     let axes = sheet.axes;
     let mut out = Record::default();
     out.set("index", page.index).set("width", page.bounds.width).set("height", page.bounds.height);
@@ -156,7 +156,7 @@ fn role(book: &Snapshot, page: &Page) -> &'static str {
 /// True when the first block of the text is a title that stands across the
 /// page or opens one.
 fn opens_chapter(book: &Snapshot, page: &Page) -> bool {
-    let sheet = Sheet { book, page, axes: Default::default() };
+    let sheet = Sheet { book, page, axes: Default::default(), frame: None };
     let text = |f: &&Fragment| !f.floating && !sheet.page.boxed_apart(f) && !matches!(f.role, Role::Note(_));
     let first = page.fragments.iter().filter(text).min_by_key(|f| f.column);
     first.is_some_and(|f| {

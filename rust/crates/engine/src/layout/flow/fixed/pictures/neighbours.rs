@@ -132,9 +132,10 @@ impl Groups {
     ) -> bool {
         let mut moved = false;
         for set in self.sets.into_values() {
-            let Some((_, scale)) = set.chosen else { continue };
+            let Some((by, scale)) = set.chosen else { continue };
             for b in set.bodies {
                 fitter.place(input, b.frame, b.story, b.from, &mut stories[b.story], scale);
+                sizing.pictures.insert(b.frame, (scale, by));
                 if let Some(turn) = &mut sizing.turn {
                     turn.clear_extent(b.frame);
                 }

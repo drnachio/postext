@@ -262,6 +262,8 @@ pub(super) struct Cache {
     pub issues: Vec<Diagnostic>,
     /// The holes that the template of the page cuts.
     pub cuts: Vec<Arc<leaves::Die>>,
+    /// Ends that the connectors of the page leave out.
+    pub loose: Vec<crate::ReflowEvent>,
 }
 
 /// The first page of a spread, whose decoration goes on over the second.
@@ -500,6 +502,7 @@ impl Cache {
                     boxes: &boxes,
                     shift,
                     issues: &mut self.issues,
+                    loose: &mut self.loose,
                 };
                 for (i, e) in master.elements.iter().enumerate() {
                     if drawn[i] && e["kind"] == "connector" {
@@ -509,6 +512,7 @@ impl Cache {
                 // The first page of a spread reports for both.
                 if half == Some(1) {
                     self.issues.truncate(from);
+                    self.loose.clear();
                 }
                 self.issues[from..].iter_mut().for_each(|issue| issue.page = Some(page.index));
             }

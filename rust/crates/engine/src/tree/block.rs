@@ -15,7 +15,8 @@ const ORDINAL: usize = (1 << 30) - 1;
 pub(super) struct Names {
     next: usize,
     parts: BTreeMap<BlockId, usize>,
-    frames: usize,
+    frames: BTreeMap<BlockId, usize>,
+    bare: usize,
     /// The style that a passage gives to its paragraphs.
     styles: BTreeMap<BlockId, String>,
     /// Rows and entries that each block of the manuscript makes, less one.
@@ -59,9 +60,17 @@ impl Names {
         book.interchange_index(f) + base + own
     }
 
-    pub fn frame(&mut self) -> usize {
-        self.frames += 1;
-        self.frames - 1
+    /// The number of the story that a frame holds, the same in every frame
+    /// that it goes on to.
+    pub fn frame(&mut self, story: Option<BlockId>) -> usize {
+        let next = self.frames.len() + self.bare;
+        match story {
+            Some(id) => *self.frames.entry(id).or_insert(next),
+            None => {
+                self.bare += 1;
+                next
+            }
+        }
     }
 
     fn fragment(&mut self, f: &Fragment) -> String {
@@ -116,11 +125,11 @@ pub(super) fn write(
     frame: Option<usize>,
     names: &Names,
 ) -> Value {
-    let Sheet { book, page, axes } = sheet;
+    let Sheet { book, page, .. } = sheet;
     let mut out = Record::default();
     let kind = kind(sheet, f);
     out.set("id", id).set("type", kind);
-    out.set("bbox", rect(axes.bounds(f.transform.bounds(f.bounds))));
+    out.set("bbox", rect(sheet.place(f.transform.bounds(f.bounds))));
     let band = page.heading_band(at);
     let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
     let style = style(book, f);
@@ -175,7 +184,7 @@ pub(super) fn write(
     if kind == "resource" {
         if !f.floating {
             // It takes the place of a line in the column.
-            let area = rect(axes.bounds(f.transform.bounds(f.bounds)));
+            let area = rect(sheet.place(f.transform.bounds(f.bounds)));
             let line =
                 json!({"text":"","baseline":area["y"],"bbox":area,"hyphenated":false,"segments":[],"isLastLine":true});
             out.set("lines", json!([line]));

@@ -9,6 +9,7 @@ mod groups;
 mod marks;
 mod panels;
 mod pictures;
+mod remedies;
 mod retained;
 mod routes;
 mod trials;
@@ -102,6 +103,8 @@ pub(in crate::layout) struct Prepared {
     colours: Option<Local>,
     /// The cells of a comic, instead of the frames of a design.
     comic: Option<Box<comic::Cells>>,
+    /// Taken instead of the design of its name on the sheets that go on.
+    onward: Option<Arc<crate::composed::Template>>,
     // The section and the colours of its place, without those of a template.
     place: (Option<usize>, Palette),
 }
@@ -157,6 +160,29 @@ impl Prepared {
             })
             .collect();
         Some(Arc::new(crate::vdt::ModuleDirectory::new(definitions)))
+    }
+
+    /// The same page to be laid out again, with another design.
+    fn again(&self, template: Arc<crate::composed::Template>, formats: Vec<Format>) -> Self {
+        Self {
+            source: self.source.clone(),
+            modules: self.modules.clone(),
+            plan: PagePlan { template, ..self.plan.clone() },
+            chapter: self.chapter,
+            page: self.page.clone(),
+            at: self.at,
+            formats,
+            owners: self.owners.clone(),
+            obstacles: vec![],
+            pictures: self.pictures.clone(),
+            blank_text: self.blank_text.clone(),
+            received: self.received.clone(),
+            start: self.start,
+            colours: self.colours.clone(),
+            comic: None,
+            onward: None,
+            place: self.place.clone(),
+        }
     }
 
     /// The styles of its text and its frames, when it has colours of its own.
@@ -296,6 +322,7 @@ impl Prepared {
             start: 0,
             colours,
             comic: None,
+            onward: None,
             place,
         })
     }
@@ -372,7 +399,11 @@ impl Prepared {
             max_pages: plan.max_pages,
             levers: &super::stretch::NONE,
         };
-        let sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
+        let before = remedies::Before::new(&self, &stories);
+        let mut sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
+        if sheets.pages.iter().any(|s| !s.info.overflows.is_empty()) {
+            remedies::note(&mut sheets, &self, (before, &stories), &geometry, job, &mut trials)?;
+        }
         if let Some(originals) = trials.originals.take() {
             originals.restore(&mut stories);
         }

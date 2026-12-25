@@ -60,13 +60,27 @@ fn keep_off(at: &mut f64, size: &mut f64, spine: f64, gutter: f64) {
     }
 }
 
-// Template widths, heights, offsets and anchors all use page flow.
+/// Frames that the band at the spine moved, before and after.
+pub(super) type Spine = std::cell::RefCell<std::collections::BTreeMap<usize, [Rect; 2]>>;
+
 pub(super) fn boxes(
     style: &PageStyle,
     template: &Template,
     at: usize,
     em: f64,
     sizing: &super::groups::Sizing,
+) -> super::groups::Boxes {
+    boxes_with(style, template, at, em, sizing, None)
+}
+
+// Template widths, heights, offsets and anchors all use page flow.
+pub(super) fn boxes_with(
+    style: &PageStyle,
+    template: &Template,
+    at: usize,
+    em: f64,
+    sizing: &super::groups::Sizing,
+    spine: Option<&Spine>,
 ) -> super::groups::Boxes {
     let axes = style.page_to_flow(style.trim());
     let mut page = axes.bounds(style.trim());
@@ -93,10 +107,20 @@ pub(super) fn boxes(
         if let Some(gutter) = gutter
             && f["crossGutter"] != true
         {
+            let before = *rect;
             if style.writing.vertical() {
                 keep_off(&mut rect.y, &mut rect.height, trim.bottom(), gutter)
             } else {
                 keep_off(&mut rect.x, &mut rect.width, trim.right(), gutter)
+            }
+            if let Some(log) = spine
+                && let Some(k) = f["name"].as_str().and_then(|name| template.frame_index(name))
+            {
+                if before == *rect {
+                    log.borrow_mut().remove(&k);
+                } else {
+                    log.borrow_mut().insert(k, [before, *rect]);
+                }
             }
         }
     });
@@ -136,6 +160,7 @@ impl Insets {
     }
 }
 
+#[derive(Clone)]
 pub(in crate::layout) struct Format {
     pub(super) panel: Option<super::panels::Panel>,
     pub(super) min_lines: usize,
@@ -145,6 +170,9 @@ pub(in crate::layout) struct Format {
     // Nothing fits on the first attempt. Move once, then allow shrink or
     // visible overflow on the receiving copy instead of forwarding forever.
     pub(super) deferred: bool,
+    /// Its text is smaller than it needs to be to fit, for the sake of a
+    /// word that is wider than the frame.
+    pub(super) whole: bool,
     pub scale: f64,
     pub body: Arc<ParagraphStyle>,
     pub(super) dress: Dress,
@@ -265,6 +293,7 @@ impl Format {
             child_min,
             keep_heading: styles.settings["headings"]["keepWithNext"] != false,
             deferred: false,
+            whole: false,
             split_columns: styles.settings["layout"]["flowColumns"] != false,
             scale: 1.,
             measure: 0.,

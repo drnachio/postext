@@ -262,7 +262,16 @@ impl Pages {
         heading: furniture::Heading<'_>,
         total: usize,
     ) -> Result<()> {
+        cache.loose.clear();
         let mut pieces = cache.compose(design, worker, page, heading, total)?;
+        if let Some(sheet) = &mut page.composed {
+            let old = |e: &crate::ReflowEvent| matches!(e.change, crate::ReflowChange::Unconnected);
+            if !cache.loose.is_empty() || sheet.log.iter().any(old) {
+                let sheet = Arc::make_mut(sheet);
+                let kept = sheet.log.iter().filter(|e| !old(e)).cloned();
+                sheet.log = kept.chain(cache.loose.drain(..)).collect();
+            }
+        }
         if let Some(band) = &page.part_band {
             use crate::vdt::{Decoration, DecorationSource, PartContent};
             let axes = page.fragments[band.fragment].transform;

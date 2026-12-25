@@ -11,6 +11,7 @@ use crate::{
 };
 use serde_json::Value;
 use std::sync::Arc;
+#[derive(Clone)]
 struct Tab {
     line: Arc<Line>,
     height: f64,
@@ -26,10 +27,12 @@ struct Tab {
 }
 /// A tab that is part of the outline of its frame, with the radius that it
 /// names for the hollows and whether it keeps its own background.
+#[derive(Clone)]
 struct Joined {
     fillet: Option<f64>,
     own: bool,
 }
+#[derive(Clone)]
 struct Title {
     text: String,
     style: crate::ParagraphStyle,
@@ -101,6 +104,7 @@ impl Format {
         }
     }
 }
+#[derive(Clone)]
 pub(super) struct Panel {
     look: Look,
     stripe: Option<(usize, Color, f64)>,

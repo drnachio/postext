@@ -15,7 +15,7 @@ import collections, json, re, sys
 # What the composer of 1.x writes for itself. No reader of a tree uses it.
 COMPOSER = {'bandCapped', 'trailingCap', 'runtFix', 'balancing', 'snappedToGrid', 'dirty', 'iterationCount',
             'gridRefused', 'headFloatFoot', 'forcedBreak', 'regainsGrid', 'headingNumber', 'innerRect', 'childIds', 'wordOverflow',
-            'statementEdges', 'unprinted', 'justifiedSpaceLimitRatio', 'layoutKey', 'log', 'exclusions', 'lineNumberMarks', 'lastLineNumber', 'lineNumberRestarted',
+            'statementEdges', 'unprinted', 'justifiedSpaceLimitRatio', 'layoutKey', 'exclusions', 'lineNumberMarks', 'lastLineNumber', 'lineNumberRestarted',
             'titleBreaks', 'titleLength'}
 # Numbers that only say which parts belong together.
 GROUPS = {'contentIndex', 'containerId', 'calloutPath'}

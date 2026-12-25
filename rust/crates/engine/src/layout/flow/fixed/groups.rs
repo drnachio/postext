@@ -23,7 +23,13 @@ pub(super) struct Sizing {
     pub final_module_turn: bool,
     pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
+    /// The scale found for the text of a chain, by its story.
+    pub linked: BTreeMap<usize, f64>,
     pub redistribute: std::collections::BTreeSet<usize>,
+    /// The scale chosen for the pictures of a frame, and who asked for it.
+    pub pictures: BTreeMap<usize, (f64, usize)>,
+    /// The boxes of the page while the drawing of its template is solved.
+    pub settled: Option<Settled>,
 }
 impl Sizing {
     pub fn short(&self, input: &super::Prepared, k: usize, boxes: &Boxes) -> bool {
@@ -37,7 +43,7 @@ impl Sizing {
         self.turn.as_ref().is_some_and(|t| t.hidden.contains(&k))
     }
     pub fn leaving(&self, k: usize) -> bool {
-        self.turn.as_ref().is_some_and(|t| t.leaving.contains(&k))
+        self.settled.is_none() && self.turn.as_ref().is_some_and(|t| t.leaving.contains(&k))
     }
     fn width(&self, index: usize, room: f64) -> f64 {
         self.widths.get(&index).map_or(room, |w| w.min(room))
@@ -46,11 +52,21 @@ impl Sizing {
         self.heights.get(index).copied().unwrap_or_default()
     }
 }
+/// The boxes that a page came to, on the axes of its template.
+#[derive(Clone)]
+pub(super) struct Settled {
+    pub frames: Vec<Rect>,
+    pub modules: Vec<Option<Rect>>,
+}
 #[derive(Default)]
 pub(super) struct Boxes {
+    pub linked: BTreeMap<usize, f64>,
     pub rects: Vec<Rect>,
     pub short: BTreeMap<usize, f64>,
     pub clipped: BTreeMap<usize, usize>,
+    /// The frames cut at the foot of a track of modules, before the cut and
+    /// on the axes of the template.
+    pub uncut: BTreeMap<usize, Rect>,
     pub modules: Vec<Option<Rect>>,
     /// Groups by name, in the axes of the template.
     pub groups: Box<[(std::sync::Arc<str>, Rect)]>,
@@ -59,6 +75,7 @@ pub(super) struct Boxes {
     pub omitted: Vec<bool>,
     /// Frames that take no room on this sheet.
     pub hidden: std::collections::BTreeSet<usize>,
+    pub drawn: super::fit::Drawn,
 }
 impl Boxes {
     pub fn skip(&self, k: usize) -> bool {
@@ -183,6 +200,8 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         fit: &fit,
         short: BTreeMap::new(),
         clipped: BTreeMap::new(),
+        uncut: BTreeMap::new(),
+        drift: Default::default(),
         pins: Vec::new(),
         placed: vec![None; design.frames().len()],
         groups: BTreeMap::new(),
@@ -210,9 +229,12 @@ pub(super) fn solve(areas: Areas, design: &Template, sizing: &Sizing, fit: impl 
         next: solver.next,
         omitted,
         hidden: Default::default(),
+        drawn: Default::default(),
         rects: solver.placed.into_iter().map(Option::unwrap_or_default).collect(),
         short: solver.short,
         clipped: solver.clipped,
+        uncut: solver.uncut,
+        linked: BTreeMap::new(),
         modules: solver.modules,
         groups: solver.groups.into_iter().map(|(name, r)| (name.into(), r)).collect(),
     }
@@ -224,6 +246,9 @@ struct Solver<'a> {
     fit: &'a dyn Fn(&Value, &mut Rect),
     short: BTreeMap<usize, f64>,
     clipped: BTreeMap<usize, usize>,
+    uncut: BTreeMap<usize, Rect>,
+    /// From the settled place of the module being drawn to its own.
+    drift: crate::Point,
     pins: Vec<Rect>,
     placed: Vec<Option<Rect>>,
     groups: BTreeMap<&'a str, Rect>,
@@ -247,6 +272,21 @@ impl Solver<'_> {
             return;
         }
         let Self { placed, groups, short, pins, .. } = self;
+        if let Some(settled) = sizing.settled.as_ref().filter(|_| group.is_some_and(|g| g["kind"] == "grid")) {
+            // The cells of a grid are the drawing of its template.
+            let cell = |i: usize| {
+                let r = settled.frames[i];
+                Rect { x: r.x + self.drift.x, y: r.y + self.drift.y, ..r }
+            };
+            for &i in &step.frames {
+                placed[i] = Some(cell(i));
+            }
+            let bounds = own.or_else(|| step.frames.iter().map(|&i| cell(i)).reduce(Rect::union));
+            if let (Some(name), Some(bounds)) = (group.and_then(|g| g["name"].as_str()), bounds) {
+                groups.insert(name, bounds);
+            }
+            return;
+        }
         let simple = group.is_some_and(|g| g["kind"] != "grid");
         let active;
         let mut members = step.frames.as_ref();
@@ -291,12 +331,14 @@ impl Solver<'_> {
                 } else {
                     frame
                 };
+                // A pinned frame keeps the least height that it declares.
+                let least = !collapsed && frame["pin"] == true && frame["minHeight"].is_object();
                 let mut original = ctx.member(
                     measured,
                     &design.settings()["grid"],
                     reference,
                     Some(&mut |room| sizing.width(i, room)),
-                    |_| sizing.height(i),
+                    |_| if least { 0. } else { sizing.height(i) },
                     (&anchor["placement"], collapsed),
                 );
                 if group.is_none() || simple {

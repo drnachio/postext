@@ -1,7 +1,13 @@
 //! A linked story has a single text scale. Retry its own slots only
 //! after the final receiver overflows. As in the ordinary fit ladder,
 //! try the smallest scale first and bisect toward the largest fit.
-use super::{super::Format, Content, Cursor, EPS, Item, columns};
+use super::{
+    super::{
+        Format, Prepared, Trials,
+        groups::{Boxes, Sizing},
+    },
+    BoxContent, Content, Cursor, EPS, Item, Job, columns,
+};
 use crate::Result;
 use serde_json::Value;
 
@@ -13,6 +19,10 @@ pub(super) struct Search {
     hi: usize,
 }
 impl Search {
+    /// A scale that was found before.
+    pub fn found(scale: Option<f64>) -> Self {
+        Self { steps: scale.into_iter().collect(), ..Self::default() }
+    }
     pub fn scale(&self) -> Option<f64> {
         self.steps.get(self.current).copied()
     }
@@ -48,6 +58,90 @@ impl Search {
         self.current = next;
         true
     }
+}
+
+/// The chains whose boxes follow their text: a frame with a height of its
+/// content takes what the frames before it left, and the last frame can grow
+/// up to its greatest height. Says whether the page has any.
+pub(super) fn follow(
+    input: &Prepared,
+    geometry: &super::Geometry<'_>,
+    stories: &[Vec<Item>],
+    sizing: &mut Sizing,
+    boxes: &mut Boxes,
+    job: &Job<'_>,
+    trials: &mut Trials<'_, '_>,
+) -> Result<bool> {
+    if !input.obstacles.is_empty() {
+        return Ok(false);
+    }
+    let em = geometry.styles.body.text.size;
+    let design = &input.plan.template;
+    let mut followed = false;
+    for (s, story) in stories.iter().enumerate() {
+        let chain = design.chain(&input.plan.stories[s].head);
+        let [_, rest @ ..] = &chain[..] else { continue };
+        let Some(&last) = rest.last() else { continue };
+        let f = &design.frames()[last];
+        let px = |v: &Value| crate::style::dim(v, input.page.dpi, em, 0.);
+        let h = px(&f["height"]);
+        let mut grows = f["pin"] != true && f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5;
+        let auto = |k: usize| design.frames()[k]["height"] == "auto";
+        if story.is_empty()
+            || !(grows || rest.iter().any(|&k| auto(k)))
+            || input.received.contains_key(&s)
+            || chain.iter().any(|&k| boxes.skip(k))
+        {
+            continue;
+        }
+        followed = true;
+        // The lines of these trials are not those of the page.
+        let mut story = story.clone();
+        let mut measured = Window::new(&story, input.formats[chain[0]].measure, true, false);
+        let mut search = Search::default();
+        loop {
+            job.cancel.check()?;
+            measured.rewind();
+            let mut at = Cursor::default();
+            let mut lacks = 0.;
+            for (p, &k) in chain.iter().enumerate() {
+                let format = &input.formats[k];
+                let mode = format.body.writing;
+                let scale = search.scale().unwrap_or(format.scale);
+                let measure = match search.scale() {
+                    Some(_) => mode.measure(format.column_at(boxes.rects[k], 0, scale)).max(1.),
+                    None => format.measure,
+                };
+                measured
+                    .ensure(&mut story, at, measure, None, |items, from| trials.reflow(items, from, measure, job))?;
+                if p > 0 && (auto(k) || sizing.grown.contains_key(&k)) {
+                    let height = if at.item < story.len() { super::tail_height(&story, format, at, scale) } else { 0. };
+                    if (sizing.heights[k] - height).abs() > 1e-8 {
+                        sizing.heights[k] = height;
+                        *boxes = sizing.resolve(input, em);
+                    }
+                }
+                let room = mode.depth(format.column_at(boxes.rects[k], 0, scale));
+                let mut content = BoxContent::default();
+                let settings = &geometry.styles.settings;
+                content.place(measured.story(&story), &mut at, format, room, k == last, settings);
+                if k == last {
+                    lacks = (content.used() - room).max(0.) * scale;
+                }
+            }
+            if lacks > 0.5 && std::mem::take(&mut grows) {
+                sizing.grown.insert(last, h.max(px(&f["minHeight"])));
+                continue;
+            }
+            if !search.retry(&story, &f["fit"], lacks) {
+                break;
+            }
+        }
+        if let Some(scale) = search.scale() {
+            sizing.linked.insert(s, scale);
+        }
+    }
+    Ok(followed)
 }
 
 // A cursor can be well inside a story with thousands of future turns.

@@ -240,6 +240,12 @@ impl<'a> Sheet<'a> {
         Ok(known)
     }
 
+    fn frames(&self, cancel: &CancellationToken, out: &mut Vec<OverlapNotice>) -> Result<()> {
+        let known = self.covered(cancel, out)?;
+        self.outside(&known, out);
+        Ok(())
+    }
+
     fn outside(&self, known: &BTreeSet<(usize, usize)>, out: &mut Vec<OverlapNotice>) {
         let least = EXCESS * self.mm;
         for (i, piece) in self.pieces.iter().enumerate() {
@@ -281,15 +287,28 @@ impl Snapshot {
         for page in self.pages() {
             cancel.check()?;
             let Some(info) = page.composed.as_deref().filter(|c| c.half != Some(1)) else { continue };
-            let second = info.half.and_then(|_| self.page(page.index + 1));
-            let halves: Vec<_> = [page].into_iter().chain(second).collect();
+            let halves = self.halves(page, info);
             let sheet = Sheet::new(self, info, &halves);
-            let known = sheet.covered(cancel, &mut out)?;
-            sheet.outside(&known, &mut out);
+            sheet.frames(cancel, &mut out)?;
             for page in halves {
                 sheet.decoration(page, &mut out);
             }
         }
         Ok(out)
+    }
+
+    fn halves<'a>(&'a self, first: &'a Page, info: &ComposedPage) -> Vec<&'a Page> {
+        let second = info.half.and_then(|_| self.page(first.index + 1));
+        [first].into_iter().chain(second).collect()
+    }
+
+    /// The frames of the sheet that starts on a page, without its decoration.
+    pub(super) fn frame_overlaps(&self, first: &Page) -> Vec<OverlapNotice> {
+        let mut out = vec![];
+        if let Some(info) = first.composed.as_deref() {
+            let halves = self.halves(first, info);
+            _ = Sheet::new(self, info, &halves).frames(&CancellationToken::new(), &mut out);
+        }
+        out
     }
 }

@@ -86,7 +86,8 @@ pub use style::{
 };
 pub use vdt::{
     Column, Comic, ComicReading, ComicText, ComposedFrame, ComposedModule, ComposedPage, ContinuationMark, DesignRole,
-    DieCut, DieHole, Fragment, FrameText, HeadingSection, Location, Page, Paper, Part, PictureLabel, PictureLabels,
-    PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, Relief, ReliefPlate, Snapshot, Statistics, StripLine,
-    StripNumber, StripPlacement, TaskBox, UndrawnLabel, VisualDocument,
+    DieCut, DieHole, FitChange, FitStep, Fragment, FrameText, HeadingSection, Location, Page, Paper, Part,
+    PictureLabel, PictureLabels, PlacedLine, Plate, PlateArea, ProjectedFragment, ReadingItem, ReflowChange,
+    ReflowEvent, Relief, ReliefPlate, Snapshot, Statistics, StripLine, StripNumber, StripPlacement, TaskBox,
+    UndrawnLabel, VisualDocument,
 };

@@ -17,6 +17,7 @@ mod pages;
 mod places;
 mod settings;
 
+pub(super) use composed::reflow;
 use serde_json::Value;
 
 /// Describe a finding in one line, with the document, page and offset it
