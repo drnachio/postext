@@ -110,6 +110,7 @@ pub(super) fn line_numbers(sheet: super::Sheet<'_>) -> Option<Value> {
         let mut out = Record::default();
         super::slot::text(&mut out, sheet, line.bounds, &[line], false, axes);
         out.0.remove("direction");
+        out.0["lines"][0]["xOffset"] = 0.into();
         blocks.push(Value::from(std::mem::take(out.set("artifact", true))));
     }
     whole.map(|w| json!({"bbox":rect(w),"blocks":blocks}))

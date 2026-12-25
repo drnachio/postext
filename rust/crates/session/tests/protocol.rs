@@ -1274,3 +1274,25 @@ fn overline_bounds_are_local_in_prediction_and_placed_on_the_page() {
         assert_eq!(a[i].as_f64().unwrap(), b[i].as_f64().unwrap() + shift);
     }
 }
+
+#[test]
+fn the_document_tree_is_a_frame_of_the_pages_that_were_composed() {
+    use postext_engine::vdt::compact::{Value as Wire, decode};
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let text = "One paragraph.\n\n:::pagebreak\n\nAnother one.";
+    json(&mut h, json!({"op":"open","config":{"layout":{"layoutType":"single"}}}), text.as_bytes());
+    err(call(&mut h, json!({"op":"documentTree"}), &[]), "layout");
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let whole = call(&mut h, json!({"op":"documentTree","revision":0}), &[]);
+    assert_eq!(whole.status, BINARY);
+    let tree = decode(&whole.bytes).unwrap();
+    let pages = tree.get("pages").unwrap().as_array().unwrap();
+    assert_eq!(pages.len(), 2);
+    assert!(matches!(pages[1].get("contentArea"), Some(Wire::Bounds(_))));
+    let one = call(&mut h, json!({"op":"pageTree","page":1}), &[]);
+    let one = decode(&one.bytes).unwrap();
+    assert_eq!(one.get("contentArea"), pages[1].get("contentArea"));
+    err(call(&mut h, json!({"op":"pageTree","page":2}), &[]), "invalid-position");
+    err(call(&mut h, json!({"op":"documentTree","revision":3}), &[]), "stale-revision");
+}

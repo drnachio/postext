@@ -320,12 +320,12 @@ fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout) -> Option
 
 /// The outermost box around the fragment and those between both.
 fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) {
-    let id = |f: &Fragment| 1 + f.block.index + (f.block.chapter << 24);
+    let id = |f: &Fragment| 1 + f.block.index as u64 + ((f.block.chapter as u64) << 24);
     let mut path = vec![];
     if f.callout.is_some() {
         path.push(id(f));
     } else if let Some(t) = activity::of(f).and_then(|t| t.answer.as_ref()) {
-        path.push((1 << 48) + (f.block.chapter << 24) + t.id);
+        path.push((1 << 48) + ((f.block.chapter as u64) << 24) + t.id as u64);
     }
     let mut parent = f.parent;
     while let Some(i) = parent {
@@ -335,7 +335,7 @@ fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) 
         }
         parent = frame.parent;
     }
-    path.extend(frame);
+    path.extend(frame.map(|n| n as u64));
     out.some("containerId", path.pop());
     if !path.is_empty() {
         path.reverse();

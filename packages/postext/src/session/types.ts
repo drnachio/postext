@@ -38,6 +38,8 @@ export interface Capabilities {
   fontMatching?: boolean;
   /** Supports independent, retained PVDT queries when present. */
   compactVdt?: 1;
+  /** `documentTree` and `pageTree` are available. */
+  documentTree?: boolean;
   /** True if this build can open IDML without a host converter. */
   idmlImport?: boolean;
   /** Named module queries, placed modules and continuation mark reservations. */

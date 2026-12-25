@@ -191,6 +191,29 @@ input needs no second retained buffer. Requests for individual entries
 do not force this rebuild. The raw `postext/session` entry remains independent of the JavaScript
 document builder. Only the optional value decoder above imports `postext`.
 
+### Pages for the renderers of `postext`
+
+A library reporting `documentTree: true` writes the composed book as the
+`VDTDocument` that the canvas, HTML, PDF and EPUB renderers of `postext`
+read. The configuration is not in it. Give it to `nativeDocument`.
+
+```ts
+import type { NativeSession } from 'postext/session';
+import { nativeDocument, renderToHtml, type PostextConfig } from 'postext';
+
+function html(session: NativeSession, config: PostextConfig): string {
+  session.compose();
+  return renderToHtml(nativeDocument(session.documentTree(), config));
+}
+```
+
+| Command | Arguments | Result |
+| --- | --- | --- |
+| `documentTree` | Optional `revision` | The book as one PVDT v1 value |
+| `pageTree` | Zero-based `page`, optional `revision` | One page as a PVDT v1 value |
+
+In Python call `session.document_tree()` and `session.page_tree(0)`.
+
 ### Requests
 
 All indexes start at zero. End positions are exclusive. A `position` contains

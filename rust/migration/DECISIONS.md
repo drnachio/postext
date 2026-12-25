@@ -10157,7 +10157,17 @@ when both forms print the same or no reader uses it:
 a destination of its own, so the number leads to the page that it prints, also in PDF, HTML and EPUB. A link inside a
 superscript or a subscript was printed as plain text by the exports and is now a link.
 
-**Open.** 1,040 trees are equal and 1,235 are equal without the findings of the content and the settings. The others are
+**What the renderers make of it.** `migration/tree/paint.mjs` gives both trees to the renderers of 1.x. Of the 1,848
+cases, 1,281 have the same display list item by item, 1,200 the same HTML and 1,730 a PDF of the same size within 200
+bytes. Most of the others print the same in another form: a box with round corners is one rectangle there and a path here
+(118 cases), an icon has the box of its place and not of its glyph (32), and a generated row maps to another place.
+
+**In a session.** `documentTree` and `pageTree` return the tree as a PVDT v1 value, in WebAssembly, Node and Python, and
+`nativeDocument` of `postext` makes a `VDTDocument` of it with the configuration. In WebAssembly a book of 300 pages takes
+583 ms to write and 61 ms to read. One page takes 1.9 ms, in a book of any length, so a host repaints the pages that an
+edit changes and not the book.
+
+**Open.** 1,065 trees are equal and 1,263 are equal without the findings of the content and the settings. The others are
 listed in issue #2702: findings not written yet, exercises answered on screen, QR codes in notes, article metadata, joined
 annotations of Chinese and Japanese lines and boxes with unequal sides.
 

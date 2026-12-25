@@ -134,6 +134,11 @@ export class NativeSession {
   /** Reconstruct the complete archive with a fresh checksum. */
   compactDocument(archive: number) { return this.request<Uint8Array>('compactDocument', { archive }); }
   closeCompact(archive: number) { this.request<null>('closeCompact', { archive }); }
+  /** The composed book as the document tree of 1.x, in a PVDT v1 frame.
+   *  `nativeDocument` of `postext` makes a `VDTDocument` of it. */
+  documentTree() { return this.request<Uint8Array>('documentTree', { revision: this.#revision }); }
+  /** One page of that tree, in a PVDT v1 frame. */
+  pageTree(page: number) { return this.request<Uint8Array>('pageTree', { page, revision: this.#revision }); }
   registerFont(bytes: Uint8Array, face: FontOptions = {}) { return this.request<number>('font', face, bytes); }
   /** Use only when the supplied module includes the bundled-fonts feature. */
   bundledFonts() { return this.request<number>('bundledFonts'); }

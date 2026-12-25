@@ -226,8 +226,9 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
         },
     );
     if let TableRules::Booktabs(rules) = &t.rules {
+        let at = axes.bounds(t.bounds).origin();
         let stroke = |r: &Rect| {
-            let r = axes.bounds(*r);
+            let r = axes.bounds(*r).translate(crate::Point { x: -at.x, y: -at.y });
             json!({"x1":r.x,"y1":r.center().y,"x2":r.right(),"y2":r.center().y,"widthPx":r.height})
         };
         out.set("strokes", rules.iter().map(stroke).collect::<Vec<_>>());

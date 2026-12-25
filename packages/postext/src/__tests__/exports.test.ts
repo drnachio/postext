@@ -840,6 +840,7 @@ describe("package exports", () => {
       "decodeCompactValue",
       "verifyCompactVdt",
       "inspectCompactVdt",
+      "nativeDocument",
       "verticalOrientation",
       "verticalRuns",
       "uaxVerticalOrientation",

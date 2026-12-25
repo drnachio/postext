@@ -13,6 +13,7 @@ mod inspect;
 mod interaction;
 mod output;
 mod scores;
+mod tree;
 
 use postext_engine::{Companion, Diagnostic, Engine, Error, Session};
 use serde_json::{Value, json};

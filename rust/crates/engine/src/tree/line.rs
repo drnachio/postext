@@ -2,7 +2,7 @@ use super::{Record, Sheet, hex, rect, segment};
 use crate::{
     Inline, ParagraphStyle, Snapshot, WordDivision,
     markup::{Span, Text},
-    vdt::{Fragment, GeneratedKind, LineRole, PlacedLine, Role},
+    vdt::{Fragment, GeneratedKind, LineRole, NoteCode, PlacedLine, Role},
 };
 use serde_json::{Value, json};
 use std::ops::Range;
@@ -138,9 +138,29 @@ pub(super) fn write(
             measure(f, placed, style, bounds.x, (book.block(f.block).is_some_and(|b| b.verse), axes.0[0] < 0.)),
         );
     }
+    if let Some(code) = f.generated.as_ref().and_then(|g| g.code.as_deref()) {
+        if !line.text.is_empty() && line.measure < f.bounds.width - 0.01 {
+            out.set("measure", json!({"x":bounds.x,"width":line.measure,"wrap":true}));
+        }
+        if f.first_line == 0 && f.lines.first().is_some_and(|l| std::ptr::eq(l, placed)) {
+            out.set("qr", symbol(code, f.bounds.x + code.offset - placed.bounds.x, style));
+        }
+    }
     out.some("verseLine", verse(book, f, placed, words));
     drawings(&mut out, placed, underlined(book));
     out.into()
+}
+
+/// The code beside a note, from the start of its first line.
+fn symbol(code: &NoteCode, dx: f64, style: &ParagraphStyle) -> Record {
+    let size = code.symbol.size();
+    let row = |y| (0..size).map(|x| if code.symbol.dark(x, y) { '1' } else { '0' }).collect::<String>();
+    let mut out = Record::default();
+    out.set("dx", dx).set("dy", 0).set("side", code.side).set("text", code.text.as_ref()).set("size", size);
+    out.set("rows", (0..size).map(row).collect::<Vec<_>>());
+    out.set("quietZone", code.quiet_zone).set("moduleSize", code.module_size);
+    out.some("color", (code.color != style.text.color).then(|| hex(code.color)));
+    out
 }
 
 /// The span of a line that is not set in the whole width of its paragraph,

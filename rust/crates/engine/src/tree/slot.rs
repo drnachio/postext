@@ -164,13 +164,30 @@ pub(super) fn text(
         // A line can start further along than its box.
         let inset = if line.writing.vertical() { l.bounds.y - whole.y } else { l.bounds.x - whole.x };
         row.set("text", l.text()).set("xOffset", offset + inset).set("baselineY", baseline).set("width", width);
-        if line.runs.len() > 1 {
-            let mut runs: Vec<_> = line.runs.iter().collect();
-            runs.sort_by_key(|r| r.text.start);
-            let runs = runs.into_iter().map(|r| {
-                json!({"text":&line.text[r.text.clone()],"fontString":face(sheet.book, r),"width":r.advance,"color":hex(r.color)})
-            });
-            row.set("runs", runs.collect::<Vec<_>>());
+        // Words of one look are one text, unless their spaces are stretched
+        // or they are read in two directions.
+        let stretched = line.space_ratio.is_some();
+        let turned = line.rtl || line.runs.iter().any(|r| r.rtl());
+        let mut runs: Vec<_> = line.runs.iter().collect();
+        runs.sort_by_key(|r| r.text.start);
+        let mut pieces: Vec<(std::ops::Range<usize>, String, String, f64)> = vec![];
+        for r in runs {
+            let (font, color) = (face(sheet.book, r), hex(r.color));
+            match pieces.last_mut() {
+                Some(p) if !stretched && !turned && (&p.1, &p.2) == (&font, &color) && p.0.end == r.text.start => {
+                    p.0.end = r.text.end;
+                    p.3 += r.advance;
+                }
+                _ => pieces.push((r.text.clone(), font, color, r.advance)),
+            }
+        }
+        let spaces = line.text.trim_end().chars().filter(|c| matches!(c, ' ' | '\u{a0}')).count();
+        if stretched && spaces > 0 {
+            row.set("wordSpacingPx", (line.advance - line.natural) / spaces as f64);
+        }
+        if pieces.len() > 1 {
+            let piece = |(at, font, color, width): (std::ops::Range<usize>, String, String, f64)| json!({"text":&line.text[at],"fontString":font,"width":width,"color":color});
+            row.set("runs", pieces.into_iter().map(piece).collect::<Vec<_>>());
         }
         row.some("wordDivided", line::divided(line_));
         Value::from(row)
@@ -178,6 +195,20 @@ pub(super) fn text(
     out.set("lines", rows.collect::<Vec<_>>());
     if lines.iter().any(|l| l.line.rtl) {
         out.set("direction", "rtl");
+    }
+    // A column of vertical text on a page that is read across.
+    if axes == Transform::IDENTITY && lines.iter().any(|l| l.line.writing.vertical()) {
+        let mut centres = serde_json::Map::new();
+        for run in lines.iter().flat_map(|l| l.line.runs.iter()) {
+            if let Some(font) = fonts.get(run.font) {
+                centres.insert(font.descriptor().family.to_string(), font.central_baseline().into());
+            }
+        }
+        let cjk = &sheet.book.styles().settings["cjk"];
+        out.set(
+            "vertical",
+            json!({"region":cjk["region"],"uprightDigits":cjk["uprightDigits"],"centralBaselines":centres}),
+        );
     }
 }
 

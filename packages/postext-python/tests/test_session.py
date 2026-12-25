@@ -371,6 +371,19 @@ def test_retained_math_in_a_paragraph_and_in_a_table_projection(library):
         assert error.value.code == "stale-revision"
         assert s.equation(0, 0, 0, run)["tex"] == "x^2 + 2"
 
+def test_document_tree_holds_every_page(library):
+    with library.session() as s:
+        assert s.capabilities()["documentTree"] is True
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("One paragraph.\n\n:::pagebreak\n\nAnother one.")
+        s.compose()
+        tree = s.document_tree()
+        assert tree.startswith(b"PVDT")
+        assert len(s.page_tree(1)) < len(tree)
+        with pytest.raises(SessionError):
+            s.page_tree(2)
+
+
 def test_compact_archive_survives_independent_edits_and_rejects_stale_handles(library):
     frozen = (ROOT / "rust/crates/layout/tests/data/edge.pvdt").read_bytes()
     with library.session() as s:

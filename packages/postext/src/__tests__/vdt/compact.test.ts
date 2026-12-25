@@ -9,6 +9,8 @@ import {
   verifyCompactVdt,
   inspectCompactVdt,
 } from '../../vdt/compact.js';
+import { nativeDocument } from '../../vdt/native.js';
+import { renderToHtml } from '../../html-backend/render.js';
 import { createLayoutWorker } from '../../worker/client.js';
 import type { ResponseMessage } from '../../worker/protocol.js';
 import type { VDTDocument } from '../../vdt.js';
@@ -356,4 +358,20 @@ it('reads independent page, extension and scalar frames without assuming a docum
     expect(decodeCompactValue(bytes)).toStrictEqual(value);
   }
   expect(() => decodeCompactValue(new Uint8Array())).toThrow(/invalid/);
+});
+
+describe('nativeDocument', () => {
+  it('gives the renderers a document from the tree of a native session', () => {
+    const config = { layout: { layoutType: 'single' as const } };
+    const built = buildDocument({ markdown: '# Title\n\nOne paragraph of text.\n\nAnd another one.' }, config);
+    // A session writes neither the configuration nor the flat list of blocks.
+    const { config: _config, blocks, ...tree } = built;
+    const doc = nativeDocument(encodeCompactVdt(tree as VDTDocument), config, { title: 'Book' });
+    expect(doc.blocks.map((b) => b.id)).toEqual(blocks.map((b) => b.id));
+    expect(doc.metadata.title).toBe('Book');
+    expect(renderToHtml(doc)).toBe(renderToHtml({ ...built, metadata: doc.metadata }));
+  });
+  it('refuses the bytes of a page or a value', () => {
+    expect(() => nativeDocument(encodeCompactVdt(null as unknown as VDTDocument))).toThrow(TypeError);
+  });
 });

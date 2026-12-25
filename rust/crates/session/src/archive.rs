@@ -16,7 +16,7 @@ pub(super) struct Archive {
     current: Option<OwnedFrame>,
 }
 
-fn error(e: compact::Error) -> Error {
+pub(super) fn error(e: compact::Error) -> Error {
     match e {
         compact::Error::Limit(what) => Error::Limit(what),
         other => Error::Archive(other.to_string()),

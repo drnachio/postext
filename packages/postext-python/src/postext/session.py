@@ -168,6 +168,14 @@ class Session:
         """Release the archive without touching the live editing session."""
         self.request("closeCompact", archive=archive)
 
+    def document_tree(self) -> bytes:
+        """The composed book as the document tree of 1.x, in a PVDT v1 frame."""
+        return self.request("documentTree", revision=self.revision)
+
+    def page_tree(self, page: int) -> bytes:
+        """One zero-based page of the document tree, in a PVDT v1 frame."""
+        return self.request("pageTree", page=page, revision=self.revision)
+
     def register_font(self, data: bytes, **descriptor: Any) -> int:
         """Register a font for this session before opening a document."""
         return self.request("font", data, **descriptor)
