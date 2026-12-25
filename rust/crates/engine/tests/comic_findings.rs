@@ -127,3 +127,16 @@ fn a_balloon_without_room_is_reported() {
         json!(["BalloonOverflow", 40, 153, 0, 0, ["outside"]])
     );
 }
+
+#[test]
+fn text_that_does_not_fit_its_panel_is_reported() {
+    let line = "The storm came in from the west before noon and nobody on the quay had seen the glass fall so far. ";
+    let text = format!(
+        "# One\n\n:::page{{split=\"5 / *\"}}\n::panel{{text}}\n{}\n\nAnd then a second paragraph of the same length, to \
+         be sure that the text does not fit in its panel at all, whatever the scale.\n\nAnd then a third.\n\nAnd a \
+         fourth.\n::panel\nAna: Hi.\n:::\n",
+        line.repeat(3)
+    );
+    let end = text.find("\n::panel\nAna").unwrap();
+    same(&text, json!([["PanelFrame", 44, end, 1, ["textOverflow", 0, 18.6]]]));
+}

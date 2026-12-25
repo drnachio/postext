@@ -4,7 +4,7 @@ use super::{Column, Composer, Diagnostic, Error, Fragment, Page, Plan, Result, R
 use crate::{
     BlockId, CancellationToken, Comic,
     comics::{
-        FrameLayout, Picture, SpreadLayout,
+        FrameLayout, Picture, Sheet, SpreadLayout,
         lettering::{
             Catalogue, LetterPaint,
             sheet::{ArtNotes, SheetPlan, SheetText},
@@ -31,10 +31,6 @@ pub(in crate::layout) fn compose(
     let chapter = &plan.chapters[id.chapter];
     let script = chapter.comic(id.index).ok_or(Error::InvalidPosition)?;
     let source = chapter.range(id.index).ok_or(Error::InvalidPosition)?;
-    if script.panels.iter().any(|panel| panel.text.is_some()) {
-        diagnostics
-            .push(Diagnostic::warning("unsupported-comic-text", "comic panel prose has no placed text yet").at(source));
-    }
     let mut lookup = |key: &str| {
         let picture = Picture::lookup(plan.doc, key);
         if picture.is_none() {
@@ -70,6 +66,23 @@ pub(in crate::layout) fn compose(
     let (text, ink) = letter(plan, worker, id, page, cancel, diagnostics)?;
     let [a, b] = Comic::facing(pair, text, ink, source.start.utf16);
     Ok(if right { (b, Some(a)) } else { (a, Some(b)) })
+}
+
+/// The grids of a comic page or of the two of a spread, in reading order, if
+/// it begins at this page, and the page where it does.
+pub(super) fn grids(plan: &Plan<'_>, id: BlockId, at: usize) -> Result<(Vec<Sheet>, usize)> {
+    let (fence, script) = plan.chapters[id.chapter].comic_entry(id.index).ok_or(Error::InvalidPosition)?;
+    let lookup = |key: &str| Picture::lookup(plan.doc, key);
+    if !script.is_spread() {
+        let sheet = FrameLayout::from_page(plan.styles, at)?.layout(script, fence, lookup)?;
+        return Ok((vec![sheet], at));
+    }
+    let at = at | 1;
+    let (frame, opposite) = (FrameLayout::from_page(plan.styles, at)?, FrameLayout::from_page(plan.styles, at + 1)?);
+    let right = plan.styles.page.right_binding;
+    let (a, b) = if right { (opposite, frame) } else { (frame, opposite) };
+    let pair = SpreadLayout::new(a, &b, plan.styles.page.sheet().width)?.layout(script, fence, lookup)?;
+    Ok((if right { vec![pair.right, pair.left] } else { vec![pair.left, pair.right] }, at))
 }
 
 type Ink = Vec<Box<[LetterPaint]>>;
@@ -155,8 +168,9 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
         bounds: area,
         flow_bounds: area,
         used: 0.,
-        fragments: Arc::from([0]),
+        fragments: (0..=comic.panel_text().map_or(0, |t| t.fragments.len())).collect(),
     }]);
+    let text = comic.panel_text().map(|t| t.fragments_from(1)).unwrap_or_default();
     let fragment = Fragment {
         hidden: false,
         opening: None,
@@ -180,5 +194,5 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
         language: styles.locale.clone(),
         anchor: None,
     };
-    pages.build(style, columns, Arc::from([fragment]))
+    pages.build(style, columns, std::iter::once(fragment).chain(text).collect())
 }

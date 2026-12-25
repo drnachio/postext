@@ -20,8 +20,28 @@ fn works(f: &Fragment, gathered: bool) -> bool {
     })
 }
 
+/// The frames of the text panels of the comics of a page, on its axes.
+fn panel_frames(p: &Page) -> impl Iterator<Item = (&postext_engine::ComposedFrame, Transform)> {
+    p.fragments.iter().filter_map(|f| f.comic()).flat_map(|comic| {
+        let by = comic.strip().map_or(Point::ZERO, |s| s.offset);
+        comic.panel_text().into_iter().flat_map(move |t| t.frames.iter().map(move |f| (f, Transform::translation(by))))
+    })
+}
+
+/// True for the Markdown of a text panel of a comic.
+fn in_panel(page: &Page, f: &Fragment) -> bool {
+    f.floating
+        && page.fragments.iter().enumerate().any(|(i, comic)| {
+            let count = comic.comic().and_then(|c| c.panel_text()).map_or(0, |t| t.fragments.len());
+            page.fragments[i + 1..i + 1 + count].iter().any(|own| std::ptr::eq(own, f))
+        })
+}
+
 /// True within a box that floats, in a band or beside the text.
 fn outside(page: &Page, f: &Fragment) -> bool {
+    if in_panel(page, f) {
+        return true;
+    }
     let mut parent = f.parent;
     while let Some(i) = parent {
         let frame = &page.fragments[i];
@@ -139,7 +159,14 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     .iter()
                     .filter(|l| l.role == LineRole::Body || l.role != LineRole::Marker && works(f, gathered))
                     .map(|l| {
-                        let r = l.exchange_bounds(axes);
+                        let mut r = l.exchange_bounds(axes);
+                        // The text of a strip stands on the axes of its picture. The scale of
+                        // a frame is a field of its own in 1.x.
+                        if in_panel(p, f) && f.transform.factor() == 1. {
+                            let still = l.exchange_bounds(Transform::IDENTITY);
+                            let (to, from) = (axes.bounds(f.transform.bounds(still)), axes.bounds(still));
+                            r = r.translate(Point::new(to.x - from.x, to.y - from.y));
+                        }
                         let source = snapshot.exchange_line_source(f, l).map(|s| [s.start.utf16, s.end.utf16]);
                         json!({"text":snapshot.exchange_line_text(f,l),"source":source,"frame":rect(r),
                         "baseline":r.y+l.exchange_baseline(snapshot.fonts()),"hyphen":l.line.hyphenated})
@@ -270,8 +297,10 @@ fn painted(p: &Page, axes: Transform) -> Vec<Value> {
             draw("box", tab.bounds, paint, false, axes);
         }
     }
-    for f in p.composed.iter().flat_map(|sheet| sheet.frames.iter()) {
+    let sheets = p.composed.iter().flat_map(|sheet| sheet.frames.iter()).map(|f| (f, Transform::IDENTITY));
+    for (f, by) in sheets.chain(panel_frames(p)) {
         // 1.x keeps the sizes that a fitted frame has before its scale.
+        let axes = by.then(axes);
         let axes = axes.then(Transform::scale_about(axes.bounds(f.rect).origin(), 1. / f.scale));
         for (i, s) in f.panel.iter().flat_map(|p| p.surfaces.iter()).enumerate() {
             let stripe = i > 0 && s.paint.radius == 0. && !graded(&s.paint);
@@ -554,6 +583,11 @@ fn drawn(snapshot: &Snapshot) -> Vec<Value> {
         }
         let axes = p.flow_axes(&snapshot.styles().page);
         let mut put = |kind, r, text: String| rows.push((p.index, kind, r, text));
+        for (f, by) in panel_frames(p) {
+            let r = axes.bounds(by.bounds(f.rect));
+            let room = |v: f64| v / f.scale;
+            put("box", Rect::new(r.x, r.y, room(r.width), room(r.height)), String::new());
+        }
         for f in p.fragments.iter().filter(|f| !f.hidden) {
             for l in f.lines.iter() {
                 let line = &l.line;

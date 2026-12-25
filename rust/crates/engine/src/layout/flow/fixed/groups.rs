@@ -46,6 +46,7 @@ impl Sizing {
         self.heights.get(index).copied().unwrap_or_default()
     }
 }
+#[derive(Default)]
 pub(super) struct Boxes {
     pub rects: Vec<Rect>,
     pub short: BTreeMap<usize, f64>,

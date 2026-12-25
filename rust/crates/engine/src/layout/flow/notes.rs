@@ -88,7 +88,8 @@ pub(super) fn on_sheet(
     let mode = plan.styles.page.writing;
     let bounds = page.content;
     let (_, depth) = space.area(page.index as u32, 0, mode.depth(bounds));
-    let column = page.columns.len();
+    // A comic has the one column of its page.
+    let column = if page.composed.is_some() { page.columns.len() } else { 0 };
     let mut fragments = page.fragments.to_vec();
     let start = fragments.len();
     for slice in slices {
@@ -102,6 +103,13 @@ pub(super) fn on_sheet(
     }
     let mut columns = page.columns.to_vec();
     page.content = mode.physical(bounds, 0., 0., mode.measure(bounds), depth);
+    let notes = start..fragments.len();
+    if let Some(comic) = columns.first_mut().filter(|_| page.composed.is_none()) {
+        comic.flow_bounds = page.content;
+        comic.fragments = comic.fragments.iter().copied().chain(notes).collect();
+        close(plan, page, columns, fragments, start);
+        return Ok(());
+    }
     columns.push(Column {
         band: columns.last().map_or(0, |c| c.band + 1),
         spanning: true,
@@ -110,8 +118,19 @@ pub(super) fn on_sheet(
         bounds,
         flow_bounds: page.content,
         used: 0.,
-        fragments: (start..fragments.len()).collect(),
+        fragments: notes.collect(),
     });
+    close(plan, page, columns, fragments, start);
+    Ok(())
+}
+
+fn close(
+    plan: &super::Geometry<'_>,
+    page: &mut crate::Page,
+    columns: Vec<Column>,
+    mut fragments: Vec<crate::Fragment>,
+    start: usize,
+) {
     let mut areas = finish(plan.styles, &columns, &mut fragments[start..]);
     for area in &mut areas {
         area.fragments.start += start;
@@ -120,5 +139,4 @@ pub(super) fn on_sheet(
     page.fragments = fragments.into();
     page.columns = columns.into();
     page.note_areas = areas.into();
-    Ok(())
 }

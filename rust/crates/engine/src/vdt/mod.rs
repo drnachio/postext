@@ -12,7 +12,7 @@ pub(crate) use box_art::place as place_art;
 pub use box_paint::BoxPaint;
 mod comic;
 pub(crate) use comic::PanelDrawing;
-pub use comic::{Comic, ComicReading, StripLine, StripNumber, StripPlacement};
+pub use comic::{Comic, ComicReading, ComicText, StripLine, StripNumber, StripPlacement};
 mod composed;
 pub(crate) use composed::{Layer, ModuleDirectory, ModuleWindow};
 mod design_role;

@@ -10679,5 +10679,31 @@ comic pages. The others now write it from the same placed sheet.
 - Word has neither the lean nor the halo of a sound. IDML has the halo and
   no lean.
 - The panel view of Kindle (`kindlePanelView`) is not written.
-- The Markdown of a text panel (`::panel{text}`) is still not placed on any
-  page. The composition reports it as `unsupported-comic-text`.
+- The Markdown of text panels came later (ADR 386).
+
+## 386. The Markdown of the text panels of comics
+
+Status: accepted (2026-12-25), #2587.
+
+A `::panel{text}` holds ordinary Markdown. Its blocks follow the comic in the
+document, and each panel is a frame of a page template made for that comic.
+The fitting, notes, pictures and boxes of composed pages work there unchanged.
+
+- A comic ends at its first bare `:::`, so no container can close within a
+  panel. The fence lines in the text of a panel are read as blank, as in 1.x.
+- Text without a box follows the slants of its cell. In the middle or at the
+  foot, the height of the text decides which part of the slant it meets, so
+  the place is found by bisection as in 1.x. A box with straight sides gets
+  the largest upright area within the cell.
+- The text of a strip is set when the strip is measured and moves with it.
+- A panel without a cell leaves its text to the flow after the comic. So does
+  a strip within a box.
+- Text that does not fit gives `comicPanelFrame` with the reason
+  `textOverflow` and the excess in millimetres.
+- A reader without fixed pages has the text once, after the panels. Editable
+  Word keeps a comic as source, which already has the text of its panels.
+- A strip in a box has a line of space after it. It had none before, with or
+  without text panels.
+
+29 stored cases give the same lines, boxes and columns as 1.x: 24 with text
+panels and 5 plain strips.

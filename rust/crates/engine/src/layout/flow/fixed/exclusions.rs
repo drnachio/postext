@@ -11,8 +11,20 @@ use crate::{Measures, ParagraphStyle, Rect, Result};
 
 pub(super) struct Obstacle {
     owner: usize,
+    /// The only frame that keeps off it, if it is not for all.
+    only: Option<usize>,
     area: Rect,
     spans: Box<[Rect]>,
+}
+
+impl Obstacle {
+    /// Parts of the page that the text of one frame keeps off.
+    pub fn only(frame: usize, area: Rect, spans: Vec<Rect>) -> Self {
+        Self { owner: usize::MAX, only: Some(frame), area, spans: spans.into() }
+    }
+    fn stops(&self, frame: usize) -> bool {
+        self.owner != frame && self.only.is_none_or(|k| k == frame)
+    }
 }
 
 pub(super) struct Band<'a> {
@@ -26,6 +38,9 @@ pub(super) struct Band<'a> {
 
 impl Prepared {
     fn boxes(&self, boxes: &Boxes, sizing: &Sizing, stories: &[Vec<Item>], plan: &super::Plan<'_>) -> Vec<Obstacle> {
+        if let Some(cells) = &self.comic {
+            return cells.obstacles(&self.page);
+        }
         let styles = plan.styles;
         let template = &self.plan.template;
         let mut result = Vec::new();
@@ -70,7 +85,7 @@ impl Prepared {
                     shape = pictures.shape(&stories[s], flow.bounds(self.formats[k].column(boxes.rects[k], 0)));
                 }
             }
-            result.push(Obstacle { owner: k, area: shape.area.unwrap_or(area), spans: shape.spans.into() });
+            result.push(Obstacle { owner: k, only: None, area: shape.area.unwrap_or(area), spans: shape.spans.into() });
         }
         result
     }
@@ -82,7 +97,7 @@ impl Prepared {
         }
         let flow = self.page.page_to_flow(self.page.trim());
         let outer = flow.bounds(rect);
-        if !self.obstacles.iter().any(|o| o.owner != k && o.area.intersects(outer)) {
+        if !self.obstacles.iter().any(|o| o.stops(k) && o.area.intersects(outer)) {
             return None;
         }
         let inner = flow.bounds(f.column_at(rect, 0, 1.));
@@ -110,7 +125,7 @@ impl Band<'_> {
         }
         let w = self.width;
         for mask in self.obstacles {
-            if mask.owner == self.frame {
+            if !mask.stops(self.frame) {
                 continue;
             }
             let r = mask.area;

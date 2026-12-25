@@ -1,12 +1,12 @@
 //! The notes of a run of text, each with the item that calls it. The pass
 //! sets them at the foot of the columns while it places that text
 //! (`seats::desk`).
-use super::super::{Content, Item, fixed::Sheet};
+use super::super::{Content, Item};
 use crate::{
     BlockId,
     layout::{Control, Plan, inset::Span},
     style::dim,
-    vdt::{LineRole, Role},
+    vdt::{LineRole, Object, Role},
 };
 use std::{collections::BTreeMap, ops::Range};
 
@@ -71,8 +71,8 @@ impl Notes {
     }
 }
 
-fn sheet_passages(sheet: &Sheet, visit: &mut impl FnMut(BlockId, usize)) {
-    for f in sheet.fragments.iter() {
+fn sheet_passages(fragments: &[crate::Fragment], visit: &mut impl FnMut(BlockId, usize)) {
+    for f in fragments {
         if let Some(line) = f.lines.iter().find(|line| line.role == LineRole::Body) {
             visit(f.block, line.line.source.start);
         }
@@ -85,7 +85,19 @@ pub(super) fn passages(item: &Item, rows: Option<Span>, visit: &mut impl FnMut(B
     match &item.content {
         Content::Control(Control::Sheets(set)) => {
             for sheet in &set.pages {
-                sheet_passages(sheet, &mut |id, from| visit(id, from..usize::MAX));
+                sheet_passages(&sheet.fragments, &mut |id, from| visit(id, from..usize::MAX));
+            }
+        }
+        Content::Control(Control::Comic { text: Some(text), .. }) => {
+            for text in text.iter().flatten() {
+                sheet_passages(&text.fragments, &mut |id, from| visit(id, from..usize::MAX));
+            }
+        }
+        Content::Display(d) => {
+            if let Some(Object::Comic(board)) = d.object.as_deref()
+                && let Some(text) = board.panel_text()
+            {
+                sheet_passages(&text.fragments, &mut |id, from| visit(id, from..usize::MAX));
             }
         }
         Content::Inset(frame) => {
@@ -175,8 +187,15 @@ impl Notes {
                 Content::Inset(_) => (i, Site::Boxed),
                 _ => (i, Site::Text),
             };
-            if let Content::Control(Control::Sheets(set)) = &item.content {
-                for (k, leaf) in set.pages.iter().enumerate() {
+            let leaves: Option<Vec<&[crate::Fragment]>> = match &item.content {
+                Content::Control(Control::Sheets(set)) => Some(set.pages.iter().map(|s| &*s.fragments).collect()),
+                Content::Control(Control::Comic { text: Some(text), .. }) => {
+                    Some(text.iter().map(|t| t.as_ref().map_or(&[][..], |t| &*t.fragments)).collect())
+                }
+                _ => None,
+            };
+            if let Some(leaves) = leaves {
+                for (k, leaf) in leaves.into_iter().enumerate() {
                     sheet_passages(leaf, &mut |id, from| {
                         for &n in calls.get(&id).into_iter().flatten() {
                             let note = &mut self.list[n];

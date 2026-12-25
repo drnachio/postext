@@ -19,6 +19,11 @@ impl PageWriter<'_, '_> {
                     self.foreground.extend(shape.bounds());
                     self.layered(&shape)?
                 }
+                Part::Frame(frame, by) => {
+                    for s in frame.surfaces.iter() {
+                        self.panel(s.bounds, &s.paint, by.then(axes))?;
+                    }
+                }
                 Part::Picture(image) => self.placed_image(&image, false, axes)?,
                 Part::Text(text) => self.lettering(text, axes)?,
             }

@@ -241,5 +241,5 @@ A middle edit with two columns takes 6.130 ms in Rust and
   use available whole rows and keep the authored safe area. Across
   198 states the visible source and figure assignments agree. Caption
   and body arithmetic and two host convergence flags remain visible
-  in the strict comparisons. Rich text panels, interactive integration
-  and complete publication and preflight support remain open.
+  in the strict comparisons. The [text panels of comics](DECISIONS.md#386-the-markdown-of-the-text-panels-of-comics)
+  are set as in 1.x. Interactive integration and complete publication and preflight support remain open.

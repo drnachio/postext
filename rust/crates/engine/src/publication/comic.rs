@@ -3,19 +3,21 @@
 //! Word and InDesign have all of these, but neither has a comic.
 use super::{media::Asset, svg::contours, xml::Number as N};
 use crate::{
-    Color, Error, PathElement, Rect, Result, Snapshot, Transform, Winding,
+    Color, Error, PathElement, Point, Rect, Result, Snapshot, Transform, Winding,
     comics::{
         PanelBox, PlacedPicture, Role,
         lettering::{LetterBlock, LetterLine, panel::Balloon, sheet::PlacedBalloon},
     },
     paint::{Blend, Cap, Ink, Join, Pen, Shape},
-    vdt::{Comic, Image},
+    vdt::{Comic, FramePanel, Image},
 };
 use std::fmt::Write;
 use std::sync::Arc;
 
 pub(super) enum Part<'a> {
     Shape(Shape),
+    /// The box round the Markdown of a text panel, and its axes.
+    Frame(&'a FramePanel, Transform),
     Picture(Box<Image>),
     Text(Lettering<'a>),
 }
@@ -192,6 +194,11 @@ pub(super) fn parts<'a>(view: &Snapshot, board: &'a Comic) -> Result<Vec<Part<'a
         if let Some(border) = &drawing.paths.border {
             out.push(Part::Shape(outline(border, colour(&panel.border_color)?, panel.border_width, Arc::default())));
         }
+    }
+    if let Some(text) = board.panel_text() {
+        let by = Transform::translation(board.strip().map_or(Point::ZERO, |s| s.offset));
+        let boxed = text.frames.iter().filter_map(|f| Some(Part::Frame(f.panel.as_deref()?, f.transform.then(by))));
+        out.extend(boxed);
     }
     for (panel, drawing) in panels.iter().zip(drawings) {
         if let (Some(art), Some(image)) = (&panel.overlay, &drawing.overlay) {

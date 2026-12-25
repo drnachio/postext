@@ -65,6 +65,33 @@ pub struct StripPlacement {
     pub label: Option<StripNumber>,
 }
 
+/// The Markdown of the text panels of a comic on one of its pages. These
+/// are positions of the whole page, except in a strip, where [Comic::strip]
+/// has their translation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ComicText {
+    /// The panels with text, as the frames of a composed page. Their ranges
+    /// index [Self::fragments].
+    pub frames: Arc<[super::ComposedFrame]>,
+    /// What they hold. On a page it follows the fragment of the comic.
+    pub fragments: Arc<[Fragment]>,
+}
+
+impl ComicText {
+    /// The fragments, for a page where the first of them has this place.
+    pub(crate) fn fragments_from(&self, first: usize) -> Vec<Fragment> {
+        let mut list = self.fragments.to_vec();
+        for f in &mut list {
+            f.parent = f.parent.map(|p| p + first);
+            if let Some(c) = f.callout.as_mut() {
+                let c = Arc::make_mut(c);
+                c.children = c.children.start + first..c.children.end + first;
+            }
+        }
+        list
+    }
+}
+
 /// An illustrated page in physical page coordinates. For the source
 /// range of the enclosing fence use the owning [Fragment::block] and
 /// [crate::Snapshot::source]. Add its UTF-16 start to local sheet offsets.
@@ -76,11 +103,18 @@ pub struct Comic {
     // The original panel number indexes this table, even on a half
     // where earlier panels have been clipped away entirely.
     ink: Arc<[Box<[LetterPaint]>]>,
+    prose: Option<Arc<ComicText>>,
 }
 
 impl Comic {
     pub(crate) fn single(sheet: Sheet, text: SheetText, ink: Vec<Box<[LetterPaint]>>, start: usize) -> Self {
-        Self { cache: Cache::new(&sheet, start), surface: Surface::Page(Arc::new(sheet)), text, ink: ink.into() }
+        Self {
+            cache: Cache::new(&sheet, start),
+            surface: Surface::Page(Arc::new(sheet)),
+            text,
+            ink: ink.into(),
+            prose: None,
+        }
     }
     pub(crate) fn facing(pair: Spread, text: SheetText, ink: Vec<Box<[LetterPaint]>>, start: usize) -> [Self; 2] {
         let pair = Arc::new(pair);
@@ -90,6 +124,7 @@ impl Comic {
             surface: Surface::Facing(pair.clone(), side),
             text: text.clone(),
             ink: ink.clone(),
+            prose: None,
         })
     }
     pub(crate) fn in_flow(mut self, create: impl FnOnce(Arc<Sheet>) -> StripPlacement) -> Self {
@@ -112,6 +147,13 @@ impl Comic {
             surface: Surface::Strip(Arc::new(info), Arc::new(sheet)),
             ..self.clone()
         }
+    }
+    pub(crate) fn with_text(self, prose: Option<Arc<ComicText>>) -> Self {
+        Self { prose, ..self }
+    }
+    /// The Markdown set in the text panels (`::panel{text}`) of this page.
+    pub fn panel_text(&self) -> Option<&ComicText> {
+        self.prose.as_deref()
     }
     /// Slot geometry and numbering for a strip. Dedicated pages and
     /// the two halves of a spread have no in-flow reservation.

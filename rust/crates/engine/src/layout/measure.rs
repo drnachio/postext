@@ -482,6 +482,7 @@ fn walk(
             items.append(notes);
         };
         let mut source = printed::Source::new(c, plan.outline.body(c));
+        let mut last = None;
         loop {
             if count % 32 == 0 {
                 job.send(Stage::Measure, count.min(total), Some(total))?
@@ -489,6 +490,12 @@ fn walk(
                 job.cancel.check()?
             }
             count += 1;
+            // The text of a comic has no closing fence of its own.
+            if let Some(page) = active.take_if(|p| last.is_some_and(|i| p.ends_comic(i))) {
+                let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
+                page.finish_comic(plan, &mut list, diagnostics, job, trials)?;
+                lists.active = None;
+            }
             let scoped;
             // What a box holds has the text of the book, as the box itself.
             let framed = scopes.iter().any(|(s, _)| !s.is_group());
@@ -514,6 +521,7 @@ fn walk(
                 printed::Step::Part(part) => part.index(),
             };
             let id = BlockId { chapter, index };
+            last = Some(index);
             if hidden_through.is_some_and(|end| index <= end) {
                 continue;
             }
@@ -805,13 +813,41 @@ fn walk(
                 BlockKind::Directive(name) => {
                     if name.as_ref() == "strip" && c.comic(index).is_some() {
                         let full = frame.is_none() && scopes.is_empty();
-                        list.push(objects::strip::build(plan, worker, id, measure, full, job.cancel, diagnostics)?);
+                        let item = objects::strip::build(plan, worker, id, measure, full, job.cancel, diagnostics)?;
+                        if full
+                            && names.is_empty()
+                            && let Content::Display(d) = &item.content
+                            && let Some(crate::vdt::Object::Comic(board)) = d.object.as_deref()
+                            && let Some(strip) = board.strip()
+                        {
+                            let place = plan.scopes.place(chapter, (palette.as_ref(), section.as_deref()));
+                            active = super::flow::fixed::Prepared::comic(plan, id, Some(&strip.local), place)?;
+                        }
+                        list.push(item);
+                        if let Some(p) = &mut active
+                            && full
+                        {
+                            p.start = list.len();
+                            lists.active = None;
+                        }
                         continue;
                     }
                     if name.as_ref() == "page"
                         && let Some((fence, script)) = c.comic_entry(index)
                     {
-                        list.push(Item::control(id, Control::Comic { fence, spread: script.is_spread() }, plan.styles));
+                        list.push(Item::control(
+                            id,
+                            Control::Comic { fence, spread: script.is_spread(), text: None },
+                            plan.styles,
+                        ));
+                        if frame.is_none() && scopes.is_empty() && names.is_empty() {
+                            let place = plan.scopes.place(chapter, (palette.as_ref(), section.as_deref()));
+                            active = super::flow::fixed::Prepared::comic(plan, id, None, place)?;
+                            if let Some(p) = &mut active {
+                                p.start = list.len();
+                                lists.active = None;
+                            }
+                        }
                         continue;
                     }
                     // Between boxes, a line is one of the grid of the pages.

@@ -263,42 +263,29 @@ impl Parser {
             }
         }
         let cursor = Cursor::new(input, &mut self.units);
-        let mut blocks = Vec::with_capacity(self.arena.block_count() as usize);
         let mut comics = Vec::new();
-        for row in self.arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0 {
-            let first = blocks.len();
-            if row[0] == BLK_EXTENSION {
-                if let Some(items) = extra.items.remove(&row[11]) {
-                    for (_, b) in &items {
-                        match &b.kind {
-                            BlockKind::Begin(name) if &**name == "exercise" => options.exercise += 1,
-                            BlockKind::End(name) if &**name == "exercise" => {
-                                options.exercise = options.exercise.saturating_sub(1)
-                            }
-                            _ => (),
-                        }
+        let mut blocks = rows(&cursor, &mut options, &self.arena, &mut extra, |first, blocks| {
+            let mut i = first;
+            while i < blocks.len() {
+                let (at, b) = &blocks[i];
+                if let BlockKind::Directive(name) = &b.kind
+                    && matches!(name.as_ref(), "page" | "strip")
+                    && let Some((script, texts)) = projected.comic(source, front.body, *at, b.length)?
+                {
+                    comics.push((i, script));
+                    // The Markdown of its text panels follows the comic.
+                    let mut inner = vec![];
+                    for range in texts {
+                        inner.append(&mut comic::panel(&cursor, range, config)?);
                     }
-                    blocks.extend(items);
+                    let count = inner.len();
+                    blocks.splice(i + 1..i + 1, inner);
+                    i += count;
                 }
-            } else {
-                let entry = decode::block(&cursor, &options, &self.arena, row)?;
-                if row[1] & BFLAG_GFM_BREAK != 0 {
-                    section_break::push(entry, config, &mut blocks);
-                } else {
-                    blocks.push(entry);
-                }
+                i += 1;
             }
-            if matches!(row[0], BLK_EXTENSION | BLK_DIRECTIVE) {
-                for (relative, (at, b)) in blocks[first..].iter().enumerate() {
-                    if let BlockKind::Directive(name) = &b.kind
-                        && matches!(name.as_ref(), "page" | "strip")
-                        && let Some(script) = projected.comic(source, front.body, *at, b.length)?
-                    {
-                        comics.push((first + relative, script));
-                    }
-                }
-            }
-        }
+            Ok(())
+        })?;
         for issue in self.arena.issues_u32.as_chunks::<ISSUE_STRIDE>().0 {
             let code = match issue[0] {
                 ISSUE_STRAY_FENCE => "strayFence",
@@ -352,6 +339,46 @@ impl Parser {
             boundaries: boundaries.finish(),
         })
     }
+}
+
+/// Read the blocks that the scanner found. `extension` gets the first of the
+/// blocks that a directive or a construct of the extended grammar gave.
+fn rows(
+    cursor: &Cursor<'_>,
+    options: &mut Options<'_>,
+    arena: &ChapterArena,
+    extra: &mut extended::Extra,
+    mut extension: impl FnMut(usize, &mut Vec<At>) -> Result<()>,
+) -> Result<Vec<At>> {
+    let mut blocks = Vec::with_capacity(arena.block_count() as usize);
+    for row in arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0 {
+        let first = blocks.len();
+        if row[0] == BLK_EXTENSION {
+            if let Some(items) = extra.items.remove(&row[11]) {
+                for (_, b) in &items {
+                    match &b.kind {
+                        BlockKind::Begin(name) if &**name == "exercise" => options.exercise += 1,
+                        BlockKind::End(name) if &**name == "exercise" => {
+                            options.exercise = options.exercise.saturating_sub(1)
+                        }
+                        _ => (),
+                    }
+                }
+                blocks.extend(items);
+            }
+        } else {
+            let entry = decode::block(cursor, options, arena, row)?;
+            if row[1] & BFLAG_GFM_BREAK != 0 {
+                section_break::push(entry, options.config, &mut blocks);
+            } else {
+                blocks.push(entry);
+            }
+        }
+        if matches!(row[0], BLK_EXTENSION | BLK_DIRECTIVE) {
+            extension(first, &mut blocks)?;
+        }
+    }
+    Ok(blocks)
 }
 
 fn delta(a: Offset, b: Offset) -> Offset {

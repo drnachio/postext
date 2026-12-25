@@ -153,7 +153,7 @@ enum Control {
     // Close the current run. Unlike an explicit break, a fence never
     // requests a trailing blank page when nothing follows it.
     PageFence,
-    Comic { fence: usize, spread: bool },
+    Comic { fence: usize, spread: bool, text: Option<Arc<[Option<Arc<crate::vdt::ComicText>>]>> },
     Break { target: PageBreak, force: bool, manual: bool },
     Part(Arc<crate::PageStyle>),
     EndPart,
@@ -589,6 +589,15 @@ fn compose_pages(
                 shifted |= sheet.half.is_none()
                     && predicted % 2 != page.index % 2
                     && (session.styles.page.mirror || session.styles.templates().has_variants(&sheet.template));
+            }
+        }
+        for page in &pages {
+            let Some(f) = page.fragments.first().filter(|f| f.comic().is_some_and(|c| c.strip().is_none())) else {
+                continue;
+            };
+            if f.comic().is_some_and(|c| c.panel_text().is_some() && c.spread().is_none()) {
+                let predicted = positions.insert(f.block, page.index).unwrap_or(0);
+                shifted |= predicted % 2 != page.index % 2 && session.styles.page.mirror;
             }
         }
         let placed = places == found && (labels == next || outline.same_folios(&labels, &next));

@@ -52,6 +52,15 @@ impl<'a> Stream<'a, '_> {
             }
             (self.send)(Command::Pop)?;
         }
+        if let Some(text) = board.panel_text().filter(|t| t.frames.iter().any(|f| f.panel.is_some())) {
+            let mut group = Group::new(Owner::Decoration);
+            group.transform = Transform::translation(board.strip().map_or(crate::Point::ZERO, |s| s.offset));
+            (self.send)(Command::Push(group))?;
+            for frame in text.frames.iter() {
+                self.panel(frame)?;
+            }
+            (self.send)(Command::Pop)?;
+        }
         for (panel, art) in panels.iter().zip(drawings) {
             if let (Some(image), Some(src)) = (&art.overlay, &panel.overlay)
                 && self.visible.intersects(mapping.bounds(src.placement.bounds))

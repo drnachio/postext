@@ -1363,15 +1363,20 @@ fn placement_with(
                         out.requested_pages = destination + 1;
                     }
                 }
-                Control::Comic { spread, .. } => {
+                Control::Comic { spread, text, .. } => {
                     flow.close(plan, seats, i)?;
                     flow.page(PageBreak::Page, false, columns, &mut out);
                     if *spread {
                         flow.pad(PageBreak::Even, &mut out);
                     }
-                    flow.reserve(&mut out, (i, 0), plan.max_pages)?;
-                    if *spread {
-                        flow.reserve(&mut out, (i, 1), plan.max_pages)?;
+                    for n in 0..1 + usize::from(*spread) {
+                        let page = flow.cursor.page_index;
+                        flow.reserve(&mut out, (i, n), plan.max_pages)?;
+                        if text.is_some() {
+                            let style = &plan.styles.page;
+                            let depth = style.writing.depth(style.content_area(page as usize));
+                            flow.live.compose(seats, page, depth, (i, n));
+                        }
                     }
                 }
                 Control::Sheets(set) => {
@@ -1796,6 +1801,21 @@ fn append(
     let owner = fragments.len();
     ids.push(owner);
     fragments.push(piece);
+    if let Some(board) = fragments[owner].comic()
+        && let Some(text) = board.panel_text()
+        && let Some(strip) = board.strip()
+    {
+        // The text of a strip goes where the strip does.
+        let by = Transform::translation(strip.offset);
+        let column = fragments[owner].column;
+        for mut f in text.fragments_from(owner + 1) {
+            f.transform = f.transform.then(by);
+            f.column = column;
+            ids.push(fragments.len());
+            fragments.push(f);
+        }
+        return;
+    }
     let Content::Inset(inset) = &item.content else { return };
     let body = fragments[owner].callout.as_ref().unwrap().body;
     let mut list = children::Children { plan, owner, ids, fragments, groups: vec![] };
@@ -2040,7 +2060,7 @@ fn publish(
                     let leaf = &set.pages[n];
                     pages.compose_sheet(leaf, leaf.resolve_marks(&labels, worker, stats, job)?)
                 }
-                Content::Control(Control::Comic { fence, .. }) => {
+                Content::Control(Control::Comic { fence, text, .. }) => {
                     let id = items[i].id;
                     let board = if n == 0 {
                         let (first, second) = comic::compose(
@@ -2057,6 +2077,7 @@ fn publish(
                     } else {
                         facing.take().ok_or(Error::InvalidPosition)?
                     };
+                    let board = board.with_text(text.as_ref().and_then(|t| t.get(n)?.clone()));
                     comic::page(pages, plan.styles, id, board, facing.is_none())
                 }
                 _ => return Err(Error::InvalidPosition),

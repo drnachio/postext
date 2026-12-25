@@ -146,6 +146,16 @@ impl Template {
             picture_groups: OnceLock::new(),
         }
     }
+    /// A page of the engine's own that only has frames, without a design in
+    /// the configuration.
+    pub(crate) fn bare(id: &str, frames: Vec<Value>) -> Self {
+        let frame = |value| {
+            let named = merge::Named { value, path: String::new(), fields: Value::Null };
+            normalize::frame(named, &Value::Null)
+        };
+        let frames: Vec<_> = frames.into_iter().map(frame).collect();
+        Self::new(serde_json::json!({"id": id, "frames": frames}), vec![])
+    }
     /// Stable design ID in the source book.
     pub fn id(&self) -> &str {
         self.data["id"].as_str().unwrap_or_default()

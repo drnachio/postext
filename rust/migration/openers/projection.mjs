@@ -276,8 +276,9 @@ export function drawn(doc){
           put('cell',t?turn(c.rect):c.rect,c.lines.map(l=>l.text).join('\n'));
         }
       }else if(b.type==='callout'){
-        // 1.x wraps a wide drawing in a box of its own, which shows nothing.
-        if(b.callout?.styleId!=='__postext-span-embed')put('box',b.bbox);
+        // 1.x wraps a wide drawing, and the text of a panel without a cell, in
+        // a box of its own, which shows nothing.
+        if(!['__postext-span-embed','__postext-frame'].includes(b.callout?.styleId))put('box',b.bbox);
         // "Continued", in the lower half: a repeated title is above it.
         for(const t of b.designOverlay?.blocks??[])
           if(t.artifact&&!beside(t,b.designOverlay.blocks)&&t.bbox.y>b.bbox.y+b.bbox.height/2)

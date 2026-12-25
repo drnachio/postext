@@ -66,6 +66,13 @@ pub enum ComicConcern {
         /// The name.
         style: Arc<str>,
     },
+    /// The Markdown of a text panel is taller than its frame.
+    TextOverflow {
+        /// The panel in the script.
+        panel: usize,
+        /// The part without room, in tenths of a millimetre.
+        tenths: u32,
+    },
     /// The picture does not cover its panel without losing its safe area.
     Letterbox {
         /// The picture.
@@ -96,7 +103,7 @@ impl ComicConcern {
             Self::UnknownArt { .. } => "comicUnknownArt",
             Self::AnchorOutsideSafeArea { .. } => "comicAnchorOutsideSafeArea",
             Self::UnknownSpeaker { .. } => "comicUnknownSpeaker",
-            Self::UnknownBox { .. } => "comicPanelFrame",
+            Self::UnknownBox { .. } | Self::TextOverflow { .. } => "comicPanelFrame",
             Self::Letterbox { .. } => "comicPanelLetterbox",
             Self::BalloonOverflow { .. } => "comicBalloonOverflow",
         }
@@ -240,6 +247,16 @@ impl Snapshot {
                 for w in &comic.sheet().warnings {
                     let concern = ComicConcern::Letterbox { resource: w.resource.clone(), panel: w.panel };
                     tell(concern, w.source.clone());
+                }
+                let frames = comic.panel_text().into_iter().flat_map(|t| t.frames.iter());
+                for frame in frames.filter(|frame| frame.overflow > 0.5) {
+                    let script = self.chapters.get(f.block.chapter).and_then(|c| c.parsed.comic(f.block.index));
+                    let panel = comic.sheet().panels.iter().find(|p| p.frame_id == frame.id).and_then(|p| p.panel);
+                    let text = panel.zip(script).and_then(|(i, script)| script.panels.get(i)?.text.clone());
+                    if let (Some(panel), Some(text)) = (panel, text) {
+                        let tenths = (frame.overflow / self.styles().page.dpi * 254.).round() as u32;
+                        tell(ComicConcern::TextOverflow { panel, tenths }, text);
+                    }
                 }
                 for (panel, i, conflict) in comic.lettering().conflicts() {
                     let Some(units) = panel.conflict_range(i) else { continue };

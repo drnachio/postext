@@ -1,6 +1,7 @@
 //! Fixed pages participate in the same folio stream and paragraph cache
 //! as flowing content. A frame's measure is known before shaping. The
 //! paginator reserves all sheets a story needs, including empty spreads.
+mod comic;
 mod design;
 pub(in crate::layout) mod exclusions;
 mod fit;
@@ -86,6 +87,8 @@ pub(in crate::layout) struct Prepared {
     received: BTreeMap<usize, routes::Origin>,
     pub start: usize,
     colours: Option<Local>,
+    /// The cells of a comic, instead of the frames of a design.
+    comic: Option<Box<comic::Cells>>,
     // The section and the colours of its place, without those of a template.
     place: (Option<usize>, Palette),
 }
@@ -148,7 +151,7 @@ impl Prepared {
         self.colours.as_ref()
     }
     pub fn closes(&self, index: usize) -> bool {
-        index + 1 == self.source.blocks.end
+        self.comic.is_none() && index + 1 == self.source.blocks.end
     }
     pub fn note_width(&self) -> f64 {
         self.page.writing.measure(self.page.content_area(self.at))
@@ -279,6 +282,7 @@ impl Prepared {
             received: BTreeMap::new(),
             start: 0,
             colours,
+            comic: None,
             place,
         })
     }

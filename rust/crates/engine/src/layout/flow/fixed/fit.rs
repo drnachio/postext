@@ -946,6 +946,9 @@ pub(super) fn measurements(input: &Prepared, stories: &[Vec<Item>]) -> super::gr
 
 impl super::groups::Sizing {
     pub fn resolve(&self, input: &Prepared, em: f64) -> super::groups::Boxes {
+        if let Some(cells) = &input.comic {
+            return cells.boxes();
+        }
         let mut boxes = design::boxes(&input.page, &input.plan.template, input.at, em, self);
         if let Some(turn) = &self.turn {
             boxes.hidden.clone_from(&turn.hidden);

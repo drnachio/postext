@@ -229,6 +229,9 @@ fn comics(book: &Snapshot) -> impl Iterator<Item = Value> {
             ComicConcern::UnknownBox { panel, style } => {
                 item.set("reason", "unknownBox").set("panel", panel).set("style", style.as_ref())
             }
+            ComicConcern::TextOverflow { panel, tenths } => {
+                item.set("reason", "textOverflow").set("panel", panel).set("overflowMm", f64::from(tenths) / 10.)
+            }
             ComicConcern::Letterbox { resource, panel } => {
                 item.set("resourceId", resource.as_ref()).set("panel", panel)
             }

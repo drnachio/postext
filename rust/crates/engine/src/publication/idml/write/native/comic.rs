@@ -9,6 +9,12 @@ impl Projection<'_> {
         for part in parts(self.view, board)? {
             self.cancel.check()?;
             items.push(match part {
+                Part::Frame(frame, by) => {
+                    for s in frame.surfaces.iter() {
+                        super::heading::panel(items, s.bounds, &s.paint, None, by.then(f.transform));
+                    }
+                    continue;
+                }
                 Part::Shape(shape) => super::heading::drawn(&shape.transformed(f.transform), None),
                 Part::Picture(image) => Item::Image(self.image(&image, f.transform)?),
                 Part::Text(text) => Item::Text(self.lettering(text, f.transform)?),

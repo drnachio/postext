@@ -187,6 +187,7 @@ impl Writer<'_> {
                 section: Section::default(),
                 folios: numbering[c],
             };
+            let mut kept = 0;
             for (index, step) in source.outline.body(chapter) {
                 if index % 128 == 0 {
                     s.cancel.check()?;
@@ -213,6 +214,13 @@ impl Writer<'_> {
                     continue;
                 }
                 let r = chapter.range(index).unwrap();
+                // The source of a comic has the Markdown of its text panels.
+                if r.start.utf8 < kept {
+                    continue;
+                }
+                if chapter.comic(index).is_some() {
+                    kept = r.end.utf8;
+                }
                 if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
                     continue;
                 }

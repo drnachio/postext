@@ -34,7 +34,8 @@ pub(in crate::layout) fn build(
     let vertical = writing.vertical();
     let mut style = super::display_style(&plan.styles.body);
     style.before = style.text.leading;
-    style.after = 0.;
+    // On the page the grid gives the space after it.
+    style.after = if full { 0. } else { style.before };
     style.span = spec.page && full;
     let area = page.content_area(0);
     let measure = if style.span { writing.measure(area) } else { measure };
