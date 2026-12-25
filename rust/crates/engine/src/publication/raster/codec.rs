@@ -8,7 +8,7 @@ use image::{
 use resvg::{tiny_skia as sk, usvg};
 use std::io::Cursor;
 use std::sync::{
-    Arc,
+    Arc, OnceLock,
     atomic::{AtomicBool, Ordering},
 };
 
@@ -93,43 +93,103 @@ impl Bitmap {
     }
 }
 
+/// A bitmap and its halves. Sampling a few pixels of a large picture for
+/// each device pixel would break its fine lines, so a strong reduction
+/// starts from the smallest half that is still larger than the result.
+pub(super) struct Pyramid {
+    pub full: sk::Pixmap,
+    halves: OnceLock<Vec<sk::Pixmap>>,
+}
+impl Pyramid {
+    fn new(full: sk::Pixmap) -> Self {
+        Self { full, halves: OnceLock::new() }
+    }
+    /// The level for a drawing with this many device pixels per pixel.
+    pub fn level(&self, scale: f64) -> &sk::Pixmap {
+        if scale.is_nan() || scale > 0.5 || scale <= 0. {
+            return &self.full;
+        }
+        let halves = self.halves.get_or_init(|| {
+            let mut all: Vec<sk::Pixmap> = Vec::new();
+            while let Some(next) = half(all.last().unwrap_or(&self.full)) {
+                all.push(next);
+            }
+            all
+        });
+        let depth = (-scale.log2()).floor() as usize;
+        halves.get(..depth.min(halves.len())).and_then(<[_]>::last).unwrap_or(&self.full)
+    }
+}
+/// Average each square of four pixels. Alpha is already multiplied in.
+fn half(from: &sk::Pixmap) -> Option<sk::Pixmap> {
+    let (w, h) = (from.width() as usize, from.height() as usize);
+    if w.min(h) < 2 {
+        return None;
+    }
+    let mut to = sk::Pixmap::new(w.div_ceil(2) as u32, h.div_ceil(2) as u32)?;
+    let source = from.data().as_chunks::<4>().0;
+    for (y, row) in to.data_mut().as_chunks_mut::<4>().0.chunks_exact_mut(w.div_ceil(2)).enumerate() {
+        let above = &source[2 * y * w..][..w];
+        let below = &source[(2 * y + 1).min(h - 1) * w..][..w];
+        for (x, pixel) in row.iter_mut().enumerate() {
+            let (left, right) = (2 * x, (2 * x + 1).min(w - 1));
+            for (c, value) in pixel.iter_mut().enumerate() {
+                let sum = [above[left][c], above[right][c], below[left][c], below[right][c]];
+                *value = ((sum.into_iter().map(u32::from).sum::<u32>() + 2) / 4) as u8;
+            }
+        }
+    }
+    Some(to)
+}
+
 pub(super) enum Picture {
-    Pixels(sk::Pixmap),
+    Pixels(Pyramid),
     Vector(Box<usvg::Tree>, usize),
 }
 impl Picture {
     pub fn read(view: &Snapshot, asset: &Asset, limit: u64) -> Result<Self> {
         if asset.mime == "image/svg+xml" {
-            let tree = parse_svg(view, &asset.bytes)?;
+            let tree = parse_svg(view, &asset.bytes, limit)?;
             Ok(Self::Vector(Box::new(tree), asset.bytes.len()))
         } else {
             Self::bitmap(asset, limit)
         }
     }
     pub(super) fn bitmap(asset: &Asset, limit: u64) -> Result<Self> {
-        Ok(Self::Pixels(decode(&asset.bytes, limit)?.pixmap()?))
+        Ok(Self::Pixels(Pyramid::new(decode(&asset.bytes, limit)?.pixmap()?)))
     }
     pub fn size(&self) -> (f64, f64) {
         match self {
-            Self::Pixels(p) => (p.width().into(), p.height().into()),
+            Self::Pixels(p) => (p.full.width().into(), p.full.height().into()),
             Self::Vector(tree, _) => (tree.size().width().into(), tree.size().height().into()),
         }
     }
     pub fn charge(&self) -> usize {
         match self {
-            Self::Pixels(b) => b.data().len(),
+            Self::Pixels(b) => b.full.data().len() / 3 * 4,
             Self::Vector(_, size) => size.saturating_mul(16),
         }
     }
 }
 
-/// Never let a URI in artwork become a filesystem lookup. Until a nested
-/// image provider is supplied, report embedded dependencies to the caller.
-pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8]) -> Result<usvg::Tree> {
-    read_svg(Some(view), bytes)
+/// Never let a URI in artwork become a filesystem lookup. Only bitmaps
+/// carried inside the drawing itself are read, each within the pixel limit.
+pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
+    read_svg(Some(view), bytes, limit)
 }
 
-pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tree> {
+fn embedded(data: Arc<Vec<u8>>, limit: u64) -> Option<usvg::ImageKind> {
+    let (width, height) = crate::media::ImageInfo::read(&data)?.pixels?;
+    guard(width, height, limit).ok()?;
+    Some(match data.as_slice() {
+        [0x89, b'P', ..] => usvg::ImageKind::PNG(data),
+        [0xff, 0xd8, ..] => usvg::ImageKind::JPEG(data),
+        [b'G', b'I', b'F', ..] => usvg::ImageKind::GIF(data),
+        _ => usvg::ImageKind::WEBP(data),
+    })
+}
+
+pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
     let text = std::str::from_utf8(bytes).map_err(codec)?;
     let denied = AtomicBool::new(false);
     let mut options = usvg::Options {
@@ -138,17 +198,32 @@ pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tr
                 denied.store(true, Ordering::Relaxed);
                 None
             }),
-            resolve_data: Box::new(|_, _, _| {
-                denied.store(true, Ordering::Relaxed);
-                None
+            resolve_data: Box::new(|_, data, _| {
+                let image = embedded(data, limit);
+                denied.fetch_or(image.is_none(), Ordering::Relaxed);
+                image
             }),
         },
         font_family: view.map_or_else(String::new, |v| v.styles().body.text.family.to_string()),
         ..Default::default()
     };
     if let Some(view) = view {
+        let body = &view.styles().body.text.family;
+        let mut usual = None;
+        let fonts = options.fontdb_mut();
         for (_, face) in view.fonts().iter() {
-            options.fontdb_mut().load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
+            let ids = fonts.load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
+            if usual.is_none() || face.descriptor().family.eq_ignore_ascii_case(body) {
+                usual = ids.first().and_then(|&id| Some(fonts.face(id)?.families.first()?.0.clone())).or(usual);
+            }
+        }
+        // A family that the book does not carry would lose its letters.
+        if let Some(name) = usual {
+            fonts.set_serif_family(&name);
+            fonts.set_sans_serif_family(&name);
+            fonts.set_monospace_family(&name);
+            fonts.set_cursive_family(&name);
+            fonts.set_fantasy_family(name);
         }
     } else {
         let tree = roxmltree::Document::parse_with_options(
@@ -162,7 +237,7 @@ pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8]) -> Result<usvg::Tr
     }
     let tree = usvg::Tree::from_str(text, &options).map_err(codec)?;
     if denied.load(Ordering::Relaxed) {
-        return Err(Error::Unsupported("nested SVG image dependency".into()));
+        return Err(Error::Unsupported("image inside an SVG picture".into()));
     }
     Ok(tree)
 }
@@ -171,7 +246,7 @@ pub(crate) fn illustration(bytes: &[u8], svg: bool, dimensions: [Option<f64>; 2]
     if !svg {
         return decode(bytes, limit);
     }
-    let tree = read_svg(None, bytes)?;
+    let tree = read_svg(None, bytes, limit)?;
     let size = tree.size();
     // The scholarly CLI renders an SVG at 300 dpi over CSS pixel dimensions.
     let dots = |specified: Option<f64>, intrinsic: f32| {
@@ -247,13 +322,53 @@ impl Bitmap {
 mod tests {
     use super::*;
     #[test]
+    fn letters_and_bitmaps_inside_a_drawing_are_kept() {
+        let mut engine = crate::Engine::new();
+        let data: &[u8] = include_bytes!("../../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+        engine.register_font("EB Garamond", data).unwrap();
+        let view = engine.compose(&crate::Document::markdown("Reader.")).unwrap();
+        let dark = |body: &str| {
+            let svg = format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20">{body}</svg>"#
+            );
+            let tree = parse_svg(&view, svg.as_bytes(), 100)?;
+            Ok::<_, Error>(render_svg(&tree, 40, 20, 1000)?.data().iter().filter(|&&n| n != 0).count())
+        };
+        let text = r#"<text y="15" font-size="12" font-family="'No such face', sans-serif">978</text>"#;
+        assert!(dark(text).unwrap() > 50);
+        let picture = |side: u32| {
+            let rgba = [9, 9, 9, 255].repeat((side * side) as usize);
+            let png = Bitmap { x: 0, y: 0, width: side, height: side, rgba }.encode(Format::Png, 90).unwrap();
+            let uri = {
+                use base64::Engine as _;
+                base64::engine::general_purpose::STANDARD.encode(&png)
+            };
+            dark(&format!(r#"<image width="10" height="10" xlink:href="data:image/png;base64,{uri}"/>"#))
+        };
+        assert_eq!(picture(2).unwrap(), 400);
+        // More pixels than the caller allows.
+        assert!(matches!(picture(11), Err(Error::Unsupported(_))));
+    }
+    #[test]
+    fn a_strong_reduction_keeps_fine_lines() {
+        // One black column in eight, on white.
+        let rgba = (0..64 * 64).flat_map(|i| if i % 8 == 3 { [0, 0, 0, 255] } else { [255; 4] }).collect();
+        let picture = Pyramid::new(Bitmap { x: 0, y: 0, width: 64, height: 64, rgba }.pixmap().unwrap());
+        assert_eq!(picture.level(1.).width(), 64);
+        assert_eq!(picture.level(0.3).width(), 32);
+        let small = picture.level(0.125);
+        assert_eq!(small.width(), 8);
+        assert!(small.pixels().iter().all(|p| (221..=225).contains(&p.red())), "{:?}", small.pixels()[0]);
+        assert_eq!(picture.level(1e-9).width(), 1);
+    }
+    #[test]
     fn embedded_media_cannot_implicitly_open_a_path() {
         let mut engine = crate::Engine::new();
         let data: &[u8] = include_bytes!("../../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
         engine.register_font("EB Garamond", data).unwrap();
         let view = engine.compose(&crate::Document::markdown("Reader.")).unwrap();
         let linked=br#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100"><image xlink:href="../linked.png" width="100" height="100"/></svg>"#;
-        assert!(matches!(parse_svg(&view, linked), Err(Error::Unsupported(_))));
+        assert!(matches!(parse_svg(&view, linked, 100), Err(Error::Unsupported(_))));
         assert!(decode(b"not an image", 100).is_err());
     }
 }

@@ -10227,3 +10227,34 @@ every 150 ms, which needs no dependency.
 `tests/designs.rs`. Seven joins of four public books give the same files as 1.x, byte for byte. Of 260 configurations,
 156 have the same settings in effect, and the rest differ in keys that no design reads or that 1.x leaves out. Issue
 #2703.
+
+## 369. A print cover is a document that the engine composes as any other
+
+**Decision.** `Snapshot::cover(version, kind)` returns the sheet of a version (its size, panels, folds and barcode box), the
+notices of its design and a `Document` with a single page template. The same engine composes that document, and every
+writer publishes it: there is no second path that paints covers. `Document::cover_for` does it with a number of pages that
+the caller knows, without composing the book.
+
+**Drawings.** Shapes, gradients, shadows, mirrored bleeds, cut pictures and barcodes are SVG resources of that document.
+Their text is escaped when it is written and never read back as markup.
+
+**Bitmaps inside a drawing.** Covers need them, so the raster and PDF writers now read the PNG, JPEG, GIF and WebP data that
+an SVG picture carries, each within the pixel limit of the export. An address, a file name or a drawing inside a drawing
+is still an error. A PDF keeps such a drawing as paths and writes each bitmap once. This turns on the `raster-images`
+feature of `resvg`, whose decoders were already in the lock file.
+
+**Letters inside a drawing.** Text in a family that the book does not carry was lost by the raster and PDF writers. It is now
+set in the family of the body text, as 1.x does in a PDF. This applies to every SVG picture and not only to covers.
+
+**Strong reductions.** A bitmap painted at less than half its size starts from an average of its pixels, made once by
+halving. Before, thin lines of an engraving broke up in thumbnails and low-resolution pages.
+
+**Differences from 1.x.** The pictures of the book are always at hand, so a mirror or a clip is never skipped as the 1.x
+command does. An unknown version or a sheet that the binding does not have is an error, not the first one. Notices count
+bytes of the source and not UTF-16 units.
+
+**Evidence.** 2,433 covers have the same page, template, text, resources and notices as in 1.x: the public books in up to
+three languages with the 20 built-in bindings, the recorded recipes and nine designs that ask for everything. The bitmaps
+that the engine draws differ by one level at most. `migration/covers` makes that comparison and `tests/print_covers.rs`
+keeps 21 of them. The four designs painted as PNG and as PDF were compared with 1.x by eye. Covers add 110 KB to the
+compressed WebAssembly session, from 8.43 to 8.54 MB. Issue #2704.

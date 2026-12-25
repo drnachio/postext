@@ -128,3 +128,39 @@ fn chapters_of_another_book_join_a_book() {
     report(dir, &[&args[..], &["--chapters", "add", "-o", "other"]].concat(), 2);
     report(dir, &["join", "base"], 2);
 }
+
+#[test]
+fn the_cover_of_a_version_is_written_with_its_sheet() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE), ("2.md", TWO)]);
+    let path = dir.join("book/preset.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    manifest["config"]["production"] = json!({"versions": [
+        {"id": "paper", "binding": "perfect", "isbn": "978-84-376-0494-7", "spineOverride": 12},
+        {"id": "boards", "binding": "case-round", "flaps": true, "spineOverride": 20}]});
+    manifest["config"]["cover"] = json!({"background": {"hex": "#224466", "model": "hex"}});
+    manifest["coverMarkdown"] = "cover.md".into();
+    fs::write(dir.join("book/cover.md"), ":::frame{slot=\"front\"}\nRiver\n:::\n").unwrap();
+    fs::write(&path, manifest.to_string()).unwrap();
+    let out = report(dir, &["cover", "book"], 0);
+    assert_eq!((&out["cover"]["version"], &out["cover"]["spineMm"]), (&json!("paper"), &json!(12.0)));
+    assert!(fs::read(dir.join("book-cover.pdf")).unwrap().starts_with(b"%PDF"));
+    let png = |args: &[&str]| {
+        report(dir, &[&["cover", "book", "--dpi", "50", "-o", "c.png"], args].concat(), 0);
+        let bytes = fs::read(dir.join("c.png")).unwrap();
+        u32::from_be_bytes(bytes[16..20].try_into().unwrap())
+    };
+    let (front, sheet) = (png(&[]), png(&["--zone", "sheet"]));
+    assert!(sheet > 2 * front, "{front} {sheet}");
+    assert!(png(&["--guides"]) > 2 * front);
+    assert!(png(&["--print-version", "boards", "--sheet", "jacket", "--zone", "spine"]) < front);
+    report(dir, &["cover", "book", "--print-version", "none"], 1);
+    report(dir, &["cover", "book", "--sheet", "jacket"], 1);
+    report(dir, &["cover", "book", "--sheet", "box"], 2);
+    report(dir, &["cover", "book", "--zone", "flapBack", "-o", "c.png"], 2);
+    // An EPUB takes the front of the print cover.
+    report(dir, &["epub", "book", "-o", "b.epub"], 0);
+    let epub = fs::read(dir.join("b.epub")).unwrap();
+    assert!(epub.windows(9).any(|name| name == b"cover.jpg"));
+}

@@ -44,7 +44,7 @@ pxfm = { version = "=0.2.2", default-features = false }
 roxmltree = { version = "0.21.3", default-features = false, features = ["positions"] }
 base64 = { version = "0.22.1", optional = true }
 # CPU only. No implicit font or image lookup, memory mapping or thread pool.
-resvg = { version = "0.47.0", default-features = false, features = ["text"], optional = true }
+resvg = { version = "0.47.0", default-features = false, features = ["text", "raster-images"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"], optional = true }
 postext-parse = { path = "../parse" }
 # Mermaid, DOT, D2 and PlantUML sources as SVG. No dependency of its own

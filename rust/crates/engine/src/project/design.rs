@@ -1,26 +1,6 @@
 //! Set a book with the design of another for one build.
-use super::{Arc, BTreeMap, Document, Files, FontVariant, ResourceProvider, Result, array};
+use super::{Arc, Document, FontVariant, Result, array, over::layered};
 use crate::designs::{DesignFile, DesignPart};
-
-/// Files of a design beside those of the book. A save does not list them.
-struct Layer {
-    book: Arc<Files>,
-    files: BTreeMap<String, Arc<[u8]>>,
-}
-
-impl ResourceProvider for Layer {
-    fn read(&self, path: &str) -> Result<Arc<[u8]>> {
-        self.files.get(path).map_or_else(|| self.book.read(path), |data| Ok(data.clone()))
-    }
-
-    fn file_size(&self, path: &str) -> Result<Option<usize>> {
-        self.files.get(path).map_or_else(|| self.book.size(path), |data| Ok(Some(data.len())))
-    }
-
-    fn paths(&self) -> Result<Vec<String>> {
-        Ok(self.book.paths()?.into_iter().collect())
-    }
-}
 
 /// Where a file of the design is read. Its `fonts/a.ttf` is not that of
 /// the book.
@@ -69,8 +49,7 @@ impl Document {
         project.fonts.retain(|font| added.iter().all(|new| new.family != font.family));
         project.fonts.extend(added);
         project.project_fonts = Default::default();
-        let files = file.files.iter().map(|(name, data)| (moved(name), data.clone())).collect();
-        project.files = Arc::new(Files::new(Arc::new(Layer { book: project.files.clone(), files }), project.limits));
+        project.files = layered(project, file.files.iter().map(|(name, data)| (moved(name), data.clone())));
         Ok(doc)
     }
 }

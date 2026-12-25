@@ -17,6 +17,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   image --page LABEL             Write one page (use '#1' for physical page 1)
   images [--pages SET]           Write pages to a folder
   pdf                            Publish a tagged or press-ready PDF
+  cover                          Write the print cover of a version, or a picture of it
   html | epub | scorm            Publish a fixed or reflowable book
   docx                           Export an editable Word document
   idml                           Export editable InDesign pages and stories
@@ -39,6 +40,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
 --color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
 --no-viewer-actions  --with-pdf (jats, bits)
+--print-version ID  --sheet cover|jacket|endpaper-front|endpaper-back
+--zone front|back|spine|flapFront|flapBack|sheet  --guides  --bleed-guide (cover)
 --dpi N  --quality N  --pattern page-{n:03}  --scorm-version 1.2|2004
 --format brf|pef  --code ueb|es|fr  --grade 1|2  --cells N  --lines N
 --math-code nemeth|latex  --duplex  --date YYYY-MM-DD
@@ -151,14 +154,15 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
         (_, "strict") | ("info", "pages") | ("check", "preflight") => Some(Flag),
         (
-            "pdf",
+            "pdf" | "cover",
             "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
             | "description" | "date" | "rights",
         ) => Some(Value),
-        ("pdf", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
+        ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
         ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
         ("docx", "embed-fonts" | "include-source") => Some(Flag),
-        ("jats" | "bits", "with-pdf") => Some(Flag),
+        ("jats" | "bits", "with-pdf") | ("cover", "guides" | "bleed-guide") => Some(Flag),
+        ("cover", "print-version" | "sheet" | "zone" | "format" | "dpi" | "quality") => Some(Value),
         ("image", "page") | ("images", "pages" | "pattern") => Some(Value),
         ("image" | "images", "format" | "dpi" | "quality") => Some(Value),
         (
@@ -254,6 +258,7 @@ impl Args {
                 | "image"
                 | "images"
                 | "pdf"
+                | "cover"
                 | "html"
                 | "epub"
                 | "scorm"

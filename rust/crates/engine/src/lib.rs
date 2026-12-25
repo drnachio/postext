@@ -10,6 +10,8 @@ pub mod color;
 pub mod comics;
 pub mod composed;
 pub mod config;
+#[cfg(feature = "publication")]
+pub mod cover;
 pub mod designs;
 mod engraving;
 mod error;

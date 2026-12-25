@@ -37,14 +37,17 @@ fn number(n: u32, style: &str, styles: &Styles) -> String {
     if let Some(words) = crate::numerals::Spelled::parse(style) {
         return words.format(n, &styles.locale);
     }
-    let series = match style {
+    styles.numerals.format(n.into(), series(style, &styles.locale))
+}
+/// The series that a style of a template names.
+pub(crate) fn series(style: &str, locale: &str) -> &'static str {
+    match style {
         "" | "1" | "decimal" => "decimal",
         "01" | "decimal-02" => "decimal-02",
         "Roman" => "upper-roman",
         "roman" => "lower-roman",
-        _ => parse_number_format(style, &styles.locale).unwrap_or("decimal"),
-    };
-    styles.numerals.format(n.into(), series)
+        _ => parse_number_format(style, locale).unwrap_or("decimal"),
+    }
 }
 pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: &str, styles: &Styles) -> String {
     let mut result = String::new();

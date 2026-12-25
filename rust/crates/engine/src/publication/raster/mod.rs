@@ -1,5 +1,6 @@
 pub(super) mod codec;
 mod draw;
+mod guides;
 use super::{ExportOptions, holes, media::Asset};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};
 use codec::Picture;
@@ -93,12 +94,24 @@ impl<'a> Rasterizer<'a> {
         let key = image.paint_key();
         if let Some(pic) = self.images.get(&key) {
             if let Picture::Pixels(p) = pic.as_ref() {
-                codec::guard(p.width(), p.height(), limit)?;
+                codec::guard(p.full.width(), p.full.height(), limit)?;
             }
             return Ok(pic.clone());
         }
         let asset = Asset::read(self.view.document(), image, self.view.styles().figure_ink())?;
         let pic = Arc::new(Picture::read(self.view, &asset, limit)?);
+        if self.charge(pic.charge().saturating_add(key.len()).saturating_add(128)) {
+            self.images.insert(key, pic.clone());
+        }
+        Ok(pic)
+    }
+    /// A drawing written by the engine, read once for all its tiles.
+    fn drawing(&mut self, svg: &str, limit: u64) -> Result<Arc<Picture>> {
+        let key: Arc<str> = format!("svg:{}", uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_OID, svg.as_bytes())).into();
+        if let Some(pic) = self.images.get(&key) {
+            return Ok(pic.clone());
+        }
+        let pic = Arc::new(Picture::read(self.view, &Asset::svg(svg), limit)?);
         if self.charge(pic.charge().saturating_add(key.len()).saturating_add(128)) {
             self.images.insert(key, pic.clone());
         }

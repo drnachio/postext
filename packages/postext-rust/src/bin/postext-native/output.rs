@@ -1,3 +1,4 @@
+pub mod cover;
 pub mod pdf;
 pub mod scholarly;
 pub mod word;
@@ -272,6 +273,12 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
     }
     if matches!(args.command.as_str(), "image" | "images") {
         return images(book, view, args, report, options);
+    }
+    if args.command == "cover" {
+        return cover::publish(book, view, args, report);
+    }
+    if args.command == "epub" && options.cover.is_none() {
+        options.cover = cover::front(book, view, args, report).map(Into::into);
     }
     let fixed = match args.get("layout") {
         Some("fixed") => true,

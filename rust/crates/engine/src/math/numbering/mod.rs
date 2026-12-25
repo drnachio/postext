@@ -8,6 +8,8 @@ use crate::{Block, BlockId, BlockKind, ParsedChapter, Styles, markup::Marks};
 pub(crate) use proof::EndMark;
 use serde_json::Value;
 use std::collections::BTreeMap;
+#[cfg(feature = "publication")]
+pub(crate) use template::series;
 pub(crate) use template::{advance_heading, counted, heading_style, render};
 pub use tex::labels;
 

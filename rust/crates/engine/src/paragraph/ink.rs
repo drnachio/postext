@@ -912,7 +912,6 @@ impl Ink {
         // caret but lies outside the ink used to align the line (EF-153).
         let trailing = style.text.tracking + spec.tracking;
         let slack = if trailing != 0.
-            && !vertical
             && !rtl
             && matches!(align, Alignment::Center | Alignment::Right | Alignment::End)
             && !last_is_object(ctx, spec.pieces.last().unwrap())

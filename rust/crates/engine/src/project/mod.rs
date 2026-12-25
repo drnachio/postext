@@ -2,6 +2,8 @@
 mod bundle_media;
 mod catalog;
 mod codes;
+#[cfg(feature = "publication")]
+mod cover;
 #[cfg(not(target_arch = "wasm32"))]
 mod design;
 mod diagrams;
@@ -15,6 +17,8 @@ mod locale;
 pub(crate) use locale::{continued, label_key};
 mod manifest;
 mod migrate;
+#[cfg(any(feature = "publication", not(target_arch = "wasm32")))]
+mod over;
 mod parts;
 mod pictures;
 mod placement;

@@ -64,7 +64,7 @@ pub(super) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> R
         Some("grayscale") => Some(ColorSpace::Grayscale),
         _ => return Err(Failure::usage("--color-space takes rgb, cmyk or grayscale")),
     };
-    if args.command == "pdf"
+    if matches!(args.command.as_str(), "pdf" | "cover")
         && let Some(name) = args.get("profile")
         && PressProfile::find(name).is_none()
     {

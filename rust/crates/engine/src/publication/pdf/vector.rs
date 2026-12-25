@@ -122,9 +122,28 @@ impl Output<'_> {
                     }
                 }
                 Node::Path(p) => self.svg_path(form, p)?,
-                Node::Image(_) => return Err(Error::Unsupported("embedded image in vector form".into())),
+                Node::Image(image) => self.svg_image(form, image)?,
             }
         }
+        Ok(())
+    }
+
+    /// The bitmap at its own resolution. Its space runs from the top left
+    /// corner in pixels, and that of a PDF image from the bottom left.
+    fn svg_image(&mut self, form: &mut Form, image: &usvg::Image) -> Result<()> {
+        use usvg::ImageKind;
+        if !image.is_visible() {
+            return Ok(());
+        }
+        let bytes = match image.kind() {
+            ImageKind::JPEG(b) | ImageKind::PNG(b) | ImageKind::GIF(b) | ImageKind::WEBP(b) => b,
+            ImageKind::SVG(_) => return Err(Error::Unsupported("drawing inside an SVG picture".into())),
+        };
+        let id = self.nested(bytes)?;
+        let (width, height) = (Num(image.size().width().into()), Num(image.size().height().into()));
+        writeln!(form.data, "q {width} 0 0 -{height} 0 {height} cm")?;
+        form.place(id)?;
+        form.data.push_str("Q\n");
         Ok(())
     }
 }

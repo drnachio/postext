@@ -38,7 +38,19 @@ impl Output<'_> {
             let fallback = match node {
                 Node::Group(child) => self.vector_fallback(child, depth + 1)?,
                 Node::Text(text) => self.vector_fallback(text.flattened(), depth + 1)?,
-                Node::Image(_) => Some("embedded image"),
+                Node::Image(image) => match image.kind() {
+                    usvg::ImageKind::SVG(_) => Some("embedded drawing"),
+                    usvg::ImageKind::PNG(b) | usvg::ImageKind::GIF(b) | usvg::ImageKind::WEBP(b)
+                        if self.target.classic() =>
+                    {
+                        let bitmap = crate::publication::raster::codec::decode(b, self.options.max_pixels)?;
+                        if bitmap.rgba.as_chunks::<4>().0.iter().any(|p| p[3] != 255) {
+                            return self.opaque_artwork();
+                        }
+                        None
+                    }
+                    _ => None,
+                },
                 Node::Path(path) => {
                     if !path.is_visible() {
                         continue;

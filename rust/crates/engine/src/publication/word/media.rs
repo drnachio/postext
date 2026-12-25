@@ -65,7 +65,7 @@ fn fallback(
     }
     // At most one of these paths decodes bytes. An authored SVG still
     // uses the restricted SVG reader and its original aspect ratio.
-    let tree = if image.video.is_none() { Some(codec::read_svg(view, svg)?) } else { None };
+    let tree = if image.video.is_none() { Some(codec::read_svg(view, svg, limit)?) } else { None };
     let (w, h) = if view.is_some() {
         let w = (size.width * 600. / dpi).ceil().max(1.);
         let h = tree

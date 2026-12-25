@@ -20,6 +20,10 @@ struct Embedded {
 #[derive(Default)]
 pub(super) struct Images {
     names: BTreeMap<(Uuid, u32, u32), Placement>,
+    /// Bitmaps inside vector pictures, by their bytes. A drawing may place
+    /// the same one many times.
+    #[cfg(feature = "raster")]
+    nested: BTreeMap<Uuid, Ref>,
     ids: Vec<Ref>,
 }
 impl Images {
@@ -92,10 +96,10 @@ impl Output<'_> {
     }
     #[cfg(feature = "raster")]
     fn embed(&mut self, asset: &Asset, svg: bool, width: u32, height: u32) -> Result<Embedded> {
-        use crate::{Color, Diagnostic, publication::raster::codec};
+        use crate::{Diagnostic, publication::raster::codec};
         let (w, h, pixels) = if svg {
             self.cancel.check()?;
-            let tree = codec::parse_svg(self.book.view, &asset.bytes)?;
+            let tree = codec::parse_svg(self.book.view, &asset.bytes, self.options.max_pixels)?;
             let size = tree.size();
             let Some(reason) = self.vector_fallback(tree.root(), 0)? else {
                 self.inks.single = asset.ink.and_then(|c| self.inks.plate(c));
@@ -126,6 +130,22 @@ impl Output<'_> {
             }
             (bitmap.width, bitmap.height, bitmap.rgba)
         };
+        Ok(Embedded { id: self.bitmap((w, h), &pixels, svg)?, vector: None })
+    }
+    /// A bitmap carried inside a vector picture, in the unit square.
+    #[cfg(feature = "raster")]
+    pub(super) fn nested(&mut self, bytes: &[u8]) -> Result<Ref> {
+        let key = Uuid::new_v5(&Uuid::NAMESPACE_OID, bytes);
+        if let Some(&id) = self.images.nested.get(&key) {
+            return Ok(id);
+        }
+        let image = crate::publication::raster::codec::decode(bytes, self.options.max_pixels)?;
+        let id = self.bitmap((image.width, image.height), &image.rgba, false)?;
+        self.images.nested.insert(key, id);
+        Ok(id)
+    }
+    #[cfg(feature = "raster")]
+    fn bitmap(&mut self, (w, h): (u32, u32), pixels: &[u8], premultiplied: bool) -> Result<Ref> {
         let mut data = Vec::with_capacity(pixels.len());
         let mut alpha = Vec::new();
         let mut opaque = true;
@@ -135,13 +155,13 @@ impl Output<'_> {
                 self.cancel.check()?
             }
             let straight = |n: u8| {
-                if !svg || a == 0 || a == 255 {
+                if !premultiplied || a == 0 || a == 255 {
                     n
                 } else {
                     ((u32::from(n) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8
                 }
             };
-            let c = self.inks.flatten(Color { r: straight(r), g: straight(g), b: straight(b), a })?;
+            let c = self.inks.flatten(crate::Color { r: straight(r), g: straight(g), b: straight(b), a })?;
             if !self.target.classic() {
                 alpha.push(c.a);
                 opaque &= c.a == 255
@@ -163,7 +183,6 @@ impl Output<'_> {
             format!(" /SMask {id}")
         };
         let space = space.device();
-        let id = self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)?;
-        Ok(Embedded { id, vector: None })
+        self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)
     }
 }

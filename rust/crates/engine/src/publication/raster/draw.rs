@@ -213,11 +213,16 @@ impl Surface {
     fn picture(&mut self, picture: &Picture, r: Rect) {
         let (w, h) = picture.size();
         let placement = Transform::scale(r.width / w, r.height / h).then(Transform::translation(r.origin()));
-        let t = mapping(placement.then(self.map));
+        let map = placement.then(self.map);
+        let t = mapping(map);
         match picture {
             Picture::Pixels(p) => {
+                let [a, b, c, d, ..] = map.0;
+                let level = p.level(a.hypot(b).max(c.hypot(d)));
+                let grown = Transform::scale(w / f64::from(level.width()), h / f64::from(level.height())).then(map);
+                let t = mapping(grown);
                 let ink = sk::PixmapPaint { quality: sk::FilterQuality::Bicubic, ..Default::default() };
-                self.pixels.draw_pixmap(0, 0, p.as_ref(), &ink, t, None);
+                self.pixels.draw_pixmap(0, 0, level.as_ref(), &ink, t, None);
             }
             Picture::Vector(tree, _) => resvg::render(tree, t, &mut self.pixels.as_mut()),
         }
@@ -348,7 +353,7 @@ impl Surface {
                 }
             }
             Command::Image(i) => self.picture(renderer.picture(i, limit)?.as_ref(), i.destination()),
-            Command::Vector(r, svg, _) => self.picture(&Picture::read(renderer.view, &Asset::svg(svg), limit)?, r),
+            Command::Vector(r, svg, _) => self.picture(renderer.drawing(svg, limit)?.as_ref(), r),
         }
         Ok(())
     }

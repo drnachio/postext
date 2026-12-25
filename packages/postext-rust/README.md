@@ -141,8 +141,8 @@ geometry. Without an explicit root the executable skips this check.
 
 The commands are `info`, `check`, `config`, `design`, `build`, `diff`,
 `join`, `pack`, `unpack`, `image`, `images`, `pdf`, `html`, `epub`,
-`scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`, `import-idml`,
-`brf` and `pef`. Single pages support SVG, PNG, JPEG
+`cover`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`,
+`import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -295,6 +295,23 @@ change it. From Rust use `postext::engine::join::Join`.
 `html` writes one file when the output ends in `.html`. Any other path is
 a folder with the page in `index.html` and its pictures and fonts in
 `assets`.
+
+### Print covers
+
+```sh
+postext-native cover book -o out/cover.pdf
+postext-native cover book --print-version boards --sheet jacket -o out/jacket.pdf
+postext-native cover book --zone front --dpi 150 -o out/front.png
+postext-native cover book --guides --bleed-guide -o out/proof.png
+```
+
+`cover` writes the sheet of one of the versions in `production.versions`,
+with the spine worked out from its pages. `--sheet` takes `cover`,
+`jacket`, `endpaper-front` or `endpaper-back`. The PDF options are those
+of `pdf`. A picture shows one panel, the front unless `--zone` names
+another, and `--zone sheet` shows them all. `--guides` draws the trim,
+the folds and the safe areas over the sheet. An unknown version, sheet or
+panel is an error. From Rust use `Snapshot::cover`.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default still
