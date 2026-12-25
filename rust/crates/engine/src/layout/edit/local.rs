@@ -1,4 +1,5 @@
 mod inline;
+mod prose;
 mod readings;
 use super::{Damage, Edit};
 use crate::{
@@ -20,6 +21,8 @@ pub(in crate::layout) struct Change {
     linked: bool,
     /// Each setting that balancing tried comes out as before.
     offered: bool,
+    /// The block keeps references or marks that belong to a line.
+    prose: bool,
 }
 
 pub(in crate::layout) fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
@@ -75,6 +78,15 @@ pub(in crate::layout) fn independent(block: &Block, math_enabled: bool, vertical
 }
 
 fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: usize) -> bool {
+    // An item also ends where another one begins, whatever its level.
+    let item = |i: Option<usize>| {
+        i.and_then(|i| chapter.block(i).zip(chapter.range(i)))
+            .filter(|(b, _)| matches!(b.kind, BlockKind::ListItem(..)))
+    };
+    let blank = |a, b| s.slice(a..b).is_ok_and(|v| v.contains('\n') && v.bytes().all(|c| c.is_ascii_whitespace()));
+    let here = item(Some(index)).is_some();
+    let above = here && item(index.checked_sub(1)).is_some_and(|(_, r)| blank(r.end.utf8, at));
+    let below = here && item(Some(index + 1)).is_some_and(|(_, r)| blank(end, r.start.utf8));
     // An unchanged directive on its own line is also a hard boundary.
     // Only the fence and its immediately adjacent newline are trusted.
     let newline = |a, b| s.slice(a..b).is_ok_and(|v| matches!(v.as_ref(), "\n" | "\r\n"));
@@ -94,10 +106,12 @@ fn isolated(s: &Source, at: usize, end: usize, chapter: &ParsedChapter, index: u
         chapter.block(index + 1).is_some_and(|b| matches!(&b.kind,BlockKind::End(name) if fixed_boundary(name)))
             && chapter.range(index + 1).is_some_and(|r| newline(end, r.start.utf8))
     };
-    (left || opens()) && (right || closes())
+    (left || above || opens()) && (right || below || closes())
 }
 
-fn self_contained(raw: &str) -> bool {
+fn self_contained(raw: &str, item: bool) -> bool {
+    // The level of an item is its own indentation.
+    let raw = if item { raw.trim_start_matches(' ') } else { raw };
     !raw.is_empty()
         && !raw.contains(['\n', '\r', '<', '>'])
         && !raw.contains("::")
@@ -127,8 +141,7 @@ pub(super) fn prepare(
     let local = |b: &Block| independent(b, record.style.math.enabled, record.style.writing.vertical());
     if edit.bytes.end > range.end.utf8
         || !chapter.diagnostics.is_empty()
-        || !local(block)
-        || record.text != block.text
+        || !(prose::admits(block) || local(block))
         || record.length != block.length.utf16
     {
         return Ok(None);
@@ -138,24 +151,47 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let before = source.slice(range.bytes())?;
-    if !self_contained(&before) || !inline::owned(block, &before) {
+    let item = matches!(block.kind, BlockKind::ListItem(..));
+    if !self_contained(&before, item) {
         return Ok(None);
     }
+    let mut alone = |raw: &str| -> Result<Option<Block>> {
+        let part = Source::new(raw);
+        let parsed = session.parser.read(id.chapter, &part, doc.config())?;
+        if parsed.len() != 1 || !parsed.diagnostics.is_empty() || parsed.leading != Offset::ZERO {
+            return Ok(None);
+        }
+        Ok(parsed.blocks.get(0).filter(|b| b.length == part.len()).map(|b| b.as_ref().clone()))
+    };
+    // A block of plain text and its own objects can be read again alone. In
+    // any other the edit must stay among words, and keep the structure.
+    let prose = if local(block) && record.text == block.text && inline::owned(block, &before) {
+        None
+    } else {
+        let at = edit.bytes.start - range.start.utf8..edit.bytes.end - range.start.utf8;
+        if !prose::words(edit.text) || !before.get(at.clone()).is_some_and(prose::words) {
+            return Ok(None);
+        }
+        let Some(read) = alone(&before)? else { return Ok(None) };
+        let Some(prose) = prose::Prose::new(block, read, record, &before, at) else { return Ok(None) };
+        Some(prose)
+    };
     let next = &doc.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
     let end = range.end.utf8 - edit.bytes.len() + edit.text.len();
     let raw = next.slice(range.start.utf8..end)?;
-    if !self_contained(&raw) {
+    if !self_contained(&raw, item) {
         return Ok(None);
     }
-    let part = Source::new(raw.as_ref());
-    let parsed = session.parser.read(id.chapter, &part, doc.config())?;
-    if parsed.len() != 1 || !parsed.diagnostics.is_empty() || parsed.leading != Offset::ZERO {
+    let Some(new) = alone(&raw)? else { return Ok(None) };
+    let new = match &prose {
+        Some(prose) => prose.accept(&new),
+        None => (local(&new) && inline::owned(&new, &raw)).then_some(new),
+    };
+    let Some(new) = new else { return Ok(None) };
+    if links::printed(&new.text, old.styles()) {
         return Ok(None);
     }
-    let Some(new) = parsed.blocks.get(0) else { return Ok(None) };
-    if !local(new) || new.length != part.len() || !inline::owned(new, &raw) || links::printed(&new.text, old.styles()) {
-        return Ok(None);
-    }
+    let text = prose.as_ref().map_or_else(|| new.text.clone(), |p| p.print(&new));
     use super::super::furniture::marks::{headword, used};
     if headword(&block.text) != headword(&new.text) && used(old.styles()) {
         return Ok(None);
@@ -163,13 +199,13 @@ pub(super) fn prepare(
 
     let paragraph = super::super::opening::set(
         &mut session.composer,
-        &new.text,
+        &text,
         new.length.utf16,
         &record.style,
         &crate::Measures::uniform(&record.width),
         record.opening.as_deref(),
     )?;
-    if new.text.value.contains('\u{fffc}') {
+    if text.value.contains('\u{fffc}') {
         let mut warned = false;
         check_equations(&paragraph, |_| warned = true);
         if warned {
@@ -181,13 +217,22 @@ pub(super) fn prepare(
     let Some(utf8) = next.utf8.checked_sub(start.utf8 + block.length.utf8) else { return Ok(None) };
     let Some(utf16) = next.utf16.checked_sub(start.utf16 + block.length.utf16) else { return Ok(None) };
     let extent = new.length + Offset { utf8, utf16 };
-    let blocks = chapter.blocks.replace(id.index, new.clone(), extent);
+    let units = new.length.utf16;
+    let blocks = chapter.blocks.replace(id.index, Arc::new(new), extent);
     let parsed = Arc::new(ParsedChapter { blocks, ..chapter.clone() });
     let measured = Arc::new(
-        Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph)
-            .with_opening(record.opening.clone()),
+        Measured::new(text, units, record.style.clone(), record.width, paragraph).with_opening(record.opening.clone()),
     );
-    let mut candidate = Change { id, parsed, measured, measurements: 1, placed: None, linked: false, offered: false };
+    let mut candidate = Change {
+        id,
+        parsed,
+        measured,
+        measurements: 1,
+        placed: None,
+        linked: false,
+        offered: false,
+        prose: prose.is_some(),
+    };
     if record.opening.is_none() {
         candidate.check_link(old, record, &mut session.composer, cancel)?;
     }
@@ -241,8 +286,8 @@ fn stood<'a>(view: &Snapshot, id: BlockId, record: &'a Measured) -> Option<&'a P
     std::iter::once(&record.paragraph).chain(tried).find(|p| p.lines.iter().any(|l| Arc::ptr_eq(l, &first.line)))
 }
 
-fn body_rows(f: &crate::Fragment) -> usize {
-    if f.opening.is_none() { f.lines.len() } else { f.lines.iter().filter(|l| l.role == LineRole::Body).count() }
+fn rows(f: &crate::Fragment) -> usize {
+    f.lines.iter().filter(|l| l.role == LineRole::Body).count()
 }
 
 impl Change {
@@ -343,6 +388,11 @@ impl Change {
         Ok(())
     }
 
+    /// A block of plain text, which can also be placed again by itself.
+    pub fn moves(&self, view: &Snapshot) -> bool {
+        !self.prose && self.safe(view)
+    }
+
     pub fn fits(&self, view: &Snapshot) -> bool {
         self.safe(view)
             && view
@@ -351,11 +401,19 @@ impl Change {
                 .is_some_and(|p| same_rows(&p.paragraph, &self.measured.paragraph))
     }
 
-    pub fn safe(&self, view: &Snapshot) -> bool {
+    fn safe(&self, view: &Snapshot) -> bool {
         let Some(entry) = view.entry(self.id) else { return false };
         let Some(record) = &entry.measured else { return false };
         let p = &self.measured.paragraph;
         let Some(stood) = stood(view, self.id, record) else { return false };
+        let before = |p| (&record.text, p);
+        let after = |p| (&self.measured.text, p);
+        if self.prose
+            && !(prose::anchored(before(&record.paragraph), after(p))
+                && prose::anchored(before(stood), after(self.visible())))
+        {
+            return false;
+        }
         if entry.influence == Influence::Pinned
             || entry.influence == Influence::Offered && !self.offered
             || entry.locations.is_empty()
@@ -391,10 +449,12 @@ impl Change {
                 return false;
             }
             let Some(f) = view.fragment(place) else { return false };
-            if f.role != Role::Paragraph
+            let item = matches!(f.role, Role::ListItem(_)) && f.opening.is_none();
+            let part = |r: LineRole| r.is_text() || item && r == LineRole::Marker;
+            if !(item || f.role == Role::Paragraph)
                 || f.object.is_some()
                 || f.first_line != next
-                || f.lines.iter().any(|l| !l.role.is_text())
+                || f.lines.iter().any(|l| !part(l.role))
             {
                 return false;
             }
@@ -411,7 +471,7 @@ impl Change {
                     next += 1;
                 }
             } else {
-                next += f.lines.len();
+                next += rows(f);
             }
         }
         next == stood.lines.len()
@@ -457,7 +517,7 @@ impl Change {
                 let mut bounds = fragments[loc.fragment].paint_bounds();
                 while let Some(&placement) = places.next_if(|p| p.page == loc.page) {
                     let f = &mut fragments[placement.fragment];
-                    let end = f.first_line + body_rows(f);
+                    let end = f.first_line + rows(f);
                     let mut lines = Vec::with_capacity(f.lines.len());
                     bounds = bounds.union(f.paint_bounds());
                     f.opening = super::super::flow::RowOrigin::Paragraph.place_text(
@@ -474,6 +534,14 @@ impl Change {
                         .filter(|l| l.role == LineRole::Body)
                         .zip(old)
                         .for_each(|(new, old)| new.take_row(old));
+                    if f.opening.is_none() {
+                        // The mark of an item stays where it stands.
+                        let mut body = std::mem::take(&mut lines).into_iter();
+                        let row = |l: &crate::PlacedLine| {
+                            if l.role == LineRole::Body { body.next() } else { Some(l.clone()) }
+                        };
+                        lines = f.lines.iter().filter_map(row).collect();
+                    }
                     f.lines = lines.into();
                     bounds = bounds.union(f.paint_bounds());
                 }

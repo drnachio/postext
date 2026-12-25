@@ -22524,4 +22524,5 @@ About 93% of the words stayed in their paragraph and cost the same in
 40 pages as in 320. The others are items of a list, or change the number
 of lines, and still place the whole book. The p95 of the long book is
 therefore over 16 ms. The first composition costs 4 to 5% more than in A.
-That is the work of the features added between the two builds.
+Other work landed between the two builds, and the cause has not been
+isolated.

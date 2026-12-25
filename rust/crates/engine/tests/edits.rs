@@ -462,6 +462,8 @@ mod figures;
 mod inline;
 #[path = "edits/rejoin.rs"]
 mod rejoin;
+#[path = "edits/structured.rs"]
+mod structured;
 
 #[test]
 fn fractional_placement_keeps_the_block_origin_through_edits_and_paint() {
