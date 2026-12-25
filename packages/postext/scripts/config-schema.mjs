@@ -10,6 +10,7 @@
 //   src/schema/configSchema.generated.ts            what `postext/schema` exports
 //   apps/web/public/schemas/postext-config.schema.json      postext.dev, the latest
 //   apps/web/public/schemas/postext-config.v<N>.schema.json postext.dev, this configVersion
+//   rust/crates/engine/data/config-schema.json              the native engine
 // --check writes nothing and exits 1 when a file differs from what the types
 // give (the test src/__tests__/schema/configSchema.test.ts does the same).
 //
@@ -31,6 +32,7 @@ const ts = require('typescript');
 export const SCHEMA_BASE = 'https://postext.dev/schemas/';
 const TS_OUT = join(PKG, 'src/schema/configSchema.generated.ts');
 const WEB_DIR = join(ROOT, 'apps/web/public/schemas');
+const NATIVE_OUT = join(ROOT, 'rust/crates/engine/data/config-schema.json');
 
 /** The bundle format's configVersion, read from its source. */
 export function configVersion() {
@@ -265,6 +267,7 @@ export function schemaFiles(schema = generateConfigSchema()) {
   ].join('\n');
   return {
     [TS_OUT]: ts,
+    [NATIVE_OUT]: `${JSON.stringify(schema)}\n`,
     [join(WEB_DIR, 'postext-config.schema.json')]: json(latest),
     [join(WEB_DIR, `postext-config.v${version}.schema.json`)]: json(schema),
   };

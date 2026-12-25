@@ -148,3 +148,19 @@ pub(crate) fn media_entry<'a>(spec: &'a Value, doc: &Document) -> Cow<'a, Value>
     entry[kind] = data;
     Cow::Owned(entry)
 }
+
+/// Write the whole numbers of a manifest without decimals: `171`, not `171.0`.
+pub(crate) fn whole_numbers(value: &mut Value) {
+    match value {
+        Value::Number(number) => {
+            // Up to here every whole number has a binary form of its own.
+            let whole = number.as_f64().filter(|n| number.is_f64() && n.fract() == 0. && n.abs() < 9e15);
+            if let Some(n) = whole {
+                *number = (n as i64).into();
+            }
+        }
+        Value::Array(list) => list.iter_mut().for_each(whole_numbers),
+        Value::Object(fields) => fields.values_mut().for_each(whole_numbers),
+        _ => (),
+    }
+}

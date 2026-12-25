@@ -4,8 +4,12 @@
 mod content;
 pub(crate) use content::ContentReview;
 pub use content::{ContentInConfig, ContentRule, DesignTextVerdict, content_in_config, design_text_literal};
+mod effective;
+pub use effective::effective;
 mod notices;
 pub use notices::{SettingNotice, setting_notices};
+mod schema;
+pub use schema::{schema, section_schema, sections};
 mod styles;
 mod suggestion;
 mod vocabulary;

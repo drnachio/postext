@@ -10197,3 +10197,33 @@ words of an index.
 
 **Evidence.** `tests/text_notices.rs`, the unit tests of `config/notices` and `quality/written`, and
 `tests/document_tree.rs`. Issue #2702.
+
+## 368. The native command works on several books, versions and files at once
+
+**Decision.** `postext-native` has the commands `build`, `diff`, `join`, `design` and `config` of 1.x, and `--all-variants`
+and `--variants` for the versions of a book. The rules of a design and of a join belong to the engine (`designs` and
+`join`), so an application has them without the command. What only a terminal needs, such as file names, watching and
+summaries, stays in the command.
+
+**One composition.** `build` lays the book out once and gives the same immutable snapshot to each writer. A PDF written by
+`build` has the bytes of the one that `pdf` writes. Each variant is composed on its own, `--jobs` of them at a time, with
+a report of its own, and the reports are joined in the order of the book.
+
+**Differences.** Pages are compared by the digests that `check` already gives. They equal those of 1.x, so a report made
+with one command can be read next to a report of the other.
+
+**Settings in effect.** `config::effective` gives the value of every setting, with the defaults of the language, the
+elements and the boxes. The defaults and the JSON Schema are data files that `migration/config` and the schema script of
+1.x write, and a test of 1.x fails when they are out of date.
+
+**Files beside a page.** `Publication::detach` moves the pictures and fonts of an HTML page to files. Quotation marks are
+entities in the text of a book, so an address in the page is always one that the writer put there.
+
+**Differences from 1.x.** The report of a choice in a join has the place or the number that was asked for, and not both.
+`diff --comment` needs the network and is not in the command. `build --watch` looks at the size and date of the sources
+every 150 ms, which needs no dependency.
+
+**Evidence.** `tests/native_books.rs`, the unit tests of `join`, `designs` and `config/effective`, and
+`tests/designs.rs`. Seven joins of four public books give the same files as 1.x, byte for byte. Of 260 configurations,
+156 have the same settings in effect, and the rest differ in keys that no design reads or that 1.x leaves out. Issue
+#2703.

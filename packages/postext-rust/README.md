@@ -139,9 +139,10 @@ and a strict font warning. A missing listing or an explicitly absent
 cut gives `faceSubstituted`. Metadata cannot add a face or change
 geometry. Without an explicit root the executable skips this check.
 
-The initial commands are `info`, `check`, `pack`, `unpack`, `image`,
-`images`, `pdf`, `html`, `epub`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`,
-`import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+The commands are `info`, `check`, `config`, `design`, `build`, `diff`,
+`join`, `pack`, `unpack`, `image`, `images`, `pdf`, `html`, `epub`,
+`scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`, `import-idml`,
+`brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
 to reflowable 2004. See `--help` for options. The native command set is
 under development. It rejects unsupported flags with exit status 2. A
@@ -260,6 +261,40 @@ or pagination. Select a code with `--code ueb|es|fr`, `--grade 1|2`,
 `--duplex` and uses `--date YYYY-MM-DD` only when supplied. This differs
 from the older CLI, which puts the current date in PEF. Check the report
 for transcriber warnings before distributing an edition.
+
+### Several books, versions and files
+
+```sh
+postext-native build book --pdf out/book.pdf --epub out/book.epub --html out/site --watch
+postext-native pdf book --all-variants --jobs 4 -o out/book.pdf
+postext-native diff main branch --images changed --summary changes.md --fail-on-change
+postext-native join book chapter.postext 07-rivers.md --dry-run
+postext-native design book --parts text,page -o house.design.postext
+postext-native config book --effective --section bodyText
+```
+
+`build` composes the book once and writes every target from that
+composition. `--watch` writes them again when a source changes. An option
+of one target takes its name in front, as in `--idml-lines` or
+`--docx-variant`.
+
+`--all-variants` and `--variants a,b` run `build`, `pdf`, `html`, `epub`,
+`jats` and `bits` for each version that the book declares. The variant
+goes before the extension, or where `{variant}` stands in the path or in
+`--out-pattern`.
+
+`diff` compares two builds page by page and says which pages changed,
+moved, came or went. `--images` shows each one before, after and with the
+changes in red. `--fail-on-change` exits with status 3.
+
+`join` adds the chapters of other books and loose Markdown files to a
+book, or replaces the ones with the same number. It renames resources and
+files that clash. Use `--dry-run` to see the plan and `--chapters` to
+change it. From Rust use `postext::engine::join::Join`.
+
+`html` writes one file when the output ends in `.html`. Any other path is
+a folder with the page in `index.html` and its pictures and fonts in
+`assets`.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default still

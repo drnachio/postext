@@ -1,11 +1,13 @@
 //! Apply run-local settings after project layers and historical pins.
 //! The existing command's object-only merge replaces arrays as a whole.
 use crate::{
-    Args, Failure, Result,
+    Args, Failure, Report, Result,
     input::{self, Book},
 };
 use postext::Document;
+use postext::engine::language::{ExceptionFile, Languages};
 use serde_json::{Value, json};
+use std::path::Path;
 
 pub fn read(args: &Args) -> Result<Value> {
     let Some(path) = args.get("config") else {
@@ -79,17 +81,85 @@ fn object(value: &mut Value, key: &str) -> Result<()> {
     if value.is_object() { Ok(()) } else { Err(Failure::usage(format!("Expected an object for {key}"))) }
 }
 
-pub fn apply(book: &Book, args: &Args) -> Result<Document> {
+/// `es=words.txt` or `words.txt`. A prefix counts only when it reads as a
+/// language tag.
+fn exceptions(config: &mut Value, args: &Args, report: &mut Report) -> Result<()> {
+    let (mut added, mut replaced) = (0, 0);
+    for spec in args.list("hyphenation-exceptions") {
+        let tag = |tag: &str| {
+            let mut parts = tag.split(['-', '_']);
+            parts.next().is_some_and(|p| matches!(p.len(), 2..=3) && p.bytes().all(|b| b.is_ascii_alphabetic()))
+                && parts.all(|p| matches!(p.len(), 1..=8) && p.bytes().all(|b| b.is_ascii_alphanumeric()))
+        };
+        let (language, path) = match spec.split_once('=') {
+            Some(("*", path)) if !path.is_empty() => (None, path),
+            Some((name, path)) if !path.is_empty() && tag(name) => (Some(name), path),
+            _ => (None, spec),
+        };
+        if let Some(name) = language.filter(|name| Languages::resolve(name).is_none()) {
+            return Err(Failure::usage(format!(
+                "--hyphenation-exceptions {spec}: no hyphenation patterns for {name:?}, so it has no list of its own; give the file without a language for every language's list"
+            )));
+        }
+        let fail = |e: String| Failure::new(format!("--hyphenation-exceptions {path}: {e}"));
+        let text = input::bytes(Path::new(path), 1 << 26)?;
+        let file = ExceptionFile::read(std::str::from_utf8(&text).map_err(|e| fail(e.to_string()))?);
+        object(&mut config["bodyText"], "bodyText")?;
+        object(&mut config["bodyText"]["hyphenation"], "bodyText.hyphenation")?;
+        let merged = file.merge(&mut config["bodyText"]["hyphenation"], language);
+        let mut warn = |message: String| {
+            report.warn(json!({"kind":"hyphenationExceptions", "severity":"warning", "message":message}));
+        };
+        if !file.dropped.is_empty() {
+            let shown: Vec<_> = file.dropped.iter().take(5).map(|entry| format!("{entry:?}")).collect();
+            let more = if file.dropped.len() > 5 { ", …" } else { "" };
+            warn(format!(
+                "{path}: {} entries are not a word the dictionary can keep (letters and hyphens only), left out: {}{more}",
+                file.dropped.len(),
+                shown.join(", ")
+            ));
+        }
+        if !merged.unknown.is_empty() {
+            warn(format!(
+                "{path}: no hyphenation patterns for {}, so their lists are left out",
+                merged.unknown.join(", ")
+            ));
+        }
+        added += merged.added;
+        replaced += merged.replaced;
+    }
+    if args.get("hyphenation-exceptions").is_some() {
+        report.data["hyphenationExceptions"] = json!({"added":added, "replaced":replaced});
+    }
+    Ok(())
+}
+
+pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> {
     let mut doc = book.doc.clone();
     if let Some(chapters) = &book.chapters {
         doc = doc.select_chapters(chapters)?;
     }
-    if !(args.command == "pdf" && (args.get("pdfx").is_some() || args.get("profile").is_some()))
-        && !["markdown", "config", "set", "variant", "when", "var"].iter().any(|k| args.get(k).is_some())
+    if !(args.writes("pdf") && (args.get("pdfx").is_some() || args.get("profile").is_some()))
+        && ![
+            "markdown",
+            "config",
+            "set",
+            "variant",
+            "when",
+            "var",
+            "preset",
+            "design",
+            "design-parts",
+            "composition",
+            "hyphenation-exceptions",
+        ]
+        .iter()
+        .any(|k| args.get(k).is_some())
         && !doc.config()["conditions"].is_object()
     {
         return Ok(doc);
     }
+    let doc = crate::design::apply(doc, args)?;
     let mut config = doc.config().clone();
     if let Some(mode) = args.get("markdown") {
         if !matches!(mode, "none" | "gfm") {
@@ -101,12 +171,30 @@ pub fn apply(book: &Book, args: &Args) -> Result<Document> {
     if book.kind != "markdown" && args.get("config").is_some() {
         merge(&mut config, read(args)?);
     }
+    exceptions(&mut config, args, report)?;
     for s in args.list("set") {
         assign(&mut config, s)?;
     }
-    if args.command == "pdf" {
+    if args.writes("pdf") {
         crate::output::pdf::apply(args, &mut config)?;
     }
+    run(&mut config, args)?;
+    Ok(doc.with_config(config)?)
+}
+
+/// A configuration file and the options of the run, without a book.
+pub fn alone(args: &Args, report: &mut Report) -> Result<Value> {
+    let mut config = read(args)?;
+    exceptions(&mut config, args, report)?;
+    for s in args.list("set") {
+        assign(&mut config, s)?;
+    }
+    run(&mut config, args)?;
+    Ok(config)
+}
+
+/// The variables, the version and the conditions of this run.
+fn run(config: &mut Value, args: &Args) -> Result<()> {
     if args.get("var").is_some() {
         object(&mut config["variables"], "variables")?;
         for s in args.list("var") {
@@ -150,5 +238,5 @@ pub fn apply(book: &Book, args: &Args) -> Result<Document> {
             }
         }
     }
-    Ok(doc.with_config(config)?)
+    Ok(())
 }

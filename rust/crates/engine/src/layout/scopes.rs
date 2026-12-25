@@ -111,6 +111,25 @@ fn chosen<'a>(chapter: &'a ParsedChapter, part: &mut Option<&'a str>) -> Option<
     result
 }
 
+/// The settings of the book with those of a chapter style over them.
+fn styled(config: &Value, style: &Value) -> Value {
+    let mut own = style["config"].clone();
+    if let Some(fields) = own.as_object_mut() {
+        BOOK.iter().for_each(|k| drop(fields.shift_remove(*k)));
+        if let Some(page) = fields.get_mut("page").and_then(Value::as_object_mut) {
+            SHEET.iter().for_each(|k| drop(page.shift_remove(*k)));
+        }
+    }
+    merge_config(config, &own)
+}
+
+/// The settings of a chapter read outside its book.
+pub(crate) fn chapter_settings(config: &Value, chapter: &ParsedChapter) -> Value {
+    let list = config["chapterStyles"].as_array();
+    let style = chosen(chapter, &mut None).and_then(|id| list?.iter().find(|s| s["id"] == id));
+    style.map_or_else(|| config.clone(), |style| styled(config, style))
+}
+
 /// Add the colours that a styled section gives to its pages.
 fn section_palette(styles: &Styles, index: Option<usize>, palette: &mut Palette) {
     let fields = index.and_then(|i| styles.settings["headingStyles"][i]["palette"].as_object());
@@ -156,14 +175,7 @@ impl Scopes {
                 configs.insert(number, config.clone());
                 continue;
             }
-            let mut own = style["config"].clone();
-            if let Some(fields) = own.as_object_mut() {
-                BOOK.iter().for_each(|k| drop(fields.shift_remove(*k)));
-                if let Some(page) = fields.get_mut("page").and_then(Value::as_object_mut) {
-                    SHEET.iter().for_each(|k| drop(page.shift_remove(*k)));
-                }
-            }
-            let config = merge_config(doc.config(), &own);
+            let config = styled(doc.config(), style);
             let styles = Arc::new(Styles::resolve(&config, doc.default_text_language())?);
             let config = Arc::new(config);
             configs.insert(number, config.clone());

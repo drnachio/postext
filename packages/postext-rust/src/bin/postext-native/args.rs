@@ -7,6 +7,12 @@ postext-native COMMAND INPUT... [OPTIONS]
   info [--pages]                 Print an inventory and optional page counts
   check [--preflight]            Check a book and report editorial problems
   pack [--no-auto-thumbnail]     Build a .postext archive
+  design [--parts LIST]          Take the design of a book into a design file
+  config --json-schema|--effective [--section PATH]
+                                 Print the schema or the settings with defaults
+  build --pdf F --epub F ...     Compose once and write several files (--watch)
+  diff BASE HEAD                 Compare the pages of two books
+  join BOOK PART... [--dry-run]  Add chapters of other books and Markdown files
   unpack [--force]               Extract an archive to a project directory
   image --page LABEL             Write one page (use '#1' for physical page 1)
   images [--pages SET]           Write pages to a folder
@@ -22,6 +28,12 @@ postext-native COMMAND INPUT... [OPTIONS]
 Read a .postext file, a project directory, Markdown files or '-' for stdin.
 Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --locale TAG  --config FILE  --set PATH=VALUE  --chapters 1,3-5
+--hyphenation-exceptions [LANG=]FILE
+--all-variants  --variants a,b  --out-pattern {name}.{variant}.{ext}  --jobs N
+--images DIR  --summary FILE  --title TEXT  --max-images N  --fail-on-change (diff)
+--docx-variant NAME  --idml-lines keep  --jats-math tex  --braille-grade 1 (build)
+--chapters add:5,replace,skip  --rename OLD=NEW (join)
+--design FILE  --design-parts LIST  --composition TAG|auto  --preset article
 --resources DIR  --fonts DIR  --font-dir DIR  --cache-dir DIR  --offline  --strict
 --fail-on KIND,...  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
@@ -44,6 +56,9 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --crossref FILE  --depositor-name NAME  --depositor-email ADDRESS  --registrant NAME
 --resource-url URL  --timestamp YYYYMMDDhhmmss
 All work is offline. Unsupported options fail without invoking a host program.";
+
+/// The publications of `build`, in the order that they are written.
+pub const TARGETS: &[&str] = &["pdf", "html", "epub", "images", "docx", "idml", "jats", "bits", "brf"];
 
 #[derive(Clone, Default)]
 pub struct Args {
@@ -83,6 +98,13 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     if command == "idml" && key == "fonts" {
         return Some(Flag);
     }
+    if command == "join" {
+        return match key {
+            "chapters" | "rename" | "locale" => Some(Value),
+            "dry-run" => Some(Flag),
+            _ => None,
+        };
+    }
     if command == "unpack" {
         return (key == "force").then_some(Flag);
     }
@@ -99,7 +121,33 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             _ => None,
         };
     }
+    if command == "design" && matches!(key, "parts" | "design-name" | "id" | "description") {
+        return Some(Value);
+    }
+    if command == "build" {
+        return match key {
+            "watch" => Some(Flag),
+            _ if TARGETS.contains(&key) => Some(Value),
+            _ => own(key).and_then(|(target, key)| option(target, key)).or_else(|| shared(key)),
+        };
+    }
+    if matches!(command, "pdf" | "html" | "epub" | "jats" | "bits" | "diff") {
+        match key {
+            "all-variants" => return Some(Flag),
+            "variants" => return Some(Value),
+            "out-pattern" | "jobs" if command != "diff" => return Some(Value),
+            _ => (),
+        }
+    }
     match (command, key) {
+        ("html", "assets") => Some(Value),
+        ("diff", "images" | "max-images" | "image-url" | "summary" | "title" | "dpi" | "format" | "quality") => {
+            Some(Value)
+        }
+        ("diff", "fail-on-change") => Some(Flag),
+        (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions") => Some(Value),
+        ("config", "section") => Some(Value),
+        ("config", "json-schema" | "effective") => Some(Flag),
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
         (_, "strict") | ("info", "pages") | ("check", "preflight") => Some(Flag),
         (
@@ -139,7 +187,58 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     }
 }
 
+/// The target of an option such as `--idml-lines`, and its name there.
+fn own(key: &str) -> Option<(&'static str, &str)> {
+    let (first, name) = key.split_once('-')?;
+    match (first, name) {
+        ("braille", "math") => Some(("brf", "math-code")),
+        ("braille", name) => Some(("brf", name)),
+        ("docx", "fonts") => Some(("docx", "embed-fonts")),
+        ("docx" | "idml" | "jats" | "bits", name) => Some((TARGETS.iter().find(|target| **target == first)?, name)),
+        _ => None,
+    }
+}
+
+/// An option of `build` without the name of a target.
+fn shared(key: &str) -> Option<Kind> {
+    ["pdf", "html", "epub", "images"].into_iter().find_map(|target| option(target, key))
+}
+
 impl Args {
+    /// Whether the run writes a publication.
+    pub fn writes(&self, target: &str) -> bool {
+        self.command == target || (self.command == "build" && self.get(target).is_some())
+    }
+
+    /// The options of one publication of `build`.
+    pub fn target(&self, target: &str) -> Option<Self> {
+        let path = self.get(target)?;
+        let mut out = Self { command: target.into(), inputs: self.inputs.clone(), ..Self::default() };
+        for (key, values) in &self.values {
+            let name = match own(key) {
+                Some((other, name)) if other == target => name,
+                Some(_) => continue,
+                None if TARGETS.contains(&key.as_str()) || (target == "docx" && key == "variant") => continue,
+                None if option(target, key).is_some() => key,
+                None => continue,
+            };
+            out.values.insert(name.to_owned(), values.clone());
+        }
+        out.set("out", path);
+        if matches!(target, "jats" | "bits") && out.get("package").is_some() && self.get("pdf").is_some() {
+            out.set("with-pdf", "true");
+        }
+        Some(out)
+    }
+
+    pub fn set(&mut self, key: &str, value: &str) {
+        self.values.insert(key.into(), vec![value.into()]);
+    }
+
+    pub fn remove(&mut self, key: &str) {
+        self.values.remove(key);
+    }
+
     pub fn parse(command: &str, args: &[String]) -> Result<Self> {
         if !matches!(
             command,
@@ -147,6 +246,11 @@ impl Args {
                 | "check"
                 | "pack"
                 | "unpack"
+                | "design"
+                | "config"
+                | "build"
+                | "diff"
+                | "join"
                 | "image"
                 | "images"
                 | "pdf"
@@ -221,6 +325,28 @@ impl Args {
             }
             if out.inputs.len() == 1 && (out.flag("dry-run") || out.get("resources").is_some()) {
                 return Err(Failure::usage("--dry-run and --resources require the original book"));
+            }
+        }
+        if command == "diff" && (out.inputs.len() != 2 || out.inputs.iter().any(|input| input == "-")) {
+            return Err(Failure::usage("diff takes two books: the base and the head"));
+        }
+        if command == "join" && out.inputs.len() < 2 {
+            return Err(Failure::usage(
+                "Give the book (folder or .postext) and the files whose chapters join it (.postext books, book folders, Markdown chapters)",
+            ));
+        }
+        if command == "config" {
+            let schema = out.flag("json-schema");
+            if schema == out.flag("effective") {
+                return Err(Failure::usage(
+                    "Give --json-schema (the schema of a configuration) or --effective (a configuration with its defaults filled in)",
+                ));
+            }
+            if schema && !out.inputs.is_empty() {
+                return Err(Failure::usage("--json-schema reads no book: it is the same for every configuration"));
+            }
+            if out.inputs.is_empty() {
+                return Ok(out);
             }
         }
         if out.inputs.is_empty()

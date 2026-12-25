@@ -208,6 +208,10 @@ impl Files {
         }
     }
 
+    pub(super) fn size(&self, name: &str) -> Result<Option<usize>> {
+        self.provider.file_size(path(name)?)
+    }
+
     pub fn read(&self, name: &str) -> Result<Arc<[u8]>> {
         let key = path(name)?;
         if let Some(bytes) = self.cache.read().unwrap_or_else(|e| e.into_inner()).files.get(key) {

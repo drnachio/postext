@@ -15,7 +15,7 @@ pub(super) fn resource_types(locale: &str) -> &'static Value {
     data.get(key.as_str()).unwrap_or(&data["en"])
 }
 
-pub(super) fn base(locale: &str) -> Value {
+pub(crate) fn base(locale: &str) -> Value {
     let data = data();
     let list = resource_types(locale);
     json!({"colorPalette":data["colorPalette"],"resourceTypes":list})

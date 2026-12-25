@@ -1,15 +1,21 @@
 //! Native command adapter. Keep composition and publication in the SDK.
 #![forbid(unsafe_code)]
 mod args;
+mod build;
+mod config;
+mod design;
+mod diff;
 mod digest;
 mod import_idml;
 mod import_word;
 mod input;
+mod join;
 mod loose;
 mod output;
 mod report;
 mod selection;
 mod settings;
+mod variants;
 
 use args::Args;
 use postext::engine::{self, CancellationToken, Stage};
@@ -48,11 +54,22 @@ impl From<serde_json::Error> for Failure {
 }
 
 fn run(args: &Args, report: &mut Report) -> Result<()> {
-    if args.command == "import-idml" {
-        return import_idml::run(args, report);
+    match args.command.as_str() {
+        "import-idml" => import_idml::run(args, report),
+        "import-docx" => import_word::run(args, report),
+        "join" => join::run(args, report),
+        "diff" => diff::run(args, report),
+        "build" if variants::asked(args) => variants::run(args, report, build::once),
+        "build" => build::run(args, report),
+        _ if variants::asked(args) => variants::run(args, report, publish),
+        _ => publish(args, report),
     }
-    if args.command == "import-docx" {
-        return import_word::run(args, report);
+}
+
+/// One version of a book in one format.
+fn publish(args: &Args, report: &mut Report) -> Result<()> {
+    if args.command == "config" && args.inputs.is_empty() {
+        return config::run(None, args, report);
     }
     let start = Instant::now();
     let book = input::open(args)?;
@@ -63,8 +80,14 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
     if args.command == "pack" {
         return output::pack(&book, args, report);
     }
+    if args.command == "design" {
+        return design::take(&book, args, report);
+    }
+    if args.command == "config" {
+        return config::run(Some(&book), args, report);
+    }
     let start = Instant::now();
-    let document = settings::apply(&book, args)?;
+    let document = settings::apply(&book, args, report)?;
     if matches!(args.command.as_str(), "jats" | "bits") && !args.flag("with-pdf") {
         let result = output::scholarly::publish(&book, &document, None, args, report);
         report.time(&args.command, start);

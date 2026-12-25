@@ -46,7 +46,14 @@ pub(crate) fn write(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn file(args: &Args, report: &mut Report, path: &Path, kind: &str, bytes: &[u8], pages: Option<usize>) -> Result<()> {
+pub(crate) fn file(
+    args: &Args,
+    report: &mut Report,
+    path: &Path,
+    kind: &str,
+    bytes: &[u8],
+    pages: Option<usize>,
+) -> Result<()> {
     if let Ok(target) = path.canonicalize()
         && args.inputs.iter().any(|src| Path::new(src).canonicalize().ok().as_ref() == Some(&target))
     {
@@ -281,8 +288,24 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         _ => return Err(Failure::usage("Unsupported publication format")),
     };
     let name = format!("{}.{ext}", book.base);
-    let path = Path::new(args.get("out").unwrap_or(&name));
-    let publication = view.export_with(format, &options, &CancellationToken::new(), |_| {})?;
+    let out = Path::new(args.get("out").unwrap_or(&name));
+    // An HTML page goes to the file that `-o` names, or to a folder.
+    let single = args.command != "html" || out == Path::new("-") || matches!(input::ext(out).as_str(), "html" | "htm");
+    let index = out.join("index.html");
+    let path = if single { out } else { &index };
+    let folder = match args.get("assets") {
+        None => !single,
+        Some("embed") => false,
+        Some("folder") => true,
+        _ => return Err(Failure::usage("--assets takes embed or folder")),
+    };
+    if folder && path == Path::new("-") {
+        return Err(Failure::usage("--assets folder needs an output folder, not stdout"));
+    }
+    let mut publication = view.export_with(format, &options, &CancellationToken::new(), |_| {})?;
+    if folder {
+        publication.detach("assets")?;
+    }
     report.diagnostics(&publication.diagnostics);
     if !publication.files.is_empty() && path == Path::new("-") {
         return Err(Failure::usage("An export with sidecars needs an output filename"));

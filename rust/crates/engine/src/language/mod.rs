@@ -3,12 +3,14 @@
 mod breaks;
 mod cjk_words;
 pub(crate) mod dates;
+mod exceptions;
 pub use cjk_words::{CjkWords, WordEnd};
 pub(crate) mod collate;
 mod rules;
 mod syllables;
 pub(crate) mod tag;
 pub use breaks::{Break, BreakKind};
+pub use exceptions::{ExceptionFile, ExceptionList, ExceptionMerge};
 pub use rules::Hyphenation;
 pub(crate) use tag::divides_words;
 pub use tag::right_to_left;

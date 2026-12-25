@@ -1,0 +1,130 @@
+//! Commands that work on several books, versions or files at once.
+#![cfg(feature = "cli")]
+
+use serde_json::{Value, json};
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output, Stdio};
+use tempfile::tempdir;
+
+fn run(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_postext-native"))
+        .current_dir(dir)
+        .env_clear()
+        .stdin(Stdio::null())
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn report(dir: &Path, args: &[&str], code: i32) -> Value {
+    let out = run(dir, &[args, &["--json"]].concat());
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap_or_else(|_| panic!("missing report {out:?}"));
+    assert_eq!(out.status.code(), Some(code), "{report}");
+    report
+}
+
+fn book(root: &Path, name: &str, chapters: &[(&str, &str)]) {
+    let dir = root.join(name);
+    fs::create_dir(&dir).unwrap();
+    let list: Vec<_> = chapters.iter().map(|(file, _)| json!({"title": file, "file": file})).collect();
+    let conditions = json!({"axes": {"audience": {"values": ["student", "teacher"]}},
+        "variants": {"student": {"audience": "student"}, "teacher": {"audience": "teacher"}}});
+    let manifest = json!({"version": 2, "id": "river", "name": "River", "locale": "en", "configVersion": 29,
+        "chapters": list, "config": {"page": {"sizePreset": "a5"}, "conditions": conditions}});
+    fs::write(dir.join("preset.json"), manifest.to_string()).unwrap();
+    for (file, text) in chapters {
+        fs::write(dir.join(file), text).unwrap();
+    }
+}
+
+const ONE: &str = "# One\n\nThe river runs past the mill.\n\n:::when{audience=teacher}\nAnswer: a mill.\n:::\n";
+const TWO: &str = "# Two\n\nThe children wait for the boat.\n";
+
+#[test]
+fn two_builds_of_a_book_are_compared_by_page() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "base", &[("1.md", ONE), ("2.md", TWO)]);
+    book(dir, "head", &[("1.md", ONE), ("2.md", &TWO.replace("boat", "ferry"))]);
+    let args = ["diff", "base", "head", "--images", "pages", "--summary", "diff.md", "--title", "Changes"];
+    let out = report(dir, &args, 0);
+    let diff = &out["diff"];
+    assert_eq!((&diff["pagesBefore"], &diff["pagesAfter"], &diff["unchanged"]), (&json!(3), &json!(3), &json!(2)));
+    assert_eq!((&diff["changes"][0]["kind"], &diff["changes"][0]["after"]["chapter"]), (&json!("changed"), &json!(2)));
+    assert!(fs::read(dir.join("pages/page-003-changed.png")).unwrap().starts_with(b"\x89PNG"));
+    let summary = fs::read_to_string(dir.join("diff.md")).unwrap();
+    assert!(summary.starts_with("### Changes\n") && summary.contains("| 3 | changed | page-003-changed.png |"));
+    report(dir, &["diff", "base", "head", "--fail-on-change"], 3);
+    report(dir, &["diff", "base", "base", "--fail-on-change"], 0);
+    report(dir, &["diff", "base"], 2);
+    let out = report(dir, &["diff", "base", "head", "--all-variants"], 0);
+    assert_eq!(
+        (&out["variants"][1]["variant"], &out["variants"][1]["diff"]["unchanged"]),
+        (&json!("teacher"), &json!(2))
+    );
+}
+
+#[test]
+fn one_composition_writes_every_publication() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE), ("2.md", TWO)]);
+    let targets = ["--pdf", "out/b.pdf", "--html", "out/site", "--epub", "out/b.epub", "--docx", "out/b.docx"];
+    let more = ["--jats", "out/b.xml", "--brf", "out/b.brf", "--images", "out/pages", "--dpi", "40"];
+    let out = report(dir, &[&["build", "book", "--variant", "teacher"], &targets[..], &more].concat(), 0);
+    let kinds: Vec<_> = out["outputs"].as_array().unwrap().iter().map(|file| file["kind"].as_str().unwrap()).collect();
+    for kind in ["pdf", "html", "epub", "docx", "jats", "brf", "image"] {
+        assert!(kinds.contains(&kind), "{kind} is not in {kinds:?}");
+    }
+    assert_eq!(out["pages"], 3);
+    // The page and the pictures say what the command of each target says.
+    report(dir, &["pdf", "book", "--variant", "teacher", "-o", "alone.pdf"], 0);
+    assert_eq!(fs::read(dir.join("alone.pdf")).unwrap(), fs::read(dir.join("out/b.pdf")).unwrap());
+    assert!(fs::read_to_string(dir.join("out/site/index.html")).unwrap().contains("Answer"));
+    assert!(fs::read_to_string(dir.join("out/b.xml")).unwrap().contains("Answer"));
+    report(dir, &["build", "book"], 2);
+    report(dir, &["build", "book", "--pdf", "x.pdf", "--watch"], 2);
+}
+
+#[test]
+fn each_variant_goes_to_its_own_file() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    let out = report(dir, &["jats", "book", "--all-variants", "--jobs", "2", "-o", "b.xml"], 0);
+    let files: Vec<_> =
+        out["outputs"].as_array().unwrap().iter().map(|file| (&file["path"], &file["bookVariant"])).collect();
+    let expected = [("b.student.xml", "student"), ("b.teacher.xml", "teacher")].map(|(a, b)| (json!(a), json!(b)));
+    assert_eq!(files, expected.iter().map(|(a, b)| (a, b)).collect::<Vec<_>>());
+    let read = |name: &str| fs::read_to_string(dir.join(name)).unwrap();
+    assert!(read("b.teacher.xml").contains("Answer") && !read("b.student.xml").contains("Answer"));
+    let args = ["build", "book", "--variants", "teacher", "--pdf", "{variant}/b.pdf"];
+    assert_eq!(report(dir, &args, 0)["variants"][0]["pages"], 1);
+    assert!(dir.join("teacher/b.pdf").is_file());
+    for args in [
+        &["pdf", "book", "--variants", "editor"][..],
+        &["pdf", "book", "--all-variants", "--variant", "teacher"],
+        &["pdf", "book", "--all-variants", "-o", "-"],
+        &["pdf", "book", "--all-variants", "--out-pattern", "{name}.pdf"],
+    ] {
+        report(dir, args, 2);
+    }
+}
+
+#[test]
+fn chapters_of_another_book_join_a_book() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "base", &[("1.md", ONE)]);
+    book(dir, "part", &[("2.md", &TWO.replace("# Two", "# Two {startAt=2}"))]);
+    fs::write(dir.join("03-three.md"), "# Three\n\nHome.\n").unwrap();
+    let args = ["join", "base", "part", "03-three.md"];
+    let plan = report(dir, &[&args[..], &["--dry-run"]].concat(), 0);
+    assert_eq!(plan["join"]["choices"].as_array().unwrap().len(), 2, "{plan}");
+    let out = report(dir, &[&args[..], &["-o", "whole"]].concat(), 0);
+    assert_eq!(out["join"]["part"], plan["join"]["part"]);
+    assert_eq!(report(dir, &["info", "whole"], 0)["chapters"].as_array().unwrap().len(), 3);
+    report(dir, &[&args[..], &["--chapters", "add", "-o", "other"]].concat(), 2);
+    report(dir, &["join", "base"], 2);
+}

@@ -66,7 +66,7 @@ use flow::chapter;
 pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Moved, Trial, Tried, Working};
-pub(crate) use scopes::Cache as ScopeCache;
+pub(crate) use scopes::{Cache as ScopeCache, chapter_settings};
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,

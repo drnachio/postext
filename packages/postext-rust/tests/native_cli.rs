@@ -874,3 +874,72 @@ fn media_warnings_use_the_first_source_once_and_omit_an_unplaced_page() {
         }
     }
 }
+
+#[test]
+fn the_settings_of_a_book_and_their_schema_need_no_host() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let read = |args: &[&str]| -> Value {
+        let out = run(dir, args, b"");
+        assert!(out.status.success(), "{out:?}");
+        serde_json::from_slice(&out.stdout).unwrap()
+    };
+    let schema = read(&["config", "--json-schema", "--section", "bodyText"]);
+    assert_eq!(schema["title"], "Postext configuration: bodyText");
+    assert!(schema["$defs"].as_object().unwrap().len() < 40);
+    assert_eq!(read(&["config", "--json-schema"])["$schema"], schema["$schema"]);
+    let settings = ["config", "--effective", "--set", "bodyText.fontFamily=Lora", "--locale", "es"];
+    let whole = read(&settings);
+    assert_eq!(whole["toc"]["list"]["fontFamily"], "Lora");
+    assert_eq!(whole["resourceTypes"][0]["name"], "Figura");
+    assert_eq!(read(&[&settings[..], &["--section", "bodyText.hyphenation.locale"]].concat()), "es");
+    let report = json(run(dir, &[&settings[..], &["--json", "-o", "settings.json"]].concat(), b""), 0);
+    assert_eq!((&report["locale"], &report["outputs"][0]["kind"]), (&"es".into(), &"json".into()));
+    assert_eq!(serde_json::from_slice::<Value>(&fs::read(dir.join("settings.json")).unwrap()).unwrap(), whole);
+    for (args, text) in [
+        (&["config"][..], "--json-schema"),
+        (&["config", "--effective", "--section", "text"], "is not a section"),
+        (&["config", "--effective", "--section", "bodyText.size"], "The settings of bodyText"),
+    ] {
+        let report = json(run(dir, &[args, &["--json"]].concat(), b""), 2);
+        assert!(report["error"].as_str().unwrap().contains(text), "{report}");
+    }
+}
+
+#[test]
+fn a_book_takes_the_design_of_another_and_lists_of_words() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::create_dir(dir.join("one")).unwrap();
+    let config = r##"{"version":1,"id":"one","name":"One","configVersion":29,"config":{"locale":"es","bodyText":{"fontFamily":"EB Garamond","fontSize":{"value":13,"unit":"pt"}},"page":{"sizePreset":"a5"}},"markdown":"text.md"}"##;
+    fs::write(dir.join("one/preset.json"), config).unwrap();
+    fs::write(dir.join("one/text.md"), "# Uno\n\nTexto.\n").unwrap();
+    let report = json(run(dir, &["design", "one", "--parts", "text", "-o", "one.design.postext", "--json"], b""), 0);
+    assert_eq!(report["design"]["parts"], serde_json::json!(["text"]));
+    fs::write(dir.join("two.md"), "# Two\n\nText.\n").unwrap();
+    fs::write(dir.join("words.txt"), "post-ext\nna-cho\n123\n").unwrap();
+    let section = |args: &[&str], path: &str| -> Value {
+        let out = run(dir, &[&["config", "two.md", "--effective", "--section", path], args].concat(), b"");
+        assert!(out.status.success(), "{out:?}");
+        serde_json::from_slice(&out.stdout).unwrap()
+    };
+    assert_eq!(section(&["--design", "one.design.postext"], "bodyText.fontSize.value"), 13);
+    assert_ne!(section(&["--design", "one.design.postext"], "page.sizePreset"), "a5");
+    assert_ne!(section(&["--composition", "es"], "bodyText"), section(&[], "bodyText"));
+    let words = ["--hyphenation-exceptions", "es=words.txt"];
+    assert_eq!(
+        section(&words, "bodyText.hyphenation.exceptionsByLanguage.es"),
+        serde_json::json!(["na-cho", "post-ext"])
+    );
+    let report = json(run(dir, &[&["check", "two.md", "--json"], &words[..]].concat(), b""), 0);
+    assert_eq!(report["hyphenationExceptions"], serde_json::json!({"added":2, "replaced":0}));
+    assert!(report["warnings"].to_string().contains("123"), "{report}");
+    for args in [
+        &["--hyphenation-exceptions", "xx=words.txt"][..],
+        &["--design-parts", "text"],
+        &["--composition", "xx"],
+        &["--preset", "novel"],
+    ] {
+        json(run(dir, &[&["check", "two.md", "--json"], args].concat(), b""), 2);
+    }
+}
