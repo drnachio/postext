@@ -23,6 +23,8 @@ pub(super) struct Projection<'a> {
     map: Vec<Segment>,
     layers: Vec<Vec<Segment>>,
     pending: Vec<(usize, Annotation)>,
+    /// Uses of a term that no glossary defines, in units of the body.
+    pub undefined: Vec<(std::ops::Range<usize>, String)>,
 }
 
 impl Projection<'_> {
@@ -255,7 +257,13 @@ pub(super) fn read<'a>(
 }
 
 fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
-    let unchanged = || Projection { text: Cow::Borrowed(body), map: Vec::new(), layers: vec![], pending: vec![] };
+    let unchanged = || Projection {
+        text: Cow::Borrowed(body),
+        map: Vec::new(),
+        layers: vec![],
+        pending: vec![],
+        undefined: vec![],
+    };
     if !(body.contains(":when") || body.contains(":var{") || body.contains("when=") || body.contains("when ")) {
         return unchanged();
     }
@@ -359,5 +367,5 @@ fn conditions<'a>(body: &'a str, config: &Value) -> Projection<'a> {
         return unchanged();
     }
     out.map.push(Segment { unit: out.units, source: at, fixed: false });
-    Projection { text: Cow::Owned(out.text), map: out.map, layers: vec![], pending: vec![] }
+    Projection { text: Cow::Owned(out.text), map: out.map, layers: vec![], pending: vec![], undefined: vec![] }
 }

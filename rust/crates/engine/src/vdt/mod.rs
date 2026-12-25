@@ -158,6 +158,25 @@ impl VisualDocument {
     pub fn content_in_config(&self) -> &[crate::config::ContentInConfig] {
         &self.content_review.findings
     }
+    /// Every setting of the edition that is not used as written: the notices
+    /// of the document, and those that need its styles resolved — side
+    /// columns held to a share of the page, inherited box styles and the
+    /// frames of page templates.
+    pub fn setting_notices(&self) -> Vec<crate::config::SettingNotice> {
+        let styles = self.styles();
+        let settings = self.document().config();
+        let mut out = self.document().setting_notices().to_vec();
+        out.extend(styles.side_column_issues().iter().chain(styles.callout_issues()).map(Into::into));
+        let own =
+            |c: &serde_json::Value| ["pageTemplates", "labelStyles", "frameLooks"].iter().any(|k| c.get(k).is_some());
+        if own(settings) || own(&settings["htmlViewer"]["overrides"]) {
+            let page = &styles.page;
+            let issues = styles.templates().validate_with(&[], page.dpi, styles.body.text.size);
+            // Unknown keys are among the notices of the document.
+            out.extend(issues.iter().filter(|issue| issue.kind != "unknownConfigKey").map(Into::into));
+        }
+        out
+    }
     /// Physical indices where an authored directive restarted numbering.
     /// A format change on its own does not restart the counter.
     pub fn page_number_restarts(&self) -> &[usize] {

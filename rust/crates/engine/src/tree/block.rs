@@ -90,29 +90,13 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
             continue;
         }
         let id = names.fragment(f);
-        // The notes of a chapter can be gathered in its last column.
-        let foot = matches!(f.role, Role::Note(_)) && page.note_areas.iter().any(|a| a.fragments.contains(&at));
-        let apart = f.floating || outside(sheet, f) || foot;
         let block = write(sheet, at, f, id, None, names);
         match columns.get_mut(f.column) {
-            Some(column) if !apart => column.push(block),
+            Some(column) if page.in_columns(at) => column.push(block),
             _ => floats.push(block),
         }
     }
     (floats, columns)
-}
-
-/// True within a box that floats, in a band or beside the text.
-pub(super) fn outside(sheet: Sheet<'_>, f: &Fragment) -> bool {
-    let mut parent = f.parent;
-    while let Some(i) = parent {
-        let frame = &sheet.page.fragments[i];
-        if frame.floating && frame.callout.is_some() {
-            return true;
-        }
-        parent = frame.parent;
-    }
-    false
 }
 
 pub(super) fn align(a: Alignment) -> &'static str {

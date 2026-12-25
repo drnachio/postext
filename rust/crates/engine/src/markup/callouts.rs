@@ -128,11 +128,14 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
         return;
     }
     let mut result = vec![];
+    let mut problems = vec![];
     if let Some(ranges) = setting.and_then(|s| placed(s)) {
         let rows = block.text.value.split('\n').count();
         for (i, (from, to)) in ranges.into_iter().enumerate() {
             if from > 0 && to <= rows {
                 result.push(json!({"line":from-1,"lastLine":to-1,"numbers":[i+1]}));
+            } else {
+                problems.push(json!({"problem":"lineOutOfRange","value":if to > rows { to } else { from }}));
             }
         }
     } else {
@@ -143,6 +146,8 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
         let mut out = Builder::default();
         let mut start = 0;
         let mut auto = 0u32;
+        let mut last_number = 0;
+        let mut forms = [false; 2];
         for (index, line) in block.text.value.split('\n').enumerate() {
             if index > 0 {
                 out.plain("\n", block.text.original(start - 1).unwrap());
@@ -162,7 +167,12 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
             if !marks.is_empty() {
                 let mut numbers = vec![];
                 for n in marks {
+                    forms[usize::from(n == ".")] = true;
                     let n = n.parse::<u32>().unwrap_or(auto + 1);
+                    if n < last_number {
+                        problems.push(json!({"problem":"outOfOrder","value":n}));
+                    }
+                    last_number = last_number.max(n);
                     auto = auto.max(n);
                     if !numbers.contains(&n) {
                         numbers.push(n);
@@ -173,8 +183,15 @@ pub(super) fn read(block: &mut Block, cfg: &Value) {
             start += Offset::len_of(line).utf16 + 1;
         }
         block.text = out.finish();
+        if forms == [true; 2] {
+            problems.push(json!({"problem":"mixedNumbering"}));
+        }
     }
-    if !result.is_empty() {
-        block.model = Some(json!({"callouts":result}).into());
+    if !result.is_empty() || !problems.is_empty() {
+        let mut model = json!({"callouts":result});
+        if !problems.is_empty() {
+            model["calloutProblems"] = problems.into();
+        }
+        block.model = Some(model.into());
     }
 }

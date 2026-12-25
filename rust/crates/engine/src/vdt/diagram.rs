@@ -24,6 +24,8 @@ pub struct DiagramNode {
 pub struct Diagram {
     /// `flowchart`, `sequence`, `pie`… `None` when the source was not read.
     pub kind: Option<&'static str>,
+    /// The language of its source: `mermaid`, `dot`, `d2` or `plantuml`.
+    pub format: &'static str,
     /// How its parts connect, for screen readers.
     pub description: Arc<str>,
     /// Nodes of a graph.

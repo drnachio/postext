@@ -159,6 +159,18 @@ pub fn right_to_left(locale: &str) -> bool {
     parts(&normalized(locale)).rtl()
 }
 
+/// Whether books in a language divide words at the end of a line. Those in
+/// Chinese, Japanese and Korean, in the scripts written from the right and
+/// in the scripts without spaces do not.
+pub(crate) fn divides_words(locale: &str) -> bool {
+    let tag = normalized(locale);
+    let parts = parts(&tag);
+    !tag.is_empty()
+        && !parts.rtl()
+        && !matches!(parts.language, "zh" | "ja" | "ko")
+        && !matches!(parts.script, "thai" | "laoo" | "khmr" | "mymr")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

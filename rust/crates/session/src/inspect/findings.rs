@@ -9,7 +9,12 @@ fn diagnostic(d: &Diagnostic) -> Value {
         Severity::Warning => "warning",
         Severity::Error => "error",
     };
-    json!({"code":d.code,"severity":severity,"message":d.message,"source":d.source.map(source),"page":d.page})
+    let mut out =
+        json!({"code":d.code,"severity":severity,"message":d.message,"source":d.source.map(source),"page":d.page});
+    if let Some(details) = &d.details {
+        out["details"] = Value::Object(details.as_ref().clone());
+    }
+    out
 }
 
 pub(super) fn markup(view: &Snapshot) -> Value {
@@ -19,6 +24,78 @@ pub(super) fn markup(view: &Snapshot) -> Value {
             .map(|n| json!({"kind":n.kind.code(),"name":n.name,"source":source(n.source),"page":n.page}))
             .collect(),
     )
+}
+
+/// Faults between the lines of a paragraph.
+pub(super) fn lines(view: &Snapshot) -> Value {
+    use postext_engine::{quality::LineFault, vdt::LineRole};
+    let item = |n: postext_engine::quality::LineNotice| {
+        let mut item = json!({"kind":n.fault.code(),"lines":n.lines,"source":n.source.map(source),"page":n.page});
+        match n.fault {
+            LineFault::Stack { start, text } | LineFault::OperatorBreak { start, text } => {
+                item["edge"] = if start { "start" } else { "end" }.into();
+                item["text"] = text.into();
+            }
+            LineFault::CitationBreak { text } | LineFault::WordTie { text } => item["text"] = text.into(),
+            LineFault::HyphenLadder { most } => item["max"] = most.into(),
+            LineFault::LastWordDivided { word } => item["word"] = word.into(),
+            _ => (),
+        }
+        if let Some((id, role)) = n.object {
+            item["resourceId"] = id.as_ref().into();
+            item["part"] = match role {
+                LineRole::Caption => "caption".into(),
+                LineRole::ResourceNote => "note".into(),
+                LineRole::Cell(row, column) => json!({"row":row,"column":column}),
+                _ => Value::Null,
+            };
+        }
+        item
+    };
+    view.line_notices().into_iter().map(item).collect()
+}
+
+/// Names that the book does not have, and notes and captions out of place.
+pub(super) fn names(view: &Snapshot) -> Value {
+    let item = |n: postext_engine::quality::NameNotice| {
+        json!({"kind":n.problem.code(),"name":n.name.as_ref(),"within":n.within.as_deref(),
+            "source":source(n.source),"page":n.page})
+    };
+    view.name_notices().into_iter().map(item).collect()
+}
+
+/// Forms that were converted and marks of listings without their item.
+pub(super) fn written(view: &Snapshot) -> Value {
+    use postext_engine::quality::Written;
+    let item = |n: postext_engine::quality::WrittenNotice| {
+        let kind = match n.form {
+            Written::SectionBreak => "sectionBreak",
+            Written::Autolink => "autolink",
+            Written::ReferenceLink => "referenceLink",
+            ref other => other.problem().unwrap_or("other"),
+        };
+        let mut item = json!({"kind":kind,"language":n.language.as_deref(),"source":source(n.source),"page":n.page});
+        match n.form {
+            Written::MarkWithoutItem(n) | Written::ItemWithoutMark(n) | Written::MarkOutOfOrder(n) => {
+                item["number"] = n.into();
+            }
+            Written::MarkPastEnd(line) => item["line"] = line.into(),
+            _ => (),
+        }
+        item
+    };
+    view.written_notices().into_iter().map(item).collect()
+}
+
+/// Groups of the contents that a column parts.
+pub(super) fn contents(view: &Snapshot) -> Value {
+    let item = |n: postext_engine::quality::ContentsNotice| json!({"title":n.title.as_ref(),"columns":n.columns,"source":source(n.source),"page":n.page});
+    view.contents_notices().into_iter().map(item).collect()
+}
+
+/// Settings that the layout reads in another way, or not at all.
+pub(super) fn settings(view: &Snapshot) -> Value {
+    view.setting_notices().iter().map(postext_engine::config::SettingNotice::exchange).collect()
 }
 
 pub(super) fn columns(view: &Snapshot) -> Value {

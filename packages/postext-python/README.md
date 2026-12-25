@@ -97,6 +97,12 @@ With `session.capabilities().get("markupNotices")`, call
 or malformed embed includes the original name and line range in
 UTF-8 and UTF-16, with its zero-based page when available.
 
+With `session.capabilities().get("textNotices")`, the methods
+`line_notices()`, `name_notices()`, `written_notices()`,
+`contents_notices()` and `setting_notices()` list faults between lines,
+names that the book does not declare, converted Markdown, parted groups
+of the contents and settings read in another way.
+
 If `session.capabilities().get("sideColumns")` is true, the
 `columns` on a one-and-a-half page include the reserved side slot.
 Use `column.get("reservedForFloats", False)` to exclude it from

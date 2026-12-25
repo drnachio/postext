@@ -332,7 +332,7 @@ impl Layout<'_> {
 
 /// Resolve the destination syntax accepted by designed elements. Relative
 /// references remain inert until a consumer knows their base and policy.
-fn destination(raw: &str) -> Option<Arc<str>> {
+pub(crate) fn destination(raw: &str) -> Option<Arc<str>> {
     let raw = raw.trim();
     let value = match raw.strip_prefix('<').and_then(|s| s.split_once('>')) {
         Some((url, _)) if !url.contains('<') => url.trim().replace(' ', "%20"),

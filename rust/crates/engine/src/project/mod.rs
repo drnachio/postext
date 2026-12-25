@@ -2,8 +2,8 @@
 mod bundle_media;
 mod catalog;
 mod codes;
-mod diagrams;
 #[cfg(not(target_arch = "wasm32"))]
+mod diagrams;
 mod directory;
 mod entries;
 mod files;
@@ -216,6 +216,7 @@ impl OpenOptions {
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
+            settings: OnceLock::new(),
             content_review: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
@@ -314,6 +315,7 @@ struct Project {
     type_patches: catalog::Patches,
     styles: OnceLock<Arc<crate::Styles>>,
     unknown_keys: OnceLock<Arc<[crate::config::UnknownKey]>>,
+    settings: OnceLock<Arc<[crate::config::SettingNotice]>>,
     content_review: OnceLock<Arc<crate::config::ContentReview>>,
     project_fonts: OnceLock<crate::FontLibrary>,
 }
@@ -417,6 +419,7 @@ impl Document {
             type_patches: OnceLock::new(),
             styles: OnceLock::new(),
             unknown_keys: OnceLock::new(),
+            settings: OnceLock::new(),
             content_review: OnceLock::new(),
             project_fonts: OnceLock::new(),
         };
@@ -467,6 +470,11 @@ impl Document {
     /// these findings. Replacing the configuration starts a new review.
     pub fn unknown_config_keys(&self) -> &[crate::config::UnknownKey] {
         self.project.unknown_keys.get_or_init(|| crate::config::unknown_keys(self.config()).into())
+    }
+    /// Settings of the selected edition that are not used as written, with
+    /// the value in effect. Kept until the configuration is replaced.
+    pub fn setting_notices(&self) -> &[crate::config::SettingNotice] {
+        self.project.settings.get_or_init(|| crate::config::setting_notices(self.config()).into())
     }
     pub(crate) fn content_review(
         &self,

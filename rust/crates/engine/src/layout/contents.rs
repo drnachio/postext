@@ -305,6 +305,13 @@ impl Layout<'_, '_, '_> {
     }
 }
 
+/// The head of the group that each row of a contents belongs to, where the
+/// rows are kept with it.
+pub(crate) fn groups_of(b: &Block, ranks: &[u8], settings: &Value) -> Vec<Option<usize>> {
+    let blocks = group_head(b, settings).map(|head| groups::blocks(ranks, head, settings)).unwrap_or_default();
+    blocks.into_iter().map(|row| row.map(|(head, _)| head)).collect()
+}
+
 fn group_rank(s: &str) -> Option<u8> {
     match s {
         "part" => Some(0),

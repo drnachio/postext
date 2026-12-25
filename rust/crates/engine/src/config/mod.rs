@@ -4,6 +4,8 @@
 mod content;
 pub(crate) use content::ContentReview;
 pub use content::{ContentInConfig, ContentRule, DesignTextVerdict, content_in_config, design_text_literal};
+mod notices;
+pub use notices::{SettingNotice, setting_notices};
 mod styles;
 mod suggestion;
 mod vocabulary;

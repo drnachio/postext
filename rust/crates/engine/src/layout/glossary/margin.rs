@@ -283,8 +283,15 @@ pub(in crate::layout) fn place(
         let block = outline.marks[u.mark].block;
         let fate = if again { "is in a footnote" } else { "is left out" };
         let text = format!("the definition of {id} has no room in the margin ({reason}) and {fate}");
-        let warning = Diagnostic::warning("glossaryMarginUnplaced", text);
-        fallback.warnings.push(match chapters[block.chapter].range(block.index) {
+        let warning = Diagnostic::warning("glossaryMarginUnplaced", text)
+            .with("id", id.as_ref())
+            .with("reason", reason)
+            .with("handling", if again { "footnote" } else { "dropped" });
+        // The use itself: a paragraph can have several.
+        let at = outline.marks[u.mark].anchor as usize;
+        let place = doc.chapter(block.chapter).and_then(|c| c.source.at_utf16(at).ok());
+        let place = place.map(|at| crate::SourceRange { chapter: block.chapter, start: at, end: at });
+        fallback.warnings.push(match place.or_else(|| chapters[block.chapter].range(block.index)) {
             Some(range) => warning.at(range),
             None => warning,
         });

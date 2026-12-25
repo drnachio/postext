@@ -1,5 +1,6 @@
 use crate::SourceRange;
-use std::fmt;
+use serde_json::Value;
+use std::{fmt, sync::Arc};
 
 /// A native operation with a typed failure.
 pub type Result<T> = std::result::Result<T, Error>;
@@ -28,11 +29,20 @@ pub struct Diagnostic {
     pub source: Option<SourceRange>,
     /// Zero-based physical page, where available.
     pub page: Option<usize>,
+    /// What the message says, by name: the term, the style or the size it
+    /// is about, under the names of the warnings of 1.x.
+    pub details: Option<Arc<serde_json::Map<String, Value>>>,
 }
 
 impl Diagnostic {
     pub(crate) fn warning(code: &'static str, message: impl Into<String>) -> Self {
-        Self { code, severity: Severity::Warning, message: message.into(), source: None, page: None }
+        Self { code, severity: Severity::Warning, message: message.into(), source: None, page: None, details: None }
+    }
+
+    /// Name one thing that the message is about.
+    pub(crate) fn with(mut self, key: &str, value: impl Into<Value>) -> Self {
+        Arc::make_mut(self.details.get_or_insert_default()).insert(key.into(), value.into());
+        self
     }
 
     /// Attach the exact original source range of a finding.

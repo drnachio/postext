@@ -260,6 +260,11 @@ impl Engine {
             };
             diagnostics.push(Diagnostic::warning(issue.kind, message));
         }
+        if let Some(asked) = styles.hyphenation_fallback() {
+            let text = format!("no hyphenation rules for {asked}: words are divided as in English");
+            diagnostics
+                .push(Diagnostic::warning("hyphenationFallback", text).with("locale", asked).with("used", "en-us"));
+        }
         let mut fonts = if count == 0 {
             self.fonts.clone()
         } else {

@@ -120,6 +120,15 @@ impl Tree {
         at
     }
 
+    /// The terms from the main entry down to one, as a mark writes them.
+    fn path(&self, node: usize) -> String {
+        let term = &self.nodes[node].term;
+        match self.nodes.iter().position(|n| n.children.contains(&node)).filter(|n| *n > 0) {
+            Some(parent) => format!("{}!{term}", self.path(parent)),
+            None => term.clone(),
+        }
+    }
+
     /// Whether a cross-reference names an entry, by its term or its key.
     fn holds(&self, target: &str) -> bool {
         let mut at = 0;
@@ -148,7 +157,7 @@ impl Index {
         let tag = normalized(tag);
         let lang = parts(&tag);
         let mut warnings = vec![];
-        let mut warn = |code, text| warnings.push(Diagnostic::warning(code, text));
+        let warn = |code, text| Diagnostic::warning(code, text).with("index", name);
         let mut tree = Tree { nodes: vec![Node::default()], named: HashMap::new() };
         for (n, mark) in marks.iter().enumerate().filter(|(_, m)| &*m.index == name && !m.path.is_empty()) {
             let at = tree.node(&mark.path);
@@ -163,19 +172,25 @@ impl Index {
             }
             let (passage, unopened) = node.ranges.read(n, mark);
             if unopened {
-                warn("indexRangeUnclosed", format!("a range of {} ends without a start", mark.path.join("!")));
+                let term = mark.path.join("!");
+                let text = format!("a range of {term} ends without a start");
+                warnings.push(warn("indexRangeUnclosed", text).with("term", term).with("missing", "start"));
             }
             node.uses.extend(passage);
         }
-        for node in &mut tree.nodes {
-            for passage in std::mem::take(&mut node.ranges).rest() {
-                warn("indexRangeUnclosed", format!("a range of {} starts without an end", node.term));
-                node.uses.push(passage);
+        for at in 0..tree.nodes.len() {
+            for passage in std::mem::take(&mut tree.nodes[at].ranges).rest() {
+                let term = tree.path(at);
+                let text = format!("a range of {term} starts without an end");
+                let notice = warn("indexRangeUnclosed", text).with("term", term);
+                warnings.push(notice.with("missing", "end"));
+                tree.nodes[at].uses.push(passage);
             }
         }
         for node in &tree.nodes {
             for target in node.see.iter().chain(&node.also).filter(|t| !tree.holds(t)) {
-                warn("indexSeeUnknown", format!("the index has no entry {target}"));
+                let text = format!("the index has no entry {target}");
+                warnings.push(warn("indexSeeUnknown", text).with("target", target.as_str()));
             }
         }
         // A grouping of Chinese characters sorts by its own order anywhere.
@@ -200,7 +215,8 @@ impl Index {
         if order.japanese {
             for node in tree.nodes.iter().skip(1) {
                 if collate::japanese::has_ideographs(&order.text(node)) {
-                    warn("indexReadingMissing", format!("the index entry {} has no reading", node.term));
+                    let text = format!("the index entry {} has no reading", node.term);
+                    warnings.push(warn("indexReadingMissing", text).with("term", node.term.as_str()));
                 }
             }
         }

@@ -10,6 +10,7 @@ mod syllables;
 pub(crate) mod tag;
 pub use breaks::{Break, BreakKind};
 pub use rules::Hyphenation;
+pub(crate) use tag::divides_words;
 pub use tag::right_to_left;
 mod packed {
     include!("../../data/languages.rs");

@@ -65,7 +65,7 @@ pub struct PageStyle {
 
 // The two-column preset is separate. Round before cutting frames, keeping
 // the supplied value on the document for diagnostics and round trips.
-fn column_count(value: &Value) -> usize {
+pub(crate) fn column_count(value: &Value) -> usize {
     value
         .as_f64()
         .or_else(|| value.as_str()?.trim().parse().ok())

@@ -1,7 +1,7 @@
 /** In-process Postext. This module has no imports from the 1.x build pipeline. */
 import type {
   SessionABI, Capabilities, CompactInfo, FontOptions, OpenOptions, DocumentInfo, Summary, Edit, Preview, Update, Line, Equation, TabPlacement, RubyReading,
-  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, Video,
+  IdmlMembers, IdmlOpenOptions, IdmlDocumentInfo, PageDesign, ContentInConfig, ContentNotice, ColumnNotice, SliceNotice, FurnitureNotice, OverlapNotice, MediaNotice, MarkupNotice, LineNotice, NameNotice, WrittenNotice, ContentsNotice, SettingNotice, Video,
   Companion, ComposedModule, FrameTextHit, ParagraphOpening, SourceBlock, ReferenceTarget, SessionFont, Fragment, Page, Position, Affinity, Caret, Motion, Offset, Highlight, Hit, Diagnostic, IndexedDiagnostic, UnknownConfigKey, Format, ExportOptions,
 } from './types.js';
 export type * from './types.js';
@@ -264,6 +264,26 @@ export class NativeSession {
     return this.request<UnknownConfigKey[]>('unknownConfigKeys', config === undefined ? { revision: this.revision } : { config });
   }
   diagnostics() { return this.request<Diagnostic[]>('diagnostics'); }
+  /** Faults between the lines of a paragraph. Check capabilities().textNotices. */
+  lineNotices(revision = this.revision) {
+    return this.request<LineNotice[]>('lineNotices', { revision });
+  }
+  /** Names that the book does not have, and notes and captions out of place. Check capabilities().textNotices. */
+  nameNotices(revision = this.revision) {
+    return this.request<NameNotice[]>('nameNotices', { revision });
+  }
+  /** Converted forms and marks of listings without their item. Check capabilities().textNotices. */
+  writtenNotices(revision = this.revision) {
+    return this.request<WrittenNotice[]>('writtenNotices', { revision });
+  }
+  /** Groups of the contents parted between columns. Check capabilities().textNotices. */
+  contentsNotices(revision = this.revision) {
+    return this.request<ContentsNotice[]>('contentsNotices', { revision });
+  }
+  /** Settings that the layout reads in another way. Check capabilities().textNotices. */
+  settingNotices(revision = this.revision) {
+    return this.request<SettingNotice[]>('settingNotices', { revision });
+  }
   /** Inspect literal fences and embeds in source order. Check capabilities().markupNotices. */
   markupNotices(revision = this.revision) {
     return this.request<MarkupNotice[]>('markupNotices', { revision });

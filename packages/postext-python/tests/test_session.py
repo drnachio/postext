@@ -128,6 +128,19 @@ def test_directive_locations_are_revision_scoped(library):
         assert s.markup_notices()[0]["source"]["start"] == {"utf8": 12, "utf16": 9}
 
 
+def test_findings_of_the_text_and_the_settings(library):
+    with library.session() as s:
+        assert s.capabilities()["textNotices"]
+        s.register_font(FONT.read_bytes(), family="EB Garamond")
+        s.open("Luz :span[mar]{style=ola} y :ref{id='isla'}.\n\n* * *\n\nSur.", config={"bodyText": {"stacks": "warm"}})
+        s.compose()
+        names = s.name_notices()
+        assert [(x["kind"], x["name"]) for x in names] == [("unknownCharacterStyle", "ola"), ("unknownResourceId", "isla")]
+        assert [x["kind"] for x in s.written_notices()] == ["sectionBreak"]
+        assert s.line_notices() == s.contents_notices() == []
+        assert "bodyText.stacks" in [x["path"] for x in s.setting_notices()]
+
+
 def test_reserved_side_slot_and_warning_survive_an_edit(library):
     def pt(value):
         return {"value": value, "unit": "pt"}

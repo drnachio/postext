@@ -67,6 +67,12 @@ pub(super) fn protected(word: &str) -> bool {
     chars.next().is_none()
 }
 
+/// The number that is wider than its line, among the words of the line.
+pub(crate) fn overflowing(line: &str) -> &str {
+    let mut words = line.split([' ', '\t', '\n', '\u{2009}']);
+    words.find(|word| protected(word)).unwrap_or(line.trim())
+}
+
 // A year range or a number joined by a hyphen is a single token.
 // A dash between a word and a number already has its own break.
 fn mixed(word: &str) -> bool {

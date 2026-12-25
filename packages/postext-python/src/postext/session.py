@@ -319,6 +319,41 @@ class Session:
             return self.request("unknownConfigKeys", config=config)
         return self.request("unknownConfigKeys", revision=self.revision)
 
+    def line_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Faults between the lines of a paragraph.
+
+        Check capabilities().get("textNotices") before use.
+        """
+        return self.request("lineNotices", revision=self.revision if revision is None else revision)
+
+    def name_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Names that the book does not have, and notes and captions out of place.
+
+        Check capabilities().get("textNotices") before use.
+        """
+        return self.request("nameNotices", revision=self.revision if revision is None else revision)
+
+    def written_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Converted forms and marks of listings without their item.
+
+        Check capabilities().get("textNotices") before use.
+        """
+        return self.request("writtenNotices", revision=self.revision if revision is None else revision)
+
+    def contents_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Groups of the contents parted between columns.
+
+        Check capabilities().get("textNotices") before use.
+        """
+        return self.request("contentsNotices", revision=self.revision if revision is None else revision)
+
+    def setting_notices(self, *, revision: Optional[int] = None) -> list[Record]:
+        """Settings that the layout reads in another way.
+
+        Check capabilities().get("textNotices") before use.
+        """
+        return self.request("settingNotices", revision=self.revision if revision is None else revision)
+
     def markup_notices(self, *, revision: Optional[int] = None) -> list[Record]:
         """Review apparent directives printed as prose in this revision.
 

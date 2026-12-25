@@ -54,6 +54,15 @@ impl Format {
             _ => return None,
         })
     }
+    /// The word that [Self::parse] reads.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Mermaid => "mermaid",
+            Self::Dot => "dot",
+            Self::D2 => "d2",
+            Self::PlantUml => "plantuml",
+        }
+    }
     /// The name of the language as a notice prints it.
     pub fn name(self) -> &'static str {
         match self {

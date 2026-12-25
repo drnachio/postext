@@ -13,6 +13,7 @@ mod extended;
 mod figure;
 mod front;
 mod gfm;
+pub(crate) use gfm::{definitions as link_definitions, key as link_label};
 mod inline;
 mod model;
 pub(crate) mod part;
@@ -229,6 +230,12 @@ impl Parser {
         }
         let body = &text[front.body.utf8..];
         let projected = rewrite::read(body, config, book.map(|d| (d, chapter)), &self.footnoted);
+        for (range, id) in &projected.undefined {
+            let at = |n| source.at_utf16(front.body.utf16 + n);
+            let place = SourceRange { chapter, start: at(range.start)?, end: at(range.end)? };
+            let text = format!("no glossary defines the term {id}");
+            issues.push(Diagnostic::warning("glossaryUndefinedTerm", text).at(place).with("id", id.as_str()));
+        }
         let input = projected.text.as_ref();
         let mut extra = extended::Extra::default();
         let extended = input.contains("::bank")

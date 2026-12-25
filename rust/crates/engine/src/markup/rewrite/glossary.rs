@@ -284,6 +284,7 @@ fn expand_from(
     before: Option<(&BTreeMap<String, usize>, usize)>,
     footnoted: Option<(&Footnoted, usize)>,
 ) -> BTreeSet<String> {
+    let mut undefined = vec![];
     let mut notes = String::new();
     let mut count = BTreeMap::<String, usize>::new();
     let mut out = Writer::default();
@@ -378,6 +379,8 @@ fn expand_from(
                 }
             } else {
                 out.push(u.own.unwrap_or(u.id), at, true);
+                let end = at + units(&rest[..u.consumed]);
+                undefined.push((p.original(at)..p.original(end), u.id.to_owned()));
             }
             at += units(&rest[..u.consumed]);
             pos += u.consumed;
@@ -393,5 +396,6 @@ fn expand_from(
     if out.text != p.text {
         p.install(out);
     }
+    p.undefined = undefined;
     seen
 }

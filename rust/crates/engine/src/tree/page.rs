@@ -157,7 +157,7 @@ fn role(book: &Snapshot, page: &Page) -> &'static str {
 /// page or opens one.
 fn opens_chapter(book: &Snapshot, page: &Page) -> bool {
     let sheet = Sheet { book, page, axes: Default::default() };
-    let text = |f: &&Fragment| !f.floating && !block::outside(sheet, f) && !matches!(f.role, Role::Note(_));
+    let text = |f: &&Fragment| !f.floating && !sheet.page.boxed_apart(f) && !matches!(f.role, Role::Note(_));
     let first = page.fragments.iter().filter(text).min_by_key(|f| f.column);
     first.is_some_and(|f| {
         matches!(f.role, Role::Heading(_))

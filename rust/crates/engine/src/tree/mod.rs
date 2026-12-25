@@ -84,7 +84,6 @@ impl Snapshot {
         for page in self.pages() {
             pages.push(page::write(self, page, &mut names));
         }
-        out.set("pages", pages);
         let style = &self.styles().page;
         out.some(
             "binding",
@@ -97,9 +96,14 @@ impl Snapshot {
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         out.set("metadata", serde_json::Value::Object(Default::default()));
         out.set("converged", self.statistics().converged);
-        let notices = notices::write(self);
+        let notices = notices::write(self, &pages);
+        out.set("pages", pages);
         if !notices.is_empty() {
             out.set("contentWarnings", notices);
+        }
+        let settings = notices::settings(self);
+        if !settings.is_empty() {
+            out.set("configWarnings", settings);
         }
         for (key, list) in [("anchors", marks::anchors(self)), ("indexMarks", marks::index(self))] {
             if !list.is_empty() {

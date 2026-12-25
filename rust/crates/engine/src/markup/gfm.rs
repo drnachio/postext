@@ -2,7 +2,7 @@ use super::{BlockKind, Links, Options};
 use postext_parse::utf16::LineSpan;
 use serde_json::{Value, json};
 
-pub(super) fn key(label: &str) -> String {
+pub(crate) fn key(label: &str) -> String {
     label.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
@@ -19,7 +19,7 @@ pub(super) fn definition(line: &str) -> Option<(String, String)> {
     Some((key(label), url.to_owned()))
 }
 
-pub(super) fn definitions(src: &str) -> Links {
+pub(crate) fn definitions(src: &str) -> Links {
     let mut links = Links::new();
     let mut marker = "";
     for line in src.lines() {

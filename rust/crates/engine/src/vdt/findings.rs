@@ -281,6 +281,7 @@ impl super::VisualDocument {
                 message: format!("A word was divided at a syllable to fit '{}'", line.text()),
                 page: None,
                 source: None,
+                details: None,
             },
         };
         d.page = Some(id.location.page);

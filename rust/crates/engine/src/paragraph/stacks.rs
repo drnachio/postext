@@ -26,9 +26,10 @@ impl Stacks {
 
 /// Stands for an object without letters. An edge that reaches one is not
 /// compared.
-const OPAQUE: char = '\u{fffc}';
+pub(crate) const OPAQUE: char = '\u{fffc}';
 const JOINT: char = '\u{200b}';
-const SOFT: char = '\u{ad}';
+/// Stands for a note call, which the eye passes over.
+pub(crate) const SOFT: char = '\u{ad}';
 /// A longer word is none the eye catches.
 const LONGEST: usize = 48;
 /// The longest word, with the marks and spaces around it.
@@ -121,6 +122,30 @@ fn edge(text: &[char], characters: usize, end: bool, clipped: bool) -> Edge {
         }
     }
     out
+}
+
+/// What two lines in a row repeat at their start or their end, as the first
+/// one has it, without the marks around it.
+pub(crate) fn repeated(first: &[char], second: &[char], characters: usize, start: bool) -> Option<String> {
+    let bare = |line: &[char]| line.len() - line.iter().rev().take_while(|&&c| separates(c)).count();
+    let line = &first[..if start { first.len() } else { bare(first) }];
+    let other = &second[..if start { second.len() } else { bare(second) }];
+    let [a, b] = [line, other].map(|l| edge(l, characters, !start, false));
+    if !a.stacks(&b) {
+        return None;
+    }
+    let word = !a.word.is_empty() && a.word == b.word;
+    let reach = if word { a.reach.0 } else { a.reach.1 };
+    let reached = if start { &line[..reach] } else { &line[line.len() - reach..] };
+    // The word ends where a space parts it from the rest of the line.
+    let reached = match word {
+        true if start => reached.rsplit(|&c| separates(c)).next()?,
+        true => reached.split(|&c| separates(c)).next()?,
+        false => reached,
+    };
+    let from = reached.iter().position(|&c| meaningful(c))?;
+    let to = reached.iter().rposition(|&c| meaningful(c))? + 1;
+    Some(reached[from..to].iter().filter(|c| !matches!(**c, SOFT | OPAQUE)).collect())
 }
 
 /// A word with one run of vowels at most. Its repetition is seen at once
@@ -266,6 +291,13 @@ mod tests {
         assert_eq!(read("— «El sol", false), ("el".into(), "el s".into()));
         assert_eq!(read("con \u{fffc}", true), Default::default());
         assert_eq!(read("de 東京", true).0, "");
+        let repeated = |a: &str, b: &str, start| {
+            repeated(&a.chars().collect::<Vec<_>>(), &b.chars().collect::<Vec<_>>(), 3, start)
+        };
+        assert_eq!(repeated("se puso el sol, ", "no hay sol", false).as_deref(), Some("sol"));
+        assert_eq!(repeated("«Eso es", "eso no", true).as_deref(), Some("Eso"));
+        assert_eq!(repeated("la canción", "una misión", false).as_deref(), Some("ión"));
+        assert_eq!(repeated("un perro", "un gato", false), None);
         assert!(monosyllable("que") && monosyllable("на") && !monosyllable("casa") && !monosyllable("東"));
     }
 }

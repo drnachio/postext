@@ -37,6 +37,7 @@ pub use grid::CharacterGrid;
 mod palette;
 mod paragraph;
 use crate::{Block, BlockKind, Document, Error, Rect, Result, merge_config};
+pub(crate) use page::column_count;
 pub use page::{Insets, PageStyle};
 pub(crate) use paragraph::weight;
 pub use paragraph::{Alignment, Emphasis, PageBreak, ParagraphStyle, TextStyle};
@@ -239,6 +240,7 @@ pub struct Styles {
     factory: Value,
     footnote_fallback: Option<Box<crate::composed::Issue>>,
     side_issues: Box<[crate::composed::Issue]>,
+    hyphenation_fallback: Option<Arc<str>>,
     print: OnceLock<crate::color::PrintPolicy>,
     templates: OnceLock<Arc<crate::composed::Catalog>>,
 }
@@ -292,6 +294,13 @@ impl Styles {
     /// Each issue retains the original value and the percentage printed in the warning.
     pub fn side_column_issues(&self) -> &[crate::composed::Issue] {
         &self.side_issues
+    }
+
+    /// The language asked for whose words are divided with the rules of
+    /// English, for want of its own. Languages that do not divide words at
+    /// all fall back on nothing.
+    pub fn hyphenation_fallback(&self) -> Option<&str> {
+        self.hyphenation_fallback.as_deref()
     }
 
     pub(crate) fn side_warnings(&self) -> impl Iterator<Item = crate::Diagnostic> + '_ {
@@ -526,8 +535,12 @@ impl Styles {
         if config["bodyText"]["hyphenation"]["locale"].is_null() {
             main.dictionary = Arc::from(locale);
         }
+        let mut hyphenation_fallback = None;
         if crate::Languages::resolve(&main.dictionary).is_none() {
-            main.dictionary = Arc::from("en-us");
+            let asked = std::mem::replace(&mut main.dictionary, Arc::from("en-us"));
+            let divides =
+                config["bodyText"]["hyphenation"]["enabled"] != false && crate::language::divides_words(&asked);
+            hyphenation_fallback = divides.then_some(asked);
         }
         let quote = quotation(&main, body, page.dpi);
         let mut headings = Vec::with_capacity(6);
@@ -581,6 +594,7 @@ impl Styles {
             factory,
             footnote_fallback,
             side_issues,
+            hyphenation_fallback,
             print: OnceLock::new(),
             templates: OnceLock::new(),
         })

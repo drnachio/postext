@@ -235,6 +235,7 @@ source geometry, including visual reordering.
 | `unknownConfigKeys` | When advertised, supply an isolated `config` object, or query the current edition after opening with optional `revision`. Returns ordered `{path, key, suggestion}` records with null for no suggestion |
 | `contentInConfig` | With the matching capability, review supplied `config` and optional `metadata` or read the findings of a composed revision |
 | `markupNotices` | With the matching capability, read [literal source lines](#literal-source-lines) for the retained revision |
+| `lineNotices`, `nameNotices`, `writtenNotices`, `contentsNotices`, `settingNotices` | With `textNotices`, read the [findings of the text and the settings](#findings-of-the-text-and-the-settings) for the retained revision |
 | `columnNotices` | With `columnGroups`, read [column group notices](#column-group-notices) for the retained revision |
 | `sliceNotices` | With the matching capability, read the nine-slice pictures whose insets do not fit in the retained revision: `element`, `resourceId`, `axis`, `insetsMm`, `availableMm` and `page` |
 | `furnitureNotices` | With the matching capability, read the composed pages without a folio or a running head that most pages of their template and side draw: `template`, `elementId`, `slot`, `folio`, `side`, `drawnOn`, `siblings`, `source` and `page` |
@@ -362,6 +363,31 @@ the current revision after composition. Each result contains `kind`
 `source` (chapter and trimmed line offsets in both encodings) and `page`
 (zero-based or null). A stale revision fails. A repair can remove a
 notice without changing any media.
+
+### Findings of the text and the settings
+
+With `capabilities().textNotices`, five queries read what an editor
+checks before the press. Each takes an optional `revision` and fails for
+a stale one. `page` counts from zero, and `source` has both encodings.
+
+- `lineNotices`: `stack`, `citationBreak`, `operatorBreak`, `wordTie`,
+  `hyphenLadder` and `lastWordDivided`, with the text of the `lines` and
+  `text` or `word`. `edge` is `start` or `end`, and `max` the hyphens in
+  a row that the settings allow. Words of a figure or a table add
+  `resourceId` and `part` (`caption`, `note` or the `row` and `column`).
+- `nameNotices`: a `name` that the book does not declare (figure, style
+  or note), a note without a call and captions that a list of figures
+  misses. `within` is the figure or table whose words have the name.
+- `writtenNotices`: forms that were converted (`sectionBreak`,
+  `autolink`, `referenceLink`) and marks of code listings without their
+  item (`missingItem`, `orphanItem`, `noList`, `mixedNumbering`,
+  `outOfOrder`, `lineOutOfRange`), with `language` and `number` or
+  `line`.
+- `contentsNotices`: groups of the contents parted between `columns`,
+  with the `title` of the group.
+- `settingNotices`: settings that the layout reads in another way:
+  `kind`, `path`, `value`, the value `used` and, for a misspelt word, a
+  `suggestion`.
 
 ### Column group notices
 

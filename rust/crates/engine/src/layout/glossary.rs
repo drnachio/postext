@@ -174,7 +174,9 @@ impl Glossary {
                         continue;
                     }
                     let text = format!("the glossary has no entry {target}");
-                    let warning = Diagnostic::warning("glossarySeeUnknown", text);
+                    let warning = Diagnostic::warning("glossarySeeUnknown", text)
+                        .with("id", e.id.as_ref())
+                        .with("target", target.as_str());
                     warnings.push(match range {
                         Some(range) => warning.at(range),
                         None => warning,

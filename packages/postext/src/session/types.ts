@@ -64,6 +64,8 @@ export interface Capabilities {
   calloutOverflow?: boolean;
   /** Inspect apparent directives and embeds printed as literal text. */
   markupNotices?: boolean;
+  /** Findings of the lines, names, written forms, contents and settings. */
+  textNotices?: boolean;
   /** Inspect one video without loading any playback bytes. */
   videoArtwork?: boolean;
   /** Check compact project media declarations during open. */
@@ -927,6 +929,57 @@ export interface MarkupNotice {
 }
 
 /** Opening fence of a column group requiring attention. */
+/** Lines of one paragraph that end badly. Words of an object name it and their part. */
+export interface LineNotice {
+  kind: 'stack' | 'citationBreak' | 'operatorBreak' | 'wordTie' | 'hyphenLadder' | 'lastWordDivided';
+  lines: string[];
+  source: SourceRange | null;
+  page: number;
+  /** The words, citation or sign that repeats or is parted. */
+  text?: string;
+  /** Side of the lines that has it. */
+  edge?: 'start' | 'end';
+  /** The divided last word. */
+  word?: string;
+  /** Hyphens in a row that the settings allow. */
+  max?: number;
+  resourceId?: string;
+  part?: 'caption' | 'note' | { row: number; column: number } | null;
+}
+/** A name that the book does not have, or a note or caption out of place. */
+export interface NameNotice {
+  kind: string;
+  name: string;
+  /** The figure or table whose words have the name. */
+  within: string | null;
+  source: SourceRange;
+  page: number | null;
+}
+/** A converted form, or a mark of a listing without its item. */
+export interface WrittenNotice {
+  kind: 'sectionBreak' | 'autolink' | 'referenceLink' | 'missingItem' | 'orphanItem' | 'noList'
+    | 'mixedNumbering' | 'outOfOrder' | 'lineOutOfRange';
+  language: string | null;
+  source: SourceRange;
+  page: number | null;
+  number?: number;
+  line?: number;
+}
+/** A group of the contents parted between columns. */
+export interface ContentsNotice {
+  title: string;
+  columns: number;
+  source: SourceRange;
+  page: number;
+}
+/** A setting that the layout reads in another way. */
+export interface SettingNotice {
+  kind: string;
+  path: string;
+  value: string;
+  used: string;
+  suggestion?: string;
+}
 export type ColumnNotice = {
   source: SourceRange;
   page: number | null;

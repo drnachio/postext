@@ -230,7 +230,7 @@ impl Outline {
         let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
         let mut next_note = 0;
         let mut in_notes = pictures::InNotes::default();
-        let mut indexes = BTreeSet::<Arc<str>>::new();
+        let mut indexes = BTreeMap::<Arc<str>, BlockId>::new();
         let mut glossaries = vec![];
         // What the text itself makes: tables, images and diagrams in fences.
         let made: BTreeMap<&str, &Block> = chapters
@@ -436,7 +436,7 @@ impl Outline {
                         if name.as_ref() == "index" {
                             out.needs.marks = true;
                             let which = b.attrs.get("index").map_or("", |s| s.trim());
-                            indexes.insert(which.into());
+                            indexes.entry(which.into()).or_insert(id);
                         }
                         if name.as_ref() == "glossary" {
                             out.needs.marks = true;
@@ -574,7 +574,7 @@ impl Outline {
         out
     }
 
-    fn read_marks(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], indexes: BTreeSet<Arc<str>>) {
+    fn read_marks(&mut self, doc: &Document, chapters: &[Arc<ParsedChapter>], indexes: BTreeMap<Arc<str>, BlockId>) {
         use super::book_index::{Index, Mark};
         for (c, chapter) in chapters.iter().enumerate() {
             for (index, b) in chapter.blocks().enumerate() {
@@ -589,9 +589,14 @@ impl Outline {
                 }
             }
         }
-        for name in indexes {
+        for (name, at) in indexes {
             let index = Index::build(&self.marks, &name, &doc.config()["index"], doc.locale());
-            self.diagnostics.extend_from_slice(&index.warnings);
+            // They are told where the index is printed.
+            let range = chapters[at.chapter].range(at.index);
+            self.diagnostics.extend(index.warnings.iter().cloned().map(|d| match range {
+                Some(range) => d.at(range),
+                None => d,
+            }));
             self.indexes.insert(name, index);
         }
     }

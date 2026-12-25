@@ -13,7 +13,6 @@ fn ornament(config: &Value) -> Option<&str> {
 }
 
 /// Whether a block stands for a thematic break of the source.
-#[cfg(feature = "publication")]
 pub(crate) fn stands(b: &Block) -> bool {
     b.model.as_ref().is_some_and(|m| m["construct"] == "break")
 }

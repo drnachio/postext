@@ -3,7 +3,7 @@
 //! citation, those around an operator and those between words the language
 //! keeps together. They stretch with the others, but a break
 //! there costs demerits.
-use super::ties::Language;
+use super::ties::{Language, Tie};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -11,6 +11,23 @@ use unicode_script::{Script, UnicodeScript};
 
 const SPACE: u16 = 0x20;
 const OPERATORS: &str = "=<>≤≥±×≈≠÷−+·→";
+
+/// What keeps a line from ending at a space.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Hold {
+    Citation,
+    Operator,
+    Tie { strict: bool },
+}
+
+/// A space that belongs inside a line.
+#[derive(Clone, Debug, PartialEq)]
+struct Held {
+    space: u32,
+    hold: Hold,
+    /// The citation, the sign or the two words, in units of the text.
+    words: std::ops::Range<usize>,
+}
 
 /// Demerits of a break at each kind of space. Zero leaves it free.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -41,6 +58,40 @@ impl Costs {
         }
     }
 
+    /// The rules whose broken spaces the author wants to know of.
+    pub fn reported(body: &Value) -> Self {
+        let cost = |rule: &str| if body[rule] == "allow" { 0. } else { 1. };
+        Self {
+            citations: cost("citationBreaks"),
+            operators: cost("operatorBreaks"),
+            ties: cost("wordTies"),
+            language: body["wordTieLanguage"].as_str().and_then(Language::of),
+            passage: 0.,
+        }
+    }
+
+    /// The same rules after words in another language.
+    pub fn passage(&mut self, tag: &str) {
+        if self.ties() {
+            self.language = Language::of(tag);
+        }
+    }
+
+    /// What a break between these two lines parts, whether the second line
+    /// opens with it, and its text.
+    pub fn between(&self, before: &str, after: &str) -> Option<(Hold, bool, String)> {
+        let space = |c: char| c.is_whitespace() || c == '\u{feff}';
+        let (head, tail) = (before.trim_end_matches(space), after.trim_start_matches(space));
+        if head.is_empty() || tail.is_empty() || head.ends_with(['-', '\u{ad}', '\u{2010}']) {
+            return None;
+        }
+        let text: Vec<u16> = format!("{head} {tail}").encode_utf16().collect();
+        let at = head.encode_utf16().count();
+        let held = self.held(&text, &[]).into_iter().find(|h| h.space as usize == at)?;
+        let start = held.hold != Hold::Operator || held.words.start > at;
+        Some((held.hold, start, String::from_utf16_lossy(&text[held.words])))
+    }
+
     pub fn any(&self) -> bool {
         self.citations > 0. || self.operators > 0. || self.ties()
     }
@@ -60,24 +111,21 @@ impl Costs {
     /// Position and cost of the ruled spaces of a text, in order. A run
     /// that names its language takes the ties of that language.
     pub fn spaces(&self, text: &[u16], runs: &[(std::ops::Range<usize>, Option<Language>)]) -> Vec<(u32, f64)> {
+        let cost = |hold| match hold {
+            Hold::Citation => self.citations,
+            Hold::Operator => self.operators,
+            Hold::Tie { strict: true } => self.ties,
+            Hold::Tie { strict: false } => self.ties / 2.,
+        };
+        let mut out: Vec<_> = self.held(text, runs).into_iter().map(|h| (h.space, cost(h.hold))).collect();
+        out.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
+        out.dedup_by_key(|s| s.0);
+        out
+    }
+
+    /// The spaces under each rule: those of citations, of signs and of ties.
+    fn held(&self, text: &[u16], runs: &[(std::ops::Range<usize>, Option<Language>)]) -> Vec<Held> {
         let mut out = vec![];
-        if self.ties() {
-            let at = |space: u32| {
-                let space = space as usize;
-                let run = runs.get(runs.partition_point(|(r, _)| r.end <= space));
-                run.filter(|(r, _)| r.start <= space).map_or(self.language, |r| r.1)
-            };
-            let mut languages = vec![self.language];
-            for (_, language) in runs {
-                if !languages.contains(language) {
-                    languages.push(*language);
-                }
-            }
-            for language in languages.into_iter().flatten() {
-                let ties = language.ties(text).into_iter().filter(|&(space, _)| at(space) == Some(language));
-                out.extend(ties.map(|(space, strict)| (space, if strict { self.ties } else { self.ties / 2. })));
-            }
-        }
         if self.citations > 0. {
             let mut at = 0;
             while let Some(space) = find(text, at) {
@@ -86,7 +134,8 @@ impl Costs {
                 let Some(end) = opens.then(|| citation_end(text, at)).flatten() else { continue };
                 if own_breaks(text, space, end) {
                     let inner = (at..end).filter(|&i| text[i] == SPACE);
-                    out.extend([space].into_iter().chain(inner).map(|i| (i as u32, self.citations)));
+                    let held = |i| Held { space: i as u32, hold: Hold::Citation, words: at..end };
+                    out.extend([space].into_iter().chain(inner).map(held));
                 }
                 at = end;
             }
@@ -102,14 +151,30 @@ impl Costs {
                     && text.get(at + 2).is_some_and(|&u| !blank(u));
                 if set_off {
                     if own_breaks(text, space, space + 3) {
-                        out.extend([space, space + 2].map(|i| (i as u32, self.operators)));
+                        let held = |i| Held { space: i as u32, hold: Hold::Operator, words: at..at + 1 };
+                        out.extend([space, space + 2].map(held));
                     }
                     at = space + 3;
                 }
             }
         }
-        out.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)));
-        out.dedup_by_key(|s| s.0);
+        if self.ties() {
+            let at = |space: u32| {
+                let space = space as usize;
+                let run = runs.get(runs.partition_point(|(r, _)| r.end <= space));
+                run.filter(|(r, _)| r.start <= space).map_or(self.language, |r| r.1)
+            };
+            let mut languages = vec![self.language];
+            for (_, language) in runs {
+                if !languages.contains(language) {
+                    languages.push(*language);
+                }
+            }
+            for language in languages.into_iter().flatten() {
+                let ties = language.ties(text).into_iter().filter(|t| at(t.space) == Some(language));
+                out.extend(ties.map(|Tie { space, words, strict }| Held { space, hold: Hold::Tie { strict }, words }));
+            }
+        }
         out
     }
 }
@@ -236,6 +301,12 @@ mod tests {
         for free in ["in 2016 (3) and", "the word [see] or", "a [12, and more", "a - b", "a =  b", "= b"] {
             assert!(ruled(free).is_empty(), "{free}");
         }
+        let costs = Costs { citations: 1., operators: 1., ..Costs::default() };
+        let between = |a, b| costs.between(a, b).map(|(_, start, text)| (start, text));
+        assert_eq!(between("of the third [7, ", "9] and"), Some((true, "[7, 9]".into())));
+        assert_eq!(between("p <", "0.05"), Some((false, "<".into())));
+        assert_eq!(between("p", "< 0.05"), Some((true, "<".into())));
+        assert_eq!(between("of the third-", "[7] and"), None);
         assert!(ruled("كلمة [12] كلمة").is_empty());
         let long = format!("a [{}", "1, ".repeat(20_000));
         assert!(ruled(&long).is_empty());

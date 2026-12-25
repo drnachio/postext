@@ -4,8 +4,10 @@ mod beside;
 #[cfg(feature = "csl")]
 mod cited;
 mod contents;
+pub(crate) use contents::groups_of as contents_groups;
 mod cuts;
 mod design;
+pub(crate) use design::art::destination;
 pub(crate) mod edit;
 mod exchange;
 pub(crate) use exchange::Exchange;

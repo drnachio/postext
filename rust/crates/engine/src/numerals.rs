@@ -6,6 +6,12 @@ pub use policy::{DigitSystem, parse_number_format};
 mod words;
 pub(crate) use words::Spelled;
 
+/// Whether a counter template can count in the named style: a series, a
+/// one-character token or numbers written out as words.
+pub(crate) fn known_counter(name: &str) -> bool {
+    matches!(name, "01" | "decimal-02") || Spelled::parse(name).is_some() || parse_number_format(name, "").is_some()
+}
+
 /// Format an integer using a named Postext counter series. Unknown series
 /// fall back to decimal. A missing counter renders as an empty string except
 /// in scripts with a dedicated zero. Roman numerals beyond 999,999 use

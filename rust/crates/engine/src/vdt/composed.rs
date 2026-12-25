@@ -446,6 +446,23 @@ impl Page {
         Some(self.columns.get(f.column)?.flow_bounds)
     }
 
+    /// True for a fragment within a box that floats, in a band or beside
+    /// the text.
+    pub(crate) fn boxed_apart(&self, f: &Fragment) -> bool {
+        let up = |f: &Fragment| self.fragments.get(f.parent?);
+        std::iter::successors(up(f), |f| up(f)).any(|frame| frame.floating && frame.callout.is_some())
+    }
+    /// True for a fragment in the columns of the text: no float, no note at
+    /// the foot and nothing of a composed page.
+    pub(crate) fn in_columns(&self, at: usize) -> bool {
+        self.composed.is_none()
+            && self.fragments.get(at).is_some_and(|f| {
+                let foot = matches!(f.role, super::Role::Note(_));
+                let foot = foot && self.note_areas.iter().any(|a| a.fragments.contains(&at));
+                !f.floating && !foot && !self.boxed_apart(f)
+            })
+    }
+
     // Sheet-level notes belong to the page and follow all named frames.
     pub(crate) fn sheet_notes(&self) -> impl DoubleEndedIterator<Item = usize> + '_ {
         self.composed.iter().flat_map(|_| self.note_areas.iter().flat_map(|area| area.fragments.clone()))

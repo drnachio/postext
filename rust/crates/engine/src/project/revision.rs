@@ -29,6 +29,7 @@ impl Document {
         project.config = config;
         project.styles = OnceLock::new();
         project.unknown_keys = OnceLock::new();
+        project.settings = OnceLock::new();
         project.content_review = OnceLock::new();
         project.type_patches = OnceLock::new();
         Ok(Self {

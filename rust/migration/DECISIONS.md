@@ -10172,3 +10172,28 @@ listed in issue #2702: findings not written yet, exercises answered on screen, Q
 annotations of Chinese and Japanese lines and boxes with unequal sides.
 
 **Evidence.** `tests/document_tree.rs` compares 48 stored trees and covers both corrections. Issue #2702.
+
+## 367. Findings are typed, and the tree and the session read the same ones
+
+**Decision.** What an editor checks before the press is computed by the engine and returned as typed notices. `Snapshot`
+has `line_notices`, `name_notices`, `written_notices`, `contents_notices` and `setting_notices`. The document tree writes
+them as `contentWarnings` and `configWarnings` of 1.x, and a session returns them through queries of the same names in
+WebAssembly, Node and Python. The capability `textNotices` announces them.
+
+**Computed when asked.** An edit does not pay for them. They read the composed book, so they agree with its lines and
+pages, and each has a form that can be cancelled. Those of the settings are kept with the document, because an edit of the
+text does not change them.
+
+**Settings.** `config::setting_notices` reads a configuration without composing it: types, unknown keys, closed lists of
+words, numerals, fonts, boxes, design slots, exercises and die-cuts. The checks of covers, print production, PDF
+conformance and conditions are not ported yet, nor is the limit on the size of the CJK grid.
+
+**Details of a diagnostic.** `Diagnostic.details` holds the values that 1.x gives as fields, such as the locale without a
+dictionary or the glossary entry without a target. A host does not have to read them from the message.
+
+**Result.** Trees equal to those of 1.x go from 1,065 to 1,277 of the 1,848 cases. The kinds that still differ, each in a
+few cases, are ragged lines of citations and notes, moved and shrunk floats, margin entries of the glossary and divided
+words of an index.
+
+**Evidence.** `tests/text_notices.rs`, the unit tests of `config/notices` and `quality/written`, and
+`tests/document_tree.rs`. Issue #2702.

@@ -1,0 +1,382 @@
+//! Names that lead nowhere: styles the book does not declare, figures it
+//! does not have, notes without their text and figures left without a place.
+use crate::{
+    Block, BlockId, BlockKind, CancellationToken, Inline, Result, Snapshot, SourceRange,
+    markup::Text,
+    style::annotations::{MARK, MARK_STYLE},
+    vdt::reference,
+};
+use serde_json::Value;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
+
+/// What a name was expected to be.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum NameProblem {
+    /// A figure or table set by its own line that the book does not have.
+    UnknownEmbed,
+    /// A reference to nothing.
+    UnknownReference,
+    /// A `:span` in a character style that is not declared.
+    UnknownCharacterStyle,
+    /// A `:mark` in a highlight that is not declared.
+    UnknownMarkStyle,
+    /// A `:chip` in a style that is not declared.
+    UnknownChipStyle,
+    /// A heading of this level in a style that is not declared.
+    UnknownHeadingStyle(u8),
+    /// Paragraphs in a style that is not declared.
+    UnknownParagraphStyle,
+    /// A note call without a note.
+    UndefinedNote,
+    /// A note that nothing calls.
+    UnusedNote,
+    /// A figure that asks to stand where the text sets it, and is only cited.
+    HereNotEmbedded,
+    /// A figure without a caption in a list of figures.
+    ListCaptionMissing,
+    /// A short caption that is longer than the caption.
+    ListCaptionLonger,
+}
+
+impl NameProblem {
+    /// Machine-readable content warning kind, as used by the 1.x builder.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::UnknownEmbed | Self::UnknownReference => "unknownResourceId",
+            Self::UnknownCharacterStyle => "unknownCharacterStyle",
+            Self::UnknownMarkStyle => "unknownMarkStyle",
+            Self::UnknownChipStyle => "unknownChipStyle",
+            Self::UnknownHeadingStyle(_) => "unknownHeadingStyle",
+            Self::UnknownParagraphStyle => "unknownParagraphStyle",
+            Self::UndefinedNote => "undefinedFootnote",
+            Self::UnusedNote => "unusedFootnote",
+            Self::HereNotEmbedded => "hereNotEmbedded",
+            Self::ListCaptionMissing => "listCaptionMissing",
+            Self::ListCaptionLonger => "listCaptionLonger",
+        }
+    }
+}
+
+/// A name to correct in the manuscript.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NameNotice {
+    /// What is wrong with it.
+    pub problem: NameProblem,
+    /// The name as written. That of a figure is its id.
+    pub name: Arc<str>,
+    /// The figure or table in whose words it is.
+    pub within: Option<Arc<str>>,
+    /// The mark or line that has it. For the words of a figure, the place
+    /// that first uses the figure.
+    pub source: SourceRange,
+    /// Zero-based physical page.
+    pub page: Option<usize>,
+}
+
+/// The names that a list of the settings declares.
+struct Declared<'a> {
+    characters: BTreeSet<&'a str>,
+    marks: BTreeSet<&'a str>,
+    chips: BTreeSet<&'a str>,
+    headings: BTreeSet<&'a str>,
+    paragraphs: BTreeSet<&'a str>,
+}
+
+impl<'a> Declared<'a> {
+    fn of(settings: &'a Value) -> Self {
+        let ids = |key: &str| settings[key].as_array().into_iter().flatten().filter_map(|s| s["id"].as_str()).collect();
+        Self {
+            characters: ids("characterStyles"),
+            marks: ids("markStyles"),
+            chips: ids("chipStyles"),
+            headings: ids("headingStyles"),
+            paragraphs: ids("paragraphStyles"),
+        }
+    }
+
+    /// The styles that a text names and nobody declares, with the first
+    /// character of each run.
+    fn missing(&self, text: &'a Text) -> Vec<(NameProblem, &'a str, usize)> {
+        let mut out = vec![];
+        let mut open = None;
+        let mut marks = BTreeSet::new();
+        for span in text.spans.iter() {
+            let at = span.range.start;
+            let character = span.marks.character.as_deref();
+            if character != open {
+                open = character;
+                if let Some(name) = character.filter(|n| !self.characters.contains(n)) {
+                    out.push((NameProblem::UnknownCharacterStyle, name, at));
+                }
+            }
+            if let Some(id) = span.attrs.get(MARK) {
+                let name = span.attrs.get(MARK_STYLE).map_or("", |s| s.trim());
+                if !name.is_empty() && !self.marks.contains(name) && marks.insert(id.as_str()) {
+                    out.push((NameProblem::UnknownMarkStyle, name, at));
+                }
+            }
+            if matches!(&span.role, Inline::Object(kind, _) if &**kind == "chip")
+                && let Some(name) = span.attrs.get("style").filter(|n| !self.chips.contains(n.as_str()))
+            {
+                out.push((NameProblem::UnknownChipStyle, name, at));
+            }
+        }
+        out
+    }
+}
+
+struct Review<'a> {
+    book: &'a Snapshot,
+    declared: Declared<'a>,
+    embedded: BTreeSet<&'a str>,
+    /// The figures that the text has used, in its order.
+    used: BTreeSet<&'a str>,
+    out: Vec<NameNotice>,
+}
+
+impl<'a> Review<'a> {
+    fn push(&mut self, problem: NameProblem, name: &str, source: Option<SourceRange>, page: Option<usize>) {
+        if let Some(source) = source {
+            self.out.push(NameNotice { problem, name: name.into(), within: None, source, page });
+        }
+    }
+
+    /// From a character of the block to the end of its attributes, or of
+    /// the block.
+    fn mark(&self, id: BlockId, start: usize) -> Option<SourceRange> {
+        let whole = self.book.source(id)?;
+        let raw = self.book.document().chapter(id.chapter)?.source.slice(whole.bytes()).ok()?;
+        let from = crate::source::byte_of(&raw, start)?;
+        let end = raw[from..].find('}').map_or(raw.len(), |n| from + n + 1);
+        let end = start + raw[from..end].encode_utf16().count();
+        self.book.source_units(id, start..end)
+    }
+
+    /// The whole `:mark[…]{…}` around a character of the block.
+    fn highlight(&self, id: BlockId, at: usize) -> Option<SourceRange> {
+        let whole = self.book.source(id)?;
+        let raw = self.book.document().chapter(id.chapter)?.source.slice(whole.bytes()).ok()?;
+        let open = raw[..crate::source::byte_of(&raw, at)?].rfind(":mark[")?;
+        let mut depth = 0;
+        let mut escaped = false;
+        let close = raw[open..].char_indices().find_map(|(n, c)| {
+            let skip = escaped;
+            escaped = c == '\\' && !skip;
+            match c {
+                '[' if !skip => depth += 1,
+                ']' if !skip => {
+                    depth -= 1;
+                    return (depth == 0).then_some(open + n + 1);
+                }
+                _ => (),
+            }
+            None
+        })?;
+        let end = if raw[close..].starts_with('{') { close + raw[close..].find('}')? + 1 } else { close };
+        let units = |s: &str| s.encode_utf16().count();
+        let start = units(&raw[..open]);
+        self.book.source_units(id, start..start + units(&raw[open..end]))
+    }
+
+    fn block(&mut self, id: BlockId, b: &'a Block) {
+        let doc = self.book.document();
+        match &b.kind {
+            BlockKind::Resource(key) => match doc.resource(key) {
+                Some(r) => self.resource(r, self.book.source(id), None),
+                None if b.model.is_none() => {
+                    self.push(NameProblem::UnknownEmbed, key, self.book.source(id), None);
+                }
+                None => (),
+            },
+            BlockKind::Heading(level) => {
+                let style = b.attrs.get("style").filter(|s| !s.is_empty());
+                if let Some(name) = style.filter(|s| !self.declared.headings.contains(s.as_str())) {
+                    let end = b.text.original(b.text.units());
+                    let source = end.and_then(|end| self.book.source_units(id, 0..end));
+                    self.push(NameProblem::UnknownHeadingStyle(*level), name, source, self.book.page_with(id, 0));
+                }
+            }
+            BlockKind::Begin(kind) if &**kind == "paragraphs" => {
+                if let Some(name) = b.attrs.get("style").filter(|s| !self.declared.paragraphs.contains(s.as_str())) {
+                    self.push(NameProblem::UnknownParagraphStyle, name, self.book.source(id), None);
+                }
+            }
+            _ => (),
+        }
+        for (problem, name, unit) in self.declared.missing(&b.text) {
+            let Some(at) = b.text.original(unit) else { continue };
+            // An object starts where its mark does.
+            let span = b.text.spans.iter().find(|s| s.range.start == unit);
+            let at = span.and_then(|s| s.replacement.as_ref()).map_or(at, |r| r.start);
+            let source = match problem {
+                NameProblem::UnknownMarkStyle => self.highlight(id, at).or_else(|| self.book.source(id)),
+                _ => self.mark(id, at),
+            };
+            let page = source.and_then(|s| self.book.page_with(id, s.start.utf16));
+            self.push(problem, name, source, page);
+        }
+        for span in b.text.spans.iter() {
+            let Inline::Reference(key) = &span.role else { continue };
+            let raw = key.trim_start_matches('#');
+            let source = span.replacement.clone().or_else(|| b.text.original_range(span.range.clone()));
+            let source = source.and_then(|units| self.book.source_units(id, units));
+            let page = source.and_then(|s| self.book.page_with(id, s.start.utf16));
+            match doc.resource(raw).or_else(|| doc.resource(reference::unprefixed(raw)?)) {
+                Some(r) => {
+                    let new = !self.used.contains(r.id());
+                    self.resource(r, source, page);
+                    if new && !self.embedded.contains(r.id()) && r.placement(doc, "position") == "here" {
+                        self.push(NameProblem::HereNotEmbedded, r.id(), source, page);
+                    }
+                }
+                None if self.book.reference_target(key).is_none() => {
+                    self.push(NameProblem::UnknownReference, raw, source, page);
+                }
+                None => (),
+            }
+        }
+    }
+
+    /// The words of a figure or table, where the text first uses it.
+    fn resource(&mut self, r: &'a crate::project::Resource, source: Option<SourceRange>, page: Option<usize>) {
+        let Some(source) = source.filter(|_| self.used.insert(r.id())) else { return };
+        let doc = self.book.document();
+        let spec = r.metadata();
+        let cells = spec["table"]["model"]["rows"].as_array().into_iter().flatten().filter_map(Value::as_array);
+        let cells = cells.flatten().filter(|c| c["hiddenBy"].is_null());
+        let words = [&spec["caption"], &spec["note"]].into_iter().chain(cells.clone().map(|c| &c["content"]));
+        let mut seen = BTreeSet::new();
+        let mut add = |problem, name: &str| {
+            if seen.insert((problem, name.to_owned())) {
+                let within = Some(r.id().into());
+                self.out.push(NameNotice { problem, name: name.into(), within, source, page });
+            }
+        };
+        for text in words.filter_map(Value::as_str).filter(|s| s.contains([':', '[', '@'])) {
+            let text = crate::Parser::snippet(text, doc.config());
+            for (problem, name, _) in self.declared.missing(&text) {
+                add(problem, name);
+            }
+            for span in text.spans.iter() {
+                if let Inline::Reference(key) = &span.role
+                    && self.book.reference_target(key).is_none()
+                {
+                    add(NameProblem::UnknownReference, key.trim_start_matches('#'));
+                }
+            }
+        }
+        for id in cells.filter_map(|c| c["image"]["resourceId"].as_str()).filter(|id| doc.resource(id).is_none()) {
+            add(NameProblem::UnknownEmbed, id);
+        }
+    }
+
+    /// The figures of each list that it cannot name well.
+    fn list(&mut self, id: BlockId, b: &'a Block, seen: &mut BTreeSet<(NameProblem, &'a str)>) {
+        let types = b.attrs.get("of").into_iter().flat_map(|s| s.split([',', ' '])).map(str::trim);
+        let types: BTreeSet<_> = types.filter(|t| !t.is_empty()).collect();
+        let source = self.book.source(id);
+        let page = self.book.locations(id).first().map(|l| l.page);
+        let mut found = vec![];
+        for (key, target) in self.book.reference_targets() {
+            let reference::ReferenceKind::Resource(kind) = &target.kind else { continue };
+            let Some(r) = self.book.document().resource(key).filter(|_| types.contains(&**kind)) else { continue };
+            let spec = r.metadata();
+            let short = spec["listCaption"].as_str().or(spec["short"]["title"].as_str()).unwrap_or_default().trim();
+            let title = target.title.trim();
+            let problem = match (title.is_empty(), short.is_empty()) {
+                (true, true) => NameProblem::ListCaptionMissing,
+                (false, false) if short.chars().count() > title.chars().count() => NameProblem::ListCaptionLonger,
+                _ => continue,
+            };
+            if seen.insert((problem, r.id())) {
+                found.push((target.block, problem, r.id()));
+            }
+        }
+        found.sort();
+        for (_, problem, name) in found {
+            self.push(problem, name, source, page);
+        }
+    }
+}
+
+impl Snapshot {
+    /// The page that has a place of a block of the manuscript.
+    pub(crate) fn page_with(&self, id: BlockId, at: usize) -> Option<usize> {
+        let shown = |f: &crate::vdt::Fragment| {
+            let ends = f.lines.last().and_then(|l| self.exchange_line_source(f, l));
+            ends.is_none_or(|s| s.end.utf16 >= at)
+        };
+        let places = self.locations(id);
+        let found = places.iter().find(|loc| self.fragment(**loc).is_some_and(shown));
+        // What leaves no trace on a page is where the text after it is.
+        let after = || {
+            let count = self.chapters.get(id.chapter).map_or(0, |c| c.parsed.len());
+            (id.index + 1..count).find_map(|index| self.locations(BlockId { index, ..id }).first())
+        };
+        found.or(places.first()).or_else(after).map(|loc| loc.page)
+    }
+
+    /// Names of styles, figures and notes that the book does not have, and
+    /// figures whose place or caption is missing, in the order of the text.
+    pub fn name_notices(&self) -> Vec<NameNotice> {
+        self.name_notices_with(&CancellationToken::new()).unwrap_or_default()
+    }
+
+    /// Cancellable form of [Snapshot::name_notices].
+    pub fn name_notices_with(&self, cancel: &CancellationToken) -> Result<Vec<NameNotice>> {
+        let blocks = || {
+            self.chapters.iter().enumerate().flat_map(|(chapter, c)| {
+                c.parsed.blocks().enumerate().map(move |(index, b)| (BlockId { chapter, index }, b))
+            })
+        };
+        let embedded = blocks().filter_map(|(_, b)| match &b.kind {
+            BlockKind::Resource(key) => Some(&**key),
+            _ => None,
+        });
+        let mut review = Review {
+            book: self,
+            declared: Declared::of(&self.styles().settings),
+            embedded: embedded.collect(),
+            used: BTreeSet::new(),
+            out: vec![],
+        };
+        let mut listed = BTreeSet::new();
+        // Notes belong to their chapter.
+        let mut calls = BTreeMap::new();
+        let mut notes = BTreeMap::new();
+        for (id, b) in blocks() {
+            cancel.check()?;
+            review.block(id, b);
+            if matches!(&b.kind, BlockKind::Directive(name) if &**name == "toc") && b.attrs.contains_key("of") {
+                review.list(id, b, &mut listed);
+            }
+            if let Some(name) = &b.footnote {
+                notes.entry((id.chapter, name.clone())).or_insert(id);
+            }
+            for span in b.text.spans.iter() {
+                if let Inline::Footnote(name) = &span.role {
+                    let at = span.replacement.clone().or_else(|| b.text.original_range(span.range.clone()));
+                    calls.entry((id.chapter, name.clone())).or_insert((id, at));
+                }
+            }
+        }
+        for (key, (id, at)) in &calls {
+            if !notes.contains_key(key) {
+                let source = at.clone().and_then(|at| self.source_units(*id, at));
+                let page = source.and_then(|s| self.page_with(*id, s.start.utf16));
+                review.push(NameProblem::UndefinedNote, &key.1, source, page);
+            }
+        }
+        for (key, id) in &notes {
+            if !calls.contains_key(key) {
+                review.push(NameProblem::UnusedNote, &key.1, self.source(*id), None);
+            }
+        }
+        review.out.sort_by_key(|n| (n.source.chapter, n.source.start.utf16));
+        Ok(review.out)
+    }
+}

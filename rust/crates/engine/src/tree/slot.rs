@@ -2,6 +2,7 @@ use super::{Record, Sheet, block::face, hex, ink, line, rect};
 use crate::{
     BlockId, Color, Rect, Snapshot, SourceRange, Transform,
     markup::Text,
+    quality::clamped,
     vdt::{
         BoxPaint, Callout, Decoration, DecorationSource, Fragment, HeadingBand, HeadingContent, HeadingElement, Image,
         LineRole, PartContent, PartElement, PlacedLine, RunningElement, RunningKind, RunningOwner,
@@ -126,6 +127,10 @@ fn image(sheet: Sheet<'_>, i: &Image, bounds: Rect) -> Record {
         let whole = Rect::new(0., 0., 1., 1.);
         let piece = |p: &Image| json!({"src":rect(p.crop.unwrap_or(whole)),"dst":rect(p.bounds.translate(at))});
         out.set("slices", slices.pieces.iter().map(piece).collect::<Vec<_>>());
+        if let Some((axis, insets, room)) = clamped(i, sheet.book.styles().page.dpi) {
+            let clamped = json!({"axis":axis.code(),"insetsMm":insets,"availableMm":room,"resourceId":i.id.as_ref()});
+            out.set("sliceClamped", clamped);
+        }
     }
     out
 }

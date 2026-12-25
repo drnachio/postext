@@ -80,6 +80,13 @@ When `session.capabilities().markupNotices` is true, call
 apparent embeds that print as prose. Use `source.start` and `source.end`
 for the original trimmed line. The method checks the current revision.
 
+With `session.capabilities().textNotices`, `session.lineNotices()`,
+`nameNotices()`, `writtenNotices()`, `contentsNotices()` and
+`settingNotices()` give what a proof reader looks for: words stacked at
+the edge of two lines, names that the book does not declare, converted
+Markdown, parted groups of the contents and settings read in another
+way.
+
 With `session.capabilities().contentNotices`, call
 `session.contentNotices()` for Markdown object conversions
 and empty captions. The latter also appear in `mediaNotices()`.

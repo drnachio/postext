@@ -142,33 +142,73 @@ fn rounded(n: f64, by: f64) -> f64 {
 }
 
 /// What a diagram is too small for, once it is set at `scale`.
-fn sizes(styles: &crate::Styles, drawn: &Diagram, scale: f64, what: &str) -> Vec<String> {
+fn sizes(styles: &crate::Styles, drawn: &Diagram, scale: f64, what: &str) -> Vec<Diagnostic> {
     let settings = &styles.settings["diagrams"];
     let dpi = styles.page.dpi;
     let limit = |key: &str, points: f64| dim(&settings["print"][key], dpi, dpi, points * dpi / 72.);
     let points = |px: f64| px * 72. / dpi;
     let least = settings["minScale"].as_f64().filter(|n| *n > 0. && *n <= 1.).unwrap_or(0.75);
     let mut out = Vec::new();
+    let mut tell = |problem: &str, key: &str, value: f64, message: String| {
+        out.push(Diagnostic::warning("diagram", message).with("problem", problem).with(key, value));
+    };
     if scale < least {
-        out.push(format!(
-            "{what} is set at {}% of its size to fit its column, under diagrams.minScale. Span the page (size=page), split it, or change its direction",
-            (rounded(scale, 100.) * 100.).round()
-        ));
+        let scale = rounded(scale, 100.);
+        tell(
+            "scaled",
+            "scale",
+            scale,
+            format!(
+                "{what} is set at {}% of its size to fit its column, under diagrams.minScale. Span the page (size=page), split it, or change its direction",
+                (scale * 100.).round()
+            ),
+        );
     }
     let (stroke, words) = (drawn.min_stroke * scale, drawn.min_text * scale);
     if stroke > 0. && stroke < limit("minStrokeWidth", 0.25) - 1e-6 {
-        out.push(format!(
-            "{what} has strokes {} pt thick as set, under diagrams.print.minStrokeWidth. They may not print",
-            rounded(points(stroke), 100.)
-        ));
+        let size = rounded(points(stroke), 100.);
+        tell(
+            "hairline",
+            "sizePt",
+            size,
+            format!(
+                "{what} has strokes {size} pt thick as set, under diagrams.print.minStrokeWidth. They may not print"
+            ),
+        );
     }
     if words > 0. && words < limit("minTextSize", 6.) - 1e-6 {
-        out.push(format!(
-            "{what} has words {} pt high as set, under diagrams.print.minTextSize. Let it stand wider or shorten its labels",
-            rounded(points(words), 10.)
-        ));
+        let size = rounded(points(words), 10.);
+        tell(
+            "textTooSmall",
+            "sizePt",
+            size,
+            format!(
+                "{what} has words {size} pt high as set, under diagrams.print.minTextSize. Let it stand wider or shorten its labels"
+            ),
+        );
     }
     out
+}
+
+/// A problem met while the diagram was read, with what it is about.
+fn report(notice: &Notice, id: &str, format: Format) -> Diagnostic {
+    let mut out = Diagnostic::warning("diagram", message(notice, &named(id), format));
+    out = about(out, id, format.key()).with("problem", notice.problem.name());
+    if let Some(name) = &notice.name {
+        out = out.with("name", name.as_str());
+    }
+    if let Some(line) = notice.line {
+        out = out.with("line", line);
+    }
+    match &notice.text {
+        Some(text) => out.with("text", text.as_str()),
+        None => out,
+    }
+}
+
+fn about(d: Diagnostic, id: &str, format: &str) -> Diagnostic {
+    let d = d.with("resourceId", id);
+    if matches!(format, "" | "mermaid") { d } else { d.with("format", format) }
 }
 
 fn message(notice: &Notice, what: &str, format: Format) -> String {
@@ -220,11 +260,11 @@ pub(super) fn example<'a>(
     let (source, settings) = (&spec["diagram"], &plan.styles.settings["diagrams"]);
     let format = source["format"].as_str().and_then(Format::parse).unwrap_or_default();
     let drawn = draw(plan, worker, source, format, width.max(40.));
-    let what = named(spec["id"].as_str().unwrap_or_default());
-    let notices: Vec<String> = drawn.notices.iter().map(|n| message(n, &what, format)).collect();
+    let id = spec["id"].as_str().unwrap_or_default();
+    let notices: Vec<_> = drawn.notices.iter().map(|n| report(n, id, format)).collect();
     let mut entry = spec.clone();
     let fits = settings["fit"].as_str().is_none_or(|f| f == "column");
-    let mut info = Diagram { kind: drawn.kind.map(|k| k.name()), ..Diagram::default() };
+    let mut info = Diagram { kind: drawn.kind.map(|k| k.name()), format: format.key(), ..Diagram::default() };
     if drawn.width > 0. && drawn.height > 0. {
         let scale = if fits && drawn.width > width { width / drawn.width } else { 1. };
         entry["svg"] = drawn.svg.as_str().into();
@@ -270,7 +310,7 @@ pub(super) fn example<'a>(
     if Placement::new(spec, kind).get("align").is_null() {
         entry["placement"]["align"] = settings["align"].as_str().unwrap_or("center").into();
     }
-    worker.drawings.notices.extend(notices.into_iter().map(|m| Diagnostic::warning("diagram", m)));
+    worker.drawings.notices.extend(notices);
     (Cow::Owned(entry), Some(Drawn { info: Arc::new(info), fits }))
 }
 
@@ -304,8 +344,8 @@ pub(in crate::layout) fn findings(
             }
             let scale = image.bounds.width / drawn.width;
             let range = chapters.get(f.block.chapter).and_then(|c| c.range(f.block.index));
-            for message in sizes(styles, drawn, scale, &named(&image.id)) {
-                let mut d = Diagnostic::warning("diagram", message);
+            for d in sizes(styles, drawn, scale, &named(&image.id)) {
+                let mut d = about(d, &image.id, drawn.format);
                 d.page = Some(page.index);
                 d.source = range;
                 out.push(d);

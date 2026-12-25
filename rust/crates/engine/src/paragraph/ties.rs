@@ -111,6 +111,15 @@ const LATIN: usize = 6;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Language(u8);
 
+/// Two words that stay together.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Tie {
+    pub space: u32,
+    /// Both words, in units of the text.
+    pub words: std::ops::Range<usize>,
+    pub strict: bool,
+}
+
 impl Language {
     /// The language whose words a text in `tag` ties, if it has any.
     pub fn of(tag: &str) -> Option<Self> {
@@ -133,8 +142,9 @@ impl Language {
         Some(if own.is_empty() { tag::parts(&tag::normalized(tag)).language.into() } else { own.into() })
     }
 
-    /// Position of each tied space of a text, and whether the tie is strict.
-    pub fn ties(self, text: &[u16]) -> Vec<(u32, bool)> {
+    /// The tied words of a text with the space between them, and whether the
+    /// tie is strict.
+    pub(super) fn ties(self, text: &[u16]) -> Vec<Tie> {
         let mut words: Vec<(usize, usize, String)> = vec![];
         let mut at = 0;
         while at < text.len() {
@@ -152,7 +162,11 @@ impl Language {
             .filter(|(_, w)| w[1].0 == w[0].1 + 1 && text[w[0].1] == 0x20)
             .filter_map(|(i, w)| {
                 let previous = i.checked_sub(1).and_then(word);
-                self.tie(&w[0].2, &w[1].2, word(i + 2), previous).map(|strict| (w[0].1 as u32, strict))
+                self.tie(&w[0].2, &w[1].2, word(i + 2), previous).map(|strict| Tie {
+                    space: w[0].1 as u32,
+                    words: w[0].0..w[1].1,
+                    strict,
+                })
             })
             .collect()
     }
@@ -278,7 +292,7 @@ mod tests {
     fn tied(language: &str, text: &str) -> String {
         let units: Vec<u16> = text.encode_utf16().collect();
         let mut out: Vec<String> = units.iter().map(|&u| String::from_utf16_lossy(&[u])).collect();
-        for (at, strict) in Language::of(language).unwrap().ties(&units) {
+        for Tie { space: at, strict, .. } in Language::of(language).unwrap().ties(&units) {
             out[at as usize] = if strict { "=" } else { "~" }.into();
         }
         out.concat()

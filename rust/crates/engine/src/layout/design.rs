@@ -1,6 +1,6 @@
 //! Text in positioned design slots. Keep generated prefixes out of
 //! the editable clusters even when they share the title's font run.
-use crate::{Composer, Line, ParagraphStyle, Result};
+use crate::{Composer, Line, ParagraphStyle, Result, WordDivision};
 use postext_measure::rich::tokenize::joins_letters;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
@@ -338,6 +338,9 @@ impl Label {
         Ok(Arc::new(Line::spacer(style, 0., height, height * 0.8)))
     }
 }
+/// A row of a title: where it starts, its text and how it parts a word.
+type CutRow = (usize, String, Option<WordDivision>);
+
 impl Label {
     /// Rows of a text with a word wider than its measure, each with its
     /// place. Such a word starts a row of its own and is cut at a syllable
@@ -349,7 +352,7 @@ impl Label {
         text: &str,
         at: usize,
         width: f64,
-    ) -> Result<Option<Vec<(usize, String)>>> {
+    ) -> Result<Option<Vec<CutRow>>> {
         // Joined letters are never parted.
         if style.writing.vertical() || text.chars().any(joins_letters) {
             return Ok(None);
@@ -365,7 +368,7 @@ impl Label {
             let end = start + text[start..].find(breaking).unwrap_or(text.len() - start);
             if start > begin && !fits(worker, begin, end)? {
                 if !text[begin..start].trim().is_empty() {
-                    rows.push((units(begin), text[begin..start].to_owned()));
+                    rows.push((units(begin), text[begin..start].to_owned(), None));
                 }
                 begin = start;
             }
@@ -374,7 +377,7 @@ impl Label {
                     let part = self.styled(&text[begin..end], at + units(begin));
                     let set = worker.short(&part, style, width)?;
                     if let Some(line) = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units()) {
-                        rows.push((units(begin), line.text.to_string()));
+                        rows.push((units(begin), line.text.to_string(), Some(WordDivision::Syllable)));
                         begin += crate::source::byte_of(&text[begin..end], line.plain.end)
                             .ok_or(crate::Error::InvalidPosition)?;
                         continue;
@@ -392,12 +395,12 @@ impl Label {
                     if fits(worker, begin, stops[middle - 1])? { low = middle } else { high = middle - 1 }
                 }
                 let Some(&stop) = stops.get(low.max(1) - 1) else { break };
-                rows.push((units(begin), text[begin..stop].to_owned()));
+                rows.push((units(begin), text[begin..stop].to_owned(), Some(WordDivision::Character)));
                 begin = stop;
             }
             word = end;
         }
-        rows.push((units(begin), text[begin..].to_owned()));
+        rows.push((units(begin), text[begin..].to_owned(), None));
         Ok(Some(rows))
     }
 }
@@ -566,8 +569,11 @@ pub(super) fn lines(
                     prior = r.end;
                 }
             } else if let Some(cut) = label.cut(worker, style, paragraph.trim_end(), at, width)? {
-                for (start, text) in cut {
-                    let line = label.row(worker, style, text.trim_end(), at + start, width)?;
+                for (start, text, divided) in cut {
+                    let mut line = label.row(worker, style, text.trim_end(), at + start, width)?;
+                    if divided.is_some() {
+                        Arc::make_mut(&mut line).word_divided = divided;
+                    }
                     add(line, at + start, &label);
                 }
             } else {
