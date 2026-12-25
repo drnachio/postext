@@ -172,7 +172,8 @@ impl Reader<'_> {
         writeln!(opf, "</manifest><spine toc=\"ncx\" page-progression-direction=\"{progression}\">")?;
         for i in 0..self.count() {
             if self.fixed {
-                let side = if i.is_multiple_of(2) == (progression == "ltr") { "right" } else { "left" };
+                let side =
+                    if self.book.view.styles().page.recto(i) == (progression == "ltr") { "right" } else { "left" };
                 writeln!(opf, "<itemref idref=\"s{i}\" properties=\"page-spread-{side}\"/>")?
             } else {
                 writeln!(opf, "<itemref idref=\"s{i}\"/>")?

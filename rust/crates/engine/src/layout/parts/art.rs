@@ -86,7 +86,7 @@ impl Opening<'_> {
             return result;
         }
         let number = part.numeric_value();
-        let total = styles.numerals.format(self.total as i64, "decimal");
+        let total = crate::layout::furniture::PageTotals::new(styles, self.total);
         let front = Front::new(self.plan.doc, self.plan.chapters.first().map(AsRef::as_ref), &styles.locale);
         let template = v["content"].as_str().unwrap_or_default();
         for piece in template.split_inclusive('}') {
@@ -310,7 +310,7 @@ impl Opening<'_> {
         let styles = self.plan.styles;
         let mut elements = vec![];
         let mut lines = vec![];
-        let odd = self.page.index.is_multiple_of(2);
+        let odd = styles.page.recto(self.page.index);
         if let Some(definitions) = authored.filter(|a| !a.is_empty()) {
             for v in definitions {
                 if v["enabled"] == false || (v["parity"] == "odd" && !odd) || (v["parity"] == "even" && odd) {
@@ -320,7 +320,7 @@ impl Opening<'_> {
                     elements.push(element);
                 } else if v["kind"] != "image" {
                     let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
-                    d.source = self.plan.chapters[part.block.chapter].range(part.block.index);
+                    d.source = self.plan.chapters.get(part.block.chapter).and_then(|c| c.range(part.block.index));
                     d.page = Some(self.page.index);
                     diagnostics.push(d);
                 }
@@ -352,7 +352,8 @@ pub(in crate::layout) fn verso(
 ) -> Result<()> {
     use crate::vdt::{Decoration, DecorationSource};
     let authored = plan.styles.settings["parts"]["versoDesign"]["elements"].as_array().filter(|a| !a.is_empty());
-    let after = |p: &&Arc<Part>| p.opening.is_some_and(|opening| opening + 1 == page.index);
+    let before = page.index == 0 && plan.styles.start.after_part && plan.styles.settings["parts"]["page"] != false;
+    let after = |p: &&Arc<Part>| before || p.opening.is_some_and(|opening| opening + 1 == page.index);
     let (Some(authored), Some(part)) = (authored, page.part.as_ref().filter(after).cloned()) else { return Ok(()) };
     if !page.fragments.is_empty() || page.composed.is_some() {
         return Ok(());

@@ -78,7 +78,7 @@ impl Snapshot {
             let Some(sheet) = page.composed.as_deref() else { continue };
             let Some(role) = self.design_role(page.index) else { continue };
             let has = drawn(page);
-            let (count, uses) = sides.entry((&*sheet.template, page.index.is_multiple_of(2))).or_default();
+            let (count, uses) = sides.entry((&*sheet.template, self.styles().page.recto(page.index))).or_default();
             *count += 1;
             for (source, folio) in furniture::wanted(self.styles(), page, role) {
                 let Some(id) = source.element() else { continue };

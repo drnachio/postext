@@ -4,7 +4,10 @@ use super::{Result, Writer, inline::text_run, styles, twips};
 use crate::{
     Color, DesignRole,
     article::Front,
-    layout::{furniture::RunningChapter, running_text},
+    layout::{
+        furniture::{PageTotals, RunningChapter},
+        running_text,
+    },
     style::pixels,
 };
 use serde_json::Value;
@@ -113,8 +116,9 @@ impl Writer<'_> {
             if element["kind"] != "text" {
                 continue;
             }
+            let total = PageTotals::marked("\u{2}");
             let value =
-                running_text(element["content"].as_str().unwrap_or_default(), "\u{1}", "\u{2}", &front, heading, None);
+                running_text(element["content"].as_str().unwrap_or_default(), "\u{1}", &total, &front, heading, None);
             if value.is_empty() {
                 continue;
             }

@@ -224,11 +224,17 @@ impl Outline {
         out.through_document = scope == Some("document");
         let mut refs = Vec::new();
         let mut aliases = Vec::new();
-        let mut counters = [0u32; 6];
+        let start = &styles.start;
+        let mut counters = start.headings.unwrap_or_default();
+        out.numbering = Numbering::from_start(start);
         // The decoration of a template can print the counter of any title.
         let templates = styles.settings["pageTemplates"].as_array().is_some_and(|t| !t.is_empty());
-        let mut resources = ResourceCounters { styles, counts: BTreeMap::new() };
-        let mut next_note = 0;
+        let mut resources = ResourceCounters {
+            styles,
+            counts: start.resources.iter().map(|(k, c)| (k.to_string(), (c.value, c.headings))).collect(),
+        };
+        out.inherit(doc, styles);
+        let mut next_note = start.note.unwrap_or(0) as usize;
         let mut in_notes = pictures::InNotes::default();
         let mut indexes = BTreeMap::<Arc<str>, BlockId>::new();
         let mut glossaries = vec![];
@@ -396,6 +402,11 @@ impl Outline {
                         aliases.push(dest);
                     }
                     BlockKind::Resource(key) => {
+                        let spec = doc.block_resource(b);
+                        if out.elsewhere(key) && spec.as_deref().is_some_and(|v| !super::objects::inline(doc, key, v)) {
+                            // A float of the book before this one.
+                            continue;
+                        }
                         // Only the first declaration can supersede an earlier
                         // citation. Keep its assigned number in either order.
                         if out.explicit.insert(key.clone())
@@ -408,14 +419,7 @@ impl Outline {
                             }
                             dest.block = id;
                         }
-                        out.register_resource(
-                            id,
-                            key,
-                            doc,
-                            doc.block_resource(b).as_deref(),
-                            &mut resources,
-                            &counters,
-                        );
+                        out.register_resource(id, key, doc, spec.as_deref(), &mut resources, &counters);
                     }
                     BlockKind::Directive(name) if name.as_ref() == "strip" => {
                         if let Some(spec) = chapter.comic(index).and_then(|s| s.strip()) {
@@ -470,7 +474,9 @@ impl Outline {
                                 let resolved =
                                     if resource.id() == key.as_ref() { key.clone() } else { resource.id().into() };
                                 let mut destination = id;
-                                if !out.explicit.contains(&resolved)
+                                if out.elsewhere(&resolved) {
+                                    // The book before this one shows it.
+                                } else if !out.explicit.contains(&resolved)
                                     && resource.placement(doc, "position") == "paragraph"
                                 {
                                     // Only a body reference can consume a paragraph placement.
@@ -637,7 +643,7 @@ impl Outline {
             return None;
         }
         let key = self.resource_key(key)?;
-        if self.explicit.contains(key) {
+        if self.explicit.contains(key) || self.elsewhere(key) {
             return None;
         }
         let resource = doc.resource(key)?;
@@ -645,6 +651,10 @@ impl Outline {
             return None;
         }
         Some((key, resource))
+    }
+    /// Whether the pages before this book show a resource.
+    pub(crate) fn elsewhere(&self, key: &str) -> bool {
+        self.targets.get(key).is_some_and(|t| t.block == BlockId::ELSEWHERE)
     }
     pub(crate) fn resource_key(&self, key: &str) -> Option<&Arc<str>> {
         let (key, d) = reference::find_entry(&self.targets, key)?;
@@ -755,6 +765,23 @@ impl Outline {
             .and_then(|s| crate::parse_number_format(s, &styles.locale))
             .unwrap_or("decimal");
         let label = numbering::render(template, headings, *count, format, styles);
+        let ordinal = *count;
+        self.name_number(kind, label, ordinal)
+    }
+
+    /// The figures and tables that the pages before this book show.
+    fn inherit(&mut self, doc: &Document, styles: &Styles) {
+        for (key, known) in &styles.start.known {
+            let kind = doc.type_for_resource(&known.kind).unwrap_or(&Value::Null);
+            let label = self.name_number(kind, known.number.to_string(), 0);
+            let title = doc.resource(key).map(|r| super::objects::text(&r.metadata()["caption"])).unwrap_or_default();
+            self.destination(BlockId::ELSEWHERE, key, &known.kind, title, label);
+        }
+    }
+
+    /// The label of a number of a resource type.
+    #[cfg_attr(not(feature = "publication"), allow(unused_variables))]
+    fn name_number(&self, kind: &Value, label: String, ordinal: u32) -> ResourceLabel {
         let full = kind["name"].as_str().unwrap_or_default();
         let short = kind["shortLabel"].as_str().unwrap_or(full);
         let name = kind["captionPrefix"].as_str().unwrap_or_default();
@@ -773,7 +800,7 @@ impl Outline {
             number: label,
             known: !kind.is_null(),
             #[cfg(feature = "publication")]
-            ordinal: *count,
+            ordinal,
             gap: gap.into(),
         }
     }
@@ -826,7 +853,7 @@ impl Outline {
             for note in page.notes().filter(|f| f.first_line == 0) {
                 let crate::vdt::Role::Note(id) = &note.role else { continue };
                 let key = match mode {
-                    "spread" => (page.index.div_ceil(2), 0),
+                    "spread" => ((page.index + styles.page.before).div_ceil(2), 0),
                     "page" => (page.index, 0),
                     _ => (page.index, note.column),
                 };

@@ -19,6 +19,11 @@ pub struct BlockId {
     pub index: usize,
 }
 
+impl BlockId {
+    /// A place outside this book, in the longer one that it continues.
+    pub const ELSEWHERE: Self = Self { chapter: usize::MAX, index: 0 };
+}
+
 /// Role of a list marker.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ListKind {

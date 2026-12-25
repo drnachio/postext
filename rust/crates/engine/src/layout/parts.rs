@@ -67,6 +67,20 @@ fn read(plan: &Plan<'_>, block: BlockId, opening: Option<usize>) -> Result<Arc<P
     }))
 }
 
+/// The part that is open where the book starts.
+fn inherited(plan: &Plan<'_>) -> Option<Arc<Part>> {
+    let part = plan.styles.start.part.as_ref()?;
+    Some(Arc::new(Part {
+        block: BlockId::ELSEWHERE,
+        opening: None,
+        title: part.title.clone(),
+        title_range: 0..0,
+        number: part.number.clone(),
+        palette: part.palette.clone(),
+        style: part.style.clone(),
+    }))
+}
+
 #[derive(Default)]
 pub(super) struct Marks {
     current: Option<Arc<Part>>,
@@ -77,7 +91,7 @@ pub(super) struct Marks {
 
 impl Marks {
     pub fn new(plan: &Plan<'_>) -> Self {
-        let mut marks = Self::default();
+        let mut marks = Self { current: inherited(plan), ..Self::default() };
         for (&start, &index) in &plan.outline.parts {
             if let Some(b) = plan.chapters[start.chapter].block(start.index)
                 && hidden(plan.styles, b)

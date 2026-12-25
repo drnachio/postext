@@ -80,7 +80,7 @@ impl Live {
     }
 
     fn opens_spread(&self, seats: &Seats<'_>) -> bool {
-        seats.notes.spread && self.sheet.page.is_some_and(|p| p % 2 == 1)
+        seats.notes.spread && self.sheet.page.is_some_and(|p| !(p as usize + seats.notes.before).is_multiple_of(2))
     }
 
     fn due(&self) -> &[usize] {

@@ -40,6 +40,32 @@ impl Document {
         })
     }
 
+    /// The state this book takes from a longer one that it continues, as its
+    /// manifest gives it. None for a book that starts at its own beginning.
+    pub fn start(&self) -> Option<crate::BookStart> {
+        crate::BookStart::read(&self.metadata()["start"])
+    }
+
+    /// Build a revision that starts there. As with [Document::with_config],
+    /// a save keeps the start that the manifest gives.
+    pub fn with_start(&self, start: Option<&crate::BookStart>) -> Self {
+        if self.start().as_ref() == start {
+            return self.clone();
+        }
+        let mut project = (*self.project).clone();
+        project.styles = OnceLock::new();
+        match start {
+            Some(start) => project.meta["start"] = start.to_value(),
+            None => drop(project.meta.as_object_mut().and_then(|m| m.shift_remove("start"))),
+        }
+        Self {
+            project: project.into(),
+            chapters: self.chapters.clone(),
+            revision: self.revision + 1,
+            glossary: Default::default(),
+        }
+    }
+
     /// The settings and faces of the project with one resource and one
     /// chapter that shows it. Not a book to save.
     pub(crate) fn with_only_resource(&self, config: Value, spec: Value) -> Self {
@@ -131,6 +157,13 @@ impl Document {
             && let Some(name) = self.named_by_front_matter()
         {
             project.meta["identifier"] = name;
+        }
+        // Where the book starts is where its first chapter does.
+        if indices[0] != 0
+            && let Some(meta) = project.meta.as_object_mut()
+            && meta.shift_remove("start").is_some()
+        {
+            project.styles = OnceLock::new();
         }
         let omitted = self.chapters().enumerate().filter(|(i, _)| !keep.contains(i)).map(|(_, c)| c);
         project.retained = project.retained.iter().chain(omitted).cloned().collect();

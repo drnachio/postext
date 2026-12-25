@@ -28,10 +28,14 @@ pub(in crate::layout) struct Pages {
 impl Pages {
     pub(in crate::layout) fn new(plan: &Plan<'_>) -> Self {
         let style = &plan.styles.page;
-        let mut number_at = style.first_number;
+        let start = &plan.styles.start;
+        let mut number_at = start.number.unwrap_or(style.first_number);
+        let numbering = start.format.as_deref().and_then(|f| crate::parse_number_format(f, &plan.styles.locale));
+        let numbering = numbering.unwrap_or(&style.numbering);
         // The first page of a journal article can continue a volume's folios.
         // An authored start, the historical pin and page directives take precedence.
-        if number_at == 1
+        if start.number.is_none()
+            && number_at == 1
             && plan.styles.settings["page"]["pageNumbering"]["fromArticle"] != false
             && let Some(chapter) = plan.chapters.first()
         {
@@ -51,8 +55,8 @@ impl Pages {
             before: furniture::RunningChapter::default(),
             words: furniture::marks::Marks::new(plan),
             number_at,
-            format: plan.styles.numerals.style(&style.numbering).into(),
-            is_decimal: style.numbering == "decimal",
+            format: plan.styles.numerals.style(numbering).into(),
+            is_decimal: numbering == "decimal",
             cache: furniture::Cache::default(),
             numbers: super::numbers::Numbers::new(plan),
             leaves: Default::default(),
@@ -234,8 +238,9 @@ impl Pages {
         let index = page.index;
         if self.leaves.waits {
             self.ready.push(Arc::new(page));
-            if !crate::vdt::die::recto(index) || total == Some(index + 1) {
-                for page in &mut self.ready[index / 2 * 2..] {
+            let style = &plan.styles.page;
+            if !style.recto(index) || total == Some(index + 1) {
+                for page in &mut self.ready[(style.leaf(index) * 2).saturating_sub(style.before)..] {
                     self.leaves.finish(Arc::make_mut(page));
                     job.page(page, total)?;
                 }

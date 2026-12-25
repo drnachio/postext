@@ -59,7 +59,7 @@ pub(super) fn below(view: &Snapshot, page: usize) -> Vec<Layer> {
         }
         open = region;
         above.push(here);
-        at = die::beneath(n, view.page_count());
+        at = die::beneath(n, view.styles().page.recto(n), view.page_count());
         found.push(Layer { page: at, above: above.clone() });
     }
     found

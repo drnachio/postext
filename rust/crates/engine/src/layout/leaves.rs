@@ -242,7 +242,8 @@ impl Dice {
 
     /// The holes that the configuration cuts in a page, and those of `more`,
     /// each with the page it was placed on. Nothing is placed on a page past
-    /// the end of the book.
+    /// the end of the book. Pages count from the front of the whole book,
+    /// also in one that goes on from another.
     pub fn holes(&self, page: usize, count: usize, more: impl Iterator<Item = (usize, Arc<Die>)>) -> Punch {
         let mut found = Punch::new(page, self.width);
         for (range, n) in &self.placed {

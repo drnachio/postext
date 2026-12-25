@@ -162,7 +162,8 @@ impl Scopes {
         };
         let mut open = cache.open();
         let known = &mut open.chapters;
-        let mut part = None;
+        // The part that is open where the book starts.
+        let mut part = book.start.part.as_ref().and_then(|p| p.style.as_deref());
         let mut result = Vec::with_capacity(chapters.len());
         for (number, chapter) in chapters.iter().enumerate() {
             let Some(style) = chosen(chapter, &mut part).and_then(|id| list.iter().find(|s| s["id"] == id)) else {
@@ -176,7 +177,8 @@ impl Scopes {
                 continue;
             }
             let config = styled(doc.config(), style);
-            let styles = Arc::new(Styles::resolve(&config, doc.default_text_language())?);
+            let styles = Styles::resolve(&config, doc.default_text_language())?;
+            let styles = Arc::new(styles.starting(book.start.clone()));
             let config = Arc::new(config);
             configs.insert(number, config.clone());
             known.insert(id.into(), (styles.clone(), config));
@@ -260,7 +262,8 @@ impl Scopes {
         let recoloured = !palette.is_empty();
         if recoloured {
             let config = self.configs.get(&chapter).map_or_else(|| doc.config(), |c| &**c);
-            (design, text) = sheet(&Arc::new(Styles::coloured(config, doc.default_text_language(), &palette)?))?;
+            let coloured = Styles::coloured(config, doc.default_text_language(), &palette)?;
+            (design, text) = sheet(&Arc::new(coloured.starting(own.start.clone())))?;
         }
         let local = Local { recoloured, sheet: geometry, design, text };
         if known.len() >= LIMIT {

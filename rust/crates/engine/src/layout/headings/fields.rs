@@ -34,7 +34,7 @@ pub(super) struct Fields<'a> {
     prefix: &'a str,
     front: Front<'a>,
     label: &'a str,
-    total: String,
+    total: crate::layout::furniture::PageTotals,
     part: Option<&'a Part>,
     /// Set for the design of a box, whose title and text are its own.
     pub words: Option<super::boxes::Words<'a>>,
@@ -99,7 +99,7 @@ impl<'a> Fields<'a> {
             styles: plan.styles,
             front: Front::new(plan.doc, plan.chapters.first().map(AsRef::as_ref), &plan.styles.locale),
             label,
-            total: plan.styles.numerals.format(total as i64, "decimal"),
+            total: crate::layout::furniture::PageTotals::new(plan.styles, total),
             part,
             words: None,
         })
@@ -110,8 +110,8 @@ impl<'a> Fields<'a> {
     #[cfg(feature = "publication")]
     pub fn logical(mut self) -> Self {
         self.ordinal = self.number.bytes().all(|c| c.is_ascii_digit()).then(|| self.number.parse().ok()).flatten();
-        if self.total.is_empty() {
-            self.total.push('0');
+        if self.total.pages.is_empty() {
+            self.total.pages.push('0');
         }
         self
     }

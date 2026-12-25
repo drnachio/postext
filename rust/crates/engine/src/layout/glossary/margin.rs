@@ -136,7 +136,7 @@ impl Lane {
             let area = page.content;
             let px = |key: &str, default| dim(&cfg[key], style.dpi, style.text.size, default);
             let gap = px("gap", 4. / 25.4 * style.dpi);
-            let outer = page.index.is_multiple_of(2) != styles.page.right_binding;
+            let outer = styles.page.recto(page.index) != styles.page.right_binding;
             let right = match cfg["side"].as_str() {
                 Some("left") => false,
                 Some("right") => true,

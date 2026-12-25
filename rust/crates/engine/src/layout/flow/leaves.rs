@@ -21,6 +21,8 @@ pub(super) struct Leaves {
     pub waits: bool,
     /// The holes of the templates, with the page of each.
     lifted: Vec<(usize, Arc<Die>)>,
+    /// Pages of the book before the first one.
+    before: usize,
     /// The most leaves that one of them goes through.
     reach: usize,
 }
@@ -99,38 +101,47 @@ impl Leaves {
         let dice = Dice::read(plan.styles);
         let openers = if fences.is_empty() { vec![] } else { openers(settled, count) };
         let papers = runs(&openers, |id| fences.paper(id).cloned(), Arc::ptr_eq);
-        let Some(dice) = dice else { return Self { papers, waits, ..Self::default() } };
+        let Some(dice) = dice else {
+            return Self { before: plan.styles.page.before, papers, waits, ..Self::default() };
+        };
         let die = |id| fences.die(id).and_then(|name| dice.find(name)).cloned();
         let placed: Vec<(usize, Arc<Die>)> =
             runs(&openers, die, Arc::ptr_eq).into_iter().enumerate().filter_map(|(n, die)| Some((n, die?))).collect();
-        let cuts = (0..count)
+        // Counted from the front of the whole book.
+        let before = plan.styles.page.before;
+        let cuts = (before..before + count)
             .map(|page| {
-                let from = placed.partition_point(|(at, _)| at / 2 + dice.reach() <= page / 2);
-                let to = placed.partition_point(|(at, _)| at / 2 <= page / 2);
-                let punch: Punch = dice.holes(page, count, placed[from..to].iter().cloned());
+                let from = placed.partition_point(|(at, _)| (at + before) / 2 + dice.reach() <= page / 2);
+                let to = placed.partition_point(|(at, _)| (at + before) / 2 <= page / 2);
+                let punch: Punch = dice.holes(
+                    page,
+                    before + count,
+                    placed[from..to].iter().map(|(at, die)| (at + before, die.clone())),
+                );
                 punch.finish(dice.outline(page))
             })
             .collect();
-        Self { cuts, papers, waits, ..Self::default() }
+        Self { before, cuts, papers, waits, ..Self::default() }
     }
 
     /// Keep the holes that the template of a page cuts.
     pub fn lift(&mut self, page: usize, cuts: impl Iterator<Item = Arc<Die>>) {
         for die in cuts {
             self.reach = self.reach.max(die.leaves);
-            self.lifted.push((page, die));
+            self.lifted.push((page + self.before, die));
         }
     }
 
     /// Add to a page the holes of the templates, once both sides of its
     /// leaf are known.
     pub fn finish(&self, page: &mut Page) {
-        let from = self.lifted.partition_point(|(at, _)| at / 2 + self.reach <= page.index / 2);
+        let index = page.index + self.before;
+        let from = self.lifted.partition_point(|(at, _)| at / 2 + self.reach <= index / 2);
         let near = &self.lifted[from..];
         if near.is_empty() {
             return;
         }
-        let mut punch = Punch::resume(page.index, page.bounds.width, page.die_cut.as_deref());
+        let mut punch = Punch::resume(index, page.bounds.width, page.die_cut.as_deref());
         near.iter().for_each(|(at, die)| punch.cut(*at, die));
         let outline = page.die_cut.as_ref().and_then(|c| c.outline.clone());
         page.die_cut = punch.finish(outline);

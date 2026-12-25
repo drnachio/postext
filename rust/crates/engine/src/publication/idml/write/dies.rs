@@ -11,7 +11,7 @@ use crate::{
     PathElement, Rect, Transform,
     publication::holes::DieLine,
     style::{array, dim},
-    vdt::{DieHole, die},
+    vdt::DieHole,
 };
 use serde_json::{Map, Value, json};
 use std::{fmt::Write, sync::Arc};
@@ -130,7 +130,7 @@ impl Writer<'_> {
             let r = dim(&settings["corners"]["radius"], page.dpi, 16., 0.) * self.k;
             // The spine is to the left of a right-hand page, unless the book
             // is bound on the right.
-            let fore_right = die::recto(page.index) != design.page.right_binding;
+            let fore_right = design.page.recto(page.index) != design.page.right_binding;
             let radii = match settings["corners"]["edges"].as_str() {
                 Some("all") => [r; 4],
                 _ if fore_right => [0., r, r, 0.],

@@ -24,7 +24,9 @@ mod marks;
 mod math;
 pub use math::MathStyle;
 mod regional;
+mod start;
 pub(crate) use regional::text_locale;
+pub use start::{BookStart, StartCounter, StartNumber, StartPart};
 mod rows;
 pub(crate) use rows::{ContentsRow, Rows};
 mod tabs;
@@ -233,6 +235,8 @@ pub struct Styles {
     pub named_headings: BTreeMap<String, Vec<Arc<ParagraphStyle>>>,
     /// Resolved settings including specialized sections and extensions.
     pub settings: Arc<Value>,
+    /// Where the book starts, when it continues a longer one.
+    pub start: Arc<BookStart>,
     heading_grid: [HeadingGrid; 6],
     part_lists: Option<Arc<[Value; 2]>>,
     callout_issues: Vec<crate::composed::Issue>,
@@ -326,7 +330,14 @@ impl Styles {
     /// selection chooses content. In the absence of an editorial locale or
     /// an explicit dictionary, the factory text language governs layout.
     pub fn for_document(doc: &Document) -> Result<Self> {
-        Self::resolve(doc.config(), doc.default_text_language())
+        let styles = Self::resolve(doc.config(), doc.default_text_language())?;
+        Ok(styles.starting(BookStart::read(&doc.metadata()["start"]).unwrap_or_default().into()))
+    }
+    /// The same styles in a book that starts there.
+    pub(crate) fn starting(mut self, start: Arc<BookStart>) -> Self {
+        self.page.before = start.pages.unwrap_or(0);
+        self.start = start;
+        self
     }
     /// Resolve raw editorial settings and a default content language.
     pub fn resolve(config: &Value, locale: &str) -> Result<Self> {
@@ -592,6 +603,7 @@ impl Styles {
         }
         Ok(Self {
             page,
+            start: Arc::default(),
             locale: locale.into(),
             numerals,
             grid,

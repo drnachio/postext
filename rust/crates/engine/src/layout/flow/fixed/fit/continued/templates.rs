@@ -194,9 +194,9 @@ fn receive(
     let target = &queue.front().ok_or(Error::InvalidPosition)?.target;
     let mut turn = Turn { generation, ..Default::default() };
     let side = if target.spread {
-        input.at |= 1;
+        input.at = plan.styles.page.spread_from(input.at);
         Side::Base
-    } else if input.at.is_multiple_of(2) {
+    } else if plan.styles.page.recto(input.at) {
         Side::Recto
     } else {
         Side::Verso

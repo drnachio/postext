@@ -3,7 +3,7 @@ use super::{Check, Level, PreflightIssue, Scan, page::excerpt};
 use crate::{
     BlockId, BlockKind, CancellationToken, Page, PlacedLine, Rect, Result, SourceRange,
     paint::outline::{distance, polygons},
-    vdt::{LineRole, die},
+    vdt::LineRole,
 };
 
 /// The closest that a hole can be to the trim, in millimetres.
@@ -57,7 +57,7 @@ impl Scan<'_> {
         }
         // The spine is to the left of a right-hand page, unless the book is
         // bound on the right.
-        let left = die::recto(p.index) != self.view.styles.page.right_binding;
+        let left = self.view.styles.page.recto(p.index) != self.view.styles.page.right_binding;
         for hole in cut.holes.iter() {
             cancel.check()?;
             let b = hole.bounds;

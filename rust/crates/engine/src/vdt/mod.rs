@@ -246,15 +246,18 @@ impl VisualDocument {
     }
     /// Number of unique facing-page groups.
     pub fn spread_count(&self) -> usize {
-        if self.pages.len() == 0 { 0 } else { self.pages.len() / 2 + 1 }
+        let verso = self.styles.page.before % 2;
+        if self.pages.len() == 0 { 0 } else { (self.pages.len() + verso) / 2 + 1 - verso }
     }
-    /// A physical pair. Page zero stands alone on the opening side.
+    /// A physical pair. Page zero stands alone on the opening side, unless
+    /// the book goes on from a longer one and starts on a verso.
     pub fn spread(&self, index: usize) -> Option<Spread<'_>> {
         if index >= self.spread_count() {
             return None;
         }
-        let mut left = (index > 0).then(|| self.page(index * 2 - 1)).flatten();
-        let mut right = self.page(index * 2);
+        let verso = self.styles.page.before % 2;
+        let mut left = (index * 2 + verso).checked_sub(1).and_then(|n| self.page(n));
+        let mut right = self.page(index * 2 + verso);
         if self.styles.page.right_binding {
             std::mem::swap(&mut left, &mut right)
         }

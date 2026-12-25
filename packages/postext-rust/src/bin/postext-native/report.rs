@@ -174,10 +174,11 @@ impl Report {
         if args.command == "info" {
             info.as_object_mut().unwrap().shift_remove("chapters");
             info["kind"] = book.kind.into();
-            for key in ["description", "start"] {
-                if let Some(v) = doc.metadata().get(key) {
-                    info[key] = v.clone();
-                }
+            if let Some(v) = doc.metadata().get("description") {
+                info["description"] = v.clone();
+            }
+            if let Some(start) = doc.start() {
+                info["start"] = start.to_value();
             }
             if let Some(locales) = preset.get("locales") {
                 info["locales"] = locales.clone();

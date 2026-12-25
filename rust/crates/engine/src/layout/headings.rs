@@ -102,13 +102,15 @@ impl<'a> Head<'a> {
             &[]
         }
     }
-    fn order(&self, page: usize) -> Order<'_> {
+    fn order(&self, plan: &Plan<'_>, page: usize) -> Order<'_> {
+        let style = &plan.styles.page;
+        let (first, recto) = (page + style.before == 0, style.recto(page));
         Order::new(self.elements(), |_, e| {
             e["enabled"] != false
-                && !(page == 0 && e["hideOnFirstPage"] == true)
+                && !(first && e["hideOnFirstPage"] == true)
                 && match e["parity"].as_str() {
-                    Some("even") => !page.is_multiple_of(2),
-                    Some("odd") => page.is_multiple_of(2),
+                    Some("even") => !recto,
+                    Some("odd") => recto,
                     _ => true,
                 }
         })
@@ -226,7 +228,7 @@ impl<'a> Head<'a> {
         let (trim, bleed) = if boxed { (band, band) } else { (shift(page.trim()), shift(page.bleed())) };
         let frames = Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: page.dpi };
         let fields = Fields::new(plan, id, self, "1", 1, None)?;
-        let order = self.order(loc.page);
+        let order = self.order(plan, loc.page);
         let color = self.color(plan);
         let mut layout = self.layout(plan, &fields, &color, frames, None);
         let least = dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.);
@@ -327,7 +329,7 @@ pub(super) fn publish(
         };
         let color = head.color(plan);
         let layout = head.layout(plan, &fields, &color, frames, Some(projection));
-        let order = head.order(page.index);
+        let order = head.order(plan, page.index);
         let marks = layout.draw(&order, worker)?;
         let mut warn = |i: usize, code: &'static str| {
             let value = &head.elements()[i];

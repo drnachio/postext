@@ -113,7 +113,7 @@ impl Widths {
                 continue;
             }
             let Content::Display(d) = &item.content else { continue };
-            let frames = self.frames[usize::from(page.mirror && s.page % 2 == 1)]
+            let frames = self.frames[usize::from(page.mirror && !page.recto(s.page))]
                 .get_or_insert_with(|| page.frames(s.page, plan.styles.body.rtl));
             let width = frame(frames, s, item).width;
             let prior = self.changed.get(&s.item).copied().unwrap_or_else(|| {

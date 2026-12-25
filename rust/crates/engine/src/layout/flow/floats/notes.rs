@@ -48,11 +48,13 @@ pub(super) struct Notes {
     pub head: f64,
     /// They stand on the odd page of a spread.
     pub spread: bool,
+    /// Pages of the book before the first one.
+    pub before: usize,
 }
 
 impl Notes {
     pub const fn none() -> Self {
-        Self { list: Vec::new(), text: 0, chapters: Vec::new(), head: 0., spread: false }
+        Self { list: Vec::new(), text: 0, chapters: Vec::new(), head: 0., spread: false, before: 0 }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -157,6 +159,7 @@ pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>
         list,
         head: plan.styles.note.before + rule.max(0.),
         spread: settings["placement"] == "spread",
+        before: plan.styles.page.before,
         ..Notes::none()
     }
 }

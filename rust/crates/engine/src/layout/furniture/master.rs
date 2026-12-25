@@ -72,7 +72,7 @@ impl<'a> Master<'a> {
         let hide = page.comic().is_some() && styles.settings["comics"]["runningHeads"] != true;
         let elements = section["elements"].as_array().filter(|_| !hide && section["enabled"] != false);
         let (area, trim) = (page.content, page.trim);
-        let odd = page.index.is_multiple_of(2);
+        let odd = styles.page.recto(page.index);
         let band = if header {
             Rect::new(area.x, trim.y, area.width, (area.y - trim.y).max(0.))
         } else {
@@ -98,7 +98,7 @@ impl<'a> Master<'a> {
                 dpi: styles.page.dpi,
             },
             odd,
-            first: page.index == 0,
+            first: page.index + styles.page.before == 0,
             role,
         }
     }
@@ -128,8 +128,8 @@ impl<'a> Master<'a> {
                 dpi: styles.page.dpi,
             },
             back: Some(back),
-            odd: index.is_multiple_of(2),
-            first: index == 0,
+            odd: styles.page.recto(index),
+            first: index + styles.page.before == 0,
             role,
         }
     }

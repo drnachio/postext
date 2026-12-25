@@ -77,7 +77,7 @@ pub(super) fn grids(plan: &Plan<'_>, id: BlockId, at: usize) -> Result<(Vec<Shee
         let sheet = FrameLayout::from_page(plan.styles, at)?.layout(script, fence, lookup)?;
         return Ok((vec![sheet], at));
     }
-    let at = at | 1;
+    let at = plan.styles.page.spread_from(at);
     let (frame, opposite) = (FrameLayout::from_page(plan.styles, at)?, FrameLayout::from_page(plan.styles, at + 1)?);
     let right = plan.styles.page.right_binding;
     let (a, b) = if right { (opposite, frame) } else { (frame, opposite) };

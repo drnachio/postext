@@ -39,7 +39,7 @@ impl Page {
         let info = self.composed.as_ref()?;
         let side = if info.half.is_some() {
             Side::Base
-        } else if self.index.is_multiple_of(2) {
+        } else if styles.page.recto(self.index) {
             Side::Recto
         } else {
             Side::Verso

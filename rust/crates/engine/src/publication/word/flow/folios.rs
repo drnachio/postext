@@ -12,9 +12,10 @@ pub(super) struct Folios {
 
 impl Folios {
     pub(super) fn book(styles: &Styles) -> Self {
-        let page = &styles.page;
-        let format = parse_number_format(&page.numbering, &styles.locale).filter(|&f| f != "decimal");
-        Self { format, start: (page.first_number >= 0 && page.first_number != 1).then_some(page.first_number) }
+        let numbering = styles.start.format.as_deref().unwrap_or(&styles.page.numbering);
+        let format = parse_number_format(numbering, &styles.locale).filter(|&f| f != "decimal");
+        let first = styles.start.number.unwrap_or(styles.page.first_number);
+        Self { format, start: (first >= 0 && first != 1).then_some(first) }
     }
 
     pub(super) fn next(self) -> Self {

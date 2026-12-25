@@ -55,6 +55,9 @@ pub struct PageStyle {
     /// Enable local Markdown column groups and cuts inside boxed groups.
     /// A historical opt-out leaves ordinary page columns available.
     pub flow: bool,
+    /// Pages of the book before the first one, in a book that continues a
+    /// longer one. An odd number makes the first page a verso.
+    pub before: usize,
     /// Starting page number.
     pub first_number: i64,
     /// Numbering format, for example decimal or lower-roman.
@@ -167,6 +170,7 @@ impl PageStyle {
             mirrored_flow: !writing.vertical() && config["direction"] == "rtl",
             balance: flag(&balance["enabled"], true) && flag(&balance["trailing"], true),
             flow: flag(&layout["flowColumns"], true),
+            before: 0,
             first_number: p["pageNumbering"]["startAt"].as_i64().unwrap_or(1),
             numbering: string(&p["pageNumbering"]["format"], "decimal").to_owned(),
             background: Color::read(&p["backgroundColor"], Color::CLEAR),
@@ -232,6 +236,18 @@ impl PageStyle {
     pub fn flow_to_page(&self, trim: Rect) -> crate::Transform {
         self.page_to_flow(trim).inverse().expect("orthogonal page axes")
     }
+    /// Whether a zero-based page is the front of its leaf.
+    pub fn recto(&self, page: usize) -> bool {
+        (page + self.before).is_multiple_of(2)
+    }
+    /// The first verso from a zero-based page on, where a spread opens.
+    pub(crate) fn spread_from(&self, page: usize) -> usize {
+        page + usize::from(self.recto(page))
+    }
+    /// The leaf of a zero-based page, counted from the front of the book.
+    pub(crate) fn leaf(&self, page: usize) -> usize {
+        (page + self.before) / 2
+    }
     /// Content area for a zero-based physical page.
     pub fn content_area(&self, page: usize) -> Rect {
         let m = self.margins;
@@ -241,7 +257,7 @@ impl PageStyle {
         // separately converted right inset can differ by one rounding
         // step, which propagates through a facing grid and its lettering.
         let mut x = m.left + t;
-        if self.mirror && ((page % 2 == 1) != self.right_binding) {
+        if self.mirror && self.recto(page) == self.right_binding {
             x = self.sheet().width - (x + width);
         }
         Rect::new(x, m.top + t, width, self.height - m.top - m.bottom)

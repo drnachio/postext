@@ -193,7 +193,7 @@ impl Styles {
                 local.named.values_mut().for_each(turn);
                 local.named_headings.values_mut().flatten().for_each(turn);
             }
-            local.page = crate::PageStyle { numbering: self.page.numbering.clone(), ..page };
+            local.page = crate::PageStyle { numbering: self.page.numbering.clone(), before: self.page.before, ..page };
             section.sheet = Some(local);
         }
         if style["bodyStyle"].is_object() {

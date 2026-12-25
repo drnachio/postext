@@ -92,7 +92,7 @@ pub(in crate::layout) fn band(
     let page = &plan.styles.page;
     let mut fields = Fields::new(plan, id, &head, "1", 1, None)?;
     fields.words = Some(words);
-    let order = head.order(0);
+    let order = head.order(plan, 0);
     let area = Rect::new(0., 0., width, super::DEEP);
     let frames = |area| Frames { band: area, page: area, bleed: area, outer: None, start_right: false, dpi: page.dpi };
     let mut layout = head.layout(plan, &fields, &None, frames(area), None);

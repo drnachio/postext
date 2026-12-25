@@ -20,6 +20,8 @@ const BANDS: f64 = 48.;
 /// What the dies of the book ask of a run of pages.
 pub(in crate::layout::flow) struct Holes {
     dice: Dice,
+    /// Pages of the book before the first one. Its leaves count them.
+    before: usize,
     /// The columns of a front and of a back, on the axes of the flow.
     columns: [Vec<Rect>; 2],
     axes: Transform,
@@ -32,7 +34,8 @@ impl Holes {
         let dice = Dice::read(plan.styles).filter(Dice::wraps)?;
         let page = &plan.styles.page;
         let axes = page.page_to_flow(page.trim());
-        let columns = [0, 1].map(|n| page.frames(n, plan.styles.body.rtl).iter().map(|f| axes.bounds(*f)).collect());
+        let columns = [0, 1]
+            .map(|n| page.frames(n + page.before % 2, plan.styles.body.rtl).iter().map(|f| axes.bounds(*f)).collect());
         let mut runs: Vec<(usize, Option<Arc<Die>>)> = vec![];
         if plan.outline.fences.cuts() {
             for (i, item) in items.iter().enumerate() {
@@ -43,7 +46,7 @@ impl Holes {
                 }
             }
         }
-        (!runs.is_empty() || dice.on_pages()).then_some(Self { dice, columns, axes, runs })
+        (!runs.is_empty() || dice.on_pages()).then_some(Self { dice, before: page.before, columns, axes, runs })
     }
 
     fn die(&self, index: usize) -> Option<&Arc<Die>> {
@@ -60,7 +63,7 @@ impl Live {
     /// what cuts it, unless the pages of the die are listed.
     pub fn pierce(&mut self, seats: &Seats<'_>, index: usize) {
         let (Some(holes), Some(page)) = (seats.holes, self.sheet.page.filter(|_| !self.sheet.closed)) else { return };
-        let (page, band) = (page as usize, self.sheet.band);
+        let (page, band) = (page as usize + holes.before, self.sheet.band);
         let depth = self.sheet.cut.unwrap_or(f64::INFINITY).min(self.sheet.height.unwrap_or(seats.height));
         let place = Some((page, band, depth));
         if self.sheet.pierced == place {

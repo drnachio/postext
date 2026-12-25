@@ -28,7 +28,7 @@ impl Paper {
             trim: style.trim(),
             bleed: style.bleed(),
             content: style.content_area(page),
-            mirror: (page % 2 == 1) != style.right_binding,
+            mirror: style.recto(page) == style.right_binding,
         }
     }
     /// A fixed slot such as a strip. All edges share one clip.

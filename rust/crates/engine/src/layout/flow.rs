@@ -309,6 +309,8 @@ struct UnderOpener {
 #[derive(Default)]
 struct Flow {
     cursor: FlowCursor,
+    /// Pages of the book before the first one.
+    before: u32,
     top: f64,
     band: usize,
     balance: bool,
@@ -438,7 +440,7 @@ impl Flow {
         self.band = 0;
         // An opening heading or directive has nothing to separate. A
         // spread can still require a first recto before its left sheet.
-        if p > 0 {
+        if p > 0 || self.before > 0 {
             if force {
                 out.insert_blank(&mut self.cursor.page_index, BlankReason::Forced);
             }
@@ -448,7 +450,8 @@ impl Flow {
 
     fn pad(&mut self, how: PageBreak, out: &mut Pagination) {
         let p = &mut self.cursor.page_index;
-        if how == PageBreak::Odd && !p.is_multiple_of(2) || how == PageBreak::Even && p.is_multiple_of(2) {
+        let recto = (*p + self.before).is_multiple_of(2);
+        if how == PageBreak::Odd && !recto || how == PageBreak::Even && recto {
             out.insert_blank(p, BlankReason::Parity);
         }
     }
@@ -1286,10 +1289,19 @@ fn placement_with(
     let config = run_config(plan);
     let columns = config.cols_per_page;
     let mut out = Pagination::default();
-    let mut flow =
-        Flow { cursor: FlowCursor { page_index: plan.start as u32, ..FlowCursor::default() }, ..Flow::default() };
+    let mut flow = Flow {
+        cursor: FlowCursor { page_index: plan.start as u32, ..FlowCursor::default() },
+        before: page.before as u32,
+        ..Flow::default()
+    };
     flow.replays = columns > 1 && cuts::replays(items, page.balance);
-    let mut after_part = None;
+    // The page of a part, or a hidden one, owes a break to what follows it.
+    let owed = || {
+        let after = &plan.styles.settings["parts"]["breakAfter"];
+        (after["enabled"] != false).then(|| PageBreak::for_parity(after["parity"].as_str()))
+    };
+    let opens = plan.start == 0 && plan.styles.start.after_part && plan.styles.settings["parts"]["page"] != false;
+    let mut after_part = if opens { owed() } else { None };
     let mut skipped = None;
     let mut i = 0;
     // Where the item resumes when its band is set again.
@@ -1330,9 +1342,8 @@ fn placement_with(
                     out.parts.insert(destination, (item.id, sheet.clone()));
                 }
                 Control::EndPart => {
-                    let after = &plan.styles.settings["parts"]["breakAfter"];
-                    if after["enabled"] != false {
-                        after_part = Some(PageBreak::for_parity(after["parity"].as_str()));
+                    if let Some(target) = owed() {
+                        after_part = Some(target);
                     }
                 }
                 Control::PageFence => {
@@ -1701,7 +1712,7 @@ fn placed_fragment(
                 Some(objects::Frame::Turn { clockwise, height, full_slot, offset, extent }) => {
                     let width = d.depth;
                     let page = &plan.styles.page;
-                    let right = page.mirror && ((slice.page % 2 == 1) != page.right_binding);
+                    let right = page.mirror && page.recto(slice.page) == page.right_binding;
                     let mut band = bounds;
                     if full_slot {
                         band.x += offset;
@@ -1744,7 +1755,7 @@ fn placed_fragment(
         }
         Content::Inset(frame) => {
             let page = &plan.styles.page;
-            let verso = page.mirror && (slice.page % 2 == 1) != page.right_binding;
+            let verso = page.mirror && page.recto(slice.page) == page.right_binding;
             callout = Some(Arc::new(frame.placed(writing, bounds, rows(), verso)));
         }
         Content::Designed(design) => {
@@ -2004,7 +2015,7 @@ fn coloured(plan: &Plan<'_>, page: &mut Page) -> Result<Option<Arc<crate::Styles
         .first()
         .map(|f| f.block.chapter)
         .or_else(|| page.section.as_ref().map(|s| s.block.chapter))
-        .or_else(|| page.part.as_ref().map(|p| p.block.chapter))
+        .or_else(|| page.part.as_ref().map(|p| p.block.chapter).filter(|c| *c < plan.chapters.len()))
         .unwrap_or(0);
     let design = plan.scopes.coloured(plan.doc, chapter, page.section.as_ref().map(|s| s.index), palette)?.design;
     page.background = design.page.background;

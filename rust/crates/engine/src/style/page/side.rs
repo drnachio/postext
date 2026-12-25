@@ -56,7 +56,7 @@ impl PageStyle {
         if let Some(frac) = self.side.filter(|_| n == 2) {
             let side = measure * frac;
             let main = measure - side - self.gutter;
-            let mirrored = self.mirror && !mode.vertical() && (((page % 2 == 1) != self.right_binding) != reverse);
+            let mirrored = self.mirror && !mode.vertical() && ((self.recto(page) == self.right_binding) != reverse);
             // Left and right here refer to the flow. A mirrored RTL
             // flow is reflected once more to reach sheet coordinates.
             let left = self.side_left ^ (self.side_mirrored && mirrored) ^ reverse;

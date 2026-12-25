@@ -80,7 +80,8 @@ pub(crate) fn recto(page: usize) -> bool {
     page.is_multiple_of(2)
 }
 
-/// The page seen through a hole, unless it is past the end of the book.
-pub(crate) fn beneath(page: usize, pages: usize) -> Option<usize> {
-    if recto(page) { Some(page + 2).filter(|&p| p < pages) } else { page.checked_sub(2) }
+/// The page seen through a hole of a page and its front, unless it is past
+/// the end of the book.
+pub(crate) fn beneath(page: usize, front: bool, pages: usize) -> Option<usize> {
+    if front { Some(page + 2).filter(|&p| p < pages) } else { page.checked_sub(2) }
 }

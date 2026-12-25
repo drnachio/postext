@@ -79,8 +79,8 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &
             BlockKind::End(_) => closed += 1,
             BlockKind::Begin(_) if closed > 0 => closed -= 1,
             BlockKind::Begin(name) => boxed |= name.as_ref() == "callout" || group && name.as_ref() == "columns",
-            BlockKind::Resource(key) if plan.doc.block_resource(p).is_some_and(|v| !objects::inline(plan, key, &v)) => {
-            }
+            BlockKind::Resource(key)
+                if plan.doc.block_resource(p).is_some_and(|v| !objects::inline(plan.doc, key, &v)) => {}
             kind => {
                 heading = matches!(kind, BlockKind::Heading(_));
                 break;
@@ -912,10 +912,17 @@ fn walk(
                 }
                 BlockKind::Resource(key) => {
                     let spec = plan.doc.block_resource(b);
+                    if let Some(v) = spec.as_deref()
+                        && plan.styles.start.known.contains_key(key)
+                        && !objects::inline(plan.doc, key, v)
+                    {
+                        // It floats, and the book before this one shows it.
+                        continue;
+                    }
                     if let Some(v) = spec.as_deref() {
                         // A named floating resource is scheduled once.
                         // Repeated inline placements are independent.
-                        if first_use(&mut seen, key, chapter) || frame.is_some() || objects::inline(plan, key, v) {
+                        if first_use(&mut seen, key, chapter) || frame.is_some() || objects::inline(plan.doc, key, v) {
                             list.extend(objects::build(
                                 plan,
                                 worker,

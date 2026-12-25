@@ -83,6 +83,15 @@ pub struct Numbering {
     generated: usize,
 }
 impl Numbering {
+    /// Go on from the counters of the book before this one.
+    pub(crate) fn from_start(start: &crate::BookStart) -> Self {
+        let counters = start.statements.iter();
+        Self {
+            headings: start.headings.unwrap_or_default(),
+            counters: counters.map(|(k, c)| (k.to_string(), Series { heading: c.headings, value: c.value })).collect(),
+            ..Self::default()
+        }
+    }
     /// Whether a chapter has the numbers that it has in `other`.
     pub(crate) fn same_in(&self, other: &Self, chapter: usize) -> bool {
         fn same<T: PartialEq>(a: &BTreeMap<BlockId, T>, b: &BTreeMap<BlockId, T>, chapter: usize) -> bool {
@@ -101,7 +110,7 @@ impl Numbering {
     }
     /// Resolve numbering in reading order. Chapter indices start at zero.
     pub fn from_chapters<'a>(chapters: impl IntoIterator<Item = &'a ParsedChapter>, styles: &Styles) -> Self {
-        let mut result = Self::default();
+        let mut result = Self::from_start(&styles.start);
         for (i, c) in chapters.into_iter().enumerate() {
             result.advance(i, c, styles);
         }

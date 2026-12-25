@@ -45,7 +45,7 @@ impl Numbers {
 pub(super) struct Fields<'a> {
     pub styles: &'a Styles,
     pub label: &'a str,
-    pub total: &'a str,
+    pub total: &'a super::PageTotals,
     pub front: &'a Front<'a>,
     pub chapter: &'a RunningChapter,
     /// The chapter in force where the page begins.

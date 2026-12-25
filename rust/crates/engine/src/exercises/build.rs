@@ -20,8 +20,14 @@ pub(crate) fn resolve<'a>(
     cancel: &CancellationToken,
 ) -> Result<Exercises> {
     let mut result = Exercises::empty(styles, locale);
-    let mut heads = [0usize; 2];
+    let start = &styles.start;
+    let mut heads = start.headings.map_or([0; 2], |h| [h[0] as usize, h[1] as usize]);
     let mut counters = BTreeMap::new();
+    for (key, counter) in &start.statements {
+        if let Some(name) = key.strip_prefix("exercise:") {
+            counters.insert(name.to_owned(), counter.value.into());
+        }
+    }
     for (i, c) in chapters.iter().enumerate() {
         result.append(c, local(i), locale, cancel, &mut heads, &mut counters)?;
     }

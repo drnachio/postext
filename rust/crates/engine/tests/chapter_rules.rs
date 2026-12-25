@@ -102,8 +102,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
     for case in cases {
         let locale = case["config"]["locale"].as_str().unwrap_or("en");
         let resources = case.get("resources").cloned().unwrap_or(json!([]));
-        let manifest = json!({"id":"rules","name":"Rules","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
+        let mut manifest = json!({"id":"rules","name":"Rules","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
             "chapters":[{"file":"rules.md","title":"Rules"}],"config":case["config"],"resources":resources});
+        if let Some(start) = case.get("start") {
+            manifest["start"] = start.clone();
+        }
         let chapter = Chapter::new("rules.md", "Rules", case["markdown"].as_str().unwrap());
         let placed = OpenOptions::default()
             .from_parts(manifest, vec![chapter], Default::default())

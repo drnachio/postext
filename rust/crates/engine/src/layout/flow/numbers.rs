@@ -80,6 +80,8 @@ impl Numbers {
             .unwrap_or(if all { "page" } else { "poem" });
         let format = v["format"].as_str().map(str::trim).filter(|s| !s.is_empty());
         let format = format.and_then(|s| crate::parse_number_format(s, &plan.styles.locale)).unwrap_or("decimal");
+        // A count that starts again on each page or poem inherits nothing.
+        let inherited = plan.styles.start.line.filter(|_| !matches!(restart, "page" | "poem"));
         Some(Self {
             style: style.into(),
             gap,
@@ -89,8 +91,8 @@ impl Numbers {
             first: v["numberFirst"] == true,
             restart: restart.into(),
             format: plan.styles.numerals.style(format).into(),
-            value: start - 1,
-            fresh: true,
+            value: inherited.unwrap_or(start - 1),
+            fresh: inherited.is_none(),
             next: BlockId { chapter: 0, index: 0 },
             passages: Vec::new(),
             poem: Poem { numbered: true, interval: None },
@@ -218,7 +220,7 @@ impl Numbers {
     /// Whether the numbers of a column stand on its right.
     fn right(&self, plan: &Plan<'_>, page: &Page, column: usize) -> bool {
         let v = &plan.styles.settings["lineNumbers"];
-        let outer = page.index.is_multiple_of(2) != plan.styles.page.right_binding;
+        let outer = plan.styles.page.recto(page.index) != plan.styles.page.right_binding;
         let base = match v["position"].as_str() {
             Some("left") => false,
             Some("right") => true,

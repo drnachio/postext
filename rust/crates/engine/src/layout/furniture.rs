@@ -145,18 +145,39 @@ pub(super) fn pieces<'a>(template: &'a str, mut visit: impl FnMut(Piece<'a>)) {
     visit(Piece::Text(&template[from..]));
 }
 
+/// The pages of this book, and of all of it when it goes on from another.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct PageTotals {
+    pub pages: String,
+    book: Option<String>,
+}
+
+impl PageTotals {
+    pub fn new(styles: &crate::Styles, count: usize) -> Self {
+        let number = |n: usize| styles.numerals.format(n as i64, "decimal");
+        let before = styles.page.before;
+        Self { pages: number(count), book: (before > 0).then(|| number(before + count)) }
+    }
+    /// A text that stands for the count.
+    #[cfg(feature = "publication")]
+    pub fn marked(pages: &str) -> Self {
+        Self { pages: pages.into(), book: None }
+    }
+}
+
 /// The value of a name that every running text can use.
 fn running_field<'a>(
     name: &str,
     page: &'a str,
-    total: &'a str,
+    total: &'a PageTotals,
     front: &'a Front<'_>,
     chapter: &'a RunningChapter,
     mark: Option<&'a crate::Part>,
 ) -> Option<Cow<'a, str>> {
     Some(match name {
         "pageNumber" => page.into(),
-        "pageCount" | "totalPages" | "bookTotalPages" => total.into(),
+        "bookTotalPages" => total.book.as_deref().unwrap_or(&total.pages).into(),
+        "pageCount" | "totalPages" => total.pages.as_str().into(),
         "chapterTitle" | "h1" => chapter.title.as_ref().into(),
         "chapterNumber" => chapter.number.as_ref().into(),
         "partTitle" => crate::markup::part::running(mark.map_or("", |p| p.title.as_ref())),
@@ -171,7 +192,7 @@ fn running_field<'a>(
 pub(crate) fn running_text(
     template: &str,
     page: &str,
-    total: &str,
+    total: &PageTotals,
     front: &Front<'_>,
     chapter: &RunningChapter,
     mark: Option<&crate::Part>,
@@ -272,12 +293,12 @@ pub(super) fn anchor(container: Rect, edge: &str, width: f64, height: f64, dx: f
 
 /// The number of pages, as it is printed.
 #[derive(Default)]
-struct Total(Option<(usize, String)>);
+struct Total(Option<(usize, PageTotals)>);
 
 impl Total {
-    fn get(&mut self, digits: crate::DigitSystem, count: usize) -> &str {
+    fn get(&mut self, styles: &crate::Styles, count: usize) -> &PageTotals {
         if self.0.as_ref().is_none_or(|(n, _)| *n != count) {
-            self.0 = Some((count, digits.format(count as i64, "decimal")));
+            self.0 = Some((count, PageTotals::new(styles, count)));
         }
         &self.0.as_ref().unwrap().1
     }
@@ -423,7 +444,7 @@ impl Cache {
             let of_page = Fields {
                 styles,
                 label: first.map_or(&page.label, |f| &f.label),
-                total: self.total.get(styles.numerals, total),
+                total: self.total.get(styles, total),
                 front: &plan.front,
                 chapter: first.map_or(heading.chapter, |f| &f.chapter),
                 top: first.map_or(heading.top, |f| &f.top),

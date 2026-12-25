@@ -10772,7 +10772,7 @@ command changed until 6 were left, and each of those is named here.
   resolved resource.
 
 Four tests wait for work of their own: a Word file that lost its export map,
-a book that continues a longer one, the log of the changes to a composed page
+a book that continues a longer one (done in 389), the log of the changes to a composed page
 and the remedies for a frame that is too small. Two tests of `--switcher`
 look for the markup of the 1.x writer: a `<span>` for each word, and the name
 of the resource in that of its file. The native page has other markup for
@@ -10780,3 +10780,31 @@ the same versions, and shares its files too.
 
 Two differences stay. The native command does not use the network unless
 `--no-offline` asks for it, and it has no `--validate`.
+
+## 389. A book may go on from a longer one
+
+Status: accepted (2026-12-25), #2711.
+
+A `preset.json` may say in `start` what comes before its first page. The
+document keeps that as `BookStart`, and its styles carry it, so every backend
+reads one value.
+
+- `PageStyle::recto` and `PageStyle::leaf` count the pages before the first
+  one. No other code works out the side of a page from its index.
+- The index of a page still begins at 0 in the snapshot. Only its label, its
+  side and its leaf go on from the longer book. A preflight issue therefore
+  names the page of this document, and `page_offset` stays a choice of the
+  host.
+- Headings, resources, statements, exercises, notes and lines count on from
+  the start. A resource that the longer book has numbered already keeps its
+  number, is a target of references, and does not float again.
+- The part in force gives its palette and its style to the first chapters.
+- A selection without the first chapter drops the start, because the pages
+  before it are others.
+- `{bookTotalPages}` adds the pages before.
+
+IDML keeps the side of the first page, where 1.x always begins on a recto.
+The `NUMPAGES` field of Word counts only the pages of its own file.
+
+36 differential cases compare the start with 1.x. Four sample books laid out
+from a start have the same number of pages in both engines.

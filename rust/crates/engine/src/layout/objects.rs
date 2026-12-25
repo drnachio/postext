@@ -203,9 +203,9 @@ impl Frame {
     }
 }
 
-pub(super) fn inline(plan: &Plan<'_>, key: &str, spec: &Value) -> bool {
-    let Some(resource) = plan.doc.resource(key) else { return true };
-    let position = spec["placement"].get("position").unwrap_or_else(|| resource.placement(plan.doc, "position"));
+pub(super) fn inline(doc: &crate::Document, key: &str, spec: &Value) -> bool {
+    let Some(resource) = doc.resource(key) else { return true };
+    let position = spec["placement"].get("position").unwrap_or_else(|| resource.placement(doc, "position"));
     matches!(position.as_str(), Some("here" | "paragraph"))
 }
 

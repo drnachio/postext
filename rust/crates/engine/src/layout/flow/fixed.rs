@@ -195,14 +195,14 @@ impl Prepared {
         let catalog = plan.styles.templates();
         let mut side = Side::Base;
         if !assignment.template.spread() && catalog.has_variants(source.fence.template()) {
-            side = if at.is_multiple_of(2) { Side::Recto } else { Side::Verso };
+            side = if plan.styles.page.recto(at) { Side::Recto } else { Side::Verso };
             if let Some(template) = catalog.for_page(source, side)? {
                 assignment.template = template;
             }
         }
         // Facing pages start on the verso. The flow paginator inserts
         // a blank recto when this is the first sheet in a book.
-        Ok((if assignment.template.spread() { at | 1 } else { at }, side))
+        Ok((if assignment.template.spread() { plan.styles.page.spread_from(at) } else { at }, side))
     }
     fn design<'a>(
         styles: &crate::Styles,

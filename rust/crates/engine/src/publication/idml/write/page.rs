@@ -113,7 +113,7 @@ impl Writer<'_> {
     }
     /// Pages `n` and `other` lie side by side in one spread.
     fn paired(&self, pages: &[Sheet], n: usize, other: usize) -> bool {
-        let recto = |n: usize| (pages[0].index % 2) == (n % 2);
+        let recto = |n: usize| self.design.page.recto(pages[0].index + n);
         let (a, b) = (n.min(other), n.max(other));
         self.book.facing && b < pages.len() && b == a + 1 && !recto(a)
     }
@@ -239,7 +239,7 @@ impl Writer<'_> {
         }
         for (n, page) in pages.iter().enumerate() {
             job.send(Stage::Export, n, Some(pages.len()))?;
-            let recto = (pages[0].index % 2) == (n % 2);
+            let recto = self.design.page.recto(pages[0].index + n);
             let left = self.book.facing && (self.book.right_bound == recto);
             let s = Space::new(page, left);
             self.k = s.k;
