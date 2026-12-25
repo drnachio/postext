@@ -1,7 +1,7 @@
 //! Prove that a changed line count is confined by two hard boundaries.
 //! Use the normal solver so that spacing, grid and keep rules stay identical.
 use super::{Content, FIT_EPS, Geometry, Item, LineRole, Page, PageBreak, Result, Role, fragment, placement};
-use crate::{BlockId, BlockKind, Snapshot, layout::Measured, runtime::Job};
+use crate::{BlockId, BlockKind, Snapshot, layout::Measured, runtime::Job, vdt::Influence};
 use std::sync::Arc;
 
 /// Page replacements and changed locations in the edited chapter only.
@@ -64,7 +64,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         let Some(entry) = old.entry(target) else { return Ok(None) };
         let Some(record) = entry.measured.as_deref() else { return Ok(None) };
         let record = if target == id { measured } else { record };
-        if entry.sensitive || record.style.span || record.style.break_before != PageBreak::Auto {
+        if entry.influence != Influence::Free || record.style.span || record.style.break_before != PageBreak::Auto {
             return Ok(None);
         }
         items.push(Item {

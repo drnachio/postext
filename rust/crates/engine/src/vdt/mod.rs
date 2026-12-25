@@ -31,6 +31,7 @@ mod diagram;
 pub(crate) mod die;
 pub use die::{DieCut, DieHole, Paper, Relief, ReliefPlate};
 mod model;
+mod shared;
 mod slices;
 pub(crate) use slices::{Cut, Filling};
 pub use slices::{ImageSlices, SliceClamp};
@@ -81,13 +82,27 @@ pub struct Statistics {
     pub converged: bool,
 }
 
+/// What the place of other blocks owes to the letters of this one. The
+/// number and the height of its lines count in any case.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Influence {
+    /// Nothing more.
+    #[default]
+    Free,
+    /// The balance of the columns could move it, or set it a line longer or
+    /// shorter. Its measurement keeps each setting that was tried.
+    Offered,
+    /// Its lines were broken for the place where they stand.
+    Pinned,
+}
+
 /// For one logical block. Preserve both directions of the source map
 /// together with the inputs that can be reused on the next revision.
 #[derive(Clone, Debug)]
 pub(crate) struct Entry {
     pub locations: Arc<[Location]>,
     pub measured: Option<Arc<crate::layout::Measured>>,
-    pub sensitive: bool,
+    pub influence: Influence,
 }
 
 pub(crate) type FrameIndex = std::collections::BTreeMap<Arc<str>, (usize, usize)>;

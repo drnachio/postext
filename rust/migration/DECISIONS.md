@@ -9975,3 +9975,38 @@ replays of public chapters with composed pages and on the fixture of 1.x in six 
 turned frames and with an outline. 24 of the 27 findings of 1.x are equal, changes included, and the other three have the
 first two causes above. `tests/overlap_notices.rs` ports the 1.x cases, and applies every offered change to see that it
 clears its notice and makes no other.
+
+## 361. A letter in balanced columns stays in its paragraph
+
+**What balancing reads.** Balancing moves whole lines, and the number and the height of the lines of a paragraph are all
+it takes from most of them. Only a paragraph offered a line more or fewer is read letter by letter, when it is set again
+with other tracking. Until now every paragraph beside a short column was held for either reason, so in a book with two
+balanced columns almost any letter laid the whole chapter out again.
+
+**Three degrees.** An entry of the index says what the rest of the layout owes to the letters of its block. `Free` owes
+nothing. `Offered` was within reach of a lever, and its measurement keeps what each trial gave. `Pinned` had its lines
+broken for the place where they stand, or was tried without a record. An edit of an offered paragraph repeats the same
+trials with the new text. If the lines are as many and as high as before, and each trial has the same answer, every round
+of balancing would decide the same, and only that paragraph is published. A paragraph that stands a line longer takes the
+new setting of that trial. Where words are kept whole at the foot of a column, a paragraph with a divided word goes the
+long way, because the break could be mended again.
+
+**Pages compared by identity.** `Arc` compares addresses before contents only for types that are `Eq`, and geometry in
+floating point does not derive it. The retained types now say so by hand, since a placed coordinate is always finite. A
+page that kept its lines is compared without reading its glyphs.
+
+**Work done once.** The settings that pagination asks for each block are read once for each run. A measured paragraph
+remembers that it has every glyph and no formula. The composer keeps the marks of lists, which repeat across a book, and
+forgets them when fonts or languages change.
+
+**Two rounding rules.** A line that replaces another takes its row, because a box adds the same distances in another
+order. One letter outside ASCII is always measured by the shaper: the shared table answered for it only when it had met
+it alone, so the last bit of a width depended on what had been typed before.
+
+**A reading half written.** A tone without its syllable stopped the layout with an error while someone was typing it. It
+now takes no room.
+
+**Evidence.** `inspectEdits` in the replay writes letters and words all over a chapter and compares each revision with
+the same text composed from nothing. 9,043 edits in the 431 public chapters are identical, positions and findings
+included. `tests/edits/balanced.rs` does the same in balanced columns, with short columns filled and with words kept whole.
+Issue #2701.

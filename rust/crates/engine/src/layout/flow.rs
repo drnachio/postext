@@ -31,6 +31,7 @@ pub(super) mod turns;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
+pub(super) use turns::guarded;
 
 use super::inset::Span;
 use super::{Content, Control, Item, Numbering, Plan, furniture, objects};
@@ -38,7 +39,7 @@ use crate::{
     Column, Composer, Diagnostic, Error, Fragment, Page, PlacedLine, Rect, Result, Stage, Statistics, Transform,
     runtime::Job,
     style::PageBreak,
-    vdt::{BlankReason, LineRole, PageRole, Role},
+    vdt::{BlankReason, Influence, LineRole, PageRole, Role},
 };
 use postext_layout::paginate::*;
 use std::cell::Cell;
@@ -461,7 +462,15 @@ impl Flow {
         self.spaces.clear();
         let body = &plan.styles.settings["bodyText"];
         let shrinks = lists::give(plan.styles);
-        let remainder = plan.styles.settings["headings"]["columnHeadSpace"] == "remainder";
+        let headings = &plan.styles.settings["headings"];
+        let remainder = headings["columnHeadSpace"] == "remainder";
+        let split_by_rules = headings["keepWithNextSplit"] == "rules";
+        let snap_top = body["snapTopToGrid"] == true;
+        let formula_snap = plan.styles.settings["math"]["snapTopToGrid"] == true;
+        let penalty = |key: &str, or| body[key].as_f64().unwrap_or(or);
+        let (widow, orphan, slack) =
+            (penalty("widowPenalty", 1000.), penalty("orphanPenalty", 1000.), penalty("slackWeight", 10.));
+        let below_inline = gap_below(plan);
         for (i, item) in items.iter().enumerate() {
             let style = &item.style;
             let next = items.get(i + 1);
@@ -487,7 +496,7 @@ impl Flow {
             };
             // The gap under an inline resource counts from its foot. The
             // grid snap spends part of it and the rest is owed below.
-            let (inline, carry) = (inline(item), owed_below(gap_below(plan), item));
+            let (inline, carry) = (inline(item), owed_below(below_inline, item));
             // The first block of a run already has its own in the cursor.
             let skip = if i > 0 { item.skip } else { 0. };
             // A lever never lowers a resource set in the text. Its gap is
@@ -541,23 +550,20 @@ impl Flow {
                 (
                     head.is_some()
                         && next.is_some_and(|n| {
-                            matches!(n.role, Role::Paragraph | Role::Quote)
-                                && n.style.snap_top.unwrap_or(body["snapTopToGrid"] == true)
+                            matches!(n.role, Role::Paragraph | Role::Quote) && n.style.snap_top.unwrap_or(snap_top)
                         }),
                     BLK_FLAG_NEXT_SNAPS_TOP,
                 ),
                 (next.is_some() || self.external_next || self.following_space > 0., BLK_FLAG_HAS_NEXT),
                 (next_heading, BLK_FLAG_NEXT_IS_HEADING),
-                (plan.styles.settings["headings"]["keepWithNextSplit"] == "rules", BLK_FLAG_KEEP_WITH_NEXT_RULES),
+                (split_by_rules, BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
                     match &item.content {
                         Content::HeadingAnchor => false,
                         Content::Inset(frame) => frame.snap_top,
-                        _ if matches!(item.role, Role::Formula) => {
-                            plan.styles.settings["math"]["snapTopToGrid"] == true
-                        }
+                        _ if matches!(item.role, Role::Formula) => formula_snap,
                         _ => head.map_or_else(
-                            || style.snap_top.unwrap_or(body["snapTopToGrid"] == true),
+                            || style.snap_top.unwrap_or(snap_top),
                             |g| g.top || style.band.is_some() && style.snap,
                         ),
                     },
@@ -612,9 +618,9 @@ impl Flow {
                     _ if running => style.after,
                     _ => style.after.max(0.),
                 },
-                body["widowPenalty"].as_f64().unwrap_or(1000.0),
-                body["orphanPenalty"].as_f64().unwrap_or(1000.0),
-                body["slackWeight"].as_f64().unwrap_or(10.0),
+                widow,
+                orphan,
+                slack,
             ]);
             debug_assert!(grid.is_finite());
         }
@@ -1843,7 +1849,7 @@ pub(super) fn paginate(
     work: &mut super::Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Vec<Arc<Page>>> {
-    work.sensitive.clear();
+    work.influence.clear();
     let several = runs.len() > 1 || !plan.scopes.uniform();
     let mut settled = Vec::with_capacity(runs.len());
     let mut start = 0;
@@ -1917,17 +1923,22 @@ fn place(
     };
     let mut round = stretch::Round { plan: &geometry, floats: &floats, items: &mut items, job, fit };
     let mut placed = floats.place(&geometry, round.items, round.job, diagnostics, Some(round.fit.again()))?;
-    let mut sensitive = std::collections::BTreeSet::new();
+    let mut influence = BTreeMap::new();
     let mut moved = false;
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false {
         if floats.growth {
             growth::fill(&geometry, &floats, round.items, &mut placed, round.job)?;
         }
-        moved = stretch::balance(round, &mut placed, diagnostics, &mut sensitive)?;
+        moved = stretch::balance(round, &mut placed, diagnostics, &mut influence)?;
     }
-    sensitive.extend(original.keys().map(|&i| items[i].id));
+    influence.extend(original.keys().map(|&i| (items[i].id, Influence::Pinned)));
+    // Beside an object and in a side column, a trial that leaves no trace
+    // may have broken the lines of any of these again.
+    if !original.is_empty() || floats.alongside || plan.styles.page.side.is_some() {
+        influence.values_mut().for_each(|h| *h = Influence::Pinned);
+    }
     work.unreserved = floats.is_empty() && !moved;
-    work.sensitive.append(&mut sensitive);
+    work.influence.append(&mut influence);
     let terminal = resume::eligible(plan, work, &items);
     let count = placed
         .slices

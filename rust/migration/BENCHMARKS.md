@@ -22497,3 +22497,31 @@ that balancing could move rules out the local path, and the whole
 book is then placed again from retained measurements. Placing only
 the run of pages between two forced breaks is the next saving to
 look for.
+
+### Letters in balanced columns (#2701)
+
+Same book and order as above. A is a build of 24 December,
+before #2701, and B has ADR 361. In the first six rows the
+changed paragraph ends in a space, which only a pass of its chapter can
+read, so they show the cost of the long way. The last three change one
+word in 201 places all over the book, with the text as people write it.
+[The receipt](results/typography/balanced-edits.json) has every pass.
+Medians of p50 / p95 / p99 in ms:
+
+| Book and operation | A | B |
+| --- | --- | --- |
+| 51 pages, one column, compose | 44.18 / 46.74 / 46.74 | 46.16 / 48.83 / 48.83 |
+| 51 pages, one column, edit | 3.62 / 3.75 / 3.99 | 2.14 / 2.19 / 2.27 |
+| 40 pages, two columns, compose | 46.95 / 50.42 / 50.42 | 49.13 / 52.48 / 52.48 |
+| 40 pages, two columns, edit | 4.39 / 4.54 / 4.84 | 2.55 / 2.60 / 2.67 |
+| 320 pages, two columns, compose | 397.05 / 410.31 / 410.31 | 414.82 / 425.13 / 425.13 |
+| 320 pages, two columns, edit | 42.32 / 42.93 / 43.09 | 22.86 / 23.20 / 23.48 |
+| 51 pages, one column, a word anywhere | | 0.15 / 2.04 / 2.08 |
+| 40 pages, two columns, a word anywhere | | 0.13 / 2.32 / 2.35 |
+| 320 pages, two columns, a word anywhere | | 0.15 / 21.42 / 21.94 |
+
+About 93% of the words stayed in their paragraph and cost the same in
+40 pages as in 320. The others are items of a list, or change the number
+of lines, and still place the whole book. The p95 of the long book is
+therefore over 16 ms. The first composition costs 4 to 5% more than in A.
+That is the work of the features added between the two builds.

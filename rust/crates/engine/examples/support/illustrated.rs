@@ -319,6 +319,9 @@ pub(super) fn book(row: &Value, faces: &Typesetter, rec: &mut impl Timer, drawin
         });
         return Ok(json!(requests.collect::<Vec<_>>()));
     }
+    if let Some(count) = row["inspectEdits"].as_u64() {
+        return super::letters::probe(&engine, doc, count as usize);
+    }
     if row["inspectOverlaps"] == true {
         return Ok(overlaps(&engine.compose(&doc)?));
     }

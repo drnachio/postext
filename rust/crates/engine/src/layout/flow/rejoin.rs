@@ -5,7 +5,12 @@ use super::{
     FIT_EPS, Geometry, Item, LineRole, Page, PageRole, Pagination, Region, Role, bands::Bands, fragment, placement,
     resume,
 };
-use crate::{BlockId, Error, Fragment, Result, Snapshot, layout::Measured, runtime::Job, vdt::Location};
+use crate::{
+    BlockId, Error, Fragment, Result, Snapshot,
+    layout::Measured,
+    runtime::Job,
+    vdt::{Influence, Location},
+};
 use std::sync::Arc;
 
 // Keep a failed speculative layout small even when there is no stable
@@ -45,7 +50,10 @@ impl Window<'_> {
         let prior = entry.measured.as_deref()?;
         let source = self.old.block(block)?;
         let styles = self.old.styles();
-        if entry.sensitive || self.old.diagnostics.covers(block) || !resume::ordinary(styles, prior, source) {
+        if entry.influence != Influence::Free
+            || self.old.diagnostics.covers(block)
+            || !resume::ordinary(styles, prior, source)
+        {
             return None;
         }
         let record = if block == self.id { self.measured } else { prior };

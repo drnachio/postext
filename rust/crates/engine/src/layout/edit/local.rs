@@ -4,10 +4,10 @@ use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
     Snapshot, Source, Statistics,
-    layout::{Measured, SheetPlan, links, measure::check_equations, outline::needs_math_lookup},
+    layout::{Measured, SheetPlan, Trial, Tried, links, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     sequence::Sequence,
-    vdt::{ChapterIndex, Entry, LineRole, Role},
+    vdt::{ChapterIndex, Entry, Influence, LineRole, Role},
 };
 use std::sync::Arc;
 
@@ -18,6 +18,8 @@ pub(in crate::layout) struct Change {
     pub measurements: usize,
     placed: Option<Paragraph>,
     linked: bool,
+    /// Each setting that balancing tried comes out as before.
+    offered: bool,
 }
 
 pub(in crate::layout) fn independent(block: &Block, math_enabled: bool, vertical: bool) -> bool {
@@ -185,9 +187,12 @@ pub(super) fn prepare(
         Measured::new(new.text.clone(), new.length.utf16, record.style.clone(), record.width, paragraph)
             .with_opening(record.opening.clone()),
     );
-    let mut candidate = Change { id, parsed, measured, measurements: 1, placed: None, linked: false };
+    let mut candidate = Change { id, parsed, measured, measurements: 1, placed: None, linked: false, offered: false };
     if record.opening.is_none() {
         candidate.check_link(old, record, &mut session.composer, cancel)?;
+    }
+    if old.entry(id).is_some_and(|e| e.influence == Influence::Offered) {
+        candidate.check_offers(old, record, &mut session.composer, cancel)?;
     }
     Ok(Some(candidate))
 }
@@ -218,6 +223,22 @@ fn same_reservation(a: &Paragraph, b: &Paragraph) -> bool {
         (Some(a), Some(b)) => a.rise == b.rise && a.sink == b.sink && a.reserve == b.reserve,
         _ => false,
     }
+}
+
+fn same_rows(a: &Paragraph, b: &Paragraph) -> bool {
+    a.lines.len() == b.lines.len()
+        && a.lines.iter().zip(b.lines.iter()).all(|(a, b)| a.height == b.height && a.baseline == b.baseline)
+}
+
+/// The setting of a paragraph that stands on the page: its own, or one that
+/// balancing made a line longer or shorter.
+fn stood<'a>(view: &Snapshot, id: BlockId, record: &'a Measured) -> Option<&'a Paragraph> {
+    if view.entry(id)?.influence != Influence::Offered {
+        return Some(&record.paragraph);
+    }
+    let first = view.fragment(*view.locations(id).first()?)?.lines.iter().find(|l| l.role == LineRole::Body)?;
+    let tried = [&record.longer, &record.shorter].into_iter().filter_map(|t| t.get()?.paragraph.as_ref());
+    std::iter::once(&record.paragraph).chain(tried).find(|p| p.lines.iter().any(|l| Arc::ptr_eq(l, &first.line)))
 }
 
 fn body_rows(f: &crate::Fragment) -> usize {
@@ -279,28 +300,78 @@ impl Change {
         Ok(())
     }
 
+    /// Try the paragraph a line longer and a line shorter where balancing
+    /// did. The columns stand as they are while each trial has the same
+    /// answer.
+    fn check_offers(
+        &mut self,
+        old: &Snapshot,
+        record: &Measured,
+        composer: &mut crate::Composer,
+        cancel: &crate::CancellationToken,
+    ) -> Result<()> {
+        let now = &self.measured;
+        if !same_rows(&record.paragraph, &now.paragraph) {
+            return Ok(());
+        }
+        let Some(stood) = stood(old, self.id, record) else { return Ok(()) };
+        let limits = Trial::limits(old.styles(), &now.text, &now.style, &now.paragraph);
+        let mut stats = Statistics::default();
+        for (extra, kept, slot) in [(1, &record.longer, &now.longer), (-1, &record.shorter, &now.shorter)] {
+            let Some(trial) = kept.get() else { continue };
+            let again = Tried {
+                text: &now.text,
+                units: now.length,
+                style: &now.style,
+                paragraph: &now.paragraph,
+                opening: now.opening.as_deref(),
+            };
+            let found = again.set(composer, &mut stats, cancel, (limits, trial.width), extra)?;
+            match (&trial.paragraph, &found) {
+                (None, None) => (),
+                (Some(a), Some(b)) if same_rows(a, b) => {
+                    if std::ptr::eq(a, stood) {
+                        self.placed = Some(b.clone());
+                    }
+                }
+                _ => return Ok(()),
+            }
+            let _ = slot.set(Box::new(Trial { limits, width: trial.width, paragraph: found }));
+        }
+        self.measurements += stats.measured;
+        self.offered = true;
+        Ok(())
+    }
+
     pub fn fits(&self, view: &Snapshot) -> bool {
         self.safe(view)
-            && view.entry(self.id).and_then(|e| e.measured.as_ref()).is_some_and(|p| {
-                let old = &p.paragraph.lines;
-                let new = &self.measured.paragraph.lines;
-                old.len() == new.len()
-                    && old.iter().zip(new.iter()).all(|(a, b)| a.height == b.height && a.baseline == b.baseline)
-            })
+            && view
+                .entry(self.id)
+                .and_then(|e| e.measured.as_ref())
+                .is_some_and(|p| same_rows(&p.paragraph, &self.measured.paragraph))
     }
 
     pub fn safe(&self, view: &Snapshot) -> bool {
         let Some(entry) = view.entry(self.id) else { return false };
         let Some(record) = &entry.measured else { return false };
         let p = &self.measured.paragraph;
-        if entry.sensitive
+        let Some(stood) = stood(view, self.id, record) else { return false };
+        if entry.influence == Influence::Pinned
+            || entry.influence == Influence::Offered && !self.offered
             || entry.locations.is_empty()
             || !view.statistics().converged
             || p.lines.is_empty()
             || !admissible(p)
-            || !admissible(&record.paragraph)
+            || !admissible(self.visible())
+            || !admissible(stood)
             || !same_reservation(p, &record.paragraph)
         {
+            return false;
+        }
+        // A word cut at the foot of a column can be sent on whole, which
+        // breaks the paragraph again.
+        let cut = |p: &Paragraph| p.lines.iter().any(|l| l.hyphenated);
+        if super::super::flow::guarded(view.styles()) && (cut(self.visible()) || cut(stood)) {
             return false;
         }
         if view.diagnostics.covers(self.id) {
@@ -329,12 +400,12 @@ impl Change {
             }
             // A remeasured strip, a split opening or a different initial
             // cannot be repositioned using the natural paragraph's cuts.
-            if let Some(expected) = &record.paragraph.opening {
+            if let Some(expected) = &stood.opening {
                 if next == 0 && !f.opening.as_ref().is_some_and(|o| Arc::ptr_eq(o, expected)) {
                     return false;
                 }
                 for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
-                    if !record.paragraph.lines.get(next).is_some_and(|b| Arc::ptr_eq(b, &l.line)) {
+                    if !stood.lines.get(next).is_some_and(|b| Arc::ptr_eq(b, &l.line)) {
                         return false;
                     }
                     next += 1;
@@ -343,7 +414,7 @@ impl Change {
                 next += f.lines.len();
             }
         }
-        next == record.paragraph.lines.len()
+        next == stood.lines.len()
     }
 
     pub fn publish(
@@ -397,6 +468,12 @@ impl Change {
                         f.bounds,
                         LineRole::Body,
                     );
+                    let old = f.lines.iter().filter(|l| l.role == LineRole::Body);
+                    lines
+                        .iter_mut()
+                        .filter(|l| l.role == LineRole::Body)
+                        .zip(old)
+                        .for_each(|(new, old)| new.take_row(old));
                     f.lines = lines.into();
                     bounds = bounds.union(f.paint_bounds());
                 }

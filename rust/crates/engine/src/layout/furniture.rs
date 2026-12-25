@@ -197,7 +197,7 @@ fn covers(worker: &mut Composer, family: &str, weight: u16, italic: bool, text: 
     let Some(font) = worker.fonts().select(family, weight, italic) else { return Ok(false) };
     let mut visible = false;
     for c in text.chars().filter(|&c| crate::quality::running::printable(c)) {
-        if !worker.typesetter().has_glyph(font, c)? {
+        if !worker.has_glyph(font, c)? {
             return Ok(false);
         }
         visible = true;

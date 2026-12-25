@@ -198,6 +198,17 @@ impl PlacedLine {
         placed
     }
 
+    /// Stand on the row of a line that this one replaces. A box adds the
+    /// same distances in another order, which can change their last bit.
+    pub(crate) fn take_row(&mut self, old: &Self) {
+        if self.line.writing.vertical() {
+            self.bounds.x = old.bounds.x;
+        } else {
+            self.bounds.y = old.bounds.y;
+        }
+        self.baseline_shift = old.baseline_shift;
+    }
+
     pub(crate) fn relocated(&self, bounds: Rect) -> Self {
         Self { bounds, ..self.clone() }
     }

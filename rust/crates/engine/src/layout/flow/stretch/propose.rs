@@ -1,12 +1,12 @@
 //! One round of adjustments for the columns of a segment that end short.
 use super::{Boxes, Driver, Reset, Trial, gaps::*};
 use crate::{
-    Measures, Paragraph, Result,
+    Paragraph, Result,
     layout::{
         flow::{BTreeMap, Content},
-        opening, reuse,
+        reuse,
     },
-    paragraph::mostly_joining,
+    vdt::Influence,
 };
 use std::sync::{Arc, OnceLock};
 
@@ -235,42 +235,18 @@ impl Driver<'_, '_, '_, '_, '_> {
         if b.verse || generated.is_some() && entry.is_none() {
             return Ok(None);
         }
-        let settings = &styles.settings["headings"]["balancing"];
         // An entry of a bibliography carries its own text.
         let text = entry.map_or_else(
             || plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]),
             |entry| entry.text.clone(),
         );
         let units = if entry.is_some() { text.units() } else { b.length.utf16 };
-        if text.value.contains('\t') {
-            return Ok(None);
-        }
-        let joined = mostly_joining(&text.value);
-        let max = if settings["trackParagraphs"] == false || joined {
-            0.
-        } else {
-            settings["maxTracking"].as_f64().unwrap_or(10.).clamp(0., 100.)
-        };
-        let mut style = item.style.as_ref().clone();
-        // The runt fix may have left the paragraph a line short of the
-        // breaker's optimum, which is where the looseness counts from.
-        style.tighten = None;
-        let target = paragraph.lines.len() as i32 + i32::from(extra);
-        let ratio = |l: &crate::Line| l.required_space_ratio();
-        // With short columns to fill, no line may be looser than the
-        // loosest that the paragraph already has.
-        let widest = if self.policy.tight {
-            paragraph.lines.iter().filter(|l| !l.last).filter_map(|l| ratio(l)).fold(style.max_space, f64::max)
-        } else {
-            style.max_space
-        } + 1e-9;
-        let sign = f64::from(extra.signum());
-        let base = style.text.tracking;
         // An edit elsewhere leaves this paragraph and its trials as they were.
-        let limits = [max, widest];
+        let limits = reuse::Trial::limits(styles, &text, &item.style, paragraph);
         let source = fit.work.measured[item.id.chapter][item.id.index].as_deref().filter(|_| entry.is_none());
         let record =
             source.filter(|r| Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines) && Arc::ptr_eq(&r.style, &item.style));
+        self.read.entry(item.id).or_insert(Influence::Offered);
         let kept = record.map(|r| if extra > 0 { &r.longer } else { &r.shorter });
         if let Some(trial) = kept.and_then(OnceLock::get)
             && trial.limits == limits
@@ -278,37 +254,18 @@ impl Driver<'_, '_, '_, '_, '_> {
         {
             return Ok(trial.paragraph.clone());
         }
-        let mut measures = Measures::uniform(&width);
-        let rule = source.and_then(|r| r.opening.as_deref());
-        let optimum = if paragraph.tightened.is_some() {
-            fit.stats.measured += 1;
-            opening::set(fit.worker, &text, units, &style, &measures, rule)?.lines.len()
-        } else {
-            paragraph.lines.len()
+        let of = reuse::Tried {
+            text: &text,
+            units,
+            style: &item.style,
+            paragraph,
+            opening: source.and_then(|r| r.opening.as_deref()),
         };
-        measures.looseness = target - optimum as i32;
-        let mut found = None;
-        let mut rung = 0.;
-        loop {
-            round.job.cancel.check()?;
-            style.text.tracking = base + sign * rung / 1000. * style.text.size;
-            let candidate = opening::set(fit.worker, &text, units, &style, &measures, rule)?;
-            fit.stats.measured += 1;
-            if candidate.lines.len() as i32 == target
-                && !candidate.runt
-                && candidate.lines.iter().all(|l| !l.overfull && (l.last || ratio(l).is_none_or(|r| r <= widest)))
-            {
-                found = Some(candidate);
-                break;
-            }
-            if rung >= max {
-                break;
-            }
-            rung = (rung + 5.).min(max);
-        }
-        if let Some(kept) = kept {
-            // Other limits only miss the record. They never replace it.
-            let _ = kept.set(Box::new(reuse::Trial { limits, width, paragraph: found.clone() }));
+        let found = of.set(fit.worker, fit.stats, round.job.cancel, (limits, width), extra)?;
+        // Other limits only miss the record. They never replace it.
+        let trial = Box::new(reuse::Trial { limits, width, paragraph: found.clone() });
+        if kept.is_none_or(|kept| kept.set(trial).is_err()) {
+            self.read.insert(item.id, Influence::Pinned);
         }
         Ok(found)
     }

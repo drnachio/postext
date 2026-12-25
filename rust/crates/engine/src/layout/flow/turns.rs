@@ -174,6 +174,11 @@ impl Guard {
     }
 }
 
+/// Whether a word is kept whole at the foot of a column.
+pub(in crate::layout) fn guarded(styles: &crate::Styles) -> bool {
+    Guard::read(&styles.settings["bodyText"]["hyphenateAcrossColumns"]).is_some()
+}
+
 /// Where a column cuts a paragraph.
 pub(super) struct Ends {
     /// Lines the column takes, of those that `remaining` counts.

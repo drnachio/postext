@@ -454,6 +454,8 @@ fn configuration_warnings_survive_paragraph_edits_without_changing_flow() {
     }
 }
 
+#[path = "edits/balanced.rs"]
+mod balanced;
 #[path = "edits/figures.rs"]
 mod figures;
 #[path = "edits/inline.rs"]

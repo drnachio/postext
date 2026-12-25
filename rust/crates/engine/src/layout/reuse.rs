@@ -4,8 +4,11 @@ use crate::paragraph::verse::{Stanza, VerseSettings};
 use crate::{
     BlockId, Composer, Measures, Paragraph, ParagraphStyle, ParsedChapter, Result, Snapshot, Statistics, markup::Text,
 };
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
+
+mod trial;
+pub(super) use trial::Tried;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Measured {
@@ -15,6 +18,8 @@ pub(crate) struct Measured {
     pub width: f64,
     pub paragraph: Paragraph,
     pub plain_greedy: bool,
+    /// Every letter has its glyph and there is no formula to report.
+    pub(super) clean: bool,
     pub(super) opening: Option<Arc<super::opening::Rule>>,
     /// The poem this stanza was set with.
     pub(super) poem: Option<Arc<Poem>>,
@@ -67,6 +72,8 @@ impl Measured {
     }
     pub(crate) fn new(text: Text, length: usize, style: Arc<ParagraphStyle>, width: f64, paragraph: Paragraph) -> Self {
         let plain_greedy = crate::paragraph::plain_greedy(&text, &style);
+        let clean = paragraph.missing_glyphs() == 0
+            && !paragraph.lines.iter().flat_map(|l| l.runs.iter()).any(|r| r.equation.is_some());
         Self {
             text,
             length,
@@ -74,6 +81,7 @@ impl Measured {
             width,
             paragraph,
             plain_greedy,
+            clean,
             opening: None,
             poem: None,
             longer: OnceLock::new(),
@@ -87,7 +95,7 @@ impl Measured {
 pub(super) struct Working<'a> {
     pub previous: Option<&'a Snapshot>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
-    pub sensitive: BTreeSet<BlockId>,
+    pub influence: BTreeMap<BlockId, crate::vdt::Influence>,
     pub unreserved: bool,
     pub heading_positions: std::collections::BTreeMap<BlockId, super::headings::Location>,
     pub heading_shifted: bool,
@@ -109,7 +117,7 @@ impl<'a> Working<'a> {
             callout_overflows: Vec::new(),
             sheets: Default::default(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
-            sensitive: BTreeSet::new(),
+            influence: BTreeMap::new(),
             unreserved: false,
             heading_positions: Default::default(),
             heading_shifted: false,

@@ -1,22 +1,28 @@
 //! Cost of column balancing on a structured book: the first composition,
 //! the parts of a pass that repeat, and a letter changed in one paragraph.
-//! Arguments: approximate pages, samples and `single` or `double` columns.
+//! Arguments: approximate pages, samples, `single` or `double` columns, and
+//! `letters` to change letters all over the book instead of one word whose
+//! paragraph ends in a space, which only a pass of the chapter can read.
 #[path = "support/allocations.rs"]
 mod allocations;
 use postext_engine::{Chapter, Document, Edit, Engine, FontDescriptor, Result};
 use serde_json::json;
 use std::{fmt::Write, time::Instant};
 
-fn source(sections: usize) -> String {
+fn source(sections: usize, tidy: bool) -> String {
     let mut s = String::from("# The survey\n\n");
     let words = "the river carries fine sand along the bank where the older houses stand and the road turns north ";
+    let set = |n: usize| {
+        let text = words.repeat(n);
+        if tidy { text.trim_end().to_owned() } else { text }
+    };
     for i in 0..sections {
         let _ = write!(s, "## Section {i} of the survey\n\n");
         for p in 0..4 {
-            let _ = write!(s, "Place {i} {p} marks {}\n\n", words.repeat(2 + (i * 5 + p * 3) % 5));
+            let _ = write!(s, "Place {i} {p} marks {}\n\n", set(2 + (i * 5 + p * 3) % 5));
         }
         let _ = write!(s, "### Findings\n\n- first point about {words}\n- second point\n- third point\n\n");
-        let _ = write!(s, "Closing {i} {}\n\n", words.repeat(1 + i % 4));
+        let _ = write!(s, "Closing {i} {}\n\n", set(1 + i % 4));
     }
     s
 }
@@ -40,7 +46,7 @@ fn main() -> Result<()> {
         FontDescriptor::new("Open Sans").style(600, false),
         std::fs::read(format!("{fonts}OpenSans-600.ttf")).unwrap(),
     )?;
-    let src = source(pages * 4 / 5);
+    let src = source(pages * 4 / 5, args.get(4).is_some());
     let kind = args.get(3).map_or("double", String::as_str);
     let doc = Document::book(
         "Survey",
@@ -59,16 +65,27 @@ fn main() -> Result<()> {
     let mut session = engine.session(doc)?;
     let mut view = session.compose()?;
     let at = src.match_indices("fine sand").nth(src.matches("fine sand").count() / 2).unwrap().0;
+    let letters: Vec<_> = src.match_indices("fine sand").map(|m| m.0).collect();
+    let mut changed = false;
+    let mut local = 0;
     for i in 0..n {
-        let text = if i % 2 == 0 { "best" } else { "fine" };
+        let (at, text) = if args.get(4).is_some() {
+            // Each place is written and put back, so that offsets hold.
+            changed = !changed;
+            (letters[(i / 2 * 7919) % letters.len()], if changed { "best" } else { "fine" })
+        } else {
+            (at, if i % 2 == 0 { "best" } else { "fine" })
+        };
         let edit = Edit::new(&view, 0, at..at + 4, text);
         let before = allocations::totals().0;
         let now = Instant::now();
-        view = session.edit(edit)?.snapshot;
+        let update = session.edit(edit)?;
+        view = update.snapshot;
         edits.push(now.elapsed().as_secs_f64() * 1e3);
+        local += usize::from(update.reflow != postext_engine::Reflow::Publication);
         calls.1 = allocations::totals().0 - before;
     }
-    println!("{}", json!({"pages":view.page_count(),"columns":kind,"passes":view.statistics().passes}));
+    println!("{}", json!({"pages":view.page_count(),"columns":kind,"passes":view.statistics().passes,"local":local}));
     line("compose", full, calls.0);
     line("edit", edits, calls.1);
     let clean = engine.compose(view.document())?;

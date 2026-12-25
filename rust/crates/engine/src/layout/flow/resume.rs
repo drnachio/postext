@@ -14,7 +14,7 @@ use crate::{
     quality::{RunningFontIssue, running},
     runtime::Job,
     sequence::Sequence,
-    vdt::{Entry, Location},
+    vdt::{Entry, Influence, Location},
 };
 use std::sync::Arc;
 
@@ -44,7 +44,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
     let page = &styles.page;
     if !work.unreserved
         || !work.sheets.is_empty()
-        || !work.sensitive.is_empty()
+        || !work.influence.is_empty()
         || page.side.is_some()
         || styles.settings["lineNumbers"]["enabled"] == true
         || page.columns > 1 && page.balance
@@ -299,7 +299,7 @@ pub(in crate::layout) fn resume(
                     Arc::new(Entry {
                         locations: if moved { Arc::from(places.as_slice()) } else { prior.locations.clone() },
                         measured: if item.id == id { Some(change.measured.clone()) } else { prior.measured.clone() },
-                        sensitive: false,
+                        influence: Influence::Free,
                     })
                 };
                 updated.push((entry, Offset::ZERO));

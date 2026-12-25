@@ -5,7 +5,7 @@
 use super::{
     BTreeMap, Content, Cut, Diagnostic, FlowHead, Geometry, Item, Pagination, Result, floats::Floats, turns::Fitting,
 };
-use crate::{BlockId, Paragraph, runtime::Job};
+use crate::{BlockId, Paragraph, runtime::Job, vdt::Influence};
 use std::collections::BTreeSet;
 
 mod gaps;
@@ -150,17 +150,20 @@ struct Driver<'r, 'a, 'b, 'p, 'j> {
     refused: Refused,
     segments: Vec<Segment>,
     notes: Vec<Diagnostic>,
+    /// Blocks whose letters were read to try them another way. Those
+    /// without a record of what came out are pinned.
+    read: BTreeMap<BlockId, Influence>,
     // The items or the placement at hand belong to a refused round.
     stale: bool,
 }
 
 /// Improve `placed`. The blocks whose place depended on it are added to
-/// the sensitive ones. Returns whether anything moved.
+/// those held. Returns whether anything moved.
 pub(super) fn balance(
     mut round: Round<'_, '_, '_, '_>,
     placed: &mut Pagination,
     diagnostics: &mut Vec<Diagnostic>,
-    sensitive: &mut BTreeSet<BlockId>,
+    influence: &mut BTreeMap<BlockId, Influence>,
 ) -> Result<bool> {
     let Some(policy) = Policy::read(round.plan.styles) else { return Ok(false) };
     let grid = round.plan.styles.body.text.leading;
@@ -174,7 +177,7 @@ pub(super) fn balance(
         return Ok(false);
     }
     for gap in segments.iter().flat_map(|s| &s.gaps) {
-        sensitive.extend(gap.candidates.iter().map(|c| round.items[c.item].id));
+        influence.extend(gap.candidates.iter().map(|c| (round.items[c.item].id, Influence::Offered)));
     }
     if !exits && segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
         return Ok(false);
@@ -187,19 +190,21 @@ pub(super) fn balance(
         refused: Refused::default(),
         segments,
         notes: vec![],
+        read: BTreeMap::new(),
         stale: false,
     };
     driver.settle(placed)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
-    let Driver { applied, notes, .. } = driver;
+    let Driver { applied, notes, mut read, .. } = driver;
     if moved {
-        sensitive.extend(applied.loose.keys().map(|&i| round.items[i].id));
-        sensitive.extend(applied.lines.keys().filter_map(|k| match k {
-            Key::Block(i) => Some(round.items[*i].id),
+        influence.extend(applied.loose.keys().map(|&i| (round.items[i].id, Influence::Offered)));
+        influence.extend(applied.lines.keys().filter_map(|k| match k {
+            Key::Block(i) => Some((round.items[*i].id, Influence::Offered)),
             Key::Head(..) => None,
         }));
         diagnostics.extend(notes);
     }
+    influence.append(&mut read);
     Ok(moved)
 }
 

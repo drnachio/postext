@@ -156,3 +156,12 @@ fn inline_objects_and_mixed_direction_do_not_discard_readings() {
         }
     }
 }
+
+#[test]
+fn a_half_written_reading_takes_no_room() {
+    let mut c = composer();
+    for text in ["本{先|ˋ}生", "本{先|eˋ}生", "本:ruby[先]{rt=\"\"}生"] {
+        let p = set(&mut c, text, WritingMode::VerticalRl, 320.);
+        assert_eq!(p.lines.len(), 1, "{text}");
+    }
+}

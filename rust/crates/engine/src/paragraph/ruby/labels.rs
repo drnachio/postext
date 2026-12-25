@@ -2,7 +2,7 @@
 //! lines across repeated cells, width trials and subsequent paragraphs.
 //! Break opportunities and neighbour allowances are always recomputed.
 use super::super::{Composer, Line};
-use crate::{Error, ParagraphStyle, Result, WritingMode};
+use crate::{ParagraphStyle, Result, WritingMode};
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Clone, Copy)]
@@ -48,7 +48,12 @@ impl Labels {
             }
             &scaled
         };
-        let line = c.mark(text, style, 1e8)?.ok_or_else(|| Error::Layout("empty pronunciation".into()))?;
+        // A reading half written, such as a tone without its syllable,
+        // prints nothing and takes no room.
+        let line = c.mark(text, style, 1e8)?.unwrap_or_else(|| {
+            let leading = style.text.leading;
+            Arc::new(Line::spacer(style, 0., leading, leading * 0.8))
+        });
         // Bound both the number of short strings and their total size.
         // Never retain an arbitrary long string pasted by an editor.
         if text.len() <= 128 {

@@ -377,7 +377,10 @@ fn exceptional_words(
             if !with_cells && quoted.is_none() {
                 let tracking = opts.tracking_per_char > 0. || ctx.spacing(slot).0 != 0.;
                 if raw.iter().all(|u| *u < 128)
-                    || (!tracking || input.break_classes().graphemes(raw, a).is_some())
+                    // The table answers for one letter only once it has met
+                    // it alone. Its width must not depend on that.
+                    || raw.len() > 1
+                        && (!tracking || input.break_classes().graphemes(raw, a).is_some())
                         && worker.words.measure(&mut worker.registry, face, raw, false, false).is_some()
                 {
                     continue;

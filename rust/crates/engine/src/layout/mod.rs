@@ -61,7 +61,7 @@ mod symbols;
 mod verse;
 pub(crate) use flow::{Tail, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
-use reuse::Working;
+use reuse::{Trial, Tried, Working};
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,
@@ -320,8 +320,8 @@ fn index(
             let seeded = (!seeds.is_empty()).then(|| seeds.into());
             let entries =
                 Sequence::from_items(places.into_iter().zip(records).enumerate().map(|(index, (loc, measured))| {
-                    let sensitive = work.sensitive.contains(&BlockId { chapter, index });
-                    (Arc::new(Entry { locations: loc.into(), measured, sensitive }), Offset::ZERO)
+                    let influence = work.influence.get(&BlockId { chapter, index }).copied().unwrap_or_default();
+                    (Arc::new(Entry { locations: loc.into(), measured, influence }), Offset::ZERO)
                 }));
             let exchange = Exchange::build(doc, &parsed, outline, flow_columns);
             let frames = links.remove(&chapter).map(Arc::new);

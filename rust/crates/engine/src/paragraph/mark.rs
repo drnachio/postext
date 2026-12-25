@@ -76,6 +76,32 @@ pub(crate) fn uncompressed(style: &ParagraphStyle) -> ParagraphStyle {
     style
 }
 
+/// Marks already set. The items of a book repeat a few of them.
+#[derive(Default)]
+pub(super) struct Marks(std::collections::HashMap<(Box<str>, u64), Vec<Setting>>);
+
+/// A style and what the mark gives in it.
+type Setting = (ParagraphStyle, Option<Arc<Line>>);
+
+impl Marks {
+    /// Different labels kept before the store is emptied.
+    const LIMIT: usize = 1024;
+
+    fn get(&self, key: &(Box<str>, u64), style: &ParagraphStyle) -> Option<Option<Arc<Line>>> {
+        self.0.get(key)?.iter().find(|(s, _)| s == style).map(|(_, line)| line.clone())
+    }
+    fn keep(&mut self, key: (Box<str>, u64), style: &ParagraphStyle, line: Option<Arc<Line>>) {
+        if self.0.len() >= Self::LIMIT {
+            self.0.clear();
+        }
+        let looks = self.0.entry(key).or_default();
+        if looks.len() >= 16 {
+            looks.clear();
+        }
+        looks.push((style.clone(), line));
+    }
+}
+
 impl Composer {
     /// Label runs split at word separators and direction changes.
     /// Sum the font advances before scaling each run to pixels.
@@ -95,7 +121,13 @@ impl Composer {
     }
 
     pub(crate) fn mark(&mut self, raw: &str, style: &ParagraphStyle, width: f64) -> Result<Option<Arc<Line>>> {
-        self.shaped_mark(raw, style, width, false)
+        let key = (Box::from(raw), width.to_bits());
+        if let Some(line) = self.marks.get(&key, style) {
+            return Ok(line);
+        }
+        let line = self.shaped_mark(raw, style, width, false)?;
+        self.marks.keep(key, style, line.clone());
+        Ok(line)
     }
 
     /// Keep a code word's leading and trailing spaces with the word.

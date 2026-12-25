@@ -196,6 +196,7 @@ pub struct Composer {
     pub(crate) drawings: crate::layout::Drawings,
     input: Input,
     labels: Option<Box<ruby::Labels>>,
+    marks: mark::Marks,
     lettering: Option<Box<(crate::comics::lettering::panel::Letterer, crate::comics::lettering::LetterPainter)>>,
 }
 impl Composer {
@@ -215,6 +216,7 @@ impl Composer {
             drawings: Default::default(),
             input: Input::default(),
             labels: None,
+            marks: Default::default(),
             lettering: None,
         }
     }
@@ -228,7 +230,11 @@ impl Composer {
     /// Access direct shaping and font registration on this worker.
     pub fn typesetter(&mut self) -> &mut Typesetter {
         self.labels = None;
+        self.marks = Default::default();
         &mut self.worker
+    }
+    pub(crate) fn has_glyph(&mut self, font: crate::FontId, letter: char) -> Result<bool> {
+        self.worker.has_glyph(font, letter)
     }
     /// Fonts used in returned paragraphs.
     pub fn fonts(&self) -> &FontLibrary {
@@ -237,6 +243,7 @@ impl Composer {
     /// Mutable access for attaching or preloading dictionaries.
     pub fn languages(&mut self) -> &mut Languages {
         self.labels = None;
+        self.marks = Default::default();
         &mut self.languages
     }
     /// Names of the cited authors, which are not divided.
@@ -252,6 +259,7 @@ impl Composer {
     pub fn clear_cache(&mut self) {
         self.worker.clear_cache();
         self.labels = None;
+        self.marks = Default::default();
         self.ink = Ink::default();
         self.drawings = Default::default();
         self.input = Input::default();

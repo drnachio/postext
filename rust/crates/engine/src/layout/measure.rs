@@ -166,6 +166,19 @@ pub(super) fn check(
     style: &ParagraphStyle,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Result<()> {
+    check_known(plan, id, p, style, false, diagnostics)
+}
+
+/// `clean` when an earlier reading of the same lines found every glyph and
+/// no formula.
+fn check_known(
+    plan: &Plan<'_>,
+    id: BlockId,
+    p: &Paragraph,
+    style: &ParagraphStyle,
+    clean: bool,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<()> {
     let source = plan.chapters[id.chapter].range(id.index).ok_or(Error::InvalidPosition)?;
     if p.substituted {
         if plan.strict {
@@ -189,6 +202,9 @@ pub(super) fn check(
             )
             .at(source),
         );
+    }
+    if clean {
+        return Ok(());
     }
     check_equations(p, |d| diagnostics.push(d.at(source)));
     let missing = p.missing_glyphs();
@@ -1081,7 +1097,10 @@ pub(super) fn all(
                 (s.before, s.after, s.band) = (0., 0., Some(band));
             }
             let marker = marker.map(|m| m.place(&paragraph));
-            check(plan, id, &paragraph, &style, diagnostics)?;
+            let clean = work.measured[id.chapter][id.index]
+                .as_ref()
+                .is_some_and(|m| m.clean && Arc::ptr_eq(&m.paragraph.lines, &paragraph.lines));
+            check_known(plan, id, &paragraph, &style, clean, diagnostics)?;
             // A box gives the design the measure of the heading, whatever
             // its span.
             let boxed = !scopes.is_empty();

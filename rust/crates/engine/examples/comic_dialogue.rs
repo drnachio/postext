@@ -13,6 +13,8 @@ mod float_growth;
 mod illustrated;
 #[path = "support/illustrated_input.rs"]
 mod illustrated_input;
+#[path = "support/letters.rs"]
+mod letters;
 #[path = "support/mixed.rs"]
 mod mixed;
 #[path = "support/placed.rs"]
