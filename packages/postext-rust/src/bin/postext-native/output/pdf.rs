@@ -38,7 +38,7 @@ pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> Result<()> {
+pub(crate) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> Result<()> {
     if let Ok(raw) = std::env::var("SOURCE_DATE_EPOCH") {
         let stamp = scholarly::utc(raw.parse().map_err(|_| Failure::usage("Invalid SOURCE_DATE_EPOCH"))?)?;
         o.metadata.modified = format!(
@@ -64,7 +64,7 @@ pub(super) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> R
         Some("grayscale") => Some(ColorSpace::Grayscale),
         _ => return Err(Failure::usage("--color-space takes rgb, cmyk or grayscale")),
     };
-    if matches!(args.command.as_str(), "pdf" | "cover")
+    if matches!(args.command.as_str(), "pdf" | "cover" | "diagram")
         && let Some(name) = args.get("profile")
         && PressProfile::find(name).is_none()
     {

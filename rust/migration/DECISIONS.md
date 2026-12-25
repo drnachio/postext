@@ -10431,3 +10431,35 @@ levels out of 255. Issue #2706.
 
 **Not done.** HTML and the fixed pages of a course are written by one worker. The text of a fixed page is still drawn as outlines, with a
 transparent copy to read and select. 1.x uses the fonts.
+
+## 375. One diagram is drawn by composing a page of its own
+
+**Decision.** `Document::diagrams` lists the diagrams of a book, the fences in reading order and then the resources
+that no fence stands for. `Engine::draw_diagram` draws one of them, or a `DiagramSource` from outside a book, at the
+size that the pages would give it. It composes the settings and faces of the book with one resource on one page: as wide
+as the room of the diagram and as high as the text block, so that the rule that fits a figure to its page applies too.
+The scale, the findings and the nodes are read from that composition. There is no second path that estimates them.
+
+`Engine::diagram_sheet` puts the drawing that was made on a page of its size, as a vector picture, for the PDF and
+raster writers. `DiagramDrawing::to_svg` writes it as an SVG file with its faces.
+
+`postext-native diagram` is the command of 1.x on top of these calls: files in the four languages, stdin, a fence by
+name or number, or all of them, with the same report.
+
+**Checks.** The two test files of the 1.x command pass against the native executable (12 tests). The 419 stored sources
+were drawn by both commands in four ways: for a column, for the text block at their own size, for 45 % of the column and
+for 30 mm. The size, scale, strokes, words and nodes of 417 are the same in each. The digest of the drawing, which
+covers every coordinate, is the same in 399 of 419 for the column. A run with the 419 takes 0.23 s; 1.x needs about
+0.3 s to start and draw five.
+
+**Differences from 1.x.**
+
+- Two sources (`s119`, `s227`) are drawn. 1.x computes `NaN` for their height and prints an empty box. In a third
+  (`s255`) one word has a `NaN` position in 1.x.
+- Five descriptions of charts with hours have the dates in the words of the engine, not in those of the host.
+- Coordinates differ by 0.01 units at most in the other digests.
+- A warning that a source gives twice with the same words is told once, as in the check of a book.
+- `--width` with a length in pixels is no wider than the column, as a length in millimetres is.
+- The PDF has the drawing at its exact size. 1.x lays the source out again on the cropped page and reduces it a little.
+- WebP pictures have no loss, as in the other native commands, so `--quality` only applies to JPEG.
+- `--strict` looks at the diagrams and their settings, not at faces that are missing. Issue #2703.

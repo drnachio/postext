@@ -139,7 +139,7 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
     if let Some(chapters) = &book.chapters {
         doc = doc.select_chapters(chapters)?;
     }
-    if !((args.writes("pdf") || args.command == "cover")
+    if !((args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram"))
         && (args.get("pdfx").is_some() || args.get("profile").is_some()))
         && ![
             "markdown",
@@ -176,7 +176,7 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
     for s in args.list("set") {
         assign(&mut config, s)?;
     }
-    if args.writes("pdf") || args.command == "cover" {
+    if args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram") {
         crate::output::pdf::apply(args, &mut config)?;
     }
     run(&mut config, args)?;

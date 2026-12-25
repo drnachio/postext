@@ -13,6 +13,7 @@ pub mod config;
 #[cfg(feature = "publication")]
 pub mod cover;
 pub mod designs;
+pub mod diagrams;
 mod engraving;
 mod error;
 pub mod exercises;

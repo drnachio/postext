@@ -205,7 +205,8 @@ impl Report {
         self.reading(review, &mut places)
     }
     pub fn finish(&mut self, args: &Args) -> u8 {
-        let strict = args.flag("strict");
+        // A diagram is judged by its own problems, not by those of its faces.
+        let strict = args.flag("strict") && args.command != "diagram";
         let (mut warnings, mut errors, mut failed) = (0, 0, 0);
         let quiet = args.flag("json") || args.flag("quiet");
         for w in self.data["warnings"].as_array().unwrap() {

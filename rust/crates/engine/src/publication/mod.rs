@@ -5,6 +5,7 @@ mod book;
 pub mod braille;
 mod cells;
 mod detach;
+mod diagram;
 mod holes;
 pub mod idml;
 pub mod ink;

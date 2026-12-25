@@ -152,7 +152,7 @@ pub fn pack(book: &Book, args: &Args, report: &mut Report) -> Result<()> {
     file(args, report, path, "postext", &doc.to_bundle()?, None)
 }
 
-fn settings(args: &Args) -> Result<ExportOptions> {
+pub(crate) fn settings(args: &Args) -> Result<ExportOptions> {
     let text = |k| args.get(k).unwrap_or_default().to_owned();
     let mut options = ExportOptions {
         metadata: Metadata {

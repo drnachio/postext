@@ -5,6 +5,7 @@ mod build;
 mod ci;
 mod config;
 mod design;
+mod diagram;
 mod diff;
 mod digest;
 mod import_idml;
@@ -60,6 +61,7 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         "import-docx" => import_word::run(args, report),
         "join" => join::run(args, report),
         "diff" => diff::run(args, report),
+        "diagram" => diagram::run(args, report),
         "build" if variants::asked(args) => variants::run(args, report, build::once),
         "build" => build::run(args, report),
         _ if variants::asked(args) => variants::run(args, report, publish),

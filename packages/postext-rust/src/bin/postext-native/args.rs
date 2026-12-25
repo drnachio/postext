@@ -11,6 +11,7 @@ postext-native COMMAND INPUT... [OPTIONS]
   config --json-schema|--effective [--section PATH]
                                  Print the schema or the settings with defaults
   build --pdf F --epub F ...     Compose once and write several files (--watch)
+  diagram FILE|BOOK              Draw one diagram cropped, or --all, with its check
   diff BASE HEAD                 Compare the pages of two books
   join BOOK PART... [--dry-run]  Add chapters of other books and Markdown files
   unpack [--force]               Extract an archive to a project directory
@@ -34,6 +35,9 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --threads N|auto  Set the paragraphs of a long book on N threads (default auto)
 --images DIR  --summary FILE  --title TEXT  --max-images N  --fail-on-change (diff)
 --docx-variant NAME  --idml-lines keep  --jats-math tex  --braille-grade 1 (build)
+--id ID  --index N  --all  --lang mermaid|dot|d2|plantuml  --width column|page|8cm|60%
+--fit column|natural  --theme NAME  --nudge ID:X,Y  --pad LENGTH  --svg-fonts embed|none
+--background transparent|paper|COLOR  --check-only  --watch (diagram)
 --chapters add:5,replace,skip  --rename OLD=NEW (join)
 --design FILE  --design-parts LIST  --composition TAG|auto  --preset article
 --resources DIR  --fonts DIR  --font-dir DIR  --cache-dir DIR  --offline  --strict
@@ -154,6 +158,12 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         }
         ("diff", "fail-on-change") => Some(Flag),
         (_, "design" | "design-parts" | "composition" | "preset" | "hyphenation-exceptions" | "threads") => Some(Value),
+        (
+            "diagram",
+            "format" | "id" | "index" | "lang" | "width" | "fit" | "theme" | "nudge" | "pad" | "background"
+            | "svg-fonts" | "dpi" | "quality" | "pattern" | "color-space" | "profile",
+        ) => Some(Value),
+        ("diagram", "all" | "check-only" | "watch" | "accessible") => Some(Flag),
         ("config", "section") => Some(Value),
         ("config", "json-schema" | "effective") => Some(Flag),
         (_, "set" | "chapters" | "markdown" | "when" | "var" | "variant" | "fail-on") => Some(Value),
@@ -259,6 +269,7 @@ impl Args {
                 | "config"
                 | "build"
                 | "diff"
+                | "diagram"
                 | "join"
                 | "image"
                 | "images"
@@ -294,6 +305,16 @@ impl Args {
                 "-q" => "quiet",
                 "-v" => "verbose",
                 "-h" => "help",
+                "-c" => "chapters",
+                "-f" => "format",
+                "-j" => "jobs",
+                "-l" => "locale",
+                "-n" => "dry-run",
+                "-p" if command == "image" => "page",
+                "-p" => "pages",
+                "-s" => "set",
+                "-t" => "template",
+                "-w" => "watch",
                 key => key.strip_prefix("--").ok_or_else(|| Failure::usage(format!("Unknown option {key}")))?,
             };
             let (name, value) = arg.split_once('=').map_or((arg, None), |(n, v)| (n, Some(v)));
@@ -360,7 +381,10 @@ impl Args {
             }
         }
         if out.inputs.is_empty()
-            || (out.inputs.len() != 1 && (command == "unpack" || out.inputs.iter().any(|v| v == "-")))
+            || (out.inputs.len() != 1
+                && command != "diagram"
+                && (command == "unpack" || out.inputs.iter().any(|v| v == "-")))
+            || out.inputs.iter().filter(|v| *v == "-").count() > 1
         {
             return Err(Failure::usage("Give a project, Markdown sources or a single stdin stream"));
         }

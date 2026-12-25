@@ -1,6 +1,6 @@
 //! Build-local parameters. A preview or chapter export cannot silently
 //! remove content from a project when the author saves their next edit.
-use super::{BTreeSet, Chapter, Document, Error, OnceLock, Result, Sequence, Value};
+use super::{BTreeSet, Chapter, Document, Error, OnceLock, Resource, Result, Sequence, Value};
 
 impl Document {
     /// Validated relative paths in the complete project, in byte order.
@@ -38,6 +38,29 @@ impl Document {
             revision: self.revision + 1,
             glossary: Default::default(),
         })
+    }
+
+    /// The settings and faces of the project with one resource and one
+    /// chapter that shows it. Not a book to save.
+    pub(crate) fn with_only_resource(&self, config: Value, spec: Value) -> Self {
+        // A quote would end the attribute that names the resource.
+        let id = spec["id"].as_str().unwrap_or_default().replace(['"', '\n', '\r', '}'], "'");
+        let mut project = (*self.project).clone();
+        project.config = config;
+        project.styles = OnceLock::new();
+        project.unknown_keys = OnceLock::new();
+        project.settings = OnceLock::new();
+        project.content_review = OnceLock::new();
+        project.type_patches = OnceLock::new();
+        project.overlays.clear();
+        project.retained = Default::default();
+        project.originals = None;
+        project.resource_map = [(id.clone(), 0)].into();
+        let text = format!("::resource{{id=\"{id}\"}}\n");
+        let mut resource = Resource { spec, codes: None };
+        resource.spec["id"] = id.into();
+        project.resources = vec![resource];
+        Self::assemble(project, vec![Chapter::new("chapters/picture.md", "", text)])
     }
 
     /// Supply the drawn systems of the music scores. The layout looks

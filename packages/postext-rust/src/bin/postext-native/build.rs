@@ -72,6 +72,8 @@ type Stamps = BTreeSet<(PathBuf, u64, Option<SystemTime>)>;
 fn stamps(args: &Args) -> Stamps {
     let own: Vec<PathBuf> = TARGETS
         .iter()
+        .copied()
+        .chain((args.command == "diagram").then_some("out"))
         .filter_map(|target| args.get(target))
         .filter_map(|path| std::path::absolute(path).ok())
         .collect();
@@ -98,17 +100,38 @@ fn stamps(args: &Args) -> Stamps {
 }
 
 pub fn run(args: &Args, report: &mut Report) -> Result<()> {
+    if args.flag("watch") && args.flag("json") {
+        return Err(Failure::usage("--watch does not combine with --json"));
+    }
+    watch(args, report, "build", once)
+}
+
+/// Run once, and with `--watch` again after each change of the inputs. With
+/// `--json` each round is a line of output.
+pub fn watch(
+    args: &Args,
+    report: &mut Report,
+    command: &str,
+    once: fn(&Args, &mut Report) -> Result<()>,
+) -> Result<()> {
     if !args.flag("watch") {
         return once(args, report);
     }
     if args.inputs.iter().any(|input| input == "-") {
         return Err(Failure::usage("--watch reads files, not stdin"));
     }
-    if args.flag("json") {
-        return Err(Failure::usage("--watch does not combine with --json"));
-    }
     let mut seen = stamps(args);
     once(args, report)?;
+    let json = args.flag("json");
+    let line = |report: &mut Report| {
+        let code = report.finish(args);
+        report.data["ok"] = (code == 0).into();
+        report.data["exitCode"] = code.into();
+        println!("{}", report.data);
+    };
+    if json {
+        line(report);
+    }
     eprintln!("watching {}; Ctrl+C to stop", args.inputs.join(", "));
     loop {
         std::thread::sleep(Duration::from_millis(150));
@@ -121,7 +144,9 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         seen = stamps(args);
         let start = Instant::now();
         // A build that fails leaves the files of the last one.
-        match once(args, &mut Report::new("build")) {
+        let mut round = Report::new(command);
+        match once(args, &mut round) {
+            Ok(()) if json => line(&mut round),
             Ok(()) => eprintln!("rebuilt in {} ms", start.elapsed().as_millis()),
             Err(failure) => eprintln!("error {}", failure.message),
         }
