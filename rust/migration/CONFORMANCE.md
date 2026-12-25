@@ -16169,3 +16169,10 @@ Exercises in Word (#2718, ADR 396). Kept differences with 1.x: true and false
 print as on the page, a match is a table with one cell for each side, and the
 grids of crosswords and word searches are real tables. Overlay exercises on
 composed frames are not written yet.
+
+Composed pages and comics in Word (#2718, ADR 397). The passages agree with 1.x
+in 167 of 247 books. Kept differences: the label plate of a box stands at the
+right in right-to-left books and their tables run from the right, as on the page
+(1.x writes both from the left); narrow strips are divided into rows; sound
+effects follow the capitals of the book, not always capitals. Headings with
+bands, code by lines and running heads in zones are still simpler than in 1.x.

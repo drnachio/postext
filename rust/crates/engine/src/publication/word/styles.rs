@@ -40,27 +40,33 @@ fn leading(plan: &super::fonts::Plan, t: &TextStyle, dpi: f64, height: i64) -> S
         None => format!(r#"w:line="{height}" w:lineRule="atLeast""#),
     }
 }
-fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
-    let jc = match p.align {
-        Alignment::Left => "left",
-        Alignment::Right => "right",
-        Alignment::Start => {
-            if p.rtl {
-                "right"
-            } else {
-                "left"
-            }
-        }
-        Alignment::End => {
-            if p.rtl {
-                "left"
-            } else {
-                "right"
-            }
-        }
+/// The alignment of a paragraph in Word, where "left" is the side that the
+/// text starts from.
+pub(super) fn edge(align: Alignment, rtl: bool) -> &'static str {
+    match align {
+        Alignment::Left => side("left", rtl),
+        Alignment::Right => side("right", rtl),
+        Alignment::Start => "left",
+        Alignment::End => "right",
         Alignment::Center => "center",
         Alignment::Justify => "both",
-    };
+    }
+}
+/// Whether an ink is too close to its ground to be read.
+pub(super) fn pale(ink: crate::Color, ground: crate::Color) -> bool {
+    let (a, b) = (crate::quality::luminance(ink) + 0.05, crate::quality::luminance(ground) + 0.05);
+    a.max(b) / a.min(b) < 2.
+}
+/// The name in Word of a side of the page.
+pub(super) fn side(align: &'static str, rtl: bool) -> &'static str {
+    match align {
+        "left" if rtl => "right",
+        "right" if rtl => "left",
+        _ => align,
+    }
+}
+pub(super) fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
+    let jc = edge(p.align, p.rtl);
     let t = |v| twips(v, p.dpi);
     let first = if p.first_indent < 0. { "hanging" } else { "firstLine" };
     let bidi = if p.rtl { "<w:bidi/>" } else { "" };
@@ -158,6 +164,18 @@ impl Writer<'_> {
         Ok(r)
     }
 
+    /// A face in an ink that can be read on the paper. A design sets pale
+    /// words on a band or a photograph that Word does not have there.
+    pub(super) fn shown(&self, text: &TextStyle) -> TextStyle {
+        let mut text = text.clone();
+        let paper = self.styles.page.background;
+        let paper = if paper.a == 0 || self.plain { crate::Color::WHITE } else { paper };
+        if pale(text.color, paper) {
+            text.color = self.styles.body.text.color;
+        }
+        text
+    }
+
     pub(super) fn style_sheet(&self) -> Result<String> {
         // A metadata fallback is not a request for a proofing dictionary.
         let language = if self.explicit_language { self.meta.language.as_str() } else { "" };
@@ -191,7 +209,10 @@ impl Writer<'_> {
             text_style(&base.body.text, dpi, &self.fonts)
         };
         let body = if plain {
-            r#"<w:spacing w:before="0" w:after="120" w:line="276" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/>"#.into()
+            let bidi = if base.body.rtl { "<w:bidi/>" } else { "" };
+            format!(
+                r#"{bidi}<w:spacing w:before="0" w:after="120" w:line="276" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="left"/>"#
+            )
         } else {
             props(&base.body, &self.fonts)
         };
@@ -226,12 +247,7 @@ impl Writer<'_> {
                     hp.before = 0.;
                 }
                 p.push_str(&props(&hp, &self.fonts));
-                let mut r = text_style(&h.text, dpi, &self.fonts);
-                if !h.text.italic {
-                    let at = r.find("<w:color").unwrap_or(r.len());
-                    r.insert_str(at, off);
-                }
-                r
+                self.formatted_face(&self.shown(&h.text), h.uppercase, h.small_caps)?
             };
             write!(p, r#"<w:outlineLvl w:val="{i}"/>"#)?;
             style(&mut s, &format!("Heading{level}"), &format!("heading {level}"), false, &p, &r)?;
@@ -307,7 +323,7 @@ impl Writer<'_> {
             "center"
         } else {
             match c["align"].as_str() {
-                Some("right") => "right",
+                Some("right") => side("right", base.body.rtl),
                 Some("center") => "center",
                 Some("justify") => "both",
                 _ => "left",
@@ -325,7 +341,7 @@ impl Writer<'_> {
                 "center"
             } else {
                 match note["align"].as_str() {
-                    Some("right") => "right",
+                    Some("right") => side("right", base.body.rtl),
                     Some("center") => "center",
                     _ => "left",
                 }

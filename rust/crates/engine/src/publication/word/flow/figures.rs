@@ -11,11 +11,15 @@ pub(super) fn range(chapter: usize, raw: &str) -> SourceRange {
     SourceRange { chapter, start: Offset::default(), end: Offset::len_of(raw) }
 }
 #[derive(Clone, Copy)]
-struct Figure<'a> {
+pub(super) struct Figure<'a> {
     resource: &'a Resource,
     words: Option<&'a FigureWords>,
 }
 impl<'a> Figure<'a> {
+    /// A resource as large as its place allows.
+    pub(super) fn image(doc: &Document, resource: &Resource, sheet: &Styles, plain: bool) -> Image {
+        Slot::new(doc, resource, sheet, plain).image
+    }
     fn text(self, field: &str) -> &'a str {
         if let Some(words) = self.words
             && let Some(word) = if field == "note" { &words.note } else { &words.caption }
@@ -116,6 +120,17 @@ pub(super) fn sequence(kind: &str) -> String {
 impl Writer<'_> {
     fn figure_label(&mut self, s: &mut Story<'_>, res: &Resource, settings: &Value) -> Result<()> {
         let Some(label) = s.source.outline.resources.get(res.id()) else { return Ok(()) };
+        self.numbered_label(s, label, res.type_id(), settings)
+    }
+
+    /// The label and the number before a caption, as made by the engine.
+    pub(super) fn numbered_label(
+        &mut self,
+        s: &mut Story<'_>,
+        label: &crate::layout::ResourceLabel,
+        kind: &str,
+        settings: &Value,
+    ) -> Result<()> {
         if label.caption.is_empty() {
             return Ok(());
         }
@@ -151,7 +166,7 @@ impl Writer<'_> {
         let seq = number == label.ordinal.to_string();
         let run = format!("<w:r><w:rPr>{props}</w:rPr>");
         if seq {
-            let name = sequence(res.type_id());
+            let name = sequence(kind);
             write!(
                 body,
                 r#"{run}<w:fldChar w:fldCharType="begin"/></w:r>{run}<w:instrText xml:space="preserve"> SEQ {name} \* ARABIC </w:instrText></w:r>{run}<w:fldChar w:fldCharType="separate"/></w:r>"#

@@ -24,6 +24,9 @@ pub(super) enum Piece<'a> {
     Flow(bool),
     Heading(&'a Block, &'a ParagraphStyle),
     Break,
+    /// A page of its own, as wide as the text, and whether it has the
+    /// running head and the running foot of the book.
+    Page([bool; 2]),
 }
 
 #[derive(Default)]
@@ -41,7 +44,10 @@ pub(super) struct Section {
     sheet: Option<Arc<Styles>>,
     /// It begins with a heading, which may leave no room under it.
     led: bool,
+    /// What follows it begins on another page.
     fills: bool,
+    /// The page prints no running head, or no running foot.
+    bare: [bool; 2],
 }
 
 impl Section {
@@ -116,6 +122,7 @@ impl Writer<'_> {
                 (heading_story::page_band(&self.styles, block, style), start)
             }
             Piece::Flow(span) => (span, Start::Continuous),
+            Piece::Page(_) if !self.plain => (true, Start::Page),
             _ => (false, Start::Continuous),
         };
         let wide = !self.plain && page.columns > 1 && span;
@@ -139,6 +146,9 @@ impl Writer<'_> {
             // The title stands where the margins put it and takes the page.
             let body = |page: &PageStyle| page.height - page.margins.top - page.margins.bottom;
             s.fills = s.led && own.as_ref().is_some_and(|s| body(&s.page) < s.page.height / 4.);
+            if let Piece::Page(shown) = piece {
+                (s.fills, s.bare) = (!self.plain, shown.map(|b| !b));
+            }
         }
         s.sheet = own;
         s.last = Some(id);
@@ -260,10 +270,19 @@ impl Writer<'_> {
                 self.body.push_str(r#"<w:footerReference w:type="default" r:id="rIdFtr1"/>"#);
                 self.body.push_str(&start);
                 self.body.push_str(r#"<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="720"/>"#);
+                if self.styles.body.rtl {
+                    self.body.push_str("<w:bidi/>");
+                }
             } else {
                 if self.slots.present {
                     let heading = section.running(story, tail);
-                    self.furniture_refs(heading.unwrap_or(&Default::default()), meta, opener, first_sheet)?;
+                    self.furniture_refs(
+                        heading.unwrap_or(&Default::default()),
+                        meta,
+                        opener,
+                        first_sheet,
+                        section.bare,
+                    )?;
                 }
                 self.body.push_str(&start);
                 let page = &self.styles.page;

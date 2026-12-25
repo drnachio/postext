@@ -19,9 +19,10 @@ const FLUSH: &str = r#"<w:ind w:firstLine="0"/>"#;
 
 #[derive(Default)]
 pub(crate) struct Catalog {
-    cache: BTreeMap<Option<usize>, Arc<Design>>,
+    // By the style and the colours of the page.
+    cache: BTreeMap<(Option<usize>, Arc<str>), Arc<Design>>,
     names: BTreeSet<String>,
-    series: BTreeMap<(usize, bool), usize>,
+    series: BTreeMap<(String, bool), usize>,
     pub variants: Vec<(bool, Arc<Design>)>,
     pub definitions: String,
 }
@@ -63,10 +64,10 @@ impl Catalog {
         ordered: bool,
         plain: bool,
     ) -> usize {
-        let Some((region, index)) = region.filter(|_| !plain).and_then(|o| o.design.key.map(|k| (o, k))) else {
+        let Some(region) = region.filter(|_| !plain).filter(|o| o.design.known()) else {
             return usize::from(ordered);
         };
-        let key = (index, ordered);
+        let key = (region.design.body.clone(), ordered);
         *self.series.entry(key).or_insert_with(|| {
             self.variants.push((ordered, region.design.clone()));
             // The first two abstract lists belong to the book.
@@ -85,7 +86,8 @@ impl Catalog {
                 BOLD,
             )?;
         }
-        let base = &writer.styles;
+        let base = writer.tone().clone();
+        let base = &base;
         let Some(index) = key else {
             return Ok(Design {
                 key,
@@ -134,18 +136,22 @@ impl Catalog {
 }
 
 impl Writer<'_> {
-    pub(super) fn box_style(&mut self, selector: &str) -> Result<Arc<Design>> {
-        let styles = self.styles.settings["calloutStyles"].as_array().map_or(&[][..], Vec::as_slice);
+    pub(in crate::publication::word::flow) fn box_style(&mut self, selector: &str) -> Result<Arc<Design>> {
+        let tone = self.tone().clone();
+        let styles = tone.settings["calloutStyles"].as_array().map_or(&[][..], Vec::as_slice);
         let key = styles
             .iter()
             .position(|v| v["id"] == selector)
             .or_else(|| styles.iter().position(|v| v["name"] == selector))
             .or_else(|| (selector.is_empty() && !styles.is_empty()).then_some(0));
+        let colours = self.tone.as_ref().map(|t| t.key.clone()).unwrap_or_default();
+        let index = key;
+        let key = (key, colours);
         if let Some(found) = self.callouts.cache.get(&key) {
             return Ok(found.clone());
         }
         let mut catalog = std::mem::take(&mut self.callouts);
-        let design = Arc::new(catalog.register(key, self)?);
+        let design = Arc::new(catalog.register(index, self)?);
         catalog.cache.insert(key, design.clone());
         self.callouts = catalog;
         Ok(design)

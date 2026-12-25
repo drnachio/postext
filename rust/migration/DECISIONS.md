@@ -11052,3 +11052,36 @@ part a Word form.
 
 A note defined inside an exercise was also printed in the body of the page by the
 native layout. It is now printed only as a note, as in 1.x.
+
+## 397. Composed pages in Word flow in their reading order
+
+Status: accepted (2026-12-26), #2718.
+
+Composed pages, modules, framed pages and comics came out in Word as their
+directives. A Word page cannot hold frames that share text and stay editable, so
+the Word file does not copy the geometry. It keeps the reading order, as 1.x does.
+
+- Every page of a composed template is a section of its own. Its frames follow
+  each other in the order the page reads them, a module is a box, and frames that
+  stand side by side are a table without rules.
+- The texts of a template around its frames (`layout/furniture/around.rs`) are
+  read from the same description as the drawn page. A band behind the title is
+  the ground of the title. Pictures of the page keep their place in the order.
+- A template that hides its running heads gives an empty header or footer to its
+  section.
+- A comic page is a table with one cell for each panel. The words of balloons are
+  paragraphs with their speaker, and can be edited. A strip with panels too narrow
+  to read is divided into rows.
+
+Rules for the look of every book came with it:
+
+- In a right-to-left book Word reads `left` as the start side. Alignments are
+  written through one function, tables read from right to left, and paragraphs
+  outside them carry `bidi`.
+- A heading that names a style has a Word style of its own, with its capitals,
+  tracking and page break.
+- Ink that would not be readable on the paper of the Word page takes the colour
+  of the body text. The page draws a ground behind such text that Word lacks.
+- The colour of the paper is the background of the Word document.
+- A line break written in the Markdown is a line break in Word, with its place in
+  the source.

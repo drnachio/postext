@@ -108,6 +108,9 @@ struct Writer<'a> {
     settings: String,
     warnings: Vec<Diagnostic>,
     warned_body_lines: bool,
+    /// The colours of the page being written, and those of the pages before.
+    tone: Option<flow::composed::Tone>,
+    tones: Vec<flow::composed::Tone>,
 }
 
 pub(super) fn publish(
@@ -218,6 +221,8 @@ impl<'a> Writer<'a> {
             },
             warnings: vec![],
             warned_body_lines: false,
+            tone: None,
+            tones: vec![],
         })
     }
 }

@@ -1,5 +1,7 @@
 //! Page masters, running text, rules and folios. Literal content and
 //! repeating titles share shaped lines, even in a long publication.
+#[cfg(feature = "publication")]
+pub(crate) mod around;
 pub(super) mod artwork;
 mod connect;
 mod fields;

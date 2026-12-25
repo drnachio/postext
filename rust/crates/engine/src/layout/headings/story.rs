@@ -92,7 +92,7 @@ fn order(items: &mut [Element], rtl: bool, near: f64) {
     }
 }
 
-fn label_style(styles: &crate::Styles, e: &Value) -> Result<Label> {
+pub(in crate::layout) fn label_style(styles: &crate::Styles, e: &Value) -> Result<Label> {
     let mut p = design::face(styles, e)?;
     let leading = design::leading(e, &p);
     design::configure(&mut p, leading, styles.page.writing, false);

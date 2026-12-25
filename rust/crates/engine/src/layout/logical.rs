@@ -21,6 +21,11 @@ pub(crate) struct Marked<'a> {
 }
 
 impl Outline {
+    /// The count of a heading, in the digits of the book.
+    pub(crate) fn heading_number(&self, id: BlockId, styles: &Styles) -> Option<String> {
+        self.heading_values.get(&id).map(|&n| styles.numerals.format(n.into(), "decimal"))
+    }
+
     /// The styled section that holds what follows a heading. A part has
     /// none until a heading opens one.
     pub(crate) fn enter(&self, current: &mut Option<Arc<HeadingSection>>, id: BlockId, level: Option<u8>) {

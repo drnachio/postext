@@ -1,6 +1,8 @@
 //! Native flowing stories, with independently numbered sections, bookmarks
 //! and a separate footnote part. No page composition is required.
 pub(super) mod callout;
+mod comics;
+pub(super) mod composed;
 mod equations;
 mod exercises;
 mod figures;
@@ -25,6 +27,7 @@ use crate::{
 use std::{
     collections::{BTreeMap, BTreeSet},
     fmt::Write,
+    ops::Range,
     sync::Arc,
 };
 
@@ -62,6 +65,10 @@ pub(super) struct Story<'a> {
     pending: Vec<&'a crate::exercises::Exercise>,
     /// The next block with its gaps as they are printed.
     passage: Option<(Arc<crate::exercises::Looks>, Text)>,
+    /// The templates of the page and the module that the text is in.
+    sheets: Vec<composed::Sheet>,
+    /// The pictures that belong over a frame, by its block.
+    over: BTreeMap<usize, Vec<Range<usize>>>,
 }
 /// What the first pass over the book found: the names of each block, where
 /// each scope ends, and the pictures already in place.
@@ -151,7 +158,7 @@ impl Writer<'_> {
                         // zero-length recovery node. It owns no fence, and an
                         // open box keeps the source of its opening line.
                         if let Some(start) = stack.pop()
-                            && (b.length.utf8 != 0 || group::groups(name))
+                            && (b.length.utf8 != 0 || !matches!(name.as_ref(), "callout" | "exercise" | "figure"))
                         {
                             scopes.insert(BlockId { chapter: c, index: start }, index);
                         }
@@ -224,56 +231,54 @@ impl Writer<'_> {
                 piece: false,
                 pending: vec![],
                 passage: None,
+                sheets: vec![],
+                over: BTreeMap::new(),
             };
             s.sheet = self.sheet_of(s.styled.as_deref())?;
-            let mut kept = 0;
-            let mut last = BlockId { chapter: c, index: 0 };
-            let mut silent = 0;
-            for (index, step) in source.outline.body(chapter) {
-                if index % 128 == 0 {
-                    s.cancel.check()?;
-                }
-                let id = BlockId { chapter: c, index };
-                let b = match step {
-                    BodyBlock::Authored(b) => b,
-                    BodyBlock::Picture(key) => {
-                        if let Some(resource) = source.document.resource(key)
-                            && can_place(resource)
-                            && track.placed.insert(key.clone())
-                        {
-                            s.last_list = None;
-                            self.figure(&mut s, id, resource, false)?;
-                        }
-                        continue;
-                    }
-                };
-                last = id;
-                if b.footnote.is_some() {
-                    continue;
-                }
-                // An ornament is kept once, as the marker its author wrote.
-                if section_break::fence(b) {
-                    continue;
-                }
-                let r = chapter.range(index).unwrap();
-                // The source of a comic has the Markdown of its text panels.
-                if r.start.utf8 < kept {
-                    continue;
-                }
-                if chapter.comic(index).is_some() {
-                    kept = r.end.utf8;
-                }
-                if index < silent {
-                    continue;
-                }
-                silent = self.step(&mut s, &mut track, id, b)?;
-            }
+            let last = self.walk(&mut s, &mut track, c, 0..chapter.len())?;
+            let last = BlockId { chapter: c, index: last };
             self.solutions(&mut s, &mut track, last, None)?;
             self.works(&mut s, last, false)?;
             self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
             styled = s.styled;
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
+    }
+
+    /// Writes some blocks of a chapter. Returns the last one that it wrote.
+    fn walk(&mut self, s: &mut Story<'_>, track: &mut Track, chapter: usize, range: Range<usize>) -> Result<usize> {
+        let source = s.source;
+        let mut last = range.start;
+        let mut next = range.start;
+        for (index, step) in source.outline.body_from(&source.chapters[chapter], range.start) {
+            if index >= range.end {
+                break;
+            }
+            if index % 128 == 0 {
+                s.cancel.check()?;
+            }
+            let id = BlockId { chapter, index };
+            let b = match step {
+                BodyBlock::Authored(b) => b,
+                BodyBlock::Picture(key) => {
+                    if let Some(resource) = source.document.resource(key)
+                        && can_place(resource)
+                        && track.placed.insert(key.clone())
+                    {
+                        s.last_list = None;
+                        self.figure(s, id, resource, false)?;
+                    }
+                    continue;
+                }
+            };
+            last = index;
+            // An ornament is kept once, as the marker its author wrote.
+            if index < next || b.footnote.is_some() || section_break::fence(b) {
+                continue;
+            }
+            next = self.step(s, track, id, b)?;
+        }
+        Ok(last)
     }
 
     /// Writes one block. Returns the first block after what it printed, when
@@ -306,7 +311,13 @@ impl Writer<'_> {
             }
             _ => {}
         }
+        if chapter.comic(index).is_some() {
+            return self.comic(s, track, id, b);
+        }
         if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, track.scopes.get(&id)) {
+            if let Some(next) = self.sheet_scope(s, track, id, b, end)? {
+                return Ok(next);
+            }
             let targets = track.anchors.get(&id).map_or(&[][..], Vec::as_slice);
             if name.as_ref() == "callout" {
                 self.open_callout(s, id, b, end, targets)?;
@@ -470,7 +481,11 @@ impl Writer<'_> {
         match &b.kind {
             BlockKind::Heading(n) => {
                 role = format!("heading:{n}");
-                style = format!("Heading{n}");
+                let tone = self.tone().clone();
+                let named =
+                    crate::math::numbering::heading_style(b, &tone.settings).and_then(|(_, v)| v["id"].as_str());
+                let own = tone.of(b);
+                style = self.heading_base(*n, named.map(|name| (name, &*own)))?;
                 let listed = s.source.outline.listed_heading(id);
                 let outline = if listed { n.saturating_sub(1).min(8) } else { 9 };
                 write!(p, r#"<w:outlineLvl w:val="{outline}"/>"#)?;
@@ -572,9 +587,10 @@ impl Writer<'_> {
             self.review.anchor(name, &mut self.body)?;
         }
         if s.no_indent
-            && let Some(prefix) = s.source.outline.prefixes.get(&id).filter(|s| !s.is_empty())
+            && let Some(prefix) =
+                s.source.outline.prefixes.get(&id).filter(|s| !s.is_empty()).cloned().or_else(|| s.badge(id))
         {
-            let marker = self.generated_text(s, prefix)?;
+            let marker = self.generated_text(s, &prefix)?;
             self.body.push_str(&marker);
         }
         self.review.wrap(&mut self.body, &runs, f, s.origin(r, &role, false))?;

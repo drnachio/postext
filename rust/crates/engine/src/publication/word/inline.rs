@@ -8,8 +8,8 @@ use crate::{
 use std::fmt::Write;
 
 pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> {
-    for chunk in text.split_inclusive(['\n', '\t']) {
-        let raw = chunk.trim_end_matches(['\n', '\t']);
+    for chunk in text.split_inclusive(['\n', '\t', '\u{2028}']) {
+        let raw = chunk.trim_end_matches(['\n', '\t', '\u{2028}']);
         if !raw.is_empty() {
             xml.push_str("<w:r>");
             if !props.is_empty() {
@@ -17,7 +17,7 @@ pub(super) fn text_run(xml: &mut String, text: &str, props: &str) -> Result<()> 
             }
             write!(xml, r#"<w:t xml:space="preserve">{}</w:t></w:r>"#, Xml(raw))?;
         }
-        if chunk.ends_with('\n') {
+        if chunk.ends_with(['\n', '\u{2028}']) {
             xml.push_str("<w:r><w:br/></w:r>");
         }
         if chunk.ends_with('\t') {
@@ -359,7 +359,7 @@ impl Writer<'_> {
                     }
                     let n = c.len_utf16();
                     if !matches!(c,'\0'..='\u{8}'|'\u{b}'|'\u{c}'|'\u{e}'..='\u{1f}'|'\u{fffe}'|'\u{ffff}') {
-                        f.text.push(if c == '\u{2028}' { ' ' } else { c });
+                        f.text.push(if c == '\u{2028}' { '\n' } else { c });
                         f.written(c, n, text.original(pos), &written, base);
                     }
                     pos += n;

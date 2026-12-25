@@ -136,8 +136,7 @@ impl Writer<'_> {
             )
         };
         let (side, by) = if first < left { ("hanging", left - first) } else { ("firstLine", first - left) };
-        let edge = if self.styles.body.rtl && !self.plain { "right" } else { "left" };
-        format!(r#"{space}<w:ind w:left="{left}" w:{side}="{by}"/><w:jc w:val="{edge}"/>"#)
+        format!(r#"{space}<w:ind w:left="{left}" w:{side}="{by}"/><w:jc w:val="left"/>"#)
     }
 
     /// The runs of a generated text. `base` is what the paragraph says of its

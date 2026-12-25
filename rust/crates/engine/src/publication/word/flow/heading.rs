@@ -51,6 +51,8 @@ struct Look<'a> {
     before: &'a str,
     after: &'a str,
     generated: &'a str,
+    /// A number and the properties of its run.
+    plate: Option<(&'a str, &'a str)>,
 }
 
 impl Writer<'_> {
@@ -67,6 +69,10 @@ impl Writer<'_> {
         )?;
         for name in h.anchors {
             self.review.anchor(name, &mut self.body)?;
+        }
+        if let Some((number, props)) = look.plate {
+            let mark = self.plated(s, number, props)?;
+            self.body.push_str(&mark);
         }
         if !look.before.is_empty() {
             let prefix = self.generated_field(s, look.before, look.generated)?;
@@ -86,7 +92,13 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn design_picture(&mut self, s: &mut Story<'_>, image: &crate::vdt::Image, props: &str, below: f64) -> Result<()> {
+    pub(super) fn design_picture(
+        &mut self,
+        s: &mut Story<'_>,
+        image: &crate::vdt::Image,
+        props: &str,
+        below: f64,
+    ) -> Result<()> {
         let doc = s.source.document;
         let Some(resource) = doc.resource(&image.id) else { return Ok(()) };
         let page = &self.styles.page;
@@ -119,6 +131,67 @@ impl Writer<'_> {
         Ok(())
     }
 
+    /// The title of a composed page on the ground of its template.
+    pub(super) fn band_title(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        page: &str,
+        badge: Option<(&crate::layout::around::Badge, &str)>,
+        anchors: &[String],
+    ) -> Result<()> {
+        let block = s.source.chapters[id.chapter].block(id.index).unwrap();
+        let range = s.source.chapters[id.chapter].range(id.index).unwrap();
+        let BlockKind::Heading(level) = block.kind else { return Ok(()) };
+        let tone = self.tone().clone();
+        let own = tone.of(block);
+        let named = crate::math::numbering::heading_style(block, &tone.settings).and_then(|(_, v)| v["id"].as_str());
+        let base = self.heading_base(level, named.map(|name| (name, &*own)))?;
+        let face =
+            if self.plain { String::new() } else { self.formatted_face(&own.text, own.uppercase, own.small_caps)? };
+        let style = self.register_design(
+            &format!("Postext Page title {page} {level} {}", named.unwrap_or_default()),
+            &base,
+            r#"<w:keepNext/><w:pageBreakBefore w:val="0"/><w:spacing w:before="0" w:after="0"/>"#,
+            &face,
+        )?;
+        let outline = if s.source.outline.listed_heading(id) { level.saturating_sub(1).min(8) } else { 9 };
+        let role = format!("heading:{level}");
+        let h = Heading { id, block, range, anchors, outline, role, base, slot: String::new() };
+        let plate = badge.map(|(b, _)| self.plate(b)).transpose()?;
+        let number = badge.map(|(_, n)| n);
+        let prefix = s.source.outline.prefixes.get(&id).filter(|_| badge.is_none()).cloned().unwrap_or_default();
+        let look = Look {
+            style: &style,
+            props: "",
+            hidden: false,
+            before: &prefix,
+            after: "",
+            generated: "number",
+            plate: number.zip(plate.as_deref()),
+        };
+        self.heading_title(s, &h, look)
+    }
+
+    /// A number on a plate, and the space after it.
+    fn plated(&mut self, s: &mut Story<'_>, number: &str, props: &str) -> Result<String> {
+        let text = format!("\u{a0}{number}\u{a0}");
+        let mut log = Fragment::default();
+        log.text = format!("{text} ");
+        text.encode_utf16().for_each(|_| log.unit(None));
+        if props.contains(r#"<w:b w:val="1"/>"#) {
+            log.format(0, "b", None);
+        }
+        log.unit(None);
+        let at = super::figures::range(s.chapter, "");
+        let origin = s.origin(at, "number", false);
+        let (mut xml, close) = self.review.delimit(log, origin, Some(serde_json::json!({"kind":"generated"})))?;
+        crate::publication::word::inline::text_run(&mut xml, &text, props)?;
+        crate::publication::word::inline::text_run(&mut xml, " ", "")?;
+        xml.push_str(&close);
+        Ok(xml)
+    }
+
     fn story_elements(&mut self, s: &mut Story<'_>, h: &Heading<'_>, plan: Projected, breaking: bool) -> Result<()> {
         let mut envelope = h.range;
         let source = &s.source.document.chapter(h.id.chapter).ok_or(Error::InvalidPosition)?.source;
@@ -139,6 +212,7 @@ impl Writer<'_> {
                     before: &plan.prefix,
                     after: "",
                     generated: "number",
+                    plate: None,
                 },
             )?;
         }
@@ -176,6 +250,7 @@ impl Writer<'_> {
                             before: prefix,
                             after: suffix,
                             generated: if self.plain { "number" } else { &role },
+                            plate: None,
                         },
                     )?;
                 }
@@ -224,6 +299,7 @@ impl Writer<'_> {
                     before: &plan.prefix,
                     after: "",
                     generated: "number",
+                    plate: None,
                 },
             )?;
         }
@@ -240,16 +316,17 @@ impl Writer<'_> {
         style: &ParagraphStyle,
     ) -> Result<bool> {
         let BlockKind::Heading(level) = block.kind else { return Ok(false) };
+        let tone = self.tone().clone();
         let source = HeadingSource {
             doc: s.source.document,
             chapters: &s.source.chapters,
             outline: &s.source.outline,
-            styles: &self.styles,
+            styles: &tone,
         };
         let Some(plan) = source.story(id, style, self.plain)? else { return Ok(false) };
         s.last_list = None;
         s.no_indent = true;
-        let base = self.heading_base(level, plan.name.as_deref())?;
+        let base = self.heading_base(level, plan.name.as_deref().map(|name| (name, style)))?;
         let role =
             if let Some(name) = &plan.name { format!("heading:{level}:{name}") } else { format!("heading:{level}") };
         let slot = plan.name.clone().unwrap_or_else(|| format!("L{level}"));

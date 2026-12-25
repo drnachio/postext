@@ -126,16 +126,18 @@ impl Writer<'_> {
                 text_run(&mut runs, "\u{2003}", "")?;
             }
             let alignment = match element["align"].as_str() {
-                Some("right" | "end") => "right",
+                Some("right") => styles::side("right", self.styles.body.rtl),
+                Some("end") => "right",
                 Some("center") => "center",
-                _ => "left",
+                Some("start") | None => "left",
+                _ => styles::side("left", self.styles.body.rtl),
             };
             justify = format!(r#"<w:jc w:val="{alignment}"/>"#);
             let mut style = self.styles.body.overlay(element, &self.styles.page)?;
             if let Some(n) = element["fontWeight"].as_u64() {
                 style.text.weight = n.min(1000) as u16;
             }
-            let r = styles::text_style(&style.text, self.styles.page.dpi, &self.fonts);
+            let r = self.formatted_face(&style.text, element["textTransform"] == "uppercase", false)?;
             for part in value.split_inclusive(['\u{1}', '\u{2}']) {
                 text_run(&mut runs, part.trim_end_matches(['\u{1}', '\u{2}']), &r)?;
                 if part.ends_with('\u{1}') {
@@ -156,6 +158,7 @@ impl Writer<'_> {
         meta: &Value,
         opener: Option<DesignRole<'_>>,
         start: bool,
+        bare: [bool; 2],
     ) -> Result<()> {
         for header in [true, false] {
             let (kind, prefix) = if header { ("header", "Hdr") } else { ("footer", "Ftr") };
@@ -169,7 +172,11 @@ impl Writer<'_> {
                 } else {
                     DesignRole::Body
                 };
-                let xml = self.furniture(header, odd, first && start, role, heading, meta)?;
+                let xml = if bare[usize::from(!header)] {
+                    "<w:p/>".to_owned()
+                } else {
+                    self.furniture(header, odd, first && start, role, heading, meta)?
+                };
                 let n = intern(if header { &mut self.headers } else { &mut self.footers }, xml);
                 write!(self.body, r#"<w:{kind}Reference w:type="{parity}" r:id="rId{prefix}{n}"/>"#)?;
             }

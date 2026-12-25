@@ -2,7 +2,7 @@
 //! a page, so a pupil's file has blanks where a teacher's has the answers.
 //! What the author wrote stays tied to its source. Blanks, labels, shuffled
 //! columns and keys are made by the engine, and an edit there is reported.
-use super::{Block, BlockId, Fragment, Piece, Result, Story, Track, Writer, group::Group, twips};
+use super::{Block, BlockId, Fragment, Piece, Result, Story, Track, Writer, group::Group, tables, twips};
 use crate::{
     Alignment, BlockKind, Inline, Offset, ParagraphStyle, ParsedChapter, SourceRange,
     exercises::{
@@ -135,10 +135,6 @@ impl Writer<'_> {
     pub(super) fn exercise(&mut self, s: &mut Story<'_>, track: &mut Track, id: BlockId, b: &Block) -> Result<usize> {
         let Some(all) = s.exercises() else { return Ok(0) };
         let Some(ex) = all.at(id).filter(|ex| ex.start == id) else { return Ok(0) };
-        // The page it lies over prints it.
-        if ex.overlay.is_some() {
-            return Ok(ex.end);
-        }
         let styles = self.styles.clone();
         let looks = self.exercise_looks(all, &ex.style)?;
         let chapter: &ParsedChapter = &s.source.chapters[id.chapter];
@@ -363,13 +359,14 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn table(&mut self, columns: usize, cell: i64, more: &str) -> Result<()> {
+    pub(super) fn table(&mut self, columns: usize, cell: i64, rtl: bool, more: &str) -> Result<()> {
         if super::group::ends_with_table(&self.body) {
             self.body.push_str("<w:p/>");
         }
         write!(
             self.body,
-            r#"<w:tbl><w:tblPr><w:tblW w:w="{}" w:type="dxa"/>{more}<w:tblLayout w:type="fixed"/><w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr><w:tblGrid>"#,
+            r#"<w:tbl><w:tblPr>{}<w:tblW w:w="{}" w:type="dxa"/>{more}<w:tblLayout w:type="fixed"/><w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr><w:tblGrid>"#,
+            tables::order(rtl),
             cell * columns as i64
         )?;
         for _ in 0..columns {
@@ -383,7 +380,7 @@ impl Writer<'_> {
         if matches!(&fence.kind, BlockKind::Begin(name) if name.as_ref() == "columns") {
             let count = fence.attrs.get("count").and_then(|n| n.parse().ok()).unwrap_or(2).max(1);
             let cell = (self.measure(s) / count as i64).max(240);
-            self.table(count, cell, "")?;
+            self.table(count, cell, self.styles.body.rtl, "")?;
             return Ok(Shell::Columns { count, at: 0, cell });
         }
         let Some(model) = &fence.model else {
@@ -506,7 +503,7 @@ impl Writer<'_> {
     fn pair(&mut self, s: &mut Story<'_>, p: &Printed, first: bool) -> Result<()> {
         let cell = (self.measure(s) / 2).max(240);
         if first {
-            self.table(2, cell, "")?;
+            self.table(2, cell, self.styles.body.rtl, "")?;
         }
         let tab = p.text.spans.iter().find(|s| matches!(s.role, Inline::Tabs(_))).map(|s| s.range.clone());
         let tab = tab.unwrap_or(p.text.units()..p.text.units());
@@ -655,12 +652,7 @@ impl Writer<'_> {
         let color = if self.plain { crate::Color::BLACK } else { ink.rule };
         let line =
             format!(r#"w:val="single" w:sz="4" w:space="0" w:color="{:02X}{:02X}{:02X}""#, color.r, color.g, color.b);
-        let rtl = if grid.rtl { "<w:bidiVisual/>" } else { "" };
-        // The visual order goes before the width in the schema.
-        self.table(grid.columns, cell, r#"<w:jc w:val="center"/>"#)?;
-        if let Some(at) = self.body.rfind("<w:tblW ") {
-            self.body.insert_str(at, rtl);
-        }
+        self.table(grid.columns, cell, grid.rtl, r#"<w:jc w:val="center"/>"#)?;
         for r in 0..grid.rows {
             s.cancel.check()?;
             write!(

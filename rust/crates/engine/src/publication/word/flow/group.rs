@@ -2,7 +2,7 @@
 //! blocks, so an editor sees where it begins and ends and the fences are
 //! never set as text.
 use super::{Block, BlockId, Piece, Result, Story, Writer, twips};
-use crate::{Alignment, ParagraphStyle, publication::word::styles};
+use crate::{ParagraphStyle, publication::word::styles};
 use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
 /// A paragraph style of the book as Word has it.
@@ -24,6 +24,11 @@ pub(super) struct Group {
 impl Group {
     pub fn plain(end: usize, depth: usize, body: usize) -> Self {
         Self { end, style: None, depth, body, columns: None }
+    }
+    /// A cell of a table, with the room in it.
+    pub fn cell(depth: usize, body: usize, inner: i64) -> Self {
+        let columns = Some(Columns { starts: vec![], cell: inner + 216 });
+        Self { end: usize::MAX, style: None, depth, body, columns }
     }
 }
 /// Columns within a box, which Word can only set as a table.
@@ -100,18 +105,7 @@ impl Writer<'_> {
             n += 1;
             id = format!("{base}{n}");
         }
-        let align = if self.plain {
-            "left"
-        } else {
-            match paragraph.align {
-                Alignment::Justify => "both",
-                Alignment::Center => "center",
-                Alignment::Right => "right",
-                Alignment::Start if paragraph.rtl => "right",
-                Alignment::End if !paragraph.rtl => "right",
-                _ => "left",
-            }
-        };
+        let align = if self.plain { "left" } else { styles::edge(paragraph.align, paragraph.rtl) };
         let (p, r) = self.named_look(&paragraph, align)?;
         let mut xml = String::new();
         styles::style(&mut xml, &id, &name, false, &p, &r)?;
@@ -181,7 +175,8 @@ impl Writer<'_> {
         self.control(&format!("ptx:{tag}"), Some(b))?;
         let body = self.body.len();
         if let Some(c) = &columns {
-            self.body.push_str(r#"<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>"#);
+            let order = super::tables::order(self.styles.body.rtl);
+            write!(self.body, r#"<w:tbl><w:tblPr>{order}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>"#)?;
             for side in ["top", "left", "bottom", "right", "insideH", "insideV"] {
                 write!(self.body, r#"<w:{side} w:val="nil"/>"#)?;
             }

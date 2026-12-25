@@ -124,15 +124,25 @@ impl Writer<'_> {
         let mut pkg = Package::new(self.options.max_bytes)?;
         pkg.properties(&self.meta)?;
         self.body.push_str("</w:body>");
+        // The colour of the paper, which a page of a fixed file paints itself.
+        let ground = self.styles.page.background;
+        let paper = (!self.fixed && !self.plain && ground.a > 0 && ground != crate::Color::WHITE)
+            .then(|| format!(r#"<w:background w:color="{:02X}{:02X}{:02X}"/>"#, ground.r, ground.g, ground.b));
+        if let Some(paper) = &paper {
+            self.body.insert_str(0, paper);
+        }
         pkg.add("word/document.xml", &format!("{CT}.wordprocessingml.document.main"), &word("document", &self.body))?;
         self.body = String::new();
         pkg.part("Styles", "styles", "styles.xml", "styles", &self.style_sheet()?)?;
         let mut settings = String::new();
-        if !self.fixed && !self.plain && self.styles.page.mirror {
-            settings.push_str("<w:mirrorMargins/>");
+        if paper.is_some() {
+            settings.push_str("<w:displayBackgroundShape/>");
         }
         if !self.fonts.empty() {
             settings.push_str("<w:embedTrueTypeFonts/>");
+        }
+        if !self.fixed && !self.plain && self.styles.page.mirror {
+            settings.push_str("<w:mirrorMargins/>");
         }
         let hyphenate = !self.plain && !self.fixed && self.styles.body.hyphenate;
         write!(settings, r#"<w:defaultTabStop w:val="720"/><w:autoHyphenation w:val="{hyphenate}"/>"#)?;

@@ -14,6 +14,11 @@ fn index(v: &Value, default: usize) -> usize {
     v.as_u64().and_then(|n| usize::try_from(n).ok()).unwrap_or(default)
 }
 
+/// The order of the columns. It goes before the width in the schema.
+pub(super) fn order(rtl: bool) -> &'static str {
+    if rtl { "<w:bidiVisual/>" } else { "" }
+}
+
 impl Writer<'_> {
     pub(super) fn flow_table(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, above: bool) -> Result<()> {
         let doc = s.source.document;
@@ -53,7 +58,8 @@ impl Writer<'_> {
             || spec["note"].as_str().is_some_and(|s| !s.is_empty());
         write!(
             self.body,
-            r#"<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders>{}</w:tblBorders><w:tblLayout w:type="autofit"/><w:tblCellMar>"#,
+            r#"<w:tbl><w:tblPr>{}<w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders>{}</w:tblBorders><w:tblLayout w:type="autofit"/><w:tblCellMar>"#,
+            order(self.styles.body.rtl),
             style.rules()
         )?;
         for edge in ["top", "left", "bottom", "right"] {

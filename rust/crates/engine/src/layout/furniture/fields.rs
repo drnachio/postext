@@ -32,6 +32,10 @@ impl Numbers {
         }
         out
     }
+    #[cfg(feature = "publication")]
+    pub fn only(number: Option<&str>) -> Self {
+        Self { first: number.map(Arc::from), ..Self::default() }
+    }
     fn get(&self, name: &str) -> Option<&str> {
         match name.strip_prefix("headingNumber")? {
             "" => self.first.as_deref(),

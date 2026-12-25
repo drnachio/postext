@@ -4,7 +4,7 @@ mod catalog;
 mod frame;
 
 use super::{Block, BlockId, Diagnostic, Fragment, Result, Story, Writer, twips};
-use crate::publication::word::inline::text_run;
+use crate::{SourceRange, publication::word::inline::text_run};
 pub(crate) use catalog::Catalog;
 use catalog::Design;
 use frame::Frame;
@@ -70,7 +70,7 @@ impl Height {
 }
 
 pub(super) struct Field<'a> {
-    pub key: &'static str,
+    pub key: &'a str,
     pub style: &'a str,
     pub extra: &'a str,
     pub fallback: &'a str,
@@ -91,21 +91,26 @@ impl Writer<'_> {
         let own = b.attrs.contains_key(key);
         let at = if own { s.source.chapters[id.chapter].container_attribute(source, id.index, key)? } else { None };
         if let Some(at) = at {
-            let mut f = Fragment::default();
-            f.text.push_str(text);
-            for (i, _) in text.encode_utf16().enumerate() {
-                f.unit(Some(at.start.utf16 + i));
-            }
-            let role = format!("attr:{scope}:{key}");
-            let (open, close) = self.review.delimit(f, s.origin(at, &role, false), None)?;
-            self.body.push_str(&open);
-            text_run(&mut self.body, text, "")?;
-            self.body.push_str(&close);
+            self.mapped_words(s, at, text, &format!("attr:{scope}:{key}"))?;
         } else {
             let generated = self.generated_field(s, text, &format!("style:{scope}:{key}"))?;
             self.body.push_str(&generated);
         }
         self.body.push_str("</w:p>");
+        Ok(())
+    }
+
+    /// Words that stand in the source as they are printed.
+    pub(super) fn mapped_words(&mut self, s: &mut Story<'_>, at: SourceRange, text: &str, role: &str) -> Result<()> {
+        let mut f = Fragment::default();
+        f.text.push_str(text);
+        for (i, _) in text.encode_utf16().enumerate() {
+            f.unit(Some(at.start.utf16 + i));
+        }
+        let (open, close) = self.review.delimit(f, s.origin(at, role, false), None)?;
+        self.body.push_str(&open);
+        text_run(&mut self.body, text, "")?;
+        self.body.push_str(&close);
         Ok(())
     }
 
@@ -120,18 +125,33 @@ impl Writer<'_> {
         let attr = |k: &str| b.attrs.get(k).map(String::as_str);
         let kind = attr("type").unwrap_or("");
         let design = self.box_style(kind)?;
+        let span = attr("span").map_or(design.cfg["span"] == "page", |v| v == "page");
+        self.open_box(s, id, b, (kind, &format!("ptx:box:{kind}"), span), end, anchors)
+    }
+
+    /// A scope as a box in one of the box styles of the book.
+    pub(super) fn open_box(
+        &mut self,
+        s: &mut Story<'_>,
+        id: BlockId,
+        b: &Block,
+        (kind, tag, span): (&str, &str, bool),
+        end: usize,
+        anchors: &[String],
+    ) -> Result<()> {
+        let attr = |k: &str| b.attrs.get(k).map(String::as_str);
+        let design = self.box_style(kind)?;
         if !design.known() {
             let mut d = Diagnostic::warning("unknownBoxStyle", format!("using an unstyled Word box for {kind}"));
             d.source = s.source.chapters[id.chapter].range(id.index);
             self.warnings.push(d);
         }
-        let span = attr("span").map_or(design.cfg["span"] == "page", |v| v == "page");
         self.band(s, id, super::Piece::Flow(span))?;
         let frame = Frame::new(self, &design, s, span, attr("label").unwrap_or(""))?;
         if frame.before >= 20 {
             self.spacer(frame.before, true)?;
         }
-        self.control(&format!("ptx:box:{kind}"), Some(b))?;
+        self.control(tag, Some(b))?;
         let row = frame.begin(&mut self.body)?;
         let measured = self.body.len();
         if let Some(parent) = s.boxes.last_mut() {

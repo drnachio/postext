@@ -37,9 +37,11 @@ pub(crate) use {
     book_index::{Format as IndexLook, IndexRow},
     cited::entries as bibliography_look,
     contents::Listing,
+    furniture::around,
     glossary::{entries as glossary_look, margin::face as definition_look},
     inset::icon_present,
     looks::{Look, radii},
+    outline::ResourceLabel,
 };
 mod measure;
 mod objects;
