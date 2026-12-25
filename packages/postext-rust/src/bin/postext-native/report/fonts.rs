@@ -3,42 +3,7 @@
 use super::{Args, Report};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
-
-type Cuts = BTreeSet<(u16, bool)>;
-
-fn cuts(root: &Path, family: &str) -> Option<Cuts> {
-    let slug =
-        family.split(|c: char| !c.is_ascii_alphanumeric()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join("-");
-    if slug.is_empty() {
-        return None;
-    }
-    let dir = root.join("fonts").join(slug);
-    let path = dir.join("meta.json");
-    if dir.is_symlink() || path.is_symlink() || !path.is_file() {
-        return None;
-    }
-    let data = crate::input::bytes(&path, 1 << 20).ok()?;
-    let meta: Value = serde_json::from_slice(&data).ok()?;
-    if meta["available"] != true {
-        return None;
-    }
-    let absent: BTreeSet<_> = meta["absent"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-    let styles = meta["styles"].as_array();
-    let normal = styles.is_none_or(|s| s.is_empty() || s.iter().any(|v| v == "normal"));
-    let italic = styles.is_some_and(|s| s.iter().any(|v| v == "italic"));
-    let mut result = Cuts::new();
-    for weight in meta["weights"].as_array()?.iter().filter_map(Value::as_u64).filter(|w| (1..=1000).contains(w)) {
-        if normal && !absent.contains(format!("{weight}-normal").as_str()) {
-            result.insert((weight as u16, false));
-        }
-        if italic && !absent.contains(format!("{weight}-italic").as_str()) {
-            result.insert((weight as u16, true));
-        }
-    }
-    Some(result)
-}
 
 pub(super) struct Variant {
     pub page: usize,
@@ -61,11 +26,8 @@ impl Report {
         if requests.is_empty() {
             return;
         }
-        let cache = args
-            .get("cache-dir")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("POSTEXT_CACHE_DIR").filter(|s| !s.is_empty()).map(PathBuf::from));
-        let mut catalog = BTreeMap::<String, Cuts>::new();
+        let cache = crate::fonts::cache(args);
+        let mut catalog = BTreeMap::<String, BTreeSet<postext::Cut>>::new();
         let mut seen = BTreeSet::new();
         // Keep the first use even when a running element precedes the
         // first body paragraph to request the same cut.
@@ -75,10 +37,10 @@ impl Report {
             if !seen.insert((name.clone(), weight, italic)) {
                 continue;
             }
-            let shipped = cache.as_ref().is_some_and(|root| {
+            let shipped = cache.as_ref().is_some_and(|cache| {
                 catalog
                     .entry(name)
-                    .or_insert_with_key(|name| cuts(root, name).unwrap_or_default())
+                    .or_insert_with_key(|name| cache.family(name).map(|f| f.cuts()).unwrap_or_default())
                     .contains(&(weight, italic))
             });
             if shipped {

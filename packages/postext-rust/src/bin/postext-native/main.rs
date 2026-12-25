@@ -8,6 +8,7 @@ mod design;
 mod diagram;
 mod diff;
 mod digest;
+mod fonts;
 mod import_idml;
 mod import_word;
 mod input;
@@ -62,6 +63,7 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         "join" => join::run(args, report),
         "diff" => diff::run(args, report),
         "diagram" => diagram::run(args, report),
+        "fonts" => fonts::run(args, report),
         "build" if variants::asked(args) => variants::run(args, report, build::once),
         "build" => build::run(args, report),
         "check" => publish(args, report),

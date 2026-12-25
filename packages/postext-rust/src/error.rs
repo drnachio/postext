@@ -38,6 +38,8 @@ pub enum Error {
     /// No executable: none is published for this system, a download or its
     /// checksum failed, or `POSTEXT_BIN` names no file.
     BinaryNotFound(String),
+    /// A font, or what a catalogue knows of it, could not be fetched.
+    Download(String),
     /// An argument the command cannot take, found before running it (a
     /// book given as bytes to a command that needs `out`, an empty range of
     /// chapters…).
@@ -72,7 +74,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::Failed(x) | Error::Usage(x) | Error::ProblemsFound(x) => f.write_str(&x.message),
-            Error::BinaryNotFound(m) | Error::InvalidArgument(m) => f.write_str(m),
+            Error::BinaryNotFound(m) | Error::Download(m) | Error::InvalidArgument(m) => f.write_str(m),
             Error::Timeout(d) => write!(f, "postext did not finish within {:.1} s", d.as_secs_f64()),
             Error::Io(e) => write!(f, "postext: {e}"),
         }

@@ -19,6 +19,13 @@ pub struct Report {
     /// Two books differ and the run has to say so.
     pub changed: bool,
 }
+/// Whether a face is a file of the font cache.
+fn cached(cache: &Option<postext::FontCache>, face: &postext::engine::FontFace) -> bool {
+    let d = face.descriptor();
+    let family = cache.as_ref().and_then(|cache| cache.family(&d.family));
+    family.is_some_and(|f| std::fs::read(f.file((d.weight, d.italic))).is_ok_and(|b| b[..] == face.bytes()[..]))
+}
+
 impl Report {
     pub fn new(command: &str) -> Self {
         Self {
@@ -108,6 +115,7 @@ impl Report {
             self.data["resources"] = json!(kinds);
             let mut fonts = BTreeMap::<String, (BTreeSet<&str>, BTreeSet<String>)>::new();
             let embedded = postext::engine::FontLibrary::bundled()?;
+            let cache = crate::fonts::cache(args);
             let mut add = |family: &str, source: &'static str, weight: u16, italic: bool| {
                 let (origins, weights) = fonts.entry(family.into()).or_default();
                 origins.insert(source);
@@ -119,6 +127,8 @@ impl Report {
                     "embedded"
                 } else if doc.fonts().iter().any(|f| f.family == d.family.as_ref()) {
                     "book"
+                } else if cached(&cache, face) {
+                    "cache"
                 } else {
                     "font-dir"
                 };

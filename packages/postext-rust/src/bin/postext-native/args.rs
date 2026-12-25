@@ -12,6 +12,8 @@ postext-native COMMAND INPUT... [OPTIONS]
                                  Print the schema or the settings with defaults
   build --pdf F --epub F ...     Compose once and write several files (--watch)
   diagram FILE|BOOK              Draw one diagram cropped, or --all, with its check
+  fonts FAMILY...|BOOK [--weights LIST]
+                                 Download font families into the cache of the user
   diff BASE HEAD                 Compare the pages of two books
   join BOOK PART... [--dry-run]  Add chapters of other books and Markdown files
   unpack [--force]               Extract an archive to a project directory
@@ -41,7 +43,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --chapters add:5,replace,skip  --rename OLD=NEW (join)
 --design FILE  --design-parts LIST  --composition TAG|auto  --preset article
 --resources DIR  --fonts DIR  --font-dir DIR  --system-fonts  --cache-dir DIR
---offline  --strict
+--no-offline  Download the fonts that a book names and nothing has
+--strict
 --review-conditions  Keep the text of every version, marked (pdf, html)
 --fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
 --path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
@@ -66,7 +69,7 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --figures original|png|tiff  --asset-dir DIR  --package zip|pmc|meca
 --crossref FILE  --depositor-name NAME  --depositor-email ADDRESS  --registrant NAME
 --resource-url URL  --timestamp YYYYMMDDhhmmss
-All work is offline. Unsupported options fail without invoking a host program.";
+Work is offline without --no-offline, except for the fonts command. Unsupported options fail without invoking a host program.";
 
 /// The publications of `build`, in the order that they are written.
 pub const TARGETS: &[&str] = &["pdf", "html", "epub", "images", "docx", "idml", "jats", "bits", "brf"];
@@ -108,6 +111,9 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             "report" | "split" | "auto-thumbnail" | "dry-run" | "force" => Some(Flag),
             _ => None,
         };
+    }
+    if command == "fonts" && key == "weights" {
+        return Some(Value);
     }
     if command == "idml" && key == "fonts" {
         return Some(Flag);
@@ -278,6 +284,7 @@ impl Args {
                 | "build"
                 | "diff"
                 | "diagram"
+                | "fonts"
                 | "join"
                 | "image"
                 | "images"
@@ -390,7 +397,7 @@ impl Args {
         }
         if out.inputs.is_empty()
             || (out.inputs.len() != 1
-                && command != "diagram"
+                && !matches!(command, "diagram" | "fonts")
                 && (command == "unpack" || out.inputs.iter().any(|v| v == "-")))
             || out.inputs.iter().filter(|v| *v == "-").count() > 1
         {
@@ -399,8 +406,10 @@ impl Args {
         if out.get("out") == Some("-") && matches!(command, "images" | "unpack") {
             return Err(Failure::usage("This command needs an output directory"));
         }
-        if out.get("offline") == Some("false") {
-            return Err(Failure::usage("The native executable only supports offline operation"));
+        if out.get("offline") == Some("false") && cfg!(not(feature = "download")) {
+            return Err(Failure::usage(
+                "This executable was built without the `download` feature: it works offline only",
+            ));
         }
         if let Some(list) = out.get("fail-on") {
             let names: BTreeSet<String> =

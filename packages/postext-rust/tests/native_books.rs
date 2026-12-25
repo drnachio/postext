@@ -241,3 +241,30 @@ fn the_conditions_of_every_version_are_checked() {
     let out = report(dir, &["check", "one.md", "--all-variants"], 0);
     assert_eq!((&out["warnings"][0]["severity"], out.get("variants")), (&json!("info"), None));
 }
+
+#[test]
+fn downloaded_families_are_read_from_the_cache() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let family = dir.join("cache/fonts/river-serif");
+    fs::create_dir_all(&family).unwrap();
+    let meta = json!({"available": true, "weights": [400, 700], "styles": ["normal"], "v": 3});
+    fs::write(family.join("meta.json"), meta.to_string()).unwrap();
+    fs::write(family.join("400-normal.ttf"), include_bytes!("../../postext-cli/fonts/EBGaramond-400.ttf")).unwrap();
+    fs::write(dir.join("one.md"), "Water and **iron**.").unwrap();
+    let book = ["one.md", "--cache-dir", "cache", "--set", "bodyText.fontFamily=River Serif"];
+    let out = report(dir, &[&["info"], &book[..]].concat(), 0);
+    let fonts = out["fonts"].as_array().unwrap();
+    let river = fonts.iter().find(|f| f["family"] == "River Serif").unwrap();
+    assert_eq!(*river, json!({"family": "River Serif", "source": "cache", "variants": ["400"]}));
+    // Only what the cache has is counted without the network.
+    let out = report(dir, &[&["fonts", "--offline"], &book[..]].concat(), 0);
+    assert_eq!(out["fonts"]["families"], json!([{"family": "River Serif", "files": 1, "source": "google"}]));
+    let args = ["fonts", "River Serif", "Nowhere", "--offline", "--cache-dir", "cache", "--weights", "400"];
+    let out = report(dir, &args, 1);
+    assert_eq!(
+        (&out["fonts"]["families"][0]["files"], &out["warnings"][0]["kind"]),
+        (&json!(1), &json!("fontUnavailable"))
+    );
+    report(dir, &["fonts", "River Serif", "--offline", "--cache-dir", "cache", "--weights", "bold"], 2);
+}

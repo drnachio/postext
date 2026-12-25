@@ -10498,3 +10498,23 @@ what applies in its place; the 1.x command prints `Warning "unknownConfigValue"`
 name nothing are told once, as `unknownResourceId`.
 
 Of 4,000 random settings, 20 differ: they write `axes`, `active` or `variants` as lists, which no manifest accepts.
+
+## 378. The network is used only when a run asks for it
+
+`postext::FontCache` reads the folder where the 1.x command keeps downloaded families, with the same names and the same
+`meta.json`. Every native command registers from it the faces that the book asks for. With the `download` feature it
+also fetches families from Google Fonts and Fontsource. The engine crate has no network code.
+
+1.x downloads a missing family in the middle of any command unless it is told `--offline`. The native command downloads
+only in `fonts` and with `--no-offline`, so a build that worked without the network does not start to depend on it. A
+failed download stops the run, because the run asked for it. In 1.x it is a warning, and the book is set in another face.
+
+1.x foresees the weights of each family with a list of rules per setting. The engine takes the families that the book
+names and every weight that its settings name, upright and italic, and `font_weights` returns them. Each cut is answered
+by the face that CSS matching takes among those that the family ships, so the pages do not depend on what other books
+left in the cache. This can download a face that no line uses. It cannot miss one that a line needs.
+
+`postext fonts` of 1.x writes to `<cache>/<family>`, while its other commands read `<cache>/fonts/<family>`, so they never
+find what it fetched. The native command writes where both read.
+
+The variable fonts that 1.x fetches for `fontVariations` are not fetched, since that setting has no native effect yet.

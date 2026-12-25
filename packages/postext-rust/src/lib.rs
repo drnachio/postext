@@ -134,6 +134,7 @@ mod client;
 mod command;
 mod commands;
 mod error;
+mod font_cache;
 mod report;
 
 use std::ffi::OsStr;
@@ -151,6 +152,7 @@ pub use client::Postext;
 pub use command::{Command, Kind, ReadsBook, TakesFonts, WritesFile};
 pub use commands::kind;
 pub use error::{Error, Failure, Result};
+pub use font_cache::{CachedFamily, Cut, FontCache};
 pub use report::{
     BookSummary, ChapterInfo, CheckReport, DesignReport, Diagnostic, FontInfo, FromReport, ImageReport,
     ImportDocxReport, ImportIdmlReport, InfoReport, JoinReport, Output, PageRef, Report, UnpackReport,

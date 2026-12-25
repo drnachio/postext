@@ -69,7 +69,7 @@ fn names(path: &Path) -> Option<Vec<String>> {
     let mut file = File::open(path).ok()?;
     let head = part(&mut file, 0, 12)?;
     let list = part(&mut file, 12, short(&head, 4)?.min(512) * 16)?;
-    let entry = list.chunks_exact(16).find(|entry| entry.starts_with(b"name"))?;
+    let entry = list.as_chunks::<16>().0.iter().find(|entry| entry.starts_with(b"name"))?;
     let table = part(&mut file, long(entry, 8)? as u64, long(entry, 12)?.min(8 << 20))?;
     let strings = short(&table, 4)?;
     let mut out = Vec::new();
@@ -84,7 +84,7 @@ fn names(path: &Path) -> Option<Vec<String>> {
         let name = if platform == 1 {
             raw.iter().map(|&b| char::from(b)).collect()
         } else {
-            let units: Vec<_> = raw.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+            let units: Vec<_> = raw.as_chunks().0.iter().map(|c| u16::from_be_bytes(*c)).collect();
             String::from_utf16_lossy(&units)
         };
         let name = name.trim().to_lowercase();

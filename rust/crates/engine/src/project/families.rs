@@ -57,7 +57,39 @@ fn opens(text: &str, marks: &[&str]) -> bool {
     })
 }
 
+fn weights(node: &Value, out: &mut BTreeSet<u16>) {
+    match node {
+        Value::Array(list) => list.iter().for_each(|v| weights(v, out)),
+        Value::Object(map) => {
+            for (key, value) in map {
+                match value.as_u64() {
+                    Some(n @ 1..=1000) if key.ends_with("ontWeight") => _ = out.insert(n as u16),
+                    _ => weights(value, out),
+                }
+            }
+        }
+        _ => (),
+    }
+}
+
 impl Document {
+    /// Weights that the settings of this edition name, with the regular and
+    /// the bold that any text can ask for. Together with
+    /// [Document::font_families] they bound the faces of a composition.
+    ///
+    /// ```
+    /// let book = postext_engine::Document::markdown("Text.")
+    ///     .with_config(serde_json::json!({"bodyText": {"boldFontWeight": 600}}))?;
+    /// assert!([400, 600, 700].iter().all(|weight| book.font_weights().contains(weight)));
+    /// # Ok::<(), postext_engine::Error>(())
+    /// ```
+    pub fn font_weights(&self) -> BTreeSet<u16> {
+        let mut out = BTreeSet::from([400, 700]);
+        weights(crate::style::defaults(), &mut out);
+        weights(self.config(), &mut out);
+        out
+    }
+
     /// Families that the settings and the text of this edition can ask
     /// for, by the names written there. Includes the built-in families of
     /// body text and headings, of listings and of comic lettering when the

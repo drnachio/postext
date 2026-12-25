@@ -129,6 +129,7 @@ pub fn engine(args: &Args, doc: &Document) -> Result<Engine> {
     if args.flag("system-fonts") {
         system_fonts::add(&mut library, &doc.font_families());
     }
+    crate::fonts::add(args, doc, &mut library)?;
     library.add_fallbacks(&postext::engine::FontLibrary::bundled()?);
     postext::engine::set_worker_limit(match args.get("threads") {
         // Several versions at once already use the machine.

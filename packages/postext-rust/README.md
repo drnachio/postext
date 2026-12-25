@@ -72,7 +72,7 @@ and label even for an unplaced resource.
 | `raster` | CPU image rendering, PNG, JPEG and WebP |
 | `course` | SCORM 1.2 and 2004 with the playback assets needed by the exported course |
 | `press-profiles` | Built-in CMYK profiles |
-| `download` (default) | Download support for the legacy builders only |
+| `download` (default) | Downloads of font families (`FontCache`), and of the executable for the legacy builders |
 
 The native types live in `postext::engine`. The top-level exports are
 shortcuts. The 1.x command API and its JSON interchange keep their
@@ -133,8 +133,12 @@ not depend on how many. `--threads 1` uses one, and in Rust the option is
 With a release containing this feature use
 `cargo install postext --no-default-features --features cli --bin postext-native`.
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.
-It runs offline, with the two bundled font families, project faces and
-explicit `--font-dir` directories. Use `--fonts` to include additional faces
+It sets text with the two bundled font families, project faces,
+explicit `--font-dir` directories and the families in the font cache that
+it shares with the 1.x command. It uses the network only when asked:
+`postext-native fonts Alegreya` or `postext-native fonts book.postext`
+fills the cache, and `--no-offline` fetches what a book lacks during any
+command. Both need the `download` feature. Use `--fonts` to include additional faces
 in a new book only when you have distribution rights. Use trusted, stable
 local directories. The command refuses symlinks inside unpacked projects,
 and only discovers relative pictures below each Markdown file's directory.
