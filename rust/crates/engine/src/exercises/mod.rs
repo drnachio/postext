@@ -23,7 +23,7 @@ pub(crate) use build::resolve;
 pub use grading::{Answer, Verdict, normalize};
 pub(crate) use looks::{Inks, Looks, ems};
 pub use settings::DigitalSettings;
-#[cfg(feature = "course")]
+#[cfg(feature = "publication")]
 pub(crate) use settings::words;
 
 macro_rules! names {

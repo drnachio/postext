@@ -248,8 +248,7 @@ impl Reader<'_> {
                 self.page_mark(out, page)?;
                 marks.next();
             }
-            #[cfg(feature = "course")]
-            if self.unit.is_some() && self.exercise_span(out, i, k, t, (span, text))? {
+            if self.answers() && self.exercise_span(out, i, k, t, (span, text))? {
                 continue;
             }
             let mut unit = span.range.start.max(written);

@@ -3,7 +3,8 @@
 .pt-ex-slot{display:inline-block;min-width:1em}
 .pt-exercise>.pt-ex-slot{vertical-align:baseline}
 .pt-placed{position:absolute;display:block;margin:0;padding:0;box-sizing:border-box}
-.pt-placed.pt-ex-slot{min-width:0;color:transparent;white-space:nowrap;overflow:visible}
+.pt-placed.pt-ex-slot{min-width:0;white-space:nowrap;overflow:visible}
+.pt-placed>.pt-name{color:transparent}
 .pt-placed.pt-exercise{pointer-events:none}
 .pt-placed.pt-exercise>*{pointer-events:auto}
 .pt-answer{position:relative;max-width:100%;margin-block:0.6em}

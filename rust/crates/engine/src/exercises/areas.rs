@@ -1,7 +1,7 @@
 //! Queries for writing boxes, puzzle cells and inline controls.
 use super::{Exercise, Kind, Slot, SlotKind};
 use crate::{
-    BlockId, Color, Location, PathElement, Point, Rect, Result, Selection, Snapshot,
+    BlockId, Color, Location, PathElement, Point, Rect, Result, Selection, Snapshot, Transform,
     vdt::{LineRole, Object},
 };
 use std::{collections::BTreeMap, sync::Arc};
@@ -78,6 +78,8 @@ pub struct Field<'a> {
     pub location: Location,
     /// Axis-aligned extent in page pixels, after the fragment transform.
     pub bounds: Rect,
+    /// Size of the text around the control, in page pixels.
+    pub size: f64,
 }
 impl Snapshot {
     /// Resolve the response controls of the exercise containing this block.
@@ -98,6 +100,8 @@ impl Snapshot {
                 }
             }
         }
+        let printed = self.printed_fields(ex);
+        let body = self.styles().body.text.size;
         let mut out = vec![];
         let mut cursors = BTreeMap::new();
         for slot in &ex.slots {
@@ -112,10 +116,22 @@ impl Snapshot {
                 });
                 let bounds =
                     cell.and_then(|[r, c]| table.cells.get(table.columns * r + c)).map_or(table.bounds, |c| c.bounds);
-                out.push(Field { slot, key: &slot.key, location: *location, bounds: transform.bounds(bounds) });
+                out.push(Field {
+                    slot,
+                    key: &slot.key,
+                    location: *location,
+                    bounds: transform.bounds(bounds),
+                    size: body,
+                });
                 continue;
             }
             for (index, place) in slot.places.iter().enumerate() {
+                if let Some(chips) = printed.get(place.key.as_str()) {
+                    let field = |&(location, bounds, size)| Field { slot, key: &place.key, location, bounds, size };
+                    out.extend(chips.iter().map(field));
+                    continue;
+                }
+                let size = self.paragraph_style(place.block).map_or(body, |s| s.text.size);
                 if let Some(span) = place.span
                     && let Some(b) = self.block(place.block)
                     && let Some((run, text)) = b.text.runs().nth(span)
@@ -137,7 +153,7 @@ impl Snapshot {
                             } else {
                                 h.bounds
                             };
-                            out.push(Field { slot, key: &place.key, location: h.location, bounds });
+                            out.push(Field { slot, key: &place.key, location: h.location, bounds, size });
                         }
                         continue;
                     }
@@ -153,11 +169,33 @@ impl Snapshot {
                     if slot.kind == SlotKind::TrueFalse {
                         bounds = portion(bounds, index, slot.places.len(), l.line.writing.vertical())
                     }
-                    out.push(Field { slot, key: &place.key, location, bounds: f.transform.bounds(bounds) });
+                    out.push(Field { slot, key: &place.key, location, bounds: f.transform.bounds(bounds), size });
                 }
             }
         }
         Ok(out)
+    }
+    /// The boxes that print has for the answers, by the key of each. Such a
+    /// box says where the answer goes better than the text around it.
+    fn printed_fields<'a>(&'a self, ex: &Exercise) -> BTreeMap<&'a str, Vec<(Location, Rect, f64)>> {
+        let mut out = BTreeMap::<_, Vec<_>>::new();
+        for index in ex.start.index..ex.end {
+            for &location in self.locations(BlockId { index, ..ex.start }) {
+                let Some(f) = self.fragment(location) else { continue };
+                for line in f.lines.iter() {
+                    for run in line.line.runs.iter() {
+                        let Some(chip) = run.chip.as_deref() else { continue };
+                        let Some(key) = chip.attrs.get(super::print::SLOT) else { continue };
+                        let at = chip
+                            .placement(run.start, line.line.baseline, line.line.writing.vertical())
+                            .then(Transform::translation(line.origin()))
+                            .then(f.transform);
+                        out.entry(key.as_str()).or_default().push((location, at.bounds(chip.bounds()), chip.size));
+                    }
+                }
+            }
+        }
+        out
     }
     /// Locate an answer cell or inline response at a point in page coordinates.
     pub fn field_at(&self, page: usize, point: Point) -> Option<Field<'_>> {

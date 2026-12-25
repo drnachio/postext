@@ -1,6 +1,5 @@
 //! SCORM is assembled from native reading-order and page projections.
 //! The included scripts are output resources and never run in the engine.
-mod controls;
 mod manifest;
 mod player;
 mod selection;
@@ -9,14 +8,17 @@ use super::super::{
     course::{CourseItem, CourseLayout, ScormVersion},
     svg,
 };
-use super::{Assets, Book, ExportOptions, N, Reader, Xml};
+use super::{
+    Assets, Book, ExportOptions, N, Reader, Xml,
+    controls::{self, data},
+};
 use crate::{
     Diagnostic, Error, Medium, Result, Snapshot, Stage,
     exercises::{AnswerPolicy, words},
     runtime::Job,
 };
 use manifest::{Manifest, Sco};
-use serde_json::{Value, json};
+use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::ops::Range;
@@ -24,15 +26,13 @@ use std::sync::OnceLock;
 
 const SCRIPT: &[u8] = include_bytes!("../../../../data/course/player.js");
 const CSS: &[u8] = include_bytes!("../../../../data/course/player.css");
-const EXERCISES: &[u8] = include_bytes!("../../../../data/course/exercises.js");
 const SCHEMAS: &[u8] = include_bytes!("../../../../data/course/schemas.deflate");
-const CONTROLS: &str = include_str!("controls.css");
 pub(super) struct Unit {
     pub number: usize,
     title: String,
     pub chapter: usize,
     pub included: BTreeSet<usize>,
-    owned: BTreeSet<usize>,
+    pub owned: BTreeSet<usize>,
     pub pages: Range<usize>,
     offset: usize,
 }
@@ -44,18 +44,9 @@ impl Unit {
             format!("text/chapter-{:03}.xhtml", self.number + 1)
         }
     }
-    fn scope(&self, fixed: bool) -> String {
+    pub(super) fn scope(&self, fixed: bool) -> String {
         if fixed { self.number.to_string() } else { self.path(self.chapter, false) }
     }
-}
-fn data(v: &Value) -> String {
-    // Valid as both HTML raw text and XML character data.
-    v.to_string()
-        .replace('&', "\\u0026")
-        .replace('<', "\\u003c")
-        .replace('>', "\\u003e")
-        .replace('\u{2028}', "\\u2028")
-        .replace('\u{2029}', "\\u2029")
 }
 fn schemas() -> Result<&'static BTreeMap<String, BTreeMap<String, String>>> {
     static DATA: OnceLock<BTreeMap<String, BTreeMap<String, String>>> = OnceLock::new();
@@ -81,9 +72,11 @@ fn prefix(version: ScormVersion, interactive: bool) -> Result<&'static Prefix> {
     }
     let mut zip = Container::new(4_000_000)?;
     let mut shared = vec![];
-    for (name, data) in
-        [("player/player.js", SCRIPT), ("player/player.css", CSS), ("content/scripts/exercises.js", EXERCISES)]
-    {
+    for (name, data) in [
+        ("player/player.js", SCRIPT),
+        ("player/player.css", CSS),
+        ("content/scripts/exercises.js", controls::COURSE.as_bytes()),
+    ] {
         if !interactive && name.ends_with("exercises.js") {
             continue;
         }
@@ -137,7 +130,8 @@ pub(in crate::publication) fn publish(
     let passing = (percent > 0. && digital.answers == AnswerPolicy::Include && digital.interactive)
         .then(|| percent.min(100.) / 100.);
     let assets = Assets::selected(&book, Medium::Scorm, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
-    let mut reader = Reader { book, options, assets, fixed, epub: true, medium: Medium::Scorm, unit: None };
+    let mut reader =
+        Reader { book, options, assets, fixed, epub: true, medium: Medium::Scorm, practice: true, unit: None };
     let interactive = digital.interactive && !view.exercises().all().is_empty();
     let prefix = prefix(cfg.version, interactive)?;
     let mut zip = prefix.zip.fork(options.max_bytes)?;
@@ -148,7 +142,7 @@ pub(in crate::publication) fn publish(
         shared.push(path.to_owned());
         Ok(())
     };
-    let css = format!("{}\n{CONTROLS}", reader.assets.css);
+    let css = format!("{}\n{}", reader.assets.css, controls::CSS);
     asset("content/styles/book.css", css.as_bytes(), 9)?;
     for file in &reader.assets.files {
         asset(
@@ -217,7 +211,7 @@ pub(in crate::publication) fn publish(
             s.push_str("</head><body>");
             reader.body(n, &mut s, job, &mut shown)?;
             if interactive {
-                reader.exercise_payload(&mut s, n, unit)?
+                reader.exercise_payload(&mut s, n)?;
             }
             s.push_str("</body></html>\n");
             let path = format!("content/{}", unit.path(n, fixed));

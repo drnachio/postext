@@ -163,8 +163,7 @@ impl Reader<'_> {
             self.page_mark(out, page)?
         }
         if let Object::Table(t) = obj {
-            #[cfg(feature = "course")]
-            if self.unit.is_some()
+            if self.answers()
                 && let Some(a) = &t.answer
             {
                 return self.exercise_table(out, i, t, a);
@@ -324,7 +323,6 @@ impl Reader<'_> {
         let mut stack = vec![];
         let mut frames = Vec::new();
         let mut written: Option<(crate::BlockId, List)> = None;
-        #[cfg(feature = "course")]
         let mut previous = None;
         for i in self.book.chapters[n].clone() {
             if !self.included(i) {
@@ -345,8 +343,7 @@ impl Reader<'_> {
                 frames.pop();
                 out.push_str("</aside>\n");
             }
-            #[cfg(feature = "course")]
-            if self.unit.is_some() {
+            if self.answers() {
                 let current = self.book.view.exercises().at(item.read.id);
                 if previous.map(|e: &crate::exercises::Exercise| e.id) != current.map(|e| e.id) {
                     close(out, &mut stack, 0);
@@ -458,11 +455,7 @@ impl Reader<'_> {
                 write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
             }
             out.push('>');
-            #[cfg(feature = "course")]
-            let has_control =
-                f.generated.is_none() && self.unit.is_some() && self.exercise_marker(out, item.read.id)?;
-            #[cfg(not(feature = "course"))]
-            let has_control = false;
+            let has_control = f.generated.is_none() && self.answers() && self.exercise_marker(out, item.read.id, t)?;
             let mut decorated = false;
             if is_list
                 && !has_control
@@ -521,7 +514,6 @@ impl Reader<'_> {
         for _ in frames {
             out.push_str("</aside>\n");
         }
-        #[cfg(feature = "course")]
         if let Some(e) = previous {
             self.exercise_end(out, e)?
         }

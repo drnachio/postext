@@ -10518,3 +10518,30 @@ left in the cache. This can download a face that no line uses. It cannot miss on
 find what it fetched. The native command writes where both read.
 
 The variable fonts that 1.x fetches for `fontVariations` are not fetched, since that setting has no native effect yet.
+
+## 379. Readers answer the exercises of an HTML page and an EPUB
+
+Status: accepted (2026-12-25), #2703.
+
+In 1.x the exercises of a book can be answered in its HTML page and its
+EPUB. The native outputs printed them only, and kept the controls for SCORM.
+
+- The controls of the reader moved out of the course module
+  (`reader/controls.rs`), so the four HTML and EPUB outputs, and the two
+  layouts of a course, share them. They no longer need the feature `course`.
+- The script is one resource. A page or a book of its own takes the script
+  of a course without the part that looks for a player, and offers
+  `window.PostextExercises`, as 1.x does. The engine writes it and never
+  runs it.
+- The records of the exercises stand beside each chapter of a page, and in
+  each file of an EPUB that has them. Only those files declare `scripted`.
+  A book without exercises, or with `interactive: false`, gets no script.
+- A control lies on the box that print has for the answer. `Snapshot::fields`
+  now reads that box, where it divided the line of a true or false statement
+  in halves, and tells the size of its text.
+- A reflowable page writes the label of an option once. It was written as a
+  control and again as print, in courses too.
+- Fixed HTML scales its sheets to a narrow window, which 1.x does not do. A
+  few lines after the script keep the controls on the sheet.
+
+With `keys: omit` no output has an answer, and a test looks for them.

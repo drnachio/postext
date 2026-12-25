@@ -3,7 +3,7 @@ use super::super::{
     media::{Asset, identify},
     svg,
 };
-use super::{N, Reader, Xml, assets::suffix};
+use super::{N, Reader, Xml, assets::suffix, controls};
 use crate::{CancellationToken, Error, Result, Stage, parallel, runtime::Job};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -28,7 +28,13 @@ impl Reader<'_> {
         asset.check_standalone()?;
         Ok(Some(asset))
     }
-    fn opf(&self, cover: Option<&Asset>, plates: &BTreeMap<String, Asset>, drawn: &BTreeSet<usize>) -> Result<String> {
+    fn opf(
+        &self,
+        cover: Option<&Asset>,
+        plates: &BTreeMap<String, Asset>,
+        drawn: &BTreeSet<usize>,
+        scripted: &BTreeSet<usize>,
+    ) -> Result<String> {
         let m = &self.book.meta;
         let progression = if self.book.view.styles().page.right_binding { "rtl" } else { "ltr" };
         let mut opf = format!(
@@ -121,13 +127,21 @@ impl Reader<'_> {
         for (i, (name, asset)) in plates.iter().enumerate() {
             writeln!(opf, r#"<item id="p{i}" href="images/{name}" media-type="{}"/>"#, asset.mime)?
         }
+        if !scripted.is_empty() {
+            opf.push_str(
+                "<item id=\"exercises\" href=\"scripts/exercises.js\" media-type=\"application/javascript\"/>\n",
+            );
+        }
         for i in 0..self.count() {
             let svg = !self.fixed
                 && self.book.chapters[i].clone().any(|k| {
                     self.included(k) && self.book.items[k].read.first.lines.iter().any(|l| l.line.task.is_some())
                 });
             let drawn = drawn.contains(&i);
-            let properties = if svg || drawn { r#" properties="svg""# } else { "" };
+            let names = [(svg || drawn, "svg"), (scripted.contains(&i), "scripted")];
+            let names: Vec<_> = names.into_iter().filter(|n| n.0).map(|n| n.1).collect();
+            let properties =
+                if names.is_empty() { String::new() } else { format!(r#" properties="{}""#, names.join(" ")) };
             writeln!(
                 opf,
                 r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"{properties}/>"#,
@@ -160,7 +174,8 @@ impl Reader<'_> {
         nav.push_str("</body></html>");
         zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
         zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
-        zip.add("OEBPS/styles/book.css", self.assets.css.as_bytes(), 9)?;
+        let css = if self.practice { &format!("{}\n{}", self.assets.css, controls::CSS) } else { &self.assets.css };
+        zip.add("OEBPS/styles/book.css", css.as_bytes(), 9)?;
         if let Some(asset) = &cover {
             zip.add(
                 &format!("OEBPS/images/cover.{}", suffix(asset.mime)?),
@@ -177,6 +192,7 @@ impl Reader<'_> {
         // by several workers and go into the book in their order.
         let mut plates = BTreeMap::new();
         let mut drawn = BTreeSet::new();
+        let mut scripted = BTreeSet::new();
         let pages: Vec<_> = (0..self.count()).collect();
         let workers = parallel::workers();
         let cancel = job.cancel;
@@ -200,6 +216,9 @@ impl Reader<'_> {
                 } else if self.fixed {
                     drawn.insert(i);
                 }
+                if part.scripted {
+                    scripted.insert(i);
+                }
                 svg::gather(&mut plates, part.plates)?;
                 zip.add(&format!("OEBPS/{}", self.path(i)), part.text, 9)?;
                 job.send(Stage::Export, i + 1, Some(self.count()))?
@@ -209,7 +228,10 @@ impl Reader<'_> {
             let level = if asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/images/{name}"), &asset.bytes, level)?
         }
-        zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn)?.into_bytes(), 9)?;
+        if !scripted.is_empty() {
+            zip.add("OEBPS/scripts/exercises.js", controls::script(), 9)?
+        }
+        zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn, &scripted)?.into_bytes(), 9)?;
         zip.finish(job.cancel)
     }
     /// Writes a page or a chapter.
@@ -234,8 +256,15 @@ impl Reader<'_> {
         } else {
             self.root(&self.book.titles[i])
         };
-        s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/></head><body>"#);
+        s.push_str(r#"<link rel="stylesheet" type="text/css" href="../styles/book.css"/>"#);
+        let mut records = String::new();
+        if self.practice && self.exercise_payload(&mut records, i)? {
+            s.push_str(r#"<script src="../scripts/exercises.js" defer="defer"></script>"#);
+            part.scripted = true;
+        }
+        s.push_str("</head><body>");
         self.body(i, &mut s, job, shared)?;
+        s.push_str(&records);
         s.push_str("</body></html>\n");
         part.text = s;
         Ok(part)
@@ -249,4 +278,6 @@ struct Part {
     /// The drawing of a page, when it is a file.
     drawing: Option<String>,
     plates: Vec<(String, Asset)>,
+    /// It has exercises to answer.
+    scripted: bool,
 }

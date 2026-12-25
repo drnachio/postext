@@ -386,8 +386,7 @@ impl Reader<'_> {
         }
         self.running_links(out, p)?;
         out.push_str("</div>");
-        #[cfg(feature = "course")]
-        if self.unit.is_some() {
+        if self.answers() {
             self.fixed_controls(out, p)?
         }
         out.push_str("</div>\n");

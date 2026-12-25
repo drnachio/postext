@@ -3,6 +3,7 @@
 mod apparatus;
 mod assets;
 mod boxes;
+mod controls;
 #[cfg(feature = "course")]
 pub(super) mod course;
 mod css;
@@ -43,6 +44,8 @@ pub(super) struct Reader<'a> {
     fixed: bool,
     epub: bool,
     medium: Medium,
+    /// The exercises are answered in the publication.
+    practice: bool,
     #[cfg(feature = "course")]
     unit: Option<course::Unit>,
 }
@@ -134,6 +137,10 @@ impl Reader<'_> {
         if self.fixed {
             s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}")
         }
+        if self.practice {
+            s.push_str(controls::CSS);
+            s.push_str(".pt-doc{display:contents}@media print{.pt-doc{display:block}}");
+        }
         s.push_str("</style></head><body>");
         if self.fixed {
             write!(s, "<details><summary>{}</summary>", Xml(&m.title))?
@@ -153,11 +160,29 @@ impl Reader<'_> {
         }
         s.push_str("<main>");
         let mut paths = svg::Definitions::default();
+        // The exercises of a chapter answer to the records beside them.
+        let mut open = None;
         for n in 0..self.count() {
+            let chapter = if self.fixed { self.page_chapter(n) } else { n };
+            if self.practice && open.is_none_or(|(c, _)| c != chapter) {
+                if let Some((_, from)) = open.replace((chapter, n)) {
+                    self.exercise_records(&mut s, from, from..n)?;
+                    s.push_str("</div>");
+                }
+                s.push_str("<div class=\"pt-doc\">");
+            }
             self.body(n, &mut s, job, &mut paths)?;
             job.send(Stage::Export, n + 1, Some(self.count()))?
         }
-        s.push_str("</main></body></html>\n");
+        if let Some((_, from)) = open {
+            self.exercise_records(&mut s, from, from..self.count())?;
+            s.push_str("</div>");
+        }
+        s.push_str("</main>");
+        if self.practice {
+            s.push_str(&controls::element(&controls::script(), self.fixed));
+        }
+        s.push_str("</body></html>\n");
         Ok(s.into_bytes())
     }
 }
@@ -183,6 +208,7 @@ pub(super) fn export(
         fixed,
         epub,
         medium,
+        practice: Reader::practice(view),
         #[cfg(feature = "course")]
         unit: None,
     };
