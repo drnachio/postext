@@ -335,12 +335,7 @@ impl Writer<'_> {
         if res.metadata()["table"]["model"]["rows"].is_array() {
             self.flow_table(s, id, res, above)?;
         } else {
-            self.inline_picture(
-                doc,
-                figure,
-                above,
-                s.boxes.last().map(|o| o.inner as f64 * self.styles.page.dpi / 1440.),
-            )?;
+            self.inline_picture(doc, figure, above, s.inner().map(|w| w as f64 * self.styles.page.dpi / 1440.))?;
             let chapter = &s.source.chapters[id.chapter];
             let owner =
                 if explicit { Some(id.index) } else { chapter.labels.as_ref().and_then(|l| l.get(res.id()).copied()) };
@@ -355,7 +350,7 @@ impl Writer<'_> {
         if self.body.len() == start {
             self.body.push_str("<w:p/>");
         }
-        if s.boxes.is_empty() {
+        if !s.nested() {
             s.section.end_figure(&self.body);
         }
         self.body.push_str("</w:sdtContent></w:sdt>");
@@ -364,7 +359,7 @@ impl Writer<'_> {
         if !explicit || id.index + 1 >= s.source.chapters[id.chapter].len() {
             return Ok(());
         }
-        if s.boxes.is_empty() {
+        if !s.nested() {
             s.section.gap(self.body.len());
         }
         self.gap_paragraph(gap)

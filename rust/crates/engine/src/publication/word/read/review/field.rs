@@ -6,15 +6,31 @@ use std::ops::Range;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum Directive {
-    Figure { resource: std::sync::Arc<str>, role: crate::ResourceField, bracketed: bool },
-    Callout { id: Option<std::sync::Arc<str>>, style: Option<std::sync::Arc<str>>, key: &'static str },
+    Figure {
+        resource: std::sync::Arc<str>,
+        role: crate::ResourceField,
+        bracketed: bool,
+    },
+    /// A box or another scope with a title.
+    Callout {
+        scope: std::sync::Arc<str>,
+        id: Option<std::sync::Arc<str>>,
+        style: Option<std::sync::Arc<str>>,
+        key: &'static str,
+    },
 }
 
 pub(super) fn callout_key(role: &str) -> Option<&'static str> {
     match role {
         "callout" | "attr:callout:title" => Some("title"),
         "attr:callout:label" => Some("label"),
-        _ => None,
+        _ => match role.strip_prefix("attr:")?.split_once(':')? {
+            ("heading", _) => None,
+            (_, "title") => Some("title"),
+            (_, "label") => Some("label"),
+            (_, "number") => Some("number"),
+            _ => None,
+        },
     }
 }
 
@@ -85,14 +101,16 @@ impl Fields {
                         self.callouts.push(start..close.end.utf16);
                     }
                 }
-                if matches!(&block.kind,crate::BlockKind::Begin(n) if n.as_ref()=="callout") {
-                    if depth == 0
+                if let crate::BlockKind::Begin(name) = &block.kind {
+                    let callout = name.as_ref() == "callout";
+                    if callout
+                        && depth == 0
                         && let Some(open) = chapter.range(index)
                     {
                         start = open.end.utf16;
                     }
-                    depth += 1;
-                    for key in ["title", "label"] {
+                    depth += usize::from(callout);
+                    for key in ["title", "label", "number"] {
                         let Some(span) = chapter.container_attribute(&source, index, key)? else { continue };
                         let range = span.utf16();
                         let prev = range
@@ -106,6 +124,7 @@ impl Fields {
                             delimiter: prev.filter(|c| matches!(c, '"' | '\'' | '“' | '「')),
                             flag_or_id: false,
                             directive: Some(Directive::Callout {
+                                scope: name.clone(),
                                 id: block.attrs.get("id").map(|s| s.as_str().into()),
                                 style: block.attrs.get("type").map(|s| s.as_str().into()),
                                 key,

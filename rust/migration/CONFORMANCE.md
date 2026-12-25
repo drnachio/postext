@@ -16150,3 +16150,10 @@ exported by both writers, saved as Google Docs saves them by the helper of the
 edit, formatted and semantic, with and without their map. 1.x files, formatted:
 247 with their map (one book was not written) and 205 without it. The rest are
 listed in #2718.
+
+Containers and labels in Word (#2718, ADR 394). The passages of the native
+export and of 1.x were compared in 247 sample books. They agree in 97, against 5
+before. What is still printed as source is contents, indexes, bibliographies,
+exercises, composed frames and scores. The 248 books come back into the native
+engine without an edit, formatted and semantic, as written and as Google Docs
+saves them.

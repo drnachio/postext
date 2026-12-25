@@ -4,6 +4,7 @@ pub(super) mod callout;
 mod equations;
 mod figures;
 mod folios;
+pub(super) mod group;
 mod section;
 use folios::Folios;
 use section::{Piece, Section, SectionEnd};
@@ -37,6 +38,7 @@ pub(super) struct Story<'a> {
     counter: usize,
     last_list: Option<bool>,
     boxes: Vec<callout::Open>,
+    groups: Vec<group::Group>,
     pub(super) in_resource: bool,
     no_indent: bool,
     section: Section,
@@ -44,7 +46,7 @@ pub(super) struct Story<'a> {
 }
 impl Story<'_> {
     pub(super) fn callout_style(&self) -> Option<&Arc<crate::ParagraphStyle>> {
-        self.boxes.last().map(|o| &o.design.paragraph)
+        self.named().map(|n| &n.paragraph).or_else(|| self.boxes.last().map(|o| &o.design.paragraph))
     }
 
     fn origin<'a>(&mut self, range: SourceRange, role: &'a str, note: bool) -> Origin<'a> {
@@ -85,7 +87,7 @@ impl Writer<'_> {
         let mut numbering = Vec::with_capacity(source.chapters.len());
         let mut folios = if self.plain { Folios::default() } else { Folios::book(&self.styles) };
         let mut anchors = std::collections::BTreeMap::<BlockId, Vec<String>>::new();
-        let mut boxes = std::collections::BTreeMap::new();
+        let mut scopes = std::collections::BTreeMap::new();
         for (c, chapter) in source.document.chapters().enumerate() {
             let mut stack = Vec::new();
             job.cancel.check()?;
@@ -113,17 +115,16 @@ impl Writer<'_> {
                     }
                     continue;
                 }
-                // Only well-paired fences can become a table. Retain the
-                // editable source fallback for an unmatched opening line.
                 match &b.kind {
-                    BlockKind::Begin(n) if n.as_ref() == "callout" => stack.push(index),
-                    BlockKind::End(n) if n.as_ref() == "callout" => {
+                    BlockKind::Begin(_) => stack.push(index),
+                    BlockKind::End(name) => {
                         // The parser closes interrupted scopes with a
-                        // zero-length recovery node. It owns no fence.
+                        // zero-length recovery node. It owns no fence, and an
+                        // open box keeps the source of its opening line.
                         if let Some(start) = stack.pop()
-                            && b.length.utf8 != 0
+                            && (b.length.utf8 != 0 || group::groups(name))
                         {
-                            boxes.insert(BlockId { chapter: c, index: start }, index);
+                            scopes.insert(BlockId { chapter: c, index: start }, index);
                         }
                     }
                     _ => {}
@@ -182,12 +183,14 @@ impl Writer<'_> {
                 counter: 0,
                 last_list: None,
                 boxes: Vec::new(),
+                groups: Vec::new(),
                 no_indent: false,
                 in_resource: false,
                 section: Section::default(),
                 folios: numbering[c],
             };
             let mut kept = 0;
+            let mut silent = 0;
             for (index, step) in source.outline.body(chapter) {
                 if index % 128 == 0 {
                     s.cancel.check()?;
@@ -224,8 +227,25 @@ impl Writer<'_> {
                 if b.length.utf8 == 0 && matches!(&b.kind, BlockKind::End(n) if n.as_ref()=="callout") {
                     continue;
                 }
-                if let Some(&end) = boxes.get(&id) {
-                    self.open_callout(&mut s, id, b, end, anchors.get(&id).map_or(&[], Vec::as_slice))?;
+                if index < silent {
+                    continue;
+                }
+                self.turn_column(&mut s, index)?;
+                if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, scopes.get(&id)) {
+                    let targets = anchors.get(&id).map_or(&[][..], Vec::as_slice);
+                    if name.as_ref() == "callout" {
+                        self.open_callout(&mut s, id, b, end, targets)?;
+                        continue;
+                    }
+                    if group::groups(name) {
+                        if self.open_group(&mut s, id, b, name, end, targets)? {
+                            silent = end + 1;
+                        }
+                        continue;
+                    }
+                }
+                if s.groups.last().is_some_and(|open| open.end == index) {
+                    self.close_group(&mut s)?;
                     continue;
                 }
                 if s.boxes.last().is_some_and(|open| open.end == index) {
@@ -247,7 +267,13 @@ impl Writer<'_> {
                 }
                 if let BlockKind::Directive(name) = &b.kind {
                     match name.as_ref() {
-                        "numbering" => continue,
+                        // Data for the citations and the terms is not
+                        // reading matter. Its source stays as it is.
+                        "numbering" | "references" | "terms" => continue,
+                        "space" => {
+                            self.space(&mut s, id, b)?;
+                            continue;
+                        }
                         "pagebreak" | "columnbreak" => {
                             self.flow_break(&mut s, id, name)?;
                             continue;
@@ -302,6 +328,19 @@ impl Writer<'_> {
         Ok(Some(number))
     }
 
+    /// Room for some lines of the text, as an empty paragraph.
+    fn space(&mut self, s: &mut Story<'_>, id: BlockId, b: &Block) -> Result<()> {
+        self.band(s, id, Piece::Flow(false))?;
+        let lines = crate::markup::space::lines(b.attrs.get("lines").map(String::as_str));
+        let line = if self.plain { 276. } else { twips(self.styles.body.text.leading, self.styles.page.dpi) as f64 };
+        self.control("ptx:space", None)?;
+        self.spacer(((line * lines).round() as i64).max(20), false)?;
+        self.body.push_str("</w:sdtContent></w:sdt>");
+        s.last_list = None;
+        s.no_indent = true;
+        Ok(())
+    }
+
     fn literal_table(&mut self, s: &mut Story<'_>, id: BlockId, range: SourceRange, anchors: &[String]) -> Result<()> {
         let doc = s.source.document;
         let raw = doc.chapter(id.chapter).unwrap().source.slice(range.start.utf8..range.end.utf8)?;
@@ -347,8 +386,9 @@ impl Writer<'_> {
                 role = "verse".into();
             }
             BlockKind::Paragraph if !section_break::stands(b) => {
-                if let Some(open) = s.boxes.last() {
-                    style = open.design.body.clone();
+                let named = s.named().map(|n| &n.id);
+                if let Some(id) = named.or_else(|| s.boxes.last().map(|open| &open.design.body)) {
+                    style = id.clone();
                     role = format!("para:{style}");
                 }
                 let flush = s.boxes.last().is_some_and(|open| open.body_start == self.body.len())
@@ -399,8 +439,8 @@ impl Writer<'_> {
                 };
                 let begin = if first { format!(r#" w:before="{before}""#) } else { String::new() };
                 write!(p, r#"<w:spacing{begin} w:after="{after}"/><w:contextualSpacing w:val="0"/>"#)?;
-                if let Some(open) = region {
-                    write!(p, r#"<w:jc w:val="{}"/>"#, open.design.align)?;
+                if let Some(align) = s.named().map(|n| n.align).or_else(|| region.map(|o| o.design.align)) {
+                    write!(p, r#"<w:jc w:val="{align}"/>"#)?;
                 }
             }
             BlockKind::Math(tex) => {

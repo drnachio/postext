@@ -13,6 +13,7 @@ mod map;
 mod math;
 mod media;
 mod numbering;
+mod objects;
 mod package;
 mod read;
 pub use read::inspection;
@@ -89,7 +90,9 @@ struct Writer<'a> {
     // Each run points to a marker definition and keeps its own restart.
     list_starts: Vec<(usize, usize)>,
     callouts: flow::callout::Catalog,
-    extra: BTreeSet<String>,
+    paragraph_styles: flow::group::Catalog,
+    /// Character styles of the labels, by the id of the book.
+    chips: BTreeMap<String, (String, String)>,
     review: map::Log,
     settings: String,
     warnings: Vec<Diagnostic>,
@@ -185,7 +188,8 @@ impl<'a> Writer<'a> {
             bookmarks: BTreeSet::new(),
             list_starts: vec![],
             callouts: Default::default(),
-            extra: BTreeSet::new(),
+            paragraph_styles: Default::default(),
+            chips: BTreeMap::new(),
             review: map::Log::new(options.word.include_source),
             settings: if options.word.include_source && format != Format::DocxFacsimile {
                 map::settings(doc)

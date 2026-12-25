@@ -10980,3 +10980,27 @@ written and as Google Docs saves them. 247 files of 1.x come back with their own
 map. Without it, 205 of them do. In the others the native writer still prints
 Markdown where 1.x sets content, exercises above all (#2718). Until that is done
 the edits of such a file have to be looked at before they are applied.
+
+## 394. Word gets the containers of a book as containers
+
+Status: accepted (2026-12-25), #2718.
+
+The Word writer printed the source of whatever it had no form for. The fences of
+`:::paragraphs`, `:::columns`, `:::part` and of any other scope came out as
+Markdown between the paragraphs. Now each scope is a content control around its
+blocks, tagged `ptx:<name>`, and its fences are never text (`flow/group.rs`).
+
+- `:::paragraphs` gives its style to the paragraphs in it, as a Word style of
+  the same name. A box inside it starts afresh.
+- `:::columns` in a box is a table of one row without borders, since Word sets
+  columns only for a section. `breaks` says where each begins, or they share the
+  blocks evenly.
+- `:::part` prints its number and its title, each a passage of its own that can
+  be edited. A part without a page prints nothing.
+- `:::space` is an empty paragraph as tall as its lines. The data of `:::terms`
+  and `:::references` is left out of view, with its source untouched.
+- Labels, swatches, icons and callout numbers of code are set as what they show,
+  in a character style or a colour (`objects.rs`), and stand for their source.
+
+An attribute that is printed says the scope it belongs to in its role,
+`attr:part:title`. An edit is applied only when the scope still has that name.

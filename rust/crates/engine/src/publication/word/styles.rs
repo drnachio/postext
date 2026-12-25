@@ -441,26 +441,14 @@ impl Writer<'_> {
             )?;
         }
         s.push_str(&self.callouts.definitions);
+        for (_, style) in self.paragraph_styles.values() {
+            s.push_str(style);
+        }
         for style in self.design_styles.values().chain(self.table_styles.values()) {
             s.push_str(style);
         }
-        for id in &self.extra {
-            let item =
-                base.settings["chipStyles"].as_array().and_then(|a| a.first()).unwrap_or(&serde_json::Value::Null);
-            let name = item["name"].as_str().unwrap_or("Chip");
-            let mut props = String::new();
-            if !plain {
-                if item["borderWidth"]["value"].as_f64().unwrap_or(0.) > 0. {
-                    let width = self.border_width(&item["borderWidth"]);
-                    let color = super::furniture::hex(&item["borderColor"]);
-                    write!(props, r#"<w:bdr w:val="single" w:sz="{width}" w:space="0" w:color="{color}"/>"#)?;
-                }
-                if item["backgroundEnabled"] != false {
-                    let fill = super::furniture::hex(&item["background"]);
-                    write!(props, r#"<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>"#)?;
-                }
-            }
-            style(&mut s, id, &format!("Postext Chip: {name}"), true, "", &props)?;
+        for (_, style) in self.chips.values() {
+            s.push_str(style);
         }
         Ok(s)
     }

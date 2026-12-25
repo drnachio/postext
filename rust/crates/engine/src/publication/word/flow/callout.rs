@@ -4,10 +4,7 @@ mod catalog;
 mod frame;
 
 use super::{Block, BlockId, Diagnostic, Fragment, Result, Story, Writer, twips};
-use crate::{
-    Error,
-    publication::word::{Xml, inline::text_run},
-};
+use crate::publication::word::inline::text_run;
 pub(crate) use catalog::Catalog;
 use catalog::Design;
 use frame::Frame;
@@ -72,16 +69,19 @@ impl Height {
     }
 }
 
-struct Field<'a> {
-    key: &'static str,
-    style: &'a str,
-    extra: &'a str,
-    fallback: &'a str,
+pub(super) struct Field<'a> {
+    pub key: &'static str,
+    pub style: &'a str,
+    pub extra: &'a str,
+    pub fallback: &'a str,
 }
 
 impl Writer<'_> {
-    fn callout_field(&mut self, s: &mut Story<'_>, id: BlockId, b: &Block, field: Field<'_>) -> Result<()> {
+    /// An attribute of a scope as a paragraph, with its source, or as text of
+    /// the style when the author wrote none.
+    pub(super) fn attribute(&mut self, s: &mut Story<'_>, id: BlockId, b: &Block, field: Field<'_>) -> Result<()> {
         let Field { key, style, extra, fallback } = field;
+        let crate::BlockKind::Begin(scope) = &b.kind else { return Ok(()) };
         let text = b.attrs.get(key).map_or(fallback, String::as_str);
         if text.is_empty() {
             return Ok(());
@@ -94,13 +94,13 @@ impl Writer<'_> {
             for (i, _) in text.encode_utf16().enumerate() {
                 f.unit(Some(at.start.utf16 + i));
             }
-            let role = format!("attr:callout:{key}");
+            let role = format!("attr:{scope}:{key}");
             let (open, close) = self.review.delimit(f, s.origin(at, &role, false), None)?;
             self.body.push_str(&open);
             text_run(&mut self.body, text, "")?;
             self.body.push_str(&close);
         } else {
-            let generated = self.generated_field(s, text, &format!("style:callout:{key}"))?;
+            let generated = self.generated_field(s, text, &format!("style:{scope}:{key}"))?;
             self.body.push_str(&generated);
         }
         self.body.push_str("</w:p>");
@@ -125,28 +125,11 @@ impl Writer<'_> {
         }
         let span = attr("span").map_or(design.cfg["span"] == "page", |v| v == "page");
         self.band(s, id, super::Piece::Flow(span))?;
-        let frame = Frame::new(self, &design, s.boxes.last().map(|o| o.inner), span, attr("label").unwrap_or(""))?;
+        let frame = Frame::new(self, &design, s.inner(), span, attr("label").unwrap_or(""))?;
         if frame.before >= 20 {
             self.spacer(frame.before, true)?;
         }
-        self.controls += 1;
-        self.body.push_str("<w:sdt><w:sdtPr>");
-        // Discard oversize aliases before allocating the JSON string.
-        // Count at least six bytes of punctuation per attribute. A
-        // UTF-16 unit encodes at most three UTF-8 bytes.
-        let min_bytes = b.attrs.iter().map(|(k, v)| k.len() + v.len() + 6).sum::<usize>();
-        if !b.attrs.is_empty() && min_bytes <= 3 * 255 {
-            let alias = serde_json::to_string(&b.attrs).map_err(|e| Error::Export(e.to_string()))?;
-            if alias.encode_utf16().count() <= 255 {
-                write!(self.body, r#"<w:alias w:val="{}"/>"#, Xml(&alias))?;
-            }
-        }
-        write!(
-            self.body,
-            r#"<w:tag w:val="ptx:box:{}"/><w:id w:val="{}"/><w15:appearance w15:val="hidden"/></w:sdtPr><w:sdtContent>"#,
-            Xml(kind),
-            self.controls
-        )?;
+        self.control(&format!("ptx:box:{kind}"), Some(b))?;
         let row = frame.begin(&mut self.body)?;
         let measured = self.body.len();
         if let Some(parent) = s.boxes.last_mut() {
@@ -156,9 +139,9 @@ impl Writer<'_> {
             self.review.anchor(name, &mut self.body)?;
         }
         if let Some((style, _)) = &design.label {
-            self.callout_field(s, id, b, Field { key: "label", style, extra: &frame.plate, fallback: "" })?;
+            self.attribute(s, id, b, Field { key: "label", style, extra: &frame.plate, fallback: "" })?;
         }
-        self.callout_field(
+        self.attribute(
             s,
             id,
             b,
@@ -186,7 +169,7 @@ impl Writer<'_> {
 
     pub(super) fn close_callout(&mut self, s: &mut Story<'_>) -> Result<()> {
         let mut open = s.boxes.pop().expect("paired opening control");
-        if !self.body.ends_with("</w:p>") && !self.body.ends_with("<w:p/>") {
+        if super::group::ends_with_table(&self.body) || self.body.ends_with("</w:tcPr>") {
             self.body.push_str("<w:p/>");
         }
         open.height.add(&self.body[open.measured..]);
@@ -200,7 +183,7 @@ impl Writer<'_> {
             parent.height.emu += open.height.emu;
             parent.height.stacked |= open.height.stacked;
             parent.measured = self.body.len();
-        } else {
+        } else if !s.nested() {
             s.section.end_table(self.body.len());
         }
         if open.after >= 20 {

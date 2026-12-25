@@ -98,7 +98,7 @@ impl Writer<'_> {
         } else {
             (area.height * 0.55).max(area.height - below - page.dpi * 15. / 25.4)
         };
-        let available = s.boxes.last().map_or(area.width, |o| o.inner as f64 * page.dpi / 1440.);
+        let available = s.inner().map_or(area.width, |w| w as f64 * page.dpi / 1440.);
         let width = available.min(image.bounds.width).min(max_h * image.bounds.width / image.bounds.height);
         let runs = self.picture_run(doc, resource, image, Some(width))?;
         if runs.is_empty() {
@@ -157,7 +157,7 @@ impl Writer<'_> {
             }
             // The section start already moves a top-level designed
             // heading. Its title can follow a label or an illustration.
-            let props = if moved && i == 0 && !starts_table && (!s.boxes.is_empty() || self.plain) { PAGE } else { "" };
+            let props = if moved && i == 0 && !starts_table && (s.nested() || self.plain) { PAGE } else { "" };
             let role = format!("design:{}", e.key);
             match &e.content {
                 Content::Title { label, prefix, suffix } => {

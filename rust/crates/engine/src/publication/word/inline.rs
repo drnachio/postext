@@ -176,6 +176,8 @@ impl Writer<'_> {
             let mut atom = None;
             let mut page = None;
             let mut label;
+            let look;
+            let mut ink = String::new();
             let mut visible = raw;
             let reference = matches!(span.role, Inline::Reference(_));
             let anchor;
@@ -281,16 +283,12 @@ impl Writer<'_> {
                     style = "PostextCitation";
                 }
                 Inline::Object(kind, value) => {
-                    if kind.as_ref() == "chip" {
-                        label = format!("\u{a0}{value}\u{a0}");
-                        style = "PostextChipchip";
-                        self.extra.insert(style.into());
-                    } else {
-                        label = if value.is_empty() { format!("[{kind}]") } else { value.to_string() };
-                        self.warnings.push(
-                            Diagnostic::warning("docxInlineObject", format!("retained the text of {kind}")).at(range),
-                        );
-                    }
+                    let own = local.as_ref().unwrap_or(&self.styles.body).clone();
+                    let object = self.object(kind, value, span, &own)?;
+                    label = object.text;
+                    look = object.style;
+                    ink = object.props;
+                    style = &look;
                     visible = &label;
                     atom = Some(kind.as_ref());
                 }
@@ -305,6 +303,7 @@ impl Writer<'_> {
             }
             let (props, flags) =
                 properties(span, style, self.plain || !body, &local.as_ref().unwrap_or(&self.styles.body).text);
+            let props = if ink.is_empty() { props } else { super::objects::arranged(&props, &ink) };
             let start = f.units;
             let from = f.text.len();
             if let Some(kind) = atom {

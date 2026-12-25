@@ -50,6 +50,11 @@ impl Section {
         self.table = xml.ends_with("</w:tbl>");
     }
 
+    pub(super) fn close(&mut self, table: bool) {
+        self.table = table;
+        self.gap = None;
+    }
+
     pub(super) fn gap(&mut self, offset: usize) {
         self.gap = Some(offset);
     }
@@ -71,7 +76,7 @@ impl Writer<'_> {
     /// continuous band. A heading can also open a fresh page at the
     /// same measure. Inside a cell there are no section changes.
     pub(super) fn band(&mut self, story: &mut Story<'_>, id: BlockId, piece: Piece<'_>) -> Result<bool> {
-        if !story.boxes.is_empty() {
+        if story.nested() {
             return Ok(false);
         }
         let (span, start) = match piece {
@@ -111,7 +116,7 @@ impl Writer<'_> {
 
     pub(super) fn flow_break(&mut self, story: &mut Story<'_>, id: BlockId, name: &str) -> Result<()> {
         self.band(story, id, Piece::Break)?;
-        if story.boxes.is_empty() && story.section.pending.is_none() {
+        if !story.nested() && story.section.pending.is_none() {
             return Ok(());
         }
         self.controls += 1;
