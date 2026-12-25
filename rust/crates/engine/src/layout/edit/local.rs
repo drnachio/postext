@@ -198,7 +198,7 @@ pub(super) fn prepare(
         return Ok(None);
     }
 
-    let paragraph = super::super::opening::set(
+    let paragraph = super::super::opening::first(
         &mut session.composer,
         &text,
         new.length.utf16,

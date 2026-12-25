@@ -529,8 +529,7 @@ impl Scope {
             (id, ordinal, Some(statement), plan.outline.numbering.end_marks.get(&self.id))
         };
         let text = Text::plain("", 0).decorated("", &Default::default(), lead, mark.map(|m| (m, 0)), None);
-        let width = crate::Measures::uniform(&self.frame.inner);
-        let paragraph = worker.text(&text, text.units(), &self.body, &width)?;
+        let paragraph = worker.short(&text, &self.body, self.frame.inner)?;
         measure::check(plan, id, &paragraph, &self.body, diagnostics)?;
         if !paragraph.lines.is_empty() {
             let generated = Generated {

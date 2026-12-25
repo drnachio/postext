@@ -4,8 +4,8 @@
 //! set as a footnote by composing the document again, or left out.
 use super::{Glossary, INDEX};
 use crate::{
-    Alignment, BlockId, BlockKind, Composer, Diagnostic, Document, Measures, Page, Paragraph, ParagraphStyle,
-    ParsedChapter, Parser, Rect, Result, Styles, Transform,
+    Alignment, BlockId, BlockKind, Composer, Diagnostic, Document, Page, Paragraph, ParagraphStyle, ParsedChapter,
+    Parser, Rect, Result, Styles, Transform,
     layout::{
         Outline,
         contents::stamp,
@@ -245,7 +245,7 @@ pub(in crate::layout) fn place(
             let u = &uses[note];
             let entry = &glossary.entries[u.entry];
             let text = Parser::snippet(entry.beside.as_deref().unwrap_or_default(), doc.config());
-            let paragraph = worker.text(&text, text.units(), &style, &Measures::uniform(&lane.width))?;
+            let paragraph = worker.short(&text, &style, lane.width)?;
             let count = paragraph.lines.len();
             if count == 0 {
                 continue;

@@ -372,7 +372,7 @@ impl Label {
             while !fits(worker, begin, end)? {
                 if style.hyphenate {
                     let part = self.styled(&text[begin..end], at + units(begin));
-                    let set = worker.text(&part, part.units(), style, &crate::Measures::uniform(&width))?;
+                    let set = worker.short(&part, style, width)?;
                     if let Some(line) = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units()) {
                         rows.push((units(begin), line.text.to_string()));
                         begin += crate::source::byte_of(&text[begin..end], line.plain.end)
@@ -542,7 +542,7 @@ pub(super) fn lines(
                 && crate::paragraph::cjk::design_cells(paragraph, style.writing.vertical())
             {
                 let shaped = label.styled(paragraph, at);
-                let paragraph = worker.text(&shaped, shaped.units(), style, &crate::Measures::uniform(&width))?;
+                let paragraph = worker.short(&shaped, style, width)?;
                 for part in paragraph.lines.iter() {
                     // Cell glyphs are already positioned in the entire
                     // paragraph, including its punctuation compression.
@@ -572,8 +572,7 @@ pub(super) fn lines(
                 }
             } else {
                 let shaped = label.styled(paragraph, at);
-                for part in worker.text(&shaped, shaped.units(), style, &crate::Measures::uniform(&width))?.lines.iter()
-                {
+                for part in worker.short(&shaped, style, width)?.lines.iter() {
                     let text = part.text.trim_end();
                     let line = label.row(worker, style, text, at + part.plain.start, width)?;
                     add(line, at + part.plain.start, &label);

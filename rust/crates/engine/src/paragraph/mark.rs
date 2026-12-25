@@ -6,6 +6,7 @@ use super::{
     annotations::Passages,
     faces,
     ink::{self, LineSpec, Piece},
+    kept::{Key, Kind},
 };
 use crate::{ParagraphStyle, Result, markup::Text};
 use postext_measure::rich::tokenize::is_breaking_space_u16;
@@ -112,7 +113,23 @@ impl Composer {
         width: f64,
         rows: Option<&mut Vec<std::ops::Range<usize>>>,
     ) -> Result<Option<Arc<Line>>> {
-        self.measured_mark(text, style, width, Measure::Design, rows)
+        // Asking for the rows can change how the line is set.
+        let wanted = rows.is_some();
+        let kind = if wanted { Kind::Rows } else { Kind::Text };
+        let key = Key { text, length: text.units(), style, measures: &super::Measures::uniform(&width), kind };
+        let (line, breaks) = match self.kept.rows.get(&key) {
+            Some(set) => set,
+            None => {
+                let mut breaks = vec![];
+                let line = self.measured_mark(text, style, width, Measure::Design, wanted.then_some(&mut breaks))?;
+                self.kept.rows.keep(&key, (line.clone(), breaks.clone()));
+                (line, breaks)
+            }
+        };
+        if let Some(rows) = rows {
+            *rows = breaks;
+        }
+        Ok(line)
     }
     /// The word space of the running text.
     pub(super) fn word_space(&mut self, style: &ParagraphStyle) -> Result<f64> {

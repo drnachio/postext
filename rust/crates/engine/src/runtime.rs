@@ -281,6 +281,7 @@ impl Engine {
             initial: diagnostics.into(),
             parser: Parser::new(),
             composer: Composer::with_languages(fonts, self.languages.clone()),
+            scopes: Default::default(),
             current: None,
         })
     }
@@ -310,6 +311,7 @@ pub struct Session {
     pub(crate) initial: Arc<[Diagnostic]>,
     pub(crate) parser: Parser,
     pub(crate) composer: Composer,
+    pub(crate) scopes: layout::ScopeCache,
     pub(crate) current: Option<Snapshot>,
 }
 impl Session {

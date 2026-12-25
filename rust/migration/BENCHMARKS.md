@@ -22530,7 +22530,7 @@ isolated.
 ### Sentences in books of many chapters (#2701)
 
 `cargo run --release --no-default-features --example book_edits --
-5000 200 20 double` writes a sentence of 17 words in chapters all over a
+5000 200 20 double` writes a clause of 15 words in chapters all over a
 book and takes it away again. A places the whole book, and B has ADR 363.
 Both ran on the same machine on the same day, one pass each, with 40 to 80
 samples. p50 / p95 / p99 in ms
@@ -22550,3 +22550,19 @@ is a chapter that needed another sheet, which still composes the book.
 In the 390 books made from the public chapters, which have boxes, tables,
 notes and composed pages, starting from the numbers of the last revision
 lowered the p95 of an edited heading from 32.6 to 18.5 ms.
+
+### Headings in books made from the public chapters (#2701)
+
+A letter is written in a heading and removed again, which composes the
+whole book. The median of nine rounds is taken in each of the 390 books.
+A has ADR 363, and B has ADR 364. Same machine, one pass each:
+
+| | A | B |
+| --- | --- | --- |
+| Sum of the 390 medians | 1,544 ms | 556 ms |
+| Slowest book | 147.5 ms | 15.2 ms |
+| The guide, 114 pages | 147.5 ms | 15.2 ms |
+| Sum of the first compositions | 7,331 ms | 6,058 ms |
+
+First compositions gain as well, because labels, rules of tables and fonts
+repeat inside a book.

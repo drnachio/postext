@@ -568,7 +568,7 @@ pub(in crate::layout::flow) fn rest(
     style.first_indent = style.indent;
     style.tighten = style.tighten.filter(|_| shorten);
     style.text.tracking -= paragraph.tightened.unwrap_or(0.) / 1000. * style.text.size;
-    let mut rest = worker.text(&tail, record.length, &style, measures)?;
+    let mut rest = worker.again(&tail, record.length, &style, measures)?;
     rest.tightened = rest.tightened.or(paragraph.tightened);
     let mut lines = paragraph.lines[..cut].to_vec();
     for (n, next) in Arc::make_mut(&mut rest.lines).iter_mut().enumerate() {

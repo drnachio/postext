@@ -3,8 +3,8 @@
 //! address and has a separate revision-local identity in the VDT.
 use super::{Content, Item, Outline, Plan, outline::note_label};
 use crate::{
-    Alignment, BlockId, BlockKind, CancellationToken, Composer, Diagnostic, Document, Error, Inline, Measures,
-    ParagraphStyle, ParsedChapter, Result, Styles,
+    Alignment, BlockId, BlockKind, CancellationToken, Composer, Diagnostic, Document, Error, Inline, ParagraphStyle,
+    ParsedChapter, Result, Styles,
     citations::csl::{Edition, Entry},
     markup::{Marks, Span, Text},
     style::dim,
@@ -414,7 +414,7 @@ pub(super) fn append_list(
             _ => None,
         };
         let text = &entry.text;
-        let paragraph = worker.text(text, text.units(), &style, &Measures::uniform(&width))?;
+        let paragraph = worker.short(text, &style, width)?;
         if paragraph.lines.is_empty() {
             continue;
         }

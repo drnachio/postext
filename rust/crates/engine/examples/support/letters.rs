@@ -88,3 +88,29 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
     }
     Ok(json!({"pages":pages,"edits":out}))
 }
+
+/// The time of a letter written in a title and taken away again, without
+/// comparing the results. Returns the median in milliseconds.
+pub(super) fn titles(engine: &Engine, doc: Document, count: usize) -> Result<Value> {
+    let mut session = engine.session(doc)?;
+    let now = Instant::now();
+    let mut view = session.compose()?;
+    let compose = now.elapsed().as_secs_f64() * 1e3;
+    let at = view.document().chapter_count() / 2;
+    let chapter = view.chapter(at).unwrap();
+    let titles = (0..chapter.len()).filter(|&i| matches!(chapter.block(i).unwrap().kind, BlockKind::Heading(_)));
+    let Some(index) = titles.max_by_key(|&i| chapter.block(i).unwrap().text.value.len()) else {
+        return Ok(json!({"pages":view.page_count(),"compose":compose}));
+    };
+    let place = view.source(BlockId { chapter: at, index }).unwrap().bytes().end;
+    let mut times = vec![];
+    for i in 0..count {
+        let (range, text) = if i % 2 == 0 { (place..place, "e") } else { (place..place + 1, "") };
+        let now = Instant::now();
+        view = session.edit(Edit::new(&view, at, range, text))?.snapshot;
+        times.push(now.elapsed().as_secs_f64() * 1e3);
+    }
+    times.sort_by(f64::total_cmp);
+    let passes = view.statistics().passes;
+    Ok(json!({"pages":view.page_count(),"compose":compose,"edit":times[count / 2],"passes":passes}))
+}

@@ -217,7 +217,7 @@ impl<'a> Working<'a> {
             let paragraph = if let Some(opts) = &listing {
                 worker.listing(opts, &style, width)?
             } else {
-                super::opening::set(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
+                super::opening::first(worker, &text, length, &style, &Measures::uniform(&width), opening.as_deref())?
             };
             stats.measured += 1;
             Arc::new(Measured::new(text, length, style, width, paragraph).with_opening(opening))

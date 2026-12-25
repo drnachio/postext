@@ -246,7 +246,7 @@ pub(in crate::layout) fn attempt(
     }
     let mut chapters: Vec<_> = old.chapters.iter().map(|c| c.parsed.clone()).collect();
     chapters[at] = change.parsed.clone();
-    let scopes = scopes::Scopes::new(doc, &chapters, &session.styles)?;
+    let scopes = scopes::Scopes::new(doc, &chapters, &session.styles, &session.scopes)?;
     let mut work = Working::part(&chapters, old);
     work.enter(at, change.parsed.len());
     work.heading_positions.clone_from(&book.headings);

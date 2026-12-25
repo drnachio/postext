@@ -4,7 +4,10 @@
 //! that the placement of a run reads one geometry.
 use crate::{BlockKind, Document, ParsedChapter, Result, Styles, project::merge_config};
 use serde_json::Value;
-use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
+use std::{
+    collections::BTreeMap,
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+};
 
 // Settings with one value for the whole book. A chapter style cannot
 // change them.
@@ -61,13 +64,34 @@ struct Known {
     local: Local,
 }
 
-/// Styles by chapter. The resolved ones outlive every pass of a layout.
+/// More sets of colours than a book uses, since each one written while a
+/// palette is being edited would stay.
+const LIMIT: usize = 256;
+
+#[derive(Default)]
+struct Resolved {
+    chapters: BTreeMap<Arc<str>, (Arc<Styles>, Arc<Value>)>,
+    locals: Vec<Known>,
+}
+
+/// The styles that a session has resolved. Its configuration never changes,
+/// and a paragraph is recognised sooner when its style is the same object.
+#[derive(Clone, Default)]
+pub(crate) struct Cache(Arc<Mutex<Resolved>>);
+
+impl Cache {
+    fn open(&self) -> MutexGuard<'_, Resolved> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Styles by chapter.
 pub(super) struct Scopes {
     chapters: Vec<Arc<Styles>>,
     // The settings of the chapters set in a style. The others have the
     // settings of the book.
     configs: BTreeMap<usize, Arc<Value>>,
-    known: RefCell<Vec<Known>>,
+    known: Cache,
 }
 
 /// The style a chapter names: in its front matter, on the part it opens
@@ -111,14 +135,14 @@ pub(super) fn page_palette(styles: &Styles, page: &crate::Page) -> Palette {
 }
 
 impl Scopes {
-    pub fn new(doc: &Document, chapters: &[Arc<ParsedChapter>], book: &Arc<Styles>) -> Result<Self> {
+    pub fn new(doc: &Document, chapters: &[Arc<ParsedChapter>], book: &Arc<Styles>, cache: &Cache) -> Result<Self> {
         let list = doc.config()["chapterStyles"].as_array().filter(|l| !l.is_empty());
         let mut configs = BTreeMap::new();
-        let known_locals = RefCell::default();
         let Some(list) = list else {
-            return Ok(Self { chapters: vec![book.clone(); chapters.len()], configs, known: known_locals });
+            return Ok(Self { chapters: vec![book.clone(); chapters.len()], configs, known: cache.clone() });
         };
-        let mut known = BTreeMap::<&str, (Arc<Styles>, Arc<Value>)>::new();
+        let mut open = cache.open();
+        let known = &mut open.chapters;
         let mut part = None;
         let mut result = Vec::with_capacity(chapters.len());
         for (number, chapter) in chapters.iter().enumerate() {
@@ -143,10 +167,11 @@ impl Scopes {
             let styles = Arc::new(Styles::resolve(&config, doc.default_text_language())?);
             let config = Arc::new(config);
             configs.insert(number, config.clone());
-            known.insert(id, (styles.clone(), config));
+            known.insert(id.into(), (styles.clone(), config));
             result.push(styles);
         }
-        Ok(Self { chapters: result, configs, known: known_locals })
+        drop(open);
+        Ok(Self { chapters: result, configs, known: cache.clone() })
     }
 
     pub fn chapter(&self, index: usize) -> &Arc<Styles> {
@@ -206,7 +231,7 @@ impl Scopes {
         if index.is_none() && palette.is_empty() {
             return Ok(Local { recoloured: false, sheet: own.clone(), design: own.clone(), text: own.clone() });
         }
-        let mut known = self.known.borrow_mut();
+        let known = &mut self.known.open().locals;
         if let Some(k) =
             known.iter().find(|k| k.section == index && Arc::ptr_eq(&k.chapter, own) && k.palette == palette)
         {
@@ -226,6 +251,9 @@ impl Scopes {
             (design, text) = sheet(&Arc::new(Styles::coloured(config, doc.default_text_language(), &palette)?))?;
         }
         let local = Local { recoloured, sheet: geometry, design, text };
+        if known.len() >= LIMIT {
+            known.clear();
+        }
         known.push(Known { chapter: own.clone(), section: index, palette, local: local.clone() });
         Ok(local)
     }

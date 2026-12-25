@@ -244,8 +244,10 @@ impl Driver<'_, '_, '_, '_, '_> {
         // An edit elsewhere leaves this paragraph and its trials as they were.
         let limits = reuse::Trial::limits(styles, &text, &item.style, paragraph);
         let source = fit.work.measured[item.id.chapter][item.id.index].as_deref().filter(|_| entry.is_none());
-        let record =
-            source.filter(|r| Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines) && Arc::ptr_eq(&r.style, &item.style));
+        let record = source.filter(|r| {
+            Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines)
+                && (Arc::ptr_eq(&r.style, &item.style) || r.style == item.style)
+        });
         self.read.entry(item.id).or_insert(Influence::Offered);
         let kept = record.map(|r| if extra > 0 { &r.longer } else { &r.shorter });
         if let Some(trial) = kept.and_then(OnceLock::get)

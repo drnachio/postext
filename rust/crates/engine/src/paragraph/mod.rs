@@ -33,6 +33,7 @@ mod ideographic;
 mod ink;
 pub(crate) use ink::orientation;
 mod input;
+mod kept;
 mod label;
 mod leader;
 mod links;
@@ -64,6 +65,7 @@ use crate::{Block, Error, FontLibrary, Languages, ParagraphStyle, Result, Typese
 use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
+use kept::Kind;
 pub use model::{
     Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark, WordDivision,
 };
@@ -197,6 +199,7 @@ pub struct Composer {
     input: Input,
     labels: Option<Box<ruby::Labels>>,
     marks: mark::Marks,
+    kept: kept::Kept,
     lettering: Option<Box<(crate::comics::lettering::panel::Letterer, crate::comics::lettering::LetterPainter)>>,
 }
 impl Composer {
@@ -217,6 +220,7 @@ impl Composer {
             input: Input::default(),
             labels: None,
             marks: Default::default(),
+            kept: Default::default(),
             lettering: None,
         }
     }
@@ -231,6 +235,7 @@ impl Composer {
     pub fn typesetter(&mut self) -> &mut Typesetter {
         self.labels = None;
         self.marks = Default::default();
+        self.kept = Default::default();
         &mut self.worker
     }
     pub(crate) fn has_glyph(&mut self, font: crate::FontId, letter: char) -> Result<bool> {
@@ -244,6 +249,7 @@ impl Composer {
     pub fn languages(&mut self) -> &mut Languages {
         self.labels = None;
         self.marks = Default::default();
+        self.kept = Default::default();
         &mut self.languages
     }
     /// Names of the cited authors, which are not divided.
@@ -252,6 +258,8 @@ impl Composer {
         let changed = self.languages.keep_names(names);
         if changed {
             self.labels = None;
+            self.marks = Default::default();
+            self.kept = Default::default();
         }
         changed
     }
@@ -260,6 +268,7 @@ impl Composer {
         self.worker.clear_cache();
         self.labels = None;
         self.marks = Default::default();
+        self.kept = Default::default();
         self.ink = Ink::default();
         self.drawings = Default::default();
         self.input = Input::default();
@@ -269,8 +278,36 @@ impl Composer {
     }
     /// Set a plain, in-memory paragraph without parsing Markdown.
     pub fn plain(&mut self, text: &str, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
-        let input = Text::plain(text, 0);
-        self.text(&input, input.units(), style, &Measures::uniform(&width))
+        self.short(&Text::plain(text, 0), style, width)
+    }
+    /// A text that later revisions ask for again, set in one measure.
+    pub(crate) fn short(&mut self, text: &Text, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
+        self.again(text, text.units(), style, &Measures::uniform(&width))
+    }
+    /// A paragraph that later revisions can ask for in the same lines.
+    pub(crate) fn again(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+    ) -> Result<Paragraph> {
+        self.keep(kept::Key { text, length, style, measures, kind: Kind::Text })
+    }
+    fn keep(&mut self, key: kept::Key<'_>) -> Result<Paragraph> {
+        if let Some(p) = self.kept.paragraphs.get(&key) {
+            return Ok(p);
+        }
+        let kept::Key { text, length, style, measures, kind } = key;
+        let width = measures.widths.first().copied().unwrap_or_default();
+        let p = match kind {
+            Kind::Text | Kind::Rows => self.text(text, length, style, measures),
+            Kind::Cell(gap) => self.set_cell(text, length, style, width, gap),
+            Kind::Legend(label) => self.set_legend(text, length, style, width, label),
+            Kind::Strip(label) => self.set_strip_legend(text, length, style, width, label),
+        }?;
+        self.kept.paragraphs.keep(&key, p.clone());
+        Ok(p)
     }
     /// Measure a parsed block at one width.
     pub fn paragraph(&mut self, b: &Block, style: &ParagraphStyle, width: f64) -> Result<Paragraph> {
@@ -294,8 +331,18 @@ impl Composer {
         width: f64,
         label: Option<Label>,
     ) -> Result<Paragraph> {
+        self.keep(kept::Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Strip(label) })
+    }
+    fn set_strip_legend(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+        label: Option<Label>,
+    ) -> Result<Paragraph> {
         if !style.writing.vertical() {
-            return self.legend(text, length, style, width, label);
+            return self.set_legend(text, length, style, width, label);
         }
         let measures = Measures::uniform(&width);
         self.setting(text, length, style, &measures, Setting::Strip { label })?
@@ -307,7 +354,17 @@ impl Composer {
         length: usize,
         style: &ParagraphStyle,
         width: f64,
-        label: Option<(crate::Color, Option<crate::Alignment>)>,
+        label: Option<Label>,
+    ) -> Result<Paragraph> {
+        self.keep(kept::Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Legend(label) })
+    }
+    fn set_legend(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+        label: Option<Label>,
     ) -> Result<Paragraph> {
         let measures = Measures::uniform(&width);
         if label.is_some() {

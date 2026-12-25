@@ -91,6 +91,21 @@ fn address(line: &mut Line, text: &Text, range: Range<usize>) -> Result<()> {
     Ok(())
 }
 
+/// The first setting of a block, which its record keeps.
+pub(super) fn first(
+    worker: &mut Composer,
+    text: &Text,
+    length: usize,
+    style: &ParagraphStyle,
+    measures: &Measures<'_>,
+    rule: Option<&Rule>,
+) -> Result<Paragraph> {
+    match rule {
+        None => worker.text(text, length, style, measures),
+        rule => set(worker, text, length, style, measures, rule),
+    }
+}
+
 pub(super) fn set(
     worker: &mut Composer,
     text: &Text,
@@ -99,9 +114,9 @@ pub(super) fn set(
     measures: &Measures<'_>,
     rule: Option<&Rule>,
 ) -> Result<Paragraph> {
-    let Some(rule) = rule else { return worker.text(text, length, style, measures) };
+    let Some(rule) = rule else { return worker.again(text, length, style, measures) };
     let decline = |worker: &mut Composer, notice: InitialNotice| -> Result<Paragraph> {
-        let mut p = worker.text(text, length, style, measures)?;
+        let mut p = worker.again(text, length, style, measures)?;
         p.opening = Some(Arc::new(Opening { initial: None, notice: Some(notice) }));
         Ok(p)
     };
@@ -175,7 +190,7 @@ pub(super) fn set(
         };
         let lead = rule.lead.and_then(|l| words.map(|n| (n, l.small, l.upper)));
         let (stripped, indices) = text.beside_initial(parts.removed.clone(), lead)?;
-        let mut p = worker.text(&stripped, length, style, &widths)?;
+        let mut p = worker.again(&stripped, length, style, &widths)?;
         let Some(first) = p.lines.first() else { return decline(worker, InitialNotice::EmptyBody) };
         if rule.lead.is_some() && words.is_none() {
             let hyphen = usize::from(first.hyphenated && p.lines.len() > 1);

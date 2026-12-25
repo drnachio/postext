@@ -10064,3 +10064,29 @@ printed it. It is now shared only between pages where it stands in the same plac
 also accepts several chapters: 390 books made from the public chapters, 4,019 edits in different chapters, all equal to a
 clean composition in positions, sources and findings. `tests/edits/chapters.rs` covers figures cited in every chapter,
 notes, odd pages, totals, a second column of another width and contents in another chapter. Issue #2701.
+
+## 364. Texts that a revision sets again are kept
+
+An edited heading, a new figure or a chapter that needs another sheet composes the whole book. Body paragraphs kept their
+lines between revisions, but cells of tables, captions, labels, designs, notes in lists and paragraphs that change frame
+in a composed page were shaped again each time. In a book with tables they took two thirds of the revision.
+
+**One store.** `Composer` keeps the paragraphs and rows it has set, found by their text with its marks and source map, the
+whole style, the measures and the kind of setting. All of them are compared, and the hash only finds the candidates, so a
+kept result is the one that would be computed. The first setting of a body paragraph does not go through the store,
+because its own record already keeps it. The store is emptied together with the shaping caches, and whenever the
+dictionaries or the names that are not divided change.
+
+**Bounded.** There are two generations of 262,144 UTF-16 units. A text asked for again moves to the young generation, and
+the old one is dropped when the young one fills. The guide needs 17 MB more in the replay, and the other two books
+measured do not change.
+
+**Styles and fonts.** Chapter styles and the styles of a section are resolved once per session for each set of values.
+The four variants of a family are looked up once per composer in a library with few families, as was already done in one
+with many. Before, each label looked through every registered font for each variant.
+
+**Trials.** A balancing trial is taken from the record of the last revision when its style is equal, and not only when it
+is the same allocation.
+
+**Evidence.** The replay times a letter written and removed in a heading (`timeTitles`), in 390 books made from the public
+chapters. 9,043 edits in the public chapters and 4,019 in those books equal a clean composition. Issue #2701.

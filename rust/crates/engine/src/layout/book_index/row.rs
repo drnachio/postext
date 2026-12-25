@@ -6,7 +6,7 @@ use super::{
     pages::locators,
 };
 use crate::{
-    Alignment, BlockId, Color, Composer, Error, Line, Measures, Paragraph, ParagraphStyle, Parser, Result, Styles,
+    Alignment, BlockId, Color, Composer, Error, Line, Paragraph, ParagraphStyle, Parser, Result, Styles,
     layout::{Content, Item, Plan, contents},
     markup::{Marks, Runs, Text},
     style::{Rows, dim, pixels},
@@ -223,7 +223,7 @@ fn compose(
         let start = range.start.max(from);
         let part = text.part(start..range.end);
         let room = width.max(style.indent.max(style.first_indent) + 1.);
-        let mut p = worker.text(&part, part.units(), &style, &Measures::uniform(&room))?;
+        let mut p = worker.short(&part, &style, room)?;
         if level.is_none() {
             // A head is one line, however long.
             p.lines = p.lines.iter().take(1).cloned().collect();

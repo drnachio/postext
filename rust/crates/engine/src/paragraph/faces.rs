@@ -20,12 +20,27 @@ pub(super) struct Cascade {
     substituted: bool,
 }
 
+/// The four variants of a family in a library with few families, whose
+/// fonts fit in the inline prefix.
+#[derive(Clone)]
+struct Compact {
+    family: Arc<str>,
+    fallback: Arc<[Arc<str>]>,
+    variants: [(u16, bool); 4],
+    features: u32,
+    ids: Ids,
+    slots: [[FaceSlot; MAX_FONT_STACK]; 4],
+    counts: [usize; 4],
+    substituted: bool,
+}
+
 #[derive(Default)]
 pub(crate) struct Cache {
     pub(super) scripts: super::script::Probes,
     families: Option<Families>,
     compact: bool,
     resolved: BTreeMap<Request, Arc<Cascade>>,
+    inline: Vec<Arc<Compact>>,
 }
 
 /// Preserve the order of the first occurrence of each family. Later
@@ -225,6 +240,7 @@ fn stack(
 /// The four variants of one text style at each of its sizes.
 struct Family<'a> {
     text: &'a TextStyle,
+    first: FontId,
     variants: [(u16, bool); 4],
     lang: u32,
     features: u32,
@@ -245,6 +261,49 @@ impl Family<'_> {
         Ok(())
     }
 
+    /// Fonts of the four variants when every family fits inline.
+    fn compact(&self, worker: &mut Typesetter) -> Result<Arc<Compact>> {
+        let style = self.text;
+        let known = |c: &Compact| {
+            c.variants == self.variants
+                && c.features == self.features
+                && c.family == style.family
+                && c.fallback == style.fallback
+        };
+        if let Some(found) = worker.cascades.inline.iter().find(|c| known(c)) {
+            return Ok(found.clone());
+        }
+        let mut new = Compact {
+            family: style.family.clone(),
+            fallback: style.fallback.clone(),
+            variants: self.variants,
+            features: self.features,
+            ids: [[self.first; MAX_FONT_STACK]; 4],
+            slots: Default::default(),
+            counts: [0; 4],
+            substituted: false,
+        };
+        for (slot, (weight, slant)) in self.variants.into_iter().enumerate() {
+            let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut new.ids[slot]);
+            if n == 0 {
+                return Err(Error::MissingFont(style.family.to_string()));
+            }
+            new.substituted |= missing;
+            new.counts[slot] = n;
+            for (dest, &id) in new.slots[slot].iter_mut().zip(&new.ids[slot][..n]) {
+                *dest = worker.slot(id)?;
+                dest.feat_id = self.features;
+            }
+        }
+        let new = Arc::new(new);
+        let inline = &mut worker.cascades.inline;
+        if inline.len() >= 64 {
+            inline.clear();
+        }
+        inline.push(new.clone());
+        Ok(new)
+    }
+
     /// Returns whether any variant falls back to another family.
     fn fill<'a>(
         &self,
@@ -254,7 +313,11 @@ impl Family<'_> {
         ids: &mut Ids,
     ) -> Result<bool> {
         let style = self.text;
-        let mut substituted = false;
+        let compact = if stacks.iter().any(Option::is_none) { Some(self.compact(worker)?) } else { None };
+        let mut substituted = compact.as_ref().is_some_and(|c| c.substituted);
+        if let Some(c) = &compact {
+            *ids = c.ids;
+        }
         for (slot, extension) in stacks.iter().enumerate() {
             let base = if let Some(full) = extension {
                 substituted |= full.substituted;
@@ -262,18 +325,8 @@ impl Family<'_> {
                 ids[slot][..n].copy_from_slice(&full.ids[..n]);
                 FontSpec::borrowed(&full.slots, style.size, self.lang)
             } else {
-                let (weight, slant) = self.variants[slot];
-                let (n, missing) = stack(&worker.fonts, style, weight, slant, &mut ids[slot]);
-                if n == 0 {
-                    return Err(Error::MissingFont(style.family.to_string()));
-                }
-                substituted |= missing;
-                let mut faces = [FaceSlot::default(); MAX_FONT_STACK];
-                for (dest, &id) in faces.iter_mut().zip(&ids[slot][..n]) {
-                    *dest = worker.slot(id)?;
-                    dest.feat_id = self.features;
-                }
-                FontSpec::new(&faces[..n], style.size, self.lang)
+                let c = compact.as_ref().expect("inline fonts");
+                FontSpec::new(&c.slots[slot][..c.counts[slot]], style.size, self.lang)
             };
             specs[slot] = base;
             specs[slot + 4] = base.with_size(style.size * 0.583);
@@ -316,7 +369,7 @@ impl<'a> Faces<'a> {
                 text
             })
             .collect::<Vec<_>>();
-        let family = Family { text: style, variants, lang, features };
+        let family = Family { text: style, first, variants, lang, features };
         let named = groups
             .iter()
             .zip(&texts)
@@ -327,7 +380,7 @@ impl<'a> Faces<'a> {
                     variants[slot].0 = g.weight.unwrap_or(variants[slot].0);
                 }
                 let features = if g.family.is_some() { worker.intern_features(&text.features) } else { features };
-                Family { text, variants, lang, features }
+                Family { text, first, variants, lang, features }
             })
             .collect::<Vec<_>>();
         stacks.more.resize_with(groups.len(), Default::default);

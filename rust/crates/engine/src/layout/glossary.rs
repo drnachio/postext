@@ -9,8 +9,8 @@ use super::{
     passages::{Container, Margins, Seat},
 };
 use crate::{
-    BlockId, BlockKind, Composer, Diagnostic, Document, Measures, Paragraph, ParagraphStyle, ParsedChapter, Parser,
-    Result, Styles,
+    BlockId, BlockKind, Composer, Diagnostic, Document, Paragraph, ParagraphStyle, ParsedChapter, Parser, Result,
+    Styles,
     language::{collate::Collator, tag::normalized},
     markup::{
         Marks, Runs, Text,
@@ -355,7 +355,7 @@ impl Glossary {
                 style.first_indent = 0.;
             }
             let text = self.text(plan, e);
-            let mut paragraph = worker.text(&text, text.units(), &style, &Measures::uniform(&room.width))?;
+            let mut paragraph = worker.short(&text, &style, room.width)?;
             address(&mut paragraph, end);
             let generated = Generated {
                 ordinal: i,
@@ -413,7 +413,7 @@ pub(super) fn remeasure(item: &mut Item, worker: &mut Composer, width: f64, cut:
     if cut > 0 {
         style.first_indent = style.indent;
     }
-    let mut fresh = worker.text(&part, part.units(), &style, &Measures::uniform(&width))?;
+    let mut fresh = worker.short(&part, &style, width)?;
     let mut lines = paragraph.lines[..cut].to_vec();
     for line in Arc::make_mut(&mut fresh.lines) {
         Arc::make_mut(line).within(&part, text, start);

@@ -63,6 +63,7 @@ use flow::chapter;
 pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Trial, Tried, Working};
+pub(crate) use scopes::Cache as ScopeCache;
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,
@@ -430,7 +431,7 @@ fn compose_pages(
         stats.measured += measurements;
         work.measured[id.chapter][id.index] = Some(paragraph);
     }
-    let scopes = scopes::Scopes::new(doc, &chapters, &session.styles)?;
+    let scopes = scopes::Scopes::new(doc, &chapters, &session.styles, &session.scopes)?;
     let exercises = Arc::new(crate::exercises::resolve(
         &chapters,
         &session.styles,

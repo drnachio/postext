@@ -2,6 +2,7 @@
 //! typed. The words hang from it, at the gap of the unordered lists.
 use super::{
     Composer, Line, Measures, Paragraph, Setting,
+    kept::{Key, Kind},
     verse::{Assembly, Frame, paragraph},
 };
 use crate::{
@@ -61,6 +62,16 @@ impl Marker {
 impl Composer {
     /// The text of a cell. `gap` is the space between a mark and its words.
     pub(crate) fn cell(
+        &mut self,
+        text: &Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+        gap: f64,
+    ) -> Result<Paragraph> {
+        self.keep(Key { text, length, style, measures: &Measures::uniform(&width), kind: Kind::Cell(gap) })
+    }
+    pub(super) fn set_cell(
         &mut self,
         text: &Text,
         length: usize,
