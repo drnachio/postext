@@ -77,14 +77,14 @@ mod tests {
         let html = "<style>a{src:url(\"data:font/ttf;base64,Zm9udA==\")}</style><img src=\"data:image/png;base64,cG5n\"/>\
             <p>&quot;data:image/png;base64,cG5n&quot; \u{e1}</p><img src=\"data:image/png;base64,cG5n\"/>";
         let bytes = html.as_bytes().to_vec();
-        let mut page = Publication { format: Format::Html, bytes, files: vec![], diagnostics: vec![] };
+        let mut page = Publication { format: Format::Html, bytes, files: vec![], diagnostics: vec![], weight: None };
         page.detach("assets").unwrap();
         let text = String::from_utf8(page.bytes).unwrap();
         assert_eq!(text.matches("assets/picture-002.png").count(), 2);
         assert!(text.contains("url(\"assets/font-001.ttf\")") && text.contains("&quot;data:image/png"));
         let files: Vec<_> = page.files.iter().map(|file| (file.mime, file.bytes.as_slice())).collect();
         assert_eq!(files, [("font/ttf", b"font".as_slice()), ("image/png", b"png")]);
-        page = Publication { format: Format::Pdf, bytes: vec![], files: vec![], diagnostics: vec![] };
+        page = Publication { format: Format::Pdf, bytes: vec![], files: vec![], diagnostics: vec![], weight: None };
         assert!(page.detach("assets").is_err());
     }
 }

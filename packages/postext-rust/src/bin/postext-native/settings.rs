@@ -6,6 +6,7 @@ use crate::{
 };
 use postext::Document;
 use postext::engine::language::{ExceptionFile, Languages};
+use postext::engine::publication::EpubWeight;
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -140,7 +141,7 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
         doc = doc.select_chapters(chapters)?;
     }
     if !((args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram"))
-        && ["pdfx", "profile", "die-line"].iter().any(|k| args.get(k).is_some()))
+        && ["pdfx", "profile", "die-line", "formula-mathml", "pdfa", "pdfua"].iter().any(|k| args.get(k).is_some()))
         && ![
             "markdown",
             "config",
@@ -154,6 +155,11 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
             "composition",
             "hyphenation-exceptions",
             "exercise-keys",
+            "optimize-images",
+            "max-image-side",
+            "image-quality",
+            "convert-webp",
+            "marketplace",
         ]
         .iter()
         .any(|k| args.get(k).is_some())
@@ -182,11 +188,37 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
         Some(keys @ ("embed" | "omit")) => assign(&mut config, &format!("exercises.digital.keys={keys}"))?,
         Some(_) => return Err(Failure::usage("--exercise-keys takes embed or omit")),
     }
+    if args.writes("epub") {
+        epub(&mut config, args)?;
+    }
     if args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram") {
         crate::output::pdf::apply(args, &mut config)?;
     }
     run(&mut config, args)?;
     Ok(doc.with_config(config)?)
+}
+
+/// The options for the pictures of an EPUB and for its delivery.
+fn epub(config: &mut Value, args: &Args) -> Result<()> {
+    for (key, name) in [("optimize-images", "optimize"), ("convert-webp", "convertWebp")] {
+        if args.get(key).is_some() {
+            assign(config, &format!("epubGeneration.images.{name}={}", args.flag(key)))?;
+        }
+    }
+    for (key, name, most) in [("max-image-side", "maxLongSide", 65535), ("image-quality", "quality", 100)] {
+        if args.get(key).is_some() {
+            let least = u32::from(key == "image-quality");
+            assign(config, &format!("epubGeneration.images.{name}={}", args.number(key, least, most, least)?))?;
+        }
+    }
+    if let Some(store) = args.get("marketplace") {
+        let known: Vec<_> = EpubWeight::marketplaces().collect();
+        if !known.contains(&store) {
+            return Err(Failure::usage(format!("--marketplace takes one of {}", known.join(", "))));
+        }
+        assign(config, &format!("epubGeneration.delivery.marketplace={store}"))?;
+    }
+    Ok(())
 }
 
 /// A configuration file and the options of the run, without a book.

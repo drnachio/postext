@@ -80,14 +80,34 @@ impl Files<'_> {
         Ok(())
     }
 }
+/// The MathML of a formula as a file that goes with it.
+pub(super) fn formula(file: &mut File, name: &str, xml: &str) -> Result<Ref> {
+    let fields = format!(
+        "/Type /EmbeddedFile /Subtype {} /Params << /Size {} >>",
+        self::name("application/mathml+xml"),
+        xml.len()
+    );
+    let stream = file.stream(&fields, xml.as_bytes(), true)?;
+    let name = string(name);
+    file.add(&format!(
+        "<< /Type /Filespec /F {name} /UF {name} /Desc (MathML of the formula) /AFRelationship /Supplement /EF << /F {stream} /UF {stream} >> >>"
+    ))
+}
 pub(super) fn collect(
     file: &mut File,
     book: &Book<'_>,
     target: Target,
+    mut formulas: BTreeMap<String, Ref>,
     log: &mut Vec<Diagnostic>,
     cancel: &CancellationToken,
 ) -> Result<String> {
-    if !target.source && !target.config && !target.tables {
+    // PDF/A-4f has to list every file that it carries, and to have a list
+    // even when it carries none.
+    let listed = target.level == Some('F');
+    if !listed {
+        formulas.clear();
+    }
+    if !target.source && !target.config && !target.tables && !listed {
         return Ok(String::new());
     }
     let mut f = Files { file, list: BTreeMap::new(), date: stamp(&book.meta.modified), cancel };
@@ -132,7 +152,13 @@ pub(super) fn collect(
             log.push(Diagnostic::warning("pdfaAttachmentMissing", "no table data to attach"))
         }
     }
-    if f.list.is_empty() {
+    let whole = if f.list.is_empty() {
+        String::new()
+    } else {
+        format!(" /AF {}", refs(&f.list.values().copied().collect::<Vec<_>>()))
+    };
+    f.list.append(&mut formulas);
+    if f.list.is_empty() && !listed {
         return Ok(String::new());
     }
     let mut names = String::from("<< /Names [");
@@ -141,5 +167,5 @@ pub(super) fn collect(
     }
     names.push_str(" ] >>");
     let names = f.file.add(&names)?;
-    Ok(format!(" /Names << /EmbeddedFiles {names} >> /AF {}", refs(&f.list.values().copied().collect::<Vec<_>>())))
+    Ok(format!(" /Names << /EmbeddedFiles {names} >>{whole}"))
 }

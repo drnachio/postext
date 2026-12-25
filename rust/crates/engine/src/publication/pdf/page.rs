@@ -625,7 +625,7 @@ impl<'a> Output<'a> {
             }
             Command::Glyphs(r) => self.letters(p, r)?,
             Command::Equation(ink) => {
-                let tag = self.tags.equation(p.state.tag, &ink.equation.formula)?;
+                let tag = self.tags.equation(p.state.tag, ink.equation)?;
                 self.tags.begin(&mut p.data, tag, p.index, p.id)?;
                 p.data.push_str("q\n");
                 // Math uses local coordinates for its glyphs and contours.

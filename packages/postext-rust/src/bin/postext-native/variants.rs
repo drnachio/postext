@@ -144,6 +144,7 @@ pub fn run(args: &Args, report: &mut Report, one: fn(&Args, &mut Report) -> Resu
             output["bookVariant"] = variant.as_str().into();
             report.output(output);
         }
+        report.notes.extend(outcome.report.notes.iter().map(|line| format!("[{variant}] {line}")));
         for mut warning in warnings {
             warning["message"] = format!("[{variant}] {}", warning["message"].as_str().unwrap_or_default()).into();
             warning["data"]["variant"] = variant.as_str().into();

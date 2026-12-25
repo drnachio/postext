@@ -86,7 +86,7 @@ fn bitmap(asset: Asset, ink: Color, _: Rect) -> Result<Asset> {
         [*r, *g, *b] = [ink.r, ink.g, ink.b];
     }
     let bytes = pixels.encode(super::Format::Png, 100)?.into();
-    Ok(Asset { bytes, mime: "image/png", ink: None, stencil: Some(ink) })
+    Ok(Asset { stencil: Some(ink), file: asset.file, ..Asset::new("image/png", bytes) })
 }
 
 /// Without a decoder, the program that shows the drawing paints it.

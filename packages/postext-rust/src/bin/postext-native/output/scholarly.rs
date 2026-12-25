@@ -166,7 +166,7 @@ pub fn publish(
         report.warn(d);
     }
     let pdf = if let Some(view) = view {
-        super::pdf::configure(&mut options, args, doc.config())?;
+        super::pdf::configure(&mut options, args)?;
         let start = std::time::Instant::now();
         let published = view.export_with(Format::Pdf, &options, &token, |_| {})?;
         report.time("pdf", start);

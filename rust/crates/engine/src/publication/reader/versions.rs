@@ -113,7 +113,7 @@ impl HtmlVersion<'_> {
         }
         out.push_str("</body></html>\n");
         main.book.validate_size(out.len(), options)?;
-        Ok(Publication { format, bytes: out.into_bytes(), files: Vec::new(), diagnostics })
+        Ok(Publication { format, bytes: out.into_bytes(), files: Vec::new(), diagnostics, weight: None })
     }
 }
 

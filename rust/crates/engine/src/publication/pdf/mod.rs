@@ -156,10 +156,11 @@ pub(super) fn publish(
     )?;
     let tags = tags.write(&mut file, target, job.cancel)?;
     let (meta, info) = metadata::write(&mut file, &book, target, &options.metadata)?;
-    let attachments = attachments::collect(&mut file, &book, target, log, job.cancel)?;
+    let attachments = attachments::collect(&mut file, &book, target, tags.files, log, job.cancel)?;
     let mut catalog = format!(
-        "<< /Type /Catalog /Pages {tree} /Lang {} /ViewerPreferences << /DisplayDocTitle true >>{tags}{meta}{}{navigation}{attachments}{}",
+        "<< /Type /Catalog /Pages {tree} /Lang {} /ViewerPreferences << /DisplayDocTitle true >>{}{meta}{}{navigation}{attachments}{}",
         string(&metadata::language(&book.meta.language)),
+        tags.catalog,
         inks.intents,
         dies.layers
     );

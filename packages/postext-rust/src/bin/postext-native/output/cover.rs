@@ -66,7 +66,7 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
     let cancel = CancellationToken::new();
     if !picture && args.get("format").is_none() {
         let mut options = settings(args)?;
-        pdf::configure(&mut options, args, sheet.document().config())?;
+        pdf::configure(&mut options, args)?;
         let out = sheet.export_with(Format::Pdf, &options, &cancel, |_| {})?;
         report.diagnostics(&out.diagnostics);
         return file(args, report, path, "pdf", &out.bytes, Some(1));

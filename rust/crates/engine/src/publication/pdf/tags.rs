@@ -2,13 +2,15 @@
 //! assigned separately in each page's paint order. Entries in the reverse
 //! index point to their direct owner, including annotation objects.
 use super::{
-    file::{File, Ref, refs, string, utf16},
+    file::{File, Ref, name, refs, string, utf16},
     metadata::{language, same_language},
-    settings::Target,
+    settings::{FormulaMarkup, Target},
 };
 use crate::{
     BlockId, BlockKind, CancellationToken, Diagnostic, Result,
     markup::ListKind,
+    math::Formula,
+    paragraph::Equation,
     publication::book::Book,
     vdt::{LineRole, Object, Role},
 };
@@ -51,6 +53,15 @@ pub(super) struct Tags {
     ids: BTreeMap<String, usize>,
     content: Vec<Vec<usize>>,
     objects: Vec<usize>,
+    /// The formulas whose MathML goes in the file.
+    formulas: BTreeMap<usize, Formula>,
+    markup: FormulaMarkup,
+}
+/// The structure of a written file.
+pub(super) struct Structure {
+    pub catalog: String,
+    /// The files of the formulas, by name.
+    pub files: BTreeMap<String, Ref>,
 }
 impl Tags {
     fn child(&mut self, parent: Option<usize>, kind: &'static str) -> usize {
@@ -68,7 +79,7 @@ impl Tags {
         log: &mut Vec<Diagnostic>,
         cancel: &CancellationToken,
     ) -> Result<Self> {
-        let mut t = Self::default();
+        let mut t = Self { markup: target.mathml, ..Self::default() };
         if !target.tagged {
             return Ok(t);
         }
@@ -446,15 +457,20 @@ impl Tags {
             _ => Some(node),
         }
     }
-    pub fn equation(&mut self, parent: Option<usize>, formula: &crate::math::Formula) -> Result<Option<usize>> {
+    pub fn equation(&mut self, parent: Option<usize>, equation: &Equation) -> Result<Option<usize>> {
         let Some(parent) = parent else { return Ok(None) };
-        if self.nodes[parent].kind == "Formula" {
-            return Ok(Some(parent));
+        let node = if self.nodes[parent].kind == "Formula" {
+            parent
+        } else {
+            // A separate node for each occurrence, including repeated TeX on
+            // a single line. Its sibling painted text stays in reading order.
+            let node = self.child(Some(parent), "Formula");
+            write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(equation.formula.tex()))?;
+            node
+        };
+        if self.markup != FormulaMarkup::None && equation.error.is_none() {
+            self.formulas.entry(node).or_insert_with(|| equation.formula.clone());
         }
-        // A separate node for each occurrence, including repeated TeX on
-        // a single line. Its sibling painted text stays in reading order.
-        let node = self.child(Some(parent), "Formula");
-        write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(formula.tex()))?;
         Ok(Some(node))
     }
     /// One replacement per contiguous reading, possibly spanning several
@@ -564,9 +580,10 @@ impl Tags {
         self.nodes[n].children.push(Kid::Object(page, object));
         format!(" /StructParent {key}")
     }
-    pub fn write(self, file: &mut File, target: Target, cancel: &CancellationToken) -> Result<String> {
+    pub fn write(self, file: &mut File, target: Target, cancel: &CancellationToken) -> Result<Structure> {
+        let mut files = BTreeMap::new();
         if self.nodes.is_empty() {
-            return Ok(String::new());
+            return Ok(Structure { catalog: String::new(), files });
         }
         let root = file.reserve();
         let mut nodes = self.destinations;
@@ -575,8 +592,14 @@ impl Tags {
         let ns = if target.ua == 2 {
             let new = file.add("<< /Type /Namespace /NS (http://iso.org/pdf2/ssn) >>")?;
             let old = file.add("<< /Type /Namespace /NS (http://iso.org/pdf/ssn) >>")?;
-            write!(options, " /Namespaces [{new} {old}]")?;
-            Some((new, old))
+            let math = if self.markup == FormulaMarkup::Structure {
+                Some(file.add("<< /Type /Namespace /NS (http://www.w3.org/1998/Math/MathML) >>")?)
+            } else {
+                None
+            };
+            let space = math.map_or_else(String::new, |math| format!(" {math}"));
+            write!(options, " /Namespaces [{new} {old}{space}]")?;
+            Some((new, old, math))
         } else {
             None
         };
@@ -588,13 +611,28 @@ impl Tags {
                 let bounds = super::path::bounds(f.rect, f.scale, f.height);
                 write!(s, " /Pg {} /A << /O /Layout /BBox {bounds} /Placement /Block >>", f.page)?;
             }
-            if let Some((new, old)) = ns {
+            if let Some((new, old, _)) = ns {
                 let space =
                     if matches!(node.kind, "BlockQuote" | "Code" | "TOC" | "TOCI" | "Reference") { old } else { new };
                 write!(s, " /NS {space}")?;
             }
-            if !node.children.is_empty() {
+            let formula = self.formulas.get(&i);
+            // The markup comes before the ink that it reads.
+            let math = match (formula, ns) {
+                (Some(formula), Some((_, _, Some(space)))) => Some(elements(file, formula, nodes[i], space)?),
+                _ => None,
+            };
+            if let Some(formula) = formula.filter(|_| self.markup == FormulaMarkup::Associated) {
+                let name = format!("formula-{}.mml", files.len() + 1);
+                let spec = super::attachments::formula(file, &name, &formula.mathml())?;
+                write!(s, " /AF [{spec}]")?;
+                files.insert(name, spec);
+            }
+            if math.is_some() || !node.children.is_empty() {
                 s.push_str(" /K [");
+                if let Some(math) = math {
+                    write!(s, " {math}")?
+                }
                 for kid in node.children {
                     match kid {
                         Kid::Element(n) => write!(s, " {}", nodes[n])?,
@@ -630,8 +668,38 @@ impl Tags {
                 numbers.len()
             ),
         )?;
-        Ok(format!(" /StructTreeRoot {root} /MarkInfo << /Marked true >>"))
+        Ok(Structure { catalog: format!(" /StructTreeRoot {root} /MarkInfo << /Marked true >>"), files })
     }
+}
+/// The presentation of a formula as elements of the MathML namespace. They
+/// own no ink, so the text of a token is its replacement text.
+fn elements(file: &mut File, formula: &Formula, parent: Ref, space: Ref) -> Result<Ref> {
+    fn element(file: &mut File, node: &crate::math::Node, parent: Ref, space: Ref) -> Result<Ref> {
+        let id = file.reserve();
+        let kids = node.children().iter().map(|kid| element(file, kid, id, space)).collect::<Result<Vec<_>>>()?;
+        let mut s = format!("<< /Type /StructElem /S /{} /P {parent} /NS {space}", node.name());
+        if !kids.is_empty() {
+            write!(s, " /K {}", refs(&kids))?
+        }
+        if matches!(node.name(), "mi" | "mn" | "mo" | "mtext" | "ms") {
+            write!(s, " /ActualText {}", string(node.text()))?
+        }
+        let mut attrs = node.attributes().peekable();
+        if attrs.peek().is_some() {
+            write!(s, " /A << /O /NSO /NS {space}")?;
+            attrs.try_for_each(|(key, value)| write!(s, " {} {}", name(key), string(value)))?;
+            s.push_str(" >>")
+        }
+        s.push_str(" >>");
+        file.write(id, &s)?;
+        Ok(id)
+    }
+    let id = file.reserve();
+    let root = element(file, formula.root(), id, space)?;
+    let block =
+        if formula.display() { format!(" /A << /O /NSO /NS {space} /display (block) >>") } else { String::new() };
+    file.write(id, &format!("<< /Type /StructElem /S /math /P {parent} /NS {space} /K [{root}]{block} >>"))?;
+    Ok(id)
 }
 /// Keep the reverse index bounded on books with thousands of pages.
 fn number_tree(file: &mut File, entries: &[Ref]) -> Result<Ref> {

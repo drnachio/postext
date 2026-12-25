@@ -470,7 +470,7 @@ fn once(args: &Args, report: &mut Report) -> Result<()> {
                 let page = engine.diagram_sheet(&d, &sheet)?;
                 let mut options = own.clone();
                 if plan.format == Format::Pdf {
-                    output::pdf::configure(&mut options, args, page.document().config())?;
+                    output::pdf::configure(&mut options, args)?;
                     options.pdf.outlines = Some(false);
                 } else if plan.format != Format::Jpeg {
                     options.paper = Color::CLEAR;

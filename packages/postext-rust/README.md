@@ -240,6 +240,7 @@ For loose Markdown pass `--resources DIR` with its existing
 manual review.
 
 Use `postext-native pdf book.postext --pdfa 2u --pdfua 1 -o book.pdf`
+or, with the MathML of the formulas, `--pdfua 2 --formula-mathml structure`,
 or supply press settings with `--pdfx x4 --profile fogra39`. The latter
 also accepts a local ICC file. Set `SOURCE_DATE_EPOCH` to supply a
 reproducible UTC modification time. The writer defaults to the Unix
@@ -341,6 +342,13 @@ panel is an error. From Rust use `Snapshot::cover`.
 the colours of its print, on the white of the paper. From Rust set
 `ExportOptions::print_preview`. `images` paints its pages in `--jobs`
 workers, and `pdf --die-line none` leaves the plate of the die out.
+
+An `epub` ends with its weight, its heaviest files and the fee that a
+Kindle store keeps for its delivery (`--marketplace com|co.uk|de|...`).
+`--optimize-images` reduces the pictures to `--max-image-side` and writes
+them again at `--image-quality`, and `--convert-webp` turns WebP into JPEG
+or PNG. The settings are those of `epubGeneration`. From Rust read
+`Publication::weight`.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default still

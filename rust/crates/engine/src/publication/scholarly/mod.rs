@@ -222,7 +222,13 @@ impl Record {
                 issue
             })
             .collect();
-        crate::Publication { format: self.format, bytes: self.xml.into_bytes(), files: self.assets, diagnostics }
+        crate::Publication {
+            format: self.format,
+            bytes: self.xml.into_bytes(),
+            files: self.assets,
+            diagnostics,
+            weight: None,
+        }
     }
     /// Produce one deterministic delivery package. A supplied PDF is
     /// included verbatim. No temporary files are created.

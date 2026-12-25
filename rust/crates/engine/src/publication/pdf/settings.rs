@@ -23,6 +23,18 @@ pub fn supports_target(id: &str) -> bool {
     )
 }
 
+/// Where the MathML of a formula goes. Only PDF/UA-2 has a place for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum FormulaMarkup {
+    /// The formula has its alternate text only.
+    #[default]
+    None,
+    /// A file of its own, associated with the formula.
+    Associated,
+    /// Elements of the structure tree.
+    Structure,
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Target {
     pub space: ColorSpace,
@@ -36,6 +48,7 @@ pub(super) struct Target {
     pub source: bool,
     pub config: bool,
     pub tables: bool,
+    pub mathml: FormulaMarkup,
 }
 impl Target {
     pub fn version(&self) -> &'static str {
@@ -145,6 +158,22 @@ impl Target {
                 conflict("the selected archival target forbids arbitrary attachments")?
             }
         }
+        // PDF/A-4 takes no file that is not PDF/A itself. PDF/A-4f does.
+        let closed = t.part == 4 && t.level.is_none();
+        t.mathml = match v["formulaMathML"].as_str() {
+            Some(mode @ ("associated" | "structure")) if t.ua != 2 => {
+                conflict(&format!("formulaMathML {mode:?} needs PDF/UA-2"))?;
+                FormulaMarkup::None
+            }
+            Some("associated") if closed => {
+                conflict("PDF/A-4 takes no MathML file, so formulas carry it as structure elements")?;
+                FormulaMarkup::Structure
+            }
+            Some("structure") => FormulaMarkup::Structure,
+            Some("none") => FormulaMarkup::None,
+            _ if t.ua != 2 || closed => FormulaMarkup::None,
+            _ => FormulaMarkup::Associated,
+        };
         t.negative = options.page_negative && !t.classic();
         if options.page_negative && !t.negative {
             log.push(Diagnostic::warning("pageNegativeIgnored", "negative proof requires transparency and blending"));

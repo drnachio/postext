@@ -68,6 +68,20 @@ pub(in crate::publication) fn suffix(mime: &str) -> Result<&'static str> {
     }
 }
 impl Assets {
+    /// Write the pictures again as the settings ask.
+    pub fn lighten(&mut self, lighter: &super::lighten::Lighter) -> Result<()> {
+        let workers = crate::parallel::workers();
+        let made = crate::parallel::map(&self.files, workers, || (), |(), file| lighter.picture(&file.asset));
+        for (file, made) in self.files.iter_mut().zip(made) {
+            let Some(asset) = made else { continue };
+            if asset.mime != file.asset.mime {
+                let stem = file.path.rsplit_once('.').map_or(&*file.path, |(stem, _)| stem);
+                file.path = format!("{stem}.{}", suffix(asset.mime)?);
+            }
+            file.asset = asset;
+        }
+        Ok(())
+    }
     pub fn new(
         book: &Book<'_>,
         medium: crate::Medium,
@@ -284,12 +298,8 @@ impl Assets {
                         continue;
                     }
                     let ext = if face.bytes().starts_with(b"OTTO") { "otf" } else { "ttf" };
-                    let asset = Asset {
-                        mime: if ext == "otf" { "font/otf" } else { "font/ttf" },
-                        bytes: Arc::clone(face.bytes()),
-                        ink: None,
-                        stencil: None,
-                    };
+                    let mime = if ext == "otf" { "font/otf" } else { "font/ttf" };
+                    let asset = Asset::new(mime, Arc::clone(face.bytes()));
                     let path = format!("fonts/f{}.{}", id.index(), ext);
                     write!(
                         css,

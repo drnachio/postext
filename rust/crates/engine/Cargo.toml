@@ -22,7 +22,7 @@ pdf = ["publication", "dep:subsetter"]
 pdf-variations = ["pdf", "subsetter/variable-fonts"]
 # Include immutable LMS playback code and the versioned SCORM schemas.
 course = ["publication"]
-raster = ["publication", "dep:resvg", "dep:image"]
+raster = ["publication", "dep:resvg", "dep:image", "dep:jpeg-encoder"]
 
 [dependencies]
 # IDML keeps both insertion order and lookup by InDesign Self. These
@@ -46,6 +46,9 @@ base64 = { version = "0.22.1", optional = true }
 # CPU only. No implicit font or image lookup, memory mapping or thread pool.
 resvg = { version = "0.47.0", default-features = false, features = ["text", "raster-images"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"], optional = true }
+# The encoder of `image` keeps all the colour and has fixed tables, which is
+# half as much again for the pictures of an EPUB.
+jpeg-encoder = { version = "0.7.1", default-features = false, features = ["std"], optional = true }
 postext-parse = { path = "../parse" }
 # Mermaid, DOT, D2 and PlantUML sources as SVG. No dependency of its own
 # beyond the JSON reader of the settings.

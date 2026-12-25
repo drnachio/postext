@@ -3,6 +3,7 @@
 mod findings;
 mod fonts;
 mod quality;
+mod weight;
 use crate::{Args, Result, input::Book, selection};
 use postext::engine::{
     CancellationToken, Chapter, Diagnostic, Session, Severity, Snapshot,
@@ -18,6 +19,8 @@ pub struct Report {
     pub unresolved_edits: bool,
     /// Two books differ and the run has to say so.
     pub changed: bool,
+    /// Lines for a reader, after the names of the files.
+    pub notes: Vec<String>,
 }
 /// Whether a face is a file of the font cache.
 fn cached(cache: &Option<postext::FontCache>, face: &postext::engine::FontFace) -> bool {
@@ -31,6 +34,7 @@ impl Report {
         Self {
             unresolved_edits: false,
             changed: false,
+            notes: vec![],
             data: json!({"ok":true,"command":command,"version":env!("CARGO_PKG_VERSION"),"engine":"native","outputs":[],"warnings":[],"timings":{}}),
         }
     }
@@ -298,6 +302,7 @@ impl Report {
                     eprintln!("Wrote {}", file["path"].as_str().unwrap_or("output"));
                 }
             }
+            self.notes.iter().for_each(|line| eprintln!("{line}"));
         }
         if passed { 0 } else { 3 }
     }

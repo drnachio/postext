@@ -130,8 +130,17 @@ pub(in crate::publication) fn publish(
     let passing = (percent > 0. && digital.answers == AnswerPolicy::Include && digital.interactive)
         .then(|| percent.min(100.) / 100.);
     let assets = Assets::selected(&book, Medium::Scorm, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
-    let mut reader =
-        Reader { book, options, assets, fixed, epub: true, medium: Medium::Scorm, practice: true, unit: None };
+    let mut reader = Reader {
+        book,
+        options,
+        assets,
+        fixed,
+        epub: true,
+        medium: Medium::Scorm,
+        practice: true,
+        lighter: None,
+        unit: None,
+    };
     let interactive = digital.interactive && !view.exercises().all().is_empty();
     let prefix = prefix(cfg.version, interactive)?;
     let mut zip = prefix.zip.fork(options.max_bytes)?;
@@ -160,7 +169,7 @@ pub(in crate::publication) fn publish(
     let total = plan.units.len();
     let mut art = BTreeSet::new();
     let mut plates = BTreeMap::new();
-    let mut shown = svg::Definitions::sharing("../images/");
+    let mut shown = svg::Definitions::sharing("../images/", None);
     for unit in plan.units {
         job.cancel.check()?;
         reader.unit = Some(unit);

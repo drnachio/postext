@@ -23,6 +23,7 @@ mod metadata;
 pub mod pdf;
 mod reader;
 pub use reader::versions::HtmlVersion;
+pub use reader::weight::{EpubDelivery, EpubFile, EpubPicture, EpubRoyalty, EpubWeight};
 mod single;
 mod tint;
 pub use metadata::Metadata;
@@ -215,6 +216,8 @@ pub struct Publication {
     /// Findings specific to the publication step. Composition diagnostics
     /// are available separately from the retained snapshot.
     pub diagnostics: Vec<Diagnostic>,
+    /// What an EPUB weighs and what a store keeps for its delivery.
+    pub weight: Option<Box<EpubWeight>>,
 }
 
 impl Snapshot {
@@ -263,11 +266,14 @@ impl Snapshot {
         buffer: Vec<u8>,
     ) -> Result<Publication> {
         let mut job = Job { cancel, report: &mut report, pass: 1 };
-        let mut output = Publication { format, bytes: buffer, files: Vec::new(), diagnostics: Vec::new() };
+        let mut output =
+            Publication { format, bytes: buffer, files: Vec::new(), diagnostics: Vec::new(), weight: None };
         job.send(Stage::Export, 0, None)?;
         output.bytes = match format {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
-                reader::export(self, format, options, &mut job, &mut output.diagnostics)?
+                let (bytes, weight) = reader::export(self, format, options, &mut job, &mut output.diagnostics)?;
+                output.weight = weight;
+                bytes
             }
             Format::Brf | Format::Pef | Format::Jats | Format::Bits | Format::Docx | Format::DocxSemantic => {
                 let logical = self.manuscript().publish(format, options, &mut job)?;

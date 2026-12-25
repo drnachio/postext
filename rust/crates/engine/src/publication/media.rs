@@ -12,6 +12,8 @@ pub(super) struct Asset {
     /// A bitmap that shows this color wherever it is not transparent.
     #[cfg_attr(not(feature = "pdf"), allow(dead_code))]
     pub stencil: Option<Color>,
+    /// The file of the project it comes from.
+    pub file: Option<Arc<str>>,
 }
 impl Image {
     /// Names what is painted for a cache: the file, and its one color.
@@ -45,10 +47,13 @@ impl Image {
     }
 }
 impl Asset {
+    pub fn new(mime: &'static str, bytes: Arc<[u8]>) -> Self {
+        Self { bytes, mime, ink: None, stencil: None, file: None }
+    }
     pub fn artwork(doc: &Document, image: &Image, ink: Option<Color>, limit: usize) -> Result<Self> {
         if let Some(video) = &image.video {
             let svg = super::svg::still(doc, image, video, limit)?;
-            Ok(Self { bytes: svg.into_bytes().into(), mime: "image/svg+xml", ink: None, stencil: None })
+            Ok(Self::new("image/svg+xml", svg.into_bytes().into()))
         } else {
             Self::read(doc, image, ink)
         }
@@ -80,12 +85,12 @@ impl Asset {
             && let Ok(svg) = std::str::from_utf8(&bytes)
         {
             let bytes = super::single::recolor(svg, ink).as_bytes().into();
-            return Ok(Self { bytes, mime, ink: Some(ink), stencil: None });
+            return Ok(Self { ink: Some(ink), ..Self::new(mime, bytes) });
         }
-        Ok(Self { bytes, mime, ink: None, stencil: None })
+        Ok(Self { file: Some(file.into()), ..Self::new(mime, bytes) })
     }
     pub fn svg(svg: &str) -> Self {
-        Self { bytes: Arc::from(svg.as_bytes()), mime: "image/svg+xml", ink: None, stencil: None }
+        Self::new("image/svg+xml", svg.as_bytes().into())
     }
     pub fn append_url(&self, target: &mut String) {
         target.push_str("data:");

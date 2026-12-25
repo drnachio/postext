@@ -15,6 +15,7 @@ mod fixed;
 mod flow;
 mod heading;
 mod inline;
+pub(super) mod lighten;
 mod lists;
 mod marks;
 mod nav;
@@ -26,6 +27,7 @@ mod section;
 mod symbols;
 mod text;
 pub(super) mod versions;
+pub(super) mod weight;
 
 use super::{
     ExportOptions, Format,
@@ -36,7 +38,9 @@ use super::{
 use crate::{Diagnostic, Error, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
 use assets::Assets;
 pub(super) use assets::suffix;
+use lighten::Lighter;
 use std::fmt::Write;
+use std::sync::Arc;
 
 pub(super) struct Reader<'a> {
     book: Book<'a>,
@@ -47,6 +51,8 @@ pub(super) struct Reader<'a> {
     medium: Medium,
     /// The exercises are answered in the publication.
     practice: bool,
+    /// Writes the pictures of an EPUB again.
+    lighter: Option<Arc<Lighter>>,
     #[cfg(feature = "course")]
     unit: Option<course::Unit>,
 }
@@ -205,9 +211,15 @@ pub(super) fn export(
     options: &ExportOptions,
     job: &mut Job<'_>,
     diagnostics: &mut Vec<Diagnostic>,
-) -> Result<Vec<u8>> {
+) -> Result<(Vec<u8>, Option<Box<weight::EpubWeight>>)> {
     let writer = reader(view, format, options, job, diagnostics)?;
-    if writer.epub { writer.package(job) } else { writer.html(job) }
+    if !writer.epub {
+        return Ok((writer.html(job)?, None));
+    }
+    let (bytes, pictures) = writer.package(job)?;
+    let settings = &view.document().config()["epubGeneration"]["delivery"];
+    let weight = weight::EpubWeight::new(&bytes, settings, pictures, diagnostics)?;
+    Ok((bytes, Some(Box::new(weight))))
 }
 fn reader<'a>(
     view: &'a Snapshot,
@@ -223,7 +235,11 @@ fn reader<'a>(
         return Err(Error::Export("EPUB needs at least one reading item".into()));
     }
     let medium = if epub { Medium::Epub } else { Medium::Html };
-    let assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
+    let mut assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
+    let lighter = if epub { Lighter::new(view.document().config(), options, diagnostics) } else { None };
+    if let Some(lighter) = &lighter {
+        assets.lighten(lighter)?;
+    }
     Ok(Reader {
         book,
         options,
@@ -232,6 +248,7 @@ fn reader<'a>(
         epub,
         medium,
         practice: Reader::practice(view),
+        lighter,
         #[cfg(feature = "course")]
         unit: None,
     })

@@ -1,3 +1,4 @@
+use super::reader::lighten::Lighter;
 use super::{
     ExportOptions, holes,
     media::Asset,
@@ -11,6 +12,7 @@ use crate::{
 };
 use std::collections::{BTreeMap, btree_map::Entry};
 use std::fmt::{self, Write};
+use std::sync::Arc;
 
 pub(super) mod facing;
 mod letter;
@@ -140,8 +142,8 @@ pub(super) struct Definitions {
 }
 impl Definitions {
     /// For pages that show their pictures from the files of a folder.
-    pub fn sharing(base: &'static str) -> Self {
-        Self { gallery: Some(Gallery { base, ..Gallery::default() }), ..Self::default() }
+    pub fn sharing(base: &'static str, lighter: Option<Arc<Lighter>>) -> Self {
+        Self { gallery: Some(Gallery { base, lighter, ..Gallery::default() }), ..Self::default() }
     }
     /// Ends the drawing of a page that is a file of its own, and gives the
     /// pictures that it shows.
@@ -161,6 +163,8 @@ struct Gallery {
     shown: Vec<(String, Asset)>,
     /// Names by the place of the file in memory, which stays there.
     known: BTreeMap<(usize, usize), (String, Asset)>,
+    /// Writes the pictures again, and keeps their originals.
+    lighter: Option<Arc<Lighter>>,
 }
 impl Gallery {
     fn address(&mut self, asset: Asset) -> Result<String> {
@@ -168,6 +172,7 @@ impl Gallery {
         let (name, asset) = match self.known.entry(key) {
             Entry::Occupied(known) => known.into_mut(),
             Entry::Vacant(place) => {
+                let asset = self.lighter.as_ref().and_then(|l| l.picture(&asset)).unwrap_or(asset);
                 let sum = postext_compress::crc32(&asset.bytes);
                 let name = format!("plate-{sum:08x}-{}.{}", asset.bytes.len(), super::reader::suffix(asset.mime)?);
                 place.insert((name, asset))

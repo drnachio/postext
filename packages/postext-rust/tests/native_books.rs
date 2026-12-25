@@ -106,6 +106,37 @@ fn pages_are_painted_as_printed_and_by_several_workers() {
 }
 
 #[test]
+fn an_epub_tells_its_weight_and_the_fee_of_its_store() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", ONE)]);
+    let args = ["epub", "book", "--optimize-images", "--max-image-side", "800", "--image-quality", "70"];
+    let out = report(dir, &[&args[..], &["--marketplace", "co.uk", "-o", "b.epub"]].concat(), 0);
+    let own = &out["outputs"][0]["report"];
+    assert_eq!((&own["delivery"]["currency"], &own["totalBytes"]), (&json!("GBP"), &out["outputs"][0]["bytes"]));
+    let text = run(dir, &["epub", "book", "-o", "c.epub"]).stderr;
+    assert!(String::from_utf8(text).unwrap().contains("delivery on amazon.com: 0.0"));
+    report(dir, &["build", "book", "--epub", "d.epub", "--convert-webp", "--marketplace", "de"], 0);
+    report(dir, &["epub", "book", "--marketplace", "nowhere"], 2);
+    report(dir, &["epub", "book", "--image-quality", "0"], 2);
+}
+
+#[test]
+fn the_targets_of_a_run_decide_where_its_formulas_go() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    book(dir, "book", &[("1.md", "# One\n\nThe energy $E=mc^2$ is here.\n")]);
+    let args = ["pdf", "book", "-o", "b.pdf", "--formula-mathml"];
+    let out = report(dir, &[&args[..], &["structure", "--pdfua", "2"]].concat(), 0);
+    assert!(out["warnings"].as_array().unwrap().iter().all(|w| w["kind"] != "pdfConformanceConflict"), "{out}");
+    let bytes = fs::read(dir.join("b.pdf")).unwrap();
+    assert!(bytes.windows(8).any(|w| w == b"/S /math"));
+    let out = report(dir, &[&args[..], &["structure"]].concat(), 0);
+    assert!(out["warnings"].as_array().unwrap().iter().any(|w| w["kind"] == "pdfConformanceConflict"));
+    report(dir, &[&args[..], &["always"]].concat(), 2);
+}
+
+#[test]
 fn a_build_takes_the_versions_of_its_schemas() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();

@@ -3,7 +3,7 @@ use super::super::{
     media::{Asset, identify},
     svg,
 };
-use super::{N, Reader, Xml, assets::suffix, controls};
+use super::{N, Reader, Xml, assets::suffix, controls, lighten::change, weight::EpubPicture};
 use crate::{CancellationToken, Error, Result, Stage, parallel, runtime::Job};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -24,7 +24,7 @@ impl Reader<'_> {
             return Ok(None);
         };
         let mime = identify(&bytes).ok_or_else(|| Error::Unsupported("EPUB cover image".into()))?;
-        let asset = Asset { mime, bytes, ink: None, stencil: None };
+        let asset = Asset::new(mime, bytes);
         asset.check_standalone()?;
         Ok(Some(asset))
     }
@@ -163,11 +163,18 @@ impl Reader<'_> {
         opf.push_str("</spine></package>\n");
         Ok(opf)
     }
-    pub(super) fn package(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
+    pub(super) fn package(&self, job: &mut Job<'_>) -> Result<(Vec<u8>, Vec<EpubPicture>)> {
         let mut zip = Container::new(self.options.max_bytes)?;
         zip.add("mimetype", &b"application/epub+zip"[..], 0)?;
         zip.add("META-INF/container.xml", CONTAINER.as_bytes(), 9)?;
-        let cover = self.cover()?;
+        let mut cover = self.cover()?;
+        let mut changes = vec![];
+        if let (Some(lighter), Some(own)) = (&self.lighter, &mut cover)
+            && let Some(made) = lighter.cover(own)
+        {
+            changes.push(change(own, &made, Some("cover")));
+            *own = made;
+        }
         let mut nav = self.root(&self.book.meta.title);
         nav.push_str("</head><body>");
         self.navigation(&mut nav)?;
@@ -197,7 +204,7 @@ impl Reader<'_> {
         let workers = parallel::workers();
         let cancel = job.cancel;
         // The outlines and the names of the pictures serve every page.
-        let tool = || svg::Definitions::sharing("../images/");
+        let tool = || svg::Definitions::sharing("../images/", self.lighter.clone());
         let tools: Vec<_> = (0..workers).map(|_| Mutex::new(tool())).collect();
         for some in pages.chunks(16 * workers) {
             let written = parallel::map(
@@ -232,7 +239,8 @@ impl Reader<'_> {
             zip.add("OEBPS/scripts/exercises.js", controls::script(false), 9)?
         }
         zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn, &scripted)?.into_bytes(), 9)?;
-        zip.finish(job.cancel)
+        changes.extend(self.lighter.iter().flat_map(|l| l.changes()));
+        Ok((zip.finish(job.cancel)?, changes))
     }
     /// Writes a page or a chapter.
     fn write(&self, i: usize, cancel: &CancellationToken, shared: &mut svg::Definitions) -> Result<Part> {

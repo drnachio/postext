@@ -4,7 +4,48 @@ use postext::engine::{color::PressProfile, publication::pdf::ColorSpace};
 use serde_json::{Value, json};
 use std::path::Path;
 
+/// The settings of the PDF, made when the project has none.
+fn generation(v: &mut Value) -> Result<&mut Value> {
+    let own = &mut v["pdfGeneration"];
+    if own.is_null() {
+        *own = json!({})
+    }
+    if own.is_object() { Ok(own) } else { Err(Failure::usage("Expected a PDF configuration object")) }
+}
+
+/// Options that stand for settings, so that the notices about the settings
+/// see them too.
 pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
+    if let Some(mode) = args.get("formula-mathml") {
+        if !matches!(mode, "auto" | "associated" | "structure" | "none") {
+            return Err(Failure::usage("--formula-mathml takes auto, associated, structure or none"));
+        }
+        generation(v)?["formulaMathML"] = mode.into();
+    }
+    if args.get("pdfa").is_some() || args.get("pdfua").is_some() {
+        let mut targets: Vec<_> = v["pdfGeneration"]["conformance"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect();
+        for key in ["pdfa", "pdfua"] {
+            let Some(value) = args.get(key) else { continue };
+            let text = value.to_ascii_lowercase();
+            let level = text.strip_prefix(key).map(|s| s.strip_prefix('-').unwrap_or(s)).unwrap_or(&text);
+            targets.retain(|v| !v.starts_with(&format!("{key}-")));
+            if level == "none" {
+                continue;
+            }
+            let target = format!("{key}-{level}");
+            if !postext::engine::publication::pdf::supports_target(&target) {
+                return Err(Failure::usage(format!("Unknown --{key} level {value}")));
+            }
+            targets.push(target);
+        }
+        generation(v)?["conformance"] = targets.into();
+    }
     for name in ["profile", "pdfx", "die-line"] {
         let Some(value) = args.get(name) else { continue };
         let print = &mut v["print"];
@@ -46,7 +87,7 @@ pub(crate) fn apply(args: &Args, v: &mut Value) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> Result<()> {
+pub(crate) fn configure(o: &mut ExportOptions, args: &Args) -> Result<()> {
     if let Ok(raw) = std::env::var("SOURCE_DATE_EPOCH") {
         let stamp = scholarly::utc(raw.parse().map_err(|_| Failure::usage("Invalid SOURCE_DATE_EPOCH"))?)?;
         o.metadata.modified = format!(
@@ -77,30 +118,6 @@ pub(crate) fn configure(o: &mut ExportOptions, args: &Args, config: &Value) -> R
         && PressProfile::find(name).is_none()
     {
         pdf.output_profile = Some(input::bytes(Path::new(name), Limits::default().file_bytes)?);
-    }
-    if args.get("pdfa").is_some() || args.get("pdfua").is_some() {
-        let mut targets: Vec<_> = config["pdfGeneration"]["conformance"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .map(str::to_owned)
-            .collect();
-        for key in ["pdfa", "pdfua"] {
-            let Some(value) = args.get(key) else { continue };
-            let text = value.to_ascii_lowercase();
-            let level = text.strip_prefix(key).map(|s| s.strip_prefix('-').unwrap_or(s)).unwrap_or(&text);
-            targets.retain(|v| !v.starts_with(&format!("{key}-")));
-            if level == "none" {
-                continue;
-            }
-            let target = format!("{key}-{level}");
-            if !postext::engine::publication::pdf::supports_target(&target) {
-                return Err(Failure::usage(format!("Unknown --{key} level {value}")));
-            }
-            targets.push(target);
-        }
-        pdf.conformance = Some(targets);
     }
     Ok(())
 }

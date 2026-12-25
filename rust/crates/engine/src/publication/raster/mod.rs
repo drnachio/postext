@@ -1,6 +1,7 @@
 pub(super) mod codec;
 mod draw;
 mod guides;
+pub(super) mod still;
 use super::{ExportOptions, holes, media::Asset};
 use crate::color::{PrintPolicy, PrintProof};
 use crate::{CancellationToken, Error, FontId, GlyphCache, Point, Rect, Result, Snapshot, Transform, vdt::Image};

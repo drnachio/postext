@@ -48,11 +48,14 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --review-conditions  Keep the text of every version, marked (pdf, html)
 --switcher  Write every version in one page with a list to choose from (html)
 --answer-key FILE  --exercise-keys embed|omit (html, epub)
+--optimize-images  --max-image-side PX  --image-quality N  --convert-webp
+--marketplace com|co.uk|de|... (epub)
 --fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
 --path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
 --color-space rgb|grayscale|cmyk  --no-accessible  --no-outlines  --page-negative
---die-line page|none  --no-viewer-actions  --with-pdf (jats, bits)
+--die-line page|none  --formula-mathml auto|associated|structure|none
+--no-viewer-actions  --with-pdf (jats, bits)
 --print-version ID  --sheet cover|jacket|endpaper-front|endpaper-back
 --zone front|back|spine|flapFront|flapBack|sheet  --guides  --bleed-guide (cover)
 --dpi N  --quality N  --print-preview  --pattern page-{n:03}  --scorm-version 1.2|2004
@@ -188,7 +191,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         (
             "pdf" | "cover",
             "pdfa" | "pdfua" | "pdfx" | "profile" | "color-space" | "title" | "author" | "language" | "publisher"
-            | "description" | "date" | "rights" | "die-line",
+            | "description" | "date" | "rights" | "die-line" | "formula-mathml",
         ) => Some(Value),
         ("pdf" | "cover", "outlines" | "accessible" | "viewer-actions" | "page-negative") => Some(Flag),
         ("idml", "images" | "lines" | "spreads" | "text" | "title" | "conditions") => Some(Value),
@@ -204,7 +207,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             "html" | "epub" | "scorm",
             "layout" | "title" | "author" | "publisher" | "description" | "language" | "date" | "rights" | "cover",
         ) => Some(Value),
-        ("html" | "epub" | "scorm", "embed-fonts") => Some(Flag),
+        ("html" | "epub" | "scorm", "embed-fonts") | ("epub", "optimize-images" | "convert-webp") => Some(Flag),
+        ("epub", "max-image-side" | "image-quality" | "marketplace") => Some(Value),
         ("scorm", "scorm-version" | "passing-score") => Some(Value),
         (
             "jats" | "bits",

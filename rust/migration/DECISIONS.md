@@ -10589,3 +10589,47 @@ areas that hold a square of the smallest side.
 - `images` gives each worker its own `Rasterizer`. The files are the same
   with one worker or several. A book of 24 pages at 100 dpi goes from
   1.74 s to 0.26 s with 8.
+
+## 382. The pictures of an EPUB written again, and its weight
+
+Status: accepted (2026-12-25), #2703.
+
+`epubGeneration.images` and `epubGeneration.delivery` have the meaning they
+have in 1.x, for both kinds of EPUB. `Publication::weight` is the report,
+and `to_json` gives it the names of 1.x.
+
+- A picture is written once, when the first page shows it. Several workers
+  write pages, so several pictures are written at the same time. The names
+  in the package come from the new bytes, and the file does not depend on
+  the order of the pages.
+- `jpeg-encoder` is a new dependency of the `raster` feature, without any of
+  its own. The encoder of `image` keeps all the colour and has fixed
+  tables. The pictures of three books weigh between 3 % less and 6 % more
+  than those of Skia at the same quality, without the cover.
+- There is no WebP encoder with loss in Rust that fits here. An opaque WebP
+  is written without loss or as JPEG, whichever weighs less.
+- The profile of the colours goes with the picture, where 1.x converts it
+  to sRGB. A picture that moves, or one in press inks, is not touched. 1.x
+  keeps the first frame of it.
+- With 26 pictures to reduce, don-quijote takes 1.2 s fixed and 0.4 s
+  reflowable. 1.x takes 1.6 s and 1.1 s.
+
+## 383. The MathML of formulas in a PDF
+
+Status: accepted (2026-12-25), #2703.
+
+`pdfGeneration.formulaMathML` works as in 1.x: a PDF/UA-2 file carries each
+formula as an associated file or as elements of the structure tree. PDF/A-4
+takes no such file, so there the choice is elements or nothing.
+
+- The elements come from the parsed formula, not from its markup, so there
+  is no second reader of MathML. A formula with an error has only its
+  description.
+- A PDF/A-4f file always has its list of embedded files, even an empty one.
+  1.x leaves it out when nothing is attached, and veraPDF rejects the file.
+- In the native command, `--pdfa`, `--pdfua` and `--formula-mathml` are
+  written over the settings before the notices are computed. Before, the
+  notices looked at the settings of the book and could be wrong for the run.
+
+veraPDF accepts the twelve combinations of the four modes with PDF/UA-2
+alone, with PDF/A-4 and with PDF/A-4f.

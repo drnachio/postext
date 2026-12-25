@@ -312,6 +312,11 @@ impl ZipMember {
         self.size
     }
 
+    /// Bytes of the file as it is stored.
+    pub fn stored(&self) -> usize {
+        self.payload.len()
+    }
+
     /// Decode from the same immutable archive used for [`zip_index`].
     /// The entry cannot consume the budget belonging to other entries.
     pub fn read(&self, input: &[u8]) -> Result<Vec<u8>, CompressError> {

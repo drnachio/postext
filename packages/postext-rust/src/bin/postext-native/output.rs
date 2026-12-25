@@ -301,7 +301,7 @@ pub fn written(
 ) -> Result<()> {
     let mut options = settings(args)?;
     if args.command == "pdf" {
-        pdf::configure(&mut options, args, view.document().config())?;
+        pdf::configure(&mut options, args)?;
     }
     if matches!(args.command.as_str(), "image" | "images") {
         return images(book, view, args, report, options);
@@ -361,6 +361,9 @@ pub fn written(
         file(args, report, &dest, "asset", &sidecar.bytes, None)?;
     }
     file(args, report, path, &args.command, &publication.bytes, Some(view.page_count()))?;
+    if let Some(weight) = &publication.weight {
+        report.weight(weight);
+    }
     if let Some(key) = args.get("answer-key") {
         let text = format!("{}\n", serde_json::to_string_pretty(&view.answer_key())?);
         file(args, report, Path::new(key), "answer-key", text.as_bytes(), None)?;

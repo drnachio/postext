@@ -12,7 +12,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-fn codec(e: impl std::fmt::Display) -> Error {
+pub(super) fn codec(e: impl std::fmt::Display) -> Error {
     Error::Export(e.to_string())
 }
 pub(crate) fn guard(width: u32, height: u32, limit: u64) -> Result<usize> {

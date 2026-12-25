@@ -84,7 +84,7 @@ impl DiagramDrawing {
                 continue;
             }
             let mime = if face.bytes().starts_with(b"OTTO") { "font/otf" } else { "font/ttf" };
-            let asset = Asset { mime, bytes: Arc::clone(face.bytes()), ink: None, stencil: None };
+            let asset = Asset::new(mime, Arc::clone(face.bytes()));
             write!(
                 rules,
                 "@font-face{{font-family:'{}';font-weight:{};font-style:{};src:url(",
