@@ -55,6 +55,20 @@ impl Groups {
         self.sets.get_mut(&input.plan.template.picture_groups()[k]?)
     }
 
+    /// The scale of the pictures of a frame that its group chose.
+    pub(in crate::layout::flow::fixed) fn chosen(&self, input: &Prepared, k: usize) -> Option<f64> {
+        let set = self.sets.get(&input.plan.template.picture_groups().get(k).copied()??)?;
+        set.chosen.map(|(_, scale)| scale).filter(|_| set.bodies.iter().any(|b| b.frame == k))
+    }
+
+    /// The text of a frame got another size, and its pictures with it.
+    pub(in crate::layout::flow::fixed) fn resized(&mut self, input: &Prepared, k: usize, natural: f64, images: f64) {
+        let bodies = self.set(input, k).map(|set| &mut set.bodies);
+        if let Some(body) = bodies.into_iter().flatten().find(|b| b.frame == k) {
+            (body.natural, body.images) = (natural, images);
+        }
+    }
+
     /// The requester controls the limit, including when a peer's
     /// own fit settings would leave its pictures at full size.
     pub(in crate::layout::flow::fixed) fn request(&mut self, k: usize, trial: Trial<'_, '_>) -> Result<bool> {

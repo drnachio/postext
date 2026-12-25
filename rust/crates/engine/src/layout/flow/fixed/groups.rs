@@ -24,7 +24,7 @@ pub(super) struct Sizing {
     pub turn: Option<Box<super::fit::continued::Turn>>,
     pub grown: BTreeMap<usize, f64>,
     /// The scale found for the text of a chain, by its story.
-    pub linked: BTreeMap<usize, f64>,
+    pub linked: BTreeMap<usize, super::fit::Sizes>,
     pub redistribute: std::collections::BTreeSet<usize>,
     /// The scale chosen for the pictures of a frame, and who asked for it.
     pub pictures: BTreeMap<usize, (f64, usize)>,
@@ -60,7 +60,7 @@ pub(super) struct Settled {
 }
 #[derive(Default)]
 pub(super) struct Boxes {
-    pub linked: BTreeMap<usize, f64>,
+    pub linked: BTreeMap<usize, super::fit::Sizes>,
     pub rects: Vec<Rect>,
     pub short: BTreeMap<usize, f64>,
     pub clipped: BTreeMap<usize, usize>,

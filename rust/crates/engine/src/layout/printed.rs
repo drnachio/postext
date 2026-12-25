@@ -60,6 +60,14 @@ pub(super) struct Source<'a, I: Iterator> {
 }
 
 impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
+    /// The number of the next line that an exercise makes.
+    pub fn ordinal(&self) -> usize {
+        self.ordinals
+    }
+    /// Go on from the middle of a chapter.
+    pub fn resume(chapter: &'a ParsedChapter, steps: I, ordinal: Option<usize>) -> Self {
+        Self { ordinals: ordinal.unwrap_or(FIRST), ..Self::new(chapter, steps) }
+    }
     pub fn new(chapter: &'a ParsedChapter, steps: I) -> Self {
         Self {
             steps: steps.peekable(),

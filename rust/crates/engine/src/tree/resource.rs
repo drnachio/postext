@@ -15,7 +15,7 @@ fn local<'a>(sheet: Sheet<'a>, f: &Fragment) -> Sheet<'a> {
     Sheet { axes: Transform::translation(Point::new(-origin.x, -origin.y)), ..sheet }
 }
 
-pub(super) fn write(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
+pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Value> {
     let Sheet { book, .. } = sheet;
     let object = f.object.as_deref()?;
     let doc = book.document();
@@ -30,7 +30,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
     let outer = sheet;
     let sheet = local(sheet, f);
     let axes = sheet.axes;
-    let whole = axes.bounds(f.bounds);
+    let whole = axes.bounds(outline);
     let inside = |r: Rect| axes.bounds(r).translate(Point::new(-whole.x, -whole.y));
     let mut out = Record::default();
     out.set("resource", spec.clone());

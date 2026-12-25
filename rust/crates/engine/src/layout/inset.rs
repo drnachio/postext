@@ -186,6 +186,13 @@ pub(super) struct Frame {
     designed: bool,
 }
 
+impl Frame {
+    /// What the box holds, in its order.
+    pub fn items(&self) -> impl Iterator<Item = &super::Item> {
+        self.children.iter().map(|child| &child.item)
+    }
+}
+
 pub(super) fn first_style<'a>(plan: &Plan<'a>) -> Option<&'a Value> {
     plan.styles.settings["calloutStyles"]
         .as_array()?

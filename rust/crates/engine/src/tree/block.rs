@@ -1,6 +1,6 @@
 use super::{Record, Sheet, activity, chip, font, hex, line, rect, resource, slot};
 use crate::{
-    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Snapshot, SourceRange, Transform,
+    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, Transform,
     markup::ListKind,
     vdt::{Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, Role, passages::passages},
 };
@@ -174,7 +174,14 @@ pub(super) fn write(
     let mut out = Record::default();
     let kind = kind(sheet, f);
     out.set("id", id).set("type", kind);
-    out.set("bbox", rect(sheet.place(f.transform.bounds(f.bounds))));
+    // A picture narrower than the lines of its frame has the room of a line.
+    let column = page.fragment_flow_box(at).filter(|_| frame.is_some() && kind == "resource" && f.parent.is_none());
+    let outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
+        x: c.x,
+        width: c.width,
+        ..f.bounds
+    });
+    out.set("bbox", rect(sheet.place(f.transform.bounds(outer))));
     let band = page.heading_band(at);
     let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
     let style = style(book, f);
@@ -236,7 +243,7 @@ pub(super) fn write(
         if !f.floating {
             // It takes the place of a line in the column. In a frame the
             // line is as wide as its picture.
-            let mut area = sheet.place(f.transform.bounds(f.bounds));
+            let mut area = sheet.place(f.transform.bounds(outer));
             if frame.is_some() {
                 let drawn = f.exchange_resource_line(Transform::IDENTITY, f.bounds).unwrap_or(f.bounds);
                 area.width = sheet.place(f.transform.bounds(drawn)).width;
@@ -247,7 +254,7 @@ pub(super) fn write(
                 json!({"text":"","baseline":area["y"],"bbox":area,"hyphenated":false,"segments":[],"isLastLine":true});
             out.set("lines", json!([line]));
         }
-        out.some("resourceBlock", resource::write(sheet, f));
+        out.some("resourceBlock", resource::write(sheet, f, outer));
         if f.floating {
             // It belongs to no place of the manuscript.
             out.0.remove("sourceStart");
@@ -370,6 +377,11 @@ fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout) -> Option
 }
 
 /// The outermost box around the fragment and those between both.
+/// A group of columns. 1.x gives it no box of its own in a frame.
+pub(super) fn columns(f: &Fragment) -> bool {
+    f.callout.as_ref().is_some_and(|c| c.style.starts_with("__postext-flow-columns"))
+}
+
 fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) {
     let id = |f: &Fragment| 1 + f.block.index as u64 + ((f.block.chapter as u64) << 24);
     let mut path = vec![];
@@ -381,7 +393,7 @@ fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) 
     let mut parent = f.parent;
     while let Some(i) = parent {
         let frame = &page.fragments[i];
-        if frame.callout.is_some() {
+        if frame.callout.is_some() && !(columns(frame) && page.composed.is_some()) {
             path.push(id(frame));
         }
         parent = frame.parent;

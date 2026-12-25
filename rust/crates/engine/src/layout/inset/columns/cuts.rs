@@ -85,12 +85,15 @@ impl Group {
         let lo = allowed.partition_point(|c| c.at <= rows.start);
         let hi = allowed.partition_point(|c| c.at < rows.end);
         allowed = &allowed[lo..hi.max(lo)];
-        if partial && !rows.is_empty() {
+        // The least lines of a paragraph are those of its part in this
+        // fragment, also when the group began in an earlier one.
+        if !rows.is_empty() {
             let min = frame.minimum.min(frame.child_minimum);
+            let (before, after) = if partial { (min, min) } else { self.first };
             let first = frame.children.partition_point(|c| c.rows.end <= rows.start);
             let last = frame.children.partition_point(|c| c.rows.end < rows.end);
-            let left = frame.children[first].rows.end.min(rows.start.saturating_add(min));
-            let right = frame.children[last].rows.start.max(rows.end.saturating_sub(min));
+            let left = frame.children[first].rows.end.min(rows.start.saturating_add(before));
+            let right = frame.children[last].rows.start.max(rows.end.saturating_sub(after));
             let lo = allowed.partition_point(|c| c.at < left);
             let hi = allowed.partition_point(|c| c.at <= right);
             allowed = &allowed[lo..hi.max(lo)];

@@ -169,7 +169,8 @@ fn held(
     // The blocks stand on the axes of the frame, before its scale and turn.
     let back = frame.content_transform.inverse().filter(|_| frame.scale != 1. || frame.rotate != 0.);
     let within = Sheet { frame: sheet.frame.filter(|_| back.is_none()), ..sheet };
-    for (n, at) in frame.fragments.clone().enumerate() {
+    let shown: Vec<_> = frame.fragments.clone().filter(|&at| !block::columns(&page.fragments[at])).collect();
+    for (n, &at) in shown.iter().enumerate() {
         let mut f = std::borrow::Cow::Borrowed(&page.fragments[at]);
         if let Some(back) = back {
             let own = f.transform.then(back);
@@ -184,7 +185,7 @@ fn held(
     // A paragraph that goes on in the next column ends with its last part.
     for n in (2..blocks.len()).rev() {
         let same = |f: &crate::Fragment| f.callout.is_none() && f.object.is_none();
-        let [a, b] = [&page.fragments[frame.fragments.start + n - 2], &page.fragments[frame.fragments.start + n - 1]];
+        let [a, b] = [&page.fragments[shown[n - 2]], &page.fragments[shown[n - 1]]];
         if a.block == b.block && b.first_line > 0 && same(a) && same(b) && a.generated == b.generated {
             blocks[n - 1]["sourceEnd"] = blocks[n]["sourceEnd"].clone();
         }

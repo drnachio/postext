@@ -9,6 +9,7 @@ mod groups;
 mod marks;
 mod panels;
 mod pictures;
+pub(in crate::layout) mod remake;
 mod remedies;
 mod retained;
 mod routes;
@@ -141,6 +142,8 @@ pub(in crate::layout) struct Prepared {
     onward: Option<Arc<crate::composed::Template>>,
     // The section and the colours of its place, without those of a template.
     place: (Option<usize>, Palette),
+    /// What it takes to go through its text again.
+    pub opening: Option<remake::Opening>,
 }
 
 pub(in crate::layout) struct Set {
@@ -216,6 +219,7 @@ impl Prepared {
             comic: None,
             onward: None,
             place: self.place.clone(),
+            opening: self.opening.clone(),
         }
     }
 
@@ -287,7 +291,7 @@ impl Prepared {
                 looks[k] = look;
             }
         }
-        let formats = template
+        let mut formats = template
             .frames()
             .iter()
             .zip(boxes)
@@ -305,6 +309,16 @@ impl Prepared {
                 Ok(format)
             })
             .collect::<Result<Vec<_>>>()?;
+        for k in 0..formats.len() {
+            let f = &template.frames()[k];
+            let next = match f["next"].as_str() {
+                Some(name) => template.frame_index(name),
+                None => (f["overflow"]["continueIn"] == "next-page")
+                    .then(|| f["name"].as_str().and_then(|name| template.containing_chain(name).first().copied()))
+                    .flatten(),
+            };
+            formats[k].even = next.is_some_and(|n| (formats[n].measure - formats[k].measure).abs() < 1e-8);
+        }
         Ok((page, formats))
     }
     fn new(
@@ -358,6 +372,7 @@ impl Prepared {
             comic: None,
             onward: None,
             place,
+            opening: None,
         })
     }
 
@@ -433,6 +448,9 @@ impl Prepared {
             max_pages: plan.max_pages,
             levers: &super::stretch::NONE,
         };
+        if !stories.iter().flatten().all(remake::supple) {
+            trials.sheet = Some(Box::new(self.again(self.plan.template.clone(), self.formats.clone())));
+        }
         let before = remedies::Before::new(&self, &stories);
         let mut sheets = fit::place(&mut self, &geometry, &mut stories, diagnostics, job, &mut trials)?;
         if sheets.pages.iter().any(|s| !s.info.overflows.is_empty()) {

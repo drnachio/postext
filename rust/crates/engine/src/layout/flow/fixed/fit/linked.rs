@@ -6,45 +6,85 @@ use super::{
         Format, Prepared, Trials,
         groups::{Boxes, Sizing},
     },
-    BoxContent, Content, Cursor, EPS, Item, Job, columns,
+    BoxContent, Cursor, EPS, Item, Job, columns,
 };
 use crate::Result;
 use serde_json::Value;
 
+/// The sizes that a linked story was given: its text, and the bodies of its
+/// pictures.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(in crate::layout::flow::fixed) struct Sizes {
+    pub text: Option<f64>,
+    pub pictures: Option<f64>,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Step {
+    #[default]
+    Free,
+    Pictures,
+    Text,
+}
+
+/// Pictures get smaller first, and the text only when that is not enough.
 #[derive(Default)]
 pub(super) struct Search {
+    settled: Sizes,
+    step: Step,
     steps: Vec<f64>,
     current: usize,
     lo: usize,
     hi: usize,
 }
 impl Search {
-    /// A scale that was found before.
-    pub fn found(scale: Option<f64>) -> Self {
-        Self { steps: scale.into_iter().collect(), ..Self::default() }
+    /// The sizes that were found before.
+    pub fn found(settled: Option<Sizes>) -> Self {
+        Self { settled: settled.unwrap_or_default(), ..Self::default() }
+    }
+    fn tried(&self, step: Step) -> Option<f64> {
+        self.steps.get(self.current).copied().filter(|_| self.step == step)
     }
     pub fn scale(&self) -> Option<f64> {
-        self.steps.get(self.current).copied()
+        self.tried(Step::Text).or(self.settled.text)
     }
-    pub fn retry(&mut self, story: &[Item], fit: &Value, overflow: f64) -> bool {
+    pub fn pictures(&self) -> Option<f64> {
+        self.tried(Step::Pictures).or(self.settled.pictures)
+    }
+    pub fn sizes(&self) -> Sizes {
+        Sizes { text: self.scale(), pictures: self.pictures() }
+    }
+    /// Go to another step of the fit, from its smallest size.
+    fn start(&mut self, step: Step, least: f64) -> bool {
+        self.settled = self.sizes();
+        self.steps = super::super::trials::scales(least.clamp(0.1, 1.));
+        self.step = step;
+        (self.lo, self.hi) = (0, self.steps.len().saturating_sub(1));
+        self.current = self.hi;
+        !self.steps.is_empty()
+    }
+    pub fn retry(&mut self, trials: &Trials<'_, '_>, story: &[Item], fit: &Value, overflow: f64) -> bool {
         let short = overflow > 0.5;
-        if self.steps.is_empty() {
-            if !short
-                || fit["shrinkText"] == false
-                || !story.iter().all(|i| matches!(i.content, Content::Text { .. } | Content::Control(_)))
+        let least = |key: &str, usual: f64| fit[key].as_f64().unwrap_or(usual);
+        let settled = self.steps.is_empty() || self.lo == self.hi || (short && self.current == self.hi);
+        if settled {
+            // What was found before is not looked for again.
+            let known = self.step == Step::Free && self.settled != Sizes::default();
+            if !short || known {
+                return false;
+            }
+            if self.step == Step::Free
+                && fit["scaleImages"] != false
+                && super::super::pictures::picture_depth(story) > 0.
+                && trials.pliable(story)
+                && self.start(Step::Pictures, least("imageMinScale", 0.8))
             {
-                return false;
+                return true;
             }
-            self.steps = super::super::trials::scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
-            if self.steps.is_empty() {
-                return false;
-            }
-            self.current = self.steps.len() - 1;
-            self.hi = self.current;
-            return true;
-        }
-        if self.lo == self.hi || (short && self.current == self.hi) {
-            return false;
+            return self.step != Step::Text
+                && fit["shrinkText"] != false
+                && trials.shrinks(story)
+                && self.start(Step::Text, least("minScale", 0.9));
         }
         if short {
             self.lo = self.current + 1;
@@ -57,6 +97,25 @@ impl Search {
         }
         self.current = next;
         true
+    }
+}
+
+impl Trials<'_, '_> {
+    /// Measure the rest of a linked story in one of its frames.
+    pub(super) fn resize(
+        &mut self,
+        items: &mut [Item],
+        from: Cursor,
+        measure: f64,
+        (pictures, mirror): (Option<f64>, bool),
+        job: &Job<'_>,
+    ) -> Result<()> {
+        self.reflow(items, from, measure, job)?;
+        if let Some(scale) = pictures {
+            let rest = &mut items[from.item + usize::from(from.line > 0)..];
+            super::super::pictures::reduce(rest, self.plan.doc, measure, mirror, scale);
+        }
+        Ok(())
     }
 }
 
@@ -112,8 +171,9 @@ pub(super) fn follow(
                     Some(_) => mode.measure(format.column_at(boxes.rects[k], 0, scale)).max(1.),
                     None => format.measure,
                 };
-                measured
-                    .ensure(&mut story, at, measure, None, |items, from| trials.reflow(items, from, measure, job))?;
+                measured.ensure(&mut story, at, measure, None, |items, from| {
+                    trials.resize(items, from, measure, (search.pictures(), input.page.mirrored_flow), job)
+                })?;
                 if p > 0 && (auto(k) || sizing.grown.contains_key(&k)) {
                     let height = if at.item < story.len() { super::tail_height(&story, format, at, scale) } else { 0. };
                     if (sizing.heights[k] - height).abs() > 1e-8 {
@@ -133,12 +193,12 @@ pub(super) fn follow(
                 sizing.grown.insert(last, h.max(px(&f["minHeight"])));
                 continue;
             }
-            if !search.retry(&story, &f["fit"], lacks) {
+            if !search.retry(trials, &story, &f["fit"], lacks) {
                 break;
             }
         }
-        if let Some(scale) = search.scale() {
-            sizing.linked.insert(s, scale);
+        if search.sizes() != Sizes::default() {
+            sizing.linked.insert(s, search.sizes());
         }
     }
     Ok(followed)

@@ -177,10 +177,12 @@ pub(super) fn text(
             l.baseline()
         };
         let mut row = Record::default();
-        let offset = if axes.0[0] < 0. { -line.alignment } else { line.alignment };
-        // A line can start further along than its box.
+        // A line can start further along than its box. On the axes of a page
+        // that runs from right to left it starts from the other side.
         let inset = if line.writing.vertical() { l.bounds.y - whole.y } else { l.bounds.x - whole.x };
-        row.set("text", l.text()).set("xOffset", offset + inset).set("baselineY", baseline).set("width", width);
+        let offset = inset + line.alignment;
+        let offset = if axes.0[0] < 0. && !line.writing.vertical() { whole.width - offset - width } else { offset };
+        row.set("text", l.text()).set("xOffset", offset).set("baselineY", baseline).set("width", width);
         // Words of one look are one text, unless their spaces are stretched
         // or they are read in two directions.
         let stretched = line.space_ratio.is_some();

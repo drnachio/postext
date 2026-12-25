@@ -8,7 +8,7 @@ use crate::{Document, Result, layout::Display};
 mod neighbours;
 pub(super) use neighbours::{Groups, Trial};
 
-fn picture_depth(story: &[Item]) -> f64 {
+pub(super) fn picture_depth(story: &[Item]) -> f64 {
     story
         .iter()
         .filter_map(|it| match &it.content {
@@ -16,6 +16,17 @@ fn picture_depth(story: &[Item]) -> f64 {
             _ => None,
         })
         .sum()
+}
+
+/// Make the pictures of a story smaller, from an item on.
+pub(super) fn reduce(items: &mut [Item], doc: &Document, measure: f64, mirror: bool, scale: f64) {
+    for item in items {
+        if let Content::Display(d) = &mut item.content
+            && d.picture_height().is_some()
+        {
+            d.reduce_picture(doc, measure, mirror, scale);
+        }
+    }
 }
 
 fn steps(minimum: f64, images: f64, extra: f64) -> f64 {
@@ -72,7 +83,6 @@ impl Fitter<'_> {
             return Ok(peers);
         }
         let template = &input.plan.template;
-        let em = self.em;
         let count = if sizing.turn.is_some() { input.formats.len() } else { input.pictures.len() };
         for index in 0..count {
             let (s, k, at, inset) = if let Some(turn) = &sizing.turn {
@@ -110,37 +120,54 @@ impl Fitter<'_> {
                 continue;
             }
             job.cancel.check()?;
-            let dim = |key: &str| crate::style::dim(&f[key], input.page.dpi, em, 0.);
-            let h = dim("height");
-            if f["pin"] != true && f["height"].is_object() && dim("maxHeight") > h + 0.5 {
-                sizing.grown.insert(k, h.max(dim("minHeight")));
-                *boxes = sizing.resolve(input, em);
-                if short(boxes) <= 0.5 {
-                    continue;
-                }
-            }
-            let fit = &f["fit"];
-            let min = fit["imageMinScale"].as_f64().unwrap_or(0.8);
             let sends = sizing.turn.as_ref().map_or_else(|| fit::off_page(&input.source, f), |t| t.can_send(input, k));
-            if fit["scaleImages"] == false || min >= 1. || sends && fit["preferContinue"] != false {
-                continue;
-            }
-            let story = &mut stories[s];
-            let images = picture_depth(&story[at.item..]);
-            if images <= 0. {
-                continue;
-            }
-            let scale = steps(min, images, short(boxes));
-            self.place(input, k, s, at, story, scale);
-            sizing.pictures.insert(k, (scale, k));
-            if let Some(turn) = &mut sizing.turn {
-                turn.clear_extent(k);
-            }
-            sizing.heights[k] = fit::tail_height(story, format, at, format.scale) + inset;
-            if !template.groups().is_empty() || f["height"] == "auto" || sizing.grown.contains_key(&k) {
-                *boxes = sizing.resolve(input, em);
-            }
+            self.fit_frame(input, (k, s, at, inset), &mut stories[s], sizing, boxes, sends);
         }
         Ok(peers)
+    }
+
+    /// The pictures of one frame, as large as its height allows. `sends` says
+    /// that its story can go on to another page.
+    pub(super) fn fit_frame(
+        &mut self,
+        input: &Prepared,
+        (k, s, at, inset): (usize, usize, fit::Cursor, f64),
+        story: &mut [Item],
+        sizing: &mut Sizing,
+        boxes: &mut Boxes,
+        sends: bool,
+    ) {
+        let template = &input.plan.template;
+        let (f, format, em) = (&template.frames()[k], &input.formats[k], self.em);
+        let natural = sizing.heights[k];
+        let short = |b: &Boxes| natural - b.rects[k].height;
+        let dim = |key: &str| crate::style::dim(&f[key], input.page.dpi, em, 0.);
+        let h = dim("height");
+        if f["pin"] != true && f["height"].is_object() && dim("maxHeight") > h + 0.5 {
+            sizing.grown.insert(k, h.max(dim("minHeight")));
+            *boxes = sizing.resolve(input, em);
+            if short(boxes) <= 0.5 {
+                return;
+            }
+        }
+        let fit = &f["fit"];
+        let min = fit["imageMinScale"].as_f64().unwrap_or(0.8);
+        if fit["scaleImages"] == false || min >= 1. || sends && fit["preferContinue"] != false {
+            return;
+        }
+        let images = picture_depth(&story[at.item..]);
+        if images <= 0. {
+            return;
+        }
+        let scale = steps(min, images, short(boxes));
+        self.place(input, k, s, at, story, scale);
+        sizing.pictures.insert(k, (scale, k));
+        if let Some(turn) = &mut sizing.turn {
+            turn.clear_extent(k);
+        }
+        sizing.heights[k] = fit::tail_height(story, format, at, format.scale) + inset;
+        if !template.groups().is_empty() || f["height"] == "auto" || sizing.grown.contains_key(&k) {
+            *boxes = sizing.resolve(input, em);
+        }
     }
 }

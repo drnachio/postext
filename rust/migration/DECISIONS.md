@@ -10870,11 +10870,10 @@ comparisons: 2,285 cases. `reference.mjs`, `examples/document_tree.rs` and
 `compare.py` do the rest. 517 trees were equal before this work, and 1,980 are
 now. 60 of them are stored with their case for `tests/document_tree.rs`.
 
-The comparison found four faults of layout, now corrected:
+The comparison found three faults of layout, now corrected:
 
 - the mark of continuation of a frame with columns stood in one column, and not
   across the frame;
-- on a page that is read from the right, the marks stood on the wrong side;
 - a part in a list of contents, and the parts without a page of their own, were
   not in the tree, so its readers did not draw them;
 - a frame whose whole story goes to another page was not marked as empty.
@@ -10894,3 +10893,48 @@ What is still different, and why:
 - `declaredRect` in a grid with a limited height: 1.x gives the place after the
   limit, and we give the one of the template;
 - repeated names of anchors: only the first is a destination.
+
+## 392. A story of a frame can hold pictures and boxes and still be fitted
+
+Status: accepted (2026-12-25), #2716.
+
+A frame tried other sizes only when its story was text. A picture, a table or
+a box kept the width at which it was measured, so the frame overflowed or its
+content did not fill it. Now each trial goes through the manuscript of the page
+again for what is not text (`layout/flow/fixed/remake.rs`), from the state that
+the page had where it opens (`Opening`), and puts the new content in the place
+of the old one. The lines of paragraphs still come from their shaped text. A
+page that holds only text keeps no such state and its trials cost what they
+did.
+
+Pictures get smaller before the text, also in a story that goes through linked
+frames, where all of them share one scale (`fit::Sizes`). A picture keeps the
+size on the page that it was given while smaller text is tried. The changes
+that are offered for a short frame are tried in the same way.
+
+`:::columns` works in a frame. A group is divided between two frames whose lines
+are equally long, and the least lines of a paragraph are now counted in the part
+that each frame has, as 1.x does. This also holds for groups in ordinary pages.
+
+Two faults were found on the way. In a book that is read from the right, every
+group of columns was printed upside down: the field that puts the first column
+on the right was also the one that turns a box over. And the mark of
+continuation had been moved to the wrong side of such a page by the work of ADR
+391: the tree wrote the start of its lines from the other side. Both are
+corrected, and `xOffset` is now counted on the axes of the page.
+
+`migration/composed/mixedfit.mjs` has 248 pages: 12 kinds of story in 20 frames,
+and more for columns. 161 trees are equal, and 24 of them are stored for
+`tests/document_tree.rs`. The others differ in this:
+
+- 1.x says that it made pictures smaller (`imageScale`, and the step) in frames
+  that hold only tables, or pictures inside a box. Their size is the same in
+  both engines;
+- listings, because the comparison has no font of fixed width;
+- the source of a frame that holds part of a group. 1.x ends it at the fence;
+- a space at the end of the first line of a title;
+- 1.x never ends a frame right after a group of columns, because it takes the
+  closing fence for a part of the group. It shrinks the text of the next page
+  instead. We end it there;
+- 1.x divides a group between frames of different width. We move the whole
+  group to the next frame. A box is never divided, in either engine.

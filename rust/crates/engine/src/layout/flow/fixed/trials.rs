@@ -7,6 +7,8 @@ use serde_json::Value;
 pub(in crate::layout) struct Trials<'a, 'b> {
     pub(super) plan: &'a super::Plan<'a>,
     pub(super) originals: Option<super::pictures::Originals>,
+    /// The page as it was read, when it holds more than text.
+    pub(super) sheet: Option<Box<Prepared>>,
     pub(super) routes: &'a mut super::Routes,
     pub(super) outgoing: Vec<super::routes::Delivery>,
     pub work: &'a mut Working<'b>,
@@ -21,7 +23,7 @@ impl<'a, 'b> Trials<'a, 'b> {
         worker: &'a mut Composer,
         stats: &'a mut Statistics,
     ) -> Self {
-        Self { plan, routes, originals: None, outgoing: vec![], work, worker, stats }
+        Self { plan, routes, originals: None, sheet: None, outgoing: vec![], work, worker, stats }
     }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
@@ -96,6 +98,7 @@ fn stack_order(input: &Prepared, pictures: bool) -> Option<Vec<Slot>> {
 impl Trials<'_, '_> {
     fn try_width(&mut self, story: &[Item], width: f64, job: &Job<'_>) -> Result<Vec<Item>> {
         let mut next = story.to_vec();
+        self.remake(&mut next, super::fit::Cursor::default(), width, job)?;
         for item in &mut next {
             job.cancel.check()?;
             if crate::layout::contents::remeasure(item, self.plan, self.worker, width, 0)? {
@@ -298,14 +301,20 @@ impl Trials<'_, '_> {
                     continue;
                 }
                 can_continue = false;
+                // It stays, so its pictures get smaller before its text.
+                if let Some(s) = owner
+                    && f["next"].is_null()
+                    && !mode.vertical()
+                    && format.count == 1
+                    && template.picture_groups().get(k).is_none_or(Option::is_none)
+                {
+                    fitter.fit_frame(input, (k, s, start, top), &mut stories[s], sizing, boxes, false);
+                    lacks = sizing.short(input, k, boxes);
+                }
             }
-            let shrink = fit["shrinkText"] != false
-                && budget > 0
-                && !story.is_empty()
-                && story
-                    .iter()
-                    .skip(start.item)
-                    .all(|it| matches!(it.content, Content::Text { .. } | Content::Control(_)));
+            let story = owner.map_or(&[][..], |i| stories[i].as_slice());
+            let shrink =
+                fit["shrinkText"] != false && budget > 0 && self.shrinks(story.get(start.item..).unwrap_or_default());
             let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
             if !shrink {
                 if lacks && can_continue {
@@ -350,6 +359,11 @@ impl Trials<'_, '_> {
                     self.reflow(&mut next, start, measure(scale), job)?;
                     next
                 };
+                // The pictures keep the size on the page that they already have.
+                if let Some(&(by, _)) = sizing.pictures.get(&k) {
+                    let items = &mut candidate[start.item..];
+                    super::pictures::reduce(items, self.plan.doc, measure(scale), input.page.mirrored_flow, by);
+                }
                 if let Some(band) = input.band(k, r, scale) {
                     self.wrap(&band, &mut candidate, start, top, job)?;
                 }
@@ -357,9 +371,12 @@ impl Trials<'_, '_> {
                 // Scaling changes both the measured story and how far
                 // siblings may move. Re-solve only when this can matter.
                 let title = format.rewrap_title(measure(scale), self)?;
-                let height = super::fit::tail_height(&candidate, format, start, scale)
+                let natural = super::fit::tail_height(&candidate, format, start, scale)
                     + top
                     + format.title_change(&title) * scale;
+                let height = pictures.chosen(input, k).map_or(natural, |by| {
+                    natural - super::pictures::picture_depth(&candidate[start.item..]) * scale * (1. - by)
+                });
                 sizing.heights[k] = height;
                 let next = (refit && height != base).then(|| sizing.resolve(input, em));
                 let bounds = next.as_ref().unwrap_or(boxes);
@@ -369,7 +386,7 @@ impl Trials<'_, '_> {
                     && (!whole || !divides(&candidate[start.item..]));
                 let split = fits && !whole && divides(&candidate[start.item..]);
                 if fits || (best.is_none() && lacks && !whole && !can_continue) {
-                    best = Some((scale, candidate, next, sizing.heights[k], title, split));
+                    best = Some((scale, candidate, next, (natural, height), title, split));
                 }
                 let mut done = !fits && index == hi;
                 if fits {
@@ -400,7 +417,8 @@ impl Trials<'_, '_> {
                 index = (lo + hi) / 2;
             }
             let smaller = kept.is_some() && best.is_some();
-            if let Some((scale, chosen, next, height, title, _)) = best.or(kept) {
+            if let Some((scale, chosen, next, (natural, height), title, _)) = best.or(kept) {
+                pictures.resized(input, k, natural, super::pictures::picture_depth(&chosen[start.item..]) * scale);
                 stories[owner.ok_or(crate::Error::InvalidPosition)?] = chosen;
                 sizing.heights[k] = height;
                 if let Some(next) = next {
@@ -458,8 +476,7 @@ impl Trials<'_, '_> {
         }
         let opts = format.body.onward(style);
         self.stats.measured += 1;
-        super::marks::Mark::measure(self.worker, text, incoming, page, format.mirror, opts, format.whole_measure())
-            .map(Some)
+        super::marks::Mark::measure(self.worker, text, incoming, page, opts, format.whole_measure()).map(Some)
     }
 }
 
@@ -490,6 +507,9 @@ impl Trials<'_, '_> {
         use crate::{Error, vdt::Role};
         use std::sync::Arc;
         let mut lists = Lists::default();
+        if !same_width {
+            self.remake(items, cursor, width, job)?;
+        }
         for i in cursor.item..items.len() {
             job.cancel.check()?;
             let area = items.get(i + 1).is_some_and(Item::written);

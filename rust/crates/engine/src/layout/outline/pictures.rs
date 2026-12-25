@@ -49,10 +49,19 @@ impl Outline {
     /// The cursor visits each insertion site once. Both the uncomposed
     /// manuscript and the measured flow use this sequence.
     pub(crate) fn body<'a>(&'a self, chapter: &'a ParsedChapter) -> impl Iterator<Item = (usize, BodyBlock<'a>)> {
-        let first = BlockId { chapter: chapter.number, index: 0 };
+        self.body_from(chapter, 0)
+    }
+
+    /// The same from a block on.
+    pub(crate) fn body_from<'a>(
+        &'a self,
+        chapter: &'a ParsedChapter,
+        start: usize,
+    ) -> impl Iterator<Item = (usize, BodyBlock<'a>)> {
+        let first = BlockId { chapter: chapter.number, index: start };
         let last = BlockId { index: chapter.len(), ..first };
         let mut after = self.pictures.after.range(first..last).peekable();
-        chapter.blocks().enumerate().flat_map(move |(i, b)| {
+        (start..chapter.len()).filter_map(|i| Some((i, chapter.block(i)?))).flat_map(move |(i, b)| {
             let original = (!self.pictures.omits(b)).then_some((i, BodyBlock::Authored(b)));
             let images = if after.peek().is_some_and(|(site, _)| site.index == i) {
                 after.next().unwrap().1.as_slice()

@@ -192,8 +192,8 @@ impl Scope {
                 rules: Rules::read(&plan.styles.settings),
                 indivisible: vec![],
                 snap_top: false,
-                turned: plan.styles.body.rtl && !page.writing.vertical(),
-                mirror: false,
+                turned: false,
+                mirror: plan.styles.body.rtl && !page.writing.vertical(),
                 children: vec![],
                 prefix: vec![0.],
                 monotone: true,
@@ -227,6 +227,13 @@ impl Frame {
 }
 
 impl Frame {
+    /// Where a group of columns can be divided in a room. Columns that run
+    /// beside each other stay together, and so does a box.
+    pub(in crate::layout) fn divide(&self, from: usize, room: f64) -> Option<usize> {
+        self.group.as_ref().filter(|g| !g.parallel)?;
+        self.cut(Cursor::at(from), room, room).map(|c| c.row)
+    }
+
     pub(in crate::layout) fn column_group(
         &self,
         id: BlockId,
@@ -238,7 +245,7 @@ impl Frame {
         let g = self.group.as_ref()?;
         let depth = writing.depth(body);
         // The first column stands where the lines of the document start.
-        let x = |i: usize| if self.turned { g.count - 1 - i } else { i } as f64 * (g.width + g.gap);
+        let x = |i: usize| if self.mirror { g.count - 1 - i } else { i } as f64 * (g.width + g.gap);
         let columns = (0..g.count)
             .map(|i| GroupColumn { bounds: writing.physical(body, x(i), 0., g.width, depth), children: 0..0 })
             .collect();

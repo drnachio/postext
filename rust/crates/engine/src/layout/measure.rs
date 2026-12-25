@@ -1,5 +1,7 @@
 use super::{
-    Content, Control, Item, Plan, Working, inset, objects,
+    Content, Control, Item, Plan, Working,
+    flow::fixed::remake::{Again, Opening},
+    inset, objects,
     opening::{self, Passage},
     passages::{Container, Margins, Seat},
     printed,
@@ -374,7 +376,7 @@ pub(super) fn all(
     let crew = if plan.only.is_none() { crew::Crew::new(worker, work.workers, job.cancel) } else { None };
     if crew.is_some() {
         let ends = (diagnostics.len(), work.media.len(), work.callout_overflows.len());
-        let walked = walk(plan, worker, diagnostics, stats, work, job, crew);
+        let walked = walk(plan, worker, diagnostics, stats, work, job, (crew, None));
         if let Ok(Some(runs)) = walked {
             return Ok(runs);
         }
@@ -385,8 +387,22 @@ pub(super) fn all(
         work.callout_overflows.truncate(ends.2);
         work.sheets.clear();
     }
-    let runs = walk(plan, worker, diagnostics, stats, work, job, None)?;
+    let runs = walk(plan, worker, diagnostics, stats, work, job, (None, None))?;
     Ok(runs.unwrap_or_default())
+}
+
+/// Set again what a composed page holds, at the measures that it has now. The
+/// findings are the ones of the first time.
+pub(super) fn again(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    stats: &mut Statistics,
+    work: &mut Working<'_>,
+    job: &mut Job<'_>,
+    page: &Again<'_>,
+) -> Result<Vec<Item>> {
+    let runs = walk(plan, worker, &mut vec![], stats, work, job, (None, Some(page)))?;
+    Ok(runs.into_iter().flatten().flat_map(|run| run.items).collect())
 }
 
 /// None when a paragraph that the crew set has something to report.
@@ -397,11 +413,12 @@ fn walk(
     stats: &mut Statistics,
     work: &mut Working<'_>,
     job: &mut Job<'_>,
-    mut crew: Option<crew::Crew>,
+    (mut crew, again): (Option<crew::Crew>, Option<&Again<'_>>),
 ) -> Result<Option<Vec<super::Run>>> {
-    let total = match plan.only {
-        Some(only) => plan.chapters[only.chapter].len(),
-        None => plan.outline.body_len(plan.chapters),
+    let total = match (plan.only, again) {
+        (_, Some(_)) => 0,
+        (Some(only), _) => plan.chapters[only.chapter].len(),
+        _ => plan.outline.body_len(plan.chapters),
     };
     // A template can collapse thousands of source blocks into a few
     // sheet controls. Bound the initial reservation in that case.
@@ -437,10 +454,11 @@ fn walk(
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
     let boxes = inset::first_style(plan).is_some();
-    if let Some(only) = plan.only {
+    if let Some(only) = plan.only.filter(|_| again.is_none()) {
         only.lead(plan, worker, &mut list)?;
     }
-    for (chapter, c) in plan.chapters.iter().enumerate().skip(plan.only.map_or(0, |o| o.chapter)) {
+    let first = again.map(Again::chapter).or(plan.only.map(|o| o.chapter)).unwrap_or(0);
+    for (chapter, c) in plan.chapters.iter().enumerate().skip(first) {
         work.enter(chapter, c.len());
         let own = plan.scopes.chapter(chapter);
         let styled = Plan { styles: own, main: own, ..*plan };
@@ -451,7 +469,7 @@ fn walk(
             part_scope = None;
             local = plan.scopes.local(plan.doc, chapter, None, palette.as_ref())?;
         }
-        if chapter > 0 && !c.is_empty() {
+        if chapter > 0 && !c.is_empty() && again.is_none() {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
                 Control::Break { target: PageBreak::Page, force: false, manual: false },
@@ -459,7 +477,10 @@ fn walk(
             ));
         }
         let mut fixed = super::flow::fixed::prepare(plan, chapter, diagnostics.len())?;
-        let mut active = None::<super::flow::fixed::Prepared>;
+        let mut active = again.map(Again::sheet);
+        if let Some(page) = again {
+            local = page.opening.local.clone();
+        }
         let mut hidden_through = None;
         let mut part_end = None;
         let mut names: Vec<Passage<'_>> = vec![];
@@ -483,8 +504,14 @@ fn walk(
             }
             items.append(notes);
         };
-        let mut source = printed::Source::new(c, plan.outline.body(c));
+        let start = again.map_or(0, Again::start);
+        let ordinal = again.map(|page| page.opening.ordinal);
+        let mut source = printed::Source::resume(c, plan.outline.body_from(c, start), ordinal);
         let mut last = None;
+        // A page that is set again keeps the pictures that it placed.
+        let fresh = |seen: &mut BTreeMap<_, _>, key: &Arc<str>| {
+            again.is_none_or(|page| page.places(key)) && first_use(seen, key, chapter)
+        };
         loop {
             if count % 32 == 0 {
                 job.send(Stage::Measure, count.min(total), Some(total))?
@@ -569,7 +596,7 @@ fn walk(
                 printed::Step::Body(_, super::BodyBlock::Authored(b)) => b,
                 printed::Step::Body(_, super::BodyBlock::Picture(key)) => {
                     if let Some(resource) = plan.doc.resource(key)
-                        && first_use(&mut seen, key, chapter)
+                        && fresh(&mut seen, key)
                     {
                         let frame = active.as_ref().and_then(|p| p.format(index));
                         let width = frame.map_or(width, |f| f.measure);
@@ -629,6 +656,7 @@ fn walk(
             {
                 if scopes.is_empty() {
                     page.start = list.len();
+                    page.opening = Some(Opening { local: local.clone(), ordinal: source.ordinal() });
                     active = Some(page);
                     lists.active = None;
                     continue;
@@ -639,6 +667,9 @@ fn walk(
                 );
             }
             if active.as_ref().is_some_and(|p| p.closes(index)) {
+                if again.is_some() {
+                    return Ok(Some(sheets.runs(list)));
+                }
                 let page = active.take().unwrap();
                 let colours = page.colours().map(|local| local.design.clone());
                 let styles = colours.as_deref().unwrap_or(plan.styles);
@@ -682,6 +713,9 @@ fn walk(
                     entered = Some(Plan { styles: &opened.0, main: &opened.1, ..*root });
                 }
             }
+            if scopes.is_empty() && again.is_some_and(|page| page.skips(index, &b.kind)) {
+                continue;
+            }
             let mut width = width;
             if frame.is_none() && scopes.is_empty() && part_end.is_none() {
                 let turns = matches!(b.kind, BlockKind::Heading(_))
@@ -718,8 +752,10 @@ fn walk(
             match &b.kind {
                 BlockKind::Begin(name)
                     if name.as_ref() == "columns"
-                        && active.is_none()
-                        && (!scopes.is_empty() || plan.styles.settings["layout"]["flowColumns"] != false) =>
+                        // A frame holds its groups as a box does.
+                        && (!scopes.is_empty()
+                            || frame.is_some()
+                            || active.is_none() && plan.styles.settings["layout"]["flowColumns"] != false) =>
                 {
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
@@ -922,7 +958,7 @@ fn walk(
                     if let Some(v) = spec.as_deref() {
                         // A named floating resource is scheduled once.
                         // Repeated inline placements are independent.
-                        if first_use(&mut seen, key, chapter) || frame.is_some() || objects::inline(plan.doc, key, v) {
+                        if fresh(&mut seen, key) || frame.is_some() || objects::inline(plan.doc, key, v) {
                             list.extend(objects::build(
                                 plan,
                                 worker,
@@ -1263,7 +1299,7 @@ fn walk(
                 match &span.role {
                     Inline::Reference(key) => {
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
-                            && first_use(&mut seen, key, chapter)
+                            && fresh(&mut seen, key)
                         {
                             let slot = resource_measure(&scopes, measure);
                             list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);

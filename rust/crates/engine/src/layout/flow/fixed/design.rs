@@ -167,6 +167,9 @@ pub(in crate::layout) struct Format {
     pub(super) child_min: usize,
     pub(super) keep_heading: bool,
     pub(super) split_columns: bool,
+    /// The frame that the story goes on to has lines of the same length, so
+    /// a group of columns can be divided between both.
+    pub(super) even: bool,
     // Nothing fits on the first attempt. Move once, then allow shrink or
     // visible overflow on the receiving copy instead of forwarding forever.
     pub(super) deferred: bool,
@@ -294,6 +297,7 @@ impl Format {
             keep_heading: styles.settings["headings"]["keepWithNext"] != false,
             deferred: false,
             whole: false,
+            even: false,
             split_columns: styles.settings["layout"]["flowColumns"] != false,
             scale: 1.,
             measure: 0.,

@@ -30,6 +30,10 @@ impl Contents {
         }
         while let Some(last) = self.pieces.last() {
             let between = at.line == 0;
+            // A group of columns offers only the cuts that its lines allow.
+            if !between && object(&story[at.item]) {
+                return;
+            }
             let left = self.pieces.iter().rev().map(|p| (object(&story[p.item]), p.lines.len()));
             let right = story[at.item..].iter().enumerate().map(|(i, it)| {
                 let skip = if i == 0 { at.line } else { 0 };

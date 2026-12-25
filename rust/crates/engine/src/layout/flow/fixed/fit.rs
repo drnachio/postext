@@ -18,6 +18,7 @@ mod log;
 mod unread;
 
 pub(super) use crate::layout::galley::EPS;
+pub(super) use linked::Sizes;
 pub(super) use log::Drawn;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct Cursor {
@@ -42,6 +43,8 @@ struct BoxContent {
     address: Option<Arc<str>>,
     transfer: bool,
     linked_scale: Option<f64>,
+    /// The scale of the pictures of a chain, and the frame that asked for it.
+    linked_pictures: Option<(f64, usize)>,
     story: Option<usize>,
     columns: Vec<Contents>,
     from: Option<Arc<str>>,
@@ -107,10 +110,17 @@ fn remaining(story: &[Item], from: Cursor) -> f64 {
 }
 
 fn range(story: &[Item], mut from: Cursor, until: Cursor) -> Contents {
-    fill(story, &mut from, until, f64::INFINITY, true, 1)
+    fill(story, &mut from, until, f64::INFINITY, true, (1, false))
 }
 
-fn fill(story: &[Item], at: &mut Cursor, until: Cursor, limit: f64, force: bool, child_min: usize) -> Contents {
+fn fill(
+    story: &[Item],
+    at: &mut Cursor,
+    until: Cursor,
+    limit: f64,
+    force: bool,
+    (child_min, groups): (usize, bool),
+) -> Contents {
     let mut out = Contents::default();
     let mut after = 0.;
     while *at != until
@@ -138,20 +148,22 @@ fn fill(story: &[Item], at: &mut Cursor, until: Cursor, limit: f64, force: bool,
         let mut stop = end;
         let mut height = full;
         if !force && full > available + EPS {
-            if !item.splittable() {
+            let group = if let Content::Inset(frame) = &item.content { groups.then_some(frame) } else { None };
+            if let Some(cut) = group.map(|frame| frame.divide(at.line, available)) {
+                let Some(row) = cut else { break };
+                stop = row;
+            } else if item.splittable() {
+                let mut used = 0.;
+                stop = (at.line..end)
+                    .find(|&row| {
+                        used += depth(item, row..row + 1);
+                        used > available + EPS
+                    })
+                    .unwrap_or(end);
+            } else {
                 break;
             }
-            let mut used = 0.;
-            stop = at.line;
-            while stop < end {
-                let next = used + depth(item, stop..stop + 1);
-                if next > available + EPS {
-                    break;
-                }
-                used = next;
-                stop += 1;
-            }
-            if stop < end {
+            if stop < end && group.is_none() {
                 stop = stop.min(end.saturating_sub(child_min));
                 if stop < at.line + child_min {
                     break;
@@ -223,7 +235,7 @@ impl BoxContent {
             let story = input.items;
             let from = *at;
             let end = input.limit(*at, format, room, force);
-            let mut laid = fill(story, at, end, room, force, format.child_min);
+            let mut laid = fill(story, at, end, room, force, (format.child_min, format.even));
             if !force {
                 laid.guard(story, from, at, format, settings);
             }
@@ -316,6 +328,9 @@ fn collect(
             && chain.iter().any(|&k| (width - input.formats[k].measure).abs() > 1e-8)
             && chain.last().is_some_and(|&k| design.frames()[k]["overflow"]["continueIn"] == "next-page");
         let mut measured = linked::Window::new(story, width, multi, bounded);
+        if search.pictures().is_some() {
+            measured.rewind();
+        }
         let mut masked_width = None::<f64>;
         'story: loop {
             job.cancel.check()?;
@@ -324,7 +339,10 @@ fn collect(
                 if at.item >= story.len() && p > 0 {
                     // Smaller text can end before the last frame.
                     let end = p + 1 == chain.len() && leaf == 0;
-                    if end && trials.is_some() && search.retry(story, &design.frames()[k]["fit"], 0.) {
+                    if end
+                        && trials.is_some()
+                        && trials.as_deref().is_some_and(|t| search.retry(t, story, &design.frames()[k]["fit"], 0.))
+                    {
                         for &slot in &chain {
                             leaves[leaf][slot] = BoxContent::default();
                         }
@@ -359,9 +377,20 @@ fn collect(
                 let force = end && !next_page;
                 let slot = (bounded && !force).then_some((format, capacity));
                 measured.ensure(story, at, measure, slot, |items, from| {
-                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(items, from, measure, job)
+                    trials.as_deref_mut().ok_or(Error::InvalidPosition)?.resize(
+                        items,
+                        from,
+                        measure,
+                        (search.pictures(), input.page.mirrored_flow),
+                        job,
+                    )
                 })?;
-                let mut content = BoxContent { story: Some(s), linked_scale: search.scale(), ..BoxContent::default() };
+                let mut content = BoxContent {
+                    story: Some(s),
+                    linked_scale: search.scale(),
+                    linked_pictures: search.pictures().zip(chain.last().copied()),
+                    ..BoxContent::default()
+                };
                 let came = origin.filter(|_| leaf == arrived && p == 0);
                 if let Some(c) = came {
                     content.from = Some(c.from.clone());
@@ -455,7 +484,13 @@ fn collect(
                     // A non-splittable item larger than every slot must
                     // make progress and remain visible to preflight.
                     measured.ensure(story, at, measure, None, |items, from| {
-                        trials.as_deref_mut().ok_or(Error::InvalidPosition)?.reflow(items, from, measure, job)
+                        trials.as_deref_mut().ok_or(Error::InvalidPosition)?.resize(
+                            items,
+                            from,
+                            measure,
+                            (search.pictures(), input.page.mirrored_flow),
+                            job,
+                        )
                     })?;
                     content.place(measured.story(story), &mut at, format, capacity, true, settings);
                 }
@@ -469,7 +504,7 @@ fn collect(
                     && origin.is_none()
                     && !next_page
                     && trials.is_some()
-                    && search.retry(story, &f["fit"], content.overflow)
+                    && trials.as_deref().is_some_and(|t| search.retry(t, story, &f["fit"], content.overflow))
                 {
                     for &slot in &chain {
                         leaves[leaf][slot] = BoxContent::default();
@@ -672,7 +707,7 @@ impl SheetBuilder<'_> {
 
     /// The changes to the frames whose larger part stands on this half.
     fn log(&self, boxes: &[BoxContent]) -> Box<[crate::vdt::ReflowEvent]> {
-        let mut all = log::events(self.input, self.placement, boxes);
+        let mut all = log::events(self.input, self.placement, self.stories, boxes);
         if let Some(half) = self.half
             && !all.is_empty()
         {
@@ -886,6 +921,7 @@ impl SheetBuilder<'_> {
                     .drawn
                     .pictures
                     .get(&k)
+                    .or(content.linked_pictures.as_ref())
                     .map(|p| p.0)
                     .filter(|_| content.columns.iter().any(|c| !c.pieces.is_empty())),
                 writing: mode,

@@ -47,7 +47,9 @@ pub(super) fn note(
     let limit = trials.plan.max_continuations;
     let mut stats = Statistics::default();
     let mut routes = super::Routes::default();
+    let sheet = trials.sheet.take();
     let mut trials = Trials::new(trials.plan, &mut routes, &mut *trials.work, &mut *trials.worker, &mut stats);
+    trials.sheet = sheet;
     for n in 0..set.pages.len() {
         let info = &set.pages[n].info;
         let received = |k: usize| info.frames[k].continued_from.is_some() || info.modules.is_some();

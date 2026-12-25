@@ -306,6 +306,7 @@ impl Prepared {
             start: 0,
             colours: None,
             place,
+            opening: None,
             onward: None,
             comic: Some(Box::new(Cells {
                 comic: id,
