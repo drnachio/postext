@@ -95,7 +95,8 @@ pub fn run(args: &Args, report: &mut Report, one: fn(&Args, &mut Report) -> Resu
             command => command,
         };
         let default = format!("{}.{extension}", book.base);
-        let keys: Vec<&str> = if args.command == "build" { TARGETS.to_vec() } else { vec!["out", "crossref"] };
+        let mut keys: Vec<&str> = if args.command == "build" { TARGETS.to_vec() } else { vec!["out", "crossref"] };
+        keys.push("answer-key");
         for key in keys {
             let Some(target) = args.get(key).or_else(|| (key == "out").then_some(default.as_str())) else { continue };
             let target = path(target, variant, pattern)?;

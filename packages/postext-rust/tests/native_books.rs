@@ -181,6 +181,42 @@ fn a_proof_keeps_the_text_of_every_version() {
     report(dir, &["build", "book", "--review-conditions", "--pdf", "a.pdf"], 2);
 }
 
+#[test]
+fn one_page_has_every_version_and_the_answers_go_to_a_file_of_their_own() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    let choice = "\n\n:::exercise\nPick a plant.\n\n- [x] Moss\n- [ ] Wolf\n:::\n";
+    book(dir, "book", &[("1.md", ONE), ("2.md", &format!("{TWO}{choice}"))]);
+    let text = |name: &str| fs::read_to_string(dir.join(name)).unwrap();
+    let out = report(dir, &["html", "book", "--switcher", "-o", "all.html", "--answer-key", "key.json"], 0);
+    let names: Vec<_> = out["versions"].as_array().unwrap().iter().map(|v| &v["variant"]).collect();
+    assert_eq!(names, ["student", "teacher"]);
+    assert_eq!(out["versions"][0]["pages"], out["pages"]);
+    assert_eq!(out["outputs"][1]["kind"], "answer-key");
+    let page = text("all.html");
+    let (first, other) = page.split_once("<template data-pt-version=\"teacher\">").unwrap();
+    assert!(!first.contains("Answer") && other.contains("Answer"));
+    let key: serde_json::Value = serde_json::from_str(&text("key.json")).unwrap();
+    assert_eq!(key["exercises"][0]["key"], "a) Moss");
+    report(dir, &["html", "book", "--switcher", "--variant", "teacher", "--variants", "teacher,student", "-o", "t"], 0);
+    assert!(text("t/index.html").contains("<template data-pt-version=\"student\">"));
+    let flow = ["html", "book", "--layout", "reflowable", "-o"];
+    report(dir, &[&flow[..], &["one.html", "--variant", "teacher"]].concat(), 0);
+    report(dir, &[&flow[..], &["both.html", "--switcher"]].concat(), 0);
+    let fonts = |name: &str| text(name).matches("@font-face{").count();
+    assert!(fonts("one.html") > 0 && fonts("both.html") == fonts("one.html"));
+    for wrong in
+        [&["--review-conditions"][..], &["--variant", "other"], &["--variants", "teacher", "--variant", "student"]]
+    {
+        report(dir, &[&["html", "book", "--switcher", "-o", "no.html"], wrong].concat(), 2);
+    }
+    report(dir, &["html", "book", "--exercise-keys", "omit", "-o", "quiet.html"], 0);
+    assert!(text("all.html").contains("\"correct\":[1]") && !text("quiet.html").contains("\"correct\":["));
+    report(dir, &["epub", "book", "--exercise-keys", "none", "-o", "b.epub"], 2);
+    report(dir, &["epub", "book", "--all-variants", "-o", "b.epub", "--answer-key", "k.json"], 0);
+    assert_eq!(text("k.student.json"), text("k.teacher.json"));
+}
+
 /// The regular Open Sans under a name that no machine has.
 fn installed(root: &Path) {
     let library = postext::engine::FontLibrary::bundled().unwrap();

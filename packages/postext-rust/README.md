@@ -298,6 +298,15 @@ of one target takes its name in front, as in `--idml-lines` or
 goes before the extension, or where `{variant}` stands in the path or in
 `--out-pattern`.
 
+`html --switcher` writes the versions in one page with a list to choose
+from. It opens with the one that `--variant` or the address
+(`?version=teacher`) names, and has each picture and font once. From Rust
+use `Document::with_variant` and `publication::HtmlVersion::publish`.
+
+`--answer-key FILE` writes the answers of the exercises beside an HTML page
+or an EPUB, to correct them on a server. `--exercise-keys omit` leaves them
+out of the page itself.
+
 `diff` compares two builds page by page and says which pages changed,
 moved, came or went. `--images` shows each one before, after and with the
 changes in red. `--fail-on-change` exits with status 3.

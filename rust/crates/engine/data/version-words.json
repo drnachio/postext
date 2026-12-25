@@ -1,0 +1,106 @@
+{
+ "ar": {
+  "version": "النسخة",
+  "showing": "تُعرض الآن: {version}"
+ },
+ "bn": {
+  "version": "সংস্করণ",
+  "showing": "দেখানো হচ্ছে: {version}"
+ },
+ "ca": {
+  "version": "Versió",
+  "showing": "Es mostra: {version}"
+ },
+ "de": {
+  "version": "Fassung",
+  "showing": "Angezeigt: {version}"
+ },
+ "el": {
+  "version": "Έκδοση",
+  "showing": "Εμφανίζεται: {version}"
+ },
+ "en": {
+  "version": "Version",
+  "showing": "Now showing: {version}"
+ },
+ "es": {
+  "version": "Versión",
+  "showing": "Se muestra: {version}"
+ },
+ "fr": {
+  "version": "Version",
+  "showing": "Version affichée : {version}"
+ },
+ "gu": {
+  "version": "આવૃત્તિ",
+  "showing": "બતાવાય છે: {version}"
+ },
+ "hi": {
+  "version": "संस्करण",
+  "showing": "दिखाया जा रहा है: {version}"
+ },
+ "it": {
+  "version": "Versione",
+  "showing": "Versione mostrata: {version}"
+ },
+ "ja": {
+  "version": "バージョン",
+  "showing": "表示中：{version}"
+ },
+ "km": {
+  "version": "កំណែ",
+  "showing": "កំពុងបង្ហាញ៖ {version}"
+ },
+ "kn": {
+  "version": "ಆವೃತ್ತಿ",
+  "showing": "ತೋರಿಸುತ್ತಿರುವುದು: {version}"
+ },
+ "ko": {
+  "version": "버전",
+  "showing": "표시 중: {version}"
+ },
+ "lo": {
+  "version": "ສະບັບ",
+  "showing": "ກຳລັງສະແດງ: {version}"
+ },
+ "ml": {
+  "version": "പതിപ്പ്",
+  "showing": "കാണിക്കുന്നത്: {version}"
+ },
+ "my": {
+  "version": "ဗားရှင်း",
+  "showing": "ပြသနေသည်- {version}"
+ },
+ "pa": {
+  "version": "ਸੰਸਕਰਣ",
+  "showing": "ਦਿਖਾਇਆ ਜਾ ਰਿਹਾ: {version}"
+ },
+ "pt": {
+  "version": "Versão",
+  "showing": "Versão exibida: {version}"
+ },
+ "ru": {
+  "version": "Версия",
+  "showing": "Показана версия: {version}"
+ },
+ "ta": {
+  "version": "பதிப்பு",
+  "showing": "காட்டப்படுவது: {version}"
+ },
+ "te": {
+  "version": "సంచిక",
+  "showing": "చూపుతున్నది: {version}"
+ },
+ "th": {
+  "version": "ฉบับ",
+  "showing": "กำลังแสดง: {version}"
+ },
+ "zh": {
+  "version": "版本",
+  "showing": "当前版本：{version}"
+ },
+ "zh-hant": {
+  "version": "版本",
+  "showing": "目前版本：{version}"
+ }
+}

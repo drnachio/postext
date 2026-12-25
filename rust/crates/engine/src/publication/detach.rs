@@ -44,10 +44,11 @@ impl Publication {
             rest = url;
             // Quotation marks are entities in the text of a book, so these
             // are addresses that the writer put there.
-            if !before.ends_with("=\"") && !before.ends_with("url(\"") {
+            if !["=\"", "url(\"", "\":\""].iter().any(|open| before.ends_with(open)) {
                 continue;
             }
-            let Some((whole, _)) = url.split_once('"') else { continue };
+            // A page with several versions marks what they share after a `#`.
+            let Some(whole) = url.find(['"', '#']).map(|end| &url[..end]) else { continue };
             let Some((mime, data)) = whole["data:".len()..].split_once(";base64,") else { continue };
             let Some((mime, extension)) = TYPES.iter().find(|(known, _)| *known == mime) else { continue };
             let count = names.len() + 1;

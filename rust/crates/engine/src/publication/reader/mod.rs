@@ -25,6 +25,7 @@ mod outline;
 mod section;
 mod symbols;
 mod text;
+pub(super) mod versions;
 
 use super::{
     ExportOptions, Format,
@@ -124,8 +125,19 @@ impl Reader<'_> {
         self.book.validate_size(out.len(), self.options)
     }
     fn html(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
+        let mut s = String::new();
+        self.open(&mut s, &self.assets.css, self.practice)?;
+        self.inside(&mut s, job)?;
+        if self.practice {
+            s.push_str(&controls::element(&controls::script(false), self.fixed));
+        }
+        s.push_str("</body></html>\n");
+        Ok(s.into_bytes())
+    }
+    /// The start of an HTML page, up to what a version of the book has.
+    fn open(&self, s: &mut String, css: &str, practice: bool) -> Result<()> {
         let m = &self.book.meta;
-        let mut s = self.root(&m.title);
+        s.push_str(&self.root(&m.title));
         s.push_str(r#"<meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="generator" content="Postext"/>"#);
         for creator in &m.creators {
             write!(s, "<meta name=\"author\" content=\"{}\"/>", Xml(creator))?
@@ -133,18 +145,16 @@ impl Reader<'_> {
         if !m.description.is_empty() {
             write!(s, "<meta name=\"description\" content=\"{}\"/>", Xml(&m.description))?
         }
-        write!(s, "<style>{}", self.assets.css)?;
+        write!(s, "<style>{css}")?;
         if self.fixed {
             s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}")
         }
-        if self.practice {
+        if practice {
             s.push_str(controls::CSS);
             s.push_str(".pt-doc{display:contents}@media print{.pt-doc{display:block}}");
         }
         s.push_str("</style></head><body>");
-        if self.fixed {
-            write!(s, "<details><summary>{}</summary>", Xml(&m.title))?
-        } else {
+        if !self.fixed {
             write!(s, "<header><h1>{}</h1>", Xml(&m.title))?;
             if !m.subtitle.is_empty() {
                 write!(s, "<p>{}</p>", Xml(&m.subtitle))?
@@ -154,7 +164,14 @@ impl Reader<'_> {
             }
             s.push_str("</header>")
         }
-        self.navigation(&mut s)?;
+        Ok(())
+    }
+    /// The navigation and the pages of the book.
+    fn inside(&self, s: &mut String, job: &mut Job<'_>) -> Result<()> {
+        if self.fixed {
+            write!(s, "<details><summary>{}</summary>", Xml(&self.book.meta.title))?
+        }
+        self.navigation(s)?;
         if self.fixed {
             s.push_str("</details>")
         }
@@ -166,24 +183,20 @@ impl Reader<'_> {
             let chapter = if self.fixed { self.page_chapter(n) } else { n };
             if self.practice && open.is_none_or(|(c, _)| c != chapter) {
                 if let Some((_, from)) = open.replace((chapter, n)) {
-                    self.exercise_records(&mut s, from, from..n)?;
+                    self.exercise_records(s, from, from..n)?;
                     s.push_str("</div>");
                 }
                 s.push_str("<div class=\"pt-doc\">");
             }
-            self.body(n, &mut s, job, &mut paths)?;
+            self.body(n, s, job, &mut paths)?;
             job.send(Stage::Export, n + 1, Some(self.count()))?
         }
         if let Some((_, from)) = open {
-            self.exercise_records(&mut s, from, from..self.count())?;
+            self.exercise_records(s, from, from..self.count())?;
             s.push_str("</div>");
         }
         s.push_str("</main>");
-        if self.practice {
-            s.push_str(&controls::element(&controls::script(), self.fixed));
-        }
-        s.push_str("</body></html>\n");
-        Ok(s.into_bytes())
+        Ok(())
     }
 }
 pub(super) fn export(
@@ -193,6 +206,16 @@ pub(super) fn export(
     job: &mut Job<'_>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Result<Vec<u8>> {
+    let writer = reader(view, format, options, job, diagnostics)?;
+    if writer.epub { writer.package(job) } else { writer.html(job) }
+}
+fn reader<'a>(
+    view: &'a Snapshot,
+    format: Format,
+    options: &'a ExportOptions,
+    job: &Job<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Result<Reader<'a>> {
     let fixed = matches!(format, Format::EpubFixed | Format::Html);
     let epub = matches!(format, Format::Epub | Format::EpubFixed);
     let book = Book::new(view, options, job.cancel)?;
@@ -201,7 +224,7 @@ pub(super) fn export(
     }
     let medium = if epub { Medium::Epub } else { Medium::Html };
     let assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
-    let writer = Reader {
+    Ok(Reader {
         book,
         options,
         assets,
@@ -211,6 +234,5 @@ pub(super) fn export(
         practice: Reader::practice(view),
         #[cfg(feature = "course")]
         unit: None,
-    };
-    if epub { writer.package(job) } else { writer.html(job) }
+    })
 }

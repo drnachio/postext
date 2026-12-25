@@ -1,8 +1,11 @@
 //! Exercises that readers answer in HTML pages and EPUB books.
 #![cfg(feature = "publication")]
 use postext_compress::unzip;
-use postext_engine::{Chapter, Document, Engine, Format, Snapshot};
+use postext_engine::{
+    CancellationToken, Chapter, Document, Engine, ExportOptions, Format, Snapshot, publication::HtmlVersion,
+};
 use serde_json::{Value, json};
+use std::{collections::BTreeMap, sync::Arc};
 
 const ALL: [Format; 4] = [Format::Html, Format::HtmlReflowable, Format::Epub, Format::EpubFixed];
 const NATURE: &str = "# Nature\n\n:::exercise\nPick a plant.\n\n- [x] Moss\n- [ ] Wolf\n:::\n\n\
@@ -10,6 +13,8 @@ const NATURE: &str = "# Nature\n\n:::exercise\nPick a plant.\n\n- [x] Moss\n- [ 
 const SEAS: &str =
     "# Seas\n\n:::exercise {type=truefalse}\nTrue or false?\n\n- [x] Fish swim.\n- [ ] Whales sing.\n:::\n";
 const PLAIN: &str = "# Rivers\n\nNothing to answer.\n";
+
+const PNG: &[u8] = include_bytes!("../../../../packages/postext-idml/corpus/pictures/lamp.png");
 
 fn compose(chapters: &[&str], config: Value) -> Snapshot {
     let mut engine = Engine::new();
@@ -124,4 +129,87 @@ fn nothing_is_added_when_nobody_can_answer() {
             }
         }
     }
+}
+
+#[test]
+fn the_answer_key_is_complete_when_the_book_keeps_its_answers() {
+    let config = json!({"exercises":{"digital":{"keys":"omit","passingScore":50}}});
+    let key = compose(&[NATURE, SEAS], config).answer_key();
+    assert_eq!((&key["version"], &key["passingScore"]), (&json!(1), &json!(50)));
+    let of = |i: usize| &key["exercises"][i];
+    assert_eq!(key["exercises"].as_array().unwrap().len(), 3);
+    assert_eq!((&of(0)["chapter"], &of(0)["key"]), (&json!(0), &json!("a) Moss")));
+    assert_eq!(of(0)["slots"][0]["correct"], json!([1]));
+    assert_eq!((&of(1)["anchor"], &of(1)["slots"][1]["accept"]), (&json!("bird"), &json!(["cat"])));
+    assert_eq!((&of(2)["chapter"], &of(2)["trueFalse"]), (&json!(1), &json!(["T", "F"])));
+    assert_eq!(compose(&[PLAIN], json!({})).answer_key(), json!({"version":1,"exercises":[]}));
+}
+
+/// The two versions of a book with a picture that both have, one that the
+/// first lacks and an exercise of the second.
+fn versions() -> (Document, Vec<(String, Snapshot)>) {
+    let text = "# Notes\n\nShared text.\n\n::resource{id=\"dot\"}\n\n:::when{teacher}\nOnly for teachers.\n\n\
+        :::exercise\nPick a plant.\n\n- [x] Moss\n- [ ] Wolf\n:::\n:::\n\nThe end.\n";
+    let config = json!({"conditions":{
+        "axes":{"audience":{"values":["student","teacher"],"labels":{"student":"Class book","teacher":"Answer book"}}},
+        "variants":{"student":{"audience":"student"},"teacher":{"audience":"teacher"}}}});
+    let mut engine = Engine::new();
+    engine
+        .register_font("EB Garamond", &include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf")[..])
+        .unwrap();
+    let manifest = json!({"version":2,"id":"t","name":"T","locale":"en","configVersion":postext_engine::CONFIG_VERSION,
+        "config":config,"chapters":[{"title":"Notes","file":"1.md"}],"resources":[{"id":"dot","kind":"bitmap",
+        "typeId":"figure","altText":"A dot","file":"dot.png","width":64,"height":84,"placement":{}}]})
+    .to_string();
+    let files = [("1.md", text.as_bytes()), ("dot.png", PNG), ("preset.json", manifest.as_bytes())];
+    let files: BTreeMap<_, _> = files.into_iter().map(|(name, s)| (name.to_owned(), Arc::<[u8]>::from(s))).collect();
+    let doc = postext_engine::OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let views = ["student", "teacher"]
+        .map(|name| (doc.variant_label(name), engine.compose(&doc.with_variant(name).unwrap()).unwrap()));
+    (doc, views.into())
+}
+
+#[test]
+fn a_page_can_have_every_version_of_a_book() {
+    let (doc, views) = versions();
+    assert_eq!(doc.variant_label("student"), "Class book");
+    assert_eq!(doc.variant_label("other"), "other");
+    let all: Vec<_> = ["student", "teacher"]
+        .iter()
+        .zip(&views)
+        .map(|(name, (label, view))| HtmlVersion { name, label, view })
+        .collect();
+    let (options, cancel) = (ExportOptions::default(), CancellationToken::new());
+    let write =
+        |all: &[HtmlVersion], initial, format| HtmlVersion::publish(all, initial, format, &options, &cancel, |_| {});
+    for format in [Format::Html, Format::HtmlReflowable] {
+        let mut page = write(&all, None, format).unwrap();
+        let html = String::from_utf8(page.bytes.clone()).unwrap();
+        let (first, other) = html.split_once("<template data-pt-version=\"teacher\">").unwrap();
+        assert!(!first.contains("Only for teachers") && other.contains("Only for teachers"), "{format:?}");
+        assert!(first.contains("<option value=\"student\" selected>Class book</option>"));
+        assert!(first.contains("<option value=\"teacher\">Answer book</option>"));
+        // The picture is there once.
+        assert_eq!(html.matches("data:image/png").count(), 1, "{format:?}");
+        assert!(first.contains("#pt-asset-0\"") && other.contains("=\"pt-asset:0\""));
+        assert!(html.contains("postext:versionleave', function () { if (off) off();"));
+        let data = html.split_once("id=\"pt-versions-data\">").unwrap().1;
+        let data: Value = serde_json::from_str(&data[..data.find("</script>").unwrap()]).unwrap();
+        // The places are those of the text of the author in both.
+        let start = |i: usize| data["versions"][i]["pages"].as_array().unwrap().last().unwrap()[1].as_u64().unwrap();
+        assert_eq!(start(0), start(1), "{format:?}");
+
+        page.detach("assets").unwrap();
+        let html = String::from_utf8(page.bytes).unwrap();
+        assert!(!html.contains("data:image"));
+        assert_eq!(html.matches(".png#pt-asset-0\"").count(), 1);
+
+        let html = String::from_utf8(write(&all, Some("teacher"), format).unwrap().bytes).unwrap();
+        assert!(html.contains("<template data-pt-version=\"student\">"));
+        assert!(html.find("value=\"student\"").unwrap() < html.find("value=\"teacher\" selected").unwrap());
+    }
+    assert!(write(&all, Some("parent"), Format::Html).is_err() && write(&[], None, Format::Html).is_err());
+    assert!(write(&[all[0], all[0]], None, Format::Html).is_err() && write(&all, None, Format::Epub).is_err());
+    let alone = write(&all[..1], None, Format::Html).unwrap();
+    assert_eq!(alone.bytes, views[0].1.export(Format::Html).unwrap().bytes);
 }

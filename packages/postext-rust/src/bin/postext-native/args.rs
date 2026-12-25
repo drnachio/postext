@@ -46,6 +46,8 @@ Use -o PATH or -o - for the publication on stdout. --json appends a report.
 --no-offline  Download the fonts that a book names and nothing has
 --strict
 --review-conditions  Keep the text of every version, marked (pdf, html)
+--switcher  Write every version in one page with a list to choose from (html)
+--answer-key FILE  --exercise-keys embed|omit (html, epub)
 --fail-on KIND,...  --report-format json|github|sarif|gitlab|junit  --report-file FILE
 --path-prefix DIR  --layout fixed|reflowable  --format png|jpeg|webp|svg
 --pdfa LEVEL|none  --pdfua 1|2|none  --pdfx x4|x1a|none  --profile NAME|FILE
@@ -152,6 +154,7 @@ fn option(command: &str, key: &str) -> Option<Kind> {
             "watch" => Some(Flag),
             // A proof is not a delivery.
             "review-conditions" => None,
+            "answer-key" | "exercise-keys" => Some(Value),
             _ if TARGETS.contains(&key) => Some(Value),
             _ => own(key).and_then(|(target, key)| option(target, key)).or_else(|| shared(key)),
         };
@@ -165,7 +168,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
         }
     }
     match (command, key) {
-        ("html", "assets") => Some(Value),
+        ("html", "assets") | ("html" | "epub", "answer-key" | "exercise-keys") => Some(Value),
+        ("html", "switcher") => Some(Flag),
         ("diff", "images" | "max-images" | "image-url" | "summary" | "title" | "dpi" | "format" | "quality") => {
             Some(Value)
         }

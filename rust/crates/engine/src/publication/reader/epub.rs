@@ -229,7 +229,7 @@ impl Reader<'_> {
             zip.add(&format!("OEBPS/images/{name}"), &asset.bytes, level)?
         }
         if !scripted.is_empty() {
-            zip.add("OEBPS/scripts/exercises.js", controls::script(), 9)?
+            zip.add("OEBPS/scripts/exercises.js", controls::script(false), 9)?
         }
         zip.add("OEBPS/content.opf", self.opf(cover.as_ref(), &plates, &drawn, &scripted)?.into_bytes(), 9)?;
         zip.finish(job.cancel)

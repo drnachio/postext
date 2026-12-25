@@ -153,6 +153,7 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
             "design-parts",
             "composition",
             "hyphenation-exceptions",
+            "exercise-keys",
         ]
         .iter()
         .any(|k| args.get(k).is_some())
@@ -175,6 +176,11 @@ pub fn apply(book: &Book, args: &Args, report: &mut Report) -> Result<Document> 
     exceptions(&mut config, args, report)?;
     for s in args.list("set") {
         assign(&mut config, s)?;
+    }
+    match args.get("exercise-keys") {
+        None => (),
+        Some(keys @ ("embed" | "omit")) => assign(&mut config, &format!("exercises.digital.keys={keys}"))?,
+        Some(_) => return Err(Failure::usage("--exercise-keys takes embed or omit")),
     }
     if args.writes("pdf") || matches!(args.command.as_str(), "cover" | "diagram") {
         crate::output::pdf::apply(args, &mut config)?;

@@ -10,7 +10,7 @@ use crate::{
 use postext::engine::{
     CancellationToken, ExportOptions, Format, Limits, Metadata, OpenOptions, Snapshot,
     publication::{
-        Rasterizer,
+        HtmlVersion, Rasterizer,
         braille::{Code, Grade, MathCode},
         course::{CourseLayout, ScormVersion},
     },
@@ -267,7 +267,23 @@ pub fn logical(book: &Book, doc: &postext::engine::Document, args: &Args, report
     file(args, report, path, ext, &bytes, Some(edition.pages.len()))
 }
 
+/// The versions of a book in one page, and the one that it opens with.
+pub struct Versions<'a> {
+    pub all: &'a [HtmlVersion<'a>],
+    pub initial: Option<&'a str>,
+}
+
 pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -> Result<()> {
+    written(book, view, None, args, report)
+}
+
+pub fn written(
+    book: &Book,
+    view: &Snapshot,
+    versions: Option<Versions<'_>>,
+    args: &Args,
+    report: &mut Report,
+) -> Result<()> {
     let mut options = settings(args)?;
     if args.command == "pdf" {
         pdf::configure(&mut options, args, view.document().config())?;
@@ -310,7 +326,11 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
     if folder && path == Path::new("-") {
         return Err(Failure::usage("--assets folder needs an output folder, not stdout"));
     }
-    let mut publication = view.export_with(format, &options, &CancellationToken::new(), |_| {})?;
+    let cancel = CancellationToken::new();
+    let mut publication = match versions {
+        Some(v) => HtmlVersion::publish(v.all, v.initial, format, &options, &cancel, |_| {})?,
+        None => view.export_with(format, &options, &cancel, |_| {})?,
+    };
     if folder {
         publication.detach("assets")?;
     }
@@ -325,7 +345,12 @@ pub fn publish(book: &Book, view: &Snapshot, args: &Args, report: &mut Report) -
         }
         file(args, report, &dest, "asset", &sidecar.bytes, None)?;
     }
-    file(args, report, path, &args.command, &publication.bytes, Some(view.page_count()))
+    file(args, report, path, &args.command, &publication.bytes, Some(view.page_count()))?;
+    if let Some(key) = args.get("answer-key") {
+        let text = format!("{}\n", serde_json::to_string_pretty(&view.answer_key())?);
+        file(args, report, Path::new(key), "answer-key", text.as_bytes(), None)?;
+    }
+    Ok(())
 }
 
 fn images(book: &Book, view: &Snapshot, args: &Args, report: &mut Report, mut options: ExportOptions) -> Result<()> {

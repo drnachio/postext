@@ -72,6 +72,23 @@ impl Document {
         self.with_config(config)
     }
 
+    /// How readers call a version: the labels of the values that it gives
+    /// (`conditions.axes.*.labels`), in the order of the axes. A version
+    /// that gives none keeps its name.
+    pub fn variant_label(&self, name: &str) -> String {
+        let c = &self.config()["conditions"];
+        let Some(values) = c["variants"][name].as_object() else { return name.to_owned() };
+        let order = |key: &str| c["axes"].as_object().and_then(|a| a.keys().position(|k| k == key));
+        let mut parts: Vec<_> = values.iter().collect();
+        parts.sort_by_key(|(axis, _)| order(axis).unwrap_or(usize::MAX));
+        let label = |(axis, value): (&String, &'_ serde_json::Value)| {
+            let value = value.as_str()?;
+            Some(c["axes"][axis]["labels"][value].as_str().unwrap_or(value).to_owned()).filter(|s| !s.is_empty())
+        };
+        let parts: Vec<_> = parts.into_iter().filter_map(label).collect();
+        if parts.is_empty() { name.to_owned() } else { parts.join(" · ") }
+    }
+
     /// Problems with the conditions and variables of the text, for the
     /// version that is active, without composing the book.
     ///

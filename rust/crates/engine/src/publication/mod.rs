@@ -22,6 +22,7 @@ mod metadata;
 #[cfg(feature = "pdf")]
 pub mod pdf;
 mod reader;
+pub use reader::versions::HtmlVersion;
 mod single;
 mod tint;
 pub use metadata::Metadata;

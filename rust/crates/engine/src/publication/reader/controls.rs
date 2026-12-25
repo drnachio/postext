@@ -26,6 +26,17 @@ const ALONE: &str = "  function go() {
     if (typeof window !== 'undefined') window.PostextExercises = { getAnswers: handle.getAnswers, applyFeedback: handle.applyFeedback };
   }
 ";
+/// The start of the script in a page with several versions. The exercises
+/// of a version that leaves the page are put back as they were written.
+const SEVERAL: &str = "  var off = null;
+  function go() {
+    if (off) off();
+    off = runtime.attach(document, {});
+    if (typeof window !== 'undefined') window.PostextExercises = { getAnswers: off.getAnswers, applyFeedback: off.applyFeedback };
+  }
+  document.addEventListener('postext:versionleave', function () { if (off) off(); off = null; });
+  document.addEventListener('postext:version', go);
+";
 /// Keeps the controls over a page that is narrower than its paper.
 const FIT: &str = "(function () {
   function fit() {
@@ -43,10 +54,10 @@ const FIT: &str = "(function () {
 ";
 
 /// The script of an HTML page or an EPUB.
-pub(super) fn script() -> String {
+pub(super) fn script(several: bool) -> String {
     let runtime = COURSE.split_once("  function host() {").map_or(COURSE, |(runtime, _)| runtime);
     let last = COURSE.rfind("  if (document.readyState").unwrap_or(COURSE.len());
-    [runtime, ALONE, &COURSE[last..]].concat()
+    [runtime, if several { SEVERAL } else { ALONE }, &COURSE[last..]].concat()
 }
 
 /// The script of one HTML page, as its element.
@@ -541,7 +552,7 @@ mod tests {
     /// The two scripts share everything but the part that finds the player.
     #[test]
     fn a_page_of_its_own_does_not_look_for_a_player() {
-        let own = script();
+        let own = script(false);
         assert!(COURSE.contains("  function host() {") && COURSE.contains("  if (document.readyState"));
         assert!(!own.contains("function host()") && own.contains("function go()"));
         assert!(own.len() > COURSE.len() / 2);

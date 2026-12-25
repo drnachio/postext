@@ -1,0 +1,8 @@
+body.pt-has-versions{padding-top:68px}
+.pt-versions{writing-mode:horizontal-tb;position:fixed;top:12px;inset-inline-end:12px;z-index:10;display:flex;align-items:center;gap:8px;margin:0;padding:6px;padding-inline-start:12px;background:#ffffff;color:#141414;border:1px solid #6b6b6b;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);font:16px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pt-versions[hidden]{display:none}
+.pt-versions label{font-weight:600}
+.pt-versions select{min-height:44px;min-width:44px;max-width:70vw;padding:0 10px;font:inherit;color:#141414;background:#ffffff;border:1px solid #4d4d4d;border-radius:6px}
+.pt-versions select:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.pt-version-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media print{.pt-versions{display:none}body.pt-has-versions{padding-top:0}}

@@ -18,6 +18,7 @@ mod output;
 mod report;
 mod selection;
 mod settings;
+mod switcher;
 mod variants;
 
 use args::Args;
@@ -67,6 +68,7 @@ fn run(args: &Args, report: &mut Report) -> Result<()> {
         "build" if variants::asked(args) => variants::run(args, report, build::once),
         "build" => build::run(args, report),
         "check" => publish(args, report),
+        "html" if args.flag("switcher") => switcher::run(args, report),
         _ if variants::asked(args) => variants::run(args, report, publish),
         _ => publish(args, report),
     }

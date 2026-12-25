@@ -51,6 +51,36 @@ impl Grid {
         v
     }
 }
+impl crate::Snapshot {
+    /// The answers of all the exercises, to correct them outside the book.
+    /// They are here whether or not the publications carry them
+    /// (`exercises.digital.keys`), in the format of the 1.x command.
+    pub fn answer_key(&self) -> Value {
+        let digital = &self.exercises().digital;
+        let settings = digital.interchange();
+        let entry = |e: &Exercise| {
+            let mut own = e.interchange(AnswerPolicy::Include, None);
+            let mut v = json!({"chapter":e.start.chapter});
+            for k in ["id", "ordinal", "number", "kind", "style", "anchor", "title", "key", "solution", "categories"] {
+                if let Some(value) = own.get_mut(k) {
+                    v[k] = value.take();
+                }
+            }
+            if let Some(labels) = settings["styles"][&e.style].get("trueFalse") {
+                v["trueFalse"] = labels.clone();
+            }
+            v["slots"] = own["slots"].take();
+            v
+        };
+        let mut v = json!({"version":1});
+        if digital.passing_score > 0. {
+            let score = digital.passing_score;
+            v["passingScore"] = if score.fract() == 0. { json!(score as u64) } else { json!(score) };
+        }
+        v["exercises"] = self.exercises().all().iter().map(entry).collect();
+        v
+    }
+}
 impl Exercise {
     /// Export one record in the 1.x exercise runtime format. Pass the
     /// fence's UTF-16 position in the chapter body for sourceStart.

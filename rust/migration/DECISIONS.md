@@ -10545,3 +10545,28 @@ EPUB. The native outputs printed them only, and kept the controls for SCORM.
   few lines after the script keep the controls on the sheet.
 
 With `keys: omit` no output has an answer, and a test looks for them.
+
+## 380. One HTML page with every version, and the answers in a file
+
+Status: accepted (2026-12-25), #2703.
+
+`HtmlVersion::publish` is the page of `html --switcher` in 1.x. It takes
+the snapshots of the versions, so a host can compose them as it likes.
+
+- The words of the bar come from 1.x (`migration/version-words.mjs`).
+- The script is that of 1.x, but changes the navigation with the pages,
+  since a native page has the contents of the book above them. It also works
+  in a reflowable page, which 1.x does not have. There the place of the
+  reader is a block, not a page.
+- Each font has one rule. If the other rules differ, each version brings
+  its own inside its template.
+- A picture in several versions is written once, as in 1.x, and one that
+  only a single version has stays where it is. The mark goes after the
+  address of any kind, so `Publication::detach` can move the pictures to a
+  folder afterwards.
+- Glyph outlines are shared inside a version and not between them. A page
+  with three versions of a small book has 1.5 MB, and 4.0 MB in 1.x.
+
+`Snapshot::answer_key` is `exerciseAnswerKey` of 1.x, with equal content.
+With `--all-variants` each version writes its own file, where 1.x writes the
+same one again.
