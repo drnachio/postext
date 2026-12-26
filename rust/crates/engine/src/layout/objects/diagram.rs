@@ -85,7 +85,7 @@ fn draw(plan: &Plan<'_>, worker: &mut Composer, key: &Value, format: Format, wid
     let settings = &plan.styles.settings;
     let (diagrams, themes) = (&settings["diagrams"], &settings["diagramThemes"]);
     let book = book(plan);
-    let language = plan.doc.locale();
+    let language = crate::style::text_locale(settings, plan.doc.locale());
     let name = format!("{key}{width}{language}{diagrams}{themes}{book:?}{}", worker.fonts().len());
     if let Some(found) = worker.drawings.made.get(&name) {
         return found.clone();

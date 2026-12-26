@@ -23,6 +23,7 @@ pub(crate) use build::resolve;
 pub use grading::{Answer, Verdict, normalize};
 pub(crate) use looks::{Inks, Looks, ems};
 pub use settings::DigitalSettings;
+pub(crate) use settings::dressed;
 #[cfg(feature = "publication")]
 pub(crate) use settings::words;
 

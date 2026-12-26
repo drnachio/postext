@@ -49,6 +49,8 @@ pub(super) struct Drawing<'a, 'b> {
     pub worker: &'b mut Composer,
     pub block: BlockId,
     pub ex: &'b Exercise,
+    /// The style of the exercise and the main colour, where it stands.
+    pub dress: (Value, String),
     /// Room across, in pixels.
     pub width: f64,
 }
@@ -292,10 +294,10 @@ fn in_words(text: &str, columns: usize) -> Vec<&str> {
 
 impl Drawing<'_, '_> {
     fn style(&self) -> &Value {
-        self.plan.exercises.digital.style(Some(&self.ex.style))
+        &self.dress.0
     }
     fn inks(&self) -> Inks {
-        Inks::new(self.style(), self.plan.exercises.digital.main())
+        Inks::new(self.style(), &self.dress.1)
     }
     fn point(&self) -> f64 {
         self.plan.styles.page.dpi / 72.

@@ -170,7 +170,9 @@ pub(crate) fn entries(styles: &Styles, label: usize) -> Result<ParagraphStyle> {
         p.text.leading = dim(&settings["bodyText"]["lineHeight"], page.dpi, em, p.text.leading);
     }
     p.text.italic = false;
-    p.align = Alignment::Left;
+    // A list of works stands at the start of the book's lines, whatever the
+    // language of each entry.
+    p.align = if settings["direction"] == "rtl" { Alignment::Right } else { Alignment::Left };
     // Ragged entries divide words only where ragged text may.
     p.local_breaks(&settings["bodyText"], &serde_json::Value::Null, &styles.locale);
     p.first_indent = 0.;

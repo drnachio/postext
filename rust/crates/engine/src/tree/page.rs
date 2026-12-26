@@ -57,7 +57,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
     if let Some(plate) = book.plate(page.index).filter(|p| p.area != PlateArea::Content) {
         out.set("edgePlate", plate.area.as_str());
     }
-    let rule = |section| crate::layout::furniture::column_rule(book.styles(), section);
+    let rule = |section| crate::layout::gutters::column_rule(book.styles(), section);
     let own = page.opening_section.as_deref().filter(|_| page.part_opener().is_none()).map(|s| rule(Some(s)));
     let book_rule = rule(None);
     if let Some((on, width, color)) = own.filter(|own| own.0 != book_rule.0 || own.0 && *own != book_rule) {

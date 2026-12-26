@@ -197,6 +197,47 @@ fn use_only_a_trace_of_the_current_bitmap_at_the_requested_threshold() {
     }
 }
 
+/// Text runs round the opaque part of a picture that brings no outline.
+#[cfg(feature = "raster")]
+#[test]
+fn the_outline_of_a_transparent_picture_is_traced_from_its_file() {
+    const PNG: &[u8] =
+        b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a\x00\x00\x00\x0d\x49\x48\x44\x52\x00\x00\x00\x08\x00\x00\x00\x08\x08\
+        \x06\x00\x00\x00\xc4\x0f\xbe\x8b\x00\x00\x00\x19\x49\x44\x41\x54\x78\xda\x63\x88\xb2\x91\xfb\x0f\xc5\
+        \x1a\xd8\x30\x03\x7d\x15\x60\xc5\x74\x50\x00\x00\xb4\x2c\x58\x99\xe3\x0b\xa9\x7a\x00\x00\x00\x00\x49\
+        \x45\x4e\x44\xae\x42\x60\x82";
+    let (text, plain) = book(picture_frames(), None, false);
+    let open = |contour: Value| {
+        let mut pic = json!({"id":"pic","typeId":"figure","kind":"bitmap","caption":"","altText":"River",
+            "file":"resources/river.png","width":400,"height":400,"placement":{"position":"here"}});
+        if !contour.is_null() {
+            pic["contour"] = contour;
+        }
+        let manifest = json!({"id":"water","name":"Water","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "chapters":[{"file":"sample.md","title":"Sample"}],"config":plain.config(),"resources":[pic]});
+        let text = text.replace("\n::::", "\n\n::resource{id=pic slot=mask}\n::::").replacen(
+            "\n\n::resource{id=pic slot=mask}\n::::page",
+            "\n::::page",
+            1,
+        );
+        let files = [("resources/river.png".to_owned(), std::sync::Arc::from(PNG))].into_iter().collect();
+        OpenOptions::default()
+            .from_parts(manifest, vec![Chapter::new("sample.md", "Sample", text.as_str())], files)
+            .unwrap()
+    };
+    let e = engine();
+    let starts = |contour: Value| {
+        let v = e.compose(&open(contour)).unwrap();
+        [0, 2].map(|i| body(&v).lines[i].bounds.x)
+    };
+    assert_eq!(starts(Value::Null), [120.5, 266.]);
+    // A trace of another file is made again, and a low threshold sees it all.
+    let old = json!({"traced":{"fileId":"old.png","rows":1,"threshold":0.5,"spans":[0.,1.]}});
+    assert_eq!(starts(old), [120.5, 266.]);
+    assert_eq!(starts(json!({"threshold":0.1})), [266., 266.]);
+    assert_eq!(starts(json!({"alpha":false})), [266., 266.]);
+}
+
 fn small_frame(limit: usize, fit: Value) -> Vec<Value> {
     let mut frames = picture_frames();
     frames[1]["height"] = px(limit);

@@ -98,6 +98,18 @@ pub(super) fn alphabetical(words: &[impl AsRef<str>], locale: &str) -> Vec<usize
 pub(super) fn color<'a>(v: &'a Value, fallback: &'a str) -> &'a str {
     v["hex"].as_str().or_else(|| v.as_str()).unwrap_or(fallback)
 }
+fn main_color(cfg: &Value) -> &str {
+    let palette = cfg["colorPalette"].as_array();
+    let main = palette.and_then(|colors| colors.iter().find(|c| c["id"] == "main-color"));
+    main.map_or("#295AA3", |p| color(&p["value"], "#295AA3"))
+}
+/// An exercise style and the main colour, in the settings of a part or a
+/// section, which can have colours of their own.
+pub(crate) fn dressed(cfg: &Value, id: &str) -> (Value, String) {
+    let mut all = styles(cfg);
+    let at = all.iter().position(|s| s["id"] == id).unwrap_or(0);
+    (all.swap_remove(at), main_color(cfg).into())
+}
 impl DigitalSettings {
     pub(super) fn new(cfg: &Value, language: &str) -> Self {
         let ex = &cfg["exercises"];
@@ -116,11 +128,7 @@ impl DigitalSettings {
             locale: language.to_owned(),
             styles: styles(cfg),
             limits: d.clone(),
-            main: cfg["colorPalette"]
-                .as_array()
-                .and_then(|colors| colors.iter().find(|c| c["id"] == "main-color"))
-                .map_or("#295AA3", |p| color(&p["value"], "#295AA3"))
-                .into(),
+            main: main_color(cfg).into(),
         }
     }
     pub(crate) fn style(&self, key: Option<&String>) -> &Value {

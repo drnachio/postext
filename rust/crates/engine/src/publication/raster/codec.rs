@@ -37,6 +37,19 @@ pub(crate) fn decode(bytes: &[u8], limit: u64) -> Result<Bitmap> {
     }
     Ok(Bitmap { x: 0, y: 0, width, height, rgba: data.into_raw() })
 }
+/// The pixels of a picture that has some transparency. The header of an
+/// opaque one says so, and its pixels are not read.
+pub(crate) fn translucent(bytes: &[u8]) -> Option<Bitmap> {
+    if bytes.starts_with(&[0xff, 0xd8]) {
+        return None;
+    }
+    let decoder = ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?.into_decoder().ok()?;
+    if !image::ImageDecoder::color_type(&decoder).has_alpha() {
+        return None;
+    }
+    let picture = decode(bytes, 1 << 28).ok()?;
+    picture.rgba.as_chunks::<4>().0.iter().any(|p| p[3] < 255).then_some(picture)
+}
 impl Bitmap {
     /// Encode straight-alpha pixels without consulting a host codec.
     pub fn encode(&self, format: Format, quality: u8) -> Result<Vec<u8>> {

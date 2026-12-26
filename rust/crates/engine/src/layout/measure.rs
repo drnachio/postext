@@ -609,7 +609,9 @@ fn walk(
                     let ex = plan.exercises.at(id).ok_or(Error::InvalidPosition)?;
                     let frame = active.as_ref().and_then(|p| p.format(index));
                     let measure = scopes.last().map_or(frame.map_or(width, |f| f.measure), |(s, _)| s.measure());
-                    let mut draw = super::activities::Drawing { plan: story, worker, block: id, ex, width: measure };
+                    let dress = crate::exercises::dressed(&story.main.settings, &ex.style);
+                    let mut draw =
+                        super::activities::Drawing { plan: story, worker, block: id, ex, dress, width: measure };
                     list.push(match part {
                         Part::Area(_, slot, shown) => draw.area(slot, shown, job.cancel)?,
                         _ => draw.grid(&ex.grids[0], job.cancel)?,

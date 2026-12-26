@@ -2,6 +2,8 @@
 mod bundle_media;
 mod catalog;
 mod codes;
+#[cfg(feature = "raster")]
+mod contours;
 #[cfg(feature = "publication")]
 mod cover;
 #[cfg(not(target_arch = "wasm32"))]
@@ -159,7 +161,8 @@ impl OpenOptions {
         }
         let mut diagnostics = vec![];
         let wording = edition.wording;
-        let resources = manifest::resources(&manifest, wording, &mut diagnostics);
+        #[cfg_attr(not(feature = "raster"), expect(unused_mut))]
+        let mut resources = manifest::resources(&manifest, wording, &mut diagnostics);
         let resource_map = resources.iter().enumerate().map(|(i, r)| (r.id().to_owned(), i)).collect();
         let base = self.base.clone().unwrap_or_else(|| layers::base(&edition.config_tag));
         if !base.is_object() {
@@ -187,6 +190,8 @@ impl OpenOptions {
                 true
             });
         }
+        #[cfg(feature = "raster")]
+        contours::apply(&mut resources, &config, &files, cancel);
         let mut edition_meta = Value::Object(Default::default());
         for key in ["name", "description", "identifier", "coverMarkdown", "start", "view"] {
             if let Some(value) = manifest.get(key) {

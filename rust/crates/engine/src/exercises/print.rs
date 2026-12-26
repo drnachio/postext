@@ -235,8 +235,8 @@ impl Exercises {
         chosen(style, &styles.settings, "placement").as_str().unwrap_or("none")
     }
     pub(crate) fn looks(&self, id: &str, styles: &Styles, locale: &str) -> Result<Looks> {
-        let style = self.digital.style(Some(&id.to_owned()));
-        Looks::new(style, styles, self.digital.main(), self.settings(style, styles, locale, 0.).suffix())
+        let (style, main) = super::settings::dressed(&styles.settings, id);
+        Looks::new(&style, styles, &main, self.settings(&style, styles, locale, 0.).suffix())
     }
 }
 

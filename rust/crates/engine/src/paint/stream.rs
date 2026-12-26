@@ -1,4 +1,4 @@
-use super::{Brush, Command, Dashed, DisplayList, Group, Letters, Owner, Path, Winding};
+use super::{Brush, Command, Dashed, DisplayList, Group, LetterInk, Letters, Owner, Path, Winding};
 use crate::exercises::Pen;
 use crate::style::links::{LinkLine, LinkLook};
 use crate::{
@@ -24,7 +24,22 @@ impl<'a> Stream<'a, '_> {
     }
     fn glyphs(&mut self, origin: Point, line: &'a crate::Line, run: &'a crate::GlyphRun) -> Result<()> {
         let letters = self.letters(origin, line, run)?;
-        (self.send)(Command::Glyphs(letters))
+        if !letters.face.is_colored() || letters.ink != LetterInk::Filled {
+            return (self.send)(Command::Glyphs(letters));
+        }
+        // The text stays, without ink where a glyph is a drawing.
+        let picture = |g: &crate::Glyph| letters.face.picture(g.id, letters.color);
+        let drawn = letters.glyphs.iter().any(|g| picture(g).is_some());
+        (self.send)(Command::Glyphs(Letters { ink: if drawn { LetterInk::Hidden } else { letters.ink }, ..letters }))?;
+        for glyph in letters.glyphs.iter().filter(|_| drawn) {
+            let Some(picture) = letters.face.picture(glyph.id, letters.color) else { continue };
+            let mut group = Group::new(Owner::Decoration);
+            group.transform = Transform::scale(1., -1.).then(letters.placement(glyph));
+            (self.send)(Command::Push(group))?;
+            (self.send)(Command::Vector(picture.bounds, &picture.svg, ""))?;
+            (self.send)(Command::Pop)?;
+        }
+        Ok(())
     }
     fn halo(&mut self, placed: &'a PlacedLine, run: &'a crate::GlyphRun, color: Color, width: f64) -> Result<()> {
         let letters = self.letters(placed.origin(), &placed.line, run)?;
@@ -784,12 +799,14 @@ impl Snapshot {
             (stream.send)(Command::Push(group))?;
         }
         stream.fill(p.bleed, p.background)?;
-        // Column, part and footnote rules sit below the body. Running
+        // The rules of the columns and the parts sit below the body, and those
+        // of the notes over it, clear of the design of an opener. Running
         // boxes and images instead follow the authored stacking order.
         // The design of a part is under its title, all of it.
         let part = |i: usize| matches!(p.decoration_sources.get(i), Some(crate::vdt::DecorationSource::Part(_)));
+        let note = |i: usize| matches!(p.decoration_sources.get(i), Some(crate::vdt::DecorationSource::NoteRule));
         for (i, d) in p.decorations.iter().enumerate() {
-            if part(i) || matches!(d, Decoration::Fill(..)) && p.running_at(i).is_none() {
+            if part(i) || matches!(d, Decoration::Fill(..)) && !note(i) && p.running_at(i).is_none() {
                 stream.decoration(i, d, None)?;
             }
         }
@@ -817,6 +834,9 @@ impl Snapshot {
             for (fragment, f) in p.fragments.iter().enumerate() {
                 stream.fragment(f, Location { page, fragment })?;
             }
+        }
+        for (i, d) in p.decorations.iter().enumerate().filter(|(i, _)| note(*i)) {
+            stream.decoration(i, d, None)?;
         }
         for (i, d) in p.decorations.iter().enumerate() {
             let element = p.running_at(i);

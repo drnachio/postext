@@ -7,6 +7,7 @@
 mod bundled;
 
 pub(crate) mod collection;
+pub(crate) mod color;
 pub(crate) mod instances;
 pub use collection::FontCollection;
 
@@ -152,6 +153,7 @@ pub struct FontFace {
     rules: [Option<(f64, f64)>; 2],
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
     space: Arc<OnceLock<Option<f64>>>,
+    drawings: Arc<OnceLock<Option<color::Drawings>>>,
     /// The least and the greatest weight it answers for.
     weights: (u16, u16),
     /// The axes of weight and optical size that follow the text.
@@ -291,6 +293,7 @@ impl FontFace {
             rules: [underline, strike],
             prepared: Arc::default(),
             space: Arc::default(),
+            drawings: Arc::default(),
         })
     }
 

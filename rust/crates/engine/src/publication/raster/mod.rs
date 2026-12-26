@@ -1,4 +1,4 @@
-pub(super) mod codec;
+pub(crate) mod codec;
 mod draw;
 mod faces;
 mod guides;

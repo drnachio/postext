@@ -31,7 +31,7 @@ mod single;
 mod tint;
 pub use metadata::Metadata;
 #[cfg(feature = "raster")]
-mod raster;
+pub(crate) mod raster;
 mod svg;
 mod xml;
 

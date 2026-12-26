@@ -94,6 +94,50 @@ impl Document {
         out
     }
 
+    /// Families whose variable files the settings need, in lower case: the
+    /// bases of `fontVariations` and of the families written with axes or a
+    /// named instance. A static cut has neither.
+    ///
+    /// ```
+    /// let book = postext_engine::Document::markdown("Text.")
+    ///     .with_config(serde_json::json!({"headings": {"fontFamily": "Roboto Flex@wdth=80"}}))?;
+    /// assert!(book.variable_families().contains("roboto flex"));
+    /// # Ok::<(), postext_engine::Error>(())
+    /// ```
+    pub fn variable_families(&self) -> BTreeSet<String> {
+        fn varied(node: &Value, out: &mut BTreeSet<String>) {
+            match node {
+                Value::Array(list) => list.iter().for_each(|v| varied(v, out)),
+                Value::Object(map) => {
+                    for (key, value) in map {
+                        match value.as_str() {
+                            Some(name) if key == "fontFamily" || key.ends_with("FontFamily") => {
+                                let settings = name.rsplit_once('@').map_or("", |(_, rest)| rest);
+                                if settings
+                                    .split('+')
+                                    .any(|s| crate::font::instances::is_setting(s.trim_matches(['"', '\''])))
+                                {
+                                    add(out, name);
+                                }
+                            }
+                            Some(_) => (),
+                            None => varied(value, out),
+                        }
+                    }
+                }
+                _ => (),
+            }
+        }
+        let mut out = BTreeSet::new();
+        varied(self.config(), &mut out);
+        for alias in self.config()["fontVariations"].as_array().into_iter().flatten() {
+            if let Some(name) = alias["family"].as_str() {
+                add(&mut out, name);
+            }
+        }
+        out.into_iter().map(|name| name.to_lowercase()).collect()
+    }
+
     /// Families that the settings and the text of this edition can ask
     /// for, by the names written there. Includes the built-in families of
     /// body text and headings, of listings and of comic lettering when the

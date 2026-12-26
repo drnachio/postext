@@ -576,6 +576,8 @@ pub(super) fn set(
     if count == CJK_EMPTY_SENTINEL {
         return Ok(Some(false));
     }
+    let cells =
+        if input.label.is_some() { super::vertical::Cells::new(ctx) } else { super::vertical::Cells::default() };
     let mut levels = direction.prepare(ctx);
     let out = &cjk.out;
     let mut pieces = vec![];
@@ -664,6 +666,16 @@ pub(super) fn set(
             } else if piece.space && flags & CJK_SEG_FLAG_AUTOSPACE == 0 {
                 spaces += 1;
             }
+            // The kernel gives a label as one piece, with the width of its
+            // upright number.
+            if vertical
+                && !piece.combined
+                && input.label.is_some_and(|(gap, _)| end <= gap as usize)
+                && cells.split(worker, ink, ctx, &piece, &mut pieces)?
+            {
+                at = end;
+                continue;
+            }
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)? {
                 pieces.push(piece);
             }
@@ -687,7 +699,10 @@ pub(super) fn set(
         let last = loc[2] & CJK_LINE_FLAG_IS_LAST != 0;
         let loose = loc[2] & CJK_LINE_FLAG_LOOSE != 0
             || loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 && Line::loose_ratio(p.align, last, Some(dim[2])).is_some();
-        let room = widths.at(i).0 - natural;
+        // A bracket that opens the paragraph takes part of its indent, and
+        // the line is that much longer.
+        let width = widths.at(i).0 + widths.at(i).1 - dim[0];
+        let room = width - natural;
         if p.align == Alignment::Justify && !last && !loose && room > 0.01 && spaces > 0 {
             let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty();
             pieces.iter_mut().filter(between).for_each(|s| s.width += room / spaces as f64);
@@ -697,7 +712,7 @@ pub(super) fn set(
             ctx,
             LineSpec {
                 pieces: &pieces,
-                width: widths.at(i).0,
+                width,
                 indent: dim[0],
                 natural,
                 ratio: None,

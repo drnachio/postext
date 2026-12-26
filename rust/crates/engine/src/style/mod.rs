@@ -368,6 +368,7 @@ impl Styles {
         let palette = palette::Palette::read(&varied, own);
         let config = &*palette.over(&varied);
         let mut full = crate::project::with_defaults(config);
+        palette::name(&mut full["colorPalette"], own);
         // References follow the ink of bold words unless they have their own.
         if config["bodyText"]["referenceColor"].is_null() && !config["bodyText"]["boldColor"].is_null() {
             full["bodyText"]["referenceColor"] = full["bodyText"]["boldColor"].clone();

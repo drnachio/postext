@@ -17,6 +17,7 @@ mod folios;
 pub(crate) use folios::positive as folio_start;
 pub(crate) mod furniture;
 mod glossary;
+pub(crate) mod gutters;
 mod headings;
 mod leaves;
 #[cfg(feature = "publication")]
@@ -47,6 +48,12 @@ pub(crate) use measure::stands_flush;
 mod objects;
 pub(crate) use objects::Drawings;
 pub(crate) use parts::{hidden as part_hidden, palette as part_palette};
+/// Whether the outline of a picture is known: its polygon, or a trace of its
+/// file at its threshold.
+#[cfg(feature = "raster")]
+pub(crate) fn outlined(spec: &serde_json::Value) -> bool {
+    flow::contour::rows(spec).is_some()
+}
 /// The rows where a placed picture is opaque, when its outline is known.
 pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) -> Option<Vec<crate::Rect>> {
     let spans = flow::contour::rows(spec)?;

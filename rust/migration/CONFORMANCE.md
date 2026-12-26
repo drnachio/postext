@@ -14686,6 +14686,14 @@ source on the [802 revisions](results/word/proof-reviews-aligned.json)
 and [86 saves](results/word/proof-saved-aligned.json). The
 456 controls for longer numbered passages also pass.
 
+Two points stayed open in the editable designs. Words in bold
+and italics now take the ink of the bold, as the page paints
+them (`words_in_bold_and_italic_take_the_ink_of_the_bold`).
+The square after `formulaEnd` stays: the page has it after the
+last display of a proof, 1.x leaves it out of the editable file
+alone, and it is recorded as generated, so that a review gives
+back the source without it.
+
 ### Replay the book corpus after direct emphasis (#2633, #2663)
 
 Read the same 664 books in 1,664 chapters with no executable
@@ -16406,6 +16414,23 @@ the same in both files.
 The times of the whole command, one run each on the development computer, were 3.7 s (1.x: 9.3 s) for PDF/X-4, 2.1 s (7.9 s) for two
 inks and 0.16 s (0.89 s) with the pictures left as they are. In PDFs without print settings, the only change in eight public books is
 the order of the entries of the pictures.
+
+### Printed pages of the public books (#2764)
+
+`page-images.py` compares the PDF pages of the 591 public books that have chapters (3,144 pages), as ADR 424 describes.
+
+The comparison ran in colour, and 397 books are the same. What is left in the other 194 (50 titles, 431 pages) was looked at, title by title:
+
+| What differs | Titles | Cause |
+| --- | --- | --- |
+| Music | `piano-score-from-musicxml`, `conservatory-method-chorales`, `musicology-mei-apparatus`, `harmony-textbook-abc-examples`, `songbook-melody-words-chords`, one page of the guide | The native command does not draw scores yet (#2765) |
+| Words of a map or a chart | `magazine-three-column-feature`, `annual-report-flush-columns`, `research-poster`, `children-textbook-pages`, `figures-float-where-cited` | 1.x ignores letter spacing and draws spikes on outlines (ADR 424) |
+| Words of a matching exercise | `puzzle-page-upside-down-answers`, `chinese-exercise-book` | 1.x prints them in black in a text of another colour (#2737) |
+| Dotted letters to trace | `handwriting-workbook` | The dots start at another point of the outline |
+| QR codes | `museum-guide-qr-link-notes`, `product-manual-warnings` | The same code (version, mask and address). The edges of its squares are smoothed otherwise |
+| Pictures and fine lines | The other titles | No difference to the eye: smoothing of thin lines, pictures and hinted type at 72 dpi |
+
+The 591 books take 32 s of the native command, added up, and more than 850 s of 1.x.
 
 ### The native engine in the layout worker (#2725)
 

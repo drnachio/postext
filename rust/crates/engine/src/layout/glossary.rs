@@ -16,7 +16,7 @@ use crate::{
         Marks, Runs, Text,
         glossary::{Kind, definition, field, headword, kind},
     },
-    style::Rows,
+    style::{Rows, text_locale},
     vdt::{Generated, GeneratedKind, LineRole, Role},
 };
 use serde_json::{Value, json};
@@ -194,7 +194,11 @@ impl Glossary {
         }
         let config = doc.config();
         let index = &config["index"];
-        let tag = index["locale"].as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(doc.locale());
+        let tag = index["locale"]
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| text_locale(config, doc.locale()));
         let mut out =
             Self { entries, named: marked, lists: BTreeMap::new(), words: Words::new(index, tag), labels: labels(tag) };
         let mut collator = None;

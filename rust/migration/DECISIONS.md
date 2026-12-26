@@ -10501,6 +10501,8 @@ Of 4,000 random settings, 20 differ: they write `axes`, `active` or `variants` a
 
 ## 378. The network is used only when a run asks for it
 
+Status: replaced by [423](#423-the-native-command-downloads-the-fonts-of-a-book) for the default of the command.
+
 `postext::FontCache` reads the folder where the 1.x command keeps downloaded families, with the same names and the same
 `meta.json`. Every native command registers from it the faces that the book asks for. With the `download` feature it
 also fetches families from Google Fonts and Fontsource. The engine crate has no network code.
@@ -11737,3 +11739,42 @@ often Times. The EPUB of 1.x puts the whole file of each font in each figure, an
 fonts taken out of the 54 figures of Bioquímica, and only in the book, its EPUB takes 3.13 MB (2.91 MB with the fonts in the figures) and
 its HTML 0.18 s (0.13 s). Eight of its pages were compared in Chrome with the original: the mean difference is under 0.0007 of the range, in
 the smoothing of the edges. Before the change those figures were set in Times.
+
+## 423. The native command downloads the fonts of a book
+
+Status: accepted (2026-12-26), #2764. It replaces the default of ADR 378.
+
+The first comparison of printed pages found books that the native command set in EB Garamond, because their family was not in the cache.
+1.x downloads it in every command, unless it gets `--offline`. The native command must give the same book, so it does the same.
+
+- Every command that sets a book fetches the families that are missing, several at once. `--offline` uses only the cache.
+- A download that fails is the warning `fontDownload`, as in 1.x. The run goes on and the text takes the fallback face.
+- A family that the settings ask for at other axes than weight is fetched as the variable file. `Document::variable_families` names them.
+- `fonts` still stops at a failed download, because that is what it was asked for.
+- The engine crate still has no network code. An application that uses the library downloads nothing unless it calls `FontCache`.
+
+## 424. Printed pages are compared as pictures
+
+Status: accepted (2026-12-26), #2764.
+
+The document trees of the public chapters were equal, and some of their pages were not. What a page paints around its text is not in the
+tree, and a command can choose another language or another font before the layout starts.
+[page-images.py](page-images.py) writes the PDF of every public book with both commands and compares the pages as pictures.
+
+The defects that it found are fixed in the engine:
+
+- The line between two columns stops at boxes, pictures and blocks that cross it, and has one part for each band of columns. It starts
+  under an opener and goes down to the notes.
+- Colour fonts (`COLR` and `SVG `) are drawn in all outputs. The letters are still in the text, without ink, so a search finds them. The
+  drawing of a glyph is made once for each face and colour. A `CBDT` or `sbix` font keeps its outline.
+- The index, the glossary, the diagrams and the references are written in the language of the settings (`en-GB`), and not in that of the
+  edition (`en`).
+- The list of works of a book in Arabic stands at the right.
+- Exercises take the palette of the part or section where they stand.
+- The line above the notes is painted over the design of an opener.
+- A paragraph that opens with a bracket has half a cell less of indent in Chinese and Japanese. Its line is now that much longer, so one
+  that is set to the right or centred ends where the others do.
+- The number of an entry (`[1]`) stands upright in vertical text.
+
+**Differences that are kept.** 1.x ignores the letter spacing of the words of an SVG figure, and draws spikes on the corners of the
+outlines of labels.

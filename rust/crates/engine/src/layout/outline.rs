@@ -8,7 +8,9 @@ pub(super) use reads::{Changes, lists as lists_book};
 
 use crate::math::numbering::{self, Numbering};
 use crate::vdt::{ReferenceKind, ReferenceTarget, reference};
-use crate::{Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text};
+use crate::{
+    Block, BlockId, BlockKind, Diagnostic, Document, Inline, ParsedChapter, Styles, markup::Text, style::text_locale,
+};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -359,7 +361,7 @@ impl Outline {
                         let prop = |key: &str| named[key].as_str().or_else(|| level_style[key].as_str());
                         let mut number: Arc<str> = "".into();
                         if counted && let Some(s) = prop("numberingTemplate").filter(|s| !s.is_empty()) {
-                            let n = numbering::render(s, &counters, counters[k], "decimal", styles);
+                            let n = numbering::render(s, &counters, None, "decimal", styles);
                             number = n.trim().into();
                             if prop("numberPosition") == Some("replace") {
                                 let at = b.text.original(0).unwrap_or_default();
@@ -620,7 +622,8 @@ impl Outline {
             }
         }
         for (name, at) in indexes {
-            let index = Index::build(&self.marks, &name, &doc.config()["index"], doc.locale());
+            let index =
+                Index::build(&self.marks, &name, &doc.config()["index"], text_locale(doc.config(), doc.locale()));
             // They are told where the index is printed.
             let range = chapters[at.chapter].range(at.index);
             self.diagnostics.extend(index.warnings.iter().cloned().map(|d| match range {
@@ -781,7 +784,7 @@ impl Outline {
             .as_str()
             .and_then(|s| crate::parse_number_format(s, &styles.locale))
             .unwrap_or("decimal");
-        let label = numbering::render(template, headings, *count, format, styles);
+        let label = numbering::render(template, headings, Some(*count), format, styles);
         let ordinal = *count;
         self.name_number(kind, label, ordinal)
     }

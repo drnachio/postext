@@ -16,7 +16,7 @@ use self::master::{Master, Slot};
 pub(crate) use self::master::{slots, wanted};
 use super::{Plan, leaves, scopes};
 use crate::{
-    Color, Composer, DesignRole, Diagnostic, Page, Rect, Result,
+    Composer, DesignRole, Diagnostic, Page, Rect, Result,
     article::Front,
     layout::design::{
         art::Layout,
@@ -395,16 +395,6 @@ fn emit(
     }
 }
 
-/// The line between the columns of a page: whether it is painted, its width and
-/// its colour. A styled section can have a line of its own.
-pub(crate) fn column_rule(styles: &crate::Styles, section: Option<&crate::HeadingSection>) -> (bool, f64, Color) {
-    let own = section.map(|s| &styles.settings["headingStyles"][s.index]["layout"]["columnRule"]);
-    let book = &styles.settings["layout"]["columnRule"];
-    let field = |key: &str| own.map(|o| &o[key]).filter(|v| !v.is_null()).unwrap_or(&book[key]);
-    let width = dim(field("lineWidth"), styles.page.dpi, styles.body.text.size, 1.0);
-    (field("enabled") == true, width, Color::read(field("color"), Color::BLACK))
-}
-
 impl Cache {
     pub fn compose(
         &mut self,
@@ -418,21 +408,10 @@ impl Cache {
         let mut running = vec![];
         let mut extra = Vec::new();
         let styles = plan.styles;
-        let (ruled, thickness, color) = column_rule(styles, page.opening_section.as_deref());
+        let (ruled, thickness, color) = super::gutters::column_rule(styles, page.opening_section.as_deref());
         if ruled {
-            for pair in page.columns.windows(2) {
-                if pair[0].spanning || pair[1].spanning || pair[0].band != pair[1].band || !pair[0].bounds.is_valid() {
-                    continue;
-                }
-                let a = pair[0].bounds;
-                let b = pair[1].bounds;
-                let line = if styles.page.writing.vertical() {
-                    Rect::new(a.x, (a.bottom().min(b.bottom()) + a.y.max(b.y) - thickness) / 2.0, a.width, thickness)
-                } else {
-                    Rect::new((a.right().min(b.right()) + a.x.max(b.x) - thickness) / 2.0, a.y, thickness, a.height)
-                };
-                out.push((Decoration::Fill(line, color), DecorationSource::ColumnRule))
-            }
+            let lines = super::gutters::gutters(page, &styles.page, thickness);
+            out.extend(lines.into_iter().map(|r| (Decoration::Fill(r, color), DecorationSource::ColumnRule)));
         }
         let back = page.composed.as_ref().and_then(|c| c.backdrop.clone());
         let half = page.composed.as_ref().and_then(|c| c.half);

@@ -17,7 +17,7 @@ fn trace(spec: &Value) -> Option<&[Value]> {
     let t = &c["traced"];
     if spec["kind"] != "bitmap"
         || c["alpha"] == false
-        || t["fileId"].as_str()? != spec["bitmap"]["fileId"].as_str()?
+        || t["fileId"].as_str()? != spec["bitmap"]["fileId"].as_str().or_else(|| spec["file"].as_str())?
         || (t["threshold"].as_f64()? - c["threshold"].as_f64().unwrap_or(0.5).clamp(0., 1.)).abs() > 1e-6
     {
         return None;

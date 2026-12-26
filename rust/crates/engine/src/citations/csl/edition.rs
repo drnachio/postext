@@ -29,7 +29,8 @@ impl Edition {
     ) -> Result<Self> {
         cancel.check()?;
         let ctx = Context::for_document(doc, chapters)?;
-        Self::prepare(ctx, &doc.config()["citations"], doc.locale(), cancel)
+        let language = crate::style::text_locale(doc.config(), doc.locale());
+        Self::prepare(ctx, &doc.config()["citations"], language, cancel)
     }
     /// Format a collected context with the project's citations object.
     pub fn prepare(ctx: Context, config: &Value, language: &str, cancel: &CancellationToken) -> Result<Self> {

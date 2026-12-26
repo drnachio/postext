@@ -142,6 +142,25 @@ impl Palette {
     }
 }
 
+/// Write the colours of a part or a section in the list of the book, for
+/// what looks for one of them by its name.
+pub(super) fn name(list: &mut Value, own: &BTreeMap<Arc<str>, Arc<str>>) {
+    if own.is_empty() {
+        return;
+    }
+    if !list.is_array() {
+        *list = Value::Array(vec![]);
+    }
+    let Some(list) = list.as_array_mut() else { return };
+    for (id, hex) in own {
+        let value = serde_json::json!({"hex":&**hex,"model":"hex"});
+        match list.iter_mut().find(|c| c["id"] == **id) {
+            Some(entry) => entry["value"] = value,
+            None => list.push(serde_json::json!({"id":&**id,"name":&**id,"value":value})),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
