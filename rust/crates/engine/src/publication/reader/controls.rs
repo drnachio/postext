@@ -239,7 +239,7 @@ impl Reader<'_> {
         let d = &view.exercises().digital;
         let record = |e: &Exercise| {
             let at = e.source(parsed).map(|s| s.start.utf16.saturating_sub(parsed.front.body.utf16));
-            e.interchange(d.answers, at)
+            view.exercise_record(e, d.answers, at)
         };
         let records: Vec<_> = if self.fixed {
             let mut all = BTreeMap::new();

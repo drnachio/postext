@@ -230,6 +230,9 @@ impl<'a> Stream<'a, '_> {
         if let Some(label) = &chip.label {
             self.text(label, None, group.transform.then(mapping))?;
         }
+        for reading in chip.readings() {
+            self.text(reading, None, group.transform.then(mapping))?;
+        }
         (self.send)(Command::Pop)
     }
     fn frame(&mut self, chip: &'a crate::Chip) -> Result<()> {
@@ -568,19 +571,26 @@ impl<'a> Stream<'a, '_> {
             // Each glyph in the overlay belongs to the single reserved row.
             let row = location.map(|location| LineId { location, line: 0 });
             for element in design.elements.iter() {
+                let open = self.effect(element.effect.as_deref(), element.bounds)?;
                 match &element.content {
                     PartContent::Text { lines, .. } => {
+                        if let Some(panel) = &element.panel {
+                            self.painted_panel(element.bounds, panel)?;
+                        }
                         for placed in &design.lines[lines.clone()] {
                             self.text(placed, row, mapping)?;
                         }
                     }
                     PartContent::Box(ink) | PartContent::Rule(ink) => self.fill(element.bounds, *ink)?,
+                    PartContent::Panel(panel) => self.painted_panel(element.bounds, panel)?,
+                    PartContent::Drawing(shapes) => self.shapes(shapes)?,
                     PartContent::Image(image) => {
                         (self.send)(Command::Push(Group::new(Owner::Decoration)))?;
                         self.poster(image)?;
                         (self.send)(Command::Pop)?;
                     }
                 }
+                self.close(open)?;
             }
         } else {
             for (line, placed) in f.lines.iter().enumerate() {
@@ -752,8 +762,10 @@ impl Snapshot {
         stream.fill(p.bleed, p.background)?;
         // Column, part and footnote rules sit below the body. Running
         // boxes and images instead follow the authored stacking order.
+        // The design of a part is under its title, all of it.
+        let part = |i: usize| matches!(p.decoration_sources.get(i), Some(crate::vdt::DecorationSource::Part(_)));
         for (i, d) in p.decorations.iter().enumerate() {
-            if matches!(d, Decoration::Fill(..)) && p.running_at(i).is_none() {
+            if part(i) || matches!(d, Decoration::Fill(..)) && p.running_at(i).is_none() {
                 stream.decoration(i, d, None)?;
             }
         }
@@ -787,7 +799,7 @@ impl Snapshot {
             if element.is_some_and(|e| matches!(e.source, crate::vdt::DecorationSource::Template { .. })) {
                 continue;
             }
-            if element.is_some() || !matches!(d, Decoration::Fill(..)) {
+            if element.is_some() || !matches!(d, Decoration::Fill(..)) && !part(i) {
                 stream.decoration(i, d, element)?;
             }
         }

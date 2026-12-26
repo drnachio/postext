@@ -53,7 +53,7 @@ impl Again<'_> {
 
 /// Text takes another width by itself.
 pub(super) fn supple(item: &Item) -> bool {
-    matches!(item.content, Content::Text { .. } | Content::Control(_) | Content::HeadingAnchor)
+    matches!(item.content, Content::Text { .. } | Content::Control(_) | Content::HeadingAnchor(_))
 }
 
 fn placed(item: &Item, out: &mut BTreeSet<Arc<str>>) {
@@ -121,7 +121,8 @@ impl Trials<'_, '_> {
         }
         let again = Again { page, opening, wanted, placed: keys };
         // The page keeps its measures of full size. A trial leaves no trace.
-        let range = page.source.blocks.clone();
+        let blocks = &page.source.blocks;
+        let range = blocks.start..blocks.end.min(self.work.measured[page.chapter].len());
         let kept = self.work.measured[page.chapter][range.clone()].to_vec();
         let ends = (self.work.media.len(), self.work.callout_overflows.len());
         let mut quiet = |_: crate::runtime::Progress<'_>| ();

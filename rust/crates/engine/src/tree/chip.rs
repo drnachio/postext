@@ -1,18 +1,35 @@
-use super::{Record, Sheet, block::face, hex};
+use super::{Record, Sheet, block::face, hex, styled};
 use crate::{
-    Color, GlyphRun, Line,
+    Color, GlyphRun, Line, ParagraphStyle,
     exercises::print::BLANK,
-    paragraph::{Chip, InlineBoxKind},
+    forms::{Argument, Calculation},
+    markup::Span,
+    paragraph::{
+        Chip, InlineBoxKind,
+        chip::{LabelStyle, pick},
+        swatch,
+    },
+    style::dim,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::ops::Range;
 
 /// A box in the line: a label, a sample of colour or a picture. `ink` is the
 /// colour of the words around it.
-pub(super) fn segment(out: &mut Record, sheet: Sheet<'_>, chip: &Chip, ink: Color) {
+pub(super) fn segment(
+    out: &mut Record,
+    sheet: Sheet<'_>,
+    chip: &Chip,
+    ink: Color,
+    own: Option<(&Span, &ParagraphStyle)>,
+) {
     match chip.kind {
         InlineBoxKind::Label => {
-            out.set("kind", "chip").set("chip", label(sheet, chip, Some(ink)));
+            let mut label = label(sheet, chip, Some(ink));
+            if let Some((span, style)) = own.filter(|_| chip.style.as_ref() != "conum") {
+                styled_parts(&mut label, sheet, chip, span, style);
+            }
+            out.set("kind", "chip").set("chip", label);
         }
         _ => {
             let mut swatch = Record::default();
@@ -20,14 +37,64 @@ pub(super) fn segment(out: &mut Record, sheet: Sheet<'_>, chip: &Chip, ink: Colo
                 if chip.background.a != 0 {
                     swatch.set("color", hex(chip.background));
                 }
-                swatch.set("side", chip.width).set("borderWidth", chip.border).set("radius", chip.radius);
-                swatch.set("borderColor", hex(chip.stroke));
+                // The parts that the author gives. A reader knows the rest.
+                if let Some(given) = own.map(|(span, style)| swatch::resolve(span, style)) {
+                    if given.gap > 0. || chip.attrs.get("size").is_some_and(|s| !s.trim().is_empty()) {
+                        swatch.set("side", chip.width);
+                    }
+                    swatch.some("borderWidth", given.border).some("borderColor", given.stroke.map(hex));
+                    swatch.some("radius", chip.attrs.get("radius").map(|_| given.radius));
+                }
             } else {
                 swatch.set("icon", icon(sheet, chip));
             }
             out.set("kind", "swatch").set("swatch", swatch);
         }
     }
+}
+
+/// The field that a label is, and the dots that its letters are drawn with.
+fn styled_parts(out: &mut Value, sheet: Sheet<'_>, chip: &Chip, span: &Span, style: &ParagraphStyle) {
+    let look = pick(span, style);
+    if let Some(dots) = look.get("dotted").filter(|d| d.is_object()) {
+        let em = chip.size;
+        let length = |key: &str, own: f64| Some(dim(&dots[key], style.dpi, em, own)).filter(|v| *v > 0.).unwrap_or(own);
+        let size = length("size", 0.05 * em);
+        out["dotted"] = json!({"spacingPx":length("spacing", 0.1 * em).max(size),"sizePx":size});
+    }
+    let Some(field) = chip.form_field() else { return };
+    let mut record = Record::default();
+    record.set("name", field.name.as_str()).set("kind", field.kind.name());
+    record.some("format", field.format.map(|f| f.name()));
+    if let Some(sum) = &field.calculation {
+        let mut calc = calculation(sum);
+        calc["fields"] = sum.fields().into();
+        record.set("calc", calc);
+    }
+    record.some("on", field.on);
+    if !field.options.is_empty() {
+        record.set("options", field.options);
+    }
+    record.flag("readonly", field.readonly).flag("required", field.required).flag("multiline", field.multiline);
+    record.some("tooltip", field.tooltip);
+    let mut text = style.text.clone();
+    if let Some(family) = look["fontFamily"].as_str() {
+        text.set_family(family);
+    }
+    let weight = if span.marks.bold || look["bold"] == true { text.bold_weight } else { text.weight };
+    let italic = text.italic || span.marks.italic || look["italic"] == true;
+    record.set("sizePx", chip.size).set("padPx", LabelStyle::new(look, style).pad);
+    record.set("fontString", styled(sheet.book, &text, weight, italic, chip.size));
+    out["field"] = record.into();
+}
+
+fn calculation(sum: &Calculation) -> Value {
+    let args = sum.arguments().iter().map(|a| match a {
+        Argument::Field(name) => name.as_str().into(),
+        Argument::Number(n) => (*n).into(),
+        Argument::Call(inner) => calculation(inner),
+    });
+    json!({"op":sum.operation().name(),"args":args.collect::<Vec<_>>()})
 }
 
 /// A picture of the publication, a glyph or a sample of a line.
@@ -93,13 +160,24 @@ pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[Glyp
             _ => parts.push((run.text.clone(), font, run, run.advance)),
         }
     }
+    // The order in which they are painted, when it is another.
+    let mut order: Vec<_> = (0..parts.len()).collect();
+    if mixed {
+        order.sort_by(|&a, &b| parts[a].2.start.total_cmp(&parts[b].2.start));
+        if sheet.axes.0[0] < 0. {
+            order.reverse();
+        }
+    }
+    let order = order.iter().enumerate().any(|(i, &n)| i != n).then_some(order);
     let runs = parts.into_iter().filter_map(|(at, font, run, width)| {
         let mut out = Record::default();
         out.set("text", &words?.0.text[at]).set("fontString", font).set("width", width);
-        out.flag("italic", run.italic).flag("bold", run.weight >= 600);
+        out.flag("italic", run.italic).flag("bold", run.weight >= 600).flag("rtl", run.rtl());
+        out.some("baselineShift", shift(words?.0, run));
         Some(Value::from(out))
     });
-    out.set("runs", runs.collect::<Vec<_>>());
+    let runs: Vec<_> = runs.collect();
+    out.set("runs", runs).some("order", order);
     out.set("marginLeft", chip.left).set("marginRight", chip.right).set("boxWidth", chip.width);
     out.set("ascent", chip.ascent).set("descent", chip.descent).set("paddingX", chip.padding);
     out.set("borderWidth", chip.border).set("borderRadius", chip.radius);
@@ -109,12 +187,26 @@ pub(super) fn framed(sheet: Sheet<'_>, chip: &Chip, words: Option<(&Line, &[Glyp
     if chip.border > 0. {
         out.set("borderColor", hex(chip.stroke));
     }
-    if let Some(run) = words.and_then(|w| w.1.first()).filter(|r| Some(r.color) != ink) {
-        out.set("color", hex(run.color));
-    }
+    // A label keeps the colour of its style, also when it is that of the text.
+    let first = words.and_then(|w| w.1.first()).map(|r| r.color).filter(|c| Some(*c) != ink);
+    out.some("color", chip.ink.or(first).map(hex));
     out.some("underline", chip.rule.as_ref().map(|r| r.kind()));
     if let Some(name) = chip.attrs.get(BLANK) {
         out.set("blank", true).some("blankLabel", Some(name.as_str()).filter(|n| !n.is_empty()));
     }
+    if !chip.readings().is_empty() {
+        let reading = |r: &crate::PlacedLine| {
+            let dy = r.bounds.y + r.line.baseline - chip.ascent;
+            let set = r.line.runs.first().map(|run| face(sheet.book, run));
+            json!({"text":r.text(),"dx":r.bounds.x,"dy":dy,"fontString":set})
+        };
+        out.set("readings", chip.readings().iter().map(reading).collect::<Vec<_>>());
+    }
     out.into()
+}
+
+/// How far the letters of an index stand from the line of the label.
+fn shift(line: &Line, run: &GlyphRun) -> Option<f64> {
+    let first = line.glyphs.get(run.glyphs.start).filter(|_| run.script_size)?;
+    Some(first.origin.y - line.baseline).filter(|v| *v != 0.)
 }

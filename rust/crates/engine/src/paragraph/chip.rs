@@ -1,7 +1,7 @@
 //! Atomic inline labels. Only the single replacement character enters
 //! paragraph breaking. The label retains real glyphs for every backend.
 use super::{Composer, Input, Measures};
-use crate::exercises::print::{ROOM, UPRIGHT};
+use crate::exercises::print::{READINGS, ROOM, UPRIGHT};
 use crate::{
     Alignment, Color, Inline, ParagraphStyle, PlacedLine, Rect, Result, WritingMode,
     markup::{Attributes, Span, Text},
@@ -30,6 +30,10 @@ pub struct Chip {
     /// Kind of content represented by this box.
     pub kind: InlineBoxKind,
     pub(crate) paths: crate::paint::FramePaths,
+    // The colour that the style gives to the words.
+    pub(crate) ink: Option<Color>,
+    // The readings of an answer, which stand outside its box.
+    pub(crate) readings: Vec<PlacedLine>,
     // A rule under the box in place of its outline.
     pub(crate) rule: Option<crate::paint::Rule>,
     pub(crate) plain_swatch: bool,
@@ -70,6 +74,9 @@ pub struct Chip {
     /// Minimum gap beside a word space.
     pub gap: f64,
 }
+/// The central line of a letter over its baseline, in ems.
+const CENTRAL: f64 = crate::FontFace::DEFAULT_CENTRAL_BASELINE;
+
 impl Chip {
     /// Mapping from the local border box to a line with the given baseline.
     pub fn placement(&self, pen: f64, baseline: f64, vertical: bool) -> crate::Transform {
@@ -92,6 +99,10 @@ impl Chip {
     pub(super) fn words(&self) -> Option<&str> {
         let hidden = || self.attrs.get(crate::exercises::print::EDGES).map(String::as_str);
         Some(self.text()).filter(|s| !s.is_empty()).or_else(hidden).filter(|_| self.alt.is_none())
+    }
+    /// The readings that stand outside the box, over or under it.
+    pub fn readings(&self) -> &[PlacedLine] {
+        &self.readings
     }
     /// Logical text of the label. An unfilled field has no text.
     pub fn text(&self) -> &str {
@@ -212,10 +223,21 @@ impl Composer {
             }
         }
         let room = span.attrs.get(ROOM).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite()).unwrap_or(0.);
-        let width = (actual.max(room) + 2. * (pad + border)).max(min_width);
+        let (mut readings, words) = match span.attrs.get(READINGS).and_then(|v| serde_json::from_str(v).ok()) {
+            Some(value) => self.readings(&value, style, &look)?,
+            None => (vec![], 0.),
+        };
+        let row = readings.first().zip(readings.last()).map_or(0., |(a, b)| b.0.bounds.right() - a.0.bounds.x);
+        let width = (actual.max(room).max(row) + 2. * (pad + border)).max(min_width);
         let padding = (width - actual) * 0.5 - border;
         if let Some(line) = &mut placed {
             line.bounds.x = padding + border
+        }
+        for (reading, under) in &mut readings {
+            let axis = if *under { descent + size * 0.31 } else { -(ascent + size * 0.31) };
+            let y = ascent + axis + CENTRAL * size * 0.5;
+            reading.bounds.x += (width - words) * 0.5;
+            reading.bounds.y = y - reading.line.baseline;
         }
         let radius = radius.min((ascent + descent).min(width) * 0.5);
         let bounds = Rect::new(0., 0., width, ascent + descent);
@@ -230,6 +252,8 @@ impl Composer {
             named_swatch: false,
             picture: None,
             alt: None,
+            ink: look.color,
+            readings: readings.into_iter().map(|r| r.0).collect(),
             paths: crate::paint::FramePaths::new(bounds, radius, border, background, outline),
             rule,
             style: look.id.into(),
@@ -250,6 +274,48 @@ impl Composer {
             gap,
         })
     }
+
+    /// The readings of an answer from the start of its words, with the width
+    /// of those. Readings that would touch stand a quarter of their
+    /// size apart, as one row over the words.
+    fn readings(
+        &mut self,
+        value: &serde_json::Value,
+        style: &ParagraphStyle,
+        look: &Label<'_>,
+    ) -> Result<(Vec<(PlacedLine, bool)>, f64)> {
+        let words = value[0].as_f64().unwrap_or_default();
+        let mut inner = style.clone();
+        inner.text.size = look.size * 0.5;
+        inner.text.leading = inner.text.size;
+        if let Some(family) = look.family {
+            inner.text.set_family(family)
+        }
+        if let Some(color) = look.color {
+            inner.text.color = color;
+        }
+        let mut out: Vec<(PlacedLine, bool)> = vec![];
+        let apart = look.size * 0.125;
+        let mut moved = false;
+        for reading in value[1].as_array().into_iter().flatten() {
+            let text = Text::plain(reading[2].as_str().unwrap_or_default(), 0);
+            let Some(line) = self.label_line(&text, &mut inner)? else { continue };
+            let base = |n: usize| reading[n].as_f64().unwrap_or_default();
+            let mut x = base(0) + (base(1) - line.advance) * 0.5;
+            if let Some((before, _)) = out.last().filter(|b| b.0.bounds.right() + apart > x) {
+                x = before.bounds.right() + apart;
+                moved = true;
+            }
+            out.push((seated(line, x, 0.), reading[3] == true));
+        }
+        if let Some((first, last)) = out.first().zip(out.last()).filter(|_| moved) {
+            let (start, end) = (first.0.bounds.x, last.0.bounds.right());
+            let shift = (words - (end - start)) * 0.5 - start;
+            out.iter_mut().for_each(|r| r.0.bounds.x += shift);
+        }
+        Ok((out, words))
+    }
+
     /// Advance of words in a chip style, without its padding. Every em
     /// space at their end counts as one em.
     pub(crate) fn label_width(&mut self, label: &str, id: &str, style: &ParagraphStyle) -> Result<f64> {

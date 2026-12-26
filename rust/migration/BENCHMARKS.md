@@ -22588,3 +22588,19 @@ has ADR 365. Same machine and sample places, times in ms:
 The third book was measured with 10 edits of each kind in A and 40 in B.
 What is left there goes to the outline and the list of contents of 200
 chapters, which are read again for each of these edits.
+
+### Both engines in the layout worker of a browser (#2725)
+
+`createLayoutWorker` in Chrome 159, one worker, on the same machine. Each document is laid out once and then receives 14 letters, one at a
+time, in the middle of its text, with `tapesKey`. The time goes from the call to the document in the page, in ms. Chapters with
+citations are left out, because the page had no citation processor for the TypeScript engine.
+
+| Chapter | Pages | First, TypeScript | First, native | Letter p50, TypeScript | Letter p50, native |
+| --- | --- | --- | --- | --- | --- |
+| Pocket novel | 32 | 151.7 | 163.0 | 12.3 | 5.7 |
+| Newspaper, six columns | 4 | 92.7 | 64.4 | 20.6 | 6.1 |
+| Hardcover with jacket | 37 | 96.4 | 61.4 | 44.5 | 2.5 |
+| Paperback with flaps | 37 | 54.6 | 58.0 | 44.0 | 2.7 |
+| Newspaper with videos | 4 | 91.1 | 53.7 | 19.2 | 6.5 |
+
+The first layout includes opening the document in the session and writing its whole tree, about 2 ms a page in WebAssembly.

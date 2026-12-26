@@ -58,6 +58,7 @@ pub use syntax::{MarkupKind, MarkupNotice};
 pub use unmet::UnmetCondition;
 pub use versions::{ConditionNotice, ConditionProblem};
 pub use vowels::VowelNotice;
+pub(crate) use vowels::vowel;
 pub use wording::describe;
 pub use written::{Written, WrittenNotice};
 mod contrast;

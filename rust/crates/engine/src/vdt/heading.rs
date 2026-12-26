@@ -102,8 +102,8 @@ pub struct HeadingElement {
     pub content: HeadingContent,
     /// Opacity, mixing, turn, clip and mask, if any.
     pub effect: Option<Arc<Effect>>,
-    /// The face and the colour of a text that has no words.
-    pub(crate) blank: Option<Arc<TextStyle>>,
+    /// The look of a text without words, or with words of several looks.
+    pub(crate) base: Option<Arc<TextStyle>>,
 }
 
 /// Source of a printed design label. This classification is independent

@@ -84,6 +84,9 @@ pub struct OpenOptions {
     pub limits: Limits,
     /// Optional reader settings below the manifest and language layers.
     pub base: Option<Value>,
+    /// Fields under the front matter of the first chapter: `title`,
+    /// `author` and the others that a host keeps apart from the text.
+    pub metadata: Option<Value>,
 }
 
 impl OpenOptions {
@@ -196,6 +199,12 @@ impl OpenOptions {
                     edition_meta[key] = value.clone();
                 }
             }
+        }
+        if let Some(fields) = &self.metadata {
+            if !fields.is_object() {
+                return Err(Error::Configuration("metadata must be an object".into()));
+            }
+            edition_meta["front"] = fields.clone();
         }
         let meta = Project {
             retained: Arc::default(),

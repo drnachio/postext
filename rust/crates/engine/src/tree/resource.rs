@@ -1,14 +1,14 @@
 //! Figures and tables, with their captions and notes.
-use super::{Record, Sheet, block::align, font, hex, line, rect};
+use super::{Record, Sheet, block::align, hex, line, rect, styled};
 use crate::{
-    Alignment, ParagraphStyle, Point, Rect, Transform,
+    Alignment, ParagraphStyle, Point, Rect, Snapshot, Transform,
     vdt::{Fragment, Image, LineRole, Object, PlacedLine, PlateArea, ReferenceKind, Table, TableRules},
 };
 use serde_json::{Value, json};
 
 /// A figure stands upright among vertical lines, so it is turned on the axes
 /// of the flow.
-fn upright(sheet: Sheet<'_>, f: &Fragment) -> bool {
+pub(super) fn upright(sheet: Sheet<'_>, f: &Fragment) -> bool {
     f.transform == Transform::IDENTITY && sheet.page.writing.vertical() && sheet.axes.0[0] == 0.
 }
 
@@ -75,6 +75,13 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
             fields.entry(key).or_insert(json!(0));
         }
     }
+    if let Some(fields) = record.as_object_mut().filter(|_| own.is_some() && doc.resource(id).is_none())
+        && let Some(alt) = fields.shift_remove("alt")
+    {
+        // A picture written in the text has its words under the name of a resource.
+        fields.insert("altText".into(), alt);
+        fields.shift_remove("decorative");
+    }
     out.set("resource", record);
     let kind = match object {
         Object::Table(_) => "table",
@@ -84,19 +91,34 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
     let target = book.reference_target(id).filter(|t| matches!(t.kind, ReferenceKind::Resource(_)));
     let number = target.map_or("", |t| t.number.as_ref());
     let kinds = spec["typeId"].as_str().and_then(|t| doc.type_for_resource(t));
+    let placement = kinds.map(|k| &k["defaultPlacement"]);
+    let asked =
+        ["width", "align"].iter().filter_map(|key| Some((*key, placement?.get(*key).filter(|v| !v.is_null())?)));
+    let asked: serde_json::Map<_, _> = asked.map(|(k, v)| (k.to_owned(), v.clone())).collect();
+    out.some("typePlacement", (!asked.is_empty()).then_some(asked));
     out.set("number", number);
     out.set("captionPrefix", kinds.and_then(|k| k["captionPrefix"].as_str()).unwrap_or_default());
     match object {
         Object::Image(image) => {
             out.set("bodyRect", rect(inside(image.bounds)));
             out.some("fileId", image.file.as_deref()).some("bodySource", image.crop.map(rect));
-            out.some("format", spec["bitmap"]["format"].as_str()).some("href", spec["href"].as_str());
-            let body = &book.styles().body.text;
+            let still = &spec["video"]["poster"]["format"];
+            out.some("format", spec["bitmap"]["format"].as_str().or(still.as_str()));
+            let asked = book.block(f.block).filter(|b| matches!(b.kind, crate::BlockKind::Resource(_)));
+            let link = asked.and_then(|b| Some(b.attrs.get("link")?.as_str())).or_else(|| spec["link"].as_str());
+            let link = link.or_else(|| spec["href"].as_str());
+            let link = link.filter(|_| matches!(kind, "bitmap" | "svg"));
+            out.some("href", link.and_then(crate::layout::destination).as_deref());
+            out.some("video", image.video.as_deref().map(crate::vdt::Video::exchange));
+            let styles = sheet.styles(f);
+            let body = &styles.body.text;
             let on = if upright(outer, f) { outer } else { sheet };
             out.some("labels", super::label::write(on, f, image));
-            out.some("score", super::drawing::diagram(image, &body.family, body.color));
+            // The words of a diagram are in its own font, or in the one of the body.
+            let family = styles.settings["diagrams"]["font"]["family"].as_str().unwrap_or(&body.family);
+            out.some("score", super::drawing::diagram(image, family, body.color));
             if spec["kind"] == "score" {
-                out.set("score", super::drawing::music(sheet, image, spec));
+                out.set("score", super::drawing::music(sheet, f, image, spec));
             }
             if let Some(plate) = book.plate(sheet.page.index).filter(|p| std::ptr::eq(p.image, image)) {
                 out.set("plateScale", plate.scale);
@@ -138,7 +160,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
     Some(out.into())
 }
 
-pub(super) fn faces(out: &mut Record, prefix: &str, style: &ParagraphStyle) {
+pub(super) fn faces(out: &mut Record, book: &Snapshot, prefix: &str, style: &ParagraphStyle) {
     let t = &style.text;
     let mut face = |key: &str, weight: u16, italic: bool| {
         let key = if prefix.is_empty() {
@@ -146,7 +168,7 @@ pub(super) fn faces(out: &mut Record, prefix: &str, style: &ParagraphStyle) {
         } else {
             format!("{prefix}{key}")
         };
-        out.set(&key, font(&t.family, weight, italic, t.size));
+        out.set(&key, styled(book, t, weight, italic, t.size));
     };
     face("FontString", t.weight, t.italic);
     face("BoldFontString", t.bold_weight, t.italic);
@@ -161,22 +183,35 @@ fn inked(mut s: ParagraphStyle) -> ParagraphStyle {
     s
 }
 
+/// The body text around a figure. A box can set its own in another weight.
+fn surrounding(sheet: Sheet<'_>, f: &Fragment) -> ParagraphStyle {
+    let styles = sheet.styles(f);
+    let mut body = ParagraphStyle::clone(&styles.body);
+    let held = f.parent.and_then(|at| sheet.page.fragments.get(at)?.callout.as_deref());
+    let list = styles.settings["calloutStyles"].as_array();
+    let own = held.and_then(|c| list?.iter().find(|s| s["id"] == *c.style));
+    if let Some(weight) = own.and_then(|s| s["body"]["fontWeight"].as_u64()) {
+        body.text.weight = weight as u16;
+    }
+    body
+}
+
 /// The style of the captions of a type, and the colour of their labels.
-pub(super) fn caption(sheet: Sheet<'_>, kind: Option<&Value>) -> Option<(ParagraphStyle, crate::Color)> {
-    let styles = sheet.book.styles();
+pub(super) fn caption(sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>) -> Option<(ParagraphStyle, crate::Color)> {
+    let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
-    let caption = inked(styles.body.overlay(&settings, &styles.page).ok()?);
+    let caption = inked(surrounding(sheet, f).overlay(&settings, &styles.page).ok()?);
     let label = crate::Color::read(&settings["labelColor"], caption.text.color);
     Some((caption, label))
 }
 
 fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>, number: &str) -> Option<()> {
-    let styles = sheet.book.styles();
+    let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
-    let (caption, label_color) = caption(sheet, kind)?;
-    let note = inked(crate::layout::note_style(&settings, &styles.body, &styles.page).ok()?);
-    faces(out, "caption", &caption);
-    faces(out, "note", &note);
+    let (caption, label_color) = caption(sheet, f, kind)?;
+    let note = inked(crate::layout::note_style(&settings, &surrounding(sheet, f), &styles.page).ok()?);
+    faces(out, sheet.book, "caption", &caption);
+    faces(out, sheet.book, "note", &note);
     let ink = caption.text.color;
     out.set("captionColor", hex(ink)).set("noteColor", hex(note.text.color));
     out.set("captionLabelColor", hex(label_color));
@@ -225,13 +260,20 @@ pub(super) fn field(
 ) -> Value {
     let mut out = line::write(sheet, f, placed, words, style);
     if let Value::Object(fields) = &mut out {
-        for key in ["sourceStart", "sourceEnd", "plainStart", "plainEnd"] {
+        for key in ["sourceStart", "sourceEnd", "plainStart", "plainEnd", "markInk"] {
             fields.remove(key);
         }
         if placed.line.space_ratio.is_some() && !placed.line.rtl && !matches!(placed.role, LineRole::Cell(..)) {
             stretch(fields, placed.line.advance);
         }
+        if placed.line.letter_spacing != 0. && matches!(placed.role, LineRole::Cell(..)) {
+            fields.insert("letterSpacing".into(), (placed.line.letter_spacing + placed.line.tracking).into());
+        }
         aligned(fields, placed, sheet.axes);
+        // The parts of a resource have no field for the tracking of their style.
+        if style.text.tracking != 0. && !fields.contains_key("letterSpacing") {
+            fields.insert("letterSpacing".into(), style.text.tracking.into());
+        }
         let mut at = placed.line.plain.start;
         let mut bold = None;
         for segment in fields.get_mut("segments").and_then(Value::as_array_mut).into_iter().flatten() {
@@ -266,7 +308,8 @@ pub(super) fn field(
 /// keeps its place.
 fn aligned(line: &mut serde_json::Map<String, Value>, placed: &PlacedLine, axes: Transform) {
     let room = placed.line.alignment;
-    if room == 0. {
+    // On a mirrored page a line without room before it can end its cell.
+    if room == 0. && !(axes.0[0] < 0. && placed.line.rtl) {
         return;
     }
     let by = if placed.line.writing.vertical() { Point::new(0., room) } else { Point::new(room, 0.) };
@@ -303,15 +346,15 @@ fn stretch(line: &mut serde_json::Map<String, Value>, measure: f64) {
 }
 
 fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Value> {
-    let styles = sheet.book.styles();
+    let styles = sheet.styles(f);
     let axes = sheet.axes;
     let settings = crate::layout::table_settings(styles, spec);
     let body = &styles.settings["bodyText"];
     let style = |header| crate::layout::cell_style(&styles.body, settings, body, header, styles.page.dpi);
     let (plain, head) = (style(false), style(true));
     let mut out = Record::default();
-    faces(&mut out, "", &plain);
-    faces(&mut out, "header", &head);
+    faces(&mut out, sheet.book, "", &plain);
+    faces(&mut out, sheet.book, "header", &head);
     out.set("color", hex(plain.text.color)).set("headerColor", hex(head.text.color));
     out.set("borderColor", hex(t.stroke)).set("borderWidthPx", t.stroke_width);
     for key in ["headerBackground", "bodyBackground", "bodyAlternateBackground"] {
@@ -350,7 +393,8 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
         let own = own.map(|l| field(sheet, f, l, &words, style, 0));
         out.set("lines", own.collect::<Vec<_>>());
         out.some("image", c.image.as_deref().map(|i| picture(sheet, i)));
-        out.some("background", source["background"].as_str());
+        let fill = &source["background"];
+        out.some("background", if fill.is_object() { Some(hex(c.fill)) } else { fill.as_str().map(str::to_owned) });
         let body = c.row.checked_sub(t.entire().header_rows).filter(|_| !c.header);
         out.flag("alternate", zebra && body.is_some_and(|n| n % 2 == 1));
         Value::from(out)

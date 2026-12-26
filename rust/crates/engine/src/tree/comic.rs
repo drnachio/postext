@@ -39,7 +39,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, comic: &Comic) -> Option<Val
     let split = start + board.split.start..start + board.split.end;
     out.set("splitters", board.dividers.iter().map(|d| divider(d, &split)).collect::<Vec<_>>());
     let names = |index: usize| board.panels.iter().find(|p| p.index == index);
-    let balloons = view.balloons().map(|b| lettering::balloon(b, start, names(b.panel.index())));
+    let balloons = view.balloons().map(|b| lettering::balloon(sheet.book, b, start, names(b.panel.index())));
     out.set("balloons", balloons.collect::<Vec<_>>());
     out.set("id", board.id());
     let texts = comic.panel_text().map_or(&[][..], |t| &t.frames);

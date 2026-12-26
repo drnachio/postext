@@ -34,7 +34,7 @@ fn poem(work: &Working<'_>, id: BlockId) -> bool {
 fn follows(work: &Working<'_>, item: &Item) -> bool {
     !item.style.span
         && match &item.content {
-            Content::Control(_) | Content::HeadingAnchor => false,
+            Content::Control(_) | Content::HeadingAnchor(_) => false,
             Content::Text { kind, generated, .. } => {
                 !(turns::eligible(&item.role) && *kind == LineRole::Body && generated.is_none() && !poem(work, item.id))
                     && !matches!(item.role, crate::vdt::Role::Note(_))

@@ -26,7 +26,7 @@ pub(super) fn first(block: BlockId) -> u64 {
 /// those drawn in it by their numbers in the tree.
 pub(super) fn records(book: &Snapshot) -> Vec<Value> {
     let record = |e: &Exercise| {
-        let mut out = e.interchange(AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+        let mut out = book.exercise_record(e, AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
         let own = |v: &mut Value| {
             if let Some(n) = v.as_u64() {
                 *v = (first(e.start) + n).into();
@@ -87,6 +87,10 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
         blocks.push(out.into());
     }
     let around = f.parent.and_then(|i| sheet.page.fragments[i].callout.as_ref()).map_or("", |c| c.style.as_ref());
+    // The part has the name of its exercise, also in a box of the book.
+    let own = sheet.book.exercises().at(f.block).filter(|_| !around.starts_with("__postext-ex"));
+    let own = own.map(|e| format!("__postext-ex-{}-frame", if e.style.is_empty() { "exercise" } else { &e.style }));
+    let around = own.as_deref().unwrap_or(around);
     let kind = match answer.kind {
         Kind::Match => "match",
         Kind::Open => "area",

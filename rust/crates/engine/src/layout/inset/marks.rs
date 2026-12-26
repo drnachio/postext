@@ -67,7 +67,7 @@ impl Mark {
             metadata: None,
             href: None,
             effect: None,
-            blank: None,
+            base: None,
             ink: hex.map(Arc::from),
             content,
         };
@@ -161,6 +161,8 @@ pub(super) struct Marks {
     pub beside: f64,
     /// Column of the icon inside the box.
     pub column: f64,
+    /// Room that a title needs under a badge of the outer or inner corner.
+    hung: f64,
     /// The flow starts at the right of the sheet.
     mirror: bool,
 }
@@ -220,12 +222,26 @@ impl Marks {
         self.mirror
     }
 
-    /// The title starts past a badge that hangs on the corner over it.
-    pub fn title_indent(&self, gap: f64, padding: f64) -> f64 {
-        match &self.icon {
-            Some((mark, Seat::Corner(side))) if matches!(side.as_ref(), "left" | "start" | "inner") => {
-                (mark.width / 2. + gap - padding).max(0.)
+    /// The title starts past a badge that hangs on the corner over it. A
+    /// badge on the outer or the inner corner hangs there on some pages only,
+    /// which are not known before the box is placed.
+    pub fn title_indent(&mut self, gap: f64, padding: f64) -> f64 {
+        let Some((mark, Seat::Corner(side))) = &self.icon else { return 0. };
+        let room = (mark.width / 2. + gap - padding).max(0.);
+        match side.as_ref() {
+            "left" | "start" => room,
+            "outer" | "inner" if !self.mirror => {
+                self.hung = room;
+                0.
             }
+            _ => 0.,
+        }
+    }
+
+    /// Shift of the title on this page, under a badge that changes its corner.
+    pub fn hung(&self, verso: bool) -> f64 {
+        match &self.icon {
+            Some((_, Seat::Corner(side))) if (side.as_ref() == "outer") == verso => self.hung,
             _ => 0.,
         }
     }
@@ -290,7 +306,7 @@ impl Marks {
                     metadata: None,
                     href: None,
                     effect: None,
-                    blank: None,
+                    base: None,
                     ink: None,
                     content: HeadingContent::Rule(color),
                 });

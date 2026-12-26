@@ -5,7 +5,7 @@ mod painted;
 use super::annotations::Place;
 use super::faces::Faces;
 use super::input::Input;
-use super::{Glyph, GlyphRun, Line};
+use super::{Glyph, GlyphRun, Line, model::Cell};
 use crate::{
     Alignment, Error, FontId, ParagraphStyle, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Typesetter,
     markup::{Inline, Text},
@@ -42,6 +42,7 @@ pub(super) struct Piece {
     pub ink: f64,
     pub scale: f64,
     pub extra_tracking: f64,
+    pub cell: Cell,
     /// Whether a chip opens or ends the line, without its margin there.
     trim: [bool; 2],
     // Shaping boundaries in ordinary text. A framed CJK example
@@ -71,6 +72,7 @@ impl Piece {
             ink: 0.0,
             scale: 1.0,
             extra_tracking: 0.0,
+            cell: Cell::default(),
             trim: [false; 2],
             cuts: vec![],
         }
@@ -564,8 +566,10 @@ impl Ink {
             0.
         };
         let mut pen = 0.0;
-        let spaces = spec.pieces.iter().filter(|p| p.space).count();
-        let word_width: f64 = spec.pieces.iter().filter(|p| !p.space).map(|p| p.width).sum();
+        // The room between two scripts is set, as the words are.
+        let shared = |p: &Piece| p.space && !p.cell.has(Cell::GAP);
+        let spaces = spec.pieces.iter().filter(|p| shared(p)).count();
+        let word_width: f64 = spec.pieces.iter().filter(|p| !shared(p)).map(|p| p.width).sum();
         // Justified text can also compress spaces on an overfull final
         // line. Preserve the natural box and the solver's reported ratio.
         let justify = spec.ratio.is_some()
@@ -618,7 +622,8 @@ impl Ink {
             }
             let piece_start = pen;
             let piece_width = if p.space {
-                space_width.unwrap_or(p.width) + if index + 2 == spec.pieces.len() { gap } else { 0. }
+                space_width.filter(|_| shared(p)).unwrap_or(p.width)
+                    + if index + 2 == spec.pieces.len() { gap } else { 0. }
             } else {
                 p.width
             };
@@ -830,6 +835,12 @@ impl Ink {
                     italic,
                     script_size: p.slot & 4 != 0,
                     small_caps: p.slot & usize::from(super::capitals::SMALL) != 0,
+                    figures: if ctx.faces.specs[p.slot].faces[0].feat_id == ctx.faces.specs[0].faces[0].feat_id {
+                        crate::style::figures::mask(&font.features)
+                    } else {
+                        let named = span.and_then(|s| ctx.input.character(style, s)).and_then(|c| c.family.as_deref());
+                        named.map_or(0, crate::style::figures::named)
+                    },
                     size: ctx.faces.specs[p.slot].px,
                     color,
                     level: p.level,
@@ -847,6 +858,7 @@ impl Ink {
                     strike: style.strike || span.is_some_and(|s| s.marks.strike),
                     span: span.map(|_| i as u32),
                     leader: false,
+                    cell: p.cell,
                     decor: None,
                     continuation: !vertical
                         && p.level.is_multiple_of(2)
@@ -932,6 +944,11 @@ impl Ink {
             spec.width - pen
         };
         let alignment = align.offset(rtl, slack);
+        let mut long: Vec<u32> = vec![];
+        for (p, at) in spec.pieces.iter().zip(&offsets).filter(|(p, _)| !p.kashida.is_empty()) {
+            long.extend(p.kashida.iter().enumerate().map(|(k, &i)| at.1 as u32 + i - k as u32));
+        }
+        let kashida = (!long.is_empty()).then(|| long.into());
         // Visual order can differ from the byte order of the string.
         cuts.sort_unstable_by_key(|cut| cut.byte);
         let over = pen > spec.width + 1e-8;
@@ -945,6 +962,7 @@ impl Ink {
             fields: None,
             readings: None,
             kunten: None,
+            kashida,
             code: (!code.is_empty()).then(|| Arc::new(code)),
             listing: None,
             plain_fallback: false,

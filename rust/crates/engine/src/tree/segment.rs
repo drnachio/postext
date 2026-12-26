@@ -1,8 +1,13 @@
 //! The pieces of a line.
-use super::{Record, Sheet, annotation::Marks, block::face, chip, font, hex, math};
-use crate::paragraph::{Chip, chip::label_text, decor::marked_by_style, joins};
+use super::{
+    Record, Sheet,
+    annotation::Marks,
+    block::{face, faced},
+    cell, chip, hex, math,
+};
+use crate::paragraph::{Cell, Chip, chip::label_text, decor::marked_by_style, joins};
 use crate::{
-    GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign,
+    GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign, TabLeaderKind,
     exercises::print::SLOT,
     markup::{Span, Text},
     style::annotations::{MARK, MARK_STYLE},
@@ -28,21 +33,21 @@ impl Spaces {
         line: &Line,
         text: Option<&Text>,
         style: &ParagraphStyle,
-        row: bool,
+        (row, entry): (bool, bool),
         marks: &Marks<'_>,
     ) -> Self {
         let mut out = Self { slack: 0., ratio: 1., own: vec![], label: None };
-        if line.tracking != 0. {
-            out.ratio = line.space_ratio.unwrap_or(1.);
-            return out;
-        }
-        if line.space_ratio.is_none() && line.advance >= line.natural - 1e-6 {
+        let tracked = line.space_ratio.filter(|_| line.tracking != 0.);
+        if let Some(ratio) = tracked {
+            out.ratio = ratio;
+        } else if line.space_ratio.is_none() && line.advance >= line.natural - 1e-6 {
             return out;
         }
         // The room after the head of an entry is justified as one more space.
         if row
             && let Some(ratio) = line.space_ratio.filter(|r| *r > 0.)
             && line.text.matches(LABEL_SPACE).count() == 1
+            && tracked.is_none()
         {
             let room = |c: char| line.runs.iter().map(|r| painted(line, r, c)).sum::<f64>();
             let (label, spaces) = (room('\u{2002}'), room(' '));
@@ -53,15 +58,18 @@ impl Spaces {
         let spaced: Vec<_> = line
             .runs
             .iter()
-            .filter(|r| !marks.folded(r))
-            .map(|r| (r, line.text[r.text.clone()].matches(' ').count()))
+            .filter(|r| !marks.folded(r) && !r.cell.has(Cell::GAP) && line.code_index(r).is_none())
+            .map(|r| (r, free(line, r, text, entry, marks)))
             .filter(|(_, n)| *n > 0)
             .collect();
         let count: usize = spaced.iter().map(|(_, n)| n).sum();
         if count == 0 {
             return out;
         }
-        out.slack = (line.natural - line.advance) / count as f64;
+        // The letters of a tracked line are given a part of the room.
+        if tracked.is_none() {
+            out.slack = (line.natural - line.advance) / count as f64;
+        }
         let span = |r: &GlyphRun| text?.spans.get(r.span? as usize);
         // The weight and the slant of the words of the same span.
         let look = |r: &GlyphRun| {
@@ -76,9 +84,15 @@ impl Spaces {
             let own = |r: &GlyphRun| Some((r.glyphs.start, natural_space(book, style, span(r), look(r))?));
             let own: Vec<_> = spaced.iter().filter_map(|(r, _)| own(r)).collect();
             if own.len() == spaced.len() {
-                let room: f64 =
-                    spaced.iter().zip(&own).map(|((r, n), (_, w))| painted(line, r, ' ') - w * *n as f64).sum();
-                out.slack += room / count as f64;
+                if tracked.is_some() {
+                    // Its spaces are set as those of the plain words are.
+                    let (r, n) = spaced[0];
+                    let plain = natural_space(book, style, None, (false, false));
+                    out.slack = plain.map_or(0., |w| painted(line, r, ' ') / n as f64 / out.ratio - w);
+                } else {
+                    let room = spaced.iter().zip(&own).map(|((r, n), (_, w))| painted(line, r, ' ') - w * *n as f64);
+                    out.slack += room.sum::<f64>() / count as f64;
+                }
                 out.own = own;
             }
         }
@@ -86,11 +100,38 @@ impl Spaces {
     }
 
     fn width(&self, run: &GlyphRun, painted: f64) -> f64 {
+        if run.cell.has(Cell::GAP) {
+            return painted;
+        }
         match self.own.iter().find(|(at, _)| *at == run.glyphs.start) {
             Some((_, own)) => own + self.slack,
             None => painted / self.ratio + self.slack,
         }
     }
+}
+
+/// The spaces of a run that part words. Those of a label that is never divided
+/// are letters, and so is the one before the number of an entry.
+fn free(line: &Line, run: &GlyphRun, text: Option<&Text>, entry: bool, marks: &Marks<'_>) -> usize {
+    let words = &line.text[run.text.clone()];
+    if !words.contains(' ') {
+        return 0;
+    }
+    let span = run.span.and_then(|n| text?.spans.get(n as usize)).filter(|s| matches!(s.role, Inline::Reference(_)));
+    let mut at = line.text[..run.text.start].encode_utf16().count();
+    let mut count = 0;
+    for c in words.chars() {
+        let place = marks.plain(at);
+        let letter = entry && place == 0 || text.zip(span).is_some_and(|(t, s)| lettered(t, s, place));
+        count += usize::from(c == ' ' && !letter);
+        at += c.len_utf16();
+    }
+    count
+}
+
+/// True for a space that is a letter of the label of a reference.
+fn lettered(text: &Text, span: &Span, at: usize) -> bool {
+    units(&text.value, span.range.clone()).is_some_and(|r| joins(&text.value[r], span, at))
 }
 
 /// The width of a space in a paragraph, in an emphasis or in a named style.
@@ -211,16 +252,19 @@ pub(super) fn write(
     let mut runs: Vec<&GlyphRun> = line.runs.iter().collect();
     runs.sort_by_key(|r| (r.text.start, r.text.end));
     let marks = Marks::of(line, text, style);
-    let spaces = Spaces::of(sheet.book, line, text, style, row, &marks);
+    let spaces = Spaces::of(sheet.book, line, text, style, (row, entry), &marks);
     // The language that a container gives to its words.
     let passage = sheet.book.block(f.block).and_then(|b| b.language.as_deref()).filter(|l| {
         let own = made.is_none() && !code && !matches!(f.role, crate::vdt::Role::Note(_));
         own && !crate::language::tag::same(l, &sheet.book.styles().body.text.language)
     });
+    let reach = f.lines.iter().filter(|l| l.role == placed.role).map(|l| l.line.measure).fold(line.measure, f64::max);
     let mut out: Vec<Record> = vec![];
     let mut pens = vec![];
     // The room at both sides of a leader is a space of its own.
     let mut edge: Option<(f64, bool)> = None;
+    // Where the leader of a tab ends.
+    let mut led = None;
     // A contents row ends with its page and its subtitle.
     let (tail, second) = match made {
         Some(GeneratedKind::Contents(e)) if e.level > 0 => {
@@ -233,10 +277,24 @@ pub(super) fn write(
         _ => (usize::MAX, usize::MAX),
     };
     let mut code_box = None;
-    let base = &style.text;
-    let formatted =
-        f.lines.iter().flat_map(|l| l.line.runs.iter()).any(|r| r.italic != base.italic || r.weight != base.weight);
-    let parted = formatted && made.is_none();
+    // The reading of the segment before this one.
+    let mut base = None;
+    // A link of a formatted text ends where its own words do. In other texts
+    // it has the whole of the word it stands in.
+    let parted = made.is_none() && text.is_some_and(|t| line.cells || formatted(t, style));
+    let parted = match (parted, line.cells) {
+        (true, true) => Parted::Links,
+        (true, false) => Parted::Citations,
+        _ => Parted::No,
+    };
+    // There such spaces are no letters of a word, except after the number of
+    // a note. So it is between the words of an exercise.
+    let words_of = matches!(made, Some(GeneratedKind::Exercise(_))) && text.is_some_and(|t| formatted(t, style));
+    let wide = match parted {
+        Parted::Links => true,
+        Parted::Citations => !matches!(f.role, crate::vdt::Role::Note(_)),
+        Parted::No => words_of,
+    };
     let verse = placed.role == LineRole::Body && sheet.book.block(f.block).is_some_and(|b| b.verse);
     let mut done = 0;
     for (n, &run) in runs.iter().enumerate() {
@@ -255,6 +313,13 @@ pub(super) fn write(
             let gap = if style.rtl { from - run.start - run.advance } else { run.start - from };
             if gap > 0.01 {
                 let mut space = room(gap);
+                // The leader of a tab stands within its space.
+                let tab = runs[n..].iter().find(|r| run.is_leader() && &line.text[r.text.clone()] == "\t");
+                if let Some(tab) = tab.filter(|_| !verse) {
+                    let at = line.text[..tab.text.start].encode_utf16().count();
+                    space.set("text", "\t").set("labelTab", true).some("tab", halt((line, reach), marks.plain(at)));
+                    led = Some(end);
+                }
                 if verse {
                     space.set("text", "").set("labelTab", true);
                 }
@@ -269,6 +334,12 @@ pub(super) fn write(
             if code_box.replace(i) != Some(i) {
                 let runs = &line.runs[example.runs.clone()];
                 let mut segment = Record::default();
+                let marks_of = run.span.and_then(|n| text?.spans.get(n as usize)).map(|s| &s.marks);
+                segment.flag("bold", marks_of.is_some_and(|m| m.bold));
+                segment.flag("italic", marks_of.is_some_and(|m| m.italic));
+                if run.level > 1 {
+                    segment.set("level", run.level);
+                }
                 segment.set("kind", "chip").set("text", line.exchange_code_text(i).unwrap_or_default());
                 segment.set("width", example.frame.advance());
                 segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
@@ -285,12 +356,13 @@ pub(super) fn write(
         }
         // A folded note and a call over the line are one segment each.
         let whole = marks.stretch(&runs[n..]).map(|end| (marks.fold(sheet, &runs[n..n + end], style), end));
-        if let Some((segment, end)) = whole.or_else(|| marks.call(sheet, placed, &runs[n..], style)) {
+        let whole = whole.or_else(|| marks.call(sheet, placed, &runs[n..], style));
+        if let Some((segment, end)) = whole.or_else(|| noted(sheet, placed, &runs[n..], text, style)) {
             done = n + end;
             let last = runs[done - 1];
             edge = Some((if style.rtl { last.start } else { last.start + last.advance }, false));
             out.push(segment);
-            pens.push(run.start);
+            pens.push(if style.rtl { last.start.min(run.start) } else { run.start });
             continue;
         }
         let words = &line.text[run.text.clone()];
@@ -334,13 +406,15 @@ pub(super) fn write(
                 // The formula has no face of its own.
                 segment.0.remove("fontString");
             }
-            if let Some(chip) = &run.chip {
-                chip::segment(&mut segment, sheet, chip, run.color);
+            if let Some(chip) = run.chip.as_ref().filter(|_| !(line.cells && run.space)) {
+                let span = run.span.and_then(|n| text?.spans.get(n as usize));
+                chip::segment(&mut segment, sheet, chip, run.color, span.map(|s| (s, style)));
+                // The sign that holds its place has no face of its own.
+                segment.0.remove("fontString");
                 let place = chip.attrs.get(SLOT).zip(sheet.book.exercises().at(f.block));
                 if let Some((label, (slot, e))) = segment.0.get_mut("chip").zip(place) {
                     label["exercise"] = json!({"ex":((f.block.chapter as u64) << 24) + e.id as u64,"slot":slot});
                 }
-                let span = run.span.and_then(|n| text?.spans.get(n as usize));
                 let own = f.generated.is_none() && placed.role == LineRole::Body;
                 let letters = text.zip(span).filter(|_| own).and_then(|from| letters(sheet.book, f, from, chip));
                 if let (Some(letters), Some(chip)) = (letters, segment.0.get_mut("chip")) {
@@ -357,15 +431,25 @@ pub(super) fn write(
                 let pattern = pattern.filter(|p| !p.is_empty() && matches!(made, Some(GeneratedKind::Contents(_))));
                 // The parts of a pattern can be runs of their own.
                 let count = |s: &Record| s.0["text"].as_str().map_or(0, |t| t.chars().count());
+                let field = runs[n..].iter().find(|r| &line.text[r.text.clone()] == "\t").map(|r| r.text.start);
+                let field = field.map(|at| marks.plain(line.text[..at].encode_utf16().count()));
+                let written = line.tabs().iter().find(|t| Some(t.offset) == field).and_then(|t| t.leader.as_ref());
+                let written = match written.map(|l| &l.kind) {
+                    Some(TabLeaderKind::Text(words)) if pattern.is_none() => Some(words.as_ref()),
+                    _ => None,
+                };
                 let follows = n > 0 && runs[n - 1].is_leader() && (runs[n - 1].start - run.start).abs() > 1e-9;
                 if let Some(before) = out.last_mut().filter(|_| follows) {
                     let text = pattern.unwrap_or(".").chars().cycle().take(count(before) + glyphs.len());
+                    let text = written.map_or_else(|| text.collect::<String>(), str::to_owned);
                     let width = before.0["width"].as_f64().unwrap_or_default() + run.advance;
-                    before.set("text", text.collect::<String>()).set("width", width);
+                    before.set("text", text).set("width", width);
+                    led = led.map(|_| end);
                     continue;
                 }
                 let text = pattern.unwrap_or(".").chars().cycle().take(glyphs.len());
-                segment.set("leader", "text").set("text", text.collect::<String>());
+                let text = written.map_or_else(|| text.collect::<String>(), str::to_owned);
+                segment.set("leader", "text").set("text", text);
             }
             out.push(segment);
             pens.push(run.start);
@@ -375,6 +459,7 @@ pub(super) fn write(
             let mut segment = Record::default();
             segment.set("kind", "text").set("text", words).set("width", run.advance).set("inserted", true);
             segment.0.extend(look.0);
+            cell::write(&mut segment, run);
             out.push(segment);
             pens.push(run.start);
             continue;
@@ -383,31 +468,47 @@ pub(super) fn write(
         let parts = marks.cut(words, at).into_iter().flat_map(|part| {
             let from = marks.plain(start);
             start += part.encode_utf16().count();
-            pieces(part, from, text, entry || row, parted)
+            pieces(part, from, text, (entry || row, wide), parted)
         });
+        let ordered = glyphs.is_sorted_by_key(|g| g.cluster);
+        let before = n.checked_sub(1).map_or(0, |n| runs[n].text.end);
+        let mut turn = line.text.get(before..run.text.start).filter(|s| !s.is_empty() && s.chars().all(directs));
         for piece in parts {
             let end = at + piece.encode_utf16().count();
-            let own = glyphs.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
+            let place = |unit: usize| glyphs.partition_point(|g| (g.cluster as usize) < unit);
+            let own = if ordered { &glyphs[place(at)..place(end)] } else { glyphs };
+            let own = own.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
             let (mut width, mut pen) = (0., f64::INFINITY);
             for g in own {
                 width += g.advance;
                 pen = pen.min(g.pen);
             }
+            let mut piece = piece;
+            if pen.is_infinite() && style.rtl {
+                (width, pen) = (run.advance, run.start);
+            }
             // The stop that a tab leads to is where the next words start.
-            if width == 0.
+            let filled = led.take_if(|_| words == "\t");
+            if (width == 0. || filled.is_some())
                 && words.trim().is_empty()
                 && let Some(next) = runs.get(n + 1).filter(|_| !style.rtl)
             {
-                width = next.start - run.start;
+                width = next.start - filled.unwrap_or(run.start);
+                if filled.is_some() {
+                    piece = "";
+                }
             }
             let from = marks.plain(at);
             let kunten = marks.kunten(sheet, at, style);
             at = end;
             // A listing keeps its spaces within the words.
-            let space = piece == " " && !code;
+            // The room before the number of an entry is a label.
+            let pad = entry && from == 0 && piece == " ";
+            let space = piece == " " && !code && !pad;
             // An em space parts a box from what follows it.
             let after = piece == "\u{2003}" && n > 0 && runs[n - 1].chip.is_some();
-            let blank = space || after || piece == "\t" || row && piece == LABEL_SPACE;
+            let tab = words == "\t";
+            let blank = space || after || tab || wide && piece.chars().all(spacious) || row && piece == LABEL_SPACE;
             let mut segment = Record::default();
             segment.set("kind", if blank { "space" } else { "text" }).set("text", piece);
             let label = spaces.label.filter(|_| piece == LABEL_SPACE);
@@ -416,6 +517,7 @@ pub(super) fn write(
             if let Some(text) = text {
                 let first = text.spans.iter().find(|s| s.range.contains(&from));
                 if let Some(first) = first {
+                    cell::turned(&mut segment, line, first);
                     owned(&mut segment, sheet, (first, text), from..from + piece.encode_utf16().count(), style, parted);
                 }
                 passages(&mut segment, text, from..from + piece.encode_utf16().count(), !space, style);
@@ -442,15 +544,42 @@ pub(super) fn write(
                 segment.set("gloss", term);
             }
             segment.some("kunten", kunten);
-            segment.flag("labelTab", piece == "\t" || entry && piece == LABEL_SPACE);
-            if let Some(tab) = line.tabs().iter().find(|t| piece == "\t" && t.offset == from) {
-                let align = match tab.align {
-                    TabAlign::End => "end",
-                    TabAlign::Center => "center",
-                    TabAlign::Decimal => "decimal",
-                    TabAlign::Start => "start",
-                };
-                segment.set("tab", json!({"align":align,"at":tab.at}));
+            if space {
+                segment.flag("autospace", run.cell.has(Cell::GAP));
+            } else {
+                cell::write(&mut segment, run);
+                cell::beside(&mut segment, run, piece);
+                if let Some((text, signs)) = cell::lengthened(line, piece, end - piece.encode_utf16().count()) {
+                    segment.set("text", text).set("kashida", signs);
+                }
+                // A reading stands over all the faces of its characters.
+                if let Some(i) = line.reading_index(run) {
+                    if base == Some(i)
+                        && let Some(first) = out.last_mut()
+                    {
+                        let text = first.0["text"].as_str().unwrap_or_default().to_owned() + piece;
+                        let whole = first.0["width"].as_f64().unwrap_or_default() + width;
+                        first.set("text", text).set("width", whole);
+                        continue;
+                    }
+                    base = Some(i);
+                    segment.set("ruby", cell::ruby(sheet, &line.readings()[i], style));
+                }
+            }
+            // A mark that sets the direction has no glyph. It goes with the
+            // word after it.
+            let sign = turn.take().filter(|_| !space && !segment.0.contains_key("kashida"));
+            if let Some(sign) = sign {
+                segment.set("text", format!("{sign}{piece}"));
+            }
+            segment.flag("labelTab", tab || pad || entry && piece == LABEL_SPACE);
+            if tab {
+                let stop = halt((line, reach), from);
+                if stop.is_none() {
+                    segment.0.remove("rtl");
+                    segment.0.remove("level");
+                }
+                segment.some("tab", stop.filter(|_| piece == "\t"));
             }
             out.push(segment);
             pens.push(pen);
@@ -476,24 +605,87 @@ pub(super) fn write(
 }
 
 /// Where each character of a chip stands in the manuscript, from the start of
-/// its mark. A label whose spaces are joined has no such places.
+/// its mark. Spaces that are set as one stand where the first of them does.
 fn letters(book: &Snapshot, f: &Fragment, (text, span): (&Text, &Span), chip: &Chip) -> Option<Vec<usize>> {
     const OPEN: &str = ":chip[";
     let Inline::Object(_, label) = &span.role else { return None };
-    if label.contains("  ") || label.chars().any(|c| c != ' ' && c.is_whitespace()) {
-        return None;
-    }
     let own = book.source_units(f.block, text.original_range(span.range.clone())?)?;
     let source = book.document().chapter(own.chapter)?.source.slice(own.bytes()).ok()?;
-    source.strip_prefix(OPEN).filter(|s| s.starts_with(&**label))?;
-    let start = OPEN.len() + label.len() - label.trim_start().len();
+    // A word to mark in an exercise is a label without a mark of its own.
+    let start = match source.strip_prefix(OPEN) {
+        Some(s) if s.starts_with(&**label) => OPEN.len(),
+        _ if source.starts_with(&**label) && !label.is_empty() => 0,
+        _ => return None,
+    };
+    // The places of the label as it is set, with its spaces joined.
+    let mut set = vec![];
+    let mut at = start;
+    let mut space = None;
+    for c in label.chars() {
+        if c.is_whitespace() {
+            space = space.or(Some(at)).filter(|_| !set.is_empty());
+        } else {
+            set.extend(space.take());
+            set.extend((0..c.len_utf16()).map(|n| at + n));
+        }
+        at += c.len_utf16();
+    }
     let words = label_text(label);
-    let places: Option<Vec<_>> = (0..words.units()).map(|i| Some(start + words.original(i)?)).collect();
+    let places: Option<Vec<_>> = (0..words.units()).map(|i| set.get(words.original(i)?).copied()).collect();
     places.filter(|p| p.len() == chip.text().encode_utf16().count())
+}
+
+/// A note call or the label of a reference whose signs are runs of their own,
+/// as one word.
+fn noted(
+    sheet: Sheet<'_>,
+    placed: &PlacedLine,
+    runs: &[&GlyphRun],
+    text: Option<&Text>,
+    style: &ParagraphStyle,
+) -> Option<(Record, usize)> {
+    let first = runs[0];
+    let span = text?.spans.get(first.span? as usize)?;
+    let refers = matches!(span.role, Inline::Reference(_));
+    if !refers && !matches!(span.role, Inline::Footnote(_)) || first.text.is_empty() {
+        return None;
+    }
+    let count = runs.iter().take_while(|r| r.span == first.span && !r.text.is_empty()).count();
+    if count < 2 {
+        return None;
+    }
+    // The words of a label that can be divided are pieces of their own.
+    if refers && runs[..count].iter().any(|r| r.space || placed.line.text[r.text.clone()].contains(' ')) {
+        return None;
+    }
+    let mut out = Record::default();
+    let words: String = runs[..count].iter().map(|r| &placed.line.text[r.text.clone()]).collect();
+    out.set("kind", "text").set("text", words);
+    out.set("width", runs[..count].iter().map(|r| r.advance).sum::<f64>());
+    out.0.extend(look(sheet, placed, first, text, style).0);
+    out.0.remove("scriptContext");
+    out.some("lang", span.attrs.get("lang").map(String::as_str));
+    Some((out, count))
 }
 
 /// Between the number of an entry and its words.
 const LABEL_SPACE: &str = "\u{2002}";
+
+/// The stop of the tab at a place of the text.
+///
+/// The end of an indented paragraph is the stop at its end. The first line of
+/// a hanging indent goes from side to side, and so does the stop.
+fn halt((line, reach): (&Line, f64), at: usize) -> Option<Value> {
+    let tab = line.tabs().iter().find(|t| t.offset == at)?;
+    let align = match tab.align {
+        TabAlign::End => "end",
+        TabAlign::Center => "center",
+        TabAlign::Decimal => "decimal",
+        TabAlign::Start => "start",
+    };
+    let at = if tab.align == TabAlign::End { tab.at.min(reach) } else { tab.at };
+    Some(json!({"align":align,"at":at}))
+}
 
 fn room(width: f64) -> Record {
     let mut out = Record::default();
@@ -503,27 +695,28 @@ fn room(width: f64) -> Record {
 
 /// The words of a run, its spaces, and the stretches of a word that lead to
 /// different places or are in different languages.
-fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool, formatted: bool) -> Vec<&'a str> {
+fn pieces<'a>(
+    words: &'a str,
+    start: usize,
+    text: Option<&Text>,
+    (entry, wide): (bool, bool),
+    parted: Parted,
+) -> Vec<&'a str> {
     let stop = start + words.encode_utf16().count();
     let spans =
         || text.into_iter().flat_map(|t| t.spans.iter()).filter(|s| s.range.start < stop && s.range.end > start);
     let mut targets = spans().filter_map(Span::hyperlink);
     let first = targets.next();
     let several = targets.any(|l| Some(l) != first);
-    // In a formatted text the stop after a citation is not part of its link.
-    let cited = formatted && first.is_some_and(|l| l.starts_with("#ref-"));
+    let apart = |link: &str| apart(link, parted);
     let belongs = |at: usize| {
         let span = spans().find(|s| s.range.contains(&at))?;
-        Some((
-            span.attrs.get("lang"),
-            span.hyperlink().filter(|l| several || apart(l) || cited && l.starts_with("#ref-")),
-        ))
+        Some((span.attrs.get("lang"), span.hyperlink().filter(|l| several || apart(l))))
     };
     // Such a space is a letter of the label of a reference.
     let joined = |at: usize| {
         let refers = |s: &&Span| matches!(s.role, Inline::Reference(_)) && s.range.contains(&at);
-        let label = text.zip(spans().find(refers));
-        label.is_some_and(|(t, s)| units(&t.value, s.range.clone()).is_some_and(|r| joins(&t.value[r], s, at)))
+        text.zip(spans().find(refers)).is_some_and(|(t, s)| lettered(t, s, at))
     };
     let mut out = vec![];
     let (mut from, mut at) = (0, start);
@@ -532,6 +725,7 @@ fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool, fo
         let kind = match c {
             ' ' if !joined(at) => 1,
             '\u{2002}' if entry => 2,
+            c if wide && spacious(c) => 3,
             _ => 0,
         };
         let now = (kind, belongs(at));
@@ -548,12 +742,50 @@ fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool, fo
     out
 }
 
+/// The marks of direction of the author.
+fn directs(c: char) -> bool {
+    matches!(c, '\u{200e}' | '\u{200f}' | '\u{61c}')
+}
+
+/// The spaces of a set width where a line can end.
+fn spacious(c: char) -> bool {
+    matches!(c, '\u{2000}'..='\u{2006}' | '\u{2008}'..='\u{200a}' | '\u{205f}')
+}
+
 /// Links from the index to a page.
 const PAGE: &str = "#index-mark-";
 
-/// True for the links that the book makes on its own words.
-fn apart(link: &str) -> bool {
-    link.starts_with(PAGE) || link.starts_with("#gls-")
+/// The links whose area ends inside a word, where their own words do.
+#[derive(Clone, Copy, PartialEq)]
+enum Parted {
+    No,
+    /// The stop after a citation is not part of its link.
+    Citations,
+    /// So it is with every link between ideographs.
+    Links,
+}
+
+/// True for a text whose words are measured apart where their look changes.
+fn formatted(text: &Text, style: &ParagraphStyle) -> bool {
+    let plain = |s: &Span| {
+        let m = &s.marks;
+        let role = match &s.role {
+            Inline::Text | Inline::Link(_) => true,
+            Inline::Code => style.inline_code.is_none(),
+            Inline::Mark(name) => name.as_ref() == "mark",
+            _ => false,
+        };
+        role && !m.bold && !m.italic && !m.small_caps && m.character.is_none()
+    };
+    style.rtl
+        || style.text.tracking != 0.
+        || style.text.word_spacing != 0.
+        || style.zone.is_some()
+        || !text.spans.iter().all(plain)
+}
+
+fn apart(link: &str, parted: Parted) -> bool {
+    link.starts_with(PAGE) || parted == Parted::Links || parted == Parted::Citations && link.starts_with("#ref-")
 }
 
 /// The bytes of a range of UTF-16 units.
@@ -574,13 +806,13 @@ fn owned(
     (span, text): (&Span, &Text),
     range: Range<usize>,
     style: &ParagraphStyle,
-    parted: bool,
+    parted: Parted,
 ) {
     out.some("lang", span.attrs.get("lang").map(String::as_str));
     // The words of a label after its first one.
     out.flag("refContinues", matches!(span.role, Inline::Reference(_)) && range.start > span.range.start);
     // What stands beside a number of the index is not part of it.
-    let inner = out.0.get("href").and_then(Value::as_str).map(|l| parted && l.starts_with("#ref-") || apart(l));
+    let inner = out.0.get("href").and_then(Value::as_str).map(|l| apart(l, parted));
     match (inner, span.hyperlink()) {
         (Some(_), Some(link)) => _ = out.set("href", link),
         (Some(true), None) => _ = out.0.remove("href"),
@@ -612,8 +844,9 @@ pub(super) fn number(line: &std::sync::Arc<Line>) -> Option<String> {
 /// The numbers that stand beside a row of a listing, at the end of the line.
 fn callouts(out: &mut Vec<Record>, sheet: Sheet<'_>, f: &Fragment, line: &Line) {
     let Some(row) = &line.listing else { return };
-    if line.text.is_empty() && !row.callouts.is_empty() {
-        out.clear();
+    // An empty row has no words.
+    if line.text.is_empty() {
+        out.retain(|s| s.0.contains_key("inserted"));
     }
     let id = sheet.book.block(f.block).and_then(|b| b.attrs.get("id")).map(|id| id.trim()).filter(|id| !id.is_empty());
     let mut pen: f64 = line.runs.iter().map(|r| r.start + r.advance).fold(0., f64::max);
@@ -624,11 +857,13 @@ fn callouts(out: &mut Vec<Record>, sheet: Sheet<'_>, f: &Fragment, line: &Line) 
         gap.set("kind", "text").set("text", "").set("width", start - pen).set("inserted", true);
         let mut mark = Record::default();
         mark.set("text", "").set("width", run.advance).set("inserted", true);
-        chip::segment(&mut mark, sheet, chip, line.base_color);
+        chip::segment(&mut mark, sheet, chip, line.base_color, None);
         mark.set("kind", "text");
         let n = self::number(number).unwrap_or_default();
-        mark.some("href", id.map(|id| format!("#{id}-{n}-item")));
-        mark.set("codeCallout", json!({"number":n.parse::<u64>().unwrap_or(0),"label":n}));
+        let mut told = Record::default();
+        told.set("number", n.parse::<u64>().unwrap_or(0)).set("label", n.as_str());
+        told.some("href", id.map(|id| format!("#{id}-{n}-item")));
+        mark.set("codeCallout", told);
         out.extend([gap, mark]);
         pen = start + run.advance;
     }
@@ -652,9 +887,13 @@ pub(super) fn look(
     let bold = run.weight == base.weight && run.weight == base.bold_weight && span.is_some_and(told)
         || run.weight != base.weight
             && span.is_none_or(|s| s.marks.bold || run.weight == base.bold_weight && s.marks.character.is_none());
+    // Letters without a slanted face are set in the bold one for emphasis.
+    let heavy = bold && run.weight != base.weight && !run.italic && !base.italic;
+    let heavy = heavy && span.is_some_and(|s| s.marks.italic && !s.marks.bold);
+    let bold = bold && !heavy;
     // The slant of a named style is no emphasis either.
     let slanted = span.is_some_and(|s| !s.marks.italic && style.character(s).is_some_and(|c| c.italic));
-    let italic = run.italic != base.italic && !slanted;
+    let italic = heavy || run.italic != base.italic && !slanted;
     out.flag("bold", bold).flag("italic", italic);
     let mut ink = if bold {
         base.bold_color
@@ -672,33 +911,40 @@ pub(super) fn look(
     if let Some(text) = text {
         out.some("href", run.hyperlink(text));
     }
-    let own = face(sheet.book, run);
+    // A joint without ink has no need of the face that knows it.
+    let joint = |c| matches!(c, '\u{2060}'..='\u{2064}' | '\u{feff}' | '\u{200b}'..='\u{200f}');
+    let words = &line.text[run.text.clone()];
+    let bare = run.font != run.asked && !words.is_empty() && words.chars().all(joint);
+    let asked = bare.then(|| GlyphRun { font: run.asked, ..run.clone() });
+    let shown = asked.as_ref().unwrap_or(run);
     let weight = if bold { base.bold_weight } else { base.weight };
-    if own != font(&base.family, weight, base.italic != italic, base.size) {
-        out.set("fontString", own);
+    if !faced(sheet.book, shown, base, weight, base.italic != italic) {
+        out.set("fontString", face(sheet.book, shown));
     }
-    if run.script_size
-        && let Some(g) = line.glyphs.get(run.glyphs.start)
+    let lowered = span.is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "sub"));
+    if let Some(shift) = shifted(line, run, lowered) {
+        out.set("script", if shift > 0. { "sub" } else { "sup" }).set("baselineShift", shift);
+    }
+    // The call of a line of ideographs can stand at the side of its characters.
+    if let Some(m) = style.note_marker.as_deref().filter(|m| !m.over && m.shift != 0. && !run.script_size)
+        && span.is_some_and(|s| matches!(s.role, Inline::Footnote(_)))
     {
-        // On a vertical line the origin of a digit is at the side of its cell
-        // or of its letters: there the shift comes from its size.
-        let lowered = span.is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "sub"));
-        let shift = if line.writing.vertical() {
-            run.size / 0.583 * if lowered { 0.15 } else { -0.333 }
-        } else {
-            g.origin.y - line.baseline
-        };
-        if shift != 0. {
-            out.set("script", if shift > 0. { "sub" } else { "sup" }).set("baselineShift", shift);
-        }
+        out.set("baselineShift", m.shift);
     }
     // A link in a named style has its colour.
     let dyed = span.is_some_and(|s| style.character(s).is_some_and(|c| c.color.is_some()));
     if run.color != ink && (!run.linked || dyed) {
         out.set("color", hex(run.color));
     }
+    // The digits between ideographs are always shaped so. A wide space has
+    // no ink that depends on it.
+    if let Some(script) = run.script_context.filter(|_| !line.cells && !words.trim().is_empty()) {
+        let script = if &script == b"Zyyy" { b"Hani" } else { &script };
+        out.some("scriptContext", std::str::from_utf8(script).ok());
+    }
     out.flag("rtl", run.rtl());
-    if run.level > 1 {
+    // 1.x numbers the levels only in lines with letters that run the other way.
+    if run.level > 1 && (style.rtl || line.runs.iter().any(GlyphRun::rtl)) {
         out.set("level", run.level);
     }
     out
@@ -710,11 +956,26 @@ fn named(out: &mut Record, book: &Snapshot, span: &Span) {
             let key = book.reference_key(key).unwrap_or(key);
             out.set("refResourceId", key);
             let place = book.reference_target(key).map(|t| &t.kind);
-            out.flag("refAnchor", matches!(place, Some(ReferenceKind::Heading(_) | ReferenceKind::Anchor)));
+            if matches!(place, Some(ReferenceKind::Heading(_) | ReferenceKind::Anchor)) {
+                out.set("refAnchor", true).some("refPageIndex", book.reference_location(key).map(|l| l.page));
+            }
         }
         Inline::Footnote(key) => {
             out.set("footnoteId", key.as_ref());
         }
         _ => (),
     }
+}
+
+/// How far a raised or lowered run stands from the baseline of its line.
+pub(super) fn shifted(line: &Line, run: &GlyphRun, lowered: bool) -> Option<f64> {
+    let g = line.glyphs.get(run.glyphs.start).filter(|_| run.script_size)?;
+    // On a vertical line the origin of a digit is at the side of its cell
+    // or of its letters: there the shift comes from its size.
+    let shift = if line.writing.vertical() {
+        run.size / 0.583 * if lowered { 0.15 } else { -0.333 }
+    } else {
+        g.origin.y - line.baseline
+    };
+    Some(shift).filter(|n| *n != 0.)
 }

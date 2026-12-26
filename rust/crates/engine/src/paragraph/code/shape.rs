@@ -242,6 +242,8 @@ pub(super) fn label(
         gap: 0.,
         paths: Default::default(),
         rule: None,
+        ink: c.color,
+        readings: vec![],
         plain_swatch: false,
         named_swatch: false,
         picture: None,

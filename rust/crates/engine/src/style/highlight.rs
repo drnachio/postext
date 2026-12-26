@@ -42,6 +42,15 @@ impl LineShape {
             _ => return None,
         })
     }
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Solid => "solid",
+            Self::Double => "double",
+            Self::Dotted => "dotted",
+            Self::Dashed => "dashed",
+            Self::Wavy => "wavy",
+        }
+    }
 }
 
 /// Whether a mark stands over the line. In vertical text this is its right.

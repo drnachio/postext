@@ -16309,3 +16309,29 @@ The comparison also found faults of the layout, now corrected:
 - no warning told that a picture, a table or a box cannot have text beside it. 24 chapters give the reasons of 1.x (`tooNarrow`,
   `fewLines`, `moved`, `verticalText`, `noContour`). A figure at the foot of the last page of a section is reported here when it is too
   short, and 1.x says nothing.
+
+### The document trees of the public chapters (#2702)
+
+| Cases | Same tree as 1.x |
+| --- | --- |
+| stored chapters | 2,139 of 2,209 |
+| chapters of the published books, with their faces, pictures and music | 364 of 431 |
+
+ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
+
+- the space between two scripts was stretched like a word space in justified lines of ideographs;
+- the column rule of a section with a style of its own was painted with the one of the book;
+- the steps of stepped verse did not count in the numbers of the lines;
+- a centred line wider than its cell began outside of it;
+- the caption band of a table left half of the outer line uncovered;
+- the fonts and the colour of a score did not follow the text when its style leaves them out;
+- the pages of a part did not take all the fields of their design, and the order of a word bank was not the one of the language;
+- panels of a comic that are too full made only their text smaller.
+
+`HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
+Three of every four pages are not written again.
+
+### The native engine in the layout worker (#2725)
+
+The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with
+the TypeScript engine, for the reasons that `nativeObstacle` gives.

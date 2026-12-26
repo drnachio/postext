@@ -181,6 +181,7 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
         caption_background: None,
         resource_note: None,
         generated: None,
+        title: None,
         written: None,
         block,
         role: Role::Figure,

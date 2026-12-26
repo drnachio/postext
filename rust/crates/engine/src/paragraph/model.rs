@@ -32,6 +32,37 @@ impl Glyph {
     }
 }
 
+/// What the composer of ideographs did to the characters of a run, for the
+/// document tree. The placed glyphs already have it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Cell {
+    /// Room after each character.
+    pub tracking: f32,
+    /// Where the glyph starts in a box that is not its own.
+    pub ink: f32,
+    /// Movement across the line.
+    pub shift: f32,
+    /// The bits below.
+    pub marks: u8,
+}
+impl Cell {
+    /// The glyph has a place in its box.
+    pub const PLACED: u8 = 1;
+    /// The glyph is stretched along the line.
+    pub const STRETCHED: u8 = 2;
+    pub const SHIFTED: u8 = 4;
+    /// A space whose width is set, as between two scripts.
+    pub const GAP: u8 = 8;
+    /// A stop past the end of the line.
+    pub const HANGS: u8 = 16;
+    /// Digits or signs combined in one cell.
+    pub const COMBINED: u8 = 32;
+
+    pub fn has(self, mark: u8) -> bool {
+        self.marks & mark != 0
+    }
+}
+
 /// Consecutive glyphs with one face, direction, size, color and decoration.
 /// The runs in a line are in physical paint order. The text is logical.
 #[derive(Clone, Debug, PartialEq)]
@@ -59,6 +90,8 @@ pub struct GlyphRun {
     /// Lowercase letters drawn using reduced capital glyphs. Code
     /// preserves its logical spelling for copying and source lookup.
     pub small_caps: bool,
+    /// The figures asked of the face, as [crate::style::figures::mask] writes them.
+    pub(crate) figures: u8,
     /// Em height in document pixels.
     pub size: f64,
     /// Display color.
@@ -90,6 +123,7 @@ pub struct GlyphRun {
     /// This face continues the preceding measured word interval.
     pub(crate) continuation: bool,
     pub(crate) link_span: Option<std::num::NonZeroU32>,
+    pub(crate) cell: Cell,
     /// The link takes the look that the document gives to its links.
     pub(crate) linked: bool,
     /// Bounds of the visible glyph ink relative to the line's aligned
@@ -203,6 +237,7 @@ impl Line {
             fields: None,
             readings: None,
             kunten: None,
+            kashida: None,
             code: None,
             cuts: None,
             listing: None,
@@ -269,6 +304,9 @@ pub struct Line {
     pub(crate) fields: Option<Arc<super::leader::Fields>>,
     pub(crate) readings: Option<Arc<Vec<super::Reading>>>,
     pub(crate) kunten: Option<Arc<Vec<super::Kunten>>>,
+    /// Places of the text, in UTF-16 units, before which its letters are
+    /// lengthened. One place can be there several times.
+    pub(crate) kashida: Option<Arc<[u32]>>,
     pub(crate) code: Option<Arc<Vec<super::CodeBox>>>,
     /// Original row and wrapping information for source listings.
     pub listing: Option<Arc<ListingLine>>,
@@ -373,6 +411,7 @@ impl Line {
             cuts: None,
             fields: None,
             readings: None,
+            kashida: None,
             code: None,
             text: "".into(),
             source: self.source.end..self.source.end,

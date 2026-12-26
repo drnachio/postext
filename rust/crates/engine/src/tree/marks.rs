@@ -16,6 +16,10 @@ fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
         let page = book.page(location.page)?;
         let axes = page.flow_axes(&book.styles().page);
         let f = &page.fragments[location.fragment];
+        // A figure that the block calls has no words of it.
+        if matches!(f.role, Role::Figure | Role::Table | Role::Diagram) {
+            continue;
+        }
         // The numbers beside a listing are at no place of their own.
         for line in f.lines.iter().filter(|l| f.role != Role::Code || l.role == LineRole::Body) {
             let Some(span) = book.exchange_line_source(f, line) else { continue };
@@ -187,9 +191,10 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
     }
     for chapter in 0.. {
         let Some(text) = book.chapter(chapter) else { break };
+        let body = text.front.body.utf16;
         for (host, name, at) in (0..text.len()).flat_map(|index| listing(book, BlockId { chapter, index })) {
             let Some((page, r)) = place(book, host, at) else { continue };
-            let anchor = json!({"id":name,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at});
+            let anchor = json!({"id":name,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at - body});
             out.push(((MARK, host, true, at as i64), anchor));
         }
     }
@@ -231,7 +236,8 @@ pub(super) fn parts(book: &Snapshot, names: &super::block::Names) -> Vec<Value> 
                     };
                     let attr = |key: &str| part.attrs.get(key).map_or("", |v| v.trim());
                     let mut mark = Record::default();
-                    mark.set("afterContentIndex", names.index(BlockId { chapter, index }));
+                    let id = BlockId { chapter, index };
+                    mark.set("afterContentIndex", names.index(id) + book.interchange_place(id) - index);
                     mark.set("number", attr("number")).set("title", attr("title"));
                     mark.some("palette", palette(&part_palette(attr("palette"))));
                     out.push(mark.into());

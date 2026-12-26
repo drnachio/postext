@@ -5,12 +5,15 @@
 mod activity;
 mod annotation;
 mod block;
+mod cell;
 pub(crate) use block::style as style_of;
 mod chip;
 mod comic;
 mod composed;
 mod decor;
 mod drawing;
+mod frame;
+mod held;
 mod ink;
 mod label;
 mod line;
@@ -22,7 +25,7 @@ mod resource;
 mod segment;
 mod slot;
 
-use crate::{Color, Rect, Snapshot, Transform, vdt::Page};
+use crate::{Color, Rect, Snapshot, TextStyle, Transform, style::figures, vdt::Page};
 use serde_json::{Map, Value, json};
 
 /// A record with only the fields that it has.
@@ -67,9 +70,30 @@ fn hex(c: Color) -> String {
     out
 }
 
-/// A font as CSS writes it.
-fn font(family: &str, weight: u16, italic: bool, size: f64) -> String {
-    format!("{}{weight} {size}px {family}", if italic { "italic " } else { "" })
+/// A family as CSS writes it. A name that CSS does not take bare is quoted.
+fn quoted(family: &str) -> std::borrow::Cow<'_, str> {
+    let family = family.trim();
+    let bare = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c.is_whitespace();
+    if family.chars().all(bare) && !family.split_whitespace().any(|w| w.starts_with(|c: char| c.is_ascii_digit())) {
+        return family.into();
+    }
+    format!("\"{}\"", family.replace('\\', "\\\\").replace('"', "\\\"")).into()
+}
+
+/// A font as CSS writes it, before the family that has the symbols of the book.
+fn font(book: &Snapshot, family: &str, weight: u16, italic: bool, size: f64) -> String {
+    let mut out = format!("{}{weight} {size}px {}", if italic { "italic " } else { "" }, quoted(family));
+    if let Some(symbols) = book.fonts().symbol_family().filter(|s| *s != family) {
+        out.push_str(", ");
+        out.push_str(&quoted(symbols));
+    }
+    out
+}
+
+/// The font of a text, with the figures of its style.
+fn styled(book: &Snapshot, text: &TextStyle, weight: u16, italic: bool, size: f64) -> String {
+    let family = figures::tagged(&text.family, figures::mask(&text.features));
+    font(book, &family, weight, italic, size)
 }
 
 /// A page and the axes of its flow.
@@ -80,9 +104,17 @@ struct Sheet<'a> {
     axes: Transform,
     /// The frame that holds what is written.
     frame: Option<&'a crate::ComposedFrame>,
+    /// The styles of the chapters on the page that have styles of their own.
+    looks: &'a [(usize, std::sync::Arc<crate::Styles>)],
 }
 
-impl Sheet<'_> {
+impl<'a> Sheet<'a> {
+    /// The styles around a fragment: those of its chapter, in the colours of
+    /// its part and its section.
+    fn styles(&self, f: &crate::Fragment) -> &'a crate::Styles {
+        let own = self.looks.iter().find(|(chapter, _)| *chapter == f.block.chapter);
+        own.map_or_else(|| self.book.styles(), |(_, styles)| styles)
+    }
     /// A box on the axes of the flow. The text of a frame is written at its
     /// own size, and the frame scales the whole of it.
     fn place(&self, bounds: crate::Rect) -> crate::Rect {
@@ -90,15 +122,24 @@ impl Sheet<'_> {
     }
 }
 
+pub use held::HeldTree;
+
 impl Snapshot {
     /// The whole book as 1.x describes it, without its configuration.
     pub fn document_tree(&self) -> Value {
+        let names = block::Names::of(self);
+        let pages: Vec<_> = self.pages.iter().collect();
+        let pages =
+            crate::parallel::map(&pages, crate::parallel::workers(), || (), |_, p| page::write(self, p, &names));
+        let mut out = self.around(&pages, &names);
+        out.set("pages", pages);
+        out.into()
+    }
+
+    /// The members of [Self::document_tree] but its pages. `pages` has at
+    /// least those whose designs the findings look into.
+    fn around(&self, pages: &[Value], names: &block::Names) -> Record {
         let mut out = Record::default();
-        let mut pages = Vec::with_capacity(self.page_count());
-        let mut names = block::Names::of(self);
-        for page in self.pages() {
-            pages.push(page::write(self, page, &mut names));
-        }
         let style = &self.styles().page;
         out.some(
             "binding",
@@ -116,6 +157,11 @@ impl Snapshot {
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         let first = self.chapter(0);
         let mut metadata = first.map_or_else(|| json!({}), |c| c.front.metadata.clone());
+        if let Some((given, own)) = self.document().metadata()["front"].as_object().zip(metadata.as_object_mut()) {
+            let mut all = given.clone();
+            all.extend(std::mem::take(own));
+            *own = all;
+        }
         let front = crate::article::Front::new(self.document(), first, &self.styles().locale);
         for key in ["title", "subtitle", "author", "publishDate"] {
             if metadata.get(key).is_some() {
@@ -131,11 +177,10 @@ impl Snapshot {
             out.set("metadataSources", places);
         }
         out.set("converged", self.statistics().converged);
-        let mut notices = notices::write(self, &pages);
+        let mut notices = notices::write(self, pages);
         for item in notices.iter_mut().filter_map(serde_json::Value::as_object_mut) {
             item.shift_remove(notices::CHAPTER);
         }
-        out.set("pages", pages);
         if !notices.is_empty() {
             out.set("contentWarnings", notices);
         }
@@ -153,19 +198,19 @@ impl Snapshot {
         let lists = [
             ("anchors", marks::anchors(self)),
             ("indexMarks", marks::index(self)),
-            ("partMarks", marks::parts(self, &names)),
+            ("partMarks", marks::parts(self, names)),
         ];
         for (key, list) in lists {
             if !list.is_empty() {
                 out.set(key, list);
             }
         }
-        out.into()
+        out
     }
 
     /// One page of [Self::document_tree]. The names of its blocks are only
     /// unique within it.
     pub fn page_tree(&self, index: usize) -> Option<Value> {
-        Some(page::write(self, self.page(index)?, &mut block::Names::of(self)))
+        Some(page::write(self, self.page(index)?, &block::Names::of(self)))
     }
 }

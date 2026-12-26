@@ -7,7 +7,7 @@ use super::{
     build::{attr, options, visible_text},
     looks::{Looks, ems, number_band},
     random::Random,
-    settings::{Settings, words},
+    settings::{Settings, alphabetical, words},
 };
 use crate::{
     Block, BlockId, BlockKind, Inline, ParagraphStyle, ParsedChapter, Result, Styles,
@@ -25,6 +25,8 @@ pub(crate) const ROOM: &str = "postext-room";
 pub(crate) const BLANK: &str = "postext-blank";
 /// Kind of the letters of a hidden answer, for the spaces beside its blank.
 pub(crate) const EDGES: &str = "postext-edges";
+/// The readings over an answer, with their places over its words.
+pub(crate) const READINGS: &str = "postext-readings";
 /// A label that stays upright in slanted text.
 pub(crate) const UPRIGHT: &str = "postext-upright";
 
@@ -108,6 +110,8 @@ struct Gap {
     values: Vec<String>,
     right: Vec<usize>,
     choice: bool,
+    /// The answer with its reading, as it is written.
+    ruby: Option<String>,
     attrs: Attributes,
 }
 struct Question {
@@ -136,6 +140,13 @@ pub(crate) struct Sheet<'a> {
 
 pub(crate) fn plain(value: &str) -> String {
     crate::paragraph::chip::label_text(value).value.to_string()
+}
+/// The first answer of a gap when it is a word with its reading, `{base|reading}`.
+fn ruby(answers: &str) -> Option<&str> {
+    let first = answers.trim();
+    let end = first.strip_prefix('{')?.find('}')? + 2;
+    let rest = first[end..].trim_start();
+    (first[..end].contains('|') && (rest.is_empty() || rest.starts_with('|'))).then_some(&first[..end])
 }
 fn is_task(b: &Block) -> Option<bool> {
     if let BlockKind::ListItem(ListKind::Task(done), ..) = b.kind { Some(done) } else { None }
@@ -265,7 +276,16 @@ impl<'a> Sheet<'a> {
                         {
                             let (values, right, choice) = options(inner);
                             let at = b.text.original(span.range.start).unwrap_or_default();
-                            self.gaps.push(Gap { block: i, at, values, right, choice, attrs: span.attrs.clone() });
+                            let ruby = ruby(inner).filter(|_| !choice).map(str::to_owned);
+                            self.gaps.push(Gap {
+                                block: i,
+                                at,
+                                values,
+                                right,
+                                choice,
+                                ruby,
+                                attrs: span.attrs.clone(),
+                            });
                         }
                     }
                     if leading && b.kind == BlockKind::Paragraph && gaps == self.gaps.len() {
@@ -354,6 +374,10 @@ impl<'a> Sheet<'a> {
     ) -> Result<()> {
         let mut attrs = self.chip(names[usize::from(shown)], slot);
         let id = &attrs["style"];
+        // Its reading stands over the box, also when the answer is hidden.
+        let readings = self.readings(ctx, label, id, style)?;
+        let bare = readings.is_some().then(|| plain(label));
+        let label = bare.as_deref().unwrap_or(label);
         let mut width = 0_f64;
         if let Some(room) = room {
             width = ctx.width(room, id, style)?;
@@ -363,11 +387,40 @@ impl<'a> Sheet<'a> {
             attrs.insert(BLANK.into(), self.blank_word());
             attrs.insert(EDGES.into(), edges(label));
         }
+        if let Some(readings) = readings {
+            attrs.insert(READINGS.into(), readings);
+        }
         if width > 0. {
             attrs.insert(ROOM.into(), width.to_string());
         }
         out.chip(if shown { label } else { "" }, &attrs, marks, at);
         Ok(())
+    }
+
+    /// The readings of an answer, as JSON: the width of its
+    /// words, then each reading with the start and the width of its base. An
+    /// exercise that asks for the characters of a pinyin prints the pinyin.
+    fn readings(
+        &self,
+        ctx: &mut dyn Setter,
+        label: &str,
+        chip: &str,
+        style: &ParagraphStyle,
+    ) -> Result<Option<String>> {
+        let words = crate::paragraph::chip::label_text(label);
+        if !words.spans.iter().any(|s| matches!(s.role, Inline::Ruby(..))) {
+            return Ok(None);
+        }
+        let (mut out, mut at) = (vec![], 0.);
+        for (span, base) in words.runs() {
+            let width = ctx.width(base, chip, style)?;
+            if let Inline::Ruby(reading, _) = &span.role {
+                let side = span.attrs.get("pos").or_else(|| span.attrs.get("position"));
+                out.push(serde_json::json!([at, width, &**reading, side.is_some_and(|s| s == "under")]));
+            }
+            at += width;
+        }
+        Ok(Some(serde_json::json!([at, out]).to_string()))
     }
 
     /// Part of a block with its gaps and words to mark set.
@@ -495,6 +548,7 @@ impl<'a> Sheet<'a> {
         }
         let answer = &gap.values[gap.right[0] - 1];
         let answer = if answer.is_empty() { "\u{a0}" } else { answer };
+        let read = gap.ruby.as_deref().unwrap_or(answer);
         let blank = &self.set.style["blank"];
         let extra = || "\u{2003}".repeat(ems(&blank["extra"], self.set.size, 1.5).round().clamp(0., 1000.) as usize);
         let own = gap.attrs.get("width").and_then(|v| leading_number(v)).filter(|n| *n > 0.);
@@ -512,7 +566,7 @@ impl<'a> Sheet<'a> {
             style,
             ["blank", "blank-answer"],
             shown,
-            answer,
+            read,
             room.as_deref(),
             slot,
             &Marks { bold: marks.bold, italic: marks.italic, ..Marks::default() },
@@ -1266,11 +1320,7 @@ impl<'a> Sheet<'a> {
         let bank = &self.set.style["bank"];
         let order: Vec<_> = match bank["order"].as_str() {
             Some("written") => (0..words.len()).collect(),
-            Some("alpha") => {
-                let mut order: Vec<_> = (0..words.len()).collect();
-                order.sort_by_key(|&i| words[i].to_lowercase());
-                order
-            }
+            Some("alpha") => alphabetical(&words, self.set.locale),
             _ => Random::new(self.set.seed, self.ex.ordinal, "bank", None).order(words.len(), true),
         };
         let mut line = Strip::detached();

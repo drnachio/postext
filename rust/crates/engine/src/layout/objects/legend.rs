@@ -337,6 +337,12 @@ impl Legend {
             *depth = 0.;
         }
         let mut background = None;
+        // The outer lines of a table reach half their width beyond it, and
+        // the band of its caption reaches as far.
+        let over = match &object {
+            Some(Object::Table(t)) => t.stroke_width / 2.,
+            _ => 0.,
+        };
         if let (Some(c), Some(p)) = (&self.caption, &measured.caption) {
             let height = p.depth + 2. * c.pad;
             let gap = if beside { 0. } else { c.field.gap };
@@ -355,7 +361,7 @@ impl Legend {
                 *depth + gap
             };
             if let Some(color) = c.background {
-                background = Some(Arc::new((Rect::new(x, top, width, height), color)));
+                background = Some(Arc::new((Rect::new(x - over, top, width + 2. * over, height), color)));
             }
             paragraph_lines(p, x + c.pad, top + c.pad, LineRole::Caption, lines);
             // Preserve the published association of additions. A grouped

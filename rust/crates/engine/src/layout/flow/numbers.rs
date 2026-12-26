@@ -198,8 +198,15 @@ impl Numbers {
                 let interval = self.poem.interval.filter(|_| verse).unwrap_or(self.interval);
                 for l in f.lines.iter().filter(|l| l.role == LineRole::Body) {
                     // A turned over line and the second half of a pair
-                    // belong to the line of verse above them.
-                    if l.text().is_empty() || verse && l.line.joined {
+                    // belong to the line of verse above them. A step is a
+                    // line of its own.
+                    let step = || {
+                        let block = plan.chapters[f.block.chapter].block(f.block.index);
+                        let mut units = block.into_iter().flat_map(|b| b.text.value.encode_utf16());
+                        let before = l.line.plain.start.checked_sub(1).and_then(|at| units.nth(at));
+                        before == Some(u16::from(b'\n'))
+                    };
+                    if l.text().is_empty() || verse && l.line.joined && !step() {
                         continue;
                     }
                     self.value = self.value.saturating_add(1);

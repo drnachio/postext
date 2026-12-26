@@ -1,5 +1,12 @@
 use super::AnswerPolicy;
-use crate::style::{dim, rtl};
+use crate::{
+    language::{
+        collate::{Collator, Han},
+        tag,
+    },
+    markup::EditionScope,
+    style::{dim, rtl},
+};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -77,6 +84,17 @@ fn styles(cfg: &Value) -> Vec<Value> {
     }
     resolved
 }
+/// The places of the words of a bank in the alphabetical order of a language.
+pub(super) fn alphabetical(words: &[impl AsRef<str>], locale: &str) -> Vec<usize> {
+    let tag = tag::normalized(locale);
+    let parts = tag::parts(&tag);
+    let traditional = parts.script == "hant" || parts.script.is_empty() && matches!(parts.region, "tw" | "hk" | "mo");
+    let han = (parts.language == "zh").then_some(if traditional { Han::Strokes } else { Han::Pinyin });
+    let collator = Collator::new(&tag, han);
+    let mut order: Vec<_> = (0..words.len()).collect();
+    order.sort_by_cached_key(|&i| collator.key(words[i].as_ref()));
+    order
+}
 pub(super) fn color<'a>(v: &'a Value, fallback: &'a str) -> &'a str {
     v["hex"].as_str().or_else(|| v.as_str()).unwrap_or(fallback)
 }
@@ -86,7 +104,8 @@ impl DigitalSettings {
         let d = &ex["digital"];
         let answers = if d["keys"] == "omit" { AnswerPolicy::Omit } else { AnswerPolicy::Include };
         let teacher = answers == AnswerPolicy::Include
-            && (ex["edition"] == "teacher" || ex["edition"].is_null() && cfg["audience"] == "teacher");
+            && (ex["edition"] == "teacher"
+                || ex["edition"].is_null() && EditionScope::new(cfg).value("audience") == Some("teacher"));
         Self {
             interactive: d["interactive"] != false,
             persist: d["persist"] != false,

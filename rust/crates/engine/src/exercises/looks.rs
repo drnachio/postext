@@ -105,7 +105,8 @@ fn chips(style: &Value, prefix: &str, main: &str) -> Vec<Value> {
     let main = hex(main);
     let id = |name: &str| format!("{prefix}-{name}");
     let zero = || em(0.);
-    let ring = |v: Value| if ink.is_null() { v } else { merge(v, json!({"borderColor":ink})) };
+    // A box takes the main colour of the book when it has none of its own.
+    let ring = |v: Value| merge(v, json!({"borderColor":or(ink,main.clone())}));
     let face = |v: Value| {
         if answers["fontFamily"].is_null() { v } else { merge(v, json!({"fontFamily":answers["fontFamily"]})) }
     };
@@ -154,7 +155,7 @@ fn chips(style: &Value, prefix: &str, main: &str) -> Vec<Value> {
     vec![
         number,
         json!({"id":id("level"),"backgroundEnabled":false,"borderWidth":pt(0.),"paddingX":zero(),"paddingY":zero(),
-            "color":or(&style["level"]["color"],main),"fontSize":em(0.7),"gap":em(0.35)}),
+            "color":or(&style["level"]["color"],main.clone()),"fontSize":em(0.7),"gap":em(0.35)}),
         json!({"id":id("icon"),"backgroundEnabled":false,"borderWidth":pt(0.),"paddingX":zero(),"paddingY":zero(),
             "gap":em(0.35)}),
         gap,

@@ -67,6 +67,7 @@ use faces::Faces;
 use ink::{Context, Ink};
 use input::Input;
 use kept::Kind;
+pub(crate) use model::Cell;
 pub use model::{
     Glyph, GlyphRun, Initial, InitialNotice, Line, ListingLine, Measures, Opening, Paragraph, TaskMark, WordDivision,
 };

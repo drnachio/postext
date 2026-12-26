@@ -1,7 +1,7 @@
 use super::{
     BlockSettings, DigitalSettings, Exercise, Exercises, Issue, Kind, Slot, SlotKind, grid,
     random::Random,
-    settings::{Settings, words},
+    settings::{Settings, alphabetical, words},
 };
 use crate::{Block, BlockId, BlockKind, CancellationToken, Inline, ParsedChapter, Result, Styles, markup::ListKind};
 use serde_json::Value;
@@ -899,11 +899,7 @@ impl Exercise {
             }
             let order = match s.style["bank"]["order"].as_str() {
                 Some("written") => (0..bank.len()).collect(),
-                Some("alpha") => {
-                    let mut order: Vec<_> = (0..bank.len()).collect();
-                    order.sort_by_key(|&i| bank[i].1.to_lowercase());
-                    order
-                }
+                Some("alpha") => alphabetical(&bank.iter().map(|b| b.1.as_str()).collect::<Vec<_>>(), s.locale),
                 _ => Random::new(s.seed, self.ordinal, "bank", None).order(bank.len(), true),
             };
             let mut labels = vec![];

@@ -52,6 +52,32 @@ impl Grid {
     }
 }
 impl crate::Snapshot {
+    /// The record of an exercise as the book prints it. The rows to join are
+    /// where the page has them: their heights are only known once their
+    /// words are set.
+    pub(crate) fn exercise_record(&self, e: &Exercise, answers: AnswerPolicy, source: Option<usize>) -> Value {
+        let mut out = e.interchange(answers, source);
+        for (n, grid) in e.grids.iter().enumerate().filter(|g| !g.1.rows_pt.is_empty()) {
+            let mut places = (e.start.index..e.end)
+                .flat_map(|index| self.locations(crate::BlockId { index, ..e.start }))
+                .filter_map(|l| self.fragment(*l)?.object.as_deref());
+            let table = places.find_map(|o| match o {
+                crate::vdt::Object::Table(t) if t.answer.as_ref().is_some_and(|a| a.id == grid.area) => {
+                    Some(t.entire())
+                }
+                _ => None,
+            });
+            let Some(table) = table else { continue };
+            let points = 72. / self.styles().page.dpi;
+            let middle = |c: &crate::vdt::Cell| (c.bounds.center().y - table.bounds.y) * points;
+            let rows: Vec<_> = table.cells.iter().filter(|c| c.column == 0).map(middle).collect();
+            if rows.len() == grid.rows {
+                out["grids"][n]["rowsPt"] = json!(rows);
+            }
+        }
+        out
+    }
+
     /// The answers of all the exercises, to correct them outside the book.
     /// They are here whether or not the publications carry them
     /// (`exercises.digital.keys`), in the format of the 1.x command.

@@ -1,5 +1,5 @@
 //! The words of a figure on its picture, as 1.x keeps them with it.
-use super::{Record, Sheet, font, hex, line, rect, resource};
+use super::{Record, Sheet, hex, line, rect, resource, styled};
 use crate::{
     Point, Rect, Snapshot, Transform,
     markup::LabelSite,
@@ -110,8 +110,24 @@ fn layout(sheet: Sheet<'_>, f: &Fragment, image: &Image, label: &PictureLabel) -
     let own = Sheet { axes: own, ..sheet };
     let words = line::Words::new(Some(&label.text));
     let style = &label.face;
-    let line = |l| {
+    let line = |l: &crate::PlacedLine| {
         let mut out = resource::field(own, f, l, &words, style, 0);
+        // The symbol of a row of a key stands in the middle of its column.
+        let symbol = l.line.runs.iter().filter(|r| !r.space).min_by_key(|r| r.text.start);
+        let inset = symbol.and_then(|r| r.chip.as_ref()).map_or(0., |c| c.left.abs());
+        // A label places its rows itself, whatever measure they were set in.
+        let mut b = l.bounds;
+        if label.legend
+            && inset > 0.
+            && let Some(first) =
+                out["segments"].as_array_mut().and_then(|s| s.iter_mut().find(|s| s["kind"] == "swatch"))
+        {
+            first["swatch"]["icon"]["insetPx"] = inset.into();
+            first["width"] = (first["width"].as_f64().unwrap_or_default() + 2. * inset).into();
+            let start = b.x - if l.line.rtl { 0. } else { 2. * inset };
+            b = Rect::new(start, b.y, b.width + 2. * inset, b.height);
+        }
+        out["bbox"] = rect(own.axes.bounds(b));
         if style.text.tracking != 0. {
             out["letterSpacing"] = style.text.tracking.into();
         }
@@ -119,12 +135,12 @@ fn layout(sheet: Sheet<'_>, f: &Fragment, image: &Image, label: &PictureLabel) -
     };
     out.set("lines", label.lines.iter().map(line).collect::<Vec<_>>());
     out.set("box", rect(frame(label.bounds)));
-    resource::faces(&mut out, "", style);
+    resource::faces(&mut out, sheet.book, "", style);
     if style.text.italic {
         // Emphasis in slanted words stands upright.
         let t = &style.text;
-        out.set("italicFontString", font(&t.family, t.weight, false, t.size));
-        out.set("boldItalicFontString", font(&t.family, t.bold_weight, false, t.size));
+        out.set("italicFontString", styled(sheet.book, t, t.weight, false, t.size));
+        out.set("boldItalicFontString", styled(sheet.book, t, t.bold_weight, false, t.size));
     }
     out.set("color", hex(style.text.color));
     out.some("halo", label.halo.map(|(color, width)| json!({"color": hex(color), "widthPx": width})));

@@ -5,7 +5,7 @@ use crate::{BlockId, BlockKind, Document, Fragment, Inline, ParsedChapter, vdt::
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, PartialEq)]
 pub(crate) struct Exchange {
     // Source index, corresponding content index. Between two bases
     // both indices advance at the same rate.
@@ -16,6 +16,8 @@ pub(crate) struct Exchange {
     lists: BTreeMap<usize, usize>,
     /// The notes set at the end of the chapter.
     ends: BTreeMap<Arc<str>, usize>,
+    /// The block that cites a floated object before the object is declared.
+    citing: BTreeMap<usize, usize>,
 }
 
 impl Exchange {
@@ -31,7 +33,7 @@ impl Exchange {
         {
             return i;
         }
-        let index = f.block.index;
+        let index = self.home(f);
         if f.object.is_some()
             && let Some(key) = &f.anchor
             && let Some(&i) = self.inserted.get(key)
@@ -41,10 +43,23 @@ impl Exchange {
         if let Some(&i) = self.notes.get(&index) {
             return i;
         }
+        let inside = (matches!(f.role, Role::Code) || f.object.is_some()) && self.inner.binary_search(&index).is_ok();
+        self.place(index) + usize::from(inside)
+    }
+
+    /// The number of a block of the source, a fence too.
+    pub fn place(&self, index: usize) -> usize {
         let n = self.bases.partition_point(|&(start, _)| start <= index);
         let (start, visible) = if n == 0 { (0, 0) } else { self.bases[n - 1] };
-        let inside = (matches!(f.role, Role::Code) || f.object.is_some()) && self.inner.binary_search(&index).is_ok();
-        visible + (index - start) + usize::from(inside)
+        visible + (index - start)
+    }
+
+    /// The block that a fragment counts with. A floated object is asked for
+    /// where the text first names it.
+    pub fn home(&self, f: &Fragment) -> usize {
+        let index = f.block.index;
+        let citing = self.citing.get(&index).filter(|_| f.floating && f.object.is_some() && f.generated.is_none());
+        citing.copied().unwrap_or(index)
     }
 
     fn record(&mut self, index: usize, cursor: usize) {
@@ -194,6 +209,11 @@ impl Exchange {
             order.list(outline, BlockId { chapter: chapter.number, index }, false, &mut cursor);
         }
         order.endnotes(&mut due, &mut cursor);
+        for (block, declared) in outline.cited_declarations.iter().filter(|(b, _)| b.chapter == chapter.number) {
+            order.citing.extend(
+                declared.iter().filter(|(id, _)| id.chapter == chapter.number).map(|(id, _)| (id.index, block.index)),
+            );
+        }
         for (index, key) in definitions {
             if let Some(&n) = calls.get(key) {
                 order.notes.insert(index, n);
@@ -205,6 +225,7 @@ impl Exchange {
             && order.notes.is_empty()
             && order.lists.is_empty()
             && order.ends.is_empty()
+            && order.citing.is_empty()
         {
             return None;
         }

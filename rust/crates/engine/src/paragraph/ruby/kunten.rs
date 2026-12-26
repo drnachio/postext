@@ -146,6 +146,7 @@ impl Marks {
                 id: 0,
                 group: true,
                 jukugo: false,
+                japanese: false,
                 position: RubyPosition::Over,
                 language: self.language.clone(),
                 start,

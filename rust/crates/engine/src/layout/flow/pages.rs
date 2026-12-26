@@ -147,6 +147,7 @@ impl Pages {
             blank_reason: None,
             part: None,
             part_band: None,
+            part_back: None,
             heading_bands: Arc::default(),
             section: None,
             composed: None,
@@ -268,22 +269,9 @@ impl Pages {
             }
         }
         if let Some(band) = &page.part_band {
-            use crate::vdt::{Decoration, DecorationSource, PartContent};
-            let axes = page.fragments[band.fragment].transform;
-            for e in band.elements.iter() {
-                let piece = match &e.content {
-                    PartContent::Box(color) | PartContent::Rule(color) if color.a > 0 => {
-                        Decoration::Fill(axes.bounds(e.bounds), *color)
-                    }
-                    PartContent::Image(image) => {
-                        let mut image = (**image).clone();
-                        image.bounds = axes.bounds(image.bounds);
-                        Decoration::Image(image)
-                    }
-                    _ => continue,
-                };
-                pieces.push((piece, DecorationSource::Part(e.id.clone())));
-            }
+            // The fragment of a part stands on the sheet as it is.
+            let source = |e: &crate::vdt::PartElement| crate::vdt::DecorationSource::Part(e.id.clone());
+            pieces.extend(band.elements.iter().filter_map(|e| Some((e.ink()?, source(e)))));
         }
         for f in page.fragments.iter() {
             for line in f.callout.iter().flat_map(|c| c.onward.iter()) {

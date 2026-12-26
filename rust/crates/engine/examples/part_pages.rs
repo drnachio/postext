@@ -60,6 +60,7 @@ fn art(
                     ("text", hex(body[0].line.base_color), lines)
                 }
                 PartContent::Box(c) => ("box", hex(*c), vec![]),
+                PartContent::Panel(p) => ("box", hex(p.fill), vec![]),
                 PartContent::Rule(c) => ("rule", hex(*c), vec![]),
                 _ => panic!("unrecognized part design"),
             };

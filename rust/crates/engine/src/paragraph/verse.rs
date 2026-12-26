@@ -140,11 +140,12 @@ pub(super) struct Assembly {
     runs: Vec<GlyphRun>,
     glyphs: Vec<Glyph>,
     edges: Vec<(u32, f64)>,
+    kashida: Vec<u32>,
     baseline: f64,
 }
 impl Assembly {
     pub(super) fn new(baseline: f64) -> Self {
-        Self { text: String::new(), units: 0, runs: vec![], glyphs: vec![], edges: vec![], baseline }
+        Self { text: String::new(), units: 0, runs: vec![], glyphs: vec![], edges: vec![], kashida: vec![], baseline }
     }
     pub(super) fn append(&mut self, line: &Line, start: f64, decoration: bool) {
         let dy = self.baseline - line.baseline;
@@ -177,6 +178,7 @@ impl Assembly {
         }
         if !decoration {
             self.edges.extend(line.letter_edges.iter().map(|(i, x)| (i + units, x + start)));
+            self.kashida.extend(line.kashida.iter().flat_map(|k| k.iter()).map(|k| k + units));
             self.text.push_str(&line.text);
             self.units += line.text.encode_utf16().count() as u32;
         }
@@ -217,6 +219,7 @@ impl Assembly {
         line.runs = self.runs.into();
         line.glyphs = self.glyphs.into();
         line.letter_edges = self.edges.into();
+        line.kashida = (!self.kashida.is_empty()).then(|| self.kashida.into());
         line.advance = advance;
         line.natural = advance;
     }

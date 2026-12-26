@@ -62,6 +62,8 @@ pub struct Reading {
     pub group: bool,
     /// True if neighbouring readings participate in the same word.
     pub jukugo: bool,
+    /// Set by the Japanese rules, which place the words of a line together.
+    pub(crate) japanese: bool,
     /// Placement relative to the written line.
     pub position: RubyPosition,
     /// Language used for reading glyph selection.

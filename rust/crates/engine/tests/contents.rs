@@ -247,7 +247,9 @@ fn the_divider_leader_draws_but_its_characters_have_no_source_or_spoken_text() {
     let row = list[0].first;
     let design = row.contents_design().unwrap();
     assert!(matches!(design.elements[0].content,PartContent::Box(c)if c==Color::rgb(85,102,119)));
-    assert_eq!(design.elements[0].bounds, row.bounds);
+    let (panel, whole) = (design.elements[0].bounds, row.bounds);
+    assert_eq!((panel.x, panel.y, panel.width), (whole.x, whole.y, whole.width));
+    assert!((panel.height - whole.height).abs() < 1e-6);
     let PartContent::Text { leader: Some(leader), .. } = &design.elements[1].content else { panic!() };
     assert_eq!(leader.at, "4 Upstream".len());
     assert!(leader.text.len() >= 3 && leader.text.chars().all(|c| c == '.'));

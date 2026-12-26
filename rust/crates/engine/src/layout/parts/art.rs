@@ -1,8 +1,12 @@
 //! Position a part heading without consuming its body frame.
 use super::super::{
     Plan,
-    design::{self, Label},
-    furniture::{RunningChapter, anchor, artwork, running_text},
+    design::{
+        self, Label,
+        art::{Layout, Placed, Source},
+        geometry::{Frames, Order, Placement},
+    },
+    furniture::{RunningChapter, anchor, running_text},
 };
 #[cfg(feature = "publication")]
 use crate::layout::headings::HeadingSource;
@@ -10,11 +14,13 @@ use crate::{
     Color, Composer, Diagnostic, Fragment, Page, ParagraphStyle, Part, PlacedLine, Rect, Result, Styles, Transform,
     article::Front,
     markup::Text,
-    style::dim,
-    vdt::{ContentsDesign, ContentsEntry, PartBand, PartContent, PartElement, Role},
+    vdt::{
+        ContentsDesign, ContentsEntry, HeadingContent, HeadingElement, HeadingText, PartBand, PartContent, PartElement,
+        PartLeader, Role,
+    },
 };
 use serde_json::Value;
-use std::sync::Arc;
+use std::{ops::Range, sync::Arc};
 
 pub(in crate::layout) struct Opening<'a> {
     pub page: &'a Page,
@@ -24,9 +30,28 @@ pub(in crate::layout) struct Opening<'a> {
     pub row: Option<(&'a ContentsEntry, Rect)>,
 }
 
+/// The words of a part, for a design that is written for it.
+struct Words<'a> {
+    opening: &'a Opening<'a>,
+    part: &'a Part,
+}
+
+impl Source for Words<'_> {
+    fn label(&self, template: &str, _: bool, rich: bool) -> (Label, Option<Range<usize>>) {
+        let mut label = self.opening.label(self.part, Some(template), false);
+        if rich {
+            label.rich();
+        }
+        (label, None)
+    }
+    fn palette(&self, color: &Value) -> Option<Arc<str>> {
+        self.part.palette.get(color["paletteId"].as_str()?).cloned()
+    }
+}
+
+/// The elements that are drawn without a design.
 #[derive(Clone, Copy)]
 enum Element<'a> {
-    Authored(&'a Value),
     Opening,
     Title(&'a ParagraphStyle),
     Folio(&'a ParagraphStyle),
@@ -115,7 +140,7 @@ pub(in crate::layout) fn row_look(
 }
 
 impl Opening<'_> {
-    fn label(&self, part: &Part, v: &Value) -> Label {
+    fn label(&self, part: &Part, template: Option<&str>, divided: bool) -> Label {
         let styles = self.plan.styles;
         let mut result = Label::default();
         let title_field = |result: &mut Label| {
@@ -125,27 +150,26 @@ impl Opening<'_> {
                 result.title(&part.title, part.title_range.start);
             }
         };
-        if v.is_null() {
+        let Some(template) = template else {
             result.literal(&part.number);
             result.literal(separator(styles, part));
             title_field(&mut result);
             return result;
-        }
+        };
         let number = part.numeric_value();
         let total = crate::layout::furniture::PageTotals::new(styles, self.total);
         let front = Front::new(self.plan.doc, self.plan.chapters.first().map(AsRef::as_ref), &styles.locale);
-        let template = v["content"].as_str().unwrap_or_default();
         for piece in template.split_inclusive('}') {
             let Some((before, field)) = piece.rsplit_once('{') else {
-                result.literal(piece);
+                result.escaped(piece, None);
                 continue;
             };
-            result.literal(before);
+            result.escaped(before, None);
             match field {
                 "leader}" if self.row.is_some() => {
                     // Vertical and turned text use the ordinary label
                     // path and discard the fill marker.
-                    if !styles.page.writing.vertical() && v["writingMode"] != "vertical-rl" {
+                    if divided {
                         result.leader.get_or_insert(result.text.len());
                     }
                     continue;
@@ -179,130 +203,167 @@ impl Opening<'_> {
         result
     }
 
+    /// An element that stands for a design that is not written.
     fn element(
         &self,
         part: &Part,
         element: Element<'_>,
         worker: &mut Composer,
         lines: &mut Vec<PlacedLine>,
-    ) -> Result<Option<PartElement>> {
+    ) -> Result<PartElement> {
         let styles = self.plan.styles;
-        let v = match element {
-            Element::Authored(v) => v,
-            _ => &Value::Null,
-        };
         let axes = styles.page.page_to_flow(self.page.trim);
-        let page = axes.bounds(self.page.trim);
-        let body = axes.bounds(self.page.content);
-        let dpi = styles.page.dpi;
-        let p = &v["placement"];
-        let preferred = &p["size"];
-        let px = |d: &Value| dim(d, dpi, styles.body.text.size, 0.);
-        let area = self.row.map_or(page, |(_, b)| axes.bounds(b));
-        let (container, edge, x, y, id) = if matches!(element, Element::Title(_)) {
-            (area, "left", 0., 0., Some("tocPartTitle".into()))
-        } else if matches!(element, Element::Folio(_)) {
-            (area, "right", 0., 0., Some("tocPartPage".into()))
-        } else if v.is_null() {
-            (body, "top-left", 0., 0., Some("defaultPartOpener".into()))
-        } else {
-            let container = match p["anchor"]["to"].as_str() {
-                Some("content" | "contentArea") => body,
-                Some("page" | "trim") => page,
-                _ => area,
-            };
-            (
-                container,
-                p["anchor"]["edge"].as_str().unwrap_or("top-left"),
-                px(&p["offset"]["x"]),
-                px(&p["offset"]["y"]),
-                v["id"].as_str().map(Arc::from),
-            )
-        };
-        let resolve = |field: &str, full: f64| {
-            let d = &preferred[field];
-            if d == "fill" {
-                Some(full)
-            } else if d.is_number() || d.is_object() {
-                Some(px(d).max(0.))
-            } else {
-                None
-            }
-        };
-        let width =
-            if matches!(element, Element::Opening) { Some(body.width) } else { resolve("width", container.width) };
-        let height = resolve("height", container.height);
-        let bounds = |w, h| anchor(container, edge, w, h, x, y);
-        let kind = v["kind"].as_str().unwrap_or_default();
-        if kind == "box" {
-            let bounds = bounds(width.unwrap_or(container.width), height.unwrap_or(container.height));
-            let ink = color(&v["style"]["backgroundColor"], part, Color::CLEAR);
-            return Ok(Some(PartElement { id, bounds, content: PartContent::Box(ink) }));
-        }
-        if kind == "rule" {
-            let stroke = dim(&v["thickness"], dpi, styles.body.text.size, dpi / 144.);
-            let bounds = if v["direction"] == "vertical" {
-                bounds(stroke, height.unwrap_or(container.height))
-            } else {
-                bounds(width.unwrap_or(container.width), stroke)
-            };
-            let ink = color(&v["color"], part, Color::BLACK);
-            return Ok(Some(PartElement { id, bounds, content: PartContent::Rule(ink) }));
-        }
-        if kind == "image" {
-            let key = self.label(part, &serde_json::json!({"content": v["resourceId"]})).text;
-            let map = styles.page.flow_to_page(self.page.trim);
-            let upright = styles.page.writing.vertical().then_some(map);
-            let image = artwork::image(v, key.trim(), self.plan.doc, styles, (width, height), upright, bounds);
-            return Ok(image.map(|mut image| {
-                let bounds = image.bounds;
-                image.bounds = map.bounds(bounds);
-                PartElement { id, bounds, content: PartContent::Image(Arc::new(image)) }
-            }));
-        }
-        if !v.is_null() && kind != "text" {
-            return Ok(None);
-        }
-        let default = if self.row.is_some() { "ellipsis-end" } else { "wrap" };
+        let map = styles.page.flow_to_page(self.page.trim);
+        let area = axes.bounds(self.row.map_or(self.page.content, |(_, b)| b));
         let own;
-        let (style, label, overflow) = match element {
-            Element::Title(style) => (style, self.label(part, v), "ellipsis-end"),
+        let (id, edge, style, label, overflow) = match element {
+            Element::Opening => {
+                own = style(styles, part, &Value::Null)?;
+                ("defaultPartOpener", "top-left", &own, self.label(part, None, false), "wrap")
+            }
+            Element::Title(style) => ("tocPartTitle", "left", style, self.label(part, None, false), "ellipsis-end"),
             Element::Folio(style) => {
                 let mut label = Label::default();
                 if let Some((entry, _)) = self.row {
                     label.literal(entry.label.as_deref().unwrap_or_default());
                 }
-                (style, label, "clip")
-            }
-            _ => {
-                own = style(styles, part, v)?;
-                (&own, self.label(part, v), v["overflow"].as_str().unwrap_or(default))
+                ("tocPartPage", "right", style, label, "clip")
             }
         };
-        let room = width.unwrap_or(container.width).max(0.01);
-        let (rows, cut, leader) = if let Some(at) = label.leader {
-            let division =
-                design::Division { style, styles, width: room, overflow, toc: &self.plan.doc.config()["toc"] };
-            let (line, cut, leader) = division.shape(worker, &label, at)?;
-            (vec![line], cut, Some(leader))
-        } else {
-            let (lines, cut) = design::lines(label, worker, style, room, overflow)?;
-            (lines, cut, None)
+        let (rows, cut) = design::lines(label, worker, style, area.width.max(0.01), overflow)?;
+        let w = match element {
+            Element::Opening => area.width,
+            _ => rows.iter().map(|r| r.line.natural).fold(0., f64::max),
         };
-        let h = rows.len() as f64 * style.text.leading;
-        let w = rows.iter().map(|r| r.line.natural).fold(0., f64::max);
-        let bounds = bounds(width.unwrap_or(w), height.unwrap_or(h));
+        let bounds = anchor(area, edge, w, rows.len() as f64 * style.text.leading, 0., 0.);
         let first = lines.len();
-        lines.extend(design::position(
-            rows,
-            v,
-            style.text.leading,
-            bounds,
-            styles.page.flow_to_page(self.page.trim),
-            styles.page.mirrored_flow,
-            design::TextBox { tracking: style.text.tracking, ..Default::default() },
-        ));
-        Ok(Some(PartElement { id, bounds, content: PartContent::Text { lines: first..lines.len(), leader, cut } }))
+        let mirror = styles.page.mirrored_flow;
+        let room = design::TextBox { tracking: style.text.tracking, ..Default::default() };
+        let blank = rows.iter().all(|r| r.line.text.is_empty());
+        lines.extend(design::position(rows, &Value::Null, style.text.leading, bounds, map, mirror, room));
+        Ok(PartElement {
+            id: Some(id.into()),
+            bounds: map.bounds(bounds),
+            panel: None,
+            href: None,
+            effect: None,
+            metadata: None,
+            base: blank.then(|| Arc::new(style.text.clone())),
+            content: PartContent::Text { lines: first..lines.len(), leader: None, cut },
+        })
+    }
+
+    /// A row that a leader fills between its two ends.
+    fn divided(
+        &self,
+        part: &Part,
+        v: &Value,
+        place: Placement,
+        worker: &mut Composer,
+    ) -> Result<Option<(Placed, PartLeader)>> {
+        let styles = self.plan.styles;
+        let down = styles.page.writing.vertical() || v["writingMode"] == "vertical-rl";
+        if self.row.is_none() || v["kind"] != "text" || down {
+            return Ok(None);
+        }
+        let label = self.label(part, v["content"].as_str(), true);
+        let Some(at) = label.leader else { return Ok(None) };
+        let style = style(styles, part, v)?;
+        let width = place.width.unwrap_or(place.room).max(0.01);
+        let overflow = v["overflow"].as_str().unwrap_or("ellipsis-end");
+        let division = design::Division { style: &style, styles, width, overflow, toc: &self.plan.doc.config()["toc"] };
+        let (row, cut, leader) = division.shape(worker, &label, at)?;
+        let bounds = place.rect(width, place.height.unwrap_or(style.text.leading));
+        let map = styles.page.flow_to_page(self.page.trim);
+        let mirror = styles.page.mirrored_flow;
+        let room = design::TextBox { tracking: style.text.tracking, align: place.align, ..Default::default() };
+        let lines: Vec<_> = design::position(vec![row], v, style.text.leading, bounds, map, mirror, room).collect();
+        let content = HeadingContent::Text { origin: HeadingText::Generated, lines: 0..lines.len(), cut, panel: None };
+        let element = HeadingElement {
+            id: v["id"].as_str().unwrap_or_default().into(),
+            bounds: map.bounds(bounds),
+            source: None,
+            metadata: None,
+            href: None,
+            ink: None,
+            content,
+            effect: None,
+            base: None,
+        };
+        Ok(Some((Placed { bounds, family: None, element, lines, initial: None }, leader)))
+    }
+
+    /// The elements of a design that is written for the part.
+    fn authored(
+        &self,
+        part: &Part,
+        definitions: &[Value],
+        worker: &mut Composer,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Result<(Vec<PartElement>, Vec<PlacedLine>)> {
+        let page = &self.plan.styles.page;
+        // The texts of a row are cut where those of a page are wrapped.
+        let mut own;
+        let defs = if self.row.is_some() {
+            own = definitions.to_vec();
+            for v in own.iter_mut().filter(|v| v["overflow"].is_null() && v["kind"] == "text") {
+                v["overflow"] = "ellipsis-end".into();
+            }
+            &own[..]
+        } else {
+            definitions
+        };
+        let axes = page.page_to_flow(self.page.trim);
+        let trim = axes.bounds(self.page.trim);
+        let band = self.row.map_or(trim, |(_, b)| axes.bounds(b));
+        let bleed = axes.bounds(self.page.bleed);
+        let words = Words { opening: self, part };
+        let layout = Layout {
+            defs,
+            title: None,
+            source: &words,
+            doc: self.plan.doc,
+            styles: self.plan.styles,
+            frames: Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: page.dpi },
+            projection: Some(page.flow_to_page(self.page.trim)),
+            sheet: false,
+            inherit: false,
+        };
+        let (first, odd) = (self.page.index + page.before == 0, page.recto(self.page.index));
+        let order = Order::new(defs, |_, e| {
+            e["enabled"] != false
+                && !(first && e["hideOnFirstPage"] == true)
+                && match e["parity"].as_str() {
+                    Some("even") => !odd,
+                    Some("odd") => odd,
+                    _ => true,
+                }
+        });
+        let mut boxes = vec![None; defs.len()];
+        let mut placed: Vec<_> = defs.iter().map(|_| None).collect();
+        for &i in &order.steps {
+            let v = &defs[i];
+            let place = || layout.frames.placement(v, |to| order.relative(to, &boxes));
+            let item = match self.divided(part, v, place(), worker)? {
+                Some((item, leader)) => Some((item, Some(leader))),
+                None => layout.element(v, place(), worker)?.map(|item| (item, None)),
+            };
+            boxes[i] = item.as_ref().map(|(item, _)| item.bounds);
+            if item.is_none() && v["kind"] != "image" {
+                let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
+                d.source = self.plan.chapters.get(part.block.chapter).and_then(|c| c.range(part.block.index));
+                d.page = Some(self.page.index);
+                diagnostics.push(d);
+            }
+            placed[i] = item;
+        }
+        let (mut lines, mut elements) = (vec![], vec![]);
+        for (item, mut leader) in placed.into_iter().flatten() {
+            let mut own = vec![];
+            item.attach(&mut lines, &mut own);
+            elements.extend(own.into_iter().map(|e| finished(e, leader.take())));
+        }
+        Ok((elements, lines))
     }
 
     pub(in crate::layout) fn compose(
@@ -337,6 +398,7 @@ impl Opening<'_> {
             caption_background: None,
             resource_note: None,
             generated: None,
+            title: None,
             written: None,
             object: None,
         };
@@ -353,37 +415,50 @@ impl Opening<'_> {
         worker: &mut Composer,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<(Vec<PartElement>, Vec<PlacedLine>)> {
-        let styles = self.plan.styles;
+        if let Some(definitions) = authored.filter(|a| !a.is_empty()) {
+            return self.authored(part, definitions, worker, diagnostics);
+        }
         let mut elements = vec![];
         let mut lines = vec![];
-        let odd = styles.page.recto(self.page.index);
-        if let Some(definitions) = authored.filter(|a| !a.is_empty()) {
-            for v in definitions {
-                if v["enabled"] == false || (v["parity"] == "odd" && !odd) || (v["parity"] == "even" && odd) {
-                    continue;
-                }
-                if let Some(element) = self.element(part, Element::Authored(v), worker, &mut lines)? {
-                    elements.push(element);
-                } else if v["kind"] != "image" {
-                    let mut d = Diagnostic::warning("part-element", format!("unsupported part element {}", v["kind"]));
-                    d.source = self.plan.chapters.get(part.block.chapter).and_then(|c| c.range(part.block.index));
-                    d.page = Some(self.page.index);
-                    diagnostics.push(d);
-                }
-            }
-        } else if self.row.is_some() {
+        if self.row.is_some() {
+            let styles = self.plan.styles;
             let [title, folio] = super::super::contents::divider_styles(styles, &self.plan.doc.config()["toc"])?;
             for item in [Element::Title(&title), Element::Folio(&folio)] {
-                elements.extend(self.element(part, item, worker, &mut lines)?);
+                elements.push(self.element(part, item, worker, &mut lines)?);
             }
         } else {
-            elements.extend(self.element(part, Element::Opening, worker, &mut lines)?);
-        }
-        let map = styles.page.flow_to_page(self.page.trim);
-        for element in &mut elements {
-            element.bounds = map.bounds(element.bounds);
+            elements.push(self.element(part, Element::Opening, worker, &mut lines)?);
         }
         Ok((elements, lines))
+    }
+}
+
+/// An element of a design among those of a part. A box of one colour keeps
+/// it, and any other one its paint.
+fn finished(e: HeadingElement, leader: Option<PartLeader>) -> PartElement {
+    let mut under = None;
+    let content = match e.content {
+        HeadingContent::Text { lines, cut, panel, .. } => {
+            under = panel;
+            PartContent::Text { lines, leader, cut }
+        }
+        HeadingContent::Box(p) if p.radius == 0. && p.line().is_none() && p.shapes.is_empty() => {
+            PartContent::Box(p.fill)
+        }
+        HeadingContent::Box(p) => PartContent::Panel(p),
+        HeadingContent::Rule(color) => PartContent::Rule(color),
+        HeadingContent::Image(image) => PartContent::Image(image),
+        HeadingContent::Drawing(shapes) => PartContent::Drawing(shapes),
+    };
+    PartElement {
+        id: Some(e.id).filter(|id| !id.is_empty()),
+        bounds: e.bounds,
+        panel: under,
+        href: e.href,
+        effect: e.effect,
+        metadata: e.metadata,
+        base: e.base,
+        content,
     }
 }
 
@@ -410,20 +485,17 @@ pub(in crate::layout) fn verso(
     let (elements, lines) = opening.art(&part, Some(authored), worker, &mut unsupported)?;
     let mut pieces = page.decorations.to_vec();
     let mut sources = page.decoration_sources.to_vec();
-    for e in elements {
+    for e in &elements {
         let from = pieces.len();
-        match e.content {
-            PartContent::Text { lines: own, .. } => pieces.extend(lines[own].iter().cloned().map(Decoration::Text)),
-            PartContent::Box(color) | PartContent::Rule(color) if color.a > 0 => {
-                pieces.push(Decoration::Fill(e.bounds, color));
-            }
-            PartContent::Image(image) => pieces.push(Decoration::Image(Arc::unwrap_or_clone(image))),
-            _ => (),
+        pieces.extend(e.ink());
+        if let PartContent::Text { lines: own, .. } = &e.content {
+            pieces.extend(lines[own.clone()].iter().cloned().map(Decoration::Text));
         }
         sources.extend((from..pieces.len()).map(|_| DecorationSource::Part(e.id.clone())));
     }
     page.decorations = pieces.into();
     page.decoration_sources = sources.into();
+    page.part_back = Some(Arc::new((elements, lines)));
     Ok(())
 }
 

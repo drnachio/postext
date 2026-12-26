@@ -74,7 +74,7 @@ use flow::chapter;
 pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Moved, Trial, Tried, Working};
-pub(crate) use scopes::{Cache as ScopeCache, chapter_settings};
+pub(crate) use scopes::{Cache as ScopeCache, PageStyles, chapter_settings};
 #[cfg(feature = "publication")]
 pub(crate) use scopes::{ChapterStyle, chapter_styles};
 #[cfg(feature = "publication")]
@@ -156,7 +156,7 @@ struct ListMarker {
 #[derive(Clone)]
 enum Content {
     // One flow reservation with no ink. The source and outline own the title.
-    HeadingAnchor,
+    HeadingAnchor(Arc<crate::markup::Text>),
     Designed(Arc<headings::Prepared>),
     Text {
         paragraph: Paragraph,
@@ -235,13 +235,13 @@ impl Item {
     fn lines(&self) -> usize {
         match &self.content {
             Content::Text { paragraph, .. } => paragraph.lines.len(),
-            Content::HeadingAnchor | Content::Designed(_) | Content::Display(_) | Content::Inset(_) => 1,
+            Content::HeadingAnchor(_) | Content::Designed(_) | Content::Display(_) | Content::Inset(_) => 1,
             Content::Control(_) => 0,
         }
     }
     fn height(&self) -> f64 {
         match &self.content {
-            Content::HeadingAnchor => 0.,
+            Content::HeadingAnchor(_) => 0.,
             Content::Designed(v) => v.depth,
             Content::Display(d) => d.depth,
             Content::Text { paragraph, .. } if matches!(self.role, Role::Formula) && paragraph.lines.len() == 1 => {

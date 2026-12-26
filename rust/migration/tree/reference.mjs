@@ -1,13 +1,17 @@
 // The document tree of 1.x for each case of a file, one JSON line each,
 // without its configuration.
 //   node reference.mjs CASES OUT
+// A file `*.jsonl` has one case in each line and is set in every pinned face.
 import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';
 import {createCiteprocEngine,STYLES,LOCALES} from '../../../packages/postext-citeproc/dist/index.js';
-process.env.POSTEXT_FACES='cli';
+const published=process.argv[2].endsWith('.jsonl');
+if(published)process.env.POSTEXT_RECIPE_FACES='1';else process.env.POSTEXT_FACES='cli';
 const {p}=await import('../openers/faces.mjs');
 await p.initMathEngine();
 p.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));
-const {cases}=JSON.parse(readFileSync(process.argv[2],'utf8'));
+const input=readFileSync(process.argv[2],'utf8');
+if(published)await p.initMusicEngine();
+const cases=published?input.split('\n').filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(input).cases;
 writeFileSync(process.argv[3],'');
 for(const {key,markdown,config,resources} of cases){
   const {config:_,...tree}=p.buildDocument({markdown,resources},config);

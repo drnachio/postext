@@ -553,7 +553,13 @@ fn walk(
                 scoped = Plan { styles: &text, main: &design, ..*plan };
                 (&scoped, sheets.room.measure)
             };
-            let Some(step) = source.next(plan, story, worker, diagnostics)? else { break };
+            let Some(step) = source.next(plan, story, worker, diagnostics)? else {
+                // The text of a comic can be the last of its chapter.
+                if again.is_some() {
+                    return Ok(Some(sheets.runs(list)));
+                }
+                break;
+            };
             if scopes.is_empty() {
                 margins.settle(&mut list);
             }
@@ -879,6 +885,7 @@ fn walk(
                             && full
                         {
                             p.start = list.len();
+                            p.opening = Some(Opening { local: local.clone(), ordinal: source.ordinal() });
                             lists.active = None;
                         }
                         continue;
@@ -896,6 +903,7 @@ fn walk(
                             active = super::flow::fixed::Prepared::comic(plan, id, None, place)?;
                             if let Some(p) = &mut active {
                                 p.start = list.len();
+                                p.opening = Some(Opening { local: local.clone(), ordinal: source.ordinal() });
                                 lists.active = None;
                             }
                         }
@@ -1033,13 +1041,14 @@ fn walk(
             }
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
+                    let title = plan.outline.styled(id, b, plan.labels, &style, &mut vec![]);
                     list.push(Item {
                         skip: 0.,
                         id,
                         role: semantic,
                         anchor: b.attrs.get("id").map(|s| s.as_str().into()),
                         style,
-                        content: Content::HeadingAnchor,
+                        content: Content::HeadingAnchor(Arc::new(title)),
                     });
                 }
                 continue;

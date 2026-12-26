@@ -1,6 +1,6 @@
-use super::{Record, Sheet, activity, chip, comic, font, hex, line, rect, resource, slot};
+use super::{Record, Sheet, activity, chip, comic, figures, font, hex, line, rect, resource, slot, styled};
 use crate::{
-    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, Transform,
+    Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, TextStyle, Transform,
     markup::ListKind,
     vdt::{
         Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, PlacedLine, Role,
@@ -13,11 +13,10 @@ use std::{collections::BTreeMap, ops::Range};
 /// The part of an ordinal that counts. The rest tells its kind.
 const ORDINAL: usize = (1 << 30) - 1;
 
-/// Names and numbers of the blocks in the order of the book.
-#[derive(Default)]
+/// Names and numbers of the blocks in the order of the book. They are known
+/// before any page is written, so that each page can be written by itself.
+#[derive(Default, PartialEq)]
 pub(super) struct Names {
-    next: usize,
-    parts: BTreeMap<BlockId, usize>,
     /// The number of the story of a frame, the name of its first frame and
     /// the frames that it filled.
     frames: BTreeMap<BlockId, (usize, String, usize)>,
@@ -38,10 +37,12 @@ pub(super) struct Names {
     made: BTreeMap<BlockId, usize>,
     /// The text panels of the comics, by their first block.
     panels: BTreeMap<BlockId, comic::Story>,
-    /// The first call of each note, in the chapters with text panels.
+    /// The first call of each note, in the chapters where the book makes blocks.
     calls: BTreeMap<(usize, String), BlockId>,
-    /// The boxes made for what crosses the columns.
-    spans: usize,
+    /// The number of each box made for what crosses the columns, by the page
+    /// and the fragment in it.
+    spans: BTreeMap<(usize, usize), usize>,
+    pages: Option<crate::layout::PageStyles>,
 }
 
 /// A part that an exercise draws after the block that asks for it: the bank
@@ -78,7 +79,18 @@ impl Names {
         let set = passages(book);
         let styles = set.iter().filter_map(|(id, p)| Some((*id, p.style?.to_owned())));
         let layouts = set.iter().filter_map(|(id, p)| Some((*id, asked(book, p)?)));
-        let mut out = Self { styles: styles.collect(), layouts: layouts.collect(), ..Self::default() };
+        let mut out = Self {
+            styles: styles.collect(),
+            layouts: layouts.collect(),
+            pages: crate::layout::PageStyles::of(book),
+            ..Self::default()
+        };
+        for f in book.pages().filter(|p| p.composed.is_none()).flat_map(|p| p.fragments.iter()) {
+            // Each system of a score is a block.
+            if f.role == Role::Score && f.generated.is_none() {
+                out.made.insert(f.block, book.locations(f.block).len().saturating_sub(1));
+            }
+        }
         for f in book.pages().flat_map(|p| p.fragments.iter()) {
             if drawn(book, f) {
                 let last = out.made.entry(f.block).or_default();
@@ -95,10 +107,13 @@ impl Names {
                 *last = count.max(*last);
             }
         }
-        for story in comic::stories(book) {
-            if out.panels.range(BlockId { index: 0, ..story.first }..).next().is_none() {
-                out.called(book, story.first.chapter);
-            }
+        let stories: Vec<_> = comic::stories(book);
+        let counted: std::collections::BTreeSet<_> =
+            out.made.keys().map(|b| b.chapter).chain(stories.iter().map(|s| s.first.chapter)).collect();
+        for chapter in counted {
+            out.called(book, chapter);
+        }
+        for story in stories {
             out.ends.insert(story.first, story.last);
             out.panels.insert(story.first, story);
         }
@@ -124,7 +139,24 @@ impl Names {
                 }
             }
         }
+        for page in book.pages() {
+            for (at, frame) in page.composed.iter().flat_map(|c| c.frames.iter().enumerate()) {
+                let named = out.name(book, page.index, at, frame);
+                out.boxes.insert((page.index, at), named);
+            }
+            for (at, f) in page.fragments.iter().enumerate() {
+                let spanning = page.columns.get(f.column).is_some_and(|c| c.spanning);
+                if spanning && within(page, at) && out.story(f.block).is_none() && comic::spans(book, f) {
+                    out.spans.insert((page.index, at), out.spans.len());
+                }
+            }
+        }
         out
+    }
+
+    /// The styles of the chapters on a page, where they are not those of the book.
+    pub fn looks(&self, book: &Snapshot, page: &Page) -> Vec<(usize, std::sync::Arc<crate::Styles>)> {
+        self.pages.as_ref().map_or_else(Vec::new, |p| p.on(book, page))
     }
 
     /// Read where the notes of a chapter are called.
@@ -159,10 +191,12 @@ impl Names {
         });
         // A note counts with the block that calls it.
         let call = match &f.role {
-            Role::Note(name) if !self.calls.is_empty() => self.calls.get(&(f.block.chapter, name.to_string())),
+            Role::Note(name) if f.floating || !self.panels.is_empty() => {
+                self.calls.get(&(f.block.chapter, name.to_string()))
+            }
             _ => None,
         };
-        let place = call.copied().unwrap_or(f.block);
+        let place = call.copied().unwrap_or_else(|| book.interchange_home(f));
         let base = self.index(place) - place.index;
         book.interchange_index(f) + base + own
     }
@@ -170,20 +204,24 @@ impl Names {
     /// The number of the story that a frame holds, the same in every frame
     /// that it goes on to, the name of its box in this frame, and the number
     /// of the box among the blocks of its chapter.
-    pub fn frame(&mut self, page: usize, at: usize, frame: &ComposedFrame) -> (usize, String, Option<usize>) {
-        if let Some(known) = self.boxes.get(&(page, at)) {
-            return known.clone();
-        }
-        let named = self.name(page, at, frame);
-        self.boxes.insert((page, at), named.clone());
-        named
+    pub fn frame(&self, page: usize, at: usize) -> &(usize, String, Option<usize>) {
+        &self.boxes[&(page, at)]
     }
 
-    fn name(&mut self, page: usize, at: usize, frame: &ComposedFrame) -> (usize, String, Option<usize>) {
+    fn name(
+        &mut self,
+        book: &Snapshot,
+        page: usize,
+        at: usize,
+        frame: &ComposedFrame,
+    ) -> (usize, String, Option<usize>) {
         let next = self.frames.len() + self.bare;
         let id = frame.id.as_ref();
         let own = self.stories.get(&(page, at)).copied();
-        let index = own.map(|b| self.index(b) - usize::from(self.ends.contains_key(&b)));
+        let index = own.map(|b| {
+            let made = self.index(b) - b.index - usize::from(self.ends.contains_key(&b));
+            book.interchange_place(b) + made
+        });
         let Some(story) = own else {
             self.bare += 1;
             return (next, id.into(), index);
@@ -193,22 +231,27 @@ impl Names {
         (*number, if *filled == 1 { head.clone() } else { format!("{head}-cont-{}", *filled - 1) }, index)
     }
 
-    pub fn fragment(&mut self, f: &Fragment) -> String {
-        if f.generated.is_none() && f.first_line > 0 {
-            let n = self.parts.entry(f.block).or_default();
-            *n += 1;
-            return format!("block-{}-{}-cont-{n}", f.block.chapter, f.block.index);
+    /// The name of a fragment of a page.
+    pub fn fragment(sheet: Sheet<'_>, at: usize) -> String {
+        let f = &sheet.page.fragments[at];
+        let (page, BlockId { chapter, index }) = (sheet.page.index, f.block);
+        if f.generated.is_some() {
+            return format!("made-{page}-{at}");
         }
-        if f.generated.is_none() {
-            return format!("block-{}-{}", f.block.chapter, f.block.index);
+        if f.first_line > 0 {
+            return format!("block-{chapter}-{index}-cont-{page}-{at}");
         }
-        self.next += 1;
-        format!("made-{}", self.next)
+        format!("block-{chapter}-{index}")
     }
 }
 
+/// Whether a fragment of a page stands in its columns.
+fn within(page: &Page, at: usize) -> bool {
+    page.in_columns(at) || endnote(page, &page.fragments[at])
+}
+
 /// The blocks outside the columns and those of each column.
-pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<Value>>) {
+pub(super) fn flow(sheet: Sheet<'_>, names: &Names) -> (Vec<Value>, Vec<Vec<Value>>) {
     let Sheet { book, page, .. } = sheet;
     let mut floats = vec![];
     let mut columns = vec![vec![]; page.columns.len()];
@@ -233,15 +276,15 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
                 continue;
             }
         }
-        let column = columns.get_mut(f.column).filter(|_| page.in_columns(at) || endnote(sheet, f));
+        let column = columns.get_mut(f.column).filter(|_| within(page, at));
         let Some(column) = column else {
-            let id = names.fragment(f);
+            let id = Names::fragment(sheet, at);
             floats.push(write(sheet, at, f, id, None, names));
             continue;
         };
         if let Some(story) = names.story(f.block) {
             let mut own = open.take().filter(|b| b.story == story.first && b.column == f.column).unwrap_or_else(|| {
-                let name = names.fragment(f);
+                let name = Names::fragment(sheet, at);
                 let first = book.locations(story.first).first().and_then(|l| book.fragment(*l)).unwrap_or(f);
                 let index = names.content(book, first).saturating_sub(1);
                 comic::Loose::open(sheet, f, &story, name, index, column)
@@ -252,12 +295,11 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
             open = Some(own);
             continue;
         }
-        let id = names.fragment(f);
+        let id = Names::fragment(sheet, at);
+        let span = names.spans.get(&(page.index, at)).map(|n| (format!("{id}-span"), *n));
         let mut block = write(sheet, at, f, id, None, names);
-        if page.columns[f.column].spanning && comic::spans(book, f) {
-            let id = names.fragment(f);
-            column.push(comic::spanned(&mut block, format!("{id}-span"), names.spans));
-            names.spans += 1;
+        if let Some((id, number)) = span {
+            column.push(comic::spanned(&mut block, id, number));
         }
         column.push(block);
     }
@@ -265,8 +307,8 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
 }
 
 /// A note at the end of its chapter is a paragraph of its column.
-fn endnote(sheet: Sheet<'_>, f: &Fragment) -> bool {
-    matches!(f.role, Role::Note(_)) && !f.floating && sheet.page.composed.is_none()
+fn endnote(page: &Page, f: &Fragment) -> bool {
+    matches!(f.role, Role::Note(_)) && !f.floating && page.composed.is_none()
 }
 
 /// The entry that a note beside the text defines.
@@ -335,10 +377,20 @@ pub(super) fn write(
 ) -> Value {
     let Sheet { book, page, .. } = sheet;
     let mut out = Record::default();
+    // A box printed upside down is written straight, with the point it turns on.
+    let [a, b, _, d, x, y] = f.transform.0;
+    let straight = ((a, b, d) == (-1., 0., -1.)).then(|| Fragment { transform: Transform::IDENTITY, ..f.clone() });
+    let f = straight.as_ref().unwrap_or(f);
     let kind = kind(sheet, f);
     out.set("id", id).set("type", kind);
-    // A picture narrower than the lines of its frame has the room of a line.
-    let column = (frame.is_some() && kind == "resource" && f.parent.is_none()).then(|| {
+    if straight.is_some() {
+        let centre = sheet.axes.apply(crate::Point::new(x / 2., y / 2.));
+        out.set("turn", json!({"cx":centre.x,"cy":centre.y}));
+    }
+    // A picture narrower than the lines of its frame has the room of a line,
+    // but for one that stands upright on a vertical page.
+    let lone = frame.is_some() && kind == "resource" && f.parent.is_none();
+    let column = (lone && !resource::upright(sheet, f)).then(|| {
         if page.composed.is_none() && f.floating { comic::room(page, at) } else { page.fragment_flow_box(at) }
     });
     let column = column.flatten();
@@ -358,25 +410,48 @@ pub(super) fn write(
     {
         outer.height = outer.height.min(foot - outer.y);
     }
-    out.set("bbox", rect(sheet.place(f.transform.bounds(outer))));
+    let mut bounds = sheet.place(f.transform.bounds(outer));
+    if f.object.is_none()
+        && f.callout.is_none()
+        && let Some(end) = style(book, f).end_inset
+    {
+        // The box of a paragraph ends where its lines do.
+        bounds.width = (bounds.width - end).max(1.);
+    }
+    out.set("bbox", rect(bounds));
     let band = page.heading_band(at);
     let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
     let style = style(book, f);
-    let text = book.line_text(f, LineRole::Body);
+    let text = f.title.as_deref().or_else(|| book.line_text(f, LineRole::Body));
     let mut words = line::Words::new(text);
     words.made = f.generated.as_ref().zip(book.source(f.block)).map(|(g, span)| made(book, f, &g.kind, &span));
     words.terms = terms(book, f, text);
+    // A number that stands for the title has no words in the manuscript.
+    let counter = matches!(f.role, Role::Heading(level) if numeral(book, f.block, level));
+    if let Some(span) = book.source(f.block).filter(|_| counter) {
+        let at = span.start.utf16;
+        words.made = Some((at..at, line::Made::Part(at)));
+    }
     // The line that a divided table repeats belongs to its legend.
     let own =
         |l: &&crate::vdt::PlacedLine| l.role == LineRole::Body || l.role == LineRole::Generated && kind != "resource";
     let own: Vec<_> = lines.iter().filter(own).collect();
-    out.set("lines", own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect::<Vec<_>>());
+    let mut written: Vec<_> = own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect();
+    // A hidden title keeps its words in a line without height.
+    if let Some((title, span)) = f.title.as_deref().zip(book.source(f.block)) {
+        let area = rect(Rect { height: 0., ..bounds });
+        written.push(json!({"text":title.value.as_ref(),"baseline":area["y"],"bbox":area,"hyphenated":false,
+            "segments":[{"kind":"text","text":title.value.as_ref(),"width":0}],"isLastLine":true,
+            "plainStart":0,"plainEnd":words.plain(title.units()),
+            "sourceStart":span.start.utf16,"sourceEnd":span.end.utf16}));
+    }
+    out.set("lines", written);
     out.set("pageIndex", page.index).set("columnIndex", if page.composed.is_some() { 0 } else { f.column });
     out.set("dirty", false).set("snappedToGrid", false);
     match kind {
         "mathDisplay" => {
             let (body, math) = (&book.styles().body.text, &style.math);
-            out.set("fontString", font(&body.family, body.weight, body.italic, body.size * math.font_size_scale));
+            out.set("fontString", styled(sheet.book, body, body.weight, body.italic, body.size * math.font_size_scale));
             // The formula stands in the middle of the block, not its line.
             out.set("color", hex(math.color.unwrap_or(body.color))).set("textAlign", "center");
             let runs = own.iter().flat_map(|l| l.line.runs.iter());
@@ -388,11 +463,11 @@ pub(super) fn write(
         }
         "resource" | "callout" | "score" => {
             let body = &book.styles().body.text;
-            out.set("fontString", font(&body.family, body.weight, body.italic, body.size));
+            out.set("fontString", styled(sheet.book, body, body.weight, body.italic, body.size));
             out.set("color", hex(body.color)).set("textAlign", "left");
         }
         _ => {
-            faces(&mut out, style, matches!(kind, "paragraph" | "listItem" | "code"));
+            faces(&mut out, book, style, matches!(kind, "paragraph" | "listItem" | "code"));
             out.set("textAlign", align(style.align));
             // Its own direction, where the page reads the other way.
             if !style.writing.vertical() && style.rtl != (sheet.axes.0[0] < 0.) {
@@ -441,6 +516,9 @@ pub(super) fn write(
             if kind == "blockquote" {
                 line::quoted(&mut map, book, span);
             }
+            if counter {
+                map.clear();
+            }
             out.set("sourceMap", map).set("plainPrefixLen", prefix);
         }
     }
@@ -455,19 +533,24 @@ pub(super) fn write(
     if kind == "resource" {
         // A float where a box across the page cuts the columns is in their
         // flow, but it is still a float.
-        let floats =
-            if frame.is_some() { f.floating && page.composed.is_some() } else { f.floating || book.floats_at_cut(f) };
+        // One in a box or in a group of columns stands in the text of its box.
+        let held = frame.is_some() || f.parent.is_some();
+        let floats = if frame.is_some() {
+            f.floating && page.composed.is_some()
+        } else {
+            !held && (f.floating || book.floats_at_cut(f))
+        };
         if let Some(board) = f.comic() {
             comic::caption(&mut out, sheet, f, board, outer, floats);
         } else if !floats {
             // It takes the place of a line in the column. The line
             // is as wide as its picture or table.
             let mut area = sheet.place(f.transform.bounds(outer));
-            if frame.is_some() || resource::foot(f).is_some() {
+            if held || resource::foot(f).is_some() {
                 let drawn = f.exchange_resource_line(Transform::IDENTITY, f.bounds).unwrap_or(f.bounds);
                 area.width = sheet.place(f.transform.bounds(drawn)).width;
             }
-            if frame.is_some() {
+            if held {
                 out.set("sourceMap", json!([])).set("plainPrefixLen", 0);
             } else if beside(page, f)
                 && let Some(drawn) = f.exchange_resource_line(Transform::IDENTITY, f.bounds)
@@ -488,19 +571,26 @@ pub(super) fn write(
     }
     contained(&mut out, book, page, f, frame);
     if kind == "score" {
-        super::drawing::score(&mut out, sheet, f, Location { page: page.index, fragment: at });
+        let index = super::drawing::score(&mut out, sheet, f, Location { page: page.index, fragment: at });
+        out.set("contentIndex", names.content(book, f) + index);
     }
     if let Some(t) = activity::of(f) {
         activity::write(&mut out, sheet, f, t);
     }
     if let Role::Note(name) = &f.role {
         out.set("footnoteNote", name.as_ref());
-        if endnote(sheet, f) {
+        if endnote(sheet.page, f) {
             out.set("paragraphStyleId", "__postext-footnote");
         }
     }
     // The design of an opening stands on its page.
     out.some("designOverlay", band.filter(|b| !b.opener).map(|b| slot::heading(sheet, at, f, b)));
+    // Its letters are painted by the design, which has no columns to clip.
+    if out.0.contains_key("designOverlay") {
+        for line in out.0.get_mut("lines").and_then(Value::as_array_mut).into_iter().flatten() {
+            line.as_object_mut().and_then(|l| l.remove("markInk"));
+        }
+    }
     if let Some(c) = &f.callout {
         out.set("designOverlay", slot::boxed(sheet, f, c));
         let mut frame = Record::default();
@@ -758,6 +848,17 @@ fn designs(book: &Snapshot, f: &Fragment, level: u8) -> bool {
     named.or_else(own).is_some_and(|d| d["enabled"] == true)
 }
 
+/// Whether the number of a title is printed in place of its words.
+pub(super) fn numeral(book: &Snapshot, id: BlockId, level: u8) -> bool {
+    let settings = &book.styles().settings;
+    let Some(block) = book.block(id).filter(|b| crate::math::numbering::counted(b, settings)) else { return false };
+    let named = crate::math::numbering::heading_style(block, settings).map(|(_, style)| style);
+    let levels = settings["headings"]["levels"].as_array();
+    let own = levels.and_then(|l| l.iter().find(|l| l["level"] == level));
+    let set = |key: &str| named.and_then(|s| s[key].as_str()).or_else(|| own.and_then(|l| l[key].as_str()));
+    set("numberPosition") == Some("replace") && set("numberingTemplate").is_some_and(|t| !t.is_empty())
+}
+
 /// The number and the attributes of a title. Returns the length of its number.
 fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize {
     let book = sheet.book;
@@ -785,8 +886,13 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
             styles.as_array().is_some_and(|l| l.iter().any(|s| s["id"] == id.as_str()))
         };
         out.some("headingStyleId", block.attrs.get("style").filter(known).cloned());
+        let named = crate::math::numbering::heading_style(block, &book.styles().settings);
+        out.flag("notRunningChapter", level == 1 && named.is_some_and(|(_, s)| s["runningChapter"] == false));
     }
-    let Some(whole) = book.resolved_text(f.block) else { return 0 };
+    let Some(whole) = f.title.as_deref().or_else(|| book.resolved_text(f.block)) else { return 0 };
+    if numeral(book, f.block, level) {
+        return whole.units();
+    }
     if let Some(title) =
         book.block(f.block).map(|b| &b.text).filter(|t| style(book, f).uppercase && !t.value.is_empty())
         && !title.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_)))
@@ -853,8 +959,7 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
     if let Some(chip) = run.and_then(|r| r.chip.as_ref()) {
         out.set("bulletChip", chip::label(sheet, chip, None)).set("bulletColor", hex(line.base_color));
         let at = bounds.y + placed.exchange_baseline(book.fonts());
-        out.set("bulletBaselineY", at)
-            .set("bulletY", at - 0.3 * f.lines.last().map_or(0., |l| l.line.runs.first().map_or(0., |r| r.size)));
+        out.set("bulletBaselineY", at).set("bulletY", at - 0.3 * style(book, f).text.size);
         return;
     }
     // The marks before and after a number can be set apart from it.
@@ -904,15 +1009,24 @@ fn style_rtl(line: &crate::Line) -> bool {
 
 /// The space and the page break that the author writes before a block.
 fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
-    if f.first_line > 0 || f.generated.is_some() || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
+    // Of the rows that a block makes, the first one.
+    let made = f.generated.as_ref().is_some_and(|g| {
+        let list = matches!(g.kind, GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_));
+        !list || g.ordinal > 0
+    });
+    let away = f.floating && f.object.is_some();
+    if f.first_line > 0 || made || away || f.callout.is_some() || matches!(f.role, Role::Note(_)) {
         return;
     }
     let mut lines = 0.;
+    // A break of the page or of the column takes the space before it.
+    let mut broken = false;
     for index in (0..f.block.index).rev() {
         let Some(block) = book.block(BlockId { index, ..f.block }) else { break };
         match &block.kind {
             BlockKind::Directive(name) if name.as_ref() == "space" => {
-                lines += block.attrs.get("lines").and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.);
+                let own = block.attrs.get("lines").and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.);
+                lines += if broken { 0. } else { own };
             }
             BlockKind::Directive(name) if name.as_ref() == "pagebreak" => {
                 // A break that opens the text comes before nothing.
@@ -924,7 +1038,10 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
                     Some(_) => true,
                 };
                 out.flag("pageBreakBefore", (0..index).any(set));
+                broken = true;
             }
+            BlockKind::Directive(name) if name.as_ref() == "columnbreak" => broken = true,
+            BlockKind::Directive(name) if name.as_ref() == "numbering" => (),
             BlockKind::Begin(name) | BlockKind::End(name) if name.as_ref() != "part" => (),
             _ => break,
         }
@@ -1014,7 +1131,9 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
             row.some("pageIndex", place.map(|l| l.page)).flag("continued", entry.continued);
             row.some("resourceId", entry.resource.as_deref());
             if entry.resource.is_none() {
-                row.some("headingSource", book.source(entry.target).map(|s| s.start.utf16));
+                // From the start of the text, after the front matter.
+                let text = book.chapter(entry.target.chapter).map_or(0, |c| c.front.body.utf16);
+                row.some("headingSource", book.source(entry.target).map(|s| s.start.utf16 - text));
             }
             row.some("list", block.filter(|b| b.attrs.contains_key("of")).and_then(|_| listed(book, f)));
             out.set("tocEntry", row);
@@ -1053,13 +1172,26 @@ fn listed(book: &Snapshot, f: &Fragment) -> Option<String> {
 
 /// The font of a run as CSS writes it.
 pub(super) fn face(book: &Snapshot, run: &GlyphRun) -> String {
-    let family = book.fonts().get(run.font).map(|f| f.descriptor().family.clone()).unwrap_or_default();
-    font(&family, run.weight, run.italic, run.size)
+    font(book, &figures::tagged(family(book, run), run.figures), run.weight, run.italic, run.size)
 }
 
-fn faces(out: &mut Record, style: &ParagraphStyle, inks: bool) {
+fn family<'a>(book: &'a Snapshot, run: &GlyphRun) -> &'a str {
+    let fonts = book.fonts();
+    let family = |id| fonts.get(id).map_or("", |f| &*f.descriptor().family);
+    // The font string lists the family of the symbols after the one asked for.
+    let drawn = family(run.font);
+    if fonts.symbol_family() == Some(drawn) { family(run.asked) } else { drawn }
+}
+
+/// Whether [face] is the font of a text in this weight and slant.
+pub(super) fn faced(book: &Snapshot, run: &GlyphRun, text: &TextStyle, weight: u16, italic: bool) -> bool {
+    (run.weight, run.italic, run.size, run.figures) == (weight, italic, text.size, figures::mask(&text.features))
+        && family(book, run) == &*text.family
+}
+
+fn faces(out: &mut Record, book: &Snapshot, style: &ParagraphStyle, inks: bool) {
     let t = &style.text;
-    let face = |weight, flip: bool| font(&t.family, weight, t.italic != flip, t.size);
+    let face = |weight, flip: bool| styled(book, t, weight, t.italic != flip, t.size);
     out.set("fontString", face(t.weight, false)).set("color", hex(t.color));
     out.set("boldFontString", face(t.bold_weight, false)).set("italicFontString", face(t.weight, true));
     out.set("boldItalicFontString", face(t.bold_weight, true));

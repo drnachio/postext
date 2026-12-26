@@ -1,7 +1,7 @@
 //! Fit cells and their local content before placing the table in a frame.
 use super::{Plan, image, paragraph_lines, text, value};
 use crate::{
-    Alignment, Color, Composer, Error, Paragraph, ParagraphStyle, Point, Rect, Result,
+    Alignment, Color, Composer, Error, Line, Paragraph, ParagraphStyle, Point, Rect, Result,
     markup::{Inline, Marks, Text},
     style::dim,
     vdt::{Cell, Image, LineRole, PlacedLine, Table, TableFrame, TableRules},
@@ -36,6 +36,21 @@ pub(crate) fn cell_style(
     p.align = Alignment::Start;
     p.snippet_breaks(body, Alignment::Start, settings["hyphenation"] == true);
     p
+}
+
+/// A line wider than its cell starts at the edge of the cell and passes the
+/// other one, whatever the alignment.
+fn hold(p: &mut Paragraph) {
+    let place = |l: &Line| Alignment::Start.offset(l.rtl, l.measure - l.advance);
+    let wide = |l: &Line| l.advance > l.measure + 1e-8 && l.alignment != place(l);
+    if p.lines.iter().any(|l| wide(l)) {
+        let mut lines = p.lines.to_vec();
+        for line in lines.iter_mut().filter(|l| wide(l)) {
+            let line = Arc::make_mut(line);
+            line.alignment = place(line);
+        }
+        p.lines = lines.into();
+    }
 }
 
 #[derive(Clone)]
@@ -191,7 +206,8 @@ pub(super) fn measure(
             let source = plan.outline.described(source, plan.labels);
             let capitals = (header && settings["headerTextTransform"] == "uppercase").then(|| source.in_capitals());
             let printed = capitals.as_ref().unwrap_or(&source);
-            let p = worker.cell(printed, content.encode_utf16().count(), &style, measure, gap)?;
+            let mut p = worker.cell(printed, content.encode_utf16().count(), &style, measure, gap)?;
+            hold(&mut p);
             let attributed = source.value.as_ref() != content
                 || source.spans.iter().any(|s| {
                     s.marks != Marks::default()

@@ -360,7 +360,7 @@ impl Scope {
         });
         let mut marks = marks::Marks::read(plan, worker, &cfg, &body, seat)?;
         let title_gap = dim(&cfg["titleStyle"]["gap"], page.dpi, em, 0.);
-        let hung = marks.as_ref().map_or(0., |m| m.title_indent(title_gap, left));
+        let hung = marks.as_mut().map_or(0., |m| m.title_indent(title_gap, left));
         left += marks.as_ref().map_or(0., |m| m.column);
         let beside = marks.as_ref().map_or(0., |m| m.beside);
         // The settings name sides of the flow: left is where the document's
@@ -881,11 +881,12 @@ impl Frame {
             PlacedLine::new(bounds, line.clone(), LineRole::Generated)
         });
         let onward = onward.collect();
+        let hung = self.marks.as_ref().filter(|_| first).map_or(0., |m| m.hung(verso));
         let lines = header
             .lines
             .iter()
             .map(|line| {
-                let bounds = mode.physical(b, self.left + line.offset, y, line.natural, line.height);
+                let bounds = mode.physical(b, self.left + line.offset.max(hung), y, line.natural, line.height);
                 y += line.height;
                 PlacedLine::new(bounds, line.clone(), LineRole::CalloutTitle)
             })

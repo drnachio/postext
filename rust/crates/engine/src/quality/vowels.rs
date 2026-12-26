@@ -35,7 +35,7 @@ pub struct VowelNotice {
 }
 
 /// Whether a character is a vowel mark or a sign of the Quran.
-fn vowel(c: char) -> bool {
+pub(crate) fn vowel(c: char) -> bool {
     matches!(c, '\u{610}'..='\u{61a}' | '\u{64b}'..='\u{65f}' | '\u{670}' | '\u{8ca}'..='\u{8ff}') && c != '\u{8e2}'
         || matches!(c, '\u{6d6}'..='\u{6ed}') && !matches!(c, '\u{6dd}' | '\u{6de}' | '\u{6e5}' | '\u{6e6}' | '\u{6e9}')
 }

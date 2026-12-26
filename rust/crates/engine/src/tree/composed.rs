@@ -26,7 +26,7 @@ fn attributes<'a>(
 }
 
 /// The record of the page and the blocks of its frames.
-pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block::Names) -> (Value, Vec<Value>) {
+pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &block::Names) -> (Value, Vec<Value>) {
     let Sheet { book, page, axes, .. } = sheet;
     let mut out = Record::default();
     // The pages that go on from one with a name have it here.
@@ -95,7 +95,7 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block
     // What stands on the page outside its frames: the notes at its foot.
     for (at, f) in page.fragments.iter().enumerate() {
         if block::defined(f).is_none() && !composed.frames.iter().any(|b| b.fragments.contains(&at)) {
-            let id = names.fragment(f);
+            let id = block::Names::fragment(sheet, at);
             blocks.push(block::write(sheet, at, f, id, None, names));
         }
     }
@@ -107,7 +107,7 @@ fn frame(
     composed: &ComposedPage,
     (index, frame): (usize, &ComposedFrame),
     blocks: &mut Vec<Value>,
-    names: &mut block::Names,
+    names: &block::Names,
 ) -> Value {
     let Sheet { book, page, .. } = sheet;
     let style = &book.styles().page;
@@ -141,7 +141,7 @@ fn frame(
         blocks.extend(made);
     }
     out.set("blockIds", own);
-    let rules = slot::ruled(sheet, frame);
+    let rules = slot::ruled(inner, frame);
     if !rules.is_empty() {
         out.set("rules", rules);
     }
@@ -159,14 +159,14 @@ fn held(
     sheet: Sheet<'_>,
     composed: &ComposedPage,
     (index, frame): (usize, &ComposedFrame),
-    names: &mut block::Names,
+    names: &block::Names,
 ) -> Vec<Value> {
     let Sheet { book, page, .. } = sheet;
     let overlay = panel(sheet, Some((composed, index)), frame);
     if frame.fragments.is_empty() && overlay.is_empty() {
         return vec![];
     }
-    let (number, name, at) = names.frame(page.index, index, frame);
+    let (number, name, at) = names.frame(page.index, index).clone();
     let holder = Holder {
         name,
         number: FRAMES + number,
@@ -243,7 +243,7 @@ pub(super) fn filled(
 
 /// Copies of the blocks of a frame that crosses the spine, for the page that
 /// shows its other half. `drawn` is the frame on that page.
-fn facing(sheet: Sheet<'_>, frame: &ComposedFrame, drawn: Rect, names: &mut block::Names) -> Option<Vec<Value>> {
+fn facing(sheet: Sheet<'_>, frame: &ComposedFrame, drawn: Rect, names: &block::Names) -> Option<Vec<Value>> {
     let Sheet { book, page, .. } = sheet;
     let (owner, own, _) = book.frame_owner(page.index, &frame.name)?;
     let composed = owner.composed.as_deref()?;
@@ -279,7 +279,9 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
         }
         let Some((value, span)) = written(key) else { return out };
         out.set("attr", key);
-        if key == "title" || shown == value {
+        if key == "title" {
+            out.set("sourceText", slot::shown(value, shown));
+        } else if shown == value {
             out.set("sourceText", value.as_str());
         }
         // A title that lost its breaks has no place of its own there.

@@ -75,6 +75,8 @@ impl Composer {
             kind: InlineBoxKind::Symbol,
             paths: FramePaths::default(),
             rule: None,
+            ink: None,
+            readings: vec![],
             plain_swatch: false,
             named_swatch: false,
             picture: None,

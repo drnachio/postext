@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 const PANELS: usize = 1_900_000_000;
 
 /// The blocks of a text panel.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub(in crate::tree) struct Story {
     pub first: BlockId,
     pub last: BlockId,
@@ -83,7 +83,7 @@ fn source(book: &Snapshot, first: BlockId, last: BlockId) -> Option<(usize, usiz
 
 /// The boxes of the text panels of a comic with their blocks. `at` is the
 /// place of the comic on its page: its text comes after it.
-pub(in crate::tree) fn held(sheet: Sheet<'_>, at: usize, comic: &Comic, names: &mut block::Names) -> Vec<Value> {
+pub(in crate::tree) fn held(sheet: Sheet<'_>, at: usize, comic: &Comic, names: &block::Names) -> Vec<Value> {
     let Sheet { book, page, .. } = sheet;
     let Some(text) = comic.panel_text() else { return vec![] };
     let by = comic.strip().map_or(Point::ZERO, |s| s.offset);

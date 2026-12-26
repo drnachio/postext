@@ -82,6 +82,9 @@ impl Scan<'_> {
                 if let Some(label) = &chip.label {
                     self.line(&label.line, out);
                 }
+                for reading in chip.readings() {
+                    self.line(&reading.line, out);
+                }
             } else if run.equation.is_none() {
                 self.run(line, run, out);
             }

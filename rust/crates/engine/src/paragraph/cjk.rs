@@ -3,7 +3,7 @@
 mod division;
 mod labels;
 use super::ink::{Context, Ink, LineSpec, Piece};
-use super::{Line, Widths};
+use super::{Cell, Line, Widths};
 use crate::{Alignment, ParagraphStyle, Result, Typesetter};
 use postext_measure::cjk::{CJK_EMPTY_SENTINEL, layout::*, units::ORIENT_NONE};
 use postext_measure::{
@@ -592,7 +592,8 @@ pub(super) fn set(
             // The kernel uses the same flag for inserted gaps and for
             // authored aki spaces. Only inserted gaps are source-less.
             if flags & CJK_SEG_FLAG_AUTOSPACE != 0 && flags & CJK_SEG_FLAG_MOVE == 0 && seg[1] == 0 {
-                let piece = Piece::new(at..at, 0, 0, true, f[0]);
+                let mut piece = Piece::new(at..at, 0, 0, true, f[0]);
+                piece.cell.marks = Cell::GAP;
                 pieces.push(piece);
                 continue;
             }
@@ -629,6 +630,7 @@ pub(super) fn set(
             }
             piece.extra_tracking = f[1];
             piece.ink = f[2];
+            let mut placed = flags & CJK_SEG_FLAG_HAS_INK_OFFSET != 0;
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 {
                 piece.scale = f[3]
             }
@@ -640,8 +642,21 @@ pub(super) fn set(
                 if p.tracking > 0. {
                     piece.extra_tracking = p.tracking;
                 }
+                placed = p.inset > 1e-9;
             }
             piece.shift = f[4];
+            let mark = |on: bool, mark: u8| if on { mark } else { 0 };
+            piece.cell = Cell {
+                tracking: piece.extra_tracking as f32,
+                ink: piece.ink as f32,
+                shift: piece.shift as f32,
+                marks: mark(placed, Cell::PLACED)
+                    | mark(flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0, Cell::STRETCHED)
+                    | mark(flags & CJK_SEG_FLAG_HAS_BASELINE_SHIFT != 0, Cell::SHIFTED)
+                    | mark(flags & CJK_SEG_FLAG_AUTOSPACE != 0, Cell::GAP)
+                    | mark(flags & CJK_SEG_FLAG_HANGS != 0, Cell::HANGS)
+                    | mark(flags & CJK_SEG_FLAG_TCY != 0, Cell::COMBINED),
+            };
             if flags & (CJK_SEG_FLAG_UPPER_ROW | CJK_SEG_FLAG_LOWER_ROW) != 0 {
                 let half = ctx.faces.specs[piece.slot].px / 2.;
                 piece.row = if flags & CJK_SEG_FLAG_UPPER_ROW != 0 { half } else { -half };

@@ -80,6 +80,29 @@ pub(super) fn write(style: &mut Value, key: &str) {
     style[key] = out.into();
 }
 
+/// The figures among some features, one bit for each of [FORMS].
+pub(crate) fn mask(features: &[Feature]) -> u8 {
+    let mut out = 0;
+    for (i, (_, tag)) in FORMS.iter().enumerate() {
+        out |= u8::from(features.iter().any(|(t, on)| tag.as_bytes() == t && *on != 0)) << i;
+    }
+    out
+}
+
+/// Those that a family name of the settings carries.
+pub(crate) fn named(family: &str) -> u8 {
+    mask(&split(family).1)
+}
+
+/// Writes after a family the figures of a [mask], as the settings do.
+pub(crate) fn tagged(family: &str, figures: u8) -> std::borrow::Cow<'_, str> {
+    if figures == 0 || generic(family) {
+        return family.into();
+    }
+    let tags = FORMS.iter().enumerate().filter(|(i, _)| figures >> i & 1 != 0).map(|(_, (_, tag))| *tag);
+    format!("{family}@{}", tags.collect::<Vec<_>>().join("+")).into()
+}
+
 /// The features of a text without those that choose its figures.
 pub(crate) fn others(features: &[Feature]) -> Vec<Feature> {
     features.iter().copied().filter(|f| !figure(f)).collect()

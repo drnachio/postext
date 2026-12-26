@@ -155,29 +155,29 @@ struct Highlight {
 }
 
 #[derive(Debug, PartialEq)]
-struct DotLook {
-    shape: DotShape,
-    open: bool,
-    over: bool,
+pub(crate) struct DotLook {
+    pub shape: DotShape,
+    pub open: bool,
+    pub over: bool,
     /// Only on East Asian characters.
-    eastern: bool,
+    pub eastern: bool,
 }
 
 #[derive(Debug, PartialEq)]
-struct Side {
-    id: u32,
-    shape: LineShape,
-    over: bool,
+pub(crate) struct Side {
+    pub id: u32,
+    pub shape: LineShape,
+    pub over: bool,
 }
 
 /// The drawings that a run of formatted text asks for.
 #[derive(Debug, PartialEq)]
 pub(crate) struct Decor {
     highlight: Option<Highlight>,
-    dots: Option<DotLook>,
-    side: Option<Side>,
-    name: Option<u32>,
-    title: Option<u32>,
+    pub dots: Option<DotLook>,
+    pub side: Option<Side>,
+    pub name: Option<u32>,
+    pub title: Option<u32>,
     ink: Option<Color>,
 }
 

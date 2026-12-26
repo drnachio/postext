@@ -57,7 +57,7 @@ fn listed(d: &Diagnostic) -> bool {
 }
 
 /// The pages whose designs [drawn] looks into.
-fn marked(book: &Snapshot) -> impl Iterator<Item = Value> {
+pub(super) fn marked(book: &Snapshot, names: &super::block::Names) -> impl Iterator<Item = Value> {
     let clamped = |i: &Image| i.slices.as_ref().is_some_and(|s| s.clamped.is_some());
     let shown = move |page: &&Page| {
         let bands = page.heading_bands.iter().flat_map(|b| b.elements.iter());
@@ -73,8 +73,7 @@ fn marked(book: &Snapshot) -> impl Iterator<Item = Value> {
                 _ => false,
             })
     };
-    let mut names = super::block::Names::of(book);
-    book.pages().filter(shown).map(move |page| super::page::write(book, page, &mut names))
+    book.pages().filter(shown).map(move |page| super::page::write(book, page, names))
 }
 
 impl Snapshot {
@@ -82,7 +81,7 @@ impl Snapshot {
     /// and the settings, under the names and with the fields of 1.x. The
     /// reviews of contrast, references and reading order are apart.
     pub fn findings(&self) -> Vec<Finding> {
-        let pages: Vec<_> = marked(self).collect();
+        let pages: Vec<_> = marked(self, &super::block::Names::of(self)).collect();
         let written = write(self, &pages).into_iter().map(|mut details| {
             let chapter = details.as_object_mut().and_then(|d| d.shift_remove(CHAPTER));
             Finding { chapter: chapter.and_then(|n| usize::try_from(n.as_u64()?).ok()), details }

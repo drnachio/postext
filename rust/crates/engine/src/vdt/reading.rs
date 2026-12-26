@@ -76,6 +76,16 @@ impl Snapshot {
         let id = fragment.block;
         self.chapters.get(id.chapter).and_then(|c| c.exchange.as_ref()).map_or(id.index, |x| x.ordinal(fragment))
     }
+    /// Ordinal in the 1.x stream of a block that need not print anything.
+    pub(crate) fn interchange_place(&self, id: BlockId) -> usize {
+        self.chapters.get(id.chapter).and_then(|c| c.exchange.as_ref()).map_or(id.index, |x| x.place(id.index))
+    }
+    /// The block that a fragment counts with in the 1.x stream.
+    pub(crate) fn interchange_home(&self, fragment: &Fragment) -> BlockId {
+        let id = fragment.block;
+        let exchange = self.chapters.get(id.chapter).and_then(|c| c.exchange.as_ref());
+        BlockId { index: exchange.map_or(id.index, |x| x.home(fragment)), ..id }
+    }
     /// Block type in the 1.x interchange format. The native role remains
     /// available for clients that distinguish notes and generated content.
     pub fn interchange_kind(&self, fragment: &Fragment) -> &str {

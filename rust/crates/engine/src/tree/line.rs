@@ -1,4 +1,4 @@
-use super::{Record, Sheet, decor, hex, rect, segment};
+use super::{Record, Sheet, cell, decor, hex, rect, segment};
 use crate::{
     Inline, ParagraphStyle, Snapshot, SourceRange, WordDivision,
     markup::{Span, Text},
@@ -133,19 +133,25 @@ pub(super) fn write(
     let (segments, order) = segment::write(sheet, f, placed, words, style);
     out.set("segments", segments).some("order", order);
     let forced = placed.role == LineRole::Body && breaks(words.text, line.plain.end);
-    out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some())).flag("hardBreak", forced);
+    // Each line of the words under a title of the contents ends by itself.
+    let under = match f.generated.as_ref().map(|g| &g.kind) {
+        Some(GeneratedKind::Contents(e)) => e.subtitle.as_deref().map_or(0, |s| s.encode_utf16().count()),
+        _ => 0,
+    };
+    let under = under > 0 && words.text.is_some_and(|t| line.plain.end + 1 + under >= t.units());
+    out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some()) || under).flag("hardBreak", forced);
     out.some("justifiedSpaceRatio", line.space_ratio);
-    let set = !line.tabs().is_empty() || line.listing.is_some();
+    let set = !line.tabs().is_empty() && style.align == crate::Alignment::Justify || line.listing.is_some();
     out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
     out.flag("cjkLoose", line.cjk_loose).flag("cjkComposed", line.cells);
     out.some("raggedSpaceRatio", line.ragged_space_ratio);
     out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
     out.some("wordDivided", divided(line));
+    out.some("kashida", line.kashida.as_ref().map(|k| k.len())).some("markInk", cell::vowels(line));
     if line.tracking != 0. {
         out.set("letterSpacing", line.tracking);
     }
     out.set("plainStart", words.plain(line.plain.start)).set("plainEnd", words.plain(line.plain.end));
-    // Neither a line of fields nor one of code is stretched to the measure.
     out.flag("tabbed", !line.tabs().is_empty());
     if let Some((span, _)) = &words.made {
         // The lines that only leave room for a code follow the words.
@@ -243,7 +249,8 @@ fn measure(
     let first = f.first_line == 0 && at == Some(0);
     // In a composed page only a frame that the text goes round narrows it.
     let whole = page.composed.as_ref().is_some_and(|c| !c.frames.iter().any(|b| b.pushes));
-    if whole || verse || line.listing.is_some() || matches!(f.role, Role::Heading(_)) {
+    let titled = matches!(f.role, Role::Heading(_)) && page.composed.is_none();
+    if whole || verse || line.listing.is_some() || titled {
         return None;
     }
     if style.writing.vertical() && page.composed.is_none() {
@@ -254,8 +261,16 @@ fn measure(
     let start = style.inset + room + if first { style.first_indent } else { style.indent };
     // Nor is the space after an initial that is a word of its own.
     let start = if first && cap.is_some() && line.offset - start < style.text.size { line.offset } else { start };
-    let whole = f.bounds.width - start - style.end_inset.unwrap_or(style.inset);
-    let short = !mirrored && (line.offset - start).abs() > 0.01 || (line.measure - whole).abs() > 0.01;
+    let extent = if style.writing.vertical() { f.bounds.height } else { f.bounds.width };
+    let whole = extent - start - style.end_inset.unwrap_or(style.inset);
+    // The blank half of an opening bracket hangs in the indent.
+    let bracket = line.text.starts_with(['「', '『', '（', '〈', '《', '【', '〔', '［', '｛', '〖', '〘', '“', '‘']);
+    let hung = start - line.offset;
+    if bracket && hung > 0. && hung < style.text.size && (line.measure - whole).abs() < 0.01 {
+        return None;
+    }
+    let moved = if line.cells { line.offset - start } else { (line.offset - start).abs() };
+    let short = !mirrored && moved > 0.01 || (line.measure - whole).abs() > 0.01;
     short.then(|| json!({"x":x,"width":line.measure,"wrap":true}))
 }
 

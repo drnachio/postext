@@ -577,7 +577,7 @@ impl Flow {
                 (split_by_rules, BLK_FLAG_KEEP_WITH_NEXT_RULES),
                 (
                     match &item.content {
-                        Content::HeadingAnchor => false,
+                        Content::HeadingAnchor(_) => false,
                         Content::Inset(frame) => frame.snap_top,
                         _ if matches!(item.role, Role::Formula) => formula_snap,
                         _ => head.map_or_else(
@@ -627,7 +627,7 @@ impl Flow {
                 minimum as u32,
                 0,
             ]);
-            let height = if matches!(item.content, Content::HeadingAnchor) { 0. } else { item.height().max(0.01) };
+            let height = if matches!(item.content, Content::HeadingAnchor(_)) { 0. } else { item.height().max(0.01) };
             self.dimensions.extend_from_slice(&[
                 height,
                 style.before,
@@ -1803,11 +1803,15 @@ fn placed_fragment(
             let p = &design.paragraph;
             opening = plan.rows.place_text(&mut lines, p, &item.style, 0..p.lines.len(), bounds, LineRole::Body);
         }
-        Content::HeadingAnchor => (),
+        Content::HeadingAnchor(_) => (),
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
-        hidden: matches!(item.content, Content::HeadingAnchor),
+        hidden: matches!(item.content, Content::HeadingAnchor(_)),
+        title: match &item.content {
+            Content::HeadingAnchor(title) => Some(title.clone()),
+            _ => None,
+        },
         opening,
         parent: None,
         callout,
@@ -1815,7 +1819,8 @@ fn placed_fragment(
             Content::Text { generated, .. } => generated.clone(),
             _ => None,
         },
-        written: matches!(&item.content, Content::Text { generated: Some(_), .. }).then(|| item.style.clone()),
+        written: matches!(&item.content, Content::Text { generated: Some(_), .. } | Content::HeadingAnchor(_))
+            .then(|| item.style.clone()),
         caption_background,
         resource_note: match &item.content {
             Content::Display(d) => d.resource_note.clone(),

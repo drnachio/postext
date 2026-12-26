@@ -190,7 +190,7 @@ impl Margins {
         let next = list.iter_mut().skip(self.at).find(|item| {
             !matches!(item.role, Role::Note(_))
                 && !matches!(&item.content, Content::Display(d) if d.floating.is_some())
-                && !matches!(item.content, Content::HeadingAnchor)
+                && !matches!(item.content, Content::HeadingAnchor(_))
         });
         let Some(item) = next else { return };
         if !matches!(item.content, Content::Control(_)) {

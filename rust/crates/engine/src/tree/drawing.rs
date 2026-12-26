@@ -36,12 +36,15 @@ fn path(node: Node<'_, '_>, out: &mut Vec<Value>) {
     }
 }
 
-fn words(node: Node<'_, '_>, family: &str, out: &mut Vec<Value>) {
+/// The words of a diagram have a weight, those of a score are plain or bold.
+fn words(node: Node<'_, '_>, family: &str, diagram: bool, out: &mut Vec<Value>) {
     let mut item = Record::default();
-    let weight = number(node, "font-weight").unwrap_or(400.);
+    let named = if node.attribute("font-weight") == Some("bold") { 700. } else { 400. };
+    let weight = number(node, "font-weight").unwrap_or(named);
     let at = |key| number(node, key).unwrap_or(0.);
     item.set("type", "text").set("x", at("x")).set("y", at("y")).set("text", node.text().unwrap_or_default());
-    item.set("sizePx", at("font-size")).set("bold", weight >= 600.).set("weight", weight);
+    item.set("sizePx", at("font-size")).set("bold", weight >= 600.);
+    item.some("weight", diagram.then_some(weight));
     item.set("italic", node.attribute("font-style") == Some("italic"));
     item.some("color", node.attribute("fill")).some("anchor", node.attribute("text-anchor"));
     let own = node.attribute("font-family").map(|f| f.replace('\'', ""));
@@ -50,13 +53,14 @@ fn words(node: Node<'_, '_>, family: &str, out: &mut Vec<Value>) {
 }
 
 /// One system of a score in the text, as a line of its own height. The system
-/// keeps the size of its drawing, and a narrower room reduces it.
-pub(super) fn score(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, place: Location) {
+/// keeps the size of its drawing, and a narrower room reduces it. It returns
+/// the number of the system in the score.
+pub(super) fn score(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, place: Location) -> usize {
     let Sheet { book, .. } = sheet;
     let Some((Object::Vector { bounds, alt, .. }, block)) = f.object.as_deref().zip(book.block(f.block)) else {
-        return;
+        return 0;
     };
-    let styles = book.styles();
+    let styles = sheet.styles(f);
     let style = ScoreStyle::of(styles, block.attrs.get("style").map(String::as_str));
     let (family, page) = (style.family(), &styles.page);
     let first = page.frames(0, false).first().map(|r| page.page_to_flow(page.trim()).bounds(*r).width);
@@ -84,8 +88,9 @@ pub(super) fn score(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, place: Loc
     info.set("index", index).set("count", parts.len());
     let alt = if alt.is_empty() { block.model.as_deref().map(told).unwrap_or_default() } else { alt.to_string() };
     info.some("alt", Some(alt).filter(|a| index == 0 && !a.is_empty()));
-    out.set("fontString", font(family, 400, false, styles.body.text.size)).set("color", hex(style.ink()));
+    out.set("fontString", font(sheet.book, family, 400, false, styles.body.text.size)).set("color", hex(style.ink()));
     out.set("lines", json!([line])).set("score", info).set("sourceMap", json!([])).set("plainPrefixLen", 0);
+    index
 }
 
 /// The title and the composer that a score in ABC tells by itself.
@@ -96,10 +101,10 @@ fn told(score: &Value) -> String {
 }
 
 /// The systems of a score that is a figure, one under another.
-pub(super) fn music(sheet: Sheet<'_>, image: &Image, spec: &Value) -> Record {
+pub(super) fn music(sheet: Sheet<'_>, f: &Fragment, image: &Image, spec: &Value) -> Record {
     let Sheet { book, .. } = sheet;
     let (score, width) = (&spec["score"], image.bounds.width);
-    let style = ScoreStyle::of(book.styles(), score["styleId"].as_str());
+    let style = ScoreStyle::of(sheet.styles(f), score["styleId"].as_str());
     let engraving = style.engraving(book.document(), score, width);
     let family = style.family();
     let mut y = 0.;
@@ -125,7 +130,7 @@ fn notes(svg: &str, family: &str) -> Vec<Value> {
     for node in tree.descendants() {
         match node.tag_name().name() {
             "path" => path(node, &mut items),
-            "text" => words(node, family, &mut items),
+            "text" => words(node, family, false, &mut items),
             _ => (),
         }
     }
@@ -151,7 +156,7 @@ pub(super) fn diagram(image: &Image, family: &str, ink: Color) -> Option<Value> 
         for node in tree.descendants() {
             match node.tag_name().name() {
                 "path" => path(node, &mut items),
-                "text" => words(node, family, &mut items),
+                "text" => words(node, family, true, &mut items),
                 _ => (),
             }
         }

@@ -11384,3 +11384,54 @@ documentation of `codeStyle.tokens` says. 1.x paints it with the bold colour of 
 
 Four cases of the 134 only lack the formula engine or a face in the test program. New differences count as errors: the comparison
 prints each case that was equal before.
+
+## 409. The document trees of the public chapters
+
+Status: accepted (2026-12-26), #2702. Adds to ADR 408.
+
+The 431 chapters of the published books are compared with their trees of 1.x, in their own faces, with their pictures and their music
+drawn by the host (`migration/tree/scores.mjs`). 364 trees are equal. Of the 2,209 stored chapters, 2,139 are.
+
+**Names.** A block is `block-{chapter}-{index}`, its continuation adds `-cont-{page}-{fragment}`, and a row that the book makes is
+`made-{page}-{fragment}`. The name depends on the block and its place, and not on how many were written before, so that the pages can
+be written in parallel and one page can be written alone. 1.x counts them in the order of writing.
+
+**Kept as differences:**
+
+- The words of a matching exercise and the letters of a grid have the colour of the text. 1.x gives its design no colour, and prints
+  them black beside text of another colour.
+- A design text of ideographs as high as its line is not cropped. 1.x crops it at the square of the letter.
+- Pairs of letters are kerned across the end of a link, as the words are set in one piece.
+- `arabicMarksExceedLeading` follows the outlines of the glyphs, and 1.x the bounds of the face. Three chapters lose a warning that
+  does not hold.
+- `gfmConverted` names the page of the table, and 1.x the page of the text after it.
+- The rows of an exercise have the place of what they print in the source. In 1.x the range is empty and a link goes to the next one.
+- A box in a group of columns starts at its own fence, and not at the one of the group.
+- `scriptContext` is not written for a space. `refPageIndex` is also written where the page numbers of the book are not known.
+- 1.x puts a picture as wide as the page in a box of its own without paint. The native tree has the picture alone.
+
+**The comparison looks at what is painted.** The starting corner and the direction of a cut outline, the number of the pieces that a
+phrase with one look is cut into, the bold or the colour of a blank, the font of a mark without text and the number that joins the parts
+of a phrase are normalised in `compare.py`, each with its reason beside it.
+
+## 410. The native engine in the layout worker
+
+Status: accepted (2026-12-26), #2725.
+
+`createLayoutWorker({ engine: 'native', sessionWasm })` lays out with the native engine and returns the same `VDTDocument`. The default
+engine does not change. `NativeLayout` does the same without a worker, from the arguments of `buildDocument`.
+
+**One engine makes a document.** What the native engine cannot take is found before the layout by `nativeObstacle` (a chapter that
+continues others, the editing layout, font variations, a family without a file), and the whole document goes to the TypeScript engine.
+The statistics of the build name the engine and the reason. The two engines are never mixed in one document.
+
+**The session stays open.** Another state of the same document is sent as one edit, between the common start and the common end of both
+texts. A change of settings, resources or fonts closes the document and opens another one. `closeDocument` keeps the registered faces.
+
+**Only the changed pages are written.** The session remembers the tree that the reader has (`HeldTree`). A page that is the same page in
+memory, and that the edit did not reach, is only its number, and `moves` says how far the source moved after each edit. The whole tree is
+written when the edit reaches a fence, attributes or the number of blocks, when a figure is named from another block, and for a book of
+several chapters, whose places do not name their chapter. A reader that missed a state gives its revision and gets the whole tree.
+
+The alternative was to compare the bytes of each page, which needs them written first. Writing is the largest part of the time that an
+edit takes in WebAssembly, about 2 ms a page.

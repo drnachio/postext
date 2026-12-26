@@ -107,7 +107,7 @@ impl<'a> Front<'a> {
     }
 
     fn value(&self, key: &str) -> &'a Value {
-        self.own.get(key).unwrap_or(&self.project[key])
+        self.own.get(key).or_else(|| self.project["front"].get(key)).unwrap_or(&self.project[key])
     }
 
     /// A field as printed: numbers and flags as written, a list joined.

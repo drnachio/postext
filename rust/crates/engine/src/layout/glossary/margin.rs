@@ -338,6 +338,7 @@ fn beside(
             before: false,
             source: at..at,
         })),
+        title: None,
         written: Some(style.clone()),
         block,
         role: Role::Other("definition".into()),

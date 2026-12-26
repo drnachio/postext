@@ -839,7 +839,10 @@ pub struct Fragment {
     pub resource_note: Option<Arc<crate::markup::Text>>,
     /// Text of a generated paragraph sharing the source block's address.
     pub generated: Option<Arc<Generated>>,
-    /// The type of a generated paragraph, which has no block of its own.
+    /// The words of a hidden heading, with its number.
+    pub(crate) title: Option<Arc<crate::markup::Text>>,
+    /// The type of a hidden heading or of a generated paragraph, which has no
+    /// block of its own.
     pub(crate) written: Option<Arc<crate::ParagraphStyle>>,
     /// Logical owner. Use the snapshot to resolve the current source extent.
     pub block: BlockId,
@@ -1232,8 +1235,31 @@ pub struct PartElement {
     pub id: Option<Arc<str>>,
     /// Full box before alignment of the text within it.
     pub bounds: Rect,
+    /// The box behind a text.
+    pub panel: Option<Arc<super::BoxPaint>>,
+    /// Address that the element opens.
+    pub href: Option<Arc<str>>,
+    /// Opacity, mixing, turn, clip and mask, if any.
+    pub effect: Option<Arc<crate::paint::Effect>>,
+    /// The field of the front matter that a text prints on its own.
+    pub(crate) metadata: Option<&'static str>,
+    /// The look of a text without words, or with words of several looks.
+    pub(crate) base: Option<Arc<crate::TextStyle>>,
     /// Contents in the opening band.
     pub content: PartContent,
+}
+
+impl PartElement {
+    /// What it paints apart from its words.
+    pub(crate) fn ink(&self) -> Option<Decoration> {
+        match &self.content {
+            PartContent::Text { .. } => Some(Decoration::Drawing(self.panel.as_ref()?.drawn(self.bounds).into())),
+            PartContent::Box(c) | PartContent::Rule(c) => (c.a > 0).then_some(Decoration::Fill(self.bounds, *c)),
+            PartContent::Panel(paint) => Some(Decoration::Drawing(paint.drawn(self.bounds).into())),
+            PartContent::Drawing(shapes) => Some(Decoration::Drawing(shapes.clone())),
+            PartContent::Image(image) => Some(Decoration::Image((**image).clone())),
+        }
+    }
 }
 
 /// A leader between the two ends of a designed contents row. A
@@ -1261,6 +1287,10 @@ pub enum PartContent {
     },
     /// Solid background.
     Box(Color),
+    /// Box with round corners, a border or a gradient.
+    Panel(Arc<super::BoxPaint>),
+    /// Paths of the design, painted in order.
+    Drawing(Arc<[crate::paint::Shape]>),
     /// Solid horizontal or vertical rule.
     Rule(Color),
     /// Picture of the publication, in the coordinates of the element.
@@ -1290,6 +1320,9 @@ pub struct Page {
     pub part: Option<Arc<Part>>,
     /// One heading and its physical elements on the divider sheet only.
     pub part_band: Option<Arc<PartBand>>,
+    /// Design on the back of a divider sheet, with its lines. Its ink is
+    /// among the decorations.
+    pub(crate) part_back: Option<Arc<(Vec<PartElement>, Vec<PlacedLine>)>>,
     /// Visible heading designs, ordered by owning fragment index.
     pub heading_bands: Arc<[super::HeadingBand]>,
     /// Placed template, if this is a fixed page or part of a spread.

@@ -454,6 +454,8 @@ impl Styles {
             ("captionStyle", "fontFamily", "fontFamily"),
             ("captionStyle", "fontSize", "fontSize"),
             ("captionStyle", "color", "color"),
+            ("scoreStyle", "textFont", "fontFamily"),
+            ("scoreStyle", "color", "color"),
         ] {
             if config[target][key].is_null() {
                 full[target][key] = full["bodyText"][source].clone();

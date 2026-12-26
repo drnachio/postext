@@ -1,6 +1,5 @@
 //! Native artwork and playback attributes for a video on a composed sheet.
 //! All overlay positions are local to the visible poster, after cropping.
-#[cfg(feature = "publication")]
 mod exchange;
 mod fit;
 
@@ -11,7 +10,6 @@ use std::sync::Arc;
 /// Resolved player policy after resource overrides. Autoplay also requires
 /// a muted player, even if the authored mute flag is false.
 #[derive(Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(feature = "publication", derive(serde::Serialize), serde(rename_all = "camelCase"))]
 pub struct VideoPlayer {
     /// Show controls.
     pub controls: bool,
@@ -30,7 +28,6 @@ pub struct VideoPlayer {
     /// Request silent playback.
     pub muted: bool,
     /// Restart at the end.
-    #[cfg_attr(feature = "publication", serde(rename = "loop"))]
     pub looping: bool,
     /// Pause other players while this one plays.
     pub exclusive: bool,

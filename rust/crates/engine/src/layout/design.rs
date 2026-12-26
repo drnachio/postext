@@ -10,6 +10,7 @@ pub(super) mod art;
 pub(super) mod connector;
 mod division;
 pub(super) mod geometry;
+mod repeat;
 mod rich;
 mod shapes;
 mod wrapped;

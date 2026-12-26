@@ -139,6 +139,7 @@ impl Ink {
             let mut cell = Piece::new(range, p.slot, p.level, false, width);
             cell.cell_tail = tail;
             cell.extra_tracking = p.extra_tracking;
+            cell.cell = p.cell;
             cell.shift = p.shift;
             cell.row = p.row;
             cell.ink = p.ink;
@@ -222,6 +223,7 @@ pub(super) fn append_cell(runs: &mut Vec<crate::GlyphRun>, run: crate::GlyphRun,
         && previous.link_span == run.link_span
         && previous.script_context == run.script_context
         && previous.color == run.color
+        && previous.cell == run.cell
         && previous.level == run.level
         && !previous.rtl()
         && !previous.combined

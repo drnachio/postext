@@ -3,7 +3,7 @@
 //! cell. A box drawn round the text keeps to straight sides.
 use super::{
     BTreeMap, Content, Control, Diagnostic, Geometry, Item, Job, PagePlan, PageSource, Plan, Prepared, Trials, design,
-    exclusions::Obstacle, fit, groups::Boxes,
+    exclusions::Obstacle, fit, groups::Boxes, remake,
 };
 use crate::{
     BlockId, Error, Point, Rect, Result,
@@ -357,6 +357,14 @@ impl Prepared {
             max_pages: plan.max_pages,
             levers: &super::super::stretch::NONE,
         };
+        if !stories.iter().flatten().all(remake::supple) {
+            // The page to go through again has a fence before its text and
+            // another after it.
+            let mut page = self.again(self.plan.template.clone(), self.formats.clone());
+            page.source.blocks = first - 1..self.source.blocks.end + 1;
+            page.owners.insert(0, None);
+            trials.sheet = Some(Box::new(page));
+        }
         self.settle(&geometry, &stories, job, &mut trials)?;
         let sheet = self.lay(&geometry, &mut stories, diagnostics, job, &mut trials)?;
         let mut cells = self.comic.take().ok_or(Error::InvalidPosition)?;

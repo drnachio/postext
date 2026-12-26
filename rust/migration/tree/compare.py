@@ -10,13 +10,13 @@ the first case. PATH shows the first differences under one field.
 What the two engines may write in their own way is settled first: the names
 of the blocks, and where a word of one look is cut in pieces.
 """
-import collections, json, re, sys
+import collections, json, math, re, sys
 
 # What the composer of 1.x writes for itself. No reader of a tree uses it.
 COMPOSER = {'bandCapped', 'trailingCap', 'runtFix', 'balancing', 'snappedToGrid', 'dirty', 'iterationCount',
             'gridRefused', 'headFloatFoot', 'forcedBreak', 'regainsGrid', 'headingNumber', 'innerRect', 'childIds', 'wordOverflow',
             'statementEdges', 'unprinted', 'justifiedSpaceLimitRatio', 'layoutKey', 'exclusions', 'lineNumberMarks', 'lastLineNumber', 'lineNumberRestarted',
-            'titleBreaks', 'titleLength'}
+            'titleBreaks', 'titleLength', 'gridBalancing'}
 # Numbers that only say which parts belong together.
 GROUPS = {'contentIndex', 'containerId', 'calloutPath'}
 FACES = ('boldFontString', 'italicFontString', 'boldItalicFontString', 'boldColor', 'italicColor', 'refColor')
@@ -26,8 +26,9 @@ DRAWN = re.compile(f'(?:{NUMBER}|[A-Za-z]|[\\s,])+')
 FONT = re.compile(r'(\d+\.\d+|\d+)px')
 
 
-# The number of a passage in its block.
-PASSAGES = {'charStyle'}
+# The number of a passage or of a reading in its block. It only joins the
+# parts of one, and 1.x counts the other annotations between them too.
+PASSAGES = {'charStyle', 'ruby'}
 
 
 def rounded(v):
@@ -73,7 +74,30 @@ def join(parts, order):
 
 
 PLAIN = {'kind', 'bold', 'italic', 'href', 'fontString', 'color', 'level', 'rtl', 'tracking', 'charStyle',
-         'refResourceId', 'lang', 'script', 'baselineShift', 'inserted', 'refAnchor', 'refPageIndex', 'pageLink'}
+         'refResourceId', 'lang', 'script', 'baselineShift', 'inserted', 'refAnchor', 'refPageIndex', 'pageLink', 'scriptContext'}
+
+
+def chip(v):
+    """The words of a box in the line. 1.x cuts them at every space. What a
+    blank hides is never painted: Rust does not tell it (ADR 408)."""
+    v = dict(v)
+    words = ''.join(r['text'] for r in v['runs'])
+    if v.get('blank') or not words.strip():
+        return {k: x for k, x in v.items() if k not in ('runs', 'order', 'paddingX', 'sourceOffsets')}
+    runs = []
+    for r in v['runs']:
+        # The font tells the weight and the slant, and the box has its colour.
+        # A space paints nothing: it is as the words before it.
+        if 'color' in v or not r['text'].strip() and not runs:
+            r = {k: x for k, x in r.items() if k not in ('bold', 'italic')}
+        if not r['text'].strip() and runs and r.get('rtl') == runs[-1].get('rtl'):
+            r = {**runs[-1], 'text': r['text'], 'width': r['width']}
+        runs.append({**r, 'kind': 'text'})
+    runs, order = join(runs, v.pop('order', None))
+    v['runs'] = [{k: x for k, x in r.items() if k != 'kind'} for r in runs]
+    if order:
+        v['paint'] = order
+    return v
 
 
 def passages(parts):
@@ -104,8 +128,9 @@ def painted(b):
         key = 'boldItalicFontString' if bold and italic else 'boldFontString' if bold else 'italicFontString' if italic else ''
         ink = b.get('refColor') if 'refResourceId' in s else None
         ink = ink or (b.get('boldColor') if bold else b.get('italicColor') if italic else None) or b['color']
-        if s['kind'] == 'space' and 'leader' not in s:
-            return {k: x for k, x in s.items() if k not in ('bold', 'italic', 'color', 'fontString')}
+        if not s['text'].strip():
+            # The script selects the forms of letters and signs. A space has none.
+            s = {k: x for k, x in s.items() if k != 'scriptContext'}
         return {**s, 'fontString': s.get('fontString') or b.get(key) or b['fontString'], 'color': s.get('color') or ink}
     lines = [{**l, 'segments': [one(s) for s in l.get('segments', [])]} for l in b['lines']]
     return {**{k: x for k, x in b.items() if k not in FACES}, 'lines': lines}
@@ -123,24 +148,153 @@ def surfaces(blocks):
     """The places that a box paints. A surface with sides or corners of its
     own is one box in 1.x and the shapes of its ink in Rust."""
     def area(d):
-        r = d['bbox']
+        r = drawn(d)
         return r['x'], r['y'], r['x'] + r['width'], r['y'] + r['height']
     def shaped(d):
         box = d.get('box', {})
         return d['kind'] == 'path' and 'elementId' not in d or 'borderRadiiPx' in box or 'borderSides' in box or d['kind'] == 'box' and 'clip' in d
-    out, held = [], []
+    out, held, homes = [], [], []
     for d in blocks:
-        if d['kind'] == 'box' and not d.get('box', {}).get('borderWidthPx') and 'elementId' not in d and held:
-            pass
-        elif not shaped(d):
+        flat = d['kind'] == 'box' and not d.get('box', {}).get('borderWidthPx') and 'elementId' not in d
+        if not flat and not shaped(d):
             out.append(d)
             continue
         a = area(d)
-        if any(a[0] >= h[0] - 1 and a[1] >= h[1] - 1 and a[2] <= h[2] + 1 and a[3] <= h[3] + 1 for h in held):
+        inside = [i for i, h in enumerate(held) if a[0] >= h[0] - 1 and a[1] >= h[1] - 1 and a[2] <= h[2] + 1 and a[3] <= h[3] + 1]
+        if inside:
+            # A border reaches past the surface that it goes round.
+            i = inside[0]
+            h = held[i] = (*map(min, held[i][:2], a[:2]), *map(max, held[i][2:], a[2:]))
+            homes[i]['bbox'] = {'x': h[0], 'y': h[1], 'width': h[2] - h[0], 'height': h[3] - h[1]}
+            continue
+        if flat:
+            out.append(d)
             continue
         held.append(a)
-        out.append({'kind': 'surface', 'bbox': d['bbox']})
+        out.append({'kind': 'surface', 'bbox': drawn(d), **({'ex': True} if 'ex' in d else {})})
+        homes.append(out[-1])
     return out
+
+
+def connected(d):
+    """A line with marks at its ends. 1.x names them, and its painters draw
+    the shapes that Rust writes as paths."""
+    def circle(x, y, size, ink, width=0):
+        return {'x': x, 'y': y, 'sizePx': size, 'color': ink, 'widthPx': width}
+    def named(m):
+        if m['kind'] in ('dot', 'ring'):
+            return circle(m['x'], m['y'], m['sizePx'], m['color'], m.get('widthPx', 0))
+        x, y, size, (dx, dy) = m['x'], m['y'], m['sizePx'], (math.cos(m['angle']), math.sin(m['angle']))
+        if m['kind'] == 'bar':
+            ends = sorted((round(x - n * dy * size / 2, 4), round(y + n * dx * size / 2, 4)) for n in (1, -1))
+            return {'bar': ends[0] + ends[1], 'color': m['color'], 'widthPx': m['widthPx']}
+        # The tip of an arrow and its base, 0.7 of its length.
+        half = 0.35 * size
+        base = [(x - dx * size - n * dy * half, y - dy * size + n * dx * half) for n in (1, -1)]
+        return {'tip': [x, y], 'base': sorted(base)[0] + sorted(base)[1], 'color': m['color']}
+    def shaped(i):
+        path = i['subpaths'][0]
+        points = [(c['x'], c['y']) for c in path if 'x' in c]
+        ops = ''.join(c['op'] for c in path)
+        if len(i['subpaths']) > 1 or len({*i, 'subpaths'}) != 2:
+            return None
+        if ops == 'MCCCCZ':
+            low, high = (tuple(f(p[n] for p in points) for n in (0, 1)) for f in (min, max))
+            width = i.get('stroke', {}).get('widthPx', 0)
+            ink = i['stroke']['color'] if width else i['fill']
+            return circle((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, high[0] - low[0] + width, ink, width)
+        if ops == 'ML' and set(i['stroke']) == {'color', 'widthPx'}:
+            ends = sorted((round(x, 4), round(y, 4)) for x, y in points)
+            return {'bar': ends[0] + ends[1], 'color': i['stroke']['color'], 'widthPx': i['stroke']['widthPx']}
+        if ops == 'MLLZ' and 'fill' in i:
+            base = sorted(points[1:])
+            return {'tip': list(points[0]), 'base': base[0] + base[1], 'color': i['fill']}
+    if 'markers' in d:
+        return {**d, 'markers': [named(m) for m in d['markers']]}
+    if d['kind'] != 'pathGroup' or 'stroke' not in d['items'][0] or 'fill' in d['items'][0]:
+        return d
+    ends = [shaped(i) for i in d['items'][1:]]
+    if not ends or None in ends:
+        return d
+    line = {k: v for k, v in d.items() if k != 'items'}
+    return {**line, **d['items'][0], 'kind': 'path', 'markers': ends}
+
+
+def inked(d):
+    """The colours of a path with their opacity in them, a pattern of dashes
+    in pairs, and a group of one path as that path."""
+    if d['kind'] == 'pathGroup':
+        rest = {k: v for k, v in d.items() if k != 'items'}
+        items = [inked({'kind': 'path', **i}) for i in d['items']]
+        if len(items) == 1:
+            return {**rest, **items[0]}
+        return {**rest, 'items': [{k: v for k, v in i.items() if k != 'kind'} for i in items]}
+    if d['kind'] != 'path':
+        return d
+    def seen(color, part):
+        part = 1 if part is None else part
+        whole = color + 'ff' if len(color) == 7 else color
+        alpha = round(int(whole[7:9], 16) * part)
+        return whole[:7].lower() + ('' if alpha == 255 else f'{alpha:02x}')
+    d = dict(d)
+    part = d.pop('fillOpacity', None)
+    if 'fill' in d:
+        d['fill'] = seen(d['fill'], part)
+    elif part is not None:
+        d['fillOpacity'] = part
+    if 'stroke' in d:
+        pen = dict(d['stroke'])
+        pen['color'] = seen(pen['color'], pen.pop('opacity', None))
+        if len(pen.get('dash', ())) % 2:
+            pen['dash'] = pen['dash'] * 2
+        d['stroke'] = pen
+    return d
+
+
+def drawn(d):
+    """The box of the ink of a path. That of 1.x holds the handles of its
+    curves, which reach past the circles that it draws in six pieces."""
+    if d['kind'] != 'path':
+        return d['bbox']
+    points = []
+    for c in (c for s in d['subpaths'] for c in s if 'x' in c):
+        end = c['x'], c['y']
+        if c['op'] == 'C':
+            a, way = points[-1], [n / 32 for n in range(1, 32)]
+            hold = (c['x1'], c['y1']), (c['x2'], c['y2'])
+            curve = lambda t, n: (1 - t) ** 3 * a[n] + 3 * t * (1 - t) * ((1 - t) * hold[0][n] + t * hold[1][n]) + t ** 3 * end[n]
+            points += [(curve(t, 0), curve(t, 1)) for t in way]
+        points.append(end)
+    pen = d.get('stroke', {}).get('widthPx', 0) / 2
+    low, high = (tuple(f(p[n] for p in points) for n in (0, 1)) for f in (min, max))
+    return {'x': low[0] - pen, 'y': low[1] - pen, 'width': high[0] - low[0] + 2 * pen, 'height': high[1] - low[1] + 2 * pen}
+
+
+def cut(d):
+    """A text is cut at the edges of its box only where it passes them. 1.x
+    also says so of the texts that fit, such as each row of ideographs. The
+    tracking after the last letter is no ink. Plain capitals and figures stay
+    under 0.78 em, accents under 0.86 em, and ideographs in the square of the
+    letter, which 1.x crops where the line is as high as the letter."""
+    if d['kind'] != 'text' or not d.get('clip') or 'vertical' in d or 'truncated' in d:
+        return d
+    size = float(FONT.search(d['fontString'])[1])
+    r, after = d['bbox'], d.get('letterSpacingPx', 0)
+    top = lambda l: (0.78 if re.fullmatch('[A-Za-z0-9 ]*', l['text']) else 0.79 if re.fullmatch('[\u3000-\u9fff—]*', l['text']) else 0.86) * size
+    fits = all(r['y'] <= l['baselineY'] - top(l) and l['baselineY'] + 0.2 * size <= r['y'] + r['height'] + 0.5
+               and l['xOffset'] >= -0.01 and l['xOffset'] + l['width'] - after <= r['width'] + 0.5 for l in d['lines'])
+    return {**d, 'clip': False} if fits else d
+
+
+def plain(d):
+    """The runs of a line that looks as its block does say nothing more. The
+    space where a line is divided paints nothing."""
+    if d['kind'] != 'text' or 'lines' not in d:
+        return d
+    look = lambda r: near(r.get('fontString', d['fontString']), d['fontString']) and near(r.get('color', d['color']), d['color'])
+    rows = [{k: x for k, x in l.items() if k != 'runs' or not all(map(look, x))} for l in d['lines']]
+    rows = [{**l, 'text': l['text'].rstrip(' ')} if n + 1 < len(rows) and 'runs' not in l else l for n, l in enumerate(rows)]
+    return {**d, 'lines': rows}
 
 
 def worded(d):
@@ -179,30 +333,108 @@ def framed(page):
     return {**page, 'composed': {**page['composed'], 'frames': frames}, 'floats': blocks + grouped(rest)}
 
 
+def ranked(tree):
+    """The marks of the parts by how many blocks of the text stand before them.
+    Their numbers are only compared with those of the blocks, and 1.x counts
+    fences that print nothing."""
+    blocks = [b for p in tree['pages'] for c in p.get('columns', []) for b in c['blocks']]
+    blocks += [b for p in tree['pages'] for b in p.get('floats', [])]
+    known = {b['contentIndex'] for b in blocks if 'contentIndex' in b}
+    marks = [{**m, 'afterContentIndex': sum(n <= m['afterContentIndex'] for n in known)} for m in tree['partMarks']]
+    return {**tree, 'partMarks': marks}
+
+
+def around(path):
+    """The sides of a closed outline, without the corner where the pen starts
+    and the way it goes: all readers fill it, and PDF strokes it whole."""
+    sides, at, first = [], None, None
+    dot = lambda x, y: (round(x, 1) + 0., round(y, 1) + 0.)
+    for step in path:
+        if step['op'] == 'Z':
+            to, bends = first, ()
+        else:
+            to = dot(step['x'], step['y'])
+            bends = tuple(dot(step[f'x{i}'], step[f'y{i}']) for i in (1, 2) if f'x{i}' in step)
+        if step['op'] == 'M':
+            first = to
+        elif to != at:
+            sides.append(min((at, *bends, to), (to, *bends[::-1], at)))
+        at = to
+    return [str(s) for s in sorted(sides, key=str)]
+
+
+def converted(tree):
+    """1.x says that a table or a picture of plain Markdown is on the page of
+    the text after it. Rust names the page that holds it."""
+    pages = {}
+    for page in tree['pages']:
+        for b in [b for c in page['columns'] for b in c['blocks']] + page.get('floats', []):
+            if 'resourceBlock' in b:
+                pages.setdefault(b['resourceBlock']['resource']['id'], page['index'])
+    known = lambda w: w['kind'] == 'gfmConverted' and w.get('resourceId') in pages
+    if any(map(known, tree.get('contentWarnings', ()))):
+        found = [{**w, 'pageIndex': pages[w['resourceId']]} if known(w) else w for w in tree['contentWarnings']]
+        return {**tree, 'contentWarnings': found}
+    return tree
+
+
+def unwrapped(blocks):
+    """1.x puts a page-wide picture of the text in an empty box of its own, to
+    use the layout of boxes. The box has no design and no settings, and a
+    reader draws the picture without it."""
+    own = {b['containerId'] for b in blocks if isinstance(b, dict)
+           and (b.get('callout') or {}).get('styleId') == '__postext-span-embed' and not b['designOverlay']['blocks']}
+    if not own:
+        return blocks
+    # The box also gives the picture the empty map of a text without letters.
+    held = ('containerId', 'sourceMap', 'plainPrefixLen')
+    return [{k: x for k, x in b.items() if k not in held or b.get('containerId') not in own} for b in blocks
+            if not (b.get('containerId') in own and b['type'] == 'callout')]
+
+
 def settle(v):
     if isinstance(v, list):
+        v = unwrapped(v)
         return [settle(x) for x in v]
     if not isinstance(v, dict):
         return v
     out = {}
+    if 'partMarks' in v and 'pages' in v:
+        v = ranked(v)
+    if 'pages' in v and 'contentWarnings' in v:
+        v = converted(v)
     if 'frames' in (v.get('composed') or {}):
         v = framed(v)
+    if 'frames' in v and v.get('decoration', {}).get('blocks') == []:
+        v = {k: x for k, x in v.items() if k != 'decoration'}  # Only dies, which the page has.
     if v.get('paragraphStyleId', '').startswith('__postext-ex'):
         v = {**{k: x for k, x in v.items() if k != 'paragraphStyleId'}, 'ex': True}
     if v.get('callout', {}).get('styleId', '').startswith('__postext-ex'):
         # A drawn part is found by its place. Its words and lines have no name.
         style = re.sub(r'-(match|grid|area)-\d+(-t\d+)?$', r'-\1', v['callout']['styleId'])
         bare = lambda d: {k: x for k, x in d.items() if k not in ('elementId', 'sourceStart', 'sourceEnd', 'sourceText', 'sourceMap', 'sourcePrefixLen')}
-        over = {**v['designOverlay'], 'blocks': [{**bare(d), **({'clip': False} if d['kind'] == 'text' else {})} for d in v['designOverlay']['blocks']]}
+        # 1.x gives no colour to the words of a matching exercise and to the
+        # letters of a grid, which its designs paint black. Rust sets them in
+        # the colour of the text (ADR 409).
+        ink = lambda d: {'word': True} if d['kind'] == 'text' else {}
+        over = {**v['designOverlay'], 'blocks': [{**bare(d), **ink(d), **({'clip': False} if d['kind'] == 'text' else {'ex': True})} for d in v['designOverlay']['blocks']]}
         v = {**v, 'ex': True, 'callout': {**v['callout'], 'styleId': style}, 'designOverlay': over}
     if 'bulletChip' in v:
         v = {k: x for k, x in v.items() if k != 'bulletColor'}  # The label has its own.
+    if v.get('bulletText') == '':
+        v = {k: x for k, x in v.items() if k not in ('bulletFontString', 'bulletColor', 'bulletY')}  # Nothing is painted.
     if 'glossEntry' in v:
         # Its numbers lead to their pages only in Rust.
         lines = [{**l, 'segments': [{k: x for k, x in s.items() if k != 'pageLink'} for s in l['segments']]} for l in v['lines']]
         v = {**v, 'lines': lines}
     if 'lines' in v and 'textAlign' in v:
+        for k in PASSAGES:
+            names[k].clear()  # They are counted in each block.
         v = painted(v)
+    if 'rotation' in (v.get('resourceBlock') or {}):
+        # A turned figure is painted from the corner and the size in its rotation.
+        # 1.x gives its block the whole room that it keeps, Rust its own box.
+        v = {**{k: x for k, x in v.items() if k != 'lines'}, 'bbox': {k: x for k, x in v['bbox'].items() if k in ('y', 'height')}}
     for k, x in v.items():
         if k in NAMED and isinstance(v.get('type'), str) and k == 'id' or k in ('blockId', 'childIds', 'ownerId'):
             continue
@@ -223,12 +455,12 @@ def settle(v):
                 kinds[w['kind']].append(w)
             rank = lambda w: (w.get('sourceStart', -1), w.get('pageIndex', -1), sorted((i, rounded(y)) for i, y in w.items()))
             x = {n: sorted(w, key=rank) for n, w in kinds.items()}
+        if k == 'lines' and v.get('hidden') and v.get('type') == 'heading' and not v['bbox']['height']:
+            x = [' '.join(line['text'] for line in x)]  # Never painted: only its words are read.
         if k == 'callout':
             x = {i: y for i, y in x.items() if i in ('styleId', 'part', 'continued')}
         if k == 'designOverlay':
-            x = {**x, 'blocks': sorted(map(worded, surfaces(x['blocks'])), key=place)}
-        if k == 'runs' and len({(FONT.sub('', r['fontString']), r.get('color')) for r in x}) == 1 and 'baselineY' in v:
-            continue  # A design line in one face.
+            x = {**x, 'blocks': sorted((worded(plain(cut(connected(inked(d))))) for d in surfaces(x['blocks'])), key=place)}
         if k == 'floats' and 'composed' not in v:
             x = grouped(x)
         if k == 'svg' and ('viewBox' in v or 'items' in v):
@@ -241,9 +473,21 @@ def settle(v):
             if not seen:
                 continue
             x = {**x, 'blocks': seen}
+        if k == 'bodyFlex':
+            continue  # Room for a later pass. No reader of the tree has one.
+        if k == 'decoration' and not x['blocks']:
+            continue  # It paints nothing.
+        if k == 'outline' and 'holes' in v:
+            x = [around(path) for path in x]
         if k == 'order':
             continue  # Settled with the segments.
+        if k == 'chip' and 'runs' in x:
+            x = chip(x)
+        if k == 'blocks' and 'bbox' in v:
+            x = [plain(cut(connected(inked(d)))) if 'kind' in d else d for d in x]
         if k == 'segments':
+            # No reader paints the look of a space.
+            x = [{i: y for i, y in s.items() if i not in ('bold', 'italic', 'color', 'fontString')} if s['kind'] == 'space' and 'leader' not in s else s for s in x]
             x, found = passages(x)
             x, order = join(x, v.get('order'))
             if order:
@@ -278,8 +522,45 @@ class Report:
                 places = ('sourceStart', 'sourceEnd', 'plainStart', 'plainEnd')
                 bare = lambda d: {**d, 'sourceMap': d['sourceMap'][:1], 'lines': [{k: x for k, x in l.items() if k not in places} for l in d['lines']]}
                 a, b = bare(a), bare(b)
+            if a.get('kind') == b.get('kind') == 'surface' and 'ex' in a and all(abs(x - y) <= 0.9 for x, y in zip(a['bbox'].values(), b['bbox'].values())):
+                # 1.x writes the dots of an exercise in hundredths of a point,
+                # which makes them longer than wide, with a line of 0.1 points.
+                return
+            if 'baselineY' in a and 'runs' in b and 'runs' not in a and len({(r['fontString'].split('px')[0], r.get('color')) for r in b['runs']}) == 1 and near(a['text'], ''.join(r['text'] for r in b['runs'])):
+                # The letters that the face lacks. Rust names the face that
+                # draws them, and 1.x leaves it to its painter.
+                b = {k: x for k, x in b.items() if k != 'runs'}
+            if a.get('lines') and b.get('lines') and a.get('sourceEnd', 0) > b.get('sourceEnd', 0) == b['lines'][-1].get('sourceEnd') and not b['lines'][-1]['isLastLine']:
+                a = {**a, 'sourceEnd': b['sourceEnd']}  # The rest of the paragraph is in the next column (ADR 408).
+            if 'hyphenated' in a and a.get('text') and a.get('sourceStart', -1) == a.get('sourceEnd') == b.get('sourceStart') != b.get('sourceEnd'):
+                a = {**a, 'sourceEnd': b['sourceEnd']}  # A line within one citation (ADR 408).
+            if 'declaredRect' in a and 'declaredRect' in b and re.search(r'\[([2-9]|\d\d+)\]', a.get('name') or ''):
+                # The later rows of a grid of modules: 1.x gives their final
+                # place, and Rust the one of the template (ADR 391).
+                b = {**b, 'declaredRect': {**b['declaredRect'], 'y': a['declaredRect']['y']}}
+            gap = a.get('numberSeparator', '')
+            if a.get('type') == 'heading' and len(gap) > 1 and gap.isspace() and a.get('plainPrefixLen', 0) - b.get('plainPrefixLen', 0) == len(gap) - 1:
+                # Several blanks after the number stand as one in the line. 1.x
+                # counts them all, and its passages end before the title does.
+                bare = lambda d: {**{k: x for k, x in d.items() if k not in ('plainPrefixLen', 'sourceStart', 'sourceEnd')}, 'lines': [{k: x for k, x in l.items() if k not in ('sourceStart', 'sourceEnd')} for l in d['lines']]}
+                a, b = bare(a), bare(b)
+            if a.get('kind') == 'unknownResourceId' and a.get('sourceStart') == b.get('sourceStart') and a.get('sourceEnd', 0) > b.get('sourceEnd', 0):
+                a = {**a, 'sourceEnd': b['sourceEnd']}  # 1.x ends a bare `@name` at the next brace.
+            if 'word' in a and a.get('color') == '#000000':
+                a = {**a, 'color': b.get('color')}
             if a.get('converged') is False:
                 a = {**a, 'converged': b.get('converged')}  # 1.x gives up after some passes.
+            if 'exercises' in a and len(a['exercises']) == len(b.get('exercises', ())):
+                # 1.x counts from the end of the front matter, and not from the start of the file.
+                starts = [y.get('sourceStart', 0) - x.get('sourceStart', 0) for x, y in zip(a['exercises'], b['exercises'])]
+                if len(set(starts)) == 1 and starts[0] > 0:
+                    a = {**a, 'exercises': [{**x, 'sourceStart': y['sourceStart']} for x, y in zip(a['exercises'], b['exercises'])]}
+            if str(a.get('styleId')).startswith('__postext-ex') and 'sourceOffsets' in a and 'sourceOffsets' not in b:
+                # A number, a box to tick or a word of a bank, which the book sets.
+                a = {k: x for k, x in a.items() if k != 'sourceOffsets'}
+            if len(set(a.get('sourceOffsets', ()))) < len(a.get('sourceOffsets', ())):
+                # 1.x loses count after an ideographic space: two letters are at one place.
+                a, b = ({k: x for k, x in d.items() if k != 'sourceOffsets'} for d in (a, b))
             asked = {'glyphFallback', 'glyphFallbackAt'}
             if asked & set(b.get('contentWarnings', ())) and not asked & set(a.get('contentWarnings', ())):
                 # The reference has no way to ask a font for its letters.
@@ -287,6 +568,10 @@ class Report:
                 b = {**{k: x for k, x in b.items() if k != 'contentWarnings'}, **({'contentWarnings': rest} if rest else {})}
             if 'startRow' in a and not a.get('continued') and not b.get('continued'):
                 a = {**a, 'startRow': b.get('startRow')}  # Before or after the header.
+            if 'refPageIndex' in b and 'refPageIndex' not in a:
+                # 1.x knows the page only in the books that print one. A host
+                # finds the others by the name of the place.
+                b = {k: x for k, x in b.items() if k != 'refPageIndex'}
             if 'attrSources' in b and 'attrSources' not in a:
                 # 1.x writes them on some of the titles.
                 b = {k: x for k, x in b.items() if k != 'attrSources'}
@@ -296,6 +581,10 @@ class Report:
                 a, b = ({k: x for k, x in d.items() if k not in ('ex', 'sourceStart', 'sourceEnd', 'sourceMap')} for d in (a, b))
                 bare = lambda ls: [{k: x for k, x in l.items() if k not in ('sourceStart', 'sourceEnd')} for l in ls]
                 a, b = {**a, 'lines': bare(a['lines'])}, {**b, 'lines': bare(b['lines'])}
+            if 'attrSources' in a and 'attrSources' in b:
+                # Nor all of them: a name after `#` and a value without quotes
+                # can have no place in 1.x.
+                a, b = a, {**b, 'attrSources': {k: x for k, x in b['attrSources'].items() if k in a['attrSources']}}
             for k in a:
                 if k in b:
                     self.walk(a[k], b[k], f'{path}.{k}', key)

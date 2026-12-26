@@ -1,7 +1,7 @@
 //! The document tree of 1.x written by the native engine. The stored part
 //! of each tree comes from 1.x through `migration/tree/sample.py`.
 //! `migration/tree/compare.py` compares every field of every case.
-use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions, Snapshot};
+use postext_engine::{CONFIG_VERSION, Chapter, Edit, Engine, FontDescriptor, HeldTree, OpenOptions, Snapshot};
 use serde_json::{Value, json};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../");
@@ -353,4 +353,237 @@ fn a_chapter_that_starts_in_a_box_gives_the_running_title() {
     let book = compose("# Bees\n\n:::callout{style=tip}\n# Inside\n\nWords.\n:::\n\nMore.", config, json!([]));
     let titles: Vec<_> = book.pages().map(|p| book.document_tree()["pages"][p.index]["header"].to_string()).collect();
     assert!(titles.last().unwrap().contains("Inside"), "{titles:?}");
+}
+
+#[test]
+fn a_tight_panel_makes_its_picture_and_its_text_smaller() {
+    let pt = |n: f64| json!({"value":n,"unit":"pt"});
+    let padding = json!({"top":pt(6.),"right":pt(6.),"bottom":pt(6.),"left":pt(6.)});
+    let config = json!({"bodyText":{"fontFamily":"EB Garamond"},"layout":{"layoutType":"single"},
+        "calloutStyles":[{"id":"card","backgroundEnabled":true,"padding":padding}]});
+    let sea = json!([{"id":"sea","name":"sea","kind":"bitmap","typeId":"figure","createdAt":0,"updatedAt":0,
+        "bitmap":{"fileId":"sea.png","format":"png","width":1200,"height":800}}]);
+    let text = "Before.\n\n:::page{split=\"45 / *\"}\n::panel{text box=card}\n## A title\n\nThe storm came in from the \
+                west before noon.\n\n- One item\n- Two items\n\n::resource{id=\"sea\"}\n\n> A quote.\n::panel\n:::\n";
+    // The comic can be the last block of its chapter.
+    for end in ["", "\nAfter.\n"] {
+        let tree = compose(&format!("{text}{end}"), config.clone(), sea.clone()).document_tree();
+        let comic = tree["pages"].as_array().unwrap().iter().find_map(|p| p.get("comic")).unwrap();
+        let frame = &comic["frames"][0];
+        // The least sizes of a frame, as in 1.x.
+        assert_eq!((&frame["imageScale"], &frame["scale"]), (&json!(0.8), &json!(0.9)), "{frame}");
+    }
+}
+
+/// Every label of the lines of a tree, in reading order.
+fn chips(v: &Value, out: &mut Vec<Value>) {
+    match v {
+        Value::Object(o) => {
+            out.extend(o.get("chip").filter(|c| c["styleId"].is_string()).cloned());
+            o.values().for_each(|v| chips(v, out));
+        }
+        Value::Array(a) => a.iter().for_each(|v| chips(v, out)),
+        _ => (),
+    }
+}
+
+#[test]
+fn the_labels_of_an_exercise_follow_its_version_and_its_language() {
+    let text = ":::exercise{bank}\nWrite the words.\n\n::bank[zorro]\n\n\
+        One [[{春|chun}]] and one [[árbol]] and one [[mesa]].\n:::\n\n\
+        :::exercise\nWhich one?\n\n- [ ] this\n- [x] that\n:::\n\n\
+        :::exercise\nJoin them.\n\n- one -> a very long line of words that needs more than one row of the page to be set\n\
+        - two -> second\n:::\n";
+    let read = |version: &str| {
+        let config = json!({"locale":"es",
+            "colorPalette":[{"id":"main-color","name":"Main","value":{"hex":"#1f6f8b","model":"hex"}}],
+            "exerciseStyles":[{"id":"exercise","bank":{"order":"alpha"},
+                "options":{"marker":"box"},"match":{"look":"dots"}}],
+            "conditions":{"axes":{"audience":{"values":["student","teacher"]}},
+                "variants":{"student":{"audience":"student"},"teacher":{"audience":"teacher"}},"active":version}});
+        let tree = compose(text, config, json!([])).document_tree();
+        let mut out = vec![];
+        chips(&tree["pages"], &mut out);
+        (tree, out)
+    };
+    let named = |list: &[Value], name: &str| -> Vec<Value> {
+        list.iter().filter(|c| c["styleId"] == format!("__postext-ex-exercise-{name}")).cloned().collect()
+    };
+    let words =
+        |c: &Value| c["runs"].as_array().unwrap().iter().map(|r| r["text"].as_str().unwrap()).collect::<String>();
+    let (tree, student) = read("student");
+    // The bank is in the order of the language.
+    let bank: Vec<_> = named(&student, "word").iter().map(words).collect();
+    assert_eq!(bank, ["árbol", "mesa", "zorro", "春"]);
+    // The box to tick has the main colour of the book.
+    assert_eq!(named(&student, "tick")[0]["borderColor"], "#1f6f8b");
+    // A hidden answer keeps its reading over the box.
+    let blank = &named(&student, "blank")[0];
+    assert_eq!(
+        (words(blank), &blank["blank"], &blank["readings"][0]["text"]),
+        (String::new(), &json!(true), &json!("chun"))
+    );
+    assert!(blank["readings"][0]["dy"].as_f64().unwrap() < -blank["ascent"].as_f64().unwrap() / 2.);
+    // The rows to join are where the page has them.
+    let rows = &tree["exercises"][2]["grids"][0]["rowsPt"];
+    let gap = |n: usize| rows[n].as_f64().unwrap();
+    assert!(gap(1) - gap(0) > gap(0) - 0.01 && gap(0) > 0., "{rows}");
+    // The version for the teacher shows the answers.
+    let (_, teacher) = read("teacher");
+    let answers: Vec<_> = named(&teacher, "blank-answer").iter().map(words).collect();
+    assert_eq!(answers, ["春", "árbol", "mesa"]);
+    assert_eq!(named(&teacher, "blank-answer")[0]["readings"][0]["text"], "chun");
+}
+
+#[test]
+fn a_label_tells_its_colour_its_field_and_the_places_of_its_words() {
+    let config = json!({"locale":"en","chipStyles":[{"id":"key","color":{"hex":"#112233","model":"hex"},"bold":true}],
+        "codeStyle":{"fontFamily":"Open Sans","inline":{"background":{"hex":"#eeeeee","model":"hex"}}}});
+    let text = "**Set :chip[a  b]{style=key} here** and :chip[ ]{style=key field=total calc=\"sum(a, 2)\"} \
+        with :swatch{color=\"#aa0000\"} and :swatch{color=\"#aa0000\" size=\"10pt\"}, **run `x` now**.\n";
+    let tree = compose(text, config, json!([])).document_tree();
+    let line = &tree["pages"][0]["columns"][0]["blocks"][0]["lines"];
+    let parts: Vec<_> = line.as_array().unwrap().iter().flat_map(|l| l["segments"].as_array().unwrap()).collect();
+    let mut labels = vec![];
+    chips(line, &mut labels);
+    assert_eq!((&labels[0]["color"], &labels[0]["sourceOffsets"]), (&json!("#112233"), &json!([6, 7, 9])));
+    let field = &labels[1]["field"];
+    assert_eq!((&field["name"], &field["kind"], &field["readonly"]), (&json!("total"), &json!("number"), &json!(true)));
+    assert_eq!(field["calc"], json!({"op":"sum","args":["a", 2.0],"fields":["a"]}));
+    let samples: Vec<_> = parts.iter().filter(|s| s["kind"] == "swatch").map(|s| &s["swatch"]).collect();
+    assert_eq!(samples[0], &json!({"color":"#aa0000"}));
+    assert!(samples[1]["side"].is_number() && samples[1]["borderWidth"].is_null());
+    let code = parts.iter().find(|s| s["chip"]["styleId"] == "__postext-code").unwrap();
+    assert_eq!(code["bold"], true);
+}
+
+/// A design of a part ties its elements to each other and a text can
+/// be set several times in its line.
+#[test]
+fn the_design_of_a_part_is_laid_out_as_any_other() {
+    let px = |n: f64| json!({"value":n,"unit":"px"});
+    let look = |id: &str, to: &str, edge: &str| {
+        json!({"id":id,"kind":"text","content":"ab","fontFamily":"EB Garamond","fontSize":px(20.),"color":{"hex":"#102030","model":"hex"},
+            "placement":{"anchor":{"to":to,"edge":edge},"offset":{"x":px(10.),"y":px(5.)}}})
+    };
+    let mut copies = look("copies", "container", "bottom-left");
+    copies["repeat"] = json!({"gap":px(8.),"count":3});
+    copies["placement"]["offset"]["y"] = px(-40.);
+    let config = json!({"locale":"en","parts":{"design":{"elements":[
+        {"id":"band","kind":"box","style":{"backgroundColor":{"hex":"#ddeeff","model":"hex"}},
+            "placement":{"anchor":{"to":"container","edge":"top-left"},"offset":{"x":px(50.),"y":px(60.)},
+                "size":{"width":px(200.),"height":px(80.)}}},
+        look("name", "#band", "top-left"), copies]}}});
+    let tree = compose(":::part{number=1 title=\"Water\"}\n:::\n\nWords.\n", config, json!([])).document_tree();
+    let page = tree["pages"].as_array().unwrap().iter().find(|p| p["openerBand"].is_object()).unwrap();
+    let blocks = page["openerBand"]["blocks"].as_array().unwrap();
+    let named = |id: &str| blocks.iter().find(|b| b["elementId"] == id).unwrap_or_else(|| panic!("{id} in {blocks:?}"));
+    let at = |b: &Value, key: &str| b["bbox"][key].as_f64().unwrap();
+    let (band, name) = (named("band"), named("name"));
+    assert_eq!((at(name, "x") - at(band, "x"), at(name, "y") - at(band, "y")), (10., 5.));
+    let line = |id: &str| &named(id)["lines"][0];
+    let width = |id: &str| line(id)["width"].as_f64().unwrap();
+    assert_eq!(line("copies")["text"], "ab ab ab");
+    assert!((width("copies") - 3. * width("name") - 16.).abs() < 0.01);
+}
+
+/// The room between two scripts is set. When the spaces of a line are fitted
+/// to its measure, it keeps its own width.
+#[test]
+fn a_line_of_two_scripts_keeps_the_room_between_them() {
+    let config = json!({"locale":"ja","page":{"sizePreset":"custom","width":{"value":12,"unit":"cm"},"height":{"value":20,"unit":"cm"}},
+        "layout":{"layoutType":"single"},"bodyText":{"textAlign":"justify"}});
+    let words = |n: usize| format!("{}は12 kmとOpen Sansで組む。", "値".repeat(1 + n % 7));
+    let text: String = (0..60).map(words).collect();
+    let tree = compose(&text, config, json!([])).document_tree();
+    let mut seen = 0;
+    for line in tree["pages"][0]["columns"][0]["blocks"][0]["lines"].as_array().unwrap() {
+        let segments = line["segments"].as_array().unwrap();
+        let rooms = |own: bool| {
+            let all = segments.iter().filter(move |s| s["kind"] == "space" && (s["autospace"] == true) == own);
+            all.map(|s| s["width"].as_f64().unwrap()).collect::<Vec<_>>()
+        };
+        let (between, words) = (rooms(true), rooms(false));
+        let fitted = line["isLastLine"] != true;
+        if let (Some(room), Some(space), true) = (between.first(), words.first(), fitted) {
+            assert!((room - space).abs() > 0.05, "{}: {between:?} {words:?}", line["text"]);
+            seen += 1;
+        }
+    }
+    assert!(seen > 10, "{seen}");
+}
+
+/// Its end passes the other edge, as in 1.x.
+#[test]
+fn a_formula_wider_than_its_cell_starts_at_the_edge() {
+    let row = |align: &str| {
+        let formula = "$a+b+c+d+e+f+g+h+i+j$";
+        json!([{"content":"A long name"},{"content":"for this row"},{"content":formula,"align":align}])
+    };
+    let resource =
+        json!({"id":"t","kind":"table","typeId":"table","table":{"model":{"rows":[row("right"), row("center")]}}});
+    let book = compose("Before.\n\n::resource{id=\"t\"}\n", small(), json!([resource]));
+    let tree = book.document_tree();
+    let mut seen = 0;
+    let blocks = tree["pages"].as_array().unwrap().iter().flat_map(|p| {
+        let columns = p["columns"].as_array().unwrap().iter().flat_map(|c| c["blocks"].as_array().unwrap());
+        columns.chain(p["floats"].as_array().into_iter().flatten())
+    });
+    for cell in blocks.flat_map(|b| b["resourceBlock"]["table"]["cells"].as_array().into_iter().flatten()) {
+        for line in cell["lines"].as_array().unwrap() {
+            let (bounds, held) = (&line["bbox"], &cell["rect"]);
+            assert!(bounds["x"].as_f64() > held["x"].as_f64(), "{bounds} in {held}");
+            seen += usize::from(bounds["width"].as_f64() > held["width"].as_f64());
+        }
+    }
+    assert!(seen > 0);
+}
+
+#[test]
+fn each_step_of_a_stepped_line_has_its_number() {
+    let mut config = small();
+    config["lineNumbers"] = json!({"enabled":true,"interval":1});
+    let book = compose(":::verse\nOne\n+ two\n+ three\nFour\n:::\n", config, json!([]));
+    let tree = book.document_tree();
+    let numbers = tree["pages"][0]["lineNumbers"]["blocks"].as_array().unwrap();
+    let numbers: Vec<_> = numbers.iter().map(|n| &n["lines"][0]["text"]).collect();
+    assert_eq!(numbers, ["1", "2", "3", "4"]);
+}
+
+#[test]
+fn a_section_can_have_its_own_line_between_columns() {
+    let mut config = small();
+    config["headingStyles"] = json!([{"id":"news","name":"News","layout":{"layoutType":"double",
+        "columnRule":{"enabled":true,"color":{"hex":"#ff0000"},"lineWidth":{"value":2,"unit":"pt"}}}}]);
+    let text = "# News {style=\"news\"}\n\n".to_owned() + &"Some words of the first story. ".repeat(12);
+    let tree = compose(&text, config, json!([])).document_tree();
+    let rule = &tree["pages"][0]["columnRule"];
+    assert_eq!(rule["color"], "#ff0000", "{rule}");
+}
+
+#[test]
+fn a_tree_brought_up_to_date_has_only_the_pages_that_an_edit_reached() {
+    let text = "One page.\n\n:::pagebreak\n\nAnother page.\n\n:::pagebreak\n\nThe last page.";
+    let manifest = json!({"id":"tree","name":"Tree","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+        "chapters":[{"file":"a.md","title":"A"}],"config":{},"resources":[]});
+    let chapter = Chapter::new("a.md", "A", text);
+    let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
+    let engine = engine();
+    let mut session = engine.session(doc).unwrap();
+    let first = session.compose().unwrap();
+    let (old, mut held) = (first.document_tree(), HeldTree::new(&first));
+    let at = text.find("Another").unwrap();
+    held.edited(&session.edit(Edit::new(&first, 0, at..at + 7, "A second")).unwrap());
+    let now = session.snapshot().unwrap().clone();
+    let (changes, whole) = (held.update(&now), now.document_tree());
+    assert_eq!(held.revision(), now.revision());
+    assert_eq!(changes["moves"], json!([{"at":at + 7,"delta":1}]));
+    assert_eq!((&changes["pages"][0], &changes["pages"][2]), (&json!(0), &json!(2)));
+    assert_eq!(changes["pages"][1], whole["pages"][1]);
+    let start = |tree: &Value| tree["pages"][2]["columns"][0]["blocks"][0]["sourceStart"].as_u64().unwrap();
+    assert_eq!(start(&old) + 1, start(&whole));
+    // Another block changes the places of all that follow: the whole tree.
+    held.edited(&session.edit(Edit::new(&now, 0, 0..0, "New.\n\n")).unwrap());
+    let now = session.snapshot().unwrap();
+    assert_eq!(held.update(now), now.document_tree());
 }

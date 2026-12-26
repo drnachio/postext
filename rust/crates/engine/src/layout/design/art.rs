@@ -132,7 +132,7 @@ impl Layout<'_> {
         let mut metadata = None;
         let mut initial = None;
         let mut family = None;
-        let mut blank = None;
+        let mut base = None;
         let mut color = self.source.palette(&e["color"]).or_else(|| ink(&e["color"]));
         let map = self.projection.unwrap_or(Transform::IDENTITY);
         let (bounds, content) = match kind {
@@ -185,7 +185,8 @@ impl Layout<'_> {
             "text" => {
                 let text = if default { "{titleText}" } else { e["content"].as_str().unwrap_or_default() };
                 let (mut label, range) = self.source.label(text, default, default || e["inlineMarks"] == true);
-                let origin = self.source.origin(text, label.marked());
+                let marked = label.marked();
+                let origin = self.source.origin(text, marked);
                 source = range;
                 metadata = match text.trim() {
                     "{title}" => Some("title"),
@@ -244,7 +245,7 @@ impl Layout<'_> {
                     Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
                     None => None,
                 };
-                let (rows, cut, letter) = match wrapped {
+                let (mut rows, cut, letter) = match wrapped {
                     Some((rows, letter)) => (rows, None, letter),
                     None => {
                         let overflow =
@@ -253,8 +254,12 @@ impl Layout<'_> {
                         (rows, cut, None)
                     }
                 };
-                if letter.is_none() && rows.iter().all(|r| r.line.text.is_empty()) {
-                    blank = Some(Arc::new(style.text.clone()));
+                if let ([row], true, None) = (&mut rows[..], e["repeat"].is_object(), &letter) {
+                    let line = Arc::make_mut(&mut row.line);
+                    design::repeat::repeat(line, &e["repeat"], self.frames.dpi, style.text.size, wrap);
+                }
+                if marked || letter.is_none() && rows.iter().all(|r| r.line.text.is_empty()) {
+                    base = Some(Arc::new(style.text.clone()));
                 }
                 let w = width.unwrap_or_else(|| {
                     rows.iter().map(|r| r.lead + area.width(&r.line)).fold(0., f64::max) + padding.left + padding.right
@@ -278,7 +283,7 @@ impl Layout<'_> {
                         metadata: None,
                         href: None,
                         effect: self.effect(e, map.bounds(at), map.bounds(at)),
-                        blank: None,
+                        base: None,
                         ink,
                         bounds: map.bounds(at),
                         content: HeadingContent::Text {
@@ -330,7 +335,7 @@ impl Layout<'_> {
         };
         let effect = self.effect(e, on_page, inked);
         let element =
-            HeadingElement { id: id.into(), source, metadata, href, effect, blank, ink: color, bounds: inked, content };
+            HeadingElement { id: id.into(), source, metadata, href, effect, base, ink: color, bounds: inked, content };
         Ok(Some(Placed { bounds, family, element, lines, initial }))
     }
 }

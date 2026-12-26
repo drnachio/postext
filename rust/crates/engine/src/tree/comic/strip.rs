@@ -3,7 +3,7 @@
 use crate::{
     BlockKind, Rect, Snapshot,
     comics::StripPosition,
-    tree::{Record, Sheet, block, font, hex, rect, resource},
+    tree::{Record, Sheet, block, hex, rect, resource, styled},
     vdt::{Comic, Fragment, LineRole},
 };
 use serde_json::{Value, json};
@@ -93,12 +93,12 @@ fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, comic: &Comic) -> Op
     }
     let label = comic.strip()?.label.as_ref();
     let kind = label.and_then(|l| sheet.book.document().type_for_resource(&l.kind));
-    let (style, label_ink) = resource::caption(sheet, kind)?;
+    let (style, label_ink) = resource::caption(sheet, f, kind)?;
     let named = label.zip(f.caption.as_deref()).map_or(0, |(l, text)| resource::label(text, &l.number));
     let mut lines = resource::lines(sheet, f, LineRole::Caption, &style, named);
     let t = &style.text;
     let face = |bold: bool, italic: bool| {
-        font(&t.family, if bold { t.bold_weight } else { t.weight }, italic || t.italic, t.size)
+        styled(sheet.book, t, if bold { t.bold_weight } else { t.weight }, italic || t.italic, t.size)
     };
     let (ink, label_ink) = (hex(t.color), hex(label_ink));
     for line in &mut lines {
@@ -113,8 +113,8 @@ fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, comic: &Comic) -> Op
             }
         }
     }
-    resource::faces(out, "", &style);
+    resource::faces(out, sheet.book, "", &style);
     out.set("color", ink).set("textAlign", block::align(style.align));
-    out.set("refColor", hex(sheet.book.styles().body.text.reference_color));
+    out.set("refColor", hex(sheet.styles(f).body.text.reference_color));
     Some(lines)
 }

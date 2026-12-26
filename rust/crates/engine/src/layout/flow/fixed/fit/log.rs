@@ -29,7 +29,7 @@ impl Sizing {
     /// least height of a frame that follows its content, where it has one.
     pub fn draw(&mut self, input: &Prepared, em: f64, now: &Boxes) -> Drawn {
         if input.comic.is_some() {
-            return Drawn::default();
+            return Drawn { pictures: std::mem::take(&mut self.pictures), ..Drawn::default() };
         }
         let design = &input.plan.template;
         let axes = input.page.page_to_flow(input.page.trim());

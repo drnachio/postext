@@ -112,6 +112,7 @@ impl Seed {
             id: self.ordinal,
             group: self.group,
             jukugo: self.jis.is_some_and(|j| j.word != 0),
+            japanese: self.jis.is_some(),
             position: self.side,
             language: self.language.clone(),
             start,

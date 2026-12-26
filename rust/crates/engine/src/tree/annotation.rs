@@ -1,6 +1,6 @@
 //! What stands beside the letters of a line or folds them: brackets that the
 //! layout adds, notes in two rows, kanbun marks and note calls over a word.
-use super::{Record, Sheet, block::face, font, hex, segment};
+use super::{Record, Sheet, block::face, hex, segment, styled};
 use crate::{
     FontFace, GlyphRun, Inline, Line, ParagraphStyle,
     markup::{Span, Text},
@@ -90,7 +90,7 @@ impl<'a> Marks<'a> {
         });
         let mut out = Record::default();
         out.some("kaeri", (!kaeri.is_empty()).then_some(kaeri)).some("okuri", (!okuri.is_empty()).then_some(okuri));
-        out.set("fontString", font(&own.family, own.weight, own.italic, own.size));
+        out.set("fontString", styled(sheet.book, &own, own.weight, own.italic, own.size));
         out.some("color", (own.color != style.text.color).then(|| hex(own.color)));
         out.set("runs", runs.collect::<Vec<_>>());
         if let Some(rule) = &mark.rule {
@@ -149,7 +149,7 @@ impl<'a> Marks<'a> {
         let size = own.and_then(|n| n.size).map_or(base.size, |s| s.pixels(base.size));
         let turn = runs.iter().position(|r| moves(r) && r.advance < 0.).unwrap_or(runs.len());
         let (upper, lower) = (beside(base.size, size, -size / 2.), beside(base.size, size, size / 2.));
-        let note = font(&base.family, base.weight, base.italic, size);
+        let note = styled(sheet.book, base, base.weight, base.italic, size);
         let mut set: Vec<Record> = vec![];
         let mut row = |runs: &[&GlyphRun], dy: f64| {
             let (mut text, mut last) = (String::new(), None);

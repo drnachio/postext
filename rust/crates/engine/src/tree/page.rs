@@ -7,9 +7,10 @@ use crate::{
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> Value {
+pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value {
     let style = &book.styles().page;
-    let sheet = Sheet { book, page, axes: page.flow_axes(style), frame: None };
+    let looks = names.looks(book, page);
+    let sheet = Sheet { book, page, axes: page.flow_axes(style), frame: None, looks: &looks };
     let axes = sheet.axes;
     let mut out = Record::default();
     out.set("index", page.index).set("width", page.bounds.width).set("height", page.bounds.height);
@@ -53,6 +54,21 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     out.set("pageNumberValue", page.number).set("pageLabel", page.label.as_ref());
     out.set("pageNumberFormat", page.number_format.as_ref());
     out.set("role", role(book, page));
+    if let Some(plate) = book.plate(page.index).filter(|p| p.area != PlateArea::Content) {
+        out.set("edgePlate", plate.area.as_str());
+    }
+    let rule = |section| crate::layout::furniture::column_rule(book.styles(), section);
+    let own = page.section.as_deref().filter(|_| page.part_opener().is_none()).map(|s| rule(Some(s)));
+    let book_rule = rule(None);
+    if let Some((on, width, color)) = own.filter(|own| own.0 != book_rule.0 || own.0 && *own != book_rule) {
+        // A section can have another line between its columns.
+        out.set("columnRule", json!({"enabled":on,"color":super::hex(color),"lineWidthPx":width}));
+    }
+    // The paper takes the colours of the part and of the section.
+    let ground = page.background;
+    if ground.a > 0 && ground != book.styles().page.background {
+        out.set("background", super::hex(ground));
+    }
     out.flag("blankForForce", page.blank_reason == Some(BlankReason::Forced));
     out.flag("blankForParity", page.blank_reason == Some(BlankReason::Parity));
     // 1.x lists the text of a spread on both its pages, even if one has none.
@@ -67,6 +83,10 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
         let axes = central_axes(book, page);
         if !axes.is_empty() {
             flow["centralBaselines"] = axes.into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Value>();
+        }
+        let dashes = dash_advances(book, page);
+        if !dashes.is_empty() {
+            flow["dashAdvances"] = json!(dashes);
         }
         out.set("flow", flow);
     } else if axes.0[0] < 0. {
@@ -128,15 +148,57 @@ fn part(book: &Snapshot, index: usize, part: &crate::vdt::Part) -> Record {
     out
 }
 
+/// The lines of a vertical page that follow its flow. A figure stands upright.
+fn flowing(page: &Page) -> impl Iterator<Item = &crate::vdt::PlacedLine> {
+    let frames = page.composed.iter().flat_map(|c| c.frames.iter());
+    let boxes = frames.flat_map(|frame| {
+        let words = frame.panel.iter().flat_map(|p| p.title.iter().chain(p.label.iter()));
+        words.chain(frame.marks.iter())
+    });
+    let texts = page.fragments.iter().filter(|f| f.object.is_none() && !f.hidden).flat_map(|f| {
+        let art = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(|a| a.lines.iter());
+        f.positioned_lines().chain(art)
+    });
+    texts.chain(boxes)
+}
+
 /// The axis that each family of a vertical page is centred on, in ems.
 fn central_axes(book: &Snapshot, page: &Page) -> BTreeMap<std::sync::Arc<str>, f64> {
-    let runs = page.fragments.iter().flat_map(|f| {
-        let art = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(|a| a.lines.iter());
-        f.positioned_lines().chain(art).flat_map(|l| l.line.runs.iter())
-    });
     let fonts = book.fonts();
+    let used = flowing(page).flat_map(|l| l.line.runs.iter()).map(|r| r.font);
+    // The face of a text counts too when all its words have others.
+    let shown = |&(at, f): &(usize, &Fragment)| {
+        f.object.is_none() && !f.hidden && !page.heading_band(at).is_some_and(|b| b.opener)
+    };
+    let named = page.fragments.iter().enumerate().filter(shown).filter_map(|(_, f)| {
+        let text = &super::block::style(book, f).text;
+        fonts.select(&text.family, text.weight, text.italic)
+    });
     let of = |id| fonts.get(id).map(|f| (f.descriptor().family.clone(), f.central_baseline()));
-    runs.filter_map(|r| of(r.font)).collect()
+    used.chain(named).filter_map(of).collect()
+}
+
+/// The advance of each dash that fills its cell in a vertical line, in ems.
+fn dash_advances(book: &Snapshot, page: &Page) -> BTreeMap<String, BTreeMap<String, f64>> {
+    let mut out: BTreeMap<_, BTreeMap<_, _>> = BTreeMap::new();
+    for line in flowing(page) {
+        for run in line.line.runs.iter() {
+            let dashes = line.line.text[run.text.clone()].chars();
+            let dashes = dashes.filter(|c| matches!(c, '\u{2013}'..='\u{2015}' | '\u{2e3a}' | '\u{2e3b}' | '\u{ff0d}'));
+            for c in dashes {
+                let Some(font) = book.fonts().get(run.font) else { continue };
+                let family = out.entry(font.descriptor().family.to_string()).or_default();
+                if !family.contains_key(&c.to_string())
+                    && let Ok(face) = font.open()
+                    && let Some(units) = face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g))
+                {
+                    let em = f64::from(units) / f64::from(face.units_per_em());
+                    family.insert(c.to_string(), (em * 1e4).round() / 1e4);
+                }
+            }
+        }
+    }
+    out
 }
 
 fn role(book: &Snapshot, page: &Page) -> &'static str {
@@ -162,11 +224,11 @@ fn role(book: &Snapshot, page: &Page) -> &'static str {
 /// True when the first block of the text is a title that stands across the
 /// page or opens one.
 fn opens_chapter(book: &Snapshot, page: &Page) -> bool {
-    let sheet = Sheet { book, page, axes: Default::default(), frame: None };
+    let sheet = Sheet { book, page, axes: Default::default(), frame: None, looks: &[] };
     let text = |f: &&Fragment| !f.floating && !sheet.page.boxed_apart(f) && !matches!(f.role, Role::Note(_));
     let first = page.fragments.iter().filter(text).min_by_key(|f| f.column);
     first.is_some_and(|f| {
         matches!(f.role, Role::Heading(_))
-            && book.paragraph_style(f.block).is_some_and(|s| s.span || s.break_before != PageBreak::Auto)
+            && Some(super::block::style(book, f)).is_some_and(|s| s.span || s.break_before != PageBreak::Auto)
     })
 }

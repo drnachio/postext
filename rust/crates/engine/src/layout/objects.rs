@@ -354,7 +354,7 @@ pub(super) fn build(
             page.dpi,
             align,
             floating.is_some(),
-            floating.is_none() && fixed.is_none() && !across && !is_table,
+            floating.is_none() && fixed.is_none() && !across,
         ),
     };
     let side_width = if inside {

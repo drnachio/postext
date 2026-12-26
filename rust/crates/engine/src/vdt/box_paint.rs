@@ -43,7 +43,6 @@ pub(crate) struct Form {
     pub clip: Option<Rect>,
 }
 
-#[cfg(feature = "publication")]
 use crate::paint::{Cap, Join, Pen, Winding, outline};
 
 impl BoxPaint {
@@ -91,7 +90,6 @@ impl BoxPaint {
     }
     /// Everything it paints as shapes: the background, and the border inside
     /// the bounds.
-    #[cfg(feature = "publication")]
     pub(crate) fn drawn(&self, bounds: Rect) -> Vec<Shape> {
         if let Some(shapes) = self.outline() {
             return shapes.to_vec();

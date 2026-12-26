@@ -153,7 +153,7 @@ impl Column<'_> {
 }
 
 fn hidden(item: &Item) -> bool {
-    item.style.hidden || matches!(item.content, Content::HeadingAnchor)
+    item.style.hidden || matches!(item.content, Content::HeadingAnchor(_))
 }
 
 pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], placed: &Pagination) -> Vec<Segment> {

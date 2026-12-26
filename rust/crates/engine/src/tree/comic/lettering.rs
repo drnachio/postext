@@ -1,7 +1,7 @@
 //! Balloons, captions, notes and sounds: their outlines and their words.
 use super::point;
 use crate::{
-    Point,
+    Point, Snapshot,
     comics::{
         PanelBox, Role,
         lettering::{
@@ -14,7 +14,7 @@ use crate::{
 use serde_json::{Value, json};
 
 /// A balloon on its page. `start` is where the comic starts in the chapter.
-pub(super) fn balloon(placed: PlacedBalloon<'_>, start: usize, panel: Option<&PanelBox>) -> Value {
+pub(super) fn balloon(book: &Snapshot, placed: PlacedBalloon<'_>, start: usize, panel: Option<&PanelBox>) -> Value {
     let (b, by) = (placed.balloon, placed.offset);
     let from = start + placed.panel.base();
     let span = (from + b.source.start, from + b.source.end);
@@ -37,7 +37,7 @@ pub(super) fn balloon(placed: PlacedBalloon<'_>, start: usize, panel: Option<&Pa
         shape.set("strokeWidth", b.style.stroke_width);
         out.set("shape", shape);
     }
-    let mut words = block(&b.text.block, by);
+    let mut words = block(book, &b.text.block, by);
     words.set("sourceStart", span.0).set("sourceEnd", span.1);
     if let Some(printed) = &b.printed {
         words.set("sourceText", printed.text.as_str());
@@ -45,7 +45,7 @@ pub(super) fn balloon(placed: PlacedBalloon<'_>, start: usize, panel: Option<&Pa
     }
     let mut text = vec![Value::from(words)];
     text.extend(b.text.readings.iter().map(|r| {
-        let mut out = block(&r.block, by);
+        let mut out = block(book, &r.block, by);
         out.set("artifact", true);
         out.into()
     }));
@@ -99,18 +99,18 @@ fn moved(path: &str, by: Point) -> String {
     out
 }
 
-fn face(family: &str, f: &LetterFace) -> String {
-    font(family, f.weight, f.italic, f.size)
+fn face(book: &Snapshot, family: &str, f: &LetterFace) -> String {
+    font(book, family, f.weight, f.italic, f.size)
 }
 
-fn block(b: &LetterBlock, by: Point) -> Record {
+fn block(book: &Snapshot, b: &LetterBlock, by: Point) -> Record {
     let mut out = Record::default();
     out.set("kind", "text").set("bbox", rect(b.bounds.translate(by)));
-    out.set("fontString", face(&b.family, &b.face)).set("color", b.color.as_ref());
+    out.set("fontString", face(book, &b.family, &b.face)).set("color", b.color.as_ref());
     out.some("letterSpacingPx", (b.tracking != 0.).then_some(b.tracking));
     // Those of a vertical text are counted from its own box.
     let down = if b.vertical.is_some() { 0. } else { by.y };
-    out.set("lines", b.lines.iter().map(|l| line(b, l, down)).collect::<Vec<_>>()).set("clip", false);
+    out.set("lines", b.lines.iter().map(|l| line(book, b, l, down)).collect::<Vec<_>>()).set("clip", false);
     out.some("direction", b.rtl.then_some("rtl"));
     if let Some(region) = b.vertical {
         let region = match region {
@@ -125,12 +125,12 @@ fn block(b: &LetterBlock, by: Point) -> Record {
     out
 }
 
-fn line(b: &LetterBlock, l: &LetterLine, down: f64) -> Value {
+fn line(book: &Snapshot, b: &LetterBlock, l: &LetterLine, down: f64) -> Value {
     let mut out = Record::default();
     out.set("text", l.text.as_ref()).set("xOffset", l.offset).set("baselineY", l.baseline + down);
     out.set("width", l.width);
     if l.explicit {
-        out.set("runs", l.runs.iter().map(|r| run(b, l, r)).collect::<Vec<_>>());
+        out.set("runs", l.runs.iter().map(|r| run(book, b, l, r)).collect::<Vec<_>>());
     }
     if !l.order.is_empty() {
         out.set("order", l.order.to_vec());
@@ -138,9 +138,9 @@ fn line(b: &LetterBlock, l: &LetterLine, down: f64) -> Value {
     out.into()
 }
 
-fn run(b: &LetterBlock, l: &LetterLine, r: &LetterRun) -> Value {
+fn run(book: &Snapshot, b: &LetterBlock, l: &LetterLine, r: &LetterRun) -> Value {
     let mut out = Record::default();
-    out.set("text", &l.text[r.bytes.clone()]).set("fontString", face(&b.family, &r.face)).set("width", r.width);
+    out.set("text", &l.text[r.bytes.clone()]).set("fontString", face(book, &b.family, &r.face)).set("width", r.width);
     out.some("baselineShift", (r.shift != 0.).then_some(r.shift)).flag("stacked", r.stacked);
     match r.orientation {
         Some(Orientation::Combined(_)) => out.set("tcy", true),

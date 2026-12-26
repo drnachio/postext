@@ -192,6 +192,41 @@ pub(super) fn page_palette(styles: &Styles, page: &crate::Page) -> Palette {
     palette
 }
 
+/// The styles that the text of each page is set in, for a tree that names them.
+pub(crate) struct PageStyles(Scopes);
+
+/// They follow from the settings and the text, which are compared by themselves.
+impl PartialEq for PageStyles {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl PageStyles {
+    pub fn of(book: &crate::Snapshot) -> Option<Self> {
+        let chapters: Vec<_> = book.chapters.iter().map(|c| c.parsed.clone()).collect();
+        Scopes::new(book.document(), &chapters, &book.styles, &Cache::default()).ok().map(Self)
+    }
+
+    /// Those of each chapter on a page, when they are not the ones of the book.
+    pub fn on(&self, book: &crate::Snapshot, page: &crate::Page) -> Vec<(usize, Arc<Styles>)> {
+        let mut out: Vec<(usize, Arc<Styles>)> = vec![];
+        for chapter in page.fragments.iter().map(|f| f.block.chapter) {
+            if out.iter().any(|(c, _)| *c == chapter) {
+                continue;
+            }
+            let palette = page_palette(self.0.chapter(chapter), page);
+            let section = page.section.as_ref().map(|s| s.index);
+            if let Ok(local) = self.0.coloured(book.document(), chapter, section, palette)
+                && !Arc::ptr_eq(&local.text, &book.styles)
+            {
+                out.push((chapter, local.text));
+            }
+        }
+        out
+    }
+}
+
 impl Scopes {
     pub fn new(doc: &Document, chapters: &[Arc<ParsedChapter>], book: &Arc<Styles>, cache: &Cache) -> Result<Self> {
         let list = doc.config()["chapterStyles"].as_array().filter(|l| !l.is_empty());

@@ -395,6 +395,16 @@ fn emit(
     }
 }
 
+/// The line between the columns of a page: whether it is painted, its width and
+/// its colour. A styled section can have a line of its own.
+pub(crate) fn column_rule(styles: &crate::Styles, section: Option<&crate::HeadingSection>) -> (bool, f64, Color) {
+    let own = section.map(|s| &styles.settings["headingStyles"][s.index]["layout"]["columnRule"]);
+    let book = &styles.settings["layout"]["columnRule"];
+    let field = |key: &str| own.map(|o| &o[key]).filter(|v| !v.is_null()).unwrap_or(&book[key]);
+    let width = dim(field("lineWidth"), styles.page.dpi, styles.body.text.size, 1.0);
+    (field("enabled") == true, width, Color::read(field("color"), Color::BLACK))
+}
+
 impl Cache {
     pub fn compose(
         &mut self,
@@ -408,12 +418,8 @@ impl Cache {
         let mut running = vec![];
         let mut extra = Vec::new();
         let styles = plan.styles;
-        let dpi = styles.page.dpi;
-        let settings = &styles.settings;
-        let rule = &settings["layout"]["columnRule"];
-        if rule["enabled"] == true {
-            let thickness = dim(&rule["lineWidth"], dpi, styles.body.text.size, 1.0);
-            let color = Color::read(&rule["color"], Color::BLACK);
+        let (ruled, thickness, color) = column_rule(styles, page.section.as_deref());
+        if ruled {
             for pair in page.columns.windows(2) {
                 if pair[0].spanning || pair[1].spanning || pair[0].band != pair[1].band || !pair[0].bounds.is_valid() {
                     continue;
