@@ -50,8 +50,7 @@ impl Report {
 
     /// Warns of a family that no font has.
     pub(super) fn missing(&mut self, args: &Args, family: &str, resolved: &str, more: &Value) {
-        let place =
-            if args.get("offline") == Some("false") { " nor on Google Fonts or Fontsource" } else { " (offline)" };
+        let place = if crate::fonts::online(args) { " nor on Google Fonts or Fontsource" } else { " (offline)" };
         let message =
             format!("font family \"{family}\" is not in the book{place}; set in {resolved} instead ({})", hint(args));
         let mut warning = json!({"kind":"missingFont","severity":"warning","message":message,

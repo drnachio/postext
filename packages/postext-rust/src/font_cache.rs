@@ -27,7 +27,7 @@ pub type Cut = (u16, bool);
 pub struct FontCache {
     root: PathBuf,
     #[cfg(feature = "download")]
-    services: [String; 2],
+    services: [String; 3],
 }
 
 /// What a catalogue says of a family.
@@ -100,6 +100,16 @@ impl CachedFamily {
         self.file(cut).is_file()
     }
 
+    /// Whether Fontsource has a variable file of the family.
+    pub fn is_variable(&self) -> bool {
+        self.meta["variable"] == true
+    }
+
+    /// Where the variable file of a slant is kept, whether or not it is there.
+    pub fn variable_file(&self, italic: bool) -> PathBuf {
+        self.dir.join(if italic { "variable-italic.ttf" } else { "variable-normal.ttf" })
+    }
+
     /// Whether Fontsource alone has the family.
     pub fn is_fontsource(&self) -> bool {
         self.meta["files"].is_object()
@@ -112,7 +122,11 @@ impl FontCache {
         Self {
             root: folder.as_ref().join("fonts"),
             #[cfg(feature = "download")]
-            services: ["https://api.fontsource.org/v1/fonts".into(), "https://fonts.googleapis.com/css2".into()],
+            services: [
+                "https://api.fontsource.org/v1/fonts".into(),
+                "https://fonts.googleapis.com/css2".into(),
+                "https://cdn.jsdelivr.net/npm/@fontsource-variable".into(),
+            ],
         }
     }
 
@@ -167,9 +181,25 @@ impl FontCache {
     /// be read is left out.
     pub fn register(&self, doc: &Document, library: &mut FontLibrary) -> usize {
         let cuts = Self::cuts(doc);
+        let varied = doc.variable_families();
         let mut count = 0;
         for name in Self::missing(doc, library) {
             let Some(family) = self.family(&name) else { continue };
+            let add = |library: &mut FontLibrary, cut: Cut, bytes: Vec<u8>| {
+                let face = FontDescriptor::new(family.name.as_str()).style(cut.0, cut.1);
+                usize::from(library.register(face, Arc::<[u8]>::from(bytes)).is_ok())
+            };
+            // Axes and named instances need the variable files, which answer
+            // for every weight.
+            if varied.contains(&name.to_lowercase()) {
+                let file = |italic| Some(((400, italic), std::fs::read(family.variable_file(italic)).ok()?));
+                let files = [false, true].into_iter().filter_map(file);
+                let faces: usize = files.map(|(cut, bytes)| add(library, cut, bytes)).sum();
+                count += faces;
+                if faces > 0 {
+                    continue;
+                }
+            }
             let mut wanted = family.faces(cuts.iter().copied());
             // The faces that come with the crate go first.
             #[cfg(feature = "bundled-fonts")]
@@ -185,8 +215,7 @@ impl FontCache {
             }
             for cut in wanted {
                 let Ok(bytes) = std::fs::read(family.file(cut)) else { continue };
-                let face = FontDescriptor::new(family.name.as_str()).style(cut.0, cut.1);
-                count += usize::from(library.register(face, Arc::<[u8]>::from(bytes)).is_ok());
+                count += add(library, cut, bytes);
             }
         }
         count
@@ -197,7 +226,7 @@ impl FontCache {
 mod fetch {
     use super::{CachedFamily, Cut, FontCache, key, slug};
     use crate::error::{Error, Result};
-    use postext_engine::FontDescriptor;
+    use postext_engine::{FontDescriptor, FontLibrary};
     use serde_json::{Map, Value, json};
     use std::io::{Read, Write};
     use std::path::Path;
@@ -283,12 +312,65 @@ mod fetch {
             .collect()
     }
 
+    /// The file of a subset in a stylesheet of variable faces, or the last
+    /// one, which is the subset that Fontsource takes as the default.
+    fn variable<'a>(css: &'a str, subset: &str) -> Option<&'a str> {
+        let file = |rule: &'a str| {
+            let source = rule.split('}').next()?.split_once("url(")?.1.split(')').next()?;
+            Some(source.trim_matches(['"', '\'', ' '])).filter(|s| !s.is_empty())
+        };
+        let files: Vec<_> = css.split("@font-face").skip(1).filter_map(file).collect();
+        let mark = format!("-{}-", subset.to_lowercase());
+        let own = |url: &&&str| {
+            let url = url.to_lowercase();
+            url.match_indices(&mark).any(|(at, _)| !url[at + mark.len()..].starts_with("ext-"))
+        };
+        files.iter().find(own).or(files.last()).copied()
+    }
+
     impl FontCache {
         /// Ask other addresses that answer as `https://api.fontsource.org/v1/fonts`
         /// and `https://fonts.googleapis.com/css2` do, such as a mirror.
         pub fn services(mut self, catalogue: impl Into<String>, stylesheet: impl Into<String>) -> Self {
-            self.services = [catalogue.into(), stylesheet.into()];
+            [self.services[0], self.services[1]] = [catalogue.into(), stylesheet.into()];
             self
+        }
+
+        /// Ask another address for the variable files, one that answers as
+        /// `https://cdn.jsdelivr.net/npm/@fontsource-variable` does.
+        pub fn variable_service(mut self, packages: impl Into<String>) -> Self {
+            self.services[2] = packages.into();
+            self
+        }
+
+        /// Download the variable file of a slant, with all its axes, unless
+        /// it is in the cache. Returns whether the cache has it now.
+        pub fn download_variable(&self, family: &CachedFamily, italic: bool) -> Result<bool> {
+            let file = family.variable_file(italic);
+            if file.is_file() {
+                return Ok(true);
+            }
+            let package = format!("{}/{}@5", self.services[2], slug(&family.name));
+            let slant = if italic { "-italic" } else { "" };
+            for sheet in ["full", "wght"] {
+                let Ok(css) = get(&format!("{package}/{sheet}{slant}.css"), 4 << 20)? else { continue };
+                let css = String::from_utf8_lossy(&css);
+                let subset = family.meta["defSubset"].as_str().unwrap_or("latin");
+                let Some(source) = variable(&css, subset) else { continue };
+                let url = if source.contains("://") {
+                    source.to_owned()
+                } else {
+                    format!("{package}/{}", source.trim_start_matches("./"))
+                };
+                let Ok(bytes) = get(&url, 128 << 20)? else { continue };
+                // The library unpacks a WOFF2, and the 1.x command reads the
+                // cache too.
+                let mut opened = FontLibrary::new();
+                let id = opened.register(family.name.as_str(), bytes).map_err(|e| failed(&url, e))?;
+                let face = opened.get(id).ok_or_else(|| failed(&url, "no face"))?;
+                return write(&file, face.bytes()).map(|()| true);
+            }
+            Ok(false)
         }
 
         /// The record of a family, asked of the catalogue when the cache has
@@ -454,6 +536,11 @@ mod fetch {
             let css = "@font-face {\n font-family: 'A';\n font-style: italic;\n font-weight: 700;\n font-display: swap;\n \
                 src: url(https://x.test/a.ttf) format('truetype');\n}\n@font-face { font-style: normal; }";
             assert_eq!(rules(css), [((700, true), "https://x.test/a.ttf")]);
+            let css = "@font-face { src: url(./files/a-latin-ext-full-normal.woff2) format('woff2'); }\n\
+                @font-face { src: url(./files/a-latin-full-normal.woff2); }\n\
+                @font-face { src: url('./files/a-greek-full-normal.woff2'); }";
+            assert_eq!(variable(css, "latin"), Some("./files/a-latin-full-normal.woff2"));
+            assert_eq!(variable(css, "thai"), Some("./files/a-greek-full-normal.woff2"));
             let data = json!({"defSubset":"latin","variants":{"400":{"normal":{"cyrillic":{"url":{"ttf":"c"}},"latin":{"url":{"ttf":"l"}}},
                 "italic":{"greek":{"url":{"ttf":"g"}}}},"500":{"normal":{}}}});
             assert_eq!(Value::from(files(&data)), json!({"400-normal":"l","400-italic":"g"}));

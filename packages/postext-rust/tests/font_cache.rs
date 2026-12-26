@@ -39,6 +39,11 @@ fn server() -> (String, Arc<Mutex<Vec<String>>>) {
                     .to_string()
                     .into(),
                 ),
+                "/api/wide-sans" => Some(
+                    json!({"type":"google","weights":[400,700],"styles":["normal"],"variable":true}).to_string().into(),
+                ),
+                "/var/wide-sans@5/wght.css" => Some("@font-face { src: url(./files/a-latin-wght.woff2); }".into()),
+                "/var/wide-sans@5/files/a-latin-wght.woff2" => Some(REGULAR.into()),
                 "/api/broken" => Some(json!({"type":"google","weights":[400]}).to_string().into()),
                 "/css?family=River+Serif:ital,wght@0,400;0,700;1,400;1,700" => {
                     Some((rule(400, "regular") + &rule(700, "bold")).into())
@@ -102,4 +107,28 @@ fn what_is_not_a_font_is_not_kept() {
     let error = cache.download(&mut family, [(400, false)]).unwrap_err();
     assert!(matches!(error, Error::Download(_)), "{error}");
     assert!(!family.has((400, false)));
+}
+
+#[test]
+fn a_family_set_at_its_axes_takes_the_variable_file() {
+    let (base, asked) = server();
+    let dir = tempfile::tempdir().unwrap();
+    let cache = FontCache::new(dir.path())
+        .services(format!("{base}/api"), format!("{base}/css"))
+        .variable_service(format!("{base}/var"));
+    let family = cache.look_up("Wide Sans").unwrap().unwrap();
+    assert!(family.is_variable() && cache.download_variable(&family, false).unwrap());
+    // The stylesheet of all the axes comes first, and that of the weight answers.
+    assert!(asked.lock().unwrap().contains(&"/var/wide-sans@5/full.css".to_owned()));
+    let count = asked.lock().unwrap().len();
+    assert!(cache.download_variable(&family, false).unwrap() && asked.lock().unwrap().len() == count);
+    assert!(!cache.download_variable(&family, true).unwrap());
+    let faces = |config: Value| {
+        let book = Document::markdown("Water.").with_config(config).unwrap();
+        cache.register(&book, &mut FontLibrary::new())
+    };
+    assert_eq!(faces(json!({"bodyText": {"fontFamily": "Wide Sans"}})), 0);
+    assert_eq!(faces(json!({"bodyText": {"fontFamily": "Wide Sans@wdth=80"}})), 1);
+    let alias = json!([{"name": "Narrow", "family": "Wide Sans", "axes": {"wdth": 80}}]);
+    assert_eq!(faces(json!({"bodyText": {"fontFamily": "Narrow"}, "fontVariations": alias})), 1);
 }

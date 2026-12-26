@@ -380,6 +380,9 @@ impl Report {
 
     /// Judges a finished run. Gives its exit code.
     pub fn finish(&mut self, args: &Args) -> u8 {
+        for warning in crate::fonts::failures() {
+            self.warn(warning);
+        }
         let strict = args.flag("strict") && args.command != "diagram";
         let failing = self.failing(args);
         let of =

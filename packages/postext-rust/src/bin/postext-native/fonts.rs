@@ -2,9 +2,10 @@
 //! families by name, or the faces that a book asks for.
 use crate::{Args, Failure, Report, Result, input, settings};
 use postext::{CachedFamily, Cut, FontCache, FontLibrary};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 /// The cache of a run: `--cache-dir`, `POSTEXT_CACHE_DIR` or the folder of
 /// the user, which the 1.x command shares. None where there is no user.
@@ -40,20 +41,81 @@ fn fetch(_: &FontCache, _: &str, _: impl Fn(&CachedFamily) -> BTreeSet<Cut>) -> 
     ))
 }
 
+/// Whether a run may ask the network for the fonts that it lacks.
+pub fn online(args: &Args) -> bool {
+    cfg!(feature = "download") && !args.flag("offline")
+}
+
+/// Downloads that failed. The book is set in other faces, and the report of
+/// the run tells it.
+static FAILED: Mutex<Vec<Value>> = Mutex::new(Vec::new());
+
+/// The warnings of the downloads that failed since the last call.
+pub fn failures() -> Vec<Value> {
+    std::mem::take(&mut *FAILED.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn failed(name: &str, message: String) {
+    let warning = json!({"kind":"fontDownload","severity":"warning","message":message,"data":{"family":name}});
+    FAILED.lock().unwrap_or_else(|e| e.into_inner()).push(warning);
+}
+
+/// The variable files of a family whose axes the book sets. False when
+/// Fontsource has none, and the static cuts are needed.
+#[cfg(feature = "download")]
+fn fetch_variable(cache: &FontCache, name: &str) -> Result<bool> {
+    let fail = |e: postext::Error| Failure::new(format!("{name}: {e}"));
+    let Some(family) = cache.look_up(name).map_err(fail)?.filter(CachedFamily::is_variable) else { return Ok(false) };
+    let mut any = false;
+    for italic in [false, true] {
+        if italic && !family.cuts().iter().any(|cut| cut.1) {
+            continue;
+        }
+        if !family.variable_file(italic).is_file() {
+            let slant = if italic { "italic" } else { "normal" };
+            eprintln!("downloading {name} (variable {slant}) from Fontsource");
+        }
+        any |= cache.download_variable(&family, italic).map_err(fail)?;
+    }
+    Ok(any)
+}
+
+#[cfg(not(feature = "download"))]
+fn fetch_variable(_: &FontCache, _: &str) -> Result<bool> {
+    Ok(false)
+}
+
 /// Add the faces of the cache that a book asks for, downloading the others
-/// when the run may use the network.
+/// unless the run is offline. A download that fails does not stop the run.
 pub fn add(args: &Args, doc: &postext::Document, library: &mut FontLibrary) -> Result<()> {
     let Some(cache) = cache(args) else { return Ok(()) };
-    if args.get("offline") == Some("false") {
+    if online(args) {
         let bundled = FontLibrary::bundled()?;
         let has = |name: &str, cut: Cut| {
             let mut faces = bundled.iter().map(|(_, face)| face.descriptor());
             faces.any(|d| d.family.eq_ignore_ascii_case(name) && (d.weight, d.italic) == cut)
         };
-        let cuts = FontCache::cuts(doc);
-        for name in FontCache::missing(doc, library) {
-            fetch(&cache, &name, |f| f.faces(cuts.clone()).into_iter().filter(|cut| !has(&name, *cut)).collect())?;
-        }
+        let (cuts, varied) = (FontCache::cuts(doc), doc.variable_families());
+        let one = |name: &str| {
+            if varied.contains(&name.to_lowercase()) {
+                match fetch_variable(&cache, name) {
+                    Ok(true) => return,
+                    Ok(false) => (),
+                    Err(failure) => failed(name, failure.message),
+                }
+            }
+            let wanted = |f: &CachedFamily| f.faces(cuts.clone()).into_iter().filter(|cut| !has(name, *cut)).collect();
+            if let Err(failure) = fetch(&cache, name, wanted) {
+                failed(name, failure.message);
+            }
+        };
+        // The time goes in waiting for the services.
+        std::thread::scope(|scope| {
+            for name in FontCache::missing(doc, library) {
+                let one = &one;
+                scope.spawn(move || one(&name));
+            }
+        });
     }
     cache.register(doc, library);
     Ok(())

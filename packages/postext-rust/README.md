@@ -135,10 +135,13 @@ With a release containing this feature use
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.
 It sets text with the two bundled font families, project faces,
 explicit `--font-dir` directories and the families in the font cache that
-it shares with the 1.x command. It uses the network only when asked:
-`postext-native fonts Alegreya` or `postext-native fonts book.postext`
-fills the cache, and `--no-offline` fetches what a book lacks during any
-command. Both need the `download` feature. Use `--fonts` to include additional faces
+it shares with the 1.x command. A family that is in none of them is downloaded from Google Fonts or
+Fontsource to that cache, once, as in 1.x. `--offline` uses the cache
+alone, and a download that fails is a `fontDownload` warning: the book is
+set in another face. `postext-native fonts Alegreya` or
+`postext-native fonts book.postext` fills the cache before a build
+without network access. A build without the `download` feature never uses
+the network. Use `--fonts` to include additional faces
 in a new book only when you have distribution rights. Use trusted, stable
 local directories. The command refuses symlinks inside unpacked projects,
 and only discovers relative pictures below each Markdown file's directory.

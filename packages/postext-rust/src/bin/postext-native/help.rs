@@ -237,7 +237,7 @@ pub fn main() -> String {
 
 fn network() -> &'static str {
     if cfg!(feature = "download") {
-        "Fonts are downloaded only with --no-offline, or by the fonts command."
+        "Fonts that a book lacks are downloaded once to the cache. --offline uses the cache alone."
     } else {
         "This program was built without downloads: a book needs its fonts in it, in a folder or in the cache."
     }

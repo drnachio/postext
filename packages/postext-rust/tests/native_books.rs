@@ -353,7 +353,7 @@ fn downloaded_families_are_read_from_the_cache() {
     fs::write(family.join("400-normal.ttf"), include_bytes!("../../postext-cli/fonts/EBGaramond-400.ttf")).unwrap();
     fs::write(dir.join("one.md"), "Water and **iron**.").unwrap();
     let book = ["one.md", "--cache-dir", "cache", "--set", "bodyText.fontFamily=River Serif"];
-    let out = report(dir, &[&["info"], &book[..]].concat(), 0);
+    let out = report(dir, &[&["info", "--offline"], &book[..]].concat(), 0);
     let fonts = out["fonts"].as_array().unwrap();
     let river = fonts.iter().find(|f| f["family"] == "River Serif").unwrap();
     assert_eq!(*river, json!({"family": "River Serif", "source": "cache", "variants": ["400"]}));
