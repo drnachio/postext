@@ -11,6 +11,7 @@ pub(super) mod group;
 pub(super) mod lists;
 mod section;
 use folios::Folios;
+pub(super) use section::Foot;
 use section::{Piece, Section, SectionEnd};
 mod code;
 mod heading;
@@ -70,6 +71,9 @@ pub(super) struct Story<'a> {
     /// The styled section that the text is in, and its sheets when they are
     /// not those of the book.
     styled: Option<Arc<crate::HeadingSection>>,
+    /// The heading style whose running heads the text has come to, and the
+    /// level of its heading.
+    headed: Option<(usize, u8)>,
     sheet: Option<Arc<crate::Styles>>,
     folios: Folios,
     /// Only a piece of a block is being written.
@@ -222,7 +226,7 @@ impl Writer<'_> {
             folios = folios.next();
         }
         let mut track = Track { anchors, scopes, placed: BTreeSet::new() };
-        let mut styled = None;
+        let (mut styled, mut headed) = (None, None);
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
             self.review.chapter();
@@ -244,6 +248,7 @@ impl Writer<'_> {
                 section: Section::default(),
                 sheet: None,
                 styled: styled.take(),
+                headed,
                 folios: numbering[c],
                 piece: false,
                 pending: vec![],
@@ -257,7 +262,7 @@ impl Writer<'_> {
             self.solutions(&mut s, &mut track, last, None)?;
             self.works(&mut s, last, false)?;
             self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
-            styled = s.styled;
+            (styled, headed) = (s.styled, s.headed);
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
     }
@@ -324,6 +329,10 @@ impl Writer<'_> {
         if let Some(level) = level {
             source.outline.enter(&mut s.styled, id, level);
             s.sheet = self.sheet_of(s.styled.as_deref())?;
+            s.headed = level.and_then(|level| self.styles.headed(s.headed, b, level));
+            if s.nested() {
+                s.section.reach(s.headed);
+            }
         }
         self.works(s, id, true)?;
         match &b.kind {

@@ -18,6 +18,11 @@ impl Folios {
         Self { format, start: (first >= 0 && first != 1).then_some(first) }
     }
 
+    /// The number that the count starts from here.
+    pub(super) fn starts(self) -> Option<i64> {
+        self.start
+    }
+
     pub(super) fn next(self) -> Self {
         Self { start: None, ..self }
     }

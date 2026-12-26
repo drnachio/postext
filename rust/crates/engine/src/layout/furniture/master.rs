@@ -3,7 +3,7 @@
 //! writing mode of the flow.
 use super::Fields;
 use crate::{
-    DesignRole, Page, Point, Rect, Styles,
+    DesignRole, Page, Point, Rect, Styles, WritingMode,
     layout::design::geometry::{Frames, references},
     style::array,
     vdt::{Backdrop, DecorationSource, RunningElement, RunningKind, RunningOwner},
@@ -37,7 +37,7 @@ fn settings<'a>(styles: &'a Styles, page: &Page, header: bool) -> (&'a Value, Ru
 
 /// A flow section can know its role and side before the receiving
 /// application assigns page numbers. Keep the same test for fixed pages.
-pub(crate) fn visible(element: &Value, role: DesignRole<'_>, odd: bool, first: bool) -> bool {
+fn visible(element: &Value, role: DesignRole<'_>, odd: bool, first: bool) -> bool {
     element["enabled"] != false
         && role.accepts(element["pages"].as_str())
         && !(element["parity"] == "odd" && !odd
@@ -52,6 +52,30 @@ pub(super) enum Slot {
     Footer,
     /// Decoration of the page's template.
     Template,
+}
+
+/// The frames of a running head or foot, from the text area, the trim and
+/// the bleed of its page.
+fn around(styles: &Styles, writing: WritingMode, header: bool, odd: bool, [area, trim, bleed]: [Rect; 3]) -> Frames {
+    let band = if header {
+        Rect::new(area.x, trim.y, area.width, (area.y - trim.y).max(0.))
+    } else {
+        Rect::new(area.x, area.bottom(), area.width, (trim.bottom() - area.bottom()).max(0.))
+    };
+    // The outer margin is on the side away from the spine.
+    let outer = if odd != styles.page.right_binding {
+        Rect::new(area.right(), area.y, (trim.right() - area.right()).max(0.), area.height)
+    } else {
+        Rect::new(trim.x, area.y, (area.x - trim.x).max(0.), area.height)
+    };
+    Frames {
+        band,
+        page: trim,
+        bleed,
+        outer: Some(outer),
+        start_right: styles.body.rtl || writing.vertical(),
+        dpi: styles.page.dpi,
+    }
 }
 
 /// A header, footer or decoration as one page uses it.
@@ -73,34 +97,48 @@ impl<'a> Master<'a> {
         let elements = section["elements"].as_array().filter(|_| !hide && section["enabled"] != false);
         let (area, trim) = (page.content, page.trim);
         let odd = styles.page.recto(page.index);
-        let band = if header {
-            Rect::new(area.x, trim.y, area.width, (area.y - trim.y).max(0.))
-        } else {
-            Rect::new(area.x, area.bottom(), area.width, (trim.bottom() - area.bottom()).max(0.))
-        };
-        // The outer margin is on the side away from the spine.
-        let outer = if odd != styles.page.right_binding {
-            Rect::new(area.right(), area.y, (trim.right() - area.right()).max(0.), area.height)
-        } else {
-            Rect::new(trim.x, area.y, (area.x - trim.x).max(0.), area.height)
-        };
         Self {
             elements: elements.map_or(&[], Vec::as_slice),
             owner,
             slot: if header { Slot::Header } else { Slot::Footer },
             back: None,
-            frames: Frames {
-                band,
-                page: trim,
-                bleed: page.bleed,
-                outer: Some(outer),
-                start_right: styles.body.rtl || page.writing.vertical(),
-                dpi: styles.page.dpi,
-            },
+            frames: around(styles, page.writing, header, odd, [area, trim, page.bleed]),
             odd,
             first: page.index + styles.page.before == 0,
             role,
         }
+    }
+
+    /// A slot of a text without pages yet, on a sheet of its own.
+    #[cfg(feature = "publication")]
+    pub fn flowing(
+        styles: &Styles,
+        page: &crate::PageStyle,
+        elements: &'a [Value],
+        side: super::flowing::Side<'a>,
+        sheet: [Rect; 3],
+    ) -> Self {
+        Self {
+            elements,
+            owner: RunningOwner::Document,
+            slot: if side.header { Slot::Header } else { Slot::Footer },
+            back: None,
+            frames: around(styles, page.writing, side.header, side.recto, sheet),
+            odd: side.recto,
+            first: side.first,
+            role: side.role,
+        }
+    }
+
+    /// The elements of a page whose fence has no attributes.
+    #[cfg(feature = "publication")]
+    pub fn wanted(&self) -> Vec<bool> {
+        let mut keep: Vec<bool> = self.elements.iter().map(|e| super::fields::wanted(e, |_| None)).collect();
+        self.hang(&mut keep);
+        for (keep, e) in keep.iter_mut().zip(self.elements) {
+            *keep &= self.visible(e);
+        }
+        keep
     }
 
     /// The decoration of a template, which is measured from the sheet. The

@@ -5,13 +5,13 @@ pub(crate) mod around;
 pub(super) mod artwork;
 mod connect;
 mod fields;
+#[cfg(feature = "publication")]
+pub(crate) mod flowing;
 pub(super) mod marks;
 mod master;
 mod section;
 mod typeset;
 use self::fields::{Fields, Numbers};
-#[cfg(feature = "publication")]
-pub(crate) use self::master::visible;
 use self::master::{Master, Slot};
 pub(crate) use self::master::{slots, wanted};
 use super::{Plan, leaves, scopes};

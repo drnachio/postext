@@ -77,7 +77,7 @@ fn fence(id: BlockId, b: &crate::Block) -> crate::Part {
 
 impl HeadingSource<'_> {
     /// The part that a heading stands in.
-    pub(super) fn part_of(&self, id: BlockId) -> Option<crate::Part> {
+    pub fn part_of(&self, id: BlockId) -> Option<crate::Part> {
         if let Some((&at, _)) = self.outline.parts.range(..id).next_back() {
             return self.chapters[at.chapter].block(at.index).map(|b| fence(at, b));
         }

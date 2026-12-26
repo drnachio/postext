@@ -11151,3 +11151,23 @@ the page, and their words can still be edited.
 One gap of the page was found on the way: a character style can name a highlighter
 style (`characterStyles[].mark`), and the native engine ignored it. It now marks the
 text on the page, in the readers and in Word.
+
+## 400. Running heads of a Word file are placed from the design, not from its words
+
+Status: accepted (2026-12-26), #2718.
+
+A header or footer of the editable Word file is laid out from the boxes of the design on its sheet, with the same placement
+code as the page. Each text is held by an indent or a tab stop at its own point, lines keep their heights, and the distance of
+the part to the edge of the paper is that of its nearest line. A rule from side to side is the border of the line beside it, any
+other rule along the lines is a paragraph of its own, and a rule down the page is a picture of its colour. Words over the text
+area or beside it go in a frame at their place.
+
+The width of the words is a guess from their letters. It only decides which texts share a tab stop. Measuring them would make
+the structure of the file depend on the fonts of the host, and the map of a review is rebuilt without them.
+
+1.x puts every text of a design on one line with three places (left, middle, right), keeps the margins halved as distances, and
+sets the texts that hang low on the page in the header. The signatures of a certificate and the foot of a business letter stood
+over the text. That is not kept.
+
+The section in force follows 1.x and not the page: a named heading takes over the heads whatever its level. A page that Word
+adds after a masthead then has the heads of the book.

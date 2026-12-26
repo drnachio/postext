@@ -52,7 +52,7 @@ impl Writer<'_> {
         Ok(())
     }
 
-    fn painted_run(&mut self, bounds: Rect, color: Color) -> Result<String> {
+    pub(in crate::publication::word) fn painted_run(&mut self, bounds: Rect, color: Color) -> Result<String> {
         let dpi = self.styles.page.dpi;
         let emu = |px: f64| (px * 914400. / dpi).round() as i64;
         let bitmap = self.solid(color)?;

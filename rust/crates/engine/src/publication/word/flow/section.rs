@@ -1,7 +1,15 @@
 //! A section describes the content before its end marker. Start the
 //! chapter at its first real width and coalesce adjacent pieces.
 use super::{BlockId, Result, Story, Writer, twips};
-use crate::{Block, HeadingSection, PageStyle, ParagraphStyle, Styles, layout::heading_story, style::PageBreak};
+use crate::{
+    Block, BlockKind, HeadingSection, PageStyle, ParagraphStyle, Styles,
+    layout::{
+        furniture::RunningChapter,
+        heading_story::{self, HeadingSource},
+    },
+    publication::word::furniture::Running,
+    style::PageBreak,
+};
 use std::{fmt::Write, sync::Arc};
 
 #[derive(Copy, Clone, PartialEq)]
@@ -30,7 +38,7 @@ pub(super) enum Piece<'a> {
 }
 
 /// The foot that a design sets on the page it covers.
-pub(super) struct Foot {
+pub(in crate::publication::word) struct Foot {
     pub xml: String,
     /// From the edge of the page to its last line.
     pub distance: i64,
@@ -56,11 +64,25 @@ pub(super) struct Section {
     /// The page prints no running head, or no running foot.
     bare: [bool; 2],
     foot: Option<Foot>,
+    /// The heading style whose section it begins in.
+    styled: Option<usize>,
+    /// The one it has come to, which its later pages are in.
+    reached: Option<usize>,
+    /// The styles in the colours of the part it begins in.
+    tone: Option<Arc<Styles>>,
+    /// The block that goes on after it on the same page, and the heading
+    /// style of the section that this one is in.
+    next: Option<(BlockId, Option<usize>)>,
 }
 
 impl Section {
     pub(super) fn foot(&mut self, foot: Option<Foot>) {
         self.foot = foot;
+    }
+
+    /// A heading in a box opens a section of the book too.
+    pub(super) fn reach(&mut self, headed: Option<(usize, u8)>) {
+        self.reached = headed.map(|h| h.0);
     }
 
     pub(super) fn end_table(&mut self, offset: usize) {
@@ -81,7 +103,7 @@ impl Section {
         self.gap = Some(offset);
     }
 
-    fn running<'a>(&self, story: &'a Story<'_>, tail: bool) -> Option<&'a crate::layout::furniture::RunningChapter> {
+    fn chapter<'a>(&self, story: &'a Story<'_>, tail: bool) -> Option<&'a RunningChapter> {
         let from = BlockId { chapter: story.chapter, index: 0 };
         let headings = &story.source.outline.chapters;
         let at = if tail { self.last } else { self.first }?;
@@ -91,6 +113,50 @@ impl Section {
             .or_else(|| headings.range(from..).next().filter(|(id, _)| id.chapter == story.chapter))
             .map(|(_, heading)| heading)
     }
+
+    /// The running heads of the section.
+    fn heads<'a>(&self, writer: &Writer<'_>, story: &'a Story<'_>, tail: bool) -> Running<'a> {
+        static NONE: std::sync::LazyLock<RunningChapter> = std::sync::LazyLock::new(Default::default);
+        let source = story.source;
+        let styles = self.tone.clone().unwrap_or_else(|| writer.styles.clone());
+        let at = if tail { self.last } else { self.first };
+        let next = at.map(|id| BlockId { index: id.index + 1, ..id });
+        let headings = HeadingSource {
+            doc: source.document,
+            chapters: &source.chapters,
+            outline: &source.outline,
+            styles: &styles,
+        };
+        let part = next.and_then(|id| headings.part_of(id));
+        // Word finds the title of each page when they all have one style.
+        let later = next.zip(self.last).filter(|(a, b)| a <= b);
+        let mut later = later.into_iter().flat_map(|(a, b)| source.outline.chapters.range(a..=b)).peekable();
+        let several = later.peek().is_some()
+            && later.all(|(id, c)| {
+                let block = source.chapters[id.chapter].block(id.index);
+                c.number.is_empty() && block.is_some_and(|b| writer.simple_title(b))
+            });
+        Running {
+            chapter: self.chapter(story, tail).unwrap_or(&NONE),
+            several,
+            part,
+            section: self.styled,
+            // A section that goes on from another gives its heads to the pages
+            // after the one that it begins on.
+            later: if tail || self.start == Start::Page { self.styled } else { self.reached },
+            page: writer.styles.page.clone(),
+            styles,
+            meta: &serde_json::Value::Null,
+            opener: None,
+            recto: None,
+            first: false,
+            bare: self.bare,
+            after: self.next.filter(|(_, styled)| !tail && *styled != self.reached).map(|(id, styled)| {
+                let chapter = source.outline.chapters.range(..=id).next_back().map_or(&*NONE, |(_, c)| c);
+                (chapter, styled)
+            }),
+        }
+    }
 }
 
 /// The columns that text runs in.
@@ -98,7 +164,57 @@ fn columns(page: &PageStyle) -> (usize, i64) {
     if page.columns > 1 { (page.columns, twips(page.gutter, page.dpi)) } else { (1, 0) }
 }
 
+impl Styles {
+    /// The heading style that gives the running heads after a heading. One
+    /// that is named takes over from the one before, whatever its level.
+    pub(super) fn headed(&self, before: Option<(usize, u8)>, b: &Block, level: u8) -> Option<(usize, u8)> {
+        if let Some((index, _)) = crate::math::numbering::heading_style(b, &self.settings) {
+            return Some((index, level));
+        }
+        let ends = |i: usize| self.settings["headingStyles"][i]["sectionEnd"] == "heading";
+        before.filter(|&(index, own)| level > own && !ends(index))
+    }
+}
+
+/// The heading style that the text is under after a block, or after the box
+/// that opens with it.
+fn reached_in(styles: &Styles, story: &Story<'_>, id: BlockId) -> Option<usize> {
+    let mut headed = story.headed;
+    let chapter = &story.source.chapters[id.chapter];
+    let mut depth = 0;
+    for b in (id.index..chapter.len()).map_while(|i| chapter.block(i)) {
+        match b.kind {
+            BlockKind::Begin(_) => depth += 1,
+            BlockKind::End(_) => depth -= 1,
+            BlockKind::Heading(level) => headed = styles.headed(headed, b, level),
+            _ => {}
+        }
+        if depth <= 0 {
+            break;
+        }
+    }
+    headed.map(|h| h.0)
+}
+
 impl Writer<'_> {
+    /// The side of the page that a section begins on, when it is known.
+    fn side(&self, story: &Story<'_>, start: Start, first: bool) -> Option<bool> {
+        if first && let Some(n) = story.folios.starts() {
+            return Some(n % 2 != 0);
+        }
+        if first && story.chapter == 0 {
+            return Some(self.styles.page.recto(0));
+        }
+        (start == Start::Odd || first && self.recto_starts()).then_some(true)
+    }
+
+    /// The chapters of the book begin on a page on the right.
+    fn recto_starts(&self) -> bool {
+        let levels = self.styles.settings["headings"]["levels"].as_array();
+        let first = levels.and_then(|levels| levels.iter().find(|h| h["level"] == 1));
+        !self.plain && matches!(first.and_then(|h| h["breakBefore"]["parity"].as_str()), Some("odd" | "always-odd"))
+    }
+
     /// The sheets of a styled section that has its own columns or margins.
     pub(super) fn sheet_of(&mut self, section: Option<&HeadingSection>) -> Result<Option<Arc<Styles>>> {
         let Some(section) = section.filter(|_| !self.plain) else { return Ok(None) };
@@ -108,6 +224,14 @@ impl Writer<'_> {
         let sheet = self.styles.section(section.index)?.sheet.map(Arc::new);
         self.sheets.insert(section.index, sheet.clone());
         Ok(sheet)
+    }
+
+    /// A title set in the style of its level, without a design.
+    fn simple_title(&self, b: &Block) -> bool {
+        let levels = self.styles.settings["headings"]["levels"].as_array();
+        let level = levels.and_then(|levels| levels.iter().find(|h| h["level"] == 1));
+        crate::math::numbering::heading_style(b, &self.styles.settings).is_none()
+            && level.is_none_or(|h| h["advancedDesign"]["enabled"] != true)
     }
 
     /// The styles of the book with the page that the story is on.
@@ -145,16 +269,21 @@ impl Writer<'_> {
         let other = !self.plain && columns(page) != old;
         let change =
             story.section.first.is_some() && (story.section.wide != wide || other || start != Start::Continuous);
+        let styled = story.headed.map(|h| h.0);
         if change {
+            story.section.next = (start == Start::Continuous).then(|| (id, reached_in(&self.styles, story, id)));
             self.section(story, if start == Start::Continuous { SectionEnd::Band } else { SectionEnd::Page })?;
             story.section = Section { start, ..Section::default() };
         }
         let own = story.sheet.clone();
+        let tone = self.tone().clone();
         let s = &mut story.section;
         s.wide = wide;
         if s.first.is_none() {
             s.first = Some(id);
             s.led = matches!(piece, Piece::Heading(..));
+            s.styled = styled;
+            s.tone = Some(tone);
             // The title stands where the margins put it and takes the page.
             let body = |page: &PageStyle| page.height - page.margins.top - page.margins.bottom;
             s.fills = s.led && own.as_ref().is_some_and(|s| body(&s.page) < s.page.height / 4.);
@@ -162,6 +291,7 @@ impl Writer<'_> {
                 (s.fills, s.bare) = (!self.plain, shown.map(|b| !b));
             }
         }
+        s.reached = styled;
         s.sheet = own;
         s.last = Some(id);
         if matches!(piece, Piece::Break) {
@@ -266,16 +396,7 @@ impl Writer<'_> {
             if continuous {
                 start.push_str(r#"<w:type w:val="continuous"/>"#);
             } else if !first || chapter > 0 {
-                let parity = self.styles.settings["headings"]["levels"]
-                    .as_array()
-                    .and_then(|levels| levels.iter().find(|h| h["level"] == 1))
-                    .and_then(|h| h["breakBefore"]["parity"].as_str());
-                let kind = if kind == Start::Odd || first && !self.plain && matches!(parity, Some("odd" | "always-odd"))
-                {
-                    "oddPage"
-                } else {
-                    "nextPage"
-                };
+                let kind = if kind == Start::Odd || first && self.recto_starts() { "oddPage" } else { "nextPage" };
                 write!(start, r#"<w:type w:val="{kind}"/>"#)?;
             }
             if self.plain {
@@ -287,24 +408,27 @@ impl Writer<'_> {
                 }
             } else {
                 let foot = section.foot.as_ref().filter(|_| !tail);
+                // The page of a heading keeps the margins of the book: its
+                // design is written in the flow.
+                let own = section.start == Start::Page && !section.led;
+                let mut m = if own { sheet.page.margins } else { self.styles.page.margins };
+                let mut places = [self.styles.page.margins.top, self.styles.page.margins.bottom]
+                    .map(|v| twips(v / 2., self.styles.page.dpi));
+                let mut titled = false;
                 if self.slots.present || foot.is_some() {
-                    let heading = section.running(story, tail);
-                    self.furniture_refs(
-                        heading.unwrap_or(&Default::default()),
-                        meta,
+                    let run = Running {
+                        page: PageStyle { margins: m, ..self.styles.page.clone() },
+                        recto: self.side(story, kind, first),
+                        first: first_sheet,
                         opener,
-                        first_sheet,
-                        section.bare,
-                        foot.map(|f| f.xml.as_str()),
-                    )?;
+                        meta,
+                        ..section.heads(self, story, tail)
+                    };
+                    (titled, places) = self.furniture_refs(&run, foot)?;
                 }
                 self.body.push_str(&start);
                 let page = &self.styles.page;
                 let t = |px| twips(px, page.dpi);
-                // The page of a heading keeps the margins of the book: its
-                // design is written in the flow.
-                let own = section.start == Start::Page && !section.led;
-                let mut m = if own { sheet.page.margins } else { page.margins };
                 // Text that stands low on its page is given twice the room,
                 // and set at the foot of it.
                 let low = m.top > page.margins.top.max(page.height / 2.);
@@ -320,8 +444,8 @@ impl Writer<'_> {
                     t(m.right),
                     t(m.bottom),
                     t(m.left),
-                    t(page.margins.top / 2.),
-                    foot.map_or_else(|| t(page.margins.bottom / 2.), |f| f.distance)
+                    places[0],
+                    places[1]
                 )?;
                 story.folios.write(&mut self.body, &self.styles, first)?;
                 let (count, gutter) = columns(&sheet.page);
@@ -333,7 +457,7 @@ impl Writer<'_> {
                 if low {
                     self.body.push_str(r#"<w:vAlign w:val="bottom"/>"#);
                 }
-                if opener.is_some() || foot.is_some() {
+                if titled {
                     self.body.push_str("<w:titlePg/>");
                 }
                 if page.writing.vertical() {

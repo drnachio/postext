@@ -16,8 +16,6 @@ mod folios;
 #[cfg(feature = "publication")]
 pub(crate) use folios::positive as folio_start;
 pub(crate) mod furniture;
-#[cfg(feature = "publication")]
-pub(crate) use furniture::running_text;
 mod glossary;
 mod headings;
 mod leaves;

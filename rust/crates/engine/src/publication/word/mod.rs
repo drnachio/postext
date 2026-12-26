@@ -97,6 +97,8 @@ struct Writer<'a> {
     look: Option<Arc<crate::exercises::Looks>>,
     headers: Vec<String>,
     footers: Vec<String>,
+    /// Their numbers, by what they print.
+    running: BTreeMap<String, usize>,
     links: Vec<String>,
     note_links: Vec<String>,
     anchors: BTreeMap<String, String>,
@@ -213,6 +215,7 @@ impl<'a> Writer<'a> {
             look: None,
             headers: vec![],
             footers: vec![],
+            running: BTreeMap::new(),
             links: vec![],
             note_links: vec![],
             anchors: BTreeMap::new(),

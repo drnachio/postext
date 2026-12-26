@@ -16189,3 +16189,10 @@ fences, tables in Markdown and references to them as source; callouts of a listi
 are numbers in Word, not their marks in the code; the text after a figure or a box
 that left the column is flush, as on the page; a hanging body hangs. The styles
 of single chapters are not applied yet.
+
+### Running heads in Word (#2718)
+
+Over 248 books the words of 4,317 headers and footers are those of 1.x and 130 differ. The differences are texts that 1.x sets in
+the header although they hang from the foot of the page, texts over the body (now in a frame), covers with heads of their own that
+1.x gives those of the book, and `STYLEREF` to the style of a designed title, where native prints the title. Boxes and pictures
+of a running head are left out in both. `tests/word_heads.rs` holds the placement.
