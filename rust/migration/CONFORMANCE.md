@@ -16341,6 +16341,29 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 - kashida could be added inside the label of a reference or a note call;
 - the word bank of a Japanese exercise was not in the order of JIS X 0208.
 
+The other 54 chapters have the same pages and the same words in every line, except where the table says otherwise. The names are those of
+the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 409.
+
+| What differs from 1.x | Chapters |
+| --- | --- |
+| Width of a word where the style changes inside it, or at the end of a link | `ai-preprint-prompt-exemplars`, `mla-humanities-essay`, `ml-paper-theorems-proofs`, `clinical-paper-line-edges`, `amendment-redline`, `names-and-subjects-indexes`, `handwriting-workbook` (ar), `thesis-abbreviations-and-glossary`, `korean-essay-word-breaks` (3 px at most), `primary-workbook-activities` |
+| Pieces that a phrase with one look is cut into, and a face that lends a glyph | `balloon-kinds` (ja), `comic-page-splitters` (ja), `comic-epub-guided-view` (ja), `tebeo-album-page` (ja), `clinical-paper-line-edges` |
+| Place in the source, or name, of what an exercise or a box prints | `chinese-exercise-book`, `japanese-drill-upside-down-answers`, `arabic-workbook-rtl`, `puzzle-page-upside-down-answers`, `primary-workbook-activities`, `self-checking-course-module`, `proof-sheet-diagnostics`, `manual-see-page-references`, chapter 12 of the guide |
+| Numbers that identify a character style or a proper name | `stepped-verse-lesenka` (en, ru), `proper-name-marks` |
+| Script noted on a space or a digit, and the turn of a digit without ink of its own | `gojuon-index`, `chinese-name-index`, `tebeo-album-page` (zh), `pepper-and-carrot-page` (ja, zh), `katakana-majiri-proclamation` |
+| Labels of a figure on vertical pages and across the fold | `children-textbook-pages` (ar, ja, zh) |
+| Titles of ideographs that 1.x crops | `zhuyin-vertical-reader`, `kanbun-kundoku` |
+| Warnings: marks that 1.x takes from the bounds of the face, and a picture moved by a rule of the page | `bulaq-framed-page`, `arabic-research-article`, the shared design in Arabic, `corporate-fifth-ink-report` |
+| Extent of ink, height of a mark, or a highlight that takes in the hyphen | `qasida-diwan-page`, `arabic-novel-right-bound`, `vertical-notes-and-sidenotes`, `proper-name-marks`, `colour-coded-study-highlights` |
+| `jukugo` of a reading in verse | `haiku-and-tanka` |
+| Axes of a variable face in the head of a table | `variable-font-axes` |
+| A formula beside coloured text, which 1.x records in the colour of the paragraph | `course-notes-accessible-maths` |
+| An invisible mark after a sign in right-to-left text, and a colon in a balloon's name | `markdown-from-other-tools` (ar), `balloon-kinds` (ar) |
+| Order of the parts of a web address in Arabic | `nights-ordinal-headings` |
+| Height recorded for a column that holds no text, or 2 px of it | `die-cut-window-cover`, chapter 9 of the guide |
+| Line breaks before `ๆ`, a fault of 1.x (#2747) | `thai-declaration-word-breaks` |
+| A code span that holds a grave accent, a fault of 1.x (#2743) | chapter 6 of the guide |
+
 `HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
 Three of every four pages are not written again.
 
@@ -16419,18 +16442,19 @@ the order of the entries of the pictures.
 
 `page-images.py` compares the PDF pages of the 591 public books that have chapters (3,144 pages), as ADR 424 describes.
 
-The comparison ran in colour, and 397 books are the same. What is left in the other 194 (50 titles, 431 pages) was looked at, title by title:
+The comparison ran in colour, and 406 books are the same. What is left in the other 185 (46 titles, 396 pages) was looked at, title by title:
 
 | What differs | Titles | Cause |
 | --- | --- | --- |
-| Music | `piano-score-from-musicxml`, `conservatory-method-chorales`, `musicology-mei-apparatus`, `harmony-textbook-abc-examples`, `songbook-melody-words-chords`, one page of the guide | The native command does not draw scores yet (#2765) |
+| A heading over a score | `songbook-melody-words-chords` in Spanish, page 3 | 1.x leaves the heading of a song alone at the foot of the page before (#2766), and fills page 3 from there |
 | Words of a map or a chart | `magazine-three-column-feature`, `annual-report-flush-columns`, `research-poster`, `children-textbook-pages`, `figures-float-where-cited` | 1.x ignores letter spacing and draws spikes on outlines (ADR 424) |
 | Words of a matching exercise | `puzzle-page-upside-down-answers`, `chinese-exercise-book` | 1.x prints them in black in a text of another colour (#2737) |
 | Dotted letters to trace | `handwriting-workbook` | The dots start at another point of the outline |
 | QR codes | `museum-guide-qr-link-notes`, `product-manual-warnings` | The same code (version, mask and address). The edges of its squares are smoothed otherwise |
 | Pictures and fine lines | The other titles | No difference to the eye: smoothing of thin lines, pictures and hinted type at 72 dpi |
 
-The 591 books take 32 s of the native command, added up, and more than 850 s of 1.x.
+The 591 books take 45 s of the native command, added up, and more than 850 s of 1.x. The books with music, which it engraves itself
+(ADR 425), are 5 titles of them. In `packages/postext-rust/tests/music.rs` a score is compared with the drawing of 1.x.
 
 ### The native engine in the layout worker (#2725)
 

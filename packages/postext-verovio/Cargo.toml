@@ -1,0 +1,18 @@
+# The music engraver of the `postext` crate, apart from it for its license
+# and its size. The version is that of Verovio. It is published by hand when
+# that changes, before the release of `postext` that needs it.
+[package]
+name = "postext-verovio"
+version = "6.4.1"
+edition = "2024"
+rust-version = "1.88"
+description = "The Verovio music engraver as a WebAssembly module for an interpreter, used by the postext crate."
+license = "LGPL-3.0-only"
+homepage = "https://www.verovio.org"
+repository = "https://github.com/drnachio/postext"
+readme = "README.md"
+keywords = ["music", "notation", "engraving", "wasm"]
+categories = ["multimedia", "wasm"]
+include = ["src/**", "README.md", "COPYING", "COPYING.LESSER"]
+
+[workspace]

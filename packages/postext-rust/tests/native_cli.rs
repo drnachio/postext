@@ -93,7 +93,7 @@ fn first_running_use_precedes_a_later_paragraph_request() {
         "header":{"elements":[{"kind":"text","id":"h","content":"Head","fontFamily":"EB Garamond","fontWeight":550}]},
         "headings":{"fontFamily":"Open Sans","fontWeight":700}});
     fs::write(dir.join("style.json"), cfg.to_string()).unwrap();
-    let args = ["check", "-", "--json", "--strict", "--cache-dir", "cache", "--config", "style.json"];
+    let args = ["check", "-", "--json", "--strict", "--offline", "--cache-dir", "cache", "--config", "style.json"];
     let result = json(run(dir, &args, b"# Opening\n\n:::pagebreak\n\nParagraph."), 3);
     let list = result["fonts"]["fallbacks"].as_array().unwrap();
     let hits = list.iter().filter(|f| f["requested"]["weight"] == 550).collect::<Vec<_>>();

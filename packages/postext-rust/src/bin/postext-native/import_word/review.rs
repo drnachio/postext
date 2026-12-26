@@ -195,7 +195,9 @@ pub(super) fn apply(word: &mut WordDocument, args: &Args, report: &mut Report) -
     report.time("book", start);
     if lost {
         let start = Instant::now();
-        if word.recover(&book.doc)?.is_none() {
+        // The file was written with its scores drawn, so they are drawn again.
+        let engraved = input::engraved(&project, &book.doc, report)?;
+        if word.recover(engraved.as_ref().unwrap_or(&book.doc))?.is_none() {
             return Err(Failure::new(format!(
                 "{}: comes from a postext export, but its export map is gone and cannot be written again from this book: none of its text is in the book, or it is a page facsimile, which needs the file as it was exported",
                 args.inputs[0]

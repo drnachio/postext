@@ -135,6 +135,8 @@ mod command;
 mod commands;
 mod error;
 mod font_cache;
+#[cfg(feature = "music")]
+pub mod music;
 mod report;
 
 use std::ffi::OsStr;

@@ -262,6 +262,7 @@ fn compose(book: &Book, args: &Args, report: &mut Report) -> Result<Snapshot> {
     let mut session = input::engine(args, &document)?.session(document)?;
     own.describe(book, args, &session)?;
     let view = session.compose_with(&CancellationToken::new(), |_| {})?;
+    let view = input::music(&mut session, view, &mut own)?;
     own.layout(&view, book, args)?;
     for key in ["book", "fonts", "pages"] {
         if !own.data[key].is_null() {

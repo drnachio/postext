@@ -29,7 +29,7 @@ fn kind(args: &Args) -> Result<(&str, SheetKind)> {
 /// A sheet and its composed page.
 fn compose(view: &Snapshot, version: Option<&str>, kind: SheetKind, args: &Args) -> Result<(Cover, Snapshot)> {
     let cover = view.cover(version, kind)?;
-    let sheet = input::engine(args, &cover.document)?.compose(&cover.document)?;
+    let sheet = input::composed(args, cover.document.clone(), &mut Report::new(&args.command))?;
     Ok((cover, sheet))
 }
 

@@ -1,13 +1,14 @@
 mod system_fonts;
 
-use crate::{Args, Failure, Result, args, loose};
-use postext::engine::{Document, Engine, FontDescriptor, Limits, OpenOptions};
-use serde_json::Value;
+use crate::{Args, Failure, Report, Result, args, loose};
+use postext::engine::{CancellationToken, Document, Engine, FontDescriptor, Limits, OpenOptions, Session, Snapshot};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Instant;
 
 pub type Files = BTreeMap<String, Arc<[u8]>>;
 
@@ -138,6 +139,48 @@ pub fn engine(args: &Args, doc: &Document) -> Result<Engine> {
         Some(_) => args.number("threads", 1usize, 256, 1)?,
     });
     Ok(Engine::with_fonts(library))
+}
+
+/// The pages of a composition with the notes of its scores. A score that
+/// cannot be drawn stays a blank room, with a warning.
+pub fn music(session: &mut Session, view: Snapshot, report: &mut Report) -> Result<Snapshot> {
+    if view.score_requests().is_empty() {
+        return Ok(view);
+    }
+    let start = Instant::now();
+    let done = postext::music::engrave(session, view, &CancellationToken::new(), |_| {})?;
+    report.time("music", start);
+    for failure in &done.failures {
+        let message = format!("A score did not engrave ({}): its room is left blank", failure.reason);
+        report.warn(json!({"kind":"scoreError","severity":"warning","message":message}));
+    }
+    Ok(done.snapshot)
+}
+
+/// Composes a document of its own, with its music.
+pub fn composed(args: &Args, doc: Document, report: &mut Report) -> Result<Snapshot> {
+    let mut session = engine(args, &doc)?.session(doc)?;
+    let view = session.compose()?;
+    music(&mut session, view, report)
+}
+
+/// The document with its scores drawn, or none where it has no scores.
+pub fn engraved(args: &Args, doc: &Document, report: &mut Report) -> Result<Option<Document>> {
+    has_scores(doc).then(|| composed(args, doc.clone(), report).map(|view| view.document().clone())).transpose()
+}
+
+/// Whether a chapter may have a score in it, or a resource is one. A fence
+/// marked as a listing counts too, which costs a composition.
+fn has_scores(doc: &Document) -> bool {
+    let notation = |line: &str| {
+        let line = line.trim_start();
+        let info = line.trim_start_matches(['`', '~']).trim_start();
+        let word = info.split(|c: char| !c.is_alphanumeric()).next().unwrap_or_default().to_ascii_lowercase();
+        (line.starts_with("```") || line.starts_with("~~~"))
+            && matches!(word.as_str(), "abc" | "musicxml" | "mei" | "humdrum" | "kern")
+    };
+    doc.chapters().any(|chapter| chapter.source.text().lines().any(notation))
+        || doc.resources().iter().any(|resource| resource.metadata()["kind"] == "score")
 }
 
 pub fn open(args: &Args) -> Result<Book> {

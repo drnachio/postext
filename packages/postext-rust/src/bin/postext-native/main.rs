@@ -130,6 +130,7 @@ fn publish(args: &Args, report: &mut Report) -> Result<()> {
         }
     })?;
     report.time("layout", start);
+    let view = input::music(&mut session, view, report)?;
     report.threads(&view, args)?;
     if let Some(first) = first {
         report.data["timings"]["firstPage"] = first.into();

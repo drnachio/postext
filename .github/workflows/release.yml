@@ -806,6 +806,7 @@ jobs:
           ref: v${{ needs.release.outputs.version }}
           sparse-checkout: |
             packages/postext-rust
+            packages/postext-verovio
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi
@@ -821,6 +822,23 @@ jobs:
             echo "postext $VERSION is on crates.io already"
             echo "yes=true" >> "$GITHUB_OUTPUT"
           fi
+      # Its version is that of Verovio, so most releases find it there. The
+      # first version of a crate cannot be published with OIDC: do it by hand.
+      - id: verovio
+        name: Is postext-verovio on crates.io?
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' ../postext-verovio/Cargo.toml | head -1)
+          if curl -sfA "postext-release (github.com/drnachio/postext)" "https://crates.io/api/v1/crates/postext-verovio/$version" >/dev/null; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.published.outputs.yes != 'true' && steps.verovio.outputs.yes != 'true'
+        id: verovio-auth
+      - name: cargo publish postext-verovio
+        if: steps.published.outputs.yes != 'true' && steps.verovio.outputs.yes != 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.verovio-auth.outputs.token }}
+        run: cargo publish --manifest-path ../postext-verovio/Cargo.toml
       - name: Stage and verify the standalone SDK
         if: steps.published.outputs.yes != 'true'
         env:

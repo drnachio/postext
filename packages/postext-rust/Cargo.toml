@@ -24,7 +24,9 @@ pdf = ["publication", "postext-engine/pdf"]
 pdf-variations = ["pdf", "postext-engine/pdf-variations"]
 raster = ["publication", "postext-engine/raster"]
 course = ["publication", "postext-engine/course"]
-cli = ["dep:sha2", "publication", "pdf-variations", "raster", "course", "press-profiles", "bundled-fonts"]
+# Engrave the music scores of a document in the process.
+music = ["dep:postext-verovio", "dep:wasmi", "dep:brotli-decompressor"]
+cli = ["dep:sha2", "music", "publication", "pdf-variations", "raster", "course", "press-profiles", "bundled-fonts"]
 press-profiles = ["postext-engine/press-profiles"]
 bundled-fonts = ["postext-engine/bundled-fonts"]
 # Download the executable from the GitHub Release on first use. Without it,
@@ -37,6 +39,12 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 tempfile = "3"
 sha2 = { version = "0.11", optional = true }
 ureq = { version = "3", optional = true }
+# Verovio, under the LGPL in a crate of its own.
+postext-verovio = { path = "../postext-verovio", version = "6.4.1", optional = true }
+wasmi = { version = "1.1", default-features = false, features = ["std"], optional = true }
+brotli-decompressor = { version = "6.4", optional = true }
+# The engine reads its drawings with it too.
+roxmltree = { version = "0.21.3", default-features = false, features = ["positions"] }
 
 [package.metadata.docs.rs]
 all-features = true

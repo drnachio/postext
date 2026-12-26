@@ -42,6 +42,7 @@ pub fn run(args: &Args, report: &mut Report) -> Result<()> {
         }
         let start = Instant::now();
         let view = session.compose()?;
+        let view = input::music(&mut session, view, &mut notes)?;
         report.time(&format!("layout.{name}"), start);
         notes.layout(&view, &book, &own)?;
         for warning in notes.data["warnings"].as_array().into_iter().flatten() {

@@ -12,6 +12,9 @@ pub fn publish(book: &Book, doc: &Document, view: Option<&Snapshot>, args: &Args
         ("facsimile", Some(view)) => view.export_with(Format::DocxFacsimile, &options, &cancel, |_| {})?,
         (variant @ ("semantic" | "formatted"), None) => {
             let format = if variant == "semantic" { Format::DocxSemantic } else { Format::Docx };
+            // The widths of the scores come from the pages.
+            let engraved = crate::input::engraved(args, doc, report)?;
+            let doc = engraved.as_ref().unwrap_or(doc);
             let manuscript = doc.manuscript()?;
             let faces = format == Format::Docx && options.embed_fonts || manuscript.has_lettered_pictures();
             if faces {

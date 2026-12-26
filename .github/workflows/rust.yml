@@ -64,6 +64,7 @@ jobs:
         with:
           sparse-checkout: |
             packages/postext-rust
+            packages/postext-verovio
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi
@@ -96,10 +97,12 @@ jobs:
           CARGO_TARGET_DIR: ${{ runner.temp }}/sdk-target
         run: |
           cargo run --locked --manifest-path ../../rust/Cargo.toml -p postext-package-sdk -- "$RUNNER_TEMP/sdk"
-          cargo package --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml"
-          cargo test --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --all-targets
-          cargo test --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --doc
-          cargo doc --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --no-deps
+          # The crate of Verovio as it is here, published or not.
+          verovio="patch.crates-io.postext-verovio.path=\"$GITHUB_WORKSPACE/packages/postext-verovio\""
+          cargo package --config "$verovio" --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml"
+          cargo test --config "$verovio" --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --all-targets
+          cargo test --config "$verovio" --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --doc
+          cargo doc --config "$verovio" --manifest-path "$RUNNER_TEMP/sdk/Cargo.toml" --all-features --no-deps
           python3 ../../rust/migration/sdk-check.py "$CARGO_TARGET_DIR"/package/postext-*.crate
       - name: Lint, format and docs
         if: matrix.os == 'ubuntu-latest'
@@ -123,6 +126,7 @@ jobs:
         with:
           sparse-checkout: |
             packages/postext-rust
+            packages/postext-verovio
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi

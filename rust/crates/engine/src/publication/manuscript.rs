@@ -99,16 +99,15 @@ impl<'a> Manuscript<'a> {
         written.chain(catalog.map(|r| crate::diagrams::DiagramSource::written(r.id(), None, r.metadata().clone())))
     }
 
-    /// Whether its pictures have letters: a diagram, or an SVG drawing with
-    /// text. An editable export needs the faces of the book to draw them.
+    /// Whether its pictures have letters: a diagram, an engraved score or an
+    /// SVG drawing with text. An editable export needs the faces of the book to draw them.
     pub fn has_lettered_pictures(&self) -> bool {
+        let text = |svg: &[u8]| svg.windows(5).any(|w| w == b"<text");
         let lettered = |r: &crate::Resource| {
-            r.metadata()["kind"] == "svg"
-                && r.file()
-                    .and_then(|f| self.document.file(f).ok())
-                    .is_some_and(|b| b.windows(5).any(|w| w == b"<text"))
+            r.metadata()["kind"] == "svg" && r.file().and_then(|f| self.document.file(f).ok()).is_some_and(|b| text(&b))
         };
-        self.diagrams().next().is_some() || self.document.resources().iter().any(lettered)
+        let scores = || self.document.engravings().iter().flat_map(|e| &e.systems).any(|s| text(s.svg.as_bytes()));
+        self.diagrams().next().is_some() || scores() || self.document.resources().iter().any(lettered)
     }
 
     /// Resolve citation positions, formatted runs and bibliography once for

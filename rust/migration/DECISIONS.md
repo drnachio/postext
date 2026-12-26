@@ -11778,3 +11778,33 @@ The defects that it found are fixed in the engine:
 
 **Differences that are kept.** 1.x ignores the letter spacing of the words of an SVG figure, and draws spikes on the corners of the
 outlines of labels.
+
+## 425. Verovio runs in an interpreter
+
+Status: accepted (2026-12-26), #2765.
+
+A book with music needs an engraver, and there is none in Rust that reads ABC, MusicXML, MEI and Humdrum and spaces a system as Verovio
+does. The native command left a grey room for each score. Four ways were weighed:
+
+| Way | Why not, or why |
+| --- | --- |
+| Link the C++ library | It needs a C++ compiler for each platform, in every `cargo install`, and links LGPL code into the program |
+| Write an engraver | Years of work for another result, and the books must stay as they are |
+| Compile the WebAssembly module (`wasmtime`) | A compiler and its crates in the command, to gain about a second in a book of songs |
+| **Interpret the module (`wasmi`)** | One small dependency, the same code that 1.x runs, and so the same drawing |
+
+- The module is that of npm, with the exceptions of C++ taken out by `wasm-opt --strip-eh`, because the interpreter has none. A throw stops
+  the call: that score is left blank with the warning `scoreError`, and the next one gets a new engraver.
+- It sees no file, clock or network. The files that it opens are its own fonts, and the clock and the random numbers are constant.
+- Each thread has its own interpreter. In a shared one the calls of the threads wait for a lock, and four threads took twice as long as one.
+- The code is in the package `postext`, behind the feature `music`, and not in the engine. The engine still asks its host for systems, so the
+  browser goes on with its own Verovio.
+- Verovio spaces words by Times New Roman, and 1.x makes a word smaller when its own face is wider. 1.x asks the machine for Times. The native
+  engraver has a table of its advances and pairs, so the result is the same where Times is not installed.
+- The module takes 2.6 MB, and the command is 4 MB larger. With it the package `postext` had 12.2 MB, over the limit of crates.io. It is
+  in a crate of its own, `postext-verovio`, which also keeps the LGPL apart from the MIT license of the rest. That crate has the version of
+  Verovio and is published only when it changes.
+
+**Check.** The 48 systems of the 17 scores of the public recipes are the same bytes as in 1.x. Drawing them takes 1.3 s with four threads,
+and 1.2 s in 1.x. Of the ten books with music, nine give the pages of 1.x to the pixel. In the Spanish songbook a heading starts a line higher
+on page 3. 1.x first leaves the heading of a song alone at the foot of page 2 (#2766), and fills page 3 from there.

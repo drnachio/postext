@@ -135,7 +135,7 @@ pub fn unpack(book: &Book, args: &Args, report: &mut Report) -> Result<()> {
 
 fn thumbnail(book: &Book, args: &Args) -> Result<Vec<u8>> {
     let first = book.doc.select_chapters(&[0])?;
-    let view = input::engine(args, &first)?.compose(&first)?;
+    let view = input::composed(args, first, &mut Report::new(&args.command))?;
     let first = view.page(0).ok_or_else(|| Failure::new("No first page"))?;
     let dpi = 1024. * view.styles().page.dpi / first.bounds.width.max(first.bounds.height);
     let options = ExportOptions { dpi, quality: 85, ..Default::default() };

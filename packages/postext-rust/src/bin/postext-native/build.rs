@@ -89,6 +89,8 @@ fn round(args: &Args, report: &mut Report, kept: &mut Kept) -> Result<()> {
         let followed = last.as_mut().map(|session| follow(session, &document)).transpose()?.flatten();
         let view = if let Some((view, edited)) = followed {
             report.time("layout", start);
+            let session = last.as_mut().ok_or_else(|| Failure::new("No session to go on from"))?;
+            let view = input::music(session, view, report)?;
             report.laid_out = Some(edited);
             previous = known;
             view
@@ -99,6 +101,7 @@ fn round(args: &Args, report: &mut Report, kept: &mut Kept) -> Result<()> {
             let start = Instant::now();
             let view = session.compose_with(&CancellationToken::new(), |_| {})?;
             report.time("layout", start);
+            let view = input::music(&mut session, view, report)?;
             last = Some(session);
             view
         };
@@ -113,8 +116,7 @@ fn round(args: &Args, report: &mut Report, kept: &mut Kept) -> Result<()> {
         let mut config = document.config().clone();
         let own = target.command == "idml" && settings::every_version(target)? && every_version(&mut config);
         let versions = own.then(|| document.with_config(config)).transpose()?;
-        let versions =
-            versions.map(|doc| input::engine(args, &doc)?.compose(&doc).map_err(Failure::from)).transpose()?;
+        let versions = versions.map(|doc| input::composed(args, doc, report)).transpose()?;
         let view = versions.as_ref().or(view.as_ref()).filter(|_| paged(target));
         match (target.command.as_str(), view, &previous) {
             ("images", Some(view), Some(previous)) => output::repaint(&book, view, previous, target, report)?,

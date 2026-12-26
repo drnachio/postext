@@ -130,6 +130,16 @@ The paragraphs of a long book are set on several threads. The pages do
 not depend on how many. `--threads 1` uses one, and in Rust the option is
 `engine.options_mut().threads`.
 
+The music scores of a book (ABC, MusicXML, MEI and Humdrum) are engraved
+in the process by [Verovio](https://www.verovio.org), as in 1.x. In Rust
+that is the feature `music`: `postext::music::compose(&mut session, …)`
+composes a document with its notes, and `music::engrave` draws the ones
+that an edit changed. Verovio is a WebAssembly module under the LGPL 3.0
+that an interpreter runs, so nothing else is installed. The crate
+`postext-verovio` has it, its source and how to replace it.
+A notation that cannot be read leaves a blank room and the warning
+`scoreError`.
+
 With a release containing this feature use
 `cargo install postext --no-default-features --features cli --bin postext-native`.
 The binary reads a project folder, ZIP, ordered Markdown sources or stdin.

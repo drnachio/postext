@@ -99,6 +99,7 @@ fn page_formats_get_one_table_for_each_place() {
     }
 }
 
+#[cfg(feature = "pdf")]
 #[test]
 fn a_tagged_pdf_has_one_table_with_every_row() {
     for (overflow, position) in [("split", "here"), ("split", "top"), ("clip", "top")] {

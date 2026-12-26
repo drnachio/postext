@@ -8,6 +8,9 @@ use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::{env, fs, process::Command};
 
+/// Crates of the repository that are published by themselves.
+const PUBLISHED: [&str; 1] = ["postext-verovio"];
+
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 type Packages = BTreeMap<String, Value>;
 
@@ -33,6 +36,9 @@ fn reachable(root: &Path, sdk: &Value) -> Result<Packages> {
         for d in p["dependencies"].as_array().ok_or("dependencies")? {
             let Some(path) = d["path"].as_str() else { continue };
             let name = d["name"].as_str().ok_or("dependency name")?;
+            if PUBLISHED.contains(&name) {
+                continue;
+            }
             if d["optional"] != false
                 || !d["target"].is_null()
                 || !d["rename"].is_null()

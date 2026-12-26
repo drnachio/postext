@@ -1,12 +1,13 @@
 //! Reconstruct the dependency and feature tables from Cargo itself.
 //! Fail on a new dependency shape rather than silently dropping a condition.
-use crate::{Packages, Result};
+use crate::{PUBLISHED, Packages, Result};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
 fn dependency(d: &Value) -> Result<String> {
-    if d["source"].as_str() != Some("registry+https://github.com/rust-lang/crates.io-index")
+    let published = d["source"].is_null() && d["name"].as_str().is_some_and(|name| PUBLISHED.contains(&name));
+    if !published && d["source"].as_str() != Some("registry+https://github.com/rust-lang/crates.io-index")
         || !d["target"].is_null()
         || !d["rename"].is_null()
         || !d["registry"].is_null()
@@ -26,7 +27,7 @@ pub fn render(original: &str, sdk: &Value, packages: &Packages) -> Result<String
     for package in std::iter::once(sdk).chain(packages.values()) {
         for d in package["dependencies"].as_array().ok_or("missing dependencies")? {
             let key = d["name"].as_str().ok_or("missing dependency name")?;
-            if !d["path"].is_null() {
+            if !d["path"].is_null() && !PUBLISHED.contains(&key) {
                 if !packages.contains_key(key) {
                     return Err(format!("unresolved workspace dependency {key}").into());
                 }

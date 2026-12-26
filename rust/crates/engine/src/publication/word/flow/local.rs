@@ -168,7 +168,8 @@ impl Writer<'_> {
         let count = engraving.systems.len();
         for (i, system) in engraving.systems.iter().enumerate() {
             let scale = (room / system.width).min(1.);
-            let name = format!("score {}", self.drawing + 1);
+            // Counted drawn or not, as the digest of the pictures is.
+            let name = format!("score {}", self.picture_ids.len() + 1);
             let Some(res) = Resource::local(serde_json::json!({"id":name,"kind":"score"})) else { continue };
             let image = Image {
                 id: name.as_str().into(),
