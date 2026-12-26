@@ -169,7 +169,8 @@ const RULES: Readonly<Record<string, readonly Rule[]>> = {
     [SPACE, undefined],
     [/\/\/.*/y, 'comment'],
     [/\/\*[\s\S]*?(?:\*\/|$(?![\s\S]))/y, 'comment'],
-    [/"(?:\\.|[^"\\\n])*"?(?=\s*:)/y, 'variable'],
+    // A key is a whole string: the colon of an address inside one ends nothing.
+    [/"(?:\\.|[^"\\\n])*"(?=\s*:)/y, 'variable'],
     [/"(?:\\.|[^"\\\n])*"?/y, 'string'],
     [/-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y, 'number'],
     [/true|false|null/y, 'number'],

@@ -56,7 +56,20 @@ fn ordered_alternatives_and_partial_literals() {
         "a>//:β 12.5nF",
         &[("a", Plain), (">//:", Operator), ("β ", Plain), ("12", Number), (".", Punctuation), ("5nF", Plain)],
     );
-    check(Language::Json, "\"x:y:z", &[("\"x:y", Variable), (":", Punctuation), ("z", Plain)]);
+    check(Language::Json, "\"x:y:z", &[("\"x:y:z", String)]);
+    check(
+        Language::Json,
+        "\"$schema\": \"https://a.b/c.json\", // d",
+        &[
+            ("\"$schema\"", Variable),
+            (":", Punctuation),
+            (" ", Plain),
+            ("\"https://a.b/c.json\"", String),
+            (",", Punctuation),
+            (" ", Plain),
+            ("// d", Comment),
+        ],
+    );
     check(
         Language::Python,
         "r\"\"\"a\nb\"\"\" self",

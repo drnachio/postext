@@ -476,6 +476,8 @@ describe('code listings: syntax colouring', () => {
   });
 
   it('reads json, css, html, markdown and sql', () => {
+    // An address in a string holds a colon and `//`, and is still one string (#2532).
+    expect(kinds('{"$schema": "https://a.b/c.json", "n": 1}', 'json')).toEqual(expect.arrayContaining([['variable', '"$schema"'], ['string', '"https://a.b/c.json"']]));
     expect(kinds('{"a": 1, "b": true}', 'json')).toEqual(expect.arrayContaining([['variable', '"a"'], ['number', '1'], ['number', 'true']]));
     expect(kinds('a { color: #fff; }', 'css')).toEqual(expect.arrayContaining([['type', 'a'], ['variable', 'color'], ['number', '#fff']]));
     expect(kinds('<a href="x">t</a>', 'html')).toEqual(expect.arrayContaining([['keyword', 'a'], ['variable', 'href'], ['string', '"x"']]));

@@ -138,7 +138,7 @@ fn quoted(s: &str, lang: Language) -> Option<(usize, Kind)> {
     let escapes = lang != Sql && !(lang == Shell && quote == b'\'');
     let mut n = 1;
     let bytes = text.as_bytes();
-    let mut key_end = None;
+    let mut closed = false;
     while n < bytes.len() {
         let c = bytes[n];
         if c == quote {
@@ -147,13 +147,11 @@ fn quoted(s: &str, lang: Language) -> Option<(usize, Kind)> {
                 n += 1;
                 continue;
             }
+            closed = true;
             break;
         }
         if c == b'\n' && !multiline {
             break;
-        }
-        if lang == Json && c == b':' {
-            key_end = Some(n);
         }
         if c == b'\\' && escapes {
             if n + 1 == bytes.len() || !multiline && text[n + 1..].starts_with(['\n', '\r', '\u{2028}', '\u{2029}']) {
@@ -163,13 +161,9 @@ fn quoted(s: &str, lang: Language) -> Option<(usize, Kind)> {
         }
         n += 1;
     }
-    let variable =
-        quote == b'"' && (lang == Sql || lang == Json && text[n..].trim_start_matches(space).starts_with(':'));
-    // An unfinished JSON key can end at its last unescaped colon.
-    // Prefer a complete key before backtracking, as in the host grammar.
-    if !variable && let Some(i) = key_end {
-        return Some((i, Variable));
-    }
+    // A JSON key is a whole string before a colon, whatever stands inside it.
+    let key = || closed && text[n..].trim_start_matches(space).starts_with(':');
+    let variable = quote == b'"' && (lang == Sql || lang == Json && key());
     Some((prefix + n, if variable { Variable } else { String }))
 }
 
