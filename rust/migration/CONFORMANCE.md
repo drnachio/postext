@@ -16286,3 +16286,9 @@ EPUB of 1.x a word divided between two lines is copied with the repeated hyphen.
 
 `chapter-rules.json` keeps 65 of these cases. `tests/repeated_hyphen.rs` checks the outputs, and `tests/document_tree.rs` the named
 places. The differences that remain in the tree are in ADR 406.
+
+### Justified texts of a design (#2724)
+
+138 chapters with a designed title, in four widths, with and without hyphenation, drop cap, tracking and capitals. The
+comparison covers the places and not the reports of divided words. The chapters that differ are those with a compound wider than its line, which ADR 407 explains.
+`chapter-rules.json` keeps 20 of the others. The 162 designed openers of the survey before it are now all the same as in 1.x.

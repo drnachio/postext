@@ -11319,3 +11319,17 @@ The document tree keeps four differences from 1.x:
 - A line that starts inside the label of a reference has the source of the whole reference, not the point after it.
 - `refPageIndex` is not written. `anchors` has the page of every destination.
 - When an identifier is written several times, `anchors` has the first place, the one that references lead to.
+
+## 407. Justified texts of a design
+
+Status: accepted (2026-12-26), #2724.
+
+A design text that is justified, has a drop cap or has indented paragraphs is broken as 1.x breaks it: a line takes words while they
+fit and ends at a space. Every line of a justified text but the last of a paragraph fills its width, whatever the stretch, where the
+running text would leave a very loose line ragged. With `hyphenate` such a line also takes the syllables of the next word that fit.
+
+Two things differ from 1.x on purpose:
+
+- A compound wider than its line breaks at its own hyphen or slash ("well-", "known"). 1.x cuts it between two letters
+  ("well-know", "n") or at a syllable after the slash.
+- Only the ordinary space stretches. 1.x also stretches the no-break space.

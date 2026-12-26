@@ -97,7 +97,7 @@ impl<'a> Wrapped<'a> {
         if initial.is_none() && !self.justify && paragraphs.len() < 2 {
             return Ok(None);
         }
-        let mut style = style.clone();
+        let (hyphenate, mut style) = (style.hyphenate, style.clone());
         // Only a stretched line is filled with part of the next word.
         style.hyphenate &= self.justify;
         if self.justify {
@@ -114,6 +114,42 @@ impl<'a> Wrapped<'a> {
                 indents.push(self.indent);
             }
             indents.push(0.);
+            let lead = |i: usize| indents[i.min(indents.len() - 1)];
+            let room = |i: usize| (width - lead(i)).max(1.);
+            let cut = if style.cjk["plainDesignText"] != true
+                && crate::paragraph::cjk::design_cells(text, style.writing.vertical())
+            {
+                None
+            } else {
+                let cutting = ParagraphStyle { hyphenate, ..style.clone() };
+                label.cut(worker, &cutting, text, at, room, self.justify && hyphenate)?
+            };
+            if let Some(cut) = cut {
+                let last = cut.len().saturating_sub(1);
+                for (i, (start, row, divided)) in cut.into_iter().enumerate() {
+                    let trimmed = row.trim_end();
+                    let mut line = if self.justify && i < last {
+                        label.filled(worker, &style, trimmed, at + start, room(i))?
+                    } else {
+                        label.row(worker, &style, trimmed, at + start, room(i))?
+                    };
+                    // A line set from the left ends in the space that parts
+                    // it from the next one, so that copied words stay apart.
+                    if spaced && !self.justify && i < last && trimmed.len() < row.len() {
+                        let set = label.row(worker, &style, &row, at + start, room(i))?;
+                        if set.natural <= room(i) {
+                            line = set;
+                        }
+                    }
+                    let editable = {
+                        let line = Arc::make_mut(&mut line);
+                        line.word_divided = divided.or(line.word_divided);
+                        label.attach(line, at + start)
+                    };
+                    rows.push(Row { line, editable, lead: lead(i) });
+                }
+                continue;
+            }
             let widths = vec![width; indents.len()];
             let shaped = label.styled(text, at);
             let measures = Measures { widths: &widths, indents: &indents, ..Measures::uniform(&width) };

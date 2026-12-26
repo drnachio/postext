@@ -304,6 +304,30 @@ impl Label {
     ) -> Result<Arc<Line>> {
         self.measured(worker, style, text, at, width, None)
     }
+    /// A row whose spaces share the room it leaves. Its last letter ends at
+    /// the edge, and the tracking after it runs past.
+    fn filled(
+        &self,
+        worker: &mut Composer,
+        style: &ParagraphStyle,
+        text: &str,
+        at: usize,
+        width: f64,
+    ) -> Result<Arc<Line>> {
+        let line = self.row(worker, style, text, at, width)?;
+        let spaces = text.matches(' ').count() as f64;
+        let extra = (width + style.text.tracking - line.natural) / spaces.max(1.);
+        if spaces == 0. || extra * spaces <= 0.01 {
+            return Ok(line);
+        }
+        let mut wide = style.clone();
+        wide.text.word_spacing += extra;
+        let mut set = self.row(worker, &wide, text, at, f64::MAX)?;
+        let row = Arc::make_mut(&mut set);
+        let space = worker.word_space(style)?;
+        (row.natural, row.space_ratio) = (line.natural, Some((space + extra) / space));
+        Ok(set)
+    }
     pub(super) fn fit(
         &mut self,
         worker: &mut Composer,
@@ -345,23 +369,26 @@ impl Label {
 type CutRow = (usize, String, Option<WordDivision>);
 
 impl Label {
-    /// Rows of a text with a word wider than its measure, each with its
-    /// place. Such a word starts a row of its own and is cut at a syllable
-    /// or, without hyphenation, where the measure ends.
+    /// Rows of a text, each with its place, where a row has the width that
+    /// its number tells. A word wider than its row starts one of its own and
+    /// is cut at a syllable or, without hyphenation, where the row ends. With
+    /// `fill`, a row takes the syllables of the next word that it has room for.
     fn cut(
         &self,
         worker: &mut Composer,
         style: &ParagraphStyle,
         text: &str,
         at: usize,
-        width: f64,
+        width: impl Fn(usize) -> f64,
+        fill: bool,
     ) -> Result<Option<Vec<CutRow>>> {
         // Joined letters are never parted.
         if style.writing.vertical() || text.chars().any(joins_letters) {
             return Ok(None);
         }
         let units = |byte: usize| text[..byte].encode_utf16().count();
-        let fits = |worker: &mut Composer, from: usize, to: usize| -> Result<bool> {
+        let measured = |worker: &mut Composer, row: usize, from: usize, to: usize| -> Result<bool> {
+            let width = width(row);
             Ok(self.measured(worker, style, &text[from..to], at + units(from), width, None)?.natural <= width)
         };
         let mut rows = Vec::new();
@@ -369,17 +396,31 @@ impl Label {
         while word < text.len() {
             let start = word + text[word..].find(|c| !breaking(c)).unwrap_or(text.len() - word);
             let end = start + text[start..].find(breaking).unwrap_or(text.len() - start);
-            if start > begin && !fits(worker, begin, end)? {
-                if !text[begin..start].trim().is_empty() {
-                    rows.push((units(begin), text[begin..start].to_owned(), None));
+            if start > begin && !measured(worker, rows.len(), begin, end)? {
+                let part = self.styled(&text[begin..end], at + units(begin));
+                let set = if fill { Some(worker.short(&part, style, width(rows.len()))?) } else { None };
+                let line = set.as_ref().and_then(|p| p.lines.first());
+                let line = line.filter(|l| l.hyphenated && !l.hard_hyphen && l.plain.end < part.units());
+                let stop = line.and_then(|l| crate::source::byte_of(&text[begin..end], l.plain.end)).map(|n| begin + n);
+                if let Some((line, stop)) = line.zip(stop.filter(|&n| n > start)) {
+                    rows.push((units(begin), line.text.to_string(), None));
+                    begin = stop;
+                } else {
+                    if !text[begin..start].trim().is_empty() {
+                        rows.push((units(begin), text[begin..start].to_owned(), None));
+                    }
+                    begin = start;
                 }
-                begin = start;
             }
-            while !fits(worker, begin, end)? {
+            while !measured(worker, rows.len(), begin, end)? {
+                let width = width(rows.len());
+                let fits = |worker: &mut Composer, from: usize, to: usize| measured(worker, rows.len(), from, to);
                 if style.hyphenate {
                     let part = self.styled(&text[begin..end], at + units(begin));
                     let set = worker.short(&part, style, width)?;
-                    if let Some(line) = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units()) {
+                    let line = set.lines.first().filter(|l| l.hyphenated && l.plain.end < part.units());
+                    // A cut between two letters prints no hyphen here.
+                    if let Some(line) = line.filter(|l| l.word_divided != Some(WordDivision::Character)) {
                         rows.push((units(begin), line.text.to_string(), Some(WordDivision::Syllable)));
                         begin += crate::source::byte_of(&text[begin..end], line.plain.end)
                             .ok_or(crate::Error::InvalidPosition)?;
@@ -573,7 +614,7 @@ pub(super) fn lines(
                     rest = &rest[end..];
                     prior = r.end;
                 }
-            } else if let Some(cut) = label.cut(worker, style, paragraph.trim_end(), at, width)? {
+            } else if let Some(cut) = label.cut(worker, style, paragraph.trim_end(), at, |_| width, false)? {
                 for (start, text, divided) in cut {
                     let mut line = label.row(worker, style, text.trim_end(), at + start, width)?;
                     if divided.is_some() {

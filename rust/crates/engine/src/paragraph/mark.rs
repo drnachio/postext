@@ -139,7 +139,7 @@ impl Composer {
         Ok(line)
     }
     /// The word space of the running text.
-    pub(super) fn word_space(&mut self, style: &ParagraphStyle) -> Result<f64> {
+    pub(crate) fn word_space(&mut self, style: &ParagraphStyle) -> Result<f64> {
         let mut stacks = super::faces::Stacks::default();
         Ok(super::faces::Faces::new(&mut self.worker, style, &[], &mut stacks)?.space)
     }
