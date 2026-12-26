@@ -71,6 +71,8 @@ fn drawing(
         defs: String::new(),
         body: String::new(),
         max_bytes,
+        #[cfg(feature = "pdf")]
+        frames: Default::default(),
     };
     let (width, height) = (N(area.width), N(area.height));
     write!(

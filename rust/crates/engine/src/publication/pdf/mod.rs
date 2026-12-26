@@ -7,7 +7,7 @@ mod attachments;
 mod carried;
 mod die;
 mod file;
-mod fonts;
+pub(super) mod fonts;
 mod forms;
 mod images;
 mod inks;

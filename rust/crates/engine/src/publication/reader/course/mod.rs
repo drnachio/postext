@@ -139,6 +139,8 @@ pub(in crate::publication) fn publish(
         medium: Medium::Scorm,
         practice: true,
         lighter: None,
+        #[cfg(feature = "pdf")]
+        live: None,
         unit: None,
     };
     let interactive = digital.interactive && !view.exercises().all().is_empty();

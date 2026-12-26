@@ -377,7 +377,7 @@ impl Font<'_> {
         Ok(())
     }
 }
-fn subset_face(face: &FontFace, mapper: &GlyphRemapper) -> Result<Vec<u8>> {
+pub(in crate::publication) fn subset_face(face: &FontFace, mapper: &GlyphRemapper) -> Result<Vec<u8>> {
     let descriptor = face.descriptor();
     let result = if !descriptor.axes.is_empty() || face.open()?.tables().cff2.is_some() {
         #[cfg(not(feature = "pdf-variations"))]

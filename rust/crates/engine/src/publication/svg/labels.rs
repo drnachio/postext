@@ -28,6 +28,8 @@ pub(in crate::publication) fn labels(
         defs: String::new(),
         body: String::new(),
         max_bytes,
+        #[cfg(feature = "pdf")]
+        frames: Default::default(),
     };
     let b = image.bounds;
     write!(

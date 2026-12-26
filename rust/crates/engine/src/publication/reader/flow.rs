@@ -377,7 +377,7 @@ impl Reader<'_> {
                 close(out, &mut stack, 0)
             }
             if let Some(page) = self.book.section_page(i) {
-                self.section(out, i, page)?;
+                self.section(out, i, page, None)?;
                 continue;
             }
             if let Some(o) = f.object.as_deref() {

@@ -19,6 +19,8 @@ mod inline;
 mod labels;
 pub(super) mod lighten;
 mod lists;
+#[cfg(feature = "pdf")]
+pub(super) mod live;
 mod marks;
 mod nav;
 mod nest;
@@ -55,6 +57,9 @@ pub(super) struct Reader<'a> {
     practice: bool,
     /// Writes the pictures of an EPUB again.
     lighter: Option<Arc<Lighter>>,
+    /// The faces that set the pages.
+    #[cfg(feature = "pdf")]
+    live: Option<Arc<live::Live>>,
     #[cfg(feature = "course")]
     unit: Option<course::Unit>,
 }
@@ -251,6 +256,12 @@ fn reader<'a>(
     if let Some(lighter) = &lighter {
         assets.lighten(lighter)?;
     }
+    #[cfg(feature = "pdf")]
+    let live = if fixed && epub { live::Live::new(view, options, job.cancel)?.map(Arc::new) } else { None };
+    #[cfg(feature = "pdf")]
+    if let Some(live) = &live {
+        assets.css.push_str(&live.css());
+    }
     Ok(Reader {
         book,
         options,
@@ -260,6 +271,8 @@ fn reader<'a>(
         medium,
         practice: Reader::practice(view),
         lighter,
+        #[cfg(feature = "pdf")]
+        live,
         #[cfg(feature = "course")]
         unit: None,
     })

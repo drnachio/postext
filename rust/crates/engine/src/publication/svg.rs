@@ -1,12 +1,14 @@
 use super::reader::lighten::Lighter;
+#[cfg(feature = "pdf")]
+use super::reader::live::{Left, Live};
 use super::{
     ExportOptions, holes,
     media::Asset,
     xml::{Number as N, Xml},
 };
 use crate::{
-    Brush, Color, Command, DieHole, Error, FontId, GlyphCache, Group, LetterInk, Letters, Medium, Owner, Path,
-    PathElement, Point, Rect, Result, Snapshot, Transform, Winding,
+    Brush, Color, Command, DieHole, Error, FontId, GlyphCache, GlyphRun, Group, LetterInk, Letters, Medium, Owner,
+    Path, PathElement, Point, Rect, Result, Snapshot, Transform, Winding,
     paint::{Blend, Gradient, GradientLine, GradientStop},
     runtime::Job,
 };
@@ -16,6 +18,8 @@ use std::sync::Arc;
 
 pub(super) mod facing;
 mod labels;
+#[cfg(feature = "pdf")]
+pub(super) mod leave;
 mod letter;
 mod still;
 pub(super) use labels::labels;
@@ -141,6 +145,9 @@ pub(super) struct Definitions {
     gallery: Option<Gallery>,
     /// The drawing of the next page, when it goes inside the page.
     pub drawn: Option<String>,
+    /// The faces of the pages, and what this one leaves to its text.
+    #[cfg(feature = "pdf")]
+    pub left: Option<(Arc<Live>, Left)>,
 }
 impl Definitions {
     /// For pages that show their pictures from the files of a folder.
@@ -152,6 +159,35 @@ impl Definitions {
     pub fn close_page(&mut self) -> Vec<(String, Asset)> {
         self.glyphs.clear();
         self.gallery.as_mut().map(|g| std::mem::take(&mut g.shown)).unwrap_or_default()
+    }
+}
+
+#[cfg(feature = "pdf")]
+impl Definitions {
+    /// Whether the drawing left this run to the text of the page.
+    pub fn is_left(&self, run: &GlyphRun, origin: Point) -> bool {
+        self.left.as_ref().is_some_and(|(_, left)| left.has(run, origin))
+    }
+    /// Writes a run that the drawing left out.
+    pub fn set(&mut self, out: &mut String, run: &GlyphRun, origin: Point, corner: Point, scale: f64) -> fmt::Result {
+        let Some((live, left)) = &mut self.left else { return Ok(()) };
+        left.take(run, origin).map_or(Ok(()), |shown| live.write(out, &shown, corner, scale))
+    }
+    /// Writes what no text of the page has said: heads, folios, readings.
+    pub fn rest(&mut self, out: &mut String, scale: f64) -> fmt::Result {
+        self.left.as_mut().map_or(Ok(()), |(live, left)| live.rest(out, left, scale))
+    }
+}
+#[cfg(not(feature = "pdf"))]
+impl Definitions {
+    pub fn is_left(&self, _: &GlyphRun, _: Point) -> bool {
+        false
+    }
+    pub fn set(&mut self, _: &mut String, _: &GlyphRun, _: Point, _: Point, _: f64) -> fmt::Result {
+        Ok(())
+    }
+    pub fn rest(&mut self, _: &mut String, _: f64) -> fmt::Result {
+        Ok(())
     }
 }
 
@@ -215,6 +251,8 @@ struct Writer<'a> {
     defs: String,
     body: String,
     max_bytes: usize,
+    #[cfg(feature = "pdf")]
+    frames: leave::Frames,
 }
 /// Define a gradient and return the ink that refers to it.
 fn gradient(defs: &mut String, count: &mut usize, page: usize, g: &Gradient) -> Result<String> {
@@ -561,6 +599,10 @@ impl Writer<'_> {
         Ok(())
     }
     fn visit(&mut self, op: Command<'_>) -> Result<()> {
+        #[cfg(feature = "pdf")]
+        if self.leaves(&op) {
+            return Ok(());
+        }
         match op {
             Command::Push(g) => self.group(g)?,
             Command::Pop => {
@@ -668,6 +710,8 @@ impl Writer<'_> {
         let view = self.view;
         let page = view.page(n).ok_or(Error::InvalidPosition)?;
         let mut groups = self.holes(holes::of(view, n), Some(page.bounds))?;
+        #[cfg(feature = "pdf")]
+        self.frames.start(!self.copy && groups == 0 && holes::outline(view, n).is_none());
         if let Some(outline) = holes::outline(view, n) {
             let id = self.clips;
             self.clips += 1;
@@ -744,6 +788,8 @@ pub(super) fn page_shared(
         defs: String::new(),
         body: String::new(),
         max_bytes: options.max_bytes,
+        #[cfg(feature = "pdf")]
+        frames: Default::default(),
     };
     let doc = view.document();
     let (width, height) = (N(area.width), N(area.height));

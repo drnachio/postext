@@ -11,6 +11,12 @@ pub(super) fn math(out: &mut String, tex: &str, value: &str) -> Result<()> {
     Ok(())
 }
 
+/// The words of a passage: as they are, or already written with their places.
+#[derive(Clone, Copy)]
+pub(super) enum Words<'a> {
+    Plain(&'a str),
+    Set(&'a str),
+}
 /// `references` are the marks the labels of references add to their own.
 /// A `nested` run stands in the elements of its passages.
 pub(super) fn marked(
@@ -21,6 +27,20 @@ pub(super) fn marked(
     references: (bool, bool),
     nested: bool,
 ) -> Result<()> {
+    passage(out, s, Words::Plain(text), hard, references, nested)
+}
+pub(super) fn passage(
+    out: &mut String,
+    s: &Span,
+    text: Words<'_>,
+    hard: bool,
+    references: (bool, bool),
+    nested: bool,
+) -> Result<()> {
+    let (text, set) = match text {
+        Words::Plain(text) => (text, None),
+        Words::Set(set) => ("", Some(set)),
+    };
     let (bold, italic) = if matches!(s.role, Inline::Reference(_)) { references } else { (false, false) };
     let mut tags = vec![];
     if s.marks.bold || bold {
@@ -53,6 +73,7 @@ pub(super) fn marked(
         write!(out, "<{t}>")?
     }
     match &s.role {
+        _ if let Some(set) = set => out.push_str(set),
         Inline::Math(tex) => math(out, tex, if text == "\u{fffc}" { tex } else { text })?,
         Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,

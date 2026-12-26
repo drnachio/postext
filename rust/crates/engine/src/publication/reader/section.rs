@@ -1,16 +1,21 @@
 //! Fixed and reflowing editions use one authored sequence. Fixed pages
 //! retain line geometry above the hidden SVG, while flow text is unbroken.
-use super::{Reader, Xml, assets::Picture, opening::Piece};
+use super::{Reader, Xml, assets::Picture, fixed::Seen, opening::Piece};
 use crate::{
     Error, Page, Result,
     vdt::{Decoration, SectionContent},
 };
-use std::{collections::BTreeSet, fmt::Write};
+use std::fmt::Write;
 
 impl Reader<'_> {
-    pub(super) fn section(&self, out: &mut String, i: usize, page: &Page) -> Result<()> {
+    pub(super) fn section(
+        &self,
+        out: &mut String,
+        i: usize,
+        page: &Page,
+        mut seen: Option<&mut Seen<'_>>,
+    ) -> Result<()> {
         let item = &self.book.items[i];
-        let mut seen = BTreeSet::new();
         if !self.fixed {
             out.push_str("<div>");
             for &(_, page) in &item.breaks {
@@ -44,11 +49,11 @@ impl Reader<'_> {
             }
             out.push('>');
             if let Some(text) = text {
-                if self.fixed {
+                if let Some(seen) = &mut seen {
                     for decoration in &page.decorations[element.decorations.clone()] {
                         let Decoration::Text(line) = decoration else { return Err(Error::InvalidPosition) };
                         let piece = Piece { design: Some(text), ..line.into() };
-                        self.line_copy(out, i, page, piece, &mut seen)?;
+                        self.line_copy(out, i, page, piece, seen)?;
                     }
                 } else {
                     for (n, (span, value)) in text.runs().enumerate() {

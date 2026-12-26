@@ -138,6 +138,10 @@ impl Reader<'_> {
         for (i, r) in self.assets.files.iter().enumerate() {
             writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
         }
+        #[cfg(feature = "pdf")]
+        for (i, (path, mime, _)) in self.live.iter().flat_map(|l| l.files()).enumerate() {
+            writeln!(opf, r#"<item id="f{i}" href="{path}" media-type="{mime}"/>"#)?
+        }
         for (i, (name, asset)) in plates.iter().enumerate() {
             writeln!(opf, r#"<item id="p{i}" href="images/{name}" media-type="{}"/>"#, asset.mime)?
         }
@@ -214,6 +218,10 @@ impl Reader<'_> {
             let level = if r.asset.mime.starts_with("font/") || r.asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/{}", r.path), &r.asset.bytes, level)?
         }
+        #[cfg(feature = "pdf")]
+        for (path, _, bytes) in self.live.iter().flat_map(|l| l.files()) {
+            zip.add(&format!("OEBPS/{path}"), bytes, 6)?
+        }
         // Pages are independent of one another. A few at a time are written
         // by several workers and go into the book in their order.
         let mut plates = BTreeMap::new();
@@ -271,6 +279,18 @@ impl Reader<'_> {
     }
     /// Writes a page or a chapter.
     fn write(&self, i: usize, cancel: &CancellationToken, shared: &mut svg::Definitions) -> Result<Part> {
+        #[cfg(feature = "pdf")]
+        if let Some(live) = &self.live {
+            shared.left = Some((live.clone(), Default::default()));
+            let part = self.write_page(i, cancel, shared)?;
+            // With something over its letters, the page is drawn whole.
+            if shared.left.take().is_some_and(|(_, left)| !left.spoiled()) {
+                return Ok(part);
+            }
+        }
+        self.write_page(i, cancel, shared)
+    }
+    fn write_page(&self, i: usize, cancel: &CancellationToken, shared: &mut svg::Definitions) -> Result<Part> {
         let job = &mut Job { cancel, report: &mut |_| {}, pass: 1 };
         cancel.check()?;
         let mut part = Part::default();

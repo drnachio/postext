@@ -1,5 +1,9 @@
 use super::super::{ExportOptions, svg};
-use super::{N, Reader, Xml, inline::marked, opening::Piece};
+use super::{
+    N, Reader, Xml,
+    inline::{Words, passage},
+    opening::Piece,
+};
 use crate::{
     GlyphRun, Page, Result, WritingMode,
     runtime::Job,
@@ -57,6 +61,13 @@ fn field(out: &mut String, piece: &Piece<'_>, runs: &[&GlyphRun], separator: boo
     Ok(())
 }
 
+/// What the text of a page has already said.
+pub(super) struct Seen<'a> {
+    /// Calls to notes.
+    pub calls: BTreeSet<(usize, usize)>,
+    pub paths: &'a mut svg::Definitions,
+}
+
 impl Reader<'_> {
     pub(super) fn viewport(&self, p: &Page) -> (f64, f64) {
         // Match the reading-system viewport. Its width is integral, and
@@ -70,7 +81,7 @@ impl Reader<'_> {
         i: usize,
         p: &Page,
         piece: Piece<'_>,
-        seen: &mut BTreeSet<(usize, usize)>,
+        seen: &mut Seen<'_>,
     ) -> Result<()> {
         let Piece { line, ref range, bounds: r, after, design, linked } = piece;
         let l = &line.line;
@@ -105,7 +116,13 @@ impl Reader<'_> {
         });
         let fields = !l.tabs().is_empty() && r.width > 0.;
         let boxes = l.runs.iter().any(|r| r.chip.is_some());
-        let positioned = fields || (boxes && r.width > 0. && r.height > 0.);
+        let origin = line.origin();
+        // The runs that this text shows, instead of the drawing.
+        let live = |seen: &Seen<'_>, run: &GlyphRun| {
+            range.start <= run.text.start && run.text.end <= range.end && seen.paths.is_left(run, origin)
+        };
+        let shown = l.runs.iter().any(|run| live(seen, run));
+        let positioned = shown || fields || (boxes && r.width > 0. && r.height > 0.);
         if let Some(eq) = l.display_equation() {
             let tex = eq.formula.tex();
             super::inline::math(out, tex, tex)?;
@@ -120,7 +137,10 @@ impl Reader<'_> {
                 let separator = fields && &l.text[a.text.clone()] == "\t";
                 k += 1;
                 let mut end = a.text.end;
+                let own = live(seen, a);
                 while k < runs.len()
+                    && !own
+                    && !live(seen, runs[k])
                     && a.chip.is_none()
                     && runs[k].chip.is_none()
                     && runs[k].span == a.span
@@ -142,6 +162,13 @@ impl Reader<'_> {
                     write!(out, "{}", Xml(&l.text[start..a.text.start]))?
                 }
                 let value = &l.text[start.max(a.text.start)..end];
+                // The mark of the words has them as they show.
+                let mut set = String::new();
+                if own {
+                    let scale = self.viewport(p).0 / p.bounds.width;
+                    seen.paths.set(&mut set, a, origin, r.origin(), scale)?;
+                }
+                let positioned = positioned && !own;
                 if positioned {
                     field(out, &piece, &runs[first..k], separator)?;
                 }
@@ -156,18 +183,21 @@ impl Reader<'_> {
                             span,
                             matches!(span.role, crate::Inline::Footnote(_))
                                 && p.index == self.book.call_page(i, j)
-                                && seen.insert((i, j)),
+                                && seen.calls.insert((i, j)),
                         )?;
                     if let Some(chip) = a.chip.as_deref() {
                         super::objects::fixed(out, chip)?;
                     } else {
-                        marked(out, span, value, false, self.book.references(), false)?;
+                        let value = if own { Words::Set(&set) } else { Words::Plain(value) };
+                        passage(out, span, value, false, self.book.references(), false)?;
                     }
                     if link {
                         out.push_str("</a>")
                     }
                 } else if let Some(chip) = a.chip.as_deref() {
                     super::objects::fixed(out, chip)?;
+                } else if own {
+                    out.push_str(&set);
                 } else {
                     write!(out, "{}", Xml(value))?
                 }
@@ -236,8 +266,9 @@ impl Reader<'_> {
             let svg = self.svg(n, job, paths)?;
             write!(out, r#"<div class="art" aria-hidden="true">{svg}</div>"#)?;
         }
+        let art = out.len();
         out.push_str("<div class=\"copy\">");
-        let mut seen = BTreeSet::new();
+        let mut seen = Seen { calls: BTreeSet::new(), paths };
         // A block can have several fragments on a page, as the answers of an
         // exercise beside its text. The first one is its destination.
         let mut named = BTreeSet::new();
@@ -251,7 +282,7 @@ impl Reader<'_> {
         for (i, f) in fragments {
             job.cancel.check()?;
             if let Some(page) = self.book.section_page(i) {
-                self.section(out, i, page)?;
+                self.section(out, i, page, Some(&mut seen))?;
                 continue;
             }
             let item = &self.book.items[i];
@@ -392,6 +423,9 @@ impl Reader<'_> {
         }
         self.running_links(out, p)?;
         out.push_str("</div>");
+        let mut rest = String::new();
+        seen.paths.rest(&mut rest, w / p.bounds.width)?;
+        out.insert_str(art, &rest);
         if self.answers() {
             self.fixed_controls(out, p)?
         }

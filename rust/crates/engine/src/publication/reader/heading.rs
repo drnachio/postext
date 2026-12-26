@@ -1,11 +1,10 @@
 //! Fixed readers paint one hidden layer. Keep a single interactive owner
 //! over each linked element and preserve the original selectable lines.
-use super::{N, Reader, Xml, opening::Piece};
+use super::{N, Reader, Xml, fixed::Seen, opening::Piece};
 use crate::{
     Page, Result,
     vdt::{HeadingBand, HeadingContent},
 };
-use std::collections::BTreeSet;
 use std::fmt::Write;
 
 impl Reader<'_> {
@@ -15,7 +14,7 @@ impl Reader<'_> {
         i: usize,
         page: &Page,
         band: &HeadingBand,
-        seen: &mut BTreeSet<(usize, usize)>,
+        seen: &mut Seen<'_>,
     ) -> Result<()> {
         let f = self.book.items[i].read.first;
         for el in &*band.elements {

@@ -1993,8 +1993,10 @@ Set `embed_fonts: false` to rely on the reader's fonts. Review
 used as alternative descriptions. Standalone SVG assets must be static
 and self-contained. Active SVG, external references and DTDs can cause a
 structured error. Page artwork uses positioned glyph outlines and obeys
-outline embedding policy. A separate layer carries logical text, tables,
-page breaks, reading order, notes and hyperlinks. The HTML output does
+outline embedding policy. In a fixed EPUB, upright Chinese and Japanese
+letters are text in subsets of the book's fonts instead, if the fonts are
+redistributable and may be subset. A separate layer carries logical
+text, tables, page breaks, reading order, notes and hyperlinks. The HTML output does
 not include the interactive TypeScript viewer. See the [comparison and
 remaining gaps](../../migration/CONFORMANCE.md#reading-formats).
 

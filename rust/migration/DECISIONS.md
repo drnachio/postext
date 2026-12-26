@@ -10430,7 +10430,7 @@ before. The distances in design units change about 800 of the 17 million colour 
 levels out of 255. Issue #2706.
 
 **Not done.** HTML and the fixed pages of a course are written by one worker. The text of a fixed page is still drawn as outlines, with a
-transparent copy to read and select. 1.x uses the fonts.
+transparent copy to read and select. 1.x uses the fonts. Decision 419 changes this for Chinese and Japanese.
 
 ## 375. One diagram is drawn by composing a page of its own
 
@@ -11644,3 +11644,37 @@ Word needs a PNG beside each SVG. Drawing and compressing them took about 97 % o
   their bytes, after drawing each of them.
 
 A shared table of the faces for the SVG reader was measured first and left out: reading the drawings is about 2 % of the time.
+
+## 419. The fixed EPUB of a Chinese or Japanese book is text in the fonts of the book
+
+Status: accepted (2026-12-26), #2731.
+
+A fixed page was a drawing with the outlines of its letters, under a transparent text. A page in Chinese has some hundreds of different
+characters with long outlines, and each page wrote them again: 163 MB for a novel that 1.x writes in 28 MB.
+
+- The text of the page is now what the reader sees, if the letters are upright and each character has one glyph. The drawing leaves these
+  letters out.
+- The reader has no choices to make. Each face is written again with the glyphs that the pages use, a character map to those glyphs, no
+  substitution or kerning, and known metrics. Letters are set in short runs, each at the place that the layout gave it, to 0.04 px.
+  A character that asks one face for two glyphs keeps the outline of the second.
+- Readings, running heads and folios, which the text of the page does not have in place, go in a layer of their own. It is hidden from
+  assistive technology and cannot be selected.
+- If something is painted over these letters, the whole page is drawn as before.
+- A face that is not marked as redistributable, or that forbids subsetting, keeps its outlines. So does an export with `embed_fonts` off.
+  The licence and the copyright notice go with the glyphs.
+
+| Book | Before | After | 1.x | Export before | Export after |
+| --- | --- | --- | --- | --- | --- |
+| Hongloumeng | 163.1 MB | 19.4 MB | 28.4 MB | 5.65 s | 0.69 s |
+| Kokoro | 31.9 MB | 10.6 MB | 11.4 MB | 0.70 s | 0.22 s |
+
+About 50 pages were compared in Chrome at three times their size. The mean difference with the drawn page is 0.014 of the range at most,
+in the smoothing of the edges. EPUBCheck gives no errors or warnings. Other readers were not tried.
+
+**Other scripts keep their outlines**
+
+- Latin books would lose from 4 % (Deep sky) to 23 % (Paradise Lost) of their size, because ligatures and kerned pairs still need outlines
+  or a run of their own. That is too little for leaving their exact drawing.
+- Arabic depends on shaping by the reader, and not every reader uses the same shaper. The outlines are about two thirds of the 37 KB
+  of a compressed page of Alf layla, which stays at 117 MB (38 MB in 1.x). Private codes for the glyphs would solve the size, but a
+  program that reads the page aloud could find them, so they were rejected.
