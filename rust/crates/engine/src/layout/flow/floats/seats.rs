@@ -1534,7 +1534,9 @@ impl Live {
         if self.sheet.waiting.is_empty() {
             return vec![];
         }
-        let waiting = self.sheet.waiting.iter().filter(|w| w.rest.is_none()).map(|w| w.entry).collect::<Vec<_>>();
+        // A strip does not hold the closing cut: it goes under it.
+        let counts = |w: &&Waiting| w.rest.is_none() && !w.item(seats).is_strip();
+        let waiting = self.sheet.waiting.iter().filter(counts).map(|w| w.entry).collect::<Vec<_>>();
         let mut trial = Live { sheet: self.sheet.clone(), ..Live::default() };
         trial.release(|_| true, seats);
         trial.settle(seats, &mut cursor);

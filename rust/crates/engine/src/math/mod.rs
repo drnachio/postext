@@ -3,6 +3,7 @@
 //! No font, graphics service, macro interpreter or filesystem is required.
 mod chemistry;
 mod drawing;
+mod faces;
 mod font;
 mod macros;
 pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
@@ -39,6 +40,8 @@ pub struct Node {
     pub(crate) fence: Fence,
     // Side labels do not change the interchange MathML of a row.
     tagged: bool,
+    // A font command around this node no longer changes its face.
+    settled: bool,
     text: String,
     attrs: Vec<(&'static str, String)>,
     children: Vec<Node>,
@@ -50,13 +53,18 @@ impl Node {
             fence: Fence::None,
             operator: false,
             tagged: false,
+            settled: false,
             text: text.into(),
             attrs: vec![],
             children: vec![],
         }
     }
     fn group(name: &'static str, children: Vec<Self>) -> Self {
-        Self { name, fence: Fence::None, operator: false, tagged: false, text: String::new(), attrs: vec![], children }
+        Self { children, ..Self::token(name, "") }
+    }
+    fn settled(mut self) -> Self {
+        self.settled = true;
+        self
     }
     fn delimiter(mut self, fence: Fence) -> Self {
         self.fence = fence;

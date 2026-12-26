@@ -335,12 +335,15 @@ impl Reader<'_> {
                                 x(area.width),
                                 y(area.height)
                             )?;
+                        } else if super::diagrams::stepped(img, Some(self.medium)) {
+                            self.steps(out, i, img, Some((p, f.transform)))?;
                         } else {
                             write!(
                                 out,
                                 "<span role=\"img\" aria-label=\"{}\"></span>",
                                 Xml(self.book.alternative(img))
                             )?;
+                            self.page_links(out, p, img, f.transform)?;
                         }
                     }
                     Object::Comic(board) => self.comic_copy(out, p, board)?,

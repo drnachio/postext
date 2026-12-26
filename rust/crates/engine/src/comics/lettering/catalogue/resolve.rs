@@ -110,6 +110,8 @@ impl Book<'_> {
             return Err(Error::Layout("invalid balloon type size".into()));
         }
         let length = |v: &Value, default: f64| if v.is_null() { Ok(default) } else { pixels(v, self.dpi, size) };
+        // A thickness below zero is none.
+        let room = |v: &Value, default: f64| length(v, default).map(|n| n.max(0.));
         let pt = |n: f64| n / 72. * self.dpi;
         let sfx = id == "sfx";
         let family = v["fontFamily"].as_str().or_else(|| sfx.then_some(self.display));
@@ -132,10 +134,10 @@ impl Book<'_> {
             id: id.into(),
             outline: Outline {
                 shape: shape(&v["shape"], id),
-                padding: length(&v["padding"], size * 0.55)?,
-                roundness: Some(value("roundness", 2.2)),
+                padding: room(&v["padding"], size * 0.55)?,
+                roundness: Some(value("roundness", 2.2)).filter(|&n| n > 0.),
                 wobble: value("wobble", 0.),
-                halo: length(&v["halo"], if sfx { pt(1.5) } else { 0. })?,
+                halo: room(&v["halo"], if sfx { pt(1.5) } else { 0. })?,
                 burst_points: explicit(value("burstPoints", 14.)),
                 burst_depth_ratio: explicit(value("burstDepth", 0.22)),
                 ..Default::default()
@@ -149,7 +151,7 @@ impl Book<'_> {
                 })
                 .into(),
             stroke: v["stroke"]["hex"].as_str().unwrap_or("#000000").into(),
-            stroke_width: length(
+            stroke_width: room(
                 &v["strokeWidth"],
                 pt(match id {
                     "sfx" => 0.,
@@ -170,7 +172,7 @@ impl Book<'_> {
             )),
             tail: TailStyle {
                 kind: tail(&v["tail"], id),
-                width: length(&v["tailWidth"], size * 0.9)?,
+                width: room(&v["tailWidth"], size * 0.9)?,
                 reach: Some(value("tailReach", 0.55)),
                 gap: None,
             },

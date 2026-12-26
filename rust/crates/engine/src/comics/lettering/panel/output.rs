@@ -3,7 +3,7 @@
 use super::{
     super::{
         Body, BodyKind, LetterText, SetText, Style, TailOptions,
-        placement::{Conflict, Pose, Scene, Target, Unit},
+        placement::{Conflict, Pose, Reason, Scene, Target, Unit},
     },
     JoinMode, LetterItem, PanelPlan,
     plan::Group,
@@ -95,6 +95,22 @@ pub struct Lettered {
     data: Arc<Output>,
 }
 impl Lettered {
+    /// The words of a panel that got no room on the page. None is set, and
+    /// each is reported as outside.
+    pub(crate) fn without_room(index: usize, items: &[LetterItem]) -> Self {
+        let report = |(unit, item): (usize, &LetterItem)| LetterConflict {
+            item: item.id.clone(),
+            detail: Conflict {
+                unit,
+                panel: index,
+                source: item.source.clone(),
+                reasons: vec![Reason::Outside],
+                fallbacks: Vec::new(),
+            },
+        };
+        let conflicts = items.iter().enumerate().map(report).collect();
+        Self { base: 0, data: Arc::new(Output { index, inputs: items.into(), balloons: Vec::new(), conflicts }) }
+    }
     /// Physical panel number on the page.
     pub fn index(&self) -> usize {
         self.data.index

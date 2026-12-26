@@ -478,10 +478,7 @@ impl Writer<'_> {
             style(&mut s, &format!("Postext{name}Char"), &format!("Postext {name} Char"), true, "", &code)?;
         }
         let first = base.body.annotations.as_deref().and_then(|a| a.marks.all().next());
-        let marked = match first.filter(|_| !plain) {
-            Some(mark) => super::passages::highlighter(mark),
-            None => r#"<w:shd w:val="clear" w:color="auto" w:fill="FFF0A0"/>"#.to_owned(),
-        };
+        let marked = super::passages::highlighted(first, plain);
         for name in ["Reference", "Citation", "Mark", "Chip"] {
             style(
                 &mut s,

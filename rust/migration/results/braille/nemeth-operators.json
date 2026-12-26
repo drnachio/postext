@@ -1,0 +1,144 @@
+{
+ "review": "not reviewed by a certified transcriber",
+ "expressions": 56,
+ "classes": {
+  "lost-sign": {
+   "rules": "15.13, 15.16.2, 23.1",
+   "reference": "drops the product, two dots, the inverted caret or a parallel sign",
+   "count": 2
+  },
+  "cyrillic": {
+   "rules": "6.1.3, 6.2.3",
+   "reference": "drops Cyrillic letters",
+   "count": 0
+  },
+  "chemistry": {
+   "rules": "14.6c, 22.5.3 and the chemistry code",
+   "reference": "writes no arrow, and an indicator before each count",
+   "count": 0
+  },
+  "signs": {
+   "rules": "Rule 21, 22.5.2",
+   "reference": "uses another sign for a double arrow, harpoons or a proportion",
+   "count": 0
+  },
+  "typeform": {
+   "rules": "6.2.1, 7.2.1",
+   "reference": "writes barred letters as script, or Fraktur with a letter indicator",
+   "count": 0
+  },
+  "system": {
+   "rules": "19.6",
+   "reference": "drops the brace of the rows, or ends the last one with dot 5",
+   "count": 0
+  },
+  "function": {
+   "rules": "18.4.1",
+   "reference": "leaves no space after a function name of another language",
+   "count": 0
+  },
+  "log-base": {
+   "rules": "14.6c",
+   "reference": "writes the level of a numeric subscript of a function name",
+   "count": 0
+  },
+  "text-number": {
+   "rules": "3.2.3, 8.2.2",
+   "reference": "reads a period of a text as the digit 4",
+   "count": 0
+  },
+  "text-comma": {
+   "rules": "8.6, 10.4",
+   "reference": "writes the mathematical comma after a word or an abbreviation",
+   "count": 0
+  },
+  "decimal-comma": {
+   "rules": "3.2.1, 3.4",
+   "reference": "writes a decimal comma as the comma of a list",
+   "count": 0
+  },
+  "unit": {
+   "rules": "10.1.1, 10.3, 10.6.1, 20.1.1",
+   "reference": "leaves a unit unspaced, or puts a sign of multiplication that is not in print",
+   "count": 0
+  },
+  "contracted-comma": {
+   "rules": "14.7",
+   "reference": "writes the baseline comma inside a script",
+   "count": 0
+  },
+  "second-order": {
+   "rules": "14.6b",
+   "reference": "drops the level of a numeric subscript inside a script",
+   "count": 0
+  },
+  "level": {
+   "rules": "14.8.7, 14.9.1, 14.9.5, 14.11.1, 23.10",
+   "reference": "returns to the baseline where it need not, or does not return before a closing sign",
+   "count": 0
+  },
+  "ellipsis": {
+   "rules": "3.2.3, 20.1.1c",
+   "reference": "leaves an ellipsis unspaced",
+   "count": 0
+  },
+  "numeric-indicator": {
+   "rules": "3.3.1, 3.4.1, 3.5",
+   "reference": "misses a numeric indicator, or writes one inside a list",
+   "count": 2
+  },
+  "blank": {
+   "rules": "20.1.2, 21.13",
+   "reference": "spaces a sign of operation, or not a comparison",
+   "count": 0
+  },
+  "modifiers": {
+   "rules": "15.2 to 15.4, 19.2",
+   "reference": "takes another sign or order for a modifier",
+   "count": 0
+  },
+  "no-sign": {
+   "rules": "7, 15",
+   "reference": "drops the mark or the typeform",
+   "count": 0
+  }
+ },
+ "differences": [
+  {
+   "sha256": "5b3d891b846936f8e64944117c742288511de1a66cbe52b17782540e0f76c635",
+   "uses": 1,
+   "reference": "?\".,S%I .K 1<N]X;I\"/N#",
+   "native": "?\".,S%I .K #1<N]X;I\"/N#",
+   "rules": [
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "f784eee34e3968e569f01d585a715f98907e61903491a39e16696a531a7e4730",
+   "uses": 1,
+   "reference": "?\".,S%I .K 1<N]X;I\"/N#",
+   "native": "?\".,S%I .K #1<N]X;I\"/N#",
+   "rules": [
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "77cff6db87dff9d686590f74406de5ec8c364bd8eb22b07e0be0d5366bead99e",
+   "uses": 1,
+   "reference": "\"%J],Z",
+   "native": "\".,P%J],Z",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "79e47cb5059d209a55bcb332b74d4e7745831d132738a5dc6fbad0bf40d104f1",
+   "uses": 1,
+   "reference": "\"%J],Z",
+   "native": "\".,P%J],Z",
+   "rules": [
+    "lost-sign"
+   ]
+  }
+ ]
+}

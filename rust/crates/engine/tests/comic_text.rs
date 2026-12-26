@@ -99,3 +99,46 @@ fn every_output_has_the_text_of_the_panels_once() {
         once("idml", &all);
     }
 }
+
+/// A split that leaves cells without room is a slip of the author, and the
+/// rest of the book is still laid out.
+#[test]
+fn a_panel_without_room_is_reported_and_the_others_are_lettered() {
+    let text = "Before.\n\n:::page{split=\"0 / *\"}\n::panel\nana: Nobody can read this.\n::panel\nana: Hello.\n:::\n";
+    let v = view(text);
+    let kinds: Vec<_> = v.findings().iter().map(|f| f.kind().to_string()).collect();
+    assert_eq!(kinds.iter().filter(|k| *k == "comicBalloonOverflow").count(), 1, "{kinds:?}");
+    let page = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
+    assert!(page.contains("Hello."));
+    // Values out of range do not stop the book, as in 1.x.
+    for comics in [
+        json!({"lettering": {"inset": {"value": -2, "unit": "mm"}}}),
+        json!({"balloonStyles": [{"id": "speech", "aspect": 0}]}),
+        json!({"balloonStyles": [{"id": "speech", "roundness": 0}]}),
+        json!({"balloonStyles": [{"id": "speech", "padding": {"value": -1, "unit": "mm"}}]}),
+        json!({"balloonStyles": [{"id": "speech", "tailWidth": {"value": -1, "unit": "mm"}}]}),
+        json!({"balloonStyles": [{"id": "speech", "strokeWidth": {"value": -1, "unit": "mm"}}]}),
+        json!({"lettering": {"fontSize": {"value": 0, "unit": "pt"}}}),
+    ] {
+        let v = pages::view(text, json!({"comics": comics}), &[]);
+        assert_eq!(v.page_count(), 2, "{comics}");
+    }
+}
+
+/// A strip across the page goes to the foot of the last one, and the text
+/// above it is shared out between the columns.
+#[test]
+fn the_text_over_a_wide_strip_is_level() {
+    let text = format!(
+        "{0} {0}\n\n:::strip{{split=\"* | *\" span=page placement=top height=30mm}}\n::panel\nana: Hi.\n::panel\nana: Bye.\n:::\n\n{TEXT}\n",
+        [TEXT; 6].join(" ")
+    );
+    let size = |cm: u32| json!({"value": cm, "unit": "cm"});
+    let config = json!({"page": {"width": size(14), "height": size(20)}, "layout": {"layoutType": "double"}});
+    let v = pages::view(&text, config, &[]);
+    assert_eq!(v.page_count(), 1);
+    let page = v.page(0).unwrap();
+    let lines =
+        |column: usize| page.fragments.iter().filter(|f| f.column == column).map(|f| f.lines.len()).sum::<usize>();
+    assert!(lines(1) > 0 && lines(0).abs_diff(lines(1)) <= 1, "{} {}", lines(0), lines(1));
+}

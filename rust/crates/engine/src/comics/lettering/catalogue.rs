@@ -138,11 +138,9 @@ impl Catalogue {
                     || config["layout"]["writingMode"] == "vertical-rl"
             }
         };
-        let em = absolute(&own["fontSize"], dpi, 7.5 / 72. * dpi)?;
+        let usual = 7.5 / 72. * dpi;
+        let em = Some(absolute(&own["fontSize"], dpi, usual)?).filter(|&n| n > 0.).unwrap_or(usual);
         let inset = absolute(&own["inset"], dpi, 1.5 / 25.4 * dpi)?;
-        if em <= 0. || inset < 0. {
-            return Err(Error::Configuration("invalid comic lettering size or inset".into()));
-        }
         let join = match own["joinSameSpeaker"].as_str() {
             Some("connector") => JoinMode::Connector,
             Some("none") => JoinMode::Separate,

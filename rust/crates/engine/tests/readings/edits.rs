@@ -74,7 +74,6 @@ fn syntax_outside_a_reading_prevents_local_reuse_in_either_revision() {
         "私の{先生|せん|せい}の本。\n| --- |",
         "私の{先生|せん|せいの本。",
         "私の:rubY[本]{rt=\"ほん\"}と{先生|せん|せい}。",
-        "私の:ruby[先生]{rt=\"せんせい\" href=\"https://example.test/\"}の本。",
         "私の:ruby[[本](https://example.test/)]{rt=\"ほん\"}。",
         "私の:ruby[先生]{rt=\"せんせい\" id=book}の本。",
         "私の:ruby[先生]{rt=\"せんせい\"}の本。:index[名前]",
@@ -89,6 +88,22 @@ fn syntax_outside_a_reading_prevents_local_reuse_in_either_revision() {
             let update = s.edit(edit).unwrap();
             assert_ne!(update.reflow, Reflow::Paragraph, "{old} → {new}");
             compare(&e, &update.snapshot);
+        }
+    }
+}
+
+#[test]
+fn an_address_written_on_a_reading_makes_no_link() {
+    let plain = "私の{先生|せん|せい}の本。";
+    let next = "私の:ruby[先生]{rt=\"せんせい\" href=\"https://example.test/\"}の本。";
+    for (old, new) in [(plain, next), (next, plain)] {
+        let (e, b, _) = setup("horizontal-tb", Some(old));
+        let mut s = e.session(b).unwrap();
+        let v = s.compose().unwrap();
+        let update = s.edit(Edit::new(&v, 0, 0..old.len(), new)).unwrap();
+        compare(&e, &update.snapshot);
+        for line in lines(&update.snapshot) {
+            assert!(!format!("{line:?}").contains("example.test"), "{line:?}");
         }
     }
 }

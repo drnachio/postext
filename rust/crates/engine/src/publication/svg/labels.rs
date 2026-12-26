@@ -24,6 +24,7 @@ pub(in crate::publication) fn labels(
         link_depth: None,
         standalone: false,
         copy: true,
+        medium: None,
         paths: &mut Definitions::default(),
         defs: String::new(),
         body: String::new(),

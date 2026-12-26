@@ -137,7 +137,7 @@ impl Asset {
                     .iter()
                     .all(|w| w.families.first().is_some_and(|n| brought.iter().any(|b| b.eq_ignore_ascii_case(n)))))
             && !["<animate", "<set", "<script", "<foreignObject", "<a "].iter().any(|tag| svg.contains(tag))
-            && let Some(bytes) = outlined(view, &self.bytes, svg)
+            && let Some(bytes) = outlined(view, &self.bytes, svg, None)
         {
             return Self { bytes, ..self };
         }
@@ -145,8 +145,28 @@ impl Asset {
     }
 }
 
+/// A diagram to write inside an HTML page, with outlines for its words and
+/// the groups of its steps. `name` keeps its parts apart from other drawings.
+#[cfg_attr(not(feature = "raster"), allow(unused_variables))]
+pub(super) fn inside(view: &Snapshot, svg: &str, name: &str) -> String {
+    #[cfg(feature = "raster")]
+    {
+        // The names of the groups are all that is kept of them.
+        let named = svg.replace("data-pt-step=\"", "id=\"step-");
+        if let Some(bytes) = outlined(view, named.as_bytes(), &named, Some(format!("{name}-")))
+            && let Ok(drawn) = std::str::from_utf8(&bytes)
+        {
+            let drawn = drawn.replace(&format!("id=\"{name}-step-"), "data-pt-step=\"");
+            return drawn.replacen("<svg", "<svg aria-hidden=\"true\"", 1);
+        }
+    }
+    // The rules of the page are stronger than the attributes of the words.
+    let svg = svg.replace(" font-weight=\"", " style=\"font-weight:");
+    svg.replacen("<svg", "<svg aria-hidden=\"true\"", 1)
+}
+
 #[cfg(feature = "raster")]
-fn outlined(view: &Snapshot, bytes: &[u8], svg: &str) -> Option<std::sync::Arc<[u8]>> {
+fn outlined(view: &Snapshot, bytes: &[u8], svg: &str, prefix: Option<String>) -> Option<std::sync::Arc<[u8]>> {
     let tree = super::raster::codec::parse_svg(view, bytes, u64::MAX).ok()?;
     let size = tree.size();
     // A hundredth of a pixel in a figure as wide as a page.
@@ -155,6 +175,7 @@ fn outlined(view: &Snapshot, bytes: &[u8], svg: &str) -> Option<std::sync::Arc<[
         coordinates_precision: digits,
         transforms_precision: 8,
         indent: resvg::usvg::Indent::None,
+        id_prefix: prefix,
         ..Default::default()
     };
     let drawn = tree.to_string(&options);

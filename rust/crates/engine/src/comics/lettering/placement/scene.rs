@@ -157,7 +157,8 @@ impl PanelArea {
             |poly: &[Point]| poly.len() >= 3 && poly.iter().copied().all(finite) && polygon_bounds(poly).is_valid();
         if !valid_poly(&self.polygon)
             || !self.bounds.is_valid()
-            || ![self.inset, self.border].into_iter().all(|n| n.is_finite() && n >= 0.)
+            || !self.inset.is_finite()
+            || !(self.border.is_finite() && self.border >= 0.)
             || !self.dpi.is_finite()
             || self.dpi <= 0.
             || ![self.limit, self.trim, self.sheet].into_iter().flatten().all(Rect::is_valid)

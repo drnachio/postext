@@ -11836,3 +11836,89 @@ of columns that were already full, and a figure can go to a page before the para
 The solver stays as it is. Keeping pages would add a second set of rules that must agree with the first, for a book that is one single chapter
 of some hundreds of balanced pages. There the edit takes 15.7 ms (p50) and 21.9 ms (p95) at 320 pages, against the goal of 16 ms. A chapter
 of 40 pages takes 1.6 and 2.3 ms. A letter does not place the chapter (decision 361), and the other chapters are not touched (decision 363).
+
+## 428. A slip in a comic script does not stop the book
+
+Status: accepted (2026-12-26), #2587.
+
+333 scripts and settings of comics were laid out by both engines: splits, gutters, directions, panels, lines, strips, balloon styles and
+values out of range. In the native engine some of them stopped the build with an error, and in 1.x (#2769) some never end.
+
+- A cell without room (`split="0 / *"`, or gutters that take more than its share) has no picture and no words. Each of its lines gives the
+  warning `comicBalloonOverflow`. 1.x prints them at the corner of the page, over other panels.
+- A type size or a roundness of zero takes the usual value, and a thickness below zero is none. A negative inset passes the border and an
+  aspect of zero asks for the longest lines, as in 1.x.
+- An unknown unit is still an error, which names it.
+- The text over a strip that goes across the foot of the last page is level, as in 1.x. The strip does not hold the closing cut.
+
+**Difference that is kept.** A strip of one column on the last page counts in the column it closes. 1.x levels the text as if the strip was
+not there, and in four of 72 cases sends it alone to a page of its own.
+
+## 429. Links and steps of a diagram on a screen
+
+Status: accepted (2026-12-26), #2680.
+
+The writers of HTML, EPUB and courses put an ordinary link over each node of a diagram that has one, with the label of the node as its name
+and its tooltip as its title. Its place is a percentage of the page, or of the picture in text that flows. Only HTML opens a new window. The
+PDF has no such links, as in 1.x and as its manual says.
+
+A sequence with `diagrams.stepReveal` or `reveal=steps` is shown step by step in HTML only. Radio buttons and rules do it, without a script,
+so the arrow keys work. Print shows every step. EPUB, courses, PDF and pictures have the whole drawing. On a fixed page the drawing leaves
+out a diagram with steps, and the text layer sets it inline, in reading order. Its words are outlines in the faces of the book.
+
+A link follows the part of a cut drawing that shows. A cut sequence has no steps. A fragment may be written percent-encoded, as in 1.x.
+
+**Differences from 1.x.**
+
+- A link to a place that does not exist is not written. 1.x writes a broken one.
+- A relative address is a link in HTML only. No EPUB or course has that file.
+- Signs that no address can have are percent-encoded. 1.x writes them as they are, and the EPUB is not valid.
+- The buttons have a strip of their own over the drawing: 50 px, or 45 % of a low one. In 1.x they cover a low drawing. So a low diagram
+  looks smaller on the screen while it has buttons.
+- The rules are in the style sheet of the page and not in each figure.
+
+## 430. Marks of the text in reflowable books and in Word
+
+Status: accepted (2026-12-26), #2680.
+
+The reflowable writers and the editable Word writer give every mark of the text the look of its own style.
+
+- In Word, one character style, `PostextMark`, names every highlight. It holds only the band of the first highlighter. The ink and the line
+  of a highlight are on its run. In 1.x they are in the style, so a highlight in another style inherits the strike or the underline of the
+  first one. A highlighter with opacity 0 has no band. 1.x paints it white.
+- A highlighted link or word of code keeps the character style of the link or the code, and has the band on the run.
+- The semantic file keeps what the author marked, without colours: a grey band, the kind of line, emphasis dots, side lines, and the lines of
+  names and titles. 1.x leaves out the dots, side lines, name lines and title lines in both Word files. Named character styles are written
+  under their names, with weight, slant and size only.
+- A ruby in Word is sized from the text under it and from the settings of the book. A size in absolute units is the same over every text of
+  the formatted file.
+- Words in a mark keep the address of the link around them. This is a rule of the parser, so it holds in every output.
+- In HTML and EPUB the ink of a highlight wins over that of a named style, of code and of a reference, as on the page. A book without
+  highlighter styles shows no band.
+
+Word has no overline, one circle for both fills, and no choice of side for the dots. The brackets of titles and folded notes, and kunten
+marks, are not written, as in 1.x.
+
+## 431. Nemeth braille follows the code and not the speech engine of 1.x
+
+Status: accepted (2026-12-26), #2463. Replaces the equality with 1.x that was asked of these cells.
+
+1.x takes Nemeth braille from a speech engine. That output loses signs (product, reaction arrow, Cyrillic, some accents), reads a period in
+text as the digit 4 (3.6 becomes 346) and writes a decimal comma as a list. Copying it would copy those errors.
+
+The native writer follows *The Nemeth Braille Code* of 2022, published by BANA. It tracks the level in effect in the output, and takes return
+indicators, spaces and numeric indicators from it. A rule chosen for one difference applies to every formula. Notation with no sign in the
+code keeps its complete TeX, with the warning `braille.mathFallback`. Nothing is dropped in silence.
+
+| Set | Same cells as 1.x | Explained by a rule | Not explained |
+| --- | ---: | ---: | ---: |
+| 1,040 expressions of the public books | 650 | 390 | 0 |
+| 429 structures | 315 | 114 | 0 |
+| 56 operators | 52 | 4 | 0 |
+
+Most differences are decimal commas (208), units (178) and level indicators (130). An expression can be in several classes. They are stored
+with their rules in `results/braille/nemeth-*.json`, and `nemeth-diff.py` fails on a new or changed one. The references of 1.x are not edited.
+
+**Limits.** No certified transcriber has reviewed these rules. Labels of braces are written in line, the click letter is taken as a parallel
+sign, and Cyrillic cells come from *World Braille Usage*: these are interpretations. Not done, as in 1.x: spacing around shapes, single
+letters in a series, and the bar of "such that".

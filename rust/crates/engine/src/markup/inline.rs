@@ -791,11 +791,7 @@ impl Reader<'_, '_> {
         if matches!(name, "chip" | "swatch" | "conum" | "icon") {
             // Reserve href for an enclosing Markdown link. The object
             // itself owns the one-unit replacement and its attributes.
-            if let Inline::Link(url) = &f.role {
-                props.insert("href".into(), url.to_string());
-            } else {
-                props.remove("href");
-            }
+            address(f, &mut props);
         }
         let range = at..at + units(&t[..n]);
         let inner_at = at + name.len() + 2;
@@ -856,6 +852,7 @@ impl Reader<'_, '_> {
                 let mut inner = f.clone();
                 inner.attrs = props;
                 annotations::enclose(name, inner_at, &f.attrs, &mut inner.attrs);
+                address(f, &mut inner.attrs);
                 match name {
                     "underline" => inner.marks.underline = true,
                     "ruby" => {
@@ -898,6 +895,20 @@ impl Reader<'_, '_> {
             }
         }
         Some(n)
+    }
+}
+
+/// Words and objects in a mark keep the address of the link around it. One that
+/// an author writes in the attributes is none.
+fn address(f: &Format, attrs: &mut Attributes) {
+    let url = match &f.role {
+        Inline::Link(url) => Some(url.to_string()),
+        Inline::Mark(_) => f.attrs.get("href").cloned(),
+        _ => None,
+    };
+    match url {
+        Some(url) => _ = attrs.insert("href".into(), url),
+        None => _ = attrs.remove("href"),
     }
 }
 

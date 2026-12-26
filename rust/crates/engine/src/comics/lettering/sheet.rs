@@ -138,8 +138,10 @@ impl<'a> SheetPlan<'a> {
             }
             let inset = p.panel.is_some_and(|j| self.script.panels[j].properties.get("inset").is_some());
             let art = match &p.art {
-                Some(art) => notes::Projected::read(p, art, lookup(&art.picture.id)?, self.catalogue.em())?,
-                None => Default::default(),
+                Some(art) if p.polygon.len() > 2 => {
+                    notes::Projected::read(p, art, lookup(&art.picture.id)?, self.catalogue.em())?
+                }
+                _ => Default::default(),
             };
             background.push(Background { panel: p, inset, art });
         }
@@ -165,6 +167,10 @@ impl<'a> SheetPlan<'a> {
                 resolve(&mut item)?;
                 budget = budget.checked_sub(item.text.sources().len()).ok_or(Error::Limit("panel text length"))?;
                 items.push(item);
+            }
+            if b.panel.polygon.len() < 3 {
+                panels.push(Lettered::without_room(i, &items));
+                continue;
             }
             policy.group_base = i
                 .checked_mul(1000)

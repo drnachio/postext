@@ -33,9 +33,9 @@ impl Writer {
         }
         let adjacent = after.is_some_and(|s| is_shape(s) || compares(s));
         if let Some(sign) = shape(n) {
-            self.out.push_str(sign);
+            self.put(sign);
         } else {
-            self.script(n, !adjacent)?;
+            self.script(n)?;
         }
         // Punctuation following an isolated item in a list uses
         // ordinary literary spacing. Within a mathematical phrase a
@@ -56,7 +56,7 @@ impl Writer {
     pub(super) fn shape_operator(&mut self, text: &str, left: bool, right: bool) -> bool {
         if left && !self.out.ends_with(' ') && matches!(text, "," | ";" | ":" | "." | "?") {
             if text == ":" {
-                self.out.push_str("_3");
+                self.punctuate("3");
                 return true;
             }
             return false;
@@ -83,8 +83,7 @@ impl Writer {
             if !left {
                 self.space();
             }
-            self.out.push_str(&self.scripts);
-            self.out.push_str(sign);
+            self.put(sign);
             if !right {
                 self.space();
             }

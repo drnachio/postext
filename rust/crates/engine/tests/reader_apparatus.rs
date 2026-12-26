@@ -44,6 +44,21 @@ fn a_highlight_is_one_element_across_its_emphasis() {
 }
 
 #[test]
+fn a_highlight_keeps_its_link_and_its_ink_wins() {
+    let styles = json!({"markStyles":[{"id":"m","color":ink("#112233")}],
+        "characterStyles":[{"id":"c","color":ink("#aa0000")}]});
+    let source = "A [link :mark[in *it*]{style=\"m\"} on](https://example.com) and :mark[a :span[b]{style=\"c\"}].\n";
+    let out = text(source, styles);
+    has(&out, "<mark class=\"pt-mk-m\"><a href=\"https://example.com\">in </a>");
+    let inside = ".pt-mk-m strong,.pt-mk-m em,.pt-mk-m code,.pt-mk-m [class*=pt-cs-],.chapter .pt-mk-m a.pt-ref";
+    assert_eq!(rule(&out, inside), "color:inherit");
+    // Without styles the page has no highlighter.
+    let out = text("A :mark[bare] word.\n", json!({"markStyles":[]}));
+    has(&out, "<mark>bare</mark>");
+    assert_eq!(rule(&out, "mark:not([class])"), "background:none;color:inherit");
+}
+
+#[test]
 fn character_styles_and_small_capitals_have_classes() {
     let styles = json!({"characterStyles":[{"id":"c","color":ink("#aa0000"),"textTransform":"uppercase"}]});
     let out = text("A :span[styled *word*]{style=\"c\"} and :smallcaps[Small] `code`.\n", styles);

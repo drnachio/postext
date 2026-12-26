@@ -8,6 +8,7 @@ mod controls;
 #[cfg(feature = "course")]
 pub(super) mod course;
 mod css;
+mod diagrams;
 mod directives;
 mod epub;
 mod fields;
@@ -42,6 +43,7 @@ use super::{
 use crate::{Diagnostic, Error, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
 use assets::Assets;
 pub(super) use assets::suffix;
+pub(super) use diagrams::stepped;
 use lighten::Lighter;
 use std::fmt::Write;
 use std::sync::Arc;

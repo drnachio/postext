@@ -1,4 +1,4 @@
-use super::{Fence, Node, symbols};
+use super::{Fence, Node, faces::styled, symbols};
 use crate::{Error, Result};
 
 pub(super) fn bad(reason: &str) -> Error {
@@ -235,10 +235,12 @@ impl<'a> Reader<'a> {
             '\\' => {
                 let cmd = self.command_name()?;
                 if let Some(sign) = symbols::proof_symbol(cmd) {
-                    return Ok(Node::token("mi", sign));
+                    return Ok(Node::token("mi", sign).settled());
                 }
                 if let Some(c) = symbols::symbol(cmd) {
-                    return Ok(symbols::simple(c));
+                    let node = symbols::simple(c);
+                    // A font command changes the capital Greek letters only.
+                    return Ok(if ('Α'..='Ω').contains(&c) { node } else { node.settled() });
                 }
                 self.command(cmd, depth + 1)
             }
@@ -533,7 +535,7 @@ impl<'a> Reader<'a> {
             "lim" | "max" | "min" | "sup" | "inf" | "det" | "gcd" => {
                 Ok(Node::token("mo", cmd).attr("movablelimits", "true"))
             }
-            s if symbols::function(s) => Ok(Node::token("mi", s)),
+            s if symbols::function(s) => Ok(Node::token("mi", s).settled()),
             "," | ":" | ";" | "!" | "quad" | "qquad" | "enspace" | "thinspace" => Ok(symbols::space(match cmd {
                 "," | "thinspace" => "0.167em",
                 ":" => "0.222em",
@@ -571,35 +573,4 @@ impl<'a> Reader<'a> {
             _ => Err(bad(&format!("command \\{cmd}"))),
         }
     }
-}
-fn styled(nodes: Vec<Node>, variant: &'static str) -> Vec<Node> {
-    let mut merged: Vec<Node> = Vec::new();
-    for mut node in nodes {
-        if node.name == "mi"
-            && let Some(n) = merged.last_mut()
-            && n.name == "mi"
-        {
-            n.text.push_str(&node.text);
-            continue;
-        }
-        if matches!(node.name, "msup" | "msub" | "msubsup") && !node.children.is_empty() {
-            if node.children[0].name == "mi" && merged.last().is_some_and(|n| n.name == "mi") {
-                let mut first = merged.pop().unwrap();
-                first.text.push_str(&node.children[0].text);
-                node.children[0] = first;
-            }
-            for c in &mut node.children {
-                if c.name == "mi" && !(variant == "normal" && c.text.chars().count() > 1) {
-                    c.attrs = vec![("mathvariant", variant.to_owned())]
-                }
-            }
-        }
-        merged.push(node);
-    }
-    for node in &mut merged {
-        if node.name == "mi" && !(variant == "normal" && node.text.chars().count() > 1) {
-            node.attrs = vec![("mathvariant", variant.into())]
-        }
-    }
-    merged
 }

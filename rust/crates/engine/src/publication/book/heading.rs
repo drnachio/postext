@@ -20,7 +20,8 @@ impl<'a> Book<'a> {
 
     pub fn destination<'b>(&self, href: &'b str) -> Option<Destination<'b>> {
         if href.starts_with('#') {
-            self.target(href).map(Destination::Item)
+            let written = || unescaped(href).and_then(|key| self.target(&key));
+            self.target(href).or_else(written).map(Destination::Item)
         } else {
             external(href).then_some(Destination::Url(href))
         }
@@ -141,4 +142,18 @@ impl<'a> Book<'a> {
         }
         fields
     }
+}
+
+/// A place whose letters are written as in an address, `#cap%C3%ADtulo`.
+fn unescaped(href: &str) -> Option<String> {
+    let mut parts = href.split('%');
+    let mut out = parts.next()?.as_bytes().to_vec();
+    let mut any = false;
+    for part in parts {
+        let code = part.get(..2).filter(|c| c.bytes().all(|b| b.is_ascii_hexdigit()));
+        out.push(u8::from_str_radix(code?, 16).ok()?);
+        out.extend_from_slice(&part.as_bytes()[2..]);
+        any = true;
+    }
+    String::from_utf8(out).ok().filter(|_| any)
 }

@@ -10,10 +10,10 @@ pub(super) fn simple(c: char) -> Node {
         '/' => Node::row(vec![Node::token("mo", "/")]),
         '-' => Node::token("mo", "−"),
         '*' => Node::token("mo", "∗"),
-        '∞' | '∂' | '∇' | 'Δ' | 'Γ' | 'Θ' | 'Λ' | 'Ξ' | 'Π' | 'Σ' | 'Υ' | 'Φ' | 'Ψ' | 'Ω' => {
+        '∞' | 'ℵ' | '∇' | 'Δ' | 'Γ' | 'Θ' | 'Λ' | 'Ξ' | 'Π' | 'Σ' | 'Υ' | 'Φ' | 'Ψ' | 'Ω' => {
             Node::token("mi", c).attr("mathvariant", "normal")
         }
-        c if c.is_alphabetic() => Node::token("mi", c),
+        c if c == '∂' || c.is_alphabetic() => Node::token("mi", c),
         c if c.is_ascii_digit() => Node::token("mn", c),
         _ => Node::token("mo", c),
     }

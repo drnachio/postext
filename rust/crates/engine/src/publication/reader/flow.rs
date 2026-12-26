@@ -204,7 +204,18 @@ impl Reader<'_> {
         if let Some(img) = labelled {
             self.open_labels(out, img);
         }
-        self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+        match obj {
+            Object::Image(img) if super::diagrams::stepped(img, Some(self.medium)) => self.steps(out, i, img, None)?,
+            Object::Image(img) if self.has_node_links(img) => {
+                // A picture that is cut is a block, as wide as its figure.
+                let tag = if crop.is_some() { "div" } else { "span" };
+                write!(out, r#"<{tag} class="pt-diagram">"#)?;
+                self.picture(out, Picture::Block(i), alt, decorative, crop)?;
+                self.flow_links(out, img)?;
+                write!(out, "</{tag}>")?;
+            }
+            _ => self.picture(out, Picture::Block(i), alt, decorative, crop)?,
+        }
         if let Some(img) = labelled {
             self.close_labels(out, i, img)?;
         }

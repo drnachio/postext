@@ -2,7 +2,7 @@
 //! introduce synthetic characters in the source map.
 use super::{Diagnostic, Result, Writer, Xml, flow::Story, map::Fragment, math};
 use crate::{
-    BlockId, Inline, SourceRange,
+    BlockId, BlockKind, Inline, SourceRange,
     markup::{Span, Text},
 };
 use std::fmt::Write;
@@ -134,6 +134,34 @@ impl Writer<'_> {
         if self.plain { 22 } else { (self.styles.body.text.size * 144. / self.styles.page.dpi).round() as i64 }
     }
 
+    /// The size in half points of the text that a ruby stands over.
+    fn base_size(&self, own: &crate::ParagraphStyle, kind: Option<&BlockKind>, note: bool, caption: bool) -> f64 {
+        if self.plain {
+            return match kind {
+                _ if note || caption => 18.,
+                Some(BlockKind::Heading(n)) => {
+                    f64::from(*[40, 32, 28, 24].get(usize::from(*n).max(1) - 1).unwrap_or(&22))
+                }
+                _ => 22.,
+            };
+        }
+        let (styles, dpi) = (&self.styles, self.styles.page.dpi);
+        let size = match kind {
+            _ if note => styles.note.text.size,
+            _ if caption => crate::style::dim(
+                &styles.settings["captionStyle"]["fontSize"],
+                dpi,
+                styles.body.text.size,
+                styles.body.text.size,
+            ),
+            Some(BlockKind::Heading(n)) => {
+                styles.headings.get(usize::from(*n).max(1) - 1).unwrap_or(&styles.body).text.size
+            }
+            _ => own.text.size,
+        };
+        (size * 144. / dpi).round()
+    }
+
     pub(super) fn runs(
         &mut self,
         s: &mut Story<'_>,
@@ -165,14 +193,10 @@ impl Writer<'_> {
         let kind = s.source.chapters[id.chapter].block(id.index).map(|b| &b.kind);
         let local = s
             .callout_style()
-            .filter(|_| {
-                !note
-                    && !s.in_resource
-                    && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::ListItem(..)))
-            })
+            .filter(|_| !note && !s.in_resource && matches!(kind, Some(BlockKind::Paragraph | BlockKind::ListItem(..))))
             .cloned();
-        let body = local.is_some()
-            || !s.in_resource && matches!(kind, Some(crate::BlockKind::Paragraph | crate::BlockKind::Resource(_)));
+        let body =
+            local.is_some() || !s.in_resource && matches!(kind, Some(BlockKind::Paragraph | BlockKind::Resource(_)));
         let mut marks = Vec::new().into_iter().peekable();
         if !note && !s.in_resource && !s.piece {
             marks = self.index_marks(s, id).into_iter().peekable();
@@ -336,7 +360,7 @@ impl Writer<'_> {
             let named;
             if atom.is_none() {
                 let own = local.as_ref().unwrap_or(&self.styles.body).clone();
-                let (own, marks) = self.passage_look(span, &own)?;
+                let (own, marks) = self.passage_look(span, &own, !style.is_empty())?;
                 named = own;
                 ink.push_str(&marks);
                 if style.is_empty() {
@@ -393,9 +417,14 @@ impl Writer<'_> {
                 }
             }
             f.format(start, &flags, if atom.is_none() { href } else { None });
-            if let Inline::Ruby(reading, _) = &span.role {
-                xml.push_str(r#"<w:r><w:ruby><w:rubyPr><w:rubyAlign w:val="center"/><w:hps w:val="10"/><w:hpsRaise w:val="20"/><w:hpsBaseText w:val="20"/><w:lid w:val="ja-JP"/></w:rubyPr><w:rt>"#);
-                text_run(&mut xml, reading, "")?;
+            if let Inline::Ruby(reading, group) = &span.role {
+                let own = local.as_deref().unwrap_or(&self.styles.body);
+                let size = self.base_size(own, kind.filter(|_| !s.in_resource), note, s.in_resource);
+                let (small, set) = self.reading_look(own, size, (reading, visible, *group))?;
+                xml.push_str("<w:r><w:ruby>");
+                xml.push_str(&set);
+                xml.push_str("<w:rt>");
+                text_run(&mut xml, reading, &small)?;
                 xml.push_str("</w:rt><w:rubyBase>");
             }
             if let Some((at, target)) = page {

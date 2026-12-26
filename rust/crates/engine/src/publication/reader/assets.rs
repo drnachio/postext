@@ -406,6 +406,7 @@ impl Assets {
             writeln!(css, "html{{writing-mode:{writing}}}")?;
             css = super::css::axes(&css, book.view.fonts());
         }
+        super::diagrams::css(&mut css, book, medium, fixed)?;
         Ok(Self {
             css,
             files,

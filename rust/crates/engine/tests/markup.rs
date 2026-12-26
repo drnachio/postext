@@ -272,6 +272,11 @@ fn links_around_atomic_labels_are_explicit_and_never_come_from_arbitrary_attribu
             .map(|s| s.hyperlink())
             .collect::<Vec<_>>();
         assert_eq!(links, [Some("https://example.org?q=1&x=3"), None]);
+        // A mark between the link and the label changes nothing.
+        let p = Document::markdown(format!("[:mark[{token} **b** `c`]](https://a.org) :mark[{token}]{{href=wrong}}"));
+        let p = p.parse(0).unwrap();
+        let links: Vec<_> = p.block(0).unwrap().text.spans.iter().map(|s| s.hyperlink()).collect();
+        assert_eq!(links, [&[Some("https://a.org"); 5][..], &[None; 2]].concat());
     }
 }
 

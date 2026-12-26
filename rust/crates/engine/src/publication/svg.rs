@@ -247,6 +247,7 @@ struct Writer<'a> {
     standalone: bool,
     // A page below, seen through the holes of this one.
     copy: bool,
+    medium: Option<Medium>,
     page: usize,
     defs: String,
     body: String,
@@ -647,6 +648,8 @@ impl Writer<'_> {
                 equation_paths(&mut self.body, &mut self.cache, ink, self.max_bytes)?;
                 self.body.push_str("</g>");
             }
+            // The page has it over its drawing, with its steps.
+            Command::Image(i) if !self.copy && self.stepped(i) => {}
             Command::Image(i) => self.image(
                 i.destination(),
                 Asset::read(self.view.document(), i, self.view.styles().figure_ink())?.lettered(self.view),
@@ -663,6 +666,13 @@ impl Writer<'_> {
 }
 
 impl Writer<'_> {
+    /// Whether the text over this page sets the picture step by step.
+    fn stepped(&self, image: &crate::vdt::Image) -> bool {
+        use crate::vdt::Object::Image;
+        let same = |f: &crate::Fragment| matches!(f.object.as_deref(), Some(Image(i)) if std::ptr::eq(i, image));
+        let own = |p: &crate::Page| p.fragments.iter().any(same);
+        super::reader::stepped(image, self.medium) && self.view.page(self.page).is_some_and(own)
+    }
     /// Keep what is inside all of the shapes, or outside of them. Returns
     /// how many groups to close.
     fn holes(&mut self, holes: &[DieHole], outside: Option<Rect>) -> Result<usize> {
@@ -784,6 +794,7 @@ pub(super) fn page_shared(
         link_depth: None,
         standalone: medium.is_none(),
         copy: false,
+        medium,
         paths,
         defs: String::new(),
         body: String::new(),

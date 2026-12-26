@@ -38,7 +38,13 @@ impl Piece<'_> {
         if self.vertical { r.height } else { r.width }
     }
     fn aspect(&self) -> f64 {
-        self.style.aspect.unwrap_or(if self.vertical { 1.3 } else { 1.8 })
+        match self.style.aspect {
+            // No proportion asks for the longest lines, as in 1.x.
+            Some(a) if a <= 0. => 1e6,
+            Some(a) => a,
+            None if self.vertical => 1.3,
+            None => 1.8,
+        }
     }
 }
 

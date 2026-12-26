@@ -1,0 +1,450 @@
+{
+ "review": "not reviewed by a certified transcriber",
+ "expressions": 429,
+ "classes": {
+  "lost-sign": {
+   "rules": "15.13, 15.16.2, 23.1",
+   "reference": "drops the product, two dots, the inverted caret or a parallel sign",
+   "count": 6
+  },
+  "cyrillic": {
+   "rules": "6.1.3, 6.2.3",
+   "reference": "drops Cyrillic letters",
+   "count": 4
+  },
+  "chemistry": {
+   "rules": "14.6c, 22.5.3 and the chemistry code",
+   "reference": "writes no arrow, and an indicator before each count",
+   "count": 4
+  },
+  "signs": {
+   "rules": "Rule 21, 22.5.2",
+   "reference": "uses another sign for a double arrow, harpoons or a proportion",
+   "count": 0
+  },
+  "typeform": {
+   "rules": "6.2.1, 7.2.1",
+   "reference": "writes barred letters as script, or Fraktur with a letter indicator",
+   "count": 4
+  },
+  "system": {
+   "rules": "19.6",
+   "reference": "drops the brace of the rows, or ends the last one with dot 5",
+   "count": 2
+  },
+  "function": {
+   "rules": "18.4.1",
+   "reference": "leaves no space after a function name of another language",
+   "count": 2
+  },
+  "log-base": {
+   "rules": "14.6c",
+   "reference": "writes the level of a numeric subscript of a function name",
+   "count": 0
+  },
+  "text-number": {
+   "rules": "3.2.3, 8.2.2",
+   "reference": "reads a period of a text as the digit 4",
+   "count": 0
+  },
+  "text-comma": {
+   "rules": "8.6, 10.4",
+   "reference": "writes the mathematical comma after a word or an abbreviation",
+   "count": 0
+  },
+  "decimal-comma": {
+   "rules": "3.2.1, 3.4",
+   "reference": "writes a decimal comma as the comma of a list",
+   "count": 0
+  },
+  "unit": {
+   "rules": "10.1.1, 10.3, 10.6.1, 20.1.1",
+   "reference": "leaves a unit unspaced, or puts a sign of multiplication that is not in print",
+   "count": 0
+  },
+  "contracted-comma": {
+   "rules": "14.7",
+   "reference": "writes the baseline comma inside a script",
+   "count": 0
+  },
+  "second-order": {
+   "rules": "14.6b",
+   "reference": "drops the level of a numeric subscript inside a script",
+   "count": 0
+  },
+  "level": {
+   "rules": "14.8.7, 14.9.1, 14.9.5, 14.11.1, 23.10",
+   "reference": "returns to the baseline where it need not, or does not return before a closing sign",
+   "count": 2
+  },
+  "ellipsis": {
+   "rules": "3.2.3, 20.1.1c",
+   "reference": "leaves an ellipsis unspaced",
+   "count": 0
+  },
+  "numeric-indicator": {
+   "rules": "3.3.1, 3.4.1, 3.5",
+   "reference": "misses a numeric indicator, or writes one inside a list",
+   "count": 0
+  },
+  "blank": {
+   "rules": "20.1.2, 21.13",
+   "reference": "spaces a sign of operation, or not a comparison",
+   "count": 0
+  },
+  "modifiers": {
+   "rules": "15.2 to 15.4, 19.2",
+   "reference": "takes another sign or order for a modifier",
+   "count": 10
+  },
+  "no-sign": {
+   "rules": "7, 15",
+   "reference": "drops the mark or the typeform",
+   "count": 4
+  }
+ },
+ "differences": [
+  {
+   "sha256": "b63a658b9ce9e771b8262fcb0f39f11b201146fb9ff36c44e548d56a289efee5",
+   "uses": 1,
+   "reference": "\"%I .K #1<N]I .K N&",
+   "native": "\".,P%I .K #1<N]I .K N&",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "25788c6b05c0ad6bb3f904e62604bbee5ac96ce69b4e8923b75349bc9e4f74a1",
+   "uses": 1,
+   "reference": "\"%I .K #1<N]I .K N&",
+   "native": "\".,P%I .K #1<N]I .K N&",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "105de6d6e8b0a10faf5d13663ec47e1bce39ec5ac67ecffe4f01976799a7019d",
+   "uses": 1,
+   "reference": "ARGMAXX",
+   "native": "ARGMAX X",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "cd618515a047cac44ddb1465d6362b4ccecfe83ac126a486467478438068d5be",
+   "uses": 1,
+   "reference": "ARGMAXX",
+   "native": "ARGMAX X",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "a05ea037c635da55b2b8f496f04fbb29dac8024bfc6f8f7ed61afbf059678ec2",
+   "uses": 1,
+   "reference": "\".?<]",
+   "native": "\".?<**]",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "d058d8a036391561a9e035fbcb3fe2da1b00b5f860d8108b89b61d77571b788f",
+   "uses": 1,
+   "reference": "\".?<]",
+   "native": "\".?<**]",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "ea6075700b6545cb245b70d649ba44e5986e40c5c490e0a5291519ecd8e30c18",
+   "uses": 1,
+   "reference": "\",A,B<@:]",
+   "native": "\",A,B<@,:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "bf4bc723134e42ca06c53de4735c2d9b001edec0993faec6080389b416496556",
+   "uses": 1,
+   "reference": "\",A,B<@:]",
+   "native": "\",A,B<@,:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "33add032ba969b310c9dce6cf1c3f4001877b009fe82c179358b6eecff5172ca",
+   "uses": 1,
+   "reference": "\"X<]",
+   "native": "\"X<_%]",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "e3e431ece699c9e3a277bf1786ff46d659f423fc6b22f5ff374bd300edf4f6d4",
+   "uses": 1,
+   "reference": "\"X<]",
+   "native": "\"X<_%]",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "264e372ef56f3dae5cc3cd0ee8df96a1d9ad2141305aa263ae8056f57ee9042f",
+   "uses": 1,
+   "reference": "\"Y<]",
+   "native": null,
+   "rules": [
+    "no-sign"
+   ]
+  },
+  {
+   "sha256": "479179f623fef41e992eb0d57184dd4032ca7f95f72b88f26d67c1c028153fcb",
+   "uses": 1,
+   "reference": "\"Y<]",
+   "native": null,
+   "rules": [
+    "no-sign"
+   ]
+  },
+  {
+   "sha256": "06f7b61c9b6d86aa8758b7f68a82b664cc10a09004a7170fd9dabdfc5955e593",
+   "uses": 1,
+   "reference": "\",A,B<----]",
+   "native": "\",A,B<:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "6032bf97ec6c1ce9b6542fd5890f235d15d680b00b722a9e4dc79f535b5746a4",
+   "uses": 1,
+   "reference": "\",A,B<----]",
+   "native": "\",A,B<:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "42a6bda293ed86a5c05a563f852cf97b965563bb4b9115a53b4efc0fdefc5a23",
+   "uses": 1,
+   "reference": "\"KG%----]",
+   "native": "\"KG%:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "a661d12615a57951264ae9e85feb4c4a52736bd445dfb64e8883ec6d356c2e47",
+   "uses": 1,
+   "reference": "\"KG%----]",
+   "native": "\"KG%:]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "a5cc2a876368099a545c91884bfc4fa26ef3fedb51b78105578f171e7a17af8f",
+   "uses": 1,
+   "reference": "\"\"A+B+C<<.(]<N]",
+   "native": "\"A+B+C<.(<<N]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "13294f15b9d0567c5ce3a1980488105eb034f105cab3284a96ed7e89f34c8829",
+   "uses": 1,
+   "reference": "\"\"A+B+C<<.(]<N]",
+   "native": "\"A+B+C<.(<<N]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "e38d0bbe8902b4b08c889485dcaf318d534c876dd74549be5d666af9a2814600",
+   "uses": 1,
+   "reference": "\"\"ABCDE%<.)]%CAPTION]",
+   "native": "\"ABCDE%.)%%CAPTION]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "6a2966d1d5fcbc5688ecd1a5b40d1178fdb5315e15fe49e531bbbd75c8a24a93",
+   "uses": 1,
+   "reference": "\"\"ABCDE%<.)]%CAPTION]",
+   "native": "\"ABCDE%.)%%CAPTION]",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "905f8cf900173ba5f8f887e01aaa521ddfa7deb2f267feaa8c521c86ffd81f39",
+   "uses": 1,
+   "reference": "X Y Z W\"",
+   "native": ".,(X .,(Y .,(Z .,(W",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "1aa0a0a22244e74da95108d70eb40f809b743a35bffee6d7c93bce8028d5dbc8",
+   "uses": 1,
+   "reference": "X Y Z W\"",
+   "native": ".,(X .,(Y .,(Z .,(W",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "791c14be7d93e4c1ee11d952c8d819d3eee5ec0b90990bf27883fe95d77c8a6e",
+   "uses": 1,
+   "reference": "F(X) .K .,(X X .1: #0 .,(-X X \"K #0\"",
+   "native": "F(X) .K .,(X X .1: #0 .,(-X X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "17556ce853e886f95f9a409a9ee292ad46caa999f837053538aa13e42dacc987",
+   "uses": 1,
+   "reference": "F(X) .K .,(X X .1: #0 .,(-X X \"K #0\"",
+   "native": "F(X) .K .,(X X .1: #0 .,(-X X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "3859b59b00161e8eee6861e8dc9f1f3708c2ce571707563aff8b91b1027fb9ba",
+   "uses": 1,
+   "reference": "@;,R^N",
+   "native": ",_;,R^N",
+   "rules": [
+    "typeform"
+   ]
+  },
+  {
+   "sha256": "ff875e06050515779af68c188e7c16bba6e4b09fc9ec6bd299117e8ef73c456a",
+   "uses": 1,
+   "reference": "@;,R^N",
+   "native": ",_;,R^N",
+   "rules": [
+    "typeform"
+   ]
+  },
+  {
+   "sha256": "375e9a3d7a25810601c909c4d26145329ca7d0379fe32201327c01ca5c7d8762",
+   "uses": 1,
+   "reference": "_;,R",
+   "native": "_,R",
+   "rules": [
+    "typeform"
+   ]
+  },
+  {
+   "sha256": "303ad66c3dd3df40bc7f70e453576496ff9cf168af66bcbef4327efe385c1005",
+   "uses": 1,
+   "reference": "_;,R",
+   "native": "_,R",
+   "rules": [
+    "typeform"
+   ]
+  },
+  {
+   "sha256": "bb7305e479eeebd13dd0ab915f7731a8e1b69b6eda9afa1e602ca503ca436855",
+   "uses": 1,
+   "reference": "ABC",
+   "native": null,
+   "rules": [
+    "no-sign"
+   ]
+  },
+  {
+   "sha256": "91843b1f22e6e23cf5fe296e75a7c202a3a20ef35aa87c027e9265b210b5ef76",
+   "uses": 1,
+   "reference": "ABC",
+   "native": null,
+   "rules": [
+    "no-sign"
+   ]
+  },
+  {
+   "sha256": "60f11c36abe366f9536c115ef1453c23089a2617766275c4dbe952a7a0082c96",
+   "uses": 1,
+   "reference": "",
+   "native": "@@T@@R@@E@@N@@I@@E",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "226e7ba3d1161ad113c08eabb155b14c105fcb343e23a207a5807bb03f095a98",
+   "uses": 1,
+   "reference": "",
+   "native": "@@T@@R@@E@@N@@I@@E",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "b0efaabcafdc5e01c36f41df5703e7cfd9de3a81bad1918a5fcfc7b7beb7c737",
+   "uses": 1,
+   "reference": ",F; .K .M,N",
+   "native": ",F;@@T@@R .K .M,N",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "c2cc09e5977f85fbab0d4a0dc157b6ed92665a996870170529f5712c0223a046",
+   "uses": 1,
+   "reference": ",F; .K .M,N",
+   "native": ",F;@@T@@R .K .M,N",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "0ee88e5271923da31acdb545e4fe29b7c3f30fda93ba1e9387f1d441b6efde5c",
+   "uses": 1,
+   "reference": ",H;2\",O",
+   "native": ",H2,O",
+   "rules": [
+    "chemistry"
+   ]
+  },
+  {
+   "sha256": "bbaff925683fcbccfad43a310e90dceb8a25950070abe50253ea974527fb925a",
+   "uses": 1,
+   "reference": ",H;2\",O",
+   "native": ",H2,O",
+   "rules": [
+    "chemistry"
+   ]
+  },
+  {
+   "sha256": "b7d3b5e80d2f66ebca81154ea0f09e7b8dfd1012056460c5a6615af2975361b5",
+   "uses": 1,
+   "reference": "#2,H;2\"+,O;2  #2,H;2\",O",
+   "native": "#2,H2+,O2 $333O #2,H2,O",
+   "rules": [
+    "chemistry"
+   ]
+  },
+  {
+   "sha256": "fcd23d8f7d3b601e5964a359a8544bcb3de0fee1617db8088bc3a29d1ddedf6e",
+   "uses": 1,
+   "reference": "#2,H;2\"+,O;2  #2,H;2\",O",
+   "native": "#2,H2+,O2 $333O #2,H2,O",
+   "rules": [
+    "chemistry"
+   ]
+  }
+ ]
+}

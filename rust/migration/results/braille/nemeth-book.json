@@ -1,0 +1,3977 @@
+{
+ "review": "not reviewed by a certified transcriber",
+ "expressions": 1040,
+ "classes": {
+  "lost-sign": {
+   "rules": "15.13, 15.16.2, 23.1",
+   "reference": "drops the product, two dots, the inverted caret or a parallel sign",
+   "count": 5
+  },
+  "cyrillic": {
+   "rules": "6.1.3, 6.2.3",
+   "reference": "drops Cyrillic letters",
+   "count": 2
+  },
+  "chemistry": {
+   "rules": "14.6c, 22.5.3 and the chemistry code",
+   "reference": "writes no arrow, and an indicator before each count",
+   "count": 1
+  },
+  "signs": {
+   "rules": "Rule 21, 22.5.2",
+   "reference": "uses another sign for a double arrow, harpoons or a proportion",
+   "count": 10
+  },
+  "typeform": {
+   "rules": "6.2.1, 7.2.1",
+   "reference": "writes barred letters as script, or Fraktur with a letter indicator",
+   "count": 8
+  },
+  "system": {
+   "rules": "19.6",
+   "reference": "drops the brace of the rows, or ends the last one with dot 5",
+   "count": 22
+  },
+  "function": {
+   "rules": "18.4.1",
+   "reference": "leaves no space after a function name of another language",
+   "count": 34
+  },
+  "log-base": {
+   "rules": "14.6c",
+   "reference": "writes the level of a numeric subscript of a function name",
+   "count": 3
+  },
+  "text-number": {
+   "rules": "3.2.3, 8.2.2",
+   "reference": "reads a period of a text as the digit 4",
+   "count": 41
+  },
+  "text-comma": {
+   "rules": "8.6, 10.4",
+   "reference": "writes the mathematical comma after a word or an abbreviation",
+   "count": 20
+  },
+  "decimal-comma": {
+   "rules": "3.2.1, 3.4",
+   "reference": "writes a decimal comma as the comma of a list",
+   "count": 208
+  },
+  "unit": {
+   "rules": "10.1.1, 10.3, 10.6.1, 20.1.1",
+   "reference": "leaves a unit unspaced, or puts a sign of multiplication that is not in print",
+   "count": 178
+  },
+  "contracted-comma": {
+   "rules": "14.7",
+   "reference": "writes the baseline comma inside a script",
+   "count": 7
+  },
+  "second-order": {
+   "rules": "14.6b",
+   "reference": "drops the level of a numeric subscript inside a script",
+   "count": 1
+  },
+  "level": {
+   "rules": "14.8.7, 14.9.1, 14.9.5, 14.11.1, 23.10",
+   "reference": "returns to the baseline where it need not, or does not return before a closing sign",
+   "count": 130
+  },
+  "ellipsis": {
+   "rules": "3.2.3, 20.1.1c",
+   "reference": "leaves an ellipsis unspaced",
+   "count": 4
+  },
+  "numeric-indicator": {
+   "rules": "3.3.1, 3.4.1, 3.5",
+   "reference": "misses a numeric indicator, or writes one inside a list",
+   "count": 41
+  },
+  "blank": {
+   "rules": "20.1.2, 21.13",
+   "reference": "spaces a sign of operation, or not a comparison",
+   "count": 29
+  },
+  "modifiers": {
+   "rules": "15.2 to 15.4, 19.2",
+   "reference": "takes another sign or order for a modifier",
+   "count": 5
+  },
+  "no-sign": {
+   "rules": "7, 15",
+   "reference": "drops the mark or the typeform",
+   "count": 0
+  }
+ },
+ "differences": [
+  {
+   "sha256": "6bc8026ce9502c822fe465d1b7161b0a4f475ee2062d3abbf7622abecf93e316",
+   "uses": 9,
+   "reference": ".A^2 .K #6^2\"+8^2\" .K #36+64 .K #100,  .A .K >100] .K #10 CM",
+   "native": ".A^2 .K #6^2\"+8^2 .K #36+64 .K #100,  .A .K >100] .K #10 CM",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "4d91b1df5ea8f1e27e5fa309a779e011cd7904027cfbdc43b5fa9d233025b11d",
+   "uses": 9,
+   "reference": ".B^2 .K #5^2\"-1, #4^2 .K #25-1, #96 .K #23, #04,  .B .K >23, 04] .K #4, #8 M",
+   "native": ".B^2 .K #5^2\"-1, #4^2 .K #25-1,96 .K #23,04,  .B .K >23,04] .K #4,8 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "126e57dfbc8c8612be00b9fd3f431cf556d6d0baf69f291fa63624982ded8553",
+   "uses": 9,
+   "reference": "\",F<$O];",
+   "native": "\",F<$O];@@T@@R",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "0ce99d2fdfbb30b582d07f44c2707830b37ec9d7148033f9b7b6696d128b7f36",
+   "uses": 9,
+   "reference": "G @:@: #9, #8",
+   "native": "G @:@: #9,8",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "b0efaabcafdc5e01c36f41df5703e7cfd9de3a81bad1918a5fcfc7b7beb7c737",
+   "uses": 9,
+   "reference": ",F; .K .M,N",
+   "native": ",F;@@T@@R .K .M,N",
+   "rules": [
+    "cyrillic"
+   ]
+  },
+  {
+   "sha256": "ad7418e01700997f5d0a1bd16db58d1574129b70c288c830916738b86e256273",
+   "uses": 9,
+   "reference": "TG.A0 .K .M,  .A0 .K ARCTG.M_4",
+   "native": "TG .A0 .K .M,  .A0 .K ARCTG .M_4",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "663914545d0a33dd741d9ce379f3cb144ab42af5828f8a744830afb583d0129a",
+   "uses": 9,
+   "reference": "TG.A \"K: .M",
+   "native": "TG .A \"K: .M",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "1251c9c7abe93a8ffe8971468e1e048e5e678d7d9c02a1ed8af04394ac858ff3",
+   "uses": 9,
+   "reference": "TG.A .1 .M",
+   "native": "TG .A .1 .M",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "b3d8869642e9ef30e2efef56f4211c90261606f89c4e745c0d3bc924a982e1de",
+   "uses": 9,
+   "reference": "TG.A .K #0, #12",
+   "native": "TG .A .K #0,12",
+   "rules": [
+    "function",
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "136e95faeb11b944c3dd4c7de485db415bcb36d588e0e34b368faa0459a89c1e",
+   "uses": 9,
+   "reference": "A @:@: #2, #8",
+   "native": "A @:@: #2,8",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "b012ac4fe1382b35732f8ef790140d38933495179be589167934daa4cb84a4ee",
+   "uses": 9,
+   "reference": "V @:@: #3, #3",
+   "native": "V @:@: #3,3",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "86ee90aaff6c2d6d6e22fe9094736a7a03f91f564e650fb75cdb164319ddace3",
+   "uses": 9,
+   "reference": "TG.A .K #0, #45",
+   "native": "TG .A .K #0,45",
+   "rules": [
+    "function",
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "64f7949d558df6e9d03981cb477a9a0af699a9e885dd50728edb22aa587dcdd7",
+   "uses": 6,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" IF X .1: #0 .,(-X IF X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 IF X .1: #0 .,(-X IF X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "e9be4c3c361d055748d07a5a07b9a6bf6034574f79cd4549bd3c5c1a0abe3f4a",
+   "uses": 6,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" SI X .1: #0 .,(-X SI X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 SI X .1: #0 .,(-X SI X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "045913fa46e8ec1999396a32ad8e62c10573744dd15545c18863a9d2a37b2213",
+   "uses": 4,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" SE X .1: #0 .,(-X SE X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 SE X .1: #0 .,(-X SE X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "63f47fcea07226dc2b95468dca63adf142e5ea70c4f0f58a48af7283dab32cbf",
+   "uses": 4,
+   "reference": ".A .K #0, #05",
+   "native": ".A .K #0,05",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "af3bcc91dafe7246a5292c0f4a1ab699293c02d96eb74295aaa703cdabb03071",
+   "uses": 4,
+   "reference": "P(,T) .K ?1/1+E^-(.B0+.B1,T)\"#",
+   "native": "P(,T) .K ?1/1+E^-(.B^;0^+.B^;1^,T)\"#",
+   "rules": [
+    "second-order"
+   ]
+  },
+  {
+   "sha256": "6953ad98d891ff3813633aa7dd3a18317ea3e56102d1a6b80faa5ecb19f2ef55",
+   "uses": 4,
+   "reference": ",,CH;3\",,COOH(AQ)+,NA,O,H(AQ)  ,,CH;3\",C,O,O,NA(AQ)+,H;2\",O(L)",
+   "native": ",C,H3,C,O,O,H(AQ)+,NA,O,H(AQ) $333O ,C,H3,C,O,O,NA(AQ)+,H2,O(L)",
+   "rules": [
+    "chemistry"
+   ]
+  },
+  {
+   "sha256": "faeb0e7d3ecf8dcf63430fefd452dc4fa21cef61e5d49433688f75fbaae9100e",
+   "uses": 2,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" F@UR X .1: #0 .,(-X F@UR X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 F@UR X .1: #0 .,(-X F@UR X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "8a34281d033b0f748c34603375ca8acfea3b56754622b1160e69e868d1236cf5",
+   "uses": 2,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" .A.N X .1: #0 .,(-X .A.N X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 .A.N X .1: #0 .,(-X .A.N X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "3bbbe9a715882df00083cc726bd9490afd9c2bf287d755b76b58f9991088b4b6",
+   "uses": 2,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2, X .1: #0 .,(-X, X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2, X .1: #0 .,(-X, X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "a928e8f859a02c9a0381bf9fcb9a7ba1850feb44b92b02273e87da89f63f9f65",
+   "uses": 2,
+   "reference": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2\" X .1: #0 .,(-X X \"K #0\"",
+   "native": "\".,S%N .K #1<,=]?1/N^2\"# .K ?.P^2\"/6# F(X) .K .,(X^2 X .1: #0 .,(-X X \"K #0",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "acff5c99c81d3293724da7c85363858967b042f6bdd2ee2250979937dc1d39d3",
+   "uses": 2,
+   "reference": "(1-.B),R .1 #0, #05",
+   "native": "(1-.B),R .1 #0,05",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9338a918b5f5fd2f9f55a0857db7c300345ddeed0122e6ca44c001c98b2d65e8",
+   "uses": 2,
+   "reference": "#1-.B \"K: #0, #05",
+   "native": "#1-.B \"K: #0,05",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "52d4e31f7631adad9182ef5b974eb02e9158c9a27ac5285f282166e167206efe",
+   "uses": 2,
+   "reference": "#1-.B \"K #0, #05",
+   "native": "#1-.B \"K #0,05",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "2e8977fcc0a77aa113d2770cd17a111c5c3416cc0ee100ddf40ab74a1493eec7",
+   "uses": 2,
+   "reference": "U .K #0, #10",
+   "native": "U .K #0,10",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "aede4663be1df4b8dbcd48c8999ee56bf575da3648d5fc64c2fb6cb99e674cce",
+   "uses": 2,
+   "reference": "#4, #4@*10^-4",
+   "native": "#4,4@*10^-4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "8e43ba6d06825cc49d0e569e5c51c458bcfd9c940689eacff23a500dfa60c959",
+   "uses": 2,
+   "reference": "#1, #5@*10^-4",
+   "native": "#1,5@*10^-4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "715a0b6aa99c1bd6b4f44d35d9a21220f5b02f1627a6740a350db62ed7c56a37",
+   "uses": 2,
+   "reference": "#1-.B .K #0, #05",
+   "native": "#1-.B .K #0,05",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "4e0eaead70a1e46400d749515e49c8b964cec9163f091563cf3b16b420be3e03",
+   "uses": 2,
+   "reference": "_*,VAR(,X) .K #91_/6-3.5^2\" .K #35_/12",
+   "native": "_*,VAR(,X) .K #91_/6-3.5^2 .K #35_/12",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "a8651b1ffed0ac77287c83e861a7f1025773fad7042221840605f85357a79e1f",
+   "uses": 2,
+   "reference": "(1+2+3+4+5+6)_/6 .K #3, #5",
+   "native": "(1+2+3+4+5+6)_/6 .K #3,5",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "e57f8006cce5b6892bad87356c8398af6bf03d074d5e761f7f120f3011661bfa",
+   "uses": 2,
+   "reference": "#3, #5",
+   "native": "#3,5",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9117c650e3d260db3341b9ad14da2306057fcfcd7759031fbaf4fab16b814191",
+   "uses": 2,
+   "reference": "#1, #71",
+   "native": "#1,71",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "0ffcded2b4602caa42811e9d0e365ce07f88e3b54cf3dfbef96212837906d593",
+   "uses": 2,
+   "reference": "P .K #0, #5",
+   "native": "P .K #0,5",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "01c2b113fffab9771a3109be772332a825c55cd8ea77228ee1873d8136647c8f",
+   "uses": 2,
+   "reference": ".B0 .K -#8, #08",
+   "native": ".B0 .K -#8,08",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "ff01507d726771d6dc64445fc224926ae47df931213692380c09e76961b4cf90",
+   "uses": 2,
+   "reference": ".B1 .K #0, #86",
+   "native": ".B1 .K #0,86",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "e2748a0453b9c637d72ce786a0922839ab297995e8d475a1b494e0d4f435e0f9",
+   "uses": 2,
+   "reference": ",T50 .K #9, #4",
+   "native": ",T50 .K #9,4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9450176661c5e482351ed01f3eb47022c096bd0ba78167888b19e331230079ef",
+   "uses": 2,
+   "reference": ".&^2 .K #1, #2",
+   "native": ".&^2 .K #1,2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "86fa8548dec52a5f722d03c672c076cc7dac118265f30f26acf6ae8440e95790",
+   "uses": 2,
+   "reference": ",P .K #0, #27",
+   "native": ",P .K #0,27",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "850d95a12467802436280c6298468a16fa87075f5373a6c747c9a1b7f8ace81a",
+   "uses": 2,
+   "reference": "@(,,OH^-\"@) .K >,K;B\"C] .K #5.1@*10^-6\" MOL*DM^-3,  P,H .K #14-P,O,H .K #8.7",
+   "native": "@(,,OH^-\"@) .K >,K;B\"C] .K #5.1@*10^-6 MOL*DM^-3,  P,H .K #14-P,O,H .K #8.7",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "95d2411461bd2882112cca7a1e3e916067b085c6b9889421ff87306ced92832b",
+   "uses": 2,
+   "reference": "C;VINEGAR .K F?C;B\",V;B\"/,V;A\"# .K #10*?0.100*20.87/25.0# MOL*DM^-3\" .K #0.835 MOL*DM^-3",
+   "native": "C;VINEGAR .K F?C;B\",V;B\"/,V;A\"# .K #10*?0.100*20.87/25.0# MOL*DM^-3 .K #0.835 MOL*DM^-3",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "b0b8ea1e6608b995ccfd86defdf23e38f897d76666e87e8f3cffedbd17038862",
+   "uses": 2,
+   "reference": "@(,,OH^-\"@) .K >,K;B\"C] .K #5, #1@*10^-6\" MOL*DM^-3,  P,H .K #14-P,O,H .K #8, #7",
+   "native": "@(,,OH^-\"@) .K >,K;B\"C] .K #5,1@*10^-6 MOL*DM^-3,  P,H .K #14-P,O,H .K #8,7",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "e80a1edb20c1db977778ce5bb27256a686b019feb200d597e808c88e68aeadf0",
+   "uses": 2,
+   "reference": "C;VINAGRE .K F?C;B\",V;B\"/,V;A\"# .K #10*?0,100*20, 87/25, 0# MOL*DM^-3\" .K #0,835 MOL*DM^-3",
+   "native": "C;VINAGRE .K F?C;B\",V;B\"/,V;A\"# .K #10*?0,100*20,87/25,0# MOL*DM^-3 .K #0,835 MOL*DM^-3",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "fdecef03d25a2ee48e3ec4b300ab62f12102dea1c430ada9ec2dc71b6fd78cca",
+   "uses": 2,
+   "reference": ",CR,CL .K ?(140-AGE),W/72,S;,CR#",
+   "native": ",CR,CL .K ?(140-AGE),W/72,S;,CR\"#",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "e73ca47d50671b1c6ca8c693194dbb7e06913e78111153f7e9fd2f60cfba5606",
+   "uses": 2,
+   "reference": "K;E .K #0.0024,CR,CL+0.01",
+   "native": "K;E .K #0.0024 ,CR,CL +0.01",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ab1ca6b8196fd89dfca6f771ff07af8a1a9f03199495c57f53326d7991790506",
+   "uses": 2,
+   "reference": "T;INF .K #0.5 H",
+   "native": "T;INF .K #0.5 ;H",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d8427d6cc44f68d611e28b20ccd329f65bcad4d56e11b7222fde105148f6c979",
+   "uses": 2,
+   "reference": ",CL,CR .K ?(140-EDAD),W/72,S;,CR#",
+   "native": ",CL,CR .K ?(140-EDAD),W/72,S;,CR\"#",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "c4e3a746aac0d07f4a77b3257093b7144ccddf5a7ce3a49e2e935ca7b463c92b",
+   "uses": 2,
+   "reference": "K;E .K #0,0024,CL,CR+0, #01",
+   "native": "K;E .K #0,0024 ,CL,CR +0,01",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0f05b66ab76d2bfa7d6dd2992fb5f0d01c06f16a03ec018480d6660324f95e4e",
+   "uses": 2,
+   "reference": "T;INF .K #0, #5 H",
+   "native": "T;INF .K #0,5 ;H",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "a38a88dc4454956f1f03e97372da13ec55786169006835863c5fc9893740d2b4",
+   "uses": 2,
+   "reference": "\"\"$33@O$@[33<,K1%,K2]",
+   "native": "\"$33@O$,[33%,K2<,K1]",
+   "rules": [
+    "signs",
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "5548b1f8045ae80e83e461fec513db2118b690e1947f8e72591b3da898afde39",
+   "uses": 2,
+   "reference": "\"\"$33@O$@[33<K1%K;-1]",
+   "native": "\"$33@O$,[33%K;-1\"<K1]",
+   "rules": [
+    "signs",
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "11733182e71c63fe699d38be97a2c8988794e25873068de06881b94d9b3d1f7c",
+   "uses": 2,
+   "reference": "?K1/K;-1#",
+   "native": "?K1/K;-1\"#",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "68828a0581d1c134ac5411b5865b68859fff84748362474713d2320987c01732",
+   "uses": 2,
+   "reference": "\",F<$O];3 .K (5, 0\"I<_<]+12, 5\"J<_<]),N",
+   "native": "\",F<$O];3 .K (5,0\"I<_<]+12,5\"J<_<]) ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "c51eb81edcdbd92d798f42814a2b611de06705566e9362f25e4c861b39ad6d90",
+   "uses": 2,
+   "reference": "\",B<$O] .K #4, #5\"K<_<]",
+   "native": "\",B<$O] .K #4,5\"K<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "76b2f28ed6342ac3889a8ceba1ed98d120b63b357dfd4a72ba6059ecb227ef7b",
+   "uses": 2,
+   "reference": "@0 UNCERTAINTY .K ?.D,A/,A# @* 100@04",
+   "native": "@0 UNCERTAINTY .K ?.D,A/,A#@*100@0_4",
+   "rules": [
+    "text-number",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "02222f7e0c835d8ee0e293a2ed6384753852ef8c2bec97c11ec189f4132e56c8",
+   "uses": 1,
+   "reference": "\".?<]+?G/,L#SIN .? .K #0_4",
+   "native": "\".?<**]+?G/,L#SIN .? .K #0_4",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "52ffc30e03cea5754cd77dca24451bd8c92b2821efea3cbfb75980a0a668be31",
+   "uses": 1,
+   "reference": "?1/2#,L\".?<*]^2\" .K G(COS .?-COS .?0)_4",
+   "native": "?1/2#,L\".?<*]^2 .K G(COS .?-COS .?0)_4",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "afa0cc24430f517bc6848987cc4bfb8f0af2f3bbf9f3368cc45b2bc1c56d0ec4",
+   "uses": 1,
+   "reference": "B;N+1 .K >A;N\"B;N]",
+   "native": "B;N+1 .K >A;N\"B;N\"]",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "31399bab2d4e4c9270db4c7a4a7d6c70b72fca94592af23a9ab155e44bd8a0b6",
+   "uses": 1,
+   "reference": "Y;W ..1 Y;L\\X",
+   "native": "Y;W ..1 Y;L\"\\X",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "c6938b92d2670977e5ee5a103445d076294d34fb89c94deb163f5e7106894b95",
+   "uses": 1,
+   "reference": "@;,D .K .(X^(I), Y;W\"^(I), Y;L\"^(I)\".);I ;.K #1^,N",
+   "native": "@;,D .K .(X^(I), Y;W^(I), Y;L^(I)\".);I ;.K #1^,N",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "a0b36a0edc637dac2f22b562c2dd679e41370feab571cb74ca339bfa52333a32",
+   "uses": 1,
+   "reference": "@;,L;,R\"(R;.F, @;,D) .K -@;,E;(X, Y;;W, Y;;L;) ;@: @;,D\"@(LOG .S(R;.F\"(X, Y;W\")-R;.F\"(X, Y;L\"))@)",
+   "native": "@;,L;,R\"(R;.F, @;,D) .K -,_;,E;(X[Y;;W;[Y;;L;) ;@: @;,D\"@(LOG .S(R;.F\"(X, Y;W\")-R;.F\"(X, Y;L\"))@)",
+   "rules": [
+    "typeform",
+    "contracted-comma"
+   ]
+  },
+  {
+   "sha256": "6d22a51e75f313443e356aca58463e75de43d583ef4810957d97c03f9e00abab",
+   "uses": 1,
+   "reference": "@;,E;X, Y ;@: @;,D\"@(R;.F\"(X, Y)@) .K #0",
+   "native": ",_;,E;X[Y ;@: @;,D\"@(R;.F\"(X, Y)@) .K #0",
+   "rules": [
+    "typeform",
+    "contracted-comma"
+   ]
+  },
+  {
+   "sha256": "1f021c77e5da51129755566faeef633fff772c0d73e01f54ce0bea917e5177af",
+   "uses": 1,
+   "reference": "\"MAX%.P;.?\"] @;,E;X ;@: @;,D, Y ;@: .P;;.?;(Y\\X)\"@(R;.F\"(X, Y)@)-.B@;,D;,K,L\"@(.P;.?\"(Y\\X)\\\\.P;REF\"(Y\\X)@),",
+   "native": "\"MAX%.P;.?\"] ,_;,E;X ;@: @;,D[Y ;@: .P;;.?;(Y\\X)\"@(R;.F\"(X, Y)@)-.B,_;,D;,K,L\"@(.P;.?\"(Y\\X)\\\\.P;REF\"(Y\\X)@),",
+   "rules": [
+    "typeform",
+    "contracted-comma"
+   ]
+  },
+  {
+   "sha256": "d1f687d3e89fa64b2f0be58f7273954169d00354248ead0fce857d1dabeebdb8",
+   "uses": 1,
+   "reference": "@;,L;,D,P,O\"(.P;.?_2 .P;REF\") .K -@;,E;(X, Y;;W, Y;;L;) ;@: @;,D\"@(LOG .S(.BLOG ?.P;.?\"(Y;W\\X)/.P;REF\"(Y;W\\X)#-.BLOG ?.P;.?\"(Y;L\\X)/.P;REF\"(Y;L\\X)#)@)_4",
+   "native": "@;,L;,D,P,O\"(.P;.?_2 .P;REF\") .K -,_;,E;(X[Y;;W;[Y;;L;) ;@: @;,D\"@(LOG .S(.BLOG ?.P;.?\"(Y;W\"\\X)/.P;REF\"(Y;W\"\\X)#-.BLOG ?.P;.?\"(Y;L\"\\X)/.P;REF\"(Y;L\"\\X)#)@)_4",
+   "rules": [
+    "typeform",
+    "contracted-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "e6f381a7c9619cd69c619e3add10a0a2dc1bce30e67dfcb4dd1af8fbb17a1892",
+   "uses": 1,
+   "reference": ".$;.?\"@;,L;,D,P,O\"(.P;.?_2 .P;REF\") .K -.B@;,E;(X, Y;;W, Y;;L;) ;@: @;,D@(\"\".S(\"R<_<];.?\"(X, Y;L\")-\"R<_<];.?\"(X, Y;W\"))%<.)]%HIGHER WEIGHT WHEN REWARD ESTIMATE IS WRONG]     @(\"\".$;.?\"LOG .P(Y;W\\X)%<.)]%INCREASE LIKELIHOOD OF Y;W\"]-\"\".$;.?\"LOG .P(Y;L\\X)%<.)]%DECREASE LIKELIHOOD OF Y;L]@)@),",
+   "native": ".$;.?\"@;,L;,D,P,O\"(.P;.?_2 .P;REF\") .K -.B,_;,E;(X[Y;;W;[Y;;L;) ;@: @;,D\"@(\".S(\"R<_<];.?\"(X, Y;L\")-\"R<_<];.?\"(X, Y;W\"))%.)%%HIGHER WEIGHT WHEN REWARD ESTIMATE IS WRONG]     @(\".$;.?\"LOG .P(Y;W\"\\X)%.)%%INCREASE LIKELIHOOD OF Y;W\"]-\".$;.?\"LOG .P(Y;L\"\\X)%.)%%DECREASE LIKELIHOOD OF Y;L\"]@)@),",
+   "rules": [
+    "typeform",
+    "contracted-comma",
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "fd0e6f9003cd5899fb6e015ebbfb823b90faf67731baa4a32353fdd79b6aee7e",
+   "uses": 1,
+   "reference": "\"MAX%.P] @;,E;X ;@: @;,D, Y ;@: .P\"@(R(X, Y)@)-.B@;,D;,K,L\"@(.P(Y\\X)\\\\.P;REF\"(Y\\X)@)",
+   "native": "\"MAX%.P] ,_;,E;X ;@: @;,D[Y ;@: .P\"@(R(X, Y)@)-.B,_;,D;,K,L\"@(.P(Y\\X)\\\\.P;REF\"(Y\\X)@)",
+   "rules": [
+    "typeform",
+    "contracted-comma"
+   ]
+  },
+  {
+   "sha256": "66c12c59a4bf68b7d49d07658d6c51fc98998a76d6f143f18a2903ca38ce4849",
+   "uses": 1,
+   "reference": "  \"MAX%.P] @;,E;X ;@: @;,D, Y ;@: .P\"@(R(X, Y)@)-.B@;,D;,K,L\"@(.P(Y\\X)\\\\.P;REF\"(Y\\X)@)     .K \"MAX%.P] @;,E;X ;@: @;,D\"@;,E;Y ;@: .P(Y\\X)\"@(R(X, Y)-.BLOG ?.P(Y\\X)/.P;REF\"(Y\\X)#@)     .K \"MIN%.P] @;,E;X ;@: @;,D\"@;,E;Y ;@: .P(Y\\X)\"@(LOG ?.P(Y\\X)/.P;REF\"(Y\\X)#-?1/.B#R(X, Y)@)     .K \"MIN%.P] @;,E;X ;@: @;,D\"@;,E;Y ;@: .P(Y\\X)\"@(LOG ,?.P(Y\\X),/?1/,Z(X)#.P;REF\"(Y\\X)EXP (?1/.B#R(X, Y)),#-LOG ,Z(X)@)",
+   "native": "  \"MAX%.P] ,_;,E;X ;@: @;,D[Y ;@: .P\"@(R(X, Y)@)-.B,_;,D;,K,L\"@(.P(Y\\X)\\\\.P;REF\"(Y\\X)@)     .K \"MAX%.P] ,_;,E;X ;@: @;,D\",_;,E;Y ;@: .P(Y\\X)\"@(R(X, Y)-.BLOG ?.P(Y\\X)/.P;REF\"(Y\\X)#@)     .K \"MIN%.P] ,_;,E;X ;@: @;,D\",_;,E;Y ;@: .P(Y\\X)\"@(LOG ?.P(Y\\X)/.P;REF\"(Y\\X)#-?1/.B#R(X, Y)@)     .K \"MIN%.P] ,_;,E;X ;@: @;,D\",_;,E;Y ;@: .P(Y\\X)\"@(LOG ,?.P(Y\\X),/?1/,Z(X)#.P;REF\"(Y\\X)EXP (?1/.B#R(X, Y)),#-LOG ,Z(X)@)",
+   "rules": [
+    "typeform",
+    "contracted-comma"
+   ]
+  },
+  {
+   "sha256": "b389914cccd9971318a73587b01e0f191a3ca4ae1585cc5aeb5317e6faf8e434",
+   "uses": 1,
+   "reference": "  \"MIN%.P] @;,E;X ;@: @;,D\"@(@;,E;Y ;@: .P(Y\\X)\"@(LOG ?.P(Y\\X)/.P^@#\"(Y\\X)#@)-LOG ,Z(X)@) .K   \"MIN%.P] @;,E;X ;@: @;,D\"@(@;,D;,K,L\"(.P(Y\\X)\\\\.P^@#\"(Y\\X))-LOG ,Z(X)@)",
+   "native": "  \"MIN%.P] ,_;,E;X ;@: @;,D\"@(,_;,E;Y ;@: .P(Y\\X)\"@(LOG ?.P(Y\\X)/.P^@#\"(Y\\X)#@)-LOG ,Z(X)@) .K   \"MIN%.P] ,_;,E;X ;@: @;,D\"@(,_;,D;,K,L\"(.P(Y\\X)\\\\.P^@#\"(Y\\X))-LOG ,Z(X)@)",
+   "rules": [
+    "typeform"
+   ]
+  },
+  {
+   "sha256": "0d2559f3c10e4907c04cd5dae147afb16ef43baf61437d82fd0881613baed760",
+   "uses": 1,
+   "reference": "P;R'\"(.T\\Y1, ''', Y;,K, X) .K \"%K .K #1<,K]?EXP (R'(X, Y;.T(K)\"))/\".,S%J .K K<,K]EXP (R'(X, Y;.T(J)\"))#   .K \"%K .K #1<,K]?EXP (R(X, Y;.T(K)\")+F(X))/\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\")+F(X))#   .K \"%K .K #1<,K]?EXP (F(X))EXP (R(X, Y;.T(K)\"))/EXP (F(X))\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\"))#   .K \"%K .K #1<,K]?EXP (R(X, Y;.T(K)\"))/\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\"))#   .K P;R\"(.T\\Y1, ''', Y;,K, X),",
+   "native": "P;R'\"(.T\\Y1, ''', Y;,K, X) .K \".,P%K .K #1<,K]?EXP (R'(X, Y;.T(K)\"))/\".,S%J .K K<,K]EXP (R'(X, Y;.T(J)\"))#   .K \".,P%K .K #1<,K]?EXP (R(X, Y;.T(K)\")+F(X))/\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\")+F(X))#   .K \".,P%K .K #1<,K]?EXP (F(X))EXP (R(X, Y;.T(K)\"))/EXP (F(X))\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\"))#   .K \".,P%K .K #1<,K]?EXP (R(X, Y;.T(K)\"))/\".,S%J .K K<,K]EXP (R(X, Y;.T(J)\"))#   .K P;R\"(.T\\Y1, ''', Y;,K, X),",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "5b594b1acc966e8accf2e4451c1214189066a10ec73cf3c07647a6f8891d8ca6",
+   "uses": 1,
+   "reference": ".:;C .K >2,E;C\"_/(1+,E;N\"_/,E;C)],",
+   "native": ".:;C .K >2,E;C\"_/(1+,E;N\"_/,E;C\")],",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "ba5e8ed961a82218a7a10a5b595ce80ee2060af156fe9143a2602806b5b6ed44",
+   "uses": 1,
+   "reference": "\".R<_<] .K .R_/.(@(1+(.&;R\"^2\")^3\"@)_/2.)^1_/6",
+   "native": "\".R<_<] .K .R_/.(@(1+(.&;R^2\")^3\"@)_/2.)^1_/6",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "f76d019a063e64368b2f5a4b3fa92c4f747c35dd4a5fce03559a3802702b75dc",
+   "uses": 1,
+   "reference": "(1, 4@*10^21\"MI)",
+   "native": "(1,4@*10^21 MI)",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "15040aecb53b51c7fa0a31073e3e9b6d4b72d57cf2bde5bbcc3afae0088c0b41",
+   "uses": 1,
+   "reference": "LOG;10\"800 @:@: #2,903,",
+   "native": "LOG10 #800 @:@: #2,903,",
+   "rules": [
+    "log-base",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "cd7b21e58a71e276394571f521859efbdc9fd11854cfc337eed6fb6c6733067b",
+   "uses": 1,
+   "reference": "LOG;10\"450 @:@: #2,653,",
+   "native": "LOG10 #450 @:@: #2,653,",
+   "rules": [
+    "log-base",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "c1965a4bd237be01dc22fd85384fb23e4e67825a4a77e70a5b5d489daf40ca16",
+   "uses": 1,
+   "reference": "LOG;10\"250 @:@: #2,397,",
+   "native": "LOG10 #250 @:@: #2,397,",
+   "rules": [
+    "log-base",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "3b96bcc9dcf1252648d5405c9e19ac29a0da91fb177c03628d5bb8dd66b9ea0c",
+   "uses": 1,
+   "reference": ">10] .K #10^#0, #5 @:@: #3.",
+   "native": ">10] .K #10^0,5 @:@: #3.",
+   "rules": [
+    "decimal-comma",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "8f474d57e2d09c3650280fa4dc258e4b79885aa2999817fe2fc3514f911cddb8",
+   "uses": 1,
+   "reference": ">10] .K #10^#0, #5",
+   "native": ">10] .K #10^0,5",
+   "rules": [
+    "decimal-comma",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "b3ebc4df5c5beb9dd1d7624688dfd178730d7204247e8a8807ffe447fce05d87",
+   "uses": 1,
+   "reference": "#4, #5@*10^2,",
+   "native": "#4,5@*10^2,",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "a08da67446fdf4dd95f6ec9f2f6252834a4c856ee3cc884b3c5f8319b3201994",
+   "uses": 1,
+   "reference": "#2, #5@*10^2",
+   "native": "#2,5@*10^2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "e1e9277842a475f2475a4cef428b0bcd3ed449419c4e9884dced4b672ffb0783",
+   "uses": 1,
+   "reference": "#1, #06@*10^-10\"M",
+   "native": "#1,06@*10^-10 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "25c60c011b56b64f80e07ebd7e6407bb45988030c9fef2f8af37889922cffb42",
+   "uses": 1,
+   "reference": "#1, #39@*10^9\"M",
+   "native": "#1,39@*10^9 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "d64937ca96b917f5cbfe1cb1da937ed6da53b42ec58748367cf004b60b06632b",
+   "uses": 1,
+   "reference": "#1, #31@*10^19",
+   "native": "#1,31@*10^19",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "884261c47973982adfdb2d0d8bb183ea35cf6c28d18298f5582c7fb650d0c450",
+   "uses": 1,
+   "reference": "(M@*M .K M@]2\")_4",
+   "native": "(M@*M .K M^2\")_4",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d43d1666e821d6dc3d26485f2b86065e8dfb15d5cf9397b0aeb74047cc6fbec4",
+   "uses": 1,
+   "reference": "(M@]3\")_4",
+   "native": "(M^3\")_4",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "03718216de6935fe7d249394f7ee426fa44486c5bac2152e8393252561cef221",
+   "uses": 1,
+   "reference": "( ^.*,C),",
+   "native": "( ^.*\",C),",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "206e020856833077aa2e126886a5b1c39ef95c24de043ab9bf9e6d77e8d65936",
+   "uses": 1,
+   "reference": "#10^-3\"M@]3\"_4",
+   "native": "#10^-3 ;M^3_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f0b80761619c041c5869a68f2a3468bb2ac9e841678a613d693322812648ba8e",
+   "uses": 1,
+   "reference": "#10^6\"@*10^9\" .K #10^15_4",
+   "native": "#10^6\"@*10^9 .K #10^15_4",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "ed19797eff314c943e1085173df6a50012b04d66abc01c2d37dd2cf9f66d2642",
+   "uses": 1,
+   "reference": "#10^3\"KG .K #10^3\"@*10^3\"G .K #10^6\"G .K #1,MG4",
+   "native": "#10^3 KG .K #10^3\"@*10^3 ;G .K #10^6 ;G .K #1 ,MG4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "eb51f47ab9368e43f246a0fb8da8dcbe3fd8ee89a027917f255384d1eb04e28e",
+   "uses": 1,
+   "reference": "#1, #93@*10^13\"KG",
+   "native": "#1,93@*10^13 KG",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "497788c205df4bf3e2f30ef8401ef3966adfc5a0572612224640cb0a55d03b87",
+   "uses": 1,
+   "reference": "#1, #93@*10^13\"KG .K #1, #93@*10^13\"@*10^3\"G .K #1, #93@*10^16\"G4",
+   "native": "#1,93@*10^13 KG .K #1,93@*10^13\"@*10^3 ;G .K #1,93@*10^16 ;G4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "eed4a00ab235c971407dfd5d56bb260c8e7e205c67559d6d4a39464cb3b43a53",
+   "uses": 1,
+   "reference": "#1, #93@*10^16\"G .K #1, #93@*10^1\",PG,",
+   "native": "#1,93@*10^16 ;G .K #1,93@*10^1 ,PG1",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "74538469a394c2220e5848f9a65ce98133e27c14b87713e4d4708e0904680c9c",
+   "uses": 1,
+   "reference": "#1, #93@*10^16\"G .K #1, #93@*10^-2\",EG,",
+   "native": "#1,93@*10^16 ;G .K #1,93@*10^-2 ,EG1",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "2c5d16d67d238ba953e7a1a0291b45dbe6da1457dfa65bd91b461852f4e15fd1",
+   "uses": 1,
+   "reference": "#1, #93@*10^13\"KG,",
+   "native": "#1,93@*10^13 KG1",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "9e2e22d85af399fafcc50df13b08321358d18410e5ff162e680de74b53705213",
+   "uses": 1,
+   "reference": "#1, #93@*10^1",
+   "native": "#1,93@*10^1",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "370440841d3a4933d647ce97a013873b1421d7cb69d70f9a2910e480ccf403cc",
+   "uses": 1,
+   "reference": "#4, #79@*10^5\"KG",
+   "native": "#4,79@*10^5 KG",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "a65f6c7cb4f339ff57e1782047de7fea9e7a96a5c01f573df127d4107be3995b",
+   "uses": 1,
+   "reference": "#4, #79@*10^2",
+   "native": "#4,79@*10^2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "3c534fdf8fb9f19eff31853de7be719780006064399e92fc2c47c254bdcae89c",
+   "uses": 1,
+   "reference": "#80[M]@*?1@*KM/1.000[M]# .K #0,080@*KM_4",
+   "native": "#80 [;M] @*?1 KM/1.000 [;M]# .K #0,080 KM4",
+   "rules": [
+    "text-number",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "6e7f806d35b670aa5bcc9857cd022259a220b13d23d1bd3b2915d2f711e68ed9",
+   "uses": 1,
+   "reference": "#80M .K #8, #0@*10^1\"M .K #8, #0@*10^-2\"KM .K #0,080KM,",
+   "native": "#80 ;M .K #8,0@*10^1 ;M .K #8,0@*10^-2 KM .K #0,080 KM1",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "8fd7c1923f6f04068096777c50966de330ccf8d6365351b13b0f1211c53c3471",
+   "uses": 1,
+   "reference": ",RAPIDEZ MEDIA .K ?10@*MI/20MIN# .K #0, #50?MI/MIN#_4",
+   "native": ",RAPIDEZ MEDIA .K ?10 MI/20 MIN# .K #0,50 ?MI/MIN#_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "cdb8ca7ecbcb84ceed0e526f13fee02a2ac5bdc0b17947d3547d6d291d93a12d",
+   "uses": 1,
+   "reference": "#0, #50?[MILLA]/[MIN]#@*?1.609M/1[MILLA]#@*?1[MIN]/60S# .K ?(0, 50)(1.609)/60#M_/S   .K #13M_/S_4",
+   "native": "#0,50 ?[MILLA]/[MIN]#@*?1.609 ;M/1 [MILLA]#@*?1 [MIN]/60 ;S# .K ?(0,50)(1.609)/60# ;M_/;S   .K #13 ;M_/;S4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "290894ecf857686400c1117fd588a483645d4aa5fd0c3a33395cfe0c92dfa4ed",
+   "uses": 1,
+   "reference": "#3@*10^7\"S,",
+   "native": "#3@*10^7 ;S1",
+   "rules": [
+    "text-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "2084324b26bf19bc1348ee5ca7597d3c94d7f9cafe64a4f427fb019e5e389bff",
+   "uses": 1,
+   "reference": "#3@*10^8\"M_/S",
+   "native": "#3@*10^8 ;M_/;S",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "3b2dcfb767dbe750801d739af9771fcd5e33cbc93c7b0c69ece01e6ee1166b8d",
+   "uses": 1,
+   "reference": "#7, #86G_/CM@]3\"",
+   "native": "#7,86 ;G_/CM^3",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "22df9beb1147b2ec83c81a522a3a08e451bb5c06a6927e2066880b595763e813",
+   "uses": 1,
+   "reference": "#1KG .K #10^3\"G",
+   "native": "#1 KG .K #10^3 ;G",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "79d9b19cb4afbd99be7799b3d560145924dc67af3f533c070b99faf332ddd41e",
+   "uses": 1,
+   "reference": "#1CM .K #10^-2\"M4",
+   "native": "#1 CM .K #10^-2 ;M4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "4be0efa1e21656d98917c94d9ab6139e5d807fe680c2185e5c9282cd636052de",
+   "uses": 1,
+   "reference": "(CM@]3\" .K CM@*CM@*CM),",
+   "native": "(CM^3 .K CM@*CM@*CM),",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f41181667b98a5cf62b6d1ec91c232f6da430013c5d2f747227b9154358bd7e4",
+   "uses": 1,
+   "reference": "#7, #86?[G]/[CM]^3\"#@*?KG/10^3\"[G]#@*(?[CM]/10^-2\"M#)^3\" .K ?7, 86/(10^3\")(10^-6\")#KG_/M^3\"   .K #7, #86@*10^3\"KG_/M@]3\"",
+   "native": "#7,86 ?[;G]/[CM]^3\"#@*?KG/10^3 [;G]#@*(?[CM]/10^-2 ;M#)^3 .K ?7,86/(10^3\")(10^-6\")# KG_/;M^3   .K #7,86@*10^3 KG_/;M^3",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "594ebaebf0eeaec92e766009e974eba6431a18bc76fb21b8b42aca06a1216779",
+   "uses": 1,
+   "reference": "#10^8\"KM@]2\"",
+   "native": "#10^8 KM^2",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "ccfcf4fde858cd32253e2bd3b733861130342d47a642c5eae1be00e5f290a2e1",
+   "uses": 1,
+   "reference": ",L@]1\" .K ,L^1\",M^0\",T^0\",I^0\".,?^0\",N^0\",J@]0\"_4",
+   "native": ",L^1 .K ,L^1\",M^0\",T^0\",I^0\".,?^0\",N^0\",J^0_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "3a3da6aebbd91795763fc51ec440b143acbcded18cd5be486f55ae770b5b7d9e",
+   "uses": 1,
+   "reference": ",L^0\",M^0\",T^0\",I^0\".,?^0\",N^0\",J@]0\"",
+   "native": ",L^0\",M^0\",T^0\",I^0\".,?^0\",N^0\",J^0",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "c082287067a8f8c89d335ae686cd9a5e06538395cb2ac2be140d96823ea28ed1",
+   "uses": 1,
+   "reference": "@(.PR^2\"@) .K @(.P@)*@(R@)^2\" .K #1*,L^2\" .K ,L@]2\",",
+   "native": "@(.PR^2\"@) .K @(.P@)*@(R@)^2 .K #1*,L^2 .K ,L^2,",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "b542c95095ecbcffccae3755faf2adaa923e52f2be5fdfd6b98ddde71c718926",
+   "uses": 1,
+   "reference": "S .K VT+0, #5AT^2_2",
+   "native": "S .K VT+0,5AT^2_2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9a0236ed7f8d5d9205fce365cca83d30c1eff86f06872f019c966647cc5fdd0f",
+   "uses": 1,
+   "reference": "S .K VT^2\"+0, #5AT_2",
+   "native": "S .K VT^2\"+0,5AT_2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "e94336d312689afbf378ea82b5d3dc3c7be61208312d5db1448e188b27d04992",
+   "uses": 1,
+   "reference": "@(S@) .K ,L @(VT@) .K @(V@)*@(T@) .K ,L,T^-1\"*,T .K ,L,T@]0\" .K ,L @(0, 5AT^2\"@) .K @(A@)*@(T@)^2\" .K ,L,T^-2\"*,T^2\" .K ,L,T@]0\" .K ,L4",
+   "native": "@(S@) .K ,L @(VT@) .K @(V@)*@(T@) .K ,L,T^-1\"*,T .K ,L,T^0 .K ,L @(0,5AT^2\"@) .K @(A@)*@(T@)^2 .K ,L,T^-2\"*,T^2 .K ,L,T^0 .K ,L_4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f85ce3ae7b33ae6278e0c8c9af4740c3c0993fb0a0d7633832ab41a56760b348",
+   "uses": 1,
+   "reference": "@(S@) .K ,L @(VT^2\"@) .K @(V@)*@(T@)^2 .K ,L,T^-1\"*,T@]2\" .K ,L,T @(AT@) .K @(A@)*@(T@) .K ,L,T^-2\"*,T .K ,L,T^-1_4",
+   "native": "@(S@) .K ,L @(VT^2\"@) .K @(V@)*@(T@)^2 .K ,L,T^-1\"*,T^2 .K ,L,T @(AT@) .K @(A@)*@(T@) .K ,L,T^-2\"*,T .K ,L,T^-1_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "7d496667cd0c0c607499d7e2ba0cb532abe7c09781e71c4a012fb21b96c06786",
+   "uses": 1,
+   "reference": "@(V@) .K ,L,T^-1\" @(SEN (?AT^2\"/S#)@) .K #1.",
+   "native": "@(V@) .K ,L,T^-1 @(SEN (?AT^2\"/S#)@) .K #1.",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "5019230b18a15d762d5e07997ce2c18dc9f3a080e5f055919f3161f7b6e6ca0b",
+   "uses": 1,
+   "reference": ",L^0\",M^0\",T^0\",I^0\".,?^0\",N^0\",J^0\" .K #1_2",
+   "native": ",L^0\",M^0\",T^0\",I^0\".,?^0\",N^0\",J^0 .K #1_2",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "ee5d7abbc5ab8f5d609a31a09f381a7a90d567277b6823aba1e2e17532347190",
+   "uses": 1,
+   "reference": "(10^2\"@*10^3\")^0, 5 .K #10^#2, #5 .K #10^#0, #5\"@*10^2\" @:@: #3@*10^2\"KG_4",
+   "native": "(10^2\"@*10^3\")^0,5 .K #10^2,5 .K #10^0,5\"@*10^2 @:@: #3@*10^2 KG4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "bb73872a8d61d64bb1c74ac095bca12845ebc9cc17d07cbeab8122458a4b8e25",
+   "uses": 1,
+   "reference": "(10^3\"@*10^4\")^0, 5 @:@: #3@*10^3\"M4",
+   "native": "(10^3\"@*10^4\")^0,5 @:@: #3@*10^3 ;M4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "b4b87e56240173c3aa07e34b4c4b7d57e0abc8fa4a4b0241c1810dde6c532880",
+   "uses": 1,
+   "reference": ",A .K .PD^2\" .K .P(10^7\"M)^2\" @:@: #3@*10^14\"M@]2\"_4",
+   "native": ",A .K .PD^2 .K .P(10^7 ;M)^2 @:@: #3@*10^14 ;M^2_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "e129451f6fba0b2c6ef13de760e49dd7ce787448384a4147eb436cf9c8421ade",
+   "uses": 1,
+   "reference": ",D .K #3@*10^3\"M,",
+   "native": ",D .K #3@*10^3 ;M1",
+   "rules": [
+    "text-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "0999564f27730a6fc9a5e062565dad6f7bf4cd6498f194f3d8ccf31f57d922bc",
+   "uses": 1,
+   "reference": ",V .K ,A,D .K (3@*10^14\"M^2\")(3@*10^3\"M) .K #9@*10^17\"M@]3\"_4",
+   "native": ",V .K ,A,D .K (3@*10^14 ;M^2\")(3@*10^3 ;M) .K #9@*10^17 ;M^3_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "8acbba1346641305bd84d1c5cece4826c8d5ee14345796a347ad75ef7585780e",
+   "uses": 1,
+   "reference": ",M .K .R,V .K (10^3\"KG_/M^3\")(9@*10^17\"M^3\") .K #9@*10^20\"KG_4",
+   "native": ",M .K .R,V .K (10^3 KG_/;M^3\")(9@*10^17 ;M^3\") .K #9@*10^20 KG4",
+   "rules": [
+    "text-number",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "d5737c4a7f8b1d62da8c572bdc3a13621c15c5e1aa3c6f1d6fad7d6efb9d4fb6",
+   "uses": 1,
+   "reference": "#1, #4@*10^21\"KG,",
+   "native": "#1,4@*10^21 KG1",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "00c196ed5da88407bb5a88d02fd81634400b3f5cce2f87b237665f984a67866c",
+   "uses": 1,
+   "reference": "#3@*10^4\"M",
+   "native": "#3@*10^4 ;M",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "fe2fd0ad710f720d6ef6a6e6ede84c80403128387d23889bc993272746f1986e",
+   "uses": 1,
+   "reference": ",PORCENTAJE DE INCERTIDUMBRE .K ?.D,A/,A#@*100@0   .K ?0, 3@*LB/5, 1@*LB#@*100@0 .K #5, #9@0   @:@: #6@0_4",
+   "native": ",PORCENTAJE DE INCERTIDUMBRE .K ?.D,A/,A#@*100@0   .K ?0,3 LB/5,1 LB#@*100@0 .K #5,9@0   @:@: #6@0_4",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0156e9ae879ca08aa6e2b3e37b1bc5a0ecb12792c12f644132dc4441c0448e4a",
+   "uses": 1,
+   "reference": ".D,A .K #0, #2",
+   "native": ".D,A .K #0,2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "4ecce9e304fe9dc7958d2a097b1d031486776f7aa14064399b36abdd2d608c07",
+   "uses": 1,
+   "reference": "#12, #0M^2\"@*0, #03",
+   "native": "#12,0 ;M^2 @*0,03",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "4ef2c5d089cf4f835ce1c6c202a3a5bd56c4eaf484cd30d9d242dea0e58102e7",
+   "uses": 1,
+   "reference": "#1, #3@*10^3,",
+   "native": "#1,3@*10^3,",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "508d3eb0aa1c76bb88ec5f3ecd9fa833423f84908de2b05c01e9e479fb0fb192",
+   "uses": 1,
+   "reference": "#1, #30@*10^3,",
+   "native": "#1,30@*10^3,",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "f4bb3a16603f2598c448451a6f160eb5933157b403c5e75554dfd46d3b7cf361",
+   "uses": 1,
+   "reference": ",A .K .PR^2\" .K (#3,1415927''')@*(1, 2M)^2\" .K #4,5238934M@]2\"_4",
+   "native": ",A .K .PR^2 .K (3,1415927 ''')@*(1,2 ;M)^2 .K #4,5238934 ;M^2_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level",
+    "ellipsis",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "ff27843a670ec53f6ba23907e2d6854fe522ff04bbb53a40e70e013ac1996783",
+   "uses": 1,
+   "reference": ",A .K #4, #5M@]2\",",
+   "native": ",A .K #4,5 ;M^2,",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "c1546e375942a36c1cb9e9149bdfb27b18b8f07b0cb35b8b428e4afe26a33c82",
+   "uses": 1,
+   "reference": "#7, #56 KG -#6,052 KG \"+13, #7%----] \"KG%----] #15,208 KG .K #15, #2@*KG_4",
+   "native": "#7,56 KG -#6,052 KG \"+13,7%:] \"KG%:] #15,208 KG .K #15,2 KG4",
+   "rules": [
+    "text-number",
+    "unit",
+    "numeric-indicator",
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "1bf94d3226165f8c3f5b59a83a76cb4bd95adb1806ddcefd07398aada7c4ced8",
+   "uses": 1,
+   "reference": "#50MIN-10MIN .K #40MIN",
+   "native": "#50 MIN -#10 MIN .K #40 MIN",
+   "rules": [
+    "unit",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "bae8def4ed612e74e10690b7c450be8c6821f0f0b08e55d7307a916667cf49cb",
+   "uses": 1,
+   "reference": "#60CAL+200CAL .K #260@*CAL",
+   "native": "#60 CAL +200 CAL .K #260 CAL",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ee8ff037f0aa683a24726b28b75e7a283e7c9e59b01ed7bed402c96db1ce9671",
+   "uses": 1,
+   "reference": "#4(200@*CAL) .K #800@*CAL",
+   "native": "#4(200 CAL) .K #800 CAL",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "9ba0229c3f086d421e9db061f01be9a9b9dc7b2de9b7fe584f41c2c16ddf63b4",
+   "uses": 1,
+   "reference": "D .K #6U .K #6(2@*CM) .K #12@*CM",
+   "native": "D .K #6U .K #6(2 CM) .K #12 CM",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "86e7206736409c0cfba8ff0d92b927da464f608a7c71d2964372c8c92a3e0e04",
+   "uses": 1,
+   "reference": ",D .K #6@*KM",
+   "native": ",D .K #6 KM",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "2d91487d23eb8a669870b54898e93439413f998b4f81d57b71d4b3fd1d1a0621",
+   "uses": 1,
+   "reference": ",D;,A,B .K #6@*KM",
+   "native": ",D;,A,B .K #6 KM",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "c971d6c8cfa7f8e3faae1abc78e93027fc66ae81e9798e6c85876a6fdff4020e",
+   "uses": 1,
+   "reference": "#0, #75,D;,A,B\" .K #4, #5@*KM",
+   "native": "#0,75,D;,A,B .K #4,5 KM",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "b576cb0c417e95c3ce38e1a700aeb61a5b4ff251adcabe8054c82cf3a507b3b2",
+   "uses": 1,
+   "reference": ",D;,A,C .K #4, #5KM .K #0, #75,D;,A,B",
+   "native": ",D;,A,C .K #4,5 KM .K #0,75,D;,A,B",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "9314f51265bcf279e90806640e0a3b408906f136ee541267f1c8e2a2e1898ba8",
+   "uses": 1,
+   "reference": "\",D<$O];,A,C .K #0, #75\",D<$O];,A,B_4",
+   "native": "\",D<$O];,A,C .K #0,75\",D<$O];,A,B_4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "8a20bae777034ecaec4620acdce139e6558bfcc94ffd53537e7a7931e86cbefb",
+   "uses": 1,
+   "reference": ".A .K #0, #75",
+   "native": ".A .K #0,75",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "760f65ee4c2adc9232ffeae03e6a9c8de7096464bae5f8c87afa4cb8eac572d9",
+   "uses": 1,
+   "reference": ",B .K #2,A .K #3, #0@*UNIDADES",
+   "native": ",B .K #2,A .K #3,0 UNIDADES",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "915c3a9c54235da2e6158cae3b4e7bc16c291b10c2aeed7f085d5f6981435675",
+   "uses": 1,
+   "reference": ",C .K \\-2\\,A .K #3, #0@*UNIDADES",
+   "native": ",C .K \\-2\\,A .K #3,0 UNIDADES",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "5fd25dfcca2698c2a3b51a414e2079dc5dfbfebfa7a905dde77c2069e79cbbdd",
+   "uses": 1,
+   "reference": "\",D<$O];,A,C .K #0, #75\",D<$O];,A,B",
+   "native": "\",D<$O];,A,C .K #0,75\",D<$O];,A,B",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "44162c051165bf6806a1bd122f90adc4f587e7e94b7b2dde7af57bfa5caec5ac",
+   "uses": 1,
+   "reference": ",D;,C,D .K #1, #2KM .K #0, #2,D;,A,B",
+   "native": ",D;,C,D .K #1,2 KM .K #0,2,D;,A,B",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ddb8899aadded30577ce915eddb9ea3041e41afa7550439e29845353d62a72e1",
+   "uses": 1,
+   "reference": "\",D<$O];,C,D .K -#0, #2\",D<$O];,A,B",
+   "native": "\",D<$O];,C,D .K -#0,2\",D<$O];,A,B",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9d531ec3ed5c5f287e761d116e8603154ade763d73afe5af2d764934306636d8",
+   "uses": 1,
+   "reference": "\",D<$O];,A,D\" .K \",D<$O];,A,C\"+\",D<$O];,C,D\" .K #0, #75\",D<$O];,A,B\"-0, #2\",D<$O];,A,B\" .K (0, 75-0, 2)\",D<$O];,A,B\"   .K #0, #55\",D<$O];,A,B_4",
+   "native": "\",D<$O];,A,D .K \",D<$O];,A,C\"+\",D<$O];,C,D .K #0,75\",D<$O];,A,B\"-0,2\",D<$O];,A,B .K (0,75-0,2)\",D<$O];,A,B   .K #0,55\",D<$O];,A,B_4",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "bdf8618cc680dd5a90f042c6d400ada90d603084dee026f10fd79b17add595d8",
+   "uses": 1,
+   "reference": "\",D<$O];,D,B .K \",D<$O];,A,B\"-\",D<$O];,A,D\" .K \",D<$O];,A,B\"+(-\",D<$O];,A,D)_4",
+   "native": "\",D<$O];,D,B .K \",D<$O];,A,B\"-\",D<$O];,A,D .K \",D<$O];,A,B\"+(-\",D<$O];,A,D\")_4",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "14fca555e05b066e6898653a855bfee32fb38ce79dce4d073fa02320a098c1aa",
+   "uses": 1,
+   "reference": "\",D<$O];,A,D)",
+   "native": "\",D<$O];,A,D\")",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "f6989c29ebb19a190f1e3555f8819603f6e4587e8fb373ff40be25db742d1d0a",
+   "uses": 1,
+   "reference": "\",D<$O];,D,B\" .K \",D<$O];,A,B\"-\",D<$O];,A,D\" .K \",D<$O];,A,B\"-0, #55\",D<$O];,A,B\" .K (1, 0-0, 55)\",D<$O];,A,B\"   .K #0, #45\",D<$O];,A,B_4",
+   "native": "\",D<$O];,D,B .K \",D<$O];,A,B\"-\",D<$O];,A,D .K \",D<$O];,A,B\"-0,55\",D<$O];,A,B .K (1,0-0,55)\",D<$O];,A,B   .K #0,45\",D<$O];,A,B_4",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "19fa0859308611ff7cb172d3a253cc7945c06a04999d0bf5feb6567bf31de11b",
+   "uses": 1,
+   "reference": ",D;,D,B .K #0, #45,D;,A,B\" .K #0, #45(6, 0@*KM) .K #2, #7@*KM",
+   "native": ",D;,D,B .K #0,45,D;,A,B .K #0,45(6,0 KM) .K #2,7 KM",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "070e4f50e4eb17670700a320fd5f7d0f676efc37ece19e08bbc450fd293d507b",
+   "uses": 1,
+   "reference": "\",D<$O];,A,B .K (6, 0@*KM)\"U<_<]",
+   "native": "\",D<$O];,A,B .K (6,0 KM)\"U<_<]",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "f96356e3938f7be48f1e6312c8774fe7b60501535cae5c2496644c35392a0e13",
+   "uses": 1,
+   "reference": "\",D<$O];,B,A .K (-6, 0@*KM)\"U<_<]_4",
+   "native": "\",D<$O];,B,A .K (-6,0 KM)\"U<_<]_4",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "dcd4efb88b838ad142eab8cec2355f2ff8e2b7b29755ec3e2136a2073a501078",
+   "uses": 1,
+   "reference": "\",D<$O];1 .K (15@*CM)(+\"U<_<]), \",D<$O];2 .K (56@*CM)(-\"U<_<]), \",D<$O];3 .K (3@*CM)(+\"U<_<]), \",D<$O];4 .K (25@*CM)(+\"U<_<]), Y \",D<$O];5 .K (19@*CM)(-\"U<_<])_4",
+   "native": "\",D<$O];1 .K (15 CM)(+\"U<_<]), \",D<$O];2 .K (56 CM)(-\"U<_<]), \",D<$O];3 .K (3 CM)(+\"U<_<]), \",D<$O];4 .K (25 CM)(+\"U<_<]), Y \",D<$O];5 .K (19 CM)(-\"U<_<])_4",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "98e89e961b6f21566b6213767e42f4235152279b03f4d2d5d99af17a2a87aa5d",
+   "uses": 1,
+   "reference": "\",D<$O] .K \",D<$O];1\"+\",D<$O];2\"+\",D<$O];3\"+\",D<$O];4\"+\",D<$O];5\"   .K (15@*CM)(+\"U<_<])+(56@*CM)(-\"U<_<])+(3@*CM)(+\"U<_<])    +(25@*CM)(+\"U<_<])+(19@*CM)(-\"U<_<])   .K (15-56+3+25-19)CM\"U<_<]   .K -#32CM\"U<_<]_4",
+   "native": "\",D<$O] .K \",D<$O];1\"+\",D<$O];2\"+\",D<$O];3\"+\",D<$O];4\"+\",D<$O];5   .K (15 CM)(+\"U<_<])+(56 CM)(-\"U<_<])+(3 CM)(+\"U<_<])    +(25 CM)(+\"U<_<])+(19 CM)(-\"U<_<])   .K (15-56+3+25-19) CM \"U<_<]   .K -#32 CM \"U<_<]_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f65cff70cdaeab76dd8a38a39c3869b5e911aa1fb08a7092a248189536b8253a",
+   "uses": 1,
+   "reference": "\",D<$O] .K -#16M\"U<_<]",
+   "native": "\",D<$O] .K -#16 ;M \"U<_<]",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "84c3c0547584f234693b91c1cbc222e23d666005225c90ef17c48813aaf00082",
+   "uses": 1,
+   "reference": ".?;,D .K #49, #3^.*",
+   "native": ".?;,D .K #49,3^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "5c479e31dbb06a4fe78a3b97dbdb49c3c99dc33cd2ca460d8804897070a2d46c",
+   "uses": 1,
+   "reference": ".?;,S .K #52, #9^.*",
+   "native": ".?;,S .K #52,9^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "7e6860c9ebea827998e2bc0510bd0ad878087f433cec62cc6ade1bad0e2ac718",
+   "uses": 1,
+   "reference": "-#5 ^.*,C",
+   "native": "-#5 ^.*\",C",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "00d1695ffddf6f5304513ed434e4e2a12412a71aad706bbcdba74afd436a0bc2",
+   "uses": 1,
+   "reference": "\",A<$O];X .K ,A;X\"\"I<_<] \",A<$O];Y .K ,A;Y\"\"J<_<]_4\"",
+   "native": ".,(\",A<$O];X .K ,A;X\"\"I<_<] .,(\",A<$O];Y .K ,A;Y\"\"J<_<]_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "c6c541fd7aea4adb3b0caa6f54d89ce8d03d94e2fe14568ff4a02ce1958042db",
+   "uses": 1,
+   "reference": ",A;X .K X;E\"-X;B\" ,A;Y .K Y;E\"-Y;B_4\"",
+   "native": ".,(,A;X .K X;E\"-X;B .,(,A;Y .K Y;E\"-Y;B_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "7d50548b6ae64bfcd91fd9f0167a960653b2d0e8c87589c3804ceeaa6fc6fb9c",
+   "uses": 1,
+   "reference": "X;B .K #6, #0",
+   "native": "X;B .K #6,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "f75ae037f901baa60dd6bcd4e1451d829710fd7e6fc165f6da5a345f68288651",
+   "uses": 1,
+   "reference": "X;E .K #2, #0",
+   "native": "X;E .K #2,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "a0857b46760cbc091ddf373b53082909ef8242afda0efb66483869fbce4d37c1",
+   "uses": 1,
+   "reference": "Y;B .K #1, #6",
+   "native": "Y;B .K #1,6",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "31e1c8c71a3f9decc12dd7703a6c2a063754b8c857d2c12d1bbd4de427c72fbc",
+   "uses": 1,
+   "reference": "Y;E .K #4, #5",
+   "native": "Y;E .K #4,5",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "0a4de36144a963600f8a3188667befebaf2e01cfc48e4016e6ce7ea82c084405",
+   "uses": 1,
+   "reference": ",D;X\" .K X;E\"-X;B\" .K (2, 0-6, 0)CM .K -#4, #0@*CM, ,D;Y\" .K Y;E\"-Y;B\" .K (4, 5-1, 6)CM .K +2, #9@*CM_4",
+   "native": ",D;X .K X;E\"-X;B .K (2,0-6,0) CM .K -#4,0 CM1 ,D;Y .K Y;E\"-Y;B .K (4,5-1,6) CM .K +2,9 CM4",
+   "rules": [
+    "text-number",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "4769ec06163a818f145109fae54b1287b57d7cf1c9ba2b3f148be95129dc8173",
+   "uses": 1,
+   "reference": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (-4, 0@*CM)\"I<_<]+(2, 9@*CM)\"J<_<] .K (-4, 0\"I<_<]+2, 9\"J<_<])CM_4",
+   "native": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (-4,0 CM)\"I<_<]+(2,9 CM)\"J<_<] .K (-4,0\"I<_<]+2,9\"J<_<]) CM4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "9d258708f03667d4a039aba435abb7d888cc6d0a49d376a7915412a3f0b75696",
+   "uses": 1,
+   "reference": "\",D<$O];X .K -#4, #0\"I<_<] .K #4, #0(-\"I<_<])",
+   "native": "\",D<$O];X .K -#4,0\"I<_<] .K #4,0(-\"I<_<])",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "ea4ba8a5c234edc447a32989b70903387be46bbc9126928051a9ac447adcad2b",
+   "uses": 1,
+   "reference": "\\\",D<$O];X\"\\ .K \\-4, 0\\\\\"I<_<]\\ .K #4, #0",
+   "native": "\\\",D<$O];X\"\\ .K \\-4,0\\\"\\\"I<_<]\\ .K #4,0",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "9deba747fa6bafedc9e8d8bf66e429fde9970ce070b63271494f4d52f3f7e60f",
+   "uses": 1,
+   "reference": ",D;X .K -#4, #0",
+   "native": ",D;X .K -#4,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "1ae16214732a2f393f31d5822f68544b472c9942a1b2712a1c71264a0e2d704d",
+   "uses": 1,
+   "reference": "\",D<$O];Y .K +2, #9\"J<_<]",
+   "native": "\",D<$O];Y .K +2,9\"J<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "929df04b2f392a23186820413aa40437d6b6e5a50482efb4862f0d8a0a30c128",
+   "uses": 1,
+   "reference": "\\\",D<$O];Y\"\\ .K \\2, 9\\\\\"J<_<]\\ .K #2, #9",
+   "native": "\\\",D<$O];Y\"\\ .K \\2,9\\\"\\\"J<_<]\\ .K #2,9",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f836e080d6d43c61f325b83134ada93dfd5d9eb40d168e0a59cc82f7a1b86a4d",
+   "uses": 1,
+   "reference": ",D;Y .K +2, #9",
+   "native": ",D;Y .K +2,9",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "5974fd4a5903c7cfd8782161ec591df762f1faff37e8e71b29159604853f1278",
+   "uses": 1,
+   "reference": "\",D<$O] .K (-5, 0\"I<_<]-3, 0\"J<_<])CM",
+   "native": "\",D<$O] .K (-5,0\"I<_<]-3,0\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "f5eed1b045c9f57b691c1329a0edf1a96fa5245ed2790fb262d525f7baf9665d",
+   "uses": 1,
+   "reference": ",A^2 .K ,A;X^2\"+,A;Y^2\" $[[33OO ,A .K >,A;X^2\"+,A;Y^2]_4",
+   "native": ",A^2 .K ,A;X^2\"+,A;Y^2 $[77O ,A .K >,A;X^2\"+,A;Y^2\"]_4",
+   "rules": [
+    "signs",
+    "level"
+   ]
+  },
+  {
+   "sha256": "76ba0733dde6643274e52c65dba55aa7ef4c5e263c516ec4f972fa25cb07c00c",
+   "uses": 1,
+   "reference": "TAN .? .K ?,A;Y\"/,A;X#",
+   "native": "TAN .? .K ?,A;Y\"/,A;X\"#",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "68722b15eef2458f005f25045629c61ca67eb8ea02ba0436dfa07e935172ae75",
+   "uses": 1,
+   "reference": ",D;X .K -#4, #0@*CM",
+   "native": ",D;X .K -#4,0 CM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "5c3ae50408923d2419e88be74bd2c232e3913120c66f3ea27ba399a0f31774d4",
+   "uses": 1,
+   "reference": ",D;Y .K +2, #9@*CM",
+   "native": ",D;Y .K +2,9 CM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "353575a9d7599a2f36f5535338e28ed87c5272da27361db73cc5c6cd061227dd",
+   "uses": 1,
+   "reference": ",D .K >,D;X^2\"+,D;Y^2\"] .K >(-4, 0@*CM)^2\"+(2, 9@*CM)^2\"]   .K >(4, 0)^2\"+(2, 9)^2\"]CM .K #4, #9@*CM_4",
+   "native": ",D .K >,D;X^2\"+,D;Y^2\"] .K >(-4,0 CM)^2\"+(2,9 CM)^2\"]   .K >(4,0)^2\"+(2,9)^2\"] CM .K #4,9 CM4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ed358578b3b6e3f5fc7f2246660aacef8546e06f8b4f263349d80a8c4be3903b",
+   "uses": 1,
+   "reference": "TAN .? .K ?,D;Y\"/,D;X\"# .K ?+2, 9@*CM/-4, 0@*CM# .K -#0,725   $33OO .? .K TAN^-1\"(-0,725) .K -#35, #9^.*_4",
+   "native": "TAN .? .K ?,D;Y\"/,D;X\"# .K ?+2,9 CM/-4,0 CM# .K -#0,725   $77O .? .K TAN^-1 (-0,725) .K -#35,9^.*_4",
+   "rules": [
+    "signs",
+    "function",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "366e17a7dca875d64e161a3a8a08c3ea355bae0a521f4d6fba4b12a5378866c1",
+   "uses": 1,
+   "reference": ".?;,D .K .?+180^.* .K -#35, #9^.*+180^.* .K #144, #1^.*_4",
+   "native": ".?;,D .K .?+180^.* .K -#35,9^.*\"+180^.* .K #144,1^.*_4",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "2d7ae120755ea8445c5287a9a3265043aa0399823cb708609d9e976940e764b5",
+   "uses": 1,
+   "reference": "\",D<$O] .K (-5, 00\"I<_<]-3, 00\"J<_<])CM",
+   "native": "\",D<$O] .K (-5,00\"I<_<]-3,00\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "cd4894d946eeb01131729ff8c9f8ab41c4e1e05a8e9f54d500101670540c5688",
+   "uses": 1,
+   "reference": ",A;Y\"_/,A .K SEN.?;,A",
+   "native": ",A;Y\"_/,A .K SEN .?;,A",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "d43f4ba355dc2f0409caf00af9134dab45dc7bb6ba9691b00ef086f811e7dc11",
+   "uses": 1,
+   "reference": ",A;X .K ,ACOS .?;,A\" ,A;Y .K ,ASEN.?;,A\"_4",
+   "native": ".,(,A;X .K ,ACOS .?;,A .,(,A;Y .K ,ASEN .?;,A_4",
+   "rules": [
+    "system",
+    "function"
+   ]
+  },
+  {
+   "sha256": "5883a1b85ba99333cc78f597dff2bcd4081b0537203d2531f7d1a0bc61adad38",
+   "uses": 1,
+   "reference": ",L1 .K #200, #0M",
+   "native": ",L1 .K #200,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d6179941509b12399378822468c7abe3c50d255e97070062e74b53818ba154a0",
+   "uses": 1,
+   "reference": "#45^.*+270^.*",
+   "native": "#45^.*\"+270^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "9e534669a8220c5533b449e689a32d858911d03bdebb0cb441d33b12b694d7eb",
+   "uses": 1,
+   "reference": ",L;1X .K ,L1COS .?1 .K (200, 0M)COS #315^.* .K #141, #4M, ,L;1Y .K ,L1SEN.?1 .K (200, 0M)SEN#315^.* .K -#141, #4M_4",
+   "native": ",L;1X .K ,L1COS .?1 .K (200,0 ;M)COS #315^.* .K #141,4 ;M1 ,L;1Y .K ,L1SEN .?1 .K (200,0 ;M)SEN #315^.* .K -#141,4 ;M4",
+   "rules": [
+    "function",
+    "text-number",
+    "text-comma",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "351d4a8f665353eda5e3684331d25529a15e395ea9fc5347c2c3439e3f4377c9",
+   "uses": 1,
+   "reference": "\",L<$O];1 .K ,L;1X\"\"I<_<]+,L;1Y\"\"J<_<] .K (141, 4\"I<_<]-141, 4\"J<_<])M_4",
+   "native": "\",L<$O];1 .K ,L;1X\"\"I<_<]+,L;1Y\"\"J<_<] .K (141,4\"I<_<]-141,4\"J<_<]) ;M4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0515eecaa7421074c3e56e2af3960a62323331ca8dd34421d0b5a7f493dfca45",
+   "uses": 1,
+   "reference": ",L2 .K #300, #0M",
+   "native": ",L2 .K #300,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "dfa78770f383a5d3a7840c61f8e453259c083728318c0da4dfa2aa35b3c545cc",
+   "uses": 1,
+   "reference": ",L;2X\" .K ,L2COS .?2 .K (300, 0M)COS #90^.* .K #0, #0, ,L;2Y\" .K ,L2SEN.?2 .K (300, 0M)SEN#90^.* .K #300, #0M, \",L<$O];2\" .K ,L;2X\"\"I<_<]+,L;2Y\"\"J<_<] .K (300, 0M)\"J<_<]_4",
+   "native": ",L;2X .K ,L2COS .?2 .K (300,0 ;M)COS #90^.* .K #0,0, ,L;2Y .K ,L2SEN .?2 .K (300,0 ;M)SEN #90^.* .K #300,0 ;M1 \",L<$O];2 .K ,L;2X\"\"I<_<]+,L;2Y\"\"J<_<] .K (300,0 ;M)\"J<_<]_4",
+   "rules": [
+    "function",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "9724f7b3bbf926d3618f055609e7b68f7724a0b97457c38715d53a44682738a2",
+   "uses": 1,
+   "reference": ",L3 .K #50, #0M",
+   "native": ",L3 .K #50,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0826006ad441436e6f63d6adccbf30e071f9404c3b432a0c02bc45facad7494d",
+   "uses": 1,
+   "reference": ".?3 .K #30^.*+90^.* .K +120^.*",
+   "native": ".?3 .K #30^.*\"+90^.* .K +120^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "7ec7cfa0a50ae286b27ba9812915d59730a8cad06df0a4a12b10391e074d6a37",
+   "uses": 1,
+   "reference": ",L;3X\" .K ,L3COS .?3 .K (50, 0M)COS #120^.* .K -#25, #0M, ,L;3Y\" .K ,L3SEN.?3 .K (50, 0M)SEN#120^.* .K +43, #3M, \",L<$O];3\" .K ,L;3X\"\"I<_<]+,L;3Y\"\"J<_<] .K (-25, 0\"I<_<]+43, 3\"J<_<])M_4",
+   "native": ",L;3X .K ,L3COS .?3 .K (50,0 ;M)COS #120^.* .K -#25,0 ;M1 ,L;3Y .K ,L3SEN .?3 .K (50,0 ;M)SEN #120^.* .K +43,3 ;M1 \",L<$O];3 .K ,L;3X\"\"I<_<]+,L;3Y\"\"J<_<] .K (-25,0\"I<_<]+43,3\"J<_<]) ;M4",
+   "rules": [
+    "function",
+    "text-number",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "3028b4d4ed7370465104ff04b8318c435fa8decb16cd3ee86d45c952e431cc61",
+   "uses": 1,
+   "reference": ",L4 .K #80, #0M",
+   "native": ",L4 .K #80,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "11cc540d93d181e0180021e9fdc36544b7e13a5cf51115324a949d99463c7726",
+   "uses": 1,
+   "reference": ",L;4X\" .K ,L4COS .?4 .K (80, 0M)COS (-#90^.*) .K #0, ,L;4Y\" .K ,L4SEN.?4 .K (80, 0M)SEN (-#90^.*) .K -#80, #0M, \",L<$O];4\" .K ,L;4X\"\"I<_<]+,L;4Y\"\"J<_<] .K (-80, 0M)\"J<_<]_4",
+   "native": ",L;4X .K ,L4COS .?4 .K (80,0 ;M)COS (-90^.*\") .K #0, ,L;4Y .K ,L4SEN .?4 .K (80,0 ;M)SEN (-90^.*\") .K -#80,0 ;M1 \",L<$O];4 .K ,L;4X\"\"I<_<]+,L;4Y\"\"J<_<] .K (-80,0 ;M)\"J<_<]_4",
+   "rules": [
+    "function",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "7ab79c7b1b44fa61cf85d7981c96ea0a255639fd4842243887498b0e9193f006",
+   "uses": 1,
+   "reference": ",L5 .K #150, #0M",
+   "native": ",L5 .K #150,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "4820a2b1710362cea5aeff5ef40c5c2d6ce2d1ff56dba922e369be8c5fc55276",
+   "uses": 1,
+   "reference": ".?5 .K -#23^.*+270^.* .K +247^.*",
+   "native": ".?5 .K -#23^.*\"+270^.* .K +247^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "1ca45476eb4220b8161b0528c42df12ab4032d401a16fe88032e27b49a0a0150",
+   "uses": 1,
+   "reference": "(#23^.*",
+   "native": "(23^.*",
+   "rules": [
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "731da170c19abe4dada82c4c8ab065457747d960eb3a63623822eb1003c889a4",
+   "uses": 1,
+   "reference": ",L;5X\" .K ,L5COS .?5 .K (150, 0M)COS #247^.* .K -#58, #6M, ,L;5Y\" .K ,L5SEN.?5 .K (150, 0M)SEN#247^.* .K -#138, #1M, \",L<$O];5\" .K ,L;5X\"\"I<_<]+,L;5Y\"\"J<_<] .K (-58, 6\"I<_<]-138, 1\"J<_<])M_4",
+   "native": ",L;5X .K ,L5COS .?5 .K (150,0 ;M)COS #247^.* .K -#58,6 ;M1 ,L;5Y .K ,L5SEN .?5 .K (150,0 ;M)SEN #247^.* .K -#138,1 ;M1 \",L<$O];5 .K ,L;5X\"\"I<_<]+,L;5Y\"\"J<_<] .K (-58,6\"I<_<]-138,1\"J<_<]) ;M4",
+   "rules": [
+    "function",
+    "text-number",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "2a4f35da3cfb7de2823b99e7730efd91e5547a0383643dd98f08e2cf7488b06f",
+   "uses": 1,
+   "reference": "\",D<$O] .K (-20M)\"I<_<]",
+   "native": "\",D<$O] .K (-20 ;M)\"I<_<]",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "804e54242b67ff5dba3f90cfb749449f2a9b7ab0032ffb07ceb199541243ef6d",
+   "uses": 1,
+   "reference": "X .K RCOS .@F Y .K RSEN.@F\"_4",
+   "native": ".,(X .K RCOS .@F .,(Y .K RSEN .@F_4",
+   "rules": [
+    "system",
+    "function"
+   ]
+  },
+  {
+   "sha256": "7304a0ed312657580217e11f5f6811bd8c92e06e61760cce5b0dc7907f2d0acf",
+   "uses": 1,
+   "reference": "R;,S .K #20, #0M",
+   "native": "R;,S .K #20,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "abe73bb31b0ae841aec9dd7a9eaa10d091b41db40b1194e8b5e1c91ddfb9b768",
+   "uses": 1,
+   "reference": "R;,G .K #10, #0M",
+   "native": "R;,G .K #10,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "65bd52519616178fbe463e0c6882bf84bdf3386299632cab4bcd23f55af86098",
+   "uses": 1,
+   "reference": "(R;,S, .@F;,S\") .K (20, 0M, .P_/9)",
+   "native": "(R;,S, .@F;,S\") .K (20,0 ;M1 .P_/9)",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "18439ac56d9444c2e5f07129a3c804d088eb5a7b27601543374b41bf6fa76605",
+   "uses": 1,
+   "reference": "(R;,G, .@F;,G\") .K (10, 0M, 8.P_/9)",
+   "native": "(R;,G, .@F;,G\") .K (10,0 ;M1 #8.P_/9)",
+   "rules": [
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "418f1e5ffcb993192fd65554ac8f3710ded351651d788bea54a53cc92b64455e",
+   "uses": 1,
+   "reference": ".,(X;,G\" .K R;,G\"COS .@F;,G\" .K (10, 0M)COS #8.P_/9 .K -#9, #4M .,(Y;,G\" .K R;,G\"SEN.@F;,G .K (10, 0M)SEN#8.P_/9 .K #3, #4M\" $33OO (X;,G, Y;,G\") .K (-9, 4M, 3, 4M)_4",
+   "native": ".,(X;,G .K R;,G\"COS .@F;,G .K (10,0 ;M)COS #8.P_/9 .K -#9,4 ;M .,(Y;,G .K R;,G\"SEN .@F;,G .K (10,0 ;M)SEN #8.P_/9 .K #3,4 ;M $77O (X;,G, Y;,G\") .K (-9,4 ;M1 #3,4 ;M)_4",
+   "rules": [
+    "signs",
+    "function",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "c379c075b2327422e76b6d7e9e1b183385231410ce3144f76df3ad51200f9420",
+   "uses": 1,
+   "reference": ".,(X;,S\" .K R;,S\"COS .@F;,S\" .K (20, 0M)COS .P_/9 .K #18, #9M .,(Y;,S\" .K R;,S\"SEN.@F;,S .K (20, 0M)SEN.P_/9 .K #6, #8M\" $33OO (X;,S, Y;,S\") .K (18, 9M, 6, 8M)_4",
+   "native": ".,(X;,S .K R;,S\"COS .@F;,S .K (20,0 ;M)COS .P_/9 .K #18,9 ;M .,(Y;,S .K R;,S\"SEN .@F;,S .K (20,0 ;M)SEN .P_/9 .K #6,8 ;M $77O (X;,S, Y;,S\") .K (18,9 ;M1 #6,8 ;M)_4",
+   "rules": [
+    "signs",
+    "function",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "48dd9147c36688e65efabbf407822fa94efafb782894aa549483795e23c7198e",
+   "uses": 1,
+   "reference": ",A .K >,A;X^2\"+,A;Y^2\"+,A;Z^2]_4",
+   "native": ",A .K >,A;X^2\"+,A;Y^2\"+,A;Z^2\"]_4",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "d1b9cbcdf0a679690e752709904ea1f8b2a926e518880efcf8e5fdd31e8ec206",
+   "uses": 1,
+   "reference": ",D;X .K X;E\"-X;B\" .K #1200, #0M-300, #0M .K #900, #0M, ,D;Y .K Y;E\"-Y;B\" .K #2100, #0M-200, #0M .K #1.900, #0M, ,D;Z .K Z;E\"-Z;B\" .K #250, #0M-100, #0M .K #150, #0M_4\"",
+   "native": ".,(,D;X .K X;E\"-X;B .K #1200,0 ;M -#300,0 ;M .K #900,0 ;M1 .,(,D;Y .K Y;E\"-Y;B .K #2100,0 ;M -#200,0 ;M .K #1.900, #0 ;M1 .,(,D;Z .K Z;E\"-Z;B .K #250,0 ;M -#100,0 ;M .K #150,0 ;M4",
+   "rules": [
+    "system",
+    "text-number",
+    "text-comma",
+    "decimal-comma",
+    "unit",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "18c14671e8786dba390e0e1e46cf77c6acf97ded930a35e30d944ee6417bd3d9",
+   "uses": 1,
+   "reference": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<]+,D;Z\"\"K<_<] .K #900, #0M\"I<_<]+1.900, #0M\"J<_<]+150, #0M\"K<_<]   .K (0, 90\"I<_<]+1, 90\"J<_<]+0, 15\"K<_<])KM_4",
+   "native": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<]+,D;Z\"\"K<_<] .K #900,0 ;M \"I<_<]+1.900, #0 ;M \"J<_<]+150,0 ;M \"K<_<]   .K (0,90\"I<_<]+1,90\"J<_<]+0,15\"K<_<]) KM4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d5e5ae83b2d092d8d5a246309343a34f12282303912108bd1747f656ab2bb3b1",
+   "uses": 1,
+   "reference": ",D .K >,D;X^2\"+,D;Y^2\"+,D;Z^2\"]   .K >(0, 90@*KM)^2\"+(1, 90@*KM)^2\"+(0, 15@*KM)^2\"] .K #2, #11@*KM_4",
+   "native": ",D .K >,D;X^2\"+,D;Y^2\"+,D;Z^2\"]   .K >(0,90 KM)^2\"+(1,90 KM)^2\"+(0,15 KM)^2\"] .K #2,11 KM4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "6b38e033dc65d501d90337c8b3f41e7f59f6ee187869e7a60dbde8bba67977e4",
+   "uses": 1,
+   "reference": "\"U<$O] .K (15, 0\"I<_<]+31, 7\"J<_<]+2, 5\"K<_<])M_/S",
+   "native": "\"U<$O] .K (15,0\"I<_<]+31,7\"J<_<]+2,5\"K<_<]) ;M_/;S",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "1b4b19acc5d86be7c149ef6715b11f739b93cf5e029b88260f959c127cc98120",
+   "uses": 1,
+   "reference": "\"V<$O] .K (4, 0\"I<_<]+3, 0\"J<_<]+0, 1\"K<_<])KM_/H",
+   "native": "\"V<$O] .K (4,0\"I<_<]+3,0\"J<_<]+0,1\"K<_<]) KM_/;H",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d6168265146ab762ca205b31812c54968f4fa6c51e6e0523cd96761c9a643012",
+   "uses": 1,
+   "reference": "\"V<$O];Z .K (+0, #1KM_/H)\"K<_<]",
+   "native": "\"V<$O];Z .K (+0,1 KM_/;H)\"K<_<]",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "b34da8ce5fd6aca5c1aadeae690c66fe0f2277b112f6fcbd3088710092e7efbb",
+   "uses": 1,
+   "reference": "TAN^-1\"(3_/4) @:@: #37^.*",
+   "native": "TAN^-1 (3_/4) @:@: #37^.*",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "0268978d6f7467af0c0819325fe68f74b7f00f6e0271ff7f753cee384a408f9f",
+   "uses": 1,
+   "reference": "\"U<$O] .K .A(-4, 0\"I<_<]-3, 0\"J<_<]-0, 1\"K<_<])KM_/H",
+   "native": "\"U<$O] .K .A(-4,0\"I<_<]-3,0\"J<_<]-0,1\"K<_<]) KM_/;H",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "f0aff19c174b0a59f5215731913d8d65a689afeb8439cc5cbb32711b0fc6eb78",
+   "uses": 1,
+   "reference": "TAN^-1\"(-3.A_/-4.A) @:@: #37^.*",
+   "native": "TAN^-1 (-3.A_/-4.A) @:@: #37^.*",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "4bbc4411caaaf404ad95fd5370f4b0e5de6eac1141d4a71c38d227c4c9186903",
+   "uses": 1,
+   "reference": "\",A<$O] .K \",B<$O] $[[33OO ,A;X .K ,B;X\" ,A;Y .K ,B;Y\" ,A;Z .K ,B;Z\"_4",
+   "native": "\",A<$O] .K \",B<$O] $[77O .,(,A;X .K ,B;X .,(,A;Y .K ,B;Y .,(,A;Z .K ,B;Z_4",
+   "rules": [
+    "signs",
+    "system"
+   ]
+  },
+  {
+   "sha256": "2fff37bf5db8d7ce98081959499fdbcfb54efd32b155dab72e4830dbeca1793c",
+   "uses": 1,
+   "reference": ",R;X .K ,A;X\"+,B;X, ,R;Y .K ,A;Y\"+,B;Y, ,R;Z .K ,A;Z\"+,B;Z_4\"",
+   "native": ".,(,R;X .K ,A;X\"+,B;X, .,(,R;Y .K ,A;Y\"+,B;Y, .,(,R;Z .K ,A;Z\"+,B;Z_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "d305c08ceed9f76d65e9b353a9e530b6a8208ab9030c026dd5be91169a5bd9f3",
+   "uses": 1,
+   "reference": "\",F<$O];,R .K \",F<$O];1\"+\",F<$O];2\"+\",F<$O];3\"+'''+\",F<$O];,N\" .K \".,S%K .K #1<,N]\",F<$O];K\"   .K \".,S%K .K #1<,N](,F;KX\"\"I<_<]+,F;KY\"\"J<_<]+,F;KZ\"\"K<_<])   .K (\".,S%K .K #1<,N],F;KX\")\"I<_<]    +(\".,S%K .K #1<,N],F;KY\")\"J<_<]    +(\".,S%K .K #1<,N],F;KZ\")\"K<_<]_4",
+   "native": "\",F<$O];,R .K \",F<$O];1\"+\",F<$O];2\"+\",F<$O];3\"+ ''' +\",F<$O];,N .K \".,S%K .K #1<,N]\",F<$O];K   .K \".,S%K .K #1<,N](,F;KX\"\"I<_<]+,F;KY\"\"J<_<]+,F;KZ\"\"K<_<])   .K (\".,S%K .K #1<,N],F;KX\")\"I<_<]    +(\".,S%K .K #1<,N],F;KY\")\"J<_<]    +(\".,S%K .K #1<,N],F;KZ\")\"K<_<]_4",
+   "rules": [
+    "level",
+    "ellipsis"
+   ]
+  },
+  {
+   "sha256": "32f22325f86551ecedb939e930d0c0c76c4728e3ab9cdc6c7b8b5831a46918a7",
+   "uses": 1,
+   "reference": ",F;,RX .K \".,S%K .K #1<,N],F;KX\" .K ,F;1X\"+,F;2X\"+'''+,F;,NX\" ,F;,RY .K \".,S%K .K #1<,N],F;KY\" .K ,F;1Y\"+,F;2Y\"+'''+,F;,NY\" ,F;,RZ .K \".,S%K .K #1<,N],F;KZ\" .K ,F;1Z\"+,F;2Z\"+'''+,F;,NZ_4\"",
+   "native": ".,(,F;,RX .K \".,S%K .K #1<,N],F;KX .K ,F;1X\"+,F;2X\"+ ''' +,F;,NX .,(,F;,RY .K \".,S%K .K #1<,N],F;KY .K ,F;1Y\"+,F;2Y\"+ ''' +,F;,NY .,(,F;,RZ .K \".,S%K .K #1<,N],F;KZ .K ,F;1Z\"+,F;2Z\"+ ''' +,F;,NZ_4",
+   "rules": [
+    "system",
+    "ellipsis"
+   ]
+  },
+  {
+   "sha256": "bcfc96a0d8478ff095350657b01e580d2cdad8661d07c8e0e5532eb359343333",
+   "uses": 1,
+   "reference": ",A;X .K ,ACOS .A .K (10, 0@*CM)COS #35^.* .K #8, #19@*CM ,A;Y .K ,ASEN.A .K (10, 0@*CM)SEN#35^.* .K #5, #73@*CM\" ,B;X .K ,BCOS .B .K (7, 0@*CM)COS (-#110^.*) .K -#2, #39@*CM ,B;Y .K ,BSEN.B .K (7, 0@*CM)SEN (-#110^.*) .K -#6, #58@*CM\" ,C;X .K ,CCOS .G .K (8, 0@*CM)COS #30^.* .K #6, #93@*CM ,C;Y .K ,CSEN.G .K (8, 0@*CM)SEN#30^.* .K #4, #00@*CM\"_4",
+   "native": ".,(,A;X .K ,ACOS .A .K (10,0 CM)COS #35^.* .K #8,19 CM .,(,A;Y .K ,ASEN .A .K (10,0 CM)SEN #35^.* .K #5,73 CM .,(,B;X .K ,BCOS .B .K (7,0 CM)COS (-110^.*\") .K -#2,39 CM .,(,B;Y .K ,BSEN .B .K (7,0 CM)SEN (-110^.*\") .K -#6,58 CM .,(,C;X .K ,CCOS .G .K (8,0 CM)COS #30^.* .K #6,93 CM .,(,C;Y .K ,CSEN .G .K (8,0 CM)SEN #30^.* .K #4,00 CM_4",
+   "rules": [
+    "system",
+    "function",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "c5ff133582478476d7cd95f245804495ab2f9a714f344ea5ef5db4f2b2ae3018",
+   "uses": 1,
+   "reference": ".,(,R;X\" .K ,A;X\"+,B;X\"+,C;X\" .K #8, #19CM-#2, #39CM+6, #93@*CM .,(  .K #12, #73@*CM .,(,R;Y\" .K ,A;Y\"+,B;Y\"+,C;Y\" .K #5, #73CM-#6, #58CM+4, #00@*CM .,(  .K #3, #15@*CM\"_4",
+   "native": ".,(,R;X .K ,A;X\"+,B;X\"+,C;X .K #8,19 CM -#2,39 CM +6,93 CM .,(  .K #12,73 CM .,(,R;Y .K ,A;Y\"+,B;Y\"+,C;Y .K #5,73 CM -#6,58 CM +4,00 CM .,(  .K #3,15 CM_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "d0148b21e51c5079f17181feff3f6651010489c7773c5a3f0f1f5607d2007c0e",
+   "uses": 1,
+   "reference": "\",R<$O] .K ,R;X\"\"I<_<]+,R;Y\"\"J<_<] .K (12, 7\"I<_<]+3, 1\"J<_<])CM",
+   "native": "\",R<$O] .K ,R;X\"\"I<_<]+,R;Y\"\"J<_<] .K (12,7\"I<_<]+3,1\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "5bc08661be1672572ebf12ac06d7066a72946bef753af950584a55f82ca2d0fc",
+   "uses": 1,
+   "reference": ",D;X .K ,A;X\"-,B;X\" .K #8, #19CM-(-2, 39@*CM) .K #10, #58@*CM ,D;Y .K ,A;Y\"-,B;Y\" .K #5, #73CM-(-6, 58@*CM) .K #12, #31@*CM\"_4",
+   "native": ".,(,D;X .K ,A;X\"-,B;X .K #8,19 CM -(-2,39 CM) .K #10,58 CM .,(,D;Y .K ,A;Y\"-,B;Y .K #5,73 CM -(-6,58 CM) .K #12,31 CM_4",
+   "rules": [
+    "system",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "b8c4a22c3e4a7a1bc0eaa8c5da24559f70f967a0c2335419e93620e101e303ef",
+   "uses": 1,
+   "reference": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (10, 6\"I<_<]+12, 3\"J<_<])CM",
+   "native": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (10,6\"I<_<]+12,3\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "2b85f51cef5db72f551d96d0150a2a98c467db1f19d38a2392dcf8463bb24456",
+   "uses": 1,
+   "reference": ".,(,S;X\" .K ,A;X\"-3,B;X\"+,C;X\" .K #8, #19CM-#3(-2, 39@*CM)+6, #93@*CM .,(  .K #22, #29@*CM .,(,S;Y\" .K ,A;Y\"-3,B;Y\"+,C;Y\" .K #5, #73CM-#3(-6, 58@*CM)+4, #00@*CM .,(  .K #29, #47@*CM\"_4",
+   "native": ".,(,S;X .K ,A;X\"-3,B;X\"+,C;X .K #8,19 CM -#3(-2,39 CM)+6,93 CM .,(  .K #22,29 CM .,(,S;Y .K ,A;Y\"-3,B;Y\"+,C;Y .K #5,73 CM -#3(-6,58 CM)+4,00 CM .,(  .K #29,47 CM_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "f94d3d00044f1dd6e52ec96ae9156c9ced8a188dc7f4c745d230f1cc276216aa",
+   "uses": 1,
+   "reference": "\",S<$O] .K ,S;X\"\"I<_<]+,S;Y\"\"J<_<] .K (22, 3\"I<_<]+29, 5\"J<_<])CM",
+   "native": "\",S<$O] .K ,S;X\"\"I<_<]+,S;Y\"\"J<_<] .K (22,3\"I<_<]+29,5\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "9e1afd8009f44d49b2b56c3cce2060e44d38860f3fc7f4bcea1a2cc59eb1392c",
+   "uses": 1,
+   "reference": ".?;,G .K -#68, #65^.*",
+   "native": ".?;,G .K -#68,65^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9eea018b5d47550473eb663ce660780526b1b12d1372b92d25841de5082fbec7",
+   "uses": 1,
+   "reference": "\",G<$O] .K (10, 25\"I<_<]-26, 22\"J<_<])CM",
+   "native": "\",G<$O] .K (10,25\"I<_<]-26,22\"J<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "fe1e3705dd427debff059d61994711f581b8ec7c3ebef682b504e32d48e24b21",
+   "uses": 1,
+   "reference": ".?;,B .K #90^.*-.B .K #30^.*",
+   "native": ".?;,B .K #90^.*\"-.B .K #30^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "b2fd558b941db40bfd5a0123e17ae0728a8c6a25a935d64ded7474523e31b948",
+   "uses": 1,
+   "reference": ".?;,C .K #90^.*+.G .K #145^.*",
+   "native": ".?;,C .K #90^.*\"+.G .K #145^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "aa60de4368f2919923030c97ce959bf3a0c3c3f36e0512aafba9b58fa92d3f41",
+   "uses": 1,
+   "reference": ",A;X .K ,ACOS .?;,A\" .K (160, 0,N)COS (-#55^.*) .K +91, #8,N ,A;Y .K ,ASEN.?;,A .K (160, 0,N)SEN (-#55^.*) .K -#131, #1,N\" ,B;X .K ,BCOS .?;,B\" .K (200, 0,N)COS #30^.* .K +173, #2,N ,B;Y .K ,BSEN.?;,B .K (200, 0,N)SEN#30^.* .K +100, #0,N\" ,C;X .K ,CCOS .?;,C\" .K (140, 0,N)COS #145^.* .K -#114, #7,N ,C;Y .K ,CSEN.?;,C .K (140, 0,N)SEN#145^.* .K +80, #3,N\"_4",
+   "native": ".,(,A;X .K ,ACOS .?;,A .K (160,0 ;,N)COS (-55^.*\") .K +91,8 ;,N .,(,A;Y .K ,ASEN .?;,A .K (160,0 ;,N)SEN (-55^.*\") .K -#131,1 ;,N .,(,B;X .K ,BCOS .?;,B .K (200,0 ;,N)COS #30^.* .K +173,2 ;,N .,(,B;Y .K ,BSEN .?;,B .K (200,0 ;,N)SEN #30^.* .K +100,0 ;,N .,(,C;X .K ,CCOS .?;,C .K (140,0 ;,N)COS #145^.* .K -#114,7 ;,N .,(,C;Y .K ,CSEN .?;,C .K (140,0 ;,N)SEN #145^.* .K +80,3 ;,N_4",
+   "rules": [
+    "system",
+    "function",
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "1f325ac8b3b855b3cfe492f8329ea13ebd74504e448c08e7894e1b748e562a01",
+   "uses": 1,
+   "reference": ".,(,R;X\" .K ,A;X\"+,B;X\"+,C;X\" .K +91, #8,N+173, #2,N-114, #7,N .,(  .K +150, #3,N .,(,R;Y\" .K ,A;Y\"+,B;Y\"+,C;Y\" .K -#131, #1,N+100, #0,N+80, #3,N .,(  .K +49, #2,N\"_4",
+   "native": ".,(,R;X .K ,A;X\"+,B;X\"+,C;X .K +91,8 ;,N +173,2 ;,N -#114,7 ;,N .,(  .K +150,3 ;,N .,(,R;Y .K ,A;Y\"+,B;Y\"+,C;Y .K -#131,1 ;,N +100,0 ;,N +80,3 ;,N .,(  .K +49,2 ;,N_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "5c8983fb98355c543eac9e521db2ac77762fef1e894aeeb989a142227eb97900",
+   "uses": 1,
+   "reference": "\",D<$O] .K -\",R<$O] .K -,R;X\"\"I<_<]-,R;Y\"\"J<_<] .K (-150, 3\"I<_<]-49, 2\"J<_<]),N_4",
+   "native": "\",D<$O] .K -\",R<$O] .K -,R;X\"\"I<_<]-,R;Y\"\"J<_<] .K (-150,3\"I<_<]-49,2\"J<_<]) ;,N4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "287e29c3369f279680c5f2eb84d0b093ed44da19483c1d8700e3ecea6c99a4c4",
+   "uses": 1,
+   "reference": ",D .K >,D;X^2\"+,D;Y^2\"] .K >(-150, 3)^2\"+(-49, 2)^2\"],N .K #158, #1,N_4",
+   "native": ",D .K >,D;X^2\"+,D;Y^2\"] .K >(-150,3)^2\"+(-49,2)^2\"] ;,N .K #158,1 ;,N4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "969c5bd85d16159d187225e2398769c2d2f53d1aae51577f74bab85cdb29c57e",
+   "uses": 1,
+   "reference": ".? .K TAN^-1\"(?,D;Y\"/,D;X\"#) .K TAN^-1\"(?-49, 2,N/-150, 3,N#) .K TAN^-1\"(?49, 2/150, 3#) .K #18, #1^.*_4",
+   "native": ".? .K TAN^-1 (?,D;Y\"/,D;X\"#) .K TAN^-1 (?-49,2 ;,N/-150,3 ;,N#) .K TAN^-1 (?49,2/150,3#) .K #18,1^.*_4",
+   "rules": [
+    "function",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "3da59a2e0083f417ab5f40b6f34102bb39eef75482ac6976da0f0eecbfae2f4c",
+   "uses": 1,
+   "reference": "#18, #1^.*",
+   "native": "#18,1^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "5b03b8414f0ddcaf9aa7802fd9811df3a5c34b8788576e9e1f732522f58a65a9",
+   "uses": 1,
+   "reference": "#65, #7^.*",
+   "native": "#65,7^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "0920967864bb7deab157b0eaf7e7418c852bfb6be10277f4d924855f7cab1f2f",
+   "uses": 1,
+   "reference": ",D1 .K #5, #0@*KM",
+   "native": ",D1 .K #5,0 KM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "9cf7da748f7b7a8c384321f67bdb653b3f772560b73d3ef528f6c3318e40d76f",
+   "uses": 1,
+   "reference": ",D2 .K #3, #0@*KM",
+   "native": ",D2 .K #3,0 KM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "005d1b5c004135006f2751d52f531efadcb56a9d5bf1b3a943d4c43da1e579be",
+   "uses": 1,
+   "reference": ",D3 .K #4, #0@*KM",
+   "native": ",D3 .K #4,0 KM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "89d6ef8a44fd2711464fb1df3131b97b8e72824eab873700f1eb649afce50160",
+   "uses": 1,
+   "reference": ".?3 .K #180^.*+45^.* .K #225^.*",
+   "native": ".?3 .K #180^.*\"+45^.* .K #225^.*",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "5311efeab88bdf497331f6896a2183f3dc89ad92411fc95c9f5cf8f1b6fc5752",
+   "uses": 1,
+   "reference": ",D;1X .K ,D1COS .?1 .K (5, 0@*KM)COS #90^.* .K #0 ,D;1Y .K ,D1SEN.?1 .K (5, 0@*KM)SEN#90^.* .K #5, #0@*KM\" ,D;2X .K ,D2COS .?2 .K (3, 0@*KM)COS #180^.* .K -#3, #0@*KM ,D;2Y .K ,D2SEN.?2 .K (3, 0@*KM)SEN#180^.* .K #0\" ,D;3X .K ,D3COS .?3 .K (4, 0@*KM)COS #225^.* .K -#2, #8@*KM ,D;3Y .K ,D3SEN.?3 .K (4, 0@*KM)SEN#225^.* .K -#2, #8@*KM\"_4",
+   "native": ".,(,D;1X .K ,D1COS .?1 .K (5,0 KM)COS #90^.* .K #0 .,(,D;1Y .K ,D1SEN .?1 .K (5,0 KM)SEN #90^.* .K #5,0 KM .,(,D;2X .K ,D2COS .?2 .K (3,0 KM)COS #180^.* .K -#3,0 KM .,(,D;2Y .K ,D2SEN .?2 .K (3,0 KM)SEN #180^.* .K #0 .,(,D;3X .K ,D3COS .?3 .K (4,0 KM)COS #225^.* .K -#2,8 KM .,(,D;3Y .K ,D3SEN .?3 .K (4,0 KM)SEN #225^.* .K -#2,8 KM_4",
+   "rules": [
+    "system",
+    "function",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "a77dcfd311d7a7377e5346faf3cedeaa12eeb7eeca92ca8f25f032e3a61a8279",
+   "uses": 1,
+   "reference": ",D;X .K ,D;1X\"+,D;2X\"+,D;3X\" .K (0-3, 0-2, 8)KM .K -#5, #8@*KM ,D;Y .K ,D;1Y\"+,D;2Y\"+,D;3Y\" .K (5, 0+0-2, 8)KM .K +2, #2@*KM\"_4",
+   "native": ".,(,D;X .K ,D;1X\"+,D;2X\"+,D;3X .K (0-3,0-2,8) KM .K -#5,8 KM .,(,D;Y .K ,D;1Y\"+,D;2Y\"+,D;3Y .K (5,0+0-2,8) KM .K +2,2 KM_4",
+   "rules": [
+    "system",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ed43d1227dcf5bbdea6695f2853b07e144fb7c14201ceff42ff01e744c0a7b36",
+   "uses": 1,
+   "reference": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (-5, 8\"I<_<]+2, 2\"J<_<])KM",
+   "native": "\",D<$O] .K ,D;X\"\"I<_<]+,D;Y\"\"J<_<] .K (-5,8\"I<_<]+2,2\"J<_<]) KM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "58e5d2adb3ebec47516caa0f6ea6b9a8706214f491bbd82844ecc281e977eb21",
+   "uses": 1,
+   "reference": "\",B<$O] .K -\",D<$O] .K -(-5, 8\"I<_<]+2, 2\"J<_<])KM .K (5, 8\"I<_<]-2, 2\"J<_<])KM",
+   "native": "\",B<$O] .K -\",D<$O] .K -(-5,8\"I<_<]+2,2\"J<_<]) KM .K (5,8\"I<_<]-2,2\"J<_<]) KM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "5c0063c7c065ee5f90d6b7a2fcbf290b0a7ce0f71c49c1b01bf22ec3570b9630",
+   "uses": 1,
+   "reference": ",B .K >,B;X^2\"+,B;Y^2\"] .K >(5, 8)^2\"+(-2, 2)^2\"]KM .K #6, #2@*KM",
+   "native": ",B .K >,B;X^2\"+,B;Y^2\"] .K >(5,8)^2\"+(-2,2)^2\"] KM .K #6,2 KM",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "2c53a9579dbcc7bc6979170a445b951f05741676d7358b066dcd7e1da4843f22",
+   "uses": 1,
+   "reference": ".? .K TAN^-1\"(-2, 2_/5, 8) .K -#20, #8^.*",
+   "native": ".? .K TAN^-1 (-2,2_/5,8) .K -#20,8^.*",
+   "rules": [
+    "function",
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "ee264435dd3795a3a5c11172d1891e7ab12be3f0c70b4a80cf26503c33d40fca",
+   "uses": 1,
+   "reference": "\",D<$O];,A,B .K (-90, 0\"I<_<]+30, 0\"J<_<])M",
+   "native": "\",D<$O];,A,B .K (-90,0\"I<_<]+30,0\"J<_<]) ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "1eedd6d803e9a0978731467d6662caffc95f9b85d9df6377c112d5843d205679",
+   "uses": 1,
+   "reference": "\",D<$O];,T,B .K (-50, 0M)\"I<_<]",
+   "native": "\",D<$O];,T,B .K (-50,0 ;M)\"I<_<]",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "6b450e993e4feeb3b4e22cd001eab75c14a5ae2b8be00136cb74ace3664c46ba",
+   "uses": 1,
+   "reference": "\",D<$O];,A,T\" .K \",D<$O];,A,B\"-\",D<$O];,T,B .K (-90, 0\"I<_<]+30, 0\"J<_<])M-(-50, 0M)\"I<_<]   .K @((-90, 0+50, 0)\"I<_<]+30, 0\"J<_<])@)M   .K (-40, 0\"I<_<]+30, 0\"J<_<])M_4",
+   "native": "\",D<$O];,A,T .K \",D<$O];,A,B\"-\",D<$O];,T,B .K (-90,0\"I<_<]+30,0\"J<_<]) ;M -(-50,0 ;M)\"I<_<]   .K @((-90,0+50,0)\"I<_<]+30,0\"J<_<])@) ;M   .K (-40,0\"I<_<]+30,0\"J<_<]) ;M4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "59b6f539025df04f2c6840de5c5419cf90ac448f766cffc7ce51349a7bf4107d",
+   "uses": 1,
+   "reference": ",D;,A,TX .K -#40, #0M",
+   "native": ",D;,A,TX .K -#40,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "40f4d3f40b5a2309a2b05b99275964a5f68bbac86c6e340e4f4862eec06c88dc",
+   "uses": 1,
+   "reference": ",D;,A,TY .K #30, #0M",
+   "native": ",D;,A,TY .K #30,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "065e8df6f4021ea5c200d5d19a42fb2793892535e296ae0fb7dc683fa0c333c6",
+   "uses": 1,
+   "reference": "#200W .K \\-40, 0\\MY#200H .K #30, #0M_4",
+   "native": "#200W .K \\-40,0\\ ;M ;Y #200H .K #30,0 ;M4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "855d370505b40f7eaa77ff5bfd87b8e1c3d021b186489e7797c956259c176842",
+   "uses": 1,
+   "reference": ",D;,A,T .K >,D;,A,TX^2\"+,D;,A,TY^2\"] .K >(-40, 0)^2\"+(30, 0)^2\"]M .K #50, #0M_4",
+   "native": ",D;,A,T .K >,D;,A,TX^2\"+,D;,A,TY^2\"] .K >(-40,0)^2\"+(30,0)^2\"] ;M .K #50,0 ;M4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "c0c7eab90e09760963cd047c0095d2b24656fd2742426fd791198784557f6e5a",
+   "uses": 1,
+   "reference": ",D;,A,T\"+,D;,T,B\" .K #50, #0M+50, #0M .K #100, #0M",
+   "native": ",D;,A,T\"+,D;,T,B .K #50,0 ;M +50,0 ;M .K #100,0 ;M",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "20f2184c4e4cc30c19db2a591824d066c009d5eb5e76275fbf40f22048cee3a2",
+   "uses": 1,
+   "reference": "\"D<$O] .K -#5M\"I<_<]",
+   "native": "\"D<$O] .K -#5 ;M \"I<_<]",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "c2174dedda99f48b5e87dacdf12492bbf9ac9523545cca77476435923ff289dc",
+   "uses": 1,
+   "reference": "\"V<$O] .K (4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<])KM_/H",
+   "native": "\"V<$O] .K (4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<]) KM_/;H",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "6acd64810dac2bed5ba2e77ca6a4ea9204deb9514adaa29f38f4920ecc189951",
+   "uses": 1,
+   "reference": "V .K >V;X^2\"+V;Y^2\"+V;Z^2\"] .K >4,000^2\"+3,000^2\"+0,100^2\"]KM_/H   .K #5,001KM_/H_4",
+   "native": "V .K >V;X^2\"+V;Y^2\"+V;Z^2\"] .K >4,000^2\"+3,000^2\"+0,100^2\"] KM_/;H   .K #5,001 KM_/;H4",
+   "rules": [
+    "text-number",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0ffdccecf7956ed6b96d21abe6863ca1d49a2a05a03c3c7fe26fabba3bcd3caa",
+   "uses": 1,
+   "reference": "\"V<_<] .K ?\"V<$O]/V# .K ?(4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<])KM_/H/5,001KM_/H#   .K ?(4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<])/5,001#   .K ?4,000/5,001#\"I<_<]+?3,000/5,001#\"J<_<]+?0,100/5,001#\"K<_<]   .K (79, 98\"I<_<]+59, 99\"J<_<]+2, 00\"K<_<])@*10^-2_4",
+   "native": "\"V<_<] .K ?\"V<$O]/V# .K ?(4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<]) KM_/;H/5,001 KM_/;H#   .K ?(4,000\"I<_<]+3,000\"J<_<]+0,100\"K<_<])/5,001#   .K ?4,000/5,001#\"I<_<]+?3,000/5,001#\"J<_<]+?0,100/5,001#\"K<_<]   .K (79,98\"I<_<]+59,99\"J<_<]+2,00\"K<_<])@*10^-2_4",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "cf8683063c5aea4bc66c378c5bea4bda9a3f322bc3d7df5ea7f6650fa38236ea",
+   "uses": 1,
+   "reference": "\"V<_<] .K #0, #8\"I<_<]+0, #6\"J<_<]",
+   "native": "\"V<_<] .K #0,8\"I<_<]+0,6\"J<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "4ba849eb435f1d0557e835fa84361d5d368fa18ce0d1bdf75aa89a1800695af9",
+   "uses": 1,
+   "reference": "#36, #87^.*",
+   "native": "#36,87^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "639d7f423b80ebdebe342ff9cd2d4aa86dc5f5f7d5e263a3ed1ace4fc0efec45",
+   "uses": 1,
+   "reference": ".? .K .@F-.A .K #110^.*-#35^.* .K #75^.*",
+   "native": ".? .K .@F-.A .K #110^.*\"-35^.* .K #75^.*",
+   "rules": [
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "97d10008f3bb1039f488b52d7ce0818d609c3abd0cbb2ac6ed9612a9ec98e810",
+   "uses": 1,
+   "reference": "\",A<$O]*\",F<$O] .K ,A,FCOS .? .K (10, 0)(20, 0)COS #75^.* .K #51, #76.",
+   "native": "\",A<$O]*\",F<$O] .K ,A,FCOS .? .K (10,0)(20,0)COS #75^.* .K #51,76.",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "9545f59528d28e392ffc13196c8310118c4d0c357ad75cafa73372267479821d",
+   "uses": 1,
+   "reference": "\",A<$O]*\",B<$O] .K -#57, #3",
+   "native": "\",A<$O]*\",B<$O] .K -#57,3",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "8b29c0326dc4373a83e707d52bdc1f0075f33109b933eb0ebfe1a06b7bbb5174",
+   "uses": 1,
+   "reference": "\",F<$O]*\",C<$O] .K #27, #8",
+   "native": "\",F<$O]*\",C<$O] .K #27,8",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "33f13fbe6f123101bc145e181406f3704f2c90e275e1499251edf76844573366",
+   "uses": 1,
+   "reference": "\"I<_<]*\"J<_<] .K \\\"I<_<]\\\\\"J<_<]\\COS #90^.* .K (1)(1)(0) .K #0, \"I<_<]*\"K<_<] .K \\\"I<_<]\\\\\"K<_<]\\COS #90^.* .K (1)(1)(0) .K #0, \"K<_<]*\"J<_<] .K \\\"K<_<]\\\\\"J<_<]\\COS #90^.* .K (1)(1)(0) .K #0.",
+   "native": "\"I<_<]*\"J<_<] .K \\\"I<_<]\\\"\\\"J<_<]\\COS #90^.* .K (1)(1)(0) .K #0, \"I<_<]*\"K<_<] .K \\\"I<_<]\\\"\\\"K<_<]\\COS #90^.* .K (1)(1)(0) .K #0, \"K<_<]*\"J<_<] .K \\\"K<_<]\\\"\\\"J<_<]\\COS #90^.* .K (1)(1)(0) .K #0.",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "b2eb0f763b83c4f87720d90da4d08f55c17016163fceac161f2a8fa48c76c891",
+   "uses": 1,
+   "reference": ",A;",
+   "native": ",A;$L",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "675986b13346081f92ab184334f9f99a5d6f82d511fa281e3eaee707bd7b3b96",
+   "uses": 1,
+   "reference": ",B;",
+   "native": ",B;$L",
+   "rules": [
+    "lost-sign"
+   ]
+  },
+  {
+   "sha256": "41ec621919ac2d4719174c07c60bb21e0bbcd0648f7aa290566aa4661f0bb07e",
+   "uses": 1,
+   "reference": "\",A<$O]*\",B<$O] .K ,A,BCOS .@F   .K ,B(,ACOS .@F) .K ,B,A;\"   .K ,A(,BCOS .@F) .K ,A,B;_4",
+   "native": "\",A<$O]*\",B<$O] .K ,A,BCOS .@F   .K ,B(,ACOS .@F) .K ,B,A;$L   .K ,A(,BCOS .@F) .K ,A,B;$L_4",
+   "rules": [
+    "lost-sign",
+    "level"
+   ]
+  },
+  {
+   "sha256": "68ce91a8688f46610c91acd329ab43056bb49b90fdf32b3719a09879873a120e",
+   "uses": 1,
+   "reference": "\",A<$O]*\"I<_<] .K \\\",A<$O]\\\\\"I<_<]\\COS .?;,A\" .K ,ACOS .?;,A\" .K ,A;X\" \",A<$O]*\"J<_<] .K \\\",A<$O]\\\\\"J<_<]\\COS (#90^.*-.?;,A\") .K ,ASEN.?;,A .K ,A;Y\"_4",
+   "native": ".,(\",A<$O]*\"I<_<] .K \\\",A<$O]\\\"\\\"I<_<]\\COS .?;,A .K ,ACOS .?;,A .K ,A;X .,(\",A<$O]*\"J<_<] .K \\\",A<$O]\\\"\\\"J<_<]\\COS (90^.*\"-.?;,A\") .K ,ASEN .?;,A .K ,A;Y_4",
+   "rules": [
+    "system",
+    "function",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "79f809f31052a6e0e8076fb17a0e47b1022b9c33085515d58c538258c3af14a0",
+   "uses": 1,
+   "reference": "\",F<$O];1 .K (10, 0\"I<_<]-20, 4\"J<_<]+2, 0\"K<_<]),N",
+   "native": "\",F<$O];1 .K (10,0\"I<_<]-20,4\"J<_<]+2,0\"K<_<]) ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "6e68be7778ed92f1bc0631b9b2d59365242ce16cdc6a0fe395241b2597aa3650",
+   "uses": 1,
+   "reference": "\",F<$O];2 .K (-15, 0\"I<_<]-6, 2\"K<_<]),N",
+   "native": "\",F<$O];2 .K (-15,0\"I<_<]-6,2\"K<_<]) ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "67a67a32e10ffa0441449c659f93525bd06d50da16da6ef6d733a5602622d86d",
+   "uses": 1,
+   "reference": ",F;1X .K #10, #0,N",
+   "native": ",F;1X .K #10,0 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "2d68e791783be2bc6462ea6a60c5c2583bb7128752e98055a0d2db63f27d2cea",
+   "uses": 1,
+   "reference": ",F;1Y .K -#20, #4,N",
+   "native": ",F;1Y .K -#20,4 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "85bae74faba90b967220330011901b7bfae0546ea20ec54af35e0776ad73c76f",
+   "uses": 1,
+   "reference": ",F;1Z .K #2, #0,N",
+   "native": ",F;1Z .K #2,0 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "21c4e5c9fbfe3682c307cf1ee56af1499214b049822fe823abb6ba73df097cc0",
+   "uses": 1,
+   "reference": ",F;2X .K -#15, #0,N",
+   "native": ",F;2X .K -#15,0 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ede46f56973ad26748eb7cf0f8e46a1d8eaf9eb0656e2c74ded7a5f47e703264",
+   "uses": 1,
+   "reference": ",F;2Y .K #0, #0,N",
+   "native": ",F;2Y .K #0,0 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "acc29981ff1508ee5512a72836d0ef5b0a6014c5735197b6ba001e696eb97138",
+   "uses": 1,
+   "reference": ",F;2Z .K -#6, #2,N",
+   "native": ",F;2Z .K -#6,2 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "0c06c58f9f1648ad78dd95993ec1de3530243b63b7f9646d066412e32653019d",
+   "uses": 1,
+   "reference": ",F1 .K >,F;1X^2\"+,F;1Y^2\"+,F;1Z^2\"] .K >10, 0^2\"+20, 4^2\"+2, 0^2\"],N .K #22, #8,N",
+   "native": ",F1 .K >,F;1X^2\"+,F;1Y^2\"+,F;1Z^2\"] .K >10,0^2\"+20,4^2\"+2,0^2\"] ;,N .K #22,8 ;,N",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "3bab78bacb8f2432df5474577bd0d9c40ae7ee4d1da827d0a82e5c814bbbabba",
+   "uses": 1,
+   "reference": ",F2 .K >,F;2X^2\"+,F;2Y^2\"+,F;2Z^2\"] .K >15, 0^2\"+6, 2^2\"],N .K #16, #2,N_4",
+   "native": ",F2 .K >,F;2X^2\"+,F;2Y^2\"+,F;2Z^2\"] .K >15,0^2\"+6,2^2\"] ;,N .K #16,2 ;,N4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "a21c6a719ecb2b80cc90be39a79fd73b29481c7d6515aa5ad3a801fb453d42fc",
+   "uses": 1,
+   "reference": "\",F<$O];1\"*\",F<$O];2\" .K ,F;1X\",F;2X\"+,F;1Y\",F;2Y\"+,F;1Z\",F;2Z\"   .K (10, 0,N)(-15, 0,N)+(-20, 4,N)(0, 0,N)    +(2, 0,N)(-6, 2,N)   .K -#162, #4,N@]2\"_4",
+   "native": "\",F<$O];1\"*\",F<$O];2 .K ,F;1X\",F;2X\"+,F;1Y\",F;2Y\"+,F;1Z\",F;2Z   .K (10,0 ;,N)(-15,0 ;,N)+(-20,4 ;,N)(0,0 ;,N)    +(2,0 ;,N)(-6,2 ;,N)   .K -#162,4 ;,N^2_4",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "54efff55a3398d85ec2829cb8a83b36b39da2288085d6f354afee668f85528b5",
+   "uses": 1,
+   "reference": "COS .@F .K ?\",F<$O];1\"*\",F<$O];2\"/,F1,F2# .K ?-162, 4,N^2\"/(22, 8,N)(16, 2,N)# .K -#0,439   $33OO .@F .K COS^-1\"(-0,439) .K #116, #0^.*_4",
+   "native": "COS .@F .K ?\",F<$O];1\"*\",F<$O];2\"/,F1,F2# .K ?-162,4 ;,N^2\"/(22,8 ;,N)(16,2 ;,N)# .K -#0,439   $77O .@F .K COS^-1 (-0,439) .K #116,0^.*_4",
+   "rules": [
+    "signs",
+    "function",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "34f6ab3b0761f070f85a65e7bc87e035c0de4ea34c7845c4ddf3f7889d8eb675",
+   "uses": 1,
+   "reference": "#131, #9^.*",
+   "native": "#131,9^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "29957aac5865970d3b7e7c2cca14543b444bdd4d0fb74f02c344bc1311802000",
+   "uses": 1,
+   "reference": "\",D<$O] .K (-7, 9\"J<_<]-4, 2\"K<_<])CM",
+   "native": "\",D<$O] .K (-7,9\"J<_<]-4,2\"K<_<]) CM",
+   "rules": [
+    "decimal-comma",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "491b124eaa8384c4aad0729a0d33594d82c43918ebc0c8f9548cb76b3324e680",
+   "uses": 1,
+   "reference": ",W3 .K \",F<$O];3\"*\",D<$O] .K ,F;3X\",D;X\"+,F;3Y\",D;Y\"+,F;3Z\",D;Z\"   .K (5, 0,N)(0, 0@*CM)+(12, 5,N)(-7, 9@*CM)    +(0, 0,N)(-4, 2@*CM)   .K -#98, #7,N*CM_4",
+   "native": ",W3 .K \",F<$O];3\"*\",D<$O] .K ,F;3X\",D;X\"+,F;3Y\",D;Y\"+,F;3Z\",D;Z   .K (5,0 ;,N)(0,0 CM)+(12,5 ;,N)(-7,9 CM)    +(0,0 ;,N)(-4,2 CM)   .K -#98,7 ;,N*CM4",
+   "rules": [
+    "text-number",
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "fc95534238bfabdc68ca820bb18896e16b60b0d81fbc5d6f6827b9f74e7f0186",
+   "uses": 1,
+   "reference": "#10^-2\"M*,N .K #10^-2\",J",
+   "native": "#10^-2 ;M*;,N .K #10^-2 ;,J",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "ca0c83141847612db379e6f3894a39b0f65e42b73a842856addff7bc618588cb",
+   "uses": 1,
+   "reference": ",W3 .K -#0,9875,J @:@: -#1, #0,J",
+   "native": ",W3 .K -#0,9875 ;,J @:@: -#1,0 ;,J",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "31a0e2d59afff9f108b4703fced25a3f8417ff71360fe0bf9fe87d23da822007",
+   "uses": 1,
+   "reference": ",W1 .K #1, #5,J",
+   "native": ",W1 .K #1,5 ;,J",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "b262f5182f98f9d2686f5158daa574ce047e76803695f3d6d8594a97807ca54b",
+   "uses": 1,
+   "reference": ",W2 .K #0, #3,J",
+   "native": ",W2 .K #0,3 ;,J",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "188c30f2b3aea6a3da3dd2cb76ba8dd548d0f0fe224172b0c9950dd47c7ce1e6",
+   "uses": 1,
+   "reference": "\\\",A<$O]@*\",B<$O]\\ .K ,A,BSEN.@F,",
+   "native": "\\\",A<$O]@*\",B<$O]\\ .K ,A,BSEN .@F,",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "3902d9634e37a91809d39d5d0062f499def3a4b185b4bc56f8ce433ae84b90a6",
+   "uses": 1,
+   "reference": "(.@F .K #0^.*)",
+   "native": "(.@F .K #0^.*\")",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "599bdd00252c59e89ec3a535a821a6c04999cd5bfd5d4c25c584cd2708cd8851",
+   "uses": 1,
+   "reference": "(.@F .K #180^.*)",
+   "native": "(.@F .K #180^.*\")",
+   "rules": [
+    "level"
+   ]
+  },
+  {
+   "sha256": "baca9563ebd974cf854902b330f9bd17eb183fc6f469a4d7155e0210dba571a0",
+   "uses": 1,
+   "reference": "SEN#0^.*.KSEN#180^.* .K #0",
+   "native": "SEN #0^.* .K SEN #180^.* .K #0",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "d5c72ab80b86ade38cea15835ce4a2c94a9076fd58fb789e45ce68f39e86f153",
+   "uses": 1,
+   "reference": ".T .K \\\",R<$O]@*\",F<$O]\\ .K ,R,FSEN.@F .K (0, 25M)(20, 00,N)SEN#40^.*   .K #3, #21,N*M_4",
+   "native": ".T .K \\\",R<$O]@*\",F<$O]\\ .K ,R,FSEN .@F .K (0,25 ;M)(20,00 ;,N)SEN #40^.*   .K #3,21 ;,N*;M4",
+   "rules": [
+    "function",
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "cccba1e80dc453addbdc0b3d6441b6540188e568e5d3b68f0479bbd41252cffd",
+   "uses": 1,
+   "reference": ".T .K \\\",R<$O]@*\",F<$O]\\ .K ,R,FSEN.@F .K (0, 25M)(20, 00,N)SEN#45^.*   .K #3, #53,N*M_4",
+   "native": ".T .K \\\",R<$O]@*\",F<$O]\\ .K ,R,FSEN .@F .K (0,25 ;M)(20,00 ;,N)SEN #45^.*   .K #3,53 ;,N*;M4",
+   "rules": [
+    "function",
+    "text-number",
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "5c8d6901543bb5094c3e62f1c9971603b3a599236e75368a70258b289705a291",
+   "uses": 1,
+   "reference": "SEN.@F .K #1",
+   "native": "SEN .@F .K #1",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "7b0684e85fff70db7a990011785164c3dfb6985692bdc40b7772a0abb3b97e0c",
+   "uses": 1,
+   "reference": ".T;@OPTIMO .K ,R,F .K (0, 25M)(20, 00,N) .K #5, #00,N*M",
+   "native": ".T;@OPTIMO .K ,R,F .K (0,25 ;M)(20,00 ;,N) .K #5,00 ;,N*;M",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "cfcd02053a1a2680432a49a9945c6322c7b2d8986575de1aae3db9a9bdae9229",
+   "uses": 1,
+   "reference": "\",R<$O]@*\",F<$O] .K ,R,FSEN.@F\"K<_<]_4",
+   "native": "\",R<$O]@*\",F<$O] .K ,R,FSEN .@F\"K<_<]_4",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "60c81e038b32c1d353d7a7341192fc8dc2136f4a52f284fa92daae049e224983",
+   "uses": 1,
+   "reference": ",R,FSEN (+40^.*) .K +3, #2,N*M",
+   "native": ",R,FSEN (+40^.*\") .K +3,2 ;,N*;M",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "cebe9c91e9c6e1610b8adb82e0bf4ae5ca03b1527c2e5e7491f5f9aaee6279d3",
+   "uses": 1,
+   "reference": ",R,FSEN (-#45^.*) .K -#3, #5,N*M",
+   "native": ",R,FSEN (-45^.*\") .K -#3,5 ;,N*;M",
+   "rules": [
+    "decimal-comma",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "0733e01e0516851ea2eaef98b34c454e627a16ebd2087da913bb5c05128ec3d0",
+   "uses": 1,
+   "reference": "+(#360^.*-#45^.*) .K +315^.*",
+   "native": "+(360^.*\"-45^.*\") .K +315^.*",
+   "rules": [
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "e8b4747d1f99dce489d16c1fa9e9a97ec9713479de0d5fcc2a17ffb8c762580f",
+   "uses": 1,
+   "reference": "SEN (+315^.*) .K SEN (-#45^.*)",
+   "native": "SEN (+315^.*\") .K SEN (-45^.*\")",
+   "rules": [
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "48004440dbaa2c829b045ac67afd6cc207aa072dd9ba6869a7d5176aab88f093",
+   "uses": 1,
+   "reference": "\",R<$O]@*\",F<$O] .K +3, #2,N*M\"K<_<]",
+   "native": "\",R<$O]@*\",F<$O] .K +3,2 ;,N*;M \"K<_<]",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "4390070cb300550711a8e22417c98f1c9ea73d19cd00b67cfaaa514ca0aba713",
+   "uses": 1,
+   "reference": "\",R<$O]@*\",F<$O] .K -#3, #5,N*M\"K<_<]",
+   "native": "\",R<$O]@*\",F<$O] .K -#3,5 ;,N*;M \"K<_<]",
+   "rules": [
+    "decimal-comma",
+    "unit"
+   ]
+  },
+  {
+   "sha256": "1676c7a12f19b7f959fe67ef7388e1995e35a197849459de90422e8e5f262e2b",
+   "uses": 1,
+   "reference": "\",A<$O]@*\",B<$O] .K -#40, #1\"K<_<]",
+   "native": "\",A<$O]@*\",B<$O] .K -#40,1\"K<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "633dec7cc7d437ab167c0c6a4eeac8f475bf86b408284fd556562057e613eb9e",
+   "uses": 1,
+   "reference": "\\\",A<$O]@*\",B<$O]\\ .K #40, #1",
+   "native": "\\\",A<$O]@*\",B<$O]\\ .K #40,1",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "3a2896ae30bda9257077f47bcb0304e1cf3f1a946558d389a9829d30bb623c69",
+   "uses": 1,
+   "reference": "\",C<$O]@*\",F<$O] .K +157, #6\"K<_<]",
+   "native": "\",C<$O]@*\",F<$O] .K +157,6\"K<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "e4c662bbdb4b52abd589633f0338c0335f2b814d09faacf0a7cf7dab208f0377",
+   "uses": 1,
+   "reference": "\\\",C<$O]@*\",F<$O]\\ .K #157, #6",
+   "native": "\\\",C<$O]@*\",F<$O]\\ .K #157,6",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "1ee43c1f9ea39cd38275c6137f3f2a7c02897e4e434eb3558bb7b14ae3818f45",
+   "uses": 1,
+   "reference": "\\\"I<_<]@*\"J<_<]\\ .K IJSEN#90^.* .K (1)(1)(1) .K #1",
+   "native": "\\\"I<_<]@*\"J<_<]\\ .K IJSEN #90^.* .K (1)(1)(1) .K #1",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "4dbb01d24513d7012107ffe1b5ca0123d1432c46919a16c1f34e7c4fe9e07f32",
+   "uses": 1,
+   "reference": "\"I<_<]@*\"J<_<] .K +\"K<_<], \"J<_<]@*\"K<_<] .K +\"I<_<], \"K<_<]@*\"I<_<] .K +\"J<_<]_4\"",
+   "native": ".,(\"I<_<]@*\"J<_<] .K +\"K<_<], .,(\"J<_<]@*\"K<_<] .K +\"I<_<], .,(\"K<_<]@*\"I<_<] .K +\"J<_<]_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "7c86bdc9a4e0835af3c983bb15dcdee83033086fd69df853b1ebc81511abc022",
+   "uses": 1,
+   "reference": ",C;X .K ,A;Y\",B;Z\"-,A;Z\",B;Y, ,C;Y .K ,A;Z\",B;X\"-,A;X\",B;Z, ,C;Z .K ,A;X\",B;Y\"-,A;Y\",B;X_4\"",
+   "native": ".,(,C;X .K ,A;Y\",B;Z\"-,A;Z\",B;Y, .,(,C;Y .K ,A;Z\",B;X\"-,A;X\",B;Z, .,(,C;Z .K ,A;X\",B;Y\"-,A;Y\",B;X_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "e81bb6f48c89a2d219cc42eba7141a1bf698289184308243c1a0bd9a8e1694bf",
+   "uses": 1,
+   "reference": "\"U<$O] .K -#5, #0\"I<_<]-2, #0\"J<_<]+3, #5\"K<_<]",
+   "native": "\"U<$O] .K -#5,0\"I<_<]-2,0\"J<_<]+3,5\"K<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "bd636e1c9849b42a9caf26799cf8a6b39cf86dcecf3d950074fd53d09d07f601",
+   "uses": 1,
+   "reference": "\",B<$O] .K #7, #2\"I<_<]-\"J<_<]-2, #4\"K<_<]",
+   "native": "\",B<$O] .K #7,2\"I<_<]-\"J<_<]-2,4\"K<_<]",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "8e2af7469a38edec1fcf74cfdb2f0730ae328fc0dc6e758f665ec5d28e8ac558",
+   "uses": 1,
+   "reference": "U;X .K -#5, #0",
+   "native": "U;X .K -#5,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "64c3a3ed5bcffb8d334d89345c8c5d224834fb16553dbeecd0fb03be859226e2",
+   "uses": 1,
+   "reference": "U;Y .K -#2, #0",
+   "native": "U;Y .K -#2,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "22f711ac7f19007757875d90c12c9571bb0b994ad72b1370492e12e03ab8ee52",
+   "uses": 1,
+   "reference": "U;Z .K #3, #5",
+   "native": "U;Z .K #3,5",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "75e54dbd87b0410724b28332b3fc125eb2b0dd4b60d25d51537759f87c0a9f34",
+   "uses": 1,
+   "reference": ",B;X .K #7, #2",
+   "native": ",B;X .K #7,2",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "d5cc3eec7a2a7840796d71e62a06f26e471e5d011ef6e192df78367df754dd2f",
+   "uses": 1,
+   "reference": ",B;Y .K -#1, #0",
+   "native": ",B;Y .K -#1,0",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "78fd1960c43db03f873c8f442fa5652f5385aec9ff38deef0285b470313d9c98",
+   "uses": 1,
+   "reference": ",B;Z .K -#2, #4",
+   "native": ",B;Z .K -#2,4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "2ba0225fd9ee32050fc403c876d71c3f6c5d9b648964d4a943c904f3a5421d9a",
+   "uses": 1,
+   "reference": ".,(,F;X\" .K .Z(U;Y\",B;Z\"-U;Z\",B;Y\") .K .Z@((-2, 0)(-2, 4)-(3, 5)(-1, 0)@) .,(  .K #8, #3.Z .,(,F;Y\" .K .Z(U;Z\",B;X\"-U;X\",B;Z\") .K .Z@((3, 5)(7, 2)-(-5, 0)(-2, 4)@) .,(  .K #13, #2.Z .,(,F;Z\" .K .Z(U;X\",B;Y\"-U;Y\",B;X\") .K .Z@((-5, 0)(-1, 0)-(-2, 0)(7, 2)@) .,(  .K #19, #4.Z\"_4",
+   "native": ".,(,F;X .K .Z(U;Y\",B;Z\"-U;Z\",B;Y\") .K .Z@((-2,0)(-2,4)-(3,5)(-1,0)@) .,(  .K #8,3.Z .,(,F;Y .K .Z(U;Z\",B;X\"-U;X\",B;Z\") .K .Z@((3,5)(7,2)-(-5,0)(-2,4)@) .,(  .K #13,2.Z .,(,F;Z .K .Z(U;X\",B;Y\"-U;Y\",B;X\") .K .Z@((-5,0)(-1,0)-(-2,0)(7,2)@) .,(  .K #19,4.Z_4",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "bae9c49bd3d96714fb71a2f007ed2a56d31313f2951d2b44dd1a602c6e8b9ed8",
+   "uses": 1,
+   "reference": "\",F<$O] .K .Z(8, 3\"I<_<]+13, 2\"J<_<]+19, 4\"K<_<])",
+   "native": "\",F<$O] .K .Z(8,3\"I<_<]+13,2\"J<_<]+19,4\"K<_<])",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "8efaa21cfb5879d079eeae2eddc4ea0545439bfe30931eba28c22be998f71ed4",
+   "uses": 1,
+   "reference": ",F .K >,F;X^2\"+,F;Y^2\"+,F;Z^2\"] .K .Z>(8, 3)^2\"+(13, 2)^2\"+(19, 4)^2\"] .K #24, #9.Z_4",
+   "native": ",F .K >,F;X^2\"+,F;Y^2\"+,F;Z^2\"] .K .Z>(8,3)^2\"+(13,2)^2\"+(19,4)^2\"] .K #24,9.Z_4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "d62fc57e007c69c9f0c79d85e1d9e2f72183238630f45f840c95090049258d76",
+   "uses": 1,
+   "reference": ",B .K >,B;X^2\"+,B;Y^2\"+,B;Z^2\"] .K >(7, 2)^2\"+(-1, 0)^2\"+(-2, 4)^2\"] .K #7, #6,",
+   "native": ",B .K >,B;X^2\"+,B;Y^2\"+,B;Z^2\"] .K >(7,2)^2\"+(-1,0)^2\"+(-2,4)^2\"] .K #7,6,",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "a71983460ff13287623e6545aa06168d28e8a3b5920cd9b84b138442f38f8283",
+   "uses": 1,
+   "reference": "\",F<$O]*\",B<$O] .K ,F;X\",B;X\"+,F;Y\",B;Y\"+,F;Z\",B;Z\"   .K (8, 3.Z)(7, 2)+(13, 2.Z)(-1, 0)+(19, 4.Z)(-2, 4)   .K #0.",
+   "native": "\",F<$O]*\",B<$O] .K ,F;X\",B;X\"+,F;Y\",B;Y\"+,F;Z\",B;Z   .K (8,3.Z)(7,2)+(13,2.Z)(-1,0)+(19,4.Z)(-2,4)   .K #0.",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "6114cdb2d37d143c413e76675a3c375d7e84ee4a5a438dce0564df33b3a31bc4",
+   "uses": 1,
+   "reference": "COS .? .K ?\",F<$O]*\",B<$O]/,F,B# .K ?0/(18, 2.Z)(7, 6)# .K #0 $33OO .? .K #90^.*_4",
+   "native": "COS .? .K ?\",F<$O]*\",B<$O]/,F,B# .K ?0/(18,2.Z)(7,6)# .K #0 $77O .? .K #90^.*_4",
+   "rules": [
+    "signs",
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "862d0ff28573dfe1f2b049fa91e95cb7643af4ad14ec09c0566f8befe466393a",
+   "uses": 1,
+   "reference": "\",F<$O] .K .Z\"U<$O]@*\",B<$O] .K .Z(-5, 0\"I<_<]-2, 0\"J<_<]+3, 5\"K<_<])@*(4, 5\"K<_<])   .K .Z@((-5, 0)(4, 5)\"I<_<]@*\"K<_<]+(-2, 0)(4, 5)\"J<_<]@*\"K<_<]+(3, 5)(4, 5)\"K<_<]@*\"K<_<]@)   .K .Z@(-22, 5(-\"J<_<])-9, 0(+\"I<_<])+0@) .K .Z(-9, 0\"I<_<]+22, 5\"J<_<])_4",
+   "native": "\",F<$O] .K .Z\"U<$O]@*\",B<$O] .K .Z(-5,0\"I<_<]-2,0\"J<_<]+3,5\"K<_<])@*(4,5\"K<_<])   .K .Z@((-5,0)(4,5)\"I<_<]@*\"K<_<]+(-2,0)(4,5)\"J<_<]@*\"K<_<]+(3,5)(4,5)\"K<_<]@*\"K<_<]@)   .K .Z@(-22,5(-\"J<_<])-9,0(+\"I<_<])+0@) .K .Z(-9,0\"I<_<]+22,5\"J<_<])_4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "2fa3beb7051d2252fb6487cb0cdd3443e1fc978fb90bb2003270158bb8ee8bf3",
+   "uses": 1,
+   "reference": ",F .K >,F;X^2\"+,F;Y^2\"+,F;Z^2\"] .K .Z>(-9, 0)^2\"+(22, 5)^2\"+(0, 0)^2\"] .K #24, #2.Z_4",
+   "native": ",F .K >,F;X^2\"+,F;Y^2\"+,F;Z^2\"] .K .Z>(-9,0)^2\"+(22,5)^2\"+(0,0)^2\"] .K #24,2.Z_4",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "f2c96dc42d66b4e8aff5b146f011a27b37974ecbb3deff1cf0c9d33e3eb94c79",
+   "uses": 1,
+   "reference": "\",F<$O]*\",B<$O] .K ,F;X\",B;X\"+,F;Y\",B;Y\"+,F;Z\",B;Z\"   .K (-9, 0.Z)(0)+(22, 5.Z)(0)+(0)(4, 5) .K #0,",
+   "native": "\",F<$O]*\",B<$O] .K ,F;X\",B;X\"+,F;Y\",B;Y\"+,F;Z\",B;Z   .K (-9,0.Z)(0)+(22,5.Z)(0)+(0)(4,5) .K #0,",
+   "rules": [
+    "decimal-comma",
+    "level"
+   ]
+  },
+  {
+   "sha256": "7b98d0b443cc8b7df589754ebccc6eca86f62335f393f1a368bf9e7f7e5c6f13",
+   "uses": 1,
+   "reference": "#153, #4^.*",
+   "native": "#153,4^.*",
+   "rules": [
+    "decimal-comma"
+   ]
+  },
+  {
+   "sha256": "cb64cf02388d336682b68010be1e6b9ef6896b97da112a00d8a817c0e50b6d38",
+   "uses": 1,
+   "reference": ",A;X .K X;E\"-X;B\" ,A;Y .K Y;E\"-Y;B\"",
+   "native": ".,(,A;X .K X;E\"-X;B .,(,A;Y .K Y;E\"-Y;B",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "04f01ba9251912ee87d29f8d8d2b71d9783c9a10428c33328db4fffbd7f707f6",
+   "uses": 1,
+   "reference": ".?;,A .K TAN^-1\"(?,A;Y\"/,A;X\"#)",
+   "native": ".?;,A .K TAN^-1 (?,A;Y\"/,A;X\"#)",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "11041ac112c86ff6c44b360edc18b9bf756f3aab7e75a3f0a31ff54d5e1ff5f7",
+   "uses": 1,
+   "reference": ",A;X .K ,ACOS .?;,A\" ,A;Y .K ,ASEN.?;,A\"",
+   "native": ".,(,A;X .K ,ACOS .?;,A .,(,A;Y .K ,ASEN .?;,A",
+   "rules": [
+    "system",
+    "function"
+   ]
+  },
+  {
+   "sha256": "045249731bc2853ba66c77b07c342a5f1cf3d32624e05b64bb7eab52e53454a2",
+   "uses": 1,
+   "reference": "X .K RCOS .@F Y .K RSEN.@F\"",
+   "native": ".,(X .K RCOS .@F .,(Y .K RSEN .@F",
+   "rules": [
+    "system",
+    "function"
+   ]
+  },
+  {
+   "sha256": "7b43bead68eb36188ffccd14b9bca081e04a4fd48d88ccaa0b05af1807b7f9d5",
+   "uses": 1,
+   "reference": "\",A<$O] .K \",B<$O] $[[33OO ,A;X .K ,B;X\" ,A;Y .K ,B;Y\" ,A;Z .K ,B;Z\"",
+   "native": "\",A<$O] .K \",B<$O] $[77O .,(,A;X .K ,B;X .,(,A;Y .K ,B;Y .,(,A;Z .K ,B;Z",
+   "rules": [
+    "signs",
+    "system"
+   ]
+  },
+  {
+   "sha256": "4f51f88f8f74773efe92aedf5b5a00d27bf59e07d767660b2de2b25d21972dfb",
+   "uses": 1,
+   "reference": ",F;,RX .K \".,S%K .K #1<,N],F;KX\" .K ,F;1X\"+,F;2X\"+'''+,F;,NX\" ,F;,RY .K \".,S%K .K #1<,N],F;KY\" .K ,F;1Y\"+,F;2Y\"+'''+,F;,NY\" ,F;,RZ .K \".,S%K .K #1<,N],F;KZ\" .K ,F;1Z\"+,F;2Z\"+'''+,F;,NZ\"",
+   "native": ".,(,F;,RX .K \".,S%K .K #1<,N],F;KX .K ,F;1X\"+,F;2X\"+ ''' +,F;,NX .,(,F;,RY .K \".,S%K .K #1<,N],F;KY .K ,F;1Y\"+,F;2Y\"+ ''' +,F;,NY .,(,F;,RZ .K \".,S%K .K #1<,N],F;KZ .K ,F;1Z\"+,F;2Z\"+ ''' +,F;,NZ",
+   "rules": [
+    "system",
+    "ellipsis"
+   ]
+  },
+  {
+   "sha256": "1ff14fc0e69462219622b4e831eb7be0b5956c9ac365734e62b3aa66a041aa42",
+   "uses": 1,
+   "reference": "\\\",A<$O]@*\",B<$O]\\ .K ,A,BSEN.@F",
+   "native": "\\\",A<$O]@*\",B<$O]\\ .K ,A,BSEN .@F",
+   "rules": [
+    "function"
+   ]
+  },
+  {
+   "sha256": "6141146d7a4232bfb8bde225b0c2ee8ea14d6fed19486c2b5c057d5e0be63af4",
+   "uses": 1,
+   "reference": "\"I<_<]@*\"J<_<] .K +\"K<_<], \"J<_<]@*\"K<_<] .K +\"I<_<], \"K<_<]@*\"I<_<] .K +\"J<_<]_4\"",
+   "native": ".,(\"I<_<]@*\"J<_<] .K +\"K<_<], .,(\"J<_<]@*\"K<_<] .K +\"I<_<], .,(\"K<_<]@*\"I<_<] .K +\"J<_<]_4",
+   "rules": [
+    "system"
+   ]
+  },
+  {
+   "sha256": "69a2c7af37e77a06a102a8cfac83345630cda722f48429d90173a585d17a2711",
+   "uses": 1,
+   "reference": "1 [H] @* ?60 [MIN]/1 [H]# @* ?60 S/1 [MIN]#.K3600 S .K 346 @* 10^3\" S",
+   "native": "#1 [;H] @*?60 [MIN]/1 [;H]#@*?60 ;S/1 [MIN]# .K #3600 ;S .K #3.6@*10^3 ;S",
+   "rules": [
+    "text-number",
+    "unit",
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "4bf573ef853792cce7eea29c21a84fb245143532793c9c68e9dcbc8a52a15645",
+   "uses": 1,
+   "reference": "AVERAGE SPEED .K ?DISTANCE/TIME#4",
+   "native": "AVERAGE SPEED .K ?DISTANCE/TIME#_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "eebf5e1d8e346c735e000fd5c98b5899dfe4bf864134753b5da4c9c5d13a2618",
+   "uses": 1,
+   "reference": "#60MIN_/1H",
+   "native": "#60 MIN_/1 ;H",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "75bf7d9f9839055328956746e0914f0eaecda49670b2685bd1f2555774a8740c",
+   "uses": 1,
+   "reference": "AVERAGE SPEED .K #0.500 ?KM/MIN#@*?60 MIN/1 H# .K #30.0 ?KM/H#_4",
+   "native": "AVERAGE SPEED .K #0.500 ?KM/MIN#@*?60 MIN/1 ;H# .K #30.0 ?KM/;H#_4",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "e1b0a9539165fd680ef73f5f6e94114c8e6cb42ea32c9026c3917b8023176f4f",
+   "uses": 1,
+   "reference": ",AVERAGESPEED .K #30.0?KM/H#@*?1 H/3,600 S#@*?1, 000 M/1 KM#",
+   "native": ",AVERAGESPEED .K #30.0 ?KM/;H#@*?1 ;H/3,600 ;S#@*?1, #000 ;M/1 KM#",
+   "rules": [
+    "unit",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "455484e963d75969bb50d2438a47e3a2659e9017c40200d78e081f9fe69edfae",
+   "uses": 1,
+   "reference": ",AVERAGESPEED .K #8.33?M/S#",
+   "native": ",AVERAGESPEED .K #8.33 ?;M/;S#",
+   "rules": [
+    "unit",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "a0c0935f90175600343b2439d2d2a39bc63ec16dff0a625f57dc42942288d3a2",
+   "uses": 1,
+   "reference": "M .K .R,V .K #15@*10^-3\"G,",
+   "native": "M .K .R,V .K #15@*10^-3 ;G1",
+   "rules": [
+    "text-comma",
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "048a751c8351b03823323cc79b8ed0becf77f5a0798112d30b073165bb760f34",
+   "uses": 1,
+   "reference": ".R .K #19.3G_/CC",
+   "native": ".R .K #19.3 ;G_/CC",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "34c2f4cd8d107fc6a2229dfdf47f0276757df2eb58ec9e525c78deb7a379abde",
+   "uses": 1,
+   "reference": ",V .K ?M/.R# .K ?15@*10^-3\"G/19.3G_/CC# @:.K #7.8@*10^-4\"CC4",
+   "native": ",V .K ?M/.R# .K ?15@*10^-3 ;G/19.3 ;G_/CC# @:.K #7.8@*10^-4 CC4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "dab257a134655c3848b88d63a5af7089e40186ca3134746a30a5f325a9f44ef2",
+   "uses": 1,
+   "reference": "T .K ?(3.9@*10^-4\")/.P(2.54)^2\"# @:.K #1.9@*10^-5\"CM .K #0.00019MM_4",
+   "native": "T .K ?(3.9@*10^-4\")/.P(2.54)^2\"# @:.K #1.9@*10^-5 CM .K #0.00019MM_4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "e4b256ec85ccb4c8204a194fc77c7abb57018be62b848448184c91b5540e31f5",
+   "uses": 1,
+   "reference": "#4.8@*LB",
+   "native": "#4.8 LB",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "666113418b263b8e0b1dc717ff8d5cc921e2533b233105ebe1dbce76875bda70",
+   "uses": 1,
+   "reference": "#5.3@*LB",
+   "native": "#5.3 LB",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "fff186f0b91bd76161c7100ea5b583fb5419c640065994a670a47b64a6f5d7f6",
+   "uses": 1,
+   "reference": "#4.9@*LB",
+   "native": "#4.9 LB",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "e649b91a65721e5f40b8d063bbbba2ce9edb367bf424f8e9680110e2b0bf8139",
+   "uses": 1,
+   "reference": "#5.4@*LB",
+   "native": "#5.4 LB",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "ce82b443ae490323f0a259a11550a9923082f455489703331da1ba8600aa1ca0",
+   "uses": 1,
+   "reference": ",A .K  .PR^2 .K  (3.1415927 ''') @* (#2.0 M)^2 .K  #12.5663708 M@]2\"_4",
+   "native": ",A .K .PR^2 .K (3.1415927 ''') @* (2.0 ;M)^2 .K #12.5663708 ;M^2_4",
+   "rules": [
+    "unit",
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "240da28ee2828a2bcf8907061cf15433bfb4e9b25b9c0bfb71864103dbe9304f",
+   "uses": 1,
+   "reference": ",A .K  #13 M@]2\"",
+   "native": ",A .K #13 ;M^2",
+   "rules": [
+    "unit",
+    "level",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "8f5b18c9407a29db056c8e63cf98a5e4584102316ec5923869ea90846c7a3707",
+   "uses": 1,
+   "reference": "\"#7.56 KG -#6.052 KG +13.7 KG%-] #15.208 KG",
+   "native": "\"#7.56 KG -#6.052 KG +13.7 KG%:] #15.208 KG",
+   "rules": [
+    "modifiers"
+   ]
+  },
+  {
+   "sha256": "21c7190c8fe3a4ef43f5171aaa44854ae0e8b5d95693b653eb262f21466ce322",
+   "uses": 1,
+   "reference": "#6527.23+2 .K #6529.23 .K #65294",
+   "native": "#6527.23+2 .K #6529.23 .K #6529_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "eec09dda21f7994cde75946a8faae8fabd0863323a152aed8eee790edd075f5e",
+   "uses": 1,
+   "reference": "5,100 -- (54000) @* (1,000) .K 100,",
+   "native": "#5,100 -- (5.000)@*(1,000) .K #100,",
+   "rules": [
+    "text-number",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "8aee19785de5ab04083ce3036f9e93c75e834f3316b83ab4d777f6f4b2df0fc6",
+   "uses": 1,
+   "reference": "VOLUME OF STACK.KLENGTH@*WIDTH@*HEIGHT, VOLUME OF STACK.K6 IN4@*3 IN4@*045 IN4, VOLUME OF STACK.K9 IN4^3_4",
+   "native": "VOLUME OF STACK .K LENGTH@*WIDTH@*HEIGHT1 VOLUME OF STACK .K #6 IN4@*3 IN4@*0.5 IN4, VOLUME OF STACK .K #9 IN4^3_4",
+   "rules": [
+    "text-number",
+    "text-comma",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "978ac27a518a80392953bd2aeff9d715e4b10e2fc02de614eeb47d009a217bde",
+   "uses": 1,
+   "reference": "@S1 @* 10^12\" (A TRILLION DOLLARS) _/ @S1 @* 10^4\" PER STACK .K 1 @* 10^8\" STACKS4",
+   "native": "@S1@*10^12 (A TRILLION DOLLARS) _/ @S1@*10^4 PER STACK .K #1@*10^8 STACKS4",
+   "rules": [
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "9ad6a40909d9c472340f75eb9958cb0b8a5b6dc400afaf7f5995ea9874ae8e98",
+   "uses": 1,
+   "reference": "#100 YD@* 50YD",
+   "native": "#100 YD @* #50 YD",
+   "rules": [
+    "unit",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "b84b013c64804d1af8736607ad52d064c719ce8d7601d8e755e5c6b4980a0bc5",
+   "uses": 1,
+   "reference": ",AREA .K 5,000 YD^2\" @* ?3 FT/1YD# @* ?3 FT/1YD# @* ?12 IN4/1 FOOT# @* ?12 IN4/1 FOOT# .K 6,480,000 IN4^2\", ,AREA @:@: 6 @* 10^6\" IN4^2\"4",
+   "native": ",AREA .K #5,000 YD^2 @*?3 FT/1 YD#@*?3 FT/1 YD#@*?12 IN4/1 FOOT#@*?12 IN4/1 FOOT# .K #6,480,000 IN4^2, ,AREA @:@: #6@*10^6 IN4^2_4",
+   "rules": [
+    "text-number",
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "be6fe179beb70febaa7d7102799b0b241b7b4f13775f08a052b0952ddc3c70f2",
+   "uses": 1,
+   "reference": "6 @* 10^6\" IN4^2",
+   "native": "#6@*10^6 IN4^2",
+   "rules": [
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "1b62897fe1f16c208e63d78266b28c8d5afe71283cc24cb90bafe3a263eec059",
+   "uses": 1,
+   "reference": "9 IN4^3\" _/ STACK @* 10^8\" STACKS .K 9 @* 10^8\" IN4^3",
+   "native": "#9 IN4^3 _/ STACK@*10^8 STACKS .K #9@*10^8 IN4^3",
+   "rules": [
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "36b81525f7bd841220a4a86bde71a290d940c80b2dfd91b7d338dbc0fb3f824f",
+   "uses": 1,
+   "reference": "VOLUME OF BILLS .K AREA OF FIELD @* HEIGHT OF MONEY ,HEIGHT OF MONEY .K ?VOLUME OF BILLS/AREA OF FIELD# ,HEIGHT OF MONEY .K ?9 @* 10^8\" IN4^3\"/6 @* 10^6\" IN4^2\"# .K 145 @* 10^2\" IN4",
+   "native": "VOLUME OF BILLS .K AREA OF FIELD@*HEIGHT OF MONEY ,HEIGHT OF MONEY .K ?VOLUME OF BILLS/AREA OF FIELD# ,HEIGHT OF MONEY .K ?9@*10^8 IN4^3\"/6@*10^6 IN4^2\"# .K #1.5@*10^2 IN4",
+   "rules": [
+    "text-number",
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "dc67f0264dc42d2a47f6bbf2886a80fb5c112063c96b58f7b7c46b880575d4d6",
+   "uses": 1,
+   "reference": ",HEIGHT OF MONEY .K 1@*10^2\" IN4.K100 IN4",
+   "native": ",HEIGHT OF MONEY .K #1@*10^2 IN4 .K #100 IN4",
+   "rules": [
+    "level",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "3a8ca61df96bc8e402ed012ce80b58ee8a25772f62494a7c2649010f56d73e34",
+   "uses": 1,
+   "reference": "#100 IN4@*?1FT/12 IN4# .K #8.33 FT@:@:8 FT4",
+   "native": "#100 IN4@*?1 FT/12 IN4# .K #8.33 FT @:@: #8 FT4",
+   "rules": [
+    "unit",
+    "numeric-indicator",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "4e79c49426ada56d956fe3af214fa2af5d9c65205ec8186a0f780e195d9263d3",
+   "uses": 1,
+   "reference": "Y .K MX+B4",
+   "native": "Y .K MX+B_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "474a3a40170e75dda59e11c15643a4870cdf1ef9a4c82c67a6f1c87a3d38f19e",
+   "uses": 1,
+   "reference": "M .K ?,Y2-,Y1/,X2-,X1# M .K ?(80 KM) -- (20 KM)/(40 MIN) -- (10 MIN)# M .K ?60 KM/30 MIN# M .K 240 KM_/MIN4",
+   "native": "M .K ?,Y2-,Y1/,X2-,X1# M .K ?(80 KM) -- (20 KM)/(40 MIN) -- (10 MIN)# M .K ?60 KM/30 MIN# M .K #2.0 KM_/MIN4",
+   "rules": [
+    "text-number",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "907cf0adf4612739e5cb1f87b0180cfffa73e9fe65432cc28d97d7946578123e",
+   "uses": 1,
+   "reference": "Y .K (#2.0 KM_/MIN)X+0",
+   "native": "Y .K (2.0 KM_/MIN)X+0",
+   "rules": [
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "fdc03c34ca20889420c1e9ec45ec3a78f6831e6073c0451c04f7ebb94d2512a4",
+   "uses": 1,
+   "reference": "Y .K (#2.0 KM_/MIN)T+0.",
+   "native": "Y .K (2.0 KM_/MIN)T+0.",
+   "rules": [
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "cae0fad7be9acb4abe19d11a203417527ccdfe860a8ca360a5aab6ecfd449652",
+   "uses": 1,
+   "reference": ".,DD4",
+   "native": ".,DD_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "75a46299639a683751fcdca05f1675d3f256233f9a99ad8beab7eda52b1b4f08",
+   "uses": 1,
+   "reference": ".,DD .K D;F\"-D04",
+   "native": ".,DD .K D;F\"-D0_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "4446206da1c55e1b4d0db312f109b8ec1016c8b480330bcd8ff63104045840e0",
+   "uses": 1,
+   "reference": "TIME .K ?DISTANCE/V;AVG\"#4",
+   "native": "TIME .K ?DISTANCE/V;AVG\"#_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "4343dc77b158b8c0c222ea333a898662aa5cbf93c6bf708294792a0a167f34b9",
+   "uses": 1,
+   "reference": "DISTANCE .K V;AVG\" @* TIME",
+   "native": "DISTANCE .K V;AVG\"@*TIME",
+   "rules": [
+    "blank"
+   ]
+  },
+  {
+   "sha256": "3c4c68affbaf6fc609f5856b3434864da2670a50c1422de189318420ed5e7fe7",
+   "uses": 1,
+   "reference": "V;AVG\" .K ?DISTANCE/TIME#   .K ?150 KM/3.2 H#   .K #47 KM_/H4",
+   "native": "V;AVG .K ?DISTANCE/TIME#   .K ?150 KM/3.2 ;H#   .K #47 KM_/;H4",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "ce3a870d9331b7066b27f6bd9ed19c863946b38c9c1b592bff8e482d666b2d89",
+   "uses": 1,
+   "reference": "V;AVG .K ?DISTANCE/TIME# .K ?5.2 M/1.8 S# .K #2.9 M_/S",
+   "native": "V;AVG .K ?DISTANCE/TIME# .K ?5.2 ;M/1.8 ;S# .K #2.9 ;M_/;S",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "41996d5a167817256b6437d8ff77c4b34d50aede80f7e3267cff3425453dfbc5",
+   "uses": 1,
+   "reference": "V;AVG .K ?.,DD/.,DT# .K ?304 M/180 S# .K #1.7 M_/S NORTH",
+   "native": "V;AVG .K ?.,DD/.,DT# .K ?304 ;M/180 ;S# .K #1.7 ;M_/;S NORTH",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "e2d75d8568759f3faa0f96accec88e063ea26025d0275de5dcb9af7c9ae8cc01",
+   "uses": 1,
+   "reference": "V;AVG\" .K ?.,DD/.,DT# .,DD .K V;AVG\".,DT   .K (#2.4 M_/S)(46 S)   .K #1.1@*10^2\" M EAST",
+   "native": "V;AVG .K ?.,DD/.,DT# .,DD .K V;AVG\".,DT   .K (2.4 ;M_/;S)(46 ;S)   .K #1.1@*10^2 ;M EAST",
+   "rules": [
+    "unit",
+    "level",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "b39b60ac3bfd0feade059dda681bf6b57ad1093eeec61bc2ad9af7e419630c46",
+   "uses": 1,
+   "reference": "V;AVG\" .K ?.,DD/.,DT# .,DT .K ?.,DD/V;AVG\"#   .K ?428 M/1.7 M_/S#   .K #2.5@*10^2\" S",
+   "native": "V;AVG .K ?.,DD/.,DT# .,DT .K ?.,DD/V;AVG\"#   .K ?428 ;M/1.7 ;M_/;S#   .K #2.5@*10^2 ;S",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "557ddc066c6563aceb11c3f97c844c3c1be5160793a3afa8de40cd377dec5ba3",
+   "uses": 1,
+   "reference": "?.,DD/.,DT#4",
+   "native": "?.,DD/.,DT#_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "914e55375a750d216d653d00c55be369bdf261c1bb89be0b7dc3b2ce5b6da5a1",
+   "uses": 1,
+   "reference": "D .K D0+VT4",
+   "native": "D .K D0+VT_4",
+   "rules": [
+    "text-number"
+   ]
+  },
+  {
+   "sha256": "4c94f6b7935648de226ac7067f6b54cd409f3d866ba7cc0e7d180612fa468de5",
+   "uses": 1,
+   "reference": "SLOPE .K?.,DD/.,DT# .K V",
+   "native": "SLOPE .K ?.,DD/.,DT# .K V",
+   "rules": [
+    "blank"
+   ]
+  },
+  {
+   "sha256": "26708510dd4f912a2c38d154a70a8505fad0182ec7ffd59044fe0b952ef7f583",
+   "uses": 1,
+   "reference": "V .K ?.,DD/.,DT#   .K ?2000 M-525 M/6.4 S-0.50 S#   .K #250 M_/S,",
+   "native": "V .K ?.,DD/.,DT#   .K ?2000 ;M -#525 ;M/6.4 ;S -#0.50 ;S#   .K #250 ;M_/;S,",
+   "rules": [
+    "unit",
+    "numeric-indicator"
+   ]
+  },
+  {
+   "sha256": "d14b6fccd440f436e777ba1da1366b6ace5611b51919ece836d3418bb22c3240",
+   "uses": 1,
+   "reference": "T .K #25 S",
+   "native": "T .K #25 ;S",
+   "rules": [
+    "unit"
+   ]
+  },
+  {
+   "sha256": "01c362f45abb10f6293c996029e6073b46fc8df1499268704da54460924cfa63",
+   "uses": 1,
+   "reference": "SLOPE .K V;,Q .K ?.,DD;,Q\"/.,DT;,Q\"#    .K ?(3120-1300) M/(32-19) S#    .K ?1820 M/13 S#    .K #140 M_/S",
+   "native": "SLOPE .K V;,Q .K ?.,DD;,Q\"/.,DT;,Q\"#   .K ?(3120-1300) ;M/(32-19) ;S#   .K ?1820 ;M/13 ;S#   .K #140 ;M_/;S",
+   "rules": [
+    "unit",
+    "blank"
+   ]
+  },
+  {
+   "sha256": "31bc50e2b82b0b11f8ca79eba6c0d489fef88a13a3765548c6465ad0eebecd88",
+   "uses": 1,
+   "reference": "A .K ?.,DV/.,DT# .K ?100 M_/S/20 S# .K #5 M_/S@]2\"",
+   "native": "A .K ?.,DV/.,DT# .K ?100 ;M_/;S/20 ;S# .K #5 ;M_/;S^2",
+   "rules": [
+    "unit",
+    "level"
+   ]
+  },
+  {
+   "sha256": "2ef78732308f70462ef38cde4ce990f669c6bda0cc11621d4ad2ab3b5821ef24",
+   "uses": 1,
+   "reference": "?16,325 M/70 S# @: #233 M_/S",
+   "native": "?16,325 ;M/70 ;S# @: #233 ;M_/;S",
+   "rules": [
+    "unit"
+   ]
+  }
+ ]
+}

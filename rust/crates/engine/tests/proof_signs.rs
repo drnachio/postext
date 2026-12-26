@@ -77,7 +77,7 @@ fn nemeth_shape_boundaries_depend_on_the_adjacent_atoms() {
         (r"x^2\square x", "X^2 $4 X"),
         (r"\frac{\square}{a}", "?$4/A#"),
         (r"\sqrt{\blacksquare}", ">$_4]"),
-        (r"a\square_1", "A $4;1\""),
+        (r"a\square_1", "A $4;1"),
         (r"a+1\tag*{$\square$}", "A+1"),
     ] {
         let f = Formula::parse(tex, true).unwrap();

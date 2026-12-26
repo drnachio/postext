@@ -1,11 +1,14 @@
 //! Named character styles, highlighter styles and the marks of East Asian
 //! text as properties of a run. Word shades the whole height of a line and
 //! draws no rough edge, so a band of the highlighter is a plain ground.
-use super::{Result, Writer, styles};
+use super::{Result, Writer, Xml, styles};
 use crate::{
     CharacterStyle, Color, ParagraphStyle, TextLength,
     markup::Span,
-    paragraph::decor::{emphasis_mark, marked_by_style},
+    paragraph::{
+        decor::{emphasis_mark, marked_by_style},
+        ruby_style,
+    },
     style::{
         annotations::{BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE},
         highlight::{DotShape, LineShape, MarkStyle},
@@ -19,6 +22,9 @@ const MARKED: &str = "PostextMark";
 fn rgb(c: Color) -> String {
     format!("{:02X}{:02X}{:02X}", c.r, c.g, c.b)
 }
+
+/// The size of the text of a plain file, in half points.
+const PLAIN_SIZE: f64 = 22.;
 
 /// The colour that an ink with some opacity has on white paper.
 fn on_paper(c: Color) -> Color {
@@ -38,76 +44,104 @@ fn underline(shape: LineShape, color: Option<Color>) -> String {
     format!(r#"<w:u w:val="{line}"{color}/>"#)
 }
 
-pub(super) fn highlighter(mark: &MarkStyle) -> String {
-    let mut r = String::new();
-    if let Some(c) = mark.color {
-        r.push_str(&format!(r#"<w:color w:val="{}"/>"#, rgb(c)));
-    }
+/// The ground of a highlight without colours.
+const GREY: &str = "D9D9D9";
+
+fn ink(c: Color) -> String {
+    format!(r#"<w:color w:val="{}"/>"#, rgb(c))
+}
+
+fn ground(fill: &str) -> String {
+    format!(r#"<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>"#)
+}
+
+/// The ground of a highlight. One that lets everything through is none, since
+/// Word would paint it white on the ground of a box.
+fn band(mark: &MarkStyle) -> Option<String> {
+    mark.background.filter(|c| c.a > 0).map(|c| ground(&rgb(on_paper(c))))
+}
+
+/// The style of every highlight: the band of the first highlighter of the
+/// book. Its ink and its line go with each run, since a highlight in another
+/// style could not take them off.
+pub(super) fn highlighted(first: Option<&MarkStyle>, plain: bool) -> String {
+    if plain { ground(GREY) } else { first.and_then(band).unwrap_or_default() }
+}
+
+/// The ink of the words and the line under them or through them.
+fn drawn(mark: &MarkStyle, plain: bool) -> String {
+    let mut r = mark.color.filter(|_| !plain).map(ink).unwrap_or_default();
     if let Some(line) = &mark.line {
-        r.push_str(&if line.through { "<w:strike/>".to_owned() } else { underline(line.shape, line.color) });
+        let color = line.color.filter(|_| !plain);
+        r.push_str(&if line.through { "<w:strike/>".to_owned() } else { underline(line.shape, color) });
     }
-    let ground = mark.background.map_or("auto".to_owned(), |c| rgb(on_paper(c)));
-    r.push_str(&format!(r#"<w:shd w:val="clear" w:color="auto" w:fill="{ground}"/>"#));
     r
 }
 
 impl Writer<'_> {
     /// The character style of a run in the text of `own`, or an empty name,
-    /// and what the marks of its passages add to its properties.
-    pub(super) fn passage_look(&mut self, span: &Span, own: &ParagraphStyle) -> Result<(String, String)> {
+    /// and what the marks of its passages add to its properties. A `taken`
+    /// run has the style of a link or of code. A plain file keeps the marks
+    /// without their colours.
+    pub(super) fn passage_look(&mut self, span: &Span, own: &ParagraphStyle, taken: bool) -> Result<(String, String)> {
+        let plain = self.plain;
         let (mut style, mut props) = (String::new(), String::new());
-        if self.plain {
-            // The host's own look tells a highlight, and it can come back.
-            if span.attrs.contains_key(MARK) {
-                style = MARKED.into();
-            }
-            return Ok((style, props));
-        }
+        let mut named = taken;
         if let Some(id) = &span.marks.character
             && let Some(look) = own.characters.iter().find(|c| c.id == *id)
         {
             style = self.character_style(look, own)?;
+            named = true;
             // Its ink holds for the emphasized words too.
-            if let Some(c) = look.color.filter(|_| span.marks.bold || span.marks.italic) {
-                props = format!(r#"<w:color w:val="{}"/>"#, rgb(c));
+            if let Some(c) = look.color.filter(|_| !plain && (span.marks.bold || span.marks.italic)) {
+                props = ink(c);
             }
         }
-        if !style.is_empty()
-            && let Some(mark) = marked_by_style(own, span)
-        {
-            props.push_str(&highlighter(mark));
+        if let Some(mark) = marked_by_style(own, span) {
+            props.push_str(&drawn(mark, plain));
+            props.push_str(&band(mark).filter(|_| !plain).unwrap_or_default());
         }
         let get = |key: &str| span.attrs.get(key).map(String::as_str);
         let Some(rules) = own.annotations.as_deref().filter(|_| !span.attrs.is_empty()) else {
             return Ok((style, props));
         };
+        if plain && style.is_empty() && get(MARK).is_some() {
+            style = MARKED.into();
+        }
         if get(MARK).is_some()
             && let Some(mark) = rules.marks.style(get(MARK_STYLE).map_or("", str::trim))
         {
-            // One style marks every highlight, with the look of the first of
-            // the book, so that a reader knows it by its name.
-            let first = rules.marks.all().next().filter(|_| style.is_empty());
+            // One style marks every highlight, so that a reader knows it by
+            // its name.
+            let first = rules.marks.all().next().filter(|_| !named);
             if style.is_empty() {
                 style = MARKED.into();
             }
-            if first.is_none_or(|f| f != &**mark) {
-                if mark.color.is_none() && first.is_some_and(|f| f.color.is_some()) {
-                    props.push_str(r#"<w:color w:val="auto"/>"#);
+            props.push_str(&drawn(mark, plain));
+            let bare = band(mark).is_none();
+            if plain {
+                // One that is only a colour keeps the ground that tells it.
+                if first.is_none() && !bare {
+                    props.push_str(&ground(GREY));
+                } else if first.is_some() && bare && mark.line.is_some() {
+                    props.push_str(&ground("auto"));
                 }
-                props.push_str(&highlighter(mark));
+            } else if first.is_none_or(|f| band(f) != band(mark)) {
+                let clear = || first.map(|_| ground("auto"));
+                props.push_str(&band(mark).or_else(clear).unwrap_or_default());
             }
         }
         // A folded note is set in rows of its own, where nothing else fits.
         if get(FOLD).is_some() {
             return Ok((style, props));
         }
-        let ink = rules.marks.ink;
+        let color = rules.marks.ink.filter(|_| !plain);
         if get(BOOK).is_some() && rules.lined {
-            props.push_str(&underline(LineShape::Wavy, ink));
+            props.push_str(&underline(LineShape::Wavy, color));
         } else if get(NAME).is_some() {
-            props.push_str(&underline(LineShape::Solid, ink));
+            props.push_str(&underline(LineShape::Solid, color));
         } else if let Some(side) = get(SIDE) {
-            props.push_str(&underline(LineShape::named(side.split('/').nth(1)).unwrap_or(LineShape::Solid), ink));
+            props.push_str(&underline(LineShape::named(side.split('/').nth(1)).unwrap_or(LineShape::Solid), color));
         }
         if let Some(dots) = get(DOTS) {
             let (shape, _, over) = emphasis_mark(rules, own.writing.vertical(), dots);
@@ -120,6 +154,41 @@ impl Writer<'_> {
             write!(props, r#"<w:em w:val="{mark}"/>"#)?;
         }
         Ok((style, props))
+    }
+
+    /// The properties of the reading of a word, and what tells Word how to set
+    /// it over a base of `size` half points. The size of the settings is a
+    /// part of that of the base, or the same over every text. A reading wider than its base is
+    /// centered, since Word would part its characters.
+    pub(super) fn reading_look(
+        &self,
+        own: &ParagraphStyle,
+        size: f64,
+        (reading, base, group): (&str, &str, bool),
+    ) -> Result<(String, String)> {
+        let text = ruby_style(own, "ruby")?.text;
+        let unit = own.cjk["ruby"]["fontSize"]["unit"].as_str();
+        let fixed = !self.plain && !matches!(unit, None | Some("em" | "rem"));
+        let scale = if fixed { 144. / self.styles.page.dpi } else { size / own.text.size };
+        let small = (text.size * scale).round().max(2.);
+        let mut props = String::new();
+        if !self.plain {
+            if text.family != own.text.family {
+                props.push_str(&styles::fonts(self.fonts.select(&text.family, text.weight, text.italic).name));
+            }
+            if text.color != own.text.color {
+                props.push_str(&ink(text.color));
+            }
+        }
+        props.push_str(&styles::size(small as i64));
+        let wide = reading.chars().count() as f64 * small > base.chars().count() as f64 * size;
+        let align = if group && !wide { "distributeSpace" } else { "center" };
+        let language = if self.meta.language.is_empty() { "ja-JP" } else { &self.meta.language };
+        let set = format!(
+            r#"<w:rubyPr><w:rubyAlign w:val="{align}"/><w:hps w:val="{small}"/><w:hpsRaise w:val="{size}"/><w:hpsBaseText w:val="{size}"/><w:lid w:val="{}"/></w:rubyPr>"#,
+            Xml(language)
+        );
+        Ok((props, set))
     }
 
     /// Write a style of the book once. `key` never meets the id of a label.
@@ -144,10 +213,12 @@ impl Writer<'_> {
             return Ok(id.clone());
         }
         let dpi = self.styles.page.dpi;
-        let em = own.text.size;
+        let em = if self.plain { PLAIN_SIZE * dpi / 144. } else { own.text.size };
         let size = look.size.map(|s| s.pixels(em));
+        // A plain file has one face, without colours, tracking or capitals.
+        let plain = self.plain;
         let mut r = String::new();
-        if let Some(family) = &look.family {
+        if let Some(family) = look.family.as_ref().filter(|_| !plain) {
             let face = self.fonts.select(family, look.weight.unwrap_or(400), look.italic);
             r.push_str(&styles::fonts(face.name));
             if face.bold {
@@ -159,16 +230,16 @@ impl Writer<'_> {
         if look.italic {
             r.push_str("<w:i/><w:iCs/>");
         }
-        if look.uppercase {
+        if look.uppercase && !plain {
             r.push_str("<w:caps/>");
         }
-        if look.small_caps {
+        if look.small_caps && !plain {
             r.push_str("<w:smallCaps/>");
         }
-        if let Some(c) = look.color {
-            write!(r, r#"<w:color w:val="{}"/>"#, rgb(c))?;
+        if let Some(c) = look.color.filter(|_| !plain) {
+            r.push_str(&ink(c));
         }
-        if let Some(track) = look.tracking {
+        if let Some(track) = look.tracking.filter(|_| !plain) {
             let by = match track {
                 TextLength::Em(_) => track.pixels(size.unwrap_or(em)),
                 TextLength::Pixels(px) => px,

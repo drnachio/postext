@@ -99,12 +99,14 @@ fn invalid_scales_and_unresolved_base_sizes_are_errors() {
         assert!(matches!(Catalogue::resolve(&Value::Null, "en", dpi), Err(Error::Layout(_))));
     }
     for bad in [
-        json!({"fontSize":0}),
-        json!({"inset":-1}),
         json!({"fontSize":{"value":4,"unit":"em"}}),
         json!({"fontSize":{"value":4,"unit":"unknown"}}),
         json!({"maxColumnChars":1e19}),
     ] {
         assert!(Catalogue::resolve(&json!({"comics":{"lettering":bad}}), "en", 96.).is_err());
     }
+    // A size of nothing is not a size, and a negative inset passes the border.
+    let set = |v: Value| Catalogue::resolve(&json!({"comics":{"lettering":v}}), "en", 96.).unwrap();
+    assert_eq!(set(json!({"fontSize":0})).em(), 10.);
+    assert_eq!(set(json!({"inset":{"value":-3,"unit":"px"}})).inset(), -3.);
 }

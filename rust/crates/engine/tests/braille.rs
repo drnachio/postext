@@ -165,9 +165,9 @@ fn nemeth_preserves_grouping_alphabets_and_structural_modifiers() {
         (r"\begin{bmatrix}x_1&y_1\\ x_2&y_2\end{bmatrix}", "@,(X1 Y1@,) @,(X2 Y2@,)"),
         (r"\tilde{y}", "\"Y<@:]"),
         (r"\ddot{\theta}", "\".?<**]"),
-        (r"\underline{\text{kg}}", "\"KG%----]"),
+        (r"\underline{\text{kg}}", "\"KG%:]"),
         (r"\mathsf{A}", ",.;,A"),
-        (r"\mathit{x}", ".;X"),
+        (r"\mathit{x}", "X"), // Variables are italic in print (7.4.3).
         (r"\mathfrak{R}", "_,R"),
     ] {
         let f = Formula::parse(source, false).unwrap();

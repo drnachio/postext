@@ -80,6 +80,11 @@ impl Marks {
                 }
             }
         }
+        if self.classes.contains(&(Kind::Mark, String::new())) {
+            // A book without styles of the highlighter paints none, and the
+            // readers have a yellow of their own.
+            out.push_str("mark:not([class]){background:none;color:inherit}\n");
+        }
         for own in body.characters.iter() {
             let mut class = String::new();
             token(&mut class, "pt-cs-", &own.id)?;
@@ -253,7 +258,12 @@ fn highlight(out: &mut String, class: &str, mark: &MarkStyle, styles: &Styles) -
     }
     out.push_str("}\n");
     if ink.is_some() {
-        writeln!(out, ".{class} strong,.{class} em{{color:inherit}}")?;
+        // The ink of a highlight wins over that of a named style, of code and
+        // of a reference.
+        writeln!(
+            out,
+            ".{class} strong,.{class} em,.{class} code,.{class} [class*=pt-cs-],.chapter .{class} a.pt-ref{{color:inherit}}"
+        )?;
     }
     Ok(())
 }
