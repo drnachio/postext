@@ -13,6 +13,8 @@ use serde_json::Value;
 use std::{collections::BTreeSet, sync::Arc};
 use unicode_segmentation::UnicodeSegmentation;
 
+mod divided;
+
 const MAX_CELLS: usize = 100_000;
 
 impl super::Outline {
@@ -135,6 +137,7 @@ impl Sheet {
         let depth = if ink.leading.is_some() {
             let p = worker.plain(text, &style, width)?;
             paragraph_lines(&p, area.x, area.y, role, &mut self.lines);
+            divided::mark(worker, text, &style, width, &mut self.lines[first..])?;
             p.depth
         } else {
             let mut label = Label::default();

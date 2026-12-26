@@ -1,5 +1,9 @@
 //! What the author has to look at in the exercises of a book.
-use crate::{BlockId, BlockKind, Offset, Snapshot, SourceRange, exercises::Issue};
+use crate::{
+    BlockId, BlockKind, Offset, Rect, Snapshot, SourceRange,
+    exercises::{Issue, Kind, Pen},
+    vdt::Object,
+};
 use std::sync::Arc;
 
 /// What is wrong.
@@ -20,6 +24,24 @@ pub enum ExerciseConcern {
     WordUnplaced(Arc<str>),
     /// A solution or a hint that belongs to no exercise.
     SolutionOutside,
+    /// A drawn part that is larger than the room it has.
+    Overflow(ExerciseOverflow),
+}
+
+/// How far a drawn part of an exercise runs past its room.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct ExerciseOverflow {
+    /// Kind of the exercise.
+    pub kind: &'static str,
+    /// Index of the exercise within its chapter, starting at zero.
+    pub ordinal: usize,
+    /// Its printed number. Empty if it has none.
+    pub number: Arc<str>,
+    /// An area to write in, and otherwise a grid or the columns to join.
+    pub area: bool,
+    /// The largest excess on any side, in tenths of a point.
+    pub tenths: u64,
 }
 
 impl ExerciseConcern {
@@ -33,6 +55,7 @@ impl ExerciseConcern {
             Self::NoAnswer(_) => "exerciseNoAnswer",
             Self::WordUnplaced(_) => "exerciseWordUnplaced",
             Self::SolutionOutside => "solutionOutside",
+            Self::Overflow(_) => "exerciseOverflow",
         }
     }
 }
@@ -112,7 +135,48 @@ impl Snapshot {
                 tell(ExerciseConcern::WordUnplaced(word.as_str().into()), ex.start, ex.source(chapter));
             }
         }
+        self.exercise_overflow(&mut out);
         out.sort_by_key(|n| (n.source.chapter, n.source.start.utf16));
         out
+    }
+
+    /// The drawn parts whose lines or letters leave their room.
+    fn exercise_overflow(&self, out: &mut Vec<ExerciseNotice>) {
+        if self.exercises().all().is_empty() {
+            return;
+        }
+        for page in self.pages() {
+            for f in page.fragments.iter() {
+                let Some(Object::Table(t)) = f.object.as_deref() else { continue };
+                let Some(answer) = t.answer.as_deref() else { continue };
+                let Some(ex) = self.exercises().at(answer.exercise) else { continue };
+                let (room, at) = (f.bounds, t.bounds.origin());
+                let paths = answer.layers.iter().filter_map(|l| {
+                    let r = crate::paint::outline::hull(&l.path)?;
+                    let half = match l.pen {
+                        Pen::Fill => 0.,
+                        Pen::Stroke(w) | Pen::Dashed(w, _) => w / 2.,
+                    };
+                    Some(Rect::new(r.x + at.x - half, r.y + at.y - half, r.width + 2. * half, r.height + 2. * half))
+                });
+                let ink = paths.chain(f.lines.iter().map(|l| l.bounds)).reduce(Rect::union);
+                let Some(ink) = ink else { continue };
+                let past = [room.x - ink.x, ink.right() - room.right(), room.y - ink.y, ink.bottom() - room.bottom()];
+                let past = past.into_iter().fold(0., f64::max) * 72. / self.styles().page.dpi;
+                // Half the width of a line stands on the edge.
+                if past <= 0.5 {
+                    continue;
+                }
+                let Some(source) = self.source(ex.start) else { continue };
+                let concern = ExerciseConcern::Overflow(ExerciseOverflow {
+                    kind: ex.kind.name(),
+                    ordinal: ex.ordinal,
+                    number: ex.number.as_str().into(),
+                    area: ex.kind == Kind::Open,
+                    tenths: (past * 10.).round() as u64,
+                });
+                out.push(ExerciseNotice { concern, source, page: Some(page.index) });
+            }
+        }
     }
 }

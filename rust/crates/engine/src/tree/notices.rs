@@ -397,6 +397,14 @@ fn exercises(book: &Snapshot) -> impl Iterator<Item = Value> {
             ExerciseConcern::UnreadItem(text) => _ = item.set("text", text.as_ref()),
             ExerciseConcern::NoAnswer(kind) => _ = item.set("exerciseKind", kind),
             ExerciseConcern::WordUnplaced(word) => _ = item.set("word", word.as_ref()),
+            ExerciseConcern::Overflow(o) => {
+                item.set("part", if o.area { "area" } else { "grid" });
+                item.set("overflowPt", o.tenths as f64 / 10.);
+                item.set("exerciseKind", o.kind).set("ordinal", o.ordinal);
+                if !o.number.is_empty() {
+                    item.set("number", o.number.as_ref());
+                }
+            }
             _ => (),
         }
         item.into()

@@ -35,7 +35,7 @@ pub use comics::{ComicConcern, ComicNotice};
 pub use content::{ContentChange, ContentNotice, FaceSubstitution};
 pub use contents::ContentsNotice;
 pub use designs::DesignTextNotice;
-pub use exercises::{ExerciseConcern, ExerciseNotice};
+pub use exercises::{ExerciseConcern, ExerciseNotice, ExerciseOverflow};
 pub use findings::Finding;
 pub use formulas::{FormulaNotice, FormulaProblem};
 pub use furniture::FurnitureNotice;

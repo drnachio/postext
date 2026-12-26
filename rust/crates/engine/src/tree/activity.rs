@@ -3,7 +3,7 @@
 use super::{Record, Sheet, ink, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::{
-    BlockId, Shape, Snapshot, Winding,
+    BlockId, Shape, Snapshot, SourceRange, Winding,
     exercises::{AnswerPolicy, Exercise, Kind, Pen},
     paint::{self, Ink},
     vdt::{Fragment, LineRole, Object, Table},
@@ -15,6 +15,14 @@ pub(super) fn of(f: &Fragment) -> Option<&Table> {
         Object::Table(t) if t.answer.is_some() => Some(t),
         _ => None,
     }
+}
+
+/// The item of the text that holds the words of a cell.
+fn item(book: &Snapshot, block: BlockId, words: &str) -> Option<SourceRange> {
+    let e = book.exercises().at(block)?;
+    let chapter = book.chapter(e.start.chapter)?;
+    let index = (e.start.index..e.end).find(|&i| chapter.block(i).is_some_and(|b| b.text.value.contains(words)))?;
+    chapter.range(index)
 }
 
 /// Where the numbers of the boxes of a chapter start.
@@ -85,6 +93,12 @@ pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table)
         let mut out = Record::default();
         slot::text(&mut out, sheet, cell.bounds, &lines, false, axes);
         out.set("elementId", format!("cell-{n}"));
+        // Where the author finds a word that did not fit.
+        if lines.iter().any(|l| l.line.word_divided.is_some())
+            && let Some(source) = item(sheet.book, f.block, cell.content.trim())
+        {
+            out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
+        }
         blocks.push(out.into());
     }
     let around = f.parent.and_then(|i| sheet.page.fragments[i].callout.as_ref()).map_or("", |c| c.style.as_ref());

@@ -11698,3 +11698,19 @@ book, while 1.x prints it with a grey area.
 
 **Difference that is kept.** The canvas and the HTML of 1.x also write `Image` or `SVG` in the area and draw its edge. Here every output has
 the plain area of the PDF of 1.x.
+
+## 421. Exercises wider than their box, and typed spaces between words
+
+Status: accepted (2026-12-26), #2733.
+
+- `exerciseOverflow` compares the lines and the letters of a grid, of the columns to join and of a writing area with the box of the part,
+  with half the width of each line. It is reported over half a point, and the values are those of 1.x (165.5, 116 and 226.9 pt in the tests).
+- The words of the columns to join that are wider than their room carry `wordDivided`, as those of the designs do, and the finding leads to
+  the item of the list.
+- 1.x sets a paragraph word by word when the dictionary has divided its words and the text has a language. There an em space, a thin space
+  and the like are word spaces: a line can end at them, and then they take no room. The native breaker took them as letters in all plain
+  text, so the words to find of a word search broke one word early. In text without those divisions they are still letters, as in 1.x.
+
+**Differences that are kept.** The range of `exerciseOverflow` is the opening line of the exercise, where 1.x gives an empty range, and that
+of a divided word is its whole item. In a column of about four letters, 1.x forgets the hyphens of the rest of a word after a cut between
+letters (`tion` / `aries`), and the native engine keeps them (`tion-` / `aries`).

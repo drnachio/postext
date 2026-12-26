@@ -109,3 +109,45 @@ fn parts_out_of_their_place_are_reported() {
     same("Start.\n\n:::callout\nBox.\n\n:::hint\nlast\n:::\n:::\n", json!({}), json!([["solutionOutside", 25, 32, 0]]));
     same(":::exercise\n- [x] a\n:::\n\n:::hint\nlast\n:::\n", json!({}), json!([["solutionOutside", 25, 32, null]]));
 }
+
+/// A page 8 cm wide with two columns.
+fn narrow() -> Value {
+    let cm = |v: f64| json!({"value": v, "unit": "cm"});
+    json!({"page": {"width": cm(8.), "height": cm(18.)}, "layout": {"layoutType": "double"}})
+}
+
+#[test]
+fn a_sum_wider_than_its_column_is_reported_with_its_excess() {
+    let sum = ":::exercise{type=arithmetic}\nWork.\n\n- 12345678901234567890 + 98765432109876543210\n:::\n";
+    same(sum, narrow(), json!([["exerciseOverflow", 0, 28, 0, "grid", 165.5, "arithmetic", 0, "1"]]));
+    let short = ":::exercise{type=arithmetic}\nWork.\n\n- 12 + 34\n:::\n";
+    same(short, narrow(), json!([]));
+}
+
+fn compose(text: &str, config: Value) -> postext_engine::Snapshot {
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", ROMAN).unwrap();
+    engine.compose(&Document::book("Test", "en", vec![Chapter::new("0.md", "Chapter", text)], config).unwrap()).unwrap()
+}
+
+#[test]
+fn words_divided_in_the_columns_to_join_lead_to_their_item() {
+    let text =
+        ":::exercise{type=match}\nJoin.\n\n- cat -> gato\n- Incomprehensibilities -> Counterrevolutionaries\n:::\n";
+    let book = compose(text, narrow());
+    let found: Vec<_> = book.findings().into_iter().filter(|f| f.kind().starts_with("wordDivided")).collect();
+    let start = text.find("- Incom").unwrap() as u64;
+    let texts: Vec<_> = found.iter().map(|f| f.details["text"].as_str().unwrap()).collect();
+    assert!(["In-", "com-", "pre-", "hen-", "sibil-", "Cou"].iter().all(|t| texts.contains(t)), "{texts:?}");
+    assert!(found.iter().all(|f| f.details["sourceStart"] == start), "{found:?}");
+}
+
+#[test]
+fn an_em_space_between_the_words_to_find_is_a_word_space() {
+    let words = "MOUNTAIN RIVER LAKE FOREST VALLEY OCEAN DESERT ISLAND BEACH CANYON GLACIER";
+    let list: String = words.split(' ').map(|w| format!("- {w}\n")).collect();
+    let book = compose(&format!(":::exercise{{type=wordsearch size=14}}\nFind.\n\n{list}:::\n"), narrow());
+    let found = book.findings().into_iter().filter(|f| f.kind() == "raggedLine");
+    let texts: Vec<_> = found.map(|f| f.details["text"].as_str().unwrap().replace('\u{2003}', " ")).collect();
+    assert_eq!(texts, ["TAIN RIVER", "LAKE FOR-", "EST VAL-", "LEY OCEAN", "DESERT IS-"]);
+}

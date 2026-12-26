@@ -648,9 +648,12 @@ impl Input {
             self.costs = style.spaces.spaces(&self.units, &runs);
         }
         use postext_measure::rich::tokenize::{is_breaking_space_u16, is_character_space_run};
+        // Text with cuts of the dictionary is set word by word, where every
+        // breaking space parts two words.
         if self.fixed.is_empty()
             && self.units.iter().any(|&u| u >= 0x1680 && is_breaking_space_u16(u))
             && super::plain_words(text, style)
+            && !self.divided(style)
         {
             let mut start = 0;
             while start < self.units.len() {
