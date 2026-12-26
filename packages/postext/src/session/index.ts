@@ -137,6 +137,11 @@ export class NativeSession {
   /** The composed book as the document tree of 1.x, in a PVDT v1 frame.
    *  `nativeDocument` of `postext` makes a `VDTDocument` of it. */
   documentTree() { return this.request<Uint8Array>('documentTree', { revision: this.#revision }); }
+  /** That tree with the number of each page that is as the reading of the
+   *  revision `since` left it, in the place of the page. `moves` has what
+   *  the edits since moved in the source. Without a reading of `since`, or
+   *  for a wider edit, the whole tree. Check capabilities().treeChanges. */
+  treeChanges(since?: number) { return this.request<Uint8Array>('treeChanges', { since, revision: this.#revision }); }
   /** One page of that tree, in a PVDT v1 frame. */
   pageTree(page: number) { return this.request<Uint8Array>('pageTree', { page, revision: this.#revision }); }
   registerFont(bytes: Uint8Array, face: FontOptions = {}) { return this.request<number>('font', face, bytes); }
@@ -162,6 +167,9 @@ export class NativeSession {
     for (const [name, data] of files) this.request('file', { name }, data);
     return this.request<DocumentInfo>('open', { ...options, kind: 'project' });
   }
+
+  /** Close the document and keep the registered fonts, to open another one. */
+  closeDocument() { this.request<null>('closeDocument'); }
 
   compose() { return this.request<Summary>('compose'); }
   summary() { return this.request<Summary>('summary'); }

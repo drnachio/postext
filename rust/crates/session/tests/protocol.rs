@@ -113,6 +113,59 @@ fn virtual_files_and_error_recovery_are_local_to_a_channel() {
     assert_eq!(next["caret"]["offset"]["utf8"], 2);
 }
 
+#[test]
+fn a_session_opens_another_document_and_keeps_its_fonts() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let preset = br#"{"version":2,"name":"X","id":"x","chapters":[{"file":"a.md","title":""}],
+        "config":{"header":{"enabled":true,"elements":[{"id":"t","kind":"text","text":"{title}"}]}}}"#;
+    let open = |h: &mut Host, text: &str| {
+        json(h, json!({"op":"file","name":"preset.json"}), preset);
+        json(h, json!({"op":"file","name":"a.md"}), text.as_bytes());
+        json(h, json!({"op":"open","kind":"project","metadata":{"title":"Given","author":"Ada"}}), &[]);
+        json(h, json!({"op":"compose"}), &[]);
+        let bytes = call(h, json!({"op":"documentTree"}), &[]).bytes;
+        String::from_utf8_lossy(&bytes).into_owned()
+    };
+    let first = open(&mut h, "One.");
+    assert!(first.contains("Given") && first.contains("Ada") && first.contains("One."));
+    err(call(&mut h, json!({"op":"file","name":"a.md"}), b"Two."), "configuration");
+    assert_eq!(json(&mut h, json!({"op":"closeDocument"}), &[]), Value::Null);
+    err(call(&mut h, json!({"op":"compose"}), &[]), "configuration");
+    let second = open(&mut h, "---\ntitle: Own\n---\n\nTwo.");
+    assert!(second.contains("Own") && second.contains("Ada") && second.contains("Two."));
+    assert!(!second.contains("Given") && !second.contains("One."));
+    json(&mut h, json!({"op":"closeDocument"}), &[]);
+    err(call(&mut h, json!({"op":"open","metadata":{}}), b"Text"), "configuration");
+}
+
+#[test]
+fn the_changes_of_a_tree_leave_out_the_pages_that_an_edit_does_not_reach() {
+    let mut h = Host::default();
+    json(&mut h, json!({"op":"font","family":"EB Garamond"}), ROMAN);
+    let text = ["One page.", "Another page.", "The last page."]
+        .map(|t| format!("{t} ").repeat(40))
+        .join("\n\n:::pagebreak\n\n");
+    json(&mut h, json!({"op":"open"}), text.as_bytes());
+    json(&mut h, json!({"op":"compose"}), &[]);
+    let read = |h: &mut Host, command: Value| {
+        let reply = call(h, command, &[]);
+        assert_eq!(reply.status, BINARY);
+        reply.bytes
+    };
+    let whole = read(&mut h, json!({"op":"documentTree"}));
+    assert_eq!(read(&mut h, json!({"op":"treeChanges"})), whole);
+    let edit = |revision: u64| json!({"op":"edit","chapter":0,"unit":"utf8","start":4,"end":8,"revision":revision});
+    let at = json(&mut h, edit(0), b"leaf")["revision"].as_u64().unwrap();
+    let changes = read(&mut h, json!({"op":"treeChanges","since":0,"revision":at}));
+    let whole = read(&mut h, json!({"op":"documentTree"}));
+    assert!(changes.len() * 2 < whole.len(), "{} of {}", changes.len(), whole.len());
+    // A reader with another tree has the whole of it.
+    assert_eq!(read(&mut h, json!({"op":"treeChanges","since":0})), whole);
+    json(&mut h, edit(at), b"page");
+    err(call(&mut h, json!({"op":"treeChanges","since":at,"revision":at}), &[]), "stale-revision");
+}
+
 #[cfg(feature = "ffi")]
 #[test]
 fn handles_are_thread_local_single_use_and_never_reopen() {

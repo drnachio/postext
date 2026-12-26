@@ -18,7 +18,7 @@ import { contentHasMath } from '../parse/inlineSnippet.js';
 import { citationEngine, ensureCitationEngine, mayNeedCitations } from '../citations/registry.js';
 import { createMeasurementCache, evictFontFamilies } from '../measure/index.js';
 import type { MeasurementCache } from '../measure/index.js';
-import type { RequestMessage, ResponseMessage, FontPayload } from './protocol.js';
+import type { RequestMessage, ResponseMessage, FontPayload, SessionWasmSource } from './protocol.js';
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from './fonts.js';
 import { createFontGenerations, installFontGenerations } from './fontGenerations.js';
 import { forgetFontFiles, keepFontFiles, keptFamilies, measuredByCanvas, measureMode, setMeasureMode } from './fontFiles.js';
@@ -29,6 +29,8 @@ import { makePatch, sentWhole, textChange, type SentDocument } from './docPatch.
 import { tapesRest } from '../pipeline/build/passReuse.js';
 import { holdConfig } from '../pipeline/config.js';
 import { documentCacheKey } from './cacheKey.js';
+import type { NativeBuild } from '../vdt/nativeLayout.js';
+import { nativeBuild, nativeEngineOn, nativeMessage, setNativeEngine } from './nativeEngine.js';
 import { encodeCompactVdt } from '../vdt/compact.js';
 
 const ctx: DedicatedWorkerGlobalScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -48,9 +50,9 @@ let cancelRequestedFor: number | null = null;
  *  opened, or opened again, costs no pass. Dropped whenever the fonts
  *  change, as the measurements are. */
 const DOC_CACHE_SLOTS = 8;
-const docCache = new Map<string, VDTDocument>();
+const docCache = new Map<string, VDTDocument | NativeBuild>();
 
-function docCacheGet(key: string): VDTDocument | undefined {
+function docCacheGet(key: string): VDTDocument | NativeBuild | undefined {
   const hit = docCache.get(key);
   if (hit) {
     docCache.delete(key);
@@ -59,7 +61,7 @@ function docCacheGet(key: string): VDTDocument | undefined {
   return hit;
 }
 
-function docCachePut(key: string, doc: VDTDocument): void {
+function docCachePut(key: string, doc: VDTDocument | NativeBuild): void {
   docCache.delete(key);
   docCache.set(key, doc);
   if (docCache.size > DOC_CACHE_SLOTS) {
@@ -254,6 +256,17 @@ function postBuiltDoc(
   }
 }
 
+/** Send a document that the native engine laid out: its bytes go as they
+ *  are, or a copy when the cache keeps them. */
+function postNative(msg: BuildRequest, build: NativeBuild, stats: Extract<ResponseMessage, { kind: 'built' }>['stats'], kept: boolean, seq?: number): void {
+  if (msg.wantDoc === false) {
+    post({ kind: 'built', id: msg.id, doc: null, stats });
+    return;
+  }
+  const native = nativeMessage(kept ? { ...build, tree: build.tree.slice() } : build, msg.haveDoc);
+  post({ kind: 'built', id: msg.id, doc: null, native, stats, ...(seq !== undefined ? { docSeq: seq } : {}) }, [native.tree]);
+}
+
 function serializeError(err: unknown): { message: string; stack?: string } {
   if (err instanceof Error) return { message: err.message, stack: err.stack };
   return { message: String(err) };
@@ -291,6 +304,18 @@ async function measureWith(measure: 'harfbuzz' | 'canvas', wasm?: string | Array
   return result;
 }
 
+/** Lay out with `engine` (#2725) from the next build on. */
+async function useEngine(engine: 'typescript' | 'native', wasm?: SessionWasmSource): Promise<{ engine: 'typescript' | 'native'; reason?: string }> {
+  docCache.clear();
+  if (engine === 'native' && wasm === undefined) return { engine: 'typescript', reason: 'the native engine needs its WASM module (sessionWasm)' };
+  try {
+    await setNativeEngine(engine === 'native' ? wasm : undefined);
+    return { engine };
+  } catch (err) {
+    return { engine: nativeEngineOn() ? 'native' : 'typescript', reason: `the native engine did not load: ${serializeError(err).message}` };
+  }
+}
+
 async function pump(): Promise<void> {
   if (pumping) return;
   pumping = true;
@@ -314,9 +339,27 @@ async function runBuild(msg: BuildRequest): Promise<void> {
     // one a host's fingerprint names without it.
     const cacheKey = documentCacheKey(msg.cacheKey, content);
     const cached = cacheKey ? docCacheGet(cacheKey) : undefined;
+    if (cached && 'tree' in cached) {
+      postNative(msg, cached, { passes: [], totalMs: 0, cached: true, engine: 'native' }, true);
+      return;
+    }
     if (cached) {
       postBuiltDoc(msg.id, msg.wantDoc === false ? null : cached, { passes: [], totalMs: 0, cached: true }, msg.compact);
       return;
+    }
+    let engineReason: string | undefined;
+    if (nativeEngineOn()) {
+      const startedAt = performance.now();
+      if (!isMusicReady() && contentHasScore(content)) await initMusicEngine().catch((err: unknown) => console.error(err));
+      const seq = msg.tapesKey !== undefined && msg.wantDoc !== false ? ++docSeq : undefined;
+      const build = nativeBuild(content, msg.config, seq === undefined ? undefined : { seq, have: msg.haveDoc });
+      if ('tree' in build) {
+        const keep = cacheKey !== undefined && msg.tapesKey === undefined;
+        if (keep) docCachePut(cacheKey, build);
+        postNative(msg, build, { passes: [], totalMs: performance.now() - startedAt, engine: 'native', ...(build.reflow ? { reflow: build.reflow } : {}) }, keep, seq);
+        return;
+      }
+      engineReason = build.reason;
     }
     await glyphProbe;
     // Bring MathJax up before the build path calls renderMath — otherwise
@@ -387,7 +430,7 @@ async function runBuild(msg: BuildRequest): Promise<void> {
       const missing = missingFonts(doc);
       const byCanvas = measuredByCanvas(documentFontFamilies(doc));
       const held = msg.tapesKey !== undefined && heldTapes?.key === msg.tapesKey && msg.wantDoc !== false ? heldTapes : undefined;
-      const stats = { passes, totalMs, measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
+      const stats = { passes, totalMs, engine: 'typescript' as const, ...(engineReason ? { engineReason } : {}), measure: measureMode(), ...(missing ? { missingFonts: missing } : {}), ...(byCanvas ? { measuredByCanvas: byCanvas } : {}), ...(held ? { tapes: held.tapes.stats } : {}) };
       if (!held) {
         postBuiltDoc(msg.id, msg.wantDoc === false ? null : doc, stats, msg.compact);
       } else {
@@ -450,6 +493,11 @@ ctx.addEventListener('message', async (event: MessageEvent<RequestMessage>) => {
       } catch (err) {
         post({ kind: 'error', id: msg.id, ...serializeError(err) });
       }
+      return;
+    }
+    case 'useEngine': {
+      const set = await settle(() => useEngine(msg.engine, msg.sessionWasm));
+      post({ kind: 'engineSet', id: msg.id, ...set });
       return;
     }
     case 'build': {

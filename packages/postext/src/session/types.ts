@@ -40,6 +40,10 @@ export interface Capabilities {
   compactVdt?: 1;
   /** `documentTree` and `pageTree` are available. */
   documentTree?: boolean;
+  /** `treeChanges` writes only the pages that changed since a reading. */
+  treeChanges?: boolean;
+  /** A session can close its document and open another one. */
+  closeDocument?: boolean;
   /** True if this build can open IDML without a host converter. */
   idmlImport?: boolean;
   /** Named module queries, placed modules and continuation mark reservations. */
@@ -129,6 +133,9 @@ export interface OpenOptions {
   /** Registered faces are eligible by default. Declared limits fallback to the style's families. */
   fontFallback?: 'declared' | 'registered';
   projectFonts?: boolean;
+  /** Fields that the front matter of the first chapter leaves out, for a
+   * bundle or project. Check capabilities().closeDocument first. */
+  metadata?: object;
   maxPages?: number;
   maxPasses?: number;
 }
@@ -1108,6 +1115,8 @@ export interface Diagnostic {
   overflowPx?: number;
   /** Source and reported percentages when code is sideColumnPercentClamped. */
   sideColumn?: { path: string; value: string; used: string };
+  /** What the message names, such as the `family` of a font-substitution. */
+  details?: Record<string, unknown>;
 }
 export interface IndexedDiagnostic extends Diagnostic {
   /** A placed line in the queried revision. Document findings have no line. */

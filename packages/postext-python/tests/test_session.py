@@ -395,6 +395,14 @@ def test_document_tree_holds_every_page(library):
         assert len(s.page_tree(1)) < len(tree)
         with pytest.raises(SessionError):
             s.page_tree(2)
+        assert s.tree_changes() == tree
+        since = s.revision
+        s.edit(0, 0, 3, "This")
+        assert len(s.tree_changes(since)) < len(tree)
+        s.close_document()
+        s.open("A second document.")
+        s.compose()
+        assert len(s.document_tree()) < len(tree)
 
 
 def test_compact_archive_survives_independent_edits_and_rejects_stale_handles(library):

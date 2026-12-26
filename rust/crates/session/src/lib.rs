@@ -15,7 +15,7 @@ mod output;
 mod scores;
 mod tree;
 
-use postext_engine::{Companion, Diagnostic, Engine, Error, Session};
+use postext_engine::{Companion, Diagnostic, Engine, Error, HeldTree, Session};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{
@@ -99,6 +99,7 @@ pub struct Host {
     file_bytes: usize,
     companions: Vec<Companion>,
     export_diagnostics: Vec<Diagnostic>,
+    held: Option<HeldTree>,
 }
 
 impl Host {

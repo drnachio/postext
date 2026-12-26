@@ -176,6 +176,14 @@ class Session:
         """One zero-based page of the document tree, in a PVDT v1 frame."""
         return self.request("pageTree", page=page, revision=self.revision)
 
+    def tree_changes(self, since: Optional[int] = None) -> bytes:
+        """The document tree without the pages that are as in revision since."""
+        return self.request("treeChanges", since=since, revision=self.revision)
+
+    def close_document(self) -> None:
+        """Close the open document. The registered fonts stay for the next one."""
+        self.request("closeDocument")
+
     def register_font(self, data: bytes, **descriptor: Any) -> int:
         """Register a font for this session before opening a document."""
         return self.request("font", data, **descriptor)

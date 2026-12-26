@@ -1,5 +1,5 @@
 import type { PostextContent, PostextConfig } from '../types.js';
-import type { VDTDocument } from '../vdt.js';
+import type { ResolvedConfig, VDTDocument } from '../vdt.js';
 import type { BuildPassInfo, BuildProgress, LayoutTapeStats } from '../pipeline/build.js';
 import type { DocumentPatch } from './docPatch.js';
 
@@ -26,8 +26,32 @@ export interface BuildStats {
    *  the block each pass started from, where it rejoined the old layout,
    *  the pages kept and taken. */
   tapes?: LayoutTapeStats;
+  /** The engine that laid the document out (#2725). */
+  engine?: 'typescript' | 'native';
+  /** With the native engine on: why this document was laid out by the
+   *  TypeScript one. */
+  engineReason?: string;
+  /** How much of the document the native engine laid out again after an
+   *  edit. Absent for a document it opened anew. */
+  reflow?: 'unchanged' | 'paragraph' | 'region' | 'publication';
   /** When the document came as a patch (#1642): the pages that crossed. */
   pagesSent?: number;
+}
+
+/** The WASM module of the native engine: its URL, its bytes, or the module. */
+export type SessionWasmSource = string | ArrayBuffer | WebAssembly.Module;
+
+/** A document of the native engine as it crosses to the page (#2725). */
+export interface NativeDocumentMessage {
+  /** The document tree as the session wrote it (`PVDT`). Transferred. */
+  tree: ArrayBuffer;
+  /** The tree has only the pages that changed since the document of this
+   *  number (`haveDoc`), which the page holds. */
+  base?: number;
+  /** The number of its resolved settings. */
+  configKey: number;
+  /** Those settings, when the page does not hold them yet. */
+  config?: ResolvedConfig;
 }
 
 /** A font face as it crosses to the layout worker. */
@@ -116,6 +140,14 @@ export type RequestMessage =
       harfbuzzWasm?: string | ArrayBuffer;
     }
   | {
+      kind: 'useEngine';
+      id: number;
+      engine: 'typescript' | 'native';
+      /** Where the module of the native engine is (a URL, resolved against
+       *  the page by the client), its bytes, or the compiled module. */
+      sessionWasm?: SessionWasmSource;
+    }
+  | {
       kind: 'cancel';
       /** Id of the in-flight build to cancel. */
       id: number;
@@ -134,6 +166,8 @@ export type ResponseMessage =
       /** Zero-copy transferred compact `PVDT` binary encoding of the document
        *  (#2408); decoded transparently by the client via `decodeCompactVdt`. */
       compactVdt?: ArrayBuffer;
+      /** The document when the native engine laid it out. */
+      native?: NativeDocumentMessage;
       stats: BuildStats;
       /** The document as it differs from the one the client said it holds
        *  (`haveDoc`): see `docPatch.ts`. */
@@ -161,6 +195,14 @@ export type ResponseMessage =
       /** The measure in effect: the canvas when HarfBuzz could not load. */
       measure: 'harfbuzz' | 'canvas';
       /** Why the measure asked for is not the one in effect. */
+      reason?: string;
+    }
+  | {
+      kind: 'engineSet';
+      id: number;
+      /** The engine in effect: the TypeScript one when the native module
+       *  could not load. */
+      engine: 'typescript' | 'native';
       reason?: string;
     }
   | {

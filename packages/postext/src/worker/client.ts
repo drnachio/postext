@@ -11,7 +11,7 @@ import type { VDTDocument } from '../vdt.js';
 import type { BuildProgress } from '../pipeline/build.js';
 
 export type { BuildProgress } from '../pipeline/build.js';
-import type { BuildStats, FontPayload, RequestMessage, ResponseMessage } from './protocol.js';
+import type { BuildStats, FontPayload, NativeDocumentMessage, RequestMessage, ResponseMessage } from './protocol.js';
 import { cdnWorkerEntryUrl } from './entryUrl.js';
 import { fontSampleText, prepareFonts, type FontReport, type PrepareFontsOptions } from '../fonts/prepare.js';
 import { registeredFontFiles } from '../svg/fontRegistry.js';
@@ -23,6 +23,8 @@ import { STANDARD_FONT_VARIANTS } from '../fonts/usage.js';
 const IN_HAND: typeof fetch = () => Promise.reject(new Error('not in hand'));
 import { applyDocumentPatch } from './docPatch.js';
 import { decodeCompactVdt } from '../vdt/compact.js';
+import { documentOfChanges, documentOfTree } from '../vdt/nativeTree.js';
+import type { ResolvedConfig } from '../vdt/document.js';
 
 /** `config` as text, or nothing for one that has no text (a cycle). */
 function configText(config: PostextConfig): string | undefined {
@@ -105,8 +107,23 @@ export interface LayoutWorkerHandle {
    * `prepareFonts` is, for a handle written by hand (a test's stub).
    */
   measureWith?(measure: MeasureMode, options?: { harfbuzzWasm?: string | URL | ArrayBuffer }): Promise<{ measure: MeasureMode; reason?: string }>;
+  /**
+   * Lay out with the native engine, from its WASM module, or with the
+   * TypeScript one again (#2725). Builds sent after this call use it.
+   * Resolves with the engine in effect: `reason` says why the native one
+   * did not load. A document that the native engine does not take is laid
+   * out by the TypeScript one (`BuildStats.engineReason`).
+   */
+  useEngine?(engine: LayoutEngine, options?: { sessionWasm?: SessionWasm }): Promise<{ engine: LayoutEngine; reason?: string }>;
   dispose(): void;
 }
+
+/** The engine that lays out: this package's, or the native one in WASM. */
+export type LayoutEngine = 'typescript' | 'native';
+
+/** The WASM module of the native engine: its URL, its bytes, or the
+ *  compiled module, which several workers can share. */
+export type SessionWasm = string | URL | ArrayBuffer | WebAssembly.Module;
 
 /** How a layout worker measures text (#1944). */
 export type MeasureMode = 'harfbuzz' | 'canvas';
@@ -150,6 +167,15 @@ export interface CreateLayoutWorkerOptions {
    *  default beside the engine's `postext/shaping` module, then the
    *  harfbuzzjs release on jsDelivr and esm.sh. */
   harfbuzzWasm?: string | URL | ArrayBuffer;
+  /**
+   * Experimental (#2725): the engine that lays the documents out. The
+   * default is `'typescript'`. `'native'` needs `sessionWasm`, and sets
+   * its text in the font files sent with `registerFonts`. The same as
+   * calling `useEngine` first.
+   */
+  engine?: LayoutEngine;
+  /** The WASM module of the native engine (`postext_session.wasm`). */
+  sessionWasm?: SessionWasm;
 }
 
 function pageLocation(): { origin?: string; href?: string } | undefined {
@@ -212,9 +238,24 @@ export function createLayoutWorker(
    *  next one may come as a patch against it. */
   let heldDoc: { key: string; seq: number; doc: VDTDocument } | null = null;
 
+  /** The resolved settings that the worker last sent with a document of
+   *  the native engine. */
+  let nativeConfig: { key: number; config: ResolvedConfig } | null = null;
+
+  /** The document of a native build. */
+  function nativeDoc({ tree, base, configKey }: NativeDocumentMessage): VDTDocument {
+    if (nativeConfig?.key !== configKey) throw new Error('The layout worker names settings that the client does not hold');
+    if (base === undefined) return documentOfTree(new Uint8Array(tree), nativeConfig.config);
+    if (heldDoc?.seq !== base) throw new Error('The layout worker sent changes of a document the client does not hold');
+    return documentOfChanges(new Uint8Array(tree), heldDoc.doc, nativeConfig.config);
+  }
+
   worker.addEventListener('message', (event: MessageEvent<ResponseMessage>) => {
     releaseObjectUrl();
     const msg = event.data;
+    // Kept also when the build it came with was cancelled: the worker does
+    // not send them twice.
+    if (msg.kind === 'built' && msg.native?.config) nativeConfig = { key: msg.native.configKey, config: msg.native.config };
     const entry = pending.get(msg.id);
     if (!entry) return;
     switch (msg.kind) {
@@ -232,8 +273,8 @@ export function createLayoutWorker(
           );
         }
         entry.onStats?.(msg.stats);
-        {
-          let doc = msg.doc ?? (msg.compactVdt ? decodeCompactVdt(new Uint8Array(msg.compactVdt)) : null);
+        try {
+          let doc = msg.native ? nativeDoc(msg.native) : msg.doc ?? (msg.compactVdt ? decodeCompactVdt(new Uint8Array(msg.compactVdt)) : null);
           // A document that comes as it differs from the one held: put
           // together here. The worker patches only against the number it
           // was told, so the held one is that document.
@@ -244,6 +285,8 @@ export function createLayoutWorker(
           }
           if (entry.tapesKey !== undefined && doc && msg.docSeq !== undefined) heldDoc = { key: entry.tapesKey, seq: msg.docSeq, doc };
           entry.resolve(doc ?? undefined);
+        } catch (err) {
+          entry.reject(err);
         }
         return;
       case 'fontsRegistered':
@@ -257,6 +300,10 @@ export function createLayoutWorker(
       case 'measureSet':
         pending.delete(msg.id);
         entry.resolve({ measure: msg.measure, ...(msg.reason ? { reason: msg.reason } : {}) });
+        return;
+      case 'engineSet':
+        pending.delete(msg.id);
+        entry.resolve({ engine: msg.engine, ...(msg.reason ? { reason: msg.reason } : {}) });
         return;
       case 'cancelled':
         pending.delete(msg.id);
@@ -301,8 +348,26 @@ export function createLayoutWorker(
     }, () => undefined);
   }
 
+  function useEngine(engine: LayoutEngine, options: { sessionWasm?: SessionWasm } = {}): Promise<{ engine: LayoutEngine; reason?: string }> {
+    const id = nextId++;
+    const wasm = options.sessionWasm;
+    // Resolved against the page, as HarfBuzz's.
+    const sessionWasm = typeof wasm === 'string' || wasm instanceof URL ? new URL(String(wasm), pageLocation()?.href).href : wasm;
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve: (value) => resolve(value as { engine: LayoutEngine; reason?: string }), reject });
+      send({ kind: 'useEngine', id, engine, ...(sessionWasm !== undefined ? { sessionWasm } : {}) });
+    });
+  }
+
+  if (options?.engine === 'native') {
+    useEngine('native', { sessionWasm: options.sessionWasm }).then((set) => {
+      if (set.reason) console.warn(`[postext/worker] laying out with the TypeScript engine: ${set.reason}`);
+    }, () => undefined);
+  }
+
   return {
     measureWith,
+    useEngine,
     registerFonts(faces) {
       const id = nextId++;
       return new Promise<void>((resolve, reject) => {

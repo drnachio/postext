@@ -3,8 +3,8 @@
 use crate::commands::{bad, flag, index, integer, number, text, utf8, view};
 use crate::inspect::{address, block, line_id, line_role, mode, offset, point, rect, source, summary};
 use postext_engine::{
-    Affinity, Caret, Edit, Error, FrameText, Motion, Navigation, Point, Position, Reflow, Result, Selection, Session,
-    Snapshot, Target, WordStop,
+    Affinity, Caret, Edit, Error, FrameText, HeldTree, Motion, Navigation, Point, Position, Reflow, Result, Selection,
+    Session, Snapshot, Target, WordStop,
 };
 use serde_json::{Value, json};
 
@@ -158,7 +158,13 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
     }
 }
 
-pub fn edit(session: &mut Session, v: &Value, bytes: &[u8], preview: bool) -> Result<Value> {
+pub fn edit(
+    session: &mut Session,
+    v: &Value,
+    bytes: &[u8],
+    preview: bool,
+    held: Option<&mut HeldTree>,
+) -> Result<Value> {
     let old = view(session)?;
     if v["revision"].as_u64() != Some(old.revision()) {
         return Err(Error::StaleRevision);
@@ -190,6 +196,9 @@ pub fn edit(session: &mut Session, v: &Value, bytes: &[u8], preview: bool) -> Re
         return Ok(item);
     }
     let change = session.edit(edit)?;
+    if let Some(held) = held {
+        held.edited(&change);
+    }
     let mut reply = summary(&change.snapshot);
     reply["before"] = source(change.before);
     reply["after"] = source(change.after);

@@ -841,6 +841,8 @@ describe("package exports", () => {
       "verifyCompactVdt",
       "inspectCompactVdt",
       "nativeDocument",
+      "NativeLayout",
+      "nativeObstacle",
       "verticalOrientation",
       "verticalRuns",
       "uaxVerticalOrientation",

@@ -211,8 +211,53 @@ function html(session: NativeSession, config: PostextConfig): string {
 | --- | --- | --- |
 | `documentTree` | Optional `revision` | The book as one PVDT v1 value |
 | `pageTree` | Zero-based `page`, optional `revision` | One page as a PVDT v1 value |
+| `treeChanges` | Optional `since`, optional `revision` | The book as `documentTree` writes it, where each page that is as in revision `since` is only its number |
 
-In Python call `session.document_tree()` and `session.page_tree(0)`.
+In Python call `session.document_tree()`, `session.page_tree(0)` and
+`session.tree_changes(since)`.
+
+`treeChanges` is for a reader that keeps the document between edits. The
+first call has no `since` and gives the whole tree. A later call gives the
+revision of the last reading. The answer then has `moves`, a list of
+`{at, delta}`: in the pages kept, a place in the source from `at` on, in
+UTF-16 units, is now `delta` further, for each move in order. An answer
+without `moves` is a whole tree. That happens after an edit of a fence, of
+attributes or of the number of blocks, in a book of several chapters, and
+when `since` is not the last revision read.
+
+`NativeLayout` of `postext` does all of this from the arguments of
+`buildDocument`. It keeps its fonts from one document to the next, and
+sends a new state of the same document as an edit. It reads the changes of
+the tree and keeps the pages that they leave out.
+
+```ts
+import { SessionLibrary } from 'postext/session';
+import { NativeLayout, nativeObstacle } from 'postext';
+
+const layout = new NativeLayout(await SessionLibrary.fromWasm(bytes));
+layout.registerFont(font, { family: 'EB Garamond', weight: 400 });
+if (!nativeObstacle(content, config)) draw(layout.document(content, config));
+```
+
+The layout worker of `postext` does the same out of the page:
+
+```ts
+import { createLayoutWorker } from 'postext/worker';
+
+const worker = createLayoutWorker({ engine: 'native', sessionWasm: '/postext_session.wasm' });
+await worker.registerFonts(faces);
+const doc = await worker.build(content, config, { onStats: (s) => console.log(s.engine, s.engineReason) });
+```
+
+A chapter that continues others, the editing layout, font
+variations and families without a file are laid out by the TypeScript
+engine. `engineReason` names what was in the way. Scores
+need the music engine of `postext`, which the worker starts by itself
+(`initMusicEngine` for a `NativeLayout`).
+
+A library reporting `closeDocument: true` can open one document after
+another. `session.closeDocument()` keeps the registered fonts. The
+`metadata` of `open` has the fields that the front matter leaves out.
 
 ### Requests
 

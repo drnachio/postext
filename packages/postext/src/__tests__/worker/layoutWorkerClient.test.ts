@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createLayoutWorker } from '../../worker/client.js';
 import { cdnWorkerEntryUrl } from '../../worker/entryUrl.js';
 import { documentFontFamilies, fontFaceDescriptors, unavailableFontFamilies } from '../../worker/fonts.js';
+import { encodeCompactVdt } from '../../vdt/compact.js';
 import { buildDocument } from '../../pipeline/index.js';
 import type { ResponseMessage } from '../../worker/protocol.js';
 import type { PostextConfig } from '../../types.js';
@@ -75,6 +76,30 @@ describe('createLayoutWorker', () => {
     createLayoutWorker().dispose();
     expect(FakeWorker.started).toHaveLength(1);
     expect(FakeWorker.started[0]!.url).toMatch(/\/worker\/layout\.worker\.js$/);
+  });
+
+  it('asks for the native engine, and puts its settings in the documents it sends (#2725)', async () => {
+    const layout = createLayoutWorker({ worker: new FakeWorker('w') as unknown as Worker, measure: 'canvas', engine: 'native', sessionWasm: '/postext_session.wasm' });
+    const worker = FakeWorker.last!;
+    expect(worker.sent).toEqual([{ kind: 'useEngine', id: 1, engine: 'native', sessionWasm: 'https://app.example/postext_session.wasm' }]);
+    const { config, blocks, ...tree } = buildDocument({ markdown: '# One\n\nText.' }, {});
+    const bytes = () => encodeCompactVdt(tree as Parameters<typeof encodeCompactVdt>[0]).slice().buffer as ArrayBuffer;
+    const stats = { passes: [], totalMs: 1, engine: 'native' as const };
+    // The settings come once, with a build that was cancelled too.
+    const abort = new AbortController();
+    const first = layout.build({ markdown: 'x' }, {}, { signal: abort.signal });
+    abort.abort();
+    await expect(first).rejects.toThrow('Aborted');
+    worker.reply({ kind: 'built', id: 2, doc: null, stats, native: { tree: bytes(), configKey: 1, config } });
+    const second = layout.build({ markdown: 'x' }, {});
+    worker.reply({ kind: 'built', id: 3, doc: null, stats, native: { tree: bytes(), configKey: 1 } });
+    const doc = await second;
+    expect(doc.config).toBe(config);
+    expect(doc.blocks.map((b) => b.id)).toEqual(blocks.map((b) => b.id));
+    const back = layout.useEngine!('typescript');
+    worker.reply({ kind: 'engineSet', id: 4, engine: 'typescript' });
+    await expect(back).resolves.toEqual({ engine: 'typescript' });
+    layout.dispose();
   });
 
   it('accepts numeric font weights', async () => {

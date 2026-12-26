@@ -109,6 +109,11 @@ export function measuredByCanvas(families: readonly string[]): string[] | undefi
   return out.length > 0 ? out : undefined;
 }
 
+/** The faces whose files the worker keeps, in the order they came. */
+export function keptFaces(): { face: Omit<FontPayload, 'buffer'>; bytes: Uint8Array }[] {
+  return [...kept.values()];
+}
+
 /** The families whose files the worker keeps. */
 export function keptFamilies(): string[] {
   return [...new Set([...kept.values()].map((file) => file.face.family))];

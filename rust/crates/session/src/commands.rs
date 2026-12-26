@@ -35,6 +35,44 @@ fn unknown_keys(items: &[postext_engine::config::UnknownKey]) -> Reply {
     ))
 }
 
+/// What every build of this protocol has.
+const FEATURES: &[&str] = &[
+    "equations",
+    "composedModules",
+    "contentsEntries",
+    "pageDesigns",
+    "contentInConfig",
+    "mediaNotices",
+    "contentNotices",
+    "sliceNotices",
+    "furnitureNotices",
+    "overlapNotices",
+    "calloutOverflow",
+    "markupNotices",
+    "textNotices",
+    "videoArtwork",
+    "bundleMedia",
+    "frameText",
+    "calloutFields",
+    "columnGroups",
+    "sideColumns",
+    "paragraphOpenings",
+    "tabStops",
+    "rubyReadings",
+    "previewGlyphs",
+    "referencePlacement",
+    "runLinks",
+    "accessibleObjects",
+    "wordDivisions",
+    "unknownConfigKeys",
+    "fontMatching",
+    "caretAt",
+    "musicScores",
+    "documentTree",
+    "closeDocument",
+    "treeChanges",
+];
+
 impl Host {
     fn font(&mut self, command: &Value, bytes: &[u8]) -> Result<Reply> {
         let index = integer(command, "index", 0)? as u32;
@@ -92,6 +130,7 @@ impl Host {
         let options = OpenOptions {
             locale: command.get("locale").map(|_| text(command, "locale").map(str::to_owned)).transpose()?,
             base: cfg.cloned(),
+            metadata: command.get("metadata").cloned(),
             ..OpenOptions::default()
         };
         let default_kind =
@@ -100,6 +139,9 @@ impl Host {
         let bundle_media = flag(command, "bundleMedia", false)?;
         if bundle_media && !matches!(kind, "project" | "bundle") {
             return Err(bad("bundleMedia requires a project or bundle"));
+        }
+        if options.metadata.is_some() && !matches!(kind, "project" | "bundle") {
+            return Err(bad("metadata requires a project or bundle"));
         }
         if kind == "idml" {
             #[cfg(feature = "idml-import")]
@@ -164,6 +206,7 @@ impl Host {
             return Err(Error::Limit("session output"));
         }
         self.active = Some(session);
+        self.held = None;
         self.files.clear();
         self.file_bytes = 0;
         Ok(reply)
@@ -218,11 +261,23 @@ impl Host {
             return Ok(unknown_keys(&postext_engine::config::unknown_keys(config)));
         }
         if op == "capabilities" {
-            return Ok(Reply::json(
-                json!({"version":VERSION,"equations":true,"composedModules":true,"contentsEntries":true,"pageDesigns":true,"contentInConfig":true,"mediaNotices":true,"contentNotices":true,"sliceNotices":true,"furnitureNotices":true,"overlapNotices":true,"calloutOverflow":true,"markupNotices":true,"textNotices":true,"videoArtwork":true,"bundleMedia":true,"frameText":true,"calloutFields":true,"columnGroups":true,"sideColumns":true,"paragraphOpenings":true,"tabStops":true,"rubyReadings":true,"previewGlyphs":true,"referencePlacement":true,"runLinks":true,"accessibleObjects":true,"wordDivisions":true,"unknownConfigKeys":true,"fontMatching":true,"caretAt":true,"musicScores":true,"compactVdt":1,"documentTree":true,"idmlImport":cfg!(feature="idml-import"),"formats":output::formats(), "manuscriptFormats":output::manuscript_formats(),
+            let mut all = json!({"version":VERSION,"compactVdt":1,"idmlImport":cfg!(feature="idml-import"),
+                "formats":output::formats(),"manuscriptFormats":output::manuscript_formats(),
                 "bundledFonts":cfg!(feature="bundled-fonts"),"pressProfiles":cfg!(feature="press-profiles"),
-                "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER}),
-            ));
+                "maxInput":super::MAX_INPUT,"maxHeader":super::MAX_HEADER});
+            for name in FEATURES {
+                all[name] = true.into();
+            }
+            return Ok(Reply::json(all));
+        }
+        if op == "closeDocument" {
+            self.active = None;
+            self.held = None;
+            self.files.clear();
+            self.file_bytes = 0;
+            self.companions.clear();
+            self.export_diagnostics.clear();
+            return Ok(Reply::json(Value::Null));
         }
         if matches!(op, "font" | "file" | "open" | "bundledFonts") {
             if self.active.is_some() {
@@ -254,7 +309,7 @@ impl Host {
             }
             "compose" => Ok(Reply::json(inspect::summary(&session.compose()?))),
             "edit" | "preview" => {
-                let reply = interaction::edit(session, command, payload, op == "preview")?;
+                let reply = interaction::edit(session, command, payload, op == "preview", self.held.as_mut())?;
                 if op == "edit" {
                     self.companions.clear();
                     self.export_diagnostics.clear()
@@ -283,7 +338,9 @@ impl Host {
             "companions" => Ok(Reply::json(Value::Array(
                 self.companions.iter().map(|f| json!({"name":f.name,"mime":f.mime,"size":f.bytes.len()})).collect(),
             ))),
-            "documentTree" | "pageTree" => super::tree::write(view(session)?, command, op),
+            "documentTree" | "pageTree" | "treeChanges" => {
+                super::tree::write(view(session)?, command, op, &mut self.held)
+            }
             "frameTextAt" | "hit" | "caretAt" | "caret" | "move" | "select" | "annotation" | "offset" | "nearest"
             | "carets" => Ok(Reply::json(interaction::query(view(session)?, op, command)?)),
             _ => Ok(Reply::json(inspect::query(view(session)?, op, command)?)),

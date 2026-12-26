@@ -667,6 +667,8 @@ export type {
 export { resourceBlockToPage, resourceBlockToLocal, resourceBlockRectToPage, tableFrameOutline, tableCellFill, tableCellFillRects } from './vdt.js';
 export { flowToPage, pageToFlow, flowRectToPage, pageRectToFlow, pageIsVertical, pageIsMirrored, verticalFlowOf, lineTextAlign, leaderRuleGeometry, DEFAULT_CENTRAL_BASELINE, pageHeadingBlocks, encodeCompactVdt, decodeCompactVdt, decodeCompactValue, verifyCompactVdt, inspectCompactVdt, type CompactVdtInfo } from './vdt.js';
 export { nativeDocument } from './vdt/native.js';
+export { NativeLayout, nativeObstacle } from './vdt/nativeLayout.js';
+export type { NativeBuild } from './vdt/nativeLayout.js';
 export { verticalOrientation, verticalRuns, uaxVerticalOrientation, isVerticalCell, verticalCellEms, CORNER_OFFSET_EM, uprightDigitRuns, forcedVerticalRuns, segmentOrientation } from './writing/writingMode.js';
 export { graphemesOf, cutsBetweenGraphemes } from './measure/graphemes.js'; /* Thai, Lao, Khmer and Myanmar line breaks from ICU's word lists (#2015): */ export { loadWordLists, loadContentWordLists, contentNeedsWordLists, wordListReady, wordListNotices, wordListBreaks, hasWordListScript, wordListScriptsIn, WORD_LIST_SCRIPTS, type WordListScript } from './measure/wordLists/index.js';
 // The box of a task-list item, drawn by the renderers (#765,
