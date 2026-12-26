@@ -456,12 +456,18 @@ impl Sheet<'_> {
             let mut add = |key, kind| {
                 gap.candidates.push(Candidate { key, kind, item: s.item });
             };
-            // The lines of a contents or an index keep their own rhythm. A
-            // formula keeps its margin, and the line goes under it.
-            let rows = |g: &GeneratedKind| matches!(g, GeneratedKind::Contents(_) | GeneratedKind::Index(_));
-            let fresh = s.lines.start == 0
-                && !matches!(&item.content, Content::Text { generated: Some(g), .. } if rows(&g.kind))
-                && item.role != Role::Formula;
+            // A formula keeps its margin, and the line goes under it.
+            let fresh = s.lines.start == 0 && item.role != Role::Formula;
+            // The rows of a contents keep their own rhythm. Its numbered
+            // rows are items of a list for what follows them.
+            let row = |item: &'_ Item| match &item.content {
+                Content::Text { generated: Some(g), .. } => match &g.kind {
+                    GeneratedKind::Contents(e) => Some(e.level > 0 && !e.number.is_empty()),
+                    _ => None,
+                },
+                _ => None,
+            };
+            let listed = |item: &Item| matches!(item.role, Role::ListItem(_)) || row(item) == Some(true);
             let prev = c.slices[..i].iter().rfind(|p| !self.beside_text(p)).map(|p| &self.items[p.item]);
             let heading = if let Role::Heading(n) = item.role { Some(n) } else { None };
             if let Some(level) = heading
@@ -478,10 +484,9 @@ impl Sheet<'_> {
                 && fresh
                 && let Some(prev) = prev
             {
-                let list = matches!(prev.role, Role::ListItem(_));
                 let display =
                     matches!(prev.role, Role::Formula | Role::Score) || matches!(prev.content, Content::Inset(_));
-                if list && !matches!(item.role, Role::ListItem(_)) {
+                if listed(prev) && !listed(item) && row(item).is_none() {
                     add((s.item, 0), Kind::List);
                 } else if display && item.role != Role::Score {
                     add((s.item, 0), Kind::Display);

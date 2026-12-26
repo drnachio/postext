@@ -83,11 +83,11 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
     }
     fn looks(&mut self, plan: &Plan<'_>, style: &str) -> Result<Arc<Looks>> {
         // A part sheet sets its text in styles of its own.
-        let key = (std::ptr::from_ref(plan.styles).addr(), style.to_owned());
+        let key = (std::ptr::from_ref(plan.main).addr(), style.to_owned());
         if let Some(looks) = self.looks.get(&key) {
             return Ok(looks.clone());
         }
-        let looks = Arc::new(plan.exercises.looks(style, plan.styles, &plan.styles.locale)?);
+        let looks = Arc::new(plan.exercises.looks(style, plan.main, &plan.main.locale)?);
         self.looks.insert(key, looks.clone());
         Ok(looks)
     }
@@ -190,8 +190,8 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             return Ok(());
         }
         let looks = self.looks(story, &ex.style)?;
-        let locale = &story.styles.locale;
-        let sheet = plan.exercises.sheet(ex, &ex.style, self.chapter, story.styles, locale, looks);
+        let locale = &story.main.locale;
+        let sheet = plan.exercises.sheet(ex, &ex.style, self.chapter, story.main, locale, looks);
         let mut press = Press { plan: story, worker, diagnostics, seen: &mut self.seen };
         let mut parts = sheet.print(&mut press, &mut self.ordinals)?;
         match sheet.placement() {
@@ -233,7 +233,7 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             return Ok(());
         }
         let general = plan.exercises.digital.style(None)["id"].as_str().unwrap_or("exercise");
-        let locale = &story.styles.locale;
+        let locale = &story.main.locale;
         let mut parts = vec![];
         let mut lines = vec![];
         let mut close = None;
@@ -242,7 +242,7 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
             let source = &plan.chapters[ex.start.chapter];
             let style = if whole { general } else { &ex.style };
             let looks = self.looks(story, style)?;
-            let sheet = plan.exercises.sheet(ex, style, source, story.styles, locale, looks);
+            let sheet = plan.exercises.sheet(ex, style, source, story.main, locale, looks);
             if close.is_none() {
                 let own = sheet.heading();
                 close = Some(sheet.list(&mut parts, at, attr("title").unwrap_or(&own)));
@@ -293,8 +293,8 @@ impl<'a, I: Iterator<Item = (usize, BodyBlock<'a>)>> Source<'a, I> {
     ) -> Result<Option<Text>> {
         let Some(ex) = plan.exercises.at(id) else { return Ok(None) };
         let looks = self.looks(story, &ex.style)?;
-        let locale = &story.styles.locale;
-        let sheet = plan.exercises.sheet(ex, &ex.style, self.chapter, story.styles, locale, looks.clone());
+        let locale = &story.main.locale;
+        let sheet = plan.exercises.sheet(ex, &ex.style, self.chapter, story.main, locale, looks.clone());
         if !sheet.marks(id.index) {
             return Ok(None);
         }

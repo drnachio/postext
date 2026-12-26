@@ -14,6 +14,8 @@ if(published)await p.initMusicEngine();
 const cases=published?input.split('\n').filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(input).cases;
 writeFileSync(process.argv[3],'');
 for(const {key,markdown,config,resources} of cases){
-  const {config:_,...tree}=p.buildDocument({markdown,resources},config);
-  appendFileSync(process.argv[3],JSON.stringify({key,tree})+'\n');
+  // 1.x stops at some settings that mean nothing.
+  let tree=null,error;
+  try{const {config:_,...rest}=p.buildDocument({markdown,resources},config);tree=rest;}catch(e){if(!published)throw e;error=String(e).slice(0,200);}
+  appendFileSync(process.argv[3],JSON.stringify({key,tree,error})+'\n');
 }

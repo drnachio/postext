@@ -108,6 +108,50 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
     assert!(cases.len() >= 20 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Changes one setting of a config, named by its path.
+fn set(config: &mut Value, path: &str, value: Value) {
+    let slot = path.split('.').fold(config, |at, key| match (key.parse::<usize>(), at.is_array()) {
+        (Ok(i), true) => &mut at[i],
+        _ => &mut at[key],
+    });
+    *slot = value;
+}
+
+/// Each case changes one setting of a book, and has what its tree in 1.x
+/// says of it: values by their path, `#` for the length of a list and null
+/// for what is not there.
+#[test]
+fn each_setting_changes_the_document_tree_as_in_1x() {
+    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/settings-sample.json")).unwrap();
+    let sample: Value = serde_json::from_str(&text).unwrap();
+    let cases = sample["cases"].as_array().unwrap();
+    let check = |case: &Value| {
+        let key = case["key"].as_str().unwrap();
+        let (book, change) = key.split_once(' ').unwrap();
+        let (path, value) = change.split_once('=').unwrap();
+        let book = &sample["books"][book];
+        let mut config = book["config"].clone();
+        set(&mut config, path, serde_json::from_str(value).unwrap());
+        let tree = compose(book["markdown"].as_str().unwrap(), config, book["resources"].clone()).document_tree();
+        case["tree"].as_object().unwrap().iter().find_map(|(path, old)| {
+            let new = match path.strip_suffix("/#") {
+                Some(list) => json!(tree.pointer(&format!("/{list}")).and_then(Value::as_array).map(Vec::len)),
+                None => tree.pointer(&format!("/{path}")).cloned().unwrap_or_default(),
+            };
+            differs(&format!("{key} {path}"), old, &new)
+        })
+    };
+    let bad: Vec<_> = std::thread::scope(|s| {
+        let runs = cases.chunks(cases.len().div_ceil(8)).map(|part| {
+            let check = &check;
+            s.spawn(move || part.iter().filter_map(check).collect::<Vec<_>>())
+        });
+        let runs: Vec<_> = runs.collect();
+        runs.into_iter().flat_map(|r| r.join().unwrap()).collect()
+    });
+    assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// A part in a list of contents is drawn by its design, and one that opens no
 /// page is still listed with the place where it ends.
 #[test]

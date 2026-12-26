@@ -1439,7 +1439,7 @@ pub(super) fn prepare_with_labels(
             || u.text_len != 1
             || !u.flag(UFLAG_FIRST_CJK)
             || u.orient != ORIENT_NONE
-            || u.flag(UFLAG_RUBY | UFLAG_NOTE | UFLAG_KUNTEN)
+            || u.flag(UFLAG_RUBY | UFLAG_NOTE | UFLAG_KUNTEN | UFLAG_APART)
         {
             continue;
         }

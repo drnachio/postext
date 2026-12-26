@@ -127,6 +127,9 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
     if let Some((text, out)) = content.zip(list.first_mut()) {
         match e.kind {
             RunningKind::Text => {
+                let line = sheet.page.decorations[e.decorations.clone()].iter();
+                let line = line.filter_map(|d| if let Decoration::Text(l) = d { Some(l) } else { None }).next();
+                letters(out, sheet, design.unwrap_or(&serde_json::Value::Null), line);
                 if !front(out, sheet.book, text) {
                     fenced(out, sheet, e, text, design.is_some_and(|v| v["inlineMarks"] == true));
                 }
@@ -607,7 +610,7 @@ fn letters(out: &mut Record, sheet: Sheet<'_>, design: &serde_json::Value, line:
     if dots.is_object() {
         let positive = |n: f64, or: f64| if n > 0. { n } else { or };
         let size = positive(long(&dots["size"], 0.), 0.05 * run.size);
-        let step = long(&dots["spacing"], 0.);
+        let step = long(&dots["spacing"], 0.1 * run.size);
         let step = if step > 0. { step.max(size) } else { 0.1 * run.size };
         out.set("dotted", json!({"spacingPx":step,"sizePx":size}));
     }

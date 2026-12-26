@@ -21,6 +21,12 @@ fn clustered(c: u16) -> bool {
     )
 }
 
+/// Symbols and enclosed characters set as Western text. The host of 1.x
+/// measured these words too.
+fn symbol(c: u16) -> bool {
+    matches!(c, 0x2100..=0x218f | 0x2300..=0x2bff)
+}
+
 fn script(units: &[u16]) -> Option<Script> {
     let mut all = units.iter().filter_map(|&c| char::from_u32(u32::from(c))).map(|c| c.script());
     all.find(|s| !matches!(s, Script::Common | Script::Inherited | Script::Unknown))
@@ -29,9 +35,11 @@ fn script(units: &[u16]) -> Option<Script> {
 /// Advance of a left-to-right word, or None when it holds anything else.
 pub(super) fn advance(reg: &mut ShaperRegistry, font: &FontSpec, text: &[u16]) -> Option<f64> {
     let known = |c: u16| {
-        clustered(c) || c > 0x20 && !is_run_break_bmp(c) && classify_verified_bmp(c).is_some_and(|(_, rtl)| !rtl)
+        clustered(c)
+            || symbol(c)
+            || c > 0x20 && !is_run_break_bmp(c) && classify_verified_bmp(c).is_some_and(|(_, rtl)| !rtl)
     };
-    if !text.iter().any(|&c| clustered(c)) || !text.iter().all(|&c| known(c)) {
+    if !text.iter().any(|&c| clustered(c) || symbol(c)) || !text.iter().all(|&c| known(c)) {
         return None;
     }
     let mut width = 0.;

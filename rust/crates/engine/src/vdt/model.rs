@@ -1318,6 +1318,9 @@ pub struct Page {
     pub blank_reason: Option<BlankReason>,
     /// Heading section in force for this page's running elements.
     pub section: Option<Arc<HeadingSection>>,
+    /// Section at the head of the page, whose layout the page takes. It
+    /// differs from `section` when another one starts further down.
+    pub opening_section: Option<Arc<HeadingSection>>,
     /// Current part, including inherited titles on following pages.
     pub part: Option<Arc<Part>>,
     /// One heading and its physical elements on the divider sheet only.

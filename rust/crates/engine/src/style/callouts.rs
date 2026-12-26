@@ -251,6 +251,7 @@ impl super::Styles {
         text.color = crate::Color::read(&v["color"], crate::Color::WHITE);
         text.italic = false;
         text.tracking = 0.;
+        text.word_spacing = 0.;
         let em = text.size;
         let px = |key: &str, fallback| super::dim(&v[key], self.page.dpi, em, fallback).max(0.);
         let position = v["position"].as_str().unwrap_or("top-right");

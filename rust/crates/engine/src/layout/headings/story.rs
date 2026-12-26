@@ -373,8 +373,13 @@ impl Design<'_> {
                 Some("rule") => {
                     let thickness = dim(&e["thickness"], dpi, size, dpi / 144.);
                     let vertical = e["direction"] == "vertical";
-                    let (w, h) = if vertical { (thickness, p.depth) } else { (p.room, thickness) };
-                    boxes[i] = Some(p.rect(p.width.unwrap_or(w), p.height.unwrap_or(h)));
+                    let across = |side: &str, given| design::thickness(e, side, given, thickness);
+                    let (w, h) = if vertical {
+                        (across("width", p.width), p.height.unwrap_or(p.depth))
+                    } else {
+                        (p.width.unwrap_or(p.room), across("height", p.height))
+                    };
+                    boxes[i] = Some(p.rect(w, h));
                     if plain || vertical || thickness <= 0. {
                         continue;
                     }

@@ -187,3 +187,46 @@ fn settings_that_mean_nothing_do_not_stop_a_document() {
     let view = view(":book[天]:kunten[地]{kaeri=レ}:ruby[玄]{rt=ab}", "ja", 600., bad);
     assert!(lines(&view)[0].text.starts_with("『天』地"), "{}", lines(&view)[0].text);
 }
+
+#[test]
+fn a_circled_number_set_as_western_text_keeps_the_rules_of_the_paragraph() {
+    let set = |numbers: &str| lines(&view("天①②地", "zh", 600., json!({"cjk":{"circledNumbers":numbers}}))).remove(0);
+    let gaps = |l: &Line| l.runs.iter().filter(|r| r.text.is_empty() && r.advance > 0.).count();
+    let (own, western) = (set("cjk"), set("western"));
+    assert_eq!((gaps(&own), gaps(&western)), (0, 2), "{} {}", own.advance, western.advance);
+}
+
+#[test]
+fn the_space_beside_western_words_has_its_unit() {
+    let set = |space: Value| lines(&view("天ab地", "zh", 600., json!({"cjk":{"latinSpacing":space}})))[0].advance;
+    let none = set(json!({"value":0,"unit":"em"}));
+    assert!((set(json!({"value":0.5,"unit":"em"})) - none - 20.).abs() < 0.01);
+    // A point is 1/72 of an inch of 150 pixels.
+    assert!((set(json!({"value":3.6,"unit":"pt"})) - none - 15.).abs() < 0.01);
+}
+
+#[test]
+fn the_parts_of_a_call_beside_a_vertical_line_follow_each_other() {
+    let config = json!({"layout":{"writingMode":"vertical-rl","layoutType":"single"},
+        "footnotes":{"markerPosition":"side","markerTemplate":"（{n}）"}});
+    let book = view("天地。[^a]\n\n[^a]: 玄黃。", "ja", 600., config);
+    let line = lines(&book).into_iter().find(|l| l.text.contains('（')).unwrap();
+    let call: Vec<_> = line.runs.iter().filter(|r| r.size < 15. && !r.text.is_empty()).collect();
+    assert!(call.len() > 1, "{:?}", line.text);
+    for pair in call.windows(2) {
+        assert!((pair[0].start + pair[0].advance - pair[1].start).abs() < 0.01, "{pair:?}");
+    }
+    // They end where the text before them does.
+    let last = call[call.len() - 1];
+    assert!((last.start + last.advance - 60.).abs() < 0.01 || (last.start + last.advance - 50.).abs() < 0.01);
+}
+
+#[test]
+fn the_title_of_a_label_is_inside_its_box_in_a_book_read_from_the_right() {
+    let config = json!({"calloutStyles":[{"id":"tag","width":"auto","title":"كلمة"}]});
+    let book = view(":::callout{style=tag}\nنص\n:::", "ar", 600., config);
+    let page = book.page(0).unwrap();
+    for (_, l) in page.lines() {
+        assert!(l.bounds.x >= 49. && l.bounds.right() <= 651., "{:?} {:?}", l.line.text, l.bounds);
+    }
+}

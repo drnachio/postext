@@ -482,7 +482,12 @@ pub(super) fn write(
     if tracking != 0. {
         out.set("letterSpacing", tracking);
     }
-    if style.text.word_spacing != 0. && matches!(kind, "paragraph" | "listItem") {
+    if style.emphasis == crate::Emphasis::Overline
+        && matches!(kind, "paragraph" | "listItem" | "heading" | "blockquote" | "code")
+    {
+        out.set("emphasis", "overline");
+    }
+    if style.text.word_spacing != 0. && matches!(kind, "paragraph" | "listItem" | "heading") {
         out.set("wordSpacing", style.text.word_spacing);
     }
     let mut prefix = 0;

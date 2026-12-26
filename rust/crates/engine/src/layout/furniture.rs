@@ -242,12 +242,12 @@ pub(super) fn inherit(
     {
         return Ok(());
     }
+    let figures = |t: &crate::TextStyle| crate::style::figures::mask(&t.features);
     for candidate in styles.headings.first().into_iter().chain(std::iter::once(&styles.body)) {
         let candidate = &candidate.text;
-        if !candidate.family.eq_ignore_ascii_case(&face.family)
-            && covers(worker, &candidate.family, candidate.weight, face.italic, text)?
-        {
-            face.family = candidate.family.clone();
+        let other = !candidate.family.eq_ignore_ascii_case(&face.family) || figures(candidate) != figures(face);
+        if other && covers(worker, &candidate.family, candidate.weight, face.italic, text)? {
+            face.same_family(candidate);
             face.weight = candidate.weight;
             break;
         }
@@ -418,7 +418,7 @@ impl Cache {
         let mut running = vec![];
         let mut extra = Vec::new();
         let styles = plan.styles;
-        let (ruled, thickness, color) = column_rule(styles, page.section.as_deref());
+        let (ruled, thickness, color) = column_rule(styles, page.opening_section.as_deref());
         if ruled {
             for pair in page.columns.windows(2) {
                 if pair[0].spanning || pair[1].spanning || pair[0].band != pair[1].band || !pair[0].bounds.is_valid() {

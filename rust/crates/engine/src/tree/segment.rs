@@ -632,8 +632,16 @@ pub(super) fn write(
 fn closed(line: &Line, text: Option<&Text>) -> bool {
     let last = line.runs.iter().rev().find(|r| !r.text.is_empty());
     let span = last.filter(|_| line.last).and_then(|r| text?.spans.get(r.span? as usize));
+    let words = || {
+        let mut own = line.runs.iter().filter(|r| r.span == last.and_then(|l| l.span));
+        let (first, last) = (own.next(), own.next_back());
+        first
+            .zip(last)
+            .is_some_and(|(a, b)| line.text[a.text.start.min(b.text.start)..a.text.end.max(b.text.end)].contains(' '))
+    };
     span.zip(text).is_some_and(|(s, text)| match &s.role {
-        Inline::Mark(name) => name.as_ref() == "proof-end",
+        // One of several words follows the text as it is.
+        Inline::Mark(name) => name.as_ref() == "proof-end" && !words(),
         Inline::Math(_) => text.original_range(s.range.clone()).is_some_and(|r| r.is_empty()),
         _ => false,
     })

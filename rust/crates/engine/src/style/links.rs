@@ -105,9 +105,10 @@ impl LinkLook {
 }
 
 /// Whether the settings reach this destination. The entries of the
-/// bibliography and the glossary are linked by the layout, as references.
+/// bibliography and the glossary are linked by the layout, as references,
+/// and so are the pages of the index.
 pub(crate) fn authored(url: &str) -> bool {
-    !url.starts_with("#ref-") && !url.starts_with("#gls-")
+    !["#ref-", "#gls-", "#index-mark-"].iter().any(|own| url.starts_with(own))
 }
 
 #[cfg(test)]

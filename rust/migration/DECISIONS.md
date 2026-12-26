@@ -11537,3 +11537,43 @@ text has the registered face.
 The reading formats name the base family, carry its file once with its range of weights, and set `font-variation-settings`.
 
 A family given as a CSS list (`"Lora", serif`) is now set in the first of the list, as in 1.x. The whole list was taken as a name.
+
+## 415. Settings are compared one at a time
+
+Status: accepted (2026-12-26), #2727.
+
+The published books use few of the settings. A setting that none of them uses could be read wrong and no comparison showed it. So
+`migration/tree/settings.py` reads the settings from the published schema and writes 12,811 cases: six small books, each with one setting
+changed to each of a few values. Both engines lay out all of them, and `compare.py` compares the trees.
+
+**The test keeps facts, not trees.** `settings-sample.json` has one case of each setting that was wrong. A case is the name of the setting,
+its value and the values of the 1.x tree that showed the fault. Complete trees for 80 cases would take some megabytes and would say the
+same thing 80 times.
+
+**Faults that the comparison found, now corrected**
+
+- *Read wrong:* `hyphenation.fewerHyphens` was 50 times too weak. `punctuationWidth: "lineEndHalf"` had no effect. `latinSpacing` in mm or
+  pt was taken as ems. Values that 1.x ignores (an unknown region, a marker template without `{n}`, a position that does not exist) had
+  an effect.
+- *Out of their scope:* the word spacing of the body reached titles, quotations, captions, labels, notes and diagrams. The small capitals
+  of a box reached its title. The body of a styled section did not reach its contents, its index and its exercises.
+- *Out of place:* the title of a label read from the right was drawn off the page. A note call beside a vertical line had its brackets
+  printed over its number. Dots without their own spacing overlapped. Rules of a design grew across their direction. A second area of notes
+  in a column had a rule of its own. Figures in a row at the foot of the page did not stand level when one was a table.
+- *Not followed:* title designs and running heads repeat a title in capitals if it is set so. The elements of a title design follow the
+  roles of the pages. Contents and index rows never move to the grid. A section that starts further down does not change the line between
+  the columns of its page. A paragraph with circled numbers set as Western text keeps the rules of Chinese and Japanese.
+
+**Differences that are kept**
+
+- 1.x throws for sizes of the page in ems, for incomplete design elements and for some masks. Here the setting is ignored.
+- 1.x leaves the closing columns without levelling when its last passes fail, and keeps the lever of a box from an earlier pass. Here the
+  columns are level.
+- 1.x prints a note over a box fixed at the foot of the page, and drops `spaceBelowRule` when its unit is not that of `spaceAbove`.
+- In small capitals, 1.x sets `——` narrower than two ems. Here it has two ems, as in the rest of the text.
+- `{n}` in the numbering template of a title is its counter. 1.x prints the three characters.
+- 1.x takes the mark that ends an exercise, and its numbering, from the first style of boxes.
+- A reading asked for on the right that is not bopomofo goes over its base in both. The tree says `over`, and 1.x says `right`.
+- The letter spacing of a box also counts in the room of the markers of its lists.
+- Fallback faces, in families that lack the letters of the text: 1.x writes the name of the asked family, and centres by its metrics.
+- Values without sense (a size of 0, 40 lines of initial, 3 dpi) can give other pages.

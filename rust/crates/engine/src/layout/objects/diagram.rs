@@ -75,6 +75,7 @@ fn plain(body: &ParagraphStyle, face: &Face) -> ParagraphStyle {
     style.text.weight = face.weight;
     style.text.italic = face.italic;
     style.text.tracking = 0.;
+    style.text.word_spacing = 0.;
     style.hyphenate = false;
     style.align = crate::Alignment::Left;
     style

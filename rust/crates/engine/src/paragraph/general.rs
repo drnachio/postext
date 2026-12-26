@@ -144,7 +144,7 @@ pub(super) fn units(
         if wrap_code && !input.code.is_empty() && input.example(u.piece.units.start).is_some() {
             continue;
         }
-        if input.over(u.piece.units.start) {
+        if input.over(u.piece.units.start).is_some() {
             continue;
         }
         super::script::assign(worker, ctx, &mut u.piece, &mut contexts);

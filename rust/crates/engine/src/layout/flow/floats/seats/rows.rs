@@ -1,6 +1,7 @@
 //! Figures side by side at the foot of the columns (`layout.footFloatRow`),
 //! and pictures cropped to stay with the line that names them.
 use super::{Content, Item, LEAST_TEXT, Live, Seat, Seats, Shown, Slot, Waiting, pads};
+use crate::vdt::LineRole;
 use std::{borrow::Cow, sync::Arc};
 
 /// Parts of what a picture can lose, from the least.
@@ -51,7 +52,7 @@ impl Live {
     pub(super) fn level(&mut self, seats: &Seats<'_>, slot: Slot, item: &Item, y: f64) -> (f64, bool) {
         let words = |item: &Item| {
             let (d, body) = pads::figure(item)?;
-            let first = d.lines.first().filter(|_| d.caption.is_some())?;
+            let first = d.lines.iter().find(|l| l.role == LineRole::Caption)?;
             (first.bounds.y > body.y).then_some(first.bounds.y)
         };
         let Some((column, placed, leader)) = self.leader(seats, slot) else { return (y, false) };

@@ -42,11 +42,16 @@ pub(super) fn apply(plan: &Plan<'_>, page: &mut Page) {
     if page.part_opener().is_some() {
         page.section = None;
     }
+    page.opening_section = page.section.clone();
+    let first = page.fragments.iter().position(|f| !f.floating);
     for (i, f) in page.fragments.iter().enumerate() {
         if let Role::Heading(level) = f.role
             && page.part_band.as_ref().is_none_or(|b| b.fragment != i)
         {
             plan.outline.transition(&mut page.section, f.block, level);
+            if first == Some(i) {
+                page.opening_section = page.section.clone();
+            }
         }
     }
 }

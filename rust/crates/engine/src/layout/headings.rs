@@ -16,7 +16,8 @@ use super::{
     },
 };
 use crate::{
-    Block, BlockId, BlockKind, Composer, Diagnostic, Error, Page, Paragraph, ParagraphStyle, Point, Rect, Result,
+    Block, BlockId, BlockKind, Composer, DesignRole, Diagnostic, Error, Page, Paragraph, ParagraphStyle, Point, Rect,
+    Result,
     math::numbering::heading_style,
     style::{PageBreak, dim},
     vdt::{HeadingBand, HeadingContent},
@@ -103,12 +104,15 @@ impl<'a> Head<'a> {
             &[]
         }
     }
-    fn order(&self, plan: &Plan<'_>, page: usize) -> Order<'_> {
+    /// The elements that a page draws. The room of the title is measured
+    /// before its page has a role, with those of every role.
+    fn order(&self, plan: &Plan<'_>, page: usize, role: Option<DesignRole<'_>>) -> Order<'_> {
         let style = &plan.styles.page;
         let (first, recto) = (page + style.before == 0, style.recto(page));
         Order::new(self.elements(), |_, e| {
             e["enabled"] != false
                 && !(first && e["hideOnFirstPage"] == true)
+                && role.is_none_or(|r| r.accepts(e["pages"].as_str()))
                 && match e["parity"].as_str() {
                     Some("even") => !recto,
                     Some("odd") => recto,
@@ -229,7 +233,7 @@ impl<'a> Head<'a> {
         let (trim, bleed) = if boxed { (band, band) } else { (shift(page.trim()), shift(page.bleed())) };
         let frames = Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: page.dpi };
         let fields = Fields::new(plan, id, self, "1", 1, None)?;
-        let order = self.order(plan, loc.page);
+        let order = self.order(plan, loc.page, None);
         let color = self.color(plan);
         let mut layout = self.layout(plan, &fields, &color, frames, None);
         let least = dim(&self.slot["minHeight"], page.dpi, style.text.size, 0.);
@@ -301,6 +305,7 @@ pub(super) fn publish(
     let first = sheet.frames(page.index, plan.styles.body.rtl).len();
     let mut bands = vec![];
     for &Entry { index, style, prepared } in entries {
+        let role = plan.design_role(page);
         let f = &mut Arc::make_mut(&mut page.fragments)[index];
         let id = f.block;
         let c = &plan.chapters[id.chapter];
@@ -332,7 +337,7 @@ pub(super) fn publish(
         };
         let color = head.color(plan);
         let layout = head.layout(plan, &fields, &color, frames, Some(projection));
-        let order = head.order(plan, page.index);
+        let order = head.order(plan, page.index, Some(role));
         let marks = layout.draw(&order, worker)?;
         let mut warn = |i: usize, code: &'static str| {
             let value = &head.elements()[i];

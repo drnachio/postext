@@ -200,6 +200,9 @@ fn quotation(main: &ParagraphStyle, body: &Value, dpi: f64) -> ParagraphStyle {
     quote.text.italic_color = Color::read(&q["italicColor"], quote.text.color);
     quote.inset = dim(&q["indent"], dpi, main.text.size, 0.0).max(0.);
     quote.end_inset = Some(0.);
+    // The text is set apart by letter and by word, and a quotation is not.
+    quote.text.tracking = 0.;
+    quote.text.word_spacing = 0.;
     quote.before = 0.;
     quote.after = 0.;
     if !q["firstLineIndent"].is_null() {
@@ -536,7 +539,7 @@ impl Styles {
         main.note_marker =
             character::NoteMarker::read(notes, page.dpi, main.text.size, page.writing.vertical()).map(Arc::new);
         main.math = Arc::new(MathStyle::read(&full["math"])?);
-        main.cjk = Arc::new(full["cjk"].clone());
+        main.cjk = Arc::new(regional::composition(&full["cjk"], page.dpi));
         main.annotations = Some(Arc::new(annotations::Annotations::read(
             &full["cjk"],
             &config["markStyles"],
@@ -589,6 +592,7 @@ impl Styles {
             named_headings.entry(name.to_string()).or_insert(levels);
         }
         let mut note = main.overlay(&full["footnotes"], &page)?;
+        note.word_break(&full["footnotes"]["wordBreak"]);
         // Notes of their own alignment divide words as that alignment does.
         note.local_breaks(body, &Value::Null, locale);
         note.before = dim(&full["footnotes"]["spaceAbove"], page.dpi, main.text.size, 0.)
@@ -597,6 +601,11 @@ impl Styles {
         note.snap = false;
         note.first_indent = dim(&full["footnotes"]["firstLineIndent"], page.dpi, note.text.size, 0.0);
         note.indent = dim(&full["footnotes"]["hangingIndent"], page.dpi, note.text.size, 0.0);
+        // The first line of a hanging note is flush.
+        if note.indent > 0. {
+            note.first_indent = 0.;
+        }
+        note.text.word_spacing = dim(&body["wordSpacing"], page.dpi, note.text.size, 0.);
         let code = listing::face(&main, &full["codeStyle"], &page)?;
         let mut named = BTreeMap::new();
         for style in array(&full["paragraphStyles"]) {

@@ -740,13 +740,15 @@ impl Input {
     }
 
     /// Note calls that stand over the text and take no room in the line.
-    pub fn over(&self, at: usize) -> bool {
-        self.over.get(self.over.partition_point(|r| r.end <= at)).is_some_and(|r| r.contains(&at))
+    pub fn over(&self, at: usize) -> Option<&Range<usize>> {
+        self.over.get(self.over.partition_point(|r| r.end <= at)).filter(|r| r.contains(&at))
     }
 
     /// Whether what stands here keeps its width on a tracked line.
     pub fn fixed(&self, at: usize) -> bool {
-        self.example(at).is_some() || self.over(at) || self.advances.binary_search_by_key(&(at as u32), |v| v.0).is_ok()
+        self.example(at).is_some()
+            || self.over(at).is_some()
+            || self.advances.binary_search_by_key(&(at as u32), |v| v.0).is_ok()
     }
 
     pub fn has_over(&self) -> bool {

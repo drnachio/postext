@@ -369,7 +369,7 @@ pub(crate) fn composition(p: &ParagraphStyle, vertical: bool) -> CjkCompositionC
         punctuation_width: match v["punctuationWidth"].as_str() {
             Some("fullwidth") => CjkPunctWidth::Fullwidth,
             Some("halfwidth") => CjkPunctWidth::Halfwidth,
-            Some("line-end-half") => CjkPunctWidth::LineEndHalf,
+            Some("lineEndHalf") => CjkPunctWidth::LineEndHalf,
             _ => CjkPunctWidth::Kaiming,
         },
         compress_adjacent: v["compressAdjacent"] != false,

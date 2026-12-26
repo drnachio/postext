@@ -145,9 +145,9 @@ impl Layout<'_> {
             "rule" => {
                 let stroke = dim(&e["thickness"], self.frames.dpi, styles.body.text.size, self.frames.dpi / 144.);
                 let bounds = if e["direction"] == "vertical" {
-                    p.rect(p.width.unwrap_or(stroke), p.height.unwrap_or(p.depth))
+                    p.rect(super::thickness(e, "width", p.width, stroke), p.height.unwrap_or(p.depth))
                 } else {
-                    p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(stroke))
+                    p.rect(p.width.unwrap_or(p.room), super::thickness(e, "height", p.height, stroke))
                 };
                 (bounds, HeadingContent::Rule(color.as_deref().and_then(Color::from_hex).unwrap_or(Color::BLACK)))
             }

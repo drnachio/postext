@@ -55,7 +55,7 @@ for(const face of [...(cli?faces.filter(f=>f.origin==='cli'):[...faces,...publis
   assert(fonts.noteMeasuredFace(face.family,face.range??face.weight,face.style,bytes),face.file);
   registerStrikeout(face.family,face.weight,face.style,bytes);
   // The figures of `figureStyle` are families of their own.
-  for(const figures of [['lnum'],['tnum'],['onum'],['lnum','tnum']]){
+  for(const figures of [['lnum'],['tnum'],['onum'],['pnum'],['lnum','tnum'],['onum','tnum'],['lnum','pnum'],['onum','pnum']]){
     const featureSettings=figures.map(f=>`"${f}"`).join(', ');
     assert(fonts.noteMeasuredFace(`${face.family}@${figures.join('+')}`,face.range??face.weight,face.style,bytes,{featureSettings}),face.file);
   }

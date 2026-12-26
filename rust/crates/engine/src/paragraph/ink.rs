@@ -413,20 +413,37 @@ impl Ink {
     /// before it ends, and the pen comes back to that place.
     fn over(&mut self, worker: &mut Typesetter, ctx: &Context<'_>, pieces: &[Piece]) -> Result<Vec<Piece>> {
         let mut out = Vec::with_capacity(pieces.len() + 2);
-        for p in pieces {
-            if p.space || p.units.is_empty() || !ctx.input.over(p.units.start) {
+        let step = |at, level, width| Piece::new(at..at, 0, level, false, width);
+        let mut rest = pieces;
+        while let [p, after @ ..] = rest {
+            let call = ctx.input.over(p.units.start).filter(|_| !p.space && !p.units.is_empty());
+            let Some(call) = call else {
                 out.push(p.clone());
+                rest = after;
                 continue;
+            };
+            // The figures and the brackets of a call can be pieces of their own.
+            let count = rest.iter().take_while(|p| !p.space && call.contains(&p.units.start)).count().max(1);
+            let (set, after) = rest.split_at(count);
+            rest = after;
+            let back = out.len();
+            out.push(step(p.units.start, p.level, 0.));
+            let (mut width, mut room) = (0., 0.);
+            for p in set {
+                let size = ctx.faces.specs[p.slot].px;
+                let mut p = p.clone();
+                room += p.width;
+                p.width = match ctx.cell(&p) {
+                    Some(ems) => ems * size,
+                    None => self.measure(worker, ctx, &p)?,
+                };
+                p.row = (ctx.style.text.size + size) / 2.;
+                width += p.width;
+                out.push(p);
             }
-            let size = ctx.faces.specs[p.slot].px;
-            let mut call = p.clone();
-            call.width = if p.combined { size } else { self.measure(worker, ctx, p)? };
-            call.row = (ctx.style.text.size + size) / 2.;
-            let step = |at, width| Piece::new(at..at, 0, p.level, false, width);
-            out.push(step(p.units.start, -call.width));
-            out.push(call);
-            if p.width > 0. {
-                out.push(step(p.units.end, p.width));
+            out[back].width = -width;
+            if room > 0. {
+                out.push(step(set[count - 1].units.end, p.level, room));
             }
         }
         Ok(out)
@@ -450,7 +467,7 @@ impl Ink {
             spec.pieces = &closed;
         }
         let calls;
-        if ctx.input.has_over() && spec.pieces.iter().any(|p| ctx.input.over(p.units.start)) {
+        if ctx.input.has_over() && spec.pieces.iter().any(|p| ctx.input.over(p.units.start).is_some()) {
             calls = self.over(worker, ctx, spec.pieces)?;
             spec.pieces = &calls;
         }
@@ -1059,6 +1076,19 @@ pub(super) struct Context<'a> {
     pub length: usize,
 }
 impl Context<'_> {
+    /// Ems of a piece that stands in one cell of a line set down the page.
+    fn cell(&self, piece: &Piece) -> Option<f64> {
+        use postext_measure::cjk::classes::{cjk_class_of, is_vertical_cell, vertical_cell_ems};
+        if piece.combined {
+            return Some(1.);
+        }
+        let units = &self.input.units[piece.units.clone()];
+        let c = char::decode_utf16(units.iter().copied()).next()?.ok()? as u32;
+        let enclosed = self.style.cjk["enclosedAsCjk"] != false;
+        let alone = piece.rotation == 0 && self.style.writing.vertical() && is_vertical_cell(c);
+        (alone && units.len() == char::from_u32(c)?.len_utf16())
+            .then(|| vertical_cell_ems(super::cjk::region(self.style), cjk_class_of(c, enclosed)))
+    }
     /// Tracking and extra word space in the type of a slot.
     pub fn spacing(&self, slot: usize) -> (f64, f64) {
         let text = &self.style.text;

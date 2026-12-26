@@ -46,9 +46,12 @@ fn full_kana(c: char) -> char {
     SMALL.chars().position(|v| v == c).and_then(|i| LARGE.chars().nth(i)).unwrap_or(c)
 }
 
+fn asked<'a>(s: &'a Span, value: &'a str) -> &'a str {
+    s.attrs.get("pos").or_else(|| s.attrs.get("position")).map_or(value, String::as_str)
+}
+
 fn position(s: &Span, value: &str, style: &ParagraphStyle, zhuyin: bool) -> Side {
-    let side = s.attrs.get("pos").or_else(|| s.attrs.get("position")).map_or(value, String::as_str);
-    match side {
+    match asked(s, value) {
         "under" => Side::Under,
         "over" => Side::Over,
         _ if zhuyin && !style.writing.vertical() => Side::Right,
@@ -155,7 +158,10 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
         }
         let zhuyin = label.chars().any(|c| matches!(c,'㄀'..='ㄯ'|'ㆠ'..='ㆿ'));
         let side = position(s, cfg["position"].as_str().unwrap_or("auto"), style, zhuyin);
-        let jis = if zhuyin { None } else { settings(s, style, ordinal, paired) };
+        // Beside its base stand only the symbols of bopomofo. Another
+        // reading asked for there goes over it, without the Japanese rules.
+        let beside = !style.writing.vertical() && asked(s, cfg["position"].as_str().unwrap_or("auto")) == "right";
+        let jis = if zhuyin || beside { None } else { settings(s, style, ordinal, paired) };
         let form = if zhuyin { Form::Zhuyin } else { Form::Normal };
         let rt = if zhuyin { size * 0.6 } else { size };
         let painted = if cfg["smallKana"] == "full" && jis.is_some() {

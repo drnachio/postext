@@ -102,7 +102,7 @@ pub(super) fn note_label(n: usize, styles: &Styles) -> String {
         let printed = styles.numerals.format(n as i64, style);
         if printed.is_empty() { n.to_string() } else { printed }
     };
-    match cfg["markerTemplate"].as_str().filter(|v| !v.is_empty() && v.len() <= 1024) {
+    match cfg["markerTemplate"].as_str().filter(|v| v.contains("{n}") && v.len() <= 1024) {
         Some(t) => t.replace("{n}", &label),
         None => label,
     }
@@ -381,21 +381,28 @@ impl Outline {
                                 number = styles.numerals.format(counters[0].into(), "decimal").into();
                             }
                             if named["runningChapter"] != false {
+                                // Running heads repeat the title as it is printed.
+                                let title = if prop("textTransform") == Some("uppercase") {
+                                    crate::paragraph::capitalized(&title).map_or_else(|_| title.clone(), Arc::from)
+                                } else {
+                                    title.clone()
+                                };
                                 out.chapters.insert(
                                     id,
                                     super::furniture::RunningChapter {
-                                        title: title.clone(),
+                                        title,
                                         number: number.clone(),
                                         attrs: if b.attrs.is_empty() { Arc::default() } else { b.attrs.clone().into() },
                                     },
                                 );
                             }
                         }
+                        // It is already in the title's place.
+                        let number = if out.titles.contains_key(&id) { "".into() } else { number };
                         out.contents.push(super::contents::Target {
                             id,
                             level: *level,
-                            // The number is already in the title's place.
-                            number: if out.titles.contains_key(&id) { "".into() } else { number.clone() },
+                            number: number.clone(),
                             numbered: counted,
                             listed: super::contents::listed(b, named),
                         });

@@ -171,7 +171,7 @@ impl Layout<'_, '_, '_> {
         at: &ParagraphStyle,
     ) -> Result<()> {
         let settings = &self.plan.doc.config()["toc"];
-        let format = Format::new(settings, self.plan.styles, at)?;
+        let format = Format::new(settings, self.plan.main, at)?;
         if let Some(types) = b.attrs.get("of").and_then(|v| resources::types(v)) {
             return self.append_resources(list, id, b, width, &format, &types);
         }
@@ -479,7 +479,7 @@ pub(super) fn remeasure(
     let Content::Text { paragraph, generated: Some(generated), .. } = &mut item.content else { return Ok(false) };
     let GeneratedKind::Contents(entry) = &generated.kind else { return Ok(false) };
     let settings = &plan.doc.config()["toc"];
-    let format = Format::new(settings, plan.styles, &item.style)?;
+    let format = Format::new(settings, plan.main, &item.style)?;
     let mut entry = (**entry).clone();
     let target = entry.target;
     let title = if entry.resource.is_some() || entry.continued {

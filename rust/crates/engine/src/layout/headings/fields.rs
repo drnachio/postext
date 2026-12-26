@@ -26,7 +26,7 @@ pub(crate) struct HeadingSource<'a> {
 
 pub(super) struct Fields<'a> {
     block: &'a Block,
-    heading: &'a Text,
+    heading: std::borrow::Cow<'a, Text>,
     sources: BTreeMap<String, Range<usize>>,
     chapter: RunningChapter,
     number: &'a str,
@@ -88,6 +88,12 @@ impl<'a> Fields<'a> {
             &heading.value
         }
         .trim();
+        // A design repeats the title as the heading prints it.
+        let heading = if head.property("textTransform") == "uppercase" {
+            std::borrow::Cow::Owned(heading.in_capitals())
+        } else {
+            std::borrow::Cow::Borrowed(heading)
+        };
         Ok(Self {
             block,
             heading,
@@ -176,8 +182,8 @@ impl Source for Fields<'_> {
                     label.literal(scope.variable(&field[4..]).unwrap_or_default());
                 }
                 "titleText" => {
-                    label.mapped(&crate::markup::part::printable(self.heading), rich);
-                    source = title_source(self.heading);
+                    label.mapped(&crate::markup::part::printable(&self.heading), rich);
+                    source = title_source(&self.heading);
                     title = true;
                 }
                 field if field.starts_with("attr.") => {

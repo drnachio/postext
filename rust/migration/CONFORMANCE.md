@@ -16357,6 +16357,13 @@ ADR 413 has the rules and the differences that are kept. The comparison found th
 - in the contents, a title cut between two ideographs lost its space, and the leader ran through a wide folio;
 - a design text that asks to be cut at its box was painted whole.
 
+### One setting at a time (#2727)
+
+12,811 cases, each with one setting changed (`tree/settings.py`). 12,012 have the tree of 1.x, and 413 more differ only in how the marks
+of a line and the glossary warnings are written. In 386 there is another difference. ADR 415 has the faults that were corrected and the
+kinds of difference that remain. The largest groups are the names and widths of fallback faces, number formats whose letters the face
+lacks, and closing pages that 1.x does not level.
+
 ### Variable fonts (#2726)
 
 35 cases of a variable font with five axes (`opsz`, `wght`, `wdth`, `GRAD`, `slnt`) have the lines of 1.x: weights from 100 to 1000,

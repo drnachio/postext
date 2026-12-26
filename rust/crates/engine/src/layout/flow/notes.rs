@@ -96,7 +96,18 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
         // It starts where the lines of the notes start.
         let mirrored = styles.page.mirrored_flow && !mode.vertical();
         let from = if mirrored { advance * (1. - fraction) } else { 0. };
-        let rule = (thickness > 0. && fraction > 0.)
+        // Notes that a figure keeps apart from those at the foot of the same
+        // column follow them without a separator of their own.
+        let foot = areas.iter_mut().find(|a: &&mut NoteArea| !endnote && a.column == column);
+        let later = foot.is_some();
+        let top = if later { y(&fragments[start]) } else { top };
+        if let Some(area) = foot {
+            let first = depth_to(mode, frame, area.bounds);
+            if (first + mode.depth(area.bounds) - top).abs() < 0.5 {
+                area.bounds = mode.physical(frame, 0., first, advance, bottom - first);
+            }
+        }
+        let rule = (!later && thickness > 0. && fraction > 0.)
             .then(|| (mode.physical(frame, from, line_top, advance * fraction, thickness), color));
         if !endnote || rule.is_some() {
             areas.push(NoteArea {

@@ -41,8 +41,8 @@ fn cjk_defaults(tag: &Parts<'_>, authored: &Value, full: &mut Value) -> &'static
             }
         }
     }
-    if named.is_none() && matches!(area, "mainland" | "korea") && !authored["region"].is_null() {
-        full["region"] = "mainland".into();
+    if named.is_none() && !authored["region"].is_null() {
+        full["region"] = if area == "korea" { "mainland" } else { area }.into();
     }
     // The configuration accepts 0 (off) or a two-, three- or
     // four-digit limit. In particular 1 falls back to 2, just as
@@ -80,6 +80,31 @@ fn cjk_defaults(tag: &Parts<'_>, authored: &Value, full: &mut Value) -> &'static
         fields.shift_remove("wordBreak");
     }
     area
+}
+
+/// The settings of Chinese, Japanese and Korean text as the paragraphs read
+/// them.
+pub(super) fn composition(cjk: &Value, dpi: f64) -> Value {
+    let mut out = cjk.clone();
+    if !out.is_object() {
+        return out;
+    }
+    if out["circledNumbers"] == "western" {
+        out["enclosedAsCjk"] = false.into();
+    }
+    if out["composeDesignText"] == false {
+        out["plainDesignText"] = true.into();
+    }
+    // The space beside letters grows with the text or is a length.
+    let space = &cjk["latinSpacing"];
+    if !matches!(space["unit"].as_str(), Some("em" | "px")) {
+        out["latinSpacing"] = match (space["unit"].as_str(), space["value"].as_f64()) {
+            (Some("rem"), Some(n)) => serde_json::json!({"value":n.max(0.),"unit":"em"}),
+            (Some(_), Some(_)) => serde_json::json!({"value":super::dim(space, dpi, 0., 0.).max(0.),"unit":"px"}),
+            _ => serde_json::json!({"value":0.25,"unit":"em"}),
+        };
+    }
+    out
 }
 
 fn placement(config: &Value) -> Option<&str> {
@@ -144,13 +169,23 @@ fn notes(tag: &Parts<'_>, config: &Value, full: &mut Value, vertical: bool) {
             full["footnotes"]["separator"]["width"] = (1. / 3.).into();
         }
     }
+    // Any other word says nothing of where the number goes.
+    if !matches!(authored["noteNumberPosition"].as_str(), Some("superscript" | "inline"))
+        && let Some(notes) = full["footnotes"].as_object_mut()
+    {
+        notes.shift_remove("noteNumberPosition");
+    }
     let position = authored["markerPosition"].as_str();
     if !position.is_some_and(|v| matches!(v, "superscript" | "inline" | "side" | "right")) {
         let own = tag.language == "ja" && vertical;
         let format = authored["numberFormat"].as_str().and_then(|v| crate::parse_number_format(v, "en"));
-        if !own && format == Some("circled-decimal") {
-            full["footnotes"]["markerPosition"] = "inline".into();
+        let circled = format == Some("circled-decimal");
+        full["footnotes"]["markerPosition"] = match (own, circled) {
+            (true, _) => "right",
+            (false, true) => "inline",
+            _ => "superscript",
         }
+        .into();
     }
 }
 

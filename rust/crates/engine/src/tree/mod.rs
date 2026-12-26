@@ -153,14 +153,7 @@ impl Snapshot {
     /// least those whose designs the findings look into.
     fn around(&self, pages: &[Value], names: &block::Names) -> Record {
         let mut out = Record::default();
-        let style = &self.styles().page;
-        out.some(
-            "binding",
-            (self.styles().settings["page"]["binding"] == "right"
-                || style.mirrored_flow
-                || style.writing == crate::WritingMode::VerticalRl)
-                .then_some("right"),
-        );
+        out.some("binding", (self.styles().settings["page"]["binding"] == "right").then_some("right"));
         // That of the settings that the first chapter is set with.
         let book = self.styles();
         let own = self.chapter(0).filter(|_| book.settings["chapterStyles"].as_array().is_some_and(|l| !l.is_empty()));

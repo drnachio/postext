@@ -144,6 +144,7 @@ impl Legend {
             let settings = cs.as_ref();
             let mut c = style.overlay(settings, page)?;
             c.emphasis = crate::Emphasis::Italic;
+            c.text.word_spacing = 0.;
             c.align = alignment(&settings["align"]);
             c.snippet_breaks(&plan.styles.settings["bodyText"], c.align, settings["hyphenation"] == true);
             c.text.bold_color = c.text.color;
@@ -384,6 +385,7 @@ impl Legend {
 pub(crate) fn note_style(cs: &Value, style: &ParagraphStyle, page: &crate::PageStyle) -> Result<ParagraphStyle> {
     let mut c = style.overlay(&cs["note"], page)?;
     c.emphasis = crate::Emphasis::Italic;
+    c.text.word_spacing = 0.;
     if let Some(f) = cs["fontFamily"].as_str() {
         c.text.set_family(f);
     }

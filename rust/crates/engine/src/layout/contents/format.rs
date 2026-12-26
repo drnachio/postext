@@ -56,6 +56,7 @@ fn prepare(body: &mut ParagraphStyle) {
     body.after = 0.;
     body.span = false;
     body.snap = false;
+    body.snap_top = Some(false);
     body.hidden = false;
     body.keep_next = false;
     body.force_separator = false;

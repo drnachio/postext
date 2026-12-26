@@ -3,6 +3,9 @@ use crate::{Error, Hyphenation, Result, merge_config};
 use serde_json::Value;
 use std::sync::Arc;
 
+/// What each step of `hyphenation.fewerHyphens` adds to the cost of a hyphen.
+const HYPHEN_STEP: f64 = 50.;
+
 /// Alignment in a line's available measure.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Alignment {
@@ -608,7 +611,7 @@ impl ParagraphStyle {
             ),
             ladder: (number(&hyp["maxConsecutive"], 1.0).clamp(1.0, 8.0) as u32, rule("ladders", "ladderPenalty")),
             last_word_cost: rule("lastWord", "lastWordPenalty"),
-            hyphen_cost: number(&hyp["fewerHyphens"], 0.0),
+            hyphen_cost: number(&hyp["fewerHyphens"], 0.0).round().clamp(0., 10.) * HYPHEN_STEP,
             zone: breaks.zone,
             kashida: breaks.kashida,
             text,
@@ -666,6 +669,12 @@ impl ParagraphStyle {
         if style["letterSpacing"].is_null() {
             p.text.tracking = 0.;
         }
+        // Without spaces of its own, those of the body, at this size.
+        let spaces = dim(&style["wordSpacing"], page.dpi, p.text.size, 0.);
+        if spaces == 0. && style["bodyText"]["wordSpacing"].is_null() {
+            p.text.word_spacing = dim(&body["wordSpacing"], page.dpi, p.text.size, 0.);
+        }
+        p.word_break(&style["wordBreak"]);
         p.local_breaks(body, style, locale);
         let px = |name: &str| dim(&style[name], page.dpi, p.text.size, 0.).max(0.);
         p.inset = px("indent");
@@ -684,6 +693,15 @@ impl ParagraphStyle {
             }
         }
         Ok(p)
+    }
+
+    /// A rule of its own for where words of Chinese, Japanese or Korean
+    /// divide.
+    pub(super) fn word_break(&mut self, rule: &Value) {
+        let Some(rule @ ("normal" | "keep-all")) = rule.as_str() else { return };
+        if (self.cjk["wordBreak"] == "keep-all") != (rule == "keep-all") && self.cjk.is_object() {
+            Arc::make_mut(&mut self.cjk)["wordBreak"] = rule.into();
+        }
     }
 
     /// Apply a paragraph style or a local typographic override.
@@ -761,6 +779,10 @@ impl ParagraphStyle {
         let level =
             |v: &Value| array(&v["levels"]).iter().find(|item| item["level"] == n).cloned().unwrap_or(Value::Null);
         let mut resolved = merge_config(base, &level(base));
+        // The space between the words of the text is not that of a title.
+        if level(base)["wordSpacing"].is_null() {
+            resolved["wordSpacing"] = 0.into();
+        }
         let own = &config["headings"];
         let local = level(own);
         for key in [

@@ -2,7 +2,7 @@
 //! The sheet is known before the text has pages, and so is where each
 //! element hangs. Only the width of the words is a guess.
 use super::{Fields, Master, Order, PageTotals, RunningChapter, marks::Words};
-use crate::{DesignRole, PageStyle, Rect, Styles, article::Front, style::dim};
+use crate::{DesignRole, PageStyle, Rect, Styles, article::Front, layout::design, style::dim};
 use serde_json::Value;
 
 /// What a page is, as far as its running heads ask.
@@ -95,9 +95,9 @@ pub(crate) fn hung<'a>(
             Some("rule") => {
                 let stroke = dim(&e["thickness"], page.dpi, styles.body.text.size, page.dpi / 144.);
                 if e["direction"] == "vertical" {
-                    (p.width.unwrap_or(stroke), p.height.unwrap_or(p.depth))
+                    (design::thickness(e, "width", p.width, stroke), p.height.unwrap_or(p.depth))
                 } else {
-                    (p.width.unwrap_or(p.room), p.height.unwrap_or(stroke))
+                    (p.width.unwrap_or(p.room), design::thickness(e, "height", p.height, stroke))
                 }
             }
             // Nobody has opened the picture. It is taken for a square.

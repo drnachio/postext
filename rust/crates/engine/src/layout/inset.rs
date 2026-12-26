@@ -405,6 +405,7 @@ impl Scope {
         ts.align = Alignment::Start;
         ts.hyphenate = false;
         ts.runt.0 = 0.;
+        ts.small_caps = t["smallCaps"] == true;
         // The spaces of the body are not those of its title.
         ts.text.word_spacing = dim(&t["wordSpacing"], page.dpi, ts.text.size, 0.);
         let mut header = |source: &str| -> Result<Header> {
@@ -415,7 +416,13 @@ impl Scope {
             // space in it is one space.
             let set = if listing { crate::layout::collapsed(source) } else { source.to_owned() };
             // The paragraph shaper applies length-preserving capitals.
-            let p = worker.plain(&set, &ts, inner)?;
+            let mut p = worker.plain(&set, &ts, inner)?;
+            if label && p.lines.iter().any(|l| l.rtl) {
+                // The words set the width of a label. A line that is read
+                // from the right starts at that side of it.
+                let wide = p.lines.iter().map(|l| l.offset + l.natural).fold(0., f64::max);
+                p = worker.plain(&set, &ts, wide.max(1.) + 1e-6)?;
+            }
             measure::check(plan, id, &p, &ts, diagnostics)?;
             let height = p.lines.iter().map(|l| l.height).sum::<f64>() + title_gap;
             Ok(Header { lines: p.lines, height, gap: title_gap })

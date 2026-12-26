@@ -170,6 +170,12 @@ impl Label {
     }
 }
 
+/// How deep a rule is across its direction: its own size, or its thickness.
+/// A rule never fills its room on that side.
+pub(super) fn thickness(rule: &serde_json::Value, side: &str, given: Option<f64>, stroke: f64) -> f64 {
+    given.filter(|_| rule["placement"]["size"][side] != "fill").unwrap_or(stroke)
+}
+
 pub(super) fn face(styles: &crate::Styles, v: &serde_json::Value) -> Result<ParagraphStyle> {
     // A design slot has its own face, size and color defaults.
     // Body overrides (including tracking) must stay in the frame.

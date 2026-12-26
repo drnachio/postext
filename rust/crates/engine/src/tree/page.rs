@@ -1,4 +1,4 @@
-use super::{Record, Sheet, block, comic, composed, marks, rect, slot};
+use super::{Record, Sheet, block, comic, composed, figures, marks, rect, slot};
 use crate::tree::value::{Value, json};
 use crate::{
     Snapshot, WritingMode,
@@ -58,7 +58,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
         out.set("edgePlate", plate.area.as_str());
     }
     let rule = |section| crate::layout::furniture::column_rule(book.styles(), section);
-    let own = page.section.as_deref().filter(|_| page.part_opener().is_none()).map(|s| rule(Some(s)));
+    let own = page.opening_section.as_deref().filter(|_| page.part_opener().is_none()).map(|s| rule(Some(s)));
     let book_rule = rule(None);
     if let Some((on, width, color)) = own.filter(|own| own.0 != book_rule.0 || own.0 && *own != book_rule) {
         // A section can have another line between its columns.
@@ -108,8 +108,12 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
     let notes: Vec<_> = page
         .note_areas
         .iter()
-        .map(|area| {
-            let ids = page.fragments[area.fragments.clone()].iter().filter_map(|f| f.anchor.as_deref());
+        .enumerate()
+        // Notes that a figure keeps apart are named with the first of their column.
+        .filter(|(n, a)| page.note_areas[..*n].iter().all(|b| b.column != a.column))
+        .map(|(n, area)| {
+            let same = page.note_areas[n..].iter().filter(|a| a.column == area.column);
+            let ids = same.flat_map(|a| &page.fragments[a.fragments.clone()]).filter_map(|f| f.anchor.as_deref());
             let mut out = Record::default();
             out.set("columnIndex", if page.composed.is_some() { 0 } else { area.column })
                 .set("bbox", rect(axes.bounds(area.bounds)));
@@ -165,16 +169,17 @@ fn flowing(page: &Page) -> impl Iterator<Item = &crate::vdt::PlacedLine> {
 /// The axis that each family of a vertical page is centred on, in ems.
 fn central_axes(book: &Snapshot, page: &Page) -> BTreeMap<std::sync::Arc<str>, f64> {
     let fonts = book.fonts();
-    let used = flowing(page).flat_map(|l| l.line.runs.iter()).map(|r| r.font);
+    let used = flowing(page).flat_map(|l| l.line.runs.iter()).map(|r| (r.font, r.figures));
     // The face of a text counts too when all its words have others.
     let shown = |&(at, f): &(usize, &Fragment)| {
         f.object.is_none() && !f.hidden && !page.heading_band(at).is_some_and(|b| b.opener)
     };
     let named = page.fragments.iter().enumerate().filter(shown).filter_map(|(_, f)| {
         let text = &super::block::style(book, f).text;
-        fonts.select(&text.family, text.weight, text.italic)
+        Some((fonts.select(&text.family, text.weight, text.italic)?, figures::mask(&text.features)))
     });
-    let of = |id| fonts.get(id).map(|f| (f.descriptor().family.clone(), f.central_baseline()));
+    let of =
+        |(id, set)| fonts.get(id).map(|f| (figures::tagged(&f.descriptor().family, set).into(), f.central_baseline()));
     used.chain(named).filter_map(of).collect()
 }
 
@@ -187,7 +192,8 @@ fn dash_advances(book: &Snapshot, page: &Page) -> BTreeMap<String, BTreeMap<Stri
             let dashes = dashes.filter(|c| matches!(c, '\u{2013}'..='\u{2015}' | '\u{2e3a}' | '\u{2e3b}' | '\u{ff0d}'));
             for c in dashes {
                 let Some(font) = book.fonts().get(run.font) else { continue };
-                let family = out.entry(font.descriptor().family.to_string()).or_default();
+                let family =
+                    out.entry(figures::tagged(&font.descriptor().family, run.figures).into_owned()).or_default();
                 if !family.contains_key(&c.to_string())
                     && let Ok(face) = font.open()
                     && let Some(units) = face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g))

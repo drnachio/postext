@@ -83,6 +83,11 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
         fields.insert("altText".into(), alt);
         fields.shift_remove("decorative");
     }
+    // The resolution that the document gives to its bitmaps.
+    let policy = &sheet.styles(f).settings["layout"]["bitmapResolution"];
+    if let Some(ppi) = record.get("bitmap").and_then(|b| crate::project::resolution::print_resolution(b, policy)) {
+        record["bitmap"]["resolution"] = ppi.into();
+    }
     out.set("resource", record);
     let kind = match object {
         Object::Table(_) => "table",

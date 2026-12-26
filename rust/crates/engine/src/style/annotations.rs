@@ -102,7 +102,19 @@ pub(super) fn known<'a>(authored: &'a Value, full: &mut Value) -> Cow<'a, Value>
         v["value"].as_f64().is_some_and(|n| n > 0. && length_px(n, v["unit"].as_str().unwrap_or(""), 72., 1.).is_ok())
     }
     type Rule = (&'static [&'static str], fn(&Value) -> bool);
-    let rules: [Rule; 10] = [
+    fn width(v: &Value) -> bool {
+        matches!(v.as_str(), Some("fullwidth" | "kaiming" | "lineEndHalf" | "halfwidth"))
+    }
+    fn hanging(v: &Value) -> bool {
+        matches!(v.as_str(), Some("none" | "allow" | "force"))
+    }
+    fn space(v: &Value) -> bool {
+        v["value"].as_f64().is_some_and(|n| n >= 0.) && v["unit"].is_string()
+    }
+    let rules: [Rule; 13] = [
+        (&["punctuationWidth"], width),
+        (&["hangingPunctuation"], hanging),
+        (&["latinSpacing"], space),
         (&["bookTitleMark"], mark),
         (&["bookTitleBrackets"], pairs),
         (&["ruby"], Value::is_object),

@@ -150,6 +150,7 @@ impl Pages {
             part_back: None,
             heading_bands: Arc::default(),
             section: None,
+            opening_section: None,
             composed: None,
             bounds: style.sheet(),
             trim: style.trim(),

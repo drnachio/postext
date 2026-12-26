@@ -378,7 +378,7 @@ fn exceptional_words(
                 start += 1;
             }
             let raw = &input.units[a..start];
-            if input.over(a) {
+            if input.over(a).is_some() {
                 result.push(WordAdvance { start: a as u32, len: raw.len() as u32, width: 0., graphemes: 0 });
                 continue;
             }

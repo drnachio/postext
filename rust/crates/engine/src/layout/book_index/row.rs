@@ -154,7 +154,7 @@ impl Index {
         width: f64,
         at: &ParagraphStyle,
     ) -> Result<usize> {
-        let format = Format::new(&plan.doc.config()["index"], plan.styles, at)?;
+        let format = Format::new(&plan.doc.config()["index"], plan.main, at)?;
         let mut terms: Vec<(usize, Text)> = vec![];
         let mut opening = None;
         let mut count = 0;
@@ -299,7 +299,7 @@ pub(in crate::layout) fn remeasure(
 ) -> Result<bool> {
     let Content::Text { paragraph, generated: Some(generated), .. } = &mut item.content else { return Ok(false) };
     let GeneratedKind::Index(entry) = &generated.kind else { return Ok(false) };
-    let format = Format::new(&plan.doc.config()["index"], plan.styles, &item.style)?;
+    let format = Format::new(&plan.doc.config()["index"], plan.main, &item.style)?;
     let end = generated.source.end;
     let from = if cut == 0 { 0 } else { paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?.plain.start };
     let Some(mut fresh) = compose(worker, &format, &generated.text, entry, width, end, from)? else {
