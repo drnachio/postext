@@ -227,7 +227,8 @@ fn legend(
     out.set("captionColor", hex(ink)).set("noteColor", hex(note.text.color));
     out.set("captionLabelColor", hex(label_color));
     out.set("linkColor", hex(styles.body.text.reference_color));
-    let label = f.caption.as_deref().map_or(0, |t| label(t, number));
+    let label =
+        f.caption.as_deref().map_or(0, |t| label(t, number, settings["labelSeparator"].as_str().unwrap_or(". ")));
     out.set("captionLines", lines(sheet, f, LineRole::Caption, &caption, label));
     out.set("noteLines", lines(sheet, f, LineRole::ResourceNote, &note, 0));
     out.set("continuesLines", lines(sheet, f, LineRole::Generated, &note, 0));
@@ -237,12 +238,21 @@ fn legend(
     Some(())
 }
 
-/// How many characters the name and the number of a caption take.
-pub(super) fn label(text: &crate::markup::Text, number: &str) -> usize {
+/// How many characters the name, the number and the separator of a caption take.
+pub(super) fn label(text: &crate::markup::Text, number: &str, separator: &str) -> usize {
     let made = |i: usize| text.original_range(i..i + 1).is_none_or(|r| r.is_empty());
     let end = (0..text.units()).take_while(|&i| made(i)).count();
     let head: String = text.value.chars().take(end).collect();
+    // Without a number, the name goes on to the separator.
+    if number.is_empty()
+        && let Some(at) = head.find(separator).filter(|_| !separator.is_empty())
+    {
+        return head[..at + separator.len()].utf16_len();
+    }
     let Some(at) = head.find(number).map(|at| at + number.len()) else { return 0 };
+    if !separator.is_empty() && head[at..].starts_with(separator) {
+        return head[..at + separator.len()].utf16_len();
+    }
     let rest = head[at..].find([' ', '\u{2028}']).unwrap_or(head.len() - at);
     let end = at + rest;
     let space = head[end..].starts_with(' ');
@@ -285,11 +295,16 @@ pub(super) fn field(
         if style.text.tracking != 0. && !fields.contains_key("letterSpacing") {
             fields.insert("letterSpacing", style.text.tracking.into());
         }
+        let composed = fields.contains_key("cjkComposed");
         let mut at = placed.line.plain.start;
         let mut bold = None;
         for segment in fields.get_mut("segments").and_then(Value::as_array_mut).into_iter().flatten() {
             if at < label {
-                segment["captionLabel"] = true.into();
+                // The room between two scripts is no part of the label.
+                let space = segment["kind"] == "space";
+                if !space || !composed && segment["text"] != "" {
+                    segment["captionLabel"] = true.into();
+                }
                 // Its colour is that of all the labels.
                 if let Some(own) = segment.as_object_mut() {
                     own.shift_remove("color");

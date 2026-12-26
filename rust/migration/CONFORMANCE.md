@@ -16314,8 +16314,8 @@ The comparison also found faults of the layout, now corrected:
 
 | Cases | Same tree as 1.x |
 | --- | --- |
-| stored chapters | 2,139 of 2,209 |
-| chapters of the published books, with their faces, pictures and music | 364 of 431 |
+| stored chapters | 2,141 of 2,209 |
+| chapters of the published books, with their faces, pictures and music | 377 of 431 |
 
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
 
@@ -16326,7 +16326,12 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 - the caption band of a table left half of the outer line uncovered;
 - the fonts and the colour of a score did not follow the text when its style leaves them out;
 - the pages of a part did not take all the fields of their design, and the order of a word bank was not the one of the language;
-- panels of a comic that are too full made only their text smaller.
+- panels of a comic that are too full made only their text smaller;
+- a passage with a language of its own (`:ltr[…]{lang=tr}`) had the letter forms of the language of the book;
+- a Chinese paragraph whose web address passes the end of a line was set word by word, without the spacing of its ideographs;
+- the readings of a verse line stood over the words of another line in the outputs that ask for them by word;
+- kashida could be added inside the label of a reference or a note call;
+- the word bank of a Japanese exercise was not in the order of JIS X 0208.
 
 `HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
 Three of every four pages are not written again.

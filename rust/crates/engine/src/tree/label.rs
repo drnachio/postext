@@ -4,7 +4,7 @@ use crate::tree::value::{Value, json};
 use crate::utf16::Utf16 as _;
 use crate::{
     Point, Rect, Snapshot, Transform,
-    markup::LabelSite,
+    markup::{LabelSite, Text},
     vdt::{Fragment, Image, PictureLabel},
 };
 use std::ops::Range;
@@ -18,7 +18,9 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
     let family = family(book, labels.owner);
     let one = |(i, label): (usize, &crate::markup::FigureLabel)| {
         let mut out = Record::default();
-        out.set("text", label.text.value.replace('\n', "\u{2028}"));
+        let (text, map) = written(book, labels.owner.chapter, base, &label.text);
+        let icons = icons(&label.text);
+        out.set("text", text).some("icons", (!icons.is_empty()).then_some(icons));
         match &label.site {
             LabelSite::Anchor(name) => out.set("at", json!({"anchor": name.as_ref()})),
             LabelSite::Point(p) => out.set("at", json!({"x": p.x, "y": p.y})),
@@ -33,8 +35,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
             };
             out.set("id", format!("{family}:label:{name}"));
         }
-        let units = 0..label.text.units();
-        out.set("sourceMap", units.filter_map(|u| label.text.original(u)).map(|u| base + u).collect::<Vec<_>>());
+        out.set("sourceMap", map);
         out.some("leader", label.leader);
         if let LabelSite::Anchor(name) = &label.site {
             out.set("anchorRef", format!("{}#{name}", image.id));
@@ -51,6 +52,43 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
         Some(Value::from(out))
     };
     authored.iter().enumerate().map(one).collect()
+}
+
+/// The words of a label and where each unit stands. A row ended by two
+/// backslashes keeps them, with the spaces around them.
+fn written(book: &Snapshot, chapter: usize, base: usize, text: &Text) -> (String, Vec<usize>) {
+    let source = book.document().chapter(chapter).map(|c| &c.source);
+    let between = |from: usize, to: usize| {
+        let at = |unit: usize| source?.at_utf16(base + unit).ok().map(|o| o.utf8);
+        source?.slice(at(from)?..at(to)?).ok()
+    };
+    let (mut out, mut map, mut unit) = (String::with_capacity(text.value.len()), vec![], 0_usize);
+    for c in text.value.chars() {
+        let around = || Some((text.original(unit.checked_sub(1)?)? + 1, text.original(unit + 1)?));
+        let own = around()
+            .filter(|_| matches!(c, '\n' | '\u{2028}'))
+            .and_then(|(from, to)| Some((from..to, between(from, to)?)));
+        if let Some((range, own)) = own.filter(|(_, own)| own.trim() == "\\\\") {
+            out.push_str(&own);
+            map.extend(range.map(|u| base + u));
+        } else {
+            out.push(if c == '\n' { '\u{2028}' } else { c });
+            map.extend((unit..unit + c.len_utf16()).filter_map(|u| text.original(u)).map(|u| base + u));
+        }
+        unit += c.len_utf16();
+    }
+    (out, map)
+}
+
+/// Where the inline symbols of a label stand in its words.
+fn icons(text: &Text) -> Vec<Value> {
+    let icon = |s: &crate::markup::Span| match &s.role {
+        crate::Inline::Object(kind, alt) if &**kind == "icon" => {
+            Some(json!({"at": s.range.start, "alt": alt.as_ref()}))
+        }
+        _ => None,
+    };
+    text.spans.iter().filter_map(icon).collect()
 }
 
 /// How the ids of the labels of a figure start on a page with a template:

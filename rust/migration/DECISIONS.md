@@ -11390,7 +11390,7 @@ prints each case that was equal before.
 Status: accepted (2026-12-26), #2702. Adds to ADR 408.
 
 The 431 chapters of the published books are compared with their trees of 1.x, in their own faces, with their pictures and their music
-drawn by the host (`migration/tree/scores.mjs`). 364 trees are equal. Of the 2,209 stored chapters, 2,139 are.
+drawn by the host (`migration/tree/scores.mjs`). 377 trees are equal. Of the 2,209 stored chapters, 2,141 are.
 
 **Names.** A block is `block-{chapter}-{index}`, its continuation adds `-cont-{page}-{fragment}`, and a row that the book makes is
 `made-{page}-{fragment}`. The name depends on the block and its place, and not on how many were written before, so that the pages can
@@ -11409,6 +11409,11 @@ be written in parallel and one page can be written alone. 1.x counts them in the
 - A box in a group of columns starts at its own fence, and not at the one of the group.
 - `scriptContext` is not written for a space. `refPageIndex` is also written where the page numbers of the book are not known.
 - 1.x puts a picture as wide as the page in a box of its own without paint. The native tree has the picture alone.
+- On a vertical page, 1.x measures the horizontal labels of a figure as if they were vertical: a square for each character, and the
+  baseline of a column. They are painted in rows, so the native engine measures them so.
+- In a book that opens at the right, a label moved off the fold stands at the edge of the binding band. 1.x leaves it 2.5 px inside.
+- The items of an exercise that an answer space parts keep one column for their numbers. 1.x aligns each part alone.
+- A Japanese reading has `jukugo` when its own word has more than one. In verse, 1.x counts the readings of other lines with it.
 
 **The comparison looks at what is painted.** The starting corner and the direction of a cut outline, the number of the pieces that a
 phrase with one look is cut into, the bold or the colour of a blank, the font of a mark without text and the number that joins the parts
@@ -11450,3 +11455,21 @@ session writes its frames from these values directly. `document_tree()` and `pag
 Whole numbers are written as integers (`0`, not `0.0`), as `JSON.stringify` writes them. The details of the findings, which come from
 the same writer, change in the same way. This is a change of representation only: the trees compared with 1.x give the same results
 (2,139 of 2,209 stored cases, 364 of 431 public chapters).
+
+## 412. A web address inside a line of cells
+
+Status: accepted (2026-12-26), #2702.
+
+The composer of Chinese and Japanese text is shared with 1.x. When an address passed the end of a line it gave up, and each host went on
+by itself: 1.x with its own composer in TypeScript, and the native engine with the breaker of words, which has no cells.
+
+The kernel now asks for the cut. `Overflow` says that the word is an address and how much room the line has after the words before it.
+The caller answers with the measured part that fits, up to a joint of the address, or says that none does, and the paragraph is composed
+again. The rest of the address can be cut in the next line. A caller that does not take part (`Prepared::whole` is `None`) gets the
+result it had, so 1.x is unchanged.
+
+Two rules of the same round belong here:
+
+- **Labels are rigid.** The text of a reference or a note call takes no kashida: `NativeBreaks::rigid` has their places.
+- **The order of Japanese.** Words in Japanese are sorted by the order of JIS X 0208, as in the CLDR, from a table of 13 KB
+  (`migration/kanji.mjs`). Other languages keep the order they had.

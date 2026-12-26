@@ -333,7 +333,7 @@ pub fn justify_lines_with_kashida(
 
         for rel in 0..line.seg_count {
             let seg = segs[s0 + rel];
-            if seg.is_space {
+            if seg.is_space || seg.rigid {
                 continue;
             }
             let slice = if seg.text_in_out {

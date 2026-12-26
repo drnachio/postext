@@ -35,6 +35,7 @@ pub(super) fn joined(one: &Span, two: &Span, plain_code: bool) -> bool {
         && !one.apart()
         && !two.apart()
         && one.attrs.get(FOLD) == two.attrs.get(FOLD)
+        && one.passage_language() == two.passage_language()
         && one.range.end == two.range.start
 }
 

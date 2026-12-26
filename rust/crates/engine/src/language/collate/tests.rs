@@ -33,6 +33,8 @@ fn runs_of_digits_count_as_numbers() {
 fn ideographs_go_by_reading_or_strokes() {
     assert_eq!(sorted("zh", Some(Han::Pinyin), &["中", "北", "大"]), ["北", "大", "中"]);
     assert_eq!(sorted("zh-Hant", Some(Han::Strokes), &["寶", "中", "大"]), ["大", "中", "寶"]);
+    // Japanese has its own order, and then that of the code points.
+    assert_eq!(sorted("ja", None, &["氷", "专", "水", "雲", "雨", "ア"]), ["ア", "雨", "雲", "水", "氷", "专"]);
     assert_eq!(ideograph_group(Han::Pinyin, '北'), Some("B"));
     assert_eq!(ideograph_group(Han::Strokes, '大'), Some("3"));
 }

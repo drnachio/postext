@@ -6,7 +6,8 @@
 
 pub mod classes;
 mod division;
-pub use division::Overflow;
+use division::{ANY, Cut};
+pub use division::{Overflow, Part};
 pub mod kunten;
 pub mod layout;
 pub mod notes;
@@ -67,8 +68,11 @@ pub struct Prepared<'a> {
     pub clusters: &'a [u32],
     /// Independent base and pronunciation measurements, one entry per annotated span.
     pub readings: &'a [ruby::Base],
-    /// Contiguous premeasured portions of a requested overwide run.
-    pub divisions: &'a [crate::rich::WordAdvance],
+    /// Contiguous premeasured portions of the requested runs.
+    pub divisions: &'a [Part],
+    /// Addresses that the caller could not cut in a line, by start and line,
+    /// in the order asked. `None` for a caller that divides them by itself.
+    pub whole: Option<&'a [(u32, u32)]>,
     /// Raised figures, note calls and reference labels in text order.
     pub apart: &'a [units::Apart],
     /// Space after the label of a bibliography entry, whether another space
@@ -310,6 +314,7 @@ impl CjkComposer {
         };
         let emergency: Option<&[u8]> = if c.keep_all || has_titled { Some(&self.level_breaks) } else { None };
 
+        let mut cut = Cut { whole: prepared.whole, asked: None };
         if !break_units(
             &self.units,
             active_breaks,
@@ -322,8 +327,9 @@ impl CjkComposer {
             None,
             None,
             &mut self.ranges,
+            &mut cut,
         ) {
-            self.overflow = self.overrun();
+            self.overflow = self.overrun(cut.asked);
             return 0;
         }
 
@@ -350,6 +356,8 @@ impl CjkComposer {
             return 0;
         };
 
+        // A trial keeps the addresses as they are cut.
+        let mut trial = Cut { whole: prepared.whole.map(|_| ANY), asked: None };
         let mut accepted_line_count = self.ranges.len();
         let has_fit = !c.is_plain();
 
@@ -368,6 +376,7 @@ impl CjkComposer {
                 None,
                 Some(self.ranges.len() - 2),
                 &mut self.try_ranges,
+                &mut trial,
             ) {
                 return 0;
             }
@@ -427,6 +436,7 @@ impl CjkComposer {
                     Some((li, at)),
                     None,
                     &mut self.try_ranges,
+                    &mut trial,
                 ) {
                     return 0;
                 }
@@ -478,6 +488,7 @@ impl CjkComposer {
                     None,
                     None,
                     &mut self.try_ranges,
+                    &mut trial,
                 ) {
                     return 0;
                 }

@@ -63,7 +63,9 @@ pub(super) fn ruby(sheet: Sheet<'_>, reading: &Reading, style: &ParagraphStyle) 
     let own = ruby_style(style, "ruby").ok().map(|s| s.text);
     if let Some(t) = &own {
         out.set("fontString", styled(sheet.book, t, t.weight, t.italic, t.size));
-        out.some("color", (t.color != style.text.color).then(|| hex(t.color)));
+        // A colour of the settings is told even when it is that of the text.
+        let asked = [&style.cjk["ruby"]["color"], &style.cjk["annotationColor"]];
+        out.some("color", asked.iter().any(|c| !c.is_null()).then(|| hex(t.color)));
     }
     out.set("baseWidth", reading.exchange_base_width).set("rtWidth", reading.reading_width);
     let side = match reading.position {

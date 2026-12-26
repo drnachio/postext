@@ -8,6 +8,7 @@ use super::classes::{
     CjkClass, CjkLineBreakLevel, cjk_break_allowed, cjk_class_of, is_cjk_grapheme, is_enclosed_alphanumeric,
     is_fullwidth_alnum, is_fullwidth_digit, is_label_end_prohibited, is_line_end_prohibited, is_line_start_prohibited,
 };
+use super::division::Cut;
 use super::notes;
 use super::punct::{CjkCompositionCfg, CjkHanging, CjkParaStartBracket, PunctSide, may_hang};
 use super::units::{
@@ -471,7 +472,7 @@ fn group_end(units: &[CjkUnit], breaks: &[u8], k: usize) -> isize {
 /// Exact match to `breakUnits` in `breakUnits.ts`.
 /// Returns `false` if a URL or overflowing Western run needs JS `cutAtJoint`/`divideRun`.
 #[allow(clippy::too_many_arguments)]
-pub fn break_units(
+pub(super) fn break_units(
     units: &[CjkUnit],
     breaks: &[u8],
     emergency: Option<&[u8]>,
@@ -483,6 +484,7 @@ pub fn break_units(
     stop: Option<(usize, usize)>,
     pull: Option<usize>,
     out: &mut Vec<LineRange>,
+    cut: &mut Cut<'_>,
 ) -> bool {
     out.clear();
     let n = units.len();
@@ -594,8 +596,8 @@ pub fn break_units(
                     break;
                 }
             }
-            if u.flag(UFLAG_URL) {
-                // Overflowing URL: fall back to JS `cutAtJoint`.
+            // The host cuts an address that passes the line at a joint.
+            if u.flag(UFLAG_URL) && cut.ask(u, li, max - w) {
                 return false;
             }
             if k > i && breaks[k] != 0 {

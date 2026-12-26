@@ -194,7 +194,7 @@ pub(super) struct Faces<'a> {
     /// The family's perpendicular distance in ems, before emphasis or fallback.
     pub central_em: f64,
     pub ids: Ids,
-    more: Vec<(Ids, Option<u16>)>,
+    more: Vec<(Ids, Option<u16>, Option<&'a str>)>,
     stacks: &'a Stacks,
     pub substituted: bool,
     pub space: f64,
@@ -343,7 +343,7 @@ impl<'a> Faces<'a> {
     pub fn new(
         worker: &mut Typesetter,
         paragraph: &crate::ParagraphStyle,
-        groups: &[&crate::CharacterStyle],
+        groups: &[crate::style::SlotType<'a>],
         stacks: &'a mut Stacks,
     ) -> Result<Self> {
         let style = &paragraph.text;
@@ -360,10 +360,10 @@ impl<'a> Faces<'a> {
             .iter()
             .map(|g| {
                 let mut text = style.clone();
-                if let Some(family) = &g.family {
+                if let Some(family) = g.style.and_then(|s| s.family.as_ref()) {
                     text.set_family(family);
                 }
-                if let Some(size) = g.size {
+                if let Some(size) = g.style.and_then(|s| s.size) {
                     text.size = size.pixels(style.size).max(1.);
                 }
                 text
@@ -377,9 +377,11 @@ impl<'a> Faces<'a> {
                 let mut variants = variants;
                 // A strong word keeps the strong weight of the text.
                 for slot in [0, 2] {
-                    variants[slot].0 = g.weight.unwrap_or(variants[slot].0);
+                    variants[slot].0 = g.style.and_then(|s| s.weight).unwrap_or(variants[slot].0);
                 }
-                let features = if g.family.is_some() { worker.intern_features(&text.features) } else { features };
+                let own = g.style.is_some_and(|s| s.family.is_some());
+                let features = if own { worker.intern_features(&text.features) } else { features };
+                let lang = g.language.map_or(lang, |tag| worker.registry.intern_language(tag));
                 Family { text, first, variants, lang, features }
             })
             .collect::<Vec<_>>();
@@ -401,7 +403,7 @@ impl<'a> Faces<'a> {
             let (mut own, mut ids) = (blank, none);
             substituted |= family.fill(worker, extension, &mut own, &mut ids)?;
             specs.all.extend_from_slice(&own);
-            more.push((ids, g.weight));
+            more.push((ids, g.style.and_then(|s| s.weight), g.language));
         }
         let m = worker
             .words
@@ -424,6 +426,11 @@ impl<'a> Faces<'a> {
             None => (&self.stacks.extended, &self.ids),
         };
         extended[variant].as_ref().map_or(ids[variant].as_slice(), |s| s.ids.as_slice())
+    }
+
+    /// The language that a slot shapes its words in.
+    pub fn language<'s>(&'s self, style: &'s TextStyle, slot: usize) -> &'s str {
+        Self::group(slot).and_then(|i| self.more[i].2).unwrap_or(style.shaping_language())
     }
 
     /// Weight and slant requested by a slot.

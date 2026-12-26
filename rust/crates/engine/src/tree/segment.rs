@@ -338,7 +338,18 @@ pub(super) fn write(
                 let marks_of = run.span.and_then(|n| text?.spans.get(n as usize)).map(|s| &s.marks);
                 segment.flag("bold", marks_of.is_some_and(|m| m.bold));
                 segment.flag("italic", marks_of.is_some_and(|m| m.italic));
-                if run.level > 1 {
+                // The code is composed apart. Among words that run to the left it
+                // is one step in, unless a sign at its edge goes with them.
+                if style.rtl {
+                    let code = &line.text[example.text.clone()];
+                    let own = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
+                    let inside = own(code.chars().next()) && own(code.chars().next_back());
+                    if inside && !code.chars().any(leftward) {
+                        segment.set("level", 2);
+                    } else {
+                        segment.set("rtl", true);
+                    }
+                } else if run.level > 1 {
                     segment.set("level", run.level);
                 }
                 segment.set("kind", "chip").set("text", line.exchange_code_text(i).unwrap_or_default());
@@ -405,7 +416,7 @@ pub(super) fn write(
                 }
             }
             if let Some(equation) = &run.equation {
-                segment.set("kind", "math").set("mathRender", math::write(equation));
+                segment.set("kind", "math").set("mathRender", math::write(equation, style.math.color));
                 // The formula has no face of its own.
                 segment.0.shift_remove("fontString");
             }
@@ -585,6 +596,9 @@ pub(super) fn write(
                 }
                 segment.some("tab", stop.filter(|_| piece == "\t"));
             }
+            // The first of two scripts that share one place advances nothing.
+            let shares = width == 0. && !piece.is_empty() && segment.0.contains_key("script");
+            segment.flag("stacked", shares);
             out.push(segment);
             pens.push(pen);
         }
@@ -593,6 +607,12 @@ pub(super) fn write(
         let mut blank = Record::default();
         blank.set("kind", "text").set("text", "").set("width", 0).set("inserted", true);
         out.push(blank);
+    }
+    if closed(line, text)
+        && let [.., space, _] = &mut out[..]
+        && space.0.get("kind").is_some_and(|k| k == "space")
+    {
+        space.set("labelTab", true);
     }
     callouts(&mut out, sheet, f, line);
     pens.resize(out.len(), f64::INFINITY);
@@ -606,6 +626,17 @@ pub(super) fn write(
     }
     let same = order.iter().enumerate().all(|(i, &n)| i == n);
     (out.into_iter().map(Value::from).collect(), (!same).then_some(order))
+}
+
+/// Whether the mark at the end of a proof ends the line, at its far side.
+fn closed(line: &Line, text: Option<&Text>) -> bool {
+    let last = line.runs.iter().rev().find(|r| !r.text.is_empty());
+    let span = last.filter(|_| line.last).and_then(|r| text?.spans.get(r.span? as usize));
+    span.zip(text).is_some_and(|(s, text)| match &s.role {
+        Inline::Mark(name) => name.as_ref() == "proof-end",
+        Inline::Math(_) => text.original_range(s.range.clone()).is_some_and(|r| r.is_empty()),
+        _ => false,
+    })
 }
 
 /// Where each character of a chip stands in the manuscript, from the start of
@@ -765,6 +796,11 @@ fn pieces<'a>(
 /// The marks of direction of the author.
 fn directs(c: char) -> bool {
     matches!(c, '\u{200e}' | '\u{200f}' | '\u{61c}')
+}
+
+/// A letter that is written to the left.
+fn leftward(c: char) -> bool {
+    matches!(postext_bidi::class_code(c as u32), postext_bidi::R | postext_bidi::AL)
 }
 
 /// The spaces of a set width where a line can end.

@@ -100,6 +100,19 @@ impl CharacterStyle {
     }
 }
 
+/// A style and a language that need font slots of their own.
+#[derive(Clone, Copy)]
+pub(crate) struct Type<'a> {
+    pub style: Option<&'a CharacterStyle>,
+    pub language: Option<&'a str>,
+}
+impl PartialEq for Type<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        let id = |t: &Self| t.style.map(std::ptr::from_ref);
+        id(self) == id(other) && self.language == other.language
+    }
+}
+
 impl super::ParagraphStyle {
     pub(crate) fn character(&self, span: &crate::markup::Span) -> Option<&CharacterStyle> {
         if let Some(marker) = &self.note_marker
@@ -120,18 +133,40 @@ impl super::ParagraphStyle {
     /// The styles that need their own type, by first use in the text. A
     /// run past the limit keeps the type of its paragraph.
     /// Notes in two rows count when `folds` is set.
-    pub(crate) fn character_groups(&self, text: &Text, folds: bool) -> Vec<&CharacterStyle> {
-        let mut found: Vec<&CharacterStyle> = vec![];
-        if self.characters.is_empty() && self.note_marker.is_none() && !folds {
+    pub(crate) fn character_groups<'a>(&'a self, text: &'a Text, folds: bool) -> Vec<Type<'a>> {
+        let mut found: Vec<Type<'a>> = vec![];
+        let styled = !self.characters.is_empty() || self.note_marker.is_some() || folds;
+        if !styled && !text.spans.iter().any(|s| self.passage(s).is_some()) {
             return found;
         }
         let own = |s| if folds { self.fold(s) } else { None };
-        for style in text.spans.iter().filter_map(|s| own(s).or_else(|| self.character(s))).filter(|s| s.sets_type()) {
-            if found.len() < MAX_GROUPS && !found.iter().any(|f| std::ptr::eq(*f, style)) {
-                found.push(style);
+        for span in text.spans.iter() {
+            let kind = self.type_of(span, own(span).or_else(|| self.character(span)));
+            if let Some(kind) = kind
+                && found.len() < MAX_GROUPS
+                && !found.contains(&kind)
+            {
+                found.push(kind);
             }
         }
         found
+    }
+
+    /// The language that a run is shaped in when it is not that of its
+    /// paragraph. A text shaped in the language of the host has none.
+    fn passage<'a>(&self, span: &'a crate::markup::Span) -> Option<&'a str> {
+        let tag = span.passage_language().filter(|_| !self.text.host_shaping)?;
+        (!tag.eq_ignore_ascii_case(self.text.language.trim())).then_some(tag)
+    }
+
+    /// The type of a run with a style, when it is not that of its paragraph.
+    pub(crate) fn type_of<'a>(
+        &self,
+        span: &'a crate::markup::Span,
+        style: Option<&'a CharacterStyle>,
+    ) -> Option<Type<'a>> {
+        let kind = Type { style: style.filter(|s| s.sets_type()), language: self.passage(span) };
+        (kind.style.is_some() || kind.language.is_some()).then_some(kind)
     }
 }
 

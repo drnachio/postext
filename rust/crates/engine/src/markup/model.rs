@@ -160,6 +160,12 @@ impl Inline {
     }
 }
 impl Span {
+    /// The language named by a passage such as `:ltr[…]{lang=fr}`.
+    pub(crate) fn passage_language(&self) -> Option<&str> {
+        let tag = self.attrs.get("lang")?.trim();
+        let named = matches!(&self.role, Inline::Mark(name) if !matches!(&**name, "ltr" | "rtl"));
+        (!named && !tag.is_empty()).then_some(tag)
+    }
     /// The printed address of a link. It is always read as an address.
     pub(crate) fn address(&self) -> bool {
         matches!(self.role, Inline::Link(_)) && self.replacement.as_ref().is_some_and(Range::is_empty)

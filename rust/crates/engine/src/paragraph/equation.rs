@@ -33,6 +33,8 @@ pub struct EquationGlyph {
 pub struct Equation {
     /// Parsed TeX after equation references and edition macros are resolved.
     pub formula: Formula,
+    /// The TeX before the macros of the edition are expanded, if it has any.
+    pub written: Option<Arc<str>>,
     /// Positioned glyphs for text outside the TeX alphabet.
     pub fallback: Vec<EquationGlyph>,
     /// Intrinsic geometry and reusable ink. The run advance can be smaller
@@ -51,19 +53,25 @@ impl Equation {
             measure: display.then_some(measure),
         };
         let expanded = math.macros.expand(tex)?;
+        let written = (expanded != tex).then(|| Arc::from(tex));
         let measured = Formula::inspect(&expanded, display).and_then(|formula| {
             let layout = formula.layout(options)?;
-            Ok(Self { formula, layout, fallback: vec![], error: None })
+            Ok(Self { formula, written: written.clone(), layout, fallback: vec![], error: None })
         });
         match measured {
             Err(e @ crate::Error::Unsupported(_)) => {
                 let formula = Formula::literal(&expanded, display);
                 let layout = formula.layout(options)?;
-                Ok(Self { formula, layout, fallback: vec![], error: Some(Arc::from(e.to_string())) })
+                Ok(Self { formula, written, layout, fallback: vec![], error: Some(Arc::from(e.to_string())) })
             }
             other => other,
         }
     }
+    /// The TeX as the author wrote it, with its references resolved.
+    pub fn authored(&self) -> &str {
+        self.written.as_deref().unwrap_or_else(|| self.formula.tex())
+    }
+
     fn resolve_fallback(&mut self, faces: &super::Faces, worker: &mut Typesetter) -> Result<()> {
         for (index, t) in self.layout.fallback_text().enumerate() {
             let mut raw = [0; 4];

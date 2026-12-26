@@ -118,6 +118,7 @@ pub(super) fn set(
         objects: &input.advances,
         costs: &input.costs,
         labels: &labels,
+        rigid: &input.rigid,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
         separate_pieces: undivided && p.optimal

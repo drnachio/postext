@@ -401,7 +401,8 @@ fn justify(
         max_length,
     };
     let input = pieces.iter().map(|p| LinePiece {
-        units: p.units.clone(),
+        // A label takes its room and offers no letters.
+        units: if ctx.input.is_rigid(p.units.start) { p.units.end..p.units.end } else { p.units.clone() },
         font: p.slot,
         width: p.width,
         space: p.space,

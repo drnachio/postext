@@ -451,14 +451,14 @@ pub(super) fn write(
     out.set("dirty", false).set("snappedToGrid", false);
     match kind {
         "mathDisplay" => {
-            let (body, math) = (&book.styles().body.text, &style.math);
+            let (body, math) = (&style.text, &style.math);
             out.set("fontString", styled(sheet.book, body, body.weight, body.italic, body.size * math.font_size_scale));
             // The formula stands in the middle of the block, not its line.
             out.set("color", hex(math.color.unwrap_or(body.color))).set("textAlign", "center");
             let runs = own.iter().flat_map(|l| l.line.runs.iter());
             if let Some(equation) = runs.filter_map(|r| r.equation.as_deref()).next() {
-                out.set("mathRender", super::math::write(equation));
-                out.set("tex", equation.formula.tex());
+                out.set("mathRender", super::math::write(equation, math.color));
+                out.set("tex", equation.authored());
                 if let Some(line) = out.0.get_mut("lines").and_then(|l| l.as_array_mut()?.first_mut()) {
                     line["text"] = "".into();
                 }

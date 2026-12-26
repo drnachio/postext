@@ -9,6 +9,7 @@ pub mod bidi;
 mod boxes;
 use boxes::Boxes;
 pub use boxes::{InlineWord, NativeLayout, project_inline_direction};
+use std::ops::Range;
 pub mod kashida;
 pub mod tokenize;
 
@@ -97,8 +98,17 @@ pub struct NativeBreaks<'a> {
     pub isolates: &'a [postext_bidi::Isolate],
     /// Those which set words of their own. Their line takes no tracking.
     pub labels: &'a [u32],
+    /// Intervals of generated labels, in order, whose letters are never
+    /// made longer to fill a line.
+    pub rigid: &'a [Range<u32>],
     /// Marker-to-text tab, its right-alignment flag and the text stop.
     pub label: Option<(u32, bool, f64)>,
+}
+
+impl NativeBreaks<'_> {
+    fn rigid(&self, start: u32) -> bool {
+        self.rigid.get(self.rigid.partition_point(|r| r.end <= start)).is_some_and(|r| r.start <= start)
+    }
 }
 
 /// Advance of one already shaped, indivisible word in a native paragraph.
@@ -212,6 +222,8 @@ pub fn justified_space_ratios(
 #[derive(Clone, Copy, Default)]
 pub struct SegWork {
     pub is_space: bool,
+    /// Its letters are never made longer.
+    pub rigid: bool,
     pub bold: bool,
     pub italic: bool,
     pub font_slot: u8,
@@ -621,6 +633,10 @@ impl RichParagraphMeasurer {
                 {
                     return 0;
                 }
+                if let Some(native) = native.filter(|n| !n.breaks.rigid.is_empty()) {
+                    let tokens = self.tok_scratch.tokens.iter_mut();
+                    tokens.filter(|t| native.breaks.rigid(t.start)).for_each(|t| t.kashida = 0.);
+                }
 
                 // 5. Build Knuth–Plass Items directly in Rust.
                 if !self.build_kp_items(plain_text, params, native, boundaries, boxes, classes) {
@@ -688,6 +704,12 @@ impl RichParagraphMeasurer {
             )
         {
             return 0;
+        }
+
+        if let Some(native) = native.filter(|n| !n.breaks.rigid.is_empty()) {
+            // A word that ends with a hyphen has its text elsewhere.
+            let segs = self.segs.iter_mut().filter(|s| !s.text_in_out);
+            segs.for_each(|s| s.rigid = native.breaks.rigid(s.text_start));
         }
 
         // 10. Apply Arabic kashida justification (skipped on single-line fast path, matching TS).
@@ -774,6 +796,7 @@ impl RichParagraphMeasurer {
                 };
                 if line_width + tok.width + suffix <= line_max_width {
                     self.segs.push(SegWork {
+                        rigid: false,
                         is_space: tok.is_space,
                         bold: if tok.is_space { false } else { tok.bold },
                         italic: if tok.is_space { false } else { tok.italic },
@@ -934,6 +957,7 @@ impl RichParagraphMeasurer {
         for t in &self.tok_scratch.tokens {
             if t.is_space {
                 self.segs.push(SegWork {
+                    rigid: false,
                     is_space: true,
                     bold: false,
                     italic: false,
@@ -957,6 +981,7 @@ impl RichParagraphMeasurer {
                 let mut prev_w = 0.0_f64;
                 for bp in &self.tok_scratch.bps[b0..b1] {
                     self.segs.push(SegWork {
+                        rigid: false,
                         is_space: false,
                         bold: t.bold,
                         italic: t.italic,
@@ -975,6 +1000,7 @@ impl RichParagraphMeasurer {
                     prev_w = bp.width_before;
                 }
                 self.segs.push(SegWork {
+                    rigid: false,
                     is_space: false,
                     bold: t.bold,
                     italic: t.italic,
@@ -991,6 +1017,7 @@ impl RichParagraphMeasurer {
                 });
             } else {
                 self.segs.push(SegWork {
+                    rigid: false,
                     is_space: false,
                     bold: t.bold,
                     italic: t.italic,
@@ -1366,6 +1393,7 @@ impl RichParagraphMeasurer {
                 let width = classes.lead(at);
                 if width > 0. {
                     self.segs.push(SegWork {
+                        rigid: false,
                         is_space: false,
                         bold: tok.bold,
                         italic: tok.italic,
@@ -1399,6 +1427,7 @@ impl RichParagraphMeasurer {
                             self.kp_items.width[j]
                         };
                         self.segs.push(SegWork {
+                            rigid: false,
                             is_space: false,
                             bold: tok.bold,
                             italic: tok.italic,
@@ -1421,6 +1450,7 @@ impl RichParagraphMeasurer {
                     }
                     ItemKind::Glue => {
                         self.segs.push(SegWork {
+                            rigid: false,
                             is_space: true,
                             bold: false,
                             italic: false,
@@ -1930,6 +1960,7 @@ mod tests {
             edges: None,
             isolates: &[],
             labels: &[],
+            rigid: &[],
             label: None,
             separate_pieces: false,
         };
@@ -1970,6 +2001,7 @@ mod tests {
             edges: None,
             isolates: &[],
             labels: &[],
+            rigid: &[],
             label: None,
             separate_pieces: false,
         };
@@ -2046,6 +2078,7 @@ mod tests {
             edges: None,
             isolates: &[],
             labels: &[],
+            rigid: &[],
             label: None,
             separate_pieces: false,
         };
@@ -2092,6 +2125,7 @@ mod tests {
             edges: None,
             isolates: &[],
             labels: &[],
+            rigid: &[],
             label: None,
             separate_pieces: false,
         };
@@ -2135,6 +2169,7 @@ mod tests {
             edges: None,
             isolates: &[],
             labels: &[],
+            rigid: &[],
             label: None,
             separate_pieces: false,
         };

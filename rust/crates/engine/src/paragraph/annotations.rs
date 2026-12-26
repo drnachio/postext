@@ -57,7 +57,7 @@ fn close(out: &mut Vec<Bracket>, open: &mut Vec<Passage>, keep: usize, at: usize
 /// What a text asks of its preparation, read once for all its lines.
 pub(super) struct Passages<'a> {
     /// Styles that need their own type.
-    pub named: Vec<&'a CharacterStyle>,
+    pub named: Vec<crate::style::SlotType<'a>>,
     /// Whether it has titles, folded notes or kanbun marks.
     pub marked: bool,
     /// Whether it has notes in two rows.
@@ -65,7 +65,7 @@ pub(super) struct Passages<'a> {
 }
 
 impl<'a> Passages<'a> {
-    pub fn read(text: &Text, style: &'a ParagraphStyle) -> Self {
+    pub fn read(text: &'a Text, style: &'a ParagraphStyle) -> Self {
         let has = |keys: &[&str]| {
             text.spans.iter().any(|s| !s.attrs.is_empty() && keys.iter().any(|&k| s.attrs.contains_key(k)))
         };
@@ -74,7 +74,7 @@ impl<'a> Passages<'a> {
         Self { named: style.character_groups(text, folds), marked, folds }
     }
     /// The same text when its marks have no effect.
-    pub fn unmarked(text: &Text, style: &'a ParagraphStyle) -> Self {
+    pub fn unmarked(text: &'a Text, style: &'a ParagraphStyle) -> Self {
         Self { named: style.character_groups(text, false), marked: false, folds: false }
     }
     /// Whether an interval has a note or kanbun marks, which only the

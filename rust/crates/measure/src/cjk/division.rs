@@ -17,6 +17,46 @@ pub struct Overflow {
     pub measure: f64,
     /// Face and style slot of the run.
     pub slot: u8,
+    /// An address to cut at a joint. The measure is then the room after the
+    /// words before it.
+    pub address: bool,
+}
+
+/// A portion of a run that the caller has divided.
+#[derive(Clone, Copy, Debug)]
+pub struct Part {
+    pub advance: WordAdvance,
+    /// It opens a line.
+    pub opens: bool,
+    /// The rest of an address, which another line can cut.
+    pub address: bool,
+}
+
+/// What to do with an address that passes the end of a line.
+pub(super) struct Cut<'a> {
+    pub whole: Option<&'a [(u32, u32)]>,
+    pub asked: Option<Overflow>,
+}
+
+/// Stands for every address in every line.
+pub(super) const ANY: &[(u32, u32)] = &[(u32::MAX, u32::MAX)];
+
+impl Cut<'_> {
+    pub fn ask(&mut self, u: &CjkUnit, line: usize, room: f64) -> bool {
+        let Some(whole) = self.whole else { return true };
+        if std::ptr::eq(whole, ANY) || whole.contains(&(u.text_start, line as u32)) {
+            return false;
+        }
+        self.asked = Some(Overflow {
+            start: u.text_start,
+            len: u.text_len,
+            line,
+            measure: room,
+            slot: u.font_slot,
+            address: true,
+        });
+        true
+    }
 }
 
 impl CjkComposer {
@@ -26,7 +66,10 @@ impl CjkComposer {
         self.overflow
     }
 
-    pub(super) fn overrun(&self) -> Option<Overflow> {
+    pub(super) fn overrun(&self, asked: Option<Overflow>) -> Option<Overflow> {
+        if asked.is_some() {
+            return asked;
+        }
         let mut i = self.ranges.last().map_or(0, |r| r.end);
         while self.units.get(i).is_some_and(|u| u.kind == UnitKind::Space) {
             i += 1;
@@ -40,17 +83,18 @@ impl CjkComposer {
             line,
             measure,
             slot: u.font_slot,
+            address: false,
         })
     }
 
-    pub(super) fn apply_divisions(&mut self, parts: &[WordAdvance], text: &[u16], enclosed: bool) -> bool {
+    pub(super) fn apply_divisions(&mut self, parts: &[Part], text: &[u16], enclosed: bool) -> bool {
         if parts.is_empty() {
             return true;
         }
         let mut next = 0;
         self.scratch_units.clear();
         for u in &self.units {
-            if !u.flag(UFLAG_RUN) || parts.get(next).is_none_or(|p| p.start != u.text_start) {
+            if !u.flag(UFLAG_RUN) || parts.get(next).is_none_or(|p| p.advance.start != u.text_start) {
                 self.scratch_units.push(*u);
                 continue;
             }
@@ -59,7 +103,7 @@ impl CjkComposer {
                 return false;
             };
             while start < end {
-                let Some(p) = parts.get(next) else {
+                let Some(&Part { advance: p, address, .. }) = parts.get(next) else {
                     return false;
                 };
                 let Some(stop) = start.checked_add(p.len) else {
@@ -82,7 +126,9 @@ impl CjkComposer {
                     return false;
                 }
                 let mut part = *u;
-                part.flags = (part.flags & !UFLAG_URL) | UFLAG_ATOMIC;
+                if !address {
+                    part.flags = (part.flags & !UFLAG_URL) | UFLAG_ATOMIC;
+                }
                 part.text_start = start;
                 part.text_len = p.len;
                 part.graphemes = p.graphemes;
@@ -107,12 +153,13 @@ impl CjkComposer {
 
 // Keep the division at the line that requested it. Otherwise a short
 // first piece could incorrectly move back onto the preceding line.
-pub(super) fn force(units: &[CjkUnit], breaks: &mut [u8], parts: &[WordAdvance]) {
+pub(super) fn force(units: &[CjkUnit], breaks: &mut [u8], parts: &[Part]) {
     if parts.is_empty() {
         return;
     }
     for (i, u) in units.iter().enumerate() {
-        if u.flag(UFLAG_RUN) && u.flag(UFLAG_ATOMIC) {
+        let part = parts.binary_search_by_key(&u.text_start, |p| p.advance.start);
+        if u.flag(UFLAG_RUN) && part.is_ok_and(|n| parts[n].opens) {
             breaks[i] = 2;
         }
     }

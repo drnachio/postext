@@ -1,9 +1,9 @@
 use crate::tree::value::{Value, json};
-use crate::{Equation, PathElement, math::MathFill};
+use crate::{Color, Equation, PathElement, math::MathFill, tree::hex};
 use std::fmt::Write;
 
 /// A formula as flat paths in its own view box.
-pub(super) fn write(e: &Equation) -> Value {
+pub(super) fn write(e: &Equation, color: Option<Color>) -> Value {
     let layout = &e.layout;
     let b = layout.view_box;
     let mut paths = vec![];
@@ -28,6 +28,9 @@ pub(super) fn write(e: &Equation) -> Value {
         .collect();
     if !letters.is_empty() {
         out["fallbackText"] = letters.into();
+    }
+    if let Some(color) = color {
+        out["color"] = json!(hex(color));
     }
     if let Some(error) = &e.error {
         out["error"] = json!(error.as_ref());

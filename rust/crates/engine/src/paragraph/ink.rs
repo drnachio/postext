@@ -294,7 +294,7 @@ impl Ink {
         }
         let mut options = ShapeOptions {
             direction,
-            language: ctx.style.text.shaping_language().to_string(),
+            language: ctx.faces.language(&ctx.style.text, piece.slot).to_string(),
             features: if spec.faces[0].feat_id == ctx.faces.specs[0].faces[0].feat_id {
                 ctx.style.text.features.to_vec()
             } else {

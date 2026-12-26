@@ -101,7 +101,7 @@ impl Fill {
                 max_length: max_length * KASHIDA_SCALE,
             };
             let input = pieces.iter().map(|p| LinePiece {
-                units: p.units.clone(),
+                units: if ctx.input.is_rigid(p.units.start) { p.units.end..p.units.end } else { p.units.clone() },
                 font: p.slot,
                 width: p.width,
                 space: p.space,

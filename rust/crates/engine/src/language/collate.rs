@@ -15,6 +15,8 @@ use unicode_script::{Script, UnicodeScript};
 pub(crate) enum Han {
     Pinyin,
     Strokes,
+    /// As Japanese lists them: those of JIS X 0208 first.
+    Kanji,
 }
 
 const IDEOGRAPHS: std::ops::Range<u32> = 0x3400..0xa000;
@@ -25,8 +27,20 @@ pub(crate) fn rank(order: Han, c: char) -> u16 {
     if !IDEOGRAPHS.contains(&(c as u32)) {
         return 0;
     }
+    if order == Han::Kanji {
+        return kanji().get(&(c as u16)).copied().unwrap_or(0);
+    }
     let offset = c as usize - 0x3400 + usize::from(order == Han::Strokes) * IDEOGRAPHS.len();
     u16::from_le_bytes([TABLE[2 * offset], TABLE[2 * offset + 1]])
+}
+
+/// The place of each kanji in CLDR 48, from one (see migration/kanji.mjs).
+fn kanji() -> &'static HashMap<u16, u16> {
+    static PLACES: OnceLock<HashMap<u16, u16>> = OnceLock::new();
+    PLACES.get_or_init(|| {
+        let list = include_bytes!("../../data/kanji.bin").as_chunks::<2>().0;
+        list.iter().map(|c| u16::from_le_bytes(*c)).zip(1..).collect()
+    })
 }
 
 #[derive(Clone, Copy, Default)]
@@ -178,6 +192,7 @@ impl Collator {
         let root = root();
         let tag = super::tag::normalized(tag);
         let parts = super::tag::parts(&tag);
+        let han = han.or((parts.language == "ja").then_some(Han::Kanji));
         let mut out =
             Self { han, first: vec![], own: HashMap::new(), marks: HashMap::new(), capitals: false, shifted: false };
         let named = |script: &str| {
@@ -261,9 +276,10 @@ impl Collator {
     }
 
     fn ideograph(&self, root: &Root, c: char) -> u64 {
-        let ranked = self.han.and_then(|order| {
-            let data = if order == Han::Pinyin { &root.pinyin } else { &root.strokes };
-            data.weight(order, c)
+        let ranked = self.han.and_then(|order| match order {
+            Han::Pinyin => root.pinyin.weight(order, c),
+            Han::Strokes => root.strokes.weight(order, c),
+            Han::Kanji => Some(u32::from(rank(order, c))).filter(|n| *n > 0),
         });
         let code = u64::from(c as u32) + if ('\u{4e00}'..'\u{a000}').contains(&c) { 0 } else { 0x100000 };
         self.placed(Script::Han, 1 << 40 | ranked.map_or(1 << 36 | code, u64::from))

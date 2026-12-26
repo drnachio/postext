@@ -100,6 +100,11 @@ impl Line {
     pub(crate) fn rebase(&mut self, units: usize, spans: usize) -> Result<()> {
         self.plain = self.plain.start + units..self.plain.end + units;
         self.map_inline_offsets(|n| n + units);
+        if let Some(readings) = self.readings.as_mut().filter(|_| spans != 0) {
+            for reading in Arc::make_mut(readings) {
+                reading.span = reading.span.checked_add(spans as u32).ok_or(crate::Error::InvalidPosition)?;
+            }
+        }
         if spans != 0 && self.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
             for run in Arc::make_mut(&mut self.runs) {
                 if let Some(span) = &mut run.span {
@@ -122,6 +127,11 @@ impl Line {
             let at = part.spans.get(n as usize)?.range.start + start;
             u32::try_from(whole.spans.partition_point(|s| s.range.end <= at)).ok()
         };
+        if let Some(readings) = &mut self.readings {
+            for reading in Arc::make_mut(readings) {
+                reading.span = place(reading.span).unwrap_or(reading.span);
+            }
+        }
         if self.runs.iter().any(|r| r.span.is_some() || r.link_span.is_some()) {
             for run in Arc::make_mut(&mut self.runs) {
                 run.span = run.span.and_then(place);

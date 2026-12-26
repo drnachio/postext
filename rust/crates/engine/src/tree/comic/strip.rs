@@ -94,7 +94,9 @@ fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, comic: &Comic) -> Op
     let label = comic.strip()?.label.as_ref();
     let kind = label.and_then(|l| sheet.book.document().type_for_resource(&l.kind));
     let (style, label_ink) = resource::caption(sheet, f, kind)?;
-    let named = label.zip(f.caption.as_deref()).map_or(0, |(l, text)| resource::label(text, &l.number));
+    let settings = sheet.styles(f).caption_style(kind).ok()?;
+    let separator = settings["labelSeparator"].as_str().unwrap_or(". ").to_owned();
+    let named = label.zip(f.caption.as_deref()).map_or(0, |(l, text)| resource::label(text, &l.number, &separator));
     let mut lines = resource::lines(sheet, f, LineRole::Caption, &style, named);
     let t = &style.text;
     let face = |bold: bool, italic: bool| {

@@ -33,6 +33,11 @@ pub(super) fn joint(input: &[u16], next: char) -> bool {
 }
 
 impl Input {
+    /// An address can continue in the next line from here.
+    pub(super) fn address_joint(&self, at: usize) -> bool {
+        self.inside_address(at) && self.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok()
+    }
+
     pub(super) fn inside_address(&self, at: usize) -> bool {
         let i = self.addresses.partition_point(|r| r.end <= at);
         self.addresses.get(i).is_some_and(|r| r.start <= at)

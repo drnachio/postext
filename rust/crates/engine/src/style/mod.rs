@@ -6,6 +6,7 @@ pub(crate) use callouts::CalloutLabel;
 mod caption;
 mod character;
 pub use character::CharacterStyle;
+pub(crate) use character::Type as SlotType;
 mod conum;
 pub(crate) mod figures;
 mod grid;

@@ -59,6 +59,9 @@ pub(super) struct Input {
     moved: Vec<(Range<usize>, f64)>,
     /// Cost of ending a line at the spaces that resist it.
     pub costs: Vec<(u32, f64)>,
+    /// Labels of references and calls of notes, when letters can be made
+    /// longer: theirs are not.
+    pub rigid: Vec<Range<u32>>,
     /// Note calls in the gap over the line.
     over: Vec<Range<usize>>,
     /// Figures and labels that take no space from CJK neighbours.
@@ -84,7 +87,7 @@ fn linguistic<'a>(
     if !style.hyphenate || word.len() < style.rules.minimum.unwrap_or(4) {
         return Ok(Cow::Borrowed(word));
     }
-    let dictionary = run.and_then(isolated).map_or(&*style.dictionary, |tag| {
+    let dictionary = run.and_then(Span::passage_language).map_or(&*style.dictionary, |tag| {
         // The patterns of the text also serve a passage in its language.
         if Languages::resolve(tag).is_none() && crate::language::tag::same(tag, &style.text.language) {
             &style.dictionary
@@ -93,12 +96,6 @@ fn linguistic<'a>(
         }
     });
     Ok(Cow::Owned(lang.hyphenate(word, dictionary, &style.rules)?))
-}
-
-/// The language named by a passage such as `:ltr[…]{lang=fr}`.
-fn isolated(span: &Span) -> Option<&str> {
-    let named = matches!(&span.role, Inline::Mark(name) if !matches!(&**name, "ltr" | "rtl"));
-    span.attrs.get("lang").map(|s| s.trim()).filter(|s| !named && !s.is_empty())
 }
 
 /// The runs of formatted text, each of which is divided on its own. An
@@ -186,7 +183,7 @@ impl Input {
     // adding a mark or repeating a hard hyphen on the next line.
     pub(super) fn joint(&self, at: usize) -> Option<bool> {
         if self.free.binary_search(&(at as u32)).is_ok()
-            || (self.inside_address(at) && self.breaks.binary_search_by_key(&(at as u32), |b| b.at).is_ok())
+            || self.address_joint(at)
             || (self.slash_breaks && at > 0 && self.units[at - 1] == u16::from(b'/') && !self.inside_address(at - 1))
         {
             return Some(false);
@@ -283,6 +280,7 @@ impl Input {
         self.apart.clear();
         self.moved.clear();
         self.over.clear();
+        self.rigid.clear();
         self.notes.clear();
         self.inserted.clear();
         self.titles.clear();
@@ -290,10 +288,13 @@ impl Input {
         let named = &passages.named;
         let folded = |c: &crate::CharacterStyle| style.annotations.as_ref().is_some_and(|a| std::ptr::eq(&a.fold, c));
         let em = |v: Option<crate::TextLength>| v.map_or(0., |v| v.pixels(style.text.size));
-        self.groups.extend(named.iter().map(|s| SlotGroup {
+        self.groups.extend(named.iter().map(|t| SlotGroup {
             // A folded note is set solid.
-            letter_spacing: if folded(s) { -style.text.tracking } else { em(s.tracking) },
-            word_spacing: em(s.word_spacing),
+            letter_spacing: match t.style {
+                Some(s) if folded(s) => -style.text.tracking,
+                own => em(own.and_then(|s| s.tracking)),
+            },
+            word_spacing: em(t.style.and_then(|s| s.word_spacing)),
             reads_script: 0,
         }));
         let mut original = offset;
@@ -469,7 +470,7 @@ impl Input {
         }
         self.breaks.retain(|p| p.at > 0 && (p.at as usize) < self.units.len());
         let mut next = 0;
-        let fold = named.iter().position(|c| folded(c));
+        let fold = named.iter().position(|t| t.style.is_some_and(folded));
         let mut previous_span = None;
         let mut linked = false;
         let mut small_caps = style.small_caps;
@@ -493,6 +494,9 @@ impl Input {
                     Inline::Reference(_) => style.references,
                     _ => (false, false),
                 };
+                if style.kashida.is_some() && matches!(span.role, Inline::Reference(_) | Inline::Footnote(_)) {
+                    self.rigid.push(start as u32..end as u32);
+                }
                 let bold = span.marks.bold || reference.0;
                 let italic = span.marks.italic || reference.1 || character.is_some_and(|c| c.italic);
                 let link = matches!(span.role, Inline::Link(_));
@@ -524,7 +528,8 @@ impl Input {
                     }
                 } else {
                     self.span(start..end, bold, italic);
-                    if let Some(i) = character.and_then(|c| named.iter().position(|n| std::ptr::eq(*n, c))) {
+                    let own = if named.is_empty() { None } else { style.type_of(span, character) };
+                    if let Some(i) = own.and_then(|t| named.iter().position(|n| *n == t)) {
                         self.spans.last_mut().unwrap().font_slot += (NATIVE_FONT_SLOTS * (i + 1)) as u8;
                     }
                     linked = link;
@@ -636,7 +641,7 @@ impl Input {
         self.keep_label_spaces(text);
         self.costs.clear();
         if style.spaces.any() && !style.writing.vertical() {
-            let run = |s: &Span| isolated(s).map(|tag| (s.range.clone(), super::ties::Language::of(tag)));
+            let run = |s: &Span| s.passage_language().map(|tag| (s.range.clone(), super::ties::Language::of(tag)));
             let runs: Vec<_> = text.spans.iter().filter_map(run).collect();
             self.costs = style.spaces.spaces(&self.units, &runs);
         }
@@ -668,6 +673,12 @@ impl Input {
     pub(super) fn resists(&self, range: Range<usize>) -> bool {
         let at = self.costs.partition_point(|&(at, _)| (at as usize) < range.start);
         self.costs.get(at).is_some_and(|&(at, _)| (at as usize) < range.end)
+    }
+
+    /// Whether a unit belongs to a label whose letters keep their length.
+    pub(super) fn is_rigid(&self, unit: usize) -> bool {
+        let at = self.rigid.partition_point(|r| r.end as usize <= unit);
+        self.rigid.get(at).is_some_and(|r| r.start as usize <= unit)
     }
 
     /// Cells keep the spacing of the grid in any face. A folded note keeps
