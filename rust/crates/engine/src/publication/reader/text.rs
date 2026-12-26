@@ -232,7 +232,7 @@ impl Passages {
     /// Rules of the body and the quotations, before those of anything else.
     pub fn base(&self, out: &mut String, book: &Book<'_>) -> Result<()> {
         let styles = book.view.styles();
-        let (p, symbol) = (&*styles.body, &styles.settings["symbolFont"]);
+        let (p, settings) = (&*styles.body, &styles.settings);
         let t = &p.text;
         let em = |px: f64| ratio(px / t.size);
         let ink = |c: Color| legible(styles, c);
@@ -240,7 +240,7 @@ impl Passages {
         if !t.features.is_empty() {
             out.push_str(&t.numeric_css());
         }
-        stack(out, &t.family, symbol)?;
+        stack(out, &t.family, settings)?;
         write!(out, "line-height:{};color:{};text-align:{};", em(t.leading), ink(t.color).css_hex(), align(p.align))?;
         if t.weight != 400 {
             write!(out, "font-weight:{};", t.weight)?;
@@ -272,7 +272,7 @@ impl Passages {
             margin(out, styles.page.writing.vertical(), half, half, true)?;
             write!(out, "margin-inline-start:{}em;margin-inline-end:0;", em(q.inset))?;
             write!(out, "color:{};", ink(q.text.color).css_hex())?;
-            lettering(out, &q.text, t, symbol)?;
+            lettering(out, &q.text, t, settings)?;
             out.push_str("}\n");
             if (q.first_indent, q.indent) != (p.first_indent, p.indent) {
                 let (indent, first) = (em(q.indent), em(q.first_indent - q.indent));
@@ -291,7 +291,7 @@ impl Passages {
 
     fn lists(&self, out: &mut String, book: &Book<'_>) -> Result<()> {
         let styles = book.view.styles();
-        let (body, symbol) = (&*styles.body, &styles.settings["symbolFont"]);
+        let body = &*styles.body;
         let vertical = styles.page.writing != WritingMode::Horizontal;
         out.push_str(include_str!("lists.css"));
         for (ordered, tag) in [(false, "ul"), (true, "ol")] {
@@ -315,7 +315,7 @@ impl Passages {
             for level in 0..depth.min(5) {
                 let face = settings.face(settings.level(level), body, styles)?.text;
                 let mut own = String::new();
-                lettering(&mut own, &face, &body.text, symbol)?;
+                lettering(&mut own, &face, &body.text, &styles.settings)?;
                 write!(own, "color:{};", legible(styles, face.color).css_hex())?;
                 if face.size != body.text.size {
                     let hang = ratio(HANG * body.text.size / face.size);
@@ -446,7 +446,7 @@ fn passage(
     let t = &p.text;
     let em = |px: f64| ratio(px / t.size);
     write!(out, "{name}{{")?;
-    lettering(out, t, &around.text, &styles.settings["symbolFont"])?;
+    lettering(out, t, &around.text, &styles.settings)?;
     write!(out, "line-height:{};color:{};text-align:{};", em(t.leading), ink(t.color).css_hex(), align(p.align))?;
     if p.small_caps {
         out.push_str("font-variant-caps:small-caps;");

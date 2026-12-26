@@ -44,7 +44,7 @@ pub(super) fn write(
         let color = readable(styles, text.color, None);
         write!(out, "h{level}{{")?;
         let from = out.len();
-        stack(out, &text.family, &s["symbolFont"])?;
+        stack(out, &text.family, s)?;
         write!(
             out,
             "font-size:{}em;line-height:{};font-weight:{};font-style:{};color:{};text-align:{align};",
@@ -113,7 +113,7 @@ pub(super) fn write(
         let sized = !v["fontSize"].is_null();
         let em = if sized { dim(&v["fontSize"], dpi, body.size, body.size) } else { body.size };
         if v["fontFamily"].as_str().is_some_and(|name| !name.is_empty()) {
-            stack(out, &h.text.family, &s["symbolFont"])?;
+            stack(out, &h.text.family, s)?;
         }
         if !v["figureStyle"].is_null() || figures && !v["fontFamily"].is_null() {
             out.push_str(&h.text.numeric_css());

@@ -7,6 +7,7 @@
 mod bundled;
 
 pub(crate) mod collection;
+pub(crate) mod instances;
 pub use collection::FontCollection;
 
 use crate::{Error, Result};
@@ -151,6 +152,10 @@ pub struct FontFace {
     rules: [Option<(f64, f64)>; 2],
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
     space: Arc<OnceLock<Option<f64>>>,
+    /// The least and the greatest weight it answers for.
+    weights: (u16, u16),
+    /// The axes of weight and optical size that follow the text.
+    free: [Option<instances::Axis>; 2],
 }
 
 impl std::fmt::Debug for FontFace {
@@ -271,7 +276,10 @@ impl FontFace {
             .map(|(top, bottom)| (top + bottom) / 2. / 100.)
             .filter(|y| (0.25..=0.5).contains(y))
             .map_or(Self::DEFAULT_CENTRAL_BASELINE, |y| (y * 1000.).round() / 1000.);
+        let (weights, free) = instances::ranges(&font, &descriptor);
         Ok(Self {
+            weights,
+            free,
             descriptor,
             bytes,
             metrics,
@@ -332,6 +340,11 @@ impl FontFace {
     pub(crate) fn rules(&self) -> [Option<(f64, f64)>; 2] {
         self.rules
     }
+    /// The least and the greatest weight that it can set.
+    #[cfg(feature = "publication")]
+    pub(crate) fn weights(&self) -> (u16, u16) {
+        self.weights
+    }
     /// Embedded OS/2 flags used by exporters and preflight.
     pub fn embedding(&self) -> Embedding {
         self.embedding
@@ -388,8 +401,8 @@ impl FontMatching {
     // Smaller tuples are better. Group zero always contains an exact hit.
     // The distance stays unsigned even at the edges of the descriptor range.
     #[inline]
-    pub(crate) fn rank(self, face: &FontDescriptor, weight: u16, italic: bool) -> (bool, u8, u16) {
-        let w = face.weight;
+    pub(crate) fn rank(self, face: &FontFace, weight: u16, italic: bool) -> (bool, u8, u16) {
+        let w = weight.clamp(face.weights.0, face.weights.1);
         let group = match self {
             Self::Nearest => 0,
             Self::Css if weight < 400 => u8::from(w > weight),
@@ -397,7 +410,7 @@ impl FontMatching {
             Self::Css if w > 500 => 2,
             Self::Css => u8::from(w < weight),
         };
-        (face.italic != italic, group, w.abs_diff(weight))
+        (face.descriptor.italic != italic, group, w.abs_diff(weight))
     }
 }
 
@@ -409,6 +422,13 @@ pub struct FontLibrary {
     policy: FontFallback,
     matching: FontMatching,
     pub(crate) symbols: Option<Arc<str>>,
+    instances: Option<Arc<instances::Instances>>,
+    /// The faces with an axis that follows the text.
+    variable: Arc<[FontId]>,
+    /// CSS pixels in a pixel of the layout. Zero stands for one.
+    optical: f64,
+    /// Whether a face has an axis of optical size that follows the text.
+    sized: bool,
 }
 
 impl FontLibrary {
@@ -457,8 +477,12 @@ impl FontLibrary {
             return Ok(id);
         }
         let id = FontId(u32::try_from(self.faces.len()).map_err(|_| Error::Limit("font count"))?);
-        Arc::make_mut(&mut self.faces).push(face);
+        self.push(face);
         Ok(id)
+    }
+    fn push(&mut self, face: FontFace) {
+        Arc::make_mut(&mut self.faces).push(face);
+        self.renew();
     }
     /// Add all faces from families not yet registered. A book's family
     /// stays together, even when an application font has a closer weight.
@@ -473,11 +497,12 @@ impl FontLibrary {
                 other.faces.iter().filter(|f| !present.contains(&f.descriptor.family.to_ascii_lowercase())).cloned(),
             );
         }
+        self.renew();
     }
 
     /// Borrow an instance by its handle.
     pub fn get(&self, id: FontId) -> Option<&FontFace> {
-        self.faces.get(id.index())
+        if id.is_instance() { self.instance(id) } else { self.faces.get(id.index()) }
     }
     /// Stable registration order.
     pub fn iter(&self) -> impl ExactSizeIterator<Item = (FontId, &FontFace)> {
@@ -515,16 +540,26 @@ impl FontLibrary {
     }
 
     /// Match a named family. Prefer the requested slant and then apply
-    /// [Self::matching]. A tie is resolved by registration order.
+    /// [Self::matching]. A tie is resolved by registration order. A variable
+    /// face is given at the weight, unless its descriptor sets that axis.
     pub fn select(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
-        let name = family.trim().trim_matches(['\'', '"']);
+        self.select_at(family, weight, italic, None)
+    }
+
+    /// The same for a text of a size, which a face with optical sizes follows.
+    pub(crate) fn select_at(&self, family: &str, weight: u16, italic: bool, px: Option<f64>) -> Option<FontId> {
+        self.matched(family, weight, italic).map(|id| self.varied(id, weight, px))
+    }
+
+    fn matched(&self, family: &str, weight: u16, italic: bool) -> Option<FontId> {
+        let name = instances::first(family);
         let mut best = None;
         for (id, face) in self.iter() {
             let d = &face.descriptor;
             if !d.family.eq_ignore_ascii_case(name) {
                 continue;
             }
-            let rank = self.matching.rank(d, weight, italic);
+            let rank = self.matching.rank(face, weight, italic);
             if rank == (false, 0, 0) {
                 return Some(id);
             }

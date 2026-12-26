@@ -183,7 +183,7 @@ describe('textEdit', () => {
 
 describe('nativeObstacle', () => {
   it('says what a document needs that the session does not have', () => {
-    expect(nativeObstacle({ markdown: 'x', resources: [] }, {})).toBeUndefined();
+    expect(nativeObstacle({ markdown: 'x', resources: [] })).toBeUndefined();
     expect(nativeObstacle({ markdown: 'x', outline: [] })).toBe('outline');
     expect(nativeObstacle({ markdown: 'x', editing: true })).toBe('editing');
   });

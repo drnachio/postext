@@ -21,7 +21,7 @@ impl Faces {
             let italic = style.italic.unwrap_or(false) ^ (i & 2 != 0);
             let id = worker
                 .fonts
-                .select(&style.family, weight, italic)
+                .select_at(&style.family, weight, italic, Some(style.size))
                 .ok_or_else(|| Error::MissingFont(style.family.to_string()))?;
             ids[i] = id;
             let face = worker.slot(id)?;

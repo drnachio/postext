@@ -361,8 +361,9 @@ impl Styles {
             config
         });
         let config = marked.as_ref().unwrap_or(config);
-        let palette = palette::Palette::read(config, own);
-        let config = &*palette.over(config);
+        let varied = crate::font::instances::named(config);
+        let palette = palette::Palette::read(&varied, own);
+        let config = &*palette.over(&varied);
         let mut full = crate::project::with_defaults(config);
         // References follow the ink of bold words unless they have their own.
         if config["bodyText"]["referenceColor"].is_null() && !config["bodyText"]["boldColor"].is_null() {

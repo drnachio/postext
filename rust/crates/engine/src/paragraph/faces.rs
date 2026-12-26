@@ -12,6 +12,8 @@ struct Request {
     weight: u16,
     italic: bool,
     features: u32,
+    /// The size, when a face of the library has optical sizes.
+    size: Option<u64>,
 }
 
 pub(super) struct Cascade {
@@ -28,6 +30,7 @@ struct Compact {
     fallback: Arc<[Arc<str>]>,
     variants: [(u16, bool); 4],
     features: u32,
+    size: Option<u64>,
     ids: Ids,
     slots: [[FaceSlot; MAX_FONT_STACK]; 4],
     counts: [usize; 4],
@@ -83,25 +86,26 @@ impl Families {
 
     fn choices(&self, fonts: &FontLibrary, request: &Request) -> (Vec<FontId>, bool) {
         let mut best = self.first.clone();
-        let rank = |id| fonts.matching().rank(fonts.get(id).unwrap().descriptor(), request.weight, request.italic);
+        let rank = |id| fonts.matching().rank(fonts.get(id).unwrap(), request.weight, request.italic);
         for &(pos, id) in &self.variants {
             if rank(id) < rank(best[pos]) {
                 best[pos] = id;
             }
         }
         let find = |name: &str| {
-            let key = name.trim().trim_matches(['\'', '"']).to_ascii_lowercase();
+            let key = crate::font::instances::first(name).to_ascii_lowercase();
             self.names.get(&key).map(|&i| best[i])
         };
         let primary = find(&request.family);
         let explicit = request.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family()).filter_map(find);
-        let registered = (fonts.fallback() == crate::FontFallback::Registered).then_some(best.iter().copied());
+        let registered = (fonts.fallback() == crate::FontFallback::Registered)
+            .then_some(best.iter().copied().filter(|&id| ordinary(fonts, id)));
         let mut seen = vec![false; self.equivalent.len()];
         let mut ids = Vec::with_capacity(best.len());
         for id in primary.into_iter().chain(explicit).chain(registered.into_iter().flatten()) {
             let index = self.equivalent[id.index()];
             if !seen[index] {
-                ids.push(id);
+                ids.push(fonts.varied(id, request.weight, request.size.map(f64::from_bits)));
                 seen[index] = true;
             }
         }
@@ -211,6 +215,17 @@ impl crate::ParagraphStyle {
     }
 }
 
+/// Whether a face can stand in for others. A family of `fontVariations` has
+/// the characters of its base.
+fn ordinary(fonts: &FontLibrary, id: FontId) -> bool {
+    fonts.get(id).is_some_and(|f| !f.descriptor().family.contains('@'))
+}
+
+/// The size of a text, when it takes part in the choice of its faces.
+fn optical(fonts: &FontLibrary, size: f64) -> Option<u64> {
+    fonts.optical().then_some(size.to_bits())
+}
+
 // Allocation-free resolution when every family fits in the inline prefix.
 fn stack(
     fonts: &crate::FontLibrary,
@@ -219,11 +234,13 @@ fn stack(
     italic: bool,
     ids: &mut [FontId; MAX_FONT_STACK],
 ) -> (usize, bool) {
-    let primary = fonts.select(&style.family, weight, italic);
+    let px = Some(style.size);
+    let primary = fonts.select_at(&style.family, weight, italic, px);
     let explicit = style.fallback.iter().map(AsRef::as_ref).chain(fonts.symbol_family());
     let implicit = if fonts.fallback() == crate::FontFallback::Registered { fonts.len() } else { 0 };
-    let registered = fonts.iter().take(implicit).map(|(_, f)| f.descriptor().family.as_ref());
-    let rest = explicit.chain(registered).filter_map(|family| fonts.select(family, weight, italic));
+    let registered =
+        fonts.iter().take(implicit).filter(|&(id, _)| ordinary(fonts, id)).map(|(_, f)| f.descriptor().family.as_ref());
+    let rest = explicit.chain(registered).filter_map(|family| fonts.select_at(family, weight, italic, px));
     let mut n = 0;
     for id in primary.into_iter().chain(rest) {
         if !ids[..n].contains(&id) {
@@ -255,6 +272,7 @@ impl Family<'_> {
                 weight,
                 italic,
                 features: self.features,
+                size: optical(&worker.fonts, self.text.size),
             };
             *extension = Some(resolve(worker, request)?);
         }
@@ -264,9 +282,11 @@ impl Family<'_> {
     /// Fonts of the four variants when every family fits inline.
     fn compact(&self, worker: &mut Typesetter) -> Result<Arc<Compact>> {
         let style = self.text;
+        let size = optical(&worker.fonts, style.size);
         let known = |c: &Compact| {
             c.variants == self.variants
                 && c.features == self.features
+                && c.size == size
                 && c.family == style.family
                 && c.fallback == style.fallback
         };
@@ -278,6 +298,7 @@ impl Family<'_> {
             fallback: style.fallback.clone(),
             variants: self.variants,
             features: self.features,
+            size,
             ids: [[self.first; MAX_FONT_STACK]; 4],
             slots: Default::default(),
             counts: [0; 4],

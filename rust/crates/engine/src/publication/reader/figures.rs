@@ -113,7 +113,7 @@ impl Figures {
 /// the document apply to it too.
 fn caption(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<()> {
     let page = &styles.page;
-    let (body, symbol) = (&styles.body.text, &styles.settings["symbolFont"]);
+    let (body, settings) = (&styles.body.text, &styles.settings);
     let vertical = page.writing.vertical();
     let dictionary = &styles.settings["bodyText"];
     let placed = |v: &Value| match v.as_str() {
@@ -140,7 +140,7 @@ fn caption(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<(
     let letters = |out: &mut String, t: &crate::TextStyle, around: &crate::TextStyle| -> Result<()> {
         if own {
             // Every property is written, to replace those of the document.
-            super::css::stack(out, &t.family, symbol)?;
+            super::css::stack(out, &t.family, settings)?;
             write!(
                 out,
                 "font-size:{}em;font-weight:{};font-style:{};",
@@ -150,7 +150,7 @@ fn caption(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<(
             )?;
             Ok(())
         } else {
-            lettering(out, t, around, symbol)
+            lettering(out, t, around, settings)
         }
     };
     letters(out, t, body)?;
@@ -206,7 +206,7 @@ fn caption(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<(
 
 fn table(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<()> {
     let (body, dpi) = (&styles.settings["bodyText"], styles.page.dpi);
-    let symbol = &styles.settings["symbolFont"];
+    let settings = &styles.settings;
     let cells = [false, true].map(|header| cell_style(&styles.body, v, body, header, dpi));
     let em = cells[0].text.size;
     let padding = dim(&v["cellPadding"], dpi, em, em * 0.3).max(0.);
@@ -242,7 +242,7 @@ fn table(out: &mut String, name: &str, v: &Value, styles: &Styles) -> Result<()>
         let fill = fills(v)[usize::from(header)];
         write!(out, "{name} {tag}{{vertical-align:top;{every}")?;
         write!(out, "padding:{}em;text-align:start;", ratio(padding / t.size))?;
-        lettering(out, t, &side.text, symbol)?;
+        lettering(out, t, &side.text, settings)?;
         if header && t.weight == side.text.weight {
             // A browser makes these cells bold.
             write!(out, "font-weight:{};", t.weight)?;

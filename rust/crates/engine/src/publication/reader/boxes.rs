@@ -331,7 +331,7 @@ impl<'a> Rules<'a> {
         }
         let (before, after) = (self.em(&cfg["marginTop"]).max(0.), self.em(&cfg["marginBottom"]).max(0.));
         margin(out, self.sides.writing.vertical(), before, after, false)?;
-        lettering(out, &self.text.text, &styles.body.text, &styles.settings["symbolFont"])?;
+        lettering(out, &self.text.text, &styles.body.text, &styles.settings)?;
         write!(out, "color:{};", self.ink(self.text.text.color).css_hex())?;
         if self.text.small_caps {
             out.push_str("font-variant-caps:small-caps;");
@@ -417,12 +417,12 @@ impl<'a> Rules<'a> {
     fn heads(&self, out: &mut String) -> Result<()> {
         let styles = self.book.view.styles();
         let (cfg, name, body) = (&self.cfg, &self.name, &self.text.text);
-        let symbol = &styles.settings["symbolFont"];
+        let settings = &styles.settings;
         let v = &cfg["titleStyle"];
         let title = self.text.overlay(v, &styles.page)?.text;
         let px = |v: &Value| dim(v, styles.page.dpi, title.size, 0.);
         write!(out, "{name}>.pt-callout-title{{")?;
-        lettering(out, &title, body, symbol)?;
+        lettering(out, &title, body, settings)?;
         let indent = px(&v["indent"]).max(0.);
         if indent > 0. {
             write!(out, "padding-inline-start:{}em;", ratio(indent / title.size))?;
@@ -438,7 +438,7 @@ impl<'a> Rules<'a> {
         let Some(label) = styles.callout_label(v)? else { return Ok(()) };
         let text = &label.paragraph.text;
         write!(out, "{name}>.pt-callout-label{{")?;
-        lettering(out, text, body, symbol)?;
+        lettering(out, text, body, settings)?;
         // A joined tab without a color of its own continues the box.
         let fill = label.background;
         let paper = if self.look.fill.color.a == 0 { Color::WHITE } else { self.look.fill.color };
@@ -542,8 +542,8 @@ impl<'a> Rules<'a> {
         let color = Color::read(&v["color"], Color::BLACK).css_hex();
         match v["kind"].as_str() {
             Some("glyph") => {
-                let symbol = &self.book.view.styles().settings["symbolFont"];
-                stack(out, v["fontFamily"].as_str().unwrap_or(&self.text.text.family), symbol)?;
+                let settings = &self.book.view.styles().settings;
+                stack(out, v["fontFamily"].as_str().unwrap_or(&self.text.text.family), settings)?;
                 let weight = v["fontWeight"].as_u64().unwrap_or(400).clamp(1, 1000);
                 write!(out, "font-weight:{weight};font-style:normal;letter-spacing:0;")?;
                 write!(out, "text-indent:0;line-height:1;text-align:center;color:{color}")?;

@@ -41,7 +41,9 @@ fn library() -> Engine {
         .map(|file| serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap())
         .unwrap_or_default();
     for item in &own {
-        face(&mut engine, item, item["file"].as_str().unwrap());
+        // A path is absolute, or from the root of the repository.
+        let file = std::path::Path::new(ROOT).join(item["file"].as_str().unwrap());
+        face(&mut engine, item, file.to_str().unwrap());
     }
     for item in [&named["faces"], &public, &recipes].into_iter().flat_map(|l| l.as_array().unwrap()) {
         if own.iter().any(|o| o["family"] == item["family"]) {

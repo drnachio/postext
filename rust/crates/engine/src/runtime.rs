@@ -287,6 +287,8 @@ impl Engine {
             project.add_fallbacks(&self.fonts);
             project
         };
+        fonts.add_variations(&styles.settings);
+        fonts.set_dpi(styles.page.dpi);
         fonts.set_fallback(self.fonts.fallback());
         fonts.set_matching(self.fonts.matching());
         fonts.symbols = styles.settings["symbolFont"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(Into::into);

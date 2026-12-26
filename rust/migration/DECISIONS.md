@@ -11435,7 +11435,7 @@ Status: accepted (2026-12-26), #2725.
 engine does not change. `NativeLayout` does the same without a worker, from the arguments of `buildDocument`.
 
 **One engine makes a document.** What the native engine cannot take is found before the layout by `nativeObstacle` (a chapter that
-continues others, the editing layout, font variations, a family without a file), and the whole document goes to the TypeScript engine.
+continues others, the editing layout, a family without a file), and the whole document goes to the TypeScript engine.
 The statistics of the build name the engine and the reason. The two engines are never mixed in one document.
 
 **The session stays open.** Another state of the same document is sent as one edit, between the common start and the common end of both
@@ -11515,3 +11515,25 @@ others, and real faults were hidden. 104 of the 147 trees are equal. 21 chapters
 - The PDF of 1.x kerns across spaces, though its layout does not count it. Here the page is painted as it was measured.
 - Records without effect on the page: empty columns at the end of a band, the source range of printed addresses, the drop cap of a design
   as a block of its own, the names of fallback faces, and `arabicMarksExceedLeading`, which here reads the outlines of the marks.
+
+## 414. Variable fonts follow the text
+
+Status: accepted (2026-12-26), #2726.
+
+A variable file was set at its ordinary instance, unless the host registered each instance. A bold text had the letters of the regular
+one, and `fontVariations` was not read.
+
+**Instances are made when a text asks for them.** `FontLibrary::select` returns a face at the weight of the text, within the range of
+the file, and the paragraph composer also gives the size, for files with an axis of optical size. Axes that a descriptor sets stay as
+they are. The alternative was to register every weight and size before the layout, but the sizes of a book are not known before it.
+
+**An identifier says what it is.** The `FontId` of an instance holds the number of the variable face, the weight and the size. Several
+workers compose at once, and the order in which they ask cannot change the bytes of a PDF. This leaves room for 512 variable faces, and
+for optical sizes in steps of 0.1 px up to 204 px, where 1.x has steps of 0.01 px. A library has up to 1,024 instances. Past that, the
+text has the registered face.
+
+**A family of `fontVariations` is a family of the library**, under the name that 1.x writes in the document tree
+(`Roboto Flex@#Italic+wdth=112`), with the files of its base. It never stands in for other families. Figures are written before the axes.
+The reading formats name the base family, carry its file once with its range of weights, and set `font-variation-settings`.
+
+A family given as a CSS list (`"Lora", serif`) is now set in the first of the list, as in 1.x. The whole list was taken as a name.

@@ -385,8 +385,12 @@ requested slant and keep registration order on ties.
 
 The default `FontMatching::Nearest` minimizes the weight difference in
 the preferred slant. Set the same policy with `FontLibrary::set_matching`
-for standalone lookups. A registered variation instance has its declared
-weight. Family fallback, missing glyph reporting and the weight policy
+for standalone lookups. A variable face answers for every weight in the
+range of its file, and is set at the weight of the text and, if it has an
+`opsz` axis, at its size in CSS pixels. An axis given in the descriptor
+stays as it is. `FontLibrary::instances` lists the instances that texts
+have used, and `fontVariations` in the settings names families at other
+axes. A PDF with instances needs the `pdf-variations` feature. Family fallback, missing glyph reporting and the weight policy
 are independent. Existing sessions retain their original selection.
 
 ### Running text and missing characters

@@ -390,9 +390,10 @@ pub fn query(view: &Snapshot, op: &str, v: &Value) -> Result<Value> {
             }
             Ok(item)
         }
-        "fonts"=>Ok(Value::Array(view.fonts().iter().map(|(id,face)| {
+        "fonts"=>Ok(Value::Array(view.fonts().iter().chain(view.fonts().instances()).map(|(id,face)| {
             let d=face.descriptor();
-            json!({"id":id.index(),"family":d.family.as_ref(),"index":d.index,"weight":d.weight,"italic":d.italic,
+            let axes:serde_json::Map<_,_>=d.axes.iter().map(|(tag,v)|(String::from_utf8_lossy(tag).into_owned(),json!(v))).collect();
+            json!({"axes":axes,"id":id.index(),"family":d.family.as_ref(),"index":d.index,"weight":d.weight,"italic":d.italic,
                 "postscript":face.postscript_name(),"unitsPerEm":face.metrics().units_per_em})
         }).collect())),
         _=>Err(Error::Unsupported(format!("session operation {op}"))),

@@ -185,7 +185,7 @@ impl Marks {
             let scale = t.size / size;
             out.push_str("rt{");
             if t.family != body.text.family {
-                stack(out, &t.family, &styles.settings["symbolFont"])?;
+                stack(out, &t.family, &styles.settings)?;
                 out.push_str("font-weight:400;font-style:normal;");
             }
             write!(out, "font-size:{}em;", ratio(scale))?;
@@ -262,7 +262,7 @@ fn character(out: &mut String, class: &str, own: &CharacterStyle, styles: &Style
     let size = styles.body.text.size;
     write!(out, ".{class}{{")?;
     if let Some(family) = &own.family {
-        stack(out, family, &styles.settings["symbolFont"])?;
+        stack(out, family, &styles.settings)?;
     }
     if let Some(length) = own.size {
         write!(out, "font-size:{}em;", em(length, size))?;
@@ -301,7 +301,7 @@ fn code(out: &mut String, styles: &Styles) -> Result<()> {
     };
     let size = own.size.pixels(styles.body.text.size);
     out.push_str(":not(pre)>code{");
-    stack(out, &own.family, &styles.settings["symbolFont"])?;
+    stack(out, &own.family, &styles.settings)?;
     write!(out, "font-size:{}em;", em(own.size, styles.body.text.size))?;
     if own.bold {
         out.push_str("font-weight:bold;");

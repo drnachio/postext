@@ -3,8 +3,9 @@
 //! (`Lora@onum+tnum`), so a style that inherits a family inherits its
 //! figures, and one with a family of its own starts with those of the font.
 use super::TextStyle;
+use crate::font::instances::{base_family, first, is_setting, whole};
 use serde_json::Value;
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 type Feature = ([u8; 4], u32);
 const FORMS: [(&str, &str); 4] =
@@ -52,31 +53,26 @@ fn chosen(v: &Value) -> Option<Vec<Feature>> {
     }
 }
 
-/// A family name of the settings and the figures written after it.
-fn split(name: &str) -> (&str, Vec<Feature>) {
-    if let Some((family, tags)) = name.rsplit_once('@')
-        && let Some(list) = tags
-            .split('+')
-            .map(|t| FORMS.iter().find(|(_, tag)| *tag == t).map(|_| (t.as_bytes().try_into().unwrap(), 1)))
-            .collect()
-    {
-        return (family, list);
+/// A family name of the settings and the figures written after it. The axes
+/// and the instance of a variable font (`Flex@onum+wdth=75`) stay in the name.
+fn split(name: &str) -> (Cow<'_, str>, Vec<Feature>) {
+    let name = first(name);
+    let Some((family, tags)) = name.rsplit_once('@') else { return (whole(name.into()), vec![]) };
+    let known = |t: &str| FORMS.iter().any(|(_, tag)| *tag == t);
+    let (figures, others): (Vec<&str>, Vec<&str>) = tags.split('+').partition(|t| known(t));
+    if family.is_empty() || !others.iter().all(|t| is_setting(t)) {
+        return (whole(name.into()), vec![]);
     }
-    (name, vec![])
+    let list = figures.iter().map(|t| (t.as_bytes().try_into().unwrap(), 1)).collect();
+    let family = if others.is_empty() { family.into() } else { format!("{family}@{}", others.join("+")).into() };
+    (whole(family), list)
 }
 
 /// Writes the figures of `style` after its family under `key`.
 pub(super) fn write(style: &mut Value, key: &str) {
     let Some(list) = chosen(&style["figureStyle"]) else { return };
     let Some(name) = style[key].as_str() else { return };
-    let family = split(name).0;
-    let mut out = family.to_owned();
-    if !generic(family) {
-        for (i, (tag, _)) in list.iter().enumerate() {
-            out.push(if i == 0 { '@' } else { '+' });
-            out.push_str(std::str::from_utf8(tag).unwrap());
-        }
-    }
+    let out = tagged(&split(name).0, mask(&list)).into_owned();
     style[key] = out.into();
 }
 
@@ -95,12 +91,15 @@ pub(crate) fn named(family: &str) -> u8 {
 }
 
 /// Writes after a family the figures of a [mask], as the settings do.
-pub(crate) fn tagged(family: &str, figures: u8) -> std::borrow::Cow<'_, str> {
-    if figures == 0 || generic(family) {
+pub(crate) fn tagged(family: &str, figures: u8) -> Cow<'_, str> {
+    if figures == 0 || generic(base_family(first(family))) {
         return family.into();
     }
     let tags = FORMS.iter().enumerate().filter(|(i, _)| figures >> i & 1 != 0).map(|(_, (_, tag))| *tag);
-    format!("{family}@{}", tags.collect::<Vec<_>>().join("+")).into()
+    let family = first(family);
+    let base = base_family(family);
+    let own = family[base.len()..].strip_prefix('@');
+    whole(format!("{base}@{}", tags.chain(own).collect::<Vec<_>>().join("+")).into())
 }
 
 /// The features of a text without those that choose its figures.
@@ -112,7 +111,7 @@ impl TextStyle {
     /// Takes a family of the settings, with the figures its name carries.
     pub(crate) fn set_family(&mut self, name: &str) {
         let (family, figures) = split(name);
-        self.family = family.into();
+        self.family = Arc::from(&*family);
         self.figures(figures);
     }
 
@@ -123,7 +122,7 @@ impl TextStyle {
 
     pub(super) fn set_figures(&mut self, v: &Value) {
         if let Some(list) = chosen(v) {
-            self.figures(if generic(&self.family) { vec![] } else { list });
+            self.figures(if generic(base_family(&self.family)) { vec![] } else { list });
         }
     }
 

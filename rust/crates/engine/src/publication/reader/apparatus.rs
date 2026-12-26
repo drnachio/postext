@@ -28,7 +28,7 @@ pub(super) struct Apparatus {
 /// How a paragraph differs from the text of the book.
 fn face(out: &mut String, p: &ParagraphStyle, styles: &Styles) -> Result<()> {
     let (t, body) = (&p.text, &styles.body.text);
-    lettering(out, t, body, &styles.settings["symbolFont"])?;
+    lettering(out, t, body, &styles.settings)?;
     let leading = ratio(t.leading / t.size);
     if leading.0 != ratio(body.leading / body.size).0 {
         write!(out, "line-height:{leading};")?;

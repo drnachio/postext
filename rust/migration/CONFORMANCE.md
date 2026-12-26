@@ -16357,6 +16357,13 @@ ADR 413 has the rules and the differences that are kept. The comparison found th
 - in the contents, a title cut between two ideographs lost its space, and the leader ran through a wide folio;
 - a design text that asks to be cut at its box was painted whole.
 
+### Variable fonts (#2726)
+
+35 cases of a variable font with five axes (`opsz`, `wght`, `wdth`, `GRAD`, `slnt`) have the lines of 1.x: weights from 100 to 1000,
+sizes from 7.5 to 30 pt at 96 and 150 dpi, single axes, named instances, figures, lists and notes. The differences are the kerning
+beside a space, which each engine gives to another segment, and the height of a title divided inside a word, where 1.x reserves two
+lines for four. The PDF has the same instances and the page looks the same. The reflowable EPUB sets the same axes.
+
 ### The native engine in the layout worker (#2725)
 
 The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with

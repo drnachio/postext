@@ -74,6 +74,8 @@ pub struct Typesetter {
     pub(crate) fonts: FontLibrary,
     pub(crate) registry: ShaperRegistry,
     slots: Vec<FaceSlot>,
+    /// The instances of variable faces, whose identifiers are not in a row.
+    varied: BTreeMap<FontId, FaceSlot>,
     features: BTreeMap<Vec<([u8; 4], u32)>, u32>,
     input: Vec<u16>,
     output: Vec<i32>,
@@ -95,6 +97,7 @@ impl Typesetter {
             fonts,
             registry: ShaperRegistry::new(),
             slots: vec![],
+            varied: BTreeMap::new(),
             features: BTreeMap::new(),
             input: vec![],
             output: vec![],
@@ -128,18 +131,23 @@ impl Typesetter {
         self.output = vec![];
         self.registry = ShaperRegistry::new();
         self.slots.clear();
+        self.varied.clear();
         self.features.clear();
     }
 
     pub(crate) fn slot(&mut self, id: FontId) -> Result<FaceSlot> {
-        if let Some(slot) = self.slots.get(id.index())
-            && slot.font_id != 0
-        {
+        let dense = !id.is_instance();
+        let known = if dense { self.slots.get(id.index()) } else { self.varied.get(&id) };
+        if let Some(slot) = known.filter(|s| s.font_id != 0) {
             return Ok(*slot);
         }
         let font = self.fonts.get(id).ok_or_else(|| Error::InvalidFont("unknown face handle".into()))?;
         let font_id = self.registry.create_prepared_font(font.prepared()?);
         let slot = FaceSlot { font_id, upem: font.metrics().units_per_em.into(), feat_id: 0 };
+        if !dense {
+            self.varied.insert(id, slot);
+            return Ok(slot);
+        }
         if self.slots.len() <= id.index() {
             self.slots.resize(id.index() + 1, FaceSlot::default());
         }

@@ -249,9 +249,8 @@ await worker.registerFonts(faces);
 const doc = await worker.build(content, config, { onStats: (s) => console.log(s.engine, s.engineReason) });
 ```
 
-A chapter that continues others, the editing layout, font
-variations and families without a file are laid out by the TypeScript
-engine. `engineReason` names what was in the way. Scores
+A chapter that continues others, the editing layout and families
+without a file are laid out by the TypeScript engine. `engineReason` names what was in the way. Scores
 need the music engine of `postext`, which the worker starts by itself
 (`initMusicEngine` for a `NativeLayout`).
 
@@ -297,7 +296,7 @@ source geometry, including visual reordering.
 | `module` | Supply `page`, `name` and optionally `revision` to find a placed or waiting instance |
 | `video` | Supply `page`, `fragment` and optionally `revision`. Returns a single video's targets and controls or null on a different kind of fragment |
 | `equation` | Supply `page`, `fragment`, `line`, `run` and optionally `revision`. Returns the retained equation and its presentation MathML |
-| `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors |
+| `block`, `target`, `fonts` | Resolve `chapter` and `block` to source and placements, a destination `key` to a target, or fetch face descriptors. The instances of variable faces come after the registered faces, with their `axes` |
 | `hit`, `nearest` | Query `page`, `x`, `y` for an element or the closest text caret |
 | `offset`, `caret`, `carets`, `move` | Convert a position, get a caret with optional `affinity`, list a line's stops or navigate with `motion` and an optional goal |
 | `select`, `annotation` | Supply up to 4,096 `selections` with `anchor` and `focus`, or `chapter`, `block` and `annotation`. Use `fromPage` and `toPage` to restrict visible geometry |

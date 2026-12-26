@@ -291,6 +291,7 @@ impl Assets {
         } else {
             if options.embed_fonts {
                 let mut used = BTreeSet::new();
+                let mut variable = BTreeSet::new();
                 for page in book.view.pages() {
                     for f in page.fragments.iter() {
                         for l in f.positioned_lines() {
@@ -307,6 +308,13 @@ impl Assets {
                     cancel.check()?;
                     let face = book.view.fonts().get(id).ok_or_else(|| Error::InvalidFont("reading output".into()))?;
                     let desc = face.descriptor();
+                    // One file serves every weight, size and family of its axes.
+                    let name = crate::font::instances::base_family(&desc.family);
+                    let ((least, most), key) = (face.weights(), (name.to_owned(), desc.italic, face.bytes().as_ptr()));
+                    if least != most && !variable.insert(key) {
+                        continue;
+                    }
+                    let id = book.view.fonts().registered(id);
                     if !desc.redistributable || !face.embedding().outlines || face.bytes().starts_with(b"ttcf") {
                         diagnostics.push(Diagnostic::warning(
                             "font-withheld",
@@ -320,9 +328,10 @@ impl Assets {
                     let path = format!("fonts/f{}.{}", id.index(), ext);
                     write!(
                         css,
-                        "@font-face{{font-family:\"{}\";font-weight:{};font-style:{};src:url(\"",
-                        family(&desc.family),
-                        desc.weight,
+                        "@font-face{{font-family:\"{}\";font-weight:{}{};font-style:{};src:url(\"",
+                        family(name),
+                        least,
+                        if least == most { String::new() } else { format!(" {most}") },
                         if desc.italic { "italic" } else { "normal" }
                     )?;
                     if epub {
@@ -393,6 +402,7 @@ impl Assets {
                 WritingMode::VerticalLr => "vertical-lr",
             };
             writeln!(css, "html{{writing-mode:{writing}}}")?;
+            css = super::css::axes(&css, book.view.fonts());
         }
         Ok(Self {
             css,

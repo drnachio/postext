@@ -11,14 +11,11 @@ import { NativeLayout, nativeObstacle, type NativeBuild } from '../vdt/nativeLay
 import { keptFaces } from './fontFiles.js';
 import type { FontPayload, NativeDocumentMessage, SessionWasmSource } from './protocol.js';
 
-/** The weights a face stands for: those of the CSS descriptor, a variable
- *  font's range cut at every hundred. */
-function weightsOf(weight: string): { weight: number; axes?: { wght: number } }[] {
-  const [low, high] = weight.trim().split(/\s+/).map((w) => (w === 'bold' ? 700 : Number(w) || 400));
-  if (high === undefined || high <= low!) return [{ weight: low! }];
-  const cuts: number[] = [];
-  for (let w = Math.ceil(low! / 100) * 100; w <= high; w += 100) cuts.push(w);
-  return cuts.map((w) => ({ weight: w, axes: { wght: w } }));
+/** The weight a face is registered with. A variable face (`'100 900'`) is
+ *  registered once: the session sets it at the weight of each text. */
+function weightOf(weight: string): number {
+  const [low, high = low] = weight.trim().split(/\s+/).map((w) => (w === 'bold' ? 700 : Number(w) || 400));
+  return Math.min(high!, Math.max(low!, 400));
 }
 
 let layout: NativeLayout | undefined;
@@ -52,18 +49,16 @@ function giveFonts(to: NativeLayout): void {
   to.clearFonts();
   const seen = new Set<string>();
   for (const { face, bytes } of faces) {
-    // The session sets the figures of `Lora@onum` from the files of Lora.
+    // The session sets the figures and the axes of `Lora@onum` from the
+    // files of Lora.
     const family = baseFontFamily(face.family);
     const key = `${family}|${face.weight}|${face.style}|${face.unicodeRange ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    for (const cut of weightsOf(face.weight)) {
-      try {
-        to.registerFont(bytes, { family, ...cut, italic: isSlanted(face) });
-      } catch (err) {
-        console.warn('[postext/worker] the native engine does not read the font', family, err);
-        break;
-      }
+    try {
+      to.registerFont(bytes, { family, weight: weightOf(face.weight), italic: isSlanted(face) });
+    } catch (err) {
+      console.warn('[postext/worker] the native engine does not read the font', family, err);
     }
   }
   given = faces;
@@ -80,7 +75,7 @@ let sent: number | undefined;
  *  that changed since that document, when it is the last one sent. */
 export function nativeBuild(content: PostextContent, config: PostextConfig | undefined, edited?: { seq: number; have: number | undefined }): NativeBuild | { reason: string } {
   if (!layout) return { reason: 'off' };
-  const obstacle = nativeObstacle(content, config);
+  const obstacle = nativeObstacle(content);
   if (obstacle) return { reason: obstacle };
   try {
     giveFonts(layout);

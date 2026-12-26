@@ -73,7 +73,7 @@ fn hex(c: Color) -> String {
 
 /// A family as CSS writes it. A name that CSS does not take bare is quoted.
 fn quoted(family: &str) -> std::borrow::Cow<'_, str> {
-    let family = family.trim();
+    let family = crate::font::instances::first(family);
     let bare = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c.is_whitespace();
     if family.chars().all(bare) && !family.split_whitespace().any(|w| w.starts_with(|c: char| c.is_ascii_digit())) {
         return family.into();

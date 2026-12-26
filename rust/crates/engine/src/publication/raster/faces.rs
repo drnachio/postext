@@ -22,6 +22,10 @@ fn rename(fonts: &mut Database, id: ID, family: &str, cut: Option<(u16, bool)>) 
 pub(super) fn register(fonts: &mut Database, library: &FontLibrary) {
     for (_, face) in library.iter() {
         let about = face.descriptor();
+        // A family of fontVariations has the file of its base.
+        if font::instances::base_family(&about.family) != &*about.family {
+            continue;
+        }
         let ids = fonts.load_font_source(Source::Binary(Arc::new(face.bytes().clone())));
         for id in ids {
             if fonts.face(id).is_some_and(|f| f.index == about.index) {

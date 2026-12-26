@@ -14,7 +14,8 @@ impl Reader<'_> {
     fn cap_tag(&self, out: &mut String, cap: &Initial) -> Result<()> {
         let run = cap.letter.runs.first().ok_or(Error::InvalidPosition)?;
         let face = self.book.view.fonts().get(run.font).ok_or(Error::InvalidPosition)?;
-        let name = family(&face.descriptor().family);
+        let whole = &face.descriptor().family;
+        let name = family(crate::font::instances::base_family(whole));
         write!(
             out,
             r#"<span class="pt-dropcap pt-dropcap-{}-{}" style="font-family:&quot;{}&quot;;font-weight:{};font-size:{}em;color:{};"#,
@@ -27,6 +28,10 @@ impl Reader<'_> {
         )?;
         if run.italic {
             out.push_str("font-style:italic;")
+        }
+        if whole.contains('@') {
+            let axes = super::css::settings(self.book.view.fonts(), whole);
+            write!(out, "font-variation-settings:{};", Xml(&axes))?;
         }
         out.push_str("\">");
         Ok(())

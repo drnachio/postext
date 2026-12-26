@@ -32,13 +32,12 @@ export interface NativeBuild {
 
 /** The documents that the native engine does not lay out from here yet,
  *  with what each one needs. Nothing for a document it takes. */
-export function nativeObstacle(content: PostextContent, config?: PostextConfig): string | undefined {
+export function nativeObstacle(content: PostextContent): string | undefined {
   // What a chapter takes from the rest of its book.
   for (const key of ['continuation', 'outline', 'citations', 'laterPageIds', 'chapters'] as const) {
     if (content[key] !== undefined) return key;
   }
   if (content.editing) return 'editing';
-  if (config?.fontVariations?.length) return 'fontVariations';
   // The session asks for the notes, which `initMusicEngine` draws.
   return contentHasScore(content) && !isMusicReady() ? 'scores' : undefined;
 }
