@@ -1,4 +1,4 @@
-use super::{Record, Sheet, block, composed, marks, rect, slot};
+use super::{Record, Sheet, block, comic, composed, marks, rect, slot};
 use crate::{
     Snapshot, WritingMode,
     style::PageBreak,
@@ -55,7 +55,9 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     out.set("role", role(book, page));
     out.flag("blankForForce", page.blank_reason == Some(BlankReason::Forced));
     out.flag("blankForParity", page.blank_reason == Some(BlankReason::Parity));
-    if !floats.is_empty() {
+    // 1.x lists the text of a spread on both its pages, even if one has none.
+    let next = page.comic().map(|_| page.fragments[0].block).map(|b| crate::BlockId { index: b.index + 1, ..b });
+    if !floats.is_empty() || next.is_some_and(|id| names.story(id).is_some()) {
         out.set("floats", floats);
     }
     if page.writing != WritingMode::Horizontal {
@@ -69,6 +71,9 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
         out.set("flow", flow);
     } else if axes.0[0] < 0. {
         out.set("flow", json!({"writingMode":"horizontal-tb","direction":"rtl","mirror":{"originX":axes.0[4]}}));
+    }
+    if let Some((f, board)) = page.fragments.first().zip(page.comic()) {
+        out.some("comic", comic::write(sheet, f, board));
     }
     let opener = page.heading_bands.iter().find(|b| b.opener).filter(|_| page.composed.is_none());
     out.some("openerBand", opener.map(|b| slot::heading(sheet, b.fragment, &page.fragments[b.fragment], b)));

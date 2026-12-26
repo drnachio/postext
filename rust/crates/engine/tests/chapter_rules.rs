@@ -148,6 +148,7 @@ fn compare(cases: &[Value]) -> Vec<String> {
                 | "floatShrunk"
                 | "floatCropped"
                 | "floatPinMissed"
+                | "textWrap"
                 | "afterText" => false,
                 code => !(title && code.starts_with("wordDivided")),
             });

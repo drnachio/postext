@@ -2,7 +2,7 @@
 //! lines and images are addressable without walking a second document.
 use super::{BoxPaint, Image, Page, PlacedLine};
 use crate::{
-    Color, Rect,
+    Color, Rect, TextStyle,
     paint::{Effect, Shape},
 };
 use std::ops::Range;
@@ -102,6 +102,8 @@ pub struct HeadingElement {
     pub content: HeadingContent,
     /// Opacity, mixing, turn, clip and mask, if any.
     pub effect: Option<Arc<Effect>>,
+    /// The face and the colour of a text that has no words.
+    pub(crate) blank: Option<Arc<TextStyle>>,
 }
 
 /// Source of a printed design label. This classification is independent

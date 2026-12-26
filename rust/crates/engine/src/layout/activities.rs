@@ -208,6 +208,7 @@ impl Sheet {
                 margin: None,
                 floating: None,
                 wrap: None,
+                refused: None,
                 aside: false,
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),

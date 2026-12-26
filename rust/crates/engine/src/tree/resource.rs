@@ -131,7 +131,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
         out.set(
             "rotation",
             json!({"direction":if b < 0. {"ccw"} else {"cw"},"originX":origin.x,"originY":origin.y,
-                "width":f.bounds.width,"height":if stands { depth(f) } else { f.bounds.height }}),
+                "width":f.bounds.width,"height":depth(f)}),
         );
     }
     legend(&mut out, sheet, f, kinds, number)?;
@@ -154,21 +154,32 @@ pub(super) fn faces(out: &mut Record, prefix: &str, style: &ParagraphStyle) {
     face("BoldItalicFontString", t.bold_weight, true);
 }
 
+/// All the words of a caption or of a note have its one colour.
+fn inked(mut s: ParagraphStyle) -> ParagraphStyle {
+    s.text.bold_color = s.text.color;
+    s.text.italic_color = s.text.color;
+    s
+}
+
+/// The style of the captions of a type, and the colour of their labels.
+pub(super) fn caption(sheet: Sheet<'_>, kind: Option<&Value>) -> Option<(ParagraphStyle, crate::Color)> {
+    let styles = sheet.book.styles();
+    let settings = styles.caption_style(kind).ok()?;
+    let caption = inked(styles.body.overlay(&settings, &styles.page).ok()?);
+    let label = crate::Color::read(&settings["labelColor"], caption.text.color);
+    Some((caption, label))
+}
+
 fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>, number: &str) -> Option<()> {
     let styles = sheet.book.styles();
     let settings = styles.caption_style(kind).ok()?;
-    let inks = |mut s: ParagraphStyle| {
-        s.text.bold_color = s.text.color;
-        s.text.italic_color = s.text.color;
-        s
-    };
-    let caption = inks(styles.body.overlay(&settings, &styles.page).ok()?);
-    let note = inks(crate::layout::note_style(&settings, &styles.body, &styles.page).ok()?);
+    let (caption, label_color) = caption(sheet, kind)?;
+    let note = inked(crate::layout::note_style(&settings, &styles.body, &styles.page).ok()?);
     faces(out, "caption", &caption);
     faces(out, "note", &note);
     let ink = caption.text.color;
     out.set("captionColor", hex(ink)).set("noteColor", hex(note.text.color));
-    out.set("captionLabelColor", hex(crate::Color::read(&settings["labelColor"], ink)));
+    out.set("captionLabelColor", hex(label_color));
     out.set("linkColor", hex(styles.body.text.reference_color));
     let label = f.caption.as_deref().map_or(0, |t| label(t, number));
     out.set("captionLines", lines(sheet, f, LineRole::Caption, &caption, label));
@@ -181,7 +192,7 @@ fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>
 }
 
 /// How many characters the name and the number of a caption take.
-fn label(text: &crate::markup::Text, number: &str) -> usize {
+pub(super) fn label(text: &crate::markup::Text, number: &str) -> usize {
     let made = |i: usize| text.original_range(i..i + 1).is_none_or(|r| r.is_empty());
     let end = (0..text.units()).take_while(|&i| made(i)).count();
     let head: String = text.value.chars().take(end).collect();
@@ -192,7 +203,13 @@ fn label(text: &crate::markup::Text, number: &str) -> usize {
     head[..end + usize::from(space)].encode_utf16().count()
 }
 
-fn lines(sheet: Sheet<'_>, f: &Fragment, role: LineRole, style: &ParagraphStyle, label: usize) -> Vec<Value> {
+pub(super) fn lines(
+    sheet: Sheet<'_>,
+    f: &Fragment,
+    role: LineRole,
+    style: &ParagraphStyle,
+    label: usize,
+) -> Vec<Value> {
     let words = line::Words::new(f.resource_text(role));
     f.lines.iter().filter(|l| l.role == role).map(|l| field(sheet, f, l, &words, style, label)).collect()
 }
@@ -214,6 +231,7 @@ pub(super) fn field(
         if placed.line.space_ratio.is_some() && !placed.line.rtl && !matches!(placed.role, LineRole::Cell(..)) {
             stretch(fields, placed.line.advance);
         }
+        aligned(fields, placed, sheet.axes);
         let mut at = placed.line.plain.start;
         let mut bold = None;
         for segment in fields.get_mut("segments").and_then(Value::as_array_mut).into_iter().flatten() {
@@ -227,11 +245,39 @@ pub(super) fn field(
                     Some(Value::Bool(true)) if segment["kind"] == "space" => segment["bold"] = true.into(),
                     _ => bold = segment.get("bold").cloned(),
                 }
+            } else if label > 0 && segment["kind"] == "space" {
+                // After a label, a space has the marks of its passage.
+                let mut spans = words.text.iter().flat_map(|t| t.spans.iter());
+                let marks = spans.find(|s| s.range.contains(&at)).map(|s| &s.marks);
+                if marks.is_some_and(|m| m.bold) {
+                    segment["bold"] = true.into();
+                }
+                if marks.is_some_and(|m| m.italic) {
+                    segment["italic"] = true.into();
+                }
             }
             at += segment["text"].as_str().map_or(0, |t| t.encode_utf16().count());
         }
     }
     out
+}
+
+/// The room before an aligned line is no part of it. What goes with its letters
+/// keeps its place.
+fn aligned(line: &mut serde_json::Map<String, Value>, placed: &PlacedLine, axes: Transform) {
+    let room = placed.line.alignment;
+    if room == 0. {
+        return;
+    }
+    let by = if placed.line.writing.vertical() { Point::new(0., room) } else { Point::new(room, 0.) };
+    let bounds = axes.bounds(placed.bounds.translate(by));
+    let back = line["bbox"]["x"].as_f64().unwrap_or_default() - bounds.x;
+    line["bbox"] = rect(bounds);
+    for key in ["highlights", "marks", "linkUnderlines"] {
+        for item in line.get_mut(key).and_then(Value::as_array_mut).into_iter().flatten() {
+            item["x"] = (item["x"].as_f64().unwrap_or_default() + back).into();
+        }
+    }
 }
 
 /// Share the room of a justified line among its spaces. A caption is painted
@@ -301,16 +347,7 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
         let words = line::Words::new(c.rich_text.as_deref());
         let style = if c.header { &head } else { &plain };
         let own = f.lines[c.lines.clone()].iter().filter(|l| l.role == role);
-        let own = own.map(|l| {
-            let mut out = field(sheet, f, l, &words, style, 0);
-            // The room before an aligned line is no part of it.
-            let room = l.line.alignment;
-            if room != 0. {
-                let by = if l.line.writing.vertical() { Point::new(0., room) } else { Point::new(room, 0.) };
-                out["bbox"] = rect(axes.bounds(l.bounds.translate(by)));
-            }
-            out
-        });
+        let own = own.map(|l| field(sheet, f, l, &words, style, 0));
         out.set("lines", own.collect::<Vec<_>>());
         out.some("image", c.image.as_deref().map(|i| picture(sheet, i)));
         out.some("background", source["background"].as_str());

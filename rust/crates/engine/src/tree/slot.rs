@@ -1,4 +1,4 @@
-use super::{Record, Sheet, block::face, hex, ink, line, rect};
+use super::{Record, Sheet, block::face, font, hex, ink, line, rect};
 use crate::{
     BlockId, Color, Rect, Snapshot, SourceRange, Transform,
     markup::Text,
@@ -282,6 +282,9 @@ fn designed(sheet: Sheet<'_>, list: &[HeadingElement], lines: &[PlacedLine], tit
                 let mut out = Record::default();
                 let lines = &lines[range.clone()];
                 text(&mut out, sheet, e.bounds, &lines.iter().collect::<Vec<_>>(), false, axes);
+                if let Some(t) = e.blank.as_deref().filter(|_| !out.0.contains_key("fontString")) {
+                    out.set("fontString", font(&t.family, t.weight, t.italic, t.size)).set("color", hex(t.color));
+                }
                 out.some("box", panel.as_deref().map(|p| ink::frame(p, axes)));
                 cut(&mut out, "heading", Some(&e.id), lost.as_deref().filter(|_| title));
                 if drawn {

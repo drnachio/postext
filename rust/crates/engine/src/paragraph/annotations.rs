@@ -1,6 +1,6 @@
 //! Brackets that the layout adds around book titles and folded notes. They
 //! belong to the line and occupy no position of the source.
-use super::Input;
+use super::{Input, Line};
 use crate::{
     CharacterStyle, ParagraphStyle,
     markup::{Span, Text},
@@ -147,6 +147,40 @@ pub(crate) fn titled(text: &Text, style: &ParagraphStyle) -> Vec<(usize, Arc<str
     let mut all = brackets(text, style, 0..text.units());
     all.retain(|b| b.place != Place::Note);
     all.into_iter().map(|b| (b.at, b.text)).collect()
+}
+
+/// A bracket that a line has and its text has not.
+pub(crate) struct Added {
+    /// Its place in the text of the line.
+    pub units: Range<usize>,
+    /// Whether it is in the rows of a folded note.
+    pub row: bool,
+    /// A character of the passage that it encloses.
+    pub inside: usize,
+}
+
+/// The brackets that the layout added to a line, in logical order.
+pub(crate) fn added(text: &Text, style: &ParagraphStyle, line: &Line) -> Vec<Added> {
+    let spans = text.spans[text.spans.partition_point(|s| s.range.end <= line.plain.start)..].iter();
+    let marked = |s: &Span| !s.attrs.is_empty() && (s.attrs.contains_key(BOOK) || s.attrs.contains_key(FOLD));
+    if style.annotations.is_none() || !spans.take_while(|s| s.range.start < line.plain.end).any(marked) {
+        return vec![];
+    }
+    let units: Vec<u16> = line.text.encode_utf16().collect();
+    let mut out = vec![];
+    let mut more = usize::from(line.repeated_hyphen);
+    for b in brackets(text, style, line.plain.clone()) {
+        let place = text.original(b.at).unwrap_or(0);
+        let hidden = line.invisible.iter().filter(|r| r.start < place).count();
+        let Some(start) = (b.at + more).checked_sub(line.plain.start + hidden) else { continue };
+        let own: Vec<u16> = b.text.encode_utf16().collect();
+        if units.get(start..start + own.len()) == Some(&own) {
+            let inside = b.at - usize::from(b.closes);
+            out.push(Added { units: start..start + own.len(), row: b.place == Place::Row, inside });
+            more += own.len();
+        }
+    }
+    out
 }
 
 impl Input {

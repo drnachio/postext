@@ -151,6 +151,7 @@ pub(super) struct Frame {
     pub pin: Option<Pin>,
     /// The lines beside it leave it this room.
     pub wrap: Option<Arc<super::beside::Wrap>>,
+    pub refused: Option<super::beside::Refusal>,
     /// It asked for text beside it, and takes its share of the column.
     pub asked: Option<Arc<super::beside::Request>>,
     /// Drawn round the title alone. The text of the box is not printed.
@@ -311,7 +312,12 @@ impl Scope {
         let alone = beside && !style.span && !aside && pin.is_none() && !page.writing.vertical();
         let alongside = alone && span != "side" && floating.is_none_or(|p| p.columns == 1);
         let asked = if alongside { super::beside::Request::framed(attr, plan.styles) } else { None };
-        let asked = asked.filter(|r| floating.is_some() || r.fits(available, r.share(available)));
+        let mut refused = None;
+        let asked = asked.filter(|r| {
+            let fits = floating.is_some() || r.fits(available, r.share(available));
+            refused = (!fits).then_some(super::beside::Refusal::TooNarrow);
+            fits
+        });
         if let Some(asked) = &asked {
             width = asked.share(available);
             if floating.is_none() {
@@ -499,6 +505,7 @@ impl Scope {
                 floating,
                 pin,
                 wrap: None,
+                refused,
                 asked: asked.map(Arc::new),
                 label,
                 printed,
@@ -618,7 +625,10 @@ impl Scope {
         frame.finish_group();
         if let Some(asked) = &frame.asked {
             let size = (asked.share(self.column), frame.depth(0..frame.rows()));
-            frame.wrap = asked.granted(self.column, size, frame.floating.is_some()).map(Arc::new);
+            match asked.granted(self.column, size, frame.floating.is_some()) {
+                Ok(wrap) => frame.wrap = Some(Arc::new(wrap)),
+                Err(why) => frame.refused = Some(why),
+            }
         }
         list.push(Item {
             skip: 0.,

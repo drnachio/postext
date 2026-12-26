@@ -16292,3 +16292,20 @@ places. The differences that remain in the tree are in ADR 406.
 138 chapters with a designed title, in four widths, with and without hyphenation, drop cap, tracking and capitals. The
 comparison covers the places and not the reports of divided words. The chapters that differ are those with a compound wider than its line, which ADR 407 explains.
 `chapter-rules.json` keeps 20 of the others. The 162 designed openers of the survey before it are now all the same as in 1.x.
+
+### The document tree of a native book (#2702)
+
+2,075 of the 2,209 stored chapters give the same tree as 1.x, field by field: pages, lines, segments, designs, boxes, tables, notes,
+marks, comics, exercises and warnings. ADR 408 explains the other 134. `migration/tree/reference.mjs` writes the trees of 1.x, the
+`document_tree` example those of the engine, and `compare.py` compares them. `tests/document_tree.rs` keeps 48 ordinary chapters, the
+composed ones and 23 with notes, marks, comics and objects beside the text.
+
+The comparison also found faults of the layout, now corrected:
+
+- the room after the number of a note was stretched with the spaces of a justified line, when the line breaker sets one line at a time;
+- a justified line of Latin text with a folded note or kanbun marks was not filled;
+- the rule under the tab of a composed frame was not drawn;
+- a chapter that opens in a box did not give the running title;
+- no warning told that a picture, a table or a box cannot have text beside it. 24 chapters give the reasons of 1.x (`tooNarrow`,
+  `fewLines`, `moved`, `verticalText`, `noContour`). A figure at the foot of the last page of a section is reported here when it is too
+  short, and 1.x says nothing.

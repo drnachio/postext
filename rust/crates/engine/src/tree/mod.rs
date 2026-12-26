@@ -3,10 +3,13 @@
 //! pixels, and the text of a vertical or right-to-left page is in the axes of
 //! its flow, as they expect.
 mod activity;
+mod annotation;
 mod block;
 pub(crate) use block::style as style_of;
 mod chip;
+mod comic;
 mod composed;
+mod decor;
 mod drawing;
 mod ink;
 mod label;
@@ -104,7 +107,12 @@ impl Snapshot {
                 || style.writing == crate::WritingMode::VerticalRl)
                 .then_some("right"),
         );
-        out.set("baselineGrid", self.styles().body.text.leading);
+        // That of the settings that the first chapter is set with.
+        let book = self.styles();
+        let own = self.chapter(0).filter(|_| book.settings["chapterStyles"].as_array().is_some_and(|l| !l.is_empty()));
+        let own = own.map(|c| crate::layout::chapter_settings(self.document().config(), c));
+        let own = own.and_then(|c| crate::Styles::resolve(&c, &book.locale).ok());
+        out.set("baselineGrid", own.as_ref().unwrap_or(book).body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         let first = self.chapter(0);
         let mut metadata = first.map_or_else(|| json!({}), |c| c.front.metadata.clone());

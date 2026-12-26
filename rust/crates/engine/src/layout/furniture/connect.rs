@@ -139,6 +139,7 @@ impl Ends<'_> {
             metadata: None,
             href: None,
             effect: None,
+            blank: None,
             ink: layout.source.palette(color).or_else(|| ink(color)),
             bounds,
             content: HeadingContent::Drawing(shapes.into()),

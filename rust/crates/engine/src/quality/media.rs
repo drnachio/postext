@@ -264,6 +264,14 @@ impl Snapshot {
         })
     }
 
+    /// Whether the text runs beside an object of the text.
+    fn wrapped(&self, f: &Fragment, column: f64) -> bool {
+        let doc = self.document();
+        let Some(resource) = f.anchor.as_ref().and_then(|id| doc.resource(id)) else { return false };
+        let asked = crate::layout::Request::resource(resource.metadata(), resource.placement_in(doc), self.styles());
+        asked.is_some_and(|a| a.granted(column, (a.room(column, self.styles()), f.bounds.height), false).is_ok())
+    }
+
     fn media_moves(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
         let mut previous: Option<(&Page, &Fragment)> = None;
         for page in self.pages() {
@@ -298,6 +306,10 @@ impl Snapshot {
                 let style = self.styles();
                 let room = origin.writing.depth(column.flow_bounds) - column.used;
                 if room < 2. * style.body.text.leading - 0.01 {
+                    continue;
+                }
+                if self.wrapped(f, origin.writing.measure(column.flow_bounds)) {
+                    // It moved on to have text beside it, which is told apart.
                     continue;
                 }
                 let empty_px = room.round() as usize;

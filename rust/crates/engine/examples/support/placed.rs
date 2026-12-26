@@ -364,7 +364,8 @@ fn painted(p: &Page, axes: Transform) -> Vec<Value> {
         // 1.x keeps the sizes that a fitted frame has before its scale.
         let axes = by.then(axes);
         let axes = axes.then(Transform::scale_about(axes.bounds(f.rect).origin(), 1. / f.scale));
-        for (i, s) in f.panel.iter().flat_map(|p| p.surfaces.iter()).enumerate() {
+        // The lists of 1.x have no lines, here or beside the tab of a box.
+        for (i, s) in f.panel.iter().flat_map(|p| p.surfaces.iter()).filter(|s| !s.rule).enumerate() {
             let stripe = i > 0 && s.paint.radius == 0. && !graded(&s.paint);
             draw("box", s.bounds, &s.paint, stripe, axes);
         }

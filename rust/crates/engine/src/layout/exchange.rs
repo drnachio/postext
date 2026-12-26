@@ -14,6 +14,8 @@ pub(crate) struct Exchange {
     inserted: BTreeMap<Arc<str>, usize>,
     notes: BTreeMap<usize, usize>,
     lists: BTreeMap<usize, usize>,
+    /// The notes set at the end of the chapter.
+    ends: BTreeMap<Arc<str>, usize>,
 }
 
 impl Exchange {
@@ -21,6 +23,11 @@ impl Exchange {
         if let Some(g) = &f.generated
             && !f.is_listed()
             && let Some(&i) = self.lists.get(&g.ordinal)
+        {
+            return i;
+        }
+        if let Role::Note(key) = &f.role
+            && let Some(&i) = self.ends.get(key)
         {
             return i;
         }
@@ -47,6 +54,19 @@ impl Exchange {
         }
     }
 
+    /// The notes that are due, between the two ends of their container.
+    fn endnotes(&mut self, due: &mut Vec<Arc<str>>, cursor: &mut usize) {
+        if due.is_empty() {
+            return;
+        }
+        *cursor += 1;
+        for key in due.drain(..) {
+            self.ends.insert(key, *cursor);
+            *cursor += 1;
+        }
+        *cursor += 1;
+    }
+
     #[cfg(feature = "csl")]
     fn list(&mut self, outline: &Outline, id: BlockId, before: bool, cursor: &mut usize) {
         if let Some(list) = outline.citation_pages.as_ref().and_then(|c| c.lists.get(&(id, before))) {
@@ -71,6 +91,7 @@ impl Exchange {
         let mut columns = 0usize;
         let mut calls = BTreeMap::new();
         let mut definitions = vec![];
+        let mut due: Vec<Arc<str>> = vec![];
         let spans_page = |key: &str| {
             doc.resource(key).is_some_and(|r| {
                 let p = r.placement_in(doc);
@@ -87,6 +108,9 @@ impl Exchange {
                 }
                 BodyBlock::Authored(b) => b,
             };
+            if matches!(b.kind, BlockKind::Heading(1)) {
+                order.endnotes(&mut due, &mut cursor);
+            }
             #[cfg(feature = "csl")]
             order.list(outline, BlockId { chapter: chapter.number, index: i }, true, &mut cursor);
             if let Some(key) = &b.footnote {
@@ -125,6 +149,10 @@ impl Exchange {
                 }
                 BlockKind::Code(_) => wrap = true,
                 BlockKind::Resource(key) if boxes == 0 && columns == 0 => wrap = spans_page(key),
+                BlockKind::Directive(_) if boxes == 0 && columns == 0 => {
+                    let strip = chapter.comic(i).and_then(|c| c.strip());
+                    wrap = strip.is_some_and(|s| s.page && s.position == crate::comics::StripPosition::Here);
+                }
                 _ => {}
             }
             // The physical frame has the inserted container's ordinal.
@@ -134,6 +162,19 @@ impl Exchange {
                 for span in b.text.spans.iter() {
                     if let Inline::Footnote(key) = &span.role {
                         calls.entry(key).or_insert(cursor);
+                    }
+                }
+            }
+            if outline.endnotes {
+                let id = BlockId { chapter: chapter.number, index: i };
+                for (j, span) in b.text.spans.iter().enumerate() {
+                    // Printed addresses call notes after the words of a link.
+                    let calls = [outline.note_key(id, j, &span.role), outline.links.call(id, j)];
+                    for key in calls.into_iter().flatten() {
+                        let set = outline.notes.contains_key(&(chapter.number, key.clone()));
+                        if set && !order.ends.contains_key(key) && !due.contains(key) {
+                            due.push(key.clone());
+                        }
                     }
                 }
             }
@@ -152,6 +193,7 @@ impl Exchange {
         if let Some(index) = chapter.len().checked_sub(1) {
             order.list(outline, BlockId { chapter: chapter.number, index }, false, &mut cursor);
         }
+        order.endnotes(&mut due, &mut cursor);
         for (index, key) in definitions {
             if let Some(&n) = calls.get(key) {
                 order.notes.insert(index, n);
@@ -162,6 +204,7 @@ impl Exchange {
             && order.inserted.is_empty()
             && order.notes.is_empty()
             && order.lists.is_empty()
+            && order.ends.is_empty()
         {
             return None;
         }

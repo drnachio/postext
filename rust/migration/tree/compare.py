@@ -21,6 +21,8 @@ COMPOSER = {'bandCapped', 'trailingCap', 'runtFix', 'balancing', 'snappedToGrid'
 GROUPS = {'contentIndex', 'containerId', 'calloutPath'}
 FACES = ('boldFontString', 'italicFontString', 'boldItalicFontString', 'boldColor', 'italicColor', 'refColor')
 NAMED = {'id', 'ownerId', 'blockId', 'childIds'}
+NUMBER = r'-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?'
+DRAWN = re.compile(f'(?:{NUMBER}|[A-Za-z]|[\\s,])+')
 FONT = re.compile(r'(\d+\.\d+|\d+)px')
 
 
@@ -44,6 +46,11 @@ def near(a, b):
         if 'px' in a and 'px' in b:
             f = lambda s: FONT.sub(lambda m: f'{float(m[1]):.3f}px', s).replace('400 ', '')
             return f(a) == f(b)
+    if isinstance(a, str) and isinstance(b, str) and a[:1] == b[:1] == 'M' and DRAWN.fullmatch(a) and DRAWN.fullmatch(b):
+        # The path of a drawing, with its numbers written in full or not.
+        parts = [re.findall(NUMBER + '|[A-Za-z]', s) for s in (a, b)]
+        same = lambda x, y: x == y or not x.isalpha() and not y.isalpha() and near(float(x), float(y))
+        return len(parts[0]) == len(parts[1]) and all(map(same, *parts))
     return a == b
 
 
@@ -52,8 +59,10 @@ def join(parts, order):
     which the pieces are painted."""
     out, homes = [], []
     for p in parts:
-        look = {k: v for k, v in p.items() if k not in ('text', 'width')}
+        look = {k: v for k, v in p.items() if k not in ('text', 'width', 'sourceText')}
         if out and p['kind'] in ('text', 'space') and set(look) <= PLAIN and look == out[-1][0]:
+            if 'sourceText' in p or 'sourceText' in out[-1][1]:
+                out[-1][1]['sourceText'] = out[-1][1].get('sourceText', out[-1][1]['text']) + p.get('sourceText', p['text'])
             out[-1][1]['text'] += p['text']
             out[-1][1]['width'] += p['width']
         else:
@@ -271,9 +280,10 @@ class Report:
                 a, b = bare(a), bare(b)
             if a.get('converged') is False:
                 a = {**a, 'converged': b.get('converged')}  # 1.x gives up after some passes.
-            if 'glyphFallback' in b.get('contentWarnings', ()) and 'glyphFallback' not in a.get('contentWarnings', ()):
+            asked = {'glyphFallback', 'glyphFallbackAt'}
+            if asked & set(b.get('contentWarnings', ())) and not asked & set(a.get('contentWarnings', ())):
                 # The reference has no way to ask a font for its letters.
-                rest = {k: x for k, x in b['contentWarnings'].items() if k != 'glyphFallback'}
+                rest = {k: x for k, x in b['contentWarnings'].items() if k not in asked}
                 b = {**{k: x for k, x in b.items() if k != 'contentWarnings'}, **({'contentWarnings': rest} if rest else {})}
             if 'startRow' in a and not a.get('continued') and not b.get('continued'):
                 a = {**a, 'startRow': b.get('startRow')}  # Before or after the header.

@@ -4,7 +4,7 @@
 mod accessible;
 mod address;
 mod annotations;
-pub(crate) use annotations::titled;
+pub(crate) use annotations::{Added, added, titled};
 mod canvas;
 mod capitals;
 pub(crate) mod cell;
@@ -51,9 +51,8 @@ mod segments;
 mod shorten;
 pub(crate) mod spaces;
 mod spread;
-#[cfg(feature = "publication")]
-pub(crate) use ruby::annotation_style as ruby_style;
 pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
+pub(crate) use ruby::{annotation_style as ruby_style, written_kunten};
 pub use segments::MeasuredSegment;
 mod repeat;
 pub(crate) mod stacks;

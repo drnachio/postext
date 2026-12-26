@@ -50,6 +50,46 @@ pub enum LineMarkKind {
     Sideline,
 }
 
+/// How a drawing is made, for the outputs that draw it on their own. Lengths
+/// are those of the outline.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) enum LineForm {
+    /// One straight line.
+    #[default]
+    Bar,
+    /// A band. `mark` tells the passages of a text apart, and `corners` are
+    /// the radii of its two ends.
+    Band {
+        mark: u32,
+        corners: [f64; 2],
+        rough: f64,
+    },
+    /// Two lines. `gap` is between their middles.
+    Double {
+        gap: f64,
+        thickness: f64,
+    },
+    /// Dots, `gap` from one middle to the next.
+    Dotted {
+        size: f64,
+        gap: f64,
+    },
+    Dashed {
+        thickness: f64,
+    },
+    Wave {
+        height: f64,
+        period: f64,
+    },
+    /// The mark of one character. `pen` is the outline of an open one.
+    Dot {
+        shape: DotShape,
+        open: bool,
+        size: f64,
+        pen: f64,
+    },
+}
+
 /// One drawing of a line. Coordinates are relative to the line's aligned
 /// drawing origin, as those of its glyphs.
 #[derive(Clone, Debug, PartialEq)]
@@ -67,6 +107,7 @@ pub struct LineMark {
     /// An underline below a link. It gives way to the line that the link
     /// has in some outputs.
     pub linked: bool,
+    pub(crate) form: LineForm,
 }
 
 /// Line under the words of a link, with the spaces between them. Coordinates
@@ -177,7 +218,7 @@ pub(crate) fn eastern(c: char) -> bool {
 }
 
 /// Highlights of character styles count from here, past those of the source.
-const STYLED: u32 = 1_000_000;
+pub(crate) const STYLED: u32 = 1_000_000;
 
 /// The highlighter style that the character style of a run names. A mark in
 /// the source goes first, and a name that nothing defines marks nothing.
@@ -445,6 +486,8 @@ impl<'a> Artist<'a> {
                         // The same edges in every drawing of the page.
                         id.wrapping_mul(7919).wrapping_add(left.round().max(0.) as u32),
                     );
+                    pencil.form =
+                        LineForm::Band { mark: *id, corners: [corner(start), corner(end)], rough: style.rough };
                     out.bands.push(pencil.fill(LineMarkKind::Highlight, color));
                 }
             }
@@ -609,8 +652,7 @@ impl<'a> Artist<'a> {
                     }
                     LineShape::Double => {
                         let gap = DOUBLE_GAP * em;
-                        pencil.bar(from, y + away * gap / 2. - gap / 2., length, thickness);
-                        pencil.bar(from, y + away * gap / 2. + gap / 2., length, thickness);
+                        pencil.double(from, y + away * gap / 2., length, gap, thickness);
                         pencil.fill(kind, color)
                     }
                     LineShape::Dotted => {
@@ -681,6 +723,7 @@ impl<'a> Artist<'a> {
                 _ => pencil.circle(at, y, size / 2.),
             }
             pencil.fits(Rect::new(at - size / 2., y - size / 2., size, size));
+            pencil.form = LineForm::Dot { shape: look.shape, open: look.open, size, pen };
             let mark = if look.open {
                 pencil.stroke(LineMarkKind::Emphasis, color, pen)
             } else {
@@ -741,8 +784,7 @@ impl Stroke {
             LineShape::Solid => pencil.bar(from, y, length, thickness),
             LineShape::Double => {
                 let gap = (DOUBLE_GAP * em).max(thickness * 2.);
-                pencil.bar(from, y + away * gap / 2. - gap / 2., length, thickness);
-                pencil.bar(from, y + away * gap / 2. + gap / 2., length, thickness);
+                pencil.double(from, y + away * gap / 2., length, gap, thickness);
             }
             LineShape::Dotted => {
                 let size = (DOTTED_SIZE * em).max(thickness);

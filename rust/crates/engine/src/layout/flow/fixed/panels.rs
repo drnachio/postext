@@ -24,6 +24,8 @@ struct Tab {
     fill: Fill,
     radii: Option<Radii>,
     joined: Option<Joined>,
+    /// The line from the tab to the other end of the frame.
+    rule: Option<(f64, Color)>,
 }
 /// A tab that is part of the outline of its frame, with the radius that it
 /// names for the hollows and whether it keeps its own background.
@@ -216,6 +218,9 @@ pub(super) fn prepare(
                 own: lb["ownBackground"] == true,
             });
             let corners = &lb["borderRadius"];
+            let thickness = dim(&lb["rule"]["width"], dpi, em, dpi / 144.);
+            let rule = (lb["rule"]["enabled"] == true && thickness > 0.)
+                .then(|| (thickness, Color::read(&lb["rule"]["color"], Color::rgb(0x29, 0x5a, 0xa3))));
             let offset = if joined.is_some() { h } else { dim(&lb["offset"], dpi, em, 0.) };
             let right = match place.rsplit('-').next() {
                 Some("start") => style.rtl != format.mirror,
@@ -242,6 +247,7 @@ pub(super) fn prepare(
                     fill: Fill::read(&lb["background"], Color::BLACK),
                     radii: (!corners.is_null()).then(|| radii(corners, |v| dim(v, dpi, em, 0.))),
                     joined,
+                    rule,
                 });
             }
         }
@@ -331,6 +337,15 @@ impl Panel {
                 let look = Look::plain(t.fill.clone(), t.radii.unwrap_or_default());
                 let paint = look.paint(area, None, map);
                 surfaces.push(FrameSurface { bounds: physical(area), paint, rule: false });
+            }
+            if let Some((thickness, color)) = t.rule {
+                let (from, to) = if t.right { (b.x, area.x) } else { (area.right(), b.right()) };
+                let edge = if t.foot { b.bottom() } else { b.y };
+                if to > from {
+                    let line = Rect::new(from, edge - thickness / 2., to - from, thickness);
+                    let paint = crate::vdt::BoxPaint::solid(color);
+                    surfaces.push(FrameSurface { bounds: physical(line), paint, rule: true });
+                }
             }
             PlacedLine::new(
                 lettering(area.x + t.pad, area.y + t.height / 2. + t.baseline * scale, &t.line),

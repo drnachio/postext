@@ -4,6 +4,7 @@ mod kunten;
 mod labels;
 mod placement;
 pub use kunten::Kunten;
+pub(crate) use kunten::written as written_kunten;
 pub(super) use kunten::{Marks, attach as attach_kunten, prepare as prepare_kunten};
 pub(super) use labels::Labels;
 mod prepare;
@@ -11,7 +12,6 @@ use super::Line;
 use crate::{Point, Rect};
 pub(super) use placement::attach;
 pub use postext_measure::cjk::ruby::Side as RubyPosition;
-#[cfg(feature = "publication")]
 pub(crate) use prepare::annotation_style;
 pub(super) use prepare::{Seed, measures, prepare};
 use std::ops::Range;

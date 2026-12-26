@@ -206,14 +206,9 @@ impl Pages {
         total: Option<usize>,
         job: &mut Job<'_>,
     ) -> Result<()> {
-        if page.composed.is_some()
-            && let Some(chapter) = page
-                .fragments
-                .iter()
-                .rev()
-                .filter(|f| matches!(f.role, Role::Heading(1)))
-                .find_map(|f| plan.outline.chapters.get(&f.block))
-        {
+        // The title of a chapter can stand in a frame or in a box.
+        let titles = page.fragments.iter().rev().filter(|f| matches!(f.role, Role::Heading(1)));
+        if let Some(chapter) = { titles }.find_map(|f| plan.outline.chapters.get(&f.block)) {
             self.heading = chapter.clone();
         }
         self.leaves.stamp(&mut page);

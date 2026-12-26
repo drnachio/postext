@@ -582,6 +582,7 @@ pub(super) fn set(
     let start = lines.len();
     for i in 0..count as usize {
         pieces.clear();
+        let mut spaces = 0usize;
         let loc = &out.lines_u32[i * 3..];
         let dim = &out.lines_f64[i * 4..];
         for index in loc[0] as usize..(loc[0] + loc[1]) as usize {
@@ -644,6 +645,8 @@ pub(super) fn set(
             if flags & (CJK_SEG_FLAG_UPPER_ROW | CJK_SEG_FLAG_LOWER_ROW) != 0 {
                 let half = ctx.faces.specs[piece.slot].px / 2.;
                 piece.row = if flags & CJK_SEG_FLAG_UPPER_ROW != 0 { half } else { -half };
+            } else if piece.space && flags & CJK_SEG_FLAG_AUTOSPACE == 0 {
+                spaces += 1;
             }
             if flags & CJK_SEG_FLAG_HAS_INK_SCALE != 0 || !ink.cell_pieces(worker, ctx, &mut piece, &mut pieces)? {
                 pieces.push(piece);
@@ -663,6 +666,16 @@ pub(super) fn set(
         if let Some(directions) = &mut levels {
             directions.apply(worker, ink, ctx, &mut pieces)?;
         }
+        // A line without room between ideographs is filled by its spaces.
+        let natural = dim[1] + adjustment;
+        let last = loc[2] & CJK_LINE_FLAG_IS_LAST != 0;
+        let loose = loc[2] & CJK_LINE_FLAG_LOOSE != 0
+            || loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 && Line::loose_ratio(p.align, last, Some(dim[2])).is_some();
+        let room = widths.at(i).0 - natural;
+        if p.align == Alignment::Justify && !last && !loose && room > 0.01 && spaces > 0 {
+            let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty();
+            pieces.iter_mut().filter(between).for_each(|s| s.width += room / spaces as f64);
+        }
         let mut line = ink.line(
             worker,
             ctx,
@@ -670,19 +683,22 @@ pub(super) fn set(
                 pieces: &pieces,
                 width: widths.at(i).0,
                 indent: dim[0],
-                natural: dim[1] + adjustment,
+                natural,
                 ratio: None,
                 tracking: 0.0,
                 hyphenated: cut.is_some(),
                 hard: cut == Some(true),
-                last: loc[2] & CJK_LINE_FLAG_IS_LAST != 0,
+                last,
             },
         )?;
         super::ruby::attach(&mut line, ctx, seeds, &readings, &out.readings);
         super::ruby::attach_kunten(&mut line, ctx, marks, &cjk.kunten);
-        Arc::make_mut(&mut line).cells = true;
+        let set = Arc::make_mut(&mut line);
+        set.cells = true;
         if loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 {
-            Arc::make_mut(&mut line).space_ratio = Some(dim[2])
+            // A line that asks for too much space stays ragged.
+            set.ragged_space_ratio = Line::loose_ratio(p.align, set.last, Some(dim[2]));
+            set.space_ratio = set.ragged_space_ratio.is_none().then_some(dim[2]);
         }
         if loc[2] & CJK_LINE_FLAG_LOOSE != 0 {
             Arc::make_mut(&mut line).cjk_loose = true;

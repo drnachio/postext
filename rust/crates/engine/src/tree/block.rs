@@ -1,9 +1,10 @@
-use super::{Record, Sheet, activity, chip, font, hex, line, rect, resource, slot};
+use super::{Record, Sheet, activity, chip, comic, font, hex, line, rect, resource, slot};
 use crate::{
     Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, Transform,
     markup::ListKind,
     vdt::{
-        Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, PlacedLine, Role, passages::passages,
+        Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, PlacedLine, Role,
+        passages::{Passage, passages},
     },
 };
 use serde_json::{Value, json};
@@ -31,8 +32,16 @@ pub(super) struct Names {
     boxes: BTreeMap<(usize, usize), (usize, String, Option<usize>)>,
     /// The style that a passage gives to its paragraphs.
     styles: BTreeMap<BlockId, String>,
+    /// The alignment and the indents that its fence asks for.
+    layouts: BTreeMap<BlockId, Value>,
     /// Rows and entries that each block of the manuscript makes, less one.
     made: BTreeMap<BlockId, usize>,
+    /// The text panels of the comics, by their first block.
+    panels: BTreeMap<BlockId, comic::Story>,
+    /// The first call of each note, in the chapters with text panels.
+    calls: BTreeMap<(usize, String), BlockId>,
+    /// The boxes made for what crosses the columns.
+    spans: usize,
 }
 
 /// A part that an exercise draws after the block that asks for it: the bank
@@ -42,10 +51,34 @@ fn drawn(book: &Snapshot, f: &Fragment) -> bool {
     f.generated.is_none() && (activity::of(f).is_some() || f.callout.is_some() && inner())
 }
 
+/// The layout that a fence of paragraphs asks for, in ems of its text.
+fn asked(book: &Snapshot, passage: &Passage<'_>) -> Option<Value> {
+    let attrs = &passage.fence.attrs;
+    let styles = book.styles();
+    let style = passage.style.and_then(|id| styles.named.get(id)).unwrap_or(&styles.body);
+    let em = style.text.size;
+    let mut out = Record::default();
+    let align = attrs.get("align").and_then(|a| match a.trim().to_lowercase().as_str() {
+        "start" | "left" => Some("left"),
+        "end" | "right" => Some("right"),
+        "center" | "centre" => Some("center"),
+        "justify" => Some("justify"),
+        _ => None,
+    });
+    out.some("textAlign", align);
+    for (key, name) in [("indent", "indentEm"), ("endIndent", "endIndentEm")] {
+        let room = attrs.get(key).and_then(|raw| crate::layout::passages::extent(raw, style.dpi, em));
+        out.some(name, room.filter(|_| em > 0.).map(|v| (v / em).max(0.)));
+    }
+    (!out.0.is_empty()).then(|| Value::Object(out.0))
+}
+
 impl Names {
     pub fn of(book: &Snapshot) -> Self {
-        let styles = passages(book).into_iter().filter_map(|(id, p)| Some((id, p.style?.to_owned())));
-        let mut out = Self { styles: styles.collect(), ..Self::default() };
+        let set = passages(book);
+        let styles = set.iter().filter_map(|(id, p)| Some((*id, p.style?.to_owned())));
+        let layouts = set.iter().filter_map(|(id, p)| Some((*id, asked(book, p)?)));
+        let mut out = Self { styles: styles.collect(), layouts: layouts.collect(), ..Self::default() };
         for f in book.pages().flat_map(|p| p.fragments.iter()) {
             if drawn(book, f) {
                 let last = out.made.entry(f.block).or_default();
@@ -61,6 +94,13 @@ impl Names {
                 let last = out.made.entry(f.block).or_default();
                 *last = count.max(*last);
             }
+        }
+        for story in comic::stories(book) {
+            if out.panels.range(BlockId { index: 0, ..story.first }..).next().is_none() {
+                out.called(book, story.first.chapter);
+            }
+            out.ends.insert(story.first, story.last);
+            out.panels.insert(story.first, story);
         }
         // The last frame with each name, for those that go on from it.
         let mut owners = BTreeMap::new();
@@ -87,6 +127,17 @@ impl Names {
         out
     }
 
+    /// Read where the notes of a chapter are called.
+    fn called(&mut self, book: &Snapshot, chapter: usize) {
+        for (index, block) in book.chapter(chapter).into_iter().flat_map(|c| c.blocks()).enumerate() {
+            for span in block.text.spans.iter() {
+                if let crate::Inline::Footnote(key) = &span.role {
+                    self.calls.entry((chapter, key.to_string())).or_insert(BlockId { chapter, index });
+                }
+            }
+        }
+    }
+
     /// The number of a block among those of its chapter, where every row that
     /// the book makes counts as one.
     pub fn index(&self, id: BlockId) -> usize {
@@ -95,13 +146,24 @@ impl Names {
         id.index + self.made.range(first..id).map(|(_, n)| n).sum::<usize>() + opened
     }
 
+    /// The text panel of a comic that a block is in.
+    pub fn story(&self, id: BlockId) -> Option<comic::Story> {
+        self.panels.range(..=id).next_back().map(|(_, s)| *s).filter(|s| id <= s.last)
+    }
+
     fn content(&self, book: &Snapshot, f: &Fragment) -> usize {
         let own = f.generated.as_ref().map_or(usize::from(drawn(book, f)), |g| match g.kind {
             GeneratedKind::CitationNote(_) | GeneratedKind::Definition(_) => 0,
             GeneratedKind::Exercise(_) => (g.ordinal & ORDINAL) + 1,
             _ => g.ordinal,
         });
-        let base = self.index(f.block) - f.block.index;
+        // A note counts with the block that calls it.
+        let call = match &f.role {
+            Role::Note(name) if !self.calls.is_empty() => self.calls.get(&(f.block.chapter, name.to_string())),
+            _ => None,
+        };
+        let place = call.copied().unwrap_or(f.block);
+        let base = self.index(place) - place.index;
         book.interchange_index(f) + base + own
     }
 
@@ -147,11 +209,14 @@ impl Names {
 
 /// The blocks outside the columns and those of each column.
 pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<Value>>) {
-    let page = sheet.page;
+    let Sheet { book, page, .. } = sheet;
     let mut floats = vec![];
     let mut columns = vec![vec![]; page.columns.len()];
     let title = page.part_opener().is_some();
-    for (at, f) in page.fragments.iter().enumerate() {
+    let mut rest = page.fragments.iter().enumerate();
+    // The box of a text panel that its comic had no cell for.
+    let mut open: Option<comic::Loose> = None;
+    while let Some((at, f)) = rest.next() {
         // The title of a part is in the design of its page.
         if title && page.part_band.as_ref().is_some_and(|b| b.fragment == at) {
             continue;
@@ -159,14 +224,49 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
         if defined(f).is_some() {
             continue;
         }
-        let id = names.fragment(f);
-        let block = write(sheet, at, f, id, None, names);
-        match columns.get_mut(f.column) {
-            Some(column) if page.in_columns(at) => column.push(block),
-            _ => floats.push(block),
+        if let Some(board) = f.comic() {
+            floats.extend(comic::held(sheet, at, board, names));
+            if let Some(text) = board.panel_text().filter(|t| !t.fragments.is_empty()) {
+                rest.nth(text.fragments.len() - 1);
+            }
+            if board.strip().is_none() {
+                continue;
+            }
         }
+        let column = columns.get_mut(f.column).filter(|_| page.in_columns(at) || endnote(sheet, f));
+        let Some(column) = column else {
+            let id = names.fragment(f);
+            floats.push(write(sheet, at, f, id, None, names));
+            continue;
+        };
+        if let Some(story) = names.story(f.block) {
+            let mut own = open.take().filter(|b| b.story == story.first && b.column == f.column).unwrap_or_else(|| {
+                let name = names.fragment(f);
+                let first = book.locations(story.first).first().and_then(|l| book.fragment(*l)).unwrap_or(f);
+                let index = names.content(book, first).saturating_sub(1);
+                comic::Loose::open(sheet, f, &story, name, index, column)
+            });
+            let id = format!("{}-c{}", own.name, own.count);
+            let block = write(sheet, at, f, id, Some(own.number), names);
+            own.add(sheet, f, block, column);
+            open = Some(own);
+            continue;
+        }
+        let id = names.fragment(f);
+        let mut block = write(sheet, at, f, id, None, names);
+        if page.columns[f.column].spanning && comic::spans(book, f) {
+            let id = names.fragment(f);
+            column.push(comic::spanned(&mut block, format!("{id}-span"), names.spans));
+            names.spans += 1;
+        }
+        column.push(block);
     }
     (floats, columns)
+}
+
+/// A note at the end of its chapter is a paragraph of its column.
+fn endnote(sheet: Sheet<'_>, f: &Fragment) -> bool {
+    matches!(f.role, Role::Note(_)) && !f.floating && sheet.page.composed.is_none()
 }
 
 /// The entry that a note beside the text defines.
@@ -238,7 +338,10 @@ pub(super) fn write(
     let kind = kind(sheet, f);
     out.set("id", id).set("type", kind);
     // A picture narrower than the lines of its frame has the room of a line.
-    let column = page.fragment_flow_box(at).filter(|_| frame.is_some() && kind == "resource" && f.parent.is_none());
+    let column = (frame.is_some() && kind == "resource" && f.parent.is_none()).then(|| {
+        if page.composed.is_none() && f.floating { comic::room(page, at) } else { page.fragment_flow_box(at) }
+    });
+    let column = column.flatten();
     let mut outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
         x: c.x,
         width: c.width,
@@ -279,9 +382,7 @@ pub(super) fn write(
             let runs = own.iter().flat_map(|l| l.line.runs.iter());
             if let Some(equation) = runs.filter_map(|r| r.equation.as_deref()).next() {
                 out.set("mathRender", super::math::write(equation));
-                if let Some(BlockKind::Math(tex)) = book.block(f.block).map(|b| &b.kind) {
-                    out.set("tex", tex.as_ref());
-                }
+                out.set("tex", equation.formula.tex());
                 out.0["lines"][0]["text"] = "".into();
             }
         }
@@ -335,8 +436,11 @@ pub(super) fn write(
         out.set("sourceStart", start).set("sourceEnd", end);
         if text.is_some() && !matches!(kind, "callout" | "resource") {
             // The characters of a formula have no places of their own.
-            let map =
+            let mut map =
                 if kind == "mathDisplay" { vec![] } else { words.map(prefix, span.start.utf16, made.map(|m| m.1)) };
+            if kind == "blockquote" {
+                line::quoted(&mut map, book, span);
+            }
             out.set("sourceMap", map).set("plainPrefixLen", prefix);
         }
     }
@@ -351,8 +455,11 @@ pub(super) fn write(
     if kind == "resource" {
         // A float where a box across the page cuts the columns is in their
         // flow, but it is still a float.
-        let floats = f.floating || frame.is_none() && book.floats_at_cut(f);
-        if !floats {
+        let floats =
+            if frame.is_some() { f.floating && page.composed.is_some() } else { f.floating || book.floats_at_cut(f) };
+        if let Some(board) = f.comic() {
+            comic::caption(&mut out, sheet, f, board, outer, floats);
+        } else if !floats {
             // It takes the place of a line in the column. The line
             // is as wide as its picture or table.
             let mut area = sheet.place(f.transform.bounds(outer));
@@ -373,7 +480,7 @@ pub(super) fn write(
             out.set("lines", json!([line]));
         }
         out.some("resourceBlock", resource::write(sheet, f, outer));
-        if floats {
+        if floats && f.comic().is_none() {
             // It belongs to no place of the manuscript.
             out.0.remove("sourceStart");
             out.0.remove("sourceEnd");
@@ -388,6 +495,9 @@ pub(super) fn write(
     }
     if let Role::Note(name) = &f.role {
         out.set("footnoteNote", name.as_ref());
+        if endnote(sheet, f) {
+            out.set("paragraphStyleId", "__postext-footnote");
+        }
     }
     // The design of an opening stands on its page.
     out.some("designOverlay", band.filter(|b| !b.opener).map(|b| slot::heading(sheet, at, f, b)));
@@ -871,6 +981,7 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
         };
         if matches!(f.role, Role::Paragraph) {
             out.some("paragraphStyleId", block.and_then(id).or_else(|| names.styles.get(&f.block).cloned()));
+            out.some("paragraphLayout", names.layouts.get(&f.block).cloned());
         }
         return;
     };

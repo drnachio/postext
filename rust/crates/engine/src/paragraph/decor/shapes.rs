@@ -1,6 +1,6 @@
 //! Outlines of the lines, dots and bands, traced along the line and then
 //! turned to the axes of the page.
-use super::{LineMark, LineMarkKind};
+use super::{LineForm, LineMark, LineMarkKind};
 use crate::{Color, PathElement, Point, Rect};
 
 /// Draws at a distance along the line and across it, positive downwards. In
@@ -10,11 +10,12 @@ pub(super) struct Pencil {
     base: f64,
     path: Vec<PathElement>,
     bounds: Option<Rect>,
+    pub form: LineForm,
 }
 
 impl Pencil {
     pub fn new(vertical: bool, base: f64) -> Self {
-        Self { vertical, base, path: vec![], bounds: None }
+        Self { vertical, base, path: vec![], bounds: None, form: LineForm::Bar }
     }
 
     fn at(&self, x: f64, y: f64) -> Point {
@@ -54,6 +55,7 @@ impl Pencil {
             color,
             bounds: self.bounds.unwrap_or_default(),
             linked: false,
+            form: self.form,
         }
     }
     /// An open path with a pen. Those that close include it in their size.
@@ -64,7 +66,7 @@ impl Pencil {
             _ if self.vertical => Rect::new(bounds.x - width / 2., bounds.y, bounds.width + width, bounds.height),
             _ => Rect::new(bounds.x, bounds.y - width / 2., bounds.width, bounds.height + width),
         };
-        LineMark { kind, path: self.path.into(), stroke: Some(width), color, bounds, linked: false }
+        LineMark { kind, path: self.path.into(), stroke: Some(width), color, bounds, linked: false, form: self.form }
     }
 
     /// A straight line whose middle is at `y`.
@@ -78,8 +80,16 @@ impl Pencil {
         self.covers(Rect::new(x, top, length, thickness));
     }
 
+    /// Two lines around `y`, whose middles are `gap` apart.
+    pub fn double(&mut self, x: f64, y: f64, length: f64, gap: f64, thickness: f64) {
+        self.bar(x, y - gap / 2., length, thickness);
+        self.bar(x, y + gap / 2., length, thickness);
+        self.form = LineForm::Double { gap, thickness };
+    }
+
     /// Dashes that start and end the line, with equal gaps.
     pub fn dashed(&mut self, x: f64, y: f64, length: f64, thickness: f64) {
+        self.form = LineForm::Dashed { thickness };
         let dash = (thickness * 3.).max(0.1);
         let gap = thickness * 2.;
         if length <= dash {
@@ -102,6 +112,7 @@ impl Pencil {
         }
         // The row keeps its measure even when a dot is wider than it.
         self.fits(Rect::new(x, y - size / 2., length, size));
+        self.form = LineForm::Dotted { size, gap: span / count.max(1.) };
     }
 
     pub fn circle(&mut self, x: f64, y: f64, radius: f64) {
@@ -111,6 +122,7 @@ impl Pencil {
     }
 
     pub fn wave(&mut self, x: f64, y: f64, length: f64, height: f64, period: f64) {
+        self.form = LineForm::Wave { height, period };
         let steps = ((length / period) * 12.).ceil().max(2.) as usize;
         for i in 0..=steps {
             let along = length * i as f64 / steps as f64;

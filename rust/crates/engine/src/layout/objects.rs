@@ -323,6 +323,8 @@ pub(super) fn build(
     } else {
         align
     };
+    // A figure of vertical text keeps its band whole.
+    let stands = vertical && in_text && floating.is_none() && !aside && !style.span && columns == 1;
     // Lines may run beside it: then it takes its share of the column.
     let alongside = !across
         && !aside
@@ -558,6 +560,8 @@ pub(super) fn build(
         margin: None,
         floating,
         wrap: None,
+        refused: (stands && super::beside::Request::resource(spec, place, plan.styles).is_some())
+            .then_some(super::beside::Refusal::Vertical),
         aside,
         object: Some(Arc::new(object)),
         lines: lines.into(),
@@ -565,7 +569,10 @@ pub(super) fn build(
     };
     if let Some(asked) = alongside.filter(|_| in_text) {
         let size = (slot_width, display.depth);
-        display.wrap = asked.granted(slot, size, floating.is_some()).map(Arc::new);
+        match asked.granted(slot, size, floating.is_some()) {
+            Ok(wrap) => display.wrap = Some(Arc::new(wrap)),
+            Err(why) => display.refused = Some(why),
+        }
         if let Some(wrap) = display.wrap.as_ref().filter(|_| floating.is_none()) {
             // It stands level with the line that follows.
             (style.before, style.after) = (0., wrap.gap);

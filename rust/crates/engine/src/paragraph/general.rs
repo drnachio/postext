@@ -44,7 +44,9 @@ pub(super) fn units(
         let b = a + g.encode_utf16().count();
         let slot = input.spans.partition_point(|s| (s.start + s.len) as usize <= a);
         let font = input.spans.get(slot).map_or(0, |s| s.font_slot as usize);
-        let space = is_breaking_space_u16(input.units[a]) && !input.character_space(a);
+        // The room after the number of a note is no space of its line.
+        let made = input.character_space(a) || input.fixed.binary_search(&(a as u32)).is_ok();
+        let space = is_breaking_space_u16(input.units[a]) && !made;
         let level = levels[a];
         // Sideways Arabic and Hebrew keep their joining forms when a
         // supplementary scalar sends this line to the general solver.

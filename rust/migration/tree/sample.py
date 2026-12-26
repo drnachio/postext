@@ -5,8 +5,12 @@ cases where the native tree has the same ones, as the reference of
 
     sample.py REFERENCE NATIVE COUNT > sample.json
     sample.py REFERENCE NATIVE COUNT CASES > composed-sample.json
+    sample.py REFERENCE NATIVE 0 CASES KEY... > detail-sample.json
 
 With CASES each tree goes with its case, and keeps the frames of its pages.
+With keys, those cases also keep their notes, marks and comics, without the
+parts that only `compare.py` can match, and the warnings about text beside an
+object.
 """
 import json
 import random
@@ -21,6 +25,11 @@ KEEP = {'pages', 'columns', 'blocks', 'floats', 'lines', 'segments', 'bbox', 'te
 COMPOSED = {'composed', 'frames', 'name', 'rect', 'declaredRect', 'rotate', 'scale', 'layer', 'push', 'collapsed', 'repeat', 'item', 'frame',
             'imageScale', 'writingMode', 'continuedFrom', 'continuesTo', 'continuationOf', 'spread', 'facingPage', 'variant', 'template',
             'fenceIndex', 'overflowPx', 'measure', 'hardBreak', 'decoration', 'elementId', 'baselineY', 'xOffset', 'tocPart', 'number', 'title'}
+
+# What the cases that are named keep as well.
+DETAIL = {'warichu', 'upper', 'lower', 'upperDy', 'lowerDy', 'runs', 'dx', 'dy',
+          'kunten', 'kaeri', 'okuri', 'tate', 'sideMarker', 'inserted', 'highlights', 'marks', 'opacity', 'comic', 'panels', 'polygon',
+          'balloons', 'designOverlay', 'paragraphLayout', 'indentEm', 'textAlign', 'footnoteNote', 'paragraphStyleId', 'justifiedSpaceRatio'}
 
 
 def kept(value, path=''):
@@ -45,20 +54,44 @@ def same(a, b):
     return a == b
 
 
+def agreed(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        both = {k: agreed(v, b[k]) for k, v in a.items() if k in b}
+        return {k: v for k, v in both.items() if v is not None}
+    if isinstance(a, list) and isinstance(b, list):
+        return [agreed(x, y) for x, y in zip(a, b)] if len(a) == len(b) else None
+    return a if same(a, b) else None
+
+
+def wraps(tree):
+    return [w for w in tree.get('contentWarnings') or [] if w['kind'] == 'textWrap']
+
+
 def main():
     out = []
     cases = {}
     if len(sys.argv) > 4:
         KEEP.update(COMPOSED)
         cases = {c['key']: c for c in json.load(open(sys.argv[4]))['cases']}
+    named = sys.argv[5:]
+    if named:
+        KEEP.update(DETAIL)
     with open(sys.argv[1]) as one, open(sys.argv[2]) as two:
         for a, b in zip(one, two):
             a, b = json.loads(a), json.loads(b)
+            if named and a['key'] not in named:
+                continue
             if b['tree'] and 'die long' not in a['key']:
-                tree = {'pages': kept(a['tree']['pages'], 'pages')}
-                if same(tree, {'pages': kept(b['tree']['pages'], 'pages')}):
+                tree, own = ({'pages': kept(t['tree']['pages'], 'pages')} for t in (a, b))
+                if named:
+                    tree = {**agreed(tree, own), 'wraps': wraps(a['tree'])}
+                if named or same(tree, own):
                     out.append((len(json.dumps(tree)), a['key'], tree))
     print(len(out), 'cases with the same parts', file=sys.stderr)
+    if named:
+        chosen = [{**cases[key], 'tree': tree} for _, key, tree in out]
+        print('left out:', set(named) - {c['key'] for c in chosen}, file=sys.stderr)
+        return json.dump(chosen, sys.stdout, ensure_ascii=False, separators=(',', ':'))
     families = {}
     for case in sorted(out, key=lambda c: c[0]):
         families.setdefault(''.join(c for c in case[1] if not c.isdigit())[:22 if cases else 10], case)

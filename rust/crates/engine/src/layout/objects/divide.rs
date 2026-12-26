@@ -156,6 +156,7 @@ impl Divided {
             margin: None,
             floating: whole.floating,
             wrap: whole.wrap.clone(),
+            refused: whole.refused,
             aside: whole.aside,
             object: Some(Arc::new(object)),
             lines: lines.into(),

@@ -12,7 +12,6 @@ pub(crate) enum DotShape {
 }
 
 impl DotShape {
-    #[cfg(feature = "publication")]
     pub fn name(self) -> &'static str {
         match self {
             Self::Dot => "dot",

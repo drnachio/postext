@@ -2252,6 +2252,9 @@ fn publish(
                     diagnostics.push(finding);
                 }
             }
+            if let Some(d) = unwrapped(plan, (placed, from - 1), items, &piece, diagnostics) {
+                diagnostics.push(d);
+            }
             if let Content::Inset(inset) = &item.content {
                 if s.lines.end == inset.rows()
                     && let Some(&overflow_px) = placed.callout_excess.get(&s.item)
@@ -2372,6 +2375,58 @@ fn authored(plan: &Plan<'_>, item: &Item) -> Option<crate::SourceRange> {
         }),
         _ => crate::vdt::placement_source(plan.doc, chapter, item.id.index, &item.role, item.anchor.as_deref()),
     }
+}
+
+/// An object that asks for text beside it and has none, or that left its
+/// column to have it.
+fn unwrapped(
+    plan: &Plan<'_>,
+    (placed, at): (&Pagination, usize),
+    items: &[Item],
+    piece: &Fragment,
+    found: &[Diagnostic],
+) -> Option<Diagnostic> {
+    let s = &placed.slices[at];
+    let item = placed.shown(items, s);
+    if s.lines.start > 0 {
+        return None;
+    }
+    // The text before it ends in another column, and no break is between them.
+    let left = || {
+        let last = at.checked_sub(1).map(|i| &placed.slices[i])?;
+        let next = s.y < FIT_EPS && !s.floating && !last.floating && last.item + 1 == s.item;
+        let near = items[last.item].id.chapter == item.id.chapter;
+        (next && near && (last.page, last.column) != (s.page, s.column)).then_some(last.page)
+    };
+    let boxed = matches!(item.content, Content::Inset(_));
+    let known = item.anchor.as_deref();
+    let (reason, page) = match (item.refused(), item.wrap()) {
+        (Some(why), _) => (why.code(), s.page),
+        (None, Some(wrap)) => {
+            let told = |d: &Diagnostic| {
+                d.code == "textWrap"
+                    && d.details
+                        .as_ref()
+                        .is_some_and(|v| v["reason"] == "noContour" && v["resourceId"].as_str() == known)
+            };
+            match left() {
+                Some(page) => ("moved", if boxed { page } else { s.page }),
+                None if wrap.unknown && !found.iter().any(told) => ("noContour", s.page),
+                None => return None,
+            }
+        }
+        _ => return None,
+    };
+    let mut d = Diagnostic::warning("textWrap", format!("no text stands beside an object as it asks: {reason}"));
+    d.page = Some(page);
+    if boxed {
+        d.source = plan.chapters[item.id.chapter].range(item.id.index);
+        return Some(d.with("reason", reason).with("box", piece.callout.as_ref().map(|c| c.style.to_string())));
+    }
+    if !s.floating {
+        d.source = authored(plan, item);
+    }
+    Some(d.with("reason", reason).with("resourceId", known))
 }
 
 /// A finding about an object that stands apart from the text.

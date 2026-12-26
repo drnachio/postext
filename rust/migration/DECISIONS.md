@@ -11333,3 +11333,54 @@ Two things differ from 1.x on purpose:
 - A compound wider than its line breaks at its own hyphen or slash ("well-", "known"). 1.x cuts it between two letters
   ("well-know", "n") or at a syllable after the slash.
 - Only the ordinary space stretches. 1.x also stretches the no-break space.
+
+## 408. Where the document tree differs from that of 1.x
+
+Status: accepted (2026-12-26), #2702.
+
+`Snapshot::document_tree` writes the tree of 1.x for a book that the native engine composed. Of the 2,209 stored chapters that
+`migration/tree/compare.py` compares field by field, 2,075 have the same tree. The other 134 differ for one of the reasons below.
+A renderer of 1.x paints both trees alike unless the text says otherwise.
+
+**The native layout differs, by an earlier decision.** The tree tells what the engine set:
+
+- Lists in cells that read from right to left (ADR 342), pictures beside the boxes of vertical pages (ADR 329), titles that hide an
+  element on their first page, and the body look of a frame without a style, which 1.x drops.
+- Two notes at different heights have an area each. The rest of a note in a wider column has the measure of that column.
+- A figure cited before its directive counts at its first citation. Tables that 1.x tries to divide report another `resourceMoved`.
+- A code or an address larger than its column is not divided in the same place, and the page label of an Arabic book without a face
+  for its digits takes the family that has them.
+- An authored em space, or several spaces, between the number of a heading and its title keep their width.
+- A box too short for lines beside it keeps the width that it asked for (ADR 343). Its warning is the one of 1.x.
+
+**The native tree is more exact:**
+
+- The end of a highlight or of a line inside a kerned word follows the letters as they are set. Emphasis marks stand over the placed
+  glyph.
+- Punctuation after a coloured phrase, a link or the head of an entry is a segment of its own. 1.x gives it the look of the phrase.
+- Definitions beside the text keep their direction and their emphasis. A definition sent to the foot points at its use.
+- `clip` is false for a text that fits its box. `textAlign` is the one of the level of the heading.
+- `callout.part` and `callout.continued` are written on every divided box, also inside another one.
+- The frame of a comic page with notes is as tall as its panels.
+
+**The same drawing is written in another form:**
+
+- The outline of a cut leaf starts at another corner. Connectors are groups of paths. The opacity of a path is part of its colour, and
+  a list of dashes with an odd length is written twice.
+- An element of a template that only cuts leaves no empty decoration. An opener band without words has no empty text.
+- A part title and a label with forced lines name the text that they print. A wrapped title has no space at the end of its lines.
+- A line of Japanese text can be cut into other segments. A list without a bullet has no empty marker.
+- The parts that an exercise draws are measured again, with less than 0.1 px of difference. Their ids are others.
+
+**Left out, because nothing reads it in a finished book:**
+
+- `bodyFlex`, the room that a later pass could take from a figure.
+- The answers that a version does not show. The key would travel with the student's edition.
+- The empty source range of a reference line that is cut inside generated text, and the exact end of a paragraph that goes on in the
+  next column of a group. The tree gives the nearest place of the source.
+
+**A bold word of a listing without a colour of its own**, as the prompt of a console, has the colour of the listing, which is what the
+documentation of `codeStyle.tokens` says. 1.x paints it with the bold colour of the running text, that a dark listing can hide.
+
+Four cases of the 134 only lack the formula engine or a face in the test program. New differences count as errors: the comparison
+prints each case that was equal before.

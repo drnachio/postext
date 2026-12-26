@@ -140,6 +140,8 @@ pub(crate) struct Outline {
     pub(super) fences: super::leaves::Fences,
     pub notes: BTreeMap<(usize, Arc<str>), BlockId>,
     pub note_numbers: BTreeMap<(usize, Arc<str>), String>,
+    /// The notes stand at the end of their chapter.
+    pub endnotes: bool,
     pub resources: BTreeMap<Arc<str>, ResourceLabel>,
     pub strip_labels: BTreeMap<BlockId, ResourceLabel>,
     pictures: pictures::Pictures,
@@ -218,6 +220,7 @@ impl Outline {
             defaults: styles.settings["crossRefs"].clone(),
             caption_gap: styles.settings["captionStyle"]["labelNumberGap"].as_str().unwrap_or("\u{a0}").into(),
             literal_math: !styles.body.math.enabled,
+            endnotes: styles.settings["footnotes"]["placement"] == "chapterEnd",
             ..Default::default()
         };
         let scope = doc.config()["numbering"]["scope"].as_str();

@@ -1,6 +1,6 @@
-use super::{Record, Sheet, hex, rect, segment};
+use super::{Record, Sheet, decor, hex, rect, segment};
 use crate::{
-    Color, Inline, ParagraphStyle, Snapshot, WordDivision,
+    Inline, ParagraphStyle, Snapshot, SourceRange, WordDivision,
     markup::{Span, Text},
     vdt::{Fragment, GeneratedKind, LineRole, NoteCode, Page, PlacedLine, Role},
 };
@@ -79,6 +79,28 @@ impl<'a> Words<'a> {
             i = folds.peek().filter(|f| f.start == i).map_or(i + 1, |f| f.end);
         }
         out
+    }
+}
+
+/// The space between two paragraphs of a quotation stands where the first one
+/// ends, not in the empty line that parts them.
+pub(super) fn quoted(map: &mut [usize], book: &Snapshot, span: SourceRange) {
+    let source = book.document().chapter(span.chapter).and_then(|c| c.source.slice(span.bytes()).ok());
+    let source: Vec<u16> = source.unwrap_or_default().encode_utf16().collect();
+    let stop = |from: usize| source.iter().skip(from).position(|&c| c == u16::from(b'\n')).map(|n| from + n);
+    let empty = |at: usize| {
+        let line = &source[at..stop(at).unwrap_or(source.len())];
+        let (first, rest) = line.split_first()?;
+        (*first == u16::from(b'>') && String::from_utf16_lossy(rest).trim().is_empty()).then_some(())
+    };
+    for i in 1..map.len() {
+        let place = |n: usize| map[n].checked_sub(span.start.utf16).filter(|&at| at < source.len());
+        if let (Some(before), Some(at)) = (place(i - 1), place(i))
+            && empty(at).is_some()
+            && let Some(end) = stop(before).filter(|&end| end < at)
+        {
+            map[i] = span.start.utf16 + end;
+        }
     }
 }
 
@@ -182,7 +204,7 @@ pub(super) fn write(
         Some(pair) => _ = out.set("verse", pair),
         None => _ = out.some("verseLine", verse(book, f, placed, words, style)),
     }
-    drawings(&mut out, placed, underlined(book), style.text.color);
+    decor::write(&mut out, sheet, placed, words.text, style.text.color);
     out.into()
 }
 
@@ -318,60 +340,4 @@ fn verse(
     out.flag("stanzaEnd", last).flag("empty", written[2] == true);
     out.some("spaceRatio", segment::tightened(book, &placed.line, text, style));
     Some(out.into())
-}
-
-fn underlined(book: &Snapshot) -> bool {
-    let line = book.styles().settings["links"]["style"]["underline"].as_str();
-    matches!(line, Some("solid" | "dotted" | "dashed"))
-}
-
-/// The bands and the rules that go with the letters, from the start of the
-/// line and from its baseline.
-fn drawings(out: &mut Record, placed: &PlacedLine, underlined: bool, ink: Color) {
-    use crate::LineMarkKind::{Emphasis, Highlight};
-    let line = &placed.line;
-    let base = line.baseline;
-    let bands: Vec<_> = line
-        .highlights()
-        .iter()
-        .filter(|m| m.kind == Highlight)
-        .map(|m| {
-            let b = m.bounds;
-            json!({"x":b.x,"y":b.y - base,"width":b.width,"height":b.height,"color":hex(m.color),
-                "radiusLeft":0,"radiusRight":0})
-        })
-        .collect();
-    if !bands.is_empty() {
-        out.set("highlights", bands);
-    }
-    let marks: Vec<_> = line
-        .marks()
-        .iter()
-        .map(|m| {
-            let b = m.bounds;
-            let mut mark = Record::default();
-            mark.set("x", b.x).set("y", b.center().y - base);
-            // Without one it has the colour of the text.
-            mark.some("color", (m.color != ink).then(|| hex(m.color)));
-            if m.kind == Emphasis {
-                mark.set("kind", "dot").set("size", b.height).set("thickness", m.stroke.unwrap_or(0.));
-            } else {
-                mark.set("kind", "line").set("length", b.width).set("thickness", m.stroke.unwrap_or(b.height));
-            }
-            mark.flag("underLink", m.linked);
-            Value::from(mark)
-        })
-        .collect();
-    if !marks.is_empty() {
-        out.set("marks", marks);
-    }
-    // 1.x writes them only when the links of the book have a line of their own.
-    let links: Vec<_> = line
-        .link_underlines()
-        .iter()
-        .map(|u| json!({"x":u.start,"y":u.y - base,"length":u.length,"thickness":u.thickness}))
-        .collect();
-    if underlined && !links.is_empty() {
-        out.set("linkUnderlines", links);
-    }
 }

@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::sync::Arc;
 
 /// A length written on a fence or heading. A bare number counts characters.
-pub(super) fn extent(raw: &str, dpi: f64, em: f64) -> Option<f64> {
+pub(crate) fn extent(raw: &str, dpi: f64, em: f64) -> Option<f64> {
     match raw.trim().parse::<f64>() {
         Ok(n) if n >= 0. && n.is_finite() => Some(n * em),
         _ => length(raw, dpi, em),

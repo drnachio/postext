@@ -1,6 +1,6 @@
 //! The pieces of a line.
-use super::{Record, Sheet, block::face, chip, font, hex, math};
-use crate::paragraph::{Chip, chip::label_text, joins};
+use super::{Record, Sheet, annotation::Marks, block::face, chip, font, hex, math};
+use crate::paragraph::{Chip, chip::label_text, decor::marked_by_style, joins};
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign,
     exercises::print::SLOT,
@@ -23,7 +23,14 @@ struct Spaces {
 }
 
 impl Spaces {
-    fn of(book: &Snapshot, line: &Line, text: Option<&Text>, style: &ParagraphStyle, row: bool) -> Self {
+    fn of(
+        book: &Snapshot,
+        line: &Line,
+        text: Option<&Text>,
+        style: &ParagraphStyle,
+        row: bool,
+        marks: &Marks<'_>,
+    ) -> Self {
         let mut out = Self { slack: 0., ratio: 1., own: vec![], label: None };
         if line.tracking != 0. {
             out.ratio = line.space_ratio.unwrap_or(1.);
@@ -46,6 +53,7 @@ impl Spaces {
         let spaced: Vec<_> = line
             .runs
             .iter()
+            .filter(|r| !marks.folded(r))
             .map(|r| (r, line.text[r.text.clone()].matches(' ').count()))
             .filter(|(_, n)| *n > 0)
             .collect();
@@ -132,7 +140,7 @@ pub(super) fn tightened(book: &Snapshot, line: &Line, text: &Text, style: &Parag
 
 /// The runs of a text that hold a stretch of it: a highlight, a line
 /// through or under the words, and a named style.
-fn passages(out: &mut Record, text: &Text, range: Range<usize>, word: bool) {
+pub(super) fn passages(out: &mut Record, text: &Text, range: Range<usize>, word: bool, style: &ParagraphStyle) {
     let first = text.spans.partition_point(|s| s.range.end <= range.start);
     let near = || text.spans[first.min(text.spans.len())..].iter().take_while(|s| s.range.start < range.end);
     // The run starts where its first span does.
@@ -166,6 +174,11 @@ fn passages(out: &mut Record, text: &Text, range: Range<usize>, word: bool) {
             let style = span.attrs.get(MARK_STYLE).map_or("", String::as_str);
             passage("mark", i, &|s| s.attrs.get(MARK) == Some(id), Some(style));
         }
+        // A named style can bring a highlight.
+        if let Some(mark) = marked_by_style(style, span) {
+            let same = |s: &Span| s.marks.character == span.marks.character && !s.attrs.contains_key(MARK);
+            passage("mark", i, &same, Some(&mark.id));
+        }
         if span.marks.strike {
             passage("strike", i, &|s| s.marks.strike, None);
         }
@@ -197,7 +210,8 @@ pub(super) fn write(
     let row = matches!(made, Some(GeneratedKind::Glossary(_)));
     let mut runs: Vec<&GlyphRun> = line.runs.iter().collect();
     runs.sort_by_key(|r| (r.text.start, r.text.end));
-    let spaces = Spaces::of(sheet.book, line, text, style, row);
+    let marks = Marks::of(line, text, style);
+    let spaces = Spaces::of(sheet.book, line, text, style, row, &marks);
     // The language that a container gives to its words.
     let passage = sheet.book.block(f.block).and_then(|b| b.language.as_deref()).filter(|l| {
         let own = made.is_none() && !code && !matches!(f.role, crate::vdt::Role::Note(_));
@@ -220,10 +234,15 @@ pub(super) fn write(
     };
     let mut code_box = None;
     let base = &style.text;
-    let formatted = line.runs.iter().any(|r| r.italic != base.italic || r.weight != base.weight)
-        || text.is_some_and(|t| t.spans.iter().any(|s| s.marks.bold || s.marks.italic));
+    let formatted =
+        f.lines.iter().flat_map(|l| l.line.runs.iter()).any(|r| r.italic != base.italic || r.weight != base.weight);
+    let parted = formatted && made.is_none();
     let verse = placed.role == LineRole::Body && sheet.book.block(f.block).is_some_and(|b| b.verse);
+    let mut done = 0;
     for (n, &run) in runs.iter().enumerate() {
+        if n < done {
+            continue;
+        }
         let end = if style.rtl { run.start } else { run.start + run.advance };
         // So is the one before the page of a contents row without a leader.
         let apart = |before: &GlyphRun| {
@@ -254,20 +273,31 @@ pub(super) fn write(
                 segment.set("width", example.frame.advance());
                 segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
                 if let Some(text) = text {
-                    let at = line.plain.start + line.text[..example.text.start].encode_utf16().count();
+                    let at = marks.plain(line.text[..example.text.start].encode_utf16().count());
                     let end = at + line.text[example.text.clone()].encode_utf16().count();
                     segment.some("href", run.hyperlink(text));
-                    passages(&mut segment, text, at..end, true);
+                    passages(&mut segment, text, at..end, true, style);
                 }
                 out.push(segment);
                 pens.push(example.start);
             }
             continue;
         }
+        // A folded note and a call over the line are one segment each.
+        let whole = marks.stretch(&runs[n..]).map(|end| (marks.fold(sheet, &runs[n..n + end], style), end));
+        if let Some((segment, end)) = whole.or_else(|| marks.call(sheet, placed, &runs[n..], style)) {
+            done = n + end;
+            let last = runs[done - 1];
+            edge = Some((if style.rtl { last.start } else { last.start + last.advance }, false));
+            out.push(segment);
+            pens.push(run.start);
+            continue;
+        }
         let words = &line.text[run.text.clone()];
         let mut look = look(sheet, placed, run, text, style);
         // They have a face of their own, as the leader does.
-        let place = line.plain.start + line.text[..run.text.start].encode_utf16().count();
+        let mut at = line.text[..run.text.start].encode_utf16().count();
+        let place = marks.plain(at);
         let leads = tail != usize::MAX && run.is_leader();
         if leads || place >= tail {
             let plain: &[&str] =
@@ -286,6 +316,11 @@ pub(super) fn write(
             let mut segment = Record::default();
             segment.set("kind", "text").set("text", words).set("width", run.advance);
             segment.0.extend(look.0);
+            if line.cells && run.space {
+                // The room beside a character with marks, or between scripts.
+                segment.0.retain(|key, _| key == "text" || key == "width");
+                segment.set("kind", "space").set("autospace", true);
+            }
             // The room before the rest of a row, with the mark that tells it.
             if let Some(row) = line.listing.as_ref().filter(|r| r.continued && n == 0 && words.is_empty()) {
                 segment.set("inserted", true);
@@ -336,8 +371,21 @@ pub(super) fn write(
             pens.push(run.start);
             continue;
         }
-        let mut at = line.text[..run.text.start].encode_utf16().count();
-        for piece in pieces(words, line.plain.start + at, text, entry || row, formatted) {
+        if marks.adds(at) {
+            let mut segment = Record::default();
+            segment.set("kind", "text").set("text", words).set("width", run.advance).set("inserted", true);
+            segment.0.extend(look.0);
+            out.push(segment);
+            pens.push(run.start);
+            continue;
+        }
+        let mut start = at;
+        let parts = marks.cut(words, at).into_iter().flat_map(|part| {
+            let from = marks.plain(start);
+            start += part.encode_utf16().count();
+            pieces(part, from, text, entry || row, parted)
+        });
+        for piece in parts {
             let end = at + piece.encode_utf16().count();
             let own = glyphs.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
             let (mut width, mut pen) = (0., f64::INFINITY);
@@ -352,7 +400,8 @@ pub(super) fn write(
             {
                 width = next.start - run.start;
             }
-            let from = line.plain.start + at;
+            let from = marks.plain(at);
+            let kunten = marks.kunten(sheet, at, style);
             at = end;
             // A listing keeps its spaces within the words.
             let space = piece == " " && !code;
@@ -367,9 +416,9 @@ pub(super) fn write(
             if let Some(text) = text {
                 let first = text.spans.iter().find(|s| s.range.contains(&from));
                 if let Some(first) = first {
-                    owned(&mut segment, sheet, (first, text), from..from + piece.encode_utf16().count(), style);
+                    owned(&mut segment, sheet, (first, text), from..from + piece.encode_utf16().count(), style, parted);
                 }
-                passages(&mut segment, text, from..from + piece.encode_utf16().count(), !space);
+                passages(&mut segment, text, from..from + piece.encode_utf16().count(), !space, style);
             }
             if let Some(lang) = passage.filter(|_| !segment.0.contains_key("lang")) {
                 segment.set("lang", lang);
@@ -379,7 +428,7 @@ pub(super) fn write(
                     segment.0.remove(key);
                 }
             }
-            let stop = at + line.plain.start;
+            let stop = from + piece.encode_utf16().count();
             // The note that a use calls is not part of it, nor is the hyphen
             // of a divided word.
             let apart = space || segment.0.contains_key("footnoteId");
@@ -392,6 +441,7 @@ pub(super) fn write(
                 }
                 segment.set("gloss", term);
             }
+            segment.some("kunten", kunten);
             segment.flag("labelTab", piece == "\t" || entry && piece == LABEL_SPACE);
             if let Some(tab) = line.tabs().iter().find(|t| piece == "\t" && t.offset == from) {
                 let align = match tab.align {
@@ -524,12 +574,13 @@ fn owned(
     (span, text): (&Span, &Text),
     range: Range<usize>,
     style: &ParagraphStyle,
+    parted: bool,
 ) {
     out.some("lang", span.attrs.get("lang").map(String::as_str));
     // The words of a label after its first one.
     out.flag("refContinues", matches!(span.role, Inline::Reference(_)) && range.start > span.range.start);
     // What stands beside a number of the index is not part of it.
-    let inner = out.0.get("href").and_then(Value::as_str).map(apart);
+    let inner = out.0.get("href").and_then(Value::as_str).map(|l| parted && l.starts_with("#ref-") || apart(l));
     match (inner, span.hyperlink()) {
         (Some(_), Some(link)) => _ = out.set("href", link),
         (Some(true), None) => _ = out.0.remove("href"),
@@ -583,7 +634,13 @@ fn callouts(out: &mut Vec<Record>, sheet: Sheet<'_>, f: &Fragment, line: &Line) 
     }
 }
 
-fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Text>, style: &ParagraphStyle) -> Record {
+pub(super) fn look(
+    sheet: Sheet<'_>,
+    placed: &PlacedLine,
+    run: &GlyphRun,
+    text: Option<&Text>,
+    style: &ParagraphStyle,
+) -> Record {
     let line = &placed.line;
     let mut out = Record::default();
     let base = &style.text;
@@ -623,11 +680,11 @@ fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Tex
     if run.script_size
         && let Some(g) = line.glyphs.get(run.glyphs.start)
     {
-        // Letters on their side stand beside the centre of a vertical line.
-        let level = |r: &&GlyphRun| !r.script_size && run.rotation != 0 && r.rotation == run.rotation;
-        let beside = line.runs.iter().find(level).and_then(|r| line.glyphs.get(r.glyphs.start));
+        // On a vertical line the origin of a digit is at the side of its cell
+        // or of its letters: there the shift comes from its size.
+        let lowered = span.is_some_and(|s| matches!(&s.role, Inline::Mark(name) if name.as_ref() == "sub"));
         let shift = if line.writing.vertical() {
-            beside.map_or(line.baseline, |b| b.origin.x) - g.origin.x
+            run.size / 0.583 * if lowered { 0.15 } else { -0.333 }
         } else {
             g.origin.y - line.baseline
         };

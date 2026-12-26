@@ -7,7 +7,7 @@ use super::prepare::{CENTRAL, annotation_style};
 use super::{Reading, ReadingRun, RubyPosition};
 use crate::{
     Color, Error, ParagraphStyle, Result,
-    markup::Text,
+    markup::{Attributes, Text},
     style::annotations::{KAERI, KUNTEN, OKURI, TATE},
 };
 use postext_measure::cjk::kunten::{Kunten as Measured, Placed};
@@ -49,6 +49,12 @@ fn bare(text: &str) -> &str {
     text.strip_prefix(['(', '（']).and_then(|t| t.strip_suffix([')', '）'])).unwrap_or(text)
 }
 
+/// The return marks and the inflection of a character as they are set.
+pub(crate) fn written(attrs: &Attributes) -> (String, &str) {
+    let attr = |key: &str| attrs.get(key).map_or("", |v| v.trim());
+    (attr(KAERI).chars().map(ordinary).collect(), bare(attr(OKURI)))
+}
+
 pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &ParagraphStyle) -> Result<Vec<Marks>> {
     let mut out: Vec<Marks> = vec![];
     if text.spans.iter().all(|s| s.attrs.is_empty() || !s.attrs.contains_key(KUNTEN)) {
@@ -68,9 +74,7 @@ pub(in crate::paragraph) fn prepare(c: &mut Composer, text: &Text, style: &Parag
             (last.span, last.base.end, last.source.end) = (index, s.range.end, source.end);
             continue;
         }
-        let attr = |key: &str| s.attrs.get(key).map_or("", |v| v.trim());
-        let kaeri: String = attr(KAERI).chars().map(ordinary).collect();
-        let okuri = bare(attr(OKURI));
+        let (kaeri, okuri) = written(&s.attrs);
         out.push(Marks {
             span: index,
             base: s.range.clone(),

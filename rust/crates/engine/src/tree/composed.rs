@@ -11,6 +11,9 @@ use serde_json::{Value, json};
 /// their blocks and stay below it.
 const FRAMES: usize = 1_800_000_000;
 
+/// The style of the box of a frame that names none.
+pub(super) const FRAME: &str = "__postext-frame";
+
 fn attributes<'a>(
     keys: impl Iterator<Item = &'a String>,
     range: impl Fn(&str) -> Option<SourceRange>,
@@ -159,27 +162,62 @@ fn held(
     names: &mut block::Names,
 ) -> Vec<Value> {
     let Sheet { book, page, .. } = sheet;
-    let overlay = panel(sheet, composed, index, frame);
+    let overlay = panel(sheet, Some((composed, index)), frame);
     if frame.fragments.is_empty() && overlay.is_empty() {
         return vec![];
     }
-    let drawn = rect(sheet.place(frame.rect));
     let (number, name, at) = names.frame(page.index, index, frame);
-    let number = FRAMES + number;
+    let holder = Holder {
+        name,
+        number: FRAMES + number,
+        index: at,
+        source: book.exchange_frame_source(page.index, &frame.name).map(|s| (s.start.utf16, s.end.utf16)),
+        first: 0,
+        back: frame.content_transform.inverse().filter(|_| frame.scale != 1. || frame.rotate != 0.),
+    };
+    filled(sheet, frame, holder, overlay, names)
+}
+
+/// What the box of a frame is among the blocks of its page.
+pub(super) struct Holder {
+    pub name: String,
+    pub number: usize,
+    /// Its place among the blocks of the chapter.
+    pub index: Option<usize>,
+    pub source: Option<(usize, usize)>,
+    /// The fragment of the page that the frame counts its own from.
+    pub first: usize,
+    /// From the page to the axes of the frame, before its scale and turn.
+    pub back: Option<crate::Transform>,
+}
+
+/// The box of a frame, drawn with `overlay`, and the blocks in it.
+pub(super) fn filled(
+    sheet: Sheet<'_>,
+    frame: &ComposedFrame,
+    holder: Holder,
+    overlay: Vec<Value>,
+    names: &block::Names,
+) -> Vec<Value> {
+    let Sheet { page, .. } = sheet;
+    if frame.fragments.is_empty() && overlay.is_empty() {
+        return vec![];
+    }
+    let Holder { name, number, index, source, first, back } = holder;
+    let drawn = rect(sheet.place(frame.rect));
     let mut out = Record::default();
-    if let Some(s) = book.exchange_frame_source(page.index, &frame.name) {
-        out.set("sourceStart", s.start.utf16).set("sourceEnd", s.end.utf16);
+    if let Some((start, end)) = source {
+        out.set("sourceStart", start).set("sourceEnd", end);
     }
     out.set("id", name.as_str()).set("type", "callout").set("bbox", drawn.clone()).set("lines", json!([]));
     out.set("pageIndex", page.index).set("columnIndex", 0).set("containerId", number);
-    out.some("contentIndex", at);
-    out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or("__postext-frame")}));
+    out.some("contentIndex", index);
+    out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or(FRAME)}));
     out.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
     let mut blocks = vec![out.into()];
-    // The blocks stand on the axes of the frame, before its scale and turn.
-    let back = frame.content_transform.inverse().filter(|_| frame.scale != 1. || frame.rotate != 0.);
     let within = Sheet { frame: sheet.frame.filter(|_| back.is_none()), ..sheet };
-    let shown: Vec<_> = frame.fragments.clone().filter(|&at| !block::columns(&page.fragments[at])).collect();
+    let shown = frame.fragments.clone().map(|n| first + n).filter(|&at| !block::columns(&page.fragments[at]));
+    let shown: Vec<_> = shown.collect();
     for (n, &at) in shown.iter().enumerate() {
         let mut f = std::borrow::Cow::Borrowed(&page.fragments[at]);
         if let Some(back) = back {
@@ -223,7 +261,7 @@ fn facing(sheet: Sheet<'_>, frame: &ComposedFrame, drawn: Rect, names: &mut bloc
 }
 
 /// What a frame draws around its text, in the order of painting.
-fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &ComposedFrame) -> Vec<Value> {
+pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, frame: &ComposedFrame) -> Vec<Value> {
     let axes = sheet.axes;
     let mut out: Vec<Record> = vec![];
     let written = |key: &str| {
@@ -266,7 +304,8 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
             let title: Vec<_> = panel.title.iter().collect();
             let mut bounds = title.iter().fold(first.bounds, |r, l| r.union(l.bounds));
             // Its box reaches the end of the column under it.
-            if let Some(column) = sheet.page.columns.get(frame.columns.start).map(|c| c.bounds) {
+            let column = composed.and_then(|_| sheet.page.columns.get(frame.columns.start));
+            if let Some(column) = column.map(|c| c.bounds) {
                 if first.line.writing.vertical() {
                     bounds.height = column.bottom() - bounds.y;
                 } else if axes.0[0] < 0. {
@@ -294,7 +333,7 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
             out.push(slot::rule(axes.bounds(frame.exchange_surface(s.bounds)), s.paint.fill));
         }
     }
-    for mark in composed.continuation_marks(index) {
+    for mark in composed.into_iter().flat_map(|(page, index)| page.continuation_marks(index)) {
         let lines: Vec<_> = frame.marks[mark.lines.clone()].iter().collect();
         let mut words = Record::default();
         slot::text(&mut words, sheet, mark.bounds, &lines, false, axes);

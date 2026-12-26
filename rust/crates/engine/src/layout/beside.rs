@@ -13,13 +13,15 @@ const SHARE: f64 = 0.45;
 
 /// What an object asks for.
 #[derive(Clone, Debug)]
-pub(super) struct Request {
+pub(crate) struct Request {
     /// It stands at the end of the measure. Otherwise at its start.
     pub end: bool,
     /// The width it asks for, a share or a length.
     pub width: Value,
     pub gap: f64,
     shape: Option<(contour::Spans, f64)>,
+    /// It asks for text round an outline that is not known.
+    unknown: bool,
     rules: Rules,
 }
 
@@ -52,7 +54,7 @@ impl Rules {
 
 /// The room that lines beside the object leave to it.
 #[derive(Clone, Debug)]
-pub(super) struct Wrap {
+pub(crate) struct Wrap {
     pub end: bool,
     pub gap: f64,
     /// Width taken from the lines, the gap included.
@@ -60,6 +62,26 @@ pub(super) struct Wrap {
     shape: Option<(contour::Spans, f64)>,
     /// The insets are whole characters of this size.
     cell: Option<f64>,
+    /// It asked for text round an outline that is not known.
+    pub unknown: bool,
+}
+
+/// Why an object keeps its band without text beside it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    TooNarrow,
+    FewLines,
+    Vertical,
+}
+
+impl Refusal {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::TooNarrow => "tooNarrow",
+            Self::FewLines => "fewLines",
+            Self::Vertical => "verticalText",
+        }
+    }
 }
 
 fn side(value: Option<&str>) -> Option<bool> {
@@ -105,7 +127,8 @@ impl Request {
             .then(|| contour::rows(spec))
             .flatten()
             .map(|rows| (rows, length(&spec["contour"]["margin"], styles).unwrap_or(gap)));
-        Some(Self { end, width, gap, shape, rules: Rules::read(styles) })
+        let unknown = outline && shape.is_none();
+        Some(Self { end, width, gap, shape, unknown, rules: Rules::read(styles) })
     }
 
     /// A box, by the attributes of its fence.
@@ -118,7 +141,7 @@ impl Request {
             .and_then(|v| super::inset::length(v, styles.page.dpi, styles.body.text.size))
             .or_else(|| length(&settings["gap"], styles))
             .unwrap_or(styles.body.text.leading);
-        Some(Self { end, width, gap, shape: None, rules: Rules::read(styles) })
+        Some(Self { end, width, gap, shape: None, unknown: false, rules: Rules::read(styles) })
     }
 
     /// Whether the text beside an object `width` wide has room enough.
@@ -132,18 +155,31 @@ impl Request {
         column * self.width.as_f64().unwrap_or(SHARE)
     }
 
-    /// None when the text beside it would be too narrow, or the object too
-    /// short for lines beside it. `floats` tells a float from an object in
+    /// The width of a picture or a table in its column.
+    pub fn room(&self, column: f64, styles: &Styles) -> f64 {
+        if self.width.is_object() {
+            length(&self.width, styles).unwrap_or(column).min(column)
+        } else {
+            self.share(column)
+        }
+    }
+
+    /// Refused when the text beside it would be too narrow, or the object
+    /// too short for lines beside it. `floats` tells a float from an object in
     /// the text.
-    pub fn granted(&self, column: f64, (width, depth): (f64, f64), floats: bool) -> Option<Wrap> {
+    pub fn granted(&self, column: f64, (width, depth): (f64, f64), floats: bool) -> Result<Wrap, Refusal> {
         let Rules { grid, lines: least, cell, .. } = self.rules;
         let lines =
             if floats { ((depth + grid - 0.01) / grid).ceil() } else { ((depth + self.gap - 0.01) / grid).ceil() };
-        if !self.fits(column, width) || lines < least {
-            return None;
+        if !self.fits(column, width) {
+            return Err(Refusal::TooNarrow);
+        }
+        if lines < least {
+            return Err(Refusal::FewLines);
         }
         let whole = |w: f64| cell.map_or(w, |em| ((w - 0.01) / em).ceil() * em);
-        Some(Wrap {
+        Ok(Wrap {
+            unknown: self.unknown,
             end: self.end,
             gap: self.gap,
             width: whole(width + self.gap).min(column),
@@ -156,12 +192,12 @@ impl Request {
 impl Wrap {
     /// The room that a hole in the leaf takes, whatever is left beside it.
     pub fn hole(end: bool, width: f64, gap: f64) -> Self {
-        Self { end, gap, width, shape: None, cell: None }
+        Self { end, gap, width, shape: None, cell: None, unknown: false }
     }
 
     /// The outline of the picture in `item`, whose top stands at `y`, as
     /// bands with the margin around them.
-    pub fn bands(&self, item: &Item, y: f64, column: f64, mirrored: bool) -> Option<Arc<[Rect]>> {
+    pub(super) fn bands(&self, item: &Item, y: f64, column: f64, mirrored: bool) -> Option<Arc<[Rect]>> {
         let (rows, margin) = self.shape.as_ref()?;
         let super::Content::Display(d) = &item.content else { return None };
         let Some(Object::Image(image)) = d.object.as_deref() else { return None };

@@ -176,6 +176,7 @@ impl Scope {
                 aside: None,
                 floating: None,
                 wrap: None,
+                refused: None,
                 asked: None,
                 pin: None,
                 label: false,

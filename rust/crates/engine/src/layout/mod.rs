@@ -55,13 +55,14 @@ pub(crate) fn picture_rows(spec: &serde_json::Value, image: &crate::vdt::Image) 
     shape.image(&spans, image.bounds, image.bounds, crop, false);
     Some(shape.spans)
 }
+pub(crate) use beside::Request;
 #[cfg(feature = "publication")]
 pub(crate) use objects::TableLook;
 pub(crate) use objects::{cell_style, note_style, table_settings};
 mod opening;
 mod outline;
 mod parts;
-mod passages;
+pub(crate) mod passages;
 mod places;
 mod printed;
 mod reuse;
@@ -133,6 +134,8 @@ struct Display {
     floating: Option<FloatPosition>,
     /// The lines beside it leave it this room.
     wrap: Option<Arc<beside::Wrap>>,
+    /// It asked for lines beside it in vain.
+    refused: Option<beside::Refusal>,
     /// Set in the column of floats beside the text.
     aside: bool,
     object: Option<Arc<Object>>,
@@ -273,6 +276,13 @@ impl Item {
         match &self.content {
             Content::Display(d) => d.wrap.as_ref(),
             Content::Inset(frame) => frame.wrap.as_ref(),
+            _ => None,
+        }
+    }
+    fn refused(&self) -> Option<beside::Refusal> {
+        match &self.content {
+            Content::Display(d) => d.refused,
+            Content::Inset(frame) if frame.floating.is_none() => frame.refused,
             _ => None,
         }
     }
