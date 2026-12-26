@@ -11190,3 +11190,13 @@ in a flowing story. Its words keep their source.
 
 Three things of the page are now in Word too: a picture in a box takes the width of the box, the title that a box begins with has no
 space above, and the running heads of a section with several unnumbered chapters find the title of each page.
+
+## 402. Outputs that write a formula again expand the macros of the book
+
+Status: accepted (2026-12-26), #2718.
+
+The page expanded `math.macros` and the outputs that rebuild a formula from its TeX did not: Word printed the source of every
+formula with a macro, as 1.x does, JATS kept TeX that its readers cannot resolve, and Nemeth fell back to literary braille. They
+expand the macros first now. The Markdown and the source side of a Word review keep them.
+
+An edited formula comes back from Word with its macros expanded, since Office Math has no name for them.

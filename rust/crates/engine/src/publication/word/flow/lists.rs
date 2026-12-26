@@ -184,9 +184,9 @@ impl Writer<'_> {
             let (props, flags) = properties(span, style, self.plain, &own.text);
             log.format(from, &flags, None);
             if let Inline::Math(tex) = &span.role
-                && let Ok(eq) = super::super::math::equation(
+                && let Ok(eq) = super::super::math::inline(
                     &s.source.outline.numbering.resolve_if_needed(tex),
-                    false,
+                    &self.styles.body.math.macros,
                     self.equation_size(),
                 )
             {

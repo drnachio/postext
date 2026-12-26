@@ -2,8 +2,13 @@
 //! Canonicalization matches the Word review format even after an editor
 //! adds control properties, run formatting or namespace declarations.
 use super::{Error, Result, Xml, map, package, styles};
-use crate::math::{Formula, Node};
+use crate::math::{Formula, Macros, Node};
 use std::fmt::Write;
+
+/// A formula of the text, with the macros of its book.
+pub(super) fn inline(tex: &str, macros: &Macros, size: i64) -> Result<String> {
+    equation(&macros.expand(tex)?, false, size)
+}
 
 pub(super) fn equation(tex: &str, display: bool, size: i64) -> Result<String> {
     let formula = Formula::parse(tex, display)?;
@@ -18,8 +23,8 @@ pub(super) struct DisplayEquation {
     pub label: Option<String>,
 }
 
-pub(super) fn display(tex: &str, size: i64) -> Result<DisplayEquation> {
-    let formula = Formula::parse(tex, true)?;
+pub(super) fn display(tex: &str, macros: &Macros, size: i64) -> Result<DisplayEquation> {
+    let formula = Formula::parse(&macros.expand(tex)?, true)?;
     let table = rows::unwrap(formula.root());
     let (nodes, label) = if formula.labels().is_empty() {
         (std::slice::from_ref(formula.root()), None)

@@ -51,6 +51,7 @@ impl Manuscript<'_> {
             translator: Translator::new(settings.code),
             warned: BTreeSet::new(),
             formulas: BTreeMap::new(),
+            macros: crate::math::Macros::from_settings(&cfg["math"]["macros"]),
             chapter: 0,
             last: Last::Other,
             counters: Vec::new(),
@@ -145,6 +146,7 @@ struct Writer<'a> {
     diagnostics: Vec<Diagnostic>,
     warned: BTreeSet<String>,
     formulas: BTreeMap<Arc<str>, Arc<str>>,
+    macros: crate::math::Macros,
     order: Vec<Arc<str>>,
     notes: BTreeMap<Arc<str>, usize>,
     counters: Vec<Option<u64>>,
@@ -175,7 +177,7 @@ impl Writer<'_> {
         }
         let mut math = None;
         if self.settings.math_code == MathCode::Nemeth {
-            if let Some(cells) = nemeth::transcribe(tex) {
+            if let Some(cells) = self.macros.expand(tex).ok().and_then(|tex| nemeth::transcribe(&tex)) {
                 let t = self.translator.table;
                 math = Some(if t.code == super::Code::Ueb {
                     format!("{}{BLANK}{cells}{BLANK}{}", t.nested("nemeth", "open"), t.nested("nemeth", "close"))

@@ -253,7 +253,7 @@ impl Writer<'_> {
                 Inline::Math(tex) => {
                     let source = origin();
                     let expression = s.source.outline.numbering.resolve_if_needed(tex);
-                    match math::equation(&expression, false, self.equation_size()) {
+                    match math::inline(&expression, &self.styles.body.math.macros, self.equation_size()) {
                         Ok(eq) => {
                             xml.push_str(&eq);
                             let start = f.units;

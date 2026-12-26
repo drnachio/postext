@@ -16203,3 +16203,14 @@ of a running head are left out in both. `tests/word_heads.rs` holds the placemen
 `newspaper-front-page` those of 1.x but for the balance of two columns. The passages agree in 213 of 247 books and 4,412 running
 heads have the words of 1.x. `tests/word_chapter_styles.rs` and `tests/word_foot_boxes.rs` hold both, with their round trip.
 Diagrams are drawn with the settings of the book in every chapter.
+
+### Files that 1.x wrote (#2718)
+
+A Word file of 1.x with its map comes back without edits in every book. Saved by Google Docs, without its map, 234 of 247 do. The
+map is then written again by the native writer, and in eight books it prints something that 1.x prints in another way: the
+callouts of a listing, the gaps and numbers of an exercise, references of Markdown, the full stop after a citation. Those show
+as edits under the note `writer-changed`. Dropping them would drop edits of the same kind that a person made. A review by way
+of Google Docs should start from a file of the engine that will read it.
+
+Constructs still printed as source, as in 1.x: scores without an engraving from the host (ADR 329) and alignments with several
+equation labels.

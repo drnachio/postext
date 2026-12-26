@@ -27,7 +27,7 @@ impl Writer<'_> {
                 names.push(name.clone());
             }
         }
-        let equation = match math::display(&expression, self.equation_size()) {
+        let equation = match math::display(&expression, &self.styles.body.math.macros, self.equation_size()) {
             Ok(eq) => eq,
             Err(error) => {
                 self.warnings.push(

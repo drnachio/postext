@@ -50,6 +50,8 @@ fn complete_tex(tex: &str, display: bool) -> String {
 impl Writer<'_> {
     fn formula(&mut self, raw: &str, display: bool) -> String {
         let tex = self.book.outline.numbering.unlabelled(raw);
+        // Its readers do not know the macros of the book.
+        let tex = self.macros.expand(&tex).map_or_else(|_| tex.to_string(), |t| t.into_owned());
         self.formula_count += 1;
         let n = self.formula_count;
         let mode = if self.authoring { MathMode::MathMl } else { self.settings.math };
