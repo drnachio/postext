@@ -124,8 +124,9 @@ impl Plan {
     }
 
     pub fn select<'a>(&'a self, family: &'a str, weight: u16, italic: bool) -> Selection<'a> {
-        let fallback = Selection { name: family, source: None, extents: None, bold: weight >= 600, italic };
         let name = request(family);
+        // Word has no name for an instance of a variable font.
+        let fallback = Selection { name, source: None, extents: None, bold: weight >= 600, italic };
         let nearest = self
             .families
             .iter()

@@ -16369,7 +16369,8 @@ lacks, and closing pages that 1.x does not level.
 35 cases of a variable font with five axes (`opsz`, `wght`, `wdth`, `GRAD`, `slnt`) have the lines of 1.x: weights from 100 to 1000,
 sizes from 7.5 to 30 pt at 96 and 150 dpi, single axes, named instances, figures, lists and notes. The differences are the kerning
 beside a space, which each engine gives to another segment, and the height of a title divided inside a word, where 1.x reserves two
-lines for four. The PDF has the same instances and the page looks the same. The reflowable EPUB sets the same axes.
+lines for four. The PDF has the same instances and the page looks the same. The reflowable EPUB sets the same axes. IDML and Word name the base family. IDML also names the
+style of the nearest named instance (`ExtraBlack`), where 1.x writes the variation as a family that InDesign cannot find.
 
 ### The native engine in the layout worker (#2725)
 

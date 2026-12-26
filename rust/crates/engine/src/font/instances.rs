@@ -324,29 +324,55 @@ fn rename(node: &mut Value, known: &BTreeMap<String, String>, depth: usize) {
     }
 }
 
-/// The coordinates of a named instance of the `fvar` table.
-fn instance(face: &Face<'_>, name: &str) -> Option<Axes> {
+/// The names and the coordinates of the named instances of a variable font.
+fn named_instances(face: &Face<'_>) -> Option<Vec<(Vec<String>, Axes)>> {
     let data = face.raw_face().table(Tag::from_bytes(b"fvar"))?;
     let word = |at: usize| Some(usize::from(u16::from_be_bytes(data.get(at..at + 2)?.try_into().ok()?)));
     let axes: Vec<_> = face.variation_axes().into_iter().map(|a| a.tag.to_bytes()).collect();
     let first = word(4)? + axes.len() * word(10)?;
     let size = word(14)?;
-    (0..word(12)?).find_map(|i| {
+    let read = |i: usize| {
         let at = first + i * size;
         let id = word(at)?;
         let own = |n: &postext_shaping::ttf_parser::name::Name<'_>| {
             usize::from(n.name_id) == id && n.name_id != name_id::COPYRIGHT_NOTICE
         };
-        let called = face.names().into_iter().filter(own).filter_map(|n| n.to_string());
-        if !called.into_iter().any(|n| n.trim().eq_ignore_ascii_case(name)) {
-            return None;
-        }
+        let names = face.names().into_iter().filter(own).filter_map(|n| n.to_string());
+        let names = names.map(|n| n.trim().to_owned()).filter(|n| !n.is_empty()).collect();
         let value = |k: usize| {
             let raw = data.get(at + 4 + k * 4..at + 8 + k * 4)?;
             Some(i32::from_be_bytes(raw.try_into().ok()?) as f32 / 65536.)
         };
-        axes.iter().enumerate().map(|(k, tag)| Some((*tag, value(k)?))).collect()
-    })
+        let set: Option<Axes> = axes.iter().enumerate().map(|(k, tag)| Some((*tag, value(k)?))).collect();
+        Some((names, set?))
+    };
+    Some((0..word(12)?).filter_map(read).collect())
+}
+
+/// The coordinates of the instance with a name.
+fn instance(face: &Face<'_>, name: &str) -> Option<Axes> {
+    let all = named_instances(face)?;
+    all.into_iter().find(|(names, _)| names.iter().any(|n| n.eq_ignore_ascii_case(name))).map(|(_, set)| set)
+}
+
+/// The name of the instance nearest to the axes of a face, for programs that
+/// know the instances of a font by their names.
+pub(crate) fn called(face: &FontFace) -> Option<String> {
+    let open = face.open().ok()?;
+    let set = &face.descriptor().axes;
+    let axes: Vec<_> = open.variation_axes().into_iter().collect();
+    let far = |at: &Axes| {
+        let one = |a: &postext_shaping::ttf_parser::VariationAxis| {
+            let tag = a.tag.to_bytes();
+            let asked = set.get(&tag).copied().unwrap_or(a.def_value);
+            let room = (a.max_value - a.min_value).max(f32::EPSILON);
+            ((at.get(&tag).copied().unwrap_or(a.def_value) - asked) / room).abs()
+        };
+        // Files name no instances by their optical size alone.
+        axes.iter().filter(|a| a.tag != Tag::from_bytes(b"opsz")).map(one).sum::<f32>()
+    };
+    let all = named_instances(&open)?.into_iter().filter(|(names, _)| !names.is_empty());
+    all.min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).and_then(|(names, _)| names.into_iter().next())
 }
 
 /// The range of weights that a face answers for, and its free axes.

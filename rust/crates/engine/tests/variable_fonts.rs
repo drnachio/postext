@@ -112,3 +112,26 @@ fn a_pdf_has_each_instance() {
     assert!(text.matches("/Subtype /Type0 ").count() >= 2);
     assert_eq!(pdf.bytes, compose(json!({}), TEXT).export(Format::Pdf).unwrap().bytes);
 }
+
+/// Word and InDesign know a face by its family and a style. Neither knows
+/// the names that this engine gives to the instances of a variable font.
+#[cfg(feature = "publication")]
+#[test]
+fn editable_files_name_the_family_and_the_style() {
+    use postext_engine::Format;
+    let v = compose(json!({"fontFamily":"Narrow"}), &format!("# Mars\n\n{TEXT}"));
+    let text = |format| -> String {
+        let file = v.export(format).unwrap();
+        let parts = postext_compress::unzip(&file.bytes, 16 << 20).unwrap();
+        parts.iter().filter(|f| f.name.ends_with(b".xml")).map(|f| String::from_utf8_lossy(&f.data)).collect()
+    };
+    let (indesign, word) = (text(Format::Idml), text(Format::Docx));
+    // A bold title, and a body at the last weight of the file.
+    assert_eq!(styles(&indesign)[..2], ["Bold", "ExtraBlack"]);
+    assert!(word.contains("w:ascii=\"Flex\"") && !word.contains("@wdth") && !indesign.contains("@wdth"));
+}
+
+#[cfg(feature = "publication")]
+fn styles(text: &str) -> Vec<&str> {
+    text.split("FontStyle=\"").skip(1).filter_map(|s| s.split('"').next()).collect()
+}

@@ -131,7 +131,12 @@ impl Fonts<'_> {
                 && let Some((f, s, info)) = names(face)
             {
                 family = f;
-                style = s;
+                // The names of a variable file are those of its ordinary instance.
+                if !face.descriptor().axes.is_empty() {
+                    style = crate::font::instances::called(face).map_or(style, Into::into);
+                } else {
+                    style = s;
+                }
                 if self.collect {
                     let rights = face.embedding();
                     let d = face.descriptor();
