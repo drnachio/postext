@@ -11414,6 +11414,14 @@ be written in parallel and one page can be written alone. 1.x counts them in the
 - In a book that opens at the right, a label moved off the fold stands at the edge of the binding band. 1.x leaves it 2.5 px inside.
 - The items of an exercise that an answer space parts keep one column for their numbers. 1.x aligns each part alone.
 - A Japanese reading has `jukugo` when its own word has more than one. In verse, 1.x counts the readings of other lines with it.
+- A glyph that the face of a line lacks comes from another registered face, and its segment names that face. 1.x leaves the choice to
+  the browser and names the face asked for.
+- The heading face of a table is named by its family. 1.x names the axes of a variable font (`Roboto Flex@GRAD=150+wdth=50`), and the
+  widths differ with them.
+- The hyphen of a divided word belongs to the mark or highlight that the word has. In 1.x it does so only in some lines.
+- `sourceStart` of a line after a reference written by the book, `resourceMoved` for a picture moved by a rule of the page, and the
+  numbers that identify marks, character styles and proper names within a chapter follow the native order.
+- Widths of text where a style changes inside a word differ by less than a pixel, as the native engine shapes the word whole.
 
 **The comparison looks at what is painted.** The starting corner and the direction of a cut outline, the number of the pieces that a
 phrase with one look is cut into, the bold or the colour of a blank, the font of a mark without text and the number that joins the parts
