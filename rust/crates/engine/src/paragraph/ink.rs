@@ -26,6 +26,8 @@ pub(super) struct Piece {
     pub space: bool,
     pub width: f64,
     pub hyphen: bool,
+    /// Whether it opens with the hyphen repeated from the line before.
+    pub lead: bool,
     pub kashida: Vec<u32>,
     pub rotation: u8,
     form: Form,
@@ -56,6 +58,7 @@ impl Piece {
             space,
             width,
             hyphen: false,
+            lead: false,
             kashida: vec![],
             rotation: 0,
             form: Form::Ordinary,
@@ -74,6 +77,7 @@ impl Piece {
     }
     pub(super) fn joins(&self, piece: &Self, input: &Input) -> bool {
         !self.space
+            && !self.lead
             && !piece.space
             && self.slot == piece.slot
             && self.level == piece.level
@@ -354,6 +358,9 @@ impl Ink {
         if piece.hyphen {
             text.push('-')
         }
+        if piece.lead {
+            text.insert(0, '-')
+        }
         let mut total = 0.0;
         for part in parts(worker, ctx.faces, piece.slot, &text) {
             let run = self.shape(worker, ctx, piece, &part, &text[part.text.clone()])?;
@@ -497,6 +504,9 @@ impl Ink {
         let mut prefix = 0.;
         for p in spec.pieces {
             levels.push(p.level);
+            if p.lead {
+                word.push('-');
+            }
             let start = word.len();
             for c in char::decode_utf16(ctx.input.units[p.units.clone()].iter().copied()) {
                 word.push(c.map_err(|_| Error::InvalidPosition)?);
@@ -511,9 +521,9 @@ impl Ink {
             }
             // The next byte offset also closes this piece. Keep the
             // natural prefix here before the solver's spacing is applied.
-            offsets.push((start, n, prefix));
+            offsets.push((start - usize::from(p.lead), n, prefix));
             prefix += p.width;
-            n += p.units.len() + usize::from(p.hyphen && !replaced);
+            n += p.units.len() + usize::from(p.hyphen && !replaced) + usize::from(p.lead);
         }
         // The 1.x painter uses Latin for a neutral, eight-bit line in
         // document mode. Keep the requested context policy, including
@@ -974,6 +984,7 @@ impl Ink {
             hyphenated: spec.hyphenated,
             hard_hyphen: spec.hard,
             inserted_hyphen: last.hyphen,
+            repeated_hyphen: first.lead,
             last: spec.last,
             overfull: pen > spec.width + 0.5,
         }))

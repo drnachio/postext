@@ -683,6 +683,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         item.set("name", n.name.as_ref());
         out.push(item.into());
     }
+    let drawn = out.len();
     for (i, d) in book.diagnostics().iter().enumerate() {
         let problem = match d.code {
             "glossaryUndefinedTerm" => "undefinedTerm",
@@ -720,7 +721,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             let text = matches!(line.role, LineRole::Body | LineRole::Generated);
             // The words of a drawn title are among the designs above.
             if d.code.starts_with("wordDivided")
-                && out
+                && out[..drawn]
                     .iter()
                     .any(|v| v["kind"] == d.code && v["text"] == line.text() && v["pageIndex"] == at.location.page)
             {

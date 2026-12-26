@@ -136,3 +136,45 @@ fn a_reference_in_superscript_stays_a_link() {
     let linked = book.document_tree()["pages"][0].to_string().contains("https://example.org");
     assert!(linked);
 }
+
+/// Names lead to the titles first and then to the marks of the text, each at
+/// the line that shows it. A container is known by its first words, a poem
+/// and a plain listing are no destinations.
+#[test]
+fn the_named_places_of_a_book_are_the_ones_of_1x() {
+    let text = "# One {#one}\n\nSee [a *place*]{#a} here.\n\n:::callout{#box title=\"Box\"}\nInside.\n:::\n\n\
+        ```js {#code}\nlet a = 1;\n```\n\n:::verse{#poem}\nA line\n:::\n\n## Two :ref{id=\"a\"} {#two}\n\n\
+        :ref{id=\"a\"}, :ref{id=\"box\"}, :ref{id=\"code\"}, :ref{id=\"poem\"} and :ref{id=\"one\" text=\"my own words\"}.\n";
+    let levels = json!([{"level":1,"numberingTemplate":"{1}"},{"level":2,"numberingTemplate":"{1}.{2}"}]);
+    let book = compose(text, json!({"locale":"en","headings":{"levels":levels}}), json!([]));
+    let tree = book.document_tree();
+    let names: Vec<_> = tree["anchors"].as_array().unwrap().iter().map(|a| a["id"].as_str().unwrap()).collect();
+    assert_eq!(names, ["one", "two", "a", "box"]);
+    let columns = tree["pages"].as_array().unwrap().iter().flat_map(|p| p["columns"].as_array().unwrap());
+    let blocks: Vec<_> = columns.flat_map(|c| c["blocks"].as_array().unwrap()).collect();
+    let line = |b: &Value| b["lines"][0].clone();
+    let inside = blocks.iter().find(|b| b["lines"][0]["text"] == "Inside.").unwrap();
+    assert_eq!(tree["anchors"][3]["x"], line(inside)["bbox"]["x"]);
+    assert_eq!(tree["anchors"][3]["y"], line(inside)["bbox"]["y"]);
+    // The number of a title is not what a reference of it prints.
+    let two = blocks.iter().find(|b| b["headingLevel"] == 2).unwrap();
+    assert_eq!(two["numberPrefix"], "1.1");
+    let last = blocks.last().unwrap()["lines"].as_array().unwrap();
+    let cited: Vec<_> = last
+        .iter()
+        .flat_map(|l| l["segments"].as_array().unwrap())
+        .filter(|s| s["refResourceId"].is_string() && s["kind"] == "text")
+        .map(|s| (s["text"].as_str().unwrap(), s["refAnchor"] == true, s["refContinues"] == true))
+        .collect();
+    let expected = [
+        ("a", true, false),
+        ("place", true, true),
+        ("Box", true, false),
+        ("?", false, false),
+        ("?", false, false),
+        ("my", true, false),
+        ("own", true, true),
+        ("words", true, true),
+    ];
+    assert_eq!(cited, expected);
+}

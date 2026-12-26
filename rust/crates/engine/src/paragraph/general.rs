@@ -74,6 +74,9 @@ pub(super) fn units(
                 || !matches!(input.units[b - 1], 0x2013 | 0x2014)
                 || super::dash::division(input, b).is_some())
             && (space || !input.inside_address(b))
+            // A word keeps together where its style changes after a hyphen.
+            && !(input.units[b - 1] == u16::from(b'-')
+                && input.spans.binary_search_by_key(&(b as u32), |s| s.start).is_ok())
             // The slash policy already supplied all ordinary opportunities.
             && input.units[b - 1] != u16::from(b'/')
         {
@@ -168,6 +171,13 @@ pub(super) fn emergency(
     let raw = &ctx.input.units[piece.units.clone()];
     // Nothing fits a line without room. Its words stay whole.
     if width <= 0.01 || ctx.input.example(piece.units.start).is_some() {
+        return Ok(None);
+    }
+    // The words of a reference label and the mark of a note are whole too.
+    let within = |a: &postext_measure::cjk::units::Apart| {
+        a.start as usize <= piece.units.start && piece.units.end <= a.end as usize
+    };
+    if ctx.input.apart.iter().any(|a| a.whole && within(a)) {
         return Ok(None);
     }
     let initial = super::script::mixed(worker, ctx, piece);
@@ -482,6 +492,13 @@ pub(super) fn set(
     // The hyphen or dash inside a word is such a cut as well.
     let shaped = !ctx.style.optimal && !ctx.style.writing.vertical() && !ctx.style.text.shaping_language().is_empty();
     let dash = |units: &[u16]| shaped && units.iter().any(|c| *c == 0x2D || (0x2010..=0x2015).contains(c));
+    // So is a slash, or a typed U+200B.
+    let joined = |word: &std::ops::Range<usize>| {
+        let units = &ctx.input.units[word.clone()];
+        units.contains(&u16::from(b'/'))
+            || dash(units)
+            || (word.start + 1..word.end).any(|at| ctx.input.joint(at) == Some(false) && ctx.input.authored_break(at))
+    };
     // The plain path has one style. Measure its fallback space once
     // and avoid storing an extra advance on every ordinary word.
     let gap = if plain
@@ -553,8 +570,10 @@ pub(super) fn set(
             *item = first;
             fitting = None;
         }
+        // The hyphen that opens the line takes its room from it.
+        let lead = super::repeat::mark(worker, ink, ctx, &tokens[start].piece)?;
         let mut z = start;
-        let mut sum = adjustment;
+        let mut sum = adjustment + lead.as_ref().map_or(0., |p| p.width);
         let mut last = None;
         let mut fallback = None;
         let mut room = width - sum;
@@ -577,10 +596,9 @@ pub(super) fn set(
             {
                 sum + join + item.piece.width
             } else if extend
-                && (divided_words || ctx.style.zone.is_some() || {
-                    let word = &ctx.input.units[tokens[prefix].piece.units.start..item.piece.units.end];
-                    word.contains(&u16::from(b'/')) || dash(word)
-                })
+                && (divided_words
+                    || ctx.style.zone.is_some()
+                    || joined(&(tokens[prefix].piece.units.start..item.piece.units.end)))
             {
                 let mut joined = item.piece.clone();
                 joined.units.start = tokens[prefix].piece.units.start;
@@ -633,7 +651,15 @@ pub(super) fn set(
             !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
         if (z == start || mark_overflows)
             && split_words
-            && let Some(cut) = emergency(worker, segmentation.lang, ink, ctx, &tokens[start], width, plain)?
+            && let Some(cut) = emergency(
+                worker,
+                segmentation.lang,
+                ink,
+                ctx,
+                &tokens[start],
+                width - lead.as_ref().map_or(0., |p| p.width),
+                plain,
+            )?
         {
             forced |= !number;
             hyphen = cut.head.hyphen;
@@ -691,10 +717,7 @@ pub(super) fn set(
                 !p.cuts.is_empty()
                     && (ctx.input.inside_address(p.units.start)
                         || divided_words
-                        || (!plain
-                            && (ctx.style.zone.is_some()
-                                || ctx.input.units[p.units.clone()].contains(&u16::from(b'/'))
-                                || dash(&ctx.input.units[p.units.clone()]))))
+                        || (!plain && (ctx.style.zone.is_some() || joined(&p.units))))
             }) {
                 part.cuts.clear();
                 part.width = ink.measure(worker, ctx, part)?;
@@ -712,6 +735,9 @@ pub(super) fn set(
         syllables = if dictionary { syllables + 1 } else { 0 };
         if pieces.is_empty() {
             continue;
+        }
+        if let Some(mark) = lead {
+            pieces.insert(0, mark);
         }
         super::ideographic::join(ctx, &mut pieces);
         ink.split_hyphen(worker, ctx, &mut pieces)?;

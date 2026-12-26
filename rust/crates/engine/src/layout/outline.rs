@@ -285,7 +285,12 @@ impl Outline {
                             Diagnostic::warning("duplicate-anchor", format!("duplicate anchor {key}"))
                                 .at(chapter.range(index).unwrap()),
                         );
-                    } else if !matches!(b.kind, BlockKind::Heading(_) | BlockKind::Resource(_)) {
+                    } else if !matches!(b.kind, BlockKind::Heading(_) | BlockKind::Resource(_))
+                        // Neither is a poem, whose stanzas are paragraphs.
+                        && !matches!(b.kind, BlockKind::Paragraph)
+                        // A listing is a destination by its callouts only.
+                        && (!matches!(b.kind, BlockKind::Code(_)) || super::measure::explained::numbers(b).next().is_some())
+                    {
                         out.insert_anchor(key, id, b.attrs.get("title").map_or("", String::as_str));
                         for n in super::measure::explained::numbers(b) {
                             // A callout of a listing is a place of its own.
@@ -300,7 +305,8 @@ impl Outline {
                 for a in b.annotations.iter() {
                     if a.name.as_ref() == "anchor" {
                         let key = a.attrs.get("id").map_or(a.label.as_ref(), String::as_str);
-                        out.insert_anchor(key, id, a.attrs.get("title").map_or(&a.label, String::as_str));
+                        let title = a.attrs.get("title").cloned();
+                        out.insert_anchor(key, id, &title.unwrap_or_else(|| super::book_index::words(a, doc.config())));
                     }
                 }
                 match &b.kind {
@@ -1062,7 +1068,7 @@ impl Outline {
 
 /// A heading's number is text: a run of white space in it is one space.
 /// Wide and no-break spaces stay.
-fn collapsed(text: &str) -> String {
+pub(crate) fn collapsed(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut space = false;
     for c in text.chars() {

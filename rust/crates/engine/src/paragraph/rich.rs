@@ -101,6 +101,11 @@ pub(super) fn set(
     {
         return Ok(None);
     }
+    // Text without a style, and without a cut of the dictionary, is measured
+    // by the parts between its other breaks. A slash or a typed U+200B at a
+    // line's end divides no word there.
+    let undivided = !contextual && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
+    options.own_pieces &= !(undivided && p.optimal);
     let retain = !input.character_spaces.is_empty();
     let isolates = super::direction::isolates(ctx);
     let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
@@ -115,13 +120,15 @@ pub(super) fn set(
         labels: &labels,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
-        separate_pieces: p.text.host_shaping
-            && !contextual
-            && !p.rtl
-            && (ctx.text.spans.len() == 1 || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
-            && ctx.text.spans.iter().all(|s| {
-                s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
-            }),
+        separate_pieces: undivided && p.optimal
+            || p.text.host_shaping
+                && !contextual
+                && !p.rtl
+                && (ctx.text.spans.len() == 1
+                    || ctx.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Link(_))))
+                && ctx.text.spans.iter().all(|s| {
+                    s.marks == Default::default() && matches!(s.role, crate::Inline::Text | crate::Inline::Link(_))
+                }),
     };
     let cells = super::vertical::Cells::new(ctx);
     // A word with a fallback U+3000 often needs a shaped advance.
@@ -144,7 +151,16 @@ pub(super) fn set(
     }
     let native = NativeParagraph { breaks, words: &supplied, retain_spaces: retain, groups: &groups };
     let mut fallback = false;
-    let classes = input.break_classes();
+    let kept = |b: &&postext_measure::rich::Opportunity| {
+        b.bare && input.units[b.at as usize - 1] == u16::from(b'-') && !input.inside_address(b.at as usize)
+    };
+    let closed = if input.whole_compounds && !options.greedy {
+        input.breaks.iter().filter(kept).map(|b| b.at).collect()
+    } else {
+        vec![]
+    };
+    let leads = super::repeat::leads(worker, ink, ctx)?;
+    let classes = postext_measure::rich::BreakClasses { leads: &leads, closed: &closed, ..input.break_classes() };
     let openings = input.openings();
     let measured = match rich.measure_classified(
         &mut worker.registry,
@@ -217,9 +233,8 @@ pub(super) fn set(
     let greedy = options.greedy && super::plain_greedy(ctx.text, p);
     let divided = input.divided(p);
     // Words measured whole across the cuts of the dictionary keep no
-    // space at a line's end, and a typed U+200B divides nothing there.
+    // space at a line's end.
     let divisible = greedy && divided;
-    let undivided = !contextual && !divided && super::plain_words(ctx.text, p);
     let mut at = 0;
     let mut pieces: Vec<Piece> = Vec::new();
     for (i, line) in measured.lines.iter().enumerate() {
@@ -264,7 +279,7 @@ pub(super) fn set(
                 if !joining_script_in(&input.units[at..end]) {
                     let count = classes
                         .graphemes(&input.units[at..at + length], at)
-                        .map(|n| n + usize::from(hyphen))
+                        .map(|n| n + usize::from(hyphen || length == 0))
                         .ok_or_else(|| Error::Layout("unmeasured justification tracking".into()))?;
                     let extra = line.letter_spacing * count as f64;
                     removed += extra;
@@ -272,6 +287,10 @@ pub(super) fn set(
                 }
             }
             piece.rotation = u8::from(p.writing.vertical());
+            if length == 0 && !hyphen && classes.leads.iter().any(|l| l.0 as usize == at) {
+                pieces.push(super::repeat::head(&piece, piece.width));
+                continue;
+            }
             piece.hyphen = hyphen;
             piece.kashida = additions.to_vec();
             if input.hang_spaces && input.units[at..end].contains(&0x3000) {
@@ -304,7 +323,7 @@ pub(super) fn set(
                         && !(undivided
                             && !line.hard_hyphen
                             && !pieces.last().unwrap().hyphen
-                            && input.authored_break(at)),
+                            && (input.authored_break(at) || at > 0 && input.units[at - 1] == u16::from(b'/'))),
                 // An address joint carries a penalty but does not
                 // repeat a source hyphen on the next line.
                 hard: line.hard_hyphen && !input.inside_address(at),

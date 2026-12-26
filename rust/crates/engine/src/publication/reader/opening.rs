@@ -74,8 +74,12 @@ impl Reader<'_> {
 /// Keep a generated break in the artwork only. A free joint inside a
 /// URL can also be marked hyphenated and end in a literal ASCII dash.
 pub(super) fn copy_text(line: &crate::PlacedLine) -> &str {
+    &line.text()[copied(line)]
+}
+fn copied(line: &crate::PlacedLine) -> Range<usize> {
     let text = line.text();
-    if line.line.inserted_hyphen { text.strip_suffix('-').unwrap_or(text) } else { text }
+    let start = usize::from(line.line.repeated_hyphen && text.starts_with('-'));
+    start..text.len() - usize::from(line.line.inserted_hyphen && text[start..].ends_with('-'))
 }
 
 /// Whether the generated hyphen stands for the raised dot of a Catalan
@@ -102,7 +106,7 @@ impl<'a> From<&'a crate::PlacedLine> for Piece<'a> {
     fn from(line: &'a crate::PlacedLine) -> Self {
         Self {
             line,
-            range: 0..copy_text(line).len(),
+            range: copied(line),
             design: None,
             linked: false,
             bounds: line.advance_bounds(),

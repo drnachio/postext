@@ -257,7 +257,8 @@ pub(super) fn set(
         let mut stops = None;
         let mut placements = vec![];
         let mut z = start;
-        let mut x = 0.;
+        let lead = super::repeat::mark(worker, ink, ctx, &tokens[start].piece)?;
+        let mut x = lead.as_ref().map_or(0., |p| p.width);
         let mut word = false;
         let mut since = start;
         let mut last = None;
@@ -325,7 +326,15 @@ pub(super) fn set(
                 if z == start {
                     forced = true;
                     if split_words
-                        && let Some(cut) = general::emergency(worker, segmentation.lang, ink, ctx, item, width, false)?
+                        && let Some(cut) = general::emergency(
+                            worker,
+                            segmentation.lang,
+                            ink,
+                            ctx,
+                            item,
+                            width - lead.as_ref().map_or(0., |p| p.width),
+                            false,
+                        )?
                     {
                         hyphen = true;
                         division = cut.division;
@@ -385,6 +394,9 @@ pub(super) fn set(
         }
         if pieces.is_empty() {
             continue;
+        }
+        if let Some(mark) = lead {
+            pieces.insert(0, mark);
         }
         ink.split_hyphen(worker, ctx, &mut pieces)?;
         let last = tokens[start..].iter().all(|u| blank(ctx, u));

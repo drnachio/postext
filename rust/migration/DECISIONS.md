@@ -11294,3 +11294,28 @@ Five results differ from 1.x on purpose:
 - A box that fills the last lines of a page ends at the foot of the column. In 1.x its frame runs past the foot.
 - A page-wide figure at the foot goes over a figure that one column already has there, when both fit. 1.x takes the depth of the
   first figure away twice and leaves the page-wide one for the next page.
+
+## 406. Repeated hyphens, whole labels and named places
+
+Status: accepted (2026-12-26), #2723.
+
+With `bodyText.repeatHyphen`, a compound that breaks at its own hyphen opens the next line with another one ("vencer-", "-se").
+The mark takes room, so the shared line breaker knows it: `BreakClasses` tells it after which breaks a line opens with a mark, and
+its width. In the engine the mark is a run of the line that covers no text (`paragraph/repeat.rs`), and `Line::repeated_hyphen` is
+set. Writers paint it. The text that a reader copies, searches or hears leaves it out: PDF gives the run an empty `/ActualText`,
+the text layer of HTML and EPUB starts after it, and IDML drops it when InDesign breaks the lines.
+
+A compound is measured as 1.x measures it. Plain justified text is measured by the parts between its breaks, and formatted text by
+whole words.
+
+The label of a reference is never divided inside a word, also when it is wider than its line. The name of an anchor is what the
+anchor prints, without the signs of its markup. A listing without callouts and a poem are not places that a reference can name, so
+`:ref` prints "?" and is reported.
+
+The document tree keeps four differences from 1.x:
+
+- With several spaces between the number of a heading and its title, 1.x joins them for the line but not for the source. Its source
+  positions are then one or more letters short. Here they are exact.
+- A line that starts inside the label of a reference has the source of the whole reference, not the point after it.
+- `refPageIndex` is not written. `anchors` has the page of every destination.
+- When an identifier is written several times, `anchors` has the first place, the one that references lead to.

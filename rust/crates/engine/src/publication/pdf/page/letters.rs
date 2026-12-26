@@ -111,6 +111,10 @@ impl<'a> Output<'a> {
         {
             return self.opening(p, node, r, i, line, cap);
         }
+        // The hyphen repeated from the line before is painted, not read.
+        if line.line.repeated_hyphen && r.run.text.start == 0 && r.run.text.len() == 1 {
+            return self.marked(p, node, r, Reading::Detached);
+        }
         self.marked(p, node, r, Reading::Original)
     }
     fn opening(

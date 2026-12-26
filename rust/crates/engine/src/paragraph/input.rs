@@ -22,6 +22,9 @@ pub(super) struct Input {
     pub breaks: Vec<Opportunity>,
     pub addresses: Vec<Range<usize>>,
     pub slash_breaks: bool,
+    /// Set line by line, a compound breaks at its hyphen. The optimal
+    /// lines keep it whole, and only measure its parts.
+    pub whole_compounds: bool,
     authored: Vec<u32>,
     free: Vec<u32>,
     pub character_spaces: Vec<u32>,
@@ -169,7 +172,12 @@ fn code_at(text: &Text, at: usize) -> bool {
 
 impl Input {
     pub(super) fn break_classes(&self) -> postext_measure::rich::BreakClasses<'_> {
-        postext_measure::rich::BreakClasses { authored: &self.authored, free: &self.free, cluster_ends: &self.clusters }
+        postext_measure::rich::BreakClasses {
+            authored: &self.authored,
+            free: &self.free,
+            cluster_ends: &self.clusters,
+            ..Default::default()
+        }
     }
 
     // A cut made only to fit an overwide word has no ordinary
@@ -240,8 +248,16 @@ impl Input {
         self.breaks.clear();
         self.addresses.clear();
         self.character_spaces.clear();
+        // Without the setting, only justified text without a style in it
+        // keeps a compound whole.
+        self.whole_compounds = raw.contains('-')
+            && super::keeps_compounds(style)
+            && super::repeat::compound(raw)
+            && super::unstyled(text, style)
+            && !text.spans.iter().any(Span::address)
+            && !raw.split_whitespace().any(super::address::address);
         let slash = raw.contains('/');
-        let plain_slashes = slash && super::plain_words(text, style);
+        let plain_slashes = slash && (self.whole_compounds || super::plain_words(text, style));
         self.slash_breaks = slash && style.slashes && (style.hyphenate || !plain_slashes);
         self.boundaries.clear();
         self.joins.clear();
@@ -312,7 +328,7 @@ impl Input {
                 remaining.find(|c: char| c.is_whitespace() != space).unwrap_or(remaining.len())
             };
             if !inside {
-                compound = !space && !style.compounds && remaining[..n].contains('-');
+                compound = !space && !style.compounds && super::repeat::compound(&remaining[..n]);
             }
             let mut token = &remaining[..n];
             let mut run = None;
@@ -378,11 +394,12 @@ impl Input {
                     }
                     if !url
                         && next.is_some()
-                        && (style.hard_hyphen
-                            && c == '-'
+                        && (c == '-'
                             && self.units.len() > beginning + 1
-                            && previous.is_some_and(char::is_alphabetic)
-                            && next.is_some_and(char::is_alphabetic)
+                            && (previous.is_some_and(char::is_alphabetic) && next.is_some_and(char::is_alphabetic)
+                                || self.whole_compounds
+                                    && previous.is_some_and(char::is_alphanumeric)
+                                    && next.is_some_and(char::is_alphanumeric))
                             || style.dashes
                                 && matches!(c, '—' | '–')
                                 && super::dash::allowed(c, before_previous, previous, next)

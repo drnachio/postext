@@ -88,7 +88,7 @@ use crate::{
     vdt::{ChapterIndex, Entry, LineRole, Location, Object, PlacedLine, Role},
 };
 use outline::Labels;
-pub(crate) use outline::{BodyBlock, Outline, number};
+pub(crate) use outline::{BodyBlock, Outline, collapsed, number};
 use outline::{Changes, lists_book};
 use std::collections::BTreeMap;
 use std::sync::Arc;

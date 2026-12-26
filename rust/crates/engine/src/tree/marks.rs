@@ -4,7 +4,7 @@ use crate::{
     BlockId, BlockKind, Rect, Snapshot,
     layout::{part_hidden, part_palette},
     markup::Annotation,
-    vdt::{Decoration, DecorationSource, Page, ReferenceKind},
+    vdt::{Decoration, DecorationSource, GeneratedKind, Page, ReferenceKind},
 };
 use serde_json::{Value, json};
 
@@ -28,9 +28,44 @@ fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
     last
 }
 
-/// The destinations with a name, in the order of the manuscript.
+/// Where a destination stands in the list: its class, the block that shows
+/// it, containers before the marks of the text, and its place in the source.
+type Turn = (usize, BlockId, bool, i64);
+
+/// A text that a container can open with.
+fn opens(kind: &BlockKind) -> bool {
+    matches!(kind, BlockKind::Paragraph | BlockKind::Heading(_) | BlockKind::Quote | BlockKind::ListItem(..))
+}
+
+/// The first words of a container: a link to it leads there.
+fn host(book: &Snapshot, id: BlockId) -> Option<BlockId> {
+    let chapter = book.chapter(id.chapter)?;
+    let after = (id.index + 1..chapter.len()).find(|&i| chapter.block(i).is_some_and(|b| opens(&b.kind)))?;
+    Some(BlockId { chapter: id.chapter, index: after })
+}
+
+/// Where the source of a formula names it.
+fn labelled(book: &Snapshot, id: BlockId, key: &str) -> Option<usize> {
+    let span = book.source(id)?;
+    let source = &book.document().chapter(id.chapter)?.source;
+    let text = source.slice(span.start.utf8..span.end.utf8).ok()?;
+    let at = text.match_indices("\\label{").find(|(i, m)| {
+        let rest = &text[i + m.len()..];
+        rest.split('}').next().is_some_and(|name| name.trim() == key)
+    })?;
+    Some(span.start.utf16 + text[..at.0].encode_utf16().count())
+}
+
+/// The destinations with a name: the titles, the pages, the entries of the
+/// bibliography and of the glossary, and the marks of the text.
 pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
-    let mut out: Vec<(BlockId, i64, usize, f64, Value)> = vec![];
+    const TITLE: usize = 0;
+    const PAGE: usize = 1;
+    const ENTRY: usize = 2;
+    const TERM: usize = 3;
+    const MARK: usize = 4;
+    const CONTENTS: usize = 5;
+    let mut out: Vec<(Turn, Value)> = vec![];
     for (key, target) in book.reference_targets() {
         let id = target.block;
         let (ReferenceKind::Heading(_) | ReferenceKind::Anchor, Some(block)) = (&target.kind, book.block(id)) else {
@@ -40,18 +75,37 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
             continue;
         }
         let titled = matches!(target.kind, ReferenceKind::Heading(_));
-        // A title without a name of its own is no destination there.
-        if titled && !block.attrs.contains_key("id") {
+        // A title is a destination there by the name its author gave it only.
+        if titled && block.attrs.get("id").is_none_or(|id| id.as_str() != key) {
             continue;
         }
         let base = book.source(id).map_or(0, |s| s.start.utf16) as i64;
-        let of = |m: &&Annotation| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key);
-        if let Some(mark) = block.annotations.iter().find(of) {
-            let Some((page, r)) = place(book, id, (base + mark.anchor) as usize) else { continue };
-            let at = base + mark.range.start;
+        let mut mark = |turn: (BlockId, bool, i64), (page, r): (usize, Rect), at: i64| {
             let anchor = json!({"id":key,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at});
-            out.push((id, at, page, r.y, anchor));
+            out.push(((MARK, turn.0, turn.1, turn.2), anchor));
+        };
+        let of = |m: &&Annotation| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key);
+        if let Some(note) = block.annotations.iter().find(of) {
+            let Some(place) = place(book, id, (base + note.anchor) as usize) else { continue };
+            let at = base + note.range.start;
+            mark((id, true, at), place, at);
             continue;
+        }
+        // A numbered statement is known by its first words.
+        let container = |i: &usize| {
+            let block = book.chapter(id.chapter)?.block(*i)?;
+            (matches!(block.kind, BlockKind::Begin(_)) && block.attrs.get("id")?.as_str() == key).then_some(())
+        };
+        let opened = (0..=id.index).rev().take(4).find(|i| container(i).is_some());
+        if let Some(index) = opened {
+            let id = BlockId { chapter: id.chapter, index };
+            let base = book.source(id).map_or(0, |s| s.start.utf16) as i64;
+            let place = host(book, id).and_then(|h| Some((h, place(book, h, book.source(h)?.start.utf16)?)));
+            if let Some((host, place)) = place {
+                // The innermost one that opens with these words is first.
+                mark((host, false, -base), place, base);
+                continue;
+            }
         }
         let Some(page) = book.reference_location(key).and_then(|l| book.page(l.page).map(|p| (p, l.fragment))) else {
             continue;
@@ -60,17 +114,31 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         let axes = page.flow_axes(&book.styles().page);
         let first = f.lines.first().filter(|l| l.line.listing.is_some());
         let bounds = first.map_or(axes.bounds(f.transform.bounds(f.bounds)), |l| l.exchange_bounds(axes));
+        let entry = matches!(f.generated.as_ref().map(|g| &g.kind), Some(GeneratedKind::BibliographyEntry(_)));
+        let class = if titled {
+            TITLE
+        } else if entry {
+            ENTRY
+        } else if key.starts_with("gls-") {
+            TERM
+        } else {
+            let at = labelled(book, id, key).map_or(base, |at| at as i64);
+            mark((id, true, at), (page.index, bounds), at);
+            continue;
+        };
         let kind = if titled { "heading" } else { "anchor" };
         let anchor = json!({"id":key,"kind":kind,"pageIndex":page.index,"x":bounds.x,"y":bounds.y});
-        out.push((id, base, page.index, bounds.y, anchor));
+        // Entries made by one directive follow the pages.
+        let at = if titled { base } else { page.index as i64 * 1_000_000 + bounds.y as i64 };
+        out.push(((class, id, false, at), anchor));
     }
-    // The pages with a name stand after the text.
+    let nowhere = BlockId { chapter: 0, index: 0 };
     let mut named = std::collections::BTreeSet::new();
     for page in book.pages() {
         // A name that is written twice leads to the first page.
         if let Some(id) = page.stable_id().filter(|id| named.insert(*id)) {
-            let at = BlockId { chapter: usize::MAX, index: 1 };
-            out.push((at, 0, page.index, 0., json!({"id":id,"kind":"anchor","pageIndex":page.index,"x":0,"y":0})));
+            let anchor = json!({"id":id,"kind":"anchor","pageIndex":page.index,"x":0,"y":0});
+            out.push(((PAGE, nowhere, false, page.index as i64), anchor));
         }
     }
     // A list of contents is a destination without a name in the text.
@@ -80,11 +148,11 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         && let Some(f) = page.fragments.iter().find(|f| f.contents_entry().is_some())
     {
         let r = page.flow_axes(&book.styles().page).bounds(f.bounds);
-        let id = BlockId { chapter: usize::MAX, index: 0 };
-        out.push((id, 0, page.index, r.y, json!({"id":"toc","kind":"anchor","pageIndex":page.index,"x":r.x,"y":r.y})));
+        let anchor = json!({"id":"toc","kind":"anchor","pageIndex":page.index,"x":r.x,"y":r.y});
+        out.push(((CONTENTS, nowhere, false, 0), anchor));
     }
-    out.sort_by(|a, b| (a.0, a.1, a.2).cmp(&(b.0, b.1, b.2)).then(a.3.total_cmp(&b.3)));
-    out.into_iter().map(|(.., v)| v).collect()
+    out.sort_by_key(|(turn, _)| *turn);
+    out.into_iter().map(|(_, v)| v).collect()
 }
 
 /// The parts that take effect without a page of their own.

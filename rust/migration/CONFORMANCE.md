@@ -16271,3 +16271,18 @@ and a half columns. `chapter-rules.json` keeps 93 of them.
 
 The eight chapters that differ are the cases that ADR 405 lists. `tests/float_edits.rs` also edited the 240 chapters with
 `avoid` in ten places each. The 2,400 results are those of a new composition.
+
+### Repeated hyphens and references (#2723)
+
+| Cases | Compared | Same as 1.x |
+| --- | --- | --- |
+| compounds with `repeatHyphen`, in several widths, styles and languages | document trees | 270 of 270 |
+| the same without the setting | document trees | 270 of 270 |
+| slashes, U+200B and soft hyphens | document trees | 60 of 60 |
+| `compounds: false` | chapters | 20 of 20 |
+
+The words of one book were also compared in the PDF, IDML and Word files of both engines, and they are the same. In the HTML and
+EPUB of 1.x a word divided between two lines is copied with the repeated hyphen. Here it is copied as it was written.
+
+`chapter-rules.json` keeps 65 of these cases. `tests/repeated_hyphen.rs` checks the outputs, and `tests/document_tree.rs` the named
+places. The differences that remain in the tree are in ADR 406.

@@ -3840,7 +3840,10 @@ surrounding text face.
 
 For a line of paragraph text, `line.hyphenated` also covers a free
 break inside a word. Check `line.hard_hyphen` for a compound split
-on an existing hyphen. Check `line.word_divided` to tell whether
+on an existing hyphen. With `bodyText.repeatHyphen` the next line has
+`line.repeated_hyphen`: its first character is a second hyphen that is
+painted, and is not part of the words. Leave it out when you copy the
+text of a line. Check `line.word_divided` to tell whether
 an overwide word required a syllable or character cut. The
 `WordDivision` enum distinguishes the two. A URL joint, slash
 or nonbreaking space between number groups can offer a cut

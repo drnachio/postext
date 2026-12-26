@@ -1,10 +1,11 @@
 //! The pieces of a line.
 use super::{Record, Sheet, block::face, chip, font, hex, math};
+use crate::paragraph::joins;
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign,
     markup::{Span, Text},
     style::annotations::{MARK, MARK_STYLE},
-    vdt::{Fragment, GeneratedKind, PlacedLine},
+    vdt::{Fragment, GeneratedKind, PlacedLine, ReferenceKind},
 };
 use serde_json::{Value, json};
 use std::ops::Range;
@@ -321,12 +322,18 @@ fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool) ->
         let span = spans().find(|s| s.range.contains(&at))?;
         Some((span.attrs.get("lang"), span.hyperlink().filter(|l| several || apart(l))))
     };
+    // Such a space is a letter of the label of a reference.
+    let joined = |at: usize| {
+        let refers = |s: &&Span| matches!(s.role, Inline::Reference(_)) && s.range.contains(&at);
+        let label = text.zip(spans().find(refers));
+        label.is_some_and(|(t, s)| units(&t.value, s.range.clone()).is_some_and(|r| joins(&t.value[r], s, at)))
+    };
     let mut out = vec![];
     let (mut from, mut at) = (0, start);
     let mut last = None;
     for (i, c) in words.char_indices() {
         let kind = match c {
-            ' ' => 1,
+            ' ' if !joined(at) => 1,
             '\u{2002}' if entry => 2,
             _ => 0,
         };
@@ -372,6 +379,8 @@ fn owned(
     style: &ParagraphStyle,
 ) {
     out.some("lang", span.attrs.get("lang").map(String::as_str));
+    // The words of a label after its first one.
+    out.flag("refContinues", matches!(span.role, Inline::Reference(_)) && range.start > span.range.start);
     // What stands beside a number of the index is not part of it.
     let inner = out.0.get("href").and_then(Value::as_str).map(apart);
     match (inner, span.hyperlink()) {
@@ -426,8 +435,12 @@ fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Tex
     let base = &style.text;
     let span = run.span.and_then(|n| text?.spans.get(n as usize));
     // A named style with a weight of its own is no emphasis.
-    let bold = run.weight != base.weight
-        && span.is_none_or(|s| s.marks.bold || run.weight == base.bold_weight && s.marks.character.is_none());
+    let refers = |s: &Span| matches!(s.role, Inline::Reference(_));
+    let told = |s: &Span| s.marks.bold || refers(s) && style.references.0;
+    // Bold words in a text that is bold itself look like the rest of it.
+    let bold = run.weight == base.weight && run.weight == base.bold_weight && span.is_some_and(told)
+        || run.weight != base.weight
+            && span.is_none_or(|s| s.marks.bold || run.weight == base.bold_weight && s.marks.character.is_none());
     let italic = run.italic != base.italic;
     out.flag("bold", bold).flag("italic", italic);
     let mut ink = if bold {
@@ -472,7 +485,10 @@ fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Tex
 fn named(out: &mut Record, book: &Snapshot, span: &Span) {
     match &span.role {
         Inline::Reference(key) => {
-            out.set("refResourceId", book.reference_key(key).unwrap_or(key));
+            let key = book.reference_key(key).unwrap_or(key);
+            out.set("refResourceId", key);
+            let place = book.reference_target(key).map(|t| &t.kind);
+            out.flag("refAnchor", matches!(place, Some(ReferenceKind::Heading(_) | ReferenceKind::Anchor)));
         }
         Inline::Footnote(key) => {
             out.set("footnoteId", key.as_ref());

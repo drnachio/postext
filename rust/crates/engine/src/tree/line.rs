@@ -95,7 +95,7 @@ pub(super) fn write(
     out.set("text", book.exchange_line_text(f, placed)).set("bbox", rect(bounds));
     out.set("baseline", bounds.y + placed.exchange_baseline(book.fonts()));
     out.set("hyphenated", line.hyphenated);
-    out.flag("hardHyphen", line.hard_hyphen && line.hyphenated);
+    out.flag("hardHyphen", line.hard_hyphen && line.hyphenated).flag("repeatedHyphen", line.repeated_hyphen);
     let (segments, order) = segment::write(sheet, f, placed, words, style);
     out.set("segments", segments).some("order", order);
     let forced = line.last && placed.role == LineRole::Body && breaks(words.text, line.plain.end);

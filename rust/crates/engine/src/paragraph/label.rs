@@ -41,6 +41,19 @@ fn kept(word: &str) -> bool {
     single || !core.is_empty() && core.chars().all(|c| "IVXLCDM".contains(c))
 }
 
+/// Whether a space at a unit of a text, in a label, belongs to its word: the line never
+/// ends there.
+pub(crate) fn joins(label: &str, span: &crate::markup::Span, at: usize) -> bool {
+    let mut place = span.range.start;
+    let after = label.char_indices().find(|(_, c)| {
+        place += c.len_utf16();
+        place > at
+    });
+    let rest = after.map_or("", |(i, c)| &label[i + c.len_utf8()..]);
+    let word = rest.split(' ').next().unwrap_or_default();
+    span.attrs.contains_key(WHOLE) || at == span.range.start || word.is_empty() || kept(word)
+}
+
 impl Input {
     /// A space that divides nothing is a character of its word.
     pub(super) fn keep_label_spaces(&mut self, text: &Text) {

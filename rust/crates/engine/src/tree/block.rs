@@ -204,7 +204,7 @@ pub(super) fn write(
             out.set("textAlign", align(style.align));
         }
     }
-    let tracking = own.first().map_or(style.text.tracking, |l| l.line.letter_spacing + l.line.tracking);
+    let tracking = own.first().map_or(style.text.tracking, |l| l.line.letter_spacing);
     if tracking != 0. {
         out.set("letterSpacing", tracking);
     }
@@ -508,7 +508,13 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
     {
         out.set("sourceTitle", title.value.as_ref());
     }
-    let added = whole.units() - book.block(f.block).map_or(0, |b| b.text.units()).min(whole.units());
+    // What stands before the words of the title is its number. A reference
+    // prints words of its own: up to the first one, both texts agree.
+    let opens = |t: &crate::markup::Text| {
+        let refers = |s: &&crate::markup::Span| matches!(s.role, crate::Inline::Reference(_));
+        t.spans.iter().find(refers).map_or(t.units(), |s| s.range.start)
+    };
+    let added = opens(whole).saturating_sub(book.block(f.block).map_or(0, |b| opens(&b.text)));
     if added > 0 {
         let end = whole.value.char_indices().scan(0, |n, (i, c)| {
             let at = *n;
@@ -519,8 +525,10 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         let number = &whole.value[..end];
         let levels = &book.styles().settings["headings"]["levels"];
         let own = levels.as_array().and_then(|l| l.iter().find(|l| l["level"] == level));
-        let separator = own.and_then(|l| l["numberSeparator"].as_str()).filter(|s| number.ends_with(s)).unwrap_or(" ");
-        let bare = number.strip_suffix(separator);
+        // Spaces of the separator may stand as one in the text.
+        let separator = own.and_then(|l| l["numberSeparator"].as_str()).unwrap_or(" ");
+        let set = crate::layout::collapsed(separator);
+        let bare = number.strip_suffix(separator).or_else(|| number.strip_suffix(&*set));
         out.set("numberPrefix", bare.unwrap_or(number));
         if bare.is_none() || separator != " " {
             out.set("numberSeparator", if bare.is_none() { "" } else { separator });

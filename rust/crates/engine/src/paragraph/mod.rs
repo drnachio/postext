@@ -35,6 +35,7 @@ pub(crate) use ink::orientation;
 mod input;
 pub(crate) mod kept;
 mod label;
+pub(crate) use label::joins;
 mod leader;
 mod links;
 pub(crate) mod listing;
@@ -54,6 +55,7 @@ mod spread;
 pub(crate) use ruby::annotation_style as ruby_style;
 pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
 pub use segments::MeasuredSegment;
+mod repeat;
 pub(crate) mod stacks;
 pub(crate) mod symbol;
 mod tabs;
@@ -79,15 +81,18 @@ pub(crate) fn plain_greedy(text: &Text, style: &ParagraphStyle) -> bool {
     !style.optimal && !(style.spaces.any() && spaces::ruled(&text.value, style)) && plain_words(text, style)
 }
 pub(crate) fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
+    !text.value.contains('\u{ad}') && unstyled(text, style)
+}
+/// The same for a text that can have soft hyphens of its author.
+pub(crate) fn unstyled(text: &Text, style: &ParagraphStyle) -> bool {
     use postext_bidi::{AL, FSI, R, RLE, RLI, RLO, class_code};
     // The language-aware breaker measures an intact word across
     // potential cuts. At a real cut, both sides get measured again.
-    let whole = !style.text.shaping_language().is_empty()
-        && !style.writing.vertical()
-        && !(style.optimal && style.align == crate::Alignment::Justify && !style.hard_hyphen);
+    let whole = !style.text.shaping_language().is_empty() && !style.writing.vertical() && !keeps_compounds(style);
     // Rows of the generated lists are set as formatted text: a word wider
     // than its column is divided with a hyphen.
     !style.rtl
+        && !(style.repeat_hyphen && repeat::compound(&text.value))
         && style.rows.is_none()
         && (!style.writing.vertical() || !vertical::needs_cells(&text.value, style))
         && style.text.word_spacing == 0.
@@ -101,11 +106,21 @@ pub(crate) fn plain_words(text: &Text, style: &ParagraphStyle) -> bool {
                     || (s.role == crate::Inline::Code && style.inline_code.is_none()))
         })
         && !text.value.chars().any(|c| {
-            matches!(c, '\n' | '\u{00ad}' | '\u{2028}' | '\u{2029}' | '\u{2007}')
+            matches!(c, '\n' | '\u{2028}' | '\u{2029}' | '\u{2007}')
                 || (whole && matches!(c, '-' | '\u{2010}'..='\u{2015}'))
                 || (!c.is_ascii() && matches!(class_code(c as u32), R | AL | RLE | RLO | RLI | FSI))
         })
         && cjk::route(&text.value, style, true) == cjk::Route::Words
+}
+
+/// Whether the style asks for the lines of postext 1.4, where justified
+/// text without a style in it never ends one at the hyphen of a compound.
+pub(crate) fn keeps_compounds(style: &ParagraphStyle) -> bool {
+    style.optimal
+        && style.align == crate::Alignment::Justify
+        && !style.hard_hyphen
+        && !style.repeat_hyphen
+        && (style.compounds || !style.hyphenate)
 }
 
 // The direction of a box says nothing about the majority script of

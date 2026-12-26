@@ -33,9 +33,19 @@ pub struct BreakClasses<'a> {
     /// Optional sorted exclusive ends of extended grapheme clusters
     /// in the projected text, for tracking across discretionary cuts.
     pub cluster_ends: &'a [u32],
+    /// Sorted breaks after which the next line opens with the hyphen of
+    /// its compound, with the width that this adds.
+    pub leads: &'a [(u32, f64)],
+    /// Sorted places that part a word for its measure only: no line ends
+    /// there.
+    pub closed: &'a [u32],
 }
 
 impl BreakClasses<'_> {
+    fn lead(&self, at: u32) -> f64 {
+        self.leads.binary_search_by_key(&at, |l| l.0).map_or(0., |i| self.leads[i].1)
+    }
+
     /// Extended graphemes of `part`, which starts at `start`.
     pub fn graphemes(&self, part: &[u16], start: usize) -> Option<usize> {
         // The marks of the scripts from Devanagari on belong to their letter.
@@ -1136,24 +1146,30 @@ impl RichParagraphMeasurer {
                     let free_joint = bp.bare
                         && (matches!(word[..ci as usize].last(), Some(0x2013 | 0x2014))
                             || classes.free.binary_search(&at).is_ok());
-                    let pen_flags = if free_joint {
+                    let closed = bp.bare && classes.closed.binary_search(&at).is_ok();
+                    let pen_flags = if free_joint || closed {
                         0
                     } else if bp.bare || classes.authored.binary_search(&at).is_ok() {
                         KP_FLAG_FLAGGED
                     } else {
                         KP_FLAG_FLAGGED | KP_FLAG_ZONED
                     };
-                    let post_w = if bp.has_rest_shift { bp.rest_shift } else { 0.0 };
+                    let lead = if bp.bare { classes.lead(at) } else { 0. };
+                    let post_w = if bp.has_rest_shift { bp.rest_shift } else { 0.0 } + lead;
                     self.kp_items.push(
                         ItemKind::Penalty,
                         pen_w,
                         0.0,
                         0.0,
-                        if free_joint { 0. } else { HYPHEN_PENALTY },
+                        match (closed, free_joint) {
+                            (true, _) => KP_INFINITY,
+                            (_, true) => 0.,
+                            _ => HYPHEN_PENALTY,
+                        },
                         pen_flags,
                         pen_chars,
                         post_w,
-                        0.0,
+                        f64::from(u8::from(lead > 0.)),
                     );
                     self.kp_meta.push(ItemMeta {
                         token_idx: ti_i32,
@@ -1340,6 +1356,32 @@ impl RichParagraphMeasurer {
 
             let seg_start = self.segs.len();
             let mut rest_cursor = 0usize;
+            // A repeated hyphen is a segment without text.
+            let before = line_start.checked_sub(1).map(|i| self.kp_meta[i]).filter(|m| m.bare && m.token_idx >= 0);
+            if let Some(m) = before
+                && !classes.leads.is_empty()
+            {
+                let tok = self.tok_scratch.tokens[m.token_idx as usize];
+                let at = tok.start + self.kp_meta[line_start].sub_start;
+                let width = classes.lead(at);
+                if width > 0. {
+                    self.segs.push(SegWork {
+                        is_space: false,
+                        bold: tok.bold,
+                        italic: tok.italic,
+                        font_slot: tok.font_slot,
+                        text_start: at,
+                        text_len: 0,
+                        text_in_out: false,
+                        width,
+                        script_context: SC_NONE,
+                        rtl: false,
+                        level: 0,
+                        kashida_start: 0,
+                        kashida_count: 0,
+                    });
+                }
+            }
 
             for j in line_start..break_at {
                 let meta = self.kp_meta[j];
@@ -1462,7 +1504,9 @@ impl RichParagraphMeasurer {
                     if joining_script_in(slice) {
                         continue;
                     }
-                    let count = if seg.text_in_out {
+                    let count = if seg.text_len == 0 {
+                        Some(1)
+                    } else if seg.text_in_out {
                         divided.or_else(|| simple_grapheme_count(slice))
                     } else {
                         classes.graphemes(slice, seg.text_start as usize)
@@ -1713,7 +1757,7 @@ mod tests {
     #[test]
     fn a_devanagari_vowel_sign_counts_with_its_letter() {
         let word: Vec<u16> = "किताब".encode_utf16().collect();
-        let classes = BreakClasses { authored: &[], free: &[], cluster_ends: &[2, 4, 5] };
+        let classes = BreakClasses { authored: &[], free: &[], cluster_ends: &[2, 4, 5], ..Default::default() };
         assert_eq!(classes.graphemes(&word, 0), Some(3));
         assert_eq!(classes.graphemes(&word[2..], 2), Some(2));
         assert_eq!(classes.graphemes(&word[1..], 1), None);

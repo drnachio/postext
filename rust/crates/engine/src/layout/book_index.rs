@@ -6,7 +6,11 @@ mod pages;
 mod row;
 mod words;
 use super::places::Folio;
-use crate::{BlockId, Inline, Parser, language::collate::japanese, markup::Annotation};
+use crate::{
+    BlockId, Inline, Parser,
+    language::collate::japanese,
+    markup::{Annotation, Text},
+};
 pub(super) use entries::Index;
 pub(super) use pages::{Use, locators};
 pub(super) use row::remeasure;
@@ -75,10 +79,17 @@ fn ruby(text: &crate::markup::Text) -> Option<String> {
 /// Whether a mark of the index has no words to list.
 pub(crate) fn names_nothing(a: &Annotation, config: &Value) -> bool {
     let any = |key: &str| a.attrs.get(key).is_some_and(|s| levels(s).next().is_some());
-    a.name.as_ref() == "index"
-        && !any("term")
-        && !any("sub")
-        && collapsed(&Parser::snippet(&a.label.replace("\\[", "[").replace("\\]", "]"), config).value).is_empty()
+    a.name.as_ref() == "index" && !any("term") && !any("sub") && collapsed(&visible(a, config).value).is_empty()
+}
+
+/// The words of a mark without the signs of their markup.
+fn visible(a: &Annotation, config: &Value) -> Text {
+    Parser::snippet(&a.label.replace("\\[", "[").replace("\\]", "]"), config)
+}
+
+/// What a mark prints, as one line.
+pub(super) fn words(a: &Annotation, config: &Value) -> String {
+    collapsed(&visible(a, config).value).trim().to_owned()
 }
 
 impl Mark {
@@ -87,7 +98,7 @@ impl Mark {
         let mut path: Vec<_> = levels(a.attrs.get("term").map_or("", String::as_str)).collect();
         let mut reading = get("yomi").or_else(|| get("reading"));
         if !a.label.is_empty() {
-            let visible = Parser::snippet(&a.label.replace("\\[", "[").replace("\\]", "]"), config);
+            let visible = visible(a, config);
             let plain = collapsed(&visible.value);
             let sub = a.attrs.get("sub").is_some_and(|s| levels(s).next().is_some());
             if path.is_empty() && !plain.is_empty() {

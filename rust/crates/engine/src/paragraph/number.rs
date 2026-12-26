@@ -122,6 +122,8 @@ pub(super) fn group_words(tokens: &mut Vec<super::general::Unit>, ctx: &super::i
                 || p.level != first.level
                 || p.slot != first.slot
                 || p.rotation != first.rotation
+                // A syllable of the dictionary ends here.
+                || tokens[next - 1].end == Some(true)
                 || input.example(at).is_some()
                 // A code such as `AF-B4EUK6-F1` still breaks after a hyphen
                 // between two letters.

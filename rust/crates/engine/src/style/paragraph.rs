@@ -319,6 +319,8 @@ pub struct ParagraphStyle {
     pub rules: Arc<Hyphenation>,
     /// Give an authored hyphen a break opportunity.
     pub hard_hyphen: bool,
+    /// Open the line after a break at an authored hyphen with a hyphen too.
+    pub repeat_hyphen: bool,
     /// Allow a break after a dash.
     pub dashes: bool,
     /// Justify the line before a forced break too.
@@ -588,6 +590,7 @@ impl ParagraphStyle {
             compounds: flag(&hyp["compounds"], true),
             rules: Arc::new(read_rules(hyp)),
             hard_hyphen: flag(&v["breakAfterHyphens"], true),
+            repeat_hyphen: v["repeatHyphen"] == true,
             dashes: flag(&v["breakAfterDashes"], true),
             justify_breaks: v["justifyHardBreaks"] == true,
             slashes: flag(&v["breakAfterSlashes"], true),

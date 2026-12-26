@@ -285,7 +285,7 @@ impl Projection<'_> {
                 vertical,
                 hard_break,
                 added_hyphen: l.hyphenated && !l.hard_hyphen,
-                repeated_hyphen: false,
+                repeated_hyphen: l.repeated_hyphen,
             });
         }
         Ok(text)

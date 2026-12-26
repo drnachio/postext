@@ -236,6 +236,7 @@ impl Line {
             hyphenated: false,
             hard_hyphen: false,
             inserted_hyphen: false,
+            repeated_hyphen: false,
             last: true,
             overfull: false,
             number_overflow: false,
@@ -334,6 +335,9 @@ pub struct Line {
     /// The shaper appended a discretionary '-' to the painted line.
     /// This excludes breaks at authored punctuation, including in URLs.
     pub inserted_hyphen: bool,
+    /// Its first hyphen repeats the one that ends the line before, and is
+    /// no part of the text.
+    pub repeated_hyphen: bool,
     /// This is the end of the paragraph or of a forced line.
     pub last: bool,
     /// The line remains wider than the measure.
@@ -384,6 +388,7 @@ impl Line {
             hyphenated: false,
             hard_hyphen: false,
             inserted_hyphen: false,
+            repeated_hyphen: false,
             last: true,
             overfull: false,
             ..self.clone()
