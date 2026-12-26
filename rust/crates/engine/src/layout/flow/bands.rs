@@ -362,13 +362,19 @@ impl<'a> Bands<'a> {
             let bare = self.slots.iter().enumerate().filter(|(_, ids)| ids.is_empty());
             let head = bare.map(|(c, _)| self.head(c)).fold(self.start, f64::max);
             let top = self.used.iter().map(|pos| pos.bottom).fold(head.max(beside), f64::max);
-            let boxed = matches!(item.content, super::Content::Inset(_));
+            // A float at the cut takes whole lines, as the box after it.
+            let float = matches!(&item.content, super::Content::Display(d) if d.floating.is_some());
+            let boxed = float || matches!(item.content, super::Content::Inset(_));
             let pitch = geometry.styles.body.text.leading;
             let top = if boxed { super::panels::snap(top, pitch) } else { top }.min(s.y);
             self.emit(Some(top));
             self.opener = None;
             let gap = super::embed_gap(geometry, item);
-            let full = (s.y - top) + s.depth + gap;
+            let full = if float {
+                super::panels::snap((s.y - top) + s.depth + pitch, pitch)
+            } else {
+                (s.y - top) + s.depth + gap
+            };
             let end = top + full;
             // Keep the consumed extent in flow axes. Transform the
             // corners only when resolving the published rectangle.

@@ -464,19 +464,19 @@ impl Floats {
         let style = &plan.styles.page;
         let grid = plan.styles.body.text.leading;
         let height = style.writing.depth(style.content_area(0));
-        debug_assert!(flow.slices.is_sorted_by_key(|s| s.item));
+        debug_assert!(flow.slices.iter().filter(|s| s.item < self.regular).is_sorted_by_key(|s| s.item));
         for entry in &self.queue {
             let item = &items[entry.item];
             if !pins::pinned(item) {
                 continue;
             }
-            let at = flow.slices.partition_point(|s| s.item <= entry.anchor);
+            let at = flow.reach(self.regular, entry.anchor, true);
             let anchor = at
                 .checked_sub(1)
                 .and_then(|i| flow.slices.get(i))
                 .filter(|s| !entry.before && s.item == entry.anchor && items[s.item].id.chapter == item.id.chapter);
             let first = || flow.slices.iter().find(|s| items[s.item].id.chapter == item.id.chapter);
-            let opener = || flow.slices[at.min(flow.slices.len())..].first().filter(|s| s.item == entry.anchor);
+            let opener = || flow.text_from(self.regular, at).filter(|s| s.item == entry.anchor);
             let page = anchor.or_else(opener).or_else(first).map_or(0, |s| s.page as u32);
             let next = if entry.before { entry.anchor } else { entry.anchor + 1 };
             let closing = items[..self.regular].get(next).is_none_or(|i| {
@@ -485,9 +485,10 @@ impl Floats {
                         && !matches!(i.content, Content::Control(crate::layout::Control::Skip(_)))
             });
             // Nothing else is set on the page that a last break opens.
-            let alone = entry.before && flow.slices.last().is_none_or(|s| s.item < entry.anchor);
+            let alone =
+                entry.before && flow.text_from(self.regular, flow.reach(self.regular, entry.anchor, false)).is_none();
             let page = if alone && flow.requested_pages > 0 { flow.requested_pages as u32 - 1 } else { page };
-            let sheets = pins::Sheets { plan, items, flow, height, grid };
+            let sheets = pins::Sheets { plan, items, flow, regular: self.regular, height, grid };
             sheets.fasten(&mut space, previous, page, &pins::Request { item: entry.item, anchor, closing });
         }
         if style.has_float_side() {
@@ -499,8 +500,11 @@ impl Floats {
                 [text, side, ..] => (side.x - text.x, side.right() - text.x),
                 _ => (0., 0.),
             };
-            let sides =
-                side::stack((&self.asides, self.regular), items, flow, (grid, height, embed), (&wide, &across), words);
+            let spared = plan.styles.settings["layout"]["openerFloats"] == "avoid";
+            let heads = flow.slices.iter().filter(|s| spared && s.item < self.regular && s.lines.start == 0);
+            let openers = heads.filter(|s| super::opens_page(items, s.item)).map(|s| s.page).collect();
+            let frame = (grid, height, embed);
+            let sides = side::stack((&self.asides, self.regular), items, flow, frame, (&wide, &across), words, openers);
             space.placed.extend(sides.placed);
             space.owners.extend(sides.owners);
             space.sides = sides.used;

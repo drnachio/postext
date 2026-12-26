@@ -61,7 +61,7 @@ impl Flow {
         let snaps = item.style.snap_top.unwrap_or(plan.styles.settings["bodyText"]["snapTopToGrid"] == true);
         let mut y = panels::origin(*c, item.style.before, snaps, config.baseline_grid);
         let opens = c.blocks_in_col == 0;
-        y += if opens { plan.levers.head(c.page_index, c.col_index) } else { 0. };
+        y += if opens { plan.levers.head(c.page_index, self.band, c.col_index) } else { 0. };
         (height - y, opens, height)
     }
 

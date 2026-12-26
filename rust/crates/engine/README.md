@@ -1827,6 +1827,8 @@ names it. `layout.footFloatRow` sets figures side by side at the foot,
 within its safe area, to keep a figure with its citation. A pin that
 could not be followed is told as `floatPinMissed` and a crop as
 `floatCropped`, with the reason in `Diagnostic::details`.
+`layout.openerFloats: avoid` keeps every floated object off the page a
+title opens.
 
 Use `view.chapter_position_at(page, point)` for a position in the
 chapter. An inline resource points to the start of its reference.

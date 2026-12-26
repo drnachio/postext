@@ -140,6 +140,7 @@ impl Flow {
         if waiting || top + title + min_lines as f64 * grid > limit + FIT_EPS {
             self.close(plan, seats, first)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+            self.live.titled(seats, self.cursor.page_index);
             return Ok(());
         }
         // A later keep can remove the heading from the band it just
@@ -197,13 +198,11 @@ impl Flow {
                     if let Some(band) = out.boundaries.get_mut(&key) {
                         band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
                     }
-                    self.close(plan, seats, first)?;
                     self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                     return Ok(());
                 }
             }
             if top + below + min_lines as f64 * grid + gap > limit + FIT_EPS {
-                self.close(plan, seats, first)?;
                 self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                 return Ok(());
             }
@@ -219,7 +218,6 @@ impl Flow {
             if spacing > 0. {
                 out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
             }
-            self.close(plan, seats, first)?;
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return Ok(());
         }

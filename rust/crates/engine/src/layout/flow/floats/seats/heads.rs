@@ -6,6 +6,9 @@ impl Live {
     /// Set the floats that head the open page. `across` takes only those
     /// as wide as the page, before the others.
     pub(super) fn head(&mut self, seats: &Seats<'_>, hold: Hold, across: bool) {
+        if self.spared() {
+            return;
+        }
         let page = self.sheet.page.unwrap_or(0);
         for (&entry, &(_, column)) in seats.heads.iter().filter(|(_, slot)| slot.0 == page) {
             let s = &self.sheet;

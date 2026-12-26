@@ -1,12 +1,14 @@
 //! Edits of chapters whose figures ask for a place: a pin, the head of the
 //! page that names them, a row at the foot, a common line across the
-//! columns or room on the page of their citation. Whatever a session reuses,
+//! columns, room on the page of their citation, no place under a title that
+//! opens a page, or the cut over a page-wide box. Whatever a session reuses,
 //! the pages are those of a new composition.
 use postext_engine::{CONFIG_VERSION, Chapter, Edit, Engine, FontDescriptor, OpenOptions, Reflow};
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
-const GROUPS: [&str; 5] = ["pin/", "citing/", "row/", "align/", "pull/"];
+const GROUPS: [&str; 11] =
+    ["pin/", "citing/", "row/", "align/", "pull/", "opener/", "openerfloats/", "cut/", "end/", "break/", "of/"];
 
 fn engine() -> Engine {
     let mut e = Engine::new();
@@ -24,7 +26,7 @@ fn an_edit_leaves_the_figures_where_a_new_composition_sets_them() {
     let data: Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
     let asks = |c: &&Value| {
         let key = c["key"].as_str().unwrap();
-        GROUPS.iter().any(|g| key.starts_with(g)) && !key.ends_with("OFF")
+        GROUPS.iter().any(|g| key.starts_with(g)) && !(key.ends_with("OFF") && !key.starts_with("of/"))
     };
     let cases: Vec<&Value> = data["cases"].as_array().unwrap().iter().filter(asks).collect();
     assert!(!cases.is_empty());

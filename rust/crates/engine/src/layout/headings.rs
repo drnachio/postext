@@ -297,6 +297,8 @@ pub(super) fn publish(
     let axes = sheet.page_to_flow(page.trim);
     let projection = sheet.flow_to_page(page.trim);
     let content = axes.bounds(page.content);
+    // A title of a later band stands under text of its page.
+    let first = sheet.frames(page.index, plan.styles.body.rtl).len();
     let mut bands = vec![];
     for &Entry { index, style, prepared } in entries {
         let f = &mut Arc::make_mut(&mut page.fragments)[index];
@@ -363,7 +365,7 @@ pub(super) fn publish(
         }
         bands.push(HeadingBand {
             fragment: index,
-            opener: head.style.span && band.y == content.y,
+            opener: head.style.span && f.column < first,
             advanced: head.advanced(),
             style: head.named["id"].as_str().map(Arc::from),
             bounds: projection.bounds(band),

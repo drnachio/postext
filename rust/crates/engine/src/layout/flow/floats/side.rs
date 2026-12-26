@@ -127,6 +127,8 @@ struct Waiting {
 
 struct Stack<'a> {
     items: &'a [Item],
+    /// How many of the items are text.
+    regular: usize,
     flow: &'a Pagination,
     grid: f64,
     /// Owed under a figure in the text, from its own foot.
@@ -137,6 +139,8 @@ struct Stack<'a> {
     /// Where the side column runs on a page, from the column of text.
     across: &'a dyn Fn(usize) -> (f64, f64),
     columns: BTreeMap<(usize, usize), Column>,
+    /// Pages that a title opens, when they take no figure.
+    openers: BTreeSet<usize>,
     figures: Vec<usize>,
     boxes: Vec<(usize, usize)>,
     awaiting: Vec<Waiting>,
@@ -204,9 +208,11 @@ pub(super) fn stack(
     (grid, height, embed): (f64, f64, f64),
     (wide, across): Seats<'_>,
     mut captions: Vec<Caption>,
+    openers: BTreeSet<usize>,
 ) -> Sides {
     let mut s = Stack {
         items,
+        regular,
         flow,
         grid,
         embed,
@@ -214,6 +220,7 @@ pub(super) fn stack(
         wide,
         across,
         columns: BTreeMap::new(),
+        openers,
         figures: vec![],
         boxes: vec![],
         awaiting: vec![],
@@ -264,9 +271,9 @@ pub(super) fn stack(
         while let Some(c) = captions.next_if(|c| c.at <= index) {
             s.captions.push(c);
         }
-        while let Some(slice) = flow.slices.get(k).filter(|slice| slice.item <= index) {
+        while let Some(slice) = flow.slices.get(k).filter(|slice| slice.item <= index || slice.item >= regular) {
             k += 1;
-            if slice.item == index {
+            if slice.item == index || slice.item >= regular {
                 s.advance(slice);
             }
         }
@@ -415,6 +422,9 @@ impl Stack<'_> {
 
     fn figures(&mut self, fit: Fit, page: usize, band: usize) {
         self.words();
+        if self.openers.contains(&page) {
+            return;
+        }
         for item in std::mem::take(&mut self.figures) {
             if !self.set(item, page, band, None, fit) {
                 self.figures.push(item);
@@ -476,8 +486,8 @@ impl Stack<'_> {
         for w in std::mem::take(&mut self.awaiting) {
             let (mut page, mut band, mut y) = (w.page, w.band, w.y);
             if matches!(&self.items[w.item].content, Content::Inset(f) if f.aside == Some(true)) {
-                let at = self.flow.slices.partition_point(|s| s.item < w.at);
-                if let Some(first) = self.flow.slices.get(at).filter(|s| !s.wide)
+                let at = self.flow.reach(self.regular, w.at, false);
+                if let Some(first) = self.flow.text_from(self.regular, at).filter(|s| !s.wide)
                     && (first.page, first.column) != (w.page, w.column)
                 {
                     (page, y) = (first.page, first.y);
@@ -586,6 +596,10 @@ impl Stack<'_> {
 }
 
 impl Space {
+    /// Depth that the objects as wide as the page take at its foot.
+    pub(in crate::layout::flow) fn foot_across(&self, page: u32) -> f64 {
+        self.beside.get(&page).map_or(0., |b| b.foot)
+    }
     /// Consumed depth of the side column of a band.
     pub(in crate::layout::flow) fn beside(&self, page: usize, band: usize) -> f64 {
         self.sides.get(&(page, band)).map_or(0., |d| d.used)

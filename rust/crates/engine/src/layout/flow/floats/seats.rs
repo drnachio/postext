@@ -5,6 +5,7 @@
 //!
 //! The state of the open page is small and can be copied, so a trial of a
 //! shorter closing band starts from a copy and seats the same objects again.
+mod across;
 mod beside;
 mod desk;
 mod heads;
@@ -52,6 +53,8 @@ pub(in crate::layout::flow) struct Seats<'a> {
     banded: bool,
     side: bool,
     under_opener: bool,
+    /// The page that a title opens takes no object.
+    spares_openers: bool,
     hug: bool,
     /// Lines run beside some object.
     alongside: bool,
@@ -124,6 +127,7 @@ impl<'a> Seats<'a> {
             banded: style.banded(),
             side: style.has_float_side(),
             under_opener: layout["floatsUnderOpener"] != false,
+            spares_openers: layout["openerFloats"] == "avoid",
             holes: None,
             heads: const { &std::collections::BTreeMap::new() },
             share: 1.,
@@ -298,6 +302,8 @@ struct Sheet {
     opener: bool,
     /// A part opens here. Nothing floats on such a page.
     part: bool,
+    /// The last page that a title opened, when such pages take no object.
+    titled: Option<u32>,
     /// The depth of a composed page, where it is not that of the others.
     height: Option<f64>,
     desk: desk::Desk,
@@ -653,6 +659,17 @@ impl Live {
         }
     }
 
+    /// A title is about to open `page`.
+    pub fn titled(&mut self, seats: &Seats<'_>, page: u32) {
+        if seats.spares_openers {
+            self.sheet.titled = Some(page);
+        }
+    }
+
+    fn spared(&self) -> bool {
+        self.sheet.titled.is_some() && self.sheet.titled == self.sheet.page
+    }
+
     /// A break that found the page empty offers it as a new one.
     pub fn refill(&mut self, seats: &Seats<'_>) {
         if seats.active && !self.sheet.part && self.sheet.page.is_some() {
@@ -739,17 +756,16 @@ impl Live {
         if self.sheet.waiting.iter().all(|w| w.free) {
             return;
         }
+        // The lines as they stand, broken for the columns they are in.
+        let next = match &item.content {
+            Content::Text { .. } => {
+                let line = lines(index).and_then(|p| p.lines.get(end));
+                line.map_or(Some(0), |line| Some(line.source.start))
+            }
+            _ => None,
+        };
         self.release(
-            |e| {
-                e.gate == index
-                    && (part.last
-                        || e.offset.is_some_and(|at| match &item.content {
-                            Content::Text { paragraph, .. } => {
-                                paragraph.lines.get(end).is_some_and(|line| line.source.start > at)
-                            }
-                            _ => true,
-                        }))
-            },
+            |e| e.gate == index && (part.last || e.offset.is_some_and(|at| next.is_none_or(|start| start > at))),
             seats,
         );
     }
@@ -825,7 +841,7 @@ impl Live {
         any: bool,
     ) -> Vec<Slot> {
         let s = &self.sheet;
-        if s.part || s.page.is_none() {
+        if s.part || s.page.is_none() || self.spared() {
             return vec![];
         }
         let position = item.floats().map_or(FloatPosition::Auto, |(p, _)| p);
@@ -1125,6 +1141,9 @@ impl Live {
         let after = w.after(page);
         let own = whole_sheet(item);
         let (n, whole) = seats.across(item);
+        if self.spared() {
+            return None;
+        }
         if plate(item) && !self.alone(hold) {
             // A plate wants a page of its own, for a while.
             let w = &mut self.sheet.waiting[at];

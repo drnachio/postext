@@ -248,7 +248,7 @@ impl Flow {
                     y += plan.levers.above(index);
                 }
             } else {
-                y += plan.levers.head(cursor.page_index, cursor.col_index);
+                y += plan.levers.head(cursor.page_index, self.band, cursor.col_index);
             }
             let height = self.cutting.cut.filter(|_| !wide).map_or(height, |cut| height.min(cut));
             let mut room = height - y - self.top;

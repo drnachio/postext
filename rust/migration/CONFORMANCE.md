@@ -16256,3 +16256,18 @@ paragraphs. Where the settings act, every line of text is on the page and in the
 
 `tests/float_edits.rs` edits these chapters in ten places each and compares every result with a new composition. It was also run on the
 186 chapters of the first survey and on the 98 where the pull acts: 2,840 edits, 1,623 of them local, no difference.
+
+### Figures around openers, page-wide boxes and closing columns (#2723)
+
+The chapters come from a generator that mixes titles, page-wide boxes, sections and figures of every position, in one, two and one
+and a half columns. `chapter-rules.json` keeps 93 of them.
+
+| Chapters | Same as 1.x |
+| --- | --- |
+| mixed, `openerFloats: avoid` | 233 of 240 |
+| mixed, `openerFloats: warn` | 239 of 240 |
+| a figure that waits at the end of the chapter, a box or a break | 96 of 96 |
+| figures set close to the closing text | 160 of 160 |
+
+The eight chapters that differ are the cases that ADR 405 lists. `tests/float_edits.rs` also edited the 240 chapters with
+`avoid` in ten places each. The 2,400 results are those of a new composition.

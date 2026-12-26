@@ -10,11 +10,11 @@ use std::ops::RangeInclusive;
 const EPS: f64 = 0.01;
 
 /// Where an adjustment goes. The head of a column is addressed by its
-/// place, since the block that opens it may have started before it.
+/// page, band and place, since the block that opens it may have started before it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Key {
     Block(usize),
-    Head(u32, u32),
+    Head(u32, u32, u32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -212,7 +212,7 @@ impl Sheet<'_> {
                 .iter()
                 .enumerate()
                 .take_while(|(_, s)| s.page == page)
-                .filter(|(_, s)| s.floating)
+                .filter(|(_, s)| s.floating || self.at_cut(s))
         };
         for c in &columns {
             out.shape.insert((page, c.band, c.index), c.slices.iter().map(|s| (s.item, s.lines.start > 0)).collect());
@@ -243,7 +243,12 @@ impl Sheet<'_> {
             let foot = top + free;
             let limit = match cut {
                 Some(cut) => cut.depth.min(foot),
-                None if c.band < last_band => beside(&|k| k.used).unwrap_or(0.).max(c.used),
+                // The band ends where the next one starts, under a figure
+                // too that fills a column by itself.
+                None if c.band < last_band => {
+                    let next = body.iter().filter(|s| s.wide).nth(c.band).map_or(0., |s| s.y - s.before);
+                    next.min(foot).max(c.used)
+                }
                 None => foot,
             };
             if closes {
@@ -281,11 +286,13 @@ impl Sheet<'_> {
                 lines: ((spare + EPS) / grid).floor().max(0.) as usize,
                 candidates: vec![],
             };
-            self.last_box(c, limit, (top, grid), count > 1, closing, &mut gap);
+            let floats = floats().collect::<Vec<_>>();
+            let over = self.over(c, top, body, &floats);
+            self.last_box(c, limit, (over.is_some(), grid), count > 1, closing, &mut gap);
             if gap.lines == 0 && gap.candidates.is_empty() {
                 continue;
             }
-            self.places(c, top, first, &floats().collect::<Vec<_>>(), closing, &mut gap);
+            self.places(c, over.as_deref(), first, closing, &mut gap);
             out.gaps.push(gap);
         }
     }
@@ -365,7 +372,7 @@ impl Sheet<'_> {
         &self,
         c: &Column<'_>,
         limit: f64,
-        (top, grid): (f64, f64),
+        (under, grid): (bool, f64),
         beside: bool,
         closing: bool,
         gap: &mut Gap,
@@ -375,7 +382,7 @@ impl Sheet<'_> {
             return;
         }
         let opens = c.slices.len() == 1 && !c.titled;
-        if opens && (c.anchor || c.band > 0 || top <= 0. || closing) {
+        if opens && (c.anchor || !under || closing) {
             return;
         }
         let part = s.lines.start > 0;
@@ -387,14 +394,15 @@ impl Sheet<'_> {
         }
         if px > grid * 0.1 && beside {
             if self.policy.boxes != Boxes::Off {
-                let key = if opens { Key::Head(s.page as u32, s.column as u32) } else { Key::Block(s.item) };
+                let key =
+                    if opens { Key::Head(s.page as u32, c.band as u32, s.column as u32) } else { Key::Block(s.item) };
                 gap.candidates.push(Candidate { key, kind: Kind::Box(px), item: s.item });
             }
             gap.lines = gap.lines.max((px / grid + EPS).floor() as usize);
         }
     }
 
-    fn places(&self, c: &Column<'_>, top: f64, first: usize, floats: &[(usize, &Slice)], closing: bool, gap: &mut Gap) {
+    fn places(&self, c: &Column<'_>, over: Option<&[(usize, &Slice)]>, first: usize, closing: bool, gap: &mut Gap) {
         let styles = self.plan.styles;
         let mut visible = c.titled;
         for (i, s) in c.slices.iter().enumerate() {
@@ -407,8 +415,8 @@ impl Sheet<'_> {
                 continue;
             }
             let leads = i == 0 && !c.anchor;
-            let under = leads && c.band == 0 && top > 0.;
-            let head = Key::Head(s.page as u32, s.column as u32);
+            let under = leads && over.is_some();
+            let head = Key::Head(s.page as u32, c.band as u32, s.column as u32);
             let mut add = |key, kind| {
                 gap.candidates.push(Candidate { key, kind, item: s.item });
             };
@@ -420,7 +428,10 @@ impl Sheet<'_> {
                 && i + 1 < c.slices.len()
             {
                 add(if under { head } else { Key::Block(s.item) }, Kind::Heading(level));
-            } else if under && !closing && self.lowered(floats, s) {
+            } else if under
+                && !closing
+                && let Some(floats) = over.filter(|floats| self.lowered(floats, s))
+            {
                 add(head, Kind::Float(self.wide(c, first, floats)));
             } else if heading.is_none()
                 && fresh
@@ -446,6 +457,37 @@ impl Sheet<'_> {
                 add(Key::Block(s.item), Kind::Loose);
             }
         }
+    }
+
+    /// A figure across the page at the cut above a box.
+    fn at_cut(&self, s: &Slice) -> bool {
+        s.wide && !s.floating && self.items[s.item].floats().is_some()
+    }
+
+    /// The floats that can stand over the column, when it starts below
+    /// objects. In a band after the first they stand under the box that
+    /// ends the band before. A title across the page hides none.
+    fn over<'s>(
+        &self,
+        c: &Column<'_>,
+        top: f64,
+        body: &[&'s Slice],
+        floats: &[(usize, &'s Slice)],
+    ) -> Option<Vec<(usize, &'s Slice)>> {
+        if c.band == 0 {
+            return (top > 0.).then(|| floats.to_vec());
+        }
+        let wide = body.iter().filter(|s| s.wide).take(c.band);
+        let opens = |s: &Slice| matches!(self.items[s.item].content, Content::Designed(_));
+        let boxed = wide.filter(|s| !self.at_cut(s) && !opens(s)).last();
+        let (from, head) = (boxed.map_or(0., |s| s.y + s.depth), c.slices[0].y);
+        let stands = |s: &Slice| {
+            let across = self.items[s.item].floats().map_or(1, |(_, n)| n);
+            let over = s.wide || (s.column..s.column + across).contains(&c.index);
+            over && s.y >= from - 0.5 && s.y + s.depth <= head + 0.5
+        };
+        let found = floats.iter().copied().filter(|(_, s)| stands(s)).collect::<Vec<_>>();
+        (!found.is_empty()).then_some(found)
     }
 
     /// A float of the queue heads the column. Under a box at page

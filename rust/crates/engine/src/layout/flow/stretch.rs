@@ -23,7 +23,8 @@ const BOX_EPS: f64 = 0.5;
 /// Adjustments that one placement of the document applies.
 pub(super) struct Levers {
     lines: BTreeMap<usize, f64>,
-    pub heads: Vec<FlowHead>,
+    /// White at the head of a column, by page and band.
+    heads: BTreeMap<(u32, u32), Vec<FlowHead>>,
     /// Cuts to reuse. Without them each closing band looks for its own.
     pub caps: Option<BTreeMap<(usize, usize), Cut>>,
     /// Leave the bands that end a section uncut.
@@ -40,7 +41,7 @@ impl Levers {
     pub const fn none() -> Self {
         Self {
             lines: BTreeMap::new(),
-            heads: Vec::new(),
+            heads: BTreeMap::new(),
             caps: None,
             open: false,
             pads: BTreeMap::new(),
@@ -50,8 +51,19 @@ impl Levers {
     pub fn above(&self, item: usize) -> f64 {
         if self.lines.is_empty() { 0. } else { self.lines.get(&item).copied().unwrap_or(0.) }
     }
-    pub fn head(&self, page: u32, column: u32) -> f64 {
-        self.heads.binary_search_by_key(&(page, column), |h| (h.page, h.column)).map_or(0., |i| self.heads[i].height)
+    pub fn head(&self, page: u32, band: usize, column: u32) -> f64 {
+        let heads = self.heads.get(&(page, band as u32));
+        heads.and_then(|h| h.iter().find(|h| h.column == column)).map_or(0., |h| h.height)
+    }
+    /// What the text finds from one band on. It enters every other page at
+    /// the first band.
+    pub fn run_heads(&self, page: u32, band: u32) -> Vec<FlowHead> {
+        if self.heads.is_empty() {
+            return vec![];
+        }
+        let own = self.heads.get(&(page, band)).into_iter().flatten();
+        let after = self.heads.range((page + 1, 0)..).filter(|((_, band), _)| *band == 0).flat_map(|(_, heads)| heads);
+        own.chain(after).copied().collect()
     }
     fn set(&mut self, lines: &BTreeMap<Key, f64>, grid: f64) {
         self.lines.clear();
@@ -59,7 +71,9 @@ impl Levers {
         for (key, n) in lines {
             match *key {
                 Key::Block(item) => drop(self.lines.insert(item, n * grid)),
-                Key::Head(page, column) => self.heads.push(FlowHead { page, column, height: n * grid }),
+                Key::Head(page, band, column) => {
+                    self.heads.entry((page, band)).or_default().push(FlowHead { page, column, height: n * grid });
+                }
             }
         }
     }

@@ -53,6 +53,8 @@ struct Start {
     reentered: bool,
     deferred: bool,
     parted: Option<(usize, usize)>,
+    /// How low a cut may stand, before the band holds anything.
+    base: f64,
     live: floats::Mark,
     out: Mark,
 }
@@ -110,6 +112,11 @@ impl Cutting {
     pub fn unknown(key: (usize, usize)) -> Self {
         Self { key: Some(key), ..Self::default() }
     }
+
+    /// The cut under trial levels the band of a section that ends there.
+    pub fn closes(&self) -> bool {
+        self.search.as_ref().is_some_and(|s| s.given.map_or(!s.span, |cut| cut.closing))
+    }
 }
 
 /// The columns of the open band as the text left them, from the head of
@@ -126,13 +133,18 @@ struct Edges {
     notes: Vec<f64>,
 }
 
+/// Where a figure across the page can stand under the open band.
+pub(super) struct Foot {
+    pub foot: f64,
+    /// Where the page ends for it.
+    pub floor: f64,
+    /// The band holds text.
+    pub text: bool,
+}
+
 impl Edges {
     fn low(&self) -> f64 {
         self.bottoms.iter().copied().fold(0., f64::max)
-    }
-    /// How low the page lets a cut stand. A note takes only its own column.
-    fn base(&self) -> f64 {
-        self.floors.iter().zip(&self.notes).map(|(f, n)| f + n).fold(f64::INFINITY, f64::min)
     }
     fn spread(&self) -> f64 {
         self.low() - self.bottoms.iter().copied().fold(f64::INFINITY, f64::min)
@@ -226,6 +238,7 @@ impl Flow {
             reentered: self.reentered,
             deferred: self.deferred_cap,
             parted: self.parted,
+            base: self.base(plan),
             live: self.live.mark(seats),
             out: out.mark(key.0),
         }));
@@ -317,6 +330,42 @@ impl Flow {
         e
     }
 
+    /// How low the page lets a cut stand. A note takes only its own column.
+    fn base(&self, plan: &Geometry<'_>) -> f64 {
+        let page = self.cursor.page_index;
+        let style = &plan.styles.page;
+        let height = style.writing.depth(style.content_area(page as usize));
+        let group = self.group(page);
+        let columns = 0..style.frames(page as usize, plan.styles.body.rtl).len() as u32;
+        columns.map(|c| height - group.foot(page, c) + group.notes(page, c)).fold(f64::INFINITY, f64::min)
+    }
+
+    /// The foot of the open band before the box `index`, for a figure across
+    /// the page. None unless the band is level, or `cut` for the box.
+    pub(super) fn foot_of_band(
+        &self,
+        plan: &Geometry<'_>,
+        seats: &floats::Seats<'_>,
+        items: &[Item],
+        index: usize,
+        cut: bool,
+        out: &Pagination,
+    ) -> Option<Foot> {
+        let style = &plan.styles.page;
+        let page = self.cursor.page_index as usize;
+        let columns = style.frames(page, plan.styles.body.rtl).len();
+        if columns < 2 || out.parts.contains_key(&page) || out.fixed.contains_key(&page) {
+            return None;
+        }
+        let e = self.edges(plan, items, out, columns);
+        if !cut && e.spread() > 0.5 && !self.beside_figure(seats, &e, index) {
+            return None;
+        }
+        let side = seats.side_foot(page as u32, self.band).unwrap_or(0.);
+        let text = e.filled.contains(&true) || self.opener_above && self.cursor.blocks_in_col > 0;
+        Some(Foot { foot: e.low().max(side), floor: self.live.floor_across(seats), text })
+    }
+
     /// Whether the text under the cut is set as it would be without one.
     fn holds(&self, seats: &floats::Seats<'_>, items: &[Item], out: &Pagination, e: &Edges, s: &Search) -> bool {
         let cut = self.cutting.cut.unwrap_or(f64::INFINITY);
@@ -402,7 +451,11 @@ impl Flow {
             if let Some(cut) = s.given {
                 out.caps.insert(key, cut);
             } else {
-                let room = item.is_none_or(|b| !s.span || self.takes(plan, b, e.low(), e.floor()));
+                // A box that finds room under the cut of a closing band
+                // stays there, and so does the text.
+                let stays = item.is_some_and(|b| self.takes(plan, b, e.low(), e.floor()));
+                s.span |= stays;
+                let room = item.is_none() || !s.span || stays;
                 // Columns that run beside something keep their own length.
                 let shaped = !s.span && self.live.shaped(page, self.band);
                 if !room || shaped || !self.holds(seats, items, out, &e, &s) {
@@ -495,14 +548,14 @@ impl Flow {
         let from = e.top();
         self.cutting.cut = Some(from + lines as f64 * pitch);
         self.cutting.fresh = true;
-        let deferred = self.cutting.start.as_ref().is_some_and(|s| s.deferred);
+        let (deferred, base) = self.cutting.start.as_ref().map_or((false, e.floor()), |s| (s.deferred, s.base));
         self.cutting.search = Some(Search {
             from,
             lines,
             pitch,
             left: tries(pitch, grid) as u32 - u32::from(deferred),
             lowered: false,
-            floor: if span { e.floor() } else { e.base() },
+            floor: if span { e.floor() } else { base },
             natural: e.low(),
             homes,
             span,
@@ -540,7 +593,8 @@ impl Flow {
             }
             return Verdict::Stands;
         }
-        if self.cutting.settled || self.cutting.key != Some(key) || self.cutting.start.is_none() {
+        let Some(base) = self.cutting.start.as_ref().map(|s| s.base) else { return Verdict::Stands };
+        if self.cutting.settled || self.cutting.key != Some(key) {
             return Verdict::Stands;
         }
         // The lines of an index or a bibliography count by their own leading.
@@ -555,7 +609,7 @@ impl Flow {
         };
         let pitch = shared_pitch(slices, plan.styles, grid);
         let lines = self.level_lines(plan, e, true, pitch);
-        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * pitch > e.base() + 0.5 {
+        if e.open(f64::INFINITY).nth(1).is_none() || e.top() + lines as f64 * pitch > base + 0.5 {
             return Verdict::Stands;
         }
         let mut homes = self.live.here(seats);

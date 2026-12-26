@@ -11269,3 +11269,28 @@ reduced to the room of a slot stayed reduced when a later placement gave it anot
 
 One result differs from 1.x on purpose. When the balance gives a line back to a cropped picture, 1.x crops a part of that line away
 again, and the picture ends off the grid. Here it takes the whole line. The text has the same lines on the same pages.
+
+## 405. Figures around openers, page-wide boxes and closing columns
+
+Status: accepted (2026-12-26), #2723.
+
+`layout.openerFloats` works as in 1.x. With `avoid`, a figure waits for the page after the one a title opens. With `warn` it stays
+and is reported. A title that starts a page without a page break is an opener too, also when a figure stands over it.
+
+A page-wide figure that still waits when a page-wide box ends the columns stands at that cut, over the box. In the list of slices it
+comes after text that follows it in the chapter. The code that looks for the slice of an item goes through `Pagination::reach` and
+`Pagination::text_from`, which know about it (`flow/across.rs`).
+
+The height that a cut may have is read when its columns open (`Start.base` in `flow/cuts.rs`). A figure that later takes the foot of
+one of them does not lower it. The head of a column is named by page, band and column, since one page can have several bands with
+titles.
+
+Five results differ from 1.x on purpose:
+
+- 1.x compares the page of a figure with the one it had in an earlier trial. When another section moved the pages in between, it
+  refuses a good cut and the columns end a line lower.
+- 1.x forgets to try a cut one line higher while the cut of another section changes in every round. Here the columns end level.
+- A figure for the side column waits for the line that names it, also on a page without a side column. 1.x lets it stand before.
+- A box that fills the last lines of a page ends at the foot of the column. In 1.x its frame runs past the foot.
+- A page-wide figure at the foot goes over a figure that one column already has there, when both fit. 1.x takes the depth of the
+  first figure away twice and leaves the page-wide one for the next page.

@@ -163,6 +163,10 @@ fn compare(cases: &[Value]) -> Vec<String> {
         });
         match placed {
             Ok(placed) => {
+                // `POSTEXT_PLACED` prints what Rust places, to read beside it.
+                if std::env::var_os("POSTEXT_PLACED").is_some() {
+                    println!("PLACED {}", json!({"key": case["key"], "placed": &placed}));
+                }
                 let mut expected = case["placed"].clone();
                 settle_exercise_sources(case["markdown"].as_str().unwrap(), &mut expected, &placed);
                 // A place of our own has to be declared, and has to differ.

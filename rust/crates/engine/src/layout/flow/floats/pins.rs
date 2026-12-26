@@ -38,6 +38,7 @@ pub(super) struct Sheets<'a> {
     pub plan: &'a Geometry<'a>,
     pub items: &'a [Item],
     pub flow: &'a Pagination,
+    pub regular: usize,
     pub height: f64,
     pub grid: f64,
 }
@@ -56,7 +57,8 @@ impl Sheets<'_> {
         let mut used = vec![0.; columns];
         let Some(last) = request.anchor else { return used };
         let start = self.flow.slices.partition_point(|s| s.page < page as usize);
-        for s in self.flow.slices[start..].iter().take_while(|s| s.page == page as usize && s.item <= last.item) {
+        let end = self.flow.reach(self.regular, last.item, true).max(start);
+        for s in self.flow.slices[start..end].iter().take_while(|s| s.page == page as usize) {
             let bottom = s.y + s.depth;
             for (_, u) in used.iter_mut().enumerate().filter(|&(c, _)| s.wide || c == s.column) {
                 *u = f64::max(*u, bottom);
@@ -114,8 +116,8 @@ impl Sheets<'_> {
             });
             s.page == page as usize && Rect::new(x, s.y, width, s.depth).intersects(area)
         });
-        let before = |s: &&Slice| request.anchor.is_some_and(|a| s.item <= a.item);
-        free &= !self.flow.slices.iter().filter(before).any(|s| {
+        let end = request.anchor.map_or(0, |a| self.flow.reach(self.regular, a.item, true));
+        free &= !self.flow.slices[..end].iter().any(|s| {
             s.wide && s.page == page as usize && Rect::new(content.x, s.y, content.width, s.depth).intersects(area)
         });
         Zone { frame: Rect { x: frame.x - content.x, ..area }, cuts, free }
