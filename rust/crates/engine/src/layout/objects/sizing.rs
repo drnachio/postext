@@ -63,4 +63,19 @@ impl Display {
             }
         }
     }
+
+    /// Leave white over the figure and its words.
+    pub(in crate::layout) fn shift(&mut self, dy: f64) {
+        let by = Point::new(0., dy);
+        self.depth += dy;
+        if let Some(object) = &mut self.object {
+            *object = Arc::new(super::translated(object, by));
+        }
+        if let Some(bg) = self.caption_background.as_mut() {
+            Arc::make_mut(bg).0.y += dy;
+        }
+        for line in Arc::make_mut(&mut self.lines) {
+            line.bounds = line.bounds.translate(by);
+        }
+    }
 }

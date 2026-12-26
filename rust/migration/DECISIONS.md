@@ -11234,3 +11234,38 @@ printed the text, as in 1.x (`review/cut.rs`): the marks between the pieces go w
 otherwise, and typed text goes to the place of the first piece. A note typed in Word brings its mark and its definition.
 
 The writer now marks the grid of a puzzle, so it is not taken for a table made in Word.
+
+## 404. Give a figure the place its author asks for
+
+Status: accepted (2026-12-26), #2722.
+
+Six settings of 1.x move a floated figure from the place the queue would give it. The native engine now reads all of them:
+`placement.pin`, `placement.citingPage` with `layout.floatsAtCitingPage`, `layout.footFloatRow`,
+`layout.alignFloatsAcrossColumns` and `layout.pullFloatsToCitation`, with `layout.maxTopFraction` as the limit of a head.
+
+Two of them are decided inside one placement, by the pass that seats the objects (`layout/flow/floats/seats`):
+
+- A pin keeps its figure, and those numbered after it, until its page. There the edge and the column it names come first, and the
+  usual places after them. A pin whose page went by is forgotten.
+- In a row at the foot, a figure goes to the foot of the next column before it goes over another one. It rises, or its neighbour
+  does, until their words start level. A picture with a safe area is cropped toward the height of its neighbour.
+
+The other three need a finished placement to know what to do. Each one is a proposal that the next placement carries, and is kept
+only when it holds:
+
+- A figure found past the page or the column that names it opens that page (`floats/asks.rs`), in at most three rounds. One whose
+  citation then leaves the page is refused for good.
+- White over or under a figure sets it level with those at the same edge of the other columns (`floats/pads.rs`). It is read
+  again after the balance of the columns, since a figure can lose its neighbour.
+- A figure that its page lacked at most four lines for comes back (`flow/pull.rs`). Paragraphs above the citation run a line
+  shorter, without tracking. Then a picture with a safe area gives a quarter of what lies outside it, or more in steps.
+
+The balance of the columns refuses a round that loses any of these, as it already did for the closing cuts.
+
+A cropped, padded or reduced picture carries the figure it was made from. Every placement starts from that one. Until now a picture
+reduced to the room of a slot stayed reduced when a later placement gave it another slot.
+
+`floatPinMissed` and `floatCropped` say what was not possible and what it cost, with the reasons, pages and sources of 1.x.
+
+One result differs from 1.x on purpose. When the balance gives a line back to a cropped picture, 1.x crops a part of that line away
+again, and the picture ends off the grid. Here it takes the whole line. The text has the same lines on the same pages.

@@ -16239,3 +16239,20 @@ The differences read one by one are those of ADR 403: containers that go with wh
 attributes, text typed after a closing fence, and stanzas. When the first line of a stanza is deleted with its bookmark, 1.x sets
 the other lines as paragraphs outside it and loses their notes and indents. When neighbours are deleted together, 1.x reports an
 `overlap` conflict with itself for some and leaves them.
+
+### Places asked for a figure (#2722)
+
+`chapter-rules.json` has 81 more chapters, and the references keep the `floatPinMissed` and `floatCropped` findings of 1.x with their
+reasons, pages, shares and sources. They cover pins (22), heads of the page that names a figure (28), rows at the foot (10), figures
+set level (11) and figures brought back to their page (10).
+
+Outside the stored set, both engines set 6,239 chapters, about half of them the same chapter without the setting. 3,600 had random
+paragraphs. Where the settings act, every line of text is on the page and in the column where 1.x has it. What differs:
+
+- The share of a crop that the balance gave a line back to, as ADR 404 explains, with the height of that picture.
+- `frame-overflow`, which 1.x does not tell, on a picture taller than its page.
+- Chapters with a page-wide box over a figure, and one with notes over a figure at the foot. They differ in the same way without
+  the settings.
+
+`tests/float_edits.rs` edits these chapters in ten places each and compares every result with a new composition. It was also run on the
+186 chapters of the first survey and on the 98 where the pull acts: 2,840 edits, 1,623 of them local, no difference.

@@ -309,7 +309,7 @@ pub(super) fn place(
         let forward = |from: usize| (from..passages.len()).find_map(own);
         let back = |from: usize| (0..from).rev().find_map(own);
         let anchor = if first {
-            next.and_then(|n| forward(n)).map(|a| (a, Side::Before))
+            next.and_then(forward).map(|a| (a, Side::Before))
         } else if let Some(p) = prev {
             own(p).map(|a| (a, Side::After)).or_else(|| {
                 // Beside a caption or a label: before the text that follows,

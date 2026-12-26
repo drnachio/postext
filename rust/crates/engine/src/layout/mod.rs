@@ -101,6 +101,20 @@ enum FloatPosition {
     Bottom,
 }
 
+/// What the place of a figure changed in it.
+#[derive(Clone, Default)]
+struct Adjust {
+    /// It is set at this part of its size to fit the room of its slot.
+    scale: Option<f64>,
+    /// The part of its height that a crop took or gave, and whether it
+    /// stands in a row at the foot.
+    crop: Option<(f64, bool)>,
+    /// White under it that keeps it level with those beside it.
+    below: f64,
+    /// The figure as it was. Another placement starts from it.
+    whole: Option<Arc<Display>>,
+}
+
 #[derive(Clone)]
 struct Display {
     // Number of adjacent text columns for a partial-width float.
@@ -111,8 +125,7 @@ struct Display {
     caption_background: Option<Arc<(crate::Rect, crate::Color)>>,
     resource_note: Option<Arc<crate::markup::Text>>,
     picture_fit: Option<Arc<objects::PictureFit>>,
-    /// A picture set at this part of its size to fit the room of its slot.
-    scale: Option<f64>,
+    adjust: Adjust,
     /// A table that can be cut between its rows.
     divided: Option<Arc<objects::divide::Divided>>,
     /// The words of the figure beside it and under it.

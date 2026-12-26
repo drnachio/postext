@@ -4,7 +4,7 @@
 //! `migration/openers/chapter-rules.mjs` writes the reference from 1.x.
 #[path = "../examples/support/placed.rs"]
 mod placed;
-use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions};
+use postext_engine::{CONFIG_VERSION, Chapter, Diagnostic, Engine, FontDescriptor, OpenOptions, Snapshot};
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
@@ -85,7 +85,10 @@ fn settle_exercise_sources(markdown: &str, old: &mut Value, new: &Value) {
 
 #[test]
 fn reduced_chapters_keep_the_places_of_the_original_engine() {
-    let data: Value = serde_json::from_str(include_str!("../../../migration/openers/chapter-rules.json")).unwrap();
+    // `POSTEXT_RULES` names another file of cases, to try before they are kept.
+    let stored = concat!(env!("CARGO_MANIFEST_DIR"), "/../../migration/openers/chapter-rules.json");
+    let file = std::env::var("POSTEXT_RULES").unwrap_or_else(|_| stored.into());
+    let data: Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
     let cases = data["cases"].as_array().unwrap();
     // The cases do not depend on one another. Each part has its own engine.
     let part = cases.len().div_ceil(4);
@@ -94,6 +97,22 @@ fn reduced_chapters_keep_the_places_of_the_original_engine() {
         parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
     });
     assert!(failed.is_empty(), "{} of {}:\n{}", failed.len(), cases.len(), failed.join("\n"));
+}
+
+/// The pins that were missed and the pictures that were cropped, as the
+/// content findings of 1.x tell them.
+fn float_findings(book: &Snapshot) -> Vec<Value> {
+    let told = |d: &&Diagnostic| matches!(d.code, "floatPinMissed" | "floatCropped");
+    let row = |d: &Diagnostic| {
+        let mut v = d.details.as_deref().cloned().unwrap_or_default();
+        v.insert("kind".into(), d.code.into());
+        v.insert("page".into(), json!(d.page));
+        if let Some(r) = &d.source {
+            v.insert("source".into(), json!([r.start.utf16, r.end.utf16]));
+        }
+        Value::Object(v)
+    };
+    book.diagnostics().iter().filter(told).map(row).collect()
 }
 
 fn compare(cases: &[Value]) -> Vec<String> {
@@ -111,18 +130,24 @@ fn compare(cases: &[Value]) -> Vec<String> {
         let placed = OpenOptions::default()
             .from_parts(manifest, vec![chapter], Default::default())
             .and_then(|doc| engine.compose(&doc))
-            .map(|book| placed::chapters(&book));
+            .map(|book| (placed::chapters(&book), float_findings(&book)));
         // Some cases set Chinese in Latin faces. Only this engine says so.
         // 1.x lists these with its content findings, and the comparison of
         // the document trees has them. The stored list does not.
         let title = case["key"].as_str().unwrap().starts_with("wrapped title");
-        let placed = placed.map(|mut v| {
+        let placed = placed.map(|(mut v, floats)| {
+            let expected = case["findings"].as_array().cloned().unwrap_or_default();
+            if let Some(d) = differs("/findings", &json!(expected), &json!(floats)) {
+                failed.push(format!("{} {d}", case["key"]));
+            }
             v["warnings"].as_array_mut().unwrap().retain(|code| match code.as_str().unwrap() {
                 "missing-glyphs"
                 | "raggedLine"
                 | "glossaryUndefinedTerm"
                 | "hyphenationFallback"
                 | "floatShrunk"
+                | "floatCropped"
+                | "floatPinMissed"
                 | "afterText" => false,
                 code => !(title && code.starts_with("wordDivided")),
             });

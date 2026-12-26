@@ -3,7 +3,8 @@
 //! long. Each round is placed again and kept only where it leaves fewer
 //! empty lines. The pages between two forced breaks are judged on their own.
 use super::{
-    BTreeMap, Content, Cut, Diagnostic, FlowHead, Geometry, Item, Pagination, Result, floats::Floats, turns::Fitting,
+    BTreeMap, Content, Cut, Diagnostic, FlowHead, Geometry, Item, Pagination, Result, floats::Floats, pull::Pulled,
+    turns::Fitting,
 };
 use crate::{BlockId, Paragraph, runtime::Job, vdt::Influence};
 use std::collections::BTreeSet;
@@ -27,13 +28,24 @@ pub(super) struct Levers {
     pub caps: Option<BTreeMap<(usize, usize), Cut>>,
     /// Leave the bands that end a section uncut.
     pub open: bool,
+    /// White that keeps figures level.
+    pub pads: super::floats::Pads,
+    /// Pictures that can lose a part to stay with their citation.
+    pub crops: BTreeSet<usize>,
 }
 
 pub(super) static NONE: Levers = Levers::none();
 
 impl Levers {
-    const fn none() -> Self {
-        Self { lines: BTreeMap::new(), heads: Vec::new(), caps: None, open: false }
+    pub const fn none() -> Self {
+        Self {
+            lines: BTreeMap::new(),
+            heads: Vec::new(),
+            caps: None,
+            open: false,
+            pads: BTreeMap::new(),
+            crops: BTreeSet::new(),
+        }
     }
     pub fn above(&self, item: usize) -> f64 {
         if self.lines.is_empty() { 0. } else { self.lines.get(&item).copied().unwrap_or(0.) }
@@ -140,6 +152,7 @@ pub(super) struct Round<'a, 'b, 'p, 'j> {
     pub items: &'a mut [Item],
     pub job: &'a mut Job<'j>,
     pub fit: Fitting<'b, 'p>,
+    pub pulled: Pulled,
 }
 
 struct Driver<'r, 'a, 'b, 'p, 'j> {
@@ -166,12 +179,15 @@ pub(super) struct Outcome {
     /// The rounds of the document ran out, so that what one stretch of
     /// pages got depends on the others.
     pub exhausted: bool,
+    /// The levers of the placement that was kept.
+    pub levers: Option<Levers>,
 }
 
 /// Improve `placed`. The blocks whose place depended on it are added to
 /// those held.
 pub(super) fn balance(
-    mut round: Round<'_, '_, '_, '_>,
+    round: &mut Round<'_, '_, '_, '_>,
+    given: &Levers,
     placed: &mut Pagination,
     diagnostics: &mut Vec<Diagnostic>,
     influence: &mut BTreeMap<BlockId, Influence>,
@@ -193,10 +209,11 @@ pub(super) fn balance(
     if !exits && segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
         return Ok(Outcome::default());
     }
+    let (pads, crops) = (given.pads.clone(), given.crops.clone());
     let mut driver = Driver {
-        on: &mut round,
+        on: round,
         policy,
-        levers: Levers::none(),
+        levers: Levers { pads, crops, ..Levers::none() },
         applied: Applied::default(),
         refused: Refused::default(),
         segments,
@@ -207,7 +224,10 @@ pub(super) fn balance(
     };
     driver.settle(placed)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
-    let Driver { applied, notes, mut read, exhausted, .. } = driver;
+    let Driver { applied, notes, mut read, exhausted, mut levers, .. } = driver;
+    levers.set(&applied.lines, grid);
+    levers.caps = Some(placed.caps.clone());
+    round.fit.keep = kept(&round.pulled, &applied);
     if moved {
         influence.extend(applied.loose.keys().map(|&i| (round.items[i].id, Influence::Offered)));
         influence.extend(applied.lines.keys().filter_map(|k| match k {
@@ -217,7 +237,13 @@ pub(super) fn balance(
         diagnostics.extend(notes);
     }
     influence.append(&mut read);
-    Ok(Outcome { moved, exhausted })
+    Ok(Outcome { moved, exhausted, levers: Some(levers) })
+}
+
+/// The paragraphs that are not set as they were measured first.
+fn kept(pulled: &Pulled, applied: &Applied) -> BTreeMap<usize, f64> {
+    let loose = applied.loose.iter().map(|(&i, r)| (i, r.width));
+    pulled.tight.iter().map(|(&i, &w)| (i, w)).chain(loose).collect()
 }
 
 impl Driver<'_, '_, '_, '_, '_> {
@@ -279,7 +305,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         round.job.cancel.check()?;
         self.levers.set(&self.applied.lines, round.plan.styles.body.text.leading);
         self.notes.clear();
-        round.fit.keep = self.applied.loose.iter().map(|(&i, r)| (i, r.width)).collect();
+        round.fit.keep = kept(&round.pulled, &self.applied);
         let plan = Geometry { levers: &self.levers, ..*round.plan };
         round.floats.place(&plan, round.items, round.job, &mut self.notes, Some(round.fit.again()))
     }
@@ -410,6 +436,8 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// sheets that a float shares with its citation.
     fn held(&self, s: &Segment, placed: &Pagination) -> bool {
         self.levers.caps.iter().flatten().all(|(key, _)| !s.pages.contains(&key.0) || placed.caps.contains_key(key))
+            && self.on.floats.lost_heads(self.on.items, placed, |page| s.pages.contains(&page)).is_empty()
+            && self.on.pulled.held(self.on.floats, self.on.items, placed, |page| s.pages.contains(&page))
     }
 
     fn fail(&mut self, item: usize, lines: i8) {

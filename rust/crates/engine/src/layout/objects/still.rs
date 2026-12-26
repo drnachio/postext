@@ -242,7 +242,8 @@ impl PictureFit {
                 Some(Object::Image(img)) => img.bounds.width,
                 _ => 0.,
             };
-            d.scale = Some(width(&d) / width(original)).filter(|k| *k < 1. - 1e-6);
+            d.adjust.scale = Some(width(&d) / width(original)).filter(|k| *k < 1. - 1e-6);
+            d.adjust.whole = Some(Arc::new(original.clone()));
             (d, fits)
         }))
     }
@@ -274,6 +275,40 @@ impl PictureFit {
         Ok((changed, picture))
     }
 
+    /// The heights between which the safe area lets a picture be cropped.
+    fn range(&self, original: &Display) -> Option<(Rect, f64, f64)> {
+        let safe = self.sizing.safe?;
+        let Object::Image(img) = original.object.as_deref()? else { return None };
+        let body = img.bounds;
+        let least = safe.min_height(body.width);
+        let mut most = safe.max_height(body.width);
+        if let Some(page) = self.sizing.page {
+            let other = if self.sizing.beside.is_some() { 0. } else { original.depth - body.height };
+            most = most.min(page - other).max(least);
+        }
+        Some((body, least, most))
+    }
+
+    /// What a crop can take from its height.
+    pub(in crate::layout) fn slack(&self, original: &Display) -> Option<f64> {
+        let (body, least, _) = self.range(original)?;
+        Some(body.height - least).filter(|v| *v > 0.5)
+    }
+
+    /// The picture as wide as it is, taller or shorter by `delta` as far
+    /// as its safe area allows.
+    pub(in crate::layout) fn cropped(&self, original: &Display, delta: f64, row: bool) -> Option<Display> {
+        let (body, least, most) = self.range(original)?;
+        let delta = delta.clamp((least - body.height).min(0.), (most - body.height).max(0.));
+        if delta.abs() < 0.5 {
+            return None;
+        }
+        let mut d = self.resized(original, Rect { height: body.height + delta, ..body });
+        d.adjust.crop = Some((delta.abs() / body.height, row));
+        d.adjust.whole = Some(Arc::new(original.clone()));
+        Some(d)
+    }
+
     /// The caller offers spare rows after placement. Grow at the
     /// resolved width and derive the crop from the authored window,
     /// never from a previous trial's narrower source.
@@ -295,7 +330,13 @@ impl PictureFit {
             return None;
         }
         let delta = rows * pitch;
-        let changed = self.resized(original, Rect { height: (body.height + delta).min(limit), ..body });
+        let mut changed = self.resized(original, Rect { height: (body.height + delta).min(limit), ..body });
+        // What a crop took comes back first. The picture stays as it is now.
+        if let (Some((_, row)), Some(whole)) = (changed.adjust.crop, changed.adjust.whole.take())
+            && let (Some(now), Some(was)) = (changed.picture_height(), whole.picture_height())
+        {
+            changed.adjust.crop = (now < was - 0.5 || row && now > was + 0.5).then(|| ((now - was).abs() / was, row));
+        }
         Some((changed, delta))
     }
 

@@ -19,18 +19,23 @@ const round=v=>typeof v==='number'?Math.round(v*1e4)/1e4:Array.isArray(v)?v.map(
 await p.initMathEngine();
 p.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));
 const {cases}=JSON.parse(readFileSync(process.argv[2],'utf8'));
+// Where a pin was missed and what was cropped, with their reasons.
+const floats=doc=>(doc.contentWarnings??[]).filter(w=>['floatPinMissed','floatCropped'].includes(w.kind))
+  .map(({kind,resourceId,reason,requestedPage,share,pageIndex,sourceStart,sourceEnd})=>
+    ({kind,resourceId,reason,requestedPage,share,page:pageIndex,source:sourceStart===undefined?undefined:[sourceStart,sourceEnd]}));
 const rows=[];
 for(const {key,markdown,config,resources,nativeOnly,drawnElsewhere,furniture,start} of cases){
-  let placed;
+  let placed,findings;
   try{
     const doc=p.buildDocument({markdown,resources,...(start?{continuation:bundleStart(start)}:{})},config);
     placed={...project(doc),drawn:drawn(doc)};
+    findings=floats(doc);
     // Only some cases are about the running heads.
     if(!furniture)delete placed.design;
   }catch(error){
     throw new Error(key,{cause:error});
   }
-  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed)}));
+  rows.push(JSON.stringify({key,markdown,config,...(resources?.length?{resources}:{}),...(nativeOnly?{nativeOnly}:{}),...(drawnElsewhere?{drawnElsewhere}:{}),...(furniture?{furniture}:{}),...(start?{start}:{}),placed:round(placed),...(findings.length?{findings}:{})}));
 }
 if(missing.size)console.error('unmeasured faces',[...missing]);
 writeFileSync(process.argv[3],'{"cases":[\n'+rows.join(',\n')+'\n]}\n');

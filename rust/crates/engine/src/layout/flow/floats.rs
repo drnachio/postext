@@ -1,7 +1,9 @@
 //! Sparse head and foot reservations. Floating objects and their texts
 //! reuse their measurements while the receiving measure stays the same.
+mod asks;
 mod groups;
 mod notes;
+mod pads;
 mod pins;
 pub(super) mod seats;
 mod side;
@@ -15,7 +17,9 @@ use crate::{
     runtime::Job,
     vdt::{LineRole, Role},
 };
+pub(super) use asks::ROUNDS as HEAD_ROUNDS;
 pub(super) use groups::Group;
+pub(super) use pads::{Pads, ROUNDS as PAD_ROUNDS, same as same_pads};
 pub(super) use seats::{Insets, Live, Mark, Outcome, Seats, runs};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -89,8 +93,20 @@ pub(super) struct Space {
     pub(super) ends: BTreeMap<(u32, usize, u32), f64>,
     /// Columns that keep no text under an object, whatever is left of them.
     full: std::collections::BTreeSet<(u32, u32)>,
+    /// Pages that open a run of text after a break.
+    opened: std::collections::BTreeSet<u32>,
+    /// Entries of the queue set at the head of the page that names them.
+    headed: std::collections::BTreeSet<usize>,
+    /// Where each object of the text columns starts.
+    landings: BTreeMap<usize, pads::Landing>,
+    /// Figures that the page naming them had no room for, with that page
+    /// and what it lacked.
+    short: BTreeMap<usize, (u32, f64)>,
 }
 impl Space {
+    pub(super) fn short(&self, item: usize) -> Option<(u32, f64)> {
+        self.short.get(&item).copied()
+    }
     fn slot(&self, page: u32, column: u32) -> Band {
         self.bands.get(&(page, column)).copied().unwrap_or_default()
     }
@@ -167,7 +183,7 @@ fn at_foot(d: &crate::layout::Display, height: f64, depth: f64, grid: f64, origi
         })
         .map(|l| l.baseline());
     let edge = origin + floor;
-    baseline.map_or(edge - depth, |v| edge - 0.2 * grid - v) - origin
+    baseline.map_or(edge - depth, |v| edge - 0.2 * grid - v - d.adjust.below) - origin
 }
 
 pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig, origin: f64) -> Option<f64> {
@@ -241,6 +257,9 @@ struct Pending {
     gate: usize,
     /// Objects numbered together keep their order.
     kind: Option<Arc<str>>,
+    ask: asks::Ask,
+    /// `offset` as it was before the entry waited for another item.
+    source: Option<usize>,
 }
 
 impl Pending {
@@ -274,6 +293,19 @@ pub(super) struct Floats {
     pub(super) alongside: bool,
     /// The holes that a die cuts in the pages.
     holes: Option<seats::Holes>,
+    heads: asks::Heads,
+    columns: usize,
+    banded: bool,
+    height: f64,
+    grid: f64,
+    /// The most of a column that the floats at its head take.
+    share: f64,
+    /// Figures at the foot of neighbouring columns stand in a row.
+    row: bool,
+    /// Figures that share an edge are set level.
+    pub levels: bool,
+    /// A page may be set tighter to keep the figures it names.
+    pub pulls: bool,
 }
 impl Floats {
     /// Measure the objects for every column they can stand in, where the
@@ -357,7 +389,17 @@ impl Floats {
                 let offset =
                     if before { None } else { citing.get(anchor).and_then(|&id| citation_offset(plan, id, item)) };
                 let kind = item.anchor.as_ref().and_then(|key| plan.doc.resource(key)).map(|r| Arc::from(r.type_id()));
-                queue.push(Pending { anchor, item: extra.len(), before, mention, offset, gate: anchor, kind });
+                queue.push(Pending {
+                    anchor,
+                    item: extra.len(),
+                    before,
+                    mention,
+                    offset,
+                    gate: anchor,
+                    kind,
+                    ask: asks::Ask::read(plan, item),
+                    source: offset,
+                });
                 extra.push(item.clone());
                 return false;
             }
@@ -390,7 +432,29 @@ impl Floats {
         let gates = queue.iter().map(|f| (f.item, (f.anchor, false)));
         notes.settle(items, regular, &gates.chain(asides.iter().map(|a| (a.item, (a.at, true)))).collect());
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
-        Self { queue, regular, notes, growth, asides, margins, slots: BTreeMap::new(), alongside, holes }
+        let page = &plan.styles.page;
+        let layout = &plan.styles.settings["layout"];
+        let share = layout["maxTopFraction"].as_f64().filter(|v| *v > 0. && *v <= 1.);
+        Self {
+            queue,
+            regular,
+            notes,
+            growth,
+            asides,
+            margins,
+            slots: BTreeMap::new(),
+            alongside,
+            holes,
+            heads: asks::Heads::default(),
+            columns: page.frames(0, plan.styles.body.rtl).len(),
+            banded: page.banded(),
+            height,
+            grid,
+            share: share.unwrap_or(0.7),
+            row: layout["footFloatRow"] == true,
+            levels: layout["alignFloatsAcrossColumns"] == true,
+            pulls: layout["pullFloatsToCitation"] == true,
+        }
     }
 
     /// What the pass must leave alone: boxes at a point of their page, and
@@ -467,6 +531,14 @@ impl Floats {
         diagnostics: &mut Vec<Diagnostic>,
         mut fit: Option<turns::Fitting<'_, '_>>,
     ) -> Result<Pagination> {
+        // What the last placement took from a figure does not bind this one.
+        for entry in &self.queue {
+            if let Content::Display(d) = &mut items[entry.item].content
+                && let Some(whole) = d.adjust.whole.take()
+            {
+                *d = Arc::unwrap_or_clone(whole);
+            }
+        }
         let still = self.asides.is_empty()
             && self.margins.is_empty()
             && !self.queue.iter().any(|e| pins::pinned(&items[e.item]));

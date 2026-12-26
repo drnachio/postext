@@ -379,6 +379,8 @@ const KINDS: &[&str] = &[
     "duplicatePageId",
     "duplicatePageLabel",
     "figureWordsShared",
+    "floatCropped",
+    "floatPinMissed",
     "floatShrunk",
     "frameContinuationLimit",
     "glossaryMarginUnplaced",

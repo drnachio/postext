@@ -23,6 +23,7 @@ pub(super) mod others;
 mod pages;
 mod panels;
 pub(super) use pages::Pages;
+mod pull;
 mod region;
 mod rejoin;
 mod resume;
@@ -1973,16 +1974,53 @@ fn place(
         original: &mut original,
         keep: Default::default(),
     };
-    let mut round = stretch::Round { plan: &geometry, floats: &floats, items: &mut items, job, fit };
-    let mut placed = floats.place(&geometry, round.items, round.job, diagnostics, Some(round.fit.again()))?;
+    let mut fit = fit;
+    let mut levers = stretch::Levers::none();
+    let mut placed = floats.place(&geometry, &mut items, job, diagnostics, Some(fit.again()))?;
+    if floats.levels {
+        for _ in 0..floats::PAD_ROUNDS {
+            let pads = floats.level(&items, &placed, &levers.pads);
+            if floats::same_pads(&pads, &levers.pads) {
+                break;
+            }
+            levers.pads = pads;
+            let plan = Geometry { levers: &levers, ..geometry };
+            placed = floats.place(&plan, &mut items, job, diagnostics, Some(fit.again()))?;
+        }
+    }
+    // A figure that may head the page that names it is found past it, and
+    // the text is placed again under it.
+    for round in 0.. {
+        let mut changed = floats.drop_heads(&items, &placed);
+        if round < floats::HEAD_ROUNDS {
+            changed |= floats.propose_heads(&items, &placed);
+        }
+        if !changed {
+            break;
+        }
+        let plan = Geometry { levers: &levers, ..geometry };
+        placed = floats.place(&plan, &mut items, job, diagnostics, Some(fit.again()))?;
+    }
     let mut influence = BTreeMap::new();
+    let mut round = stretch::Round {
+        plan: &geometry,
+        floats: &floats,
+        items: &mut items,
+        job,
+        fit,
+        pulled: pull::Pulled::default(),
+    };
+    round.pull(&mut placed, &mut levers, &mut influence)?;
     let mut balanced = stretch::Outcome::default();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false {
         if floats.growth {
-            growth::fill(&geometry, &floats, round.items, &mut placed, round.job)?;
+            let plan = Geometry { levers: &levers, ..geometry };
+            growth::fill(&plan, &floats, round.items, &mut placed, round.job)?;
         }
-        balanced = stretch::balance(round, &mut placed, diagnostics, &mut influence)?;
+        balanced = stretch::balance(&mut round, &levers, &mut placed, diagnostics, &mut influence)?;
     }
+    round.settle(&mut placed, balanced.levers.take().unwrap_or(levers))?;
+    diagnostics.extend(floats.missed_pins(plan, &items, &placed));
     influence.extend(original.keys().map(|&i| (items[i].id, Influence::Pinned)));
     // Beside an object and in a side column, a trial that leaves no trace
     // may have broken the lines of any of these again.
@@ -2188,7 +2226,17 @@ fn publish(
                     work.callout_overflows.push((diagnostics.len(), detail));
                     diagnostics.push(d);
                 }
-            } else if let Content::Display(crate::layout::Display { scale: Some(scale), .. }) = &item.content
+            } else if let Content::Display(crate::layout::Display { adjust, .. }) = &item.content
+                && let Some((share, row)) = adjust.crop
+                && s.floating
+            {
+                let mut d = Diagnostic::warning("floatCropped", "a picture is cropped within its safe area");
+                d.page = Some(index);
+                d.source = authored(plan, item);
+                d = d.with("resourceId", item.anchor.as_deref()).with("share", (share * 1000.).round() / 1000.);
+                diagnostics.push(if row { d.with("reason", "row") } else { d });
+            } else if let Content::Display(crate::layout::Display { adjust, .. }) = &item.content
+                && let Some(scale) = adjust.scale
                 && s.floating
             {
                 let mut d = Diagnostic::warning("floatShrunk", "a picture is smaller to fit the room of its slot");

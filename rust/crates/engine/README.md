@@ -1818,6 +1818,16 @@ can occupy a separate sheet. An upright illustration in vertical text
 keeps its own horizontal lines. The display list already applies the
 transform to the group. Applying it again would turn the object twice.
 
+A figure can ask for its place. `placement.pin` names a page after the
+citation, an edge and a column. `placement.citingPage`, or
+`layout.floatsAtCitingPage` for all of them, lets it open the page that
+names it. `layout.footFloatRow` sets figures side by side at the foot,
+`layout.alignFloatsAcrossColumns` sets those at one edge level, and
+`layout.pullFloatsToCitation` sets a page tighter, or crops a picture
+within its safe area, to keep a figure with its citation. A pin that
+could not be followed is told as `floatPinMissed` and a crop as
+`floatCropped`, with the reason in `Diagnostic::details`.
+
 Use `view.chapter_position_at(page, point)` for a position in the
 chapter. An inline resource points to the start of its reference.
 Floating objects have no such insertion point at the hit location.

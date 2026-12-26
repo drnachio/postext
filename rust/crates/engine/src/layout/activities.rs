@@ -203,7 +203,7 @@ impl Sheet {
                 caption_background: None,
                 resource_note: None,
                 picture_fit: None,
-                scale: None,
+                adjust: Default::default(),
                 divided: None,
                 margin: None,
                 floating: None,

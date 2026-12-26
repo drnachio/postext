@@ -23,7 +23,7 @@ fn forced(last: &Slice, next: &Slice, items: &[Item]) -> bool {
 fn candidate(s: &Slice, items: &[Item]) -> bool {
     !s.wide
         && matches!(&items[s.item].content,Content::Display(d)
-        if d.columns==1 && d.picture_fit.as_ref().is_some_and(|fit|fit.flexible()))
+        if d.columns==1 && (d.adjust.whole.is_none() || d.adjust.crop.is_some() && d.adjust.below == 0.) && d.picture_fit.as_ref().is_some_and(|fit|fit.flexible()))
 }
 
 fn same_breaks(before: &Pagination, after: &Pagination) -> bool {

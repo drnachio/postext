@@ -300,7 +300,7 @@ impl<'a> Outline<'a> {
             let gone = gone && said;
             let bar = |r: &Range<usize>| self.line(r.clone()).trim_start().starts_with('|');
             let above = line_before(&self.original, at).filter(bar).map(|r| r.start);
-            let above = above.and_then(|a| Some((a, line_before(&self.original, a).map(|r| r.start))));
+            let above = above.map(|a| (a, line_before(&self.original, a).map(|r| r.start)));
             match tables.last_mut() {
                 Some(t) if t.last().is_some_and(|l| above.is_some_and(|(a, b)| a == l.0 || b == Some(l.0))) => {
                     t.push((at, gone));
@@ -336,7 +336,7 @@ impl<'a> Outline<'a> {
             let mut at = from;
             let mut gone: Vec<_> = self.gone.iter().filter(|g| inside(g)).map(|g| g.at.clone()).collect();
             gone.sort_by_key(|r| r.start);
-            for r in gone.into_iter().chain([to..to]) {
+            for r in gone.into_iter().chain(std::iter::once(to..to)) {
                 bare &= at > r.start || source::markers(&self.line(at..r.start).replace('\n', " "));
                 at = at.max(r.end);
             }

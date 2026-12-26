@@ -7,13 +7,16 @@
 //! shorter closing band starts from a copy and seats the same objects again.
 mod beside;
 mod desk;
+mod heads;
 mod holes;
+mod rows;
 
-use super::super::{FIT_EPS, FlowCursor};
+use super::super::{FIT_EPS, FlowCursor, stretch};
 use super::{
     Band, Content, FloatPosition, Floats, Geometry, Item, Pending, Slice, Space, at_foot, foot_of, gaps, notes, pins,
     side,
 };
+use super::{asks::Pin, pads};
 use crate::layout::objects::{
     Frame,
     divide::{Excess, Search},
@@ -53,6 +56,12 @@ pub(in crate::layout::flow) struct Seats<'a> {
     /// Lines run beside some object.
     alongside: bool,
     holes: Option<&'a Holes>,
+    /// Floats that head a page, with it and their column.
+    heads: &'a std::collections::BTreeMap<usize, (u32, usize)>,
+    share: f64,
+    levers: &'a stretch::Levers,
+    row: bool,
+    pull: bool,
     /// Measure of each column.
     widths: Vec<f64>,
     mirrored: bool,
@@ -62,13 +71,13 @@ static NOTHING: std::sync::LazyLock<Space> = std::sync::LazyLock::new(Space::def
 
 impl<'a> Seats<'a> {
     /// Text without floating objects.
-    pub fn none(plan: &Geometry<'_>) -> Self {
+    pub fn none(plan: &Geometry<'a>) -> Self {
         static EVEN: super::widths::Slots = super::widths::Slots::new();
         static SILENT: notes::Notes = notes::Notes::none();
         Self::over(plan, (&[], &SILENT), &[], (0, &EVEN), &NOTHING, false)
     }
 
-    pub(super) fn new(plan: &Geometry<'_>, floats: &'a Floats, objects: &'a [Item], base: &'a Space) -> Self {
+    pub(super) fn new(plan: &Geometry<'a>, floats: &'a Floats, objects: &'a [Item], base: &'a Space) -> Self {
         let seats = Self::over(
             plan,
             (&floats.queue, &floats.notes),
@@ -77,11 +86,18 @@ impl<'a> Seats<'a> {
             base,
             floats.alongside,
         );
-        Self { holes: floats.holes.as_ref(), ..seats }
+        Self {
+            holes: floats.holes.as_ref(),
+            heads: &floats.heads.set,
+            share: floats.share,
+            row: floats.row,
+            pull: floats.pulls,
+            ..seats
+        }
     }
 
     fn over(
-        plan: &Geometry<'_>,
+        plan: &Geometry<'a>,
         (queue, notes): (&'a [Pending], &'a notes::Notes),
         objects: &'a [Item],
         (regular, slots): (usize, &'a super::widths::Slots),
@@ -109,6 +125,11 @@ impl<'a> Seats<'a> {
             side: style.has_float_side(),
             under_opener: layout["floatsUnderOpener"] != false,
             holes: None,
+            heads: const { &std::collections::BTreeMap::new() },
+            share: 1.,
+            levers: plan.levers,
+            row: false,
+            pull: false,
             alongside,
             widths: frames.iter().map(|f| style.writing.measure(*f)).collect(),
             mirrored: style.mirrored_flow,
@@ -179,6 +200,8 @@ struct Waiting {
     page: u32,
     /// Fresh pages it let go by, and the last of them.
     passed: (u8, u32),
+    /// The page and the edge it waits for.
+    pin: Option<Pin>,
 }
 
 #[derive(Clone)]
@@ -194,8 +217,15 @@ impl Waiting {
         self.rest.as_ref().map_or_else(|| seats.object(self.entry), |rest| &rest.item)
     }
 
-    /// The same at the width of the column that `slot` offers.
-    fn at<'b>(&'b self, seats: &Seats<'b>, slot: Slot) -> Cow<'b, Item> {
+    /// The same at the width of the column that `slot` offers, with the
+    /// white it has on that page.
+    fn at<'b>(&'b self, seats: &Seats<'b>, slot: Slot, page: Option<u32>) -> Cow<'b, Item> {
+        let item = self.sized(seats, slot);
+        let pad = seats.levers.pads.get(&seats.queue[self.entry].item).filter(|_| self.rest.is_none());
+        pad.and_then(|pad| pad.set(&item, page)).map_or(item, Cow::Owned)
+    }
+
+    fn sized<'b>(&'b self, seats: &Seats<'b>, slot: Slot) -> Cow<'b, Item> {
         let Some(slots) = seats.slots.get(&seats.queue[self.entry].item) else {
             return Cow::Borrowed(self.item(seats));
         };
@@ -274,6 +304,9 @@ struct Sheet {
     /// A floated box stands on the page.
     boxed: bool,
     stacks: Vec<Stack>,
+    /// Everything at the foot of each column of the band: the entry, its
+    /// place among those of the page, and whether it has the column alone.
+    feet: Vec<Vec<(usize, usize, bool)>>,
     /// Objects that lines run beside, or may.
     beside: Vec<beside::Beside>,
     /// The dies of the runs that can still go through the open page.
@@ -285,6 +318,10 @@ struct Sheet {
     waiting: Vec<Waiting>,
     /// Entries of the queue that already asked.
     asked: usize,
+    /// Those set at the head of the page that names them.
+    headed: Vec<usize>,
+    /// The author ended the page.
+    broken: bool,
     /// Items before this one had their turn.
     started: usize,
 }
@@ -358,6 +395,13 @@ impl Sheet {
         self.record(page, c, before);
     }
 
+    /// An object as the page shows it.
+    fn shown<'b>(&'b self, seats: &Seats<'b>, entry: usize, placed: usize) -> &'b Item {
+        let key = self.space.placed[placed].key();
+        let shown = self.space.parts.get(&key).or_else(|| self.space.sized.get(&key.0));
+        shown.map_or(seats.object(entry), |i| i)
+    }
+
     /// The object placed last joins the others at the foot of its columns,
     /// under them. The columns keep the room above the first.
     fn stack(&mut self, seats: &Seats<'_>, entry: usize, slot: Slot, feet: Vec<f64>, plain: bool) {
@@ -372,12 +416,11 @@ impl Sheet {
         };
         let stack = &mut self.stacks[at];
         stack.entries.push(newest);
+        let stack = &self.stacks[at];
         let mut floor = stack.feet.iter().copied().fold(f64::INFINITY, f64::min);
         let mut places = vec![];
         for &(entry, placed) in stack.entries.iter().rev() {
-            let key = self.space.placed[placed].key();
-            let shown = self.space.parts.get(&key).or_else(|| self.space.sized.get(&key.0));
-            let item = shown.map_or(seats.object(entry), |i| i);
+            let item = self.shown(seats, entry, placed);
             let y = foot_of(item, floor, item.height(), seats.grid, seats.origin);
             floor = y - gaps(item, seats.grid).0;
             places.push((placed, y));
@@ -493,6 +536,7 @@ impl Live {
         self.leave_beside(None);
         let last = std::mem::take(&mut self.sheet.space);
         self.done.absorb(last);
+        self.done.headed = self.sheet.headed.iter().copied().collect();
         for (key, band) in &seats.base.bands {
             self.done.bands.entry(*key).or_insert(*band);
         }
@@ -510,6 +554,7 @@ impl Live {
             s.band = band;
             s.cut = None;
             s.stacks.clear();
+            s.feet.iter_mut().for_each(Vec::clear);
             s.beside.clear();
         }
         s.opener = opener && band > 0;
@@ -575,6 +620,7 @@ impl Live {
         s.height = None;
         s.columns.clear();
         s.stacks.clear();
+        s.feet = vec![vec![]; seats.columns];
         s.beside.clear();
         for c in 0..seats.columns as u32 {
             let band = seats.base.slot(page, c);
@@ -589,6 +635,9 @@ impl Live {
                 before_headings: -1.,
                 ..Column::default()
             });
+        }
+        if std::mem::take(&mut s.broken) || first {
+            s.space.opened.insert(page);
         }
         if !first && !part {
             self.fill(seats, hold);
@@ -631,12 +680,19 @@ impl Live {
     fn ask(&mut self, seats: &Seats<'_>, now: impl Fn(&Pending) -> bool) {
         let s = &mut self.sheet;
         while let Some(e) = seats.queue.get(s.asked).filter(|e| now(e)) {
-            if pins::pinned(seats.object(s.asked)) {
+            if pins::pinned(seats.object(s.asked)) || s.headed.contains(&s.asked) {
                 s.asked += 1;
                 continue;
             }
             let page = s.page.unwrap_or(0);
-            s.waiting.push(Waiting { entry: s.asked, rest: None, free: !e.cited(), page, passed: (0, u32::MAX) });
+            s.waiting.push(Waiting {
+                entry: s.asked,
+                rest: None,
+                free: !e.cited(),
+                page,
+                passed: (0, u32::MAX),
+                pin: e.ask.pin,
+            });
             s.asked += 1;
         }
     }
@@ -731,7 +787,12 @@ impl Live {
 
     /// An earlier object of the same kind still waits.
     fn held_back(&self, seats: &Seats<'_>, at: usize) -> bool {
-        let kind = &seats.queue[self.sheet.waiting[at].entry].kind;
+        let w = &self.sheet.waiting[at];
+        // It waits for the page that its author asked for.
+        if w.pin.is_some_and(|pin| self.sheet.page.unwrap_or(0) < w.page + pin.page) {
+            return true;
+        }
+        let kind = &seats.queue[w.entry].kind;
         self.sheet.waiting[..at].iter().any(|w| seats.queue[w.entry].kind == *kind)
     }
 
@@ -843,6 +904,7 @@ impl Live {
         // A page-wide box takes the foot of the band. What waits goes over it.
         let over_box = seats.columns > 1
             && next.is_some_and(|i| i.style.span && matches!(&i.content, Content::Inset(f) if f.floating.is_none()));
+        self.unpin(false);
         let mut at = 0;
         while at < self.sheet.waiting.len() {
             let w = self.sheet.waiting[at].clone();
@@ -852,12 +914,25 @@ impl Live {
                 continue;
             }
             let mut slots = self.slots(seats, (item, w.after(self.sheet.page.unwrap_or(0))), cursor, any);
-            if over_box {
+            if let Some(pin) = self.pinned(&w) {
+                slots.sort_by_key(|s| !self.names(seats, pin, s));
+            } else if over_box {
                 slots.sort_by_key(|s| !s.top);
+            } else if seats.row && !matches!(item.content, Content::Inset(_)) {
+                self.row_first(&mut slots, cursor.col_index as usize);
             }
+            let offered = if seats.pull { slots.clone() } else { vec![] };
             let any_slot = shrink(item).is_some_and(|s| s.any);
             let found = slots.into_iter().find_map(|slot| {
-                let item = &*w.at(seats, slot);
+                let item = &*w.at(seats, slot, self.sheet.page);
+                if let Some(item) = self.row_crop(seats, item, slot) {
+                    let seat = self.seat_in(seats, &item, slot, over_box);
+                    if self.fits(seats, slot, &seat, over_box)
+                        && !next.is_some_and(|next| self.starves(seats, slot, &seat, next, cursor))
+                    {
+                        return Some((slot, seat, Shown::Smaller(item)));
+                    }
+                }
                 let mut seat = self.seat_in(seats, item, slot, over_box);
                 let mut shown = Shown::Whole;
                 if any_slot {
@@ -871,7 +946,8 @@ impl Live {
                     }
                 }
                 if !self.fits(seats, slot, &seat, over_box) {
-                    (shown, seat) = self.head_of_table(seats, &w, slot)?;
+                    let less = self.pulled(seats, &w, slot, item, over_box);
+                    (shown, seat) = less.or_else(|| self.head_of_table(seats, &w, slot))?;
                 }
                 (!next.is_some_and(|next| self.starves(seats, slot, &seat, next, cursor)))
                     .then_some((slot, seat, shown))
@@ -884,6 +960,7 @@ impl Live {
                 let rest = self.seat(seats, &w, slot, seat, shown);
                 self.next(at, rest);
             } else {
+                self.missed(seats, &w, &offered, over_box);
                 at += 1;
             }
         }
@@ -891,6 +968,7 @@ impl Live {
 
     /// Seat what waits on a page the text just entered.
     fn fill(&mut self, seats: &Seats<'_>, hold: Hold) {
+        self.unpin(false);
         let first = |w: &Waiting| {
             let item = w.item(seats);
             !matches!((&item.content, item.floats()), (Content::Inset(_), Some((FloatPosition::Top, _))))
@@ -925,7 +1003,40 @@ impl Live {
                     break;
                 }
             }
+            if stage == 0 && self.heads_page(seats) {
+                self.head(seats, hold, true);
+            }
         }
+        if self.heads_page(seats) {
+            self.head(seats, hold, false);
+        }
+    }
+
+    /// Forget the pins whose page went by. At the end of a chapter nothing
+    /// waits for another page.
+    fn unpin(&mut self, last: bool) {
+        let page = self.sheet.page.unwrap_or(0);
+        for w in self.sheet.waiting.iter_mut().filter(|w| w.free) {
+            w.pin = w.pin.filter(|pin| if last { w.page + pin.page == page } else { w.page + pin.page >= page });
+        }
+    }
+
+    /// The pin of an object on its page.
+    fn pinned(&self, w: &Waiting) -> Option<Pin> {
+        w.pin.filter(|pin| Some(w.page + pin.page) == self.sheet.page)
+    }
+
+    /// Whether a place is the one a pin names. A page without that column
+    /// offers any.
+    fn names(&self, seats: &Seats<'_>, pin: Pin, slot: &Slot) -> bool {
+        let first = self.sheet.band * seats.columns;
+        let column = pin.column.filter(|&c| c < first + seats.columns);
+        slot.top == pin.top && (slot.whole || column.is_none_or(|c| c == first + slot.from))
+    }
+
+    fn heads_page(&self, seats: &Seats<'_>) -> bool {
+        let page = self.sheet.page.unwrap_or(0);
+        seats.heads.values().any(|slot| slot.0 == page) && !self.sheet.space.opened.contains(&page)
     }
 
     /// The least loaded columns that share an edge.
@@ -972,7 +1083,7 @@ impl Live {
     /// The rows of a table that `room` holds. Without `force` there may be
     /// none.
     fn cut(&self, seats: &Seats<'_>, w: &Waiting, slot: Slot, room: f64, force: bool) -> Option<(Shown, Seat)> {
-        let item = &*w.at(seats, slot);
+        let item = &*w.at(seats, slot, self.sheet.page);
         let table = item.divided()?;
         let start = w.rest.as_ref().map_or(0, |r| r.start);
         let least = table.first(start) + 1;
@@ -1035,17 +1146,44 @@ impl Live {
             FloatPosition::Top => &[true],
             _ => &[false],
         };
-        for &top in edges {
-            let slot = if own || whole {
-                Slot { from: 0, to: seats.columns, top, whole: true }
-            } else {
-                let Some(slot) = self.lightest(seats, n, top, after.map_or(0, |c| c + 1)) else { continue };
-                slot
-            };
-            let item = &*w.at(seats, slot);
+        let mut slots = edges
+            .iter()
+            .filter_map(|&top| {
+                if own || whole {
+                    return Some(Slot { from: 0, to: seats.columns, top, whole: true });
+                }
+                self.lightest(seats, n, top, after.map_or(0, |c| c + 1))
+            })
+            .collect::<Vec<_>>();
+        if let Some(pin) = self.pinned(&w) {
+            let from = pin.column.filter(|c| c + n <= seats.columns && !whole);
+            let named = from.map(|from| Slot { from, to: from + n, top: pin.top, whole });
+            let named = named.or_else(|| match slots.iter().find(|s| s.top == pin.top) {
+                Some(slot) => Some(*slot),
+                None if whole => Some(Slot { from: 0, to: seats.columns, top: pin.top, whole }),
+                None => self.lightest(seats, n, pin.top, 0),
+            });
+            slots.sort_by_key(|s| s.top != pin.top);
+            slots.splice(0..0, named);
+        }
+        for slot in slots {
+            let top = slot.top;
+            let item = &*w.at(seats, slot, self.sheet.page);
             let columns = &self.sheet.columns[slot.from..slot.to];
             let least = (slot.from..slot.to).map(|c| self.free(seats, c)).fold(f64::INFINITY, f64::min);
             let loaded = columns.iter().any(|c| c.load > 0.);
+            let holds = |seat: &Seat| {
+                let Some(depth) = hold.filter(|_| slot.has(0)) else { return true };
+                let foot = seats.height - self.sheet.columns[0].foot - seat.edge;
+                self.free(seats, 0) - if top { seat.need } else { foot } >= depth - FIT_EPS
+            };
+            if let Some(item) = self.row_crop(seats, item, slot) {
+                let seat = self.seat_in(seats, &item, slot, false);
+                let text = if loaded { LEAST_TEXT * seats.grid } else { 0. };
+                if seat.need <= least - text + 0.01 && holds(&seat) {
+                    return Some(self.seat(seats, &w, slot, seat, Shown::Smaller(item)));
+                }
+            }
             let mut shown = Shown::Whole;
             let mut seat = if own {
                 Seat {
@@ -1092,14 +1230,8 @@ impl Live {
                     (shown, seat) = cut;
                 }
             }
-            if let Some(depth) = hold
-                && slot.has(0)
-            {
-                let free = self.free(seats, 0);
-                let taken = if top { seat.need } else { seats.height - self.sheet.columns[0].foot - seat.edge };
-                if free - taken < depth - FIT_EPS {
-                    continue;
-                }
+            if !holds(&seat) {
+                continue;
             }
             return Some(self.seat(seats, &w, slot, seat, shown));
         }
@@ -1144,7 +1276,7 @@ impl Live {
         let s = &mut self.sheet;
         let page = s.page.expect("an open page");
         let pending = &seats.queue[entry];
-        let measured = w.at(seats, slot);
+        let measured = w.at(seats, slot, Some(page));
         let item: &Item = match &shown {
             Shown::Whole => &measured,
             Shown::Smaller(item) | Shown::Part { item, .. } => item,
@@ -1208,6 +1340,8 @@ impl Live {
                 foot: !slot.top,
             });
         }
+        let (y, row) = if slot.top { (seat.y, false) } else { self.level(seats, slot, item, seat.y) };
+        let s = &mut self.sheet;
         let mut lines = if let Content::Inset(frame) = &item.content { 0..frame.rows() } else { 0..1 };
         match (&shown, &w.rest) {
             (Shown::Smaller(item), _) => {
@@ -1221,6 +1355,9 @@ impl Live {
                 lines = rest.start..item.table_part().map_or(rest.start + 1, |p| p.end);
                 s.space.parts.insert((pending.item, rest.start), Arc::new(item.clone()));
             }
+            (Shown::Whole, None) if matches!(measured, Cow::Owned(_)) => {
+                s.space.sized.insert(pending.item, Arc::new(item.clone()));
+            }
             (Shown::Whole, None) if seats.slots.contains_key(&pending.item) => {
                 s.space.sized.insert(pending.item, seats.slots[&pending.item][slot.from].clone());
             }
@@ -1232,17 +1369,31 @@ impl Live {
             page: page as usize,
             column: slot.from,
             lines,
-            y: seat.y,
+            y,
             depth: item.height(),
             wide,
             before: 0.,
             grid_end: false,
             floating: true,
         });
+        let aside = side::margin(item).is_some() && !seats.base.captions.under.contains(&pending.item);
+        let single = !slot.whole && slot.to - slot.from == 1;
+        let whole = w.rest.is_none() && !matches!(shown, Shown::Part { .. });
+        s.space.landings.entry(pending.item).or_insert(pads::Landing {
+            page,
+            column: slot.from,
+            band: s.band,
+            top: slot.top,
+            whole: slot.whole,
+            alone: single && !aside && whole && pads::figure(item).is_some(),
+        });
         if !slot.top {
+            for c in slot.from..slot.to {
+                s.feet[c].push((entry, s.space.placed.len() - 1, single));
+            }
             // Words beside a figure keep it where it is.
-            let aside = side::margin(item).is_some() && !seats.base.captions.under.contains(&pending.item);
             let plain = !aside
+                && !row
                 && item.wrap().is_none()
                 && !item.is_strip()
                 && s.cut.is_none()
@@ -1250,7 +1401,7 @@ impl Live {
                 && !matches!(&item.content, Content::Display(d) if matches!(d.frame, Some(Frame::Upright { .. } | Frame::Turn { .. })));
             s.stack(seats, entry, slot, feet, plain);
         }
-        self.offer_beside(seats, item, slot, seat.y, seat.need);
+        self.offer_beside(seats, item, slot, y, seat.need);
         self.call(seats, seats.notes.held(pending.item), Some(slot.from));
         let Shown::Part { rows, rest: Some(item), .. } = shown else { return None };
         Some(Rest { item, start: rows.end, after: (page, slot.to - 1) })
@@ -1326,6 +1477,7 @@ impl Live {
 
     /// At the end of the text an object takes either edge of the page.
     fn settle(&mut self, seats: &Seats<'_>, cursor: &mut FlowCursor) {
+        self.unpin(true);
         self.offer(seats, None, false, cursor);
         self.offer(seats, None, true, cursor);
     }
@@ -1426,16 +1578,21 @@ impl Space {
             self.lifted.remove(&s.key());
             self.parts.remove(&s.key());
             self.sized.remove(&s.item);
+            if self.landings.get(&s.item).is_some_and(|l| l.page >= page) {
+                self.landings.remove(&s.item);
+            }
             self.noted.remove(&s.item);
         }
         self.bands.split_off(&(page, 0));
         self.local.split_off(&(page, 0, 0));
         self.foot_changes.split_off(&(page, 0));
         self.beside.split_off(&page);
+        self.opened.split_off(&page);
         self.full.split_off(&(page, 0));
         self.shaped.split_off(&(page, 0, 0));
         self.under.split_off(&(page, 0, 0));
         self.ends.split_off(&(page, 0, 0));
+        self.short.retain(|_, s| s.0 < page);
         while self.words.pop_if(|c| c.page >= page as usize).is_some() {}
     }
 
@@ -1445,6 +1602,7 @@ impl Space {
         self.local.append(&mut page.local);
         self.foot_changes.append(&mut page.foot_changes);
         self.beside.append(&mut page.beside);
+        self.opened.append(&mut page.opened);
         self.full.append(&mut page.full);
         self.shaped.append(&mut page.shaped);
         self.under.append(&mut page.under);
@@ -1453,6 +1611,12 @@ impl Space {
         self.words.append(&mut page.words);
         self.lifted.append(&mut page.lifted);
         self.sized.append(&mut page.sized);
+        for (item, at) in std::mem::take(&mut page.landings) {
+            self.landings.entry(item).or_insert(at);
+        }
+        for (item, lack) in std::mem::take(&mut page.short) {
+            self.short.entry(item).or_insert(lack);
+        }
         self.parts.append(&mut page.parts);
         self.owners.append(&mut page.owners);
         self.noted.append(&mut page.noted);

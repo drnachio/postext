@@ -98,6 +98,7 @@ impl Live {
     /// count as used, with a hole or without.
     pub fn broken(&mut self) {
         self.sheet.beside.retain(|b| !b.pierces(b.column()));
+        self.sheet.broken = true;
     }
 
     fn avoid(&mut self, seats: &Seats<'_>, holes: &Holes, page: usize, depth: f64, hole: &DieHole) {

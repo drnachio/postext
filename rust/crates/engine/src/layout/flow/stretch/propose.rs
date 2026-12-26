@@ -172,7 +172,12 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// it has the lines it needs. Failing that, try one a line shorter: the
     /// split after it can then take a line that the widow rule held back.
     fn paragraphs(&mut self, gap: &Gap, remaining: usize, trial: &mut Trial) -> Result<bool> {
-        let all = || gap.candidates.iter().filter(|c| c.kind == Kind::Loose).map(|c| c.item);
+        // Those that brought a figure back keep their lines.
+        let tight: Vec<usize> = self.on.pulled.tight.keys().copied().collect();
+        let all = || {
+            let loose = gap.candidates.iter().filter(|c| c.kind == Kind::Loose).map(|c| c.item);
+            loose.filter(|i| !tight.contains(i))
+        };
         let changed = all().filter(|i| self.applied.loose.contains_key(i)).count();
         let need = self.policy.loose.saturating_sub(changed).min(remaining);
         if need > 0 {
