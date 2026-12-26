@@ -6,6 +6,7 @@
 //! `ShapePlan`s and per-glyph ink extents, plus a reusable `UnicodeBuffer`.
 
 pub mod paint;
+mod pairs;
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -79,28 +80,43 @@ struct FaceEntry {
 #[derive(Clone)]
 pub struct PreparedFace(Arc<FaceData>);
 
-#[derive(Clone)]
 struct FaceData {
     // Drop the dependent view before its immutable backing allocation.
-    // These private fields must always be cloned and moved together.
+    // These private fields must always be moved together.
     face: rustybuzz::Face<'static>,
-    _bytes: Arc<[u8]>,
+    /// Glyph positions of this instance, where the ones of the file do not
+    /// serve it.
+    _positions: Option<Arc<[u8]>>,
+    bytes: Arc<[u8]>,
+    index: u32,
+}
+
+impl FaceData {
+    fn new(bytes: Arc<[u8]>, index: u32, axes: &[Variation]) -> Option<Self> {
+        // SAFETY: the immutable Arc allocations cannot move. FaceData takes
+        // ownership of the same handles and drops the parsed view first.
+        // No public method exposes the lifetime extension, the face, or
+        // mutable byte access.
+        let held = |b: &Arc<[u8]>| -> &'static [u8] { unsafe { core::slice::from_raw_parts(b.as_ptr(), b.len()) } };
+        let mut face = rustybuzz::Face::from_slice(held(&bytes), index)?;
+        let mut positions = None;
+        if !axes.is_empty() {
+            face.set_variations(axes);
+            positions = pairs::positions(&face).map(Arc::from);
+        }
+        if let Some(own) = positions.as_ref().and_then(|p| pairs::with_positions(&face, held(p))) {
+            face = rustybuzz::Face::from_face(own);
+            face.set_variations(axes);
+        }
+        Some(Self { face, _positions: positions, bytes, index })
+    }
 }
 
 impl PreparedFace {
     /// Prepare one collection entry. May be passed to any number of workers.
     /// The caller can drop the original byte handle immediately.
     pub fn new(bytes: Arc<[u8]>, index: u32, axes: &[Variation]) -> Option<Self> {
-        // SAFETY: the immutable Arc allocation cannot move. FaceData takes
-        // ownership of the same handle and drops the parsed view first.
-        // Cloning FaceData also clones the backing Arc. No public method
-        // exposes the lifetime extension, the face, or mutable byte access.
-        let static_slice: &'static [u8] = unsafe { core::slice::from_raw_parts(bytes.as_ptr(), bytes.len()) };
-        let mut face = rustybuzz::Face::from_slice(static_slice, index)?;
-        if !axes.is_empty() {
-            face.set_variations(axes);
-        }
-        Some(Self(Arc::new(FaceData { face, _bytes: bytes })))
+        Some(Self(Arc::new(FaceData::new(bytes, index, axes)?)))
     }
     /// Nominal horizontal advance in font units, before shaping, ligatures
     /// or pair adjustments. A missing character is distinct from a glyph
@@ -301,7 +317,11 @@ impl ShaperRegistry {
         let Some(font) = self.font_mut(font_id) else {
             return false;
         };
-        Arc::make_mut(&mut font.data.0).face.set_variations(variations);
+        let old = &font.data.0;
+        let Some(next) = FaceData::new(old.bytes.clone(), old.index, variations) else {
+            return false;
+        };
+        font.data = PreparedFace(Arc::new(next));
         font.plans.clear();
         font.extents.clear();
         true

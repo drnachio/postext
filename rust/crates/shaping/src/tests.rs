@@ -326,6 +326,23 @@ fn variable_font_variations_share_face_bytes() {
     assert!(w_bold > w_light, "expected bold ({w_bold}) > light ({w_light})");
 }
 
+/// The advances of HarfBuzz at the same place of the axes.
+#[test]
+fn an_instance_kerns_with_its_own_values() {
+    let mut reg = ShaperRegistry::new();
+    let bytes = fixture("packages/postext-pdf/src/__tests__/fixtures/variable/roboto-flex-subset.ttf");
+    let face = reg.create_face(bytes, 0);
+    let font = reg.create_font(face);
+    let axes = [(b"wdth", 25.), (b"wght", 1000.), (b"opsz", 128.)];
+    assert!(reg.set_variations(font, &axes.map(|(tag, value)| Variation { tag: Tag(tag_u32(tag)), value })));
+    let wanted = [("AG", 2053.), ("AU", 2031.), ("Ae", 2022.), ("Av", 1896.), ("BA", 2033.), ("Bv", 1890.)];
+    for (pair, advance) in wanted {
+        let text = utf16(pair);
+        let own = reg.measure_advance_utf16(font, &text, 0, text.len(), Direction::LeftToRight, None, 0, 0);
+        assert_eq!(f64::from(own), advance, "{pair}");
+    }
+}
+
 #[test]
 fn glyph_extents_sign_convention_and_outline_and_cmap_batch() {
     let mut reg = ShaperRegistry::new();

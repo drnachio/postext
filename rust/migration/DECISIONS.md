@@ -11808,3 +11808,19 @@ does. The native command left a grey room for each score. Four ways were weighed
 **Check.** The 48 systems of the 17 scores of the public recipes are the same bytes as in 1.x. Drawing them takes 1.3 s with four threads,
 and 1.2 s in 1.x. Of the ten books with music, nine give the pages of 1.x to the pixel. In the Spanish songbook a heading starts a line higher
 on page 3. 1.x first leaves the heading of a song alone at the foot of page 2 (#2766), and fills page 3 from there.
+
+## 426. The kerning of an instance is written into its own table
+
+Status: accepted (2026-12-26), #2767.
+
+`ttf-parser` 0.25.1, on which `rustybuzz` stands, looks for the variation of a glyph pair (`PairPos` format 1) from the start of the records of
+its set, and the font counts it from the start of the set. It finds none, and a variable font keeps the kerning of its default instance at
+every place of its axes.
+
+A copy of the crate in the repository would have to be kept up to date, and could not be published on crates.io with the engine. The shaping
+kernel therefore gives a face with coordinates a `GPOS` table of its own, where each pair already has the value of the instance. The parser
+adds nothing to it. A face without variations, or whose pairs have none, uses the table of the file.
+
+The kernel is the one of the WebAssembly build, so the packages of npm have the correction too. It can go when the crate corrects its offset.
+
+**Check.** The advances of six pairs of an instance are those of HarfBuzz.
