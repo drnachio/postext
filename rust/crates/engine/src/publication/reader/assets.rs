@@ -161,6 +161,7 @@ impl Assets {
                         continue;
                     }
                     let asset = Asset::read(book.view.document(), &img, book.view.styles().figure_ink())?;
+                    let asset = asset.lettered(book.view);
                     if asset.bytes.len() > options.max_bytes {
                         return Err(Error::Limit("publication bytes"));
                     }
@@ -199,7 +200,8 @@ impl Assets {
                         images.insert(slot, j);
                         return Ok(());
                     } else {
-                        (key, Asset::read(book.view.document(), img, book.view.styles().figure_ink())?)
+                        let asset = Asset::read(book.view.document(), img, book.view.styles().figure_ink())?;
+                        (key, asset.lettered(book.view))
                     }
                 } else if let Some(Object::Vector { svg, alt, .. }) = obj {
                     if alt.trim().is_empty() {
@@ -212,7 +214,7 @@ impl Assets {
                     if fixed {
                         return Ok(());
                     }
-                    (item.key.as_str(), Asset::svg(svg))
+                    (item.key.as_str(), Asset::svg(svg).lettered(book.view))
                 } else {
                     return Err(Error::InvalidPosition);
                 };

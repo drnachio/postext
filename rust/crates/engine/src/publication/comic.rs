@@ -112,7 +112,7 @@ fn picture(
     if image.absent(view.document()) {
         return Ok(Some(Image { bounds: area, ..image.clone() }));
     }
-    let asset = Asset::read(view.document(), image, view.styles().figure_ink())?;
+    let asset = Asset::read(view.document(), image, view.styles().figure_ink())?.lettered(view);
     let mut svg = String::new();
     write!(
         svg,

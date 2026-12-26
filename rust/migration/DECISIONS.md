@@ -11714,3 +11714,26 @@ Status: accepted (2026-12-26), #2733.
 **Differences that are kept.** The range of `exerciseOverflow` is the opening line of the exercise, where 1.x gives an empty range, and that
 of a divided word is its whole item. In a column of about four letters, 1.x forgets the hyphens of the rest of a word after a cut between
 letters (`tion` / `aries`), and the native engine keeps them (`tion-` / `aries`).
+
+## 422. Words of SVG figures as outlines in HTML and EPUB
+
+Status: accepted (2026-12-26), #2734.
+
+A drawing placed in a page of HTML or of an EPUB cannot use the fonts of that page. Its words were set in a font of the reader's system,
+often Times. The EPUB of 1.x puts the whole file of each font in each figure, and its HTML has the fault by default.
+
+- HTML, EPUB, SVG pages and course packages place the drawing with outlines for its words. The outlines come from the tree that the PDF and
+  the page images already use, so the words are the same in all of them. This needs the `raster` feature; without it the file stays as it is.
+- A figure stays as it is when it brings the fonts that all its words ask for first, when it has no words, and when it has scripts,
+  animations, links or HTML inside.
+- Whole font files were rejected for their size: one figure with two fonts makes an EPUB of 1.4 MB in 1.x, and of 18 KB here. Reduced
+  fonts lose the kerning and the ligatures. Words inside a drawing are not read aloud in either case, because the reader gets the
+  description of the figure.
+- `svgFontUnavailable` tells of a font that neither the book nor the figure has, once for each figure, with its weight and style. All the
+  outputs that draw the figure report it, and not only the EPUB as in 1.x, because in all of them the words change face.
+- `svgFontsTooLarge` has no native case, because no font file is added.
+
+**Check.** The 54 figures with words in the public books bring their own fonts, so those books do not change in size or time. With those
+fonts taken out of the 54 figures of Bioquímica, and only in the book, its EPUB takes 3.13 MB (2.91 MB with the fonts in the figures) and
+its HTML 0.18 s (0.13 s). Eight of its pages were compared in Chrome with the original: the mean difference is under 0.0007 of the range, in
+the smoothing of the edges. Before the change those figures were set in Times.

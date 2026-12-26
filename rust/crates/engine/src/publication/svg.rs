@@ -649,11 +649,11 @@ impl Writer<'_> {
             }
             Command::Image(i) => self.image(
                 i.destination(),
-                Asset::read(self.view.document(), i, self.view.styles().figure_ink())?,
+                Asset::read(self.view.document(), i, self.view.styles().figure_ink())?.lettered(self.view),
                 i.alternative(self.view.document()),
                 i.decorative || i.video.is_some(),
             )?,
-            Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg), alt, false)?,
+            Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg).lettered(self.view), alt, false)?,
         }
         if self.body.len().saturating_add(self.defs.len()) > self.max_bytes {
             return Err(Error::Limit("publication bytes"));

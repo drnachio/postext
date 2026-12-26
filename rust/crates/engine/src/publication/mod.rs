@@ -10,6 +10,7 @@ mod diagram;
 mod holes;
 pub mod idml;
 pub mod ink;
+mod lettering;
 mod literal;
 mod manuscript;
 mod names;

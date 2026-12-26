@@ -1,0 +1,201 @@
+//! The words inside the drawings of a book. A drawing in a page of HTML or
+//! of an EPUB cannot use the faces of the page, so a reader would set its
+//! words in some face of the system. They are set here as outlines, with
+//! the faces that the PDF uses.
+use super::media::{Asset, identify};
+use crate::{Diagnostic, Snapshot, vdt::Image};
+use std::collections::BTreeMap;
+
+/// Names that stand for a kind of face.
+const GENERIC: &[&str] = &[
+    "serif",
+    "sans-serif",
+    "monospace",
+    "cursive",
+    "fantasy",
+    "system-ui",
+    "ui-serif",
+    "ui-sans-serif",
+    "ui-monospace",
+    "ui-rounded",
+    "math",
+    "emoji",
+    "fangsong",
+    "inherit",
+    "initial",
+    "unset",
+    "revert",
+    "revert-layer",
+    "-apple-system",
+    "blinkmacsystemfont",
+];
+
+/// A face that some words of a drawing ask for.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Wanted {
+    /// Names in order of preference, without the generic ones.
+    pub families: Vec<String>,
+    pub weight: u16,
+    pub italic: bool,
+}
+
+fn families(list: &str) -> Vec<String> {
+    let names = list.split(',').map(|n| n.trim().trim_matches(['\'', '"']).trim());
+    names.filter(|n| !n.is_empty() && !GENERIC.contains(&n.to_ascii_lowercase().as_str())).map(str::to_owned).collect()
+}
+
+/// The value of a property in a list of declarations.
+fn declared<'a>(css: &'a str, name: &str) -> Option<&'a str> {
+    css.split(';').filter_map(|d| d.split_once(':')).rfind(|(n, _)| n.trim() == name).map(|(_, v)| v.trim())
+}
+
+fn weight(value: Option<&str>) -> u16 {
+    match value {
+        Some("bold" | "bolder") => 700,
+        Some(v) => v.parse().unwrap_or(400),
+        None => 400,
+    }
+}
+
+fn slanted(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.starts_with("italic") || v.starts_with("oblique"))
+}
+
+/// The families that a drawing brings, and those that its words ask for.
+/// Nothing if it has no words.
+fn read(svg: &str) -> Option<(Vec<String>, Vec<Wanted>)> {
+    if !svg.contains("<text") && !svg.contains(":text") {
+        return None;
+    }
+    let options = roxmltree::ParsingOptions { nodes_limit: 1_000_000, ..Default::default() };
+    let tree = roxmltree::Document::parse_with_options(svg, options).ok()?;
+    let mut brought = vec![];
+    let mut wanted = vec![];
+    for style in tree.descendants().filter(|n| n.tag_name().name() == "style") {
+        let css: String = style.children().filter_map(|n| n.text()).collect();
+        for rule in css.split('}') {
+            let Some((selector, body)) = rule.rsplit_once('{') else { continue };
+            let Some(list) = declared(body, "font-family") else { continue };
+            if selector.trim_end().ends_with("@font-face") {
+                brought.extend(families(list));
+            } else {
+                wanted.push(Wanted {
+                    families: families(list),
+                    weight: weight(declared(body, "font-weight")),
+                    italic: slanted(declared(body, "font-style")),
+                });
+            }
+        }
+    }
+    let mut words = false;
+    for text in tree.descendants().filter(|n| n.is_text() && n.text().is_some_and(|t| !t.trim().is_empty())) {
+        if !text.ancestors().any(|n| n.tag_name().name() == "text") {
+            continue;
+        }
+        words = true;
+        let value = |name: &str| {
+            let own = |n: roxmltree::Node<'_, '_>| {
+                let inline = n.attribute("style").and_then(|s| declared(s, name)).map(str::to_owned);
+                inline.or_else(|| n.attribute(name).map(|v| v.trim().to_owned())).filter(|v| v != "inherit")
+            };
+            text.ancestors().find_map(own)
+        };
+        if let Some(list) = value("font-family") {
+            wanted.push(Wanted {
+                families: families(&list),
+                weight: weight(value("font-weight").as_deref()),
+                italic: slanted(value("font-style").as_deref()),
+            });
+        }
+    }
+    wanted.sort();
+    wanted.dedup();
+    words.then_some((brought, wanted))
+}
+
+/// The faces of a drawing that neither the book nor the drawing has.
+pub(super) fn lacking(view: &Snapshot, svg: &str) -> Vec<Wanted> {
+    let Some((brought, wanted)) = read(svg) else { return vec![] };
+    let known = |name: &String| {
+        brought.iter().any(|n| n.eq_ignore_ascii_case(name))
+            || view.fonts().iter().any(|(_, face)| face.descriptor().family.eq_ignore_ascii_case(name))
+    };
+    wanted.into_iter().filter(|w| !w.families.is_empty() && !w.families.iter().any(known)).collect()
+}
+
+impl Asset {
+    /// The same drawing with outlines for its words, unless it brings all
+    /// their faces, or moves or answers the reader.
+    #[cfg_attr(not(feature = "raster"), allow(unused_variables))]
+    pub fn lettered(self, view: &Snapshot) -> Self {
+        #[cfg(feature = "raster")]
+        if self.mime == "image/svg+xml"
+            && let Ok(svg) = std::str::from_utf8(&self.bytes)
+            && let Some((brought, wanted)) = read(svg)
+            && !(!wanted.is_empty()
+                && wanted
+                    .iter()
+                    .all(|w| w.families.first().is_some_and(|n| brought.iter().any(|b| b.eq_ignore_ascii_case(n)))))
+            && !["<animate", "<set", "<script", "<foreignObject", "<a "].iter().any(|tag| svg.contains(tag))
+            && let Some(bytes) = outlined(view, &self.bytes, svg)
+        {
+            return Self { bytes, ..self };
+        }
+        self
+    }
+}
+
+#[cfg(feature = "raster")]
+fn outlined(view: &Snapshot, bytes: &[u8], svg: &str) -> Option<std::sync::Arc<[u8]>> {
+    let tree = super::raster::codec::parse_svg(view, bytes, u64::MAX).ok()?;
+    let size = tree.size();
+    // A hundredth of a pixel in a figure as wide as a page.
+    let digits = (5. - f64::from(size.width().max(size.height())).log10().floor()).clamp(2., 8.) as u8;
+    let options = resvg::usvg::WriteOptions {
+        coordinates_precision: digits,
+        transforms_precision: 8,
+        indent: resvg::usvg::Indent::None,
+        ..Default::default()
+    };
+    let drawn = tree.to_string(&options);
+    let rest = drawn.trim_start().strip_prefix("<svg")?;
+    // The writer leaves the box out, and the picture has to stretch.
+    let head = svg.split_once("<svg").and_then(|(_, t)| t.split_once('>'))?.0;
+    let fill = if head.contains("preserveAspectRatio=\"none\"") { " preserveAspectRatio=\"none\"" } else { "" };
+    let sized = format!("<svg viewBox=\"0 0 {} {}\"{fill}{rest}", size.width(), size.height());
+    Some(sized.into_bytes().into())
+}
+
+/// The faces that the drawings of the project lack, by the name of the file.
+pub(super) fn lost(view: &Snapshot) -> BTreeMap<String, Vec<Wanted>> {
+    let doc = view.document();
+    let mut out = BTreeMap::new();
+    for file in doc.resources().iter().filter_map(|r| r.file()) {
+        if out.contains_key(file) || doc.lacks(file) {
+            continue;
+        }
+        let Ok(bytes) = doc.file(file) else { continue };
+        if identify(&bytes) != Some("image/svg+xml") {
+            continue;
+        }
+        let faces = std::str::from_utf8(&bytes).map(|svg| lacking(view, svg)).unwrap_or_default();
+        if !faces.is_empty() {
+            out.insert(file.to_owned(), faces);
+        }
+    }
+    out
+}
+
+/// One finding for each of these faces, about the picture that asks for it.
+pub(super) fn findings(file: &str, image: &Image, faces: Vec<Wanted>) -> impl Iterator<Item = Diagnostic> {
+    let slope = |italic| if italic { "italic" } else { "normal" };
+    faces.into_iter().map(move |w| {
+        let family = &w.families[0];
+        let text = format!(
+            "No face of \"{family}\" {} for the words of \"{file}\": the text of the book lends its own",
+            w.weight
+        );
+        let found = Diagnostic::warning("svgFontUnavailable", text).with("fileId", file).with("resourceId", &*image.id);
+        found.with("family", family.as_str()).with("weight", w.weight).with("style", slope(w.italic))
+    })
+}

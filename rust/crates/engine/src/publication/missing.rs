@@ -65,16 +65,26 @@ fn on_pages(
 ) -> Result<Vec<Diagnostic>> {
     let doc = view.document();
     let mut out = vec![];
-    if !any(doc) {
+    let mut lost = super::lettering::lost(view);
+    let absent = any(doc);
+    if !absent && lost.is_empty() {
         return Ok(out);
     }
     let mut seen = BTreeSet::new();
     for page in pages {
         cancel.check()?;
         view.paint_for(medium, page, None, |op| {
-            if let Command::Image(image) = op
-                && image.absent(doc)
+            let Command::Image(image) = op else { return Ok(()) };
+            if !lost.is_empty()
+                && let Ok(file) = image.artwork_file(doc)
+                && let Some(faces) = lost.remove(file)
             {
+                out.extend(super::lettering::findings(file, image, faces).map(|mut d| {
+                    d.page = Some(page);
+                    d
+                }));
+            }
+            if absent && image.absent(doc) {
                 let file = image.artwork_file(doc).unwrap_or(&image.id);
                 if seen.insert(file.to_owned()) {
                     let rest = format!(" (resource \"{}\") — painted as a placeholder", image.id);
@@ -91,7 +101,8 @@ fn on_pages(
 
 impl Snapshot {
     /// The pictures of these pages whose file the project does not have,
-    /// each once, as `missingImage`. An export reports them itself. This is
+    /// each once, as `missingImage`, and the faces that the words of their
+    /// drawings ask for in vain, as `svgFontUnavailable`. An export reports them itself. This is
     /// for a program that draws the pages with a [`Rasterizer`](crate::publication::Rasterizer)
     /// or its own painter.
     pub fn missing_pictures(&self, pages: impl IntoIterator<Item = usize>) -> Result<Vec<Diagnostic>> {
