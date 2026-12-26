@@ -63,6 +63,28 @@ fn from_flags(f: &Flags) -> u8 {
     }
     bits
 }
+/// Markdown with the marks of its run around it.
+pub(super) fn wrap(text: &str, f: &Flags) -> String {
+    let core = text.trim();
+    let marks = from_flags(f);
+    if core.is_empty() || marks == 0 && f.href.is_empty() {
+        return text.into();
+    }
+    let mut out = core.to_owned();
+    let mut added = marks;
+    for &(bit, l, r) in MARKS.iter().rev() {
+        // Of the two spellings of a mark, the first.
+        if added & bit != 0 && !matches!(l, "_" | "__") {
+            added &= !bit;
+            out = format!("{l}{out}{r}");
+        }
+    }
+    if !f.href.is_empty() {
+        out = format!("[{out}]({})", crate::publication::literal::url(&f.href));
+    }
+    let lead = text.len() - text.trim_start().len();
+    format!("{}{out}{}", &text[..lead], &text[lead + core.len()..])
+}
 /// The marks that a string of the map names, as bits.
 pub(in super::super) fn parse(s: &str) -> u8 {
     s.bytes().fold(0, |v, c| {

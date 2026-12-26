@@ -3187,9 +3187,10 @@ See the [callout returns](../../migration/CONFORMANCE.md#return-a-callout-proper
 
 Hidden Word runs are omitted from visible conversion. They can still
 belong to an editable heading. Applying a review reads their mapped
-text. An empty surviving bookmark can erase the value. Losing a
-bookmark is different. Inspect `docxLostBookmarks` before accepting
-the result. The application can leave the chapter untouched and ask
+text. An empty surviving bookmark can erase the value, and losing the
+bookmark of a hidden title leaves it. Inspect `docxLostBookmarks` before
+accepting the result: it counts the passages that the file says nothing
+about, which stay as they were. The application can leave the chapter untouched and ask
 the reviewer about the missing address. Some office saves start a
 second bookmark immediately before closing the first. The reader
 accepts this order only at a shared boundary with no intervening run.
@@ -3197,6 +3198,15 @@ See the [hidden heading returns](../../migration/CONFORMANCE.md#return-hidden-te
 If an older Rust preview processed a hidden title or an older JS reader
 processed missing bookmarks, compare the result with your original
 source before saving it.
+
+Paragraphs added, deleted, joined and divided in Word come back too. The
+style or the list of a new paragraph makes it a heading or an item, and
+a deleted one goes with its lines, and with its box when nothing else
+was in it. A note typed in Word gets a new label and a definition at the
+end of its chapter. These changes have the kind `ChangeKind::Paragraph`. Some are
+only told, as rejected changes: a paragraph moved (`moved`), a figure
+deleted whole (`resource-removed`), a row added to a table or taken from
+a resource (`table-row`), and a table made in Word (`table-added`).
 
 Google Docs drops the review map of a file. `WordDocument::map_lost`
 says so, and `recover(&book)` writes the map again from the book before

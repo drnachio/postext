@@ -134,8 +134,8 @@ fn generated_cross_reference_and_missing_anchor_do_not_overwrite_source() {
     assert!(!rev.changed() && rev.diagnostics.is_empty());
     let lost = visible(&bytes, |xml| xml.replace("_ptx_0", "_no_0").replace(">Start<", "><"));
     let rev = lost.apply(&original).unwrap();
-    assert!(!rev.changed());
-    assert!(rev.diagnostics.iter().any(|d| d.code == "docxLostBookmarks"));
+    assert_eq!(text(&rev.document), "Read [again](#start) or see :ref{id=\"start\"}.");
+    assert!(rev.diagnostics.is_empty(), "{:?}", rev.diagnostics);
 }
 #[test]
 fn malformed_review_map_is_never_an_edit_instruction() {
@@ -300,7 +300,7 @@ fn facsimile_alignment_breaks_do_not_swallow_edits_or_real_paragraphs() {
     assert_eq!(b.changes[0].before, "street");
     let c = revise("One street</w:t></w:r></w:p><w:p><w:r><w:t> after.");
     assert_eq!(c.changes.iter().filter(|v| v.kind == ChangeKind::Paragraph).count(), 1);
-    assert_eq!(text(&c.document), "One street\n\n after.");
+    assert_eq!(text(&c.document), "One street\n\nafter.");
     let d = revise("Onestreet after.");
     assert_eq!(text(&d.document), "Onestreet after.");
 }

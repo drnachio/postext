@@ -60,23 +60,6 @@ impl Record {
     fn first(&self) -> usize {
         self.text.encode_utf16().take_while(|&u| matches!(u, 9 | 10 | 13 | 32 | 0xa0 | 0x2028 | 0x2029)).count()
     }
-    /// Puts back the first half of a paragraph.
-    fn prepend(&mut self, mut head: Record) {
-        head.text.push('\u{2029}');
-        head.units += 1;
-        let by = head.units;
-        head.runs.extend(self.runs.drain(..).map(|(a, b, f)| (a + by, b + by, f)));
-        head.looks.extend(self.looks.drain(..).map(|(a, b, l)| (a + by, b + by, l)));
-        head.equations.extend(std::mem::take(&mut self.equations).into_iter().map(|(at, eq)| (at + by, eq)));
-        head.tracked.extend(self.tracked.drain(..).map(|(a, b)| (a + by, b + by)));
-        head.comments.extend(self.comments.drain(..).map(|(id, a, b)| (id, a + by, b + by)));
-        head.notes.append(&mut self.notes);
-        head.text.push_str(&self.text);
-        head.units += self.units;
-        head.complete = self.complete;
-        head.place.to = self.place.to;
-        *self = head;
-    }
 }
 
 const HEAD: usize = 24;
@@ -102,6 +85,7 @@ fn rejoin(fragments: &[Value], review: &mut Records<'_>) -> usize {
             continue;
         };
         if l.after.is_some()
+            || l.before.is_some()
             || review.loose.get(i + 1).is_some_and(|n| n.record.place.from < *from)
             || review.records[name].place.container != l.record.place.container
         {
@@ -116,7 +100,7 @@ fn rejoin(fragments: &[Value], review: &mut Records<'_>) -> usize {
         let l = review.loose.remove(i);
         top += usize::from(l.top);
         if let Some(r) = review.records.get_mut(name) {
-            r.prepend(l.record);
+            r.prepend(l.record, true);
         }
     }
     top
@@ -141,7 +125,7 @@ fn owners(fragments: &[Value], records: &Index<Record>) -> HashMap<String, Strin
     let mut at = 0;
     for (id, n) in calls {
         if let Some(r) = records.get(id).filter(|r| r.notes.len() == n) {
-            out.extend(r.notes.iter().cloned().zip(notes[at..at + n].iter().map(|s| s.to_string())));
+            out.extend(r.notes.iter().map(|n| n.1.clone()).zip(notes[at..at + n].iter().map(|s| s.to_string())));
         }
         at += n;
     }
@@ -163,6 +147,7 @@ impl Review {
         let mut top = rejoin(fragments, &mut parts);
         let restored = restore(fragments, &mut parts, written);
         top += restored.top;
+        parts.attach(fragments);
         self.alike = restored.alike;
         self.unmapped = self.unmapped.saturating_sub(top);
     }
@@ -196,6 +181,9 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
     let candidates: Vec<usize> = (0..review.loose.len())
         .filter(|&k| {
             let l = &review.loose[k];
+            if l.before.is_some() {
+                return false;
+            }
             if let Some(after) = &l.after {
                 return generated.contains(after.as_str());
             }
@@ -230,8 +218,18 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
     let notes = review.records.values().map(|r| &r.place).chain(review.loose.iter().map(|l| &l.record.place));
     let has_notes = notes.into_iter().any(|p| p.note.is_some());
     let loose = &*review.loose;
+    // A line of a stanza that lost its bookmark is of no other fragment.
+    let mut stanzas: HashMap<&str, BTreeSet<usize>> = HashMap::new();
+    for &i in order.iter().filter(|&&i| places[i].is_none() && text(&fragments[i]).contains('\u{2029}')) {
+        for line in text(&fragments[i]).split('\u{2029}').map(str::trim).filter(|l| !l.is_empty()) {
+            stanzas.entry(line).or_default().insert(i);
+        }
+    }
     let fits = |i: usize, k: usize| {
         let (f, place) = (&fragments[i], &loose[k].record.place);
+        if stanzas.get(loose[k].record.text.trim()).is_some_and(|own| !own.contains(&i)) {
+            return false;
+        }
         let note = role(f) == "footnote";
         if place.note.is_some() && !note || place.note.is_none() && note && has_notes {
             return false;
@@ -326,12 +324,18 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
         put.extend(pairs.into_iter().map(|(i, j)| (run[i], there[j])));
     }
     drop((styles, tables));
-    let mut gone = BTreeSet::new();
+    let mut gone: BTreeSet<_> = put.iter().map(|p| p.1).collect();
     for (i, k) in put {
-        let l = &review.loose[k];
-        out.top += usize::from(l.top);
-        gone.insert(k);
-        review.records.insert(id(&fragments[i]).to_owned(), l.record.clone());
+        let own = super::beside::lines(review.loose, k, text(&fragments[i]), &gone);
+        out.top += review.loose[own.clone()].iter().filter(|l| l.top).count();
+        gone.extend(own.clone());
+        let mut lines = review.loose[own].iter().rev().map(|l| l.record.clone());
+        let last = lines.next().expect("the line that was paired");
+        let record = lines.fold(last, |mut all, line| {
+            all.prepend(line, true);
+            all
+        });
+        review.records.insert(id(&fragments[i]).to_owned(), record);
     }
     let mut k = 0;
     review.loose.retain(|_| {
@@ -341,22 +345,27 @@ fn restore(fragments: &[Value], review: &mut Records<'_>, written: Option<&Writt
     out
 }
 
-/// The loose paragraphs of the body that the writer did not set. An editor
-/// can turn a field or a style that marked one into plain text. One between
-/// two of those is a line that the book no longer gives.
-pub(super) fn typed(review: &Review, furniture: &Furniture) -> usize {
+/// Leaves the paragraphs that the writer did not set. An editor can turn a
+/// field or a style that marked one into plain text. One between two of
+/// those is a line that the book no longer gives.
+pub(super) fn drop_furniture(review: &mut Review, furniture: &Furniture) {
     let mut left = furniture.clone();
     let mut starts: Vec<_> = review.records.values().map(|r| r.place.from).collect();
     starts.sort_unstable();
-    let mut runs: BTreeMap<usize, Vec<bool>> = BTreeMap::new();
-    for l in review.loose.iter().filter(|l| l.top && l.after.is_none()) {
+    let mut runs: BTreeMap<usize, Vec<(usize, bool)>> = BTreeMap::new();
+    for (i, l) in review.loose.iter().enumerate() {
         let own = left.get_mut(&key(&l.record.text)).filter(|n| **n > 0).map(|n| *n -= 1).is_some();
-        runs.entry(starts.partition_point(|&s| s < l.record.place.from)).or_default().push(own);
+        runs.entry(starts.partition_point(|&s| s < l.record.place.from)).or_default().push((i, own));
     }
-    runs.values()
-        .map(|run| match (run.iter().position(|&v| v), run.iter().rposition(|&v| v)) {
-            (Some(a), Some(b)) => run.len() - (b + 1 - a),
-            _ => run.len(),
-        })
-        .sum()
+    let mut gone = BTreeSet::new();
+    for run in runs.values() {
+        if let (Some(a), Some(b)) = (run.iter().position(|v| v.1), run.iter().rposition(|v| v.1)) {
+            gone.extend(run[a..=b].iter().map(|v| v.0));
+        }
+    }
+    let mut i = 0;
+    review.loose.retain(|_| {
+        i += 1;
+        !gone.contains(&(i - 1))
+    });
 }

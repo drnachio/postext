@@ -8,7 +8,7 @@ use super::{
     CancellationToken, Document, Index, ReadOptions, Record, Result, Value, WordDocument,
     align::{self, Alignment, Named, loose},
     look,
-    lost::{Furniture, Written, key, typed},
+    lost::{Furniture, Written, drop_furniture, key},
     map, settle,
     trace::{Trace, counter},
 };
@@ -469,7 +469,17 @@ impl WordDocument {
         }
         let by_place: BTreeSet<_> = names.lost.values().collect();
         kept.retain(|f| !by_place.contains(&id(f).to_owned()) || self.review.records.contains_key(id(f)));
-        self.review.unmapped = typed(&self.review, &furniture);
+        // An editor can drop a box with all it holds.
+        let boxed = |r: &Record| r.place.container != 0 && r.place.note.is_none();
+        let present: BTreeSet<_> = own
+            .iter()
+            .filter(|(id, _)| self.review.records.contains_key(*id))
+            .map(|(_, r)| r.place.container)
+            .collect();
+        let dropped = own.iter().filter(|(_, r)| boxed(r) && !present.contains(&r.place.container));
+        self.review.apart = dropped.map(|(id, _)| id.clone()).collect();
+        drop_furniture(&mut self.review, &furniture);
+        self.review.unmapped = self.review.loose.iter().filter(|l| l.top).count();
 
         let code = |marks: Vec<u8>| marks.iter().filter(|m| **m & look::CODE != 0).count();
         let present = || kept.iter().filter_map(|f| Some((f, self.review.records.get(id(f))?)));

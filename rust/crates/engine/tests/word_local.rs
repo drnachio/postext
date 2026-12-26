@@ -262,7 +262,7 @@ fn a_poem_has_a_paragraph_for_each_line() {
     // The spaces of the second line are still there.
     assert_eq!(edited(&doc, "its second", "our second"), source.replace("its second", "our second"));
     let parted = r#"One </w:t></w:r></w:p><w:p><w:r><w:t>bright"#;
-    assert_eq!(edited(&doc, "One bright", parted), source.replace("One bright", "One \nbright"));
+    assert_eq!(edited(&doc, "One bright", parted), source.replace("One bright", "One\nbright"));
 }
 
 #[test]

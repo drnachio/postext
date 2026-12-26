@@ -24,7 +24,22 @@ fn translated(local: &[Hunk], r: &Range<usize>) -> Option<Range<usize>> {
     };
     Some(start..start + r.len())
 }
+/// Whether a new paragraph is in the source already. The comparison of the
+/// two sources can take its blank line from one side of it or the other.
+fn inserted(local: &[Hunk], at: usize, ours: &[u16], after: &str) -> bool {
+    let text: Vec<u16> = after.encode_utf16().collect();
+    let near = local.iter().filter(|h| h.a == h.end && h.a >= at && h.a <= at + text.len());
+    if text.is_empty() || near.map(|h| h.to - h.b).sum::<usize>() < text.len() {
+        return false;
+    }
+    let before = local.iter().take_while(|h| h.end < at || h.end == at && h.a != h.end).last();
+    let pos = before.map_or(at, |h| h.to + (at - h.end));
+    ours.get(pos..pos + text.len()) == Some(&text)
+}
 fn already(local: &[Hunk], r: &Range<usize>, ours: &[u16], after: &str) -> bool {
+    if r.is_empty() && inserted(local, r.start, ours, after) {
+        return true;
+    }
     let first = local.partition_point(|h| h.end < r.start || (h.end == r.start && h.a != h.end));
     let end = local.partition_point(|h| h.a < r.end || (h.a == r.end && h.end == h.a));
     if first >= end {

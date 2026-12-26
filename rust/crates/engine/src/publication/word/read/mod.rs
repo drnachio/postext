@@ -1,8 +1,10 @@
 //! Office Open XML reader for conversion and review, without host I/O.
 mod align;
 mod batches;
+mod beside;
 mod contents;
 mod convert;
+mod drawing;
 mod equations;
 mod inline;
 pub mod inspection;
@@ -230,8 +232,8 @@ struct Record {
     comments: Vec<(String, usize, usize)>,
     /// How each stretch looked, whatever set it (`look`).
     looks: Vec<(usize, usize, u8)>,
-    /// The notes that its marks call, in order.
-    notes: Vec<String>,
+    /// The notes that its marks call, in order, and where each mark is.
+    notes: Vec<(usize, String)>,
     place: Place,
 }
 /// Where a text stands in the file.
@@ -242,6 +244,8 @@ struct Place {
     to: usize,
     style: String,
     table: Option<usize>,
+    /// The paragraphs that it starts and ends in.
+    paragraphs: (usize, usize),
     /// The body, a note or a text box.
     container: usize,
     note: Option<String>,
@@ -252,8 +256,20 @@ struct Loose {
     record: Record,
     /// The fragment that closed before it in its paragraph.
     after: Option<String>,
+    /// The fragment that opens after it in its paragraph.
+    before: Option<String>,
     /// A paragraph of the body, not of a table or a box.
     top: bool,
+    /// A section of the file ended since the fragment before it.
+    section: bool,
+    role: Role,
+}
+/// What the properties of a paragraph say about it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Role {
+    list: Option<(String, usize)>,
+    /// A heading of this level.
+    outline: Option<u8>,
 }
 /// The paragraph being read.
 #[derive(Debug, Default)]
@@ -262,6 +278,8 @@ struct Reading {
     marked: bool,
     closed: Option<String>,
     style: String,
+    role: Role,
+    number: usize,
     look: look::Look,
 }
 #[derive(Debug, Default)]
@@ -304,6 +322,16 @@ struct Review {
     tables: Vec<usize>,
     table: usize,
     note: Option<String>,
+    /// Paragraphs read, and the last one that ended.
+    paragraphs: usize,
+    ended: usize,
+    /// A tracked change deleted the mark of this paragraph, so the next one
+    /// goes on in it.
+    joined: Option<usize>,
+    /// A section ended since the last fragment.
+    section: bool,
+    /// Passages of a map written again that the file cannot tell about.
+    apart: std::collections::BTreeSet<String>,
     recovery: Vec<RecoveryNote>,
 }
 

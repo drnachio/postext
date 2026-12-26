@@ -11200,3 +11200,37 @@ formula with a macro, as 1.x does, JATS kept TeX that its readers cannot resolve
 expand the macros first now. The Markdown and the source side of a Word review keep them.
 
 An edited formula comes back from Word with its macros expanded, since Office Math has no name for them.
+
+## 403. The import of a Word file changes whole paragraphs of the source
+
+Status: accepted (2026-12-26), #2719.
+
+A review compared only the characters inside each bookmark. It now also reads which bookmarks and paragraphs the file holds
+(`publication/word/read/review/{structure,passages,typed}.rs`), with the rules of 1.x:
+
+- A passage without bookmark or without text goes with its lines. One whose text stands somewhere in the file word for word lost
+  only its bookmark, and stays.
+- A paragraph outside every bookmark goes beside the passage before it, or before the one that follows where a chapter starts. Its
+  style or its list makes it a heading or an item. Text beside a bookmark in its paragraph is of that passage.
+- Two passages in one paragraph are joined.
+- A passage that stands in another order is told (`moved`) and its source stays, as in 1.x. So does a figure deleted whole
+  (`resource-removed`) and a row of a resource (`table-row`).
+
+These differ from 1.x, on purpose:
+
+- Lines go only when no passage that the file still holds shares them. A note goes only when nothing calls it any more.
+- A container goes with the last thing it held. In 1.x an empty box stays.
+- A paragraph typed after a box goes after its closing fence, and one after a listing after its fence.
+- A row deleted from a table written in Markdown goes. In 1.x its cells are emptied, or the row breaks.
+- A row deleted from a resource is told. In 1.x its cells are emptied.
+- A table made in Word is told once (`table-added`). In 1.x each cell becomes a paragraph.
+- A join across something that is not text, such as a figure, is told (`joined`).
+- The lines of a stanza that lost its first line, and the bookmark with it, are still that stanza. In 1.x they are new paragraphs.
+- Emphasis marks left around nothing go with the text they marked. In 1.x they stay as `****`.
+- In a file without its map, passages in a text box of which nothing came back stay: some editors drop the boxes.
+
+A change that crosses marks, a link or a line end used to be rejected (`non-contiguous`). It now takes each piece of the source that
+printed the text, as in 1.x (`review/cut.rs`): the marks between the pieces go when they pair up among themselves and stay
+otherwise, and typed text goes to the place of the first piece. A note typed in Word brings its mark and its definition.
+
+The writer now marks the grid of a puzzle, so it is not taken for a table made in Word.

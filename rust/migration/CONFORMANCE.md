@@ -16214,3 +16214,28 @@ of Google Docs should start from a file of the engine that will read it.
 
 Constructs still printed as source, as in 1.x: scores without an engraving from the host (ADR 329) and alignments with several
 equation labels.
+
+### Paragraphs changed in Word (#2719)
+
+`tests/word_paragraphs.rs` holds the cases of 1.x (`added.test.ts`, `paragraphs.test.ts`) and those of deleted, joined, divided
+and moved paragraphs, notes, boxes and rows. Each is read with the map of the file and with one written again, and applied twice:
+the second time gives nothing new. The Markdown is that of 1.x but for the differences listed in ADR 403.
+
+The 248 books of the corpus come back without edits, with their map and as Google Docs saves them, and so do the 248 files that
+1.x wrote. A note typed in Word comes back as in 1.x: `[^w7]` at its mark, with its definition at the end of the chapter.
+
+One random edit was also made in the file that 1.x wrote of each of 230 books, and both importers wrote the result into a copy of
+the book. The table counts the books whose text and settings are then the same.
+
+| Edit | Same |
+| --- | --- |
+| two paragraphs joined (185 books) | 185 |
+| a paragraph emptied | 193 |
+| a paragraph deleted | 192 |
+| two paragraphs typed | 190 |
+| three paragraphs in a row deleted | 152 |
+
+The differences read one by one are those of ADR 403: containers that go with what they held, headings deleted with their
+attributes, text typed after a closing fence, and stanzas. When the first line of a stanza is deleted with its bookmark, 1.x sets
+the other lines as paragraphs outside it and loses their notes and indents. When neighbours are deleted together, 1.x reports an
+`overlap` conflict with itself for some and leaves them.

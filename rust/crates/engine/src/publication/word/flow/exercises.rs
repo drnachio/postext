@@ -653,6 +653,8 @@ impl Writer<'_> {
         let line =
             format!(r#"w:val="single" w:sz="4" w:space="0" w:color="{:02X}{:02X}{:02X}""#, color.r, color.g, color.b);
         self.table(grid.columns, cell, grid.rtl, r#"<w:jc w:val="center"/>"#)?;
+        // A mark on the first text tells the grid from a table typed in Word.
+        let mut marked = false;
         for r in 0..grid.rows {
             s.cancel.check()?;
             write!(
@@ -685,13 +687,26 @@ impl Writer<'_> {
                     self.body,
                     r#"<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:firstLine="0"/><w:jc w:val="{align}"/></w:pPr>"#
                 )?;
+                let shown = if on && (letters || teacher) { text.as_str() } else { "" };
+                let mut close = String::new();
+                if !marked && !(number.is_empty() && shown.is_empty()) {
+                    marked = true;
+                    let words = crate::markup::Text::plain(&format!("{number}{shown}"), 0);
+                    let (_, log) = self.words(s, &words, "", false)?;
+                    let at = SourceRange { chapter: s.chapter, start: Offset::default(), end: Offset::default() };
+                    let target = Some(serde_json::json!({"kind":"generated"}));
+                    let open;
+                    (open, close) = self.review.delimit(log, s.origin(at, "exercise:grid", false), target)?;
+                    self.body.push_str(&open);
+                }
                 if !number.is_empty() {
                     let small = (half / 2).max(8);
                     text_run(&mut self.body, number, &format!(r#"<w:sz w:val="{small}"/><w:szCs w:val="{small}"/>"#))?;
                 }
-                if on && (letters || teacher) {
-                    text_run(&mut self.body, text, &format!(r#"<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>"#))?;
+                if !shown.is_empty() {
+                    text_run(&mut self.body, shown, &format!(r#"<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>"#))?;
                 }
+                self.body.push_str(&close);
                 self.body.push_str("</w:p></w:tc>");
             }
             self.body.push_str("</w:tr>");

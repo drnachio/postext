@@ -5,7 +5,7 @@ use super::statement::{Edges, GENERATED};
 use super::{
     Base, CancellationToken, ChangeKind, Diagnostic, Edit, Plans, Record, Result, Value, WordVariant, array,
     diff::{self, Hunk},
-    invalid, marks, number, string, utf16,
+    invalid, marks, number, source, string, utf16,
 };
 use std::ops::Range;
 const OBJECT: u16 = 0xfffc;
@@ -36,7 +36,7 @@ pub(super) struct View<'a> {
     updated: Option<Vec<u16>>,
     location: Vec<u32>,
     edges: Edges,
-    range: Range<usize>,
+    pub range: Range<usize>,
     atoms: Vec<Atom<'a>>,
     pub code: bool,
     recovered: bool,
@@ -335,6 +335,11 @@ impl<'a> View<'a> {
         let n = self.atoms.partition_point(|a| a.visible.end <= i);
         self.atoms.get(n).filter(|a| a.visible.contains(&i))
     }
+    /// The atom at `i`: the text it prints, its source and whether it is the
+    /// end of a line.
+    pub(super) fn whole(&self, i: usize) -> Option<(Range<usize>, Range<usize>, bool)> {
+        self.atom(i).map(|a| (a.visible.clone(), a.source.clone(), a.kind == "line"))
+    }
     pub(super) fn source(&self, i: usize) -> Option<usize> {
         let n = *self.location.get(i)?;
         (n != GENERATED && self.atom(i).is_none()).then_some(n as usize)
@@ -442,7 +447,7 @@ impl<'a> View<'a> {
         }
         Ok(())
     }
-    fn edit(&self, h: Hunk, field: Option<&super::field::Field>) -> Result<Edit> {
+    fn edit(&self, h: Hunk, field: Option<&super::field::Field>, notes: &super::typed::Notes) -> Result<Vec<Edit>> {
         let from = h.a..h.end;
         let old = utf16(&self.before[from.clone()])?;
         let mut text = utf16(&self.after()[h.b..h.to])?;
@@ -461,35 +466,80 @@ impl<'a> View<'a> {
             issue: Some(super::Issue::Rejected(reason, old.clone())),
         };
         if self.edges.protects(&from, self.before.len()) {
-            return Ok(reject("generated", self.insertion(h)));
+            return Ok(vec![reject("generated", self.insertion(h))]);
         }
+        let mut more = Vec::new();
         let mut at = if from.is_empty() {
             let pos = self.insertion(h);
             if h.a != 0 && self.source(h.a - 1).is_none() && self.source(h.a).is_none() && h.a < self.before.len() {
-                return Ok(reject("generated", pos));
+                return Ok(vec![reject("generated", pos)]);
             }
             pos..pos
         } else if let Some(r) = self.span(from.clone()) {
             r
+        } else if field.is_none()
+            && let Some(mut all) = super::cut::pieces(self, from.clone(), !text.is_empty())
+        {
+            // The marks between the pieces stay; what is typed goes to the
+            // place of the first.
+            more = all.split_off(1);
+            // Marks left around nothing go with what they marked.
+            let mut taken = all[0].end;
+            if text.is_empty() && !more.is_empty() {
+                all[0] = marks::enclosing(self.original, all[0].clone());
+                taken = all[0].end;
+            }
+            for r in &mut more {
+                let wide = marks::enclosing(self.original, r.clone());
+                if wide.start >= taken {
+                    *r = wide;
+                }
+                taken = r.end;
+            }
+            all.remove(0)
         } else if let Some(a) = self.atom(h.a) {
             if from == a.visible && text.is_empty() {
                 a.source.clone()
             } else {
-                return Ok(reject("generated", a.source.end));
+                return Ok(vec![reject("generated", a.source.end)]);
             }
         } else {
-            return Ok(reject("non-contiguous", self.insertion(h)));
+            return Ok(vec![reject("non-contiguous", self.insertion(h))]);
         };
         valid(self.original, at.clone())?;
-        if self.after()[h.b..h.to].contains(&OBJECT) {
-            return Ok(reject("unmapped-object", at.start));
-        }
         let plain = field.is_some_and(super::field::Field::callout);
-        if text.is_empty() && !at.is_empty() && !self.code && !plain {
+        let objects = (h.b..h.to).filter(|&i| self.after()[i] == OBJECT);
+        let labels: Vec<_> = objects.map(|i| notes.at(&self.rec, i).map(|n| n.0.as_str())).collect();
+        let markdown = !self.code && !plain && field.is_none() && self.raw["target"]["kind"] == "markdown";
+        if labels.contains(&None) || !labels.is_empty() && !markdown {
+            return Ok(vec![reject("unmapped-object", at.start)]);
+        }
+        if text.is_empty() && !at.is_empty() && more.is_empty() && !self.code && !plain {
             at = marks::enclosing(self.original, at);
         }
         if let Some(field) = field {
             field.quote(&mut text, h.b.checked_sub(1).map(|p| self.after()[p]));
+        }
+        // A new paragraph stands outside the marks of the one it parts from,
+        // and the space that parted the words goes.
+        if from.is_empty() && !self.code && !plain {
+            let line = &self.original[self.range.start..source::line_end(self.original, self.range.start)];
+            let first = self.range.start + source::marker(&source::text(line));
+            if text.starts_with('\u{2029}') {
+                let end = if h.a == self.before.len() { self.range.end } else { at.start };
+                at = end..end;
+                while at.start > first && self.original[at.start - 1] == 32 {
+                    at.start -= 1;
+                }
+            }
+            if text.ends_with('\u{2029}') {
+                if h.a == 0 {
+                    at = first..first;
+                }
+                while at.end < self.range.end && self.original[at.end] == 32 {
+                    at.end += 1;
+                }
+            }
         }
         let text = if self.code || plain {
             text.replace('\u{2029}', "\n")
@@ -497,15 +547,48 @@ impl<'a> View<'a> {
             // A line that is parted stays in its stanza.
             inline::escape(&text).replace('\u{2029}', "\n")
         } else {
-            inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', "\n\n")
+            inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', &self.parting())
         };
+        let mut labels = labels.into_iter().flatten();
+        let text = text.split('\u{fffc}').enumerate().fold(String::new(), |mut out, (i, part)| {
+            out.push_str(if i > 0 { labels.next().unwrap_or_default() } else { "" });
+            out + part
+        });
         match super::field::Room::of(self.raw, self.original, self.range.start).fit(text.clone()) {
-            Some(text) => Ok(Edit { at, text, kind, issue: None }),
+            Some(text) => {
+                let more = more.into_iter().map(|at| Edit { at, text: String::new(), kind, issue: None });
+                Ok(std::iter::once(Edit { at, text, kind, issue: None }).chain(more).collect())
+            }
             None => {
                 let issue = Some(super::Issue::Rejected("fence-attribute", old));
-                Ok(Edit { at: at.start..at.start, text, kind, issue })
+                Ok(vec![Edit { at: at.start..at.start, text, kind, issue }])
             }
         }
+    }
+    /// Of two marks side by side, the change is the one that calls a note
+    /// typed in the file.
+    fn called(&self, h: Hunk, notes: &super::typed::Notes) -> Hunk {
+        let new = |i: usize| self.after().get(i) == Some(&OBJECT) && notes.at(&self.rec, i).is_some();
+        if notes.is_empty() || h.a != h.end || h.to != h.b + 1 || self.after()[h.b] != OBJECT || new(h.b) {
+            return h;
+        }
+        if h.b > 0 && h.a > 0 && new(h.b - 1) {
+            Hunk { a: h.a - 1, end: h.end - 1, b: h.b - 1, to: h.to - 1 }
+        } else if new(h.to) {
+            Hunk { a: h.a + 1, end: h.end + 1, b: h.b + 1, to: h.to + 1 }
+        } else {
+            h
+        }
+    }
+    /// What parts two paragraphs in the source: a blank line, or the marker
+    /// of another item of the same list or of the same quotation.
+    fn parting(&self) -> String {
+        let start = self.range.start;
+        let line = source::text(&self.original[start..source::line_end(self.original, start)]);
+        if let Some(item) = source::Item::of(&line) {
+            return format!("\n{}", item.mark(1));
+        }
+        if line.trim_start().starts_with('>') { "\n>\n> ".into() } else { "\n\n".into() }
     }
     fn comments(&self, raw: &[Hunk], out: &mut Plans) {
         if self.rec.comments.is_empty() {
@@ -571,6 +654,7 @@ pub(super) fn plan(
     cancel: &CancellationToken,
     diagnostics: &mut Vec<Diagnostic>,
     protected: &std::collections::BTreeSet<&str>,
+    notes: &super::typed::Notes,
 ) -> Result<Plans> {
     let original = base.text.encode_utf16().collect::<Vec<_>>();
     let mut plans = Plans::default();
@@ -668,10 +752,10 @@ pub(super) fn plan(
         let begin = plans.edits.len();
         let edits = v.widened(&changes);
         for h in &edits {
-            let edit = v.edit(*h, field.as_ref())?;
-            if edit.issue.is_some() || !edit.at.is_empty() || !edit.text.is_empty() {
-                plans.edits.push(edit);
-            }
+            let edits = v.edit(v.called(*h, notes), field.as_ref(), notes)?;
+            plans
+                .edits
+                .extend(edits.into_iter().filter(|e| e.issue.is_some() || !e.at.is_empty() || !e.text.is_empty()));
         }
         v.equations(&changes, &mut plans)?;
         v.comments(&changes, &mut plans);
@@ -730,7 +814,15 @@ mod tests {
         Record { text: text.to_owned(), units: text.encode_utf16().count(), complete: true, ..Default::default() }
     }
     fn review(base: &Base<'_>) -> Plans {
-        plan(base, WordVariant::Facsimile, &CancellationToken::new(), &mut vec![], &Default::default()).unwrap()
+        plan(
+            base,
+            WordVariant::Facsimile,
+            &CancellationToken::new(),
+            &mut vec![],
+            &Default::default(),
+            &Default::default(),
+        )
+        .unwrap()
     }
     #[test]
     fn prose_cannot_own_a_figure_even_with_an_in_range_address() {

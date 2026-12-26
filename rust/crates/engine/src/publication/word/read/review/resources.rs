@@ -78,7 +78,14 @@ impl<'a> Fields<'a> {
         let mut updates = vec![];
         for (key, base) in self.groups {
             cancel.check()?;
-            let plans = fragment::plan(&base, result.variant, cancel, &mut result.diagnostics, &Default::default())?;
+            let plans = fragment::plan(
+                &base,
+                result.variant,
+                cancel,
+                &mut result.diagnostics,
+                &Default::default(),
+                &Default::default(),
+            )?;
             if plans.edits.is_empty() && plans.comments.is_empty() {
                 continue;
             }

@@ -2,14 +2,12 @@
 //! an anchor arbitrarily. A field's instructions and deleted text do not
 //! contribute characters to the accepted view.
 use super::{
-    Block, Cell, Diagnostic, Error, Flags, Grid, Item, MATH, Node, Paragraph, Picture, Place, REL, Reading, Record,
-    Result, Review, WordDocument, attr, child, enabled, equations, invalid,
+    Block, Cell, Error, Flags, Grid, Item, MATH, Node, Paragraph, Place, REL, Reading, Record, Result, Review, Role,
+    WordDocument, attr, child, enabled, equations, invalid,
     look::{CAPITALS, Look},
     opc::{Links, Parts},
     props, val, w,
 };
-const DRAWING: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
-const WP: &str = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
 impl Review {
@@ -59,7 +57,9 @@ impl Review {
             if let Some(r) = self.records.get_mut(&name) {
                 r.complete = true;
                 r.place.to = self.clock;
+                r.place.paragraphs.1 = self.paragraph.as_ref().map_or(self.ended, |p| p.number);
             }
+            self.section = false;
             if let Some(p) = &mut self.paragraph {
                 p.loose = Record::default();
                 p.closed = Some(name);
@@ -83,9 +83,14 @@ impl Review {
         }
         self.clock += 1;
         let place = self.place();
+        self.section = false;
         if let Some(p) = &mut self.paragraph {
             p.marked = true;
-            p.loose = Record::default();
+            let record = std::mem::take(&mut p.loose);
+            if !record.empty() {
+                let after = p.closed.clone();
+                self.loose.push(super::Loose { record, after, before: Some(name.into()), ..Default::default() });
+            }
         }
         self.active.insert(id.into(), name.into());
         self.records.insert(name.into(), Record { place, ..Record::default() });
@@ -112,6 +117,7 @@ impl Review {
             to: self.clock,
             style: self.paragraph.as_ref().map(|p| p.style.clone()).unwrap_or_default(),
             table: self.tables.last().copied(),
+            paragraphs: self.paragraph.as_ref().map_or((self.ended, self.ended), |p| (p.number, p.number)),
             container: self.container,
             note: self.note.clone(),
         }
@@ -120,8 +126,12 @@ impl Review {
     fn gathers(&self) -> bool {
         self.study || self.source.is_some() || self.trace.is_some() || !self.records.is_empty()
     }
-    fn begin(&mut self, style: &str, look: Look) -> Option<Reading> {
-        let outer = self.paragraph.replace(Reading { style: style.into(), look, ..Reading::default() });
+    fn begin(&mut self, style: &str, role: Role, look: Look) -> Option<Reading> {
+        let number = self.joined.take().unwrap_or_else(|| {
+            self.paragraphs += 1;
+            self.paragraphs
+        });
+        let outer = self.paragraph.replace(Reading { style: style.into(), role, number, look, ..Reading::default() });
         self.next();
         outer
     }
@@ -129,12 +139,12 @@ impl Review {
         let Some(p) = std::mem::replace(&mut self.paragraph, outer) else {
             return;
         };
+        self.ended = p.number;
         if !self.active.is_empty() || !self.gathers() {
             return;
         }
         self.clock += 1;
-        let blank = p.loose.text.trim().is_empty() && p.loose.equations.is_empty();
-        if blank {
+        if p.loose.empty() {
             if !p.marked
                 && let Some(&table) = self.tables.last()
             {
@@ -144,11 +154,12 @@ impl Review {
             let mut record = p.loose;
             record.place = Place { style: p.style, ..self.place() };
             record.complete = true;
-            self.loose.push(super::Loose { record, after: p.closed, top });
+            let section = self.section;
+            self.loose.push(super::Loose { record, after: p.closed, before: None, top, section, role: p.role });
         }
     }
     /// Text of a container of its own, a note or a box.
-    fn contain(&mut self) -> usize {
+    pub(super) fn contain(&mut self) -> usize {
         self.containers += 1;
         std::mem::replace(&mut self.container, self.containers)
     }
@@ -232,8 +243,12 @@ impl Review {
     }
     fn mark(&mut self, note: &str) {
         self.append("\u{fffc}", None, None);
-        if let Some(rec) = self.active.values().next().and_then(|id| self.records.get_mut(id)) {
-            rec.notes.push(note.into());
+        let rec = match self.active.values().next() {
+            Some(id) => self.records.get_mut(id),
+            None => self.paragraph.as_mut().map(|p| &mut p.loose),
+        };
+        if let Some(rec) = rec.filter(|r| r.text.ends_with('\u{fffc}')) {
+            rec.notes.push((rec.units - 1, note.into()));
         }
     }
     pub(super) fn close(&mut self) {
@@ -247,10 +262,10 @@ impl Review {
     }
 }
 
-struct Reader<'a, 'b> {
-    parts: &'a mut Parts<'b>,
-    links: &'a Links,
-    out: &'a mut WordDocument,
+pub(super) struct Reader<'a, 'b> {
+    pub parts: &'a mut Parts<'b>,
+    pub links: &'a Links,
+    pub out: &'a mut WordDocument,
 }
 pub(super) fn main(parts: &mut Parts<'_>, links: &Links, out: &mut WordDocument, root: Node<'_, '_>) -> Result<()> {
     if !w(root, "document") {
@@ -301,7 +316,7 @@ impl Reader<'_, '_> {
         }
         self.parts.cancel.check()
     }
-    fn blocks(&mut self, parent: Node<'_, '_>, out: &mut Vec<Block>, depth: usize) -> Result<()> {
+    pub(super) fn blocks(&mut self, parent: Node<'_, '_>, out: &mut Vec<Block>, depth: usize) -> Result<()> {
         self.enter(depth)?;
         for n in parent.children().filter(Node::is_element) {
             if w(n, "p") {
@@ -315,15 +330,24 @@ impl Reader<'_, '_> {
                 }
                 let anchored = !self.out.review.active.is_empty();
                 let before = self.out.review.records.len();
-                if anchored {
+                if anchored && self.out.review.joined.is_none() {
                     self.out.review.append("\u{2029}", None, None);
                 }
                 let look = self.out.paragraph_look(&p.style);
-                let outer = self.out.review.begin(&p.style, look);
+                let pr = child(n, "pPr");
+                let outline = pr.and_then(|pr| val(pr, "outlineLvl")).and_then(|v| v.parse().ok());
+                let role = Role { list: p.list.clone(), outline: outline.filter(|&v: &u8| v < 6).map(|v| v + 1) };
+                let outer = self.out.review.begin(&p.style, role, look);
                 let over = std::mem::replace(&mut self.out.review.look, look.bits());
                 self.inline(n, &mut p.items, &Flags::default(), depth + 1)?;
                 self.out.review.look = over;
                 self.out.review.end(outer, depth == 0);
+                if let Some(pr) = pr {
+                    let ended = self.out.review.ended;
+                    let gone = child(pr, "rPr").is_some_and(|r| child(r, "del").is_some());
+                    self.out.review.joined = gone.then_some(ended);
+                    self.out.review.section |= child(pr, "sectPr").is_some() && self.out.review.active.is_empty();
+                }
                 if self.out.review.source.is_some()
                     && !anchored
                     && before == self.out.review.records.len()
@@ -380,6 +404,7 @@ impl Reader<'_, '_> {
                 self.blocks(n, out, depth + 1)?;
             }
         }
+        self.out.review.joined = None;
         Ok(())
     }
     fn text(&mut self, items: &mut Vec<Item>, flags: &Flags, value: &str) {
@@ -507,15 +532,22 @@ impl Reader<'_, '_> {
             } else if w(n, "ins") || w(n, "moveTo") || w(n, "del") || w(n, "moveFrom") {
                 self.out.revisions += 1;
                 let before = self.out.review.current();
+                let beside = self.out.review.paragraph.as_ref().map(|p| p.loose.units);
                 if w(n, "ins") || w(n, "moveTo") {
                     self.inline(n, items, f, depth + 1)?;
                 }
-                if let Some((name, start)) = before
+                if let Some((name, start)) = before.clone()
                     && let Some((id, end)) = self.out.review.current()
                     && name == id
                     && let Some(record) = self.out.review.records.get_mut(&name)
                 {
                     record.tracked.push((start, end));
+                } else if before.is_none()
+                    && self.out.review.active.is_empty()
+                    && let (Some(p), Some(start)) = (self.out.review.paragraph.as_mut(), beside)
+                    && p.loose.units > start
+                {
+                    p.loose.tracked.push((start, p.loose.units));
                 }
             } else if ["sdt", "sdtContent", "smartTag", "customXml", "ruby", "rubyBase", "dir", "bdo"]
                 .iter()
@@ -524,49 +556,6 @@ impl Reader<'_, '_> {
                 self.inline(n, items, f, depth + 1)?;
             }
         }
-        Ok(())
-    }
-
-    fn drawing(&mut self, n: Node<'_, '_>, items: &mut Vec<Item>, depth: usize) -> Result<()> {
-        if let Some(boxes) = n.descendants().find(|c| w(*c, "txbxContent")) {
-            let mut blocks = vec![];
-            let outer = self.out.review.contain();
-            self.blocks(boxes, &mut blocks, depth + 1)?;
-            self.out.review.container = outer;
-            items.push(Item::Box(blocks));
-            return Ok(());
-        }
-        let Some(blip) = n.descendants().find(|c| c.has_tag_name((DRAWING, "blip"))) else {
-            return Ok(());
-        };
-        let Some(link) = blip
-            .attribute((REL, "embed"))
-            .and_then(|id| self.links.get(id))
-            .filter(|l| l.kind == "image" && !l.external)
-        else {
-            self.out.diagnostics.push(Diagnostic::warning("docxExternalImage", "no internal picture relationship"));
-            return Ok(());
-        };
-        let props = n.descendants().find(|c| c.has_tag_name((WP, "docPr")));
-        let ext = n.descendants().find(|c| c.has_tag_name((WP, "extent")));
-        let dimension = |key: &str| ext.and_then(|e| e.attribute(key)).and_then(|v| v.parse::<u64>().ok());
-        let index = self.out.pictures.len();
-        let id = props.and_then(|p| p.attribute("name")).unwrap_or_default().into();
-        let alt = props
-            .and_then(|p| p.attribute("descr").or_else(|| p.attribute("title")))
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
-        let bytes = self.parts.image(&link.target)?;
-        self.out.pictures.push(Picture {
-            id,
-            path: link.target.clone(),
-            alt,
-            width: dimension("cx"),
-            height: dimension("cy"),
-            bytes,
-            caption: None,
-        });
-        items.push(Item::Picture(index));
         Ok(())
     }
 }

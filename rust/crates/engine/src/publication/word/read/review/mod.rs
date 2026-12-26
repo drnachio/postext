@@ -2,6 +2,7 @@
 //! the chapter file id, independent of order. Neither a Word style nor a
 //! visible paragraph number is a source address.
 mod copies;
+mod cut;
 mod diff;
 mod equation;
 mod field;
@@ -10,13 +11,18 @@ mod fragment;
 mod heading;
 mod marks;
 mod merge;
+mod passages;
 mod resources;
+mod source;
 mod statement;
+mod structure;
+mod typed;
 pub(super) use diff::{Hunk, difference, shortest};
 pub(super) use marks::parse as marked;
 
 use super::{CancellationToken, Diagnostic, Document, Index, Record, Result, Value, WordDocument, invalid, map};
 use crate::{Offset, ResourceTarget};
+use passages::Passage;
 use std::collections::BTreeSet;
 use std::ops::Range;
 
@@ -80,6 +86,10 @@ pub struct Change {
     /// A `figure-syntax` rejection preserves the enclosing caption or note.
     /// Callout titles and labels use `callout-syntax`, `callout-copies`
     /// and `ambiguous-callout-map` for the corresponding outcomes.
+    /// Paragraphs that stay as they were have their own reasons:
+    /// `moved`, `joined`, `resource-removed`, `table-row`, `table-added`,
+    /// `note-paragraph` and `unplaced`. A file that lost every bookmark
+    /// gives a single `bookmarks-lost`.
     pub reason: Option<&'static str>,
 }
 /// A review annotation placed on the supplied book before applying edits.
@@ -158,12 +168,6 @@ impl WordDocument {
             notes: self.review.recovery.clone(),
             diagnostics: self.diagnostics.clone(),
         };
-        if self.review.unmapped != 0 {
-            result.diagnostics.push(Diagnostic::warning(
-                "docxUnmapped",
-                format!("{} unanchored paragraphs were left out", self.review.unmapped),
-            ));
-        }
         if self.review.alike != 0 {
             result.diagnostics.push(Diagnostic::warning(
                 "docxPlacedBookmark",
@@ -175,7 +179,8 @@ impl WordDocument {
         let figures = figures::Figures::from_snapshot(&bases, fragments, variant, cancel)?;
         let mut fields = resources::Fields::default();
         let mut ids = BTreeSet::new();
-        let mut missing = 0;
+        let empty = Record { complete: true, ..Record::default() };
+        let mut list = Vec::with_capacity(fragments.len());
         // LibreOffice may rename the only bookmark in a note. A copy
         // made by the reviewer uses the same suffix. Never substitute
         // one for a surviving original, or choose between two copies.
@@ -201,9 +206,10 @@ impl WordDocument {
             let Some(record) =
                 self.review.records.get(id).or_else(|| renamed.get(id).copied().flatten()).filter(|r| r.complete)
             else {
-                missing += 1;
+                list.push(Passage { f, record: None });
                 continue;
             };
+            list.push(Passage { f, record: Some(record) });
             matched += 1;
             match f["target"]["kind"].as_str() {
                 Some("markdown") => {
@@ -225,11 +231,10 @@ impl WordDocument {
                 _ => return Err(invalid("unknown review target")),
             }
         }
-        if missing > 0 {
-            result.diagnostics.push(Diagnostic::warning(
-                "docxLostBookmarks",
-                format!("{missing} missing source bookmarks. Unanchored source was preserved"),
-            ));
+        let texts: Vec<_> = bases.iter().map(|b| b.text).collect();
+        let structure = structure::Structure::new(self, &list, &texts, variant, &mut result);
+        for f in &structure.emptied {
+            fields.collect(source, f, &empty, &figures, &mut result)?;
         }
         if self.review.records.len() > matched {
             result
@@ -237,11 +242,16 @@ impl WordDocument {
                 .push(Diagnostic::warning("docxExtraBookmarks", "Ignored source bookmarks absent from the export map"));
         }
         let current_ids: Index<_> = current.chapters().enumerate().map(|(i, c)| (c.file.to_string(), i)).collect();
-        for chapter in bases {
+        for (mut chapter, (outline, typed)) in bases.into_iter().zip(structure.chapters) {
             cancel.check()?;
             let index = current_ids.get(chapter.id).copied();
-            let plans = fragment::plan(&chapter, variant, cancel, &mut result.diagnostics, &protected)?;
+            chapter.fragments.retain(|(f, _)| f["id"].as_str().is_none_or(|id| !outline.skip.contains(id)));
+            let mut plans =
+                fragment::plan(&chapter, variant, cancel, &mut result.diagnostics, &protected, &structure.notes)?;
             result.recovered_code_ranges += plans.recovered;
+            outline.finish(&mut plans);
+            plans.edits.extend(typed);
+            structure.notes.close(&plans.original, &mut plans.edits);
             merge::place(merge::Address::Chapter(current, index), &chapter, plans, &self.review, &mut result, cancel)?;
         }
         fields.apply(current, &self.review, &mut result, cancel)?;
