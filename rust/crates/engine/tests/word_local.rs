@@ -218,6 +218,40 @@ fn a_drawing_with_letters_needs_the_faces_of_the_book() {
     assert_eq!((drawings(&out), out.diagnostics.len()), (1, 0));
 }
 
+#[cfg(feature = "raster")]
+#[test]
+fn drawings_are_the_same_for_any_number_of_workers_and_drawn_once() {
+    let names = ["a", "b", "c", "d", "e"];
+    let resource = |n: &&str| json!({"id": n, "kind": "svg", "typeId": "figure", "file": format!("resources/{n}.svg"), "width": 200, "height": 100});
+    let manifest = json!({"name": "Pictures", "id": "pics", "version": 2,
+        "configVersion": postext_engine::CONFIG_VERSION, "config": {},
+        "resources": names.iter().map(resource).collect::<Vec<_>>(),
+        "chapters": [{"file": "p.md", "title": "Test"}]});
+    let mut files: BTreeMap<String, Arc<[u8]>> = BTreeMap::new();
+    let mut text = String::new();
+    for (i, n) in names.iter().chain(["a"].iter()).enumerate() {
+        text += &format!("![Picture {n}]({n}.svg)\n\nWords.\n\n");
+        let svg = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="M0 0h{}v50z"/></svg>"#,
+            20 * (i % 5 + 1)
+        );
+        files.insert(format!("resources/{n}.svg"), svg.into_bytes().into());
+    }
+    files.insert("p.md".into(), text.into_bytes().into());
+    files.insert("preset.json".into(), manifest.to_string().into_bytes().into());
+    let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
+    let made = [1, 4].map(|workers| {
+        postext_engine::set_worker_limit(workers);
+        doc.manuscript().unwrap().export(Format::Docx).unwrap()
+    });
+    postext_engine::set_worker_limit(0);
+    assert_eq!(made[0].bytes, made[1].bytes);
+    let parts = unzip(&made[0].bytes, 16 << 20).unwrap();
+    let previews: Vec<_> = parts.iter().filter(|e| e.name.ends_with(b".png")).collect();
+    assert!(previews.len() == 5 && previews.iter().all(|e| e.data.starts_with(b"\x89PNG")));
+    assert_eq!(part(&made[0], "word/document.xml").matches("<w:drawing>").count(), 6);
+}
+
 #[test]
 fn the_first_paragraph_is_flush_where_the_pages_set_it_so() {
     let source = "# One\n\nAlpha.\n\nBeta.\n\n:::space\n\nGamma.\n\n:::callout{type=\"note\"}\nDelta.\n\nEpsilon.\n:::";

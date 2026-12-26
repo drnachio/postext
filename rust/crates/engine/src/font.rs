@@ -504,6 +504,11 @@ impl FontLibrary {
     pub fn get(&self, id: FontId) -> Option<&FontFace> {
         if id.is_instance() { self.instance(id) } else { self.faces.get(id.index()) }
     }
+    /// Whether both sets are copies of one, without comparing the faces.
+    #[cfg(feature = "raster")]
+    pub(crate) fn same_faces(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.faces, &other.faces)
+    }
     /// Stable registration order.
     pub fn iter(&self) -> impl ExactSizeIterator<Item = (FontId, &FontFace)> {
         self.faces.iter().enumerate().map(|(i, f)| (FontId(i as u32), f))

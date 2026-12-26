@@ -11,6 +11,36 @@ pub(super) struct Catalog {
     pub parts: Vec<Part>,
     by_content: BTreeMap<(&'static str, Arc<[u8]>), usize>,
     bytes: usize,
+    #[cfg(feature = "raster")]
+    drafts: Vec<Draft>,
+    #[cfg(feature = "raster")]
+    drawn: BTreeMap<Drawing, Vec<Drawn>>,
+}
+
+/// The bytes of a drawing and the size of its preview.
+#[cfg(feature = "raster")]
+type Drawing = (Arc<[u8]>, (u32, u32));
+
+/// A drawing whose pixels wait for the end of the text.
+#[cfg(feature = "raster")]
+struct Draft {
+    part: usize,
+    tree: Box<resvg::usvg::Tree>,
+    pixels: (u32, u32),
+}
+
+/// The words of a drawing depend on the faces of its book.
+#[cfg(feature = "raster")]
+struct Drawn {
+    faces: Option<(FontLibrary, String)>,
+    part: usize,
+}
+
+/// The preview of a vector picture.
+enum Preview {
+    Png(Arc<[u8]>),
+    #[cfg(feature = "raster")]
+    Draft(Box<resvg::usvg::Tree>, (u32, u32)),
 }
 
 pub(super) struct Part {
@@ -40,6 +70,73 @@ impl Catalog {
         self.by_content.insert(key, n);
         Ok(n)
     }
+
+    /// Reserve the part of a drawing. The same drawing at the same size,
+    /// with the same faces, has one part.
+    #[cfg(feature = "raster")]
+    fn draft(
+        &mut self,
+        svg: Arc<[u8]>,
+        (tree, pixels): (Box<resvg::usvg::Tree>, (u32, u32)),
+        faces: Option<(&FontLibrary, &str)>,
+    ) -> usize {
+        let known = self.drawn.entry((svg, pixels)).or_default();
+        let same = |d: &&Drawn| match (&d.faces, faces) {
+            (Some((a, body)), Some((b, name))) => a.same_faces(b) && body == name,
+            (None, None) => true,
+            _ => false,
+        };
+        if let Some(d) = known.iter().find(same) {
+            return d.part;
+        }
+        self.parts.push(Part { ext: "png", mime: "image/png", data: Arc::default() });
+        let part = self.parts.len();
+        known.push(Drawn { faces: faces.map(|(f, body)| (f.clone(), body.to_owned())), part });
+        self.drafts.push(Draft { part, tree, pixels });
+        part
+    }
+
+    /// Draw and compress what waits, a few large pictures at a time.
+    #[cfg(feature = "raster")]
+    pub fn settle(&mut self, pixels: u64, limit: usize, cancel: &crate::CancellationToken) -> Result<()> {
+        use crate::{parallel, publication::raster::codec};
+        /// Pixels in memory at the same time, unless one picture has more.
+        const TOGETHER: u64 = 64 << 20;
+        self.drawn.clear();
+        let drafts = std::mem::take(&mut self.drafts);
+        let mut rest = &drafts[..];
+        while !rest.is_empty() {
+            cancel.check()?;
+            let mut sum = 0;
+            let size = |d: &Draft| u64::from(d.pixels.0) * u64::from(d.pixels.1);
+            let fit = rest.iter().take_while(|d| {
+                sum += size(d);
+                sum <= TOGETHER
+            });
+            let (now, later) = rest.split_at(fit.count().max(1));
+            rest = later;
+            let made = parallel::map(
+                now,
+                parallel::workers(),
+                || (),
+                |(), d| -> Result<Vec<u8>> {
+                    cancel.check()?;
+                    let bitmap = codec::render_svg(&d.tree, d.pixels.0, d.pixels.1, pixels)?;
+                    bitmap.encode_png().map_err(|e| Error::Export(e.to_string()))
+                },
+            );
+            for (d, png) in now.iter().zip(made) {
+                let png = png?;
+                self.bytes = self
+                    .bytes
+                    .checked_add(png.len())
+                    .filter(|n| *n <= limit)
+                    .ok_or(Error::Limit("Word picture parts"))?;
+                self.parts[d.part - 1].data = png.into();
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -59,7 +156,7 @@ fn fallback(
     faces: Option<(&FontLibrary, &str)>,
     dpi: f64,
     limit: u64,
-) -> Result<Arc<[u8]>> {
+) -> Result<Preview> {
     use crate::publication::raster::{codec, poster};
     // A crop shows a part of the picture at the size of the image.
     let mut size = image.bounds;
@@ -85,12 +182,13 @@ fn fallback(
         (size.width * 300. / dpi, size.height * 300. / dpi)
     };
     let pixels = (w.round().max(1.) as u32, h.round().max(1.) as u32);
-    let bitmap = if let Some(video) = &image.video {
-        poster(doc, image, video, pixels, limit)?
-    } else {
-        codec::render_svg(&tree.expect("ordinary SVG"), pixels.0, pixels.1, limit)?
-    };
-    Ok(bitmap.encode_png().map_err(|e| Error::Export(e.to_string()))?.into())
+    if let Some(tree) = tree {
+        codec::guard(pixels.0, pixels.1, limit)?;
+        return Ok(Preview::Draft(Box::new(tree), pixels));
+    }
+    let video = image.video.as_ref().expect("a drawing or a video");
+    let bitmap = poster(doc, image, video, pixels, limit)?;
+    Ok(Preview::Png(bitmap.encode_png().map_err(|e| Error::Export(e.to_string()))?.into()))
 }
 
 impl Writer<'_> {
@@ -178,10 +276,17 @@ impl Writer<'_> {
                     }
                 };
                 #[cfg(not(feature = "raster"))]
-                let png: Option<Arc<[u8]>> = {
+                let png: Option<Preview> = {
                     let _ = (view, dpi, &self.faces);
                     warn("svg-no-fallback", "svgWithoutFallback", "PNG preview requires the raster feature");
                     None
+                };
+                #[cfg(feature = "raster")]
+                let svg = source.bytes.clone();
+                let part = |media: &mut Catalog, png| match png {
+                    Preview::Png(png) => media.add(png, "image/png", max),
+                    #[cfg(feature = "raster")]
+                    Preview::Draft(tree, pixels) => Ok(media.draft(svg, (tree, pixels), faces)),
                 };
                 if self.fixed || image.video.is_some() {
                     use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -190,11 +295,11 @@ impl Writer<'_> {
                     let vector = Some(self.media.add(source.bytes, source.mime, max)?);
                     const CLEAR: &str =
                         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=";
-                    let png = png.unwrap_or_else(|| STANDARD.decode(CLEAR).expect("built-in fallback PNG").into());
-                    let bitmap = self.media.add(png, "image/png", max)?;
+                    let clear = || Preview::Png(STANDARD.decode(CLEAR).expect("built-in fallback PNG").into());
+                    let bitmap = part(&mut self.media, png.unwrap_or_else(clear))?;
                     Ok(Some(Picture { bitmap, vector }))
                 } else if let Some(png) = png {
-                    let bitmap = self.media.add(png, "image/png", max)?;
+                    let bitmap = part(&mut self.media, png)?;
                     let vector = Some(self.media.add(source.bytes, source.mime, max)?);
                     Ok(Some(Picture { bitmap, vector }))
                 } else {

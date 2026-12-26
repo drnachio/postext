@@ -11629,3 +11629,18 @@ of the inks) had an effect in 1.x only.
 - A PDF named as the master of a figure is not placed: its preview is printed.
 - As in 1.x, a grey PNG is separated in four inks also when `grayDotGain` is `none`, though the documentation of the setting says black
   alone.
+
+## 418. The previews of a Word file are drawn at the end
+
+Status: accepted (2026-12-26), #2730.
+
+Word needs a PNG beside each SVG. Drawing and compressing them took about 97 % of the export of a chapter with many figures.
+
+- The writer reads a drawing where the text places it. What can go wrong with it (letters without faces, an image from outside, too many
+  pixels) is reported at that place. Only the number of its part is needed there.
+- The parts are drawn before the package is closed, on the workers of `parallel`. Drawings are taken in groups of 64 million pixels, or
+  one alone if it is larger, so that the memory does not grow with the number of figures.
+- A drawing that repeats at the same size and with the same faces has one part, and is drawn once. Before, equal previews were found by
+  their bytes, after drawing each of them.
+
+A shared table of the faces for the SVG reader was measured first and left out: reading the drawings is about 2 % of the time.

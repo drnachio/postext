@@ -215,6 +215,8 @@ impl Writer<'_> {
                 pkg.archive.add(&format!("word/_rels/footer{i}.xml.rels"), rels.finish(), 6)?;
             }
         }
+        #[cfg(feature = "raster")]
+        self.media.settle(self.options.max_pixels, self.options.max_bytes, job.cancel)?;
         let mut types = std::collections::BTreeSet::new();
         for (i, part) in self.media.parts.iter().enumerate() {
             job.cancel.check()?;
