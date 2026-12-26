@@ -16181,3 +16181,11 @@ Designs of headings and parts in Word (#2718, ADR 398). The passages agree with
 1.x in 212 of 247 books. Kept differences: a band that 1.x loses when it
 runs into the bleed is drawn, and the title of a box takes the colours of the part
 that the box stands in, as on the page.
+
+Listings, tables, pictures, diagrams, scores and poems of the text in Word (#2718,
+ADR 399). The passages agree with 1.x in 213 of 247 books, and the first-line
+indent of 25,774 of 25,876 shared paragraphs. Kept differences: 1.x prints Mermaid
+fences, tables in Markdown and references to them as source; callouts of a listing
+are numbers in Word, not their marks in the code; the text after a figure or a box
+that left the column is flush, as on the page; a hanging body hangs. The styles
+of single chapters are not applied yet.

@@ -46,6 +46,11 @@ impl DiagramSource {
         let spec = json!({"id":&*id, "kind":"diagram", "diagram":{"format":format.key(), "source":source}});
         Some(Self { id, range: None, line: 1, spec })
     }
+    /// One that a book declares.
+    #[cfg(feature = "publication")]
+    pub(crate) fn written(id: &str, range: Option<SourceRange>, spec: Value) -> Self {
+        Self { id: id.into(), range, line: 1, spec }
+    }
     /// `mermaid`, `dot`, `d2` or `plantuml`.
     pub fn format(&self) -> &'static str {
         self.spec["diagram"]["format"].as_str().and_then(Format::parse).unwrap_or_default().key()

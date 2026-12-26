@@ -199,6 +199,10 @@ impl Marks {
     pub fn all(&self) -> impl Iterator<Item = &MarkStyle> {
         self.styles.iter().map(|s| &**s)
     }
+    /// The style with this very name.
+    pub fn named(&self, id: &str) -> Option<&Arc<MarkStyle>> {
+        self.styles.iter().find(|s| *s.id == *id)
+    }
     /// The named style, or the first one.
     pub fn style(&self, id: &str) -> Option<&Arc<MarkStyle>> {
         self.styles.iter().find(|s| *s.id == *id && !id.is_empty()).or(self.styles.first())

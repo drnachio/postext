@@ -30,6 +30,8 @@ pub struct CharacterStyle {
     pub uppercase: bool,
     /// Synthesize reduced capitals for lowercase letters.
     pub small_caps: bool,
+    /// Highlighter style that the text is marked with.
+    pub mark: Option<Arc<str>>,
 }
 
 /// Font slots are one byte: the paragraph's own group and fifteen more.
@@ -49,6 +51,7 @@ impl CharacterStyle {
             word_spacing: None,
             uppercase: false,
             small_caps: false,
+            mark: None,
         }
     }
 
@@ -81,6 +84,7 @@ impl CharacterStyle {
                     word_spacing: length("wordSpacing"),
                     uppercase: v["textTransform"] == "uppercase",
                     small_caps: v["smallCaps"] == true,
+                    mark: v["mark"].as_str().filter(|s| !s.is_empty()).map(Arc::from),
                 })
             })
             .collect()

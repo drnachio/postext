@@ -15,6 +15,7 @@ mod media;
 mod numbering;
 mod objects;
 mod package;
+mod passages;
 mod read;
 pub use read::inspection;
 pub use read::{
@@ -63,6 +64,8 @@ impl Default for Options {
 struct Writer<'a> {
     styles: Arc<Styles>,
     fonts: fonts::Plan,
+    /// For the letters of the pictures.
+    faces: Option<crate::FontLibrary>,
     slots: furniture::Slots,
     plain: bool,
     fixed: bool,
@@ -100,6 +103,8 @@ struct Writer<'a> {
     bookmarks: BTreeSet<String>,
     // Each run points to a marker definition and keeps its own restart.
     list_starts: Vec<numbering::List>,
+    /// The diagrams of the book, drawn in its faces.
+    drawings: flow::local::Drawings,
     callouts: flow::callout::Catalog,
     paragraph_styles: flow::group::Catalog,
     /// Character styles of the labels, by the id of the book.
@@ -124,6 +129,8 @@ pub(super) fn publish(
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
     let styles = writer.styles.clone();
     writer.plan_fonts(source.document(), &styles, source.fonts, job.cancel)?;
+    writer.faces = source.fonts.cloned();
+    writer.drawings = flow::local::drawings(source, &mut writer.warnings, job.cancel)?;
     writer.flow(source, job)?;
     let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
     Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings, weight: None })
@@ -178,6 +185,7 @@ impl<'a> Writer<'a> {
             slots: furniture::Slots::read(&styles.settings),
             styles,
             fonts: fonts::Plan::default(),
+            faces: None,
             plain: format == Format::DocxSemantic,
             fixed: format == Format::DocxFacsimile,
             meta,
@@ -210,6 +218,7 @@ impl<'a> Writer<'a> {
             anchors: BTreeMap::new(),
             bookmarks: BTreeSet::new(),
             list_starts: vec![],
+            drawings: Default::default(),
             callouts: Default::default(),
             paragraph_styles: Default::default(),
             chips: BTreeMap::new(),

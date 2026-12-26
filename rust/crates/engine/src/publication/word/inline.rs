@@ -332,6 +332,16 @@ impl Writer<'_> {
                 }
                 _ => {}
             }
+            let named;
+            if atom.is_none() {
+                let own = local.as_ref().unwrap_or(&self.styles.body).clone();
+                let (own, marks) = self.passage_look(span, &own)?;
+                named = own;
+                ink.push_str(&marks);
+                if style.is_empty() {
+                    style = &named;
+                }
+            }
             let link = href.and_then(|dest| self.link(dest, note, reference));
             if let Some(start) = link.as_ref() {
                 xml.push_str(start);
@@ -358,6 +368,22 @@ impl Writer<'_> {
                         xml.push_str(&mark);
                     }
                     let n = c.len_utf16();
+                    // A line of verse ends its paragraph. The mark stands for
+                    // the end of the line and the spaces of the next one.
+                    if c == '\n'
+                        && let Some(open) = s.verses.next()
+                    {
+                        text_run(&mut xml, &f.text[from..], &props)?;
+                        xml.push_str(if link.is_some() { "</w:hyperlink></w:p>" } else { "</w:p>" });
+                        xml.push_str(&open);
+                        xml.push_str(link.as_deref().unwrap_or(""));
+                        let start = text.original(pos).unwrap_or_default();
+                        let end = text.original(pos + n).unwrap_or(start + 1).max(start);
+                        f.atom("line", "\u{2029}", base + start..base + end, None);
+                        from = f.text.len();
+                        pos += n;
+                        continue;
+                    }
                     if !matches!(c,'\0'..='\u{8}'|'\u{b}'|'\u{c}'|'\u{e}'..='\u{1f}'|'\u{fffe}'|'\u{ffff}') {
                         f.text.push(if c == '\u{2028}' { '\n' } else { c });
                         f.written(c, n, text.original(pos), &written, base);

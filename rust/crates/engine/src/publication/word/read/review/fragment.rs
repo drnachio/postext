@@ -64,7 +64,8 @@ impl<'a> View<'a> {
         }
         let mut range = valid(original, number(&pair[0])?..number(&pair[1])?)?;
         let mapping = array(&raw["m"])?;
-        let code = raw["role"].as_str().is_some_and(|s| s == "code" || s.starts_with("code:"));
+        let code =
+            raw["role"].as_str().is_some_and(|s| s == "code" || s.starts_with("code:") || s == "attr:code:title");
         let mut recovered = false;
         // Older titled listings used the intermediate line offset after
         // stripping index marks (#2456). Trust a single later run only
@@ -492,10 +493,19 @@ impl<'a> View<'a> {
         }
         let text = if self.code || plain {
             text.replace('\u{2029}', "\n")
+        } else if self.raw["role"] == "verse" {
+            // A line that is parted stays in its stanza.
+            inline::escape(&text).replace('\u{2029}', "\n")
         } else {
             inline::escape(&text).replace('\n', "\\\n").replace('\u{2029}', "\n\n")
         };
-        Ok(Edit { at, text, kind, issue: None })
+        match super::field::Room::of(self.raw, self.original, self.range.start).fit(text.clone()) {
+            Some(text) => Ok(Edit { at, text, kind, issue: None }),
+            None => {
+                let issue = Some(super::Issue::Rejected("fence-attribute", old));
+                Ok(Edit { at: at.start..at.start, text, kind, issue })
+            }
+        }
     }
     fn comments(&self, raw: &[Hunk], out: &mut Plans) {
         if self.rec.comments.is_empty() {

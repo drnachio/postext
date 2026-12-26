@@ -205,13 +205,13 @@ fn an_address_keeps_its_order_in_right_to_left_text() {
     assert!(left("(h") < left("a.org") && left("a.org") < left("org/"), "{}", line.text());
 }
 #[test]
-fn word_keeps_the_marker_of_an_ornament_once() {
+fn word_prints_an_ornament_once() {
     use postext_engine::Format;
     let view = compose("One.\n\n***\n\nTwo.", json!({"bodyText":{"sectionBreak":{"design":"ornament"}}}));
     for format in [Format::Docx, Format::DocxSemantic] {
         let files = postext_compress::unzip(&view.export(format).unwrap().bytes, 16 << 20).unwrap();
         let story = files.into_iter().find(|f| f.name == b"word/document.xml").unwrap().data;
         let story = String::from_utf8(story).unwrap();
-        assert_eq!((story.matches("***").count(), story.contains("* * *")), (1, false), "{story}");
+        assert_eq!((story.matches("***").count(), story.contains("* * *")), (0, true), "{story}");
     }
 }

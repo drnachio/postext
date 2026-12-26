@@ -153,3 +153,17 @@ fn readers_write_the_look_of_the_links_as_a_rule_of_their_own() {
     let plain = html(&linked(json!({"color":{"hex":"#1a5fb4"},"outputs":["pdf"]})));
     assert!(!plain.contains("a.link") && !plain.contains("class=\"link\""));
 }
+
+#[test]
+fn a_character_style_can_name_a_highlight() {
+    let source = "See :span[these **two**]{style=\"c\"} words, :span[not]{style=\"d\"} these.";
+    let config = json!({"markStyles": [{"id": "y", "background": {"hex": "#ffee00"}}],
+        "characterStyles": [{"id": "c", "mark": "y"}, {"id": "d", "mark": "missing"}]});
+    let v = view(source, config);
+    let found = marks(&v, LineMarkKind::Highlight);
+    let (from, to) = words(&v, "these two");
+    assert!(!found.is_empty() && found.iter().all(|m| m.1 < to && m.2 > from), "{found:?}");
+    let html = String::from_utf8(v.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
+    // Its rule and the passage, which holds the bold word too.
+    assert_eq!(html.matches("pt-mk-y").count(), 2, "{html}");
+}

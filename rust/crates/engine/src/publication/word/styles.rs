@@ -65,10 +65,17 @@ pub(super) fn side(align: &'static str, rtl: bool) -> &'static str {
         _ => align,
     }
 }
+/// How the first line stands to the others: the attribute and its twips.
+pub(super) fn turned(p: &ParagraphStyle) -> (&'static str, i64) {
+    let first = twips(p.first_indent, p.dpi) - twips(p.indent, p.dpi);
+    (if first < 0 { "hanging" } else { "firstLine" }, first.abs())
+}
 pub(super) fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
     let jc = edge(p.align, p.rtl);
     let t = |v| twips(v, p.dpi);
-    let first = if p.first_indent < 0. { "hanging" } else { "firstLine" };
+    // The engine counts the first line from the edge of the text, and Word
+    // from the edge of the other lines.
+    let (first, by) = turned(p);
     let bidi = if p.rtl { "<w:bidi/>" } else { "" };
     let line = leading(plan, &p.text, p.dpi, t(p.text.leading));
     let mut inset = String::new();
@@ -82,7 +89,7 @@ pub(super) fn props(p: &ParagraphStyle, plan: &super::fonts::Plan) -> String {
         r#"{bidi}<w:spacing w:before="{}" w:after="{}" {line}/><w:ind{inset} w:{first}="{}"/><w:jc w:val="{jc}"/>"#,
         t(p.before.max(0.)),
         t(p.after.max(0.)),
-        t(p.first_indent.abs())
+        by
     )
 }
 
@@ -406,23 +413,50 @@ impl Writer<'_> {
             format!(r#"{b}{i}<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)
         };
         for name in ["Source", "Code"] {
+            let frame = crate::style::listing::frame(base);
             let shading = if name == "Source" {
-                r#"<w:shd w:val="clear" w:color="auto" w:fill="EDEDED"/>"#
-            } else if plain {
-                ""
+                r#"<w:shd w:val="clear" w:color="auto" w:fill="EDEDED"/>"#.to_owned()
+            } else if plain || frame["backgroundEnabled"] == false {
+                String::new()
             } else {
-                r#"<w:shd w:val="clear" w:fill="F4F4F4"/>"#
+                format!(
+                    r#"<w:shd w:val="clear" w:color="auto" w:fill="{}"/>"#,
+                    super::furniture::hex(&frame["background"])
+                )
             };
             let spacing = if name == "Source" {
-                r#"<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>"#
+                r#"<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>"#.to_owned()
+            } else if plain {
+                r#"<w:spacing w:before="120" w:after="120"/>"#.to_owned()
             } else {
-                r#"<w:spacing w:before="120" w:after="120"/>"#
+                let em = base.code.text.size;
+                let gap = |key: &str| twips(crate::style::dim(&frame[key], dpi, em, em * 0.75).max(0.), dpi);
+                format!(
+                    r#"<w:spacing w:before="{}" w:after="{}" w:line="{}" w:lineRule="atLeast"/>"#,
+                    gap("marginTop"),
+                    gap("marginBottom"),
+                    twips(base.code.text.leading, dpi)
+                )
             };
-            let p = format!(r#"{shading}<w:suppressAutoHyphens/>{spacing}{no_indent}<w:jc w:val="left"/>"#);
+            let p = format!(
+                r#"{shading}<w:suppressAutoHyphens/>{}{spacing}{no_indent}<w:jc w:val="left"/>"#,
+                if base.body.rtl { r#"<w:bidi w:val="0"/>"# } else { "" }
+            );
             let mut code = if name == "Source" {
                 fonts("Courier New") + r#"<w:color w:val="595959"/>"#
             } else {
                 fonts(self.fonts.select(mono, 400, false).name)
+            };
+            // Code among the words of the text keeps the ink and the weight of
+            // the text.
+            let face = if name == "Source" || plain {
+                code.clone()
+            } else {
+                let text = &base.code.text;
+                let face = self.fonts.select(mono, text.weight, false);
+                let bold = if face.bold { "<w:b/><w:bCs/>" } else { "" };
+                let c = text.color;
+                format!(r#"{}{bold}<w:color w:val="{:02X}{:02X}{:02X}"/>"#, fonts(face.name), c.r, c.g, c.b)
             };
             let n = if name == "Source" {
                 small.max(16)
@@ -433,19 +467,21 @@ impl Writer<'_> {
             } else {
                 (base.code.text.size * 144. / dpi).round() as i64
             };
-            style(
-                &mut s,
-                &format!("Postext{name}"),
-                &format!("Postext {name}"),
-                false,
-                &p,
-                &(code.clone() + &size(n)),
-            )?;
+            style(&mut s, &format!("Postext{name}"), &format!("Postext {name}"), false, &p, &(face + &size(n)))?;
             if name == "Source" {
-                code.push_str(shading);
+                code.push_str(&shading);
+            } else {
+                let title = r#"<w:keepNext/><w:spacing w:after="0"/>"#;
+                let bold = "<w:b/><w:bCs/>";
+                based_style(&mut s, "PostextCodeTitle", "Postext Code Title", false, title, bold, "PostextCode")?;
             }
             style(&mut s, &format!("Postext{name}Char"), &format!("Postext {name} Char"), true, "", &code)?;
         }
+        let first = base.body.annotations.as_deref().and_then(|a| a.marks.all().next());
+        let marked = match first.filter(|_| !plain) {
+            Some(mark) => super::passages::highlighter(mark),
+            None => r#"<w:shd w:val="clear" w:color="auto" w:fill="FFF0A0"/>"#.to_owned(),
+        };
         for name in ["Reference", "Citation", "Mark", "Chip"] {
             style(
                 &mut s,
@@ -453,7 +489,11 @@ impl Writer<'_> {
                 &format!("Postext {name}"),
                 true,
                 "",
-                if name == "Reference" { &ref_style } else { "" },
+                match name {
+                    "Reference" => &ref_style,
+                    "Mark" => &marked,
+                    _ => "",
+                },
             )?;
         }
         for name in ["Equation", "Figure", "Verse", "Part", "BoxTitle"] {

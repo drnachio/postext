@@ -279,6 +279,11 @@ impl Resource {
     pub fn id(&self) -> &str {
         self.spec["id"].as_str().unwrap()
     }
+    /// A resource that the text declares by itself.
+    #[cfg(feature = "publication")]
+    pub(crate) fn local(spec: Value) -> Option<Self> {
+        spec["id"].is_string().then_some(Self { spec, codes: None })
+    }
     /// Resource class, for instance figure or table.
     pub fn type_id(&self) -> &str {
         self.spec["typeId"].as_str().unwrap_or("")

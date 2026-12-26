@@ -12,9 +12,12 @@ pub(super) mod lists;
 mod section;
 use folios::Folios;
 use section::{Piece, Section, SectionEnd};
+mod code;
 mod heading;
+pub(super) mod local;
 mod part;
 mod tables;
+mod verse;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
     map::{Fragment, Origin},
@@ -55,6 +58,11 @@ pub(super) struct Story<'a> {
     /// The resource and the field whose words are being written.
     pub(super) citing: Option<(Arc<str>, Arc<str>)>,
     no_indent: bool,
+    /// What opens the paragraph of each line of the poem being written that
+    /// is still to come.
+    pub(super) verses: std::vec::IntoIter<String>,
+    /// The picture or the table being written has no entry in the catalog.
+    local: bool,
     /// Pictures as wide as the page that a scope in columns cites. They
     /// follow it, for a scope has no columns of its own.
     later: Vec<(BlockId, Arc<str>)>,
@@ -139,7 +147,7 @@ impl Writer<'_> {
                 let b = match step {
                     BodyBlock::Authored(b) => b,
                     BodyBlock::Picture(key) => {
-                        if source.document.resource(key).is_some_and(can_place) {
+                        if source.document.resource(key).is_some_and(|r| self.can_show(r)) {
                             self.reserve_figure(key);
                         }
                         continue;
@@ -173,7 +181,8 @@ impl Writer<'_> {
                 // Reserve bookmarks for the figures this story will actually
                 // place, including those after the first referring paragraph.
                 if let BlockKind::Resource(key) = &b.kind
-                    && source.document.resource(key).is_some_and(can_place)
+                    && (source.document.resource(key).is_some_and(|r| self.can_show(r))
+                        || self.local(source.document, b).is_some())
                 {
                     self.reserve_figure(key);
                 } else {
@@ -227,6 +236,8 @@ impl Writer<'_> {
                 boxes: Vec::new(),
                 groups: Vec::new(),
                 no_indent: false,
+                verses: vec![].into_iter(),
+                local: false,
                 later: vec![],
                 in_resource: false,
                 citing: None,
@@ -268,7 +279,7 @@ impl Writer<'_> {
                 BodyBlock::Authored(b) => b,
                 BodyBlock::Picture(key) => {
                     if let Some(resource) = source.document.resource(key)
-                        && can_place(resource)
+                        && self.can_show(resource)
                         && track.placed.insert(key.clone())
                     {
                         s.last_list = None;
@@ -354,6 +365,18 @@ impl Writer<'_> {
             self.close_callout(s)?;
             return Ok(0);
         }
+        if self.score(s, b)? {
+            return Ok(0);
+        }
+        if let Some(resource) = self.local(source.document, b)
+            && self.cells_written(s, id, &resource)?
+        {
+            s.last_list = None;
+            s.local = true;
+            self.figure(s, id, &resource, true)?;
+            s.local = false;
+            return Ok(0);
+        }
         if b.is_markdown_table() {
             self.band(s, id, Piece::Flow(false))?;
             self.literal_table(s, id, r, track.anchors.get(&id).map_or(&[], Vec::as_slice))?;
@@ -361,7 +384,7 @@ impl Writer<'_> {
         }
         if let BlockKind::Resource(key) = &b.kind
             && let Some(resource) = source.document.resource(key)
-            && can_place(resource)
+            && self.can_show(resource)
         {
             s.last_list = None;
             self.figure(s, id, resource, true)?;
@@ -512,19 +535,34 @@ impl Writer<'_> {
                 let outline = if listed { n.saturating_sub(1).min(8) } else { 9 };
                 write!(p, r#"<w:outlineLvl w:val="{outline}"/>"#)?;
             }
+            BlockKind::Paragraph if b.verse && s.passage.is_none() => return self.verse(s, (id, r), b, anchors),
             BlockKind::Paragraph if b.verse => {
                 style = "PostextVerse".into();
                 role = "verse".into();
             }
-            BlockKind::Paragraph if !section_break::stands(b) => {
+            BlockKind::Paragraph if section_break::stands(b) => return self.section_break(s, r, b, anchors),
+            BlockKind::Paragraph => {
                 let named = s.named().map(|n| &n.id);
                 if let Some(id) = named.or_else(|| s.boxes.last().map(|open| &open.design.body)) {
                     style = id.clone();
                     role = format!("para:{style}");
                 }
-                let flush = s.boxes.last().is_some_and(|open| open.body_start == self.body.len())
-                    && self.styles.settings["bodyText"]["indentFirstInBox"] != true;
-                if flush || s.no_indent && self.plain {
+                let flush = if self.plain {
+                    s.no_indent
+                        || s.boxes.last().is_some_and(|open| open.body_start == self.body.len())
+                            && self.styles.settings["bodyText"]["indentFirstInBox"] != true
+                } else {
+                    let styles = self.tone();
+                    let own = s.named().map(|n| &n.paragraph).or_else(|| s.boxes.last().map(|o| &o.design.paragraph));
+                    let own = own.unwrap_or(&styles.body);
+                    // A hanging first line stays.
+                    own.first_indent > 0. && own.indent == 0. && {
+                        let doc = (s.source.document, &**styles);
+                        let chapter = &s.source.chapters[id.chapter];
+                        crate::layout::stands_flush(doc, chapter, (id.index, b), s.boxes.is_empty(), |_| None)
+                    }
+                };
+                if flush {
                     p.push_str(r#"<w:ind w:firstLine="0"/>"#);
                 }
             }
@@ -579,10 +617,7 @@ impl Writer<'_> {
                 s.no_indent = true;
                 return self.display_equation(s, id, r, tex, anchors);
             }
-            BlockKind::Code(language) => {
-                role = format!("code:{language}");
-                style = "PostextCode".into();
-            }
+            BlockKind::Code(language) => return self.listing(s, (r, b), language, anchors),
             _ => {
                 let raw = s.source.document.chapter(id.chapter).unwrap().source.slice(r.start.utf8..r.end.utf8)?;
                 replacement = Some(Text::plain(&raw, 0));

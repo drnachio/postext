@@ -1,6 +1,6 @@
 use super::super::{Format, media::Asset};
 use super::Bitmap;
-use crate::{Error, Result, Snapshot};
+use crate::{Error, FontLibrary, Result, Snapshot};
 use image::{
     ExtendedColorType, ImageEncoder, ImageReader,
     codecs::{jpeg::JpegEncoder, png::PngEncoder, webp::WebPEncoder},
@@ -175,7 +175,7 @@ impl Picture {
 /// Never let a URI in artwork become a filesystem lookup. Only bitmaps
 /// carried inside the drawing itself are read, each within the pixel limit.
 pub(crate) fn parse_svg(view: &Snapshot, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
-    read_svg(Some(view), bytes, limit)
+    read_svg(Some((view.fonts(), &view.styles().body.text.family)), bytes, limit)
 }
 
 fn embedded(data: Arc<Vec<u8>>, limit: u64) -> Option<usvg::ImageKind> {
@@ -189,7 +189,8 @@ fn embedded(data: Arc<Vec<u8>>, limit: u64) -> Option<usvg::ImageKind> {
     })
 }
 
-pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
+/// Letters need the faces of the book and the family of its body.
+pub(crate) fn read_svg(faces: Option<(&FontLibrary, &str)>, bytes: &[u8], limit: u64) -> Result<usvg::Tree> {
     let text = std::str::from_utf8(bytes).map_err(codec)?;
     let denied = AtomicBool::new(false);
     let mut options = usvg::Options {
@@ -204,14 +205,13 @@ pub(crate) fn read_svg(view: Option<&Snapshot>, bytes: &[u8], limit: u64) -> Res
                 image
             }),
         },
-        font_family: view.map_or_else(String::new, |v| v.styles().body.text.family.to_string()),
+        font_family: faces.map_or_else(String::new, |f| f.1.to_owned()),
         ..Default::default()
     };
-    if let Some(view) = view {
-        let body = &view.styles().body.text.family;
+    if let Some((library, body)) = faces {
         let mut usual = None;
         let fonts = options.fontdb_mut();
-        for (_, face) in view.fonts().iter() {
+        for (_, face) in library.iter() {
             let ids = fonts.load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
             if usual.is_none() || face.descriptor().family.eq_ignore_ascii_case(body) {
                 usual = ids.first().and_then(|&id| Some(fonts.face(id)?.families.first()?.0.clone())).or(usual);

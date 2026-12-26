@@ -221,13 +221,24 @@ impl Writer<'_> {
                     Some(r) => (owner, r, None),
                     None => (owner, range(s.chapter, raw), Some(json!({"kind":"generated"}))),
                 }
+            } else if s.local {
+                let at = self.written(s, id, raw, &mut 0, |c| matches!(c, '"' | '\'' | ':' | '='))?;
+                let target = at.is_none().then(|| json!({"kind":"generated"}));
+                (id, at.unwrap_or(range(s.chapter, raw)), target)
             } else {
                 (id, range(s.chapter, raw), Some(json!({"kind":"resource","resourceId":key,"field":field})))
             };
             s.citing = Some((key.into(), field.into()));
             let (runs, log) = self.runs_of(s, owner, r, raw, &snippet, false)?;
             s.citing = None;
-            let (open, close) = self.review.delimit(log, s.origin(r, field, false), target)?;
+            let place = if !s.local || target.is_some() {
+                field.to_owned()
+            } else if res.metadata()["table"].is_object() {
+                format!("{field}:table")
+            } else {
+                format!("attr:fence:{field}")
+            };
+            let (open, close) = self.review.delimit(log, s.origin(r, &place, false), target)?;
             self.body.push_str(&open);
             self.body.push_str(&runs);
             self.body.push_str(&close);
@@ -247,6 +258,14 @@ impl Writer<'_> {
     ) -> Result<()> {
         let res = figure.resource;
         let mut slot = Slot::new(doc, res, sheet, self.plain);
+        match self.drawings.get(res.id()) {
+            Some(Some(drawing)) => slot.image = super::local::image(drawing),
+            Some(None) => {
+                let blank = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>"#;
+                slot.image.svg = Some(blank.into());
+            }
+            None => (),
+        }
         if let Some(alt) = figure.words.and_then(|words| words.alt.as_ref()) {
             slot.image.alt = alt.text.clone();
         }
@@ -286,8 +305,11 @@ impl Writer<'_> {
         max: Option<f64>,
     ) -> Result<String> {
         let dpi = self.styles.page.dpi;
-        let Some(pic) = self.picture(doc, None, image, dpi, None)? else { return Ok(String::new()) };
+        // The words of a diagram are in the faces that it was measured with.
+        let view = self.drawings.get(res.id()).and_then(|d| Some(d.as_ref()?.view().clone()));
+        // The digest counts what the book asks for, drawn or not.
         self.picture_ids.insert(res.id().into());
+        let Some(pic) = self.picture(doc, view.as_ref(), image, dpi, None)? else { return Ok(String::new()) };
         self.drawing += 1;
         let i = self.drawing;
         let name = Xml(res.id());
@@ -319,7 +341,9 @@ impl Writer<'_> {
     pub(super) fn figure(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, explicit: bool) -> Result<()> {
         let no_indent = std::mem::take(&mut s.no_indent);
         s.in_resource = true;
-        self.review.resource(s.source.document, res)?;
+        if !s.local {
+            self.review.resource(s.source.document, res)?;
+        }
         self.figures += 1;
         self.controls += 1;
         let doc = s.source.document;

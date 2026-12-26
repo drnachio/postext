@@ -184,3 +184,21 @@ fn characters_written_otherwise_are_not_edits() {
     let (_, after) = back(saved(&bytes, story("six", "seven")), &kept);
     assert_eq!(text(&after, 0), source.replace("six", "seven"));
 }
+
+#[cfg(feature = "raster")]
+#[test]
+fn drawn_diagrams_need_no_faces_to_come_back() {
+    const FENCE: &str =
+        "One.\n\n```mermaid {caption=\"The way home\"}\nflowchart LR\n  A[Start] --> B[End]\n```\n\nTwo.";
+    let book = book(FENCE, SECOND);
+    let mut fonts = postext_engine::FontLibrary::new();
+    let face: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    fonts.register("EB Garamond", face).unwrap();
+    let drawn = book.manuscript().unwrap().with_fonts(&fonts).export(Format::DocxSemantic).unwrap().bytes;
+    // Drawn or left as source, the file is known again.
+    for bytes in [drawn, export(&book)] {
+        let (notes, after) = back(saved(&bytes, story("Two.", "Three.")), &book);
+        assert_eq!(notes, [RecoveryNote::MapRebuilt]);
+        assert_eq!(text(&after, 0), FENCE.replace("Two.", "Three."));
+    }
+}

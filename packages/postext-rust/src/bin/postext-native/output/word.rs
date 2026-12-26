@@ -12,11 +12,13 @@ pub fn publish(book: &Book, doc: &Document, view: Option<&Snapshot>, args: &Args
         ("facsimile", Some(view)) => view.export_with(Format::DocxFacsimile, &options, &cancel, |_| {})?,
         (variant @ ("semantic" | "formatted"), None) => {
             let format = if variant == "semantic" { Format::DocxSemantic } else { Format::Docx };
-            if format == Format::Docx && options.embed_fonts {
+            let manuscript = doc.manuscript()?;
+            let faces = format == Format::Docx && options.embed_fonts || manuscript.has_lettered_pictures();
+            if faces {
                 let edition = crate::input::engine(args, doc)?.session(doc.clone())?;
-                edition.manuscript()?.export_with(format, &options, &cancel, |_| {})?
+                manuscript.with_fonts(edition.fonts()).export_with(format, &options, &cancel, |_| {})?
             } else {
-                doc.manuscript()?.export_with(format, &options, &cancel, |_| {})?
+                manuscript.export_with(format, &options, &cancel, |_| {})?
             }
         }
         _ => return Err(Failure::usage("Invalid Word design or missing composed pages")),

@@ -11116,3 +11116,38 @@ Two errors were found on the way:
   has a name of its own.
 - `**Sagittarius A***` printed its asterisks in every output. The last asterisks
   of a run close it, as in 1.x, and the ones before them are text.
+
+## 399. What the text sets by itself is set in Word, not left as source
+
+Status: accepted (2026-12-26), #2718.
+
+A table in Markdown, a picture, a diagram, a thematic break or a listing with
+numbers reached Word as the characters of its source. They now have the form of
+the page, and their words can still be edited.
+
+- A listing is one paragraph. When its fence asks for a title, numbers,
+  highlighted lines or callouts, each line is a paragraph and the numbers are
+  marked as generated, so an edit never writes them into the code.
+- Tables and pictures of the text take the path of the resources of the catalog.
+  A cell that is not written as it reads stays as source, and so does a table
+  whose cells hold the gaps of an exercise: a table would show the answers.
+- Diagrams, and SVG drawings with text, are drawn with the faces of the book.
+  `Manuscript::has_lettered_pictures` tells a host whether to load them. Without
+  faces the file says so in its warnings. When an editor drops the review map, the
+  book is written again without faces, with blank pictures for its diagrams, and
+  the digest counts the pictures that the book asks for.
+- A score is drawn when the host has engraved it.
+- A stanza is one passage with a paragraph for each line, since only a paragraph
+  can hang the end of a long line. A poem in pairs is one paragraph with a tab
+  stop at the end of the block. Its width is estimated.
+- The rule that sets a first paragraph flush is the one of the layout
+  (`stands_flush`), so Word cannot disagree with the page. A hanging paragraph
+  hangs in Word too: the engine counts its first line from the edge of the text,
+  and Word from the edge of the other lines.
+- Named character styles are character styles in Word. Every highlight has the
+  one style `PostextMark`, by which a reader knows it, and its own colours on the
+  run. Emphasis marks and the lines beside names and titles are those of Word.
+
+One gap of the page was found on the way: a character style can name a highlighter
+style (`characterStyles[].mark`), and the native engine ignored it. It now marks the
+text on the page, in the readers and in Word.

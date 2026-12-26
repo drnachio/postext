@@ -7,7 +7,7 @@ use crate::{Alignment, Block, ParagraphStyle, Styles};
 use std::sync::Arc;
 
 /// A stanza of a poem, or a whole poem set in pairs.
-pub(super) struct Verse {
+pub(crate) struct Verse {
     pub settings: VerseSettings,
     /// Position among the paragraphs of the poem.
     pub index: usize,
@@ -15,7 +15,7 @@ pub(super) struct Verse {
     /// The stanza is short enough to stay whole.
     pub whole: bool,
     /// Space below a stanza that another one follows.
-    between: f64,
+    pub between: f64,
     /// The hyphenation zone, when the style of the poem divides words.
     divides: Option<f64>,
     snaps: bool,
@@ -23,7 +23,7 @@ pub(super) struct Verse {
 }
 
 /// The written lines of a stanza, as the parser found them.
-pub(super) fn rows(b: &Block) -> Vec<Written> {
+pub(crate) fn rows(b: &Block) -> Vec<Written> {
     let lines = b.model.as_ref().and_then(|m| m["lines"].as_array());
     lines.map_or_else(Vec::new, |rows| {
         rows.iter().map(|r| Written { indent: r[0].as_f64().unwrap_or(0.), stepped: r[1] == true }).collect()
@@ -112,6 +112,12 @@ impl Verse {
             snaps_top: index == 0 && settings.map_or(body["snapTopToGrid"] == true, |s| s.snap_top == Some(true)),
             settings: layout,
         })
+    }
+
+    /// Whether its lines can part at a syllable.
+    #[cfg(feature = "publication")]
+    pub fn divides(&self) -> bool {
+        self.divides.is_some()
     }
 
     /// The lines carry their own places, so the paragraph is set flush.

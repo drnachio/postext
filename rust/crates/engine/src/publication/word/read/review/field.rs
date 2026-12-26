@@ -25,12 +25,59 @@ pub(super) fn callout_key(role: &str) -> Option<&'static str> {
         "callout" | "attr:callout:title" => Some("title"),
         "attr:callout:label" => Some("label"),
         _ => match role.strip_prefix("attr:")?.split_once(':')? {
-            ("heading", _) => None,
+            // Their values are checked where they stand, see [Room].
+            ("heading" | "code" | "fence", _) => None,
             (_, "title") => Some("title"),
             (_, "label") => Some("label"),
             (_, "number") => Some("number"),
             _ => None,
         },
+    }
+}
+
+/// What fits where a text stands in the Markdown.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Room {
+    /// A paragraph: any text does.
+    Free,
+    /// A cell of a table, which ends at a bar.
+    Cell,
+    /// The rest of a line.
+    Line,
+    /// A value of a fence, up to the quote that closes it.
+    Value(char),
+}
+impl Room {
+    pub fn of(raw: &Value, original: &[u16], start: usize) -> Self {
+        if raw["target"]["kind"] != "markdown" {
+            return Self::Free;
+        }
+        let role = raw["role"].as_str().unwrap_or_default();
+        match role {
+            "cell" => Self::Cell,
+            "caption:table" => Self::Line,
+            _ if role.starts_with("attr:fence:") || role.starts_with("attr:code:") => {
+                let before =
+                    start.checked_sub(1).and_then(|at| original.get(at)).and_then(|&u| char::from_u32(u.into()));
+                Self::Value(before.unwrap_or('"'))
+            }
+            _ => Self::Free,
+        }
+    }
+    /// The text as it can be written there.
+    pub fn fit(self, text: String) -> Option<String> {
+        if self == Self::Free {
+            return Some(text);
+        }
+        if text.contains(['\r', '\n', '\u{2028}', '\u{2029}']) {
+            return None;
+        }
+        match self {
+            Self::Cell => Some(text.replace("\\|", "|").replace('|', "\\|")),
+            Self::Line => (!text.contains(['{', '}'])).then_some(text),
+            Self::Value(quote) => (!text.contains([quote, '{', '}'])).then_some(text),
+            Self::Free => Some(text),
+        }
     }
 }
 

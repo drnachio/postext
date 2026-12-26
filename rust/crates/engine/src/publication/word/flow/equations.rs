@@ -73,6 +73,10 @@ impl Writer<'_> {
         self.generated_field(s, text, "number")
     }
     pub(super) fn generated_field(&mut self, s: &mut Story<'_>, text: &str, role: &str) -> Result<String> {
+        self.generated_ink(s, text, role, "")
+    }
+    /// Words that the book does not have, with properties of their own.
+    pub(super) fn generated_ink(&mut self, s: &mut Story<'_>, text: &str, role: &str, props: &str) -> Result<String> {
         let mut log = Fragment::default();
         log.text = text.into();
         for _ in text.encode_utf16() {
@@ -81,7 +85,7 @@ impl Writer<'_> {
         let range = SourceRange { chapter: s.chapter, start: Offset::default(), end: Offset::default() };
         let origin = s.origin(range, role, false);
         let (mut xml, close) = self.review.delimit(log, origin, Some(serde_json::json!({"kind":"generated"})))?;
-        text_run(&mut xml, text, "")?;
+        text_run(&mut xml, text, props)?;
         xml.push_str(&close);
         Ok(xml)
     }

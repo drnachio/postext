@@ -1,6 +1,8 @@
 //! Share parts between inline pictures and page anchors. The index is
 //! local to a single OPC package and never holds a remote URL.
 use super::{Diagnostic, Document, Error, Result, Snapshot, Writer, Xml};
+#[cfg(feature = "raster")]
+use crate::FontLibrary;
 use crate::{Rect, publication::media::Asset, vdt::Image};
 use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
@@ -54,6 +56,7 @@ fn fallback(
     image: &Image,
     svg: &[u8],
     view: Option<&Snapshot>,
+    faces: Option<(&FontLibrary, &str)>,
     dpi: f64,
     limit: u64,
 ) -> Result<Arc<[u8]>> {
@@ -65,7 +68,7 @@ fn fallback(
     }
     // At most one of these paths decodes bytes. An authored SVG still
     // uses the restricted SVG reader and its original aspect ratio.
-    let tree = if image.video.is_none() { Some(codec::read_svg(view, svg, limit)?) } else { None };
+    let tree = if image.video.is_none() { Some(codec::read_svg(faces, svg, limit)?) } else { None };
     let (w, h) = if view.is_some() {
         let w = (size.width * 600. / dpi).ceil().max(1.);
         let h = tree
@@ -160,8 +163,13 @@ impl Writer<'_> {
                     warn("picture-format", "pictureFormat", &e.to_string());
                     return Ok(None);
                 }
+                // A flow has no pages, but its pictures can have letters.
                 #[cfg(feature = "raster")]
-                let png = match fallback(doc, image, &source.bytes, view, dpi, self.options.max_pixels) {
+                let faces = view
+                    .map(|v| (v.fonts(), &*v.styles().body.text.family))
+                    .or_else(|| Some((self.faces.as_ref()?, &*self.styles.body.text.family)));
+                #[cfg(feature = "raster")]
+                let png = match fallback(doc, image, &source.bytes, view, faces, dpi, self.options.max_pixels) {
                     Ok(png) => Some(png),
                     Err(e @ Error::Limit(_)) => return Err(e),
                     Err(e) => {
@@ -171,7 +179,7 @@ impl Writer<'_> {
                 };
                 #[cfg(not(feature = "raster"))]
                 let png: Option<Arc<[u8]>> = {
-                    let _ = (view, dpi);
+                    let _ = (view, dpi, &self.faces);
                     warn("svg-no-fallback", "svgWithoutFallback", "PNG preview requires the raster feature");
                     None
                 };

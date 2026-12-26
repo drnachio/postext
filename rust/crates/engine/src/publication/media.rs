@@ -215,17 +215,22 @@ impl Asset {
         Ok(())
     }
 }
+/// Whether a style sheet needs nothing from outside. The only rule with an
+/// at sign that it can have is a face whose file it holds.
 fn local_css(s: &str) -> bool {
-    if s.contains(['\\', '@']) || s.contains("/*") {
+    let lower = s.to_ascii_lowercase();
+    if s.contains('\\') || s.contains("/*") || lower.replace("@font-face", "").contains('@') {
         return false;
     }
-    let lower = s.to_ascii_lowercase();
     let mut css = lower.as_str();
     while let Some((_, tail)) = css.split_once("url(") {
         let Some((target, rest)) = tail.split_once(')') else {
             return false;
         };
-        if !target.trim().trim_matches(['\'', '"']).starts_with('#') {
+        let target = target.trim().trim_matches(['\'', '"']);
+        let face =
+            ["data:font/", "data:application/font", "data:application/x-font", "data:application/vnd.ms-opentype"];
+        if !target.starts_with('#') && !face.iter().any(|kind| target.starts_with(kind)) {
             return false;
         }
         css = rest
@@ -248,10 +253,15 @@ mod tests {
             "<path fill='url(http://example.com)'/>",
             "<style>g{stroke:url(&#104;ttps://example.com)}</style>",
             "<style>@import 'other';</style>",
+            "<style>@font-face{src:url(face.woff2)}</style>",
+            "<style>@font-face{src:url(data:text/html;base64,AA)}</style>",
         ] {
             assert!(Asset::svg(&format!("<svg>{body}</svg>")).check_standalone().is_err(), "{body}");
         }
         Asset::svg("<svg><style>g{fill:url('#a')}</style><g id='a'/><use href='#a'/></svg>")
+            .check_standalone()
+            .unwrap();
+        Asset::svg("<svg><style>@font-face{font-family:A;src:url(data:font/woff2;base64,AA/+)}</style></svg>")
             .check_standalone()
             .unwrap();
     }

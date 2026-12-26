@@ -16,6 +16,9 @@ pub struct Manuscript<'a> {
     pub(super) fonts: Option<&'a crate::FontLibrary>,
     /// Its exercises, once it is prepared to be printed.
     pub(super) exercises: Option<Arc<crate::exercises::Exercises>>,
+    /// Blank pictures stand for its diagrams. A file whose map was lost is
+    /// written again without fonts, to be compared with.
+    pub(super) sketch: bool,
 }
 impl Document {
     /// Parse the current edition without selecting fonts or composing print pages.
@@ -40,7 +43,7 @@ impl Document {
         }
         let outline = Outline::build(self, &chapters, self.resolved_styles()?.as_ref());
         job.send(Stage::Complete, 1, Some(1))?;
-        Ok(Manuscript { document: self, chapters, outline, fonts: None, exercises: None })
+        Ok(Manuscript { document: self, chapters, outline, fonts: None, exercises: None, sketch: false })
     }
 }
 impl Snapshot {
@@ -51,7 +54,14 @@ impl Snapshot {
         if let Some(resolved) = &self.citations {
             let _ = outline.citations.set(resolved.clone());
         }
-        Manuscript { document: self.document(), chapters, outline, fonts: Some(self.fonts()), exercises: None }
+        Manuscript {
+            document: self.document(),
+            chapters,
+            outline,
+            fonts: Some(self.fonts()),
+            exercises: None,
+            sketch: false,
+        }
     }
 }
 impl crate::Session {
@@ -71,6 +81,34 @@ impl<'a> Manuscript<'a> {
     pub fn with_fonts(mut self, fonts: &'a crate::FontLibrary) -> Self {
         self.fonts = Some(fonts);
         self
+    }
+
+    /// The diagrams of the edition: the fences in reading order, then those
+    /// of the catalog. An editable export draws them when it has the faces
+    /// of the book, see [Self::with_fonts].
+    pub fn diagrams(&self) -> impl Iterator<Item = crate::diagrams::DiagramSource> {
+        let doc = self.document;
+        let written = self.chapters.iter().flat_map(move |chapter| {
+            chapter.blocks().enumerate().filter_map(move |(index, block)| {
+                let id = block.model.as_ref().filter(|m| m["kind"] == "diagram")?["id"].as_str()?;
+                let spec = doc.block_resource(block)?.into_owned();
+                Some(crate::diagrams::DiagramSource::written(id, chapter.range(index), spec))
+            })
+        });
+        let catalog = doc.resources().iter().filter(|r| r.metadata()["kind"] == "diagram");
+        written.chain(catalog.map(|r| crate::diagrams::DiagramSource::written(r.id(), None, r.metadata().clone())))
+    }
+
+    /// Whether its pictures have letters: a diagram, or an SVG drawing with
+    /// text. An editable export needs the faces of the book to draw them.
+    pub fn has_lettered_pictures(&self) -> bool {
+        let lettered = |r: &crate::Resource| {
+            r.metadata()["kind"] == "svg"
+                && r.file()
+                    .and_then(|f| self.document.file(f).ok())
+                    .is_some_and(|b| b.windows(5).any(|w| w == b"<text"))
+        };
+        self.diagrams().next().is_some() || self.document.resources().iter().any(lettered)
     }
 
     /// Resolve citation positions, formatted runs and bibliography once for
@@ -99,7 +137,14 @@ impl<'a> Manuscript<'a> {
                 .place_exercises(exercises, &self.chapters);
         }
         let chapters = self.chapters.clone();
-        Ok(outline.map(|outline| Self { document: self.document, chapters, outline, fonts: self.fonts, exercises }))
+        Ok(outline.map(|outline| Self {
+            document: self.document,
+            chapters,
+            outline,
+            fonts: self.fonts,
+            exercises,
+            sketch: self.sketch,
+        }))
     }
 
     /// Source edition borrowed by this manuscript.

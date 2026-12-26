@@ -33,16 +33,36 @@ fn role(b: &Block) -> Role {
     }
 }
 
-/// Whether a paragraph opens at the edge of its measure: under a heading or
-/// an explicit space, at the head of a box, or after the formula it cut.
-/// Fences do not count as blocks, and neither does a float or a box that
-/// left the text.
+/// Whether a paragraph opens at the edge of its measure, see [stands_flush].
+/// A float or a box that left the text does not count.
+fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item], group: bool) -> bool {
+    let gone = |at: usize| {
+        // The box comes after all the text before it.
+        list.iter()
+            .rev()
+            .take_while(|i| !matches!(i.content, Content::Text { .. }))
+            .find(|i| matches!(&i.content, Content::Inset(f) if f.end == at))
+            .filter(|i| i.id.chapter == chapter && (i.aside() || i.floats().is_some()))
+            .map(|i| i.id.index)
+    };
+    stands_flush((plan.doc, plan.styles), &plan.chapters[chapter], (index, b), group, gone)
+}
+
+/// Whether a paragraph has no indent for what stands before it: a heading or
+/// an explicit space, the head of its box, or the formula that cut it.
+/// Fences do not count as blocks, and neither does a figure.
 ///
 /// `group` says that the text stands in a group of columns that no box
-/// holds: such a group is a box of its own.
-fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &[Item], group: bool) -> bool {
-    let c = &plan.chapters[chapter];
-    let settings = &plan.styles.settings;
+/// holds: such a group is a box of its own. `gone` gives the start of a box
+/// that left the text, from its end.
+pub(crate) fn stands_flush(
+    (doc, styles): (&crate::Document, &crate::Styles),
+    c: &crate::markup::ParsedChapter,
+    (index, b): (usize, &Block),
+    group: bool,
+    gone: impl Fn(usize) -> Option<usize>,
+) -> bool {
+    let settings = &styles.settings;
     let previous = index.checked_sub(1).and_then(|i| c.block(i));
     if b.continues
         || settings["math"]["indentAfterDisplay"] == false
@@ -52,7 +72,7 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &
     }
     let after_heading = settings["bodyText"]["indentAfterHeading"] == false;
     // What a box does follows what headings do, unless it is written.
-    let in_box = match &plan.doc.config()["bodyText"]["indentFirstInBox"] {
+    let in_box = match &doc.config()["bodyText"]["indentFirstInBox"] {
         serde_json::Value::Bool(v) => !v,
         _ => after_heading,
     };
@@ -67,22 +87,15 @@ fn opens_flush(plan: &Plan<'_>, chapter: usize, index: usize, b: &Block, list: &
         match &p.kind {
             BlockKind::End(name)
                 if inset::boxed(name)
-                    && let Some(out) = list
-                        .iter()
-                        .rev()
-                        // The box comes after all the text before it.
-                        .take_while(|i| !matches!(i.content, Content::Text { .. }))
-                        .find(|i| matches!(&i.content, Content::Inset(f) if f.end == at))
-                        .filter(|i| i.id.chapter == chapter && (i.aside() || i.floats().is_some())) =>
+                    && let Some(start) = gone(at) =>
             {
-                at = out.id.index;
+                at = start;
             }
             BlockKind::Directive(name) => space |= name.as_ref() == "space",
             BlockKind::End(_) => closed += 1,
             BlockKind::Begin(_) if closed > 0 => closed -= 1,
             BlockKind::Begin(name) => boxed |= name.as_ref() == "callout" || group && name.as_ref() == "columns",
-            BlockKind::Resource(key)
-                if plan.doc.block_resource(p).is_some_and(|v| !objects::inline(plan.doc, key, &v)) => {}
+            BlockKind::Resource(key) if doc.block_resource(p).is_some_and(|v| !objects::inline(doc, key, &v)) => {}
             kind => {
                 heading = matches!(kind, BlockKind::Heading(_));
                 break;

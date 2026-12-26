@@ -176,12 +176,25 @@ pub(crate) fn eastern(c: char) -> bool {
         || matches!(c.script(), Script::Han | Script::Hiragana | Script::Katakana | Script::Bopomofo)
 }
 
+/// Highlights of character styles count from here, past those of the source.
+const STYLED: u32 = 1_000_000;
+
+/// The highlighter style that the character style of a run names. A mark in
+/// the source goes first, and a name that nothing defines marks nothing.
+pub(crate) fn marked_by_style<'a>(style: &'a ParagraphStyle, span: &Span) -> Option<&'a Arc<MarkStyle>> {
+    if span.marks.character.is_none() || span.attrs.contains_key(MARK) {
+        return None;
+    }
+    style.annotations.as_deref()?.marks.named(style.character(span)?.mark.as_deref()?)
+}
+
 /// What each run of a text asks for. Empty when none asks for anything.
 pub(super) fn read(text: &Text, style: &ParagraphStyle) -> Vec<Option<Arc<Decor>>> {
     let Some(rules) = style.annotations.as_deref() else { return vec![] };
     let marked = |s: &Span| {
         let a = &s.attrs;
         dotted(style, s)
+            || marked_by_style(style, s).is_some()
             || !a.is_empty()
                 && ([MARK, DOTS, SIDE, NAME].iter().any(|&k| a.contains_key(k)) || rules.lined && a.contains_key(BOOK))
     };
@@ -202,6 +215,7 @@ pub(super) fn read(text: &Text, style: &ParagraphStyle) -> Vec<Option<Arc<Decor>
         if i > 0
             && spans[i - 1].attrs == *attrs
             && spans[i - 1].marks.italic == span.marks.italic
+            && spans[i - 1].marks.character == span.marks.character
             && out[i - 1].is_some()
         {
             let same = out[i - 1].clone();
@@ -216,6 +230,14 @@ pub(super) fn read(text: &Text, style: &ParagraphStyle) -> Vec<Option<Arc<Decor>
             }
             let look = rules.marks.style(attrs.get(MARK_STYLE).map_or("", |s| s.trim()))?;
             Some(Highlight { id, style: look.clone(), range: open.as_ref()?.1.clone() })
+        });
+        let highlight = highlight.or_else(|| {
+            let look = marked_by_style(style, span)?;
+            let same = |s: &&Span| s.marks.character == span.marks.character && !s.attrs.contains_key(MARK);
+            let first = i - spans[..i].iter().rev().take_while(same).count();
+            let last = spans[i..].iter().take_while(same).last().unwrap_or(span);
+            let range = spans[first].range.start..last.range.end;
+            Some(Highlight { id: STYLED + first as u32, style: look.clone(), range })
         });
         // A folded note is set in rows of its own, where nothing else fits.
         let beside = !attrs.contains_key(FOLD);

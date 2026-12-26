@@ -98,6 +98,8 @@ struct Built {
     trace: Trace,
     chapters: Vec<usize>,
     score: usize,
+    /// With blank pictures for the diagrams.
+    sketch: bool,
 }
 fn fragments(source: &Value) -> &[Value] {
     source["fragments"].as_array().map(Vec::as_slice).unwrap_or_default()
@@ -123,7 +125,7 @@ impl Built {
         file: &Texts,
         book: &Document,
         chapters: Vec<usize>,
-        plain: bool,
+        (plain, sketch): (bool, bool),
         export: Option<&str>,
         cancel: &CancellationToken,
     ) -> Result<Self> {
@@ -138,14 +140,16 @@ impl Built {
         options.word.export_id = export.map(str::to_owned);
         options.word.include_source = true;
         let format = if plain { Format::DocxSemantic } else { Format::Docx };
-        let bytes = book.manuscript_with(cancel, |_| {})?.export_with(format, &options, cancel, |_| {})?.bytes;
+        let mut manuscript = book.manuscript_with(cancel, |_| {})?;
+        manuscript.sketch = sketch;
+        let bytes = manuscript.export_with(format, &options, cancel, |_| {})?.bytes;
         let word = WordDocument::parse(bytes.into(), &ReadOptions::default(), true, cancel)?;
         let trace = word.review.trace.clone().unwrap_or_default();
         let score = fragments(word.source())
             .iter()
             .filter(|f| file.get(id(f)).is_some_and(|got| loose(got) == loose(text(f))))
             .count();
-        Ok(Self { word, trace, chapters, score })
+        Ok(Self { word, trace, chapters, score, sketch })
     }
     /// Bookmarks that hold their fragment letter for letter as an editor
     /// without capitals or hidden text leaves it. This tells apart two
@@ -326,9 +330,12 @@ impl WordDocument {
             Some(plain) => vec![plain],
             None => vec![false, true],
         };
+        // Nothing says whether the diagrams of the file were drawn.
+        let drawn = book.manuscript_with(cancel, |_| {})?.diagrams().next().is_some();
+        let sketches = if drawn { &[true, false][..] } else { &[false] };
         let mut best: Option<Built> = None;
-        for plain in designs {
-            let built = Built::new(&file, book, chapters.clone(), plain, export, cancel)?;
+        for design in designs.iter().flat_map(|&plain| sketches.iter().map(move |&sketch| (plain, sketch))) {
+            let built = Built::new(&file, book, chapters.clone(), design, export, cancel)?;
             let better = best
                 .as_ref()
                 .is_none_or(|b| built.score > b.score || built.score == b.score && built.exact(&file) > b.exact(&file));
@@ -347,7 +354,8 @@ impl WordDocument {
             && let Some(one) = likely(book, &file)
         {
             let plain = best.trace.plain == Some(true);
-            let built = Built::new(&file, book, vec![one], plain, export, cancel)?;
+            let design = (plain, best.sketch);
+            let built = Built::new(&file, book, vec![one], design, export, cancel)?;
             if built.score > best.score {
                 best = built;
             }

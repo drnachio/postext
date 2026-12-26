@@ -44,6 +44,8 @@ pub(crate) use {
     outline::ResourceLabel,
 };
 mod measure;
+#[cfg(feature = "publication")]
+pub(crate) use measure::stands_flush;
 mod objects;
 pub(crate) use objects::Drawings;
 pub(crate) use parts::{hidden as part_hidden, palette as part_palette};
@@ -74,6 +76,8 @@ pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
 use reuse::{Moved, Trial, Tried, Working};
 pub(crate) use scopes::{Cache as ScopeCache, chapter_settings};
+#[cfg(feature = "publication")]
+pub(crate) use verse::{Verse, rows as verse_rows};
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,

@@ -19,7 +19,27 @@ pub(super) fn order(rtl: bool) -> &'static str {
     if rtl { "<w:bidiVisual/>" } else { "" }
 }
 
+/// What stands before a cell in a row of Markdown.
+fn bar(c: char) -> bool {
+    matches!(c, '|' | '\n')
+}
+
 impl Writer<'_> {
+    /// Whether every cell of a table in the text can be found there. One
+    /// that cannot is kept as it is written.
+    pub(super) fn cells_written(&self, s: &Story<'_>, id: BlockId, res: &Resource) -> Result<bool> {
+        let mut from = 0;
+        let rows = res.metadata()["table"]["model"]["rows"].as_array();
+        for cell in rows.into_iter().flatten().filter_map(Value::as_array).flatten() {
+            let raw = cell["content"].as_str().unwrap_or("");
+            // A gap of an exercise is not printed as it is written.
+            if raw.contains("[[") || !raw.is_empty() && self.written(s, id, raw, &mut from, bar)?.is_none() {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     pub(super) fn flow_table(&mut self, s: &mut Story<'_>, id: BlockId, res: &Resource, above: bool) -> Result<()> {
         let doc = s.source.document;
         let spec = res.metadata();
@@ -70,6 +90,7 @@ impl Writer<'_> {
             write!(self.body, r#"<w:gridCol w:w="{}"/>"#, (f * width_tw as f64).round().max(1.) as i64)?;
         }
         self.body.push_str("</w:tblGrid>");
+        let mut from = 0;
         for (r, row) in rows.iter().enumerate() {
             s.cancel.check()?;
             self.body.push_str("<w:tr><w:trPr><w:cantSplit/>");
@@ -134,12 +155,14 @@ impl Writer<'_> {
                 let mut runs = String::new();
                 if !raw.is_empty() {
                     let text = Parser::cell(raw, doc.config());
-                    let extent = range(s.chapter, raw);
+                    let own = if s.local { self.written(s, id, raw, &mut from, bar)? } else { None };
+                    let extent = own.unwrap_or(range(s.chapter, raw));
                     s.in_resource = false;
                     let (content, log) = self.runs_of(s, id, extent, raw, &text, false)?;
                     s.in_resource = true;
                     let target = json!({"kind":"resource","resourceId":res.id(),"field":"cell","row":r,"col":c});
-                    let (open, close) = self.review.delimit(log, s.origin(extent, "cell", false), Some(target))?;
+                    let target = own.is_none().then_some(target);
+                    let (open, close) = self.review.delimit(log, s.origin(extent, "cell", false), target)?;
                     write!(runs, "{open}{content}{close}")?;
                 }
                 let paragraph = |xml: &mut String, content: &str, next: bool, before: bool| -> Result<()> {

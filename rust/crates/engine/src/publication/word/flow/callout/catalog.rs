@@ -155,17 +155,15 @@ impl Writer<'_> {
             p.push_str("<w:suppressAutoHyphens/>");
         }
         let dpi = self.styles.page.dpi;
-        let (after, first) =
-            if self.plain { (120, 0) } else { (twips(style.after, dpi).max(0), twips(style.first_indent, dpi)) };
+        let after = if self.plain { 120 } else { twips(style.after, dpi).max(0) };
         write!(p, r#"<w:spacing w:after="{after}""#)?;
         if !self.plain {
             write!(p, r#" w:line="{}" w:lineRule="atLeast""#, twips(style.text.leading, dpi).max(20))?;
         }
-        if first < 0 {
-            write!(p, r#"/><w:ind w:left="{0}" w:hanging="{0}"/>"#, first.unsigned_abs())?;
-        } else {
-            write!(p, r#"/><w:ind w:firstLine="{first}"/>"#)?;
-        }
+        let (side, by) = if self.plain { ("firstLine", 0) } else { styles::turned(style) };
+        let left = if self.plain { 0 } else { twips(style.indent, dpi) };
+        let left = if left > 0 { format!(r#" w:left="{left}""#) } else { String::new() };
+        write!(p, r#"/><w:ind{left} w:{side}="{by}"/>"#)?;
         write!(p, r#"<w:jc w:val="{align}"/>"#)?;
         let r = if self.plain { styles::size(22) } else { self.formatted_face(&style.text, false, style.small_caps)? };
         Ok((p, r))

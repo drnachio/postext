@@ -7,7 +7,7 @@ use crate::{
     Color, ParagraphStyle,
     markup::Span,
     paragraph::{chip, swatch},
-    style::Explain,
+    style::{CalloutNumbers, Explain, Glyph},
 };
 use serde_json::Value;
 use std::fmt::Write;
@@ -27,21 +27,27 @@ fn ink(color: Color) -> String {
 /// The properties of a run and of the object in it, one of each kind and in
 /// the order of the schema. The object wins.
 pub(super) fn arranged(run: &str, object: &str) -> String {
-    const ORDER: [&str; 14] = [
+    const ORDER: [&str; 20] = [
         "rStyle",
         "rFonts",
         "b",
         "bCs",
         "i",
         "iCs",
+        "caps",
         "smallCaps",
         "strike",
         "color",
+        "spacing",
         "sz",
         "szCs",
         "u",
+        "bdr",
+        "shd",
         "vertAlign",
         "rtl",
+        "em",
+        "lang",
     ];
     let mut found = [""; ORDER.len()];
     for item in run.split_inclusive("/>").chain(object.split_inclusive("/>")) {
@@ -51,6 +57,26 @@ pub(super) fn arranged(run: &str, object: &str) -> String {
         }
     }
     found.concat()
+}
+
+/// The number of a callout as its style draws it, and the look of its run.
+/// One in a shape is a circled figure, or stands on a shading or in a frame.
+pub(super) fn badge(look: &CalloutNumbers, glyph: Glyph, n: &str) -> (String, String) {
+    let Some(solid) = glyph.shape() else { return (glyph.text(n), String::new()) };
+    let rgb = |c: Color| format!("{:02X}{:02X}{:02X}", c.r, c.g, c.b);
+    let fill = rgb(look.fill);
+    if matches!(glyph, Glyph::Circle(_))
+        && let Some(figure) = circled(n, solid)
+    {
+        return (figure.into(), format!(r#"<w:color w:val="{fill}"/>"#));
+    }
+    let ink = rgb(look.color.unwrap_or(if solid { Color::WHITE } else { look.fill }));
+    let ground = if solid {
+        format!(r#"<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>"#)
+    } else {
+        format!(r#"<w:bdr w:val="single" w:sz="4" w:space="0" w:color="{fill}"/>"#)
+    };
+    (format!("\u{a0}{n}\u{a0}"), format!(r#"<w:b/><w:bCs/><w:color w:val="{ink}"/>{ground}"#))
 }
 
 /// The circled form of one letter, or of a number to twenty.
@@ -163,8 +189,9 @@ impl Writer<'_> {
             }
             "conum" => {
                 let look = &own.callout_numbers;
-                let glyph = if look.explain == Explain::Markers { look.list } else { crate::style::Glyph::Plain };
-                bare(glyph.text(value))
+                let glyph = if look.explain == Explain::Markers { look.list } else { Glyph::Plain };
+                let (text, props) = badge(look, glyph, value);
+                Object { text, style: String::new(), props: if plain { String::new() } else { props } }
             }
             "chip" if let Some(name) = answers(span) => self.answer(name, value, span)?,
             "chip" => {

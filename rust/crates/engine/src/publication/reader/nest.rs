@@ -5,7 +5,7 @@ use super::css::token;
 use crate::{
     Inline, ParagraphStyle, Result,
     markup::{Block, Span, Text},
-    paragraph::decor::{dotted, eastern, emphasis_mark},
+    paragraph::decor::{dotted, eastern, emphasis_mark, marked_by_style},
     publication::cells,
     style::annotations::{
         BOOK, DOTS, FOLD, FOLD_CLOSE, FOLD_OPEN, ISOLATE, KAERI, KUNTEN, MARK, MARK_STYLE, NAME, OKURI, SIDE, TATE,
@@ -149,6 +149,11 @@ impl<'a> Rules<'a> {
                 let kind = if long.is_some() { Kind::Short } else { Kind::Term };
                 out.push(level(LAST - 3, kind, long.unwrap_or_default().into()));
             }
+        }
+        if let Some(look) = marked_by_style(style, span) {
+            let mut class = String::new();
+            token(&mut class, "pt-mk-", &look.id)?;
+            out.push(level(LAST - 4, Kind::Mark, class.into()));
         }
         if let Inline::Ruby(reading, _) = &span.role
             && span.hyperlink().is_none()
