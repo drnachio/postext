@@ -53,7 +53,7 @@ impl Projection<'_> {
         let doc = self.view.document();
         if let Some(video) = &image.video {
             let alt = authored(image);
-            let mut out = if image.file.is_some() {
+            let mut out = if image.file.is_some() && !image.absent(doc) {
                 let id = image.artwork_file(doc)?;
                 let still = crate::publication::media::Asset::poster(doc, image)?;
                 if still.bytes.len() > self.limit {
@@ -90,11 +90,16 @@ impl Projection<'_> {
         let mut out = if let Some(svg) = &image.svg {
             self.vector(svg, alt, image.bounds, transform)
         } else {
-            let id = image.artwork_file(doc)?;
-            if !self.assets.contains_key(id) {
+            // The writer leaves an empty frame for a file without bytes.
+            let absent = image.absent(doc);
+            let id = if absent { image.artwork_file(doc).unwrap_or(&image.id) } else { image.artwork_file(doc)? };
+            if !absent && !self.assets.contains_key(id) {
                 self.assets.insert(id.into(), doc.file(id)?);
             }
-            let svg = crate::publication::media::identify(&self.assets[id]) == Some("image/svg+xml");
+            let svg = match self.assets.get(id) {
+                Some(data) => crate::publication::media::identify(data) == Some("image/svg+xml"),
+                None => id.to_ascii_lowercase().ends_with(".svg"),
+            };
             let (rect, rotate) = sheet_rect(image.bounds, transform);
             Picture {
                 file_id: id.into(),

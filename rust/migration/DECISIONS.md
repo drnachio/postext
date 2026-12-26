@@ -11678,3 +11678,23 @@ in the smoothing of the edges. EPUBCheck gives no errors or warnings. Other read
 - Arabic depends on shaping by the reader, and not every reader uses the same shaper. The outlines are about two thirds of the 37 KB
   of a compressed page of Alf layla, which stays at 117 MB (38 MB in 1.x). Private codes for the glyphs would solve the size, but a
   program that reads the page aloud could find them, so they were rejected.
+
+## 420. A missing picture leaves a grey area, and the export goes on
+
+Status: accepted (2026-12-26), #2732.
+
+The exports stopped at the first picture whose file the project does not have. An author with one lost file could not see any page of the
+book, while 1.x prints it with a grey area.
+
+- The loader that all the writers share gives a flat drawing of the size of the picture: `#eeeeee`, or the dark grey of a film without a
+  poster. The layout does not change, because the size of a picture comes from its declaration.
+- The export adds `missingImage`, once for each file, with its resource and the first page that shows it. It looks at the pages only if a
+  declared file is absent, so a complete book pays one lookup for each resource.
+- `Snapshot::missing_pictures` gives the same findings to a program that paints the pages itself.
+- IDML gets the empty frame that its writer already had, with `image.missing`. Word leaves the picture out with `pictureMissing`. Both are
+  as in 1.x.
+- A missing cover leaves the EPUB without a cover, with the same finding.
+- A file that exists and is no picture, or a film used as its own poster, is still an error.
+
+**Difference that is kept.** The canvas and the HTML of 1.x also write `Image` or `SVG` in the area and draw its edge. Here every output has
+the plain area of the PDF of 1.x.

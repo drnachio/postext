@@ -19,7 +19,7 @@ pub(crate) fn still(doc: &Document, img: &Image, video: &Video, limit: usize) ->
     if !alt.is_empty() {
         write!(svg, "<title>{}</title>", Xml(alt))?;
     }
-    if img.file.is_some() {
+    if img.file.is_some() && !img.absent(doc) {
         let poster = Asset::poster(doc, img)?;
         let dest = img.destination().translate(Point::new(-b.x, -b.y));
         write!(svg, r#"<image {} preserveAspectRatio="none" xlink:href=""#, BoxAttrs(dest))?;

@@ -53,10 +53,13 @@ fn fallback_and_declared_but_unavailable_stills_have_distinct_results() -> Resul
         let view = compose(r, json!({"position":"here","width":0.5}))?;
         assert_eq!(view.page(0).unwrap().images().count(), 1);
         for format in [Format::Svg, Format::Html, Format::HtmlReflowable, Format::Epub, Format::Idml] {
-            let err = view.export(format).unwrap_err();
+            let out = view.export(format);
             if name == "missing.png" {
-                assert!(matches!(err, Error::Resource(_)), "{format:?} {err:?}");
+                // A dark area stands there, as without a poster.
+                let found = |d: &postext_engine::Diagnostic| d.code == "missingImage" && d.page == Some(0);
+                assert_eq!(out?.diagnostics.iter().filter(|d| found(d)).count(), 1, "{format:?}");
             } else {
+                let err = out.unwrap_err();
                 assert!(matches!(err, Error::Unsupported(_)), "{format:?} {err:?}");
             }
         }

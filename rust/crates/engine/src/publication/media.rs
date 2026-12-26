@@ -1,3 +1,4 @@
+use super::xml::Number as N;
 use crate::{Color, Document, Error, Result, vdt::Image};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use std::sync::Arc;
@@ -42,6 +43,17 @@ impl Image {
         Ok(file)
     }
 
+    /// Whether the project does not have its file. A film without a poster
+    /// asks for none.
+    pub(crate) fn absent(&self, doc: &Document) -> bool {
+        self.svg.is_none()
+            && (self.video.is_none() || self.file.is_some())
+            && match self.artwork_file(doc) {
+                Ok(file) => doc.lacks(file),
+                Err(e) => matches!(e, Error::Resource(_)),
+            }
+    }
+
     pub(crate) fn video_link(&self) -> Option<&str> {
         self.video.as_ref()?.poster_link().filter(|s| !self.decorative && super::book::external(s))
     }
@@ -66,8 +78,12 @@ impl Asset {
         Ok(poster)
     }
     /// The file of a picture. An SVG is set in tints of `ink`, unless the
-    /// engine drew it: then it has its colors already.
+    /// engine drew it: then it has its colors already. A missing file leaves
+    /// a flat area, which [super::missing] reports.
     pub fn read(doc: &Document, image: &Image, ink: Option<Color>) -> Result<Self> {
+        if image.absent(doc) {
+            return Ok(Self::blank(image));
+        }
         match image.tint {
             Some(tint) => super::tint::asset(Self::original(doc, image, None)?, tint, image.bounds),
             None => Self::original(doc, image, ink),
@@ -88,6 +104,14 @@ impl Asset {
             return Ok(Self { ink: Some(ink), ..Self::new(mime, bytes) });
         }
         Ok(Self { file: Some(file.into()), ..Self::new(mime, bytes) })
+    }
+    /// Dark for a film, so that its controls stand out.
+    fn blank(image: &Image) -> Self {
+        let (w, h) = (N(image.bounds.width.max(1.)), N(image.bounds.height.max(1.)));
+        let fill = if image.video.is_some() { crate::vdt::Video::FALLBACK.css_hex() } else { "#eeeeee".into() };
+        Self::svg(&format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><path fill="{fill}" d="M0 0h{w}v{h}H0z"/></svg>"#
+        ))
     }
     pub fn svg(svg: &str) -> Self {
         Self::new("image/svg+xml", svg.as_bytes().into())

@@ -271,12 +271,12 @@ fn svg_keeps_cuts_and_announces_each_utterance_once() -> Result<()> {
 }
 #[cfg(feature = "publication")]
 #[test]
-fn missing_pixels_fail_at_export() -> Result<()> {
+fn a_missing_picture_leaves_a_grey_area_and_a_finding() -> Result<()> {
     let (view, store) = book(CUT, true)?;
     assert!(!view.display_list(0)?.commands.is_empty());
     assert_eq!(store.pictures.load(Ordering::Relaxed), 0);
-    let err = view.export(postext_engine::Format::Svg).unwrap_err();
-    assert!(matches!(err, postext_engine::Error::Resource(_)), "{err}");
+    let page = view.export(postext_engine::Format::Svg)?;
+    assert!(page.diagnostics.iter().any(|d| d.code == "missingImage" && d.page == Some(0)));
     Ok(())
 }
 

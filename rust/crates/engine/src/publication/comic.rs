@@ -108,12 +108,11 @@ fn picture(
         let crop = (area != whole).then_some(crop);
         return Ok(Some(Image { bounds: area, crop, ..image.clone() }));
     }
-    let asset = match Asset::read(view.document(), image, view.styles().figure_ink()) {
-        Ok(asset) => asset,
-        // The output tells that the file is missing.
-        Err(Error::Resource(_)) => return Ok(Some(Image { bounds: area, ..image.clone() })),
-        Err(e) => return Err(e),
-    };
+    // The output tells that the file is missing.
+    if image.absent(view.document()) {
+        return Ok(Some(Image { bounds: area, ..image.clone() }));
+    }
+    let asset = Asset::read(view.document(), image, view.styles().figure_ink())?;
     let mut svg = String::new();
     write!(
         svg,

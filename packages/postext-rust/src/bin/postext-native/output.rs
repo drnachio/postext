@@ -488,6 +488,7 @@ fn images(
         }
         paint();
     });
+    report.diagnostics(&view.missing_pictures(pages.iter().map(|p| p.position - 1))?);
     let mut total = 0;
     for (path, result) in paths.iter().zip(done) {
         match result.into_inner().ok().flatten() {

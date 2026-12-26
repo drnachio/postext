@@ -382,7 +382,7 @@ pub(in crate::publication) fn poster(
     let b = image.bounds;
     let map = Transform::scale(f64::from(w) / b.width, f64::from(h) / b.height);
     let mut surface = Surface::new(w, h, map)?;
-    if image.file.is_some() {
+    if image.file.is_some() && !image.absent(doc) {
         let source = Asset::read(doc, image, None)?;
         let picture = Picture::bitmap(&source, limit)?;
         let dest = image.destination().translate(crate::Point::new(-b.x, -b.y));

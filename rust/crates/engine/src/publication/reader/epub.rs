@@ -17,9 +17,10 @@ impl Reader<'_> {
     pub(super) fn cover(&self) -> Result<Option<Asset>> {
         let bytes = if let Some(v) = &self.options.cover {
             v.clone()
-        } else if let Some(path) = self.book.view.document().manifest()["thumbnail"].as_str().filter(|s| !s.is_empty())
+        } else if let doc = self.book.view.document()
+            && let Some(path) = doc.manifest()["thumbnail"].as_str().filter(|s| !s.is_empty() && !doc.lacks(s))
         {
-            self.book.view.document().file(path)?
+            doc.file(path)?
         } else {
             return Ok(None);
         };

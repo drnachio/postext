@@ -20,6 +20,7 @@ mod container;
 pub mod course;
 mod media;
 mod metadata;
+mod missing;
 #[cfg(feature = "pdf")]
 pub mod pdf;
 mod reader;
@@ -327,6 +328,7 @@ impl Snapshot {
             }
         };
         output.check_size(options.max_bytes)?;
+        output.diagnostics.extend(missing::findings(self, format, options, job.cancel)?);
         job.send(Stage::Complete, 1, Some(1))?;
         Ok(output)
     }

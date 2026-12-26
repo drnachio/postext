@@ -565,6 +565,11 @@ impl Document {
         }
         self.project.files.read(name)
     }
+    /// Whether no provider has the file. It is not read when its size is known.
+    pub(crate) fn lacks(&self, name: &str) -> bool {
+        matches!(self.project.files.check_member(name), Err(Error::Resource(_)))
+            && matches!(self.file(name), Err(Error::Resource(_)))
+    }
     /// Optional cover source.
     pub fn cover(&self) -> Result<Option<Source>> {
         self.metadata()["coverMarkdown"]
