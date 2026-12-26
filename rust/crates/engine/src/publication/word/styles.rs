@@ -2,7 +2,7 @@
 //! paragraph and character style identifiers used by the importer.
 use super::{Result, Writer, Xml, twips};
 use crate::{Alignment, ParagraphStyle, TextStyle};
-use std::fmt::Write;
+use std::{collections::BTreeSet, fmt::Write};
 
 pub(super) const PAGE_FIELD: &str = concat!(
     r#"<w:p><w:pPr><w:pStyle w:val="Footer"/><w:jc w:val="center"/></w:pPr>"#,
@@ -142,6 +142,30 @@ pub(super) fn defaults(locale: &str) -> String {
         r#"<w:docDefaults><w:rPrDefault><w:rPr>{lang}</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>"#
     )
 }
+/// Gives each style a name of its own. Word joins two styles that share
+/// one, as those of a box in the colours of two parts do.
+fn own_names(sheet: &str) -> String {
+    const NAME: &str = r#"<w:name w:val=""#;
+    let mut seen = BTreeSet::new();
+    let mut out = String::with_capacity(sheet.len() + 64);
+    let mut parts = sheet.split(NAME);
+    out.push_str(parts.next().unwrap_or_default());
+    for part in parts {
+        let (name, rest) = part.split_once('"').unwrap_or((part, ""));
+        let mut own = name.to_owned();
+        let mut n = 1;
+        while !seen.insert(own.to_lowercase()) {
+            n += 1;
+            own = format!("{name} {n}");
+        }
+        out.push_str(NAME);
+        out.push_str(&own);
+        out.push('"');
+        out.push_str(rest);
+    }
+    out
+}
+
 impl Writer<'_> {
     pub(super) fn formatted_face(&self, text: &TextStyle, uppercase: bool, small_caps: bool) -> Result<String> {
         let dpi = self.styles.page.dpi;
@@ -176,6 +200,7 @@ impl Writer<'_> {
         text
     }
 
+    /// Every style that the file defines.
     pub(super) fn style_sheet(&self) -> Result<String> {
         // A metadata fallback is not a request for a proofing dictionary.
         let language = if self.explicit_language { self.meta.language.as_str() } else { "" };
@@ -469,6 +494,6 @@ impl Writer<'_> {
         for (_, style) in self.chips.values() {
             s.push_str(style);
         }
-        Ok(s)
+        Ok(own_names(&s))
     }
 }

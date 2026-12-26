@@ -29,6 +29,13 @@ pub(super) enum Piece<'a> {
     Page([bool; 2]),
 }
 
+/// The foot that a design sets on the page it covers.
+pub(super) struct Foot {
+    pub xml: String,
+    /// From the edge of the page to its last line.
+    pub distance: i64,
+}
+
 #[derive(Default)]
 pub(super) struct Section {
     first: Option<BlockId>,
@@ -48,9 +55,14 @@ pub(super) struct Section {
     fills: bool,
     /// The page prints no running head, or no running foot.
     bare: [bool; 2],
+    foot: Option<Foot>,
 }
 
 impl Section {
+    pub(super) fn foot(&mut self, foot: Option<Foot>) {
+        self.foot = foot;
+    }
+
     pub(super) fn end_table(&mut self, offset: usize) {
         self.table = true;
         self.gap = Some(offset);
@@ -274,7 +286,8 @@ impl Writer<'_> {
                     self.body.push_str("<w:bidi/>");
                 }
             } else {
-                if self.slots.present {
+                let foot = section.foot.as_ref().filter(|_| !tail);
+                if self.slots.present || foot.is_some() {
                     let heading = section.running(story, tail);
                     self.furniture_refs(
                         heading.unwrap_or(&Default::default()),
@@ -282,6 +295,7 @@ impl Writer<'_> {
                         opener,
                         first_sheet,
                         section.bare,
+                        foot.map(|f| f.xml.as_str()),
                     )?;
                 }
                 self.body.push_str(&start);
@@ -307,7 +321,7 @@ impl Writer<'_> {
                     t(m.bottom),
                     t(m.left),
                     t(page.margins.top / 2.),
-                    t(page.margins.bottom / 2.)
+                    foot.map_or_else(|| t(page.margins.bottom / 2.), |f| f.distance)
                 )?;
                 story.folios.write(&mut self.body, &self.styles, first)?;
                 let (count, gutter) = columns(&sheet.page);
@@ -319,7 +333,7 @@ impl Writer<'_> {
                 if low {
                     self.body.push_str(r#"<w:vAlign w:val="bottom"/>"#);
                 }
-                if opener.is_some() {
+                if opener.is_some() || foot.is_some() {
                     self.body.push_str("<w:titlePg/>");
                 }
                 if page.writing.vertical() {

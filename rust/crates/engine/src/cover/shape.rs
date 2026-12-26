@@ -339,7 +339,7 @@ fn blur_lines(from: &[f32], to: &mut [f32], (len, step): (usize, usize), across:
 
 /// Pixels as a PNG without compression. These pictures are small, and the
 /// writers compress them.
-fn png(width: usize, height: usize, rgba: &[u8]) -> Vec<u8> {
+pub(crate) fn png(width: usize, height: usize, rgba: &[u8]) -> Vec<u8> {
     fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
         out.extend((data.len() as u32).to_be_bytes());
         let start = out.len();

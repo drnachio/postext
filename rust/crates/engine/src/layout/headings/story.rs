@@ -2,8 +2,12 @@
 //! Only declarative boxes are needed for a story. Glyphs, metrics and
 //! page-dependent paint operations belong to the physical pass.
 mod columns;
+mod ground;
+mod part;
 mod text;
 pub(crate) use columns::Columns;
+pub(crate) use ground::{Fill, Sheet};
+pub(crate) use part::numbered;
 
 pub(crate) use super::fields::HeadingSource;
 use super::{
@@ -34,12 +38,26 @@ pub(crate) struct Projected {
     pub prefix: String,
     pub elements: Vec<Element>,
     pub columns: Vec<Columns>,
+    /// What is painted behind the elements, for a file that shows it.
+    pub sheet: Option<Sheet>,
 }
 
 pub(crate) struct Element {
     pub key: String,
     pub bounds: Rect,
     pub content: Content,
+    /// The box that it is printed on.
+    pub band: Option<usize>,
+    /// The colour that it is printed on.
+    pub on: Option<Color>,
+    /// A picture that covers the page, under the words.
+    pub behind: bool,
+    /// It stands beside the others of its band.
+    pub side: Option<ground::Side>,
+    /// It stands on the line of the element before it.
+    pub joined: bool,
+    /// The element whose end it follows.
+    pub follows: Option<String>,
 }
 
 pub(crate) struct Label {
@@ -48,6 +66,11 @@ pub(crate) struct Label {
     pub uppercase: bool,
     pub text: String,
     pub field: Option<(String, Range<usize>)>,
+    /// The size that the page prints it at.
+    pub drawn: f64,
+    /// The colour and the outline of the box that it is set in.
+    pub fill: Option<Color>,
+    pub line: Option<(Color, f64)>,
 }
 
 pub(crate) enum Content {
@@ -58,6 +81,9 @@ pub(crate) enum Content {
 }
 
 impl Element {
+    fn new(key: String, bounds: Rect, content: Content) -> Self {
+        Self { key, bounds, content, band: None, on: None, behind: false, side: None, joined: false, follows: None }
+    }
     fn is_title(&self) -> bool {
         matches!(self.content, Content::Title { .. })
     }
@@ -102,13 +128,61 @@ pub(in crate::layout) fn label_style(styles: &crate::Styles, e: &Value) -> Resul
         Some("justify") => "both",
         _ => "center",
     };
+    let (shape, dpi) = (&e["box"], styles.page.dpi);
+    let color = |v: &Value| Some(Color::read(v, Color::CLEAR)).filter(|c| c.a > 0);
+    let width = dim(&shape["borderWidth"], dpi, p.text.size, 0.);
     Ok(Label {
+        drawn: p.text.size,
+        fill: color(&shape["backgroundColor"]),
+        line: color(&shape["borderColor"]).filter(|_| width > 0.).map(|c| (c, width)),
         style: Box::new(p),
         align,
         uppercase: e["textTransform"] == "uppercase",
         text: String::new(),
         field: None,
     })
+}
+
+/// The words that the fields of a design stand for.
+trait Words {
+    fn words(&self, template: &str, rich: bool) -> String;
+    /// The attribute whose value is the whole text, and its place in the
+    /// source of the block.
+    fn attribute(&self, template: &str, rich: bool) -> Option<(String, Range<usize>)>;
+}
+
+impl Words for Fields<'_> {
+    fn words(&self, template: &str, rich: bool) -> String {
+        self.label(template, false, rich).0.text
+    }
+    fn attribute(&self, template: &str, rich: bool) -> Option<(String, Range<usize>)> {
+        let HeadingText::Attribute { key, .. } = self.origin(template, rich) else { return None };
+        self.label(template, false, rich).1.filter(|_| !rich).map(|src| (key.to_string(), src))
+    }
+}
+
+/// A design to be read as a story.
+struct Design<'a> {
+    source: HeadingSource<'a>,
+    defs: &'a [Value],
+    frames: Frames,
+    /// The room of the text on the page.
+    area: Rect,
+    /// The box that a design places its elements in as the content.
+    content: Rect,
+    /// How far down it says that it reaches.
+    depth: f64,
+    level: u8,
+    /// The number before the title, for a file without the design.
+    marker: Option<String>,
+    words: &'a dyn Words,
+}
+
+#[derive(Default)]
+struct Drawn {
+    elements: Vec<Element>,
+    columns: Vec<Columns>,
+    sheet: Option<Sheet>,
 }
 
 impl HeadingSource<'_> {
@@ -124,6 +198,7 @@ impl HeadingSource<'_> {
             prefix: String::new(),
             elements: Vec::new(),
             columns: Vec::new(),
+            sheet: None,
         };
         let prefix = self.outline.prefixes.get(&id).map(String::as_str);
         if style.hidden {
@@ -131,27 +206,64 @@ impl HeadingSource<'_> {
             return Ok(Some(result));
         }
         let Some(head) = Head::resolve(settings, b, style).filter(Head::advanced) else { return Ok(None) };
-        let fields = Fields::from_source(*self, id, &head, "", 0, None)?.logical();
+        let part = self.part_of(id);
+        let fields = Fields::from_source(*self, id, &head, "", 0, part.as_ref())?.logical();
         let page = &self.styles.page;
-        let dpi = page.dpi;
         let transform = page.page_to_flow(page.trim());
         let area = transform.bounds(page.content_area(0));
-        let height = dim(&head.slot["minHeight"], dpi, self.styles.body.text.size, area.height);
-        let frames = Frames {
-            band: Rect::new(area.x, area.y, area.width, height),
-            page: transform.bounds(page.trim()),
-            bleed: transform.bounds(page.bleed()),
-            outer: None,
-            start_right: false,
-            dpi,
-        };
+        let depth = dim(&head.slot["minHeight"], page.dpi, self.styles.body.text.size, 0.);
+        let height = if depth > 0. { depth } else { area.height };
         let defs = head.elements();
-        let graph = page_items(defs);
         if plain {
-            result.prefix = text::marker(graph.steps.iter().map(|&i| &defs[i]), prefix, &fields);
+            result.prefix = text::marker(page_items(defs).steps.iter().map(|&i| &defs[i]), prefix, &fields);
         }
+        let design = Design {
+            source: *self,
+            defs,
+            frames: self.frames(Rect::new(area.x, area.y, area.width, height)),
+            area,
+            content: area,
+            depth,
+            level,
+            marker: plain.then(|| result.prefix.clone()),
+            words: &fields,
+        };
+        let drawn = design.project()?;
+        result.hidden = !plain && !drawn.elements.iter().any(Element::is_title);
+        (result.elements, result.columns, result.sheet) = (drawn.elements, drawn.columns, drawn.sheet);
+        Ok(Some(result))
+    }
+
+    /// The sheet, with a design that starts in `band`.
+    fn frames(&self, band: Rect) -> Frames {
+        let page = &self.styles.page;
+        let transform = page.page_to_flow(page.trim());
+        let (sheet, bleed) = (transform.bounds(page.trim()), transform.bounds(page.bleed()));
+        Frames { band, page: sheet, bleed, outer: None, start_right: false, dpi: page.dpi }
+    }
+}
+
+impl Design<'_> {
+    fn project(&self) -> Result<Drawn> {
+        let Self { defs, frames, words, .. } = self;
+        let styles = self.source.styles;
+        let (page, dpi, size) = (&styles.page, styles.page.dpi, styles.body.text.size);
+        let plain = self.marker.is_some();
+        let graph = page_items(defs);
+        let mut out = Drawn::default();
         let mut boxes = vec![None; defs.len()];
-        let near = dpi * 2. / 25.4;
+        let mm = dpi / 25.4;
+        let near = 2. * mm;
+        let mut sheet = Sheet {
+            page: frames.page,
+            area: self.area,
+            depth: self.depth,
+            fills: vec![],
+            ground: None,
+            loose: vec![],
+            foot: None,
+            mm,
+        };
         let mut pictures = BTreeSet::new();
         let alone = !graph.steps.iter().any(|&i| {
             let item = &defs[i];
@@ -160,25 +272,29 @@ impl HeadingSource<'_> {
         let mut titled = false;
         for &i in &graph.steps {
             let e = &defs[i];
-            let p = frames.placement(e, |to| graph.relative(to, &boxes));
-            let key = e["id"].as_str().unwrap_or_default().to_owned();
+            let p = frames.placement(e, |to| match to {
+                "content" | "contentArea" => Some(design::geometry::Target::Frame(self.content)),
+                _ => graph.relative(to, &boxes),
+            });
             let content = match e["kind"].as_str() {
                 Some("text") => {
                     let template = e["content"].as_str().unwrap_or_default();
                     let rich = e["inlineMarks"] == true;
-                    let (display, source) = fields.label(template, false, rich);
-                    let mut label = label_style(self.styles, e)?;
-                    label.text = display.text.trim().to_owned();
+                    let mut label = label_style(styles, e)?;
+                    label.text = words.words(template, rich).trim().to_owned();
                     let face = &label.style.text;
                     // Placement estimates only order. Never use a host's
                     // installed face or query its text metrics for a story.
-                    let lines = label.text.lines().count().max(1);
-                    let width = p.width.unwrap_or_else(|| {
-                        let count = label.text.lines().map(|l| l.chars().count()).max().unwrap_or_default();
-                        (count as f64 * face.size * 0.55).min(p.room)
-                    });
-                    boxes[i] = Some(p.rect(width, p.height.unwrap_or(lines as f64 * face.leading)));
-                    let title = text::title_parts(template, level);
+                    let letters = || label.text.lines().map(|l| l.chars().count() as f64 * face.size);
+                    let width = p.width.unwrap_or_else(|| (letters().fold(1., f64::max) * 0.55).min(p.room));
+                    // A little under half an em, so that a line that just
+                    // fits on the page is not taken for two.
+                    let wrapped = letters().map(|w| (w * 0.45 / width.max(face.size)).ceil().max(1.)).sum::<f64>();
+                    boxes[i] = Some(p.rect(width, p.height.unwrap_or(wrapped.max(1.) * face.leading)));
+                    if !plain {
+                        ground::fit(&mut label, self.area.width, dpi);
+                    }
+                    let title = text::title_parts(template, self.level);
                     if let Some((before, after)) = title {
                         if titled {
                             continue;
@@ -186,11 +302,11 @@ impl HeadingSource<'_> {
                         titled = true;
                         let mut prefix = String::new();
                         let mut suffix = String::new();
-                        if plain {
-                            prefix.clone_from(&result.prefix);
+                        if let Some(marker) = &self.marker {
+                            prefix.clone_from(marker);
                         } else {
-                            let head = fields.label(before, false, rich).0.text;
-                            let tail = fields.label(&after, false, rich).0.text;
+                            let head = words.words(before, rich);
+                            let tail = words.words(&after, rich);
                             if !head.trim().is_empty() {
                                 prefix = head.trim_start().into();
                             }
@@ -203,16 +319,11 @@ impl HeadingSource<'_> {
                         if !text::readable(&label.text) || (plain && !template.contains("{attr.")) {
                             continue;
                         }
-                        if let HeadingText::Attribute { key, .. } = fields.origin(template, rich)
-                            && !rich
-                            && let Some(src) = source
-                        {
-                            label.field = Some((key.to_string(), src));
-                        }
+                        label.field = words.attribute(template, rich);
                         // A shadow drawn a fraction of a line from the same
                         // words contributes a single occurrence to the story.
                         let bounds = boxes[i].unwrap();
-                        result.elements.retain(|other| {
+                        out.elements.retain(|other: &Element| {
                             !matches!(&other.content,Content::Label(l) if l.text==label.text
                                 && (other.bounds.x-bounds.x).abs()<near && (other.bounds.y-bounds.y).abs()<near)
                         });
@@ -221,9 +332,9 @@ impl HeadingSource<'_> {
                 }
                 Some("image") => {
                     let template = e["resourceId"].as_str().unwrap_or_default();
-                    let key = fields.label(template, false, false).0.text;
-                    let Some(resource) = self.doc.resource(&key) else { continue };
-                    let spec = resource.editorial(self.doc);
+                    let key = words.words(template, false);
+                    let Some(resource) = self.source.doc.resource(&key) else { continue };
+                    let spec = resource.editorial(self.source.doc);
                     // The declared box governs the order and attachment of
                     // nearby elements. The inline picture keeps the whole
                     // resource's aspect and accessible description.
@@ -232,7 +343,7 @@ impl HeadingSource<'_> {
                         &spec,
                         p.width.unwrap_or(p.room),
                         f64::MAX,
-                        self.styles,
+                        styles,
                         None,
                         objects::ImageSlot::Container,
                     );
@@ -260,26 +371,49 @@ impl HeadingSource<'_> {
                     Content::Image(Box::new(pic))
                 }
                 Some("rule") => {
-                    let thickness = dim(&e["thickness"], dpi, self.styles.body.text.size, dpi / 144.);
-                    boxes[i] = Some(p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(thickness)));
-                    if plain || e["direction"] == "vertical" {
+                    let thickness = dim(&e["thickness"], dpi, size, dpi / 144.);
+                    let vertical = e["direction"] == "vertical";
+                    let (w, h) = if vertical { (thickness, p.depth) } else { (p.room, thickness) };
+                    boxes[i] = Some(p.rect(p.width.unwrap_or(w), p.height.unwrap_or(h)));
+                    if plain || vertical || thickness <= 0. {
                         continue;
                     }
                     Content::Rule { color: Color::read(&e["color"], Color::BLACK), thickness }
                 }
-                _ => {
-                    boxes[i] = Some(p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth)));
+                kind => {
+                    let bounds = p.rect(p.width.unwrap_or(p.room), p.height.unwrap_or(p.depth));
+                    boxes[i] = Some(bounds);
+                    let color = Color::read(&e["style"]["backgroundColor"], Color::CLEAR);
+                    if kind == Some("box") && color.a > 0 {
+                        sheet.fills.push(Fill { bounds, color, edge: None });
+                    }
                     continue;
                 }
             };
-            result.elements.push(Element { key, bounds: boxes[i].unwrap(), content });
+            let key = e["id"].as_str().unwrap_or_default().to_owned();
+            let mut element = Element::new(key, boxes[i].unwrap(), content);
+            let anchor = &e["placement"]["anchor"];
+            if anchor["edge"] == "right-of" {
+                element.follows = anchor["to"].as_str().and_then(|to| to.strip_prefix('#')).map(str::to_owned);
+            }
+            out.elements.push(element);
         }
-        order(&mut result.elements, self.styles.body.rtl, near);
-        text::title_first(&mut result.elements, near);
-        if !plain && !self.styles.body.rtl && !page.writing.vertical() {
-            result.columns = columns::arrange(&mut result.elements, area, dpi / 25.4);
+        let rtl = styles.body.rtl;
+        order(&mut out.elements, rtl, near);
+        text::title_first(&mut out.elements, near);
+        if plain {
+            return Ok(out);
         }
-        result.hidden = !plain && !result.elements.iter().any(Element::is_title);
-        Ok(Some(result))
+        let vertical = page.writing.vertical();
+        sheet.settle(&mut out.elements, vertical, rtl);
+        if !rtl && !vertical {
+            out.columns = columns::arrange(&mut out.elements, self.area, mm);
+        }
+        let taken = |i: usize| {
+            out.columns.iter().any(|c| (c.start..c.start + c.cells.iter().map(|c| c.1).sum::<usize>()).contains(&i))
+        };
+        sheet.join(&mut out.elements, taken);
+        out.sheet = Some(sheet);
+        Ok(out)
     }
 }

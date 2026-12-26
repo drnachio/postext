@@ -1,8 +1,7 @@
 //! One bookmark per authored value or printed line. A manuscript keeps
 //! hard breaks in the same paragraph, mapping the entire escaped separator.
-use super::{Fragment, Result, Story, Writer};
+use super::{Face, Fragment, Result, Story, Writer};
 use crate::{Error, SourceRange, publication::word::inline::text_run};
-use std::fmt::Write;
 
 struct Piece<'a> {
     text: &'a str,
@@ -28,16 +27,16 @@ impl Writer<'_> {
         s: &mut Story<'_>,
         src: SourceRange,
         key: &str,
-        style: &str,
-        first: &str,
-    ) -> Result<()> {
+        face: &Face,
+    ) -> Result<Vec<String>> {
+        let mut out = vec![];
         let doc = s.source.document;
         let source = &doc.chapter(src.chapter).ok_or(Error::InvalidPosition)?.source;
         let raw = source.slice(src.bytes())?;
         let parts = pieces(&raw, src.start.utf16);
         let size = if self.plain { parts.len().max(1) } else { 1 };
         let role = format!("attr:heading:{key}");
-        for (i, group) in parts.chunks(size).enumerate() {
+        for group in parts.chunks(size) {
             let mut map = Fragment::default();
             let from = group[0].start;
             let mut end = from;
@@ -52,13 +51,14 @@ impl Writer<'_> {
                 end = part.end;
             }
             let mut runs = String::new();
-            text_run(&mut runs, &map.text, "")?;
-            let props = if i == 0 { first } else { "" };
-            write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{props}</w:pPr>"#)?;
+            text_run(&mut runs, &map.text, &face.props)?;
+            map.format(0, face.flags(), None);
+            let mut line = self.pad(s, face)?;
             let r = SourceRange { chapter: src.chapter, start: source.at_utf16(from)?, end: source.at_utf16(end)? };
-            self.review.wrap(&mut self.body, &runs, map, s.origin(r, &role, false))?;
-            self.body.push_str("</w:p>");
+            self.review.wrap(&mut line, &runs, map, s.origin(r, &role, false))?;
+            line.push_str(&self.pad(s, face)?);
+            out.push(line);
         }
-        Ok(())
+        Ok(out)
     }
 }

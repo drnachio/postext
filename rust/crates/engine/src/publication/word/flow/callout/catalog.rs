@@ -76,16 +76,8 @@ impl Catalog {
     }
 
     fn register(&mut self, key: Option<usize>, writer: &Writer<'_>) -> Result<Design> {
-        if self.names.insert(TITLE.to_owned()) {
-            styles::style(
-                &mut self.definitions,
-                TITLE,
-                "Postext Box Title",
-                false,
-                &format!("<w:keepNext/>{FLUSH}"),
-                BOLD,
-            )?;
-        }
+        // The style sheet always has the general one.
+        self.names.insert(TITLE.to_owned());
         let base = writer.tone().clone();
         let base = &base;
         let Some(index) = key else {

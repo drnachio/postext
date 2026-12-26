@@ -13,10 +13,12 @@ mod section;
 use folios::Folios;
 use section::{Piece, Section, SectionEnd};
 mod heading;
+mod part;
 mod tables;
 use super::{
     Diagnostic, Job, Manuscript, Result, Stage, Writer,
     map::{Fragment, Origin},
+    numbering::List,
     twips,
 };
 use crate::layout::BodyBlock;
@@ -53,6 +55,9 @@ pub(super) struct Story<'a> {
     /// The resource and the field whose words are being written.
     pub(super) citing: Option<(Arc<str>, Arc<str>)>,
     no_indent: bool,
+    /// Pictures as wide as the page that a scope in columns cites. They
+    /// follow it, for a scope has no columns of its own.
+    later: Vec<(BlockId, Arc<str>)>,
     section: Section,
     /// The styled section that the text is in, and its sheets when they are
     /// not those of the book.
@@ -222,6 +227,7 @@ impl Writer<'_> {
                 boxes: Vec::new(),
                 groups: Vec::new(),
                 no_indent: false,
+                later: vec![],
                 in_resource: false,
                 citing: None,
                 section: Section::default(),
@@ -277,6 +283,13 @@ impl Writer<'_> {
                 continue;
             }
             next = self.step(s, track, id, b)?;
+            if !s.nested() {
+                for (id, key) in std::mem::take(&mut s.later) {
+                    if let Some(resource) = source.document.resource(&key) {
+                        self.figure(s, id, resource, false)?;
+                    }
+                }
+            }
         }
         Ok(last)
     }
@@ -315,6 +328,9 @@ impl Writer<'_> {
             return self.comic(s, track, id, b);
         }
         if let (BlockKind::Begin(name), Some(&end)) = (&b.kind, track.scopes.get(&id)) {
+            if let Some(next) = self.part_scope(s, track, id, b, end)? {
+                return Ok(next);
+            }
             if let Some(next) = self.sheet_scope(s, track, id, b, end)? {
                 return Ok(next);
             }
@@ -403,6 +419,12 @@ impl Writer<'_> {
                 && let Some((key, resource)) = source.outline.cited_float(source.document, key)
                 && track.placed.insert(key.clone())
             {
+                let columns = self.sheet(s).page.columns;
+                let wide = !self.plain && resource.placement_in(source.document).spans_page(columns, true);
+                if wide && columns > 1 && s.nested() && s.boxes.is_empty() && s.sheets.is_empty() {
+                    s.later.push((id, key.clone()));
+                    continue;
+                }
                 self.figure(s, id, resource, false)?;
             }
         }
@@ -519,7 +541,8 @@ impl Writer<'_> {
                 let first = s.last_list != Some(ordered);
                 if first {
                     let series = self.callouts.series(region, ordered, self.plain);
-                    self.list_starts.push((series, start.unwrap_or(1) as usize));
+                    let start = start.unwrap_or(1) as usize;
+                    self.list_starts.push(List { series, start, ink: None });
                 }
                 s.last_list = Some(ordered);
                 let level = level.saturating_sub(1).min(8);

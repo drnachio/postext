@@ -5,7 +5,7 @@
 use super::group::Group;
 use super::{Block, BlockId, BlockKind, Diagnostic, Piece, Result, Story, Track, Writer, callout::Field, twips};
 use crate::{
-    Color, Styles,
+    Color, Rect, Styles,
     composed::Template,
     layout::around::{Around, Badge, Matter, Site},
 };
@@ -160,7 +160,9 @@ impl Writer<'_> {
                 t.frames().iter().any(|f| f["takes"] == *format!("h{level}"))
             });
         if let Some(tint) = around.tint.filter(|_| page && !self.plain) {
-            self.ground(tint)?;
+            let page = &self.styles.page;
+            let sheet = Rect::new(0., 0., page.width, page.height);
+            self.painted(&[(sheet, tint)], "")?;
         }
         let first = title.or_else(|| (id.index + 1..end).find(|&i| matches!(block(i).kind, BlockKind::Heading(_))));
         let number = first.and_then(|index| {
@@ -257,7 +259,7 @@ impl Writer<'_> {
         for matter in above {
             match matter {
                 Matter::Words { key: name, label, attribute } => {
-                    let style = self.design_style(&format!("page {key}"), name, label, None)?;
+                    let style = self.design_style(&format!("page {key}"), name, label, None, None)?;
                     if let Some(key) = attribute {
                         self.attribute(s, id, b, Field { key, style: &style, extra: "", fallback: "" })?;
                         continue;
@@ -268,7 +270,7 @@ impl Writer<'_> {
                     }
                 }
                 Matter::Picture(image) => {
-                    self.design_picture(s, image, r#"<w:spacing w:before="0" w:after="120"/>"#, 0.)?
+                    self.design_picture(s, image, r#"<w:spacing w:before="0" w:after="120"/>"#, 0., None)?
                 }
             }
         }
@@ -380,33 +382,6 @@ impl Writer<'_> {
                 r#"<w:p><w:pPr><w:pStyle w:val="Normal"/>{border}<w:spacing w:before="0" w:after="0" w:line="{height}" w:lineRule="exact"/><w:ind w:firstLine="0"/></w:pPr></w:p>"#
             )?;
         }
-        Ok(())
-    }
-
-    /// The colour of a whole page, behind its text.
-    fn ground(&mut self, color: Color) -> Result<()> {
-        let page = &self.styles.page;
-        let emu = |px: f64| (px * 914400. / page.dpi).round() as i64;
-        let (w, h) = (emu(page.width), emu(page.height));
-        self.drawing += 1;
-        let i = self.drawing;
-        let fill = format!("{:02X}{:02X}{:02X}", color.r, color.g, color.b);
-        write!(
-            self.body,
-            concat!(
-                r#"<w:p><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:ind w:firstLine="0"/></w:pPr>"#,
-                r#"<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{i}" behindDoc="1" locked="1" layoutInCell="1" allowOverlap="1">"#,
-                r#"<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>"#,
-                r#"<wp:extent cx="{w}" cy="{h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="{i}" name="ptx ground {i}"><a:extLst><a:ext uri="{{C183D7F6-B498-43B3-948B-1728B52AA6E4}}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst></wp:docPr>"#,
-                r#"<wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/>"#,
-                r#"<wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="{fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr>"#,
-                r#"<wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>"#
-            ),
-            i = i,
-            w = w,
-            h = h,
-            fill = fill
-        )?;
         Ok(())
     }
 }

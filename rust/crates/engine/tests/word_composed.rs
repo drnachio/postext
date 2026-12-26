@@ -88,7 +88,7 @@ fn a_composed_page_is_a_page_with_its_frames_in_order() {
         assert!(out.body.contains(tag), "{tag}");
     }
     // The band of the title keeps its pale ink, and the page its colour.
-    assert!(out.body.contains(r#"w:fill="114466""#) && out.body.contains(r#"<a:srgbClr val="FFF0DD"/>"#));
+    assert!(out.body.contains(r#"w:fill="114466""#) && out.body.contains(r#"name="ground FFF0DD""#));
     assert!(out.style("Postext Page title lesson 1 pale").contains(r#"<w:color w:val="FFFFFF"/>"#));
     assert!(!out.style("Postext Heading pale 1").contains("FFFFFF"));
     // An empty ruled frame leaves its lines.

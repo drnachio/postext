@@ -11085,3 +11085,34 @@ Rules for the look of every book came with it:
 - The colour of the paper is the background of the Word document.
 - A line break written in the Markdown is a line break in Word, with its place in
   the source.
+
+## 398. The designs of headings and parts are bands, grounds and lines in Word
+
+Status: accepted (2026-12-26), #2718.
+
+A heading or a part with a design came out in Word as its title and its texts,
+one under the other, without the colours that they are printed on. Some of them
+were white, and could not be read. The Word file now draws the design, and all of
+its words are still text.
+
+- One description of the design (`layout/headings/story`) serves the readers and
+  Word. It says which texts stand on which box, which texts share a line and what
+  covers the page. Heights of texts are estimated there, without composing them.
+- A box behind some texts is a table with one cell in its colour. A short figure
+  at the side of the title has a cell of its own.
+- A box or a picture that covers the page is drawn behind the text. The band at
+  the foot of such a page is the running foot of its section.
+- Texts at the same height are one paragraph with tab stops.
+- A part is a page of its own. The text of its fence is set in the ink of the
+  part, and so are the numbers of its lists. The colours of a part hold until the
+  next one, as on the page.
+- A picture as wide as the page that is cited inside a group follows the group.
+  Word cannot leave the columns of a table.
+
+Two errors were found on the way:
+
+- Styles that differed only in the colours of a part had the same name. Word and
+  LibreOffice take them for one style, and the last colour won. Every style now
+  has a name of its own.
+- `**Sagittarius A***` printed its asterisks in every output. The last asterisks
+  of a run close it, as in 1.x, and the ones before them are text.

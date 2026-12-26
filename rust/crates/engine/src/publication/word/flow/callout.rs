@@ -3,7 +3,7 @@
 mod catalog;
 mod frame;
 
-use super::{Block, BlockId, Diagnostic, Fragment, Result, Story, Writer, twips};
+use super::{Block, BlockId, Diagnostic, Fragment, Result, Story, Writer, heading::Face, twips};
 use crate::{SourceRange, publication::word::inline::text_run};
 pub(crate) use catalog::Catalog;
 use catalog::Design;
@@ -102,16 +102,29 @@ impl Writer<'_> {
 
     /// Words that stand in the source as they are printed.
     pub(super) fn mapped_words(&mut self, s: &mut Story<'_>, at: SourceRange, text: &str, role: &str) -> Result<()> {
+        let runs = self.mapped_run(s, at, text, role, &Face::default())?;
+        self.body.push_str(&runs);
+        Ok(())
+    }
+
+    pub(super) fn mapped_run(
+        &mut self,
+        s: &mut Story<'_>,
+        at: SourceRange,
+        text: &str,
+        role: &str,
+        face: &Face,
+    ) -> Result<String> {
         let mut f = Fragment::default();
         f.text.push_str(text);
         for (i, _) in text.encode_utf16().enumerate() {
             f.unit(Some(at.start.utf16 + i));
         }
-        let (open, close) = self.review.delimit(f, s.origin(at, role, false), None)?;
-        self.body.push_str(&open);
-        text_run(&mut self.body, text, "")?;
-        self.body.push_str(&close);
-        Ok(())
+        f.format(0, face.flags(), None);
+        let (mut runs, close) = self.review.delimit(f, s.origin(at, role, false), None)?;
+        text_run(&mut runs, text, &face.props)?;
+        runs.push_str(&close);
+        Ok(runs)
     }
 
     pub(super) fn open_callout(

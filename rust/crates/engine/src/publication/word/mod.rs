@@ -99,7 +99,7 @@ struct Writer<'a> {
     anchors: BTreeMap<String, String>,
     bookmarks: BTreeSet<String>,
     // Each run points to a marker definition and keeps its own restart.
-    list_starts: Vec<(usize, usize)>,
+    list_starts: Vec<numbering::List>,
     callouts: flow::callout::Catalog,
     paragraph_styles: flow::group::Catalog,
     /// Character styles of the labels, by the id of the book.

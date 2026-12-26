@@ -10,7 +10,7 @@ mod listing;
 mod mirror;
 mod page;
 mod read;
-mod shape;
+pub(crate) mod shape;
 mod sheet;
 mod text;
 

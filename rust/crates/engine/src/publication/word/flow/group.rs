@@ -45,7 +45,7 @@ pub(super) fn groups(name: &str) -> bool {
 /// A solution or a hint outside an exercise prints nothing, as on the page.
 /// Neither does a part in a book without part pages, which then only rules
 /// the running heads and the contents.
-fn silent(writer: &Writer<'_>, b: &Block, name: &str) -> bool {
+pub(super) fn silent(writer: &Writer<'_>, b: &Block, name: &str) -> bool {
     match name {
         "solution" | "hint" => true,
         "part" => match b.attrs.get("page").map(String::as_str) {
@@ -305,7 +305,13 @@ impl Writer<'_> {
     /// first of them.
     fn part_head(&mut self, s: &mut Story<'_>, id: BlockId, b: &Block) -> Result<()> {
         let at = self.body.len();
+        // A file without the design has the number when the design prints it.
+        let designed = self.styles.settings["parts"]["design"]["elements"].as_array().is_some_and(|e| !e.is_empty());
+        let bare = self.plain && designed && !crate::layout::heading_story::numbered(&self.styles);
         for key in ["number", "title"] {
+            if bare && key == "number" {
+                continue;
+            }
             let extra = if self.body.len() == at { "" } else { r#"<w:pageBreakBefore w:val="0"/>"# };
             self.attribute(s, id, b, super::callout::Field { key, style: "PostextPart", extra, fallback: "" })?;
         }

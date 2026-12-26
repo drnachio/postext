@@ -6,7 +6,7 @@ use super::{
     styles::{fonts, size},
     twips,
 };
-use crate::style::pixels;
+use crate::{Color, style::pixels};
 use serde_json::Value;
 use std::fmt::Write;
 
@@ -19,13 +19,38 @@ pub(super) fn number_format(f: &str) -> (&'static str, f64) {
         _ => ("decimal", 1.1),
     }
 }
+/// A list of the document.
+#[derive(Clone, Copy)]
+pub(super) struct List {
+    /// The unordered lists of the text, the ordered ones, and then those of
+    /// each design of box.
+    pub(super) series: usize,
+    pub(super) start: usize,
+    /// The colour of its numbers on the ground of a page.
+    pub(super) ink: Option<Color>,
+}
+
 impl Writer<'_> {
+    /// Sets the numbers of the lists of the text in the ink of their page.
+    pub(super) fn ink_lists(&mut self, from: usize, ink: Color) {
+        for list in self.list_starts[from..].iter_mut().filter(|l| l.series < 2) {
+            list.ink = Some(ink);
+        }
+    }
+
     pub(super) fn numbering(&self) -> Result<String> {
         let mut s = String::new();
         let dpi = self.styles.page.dpi;
         let plain = self.plain;
         let tw = |px| twips(px, dpi);
-        for id in 0..2 + self.callouts.variants.len() {
+        let series = 2 + self.callouts.variants.len();
+        let mut kinds: Vec<(usize, Option<Color>)> = (0..series).map(|id| (id, None)).collect();
+        for list in &self.list_starts {
+            if !kinds.contains(&(list.series, list.ink)) {
+                kinds.push((list.series, list.ink));
+            }
+        }
+        for (abstract_id, &(id, ink)) in kinds.iter().enumerate() {
             let variant = id.checked_sub(2).map(|k| &self.callouts.variants[k]);
             let ordered = variant.map_or(id == 1, |(ordered, _)| *ordered);
             let local = variant.map(|(_, design)| design.as_ref());
@@ -35,7 +60,10 @@ impl Writer<'_> {
                 local.map_or(self.styles.body.text.size, |d| d.paragraph.text.size)
             };
             let settings = crate::style::ListSettings::new(&self.styles, ordered, local.map(|d| &d.lists));
-            write!(s, r#"<w:abstractNum w:abstractNumId="{id}"><w:multiLevelType w:val="hybridMultilevel"/>"#)?;
+            write!(
+                s,
+                r#"<w:abstractNum w:abstractNumId="{abstract_id}"><w:multiLevelType w:val="hybridMultilevel"/>"#
+            )?;
             let config = settings.base;
             let mut left =
                 if plain { tw(em) } else { tw(pixels(settings.dimension("indent"), dpi, em).unwrap_or_default()) };
@@ -111,8 +139,7 @@ impl Writer<'_> {
                     run.push_str(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#);
                 }
                 if !plain {
-                    if let Some(t) = text {
-                        let c = t.color;
+                    if let Some(c) = ink.or(text.map(|t| t.color)) {
                         write!(run, r#"<w:color w:val="{:02X}{:02X}{:02X}"/>"#, c.r, c.g, c.b)?;
                     } else {
                         write!(run, r#"<w:color w:val="{}"/>"#, hex(pick("color")))?;
@@ -128,9 +155,10 @@ impl Writer<'_> {
             }
             s.push_str("</w:abstractNum>");
         }
-        for (i, (id, start)) in self.list_starts.iter().copied().enumerate() {
+        for (i, &List { series: id, start, ink }) in self.list_starts.iter().enumerate() {
+            let kind = kinds.iter().position(|&kind| kind == (id, ink)).unwrap_or(id);
             let ordered = id == 1 || id >= 2 && self.callouts.variants[id - 2].0;
-            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, id)?;
+            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, kind)?;
             if ordered {
                 for level in 0..9 {
                     let n = if level == 0 { start } else { 1 };

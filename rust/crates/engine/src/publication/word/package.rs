@@ -200,6 +200,19 @@ impl Writer<'_> {
         for (n, footer) in self.footers.iter().enumerate() {
             let i = n + 1;
             pkg.part(&format!("Ftr{i}"), "footer", &format!("footer{i}.xml"), "ftr", footer)?;
+            // The foot of a coloured page has a picture of its colour.
+            let mut rels = Relationships::default();
+            let mut known = std::collections::BTreeSet::new();
+            for id in footer.split("rIdImg").skip(1) {
+                let id: String = id.chars().take_while(char::is_ascii_digit).collect();
+                let part = id.parse::<usize>().ok().and_then(|n| self.media.parts.get(n.checked_sub(1)?));
+                if let Some(part) = part.filter(|_| known.insert(id.clone())) {
+                    rels.add(&format!("Img{id}"), "image", &format!("media/image{id}.{}", part.ext))?;
+                }
+            }
+            if !known.is_empty() {
+                pkg.archive.add(&format!("word/_rels/footer{i}.xml.rels"), rels.finish(), 6)?;
+            }
         }
         let mut types = std::collections::BTreeSet::new();
         for (i, part) in self.media.parts.iter().enumerate() {

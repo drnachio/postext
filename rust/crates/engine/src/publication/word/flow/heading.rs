@@ -2,12 +2,14 @@
 //! A story never measures a page and never consults a graphical backend.
 mod attributes;
 mod columns;
+mod design;
 mod style;
+pub(super) use design::{Body, Face, Opens, Owner};
 
 use super::{Fragment, Result, Story, Writer, twips};
 use crate::{
     Block, BlockId, BlockKind, Error, ParagraphStyle, SourceRange,
-    layout::heading_story::{Content, HeadingSource, Projected},
+    layout::heading_story::{Content, Element, HeadingSource, Projected},
     publication::word::Xml,
     style::PageBreak,
 };
@@ -34,7 +36,7 @@ fn hide(runs: &str) -> String {
     xml
 }
 
-struct Heading<'a> {
+pub(super) struct Heading<'a> {
     id: BlockId,
     block: &'a Block,
     range: SourceRange,
@@ -98,6 +100,7 @@ impl Writer<'_> {
         image: &crate::vdt::Image,
         props: &str,
         below: f64,
+        room: Option<i64>,
     ) -> Result<()> {
         let doc = s.source.document;
         let Some(resource) = doc.resource(&image.id) else { return Ok(()) };
@@ -110,7 +113,7 @@ impl Writer<'_> {
         } else {
             (area.height * 0.55).max(area.height - below - page.dpi * 15. / 25.4)
         };
-        let available = s.inner().map_or(area.width, |w| w as f64 * page.dpi / 1440.);
+        let available = room.or_else(|| s.inner()).map_or(area.width, |w| w as f64 * page.dpi / 1440.);
         let width = available.min(image.bounds.width).min(max_h * image.bounds.width / image.bounds.height);
         let runs = self.picture_run(doc, resource, image, Some(width))?;
         if runs.is_empty() {
@@ -192,116 +195,55 @@ impl Writer<'_> {
         Ok(xml)
     }
 
-    fn story_elements(&mut self, s: &mut Story<'_>, h: &Heading<'_>, plan: Projected, breaking: bool) -> Result<()> {
-        let mut envelope = h.range;
-        let source = &s.source.document.chapter(h.id.chapter).ok_or(Error::InvalidPosition)?.source;
-        envelope.end = s.source.chapters[h.id.chapter].range(h.id.index + 1).map_or_else(|| source.len(), |r| r.start);
-        let missing = !plan.elements.iter().any(|e| matches!(e.content, Content::Title { .. }));
-        let starts_table = plan.columns.first().is_some_and(|group| group.start == 0);
-        let moved = breaking
-            && !missing
-            && (starts_table || !matches!(plan.elements.first().map(|e| &e.content), Some(Content::Title { .. })));
-        if missing && self.plain {
-            self.heading_title(
-                s,
-                h,
-                Look {
-                    style: &h.base,
-                    props: if breaking { CONTINUE } else { "" },
-                    hidden: plan.hidden,
-                    before: &plan.prefix,
-                    after: "",
-                    generated: "number",
-                    plate: None,
-                },
-            )?;
+    /// The words of the Markdown that a design prints, without the design.
+    fn words_only(&mut self, s: &mut Story<'_>, owner: &Owner<'_>, plan: Projected, breaking: bool) -> Result<()> {
+        let Owner::Heading(h, envelope) = owner else { return Ok(()) };
+        let title = |e: &Element| matches!(e.content, Content::Title { .. });
+        let look = |before, props, hidden| Look {
+            style: &h.base,
+            props,
+            hidden,
+            before,
+            after: "",
+            generated: "number",
+            plate: None,
+        };
+        let missing = !plan.elements.iter().any(title);
+        if missing {
+            self.heading_title(s, h, look(&plan.prefix, if breaking { CONTINUE } else { "" }, plan.hidden))?;
         }
+        let moved = breaking && !missing && !plan.elements.first().is_some_and(title);
         let area = self.styles.page.content_area(0);
         let gap = self.styles.page.dpi * 3. / 25.4;
-        let depth = |e: &crate::layout::heading_story::Element| {
-            if e.bounds.y < area.bottom() { e.bounds.height + gap } else { 0. }
-        };
-        let breaks = columns::boundaries(&plan.columns, area.width, self.styles.page.dpi, moved)?;
+        let depth = |e: &Element| if e.bounds.y < area.bottom() { e.bounds.height + gap } else { 0. };
         let mut below = plan.elements.iter().map(depth).sum::<f64>();
         for (i, e) in plan.elements.iter().enumerate() {
             below -= depth(e);
             s.cancel.check()?;
-            if let Some(boundary) = breaks.get(&i) {
-                self.body.push_str(boundary);
-            }
-            // The section start already moves a top-level designed
-            // heading. Its title can follow a label or an illustration.
-            let props = if moved && i == 0 && !starts_table && (s.nested() || self.plain) { PAGE } else { "" };
-            let role = format!("design:{}", e.key);
+            let props = if moved && i == 0 { PAGE } else { "" };
             match &e.content {
-                Content::Title { label, prefix, suffix } => {
-                    let style = if self.plain {
-                        h.base.clone()
-                    } else {
-                        self.design_style(&h.slot, "title", label, Some((&h.base, h.outline)))?
-                    };
-                    self.heading_title(
-                        s,
-                        h,
-                        Look {
-                            style: &style,
-                            props: if moved { CONTINUE } else { "" },
-                            hidden: false,
-                            before: prefix,
-                            after: suffix,
-                            generated: if self.plain { "number" } else { &role },
-                            plate: None,
-                        },
-                    )?;
+                Content::Title { prefix, .. } => {
+                    self.heading_title(s, h, look(prefix, if moved { CONTINUE } else { "" }, false))?;
                 }
                 Content::Label(label) => {
-                    let style = self.design_style(&h.slot, &e.key, label, None)?;
-                    if let Some((key, range)) = &label.field
-                        && let Some(src) = envelope.units(s.source.document, range.clone())
-                    {
-                        // Every print owns the same typed field. The reader
-                        // reconciles any competing edits before application.
-                        self.design_field(s, src, key, &style, props)?;
+                    let style = self.design_style(&h.slot, &e.key, label, None, None)?;
+                    let own = label.field.as_ref();
+                    let field = own.and_then(|(key, r)| Some((key, envelope.units(s.source.document, r.clone())?)));
+                    let lines = if let Some((key, src)) = field {
+                        self.design_field(s, src, key, &Face::default())?
                     } else {
-                        for (j, text) in label.text.lines().filter(|l| !l.trim().is_empty()).enumerate() {
-                            let runs = self.generated_field(s, text, &role)?;
-                            let first = if j == 0 { props } else { "" };
-                            write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{first}</w:pPr>{runs}</w:p>"#)?;
-                        }
+                        let role = format!("design:{}", e.key);
+                        let lines = label.text.lines().filter(|l| !l.trim().is_empty());
+                        lines.map(|text| self.generated_field(s, text, &role)).collect::<Result<_>>()?
+                    };
+                    for (j, runs) in lines.into_iter().enumerate() {
+                        let first = if j == 0 { props } else { "" };
+                        write!(self.body, r#"<w:p><w:pPr><w:pStyle w:val="{style}"/>{first}</w:pPr>{runs}</w:p>"#)?;
                     }
                 }
-                Content::Image(image) => self.design_picture(s, image, props, below.max(0.))?,
-                Content::Rule { color, thickness } => {
-                    let width = (thickness * 576. / self.styles.page.dpi).round().clamp(2., 96.) as i64;
-                    write!(
-                        self.body,
-                        concat!(
-                            r#"<w:p><w:pPr>{}<w:pBdr><w:top w:val="single" w:sz="{}" w:space="0" w:color="{:02X}{:02X}{:02X}"/></w:pBdr>"#,
-                            r#"<w:spacing w:before="0" w:after="0" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/>"#,
-                            r#"<w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>"#
-                        ),
-                        props, width, color.r, color.g, color.b
-                    )?;
-                }
+                Content::Image(image) => self.design_picture(s, image, props, below.max(0.), None)?,
+                Content::Rule { .. } => {}
             }
-        }
-        if let Some(boundary) = breaks.get(&plan.elements.len()) {
-            self.body.push_str(boundary);
-        }
-        if missing && !self.plain {
-            self.heading_title(
-                s,
-                h,
-                Look {
-                    style: &h.base,
-                    props: if plan.elements.is_empty() { "" } else { CONTINUE },
-                    hidden: true,
-                    before: &plan.prefix,
-                    after: "",
-                    generated: "number",
-                    plate: None,
-                },
-            )?;
         }
         Ok(())
     }
@@ -332,12 +274,23 @@ impl Writer<'_> {
         let slot = plan.name.clone().unwrap_or_else(|| format!("L{level}"));
         let outline = if plan.listed && !plan.hidden { level.saturating_sub(1).min(8) } else { 9 };
         let heading = Heading { id, block, range, anchors, outline, role, base, slot };
-        self.story_elements(
-            s,
-            &heading,
-            plan,
-            matches!(style.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even),
-        )?;
+        let mut envelope = range;
+        let source = &s.source.document.chapter(id.chapter).ok_or(Error::InvalidPosition)?.source;
+        envelope.end = s.source.chapters[id.chapter].range(id.index + 1).map_or_else(|| source.len(), |r| r.start);
+        let owner = Owner::Heading(&heading, envelope);
+        let breaking = matches!(style.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even);
+        if self.plain {
+            self.words_only(s, &owner, plan, breaking)?;
+            return Ok(true);
+        }
+        let opens = match breaking {
+            false => Opens::Here,
+            // The section already starts the page of a heading outside
+            // every scope.
+            true if s.nested() => Opens::Page,
+            true => Opens::Section,
+        };
+        self.design(s, &owner, plan, opens, None)?;
         Ok(true)
     }
 }

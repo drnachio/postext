@@ -159,6 +159,7 @@ impl Writer<'_> {
         opener: Option<DesignRole<'_>>,
         start: bool,
         bare: [bool; 2],
+        foot: Option<&str>,
     ) -> Result<()> {
         for header in [true, false] {
             let (kind, prefix) = if header { ("header", "Hdr") } else { ("footer", "Ftr") };
@@ -167,12 +168,16 @@ impl Writer<'_> {
                     continue;
                 }
                 let role = if first {
-                    let Some(role) = opener else { continue };
-                    role
+                    if opener.is_none() && foot.is_none() {
+                        continue;
+                    }
+                    opener.unwrap_or(DesignRole::Body)
                 } else {
                     DesignRole::Body
                 };
-                let xml = if bare[usize::from(!header)] {
+                let xml = if let Some(foot) = foot.filter(|_| first && !header) {
+                    foot.to_owned()
+                } else if bare[usize::from(!header)] {
                     "<w:p/>".to_owned()
                 } else {
                     self.furniture(header, odd, first && start, role, heading, meta)?

@@ -343,7 +343,11 @@ impl Writer<'_> {
         // The space of the row is that around its design.
         set.text.leading = look.text.size * 1.2;
         let props = format!("<w:keepNext/><w:keepLines/>{}", self.setting(&set, (0, 0)));
-        let face = if self.plain { "<w:b/><w:bCs/>".into() } else { self.face(look)? };
+        let face = if self.plain {
+            "<w:b/><w:bCs/>".into()
+        } else {
+            self.face(&ParagraphStyle { text: self.shown(&look.text), ..look.clone() })?
+        };
         let style = "PostextTOCpart";
         let (props, face) = self.listed(style, "Postext TOC part", props, face)?;
         let mut runs = String::new();

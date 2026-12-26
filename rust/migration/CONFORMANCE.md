@@ -16176,3 +16176,8 @@ right in right-to-left books and their tables run from the right, as on the page
 (1.x writes both from the left); narrow strips are divided into rows; sound
 effects follow the capitals of the book, not always capitals. Headings with
 bands, code by lines and running heads in zones are still simpler than in 1.x.
+
+Designs of headings and parts in Word (#2718, ADR 398). The passages agree with
+1.x in 212 of 247 books. Kept differences: a band that 1.x loses when it
+runs into the bleed is drawn, and the title of a box takes the colours of the part
+that the box stands in, as on the page.

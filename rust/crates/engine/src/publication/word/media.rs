@@ -91,6 +91,12 @@ fn fallback(
 }
 
 impl Writer<'_> {
+    /// A picture of one colour. Stretched, it is a box.
+    pub(super) fn solid(&mut self, c: crate::Color) -> Result<usize> {
+        let data = crate::cover::shape::png(8, 8, &[c.r, c.g, c.b, 255].repeat(64));
+        self.media.add(data.into(), "image/png", self.options.max_bytes)
+    }
+
     pub(super) fn picture(
         &mut self,
         doc: &Document,

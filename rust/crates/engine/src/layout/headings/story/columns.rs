@@ -33,7 +33,11 @@ impl Stack {
     }
 }
 
+/// Words printed on a colour stay in the table of that colour.
 fn ink(e: &Element) -> Option<Rect> {
+    if e.on.is_some() {
+        return None;
+    }
     let (Content::Title { label, .. } | Content::Label(label)) = &e.content else { return None };
     let length = label.text.lines().map(|line| line.chars().count()).max().unwrap_or(1).max(1);
     let face = &label.style.text;

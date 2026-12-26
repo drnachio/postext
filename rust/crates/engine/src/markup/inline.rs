@@ -308,11 +308,16 @@ fn delimiter<'a>(
     for (end, _) in rest.match_indices(marker) {
         *budget = budget.checked_sub(end - last + 1)?;
         last = end;
+        let words = &rest[..end];
+        // The last asterisks of a run close it. The ones before them are
+        // text, or close an emphasis inside.
+        let more = if first == '*' { rest[end + count..].bytes().take_while(|&b| b == b'*').count() } else { 0 };
+        let end = end + more;
         let body = &rest[..end];
         let tail = &rest[end + count..];
-        if body.is_empty()
-            || body.ends_with(['\\', first])
-            || body.ends_with(char::is_whitespace)
+        if words.is_empty()
+            || words.ends_with(['\\', first])
+            || words.ends_with(char::is_whitespace)
             || tail.starts_with(first)
         {
             continue;
@@ -320,7 +325,7 @@ fn delimiter<'a>(
         if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !east(c)) {
             continue;
         }
-        if first == '*' && !flanks(tail.chars().next(), body.chars().next_back()) {
+        if first == '*' && !flanks(tail.chars().next(), words.chars().next_back()) {
             continue;
         }
         if first == '^' && matches!(body, "_" | "o" | "O") {
@@ -879,6 +884,16 @@ mod tests {
         }
         assert_eq!(read("$x$ and $y$, or $5"), "\u{fffc} and \u{fffc}, or $5");
         assert_eq!(Parser::cell("$4 or $5: $a$", &Value::Null).value.to_string(), "\u{fffc}");
+    }
+
+    #[test]
+    fn the_last_asterisks_of_a_run_close_it() {
+        let read = |raw: &str| Parser::snippet(raw, &Value::Null).value.to_string();
+        assert_eq!(read("the star **Sagittarius A*** and"), "the star Sagittarius A* and");
+        assert_eq!(read("*a** b"), "a* b");
+        assert_eq!(read("**a *b*** c"), "a b c");
+        assert_eq!(read("***a*** b"), "a b");
+        assert_eq!(read("**a** b **c**"), "a b c");
     }
 
     #[test]
