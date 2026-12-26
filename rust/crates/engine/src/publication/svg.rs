@@ -5,8 +5,8 @@ use super::{
     xml::{Number as N, Xml},
 };
 use crate::{
-    Brush, Color, Command, DieHole, Error, FontId, GlyphCache, Group, Letters, Medium, Owner, Path, PathElement, Point,
-    Rect, Result, Snapshot, Transform, Winding,
+    Brush, Color, Command, DieHole, Error, FontId, GlyphCache, Group, LetterInk, Letters, Medium, Owner, Path,
+    PathElement, Point, Rect, Result, Snapshot, Transform, Winding,
     paint::{Blend, Gradient, GradientLine, GradientStop},
     runtime::Job,
 };
@@ -476,7 +476,7 @@ impl Writer<'_> {
         let font = letters.run.font;
         // The letters of a run differ only in their place. The group has the
         // size and the turn, and each letter its distance in design units.
-        let Some(first) = letters.glyphs.first() else { return Ok(()) };
+        let Some(first) = letters.glyphs.first().filter(|_| letters.ink != LetterInk::Hidden) else { return Ok(()) };
         let origin = letters.placement(first);
         let back = origin.inverse().unwrap_or(Transform::IDENTITY);
         let opening = self.body.len();
@@ -487,6 +487,15 @@ impl Writer<'_> {
             paint(&mut self.body, "fill", ink)?;
             paint(&mut self.body, "stroke", ink)?;
             write!(self.body, r#" aria-hidden="true" stroke-linejoin="round" stroke-width="{}""#, N(width))?;
+        } else if let LetterInk::Outline { color, width, hollow } = letters.ink {
+            let width = width * letters.face.metrics().units_per_em as f64 / letters.run.size;
+            if hollow {
+                self.body.push_str(r#" fill="none""#);
+            } else {
+                paint(&mut self.body, "fill", letters.color)?;
+            }
+            paint(&mut self.body, "stroke", color)?;
+            write!(self.body, r#" stroke-miterlimit="10" stroke-width="{}""#, N(width))?;
         } else {
             paint(&mut self.body, "fill", letters.color)?;
         }

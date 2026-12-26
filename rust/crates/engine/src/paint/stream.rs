@@ -36,7 +36,8 @@ impl<'a> Stream<'a, '_> {
         let glyphs = &line.glyphs[run.glyphs.clone()];
         let text = &line.text[run.text.clone()];
         let ink = self.links.as_ref().filter(|_| run.linked).and_then(|l| l.color);
-        Ok(Letters { origin, run, face, glyphs, text, color: ink.unwrap_or(run.color) })
+        let pen = line.pen.as_ref().filter(|_| !run.is_leader()).map_or_else(Default::default, |p| p.ink());
+        Ok(Letters { origin, run, face, glyphs, text, color: ink.unwrap_or(run.color), ink: pen })
     }
     /// The lines under the links of a line, for the outputs that have them.
     fn link_lines(&mut self, line: &'a PlacedLine, origin: Point) -> Result<()> {
@@ -137,6 +138,17 @@ impl<'a> Stream<'a, '_> {
                 (self.send)(Command::Path(Path::Rule(left, right), Brush::Stroke(line.line.base_color, width)))?;
                 (self.send)(Command::Pop)?;
             }
+        }
+        if let Some(pen) = &line.line.pen
+            && let Some((rows, size)) = pen.dots(&line.line, self.view.fonts())?
+        {
+            let mut group = Group::new(Owner::Decoration);
+            group.transform = Transform::translation(origin);
+            (self.send)(Command::Push(group))?;
+            for row in rows {
+                (self.send)(Command::Path(Path::Contours(&row.path), Brush::RoundStroke(row.color, size)))?;
+            }
+            (self.send)(Command::Pop)?;
         }
         for run in line.line.runs.iter() {
             if let Some(equation) = run.equation.as_deref() {

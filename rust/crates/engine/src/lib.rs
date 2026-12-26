@@ -61,7 +61,8 @@ pub use markup::{Block, BlockId, BlockKind, Inline, ParsedChapter, Parser};
 pub use numerals::{DigitSystem, format_numeral, parse_number_format};
 pub use paint::{
     BalloonInk, Blend, Brush, Cap, Command, Dashed, DisplayList, Effect, EquationInk, GlyphCache, Gradient,
-    GradientLine, GradientStop, Group, Ink, Join, Letters, Owner, Path, PathElement, Pen, QrInk, Shape, Winding,
+    GradientLine, GradientStop, Group, Ink, Join, LetterInk, Letters, Owner, Path, PathElement, Pen, QrInk, Shape,
+    Winding,
 };
 pub use paragraph::{
     Chip, CodeBox, Composer, EmphasisRule, Equation, Glyph, GlyphRun, Initial, InitialNotice, InlineBoxKind, Kunten,

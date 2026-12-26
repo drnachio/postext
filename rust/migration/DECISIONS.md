@@ -11577,3 +11577,23 @@ same thing 80 times.
 - The letter spacing of a box also counts in the room of the markers of its lists.
 - Fallback faces, in families that lack the letters of the text: 1.x writes the name of the asked family, and centres by its metrics.
 - Values without sense (a size of 0, 40 lines of initial, 3 dpi) can give other pages.
+
+## 416. The pen of a line is paint
+
+Status: accepted (2026-12-26), #2728.
+
+A design text can have an outline (`stroke`, `hollow`), and a design text or a chip can be set in dots for a child to trace (`dotted`).
+The document tree had both and no output painted them.
+
+- A line carries its pen. The widths, the breaks and the source ranges of the line do not depend on it.
+- `Letters::ink` tells each backend how to ink the glyphs: filled, with an outline over the fill, with the outline alone, or hidden. An
+  outline is centred on the edges with mitred corners.
+- The dots are one path before the glyphs, and the glyphs are hidden. A PDF keeps them as invisible text, so that the words can still be
+  searched, copied and read aloud.
+- The dots come from the outlines of the shaped glyphs with the method of 1.x, which reads them off a canvas. The coverage of the grid is
+  computed here, without the rasteriser of the `raster` feature, because PDF and SVG files need dots too. They are traced when the line is
+  first painted and kept with it. A layout never waits for them.
+- A chip that is a field to fill has no dots. The label of an editable field belongs to the reader program.
+- Word and InDesign files print these letters filled, as in 1.x.
+- The engine asks `ttf-parser` for `gvar-alloc`. Only the PDF and picture features did. In a build without them, the glyphs of a variable
+  font with many variations had no outlines, so an SVG page lost its text.

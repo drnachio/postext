@@ -453,6 +453,7 @@ dependencies = [
  "serde",
  "serde_json",
  "subsetter",
+ "ttf-parser",
  "unicode-linebreak",
  "unicode-normalization",
  "unicode-properties",

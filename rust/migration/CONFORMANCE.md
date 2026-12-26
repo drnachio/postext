@@ -16372,6 +16372,16 @@ beside a space, which each engine gives to another segment, and the height of a 
 lines for four. The PDF has the same instances and the page looks the same. The reflowable EPUB sets the same axes. IDML and Word name the base family. IDML also names the
 style of the nearest named instance (`ExtraBlack`), where 1.x writes the variation as a family that InDesign cannot find.
 
+### Outlined, hollow and dotted letters (#2728)
+
+Titles, running heads and chips with `stroke`, `hollow` and `dotted` look the same in the PDF of both engines. The outlines are the same
+strokes. The dots have the same spacing and size, but not always the same place on a stroke: 1.x reads them off the canvas, which can
+set a variable font at another optical size than the PDF.
+
+The cases of `tree/settings.py` were also painted (`painted_pages`), and `tree/unpainted.py` lists the settings that change the tree and
+leave the SVG pages alone. These letters were the only setting that no page showed. The rest of the list has no ink to change: a radius
+on a box without a border, a weight that the family does not have, an indent on a line set to the right.
+
 ### The native engine in the layout worker (#2725)
 
 The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with

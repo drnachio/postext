@@ -36,6 +36,9 @@ quick-xml = { version = "0.42.0", default-features = false, optional = true }
 subsetter = { version = "0.2.6", default-features = false, optional = true }
 # Match deterministic EPUB identifiers. No v4, OS entropy or JS backend.
 uuid = { version = "1", default-features = false, features = ["v5"], optional = true }
+# Already used for shaping. Without this feature the outlines of a variable
+# face with more than 32 variations of a glyph are empty (ADR 416).
+ttf-parser = { version = "0.25.1", default-features = false, features = ["gvar-alloc"] }
 # Match native and WASM contour powers (ADR 241). Reuse the version
 # present in the optional image graph without enabling a decoder.
 pxfm = { version = "=0.2.2", default-features = false }

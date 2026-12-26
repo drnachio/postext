@@ -61,6 +61,7 @@ impl Composer {
             italic: false,
             color: lines.is_none().then_some(ink),
             underline: None,
+            pen: None,
         };
         let mut plain;
         let style = if style.text.italic {

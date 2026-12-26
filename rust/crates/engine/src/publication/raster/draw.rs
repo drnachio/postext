@@ -1,6 +1,7 @@
 use super::{Rasterizer, codec::Picture};
 use crate::{
-    Brush, Color, Command, DieHole, Error, Group, Owner, Path, PathElement, Rect, Result, Transform, Winding,
+    Brush, Color, Command, DieHole, Error, Group, LetterInk, Owner, Path, PathElement, Rect, Result, Transform,
+    Winding,
     paint::{Blend, Gradient, GradientLine},
     publication::{holes, media::Asset},
 };
@@ -332,22 +333,30 @@ impl Surface {
                 }
             }
             Command::Glyphs(l) | Command::Halo(l, _, _) => {
-                let (ink, halo) = if let Command::Halo(_, color, width) = op {
-                    let stroke = sk::Stroke {
-                        width: (width * l.face.metrics().units_per_em as f64 / l.run.size) as f32,
-                        line_join: sk::LineJoin::Round,
-                        ..Default::default()
-                    };
-                    (paint(color), Some(stroke))
-                } else {
-                    (paint(l.color), None)
+                let pen = |width: f64, line_join| sk::Stroke {
+                    width: (width * l.face.metrics().units_per_em as f64 / l.run.size) as f32,
+                    line_join,
+                    miter_limit: 10.,
+                    ..Default::default()
+                };
+                let (fill, line) = match (op, l.ink) {
+                    (Command::Halo(_, color, width), _) => {
+                        (Some(paint(color)), Some((paint(color), pen(width, sk::LineJoin::Round))))
+                    }
+                    (_, LetterInk::Filled) => (Some(paint(l.color)), None),
+                    (_, LetterInk::Outline { color, width, hollow }) => {
+                        ((!hollow).then(|| paint(l.color)), Some((paint(color), pen(width, sk::LineJoin::Miter))))
+                    }
+                    (_, LetterInk::Hidden) => return Ok(()),
                 };
                 for glyph in l.glyphs {
                     if let Some(path) = renderer.path(l.run.font, glyph.id)? {
                         let t = mapping(l.placement(glyph).then(self.map));
-                        self.pixels.fill_path(&path, &ink, sk::FillRule::Winding, t, None);
-                        if let Some(ref stroke) = halo {
-                            self.pixels.stroke_path(&path, &ink, stroke, t, None);
+                        if let Some(ink) = &fill {
+                            self.pixels.fill_path(&path, ink, sk::FillRule::Winding, t, None);
+                        }
+                        if let Some((ink, stroke)) = &line {
+                            self.pixels.stroke_path(&path, ink, stroke, t, None);
                         }
                     }
                 }

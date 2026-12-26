@@ -44,6 +44,7 @@ mod model;
 mod overline;
 pub use overline::EmphasisRule;
 pub(crate) mod number;
+pub(crate) mod pen;
 mod rich;
 mod ruby;
 mod script;

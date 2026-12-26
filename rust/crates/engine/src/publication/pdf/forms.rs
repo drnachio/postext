@@ -283,6 +283,7 @@ impl Output<'_> {
                     glyphs: &l.line.glyphs[run.glyphs.clone()],
                     text: &l.line.text[run.text.clone()],
                     color: run.color,
+                    ink: Default::default(),
                 };
                 let id = self.paint_glyphs(&mut data, &units, r)?;
                 faces.insert(run.font.index(), id);

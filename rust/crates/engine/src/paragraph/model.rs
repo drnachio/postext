@@ -234,6 +234,7 @@ impl Line {
 
     pub(crate) fn spacer(style: &crate::ParagraphStyle, width: f64, height: f64, baseline: f64) -> Self {
         Self {
+            pen: None,
             fields: None,
             readings: None,
             kunten: None,
@@ -316,6 +317,8 @@ pub struct Line {
     pub base_color: Color,
     pub(crate) overline_color: Option<Color>,
     pub(super) drawn: super::decor::Drawn,
+    /// Letters that are not plain filled shapes.
+    pub(crate) pen: Option<Arc<super::pen::LetterPen>>,
     /// Display string in logical order.
     pub text: Arc<str>,
     /// UTF-16 range in the original block, including delimiters at its edges.

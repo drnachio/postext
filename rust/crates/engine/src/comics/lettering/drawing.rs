@@ -97,6 +97,7 @@ impl LetterPaint {
             glyphs: &self.glyphs[run.glyphs.clone()],
             text: d.text(),
             color: run.color,
+            ink: Default::default(),
         })
     }
 }

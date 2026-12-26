@@ -144,6 +144,7 @@ pub(super) struct Label<'a> {
     pub italic: bool,
     pub color: Option<Color>,
     pub underline: Option<&'a str>,
+    pub pen: Option<super::pen::Penned>,
 }
 
 /// A line of a label with its baseline `ascent` under the top of its box.
@@ -173,6 +174,10 @@ impl Composer {
             italic: v["italic"] == true,
             color: (!v["color"].is_null()).then(|| Color::read(&v["color"], style.text.color)),
             underline: v["underline"].as_str(),
+            pen: v["dotted"]
+                .is_object()
+                .then(|| super::pen::Penned::read(v, style.dpi, size, style.text.color, false))
+                .flatten(),
         };
         self.boxed(span, label, style, look)
     }
@@ -217,7 +222,10 @@ impl Composer {
                 inner.text.italic_color = c;
             }
             let input = label_text(label);
-            if let Some(line) = self.label_line(&input, &mut inner)? {
+            if let Some(mut line) = self.label_line(&input, &mut inner)? {
+                if let Some(pen) = look.pen.filter(|_| field.is_none()) {
+                    pen.set(&mut line);
+                }
                 actual = line.advance;
                 placed = Some(seated(line, 0., ascent));
             }

@@ -980,6 +980,7 @@ impl Ink {
             fields: None,
             readings: None,
             kunten: None,
+            pen: None,
             kashida,
             code: (!code.is_empty()).then(|| Arc::new(code)),
             listing: None,

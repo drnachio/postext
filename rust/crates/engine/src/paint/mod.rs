@@ -5,6 +5,7 @@ pub(crate) mod boxes;
 mod equation;
 pub use equation::{EquationInk, EquationPart};
 mod data;
+pub(crate) mod dots;
 pub(crate) mod outline;
 mod path;
 pub use data::{PathError, parse_path_data};
@@ -214,6 +215,26 @@ impl<'a> Group<'a> {
     }
 }
 
+/// How the shapes of the glyphs are inked.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum LetterInk {
+    /// Filled with the colour of the run.
+    #[default]
+    Filled,
+    /// An outline centred on the edges, over the fill or alone.
+    Outline {
+        /// Ink of the outline.
+        color: crate::Color,
+        /// Full width in document pixels.
+        width: f64,
+        /// Leave the inside unpainted.
+        hollow: bool,
+    },
+    /// Without ink. A drawing stands for them, and an output that keeps
+    /// text keeps this one to be searched, copied and read.
+    Hidden,
+}
+
 /// A positioned OpenType run, referencing the original VDT buffers.
 #[derive(Clone, Copy, Debug)]
 pub struct Letters<'a> {
@@ -230,6 +251,8 @@ pub struct Letters<'a> {
     /// Ink of the letters in this output. It is the run's, except in the
     /// links that the document colours there.
     pub color: crate::Color,
+    /// Fill, outline or nothing.
+    pub ink: LetterInk,
 }
 impl Letters<'_> {
     /// Map an outline in design units, with y up, to this group's

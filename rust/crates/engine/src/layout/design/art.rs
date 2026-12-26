@@ -261,6 +261,18 @@ impl Layout<'_> {
                 if marked || letter.is_none() && rows.iter().all(|r| r.line.text.is_empty()) {
                     base = Some(Arc::new(style.text.clone()));
                 }
+                let pen = |ink: &Option<Arc<str>>| {
+                    let ink = ink.as_deref().and_then(Color::from_hex).unwrap_or(style.text.color);
+                    let mut pen = std::borrow::Cow::Borrowed(e);
+                    if let Some(own) = self.source.palette(&e["stroke"]["color"]) {
+                        pen.to_mut()["stroke"]["color"] = (*own).into();
+                    }
+                    let down = down || self.vertical();
+                    crate::paragraph::pen::Penned::read(&pen, self.frames.dpi, style.text.size, ink, down)
+                };
+                if let Some(pen) = pen(&color) {
+                    rows.iter_mut().for_each(|r| pen.set(&mut r.line));
+                }
                 let w = width.unwrap_or_else(|| {
                     rows.iter().map(|r| r.lead + area.width(&r.line)).fold(0., f64::max) + padding.left + padding.right
                 });
@@ -268,12 +280,15 @@ impl Layout<'_> {
                 let h = if default && self.projection.is_some() { p.depth } else { p.height.unwrap_or(depth) };
                 let bounds = p.rect(w, h);
                 let map = if down { DOWN.then(map) } else { map };
-                if let Some(letter) = letter {
+                if let Some(mut letter) = letter {
                     let depth = letter.row.line.height;
                     let foot = area.top(e, bounds, rows.len() as f64 * style.text.leading)
                         + (letter.line as f64 + 0.8) * style.text.leading;
                     let at = Rect::new(bounds.x + padding.left, foot - 0.8 * depth, letter.row.line.natural, depth);
                     let ink = ink(&e["dropCap"]["color"]).or_else(|| color.clone());
+                    if let Some(pen) = pen(&ink) {
+                        pen.set(&mut letter.row.line);
+                    }
                     let lines: Vec<_> =
                         design::position(vec![letter.row], &Value::Null, depth, at, map, false, Default::default())
                             .collect();

@@ -7,7 +7,7 @@ use super::super::{
     file::{Num, Ref, string},
 };
 use super::{Link, Page};
-use crate::{Error, Letters, PlacedLine, Rect, Result, source::byte_of, vdt::LineRole};
+use crate::{Error, LetterInk, Letters, PlacedLine, Rect, Result, source::byte_of, vdt::LineRole};
 use std::fmt::Write;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -218,7 +218,20 @@ impl<'a> Output<'a> {
             || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
         let start = data.len();
         data.push_str("q\n");
-        self.inks.set(data, r.color, false, false)?;
+        let mode = match r.ink {
+            LetterInk::Filled => "",
+            LetterInk::Outline { hollow: true, .. } => "1 Tr\n",
+            LetterInk::Outline { .. } => "2 Tr\n",
+            LetterInk::Hidden => "3 Tr\n",
+        };
+        if r.ink != LetterInk::Hidden {
+            self.inks.set(data, r.color, false, false)?;
+        }
+        if let LetterInk::Outline { color, width, .. } = r.ink {
+            self.inks.set(data, color, true, false)?;
+            writeln!(data, "{} w", Num(width * self.scale))?;
+        }
+        data.push_str(mode);
         let mut slot = None;
         if let Reading::Restored(logical) = &reading {
             // Some readers match the suffix against the glyph's normal
