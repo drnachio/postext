@@ -99,12 +99,16 @@ pub(crate) fn unstyled(text: &Text, style: &ParagraphStyle) -> bool {
         && style.text.tracking == 0.
         && style.zone.is_none()
         && text.spans.iter().all(|s| {
+            // The joints of a printed address belong to its run.
             s.marks == Default::default()
+                && !s.address()
                 && (matches!(s.role, crate::Inline::Text | crate::Inline::Link(_) | crate::Inline::Tabs(_))
                     || matches!(&s.role,crate::Inline::Mark(n)if &**n=="tab")
                     // Code without a style of its own is ordinary text.
                     || (s.role == crate::Inline::Code && style.inline_code.is_none()))
         })
+        // So do those of an address among the words.
+        && !text.value.split_whitespace().any(address::address)
         && !text.value.chars().any(|c| {
             matches!(c, '\n' | '\u{2028}' | '\u{2029}' | '\u{2007}')
                 || (whole && matches!(c, '-' | '\u{2010}'..='\u{2015}'))

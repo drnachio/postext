@@ -92,6 +92,8 @@ pub(super) fn finish(
 ) -> Result<Option<Arc<str>>> {
     let Some(folio) = worker.mark(label, &format.label, width.max(1.))? else { return Ok(None) };
     let (reserved, gap) = reserve(format, em);
+    // A folio wider than its room takes it from the leader.
+    let reserved = reserved.max(folio.advance);
     let edge = width - reserved;
     let dots = leader(worker, format, edge - title.advance - gap)?;
     join(title, &folio, dots.as_deref(), reserved, width);

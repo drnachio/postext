@@ -161,6 +161,8 @@ pub enum Owner<'a> {
     Video(&'a Image),
     /// Controls in unmirrored poster-relative coordinates.
     VideoOverlay,
+    /// Clip to the box of a design text that is cut at its edge.
+    TextCut,
     /// Clip to the visible part of a cropped image.
     ImageCrop,
     /// An editorial element of a standalone section design. The index is

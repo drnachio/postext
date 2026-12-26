@@ -75,7 +75,7 @@ impl NativeEngine {
             blocks_in_col,
             trailing_headings,
             regains_under: regains_under != 0,
-            exact_spacing: None,
+            ..FlowCursor::default()
         };
         let slices = {
             let blocks_u32 = self.layout.flow_blocks_u32.as_slice::<u32>(&self.heap);

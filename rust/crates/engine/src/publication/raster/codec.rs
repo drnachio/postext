@@ -209,14 +209,15 @@ pub(crate) fn read_svg(faces: Option<(&FontLibrary, &str)>, bytes: &[u8], limit:
         ..Default::default()
     };
     if let Some((library, body)) = faces {
-        let mut usual = None;
         let fonts = options.fontdb_mut();
-        for (_, face) in library.iter() {
-            let ids = fonts.load_font_source(usvg::fontdb::Source::Binary(Arc::new(face.bytes().clone())));
-            if usual.is_none() || face.descriptor().family.eq_ignore_ascii_case(body) {
-                usual = ids.first().and_then(|&id| Some(fonts.face(id)?.families.first()?.0.clone())).or(usual);
-            }
-        }
+        super::faces::register(fonts, library);
+        super::faces::carried(fonts, library, text);
+        let mut names = library.iter().map(|(_, face)| &face.descriptor().family);
+        let first = names.next();
+        let usual = first.map(|n| {
+            if n.eq_ignore_ascii_case(body) { n } else { names.find(|n| n.eq_ignore_ascii_case(body)).unwrap_or(n) }
+        });
+        let usual = usual.map(|n| n.to_string());
         // A family that the book does not carry would lose its letters.
         if let Some(name) = usual {
             fonts.set_serif_family(&name);

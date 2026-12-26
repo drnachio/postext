@@ -5,9 +5,11 @@ cases where the native tree has the same ones, as the reference of
 
     sample.py REFERENCE NATIVE COUNT > sample.json
     sample.py REFERENCE NATIVE COUNT CASES > composed-sample.json
+    sample.py REFERENCE NATIVE lines CASES > book-sample.json
     sample.py REFERENCE NATIVE 0 CASES KEY... > detail-sample.json
 
 With CASES each tree goes with its case, and keeps the frames of its pages.
+With `lines` every case is kept, down to its lines without their pieces.
 With keys, those cases also keep their notes, marks and comics, without the
 parts that only `compare.py` can match, and the warnings about text beside an
 object.
@@ -76,6 +78,9 @@ def main():
     named = sys.argv[5:]
     if named:
         KEEP.update(DETAIL)
+    lines = sys.argv[3] == 'lines'
+    if lines:
+        KEEP.difference_update({'segments', 'color', 'sourceStart', 'sourceEnd'})
     with open(sys.argv[1]) as one, open(sys.argv[2]) as two:
         for a, b in zip(one, two):
             a, b = json.loads(a), json.loads(b)
@@ -91,6 +96,9 @@ def main():
     if named:
         chosen = [{**cases[key], 'tree': tree} for _, key, tree in out]
         print('left out:', set(named) - {c['key'] for c in chosen}, file=sys.stderr)
+        return json.dump(chosen, sys.stdout, ensure_ascii=False, separators=(',', ':'))
+    if lines:
+        chosen = [{**cases[key], 'tree': tree} for _, key, tree in out]
         return json.dump(chosen, sys.stdout, ensure_ascii=False, separators=(',', ':'))
     families = {}
     for case in sorted(out, key=lambda c: c[0]):

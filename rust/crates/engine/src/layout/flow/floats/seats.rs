@@ -789,6 +789,15 @@ impl Live {
         self.call(seats, seats.notes.in_rows(item, index, Some(span)), column.map(|c| c.0));
         if last {
             self.release(|e| e.gate == index, seats);
+        } else if self.sheet.waiting.iter().any(|w| !w.free && seats.queue[w.entry].gate == index) {
+            // A block of the box that ends here lets go what it names.
+            let mut ended = vec![];
+            notes::passages(item, Some(span), &mut |id, source| {
+                if source.end == usize::MAX {
+                    ended.push(id);
+                }
+            });
+            self.release(|e| e.gate == index && e.within.is_some_and(|id| ended.contains(&id)), seats);
         }
     }
 

@@ -501,6 +501,8 @@ fn walk(
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
         let mut notes = vec![];
+        // The figures that the text of a box names first. They stand outside.
+        let mut leaving = vec![];
         let flush = |items: &mut Vec<Item>, notes: &mut Vec<Item>| {
             if plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
                 let end = notes.len();
@@ -800,6 +802,9 @@ fn walk(
                         scope.close(&mut list, Some(index));
                         lists = outer;
                     }
+                    if scopes.is_empty() {
+                        list.append(&mut leaving);
+                    }
                     continue;
                 }
                 BlockKind::Begin(name) if (boxes || synthetic) && inset::boxed(name) => {
@@ -832,6 +837,9 @@ fn walk(
                         scope.append_statement(Some(id), plan, worker, &mut list, diagnostics)?;
                         scope.close(&mut list, Some(index));
                         lists = outer;
+                    }
+                    if scopes.is_empty() {
+                        list.append(&mut leaving);
                     }
                     continue;
                 }
@@ -1323,8 +1331,18 @@ fn walk(
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
                             && fresh(&mut seen, key)
                         {
-                            let slot = resource_measure(&scopes, measure);
-                            list.extend(objects::cited(plan, worker, id, key, resource, slot, frame)?);
+                            let leaves = frame.is_none() && !scopes.is_empty();
+                            let slot = if leaves {
+                                objects::Measure::Column(column_measure)
+                            } else {
+                                resource_measure(&scopes, measure)
+                            };
+                            let object = objects::cited(plan, worker, id, key, resource, slot, frame)?;
+                            if leaves {
+                                leaving.extend(object)
+                            } else {
+                                list.extend(object)
+                            }
                             objects::tell(worker, &mut told, c.range(index), diagnostics);
                         }
                     }
@@ -1363,6 +1381,7 @@ fn walk(
         while let Some((scope, _)) = scopes.pop() {
             scope.close(&mut list, None);
         }
+        list.append(&mut leaving);
         #[cfg(feature = "csl")]
         if let Some(index) = c.len().checked_sub(1) {
             super::cited::append_list(

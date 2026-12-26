@@ -196,10 +196,6 @@ impl Measure {
 }
 
 impl PictureFit {
-    pub(in crate::layout) fn flexible(&self) -> bool {
-        self.sizing.safe.is_some()
-    }
-
     pub(in crate::layout) fn shrink(&self) -> Option<Shrink> {
         self.shrink
     }
@@ -309,35 +305,25 @@ impl PictureFit {
         Some(d)
     }
 
-    /// The caller offers spare rows after placement. Grow at the
-    /// resolved width and derive the crop from the authored window,
-    /// never from a previous trial's narrower source.
-    pub(in crate::layout) fn grow(&self, original: &Display, spare: f64, pitch: f64) -> Option<(Display, f64)> {
-        let safe = self.sizing.safe?;
-        let Object::Image(img) = original.object.as_deref()? else { return None };
-        let body = img.bounds;
-        let mut limit = safe.max_height(body.width);
-        if let Some(page) = self.sizing.page {
-            let other = if self.sizing.beside.is_some() { 0. } else { original.depth - body.height };
-            limit = limit.min(page - other);
-        }
-        let room = limit - body.height;
-        if pitch <= 0. || room < pitch - EPS || spare < pitch - EPS {
-            return None;
-        }
-        let rows = ((room / pitch + EPS).floor()).min(((spare + EPS) / pitch).floor());
-        if rows < 1. {
-            return None;
-        }
-        let delta = rows * pitch;
-        let mut changed = self.resized(original, Rect { height: (body.height + delta).min(limit), ..body });
+    /// The whole lines that the picture can still grow.
+    pub(in crate::layout) fn spare(&self, original: &Display, pitch: f64) -> Option<f64> {
+        let (body, _, most) = self.range(original)?;
+        Some(((most - body.height) / pitch + EPS).floor()).filter(|rows| *rows >= 1.)
+    }
+
+    /// The picture taller by some lines at the width it has. Its crop
+    /// comes from the authored window, never from that of another trial.
+    pub(in crate::layout) fn grow(&self, original: &Display, rows: f64, pitch: f64) -> Option<Display> {
+        let (body, _, most) = self.range(original)?;
+        let height = (body.height + rows * pitch).min(most);
+        let mut changed = self.resized(original, Rect { height, ..body });
         // What a crop took comes back first. The picture stays as it is now.
         if let (Some((_, row)), Some(whole)) = (changed.adjust.crop, changed.adjust.whole.take())
             && let (Some(now), Some(was)) = (changed.picture_height(), whole.picture_height())
         {
             changed.adjust.crop = (now < was - 0.5 || row && now > was + 0.5).then(|| ((now - was).abs() / was, row));
         }
-        Some((changed, delta))
+        Some(changed)
     }
 
     /// Keep a safe area visible at full width first. The ordinary inline

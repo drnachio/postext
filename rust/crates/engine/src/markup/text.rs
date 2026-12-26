@@ -631,6 +631,12 @@ impl Text {
     // and formulas. Their source belongs to the original heading. The
     // brackets of the titles inside become part of the words.
     pub(crate) fn contents_title(&self, brackets: &[(usize, std::sync::Arc<str>)]) -> Self {
+        // A break between two ideographs is an ideographic space.
+        if self.value.contains('\u{2028}') {
+            let mut flat = self.clone();
+            flat.value = super::part::continuous(&self.value);
+            return flat.contents_title(brackets);
+        }
         let mut b = Builder::new(self.value.len());
         let mut gap = false;
         let mut brackets = brackets.iter().peekable();
@@ -645,8 +651,8 @@ impl Text {
                 continue;
             }
             let marks = Marks { bold: span.marks.bold, italic: span.marks.italic, ..Marks::default() };
-            for part in raw.split_inclusive([' ', '\n', '\r', '\t', '\u{2028}', '\u{2029}']) {
-                let piece = part.trim_end_matches([' ', '\n', '\r', '\t', '\u{2028}', '\u{2029}']);
+            for part in raw.split_inclusive([' ', '\n', '\r', '\t', '\u{2029}']) {
+                let piece = part.trim_end_matches([' ', '\n', '\r', '\t', '\u{2029}']);
                 if !piece.is_empty() {
                     if gap && !b.is_empty() {
                         b.plain(" ", b.units);

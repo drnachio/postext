@@ -393,11 +393,11 @@ fn designed(
         let design = written.iter().find(|d| d["id"] == *e.id).unwrap_or(&serde_json::Value::Null);
         let drawn = icon(e) && design.is_null();
         let parts = match &e.content {
-            HeadingContent::Text { lines: range, panel, cut: lost, .. } => {
+            HeadingContent::Text { lines: range, panel, cut: lost, clip, .. } => {
                 let mut out = Record::default();
                 let lines = &lines[range.clone()];
                 look(&mut out, sheet.book, e.base.as_deref());
-                text(&mut out, sheet, e.bounds, &lines.iter().collect::<Vec<_>>(), false, axes);
+                text(&mut out, sheet, e.bounds, &lines.iter().collect::<Vec<_>>(), *clip, axes);
                 out.some("box", panel.as_deref().map(|p| ink::frame(p, axes)));
                 letters(&mut out, sheet, design, lines.first());
                 cut(&mut out, "heading", Some(&e.id), lost.as_deref().filter(|_| title));
@@ -508,13 +508,21 @@ fn written(
     let origin = Some(line::Made::Part(span.start.utf16));
     // What the design writes around the title stands at the ends of it.
     let shown = printed.concat();
-    let found = shown.match_indices(&*title.value).map(|(i, _)| i).find(|&i| Some(bare(&shown[..i]).len()) == place);
-    if let Some(from) = found.filter(|_| !numbered && own != words) {
+    // The lines of a title that wraps have no spaces between them.
+    let ink = |s: &str| s.chars().filter(|c| !c.is_whitespace() && !matches!(c, '-' | '\u{ad}')).collect::<String>();
+    let ends = || shown.char_indices().map(|(i, _)| i).chain([shown.len()]);
+    let around = place.and_then(|at| {
+        let from = ends().rfind(|&i| bare(&shown[..i]).len() == at)?;
+        let to = ends().find(|&i| bare(&shown[..i]).len() == at + words.len())?;
+        (ink(&shown[from..to]) == ink(&title.value)).then_some((from, to))
+    });
+    if let Some((from, to)) = around.filter(|_| !numbered && own != words) {
         let units = |s: &str| s.utf16_len();
-        let (before, after) = (units(&shown[..from]), units(&shown[from + title.value.len()..]));
+        let (before, after) = (units(&shown[..from]), units(&shown[to..]));
         let mut map = vec![span.start.utf16; before];
         map.extend(line::Words::new(Some(title)).map(0, base.start.utf16, origin));
         map.resize(map.len() + after, span.end.utf16);
+        let shown = [&shown[..from], &title.value, &shown[to..]].concat();
         out["sourceMap"] = map.into();
         out["sourceText"] = shown.into();
         if before > 0 {
@@ -543,12 +551,10 @@ pub(super) fn contents(sheet: Sheet<'_>, f: &Fragment) -> Option<Value> {
 fn pieces(sheet: Sheet<'_>, e: &PartElement, set: &[PlacedLine], axes: Transform) -> Vec<Record> {
     let bounds = axes.bounds(e.bounds);
     let mut list = match &e.content {
-        PartContent::Text { lines, cut: lost, .. } => {
+        PartContent::Text { lines, cut: lost, clip, .. } => {
             let mut out = Record::default();
-            // The number of the page is never shortened.
-            let clip = e.id.as_deref() == Some("tocPartPage");
             look(&mut out, sheet.book, e.base.as_deref());
-            text(&mut out, sheet, e.bounds, &set[lines.clone()].iter().collect::<Vec<_>>(), clip, axes);
+            text(&mut out, sheet, e.bounds, &set[lines.clone()].iter().collect::<Vec<_>>(), *clip, axes);
             out.some("box", e.panel.as_deref().map(|p| ink::frame(p, axes)));
             cut(&mut out, "part", e.id.as_deref(), lost.as_deref());
             vec![out]

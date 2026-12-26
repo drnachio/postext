@@ -54,20 +54,36 @@ impl Flow {
     }
 
     /// Room for `item` at the cursor, and whether it opens the column.
-    fn room_for(&self, plan: &Geometry<'_>, item: &Item, config: FlowRunConfig) -> (f64, bool, f64) {
+    fn room_for(&self, snaps: bool, item: &Item, lever: f64, config: FlowRunConfig) -> (f64, bool, f64) {
         let c = &self.cursor;
         let height = self.column_foot(config);
         let height = self.cutting.cut.map_or(height, |cut| height.min(cut)) - self.top;
-        let snaps = item.style.snap_top.unwrap_or(plan.styles.settings["bodyText"]["snapTopToGrid"] == true);
+        let snaps = item.style.snap_top.unwrap_or(snaps);
         let mut y = panels::origin(*c, item.style.before, snaps, config.baseline_grid);
         let opens = c.blocks_in_col == 0;
-        y += if opens { plan.levers.head(c.page_index, self.band, c.col_index) } else { 0. };
+        y += if opens && self.live.headed(c.col_index) { lever } else { 0. };
         (height - y, opens, height)
     }
 
     /// Whether the table at the cursor has to be cut, from row `start` on.
-    pub(super) fn divides(&self, plan: &Geometry<'_>, (item, start): (&Item, usize), config: FlowRunConfig) -> bool {
-        divided(item, config).is_some() && (start > 0 || item.height() > self.room_for(plan, item, config).0 + FIT_EPS)
+    pub(super) fn divides(
+        &self,
+        plan: &Geometry<'_>,
+        (item, index, start): (&Item, usize, usize),
+        config: FlowRunConfig,
+    ) -> bool {
+        divided(item, config).is_some()
+            && (start > 0
+                || item.height()
+                    > self
+                        .room_for(
+                            plan.styles.settings["bodyText"]["snapTopToGrid"] == true,
+                            item,
+                            plan.levers.above(index),
+                            config,
+                        )
+                        .0
+                        + FIT_EPS)
     }
 
     /// Set a table part by part. The result is whether the last one stands.
@@ -110,7 +126,12 @@ impl Flow {
             self.live.open(seats, page, false, hold);
             self.live.enter(seats, page, self.band, self.top, false);
             self.live.follow(&self.cursor);
-            let (mut room, opens, height) = self.room_for(plan, item, config);
+            let (mut room, opens, height) = self.room_for(
+                plan.styles.settings["bodyText"]["snapTopToGrid"] == true,
+                item,
+                plan.levers.piece(index, out.standing(index)),
+                config,
+            );
             if table.excess == Excess::Drop
                 && let Some(cut) = self.cutting.cut
             {

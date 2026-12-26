@@ -16,7 +16,6 @@ impl Output<'_> {
                 || span.underline.is_some()
                 || span.overline.is_some()
                 || span.line_through.is_some()
-                || !span.variations.is_empty()
             {
                 return Ok(false);
             }
@@ -27,6 +26,8 @@ impl Output<'_> {
                 if g.id.0 == 0 || g.text.is_empty() {
                     return Ok(false);
                 }
+                // The shaper asks for a weight axis of every bold text. The
+                // faces taken here have no axes, so it changes nothing.
                 if let std::collections::btree_map::Entry::Vacant(slot) = faces.entry(g.font) {
                     let found = db
                         .with_face_data(g.font, |bytes, index| {

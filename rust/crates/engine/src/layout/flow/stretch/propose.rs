@@ -87,6 +87,17 @@ impl Driver<'_, '_, '_, '_, '_> {
             if self.policy.boxes == Boxes::First && self.frame(gap, 0., grid, lines) {
                 remaining = 0.;
             }
+            // Pictures go first, each by as much as its crop still allows.
+            for c in &gap.candidates {
+                if let Kind::Picture(rows) = c.kind
+                    && remaining > 0.
+                    && !self.refused.lines.contains(&c.key)
+                {
+                    let take = rows.min(remaining);
+                    *lines.entry(c.key).or_default() += take;
+                    remaining -= take;
+                }
+            }
             let of = |wanted: fn(&Kind) -> bool| -> Vec<Key> {
                 gap.candidates.iter().filter(|c| wanted(&c.kind)).map(|c| c.key).collect()
             };

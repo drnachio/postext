@@ -7,11 +7,11 @@ use super::{
     turns::Fitting,
 };
 use crate::{BlockId, Paragraph, runtime::Job, vdt::Influence};
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, ops::Range};
 
 mod gaps;
 mod propose;
-use gaps::{Candidate, Key, Kind, Segment};
+use gaps::{Candidate, GROWN, Key, Kind, Segment};
 
 /// Rounds in which one run of pages can try something new.
 const ROUNDS: usize = 10;
@@ -22,9 +22,10 @@ const BOX_EPS: f64 = 0.5;
 
 /// Adjustments that one placement of the document applies.
 pub(super) struct Levers {
-    lines: BTreeMap<usize, f64>,
-    /// White at the head of a column, by page and band.
-    heads: BTreeMap<(u32, u32), Vec<FlowHead>>,
+    /// White above a piece of an item, in layout units.
+    lines: BTreeMap<Key, f64>,
+    /// Depth of the lines that some paragraphs run long.
+    longer: BTreeMap<usize, f64>,
     /// Cuts to reuse. Without them each closing band looks for its own.
     pub caps: Option<BTreeMap<(usize, usize), Cut>>,
     /// Leave the bands that end a section uncut.
@@ -41,41 +42,49 @@ impl Levers {
     pub const fn none() -> Self {
         Self {
             lines: BTreeMap::new(),
-            heads: BTreeMap::new(),
+            longer: BTreeMap::new(),
             caps: None,
             open: false,
             pads: BTreeMap::new(),
             crops: BTreeSet::new(),
         }
     }
+    /// Room above an item where it begins.
     pub fn above(&self, item: usize) -> f64 {
-        if self.lines.is_empty() { 0. } else { self.lines.get(&item).copied().unwrap_or(0.) }
+        self.piece(item, 0)
     }
-    pub fn head(&self, page: u32, band: usize, column: u32) -> f64 {
-        let heads = self.heads.get(&(page, band as u32));
-        heads.and_then(|h| h.iter().find(|h| h.column == column)).map_or(0., |h| h.height)
+    /// Room above a piece of an item, `piece` others standing before it.
+    pub fn piece(&self, item: usize, piece: u32) -> f64 {
+        if self.lines.is_empty() { 0. } else { self.lines.get(&(item, piece)).copied().unwrap_or(0.) }
     }
-    /// What the text finds from one band on. It enters every other page at
-    /// the first band.
-    pub fn run_heads(&self, page: u32, band: u32) -> Vec<FlowHead> {
-        if self.heads.is_empty() {
+    pub fn longer(&self, item: usize) -> f64 {
+        if self.longer.is_empty() { 0. } else { self.longer.get(&item).copied().unwrap_or(0.) }
+    }
+    /// What the pieces of the items of a run take under an object at the head
+    /// of a column. The run may start with the rest of an item, some pieces
+    /// of which are `out` already.
+    pub fn heads(&self, items: Range<usize>, out: &Pagination) -> Vec<FlowHead> {
+        if self.lines.is_empty() {
             return vec![];
         }
-        let own = self.heads.get(&(page, band)).into_iter().flatten();
-        let after = self.heads.range((page + 1, 0)..).filter(|((_, band), _)| *band == 0).flat_map(|(_, heads)| heads);
-        own.chain(after).copied().collect()
+        let own = self.lines.range((items.start, 0)..(items.end, 0));
+        let placed = out.standing(items.start);
+        own.filter_map(|(&(item, piece), &height)| {
+            let piece = piece.checked_sub(if item == items.start { placed } else { 0 })?;
+            Some(FlowHead { block: item - items.start, piece, height })
+        })
+        .collect()
     }
-    fn set(&mut self, lines: &BTreeMap<Key, f64>, grid: f64) {
-        self.lines.clear();
-        self.heads.clear();
-        for (key, n) in lines {
-            match *key {
-                Key::Block(item) => drop(self.lines.insert(item, n * grid)),
-                Key::Head(page, band, column) => {
-                    self.heads.entry((page, band)).or_default().push(FlowHead { page, column, height: n * grid });
-                }
-            }
-        }
+    fn set(&mut self, applied: &Applied, items: &[Item], grid: f64) {
+        self.longer = applied
+            .loose
+            .iter()
+            .filter_map(|(&i, r)| {
+                let more = items[i].lines().checked_sub(r.paragraph.lines.len()).filter(|n| *n > 0)?;
+                Some((i, more as f64 * items[i].height()))
+            })
+            .collect();
+        self.lines = applied.lines.iter().map(|(&key, n)| (key, n * grid)).collect();
     }
 }
 
@@ -141,6 +150,8 @@ struct Reset {
 struct Applied {
     lines: BTreeMap<Key, f64>,
     loose: BTreeMap<usize, Reset>,
+    /// Pictures set taller, as they were before, and their added lines.
+    grown: BTreeMap<usize, (f64, Box<crate::layout::Display>)>,
 }
 
 /// What one segment asks of the next placement.
@@ -239,15 +250,12 @@ pub(super) fn balance(
     driver.settle(placed)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
     let Driver { applied, notes, mut read, exhausted, mut levers, .. } = driver;
-    levers.set(&applied.lines, grid);
+    levers.set(&applied, round.items, grid);
     levers.caps = Some(placed.caps.clone());
     round.fit.keep = kept(&round.pulled, &applied);
     if moved {
         influence.extend(applied.loose.keys().map(|&i| (round.items[i].id, Influence::Offered)));
-        influence.extend(applied.lines.keys().filter_map(|k| match k {
-            Key::Block(i) => Some((round.items[*i].id, Influence::Offered)),
-            Key::Head(..) => None,
-        }));
+        influence.extend(applied.lines.keys().map(|(i, _)| (round.items[*i].id, Influence::Offered)));
         diagnostics.extend(notes);
     }
     influence.append(&mut read);
@@ -272,7 +280,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         if closing {
             // Lines set for a column of another width, and reduced
             // pictures, belong to the last placement.
-            let mut own = self.on.fit.original.is_empty() && !self.on.floats.growth;
+            let mut own = self.on.fit.original.is_empty();
             let open = self.place()?;
             own &= self.on.fit.original.is_empty();
             let last = std::mem::replace(placed, open);
@@ -314,10 +322,40 @@ impl Driver<'_, '_, '_, '_, '_> {
         self.segments = gaps::collect(self.on.plan, &self.policy, self.on.items, placed);
     }
 
+    /// Set the pictures to the lines they have at hand.
+    fn grow(&mut self) {
+        let Applied { lines, grown, .. } = &mut self.applied;
+        let wanted = |item: usize| lines.get(&(item, GROWN)).copied().unwrap_or(0.);
+        let items = &mut *self.on.items;
+        grown.retain(|&i, (now, before)| {
+            let keep = wanted(i) == *now;
+            if !keep {
+                items[i].content = Content::Display((**before).clone());
+            }
+            keep
+        });
+        let grid = self.on.plan.styles.body.text.leading;
+        for (&(i, _), &rows) in lines.iter().filter(|((_, piece), _)| *piece == GROWN) {
+            if grown.contains_key(&i) {
+                continue;
+            }
+            let Content::Display(d) = &mut items[i].content else { continue };
+            if d.adjust.crop.is_none()
+                && let Some(whole) = d.adjust.whole.take()
+            {
+                *d = (*whole).clone();
+            }
+            if let Some(next) = d.picture_fit.as_ref().and_then(|fit| fit.grow(d, rows, grid)) {
+                grown.insert(i, (rows, Box::new(std::mem::replace(d, next))));
+            }
+        }
+    }
+
     fn place(&mut self) -> Result<Pagination> {
+        self.grow();
         let round = &mut *self.on;
         round.job.cancel.check()?;
-        self.levers.set(&self.applied.lines, round.plan.styles.body.text.leading);
+        self.levers.set(&self.applied, round.items, round.plan.styles.body.text.leading);
         self.notes.clear();
         round.fit.keep = kept(&round.pulled, &self.applied);
         let plan = Geometry { levers: &self.levers, ..*round.plan };
@@ -362,6 +400,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                     refused += 1;
                 }
             }
+            self.grow();
             if let Some((next, _)) = next {
                 if kept > 0 {
                     *placed = next;

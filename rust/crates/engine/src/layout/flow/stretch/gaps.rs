@@ -3,19 +3,18 @@
 use super::{Boxes, Policy};
 use crate::{
     layout::flow::{BTreeMap, Content, Control, Geometry, Item, PageBreak, Pagination, Slice, balance::adjustable},
-    vdt::Role,
+    vdt::{GeneratedKind, Role},
 };
 use std::ops::RangeInclusive;
 
 const EPS: f64 = 0.01;
 
-/// Where an adjustment goes. The head of a column is addressed by its
-/// page, band and place, since the block that opens it may have started before it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Key {
-    Block(usize),
-    Head(u32, u32, u32),
-}
+/// Where an adjustment goes: an item, and how many pieces of it stand before
+/// the one that is lowered. It follows the piece when the text above moves.
+/// A picture that grows is addressed as piece [`GROWN`].
+pub(super) type Key = (usize, u32);
+
+pub(super) const GROWN: u32 = u32::MAX;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Kind {
@@ -27,6 +26,8 @@ pub(super) enum Kind {
     /// A box that ends the column, and the room under it.
     Box(f64),
     Loose,
+    /// A picture with a safe area, and the lines that it can still take.
+    Picture(f64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -254,7 +255,7 @@ impl Sheet<'_> {
             if closes {
                 if let Some(px) = self.closing_box(c, limit, beside(&|k| self.ink(k)), grid) {
                     let item = c.tail().item;
-                    let candidates = vec![Candidate { key: Key::Block(item), kind: Kind::Box(px), item }];
+                    let candidates = vec![Candidate { key: (item, self.piece(c.tail())), kind: Kind::Box(px), item }];
                     out.gaps.push(Gap { page, column: c.index, lines: 0, candidates });
                 }
                 continue;
@@ -269,6 +270,13 @@ impl Sheet<'_> {
             let mut spare = limit - c.used;
             if matches!(self.items[c.tail().item].role, Role::ListItem(_)) {
                 spare = spare.max(limit - self.ink(c));
+            }
+            // So does a list that ends a box, down to the foot of the box
+            // and its margin.
+            if let Content::Inset(frame) = &self.placed.shown(self.items, c.tail()).content
+                && let Some(room) = frame.under_list(c.tail().lines.clone())
+            {
+                spare = spare.max(limit - self.ink(c) + room);
             }
             if (cut.is_some() || !self.flows)
                 && let Some(level) = beside(&|k| k.used)
@@ -292,6 +300,8 @@ impl Sheet<'_> {
             if gap.lines == 0 && gap.candidates.is_empty() {
                 continue;
             }
+            let page_floats = floats.iter().map(|f| f.1);
+            self.pictures(c, page_floats, (top, foot), closing, &mut gap);
             self.places(c, over.as_deref(), first, closing, &mut gap);
             out.gaps.push(gap);
         }
@@ -394,11 +404,38 @@ impl Sheet<'_> {
         }
         if px > grid * 0.1 && beside {
             if self.policy.boxes != Boxes::Off {
-                let key =
-                    if opens { Key::Head(s.page as u32, c.band as u32, s.column as u32) } else { Key::Block(s.item) };
-                gap.candidates.push(Candidate { key, kind: Kind::Box(px), item: s.item });
+                gap.candidates.push(Candidate { key: (s.item, self.piece(s)), kind: Kind::Box(px), item: s.item });
             }
             gap.lines = gap.lines.max((px / grid + EPS).floor() as usize);
+        }
+    }
+
+    /// Pictures of this column alone that can grow into it: those at its
+    /// head or its foot, then those in its text. The heads of a closing band
+    /// stay level.
+    fn pictures<'s>(
+        &self,
+        c: &Column<'s>,
+        floats: impl Iterator<Item = &'s Slice>,
+        (head, foot): (f64, f64),
+        closing: bool,
+        gap: &mut Gap,
+    ) {
+        let grid = self.plan.styles.body.text.leading;
+        let own = |s: &&Slice| {
+            s.floating && s.column == c.index && (s.y >= foot - 0.5 || !closing && s.y + s.depth <= head + 0.5)
+        };
+        for s in floats.filter(own).chain(c.slices.iter().copied()) {
+            if s.wide || self.placed.fitted.contains_key(&s.item) {
+                continue;
+            }
+            let Content::Display(d) = &self.items[s.item].content else { continue };
+            if d.columns != 1 {
+                continue;
+            }
+            if let Some(rows) = d.picture_fit.as_ref().and_then(|fit| fit.spare(d, grid)) {
+                gap.candidates.push(Candidate { key: (s.item, GROWN), kind: Kind::Picture(rows), item: s.item });
+            }
         }
     }
 
@@ -416,23 +453,27 @@ impl Sheet<'_> {
             }
             let leads = i == 0 && !c.anchor;
             let under = leads && over.is_some();
-            let head = Key::Head(s.page as u32, c.band as u32, s.column as u32);
             let mut add = |key, kind| {
                 gap.candidates.push(Candidate { key, kind, item: s.item });
             };
-            let fresh = s.lines.start == 0 && !matches!(&item.content, Content::Text { generated: Some(_), .. });
+            // The lines of a contents or an index keep their own rhythm. A
+            // formula keeps its margin, and the line goes under it.
+            let rows = |g: &GeneratedKind| matches!(g, GeneratedKind::Contents(_) | GeneratedKind::Index(_));
+            let fresh = s.lines.start == 0
+                && !matches!(&item.content, Content::Text { generated: Some(g), .. } if rows(&g.kind))
+                && item.role != Role::Formula;
             let prev = c.slices[..i].iter().rfind(|p| !self.beside_text(p)).map(|p| &self.items[p.item]);
             let heading = if let Role::Heading(n) = item.role { Some(n) } else { None };
             if let Some(level) = heading
                 && (!leads && !(opens && closing) || under && !closing)
                 && i + 1 < c.slices.len()
             {
-                add(if under { head } else { Key::Block(s.item) }, Kind::Heading(level));
+                add((s.item, self.piece(s)), Kind::Heading(level));
             } else if under
                 && !closing
                 && let Some(floats) = over.filter(|floats| self.lowered(floats, s))
             {
-                add(head, Kind::Float(self.wide(c, first, floats)));
+                add((s.item, self.piece(s)), Kind::Float(self.wide(c, first, floats)));
             } else if heading.is_none()
                 && fresh
                 && let Some(prev) = prev
@@ -441,9 +482,9 @@ impl Sheet<'_> {
                 let display =
                     matches!(prev.role, Role::Formula | Role::Score) || matches!(prev.content, Content::Inset(_));
                 if list && !matches!(item.role, Role::ListItem(_)) {
-                    add(Key::Block(s.item), Kind::List);
-                } else if display && !matches!(item.role, Role::Formula | Role::Score) {
-                    add(Key::Block(s.item), Kind::Display);
+                    add((s.item, 0), Kind::List);
+                } else if display && item.role != Role::Score {
+                    add((s.item, 0), Kind::Display);
                 }
             }
             if self.policy.loose > 0
@@ -454,9 +495,20 @@ impl Sheet<'_> {
                 && adjustable(styles, &item.style)
                 && (item.citation().is_some() || matches!(&item.content, Content::Text { generated: None, .. }))
             {
-                add(Key::Block(s.item), Kind::Loose);
+                add((s.item, 0), Kind::Loose);
             }
         }
+    }
+
+    /// How many pieces of its item the text holds before `s`.
+    fn piece(&self, s: &Slice) -> u32 {
+        if s.lines.start == 0 {
+            return 0;
+        }
+        let end = self.placed.slices.partition_point(|p| p.page <= s.page);
+        let before = self.placed.slices[..end].iter().rev().filter(|p| !p.floating);
+        let own = before.skip_while(|p| p.item != s.item).take_while(|p| p.item == s.item);
+        own.filter(|p| p.lines.start < s.lines.start).count() as u32
     }
 
     /// A figure across the page at the cut above a box.

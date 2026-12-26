@@ -24,7 +24,15 @@ pub(super) struct Aside {
     pub at: usize,
     pub item: usize,
     pub cited: bool,
+    /// The place of its name in the text that cites it.
+    pub mention: usize,
+    /// Objects numbered together keep their order.
+    pub kind: Option<Arc<str>>,
 }
+
+/// What a figure of the side column is numbered with, and the page that
+/// takes the last of those before it.
+pub(super) type Holds = BTreeMap<usize, (Arc<str>, usize)>;
 
 /// A side column of one band of text, in flow units from the head of the
 /// content area.
@@ -142,6 +150,7 @@ struct Stack<'a> {
     /// Pages that a title opens, when they take no figure.
     openers: BTreeSet<usize>,
     figures: Vec<usize>,
+    holds: Holds,
     boxes: Vec<(usize, usize)>,
     awaiting: Vec<Waiting>,
     captions: Vec<Caption>,
@@ -202,7 +211,7 @@ fn boundary(item: &Item) -> bool {
 type Seats<'a> = (&'a dyn Fn(u32) -> Band, &'a dyn Fn(usize) -> (f64, f64));
 
 pub(super) fn stack(
-    (asides, regular): (&[Aside], usize),
+    (asides, regular, holds): (&[Aside], usize, Holds),
     items: &[Item],
     flow: &Pagination,
     (grid, height, embed): (f64, f64, f64),
@@ -222,6 +231,7 @@ pub(super) fn stack(
         columns: BTreeMap::new(),
         openers,
         figures: vec![],
+        holds,
         boxes: vec![],
         awaiting: vec![],
         captions: vec![],
@@ -425,9 +435,13 @@ impl Stack<'_> {
         if self.openers.contains(&page) {
             return;
         }
+        let mut waiting: Vec<Arc<str>> = vec![];
         for item in std::mem::take(&mut self.figures) {
-            if !self.set(item, page, band, None, fit) {
+            let hold = self.holds.get(&item).cloned();
+            let free = hold.as_ref().is_none_or(|(kind, from)| *from <= page && !waiting.contains(kind));
+            if !free || !self.set(item, page, band, None, fit) {
                 self.figures.push(item);
+                waiting.extend(hold.map(|h| h.0));
             }
         }
     }
@@ -528,7 +542,9 @@ impl Stack<'_> {
             self.after.extend(self.out[before..].iter().map(|p| (p.item, p.page)));
             if self.out.len() > before {
                 opened.push(self.page);
-            } else if self.captions.is_empty() {
+            } else if self.captions.is_empty()
+                && !self.figures.iter().any(|i| self.holds.get(i).is_some_and(|h| h.1 > self.page))
+            {
                 break;
             }
         }

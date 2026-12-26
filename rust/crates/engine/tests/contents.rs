@@ -280,3 +280,20 @@ fn renaming_a_part_invalidates_the_index_and_opener_without_mutating_the_old_des
     assert_eq!(update.snapshot.diagnostics(), fresh.diagnostics());
     assert!(update.damage.len() >= 2);
 }
+
+#[test]
+fn the_leader_ends_before_a_folio_wider_than_its_room() {
+    let mut c = config();
+    c["toc"]["pageNumber"] = json!({"width":px(1)});
+    c["toc"]["leader"] = json!({"gap":px(0)});
+    let source = format!("{SOURCE}\n{}", "\n:::pagebreak\n\nWater.\n".repeat(120) + "\n:::pagebreak\n\n# Sea");
+    let v = engine().compose(&book(&source, c)).unwrap();
+    let row = entries(&v).pop().unwrap().first;
+    let line = &row.lines.iter().find(|l| l.role == LineRole::Generated).unwrap().line;
+    let at = line.runs.iter().position(|r| r.is_leader()).unwrap();
+    let dots = line.run_glyphs(&line.runs[at]).unwrap();
+    let folio = line.run_glyphs(&line.runs[at + 1]).unwrap();
+    assert_eq!(folio.len(), 3);
+    let step = dots[1].origin.x - dots[0].origin.x;
+    assert!(dots.last().unwrap().origin.x + step <= folio[0].origin.x + 0.01);
+}

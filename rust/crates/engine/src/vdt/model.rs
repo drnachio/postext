@@ -1284,6 +1284,8 @@ pub enum PartContent {
         leader: Option<PartLeader>,
         /// The whole label, when it did not fit.
         cut: Option<Arc<super::CutText>>,
+        /// Whether the text is cut at the bounds of the element.
+        clip: bool,
     },
     /// Solid background.
     Box(Color),

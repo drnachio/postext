@@ -166,7 +166,8 @@ impl std::fmt::Debug for FontFace {
 
 pub(crate) const MAX_FACE_BYTES: usize = 128 << 20;
 
-fn sfnt(input: Arc<[u8]>) -> Result<Arc<[u8]>> {
+/// The OpenType bytes of a face file, unpacked if it is a WOFF2.
+pub(crate) fn sfnt(input: Arc<[u8]>) -> Result<Arc<[u8]>> {
     if input.len() > MAX_FACE_BYTES {
         return Err(Error::Limit("font size"));
     }

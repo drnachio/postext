@@ -9,6 +9,8 @@
 //!
 //! A file `*.jsonl` has one case in each line and is set in every pinned
 //! face, those of the published books too, found in `POSTEXT_NAMED_FONTS`.
+//! `POSTEXT_BOOK_FACES` names a list of the faces of one book, which take
+//! the place of the pinned faces of their families.
 //!
 //! With `--scores` it writes instead the music each case waits for, which
 //! `migration/tree/scores.mjs` draws into the cases.
@@ -35,7 +37,16 @@ fn library() -> Engine {
     };
     let (named, public) = (list("composed/named-faces.json"), list("openers/public-faces.json"));
     let (recipes, comics) = (list("openers/recipe-faces.json"), list("openers/comic-faces.json"));
+    let own: Vec<Value> = std::env::var("POSTEXT_BOOK_FACES")
+        .map(|file| serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap())
+        .unwrap_or_default();
+    for item in &own {
+        face(&mut engine, item, item["file"].as_str().unwrap());
+    }
     for item in [&named["faces"], &public, &recipes].into_iter().flat_map(|l| l.as_array().unwrap()) {
+        if own.iter().any(|o| o["family"] == item["family"]) {
+            continue;
+        }
         let folder = if item["origin"] == "cli" { format!("{ROOT}packages/postext-cli/fonts") } else { fonts.clone() };
         face(&mut engine, item, &format!("{folder}/{}", item["file"].as_str().unwrap()));
     }

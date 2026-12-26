@@ -11481,3 +11481,37 @@ Two rules of the same round belong here:
 - **Labels are rigid.** The text of a reference or a note call takes no kashida: `NativeBreaks::rigid` has their places.
 - **The order of Japanese.** Words in Japanese are sorted by the order of JIS X 0208, as in the CLDR, from a table of 13 KB
   (`migration/kanji.mjs`). Other languages keep the order they had.
+
+## 413. The pages of whole books
+
+Status: accepted (2026-12-26), #2702.
+
+The stored chapters are short and use the two pinned families. `tree/presets.ts` writes 147 chapters of the eleven published books as the
+1.x CLI hands them to the engine, and `POSTEXT_BOOK_FACES` gives both engines the faces of each book. With other faces the lines were
+others, and real faults were hidden. 104 of the 147 trees are equal. 21 chapters written to isolate the faults are stored in
+`tree/book-sample.json`, without the segments, which 1.x divides in other places.
+
+**Rules taken from 1.x**
+
+- **A figure cited in a box is set outside of it.** A figure or table first cited inside a box or `:::columns` is placed after the
+  outermost box, and is released when the part of the box that cites it is placed. Margin figures keep the order of their numbers.
+- **A lever belongs to a piece of a block.** The balancing of columns names its changes by block and part, so that the second part of a
+  divided box can move alone. The growth of a picture is one more lever of the same search. The pass that did it afterwards
+  (`flow/growth.rs`) is gone, and with it a second pagination.
+- **Room at boxes.** The last line of a list can move also when the list ends a box. End notes under a box can take a line above.
+- **Notes at the end of a chapter** go to the foot of the page, not to the foot of the levelled text, unless `chapterEndAlign` is `text`.
+- **A floated box taller than a page** that cannot be divided floats all the same, instead of leaving the page before it empty.
+- **Words measured whole.** A paragraph with a web address or with tracking is measured by words, also with the shaping of the host.
+- **Faces of a picture.** The words of an SVG picture find the faces by the names that the book gives them, and then those that the
+  picture carries in `@font-face`.
+- **A design text with `overflow: "clip"`** is cut at the edge of its box (`Owner::TextCut`). A folio wider than its room in the contents
+  takes it from the leader.
+
+**Differences that are kept**
+
+- 1.x adds the widths of the pieces of a word at some joints (`mercader—`, `NSF–DOE`, `BY-SA`), below one point. Here the word is whole.
+- 1.x takes a line from a formula after a list, which does nothing, and can leave a line empty. That lever does not exist here.
+- A side figure cited in the first part of a divided box stands on the page that cites it. In 1.x it goes one page later.
+- The PDF of 1.x kerns across spaces, though its layout does not count it. Here the page is painted as it was measured.
+- Records without effect on the page: empty columns at the end of a band, the source range of printed addresses, the drop cap of a design
+  as a block of its own, the names of fallback faces, and `arabicMarksExceedLeading`, which here reads the outlines of the marks.

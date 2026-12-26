@@ -13,7 +13,6 @@ pub(super) mod fixed;
 pub(super) use fixed::exclusions::contour;
 mod floats;
 mod groups;
-mod growth;
 mod heading;
 mod lead;
 mod leaves;
@@ -128,6 +127,12 @@ struct Padding {
 }
 
 impl Pagination {
+    /// How many pieces of `item` stand at the end of the text.
+    fn standing(&self, item: usize) -> u32 {
+        let text = self.slices.iter().rev().filter(|s| !s.floating);
+        text.take_while(|s| s.item >= item).filter(|s| s.item == item).count() as u32
+    }
+
     /// What a slice shows: its item, a smaller picture or part of a table.
     fn shown<'a>(&'a self, items: &'a [Item], s: &Slice) -> &'a Item {
         match self.pieces.get(&s.key()) {
@@ -520,13 +525,19 @@ impl Flow {
             // A lever never lowers a resource set in the text. Its gap is
             // the float gap, whatever ends above it.
             let extra = if inline { 0. } else { plan.levers.above(offset + i) };
+            let longer = plan.levers.longer(offset + i);
             let below = next.map_or(0., |n| n.skip);
             let kept =
                 remainder.then(|| heading::remainder(plan, items, i, (heading_run, self.heading_follows))).flatten();
-            let spaced =
-                style.pull != 0. || carry.is_some() || extra != 0. || skip != 0. || below != 0. || kept.is_some();
+            let spaced = style.pull != 0.
+                || carry.is_some()
+                || extra != 0.
+                || longer != 0.
+                || skip != 0.
+                || below != 0.
+                || kept.is_some();
             if spaced {
-                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra, skip, below, kept });
+                self.spaces.push(FlowSpace { block: i, pull: style.pull, carry, extra, longer, skip, below, kept });
             }
             let running = matches!(item.role, Role::Paragraph | Role::Quote);
             let mut flags = 0;
@@ -824,7 +835,7 @@ impl Flow {
             });
         }
         let under = self.under_opener.filter(|u| !wide && (u.page, u.band) == (section, self.band));
-        let pushed = plan.levers.run_heads(section, self.band as u32);
+        let pushed = plan.levers.heads(offset..offset + items.len(), out);
         let mut trials = fitting::Trials::default();
         let mut rewinds = Vec::new();
         let others = turns.as_deref().map(|t| t.others);
@@ -1147,7 +1158,12 @@ impl Flow {
                     head.claimed_depth(geo[3], (free - top - geo[0]).max(0.))
                 }
                 Content::Inset(_) if items[index].style.snap => {
-                    let free = group.available(loc[2], loc[3], wide, cfg.col_height);
+                    let mut free = group.available(loc[2], loc[3], wide, cfg.col_height);
+                    if !wide && p == section as usize {
+                        // Nor does the padding pass the cut of the band.
+                        let cut = out.caps.get(&(p, self.band)).map(|c| c.depth).or(self.cutting.cut);
+                        free = free.min(cut.unwrap_or(f64::INFINITY));
+                    }
                     // The ink owns its full depth. Only trim grid padding.
                     geo[3].min((free - top - geo[0]).max(geo[2]))
                 }
@@ -1519,7 +1535,7 @@ fn placement_with(
         let start = if let cuts::Row::Line(n) = row { n } else { 0 };
         if !wide && !out.parts.contains_key(&(flow.cursor.page_index as usize)) && {
             let other = turns.as_deref().and_then(|t| t.others.at(i, flow.cursor.col_index));
-            flow.divides(plan, (other.map_or(item, |o| o), start), config)
+            flow.divides(plan, (other.map_or(item, |o| o), i, start), config)
         } {
             if flow.split_table(
                 plan,
@@ -2058,10 +2074,6 @@ fn place(
     round.pull(&mut placed, &mut levers, &mut influence)?;
     let mut balanced = stretch::Outcome::default();
     if plan.styles.settings["headings"]["balancing"]["enabled"] != false {
-        if floats.growth {
-            let plan = Geometry { levers: &levers, ..geometry };
-            growth::fill(&plan, &floats, round.items, &mut placed, round.job)?;
-        }
         balanced = stretch::balance(&mut round, &levers, &mut placed, diagnostics, &mut influence)?;
     }
     round.settle(&mut placed, balanced.levers.take().unwrap_or(levers))?;
@@ -2322,7 +2334,11 @@ fn publish(
                 diagnostics.push(d);
             }
         }
-        let columns = bands.finish();
+        let mut columns = bands.finish();
+        notes::uncap(plan.styles, &mut columns, &fragments, |column, depth| {
+            let (top, free) = placed.space.area(index as u32, column as u32, depth);
+            top + free
+        });
         let areas = notes::finish(plan.styles, &columns, &mut fragments);
         let mut page = if let Some(mut page) = divider {
             page.columns = columns;

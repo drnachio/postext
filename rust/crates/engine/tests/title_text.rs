@@ -3,7 +3,10 @@
 #[path = "common/pages.rs"]
 mod pages;
 use pages::{STORY, px, view};
-use postext_engine::{PlacedLine, Snapshot};
+use postext_engine::{
+    PlacedLine, Snapshot,
+    paint::{Command, Owner},
+};
 use serde_json::{Value, json};
 
 fn titled(own: Value, text: &str) -> Snapshot {
@@ -76,4 +79,27 @@ fn a_letter_told_to_span_countless_lines_and_an_endless_word_still_end() {
     assert!(!rows(&titled(json!({"dropCap":{"lines":1e12}}), STORY)).is_empty());
     let lines = rows(&titled(json!({"overflow":"wrap"}), &word));
     assert_eq!(lines.iter().map(|l| l.text().trim_end_matches(['-', '\u{ad}']).len()).sum::<usize>(), word.len());
+}
+
+#[test]
+fn a_text_is_cut_at_its_box_only_when_it_asks_for_that() {
+    for (overflow, cuts) in [("clip", 1), ("wrap", 0)] {
+        let own = json!({"overflow":overflow,"placement":{"anchor":{"to":"container","edge":"top-left"},
+            "size":{"width":px(120.),"height":px(12.)}}});
+        let v = titled(own, "Bees in the meadow");
+        let mut found = vec![];
+        v.display_list(0)
+            .unwrap()
+            .replay(|cmd| -> Result<(), ()> {
+                if let Command::Push(group) = cmd
+                    && matches!(group.owner, Owner::TextCut)
+                {
+                    found.push(group.clip.unwrap().height);
+                }
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(found.len(), cuts, "{overflow}");
+        assert!(found.iter().all(|h| (h - 12.).abs() < 0.01), "{found:?}");
+    }
 }

@@ -290,6 +290,7 @@ impl Layout<'_> {
                             origin: HeadingText::Initial,
                             lines: 0..lines.len(),
                             cut: None,
+                            clip: false,
                             panel: None,
                         },
                     };
@@ -309,7 +310,8 @@ impl Layout<'_> {
                 let panel = (self.projection.is_some() && box_style.is_object())
                     .then(|| self.panel(box_style, bounds, style.text.size).0);
                 let bounds = if down { DOWN.bounds(bounds) } else { bounds };
-                (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), cut, panel })
+                let clip = e["overflow"] == "clip";
+                (bounds, HeadingContent::Text { origin, lines: 0..lines.len(), cut, clip, panel })
             }
             _ => return Ok(None),
         };

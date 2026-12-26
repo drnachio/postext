@@ -103,6 +103,7 @@ fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (F
             used_height,
             blocks_in_col: cursor.blocks_in_col + 1,
             pending_spacing: if item.style.snap { 0. } else { item.style.after },
+            balanced: cursor.balanced,
             ..FlowCursor::default()
         },
         item.style.snap && used_height == snapped,
@@ -174,6 +175,8 @@ impl Flow {
         let item = &items[index];
         let wide = item.style.span && plan.styles.page.banded();
         let cols = if wide { 1 } else { config.cols_per_page };
+        // Right under another box across the page it stands on an empty band.
+        let mut bare = wide && self.top > 0. && self.cursor.blocks_in_col == 0 && self.cursor.col_index == 0;
         if wide {
             let page = self.cursor.page_index;
             let head = self.group(page).offset(page, 0, true);
@@ -242,14 +245,17 @@ impl Flow {
             let top = group.offset(cursor.page_index, cursor.col_index, wide);
             let height = group.available(cursor.page_index, cursor.col_index, wide, config.col_height);
             let occupied = cursor.blocks_in_col > 0;
-            let mut y = origin(cursor, item.style.before, frame.snap_top, grid);
-            if occupied {
-                if start.row == 0 {
-                    y += plan.levers.above(index);
-                }
+            let mut y = if std::mem::take(&mut bare) && occupied {
+                cursor.used_height
             } else {
-                y += plan.levers.head(cursor.page_index, self.band, cursor.col_index);
-            }
+                origin(cursor, item.style.before, frame.snap_top, grid)
+            };
+            let lever = if occupied || !wide && self.live.headed(cursor.col_index) {
+                plan.levers.piece(index, out.standing(index))
+            } else {
+                0.
+            };
+            y += lever;
             let height = self.cutting.cut.filter(|_| !wide).map_or(height, |cut| height.min(cut));
             let mut room = height - y - self.top;
             let rest = frame.depth(Span { start, end: Cursor::at(frame.rows()) });
@@ -285,7 +291,8 @@ impl Flow {
             if last && natural > room + FIT_EPS {
                 out.callout_excess.insert(index, natural - room);
             }
-            let (next, grid_end) = after(cursor, item, y + natural, grid, height - self.top);
+            let (mut next, grid_end) = after(cursor, item, y + natural, grid, height - self.top);
+            next.balanced += lever;
             let bottom = next.used_height;
             out.slices.push(Slice {
                 item: index,

@@ -116,7 +116,7 @@ fn growth_respects_the_authored_source_and_never_uses_a_forced_gap() -> Result<(
 }
 
 #[test]
-fn cancelling_the_stretch_pass_keeps_the_prior_geometry_and_source_window() -> Result<()> {
+fn cancelling_the_layout_keeps_the_prior_geometry_and_source_window() -> Result<()> {
     let e = engine()?;
     let mut r = picture();
     r["caption"] = "Sunrise.".into();
@@ -128,13 +128,9 @@ fn cancelling_the_stretch_pass_keeps_the_prior_geometry_and_source_window() -> R
     let prefix = "Look at the coastline. ".repeat(9);
     let edit = || Edit::new(&first, 0, at..at, &prefix);
     let cancel = CancellationToken::new();
-    let mut rounds = 0;
     let stopped = session.edit_with(edit(), &cancel, |event| {
         if event.stage == Stage::Paginate && event.completed == 0 {
-            rounds += 1;
-            if rounds == 2 {
-                cancel.cancel()
-            }
+            cancel.cancel()
         }
     });
     assert!(matches!(stopped, Err(Error::Cancelled)));

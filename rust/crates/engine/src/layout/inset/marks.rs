@@ -126,8 +126,13 @@ impl Mark {
                     let bounds = mode.physical(area, x, 0., line.natural, line.height);
                     mark.drawn = (x, line.natural);
                     mark.line = Some(PlacedLine::new(bounds, line.clone(), LineRole::Generated));
-                    let content =
-                        HeadingContent::Text { origin: HeadingText::Generated, lines: 0..1, cut: None, panel: None };
+                    let content = HeadingContent::Text {
+                        origin: HeadingText::Generated,
+                        lines: 0..1,
+                        cut: None,
+                        clip: false,
+                        panel: None,
+                    };
                     element(area, content)
                 })
             }

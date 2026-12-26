@@ -414,14 +414,15 @@ impl<'a> Stream<'a, '_> {
     ) -> Result<()> {
         use crate::vdt::HeadingContent;
         match &element.content {
-            HeadingContent::Text { lines: range, panel, .. } => {
+            HeadingContent::Text { lines: range, panel, clip, .. } => {
                 if let Some(panel) = panel {
                     self.painted_panel(element.bounds, panel)?;
                 }
+                let open = self.cut(*clip, element.bounds)?;
                 for line in &lines[range.clone()] {
                     self.text(line, None, mapping)?;
                 }
-                Ok(())
+                self.close(open)
             }
             HeadingContent::Image(img) => self.image(img, mapping),
             HeadingContent::Rule(color) => self.fill(element.bounds, *color),
@@ -460,6 +461,13 @@ impl<'a> Stream<'a, '_> {
         }
         Ok(open)
     }
+    /// A design text ends at the edge of its box when it asks for that.
+    fn cut(&mut self, clip: bool, bounds: Rect) -> Result<usize> {
+        if clip {
+            (self.send)(Command::Push(Group { clip: Some(bounds), ..Group::new(Owner::TextCut) }))?;
+        }
+        Ok(clip.into())
+    }
     fn close(&mut self, groups: usize) -> Result<()> {
         (0..groups).try_for_each(|_| (self.send)(Command::Pop))
     }
@@ -478,13 +486,15 @@ impl<'a> Stream<'a, '_> {
             }
             let open = self.effect(element.effect.as_deref(), element.bounds)?;
             match &element.content {
-                HeadingContent::Text { lines, panel, .. } => {
+                HeadingContent::Text { lines, panel, clip, .. } => {
                     if let Some(panel) = panel {
                         self.painted_panel(element.bounds, panel)?;
                     }
+                    let open = self.cut(*clip, element.bounds)?;
                     for line in lines.clone() {
                         self.text(&f.lines[line], Some(LineId { location, line }), mapping)?;
                     }
+                    self.close(open)?;
                 }
                 HeadingContent::Image(img) => self.image(img, mapping)?,
                 HeadingContent::Rule(color) => self.fill(element.bounds, *color)?,
@@ -573,13 +583,15 @@ impl<'a> Stream<'a, '_> {
             for element in design.elements.iter() {
                 let open = self.effect(element.effect.as_deref(), element.bounds)?;
                 match &element.content {
-                    PartContent::Text { lines, .. } => {
+                    PartContent::Text { lines, clip, .. } => {
                         if let Some(panel) = &element.panel {
                             self.painted_panel(element.bounds, panel)?;
                         }
+                        let open = self.cut(*clip, element.bounds)?;
                         for placed in &design.lines[lines.clone()] {
                             self.text(placed, row, mapping)?;
                         }
+                        self.close(open)?;
                     }
                     PartContent::Box(ink) | PartContent::Rule(ink) => self.fill(element.bounds, *ink)?,
                     PartContent::Panel(panel) => self.painted_panel(element.bounds, panel)?,

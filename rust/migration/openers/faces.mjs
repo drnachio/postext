@@ -32,15 +32,22 @@ const published=JSON.parse(readFileSync(new URL('public-faces.json',import.meta.
 if(process.env.POSTEXT_RECIPE_FACES)published.push(...JSON.parse(readFileSync(new URL('recipe-faces.json',import.meta.url),'utf8')));
 // The stored chapters are set in the faces of the command-line package.
 const cli=process.env.POSTEXT_FACES==='cli';
-for(const face of cli?faces.filter(f=>f.origin==='cli'):[...faces,...published]){
-  const path=face.origin==='cli'?new URL('../../../packages/postext-cli/fonts/'+face.file,import.meta.url):join(cache,face.file);
-  const bytes=readFileSync(path);
-  assert.equal(bytes.length,face.bytes,face.file);
-  assert.equal(hash(bytes),face.sha256,face.file);
+// The faces of one book, `[{family,weight,style,file}]`, take the place of
+// the pinned faces of their families.
+const own=process.env.POSTEXT_BOOK_FACES?JSON.parse(readFileSync(process.env.POSTEXT_BOOK_FACES,'utf8')):[];
+const replaced=new Set(own.map(f=>f.family));
+for(const face of [...(cli?faces.filter(f=>f.origin==='cli'):[...faces,...published]).filter(f=>!replaced.has(f.family)),...own]){
+  const path=own.includes(face)?face.file:face.origin==='cli'?new URL('../../../packages/postext-cli/fonts/'+face.file,import.meta.url):join(cache,face.file);
+  let bytes=readFileSync(path);
+  if(own.includes(face)&&face.file.endsWith('.woff2'))bytes=await fonts.decompressWoff2(bytes);
+  if(!own.includes(face)){
+    assert.equal(bytes.length,face.bytes,face.file);
+    assert.equal(hash(bytes),face.sha256,face.file);
+  }
   assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,bytes),face.file);
   registerStrikeout(face.family,face.weight,face.style,bytes);
   // The figures of `figureStyle` are families of their own.
-  for(const figures of [['lnum'],['tnum'],['lnum','tnum']]){
+  for(const figures of [['lnum'],['tnum'],['onum'],['lnum','tnum']]){
     const featureSettings=figures.map(f=>`"${f}"`).join(', ');
     assert(fonts.noteMeasuredFace(`${face.family}@${figures.join('+')}`,face.weight,face.style,bytes,{featureSettings}),face.file);
   }

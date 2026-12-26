@@ -436,6 +436,9 @@ pub(super) fn set(
                 }
             }
         }
+        let end = pieces.last().map_or(0, |p| p.units.end);
+        let next = tokens.get(start).filter(|t| !hyphen && !last && t.piece.units.start == end);
+        let joint = next.and_then(|_| ctx.input.joint(end));
         let spec = LineSpec {
             pieces: &pieces,
             width,
@@ -443,8 +446,8 @@ pub(super) fn set(
             natural,
             ratio,
             tracking: 0.,
-            hyphenated: hyphen,
-            hard: false,
+            hyphenated: hyphen || joint.is_some(),
+            hard: joint == Some(true),
             last,
         };
         let mut row = ink.line(worker, ctx, spec)?;

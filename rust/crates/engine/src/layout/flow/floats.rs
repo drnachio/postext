@@ -192,56 +192,6 @@ pub(super) fn isolated_foot(item: &Item, cfg: FlowRunConfig, origin: f64) -> Opt
         .then(|| at_foot(d, cfg.col_height, item.height(), cfg.baseline_grid, origin).max(0.))
 }
 
-/// One footer moving within its own column. Other floats, moved
-/// closing stacks and note reservations require a new placement pass.
-pub(super) struct FootMove {
-    key: (u32, u32),
-    y: f64,
-    depth: f64,
-    foot: f64,
-}
-
-impl Space {
-    pub(super) fn grow_foot(
-        &self,
-        plan: &Geometry<'_>,
-        slice: &Slice,
-        display: &crate::layout::Display,
-        used: f64,
-    ) -> Option<FootMove> {
-        let key = (slice.page as u32, slice.column as u32);
-        let band = self.bands.get(&key)?;
-        if band.head != 0. || band.notes > 0. {
-            return None;
-        }
-        let style = &plan.styles.page;
-        let height = style.writing.depth(style.content_area(slice.page));
-        let grid = plan.styles.body.text.leading;
-        if (height - band.foot + grid - slice.y).abs() > 0.01 {
-            return None;
-        }
-        let origin = style.page_to_flow(style.trim()).bounds(style.content_area(slice.page)).y;
-        let y = at_foot(display, height, display.depth, grid, origin);
-        let foot = height - y + grid;
-        // The entire change is in empty space. The citation and all
-        // subsequent lines keep their slots, including the next column.
-        if height - foot < used - 0.01
-            || foot <= band.foot
-            || (y + display.depth - (slice.y + slice.depth)).abs() > 0.01
-        {
-            return None;
-        }
-        Some(FootMove { key, y, depth: display.depth, foot })
-    }
-
-    pub(super) fn commit_foot(&mut self, slice: &mut Slice, change: FootMove) {
-        let band = self.bands.get_mut(&change.key).expect("reserved foot");
-        slice.y = change.y;
-        slice.depth = change.depth;
-        band.foot = change.foot;
-    }
-}
-
 struct Pending {
     /// The item that names the object, or the one it follows.
     anchor: usize,
@@ -258,6 +208,8 @@ struct Pending {
     /// Objects numbered together keep their order.
     kind: Option<Arc<str>>,
     ask: asks::Ask,
+    /// The block of the box that names it, where the anchor is a box.
+    within: Option<crate::BlockId>,
     /// `offset` as it was before the entry waited for another item.
     source: Option<usize>,
 }
@@ -265,7 +217,7 @@ struct Pending {
 impl Pending {
     /// The text of the anchor names the object, which waits for that line.
     fn cited(&self) -> bool {
-        self.mention != usize::MAX || self.offset.is_some()
+        self.mention != usize::MAX || self.offset.is_some() || self.within.is_some()
     }
 }
 
@@ -280,9 +232,13 @@ fn citation_offset(plan: &crate::layout::Plan<'_>, id: crate::BlockId, item: &It
     text.original(span.range.start)
 }
 
+/// The sequence that numbers a resource.
+fn numbered(plan: &crate::layout::Plan<'_>, item: &Item) -> Option<Arc<str>> {
+    item.anchor.as_ref().and_then(|key| plan.doc.resource(key)).map(|r| Arc::from(r.type_id()))
+}
+
 pub(super) struct Floats {
     queue: Vec<Pending>,
-    pub(super) growth: bool,
     notes: notes::Notes,
     regular: usize,
     asides: Vec<side::Aside>,
@@ -347,7 +303,9 @@ impl Floats {
                 // A box no column can hold is cut in the text, if it can be.
                 Content::Inset(frame) => {
                     return frame.pin.is_some()
-                        || frame.floating.is_some() && (frame.rows() < 2 || item.height() <= height + 0.01);
+                        || frame.floating.is_some()
+                            && (item.height() <= height + 0.01
+                                || frame.cut(crate::layout::inset::Cursor::default(), height, height).is_none());
                 }
                 _ => return false,
             };
@@ -361,12 +319,11 @@ impl Floats {
         // reservation moves to the earlier text reference. The outline
         // has already resolved aliases and the order within a paragraph.
         let mut earlier = BTreeMap::new();
-        let mut growth = false;
         let mut asides = vec![];
         let mut citing = vec![];
+        // The blocks of the last item, if it is a box.
+        let mut boxed = None;
         items.retain_mut(|item| {
-            growth |=
-                matches!(&item.content,Content::Display(d) if d.picture_fit.as_ref().is_some_and(|fit|fit.flexible()));
             if let Content::Text { .. } = item.content
                 && let Some(declarations) = plan.outline.cited_declarations.get(&item.id)
             {
@@ -374,10 +331,17 @@ impl Floats {
                     earlier.entry(target).or_insert((regular, n));
                 }
             }
+            let within = Some(item.id).filter(|id| {
+                boxed.as_ref().is_some_and(|(chapter, blocks): &(_, std::ops::Range<usize>)| {
+                    *chapter == id.chapter && blocks.contains(&id.index)
+                })
+            });
             if item.aside() {
-                let cited = earlier.get(&item.id).filter(|_| matches!(item.content, Content::Display(_)));
-                let (at, mention) = cited.map_or((regular, usize::MAX), |&(at, n)| (at, n));
-                asides.push((mention, side::Aside { at, item: extra.len(), cited: cited.is_some() }));
+                let cited = earlier.get(&item.id).filter(|_| matches!(item.content, Content::Display(_))).copied();
+                let cited = cited.or(within.map(|_| (regular - 1, usize::MAX)));
+                let (at, mention) = cited.unwrap_or((regular, usize::MAX));
+                let kind = numbered(plan, item);
+                asides.push(side::Aside { at, item: extra.len(), cited: cited.is_some(), mention, kind });
                 extra.push(item.clone());
                 return false;
             }
@@ -388,7 +352,7 @@ impl Floats {
                     citation.copied().unwrap_or_else(|| (if before { regular } else { regular - 1 }, usize::MAX));
                 let offset =
                     if before { None } else { citing.get(anchor).and_then(|&id| citation_offset(plan, id, item)) };
-                let kind = item.anchor.as_ref().and_then(|key| plan.doc.resource(key)).map(|r| Arc::from(r.type_id()));
+                let kind = numbered(plan, item);
                 queue.push(Pending {
                     anchor,
                     item: extra.len(),
@@ -398,12 +362,17 @@ impl Floats {
                     gate: anchor,
                     kind,
                     ask: asks::Ask::read(plan, item),
+                    within: within.filter(|_| citation.is_none()),
                     source: offset,
                 });
                 extra.push(item.clone());
                 return false;
             }
             previous = if item.lines() == 0 { None } else { Some(item.id.chapter) };
+            boxed = match &item.content {
+                Content::Inset(frame) => Some((item.id.chapter, item.id.index + 1..frame.end)),
+                _ => None,
+            };
             citing.push(item.id);
             regular += 1;
             true
@@ -412,8 +381,10 @@ impl Floats {
             queue.sort_by_key(|f| (f.anchor, !f.before, f.mention));
         }
         // Before an item come the objects set there, then those it cites.
-        asides.sort_by_key(|(mention, a)| (a.at, a.cited, a.cited.then_some(*mention)));
-        let asides = asides.into_iter().map(|(_, a)| side::Aside { item: a.item + regular, ..a }).collect::<Vec<_>>();
+        asides.sort_by_key(|a| (a.at, a.cited, a.cited.then_some(a.mention)));
+        for a in &mut asides {
+            a.item += regular;
+        }
         for f in &mut queue {
             f.item += regular;
         }
@@ -439,7 +410,6 @@ impl Floats {
             queue,
             regular,
             notes,
-            growth,
             asides,
             margins,
             slots: BTreeMap::new(),
@@ -455,6 +425,29 @@ impl Floats {
             levels: layout["alignFloatsAcrossColumns"] == true,
             pulls: layout["pullFloatsToCitation"] == true,
         }
+    }
+
+    /// The page from which each figure of the side column may stand: that of
+    /// the last figure before it in the columns of text.
+    fn holds(&self, flow: &Pagination) -> side::Holds {
+        let mut landed = BTreeMap::new();
+        for s in flow.space.placed.iter().chain(&flow.slices).filter(|s| s.floating) {
+            landed.entry(s.item).or_insert(s.page);
+        }
+        // In the order of the text: what is declared before an item comes
+        // before what the item names.
+        let queued = |e: &Pending| match e.cited() {
+            true => (e.anchor, true, e.mention, e.item),
+            false => (e.anchor + usize::from(!e.before), false, 0, e.item),
+        };
+        let numbered = self.asides.iter().filter_map(|a| Some((a, a.kind.clone()?)));
+        let hold = |(a, kind): (&side::Aside, Arc<str>)| {
+            let own = (a.at, a.cited, if a.cited { a.mention } else { 0 }, a.item);
+            let before = self.queue.iter().filter(|e| e.kind.as_ref() == Some(&kind) && queued(e) < own);
+            let last = before.filter_map(|e| landed.get(&e.item)).max();
+            (a.item, (kind, last.copied().unwrap_or(0)))
+        };
+        numbered.map(hold).collect()
     }
 
     /// What the pass must leave alone: boxes at a point of their page, and
@@ -504,7 +497,15 @@ impl Floats {
             let heads = flow.slices.iter().filter(|s| spared && s.item < self.regular && s.lines.start == 0);
             let openers = heads.filter(|s| super::opens_page(items, s.item)).map(|s| s.page).collect();
             let frame = (grid, height, embed);
-            let sides = side::stack((&self.asides, self.regular), items, flow, frame, (&wide, &across), words, openers);
+            let sides = side::stack(
+                (&self.asides, self.regular, self.holds(flow)),
+                items,
+                flow,
+                frame,
+                (&wide, &across),
+                words,
+                openers,
+            );
             space.placed.extend(sides.placed);
             space.owners.extend(sides.owners);
             space.sides = sides.used;

@@ -374,7 +374,9 @@ impl Input {
                         self.hidden.push(original);
                     }
                     if !(url && c == '\u{ad}')
-                        && (present || c != '\u{200b}' || (plain_slashes && self.slash_breaks))
+                        && (present
+                            || c != '\u{200b}'
+                            || plain_slashes && (self.slash_breaks || style.text.host_shaping))
                         && previous.is_some_and(|p: char| !p.is_whitespace())
                         && next.is_some_and(|p| !p.is_whitespace())
                     {

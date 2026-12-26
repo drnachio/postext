@@ -501,7 +501,7 @@ impl<'a> Output<'a> {
                 p.state.lettering = Some((ink, 0));
             }
             Owner::PictureLabel(_, label) => p.state.label = Some((label, p.row)),
-            Owner::Page(_) | Owner::Bleed | Owner::ImageCrop | Owner::VideoOverlay => (),
+            Owner::Page(_) | Owner::Bleed | Owner::TextCut | Owner::ImageCrop | Owner::VideoOverlay => (),
         }
         Ok(())
     }

@@ -8,7 +8,13 @@ mod streams;
 
 const FONT: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
 const PLATE: &str = r##"<path fill="#1653b6" stroke="red" stroke-width="1" d="M0 0h90v90H0z"/>"##;
+const BOLD: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-700.ttf");
+
 fn illustration(svg: &str, markdown: &str, config: Value) -> Snapshot {
+    pictured(svg, markdown, config, &[])
+}
+
+fn pictured(svg: &str, markdown: &str, config: Value, fonts: &[(&str, &'static [u8])]) -> Snapshot {
     let manifest = json!({"name":"Pictures","id":"pics","version":2,"configVersion":CONFIG_VERSION,
         "resources":[{"id":"map","kind":"svg","file":"resources/map.svg","typeId":"figure",
             "width":200,"height":100}],"config":config,
@@ -22,6 +28,9 @@ fn illustration(svg: &str, markdown: &str, config: Value) -> Snapshot {
     let doc = OpenOptions::default().from_provider(Arc::new(files)).unwrap();
     let mut engine = Engine::new();
     engine.register_font("EB Garamond", FONT).unwrap();
+    for &(family, bytes) in fonts {
+        engine.register_font(family, bytes).unwrap();
+    }
     engine.compose(&doc).unwrap()
 }
 
@@ -115,6 +124,25 @@ fn svg_text_reuses_book_fonts_and_its_own_local_resources() {
     let p = v.export(Format::Pdf).unwrap();
     assert!(p.diagnostics.iter().any(|d| d.code == "pdfOutlinedSvgText"));
     assert!(!p.diagnostics.iter().any(|d| d.code == "pdfRasterizedSvg"));
+}
+
+#[test]
+fn words_of_a_picture_find_the_faces_by_the_names_of_the_book() {
+    let word = |family: &str, weight: u16| {
+        format!(r#"<text x="20" y="60" font-family="{family}" font-weight="{weight}" font-size="32">Luz</text>"#)
+    };
+    let live = |svg: &str, fonts: &[(&str, &'static [u8])]| {
+        let v = pictured(svg, "![Lamp](map.svg)", json!({}), fonts);
+        let p = v.export(Format::Pdf).unwrap();
+        (!p.diagnostics.iter().any(|d| d.code == "pdfOutlinedSvgText"), p.bytes)
+    };
+    assert!(live(&word("Meadow", 400), &[("Meadow", FONT)]).0);
+    assert!(live(&word("EB Garamond", 700), &[("EB Garamond", BOLD)]).0);
+    // A face inside the picture serves the families that the book lacks.
+    let data = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, BOLD);
+    let rule = format!("<style>@font-face{{font-family:'Own';src:url(data:font/ttf;base64,{data})}}</style>");
+    let own = live(&(rule + &word("Own", 400)), &[]).1;
+    assert_ne!(own, live(&word("Own", 400), &[]).1);
 }
 
 /// A figure in one ink prints on the plate of that ink, at the strength of

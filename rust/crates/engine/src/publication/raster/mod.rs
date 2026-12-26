@@ -1,5 +1,6 @@
 pub(super) mod codec;
 mod draw;
+mod faces;
 mod guides;
 pub(super) mod still;
 use super::{ExportOptions, holes, media::Asset};

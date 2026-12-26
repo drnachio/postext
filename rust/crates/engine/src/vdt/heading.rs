@@ -141,6 +141,8 @@ pub enum HeadingContent {
         lines: Range<usize>,
         /// The whole label, when it did not fit.
         cut: Option<Arc<CutText>>,
+        /// Whether the text is cut at the bounds of the element.
+        clip: bool,
         /// Optional background and border behind the padded content.
         panel: Option<Arc<BoxPaint>>,
     },

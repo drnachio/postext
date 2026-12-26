@@ -788,6 +788,24 @@ impl Frame {
         let span = rows.into();
         self.claimed(span.start.row, self.body_depth(span) + self.onward(span.end.row, self.rows()))
     }
+    /// Room under the last line of a piece that ends in a list, down to the
+    /// foot of the frame.
+    pub fn under_list(&self, rows: Range<usize>) -> Option<f64> {
+        let span = Span::from(rows);
+        let last = self.pieces(span).last()?;
+        let (depth, inside) = match &last.item.content {
+            Content::Inset(frame) => (last.depth, frame.under_list(last.rows.lines())?),
+            _ if matches!(last.item.role, Role::ListItem(_)) => {
+                (last.rows.lines().len() as f64 * last.item.height(), 0.)
+            }
+            _ => return None,
+        };
+        let foot = last.y + depth;
+        let body = self.body_depth(span);
+        let filled = body + self.onward(span.end.row, self.rows());
+        let held = self.depth(span) - self.decorated(span.start.row, filled);
+        Some(inside + filled - foot + self.bottom + held)
+    }
     fn fit(&self, start: usize, depth: f64) -> usize {
         let bottom = self.prefix[start] + self.skipped(start) + depth - self.decorated(start, self.onward.height);
         if self.monotone {

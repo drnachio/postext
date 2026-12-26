@@ -76,6 +76,21 @@ fn a_composed_page_is_written_as_the_document_tree_of_1x() {
     assert!(cases.len() >= 60 && bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Faults that whole books showed: boxes across the page, figures that a box
+/// names, figures of the margin in their order, pictures and lists that fill a
+/// column, notes at the end of a chapter, addresses and slashes in the text.
+#[test]
+fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
+    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/book-sample.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    let mut bad = vec![];
+    for case in &cases {
+        let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
+        bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &book.document_tree()));
+    }
+    assert!(cases.len() >= 20 && bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Notes, marks, comics and objects beside the text, with the warnings for
 /// those that cannot have it.
 #[test]

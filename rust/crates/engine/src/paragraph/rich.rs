@@ -122,7 +122,10 @@ pub(super) fn set(
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
         separate_pieces: undivided && p.optimal
+            // Tracked text and text with an address are measured by whole words.
             || p.text.host_shaping
+                && p.text.tracking == 0.
+                && input.addresses.is_empty()
                 && !contextual
                 && !p.rtl
                 && (ctx.text.spans.len() == 1

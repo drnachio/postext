@@ -249,7 +249,7 @@ impl Opening<'_> {
             effect: None,
             metadata: None,
             base: blank.then(|| Arc::new(style.text.clone())),
-            content: PartContent::Text { lines: first..lines.len(), leader: None, cut },
+            content: PartContent::Text { lines: first..lines.len(), leader: None, cut, clip: overflow == "clip" },
         })
     }
 
@@ -278,7 +278,13 @@ impl Opening<'_> {
         let mirror = styles.page.mirrored_flow;
         let room = design::TextBox { tracking: style.text.tracking, align: place.align, ..Default::default() };
         let lines: Vec<_> = design::position(vec![row], v, style.text.leading, bounds, map, mirror, room).collect();
-        let content = HeadingContent::Text { origin: HeadingText::Generated, lines: 0..lines.len(), cut, panel: None };
+        let content = HeadingContent::Text {
+            origin: HeadingText::Generated,
+            lines: 0..lines.len(),
+            cut,
+            clip: overflow == "clip",
+            panel: None,
+        };
         let element = HeadingElement {
             id: v["id"].as_str().unwrap_or_default().into(),
             bounds: map.bounds(bounds),
@@ -438,9 +444,9 @@ impl Opening<'_> {
 fn finished(e: HeadingElement, leader: Option<PartLeader>) -> PartElement {
     let mut under = None;
     let content = match e.content {
-        HeadingContent::Text { lines, cut, panel, .. } => {
+        HeadingContent::Text { lines, cut, clip, panel, .. } => {
             under = panel;
-            PartContent::Text { lines, leader, cut }
+            PartContent::Text { lines, leader, cut, clip }
         }
         HeadingContent::Box(p) if p.radius == 0. && p.line().is_none() && p.shapes.is_empty() => {
             PartContent::Box(p.fill)

@@ -16336,6 +16336,27 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 `HeldTree` is compared with the tree written whole: 60 edits at places all over the text of each of the 431 chapters, with 0 differences.
 Three of every four pages are not written again.
 
+#### Whole books with their own faces
+
+| Cases | Same tree as 1.x |
+| --- | --- |
+| 147 chapters of the eleven published books (`tree/presets.ts`) | 104 |
+| 21 chapters that isolate the faults (`tree/book-sample.json`) | 21 |
+
+ADR 413 has the rules and the differences that are kept. The comparison found these faults, now corrected:
+
+- a figure first cited inside a box was set inside it, with its caption in one line;
+- a box across the page right under another one stood a line too low;
+- a tall floated box that cannot be divided left the page before it nearly empty;
+- pictures with a safe area did not grow to fill their column, and the white under a figure stayed when the text above it moved;
+- a margin figure could stand before one with a lower number;
+- columns that end in a box with a list were left short, and end notes stood under the levelled text and not at the foot of the page;
+- printed web addresses were not divided, and tracked words were measured in pieces;
+- the words of SVG pictures were set in another face, and the bold ones were outlined in the PDF;
+- `**pOH\***` and `***x** y*` lost an asterisk or their emphasis;
+- in the contents, a title cut between two ideographs lost its space, and the leader ran through a wide folio;
+- a design text that asks to be cut at its box was painted whole.
+
 ### The native engine in the layout worker (#2725)
 
 The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with

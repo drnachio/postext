@@ -5,6 +5,41 @@ use crate::{
     vdt::{NoteArea, Role},
 };
 use std::sync::Arc;
+/// Notes at the end of a chapter go down to the foot of the page, where the
+/// text above them was cut level with the column beside it too.
+pub(super) fn uncap(
+    styles: &Styles,
+    columns: &mut Arc<[Column]>,
+    fragments: &[Fragment],
+    foot: impl Fn(usize, f64) -> f64,
+) {
+    if !fragments.iter().any(|f| !f.floating && matches!(f.role, Role::Note(_)))
+        || styles.settings["footnotes"]["chapterEndAlign"] == "text"
+    {
+        return;
+    }
+    let mode = styles.page.writing;
+    let last = columns.last().map(|c| c.band);
+    let band = Arc::make_mut(columns).iter_mut().filter(|c| Some(c.band) == last && !c.spanning);
+    for (lane, c) in band.enumerate() {
+        let mut flowing = c.fragments.iter().rev().map(|&f| &fragments[f]).filter(|f| !f.floating);
+        if flowing.next().is_some_and(|f| matches!(f.role, Role::Note(_))) {
+            let start = depth_to(mode, c.bounds, c.flow_bounds);
+            let end = foot(lane, mode.depth(c.bounds)).max(start + mode.depth(c.flow_bounds));
+            c.flow_bounds = mode.physical(c.bounds, 0., start, mode.measure(c.bounds), end - start);
+        }
+    }
+}
+
+/// How far below the head of a column one of its parts starts.
+fn depth_to(mode: crate::WritingMode, frame: crate::Rect, part: crate::Rect) -> f64 {
+    match mode {
+        crate::WritingMode::VerticalRl => frame.right() - part.right(),
+        crate::WritingMode::VerticalLr => part.x - frame.x,
+        _ => part.y - frame.y,
+    }
+}
+
 pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragment]) -> Vec<NoteArea> {
     let mut areas = Vec::new();
     if !fragments.iter().any(|f| matches!(f.role, Role::Note(_))) {
@@ -36,17 +71,14 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
         let frame = columns[column].bounds;
         let group = &mut fragments[start..i];
         let advance = mode.measure(frame);
-        let y = |f: &Fragment| match mode {
-            crate::WritingMode::VerticalRl => frame.right() - f.bounds.right(),
-            crate::WritingMode::VerticalLr => f.bounds.x - frame.x,
-            _ => f.bounds.y - frame.y,
-        };
+        let y = |f: &Fragment| depth_to(mode, frame, f.bounds);
         let last = group.last().unwrap();
         let bottom = y(last) + mode.depth(last.bounds);
         let mut delta = 0.;
         if endnote && cfg["chapterEndAlign"] != "text" {
             let ink = y(last) + last.lines.iter().map(|l| mode.depth(l.bounds)).sum::<f64>();
-            delta = (mode.depth(columns[column].flow_bounds) - ink).max(0.);
+            let flow = columns[column].flow_bounds;
+            delta = (depth_to(mode, frame, flow) + mode.depth(flow) - ink).max(0.);
             let offset = match mode {
                 crate::WritingMode::VerticalRl => Point::new(-delta, 0.),
                 crate::WritingMode::VerticalLr => Point::new(delta, 0.),

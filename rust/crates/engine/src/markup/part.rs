@@ -161,4 +161,11 @@ mod tests {
         assert_eq!(&*Text::part_title("川\\\\——序", 0).value, "川　——序");
         assert_eq!(&*Text::part_title("출발\\\\도착", 0).value, "출발 도착");
     }
+
+    #[test]
+    fn a_title_cut_in_lines_is_continuous_in_the_contents() {
+        for (lines, row) in [("春\u{2028}曉", "春　曉"), ("River\u{2028}Song", "River Song")] {
+            assert_eq!(&*Text::plain(lines, 0).contents_title(&[]).value, row);
+        }
+    }
 }

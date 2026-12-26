@@ -165,6 +165,8 @@ pub struct FlowCursor {
     /// The part of `pending_spacing` really owed, where that field was
     /// rounded up to whole grid lines. None means it was not rounded.
     pub exact_spacing: Option<f64>,
+    /// Depth that balancing gave to the blocks above in this column.
+    pub balanced: f64,
 }
 
 impl FlowCursor {
@@ -204,6 +206,7 @@ impl Default for FlowCursor {
             trailing_headings: 0,
             regains_under: false,
             exact_spacing: None,
+            balanced: 0.0,
         }
     }
 }
@@ -229,6 +232,7 @@ fn advance_col(cursor: &mut FlowCursor, cols_per_page: u32) {
     cursor.trailing_headings = 0;
     cursor.regains_under = false;
     cursor.exact_spacing = None;
+    cursor.balanced = 0.0;
 }
 
 /// The space a finished block takes and leaves to the next one.
@@ -657,7 +661,8 @@ pub struct FlowEdges<'a> {
     pub following_space: f64,
     /// Sorted by block. Read only for blocks with [BLK_FLAG_SPACED].
     pub spaces: &'a [FlowSpace],
-    /// Space above the first block of a column. Sorted by page, column.
+    /// Space above a piece of a block that opens a column under an object.
+    /// Sorted by block and piece.
     pub heads: &'a [FlowHead],
     /// End a snapped block at the column foot when its text fits but its
     /// margin or grid line does not. A trial cut keeps the overrun.
@@ -686,6 +691,9 @@ pub struct FlowSpace {
     /// Added above the block once its margins and its grid line are
     /// settled, unless it opens a column. Column balancing uses it.
     pub extra: f64,
+    /// The part of the block's own depth that balancing gave it, by setting
+    /// it in more lines.
+    pub longer: f64,
     /// Space asked for above the block, on top of its margins. It comes
     /// before the grid line and a column head drops it.
     pub skip: f64,
@@ -720,13 +728,14 @@ impl FlowRemainder {
     }
 }
 
-/// Room added between the head of a column and its first block.
+/// Room added between the object at the head of a column and the piece of a
+/// block that follows it there. The piece takes it along to another column.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FlowHead {
-    /// Physical sheet index.
-    pub page: u32,
-    /// Logical text column in reading order on this sheet.
-    pub column: u32,
+    /// Index into the current batch of blocks.
+    pub block: usize,
+    /// How many pieces of the block this batch placed before.
+    pub piece: u32,
     /// Added space in layout units.
     pub height: f64,
 }
@@ -1004,6 +1013,8 @@ pub fn paginate_by_column(
             }
             let is_first = cursor.blocks_in_col == 0;
             let mut spacing_before = 0.0_f64;
+            // What balancing adds here is not room that later blocks lost.
+            let mut added = if part_idx == 0 { space.longer } else { 0. };
             let mut remainder = space.kept.filter(|_| is_first && part_idx == 0);
             let faces = edges.facing && cursor.page_index % 2 == 1 && cursor.col_index + 1 == cfg.cols_per_page;
             // A run of headings does not part even there.
@@ -1027,11 +1038,14 @@ pub fn paginate_by_column(
                 }
                 if part_idx == 0 {
                     spacing_before += space.extra;
+                    added += space.extra;
                 }
-            } else if let Ok(at) =
-                edges.heads.binary_search_by_key(&(cursor.page_index, cursor.col_index), |h| (h.page, h.column))
+            } else if !edges.heads.is_empty()
+                && let Ok(at) = edges.heads.binary_search_by_key(&(i, part_idx), |h| (h.block, h.piece))
+                && events.headed(turn)
             {
                 spacing_before = edges.heads[at].height;
+                added += spacing_before;
             } else if cursor.page_index == initial.page_index && cursor.col_index > 0 && !events.headed(turn) {
                 let level = is_heading || flags & BLK_FLAG_BAND_LEVEL != 0;
                 let placed = edges.heading_placed || i > 0 && out.slices_u32.get(3) == Some(&0);
@@ -1197,7 +1211,8 @@ pub fn paginate_by_column(
                         if lead.snap { snap_up(bottom + lead.gap, cfg.baseline_grid) } else { bottom + lead.gap };
                     let keep = remain_lines - 1;
                     let min_keep = if avoid_widows { widow_min.max(1) } else { 1 };
-                    if height - start < lead.need - FIT_EPS {
+                    let room = height - start + cursor.balanced + added;
+                    if room < lead.need - FIT_EPS {
                         if keep >= min_keep {
                             let y = cursor.used_height + spacing_before;
                             let part_height = f64::from(keep) * line_height;
@@ -1289,6 +1304,7 @@ pub fn paginate_by_column(
                 });
                 cursor.pending_spacing = close.pending;
                 cursor.exact_spacing = close.exact;
+                cursor.balanced += added;
                 cursor.blocks_in_col += 1;
                 if is_heading {
                     cursor.trailing_headings += 1;
@@ -1488,6 +1504,7 @@ pub fn paginate_by_column(
             });
             cursor.pending_spacing = close.pending;
             cursor.exact_spacing = close.exact;
+            cursor.balanced += added;
             cursor.blocks_in_col += 1;
             if is_heading {
                 cursor.trailing_headings += 1;

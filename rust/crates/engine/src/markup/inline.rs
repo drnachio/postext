@@ -259,6 +259,25 @@ fn flanks(outer: Option<char>, inner: Option<char>) -> bool {
         || outer.is_none_or(|c| c.is_whitespace() || mark(c) || east(c))
 }
 
+/// The first asterisk from `from` on that stands alone and can close an
+/// emphasis.
+fn lone_star(s: &str, from: usize) -> Option<usize> {
+    let mut at = from;
+    while let Some(found) = s[at..].find('*') {
+        let star = at + found;
+        let run = s[star..].bytes().take_while(|&b| b == b'*').count();
+        let inner = s[..star].chars().next_back();
+        if run == 1
+            && inner.is_some_and(|c| c != '\\' && !c.is_whitespace())
+            && flanks(s[star + 1..].chars().next(), inner)
+        {
+            return Some(star);
+        }
+        at = star + run;
+    }
+    None
+}
+
 fn delimiter<'a>(
     s: &'a str,
     before: Option<char>,
@@ -303,6 +322,14 @@ fn delimiter<'a>(
     {
         return Some((&s[..2], &s[2..3 + k], 5 + k));
     }
+    if first == '*'
+        && count == 3
+        && !rest.contains("***")
+        && let Some(k) = rest.find("**").filter(|&k| k > 0 && !rest[..k].contains('*'))
+        && let Some(end) = lone_star(rest, k + 2)
+    {
+        return Some((&s[..1], &s[1..3 + end], 4 + end));
+    }
     let marker = &s[..count];
     let mut last = 0;
     for (end, _) in rest.match_indices(marker) {
@@ -312,11 +339,13 @@ fn delimiter<'a>(
         // The last asterisks of a run close it. The ones before them are
         // text, or close an emphasis inside.
         let more = if first == '*' { rest[end + count..].bytes().take_while(|&b| b == b'*').count() } else { 0 };
+        // An escaped asterisk is text and the run starts after it.
+        let escaped = first == '*' && more > 0 && words.ends_with('\\');
         let end = end + more;
         let body = &rest[..end];
         let tail = &rest[end + count..];
         if words.is_empty()
-            || words.ends_with(['\\', first])
+            || !escaped && words.ends_with(['\\', first])
             || words.ends_with(char::is_whitespace)
             || tail.starts_with(first)
         {
@@ -325,7 +354,8 @@ fn delimiter<'a>(
         if first == '_' && tail.starts_with(|c: char| c.is_alphanumeric() && !east(c)) {
             continue;
         }
-        if first == '*' && !flanks(tail.chars().next(), words.chars().next_back()) {
+        let inner = if escaped { Some(first) } else { words.chars().next_back() };
+        if first == '*' && !flanks(tail.chars().next(), inner) {
             continue;
         }
         if first == '^' && matches!(body, "_" | "o" | "O") {
@@ -894,6 +924,15 @@ mod tests {
         assert_eq!(read("**a *b*** c"), "a b c");
         assert_eq!(read("***a*** b"), "a b");
         assert_eq!(read("**a** b **c**"), "a b c");
+    }
+
+    #[test]
+    fn an_asterisk_that_is_a_letter_stays_beside_the_marks() {
+        let read = |raw: &str| Parser::snippet(raw, &Value::Null);
+        let text = read(r"the **pOH\*** of");
+        assert_eq!(&*text.value, "the pOH* of");
+        assert!(text.spans.iter().any(|s| s.marks.bold && s.range == (4..8)));
+        assert_eq!(&*read("***x** y*").value, "x y");
     }
 
     #[test]
