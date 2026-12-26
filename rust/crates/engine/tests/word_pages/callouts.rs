@@ -183,6 +183,16 @@ fn a_box_keeps_its_inline_ink_without_changing_later_paragraphs() {
 }
 
 #[test]
+fn words_in_bold_and_italic_take_the_ink_of_the_bold() {
+    let doc = Document::markdown("Both ***here***, *there*.")
+        .with_config(json!({"bodyText":{"boldColor":{"hex":"#e6ab15"},"italicColor":{"hex":"#385978"}}}))
+        .unwrap();
+    let pkg = write(&doc, Format::Docx);
+    assert_eq!(pkg.story().matches(r#"w:color w:val="E6AB15""#).count(), 1);
+    assert_eq!(pkg.story().matches(r#"w:color w:val="385978""#).count(), 1);
+}
+
+#[test]
 fn a_fixed_box_can_only_return_the_original_title() {
     let source = "Marée.\n\n:::callout{type=\"card\" label=\"Plan A\" title=\"Straße coast\"}\nInside.\n:::\n\nAfter.";
     let doc = Document::markdown(source)

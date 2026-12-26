@@ -53,7 +53,8 @@ pub(super) fn properties(span: &Span, style: &str, plain: bool, base: &crate::Te
     if m.italic {
         r.push_str("<w:i/><w:iCs/>");
         flags.push('i');
-        color = Some(base.italic_color);
+        // Words in both take the color of the bold, as on the page.
+        color = color.or(Some(base.italic_color));
     }
     let tag = match &span.role {
         Inline::Mark(name) => name.as_ref(),

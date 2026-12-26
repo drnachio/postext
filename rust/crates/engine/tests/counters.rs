@@ -116,6 +116,10 @@ fn headers_use_the_prefix_without_separator_and_only_running_chapters() {
     let mut config = settings();
     config["headings"]["levels"][0]["numberingTemplate"] = json!("");
     assert_eq!(footer(&e.compose(&edition("# Intro {startAt=۶}", config)).unwrap(), 0), "١/١ ٦");
+    // `{n}` counts notes, figures and boxes. In a heading it is text.
+    let mut config = settings();
+    config["headings"]["levels"][0]["numberingTemplate"] = json!("{n}.{1}");
+    assert_eq!(footer(&e.compose(&edition("# Intro", config)).unwrap(), 0), "١/١ {n}.١");
 }
 
 #[test]

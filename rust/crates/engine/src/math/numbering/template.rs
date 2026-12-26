@@ -49,7 +49,13 @@ pub(crate) fn series(style: &str, locale: &str) -> &'static str {
         _ => parse_number_format(style, locale).unwrap_or("decimal"),
     }
 }
-pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: &str, styles: &Styles) -> String {
+pub(crate) fn render(
+    template: &str,
+    headings: &[u32; 6],
+    counter: Option<u32>,
+    format: &str,
+    styles: &Styles,
+) -> String {
     let mut result = String::new();
     let mut remaining = template;
     let mut literal = String::new();
@@ -76,7 +82,7 @@ pub(crate) fn render(template: &str, headings: &[u32; 6], counter: u32, format: 
         }
         let t = remaining[..at].trim();
         let (key, style) = t.split_once(':').map_or((t, ""), |(k, s)| (k.trim(), s.trim()));
-        let value = if key == "n" {
+        let value = if let Some(counter) = counter.filter(|_| key == "n") {
             number(counter, if style.is_empty() { format } else { style }, styles)
         } else if let Some(i) = level(key) {
             number(headings[i - 1], style, styles)

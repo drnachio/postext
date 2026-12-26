@@ -197,7 +197,7 @@ impl Numbering {
         state.heading = self.headings;
         let pattern = options["numberingTemplate"].as_str().unwrap_or("{n}");
         let style = options["counterFormat"].as_str().unwrap_or("decimal");
-        render(pattern, &self.headings, state.value, style, styles)
+        render(pattern, &self.headings, Some(state.value), style, styles)
     }
     fn callout(&mut self, block: BlockId, b: &Block, style: &Value, styles: &Styles) -> Statement {
         let v = &style["numbering"];
