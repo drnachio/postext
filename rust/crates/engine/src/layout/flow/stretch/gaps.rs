@@ -2,7 +2,7 @@
 //! and the places in it that could take them.
 use super::{Boxes, Policy};
 use crate::{
-    layout::flow::{BTreeMap, Content, Control, Geometry, Item, PageBreak, Pagination, Slice, balance::adjustable},
+    layout::flow::{BTreeMap, Content, Control, Geometry, Item, PageBreak, Pagination, Slice, balance::Adjustable},
     vdt::{GeneratedKind, Role},
 };
 use std::ops::RangeInclusive;
@@ -162,6 +162,7 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
     let mut out = vec![];
     let mut open = Segment { pages: 0..=0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false };
     let mut first = 0;
+    let adjustable = Adjustable::read(plan.styles);
     let mut start = 0;
     while start < body.len() {
         let page = body[start].page;
@@ -170,7 +171,7 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
         let flows = more
             && forced(body[end - 1], body[end], items) != Break::Page
             && !leaves(plan, placed, body[start..end].iter().filter(|s| s.wide).count(), body[end], items, page);
-        let sheet = Sheet { plan, policy, items, placed, page, flows };
+        let sheet = Sheet { plan, policy, items, placed, page, flows, adjustable };
         sheet.read(&body[start..end], body.get(end).copied(), &mut open);
         if !flows {
             open.pages = first..=page;
@@ -201,6 +202,7 @@ struct Sheet<'a> {
     placed: &'a Pagination,
     page: usize,
     flows: bool,
+    adjustable: Adjustable,
 }
 
 impl Sheet<'_> {
@@ -440,7 +442,6 @@ impl Sheet<'_> {
     }
 
     fn places(&self, c: &Column<'_>, over: Option<&[(usize, &Slice)]>, first: usize, closing: bool, gap: &mut Gap) {
-        let styles = self.plan.styles;
         let mut visible = c.titled;
         for (i, s) in c.slices.iter().enumerate() {
             let item = &self.items[s.item];
@@ -497,7 +498,7 @@ impl Sheet<'_> {
                 && s.lines == (0..item.lines())
                 && item.lines() >= 2
                 && !item.style.span
-                && adjustable(styles, &item.style)
+                && self.adjustable.takes(&item.style)
                 && (item.citation().is_some() || matches!(&item.content, Content::Text { generated: None, .. }))
             {
                 add((s.item, 0), Kind::Loose);

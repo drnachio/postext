@@ -389,11 +389,16 @@ impl Driver<'_, '_, '_, '_, '_> {
                 Some((next, found))
             };
             let proposed = std::mem::replace(&mut self.applied.lines, accepted);
+            // The segments before this one stand on the pages of the last round.
+            let level = next.as_ref().map_or(0, |(_, found)| {
+                let pairs = || self.segments.iter().zip(found);
+                pairs().position(|(a, b)| a.pages != b.pages).unwrap_or(pairs().len())
+            });
             let mut kept = 0;
             let mut refused = 0;
             for (at, trial) in trials.into_iter().enumerate() {
                 let Some(trial) = trial else { continue };
-                let after = next.as_ref().map(|(p, found)| (p, found.as_slice()));
+                let after = next.as_ref().map(|(p, found)| (p, found.as_slice(), at <= level));
                 if self.judge(at, trial, &proposed, after) {
                     kept += 1;
                 } else {
@@ -420,7 +425,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         at: usize,
         trial: Trial,
         proposed: &BTreeMap<Key, f64>,
-        next: Option<(&Pagination, &[Segment])>,
+        next: Option<(&Pagination, &[Segment], bool)>,
     ) -> bool {
         let Trial { lines, offered, won, failed } = trial;
         for &(i, n) in &failed {
@@ -429,13 +434,11 @@ impl Driver<'_, '_, '_, '_, '_> {
         let s = &self.segments[at];
         // An earlier segment that changed its pages moved this one. The
         // round says nothing about its own levers.
-        let aligned = next.is_none_or(|(_, found)| {
-            found.len() > at && self.segments[..at].iter().zip(found).all(|(a, b)| a.pages == b.pages)
-        });
+        let aligned = next.is_none_or(|(_, found, level)| found.len() > at && level);
         let framed: Vec<_> = lines.iter().copied().filter(|k| s.frames(*k)).collect();
         let only_frames = !lines.is_empty() && framed.len() == lines.len() && offered.is_empty();
         let mut divergent = None;
-        if aligned && let Some((placed, found)) = next {
+        if aligned && let Some((placed, found, _)) = next {
             divergent = s.divergence(&found[at..]);
             let after = &found[at];
             if after.pages == s.pages && self.held(s, placed) {

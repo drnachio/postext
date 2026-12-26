@@ -94,6 +94,21 @@ fn apply(list: &mut Value, settings: &Value, ordered: bool) {
 }
 
 impl Styles {
+    /// Whether the lists of both have the same settings.
+    pub(crate) fn same_lists(&self, other: &(Arc<Value>, Option<Arc<[Value; 2]>>)) -> bool {
+        Arc::ptr_eq(&self.settings, &other.0)
+            && match (&self.part_lists, &other.1) {
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+                (None, None) => true,
+                _ => false,
+            }
+    }
+
+    /// What [Self::same_lists] compares.
+    pub(crate) fn list_source(&self) -> (Arc<Value>, Option<Arc<[Value; 2]>>) {
+        (self.settings.clone(), self.part_lists.clone())
+    }
+
     pub(crate) fn list(&self, ordered: bool) -> &Value {
         match &self.part_lists {
             Some(pair) => &pair[usize::from(ordered)],

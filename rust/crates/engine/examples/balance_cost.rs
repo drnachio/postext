@@ -2,7 +2,8 @@
 //! the parts of a pass that repeat, and a letter changed in one paragraph.
 //! Arguments: approximate pages, samples, `single` or `double` columns, and
 //! `letters` to change letters all over the book instead of one word whose
-//! paragraph ends in a space, which only a pass of the chapter can read.
+//! paragraph ends in a space, which only a pass of the chapter can read, or
+//! `lines` to write a sentence and take it out again.
 #[path = "support/allocations.rs"]
 mod allocations;
 use postext_engine::{Chapter, Document, Edit, Engine, FontDescriptor, Result};
@@ -69,7 +70,23 @@ fn main() -> Result<()> {
     let mut changed = false;
     let mut local = 0;
     for i in 0..n {
-        let (at, text) = if args.get(4).is_some() {
+        let mode = args.get(4).map(String::as_str);
+        let sentence = "and grain by grain leaves it where the slow water turns below the last of the old mills, ";
+        if mode == Some("lines") {
+            changed = !changed;
+            let at = letters[(i / 2 * 7919) % letters.len()];
+            let (bytes, text) = if changed { (at..at, sentence) } else { (at..at + sentence.len(), "") };
+            let edit = Edit::new(&view, 0, bytes, text);
+            let before = allocations::totals().0;
+            let now = Instant::now();
+            let update = session.edit(edit)?;
+            view = update.snapshot;
+            edits.push(now.elapsed().as_secs_f64() * 1e3);
+            local += usize::from(update.reflow != postext_engine::Reflow::Publication);
+            calls.1 = allocations::totals().0 - before;
+            continue;
+        }
+        let (at, text) = if mode.is_some() {
             // Each place is written and put back, so that offsets hold.
             changed = !changed;
             (letters[(i / 2 * 7919) % letters.len()], if changed { "best" } else { "fine" })

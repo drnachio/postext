@@ -328,12 +328,22 @@ pub(super) fn cap(
     Some(raise(lines, &mut probe, solve))
 }
 
-pub(super) fn adjustable(styles: &crate::Styles, style: &crate::ParagraphStyle) -> bool {
-    let settings = &styles.settings["headings"]["balancing"];
-    let ragged = settings["fillShortColumns"] == true && styles.settings["bodyText"]["optimalRagged"] != false;
-    settings["enabled"] != false
-        && settings["looseParagraphs"] != false
-        && styles.body.optimal
-        && style.optimal
-        && (style.align == crate::Alignment::Justify || (ragged && style.align != crate::Alignment::Center))
+/// Which paragraphs balancing can set a line longer or shorter.
+#[derive(Clone, Copy)]
+pub(super) struct Adjustable {
+    any: bool,
+    ragged: bool,
+}
+impl Adjustable {
+    pub fn read(styles: &crate::Styles) -> Self {
+        let settings = &styles.settings["headings"]["balancing"];
+        Self {
+            any: settings["enabled"] != false && settings["looseParagraphs"] != false && styles.body.optimal,
+            ragged: settings["fillShortColumns"] == true && styles.settings["bodyText"]["optimalRagged"] != false,
+        }
+    }
+    pub fn takes(self, style: &crate::ParagraphStyle) -> bool {
+        use crate::Alignment::{Center, Justify};
+        self.any && style.optimal && (style.align == Justify || self.ragged && style.align != Center)
+    }
 }

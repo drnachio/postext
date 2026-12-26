@@ -148,7 +148,7 @@ pub(super) fn ordinary(styles: &crate::Styles, record: &Measured, block: &crate:
         && !style.hidden
         && !style.keep_next
         && style.break_before == PageBreak::Auto
-        && !balance::adjustable(styles, style)
+        && !balance::Adjustable::read(styles).takes(style)
         && record.opening.is_none()
         && record.paragraph.opening.is_none()
         && independent(block, style.math.enabled, styles.page.writing.vertical())

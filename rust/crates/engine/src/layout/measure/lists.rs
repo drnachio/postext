@@ -162,8 +162,50 @@ pub(in crate::layout) struct Options<'a> {
     pub area: bool,
 }
 
+/// The settings of a level for items in one style. Nearly all the items of a
+/// chapter ask for the same ones.
+struct Level {
+    source: (Arc<Value>, Option<Arc<[Value; 2]>>),
+    dpi: f64,
+    from: ParagraphStyle,
+    face: ParagraphStyle,
+    gap: f64,
+    spacing: f64,
+    top: f64,
+    bottom: f64,
+    /// Displacement of the mark along the block.
+    shift: f64,
+    /// Start of the marks of the first level.
+    start: f64,
+    hangs: bool,
+    snaps: bool,
+}
+impl Level {
+    fn read(settings: &Settings<'_>, depth: usize, style: &ParagraphStyle, styles: &Styles) -> Result<Self> {
+        let level = settings.level(depth);
+        let px = |v| dim(v, styles.page.dpi, style.text.size, 0.);
+        let first = &settings.level(0)["indent"];
+        Ok(Self {
+            source: styles.list_source(),
+            dpi: styles.page.dpi,
+            from: style.clone(),
+            face: settings.face(level, style, styles)?,
+            gap: px(settings.dimension("gap")),
+            spacing: px(settings.dimension("itemSpacing")),
+            top: px(settings.dimension("marginTop")),
+            bottom: px(settings.dimension("marginBottom")),
+            shift: px(&level["verticalOffset"]),
+            start: px(if first.is_null() { settings.dimension("indent") } else { first }),
+            hangs: settings.base["hangingIndent"] != false,
+            snaps: settings.base["snapTopToGrid"] == true,
+        })
+    }
+}
+
 #[derive(Default)]
 pub(in crate::layout) struct Lists {
+    /// Bullets and tasks, and then numbers.
+    known: [[Option<Arc<Level>>; 5]; 2],
     numbers: [Track; 9],
     counters: [u32; 9],
     widths: [f64; 9],
@@ -187,6 +229,28 @@ impl crate::layout::ListMarker {
 }
 
 impl Lists {
+    fn level(
+        &mut self,
+        settings: &Settings<'_>,
+        depth: usize,
+        style: &ParagraphStyle,
+        styles: &Styles,
+        own: bool,
+    ) -> Result<Arc<Level>> {
+        let slot = &mut self.known[usize::from(settings.ordered)][depth.min(4)];
+        let known = slot
+            .as_ref()
+            .filter(|l| !own && l.dpi == styles.page.dpi && styles.same_lists(&l.source) && l.from == *style);
+        if let Some(level) = known {
+            return Ok(level.clone());
+        }
+        let level = Arc::new(Level::read(settings, depth, style, styles)?);
+        if !own {
+            *slot = Some(level.clone());
+        }
+        Ok(level)
+    }
+
     /// Start of the marks of a level. A deeper level starts at the text of
     /// the one above, which in a numbered list is past the widest number
     /// of the chapter.
@@ -298,8 +362,8 @@ impl Lists {
         }
         self.active = Some((ordered, depth));
         self.counters[depth] = explicit.unwrap_or_else(|| self.counters[depth].saturating_add(1));
-        let page = &plan.styles.page;
-        let marker = settings.face(level_style, style, plan.styles)?;
+        let known = self.level(&settings, depth, style, plan.styles, options.local.is_some())?;
+        let marker = &known.face;
         if kind == ListKind::Task(true) {
             let (strike, color) = plan.styles.completed_task();
             style.strike = strike;
@@ -328,7 +392,7 @@ impl Lists {
         let mut measure = Measurement {
             worker,
             plan,
-            style: metric.as_ref().unwrap_or(&marker),
+            style: metric.as_ref().unwrap_or(marker),
             settings: level_style,
             cancel: job.cancel,
         };
@@ -353,7 +417,7 @@ impl Lists {
                     let task = crate::TaskMark { checked: done, weight: marker.text.weight };
                     let text = base[key].as_str().unwrap_or(task.text());
                     if base["taskBox"] != "character" && text == task.text() {
-                        Some(task.line(&marker))
+                        Some(task.line(marker))
                     } else {
                         measure.shape(text)?
                     }
@@ -364,10 +428,9 @@ impl Lists {
         // An empty mark still sets the item: its margins, its gap and its
         // hanging lines do not depend on what the mark prints.
         let line = line.unwrap_or_else(|| {
-            Arc::new(crate::Line::spacer(&marker, 0., marker.text.leading, marker.text.leading * 0.8))
+            Arc::new(crate::Line::spacer(marker, 0., marker.text.leading, marker.text.leading * 0.8))
         });
         let em = style.text.size;
-        let px = |v| dim(v, page.dpi, em, 0.0);
         let on_baseline = ordered && line.runs.iter().any(|r| r.chip.is_some());
         let width = if let Some((_, widest)) = &badge {
             *widest
@@ -391,34 +454,36 @@ impl Lists {
             0.
         };
         let mut placed = if metric.is_some() {
-            measure.style = &marker;
+            measure.style = marker;
             measure.number(&line.text)?.unwrap_or(line)
         } else {
             line
         };
-        let gap = px(settings.dimension("gap"));
-        let indent =
-            self.indent(&settings, depth, style, options.local.is_none().then_some(id.chapter), &mut measure)?;
-        let offset = indent + width + gap;
+        let indent = if depth == 0 {
+            known.start
+        } else {
+            self.indent(&settings, depth, style, options.local.is_none().then_some(id.chapter), &mut measure)?
+        };
+        let offset = indent + width + known.gap;
         // A marker and gap are outside the paragraph's own indent.
         // Japanese bracket compression must never eat into that column.
         if style.cjk["paragraphStartBracket"].is_string() {
             Arc::make_mut(&mut style.cjk)["paragraphStartBracket"] = serde_json::Value::Null;
         }
         style.first_indent = offset;
-        style.indent = if base["hangingIndent"] != false { offset } else { 0.0 };
+        style.indent = if known.hangs { offset } else { 0.0 };
         // A change of marker resets its counter, but adjacent items still share
         // a single vertical list. The shallower item determines their gap.
-        let spacing = px(settings.dimension("itemSpacing"));
+        let spacing = known.spacing;
         style.before = match previous {
-            _ if opens => px(settings.dimension("marginTop")),
+            _ if opens => known.top,
             Some((_, old)) if depth < old => spacing,
             _ => self.previous_spacing,
         };
         self.previous_spacing = spacing;
-        style.after = if ends { px(settings.dimension("marginBottom")) } else { 0.0 };
+        style.after = if ends { known.bottom } else { 0.0 };
         style.snap = ends;
-        style.snap_top = Some(opens && base["snapTopToGrid"] == true);
+        style.snap_top = Some(opens && known.snaps);
         let marker_start = indent + align;
         if marker_start.abs() > 1e-8 {
             Arc::make_mut(&mut placed).offset = marker_start;
@@ -428,8 +493,7 @@ impl Lists {
         } else {
             placed.alphabetic_baseline() - 0.3 * marker.text.size
         };
-        let shift = px(&level_style["verticalOffset"])
-            - if on_baseline { placed.alphabetic_baseline() } else { 0.3 * em + midpoint };
+        let shift = known.shift - if on_baseline { placed.alphabetic_baseline() } else { 0.3 * em + midpoint };
         Ok(Some(crate::layout::ListMarker { line: placed, shift, column: width, align }))
     }
 }

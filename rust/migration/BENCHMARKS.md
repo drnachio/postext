@@ -22628,3 +22628,27 @@ The same Chrome benchmark as above, with the earlier and the new WebAssembly mea
 
 The letter in the pocket novel did not get faster: three more runs of the new build gave 6.4, 7.3 and, on a busy machine, 10.9 ms. Its
 edits compose the whole chapter again, and that is most of their time. The cause of the difference with the earlier build was not found.
+
+### A sentence in a long chapter (2026-12-26, #2701)
+
+A letter usually stays in its paragraph (decision 361). A sentence changes the number of lines, so its chapter is placed again. The
+example writes a sentence and takes it out, in places all over a book that is one single chapter:
+
+```sh
+cargo run --release --no-default-features --example balance_cost -- 800 200 double lines
+```
+
+Median of three runs of 200 edits, p50 / p95 / p99 in ms:
+
+| Book, one chapter | Before | After |
+| --- | --- | --- |
+| 40 pages, two columns | 1.80 / 2.55 / 3.00 | 1.56 / 2.27 / 2.54 |
+| 320 pages, two columns | 17.34 / 23.73 / 24.29 | 15.74 / 21.90 / 22.64 |
+| 401 pages, one column | 12.46 / 19.24 / 19.62 | 11.02 / 17.54 / 17.94 |
+
+The settings that balancing and the levels of a list ask for are read once and not for each paragraph, and the segments of a chapter
+are compared once in each round. Before that, looking up settings by their name took 17 % of the time, and now it takes 10 %.
+
+The goal of 16 ms holds for the median of these books and not for their p95. It does hold for chapters of ordinary length, because
+only the edited chapter is composed. The pages before the edit are still placed again: the rounds of balancing read the whole chapter,
+and a proof that a page cannot change would need the reach of each of their decisions.

@@ -65,10 +65,14 @@ pub(crate) fn stands_flush(
     let settings = &styles.settings;
     let previous = index.checked_sub(1).and_then(|i| c.block(i));
     if b.continues
-        || settings["math"]["indentAfterDisplay"] == false
-            && previous.is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
+        || previous.is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
+            && settings["math"]["indentAfterDisplay"] == false
     {
         return true;
+    }
+    // Most paragraphs stand after another one.
+    if previous.is_some_and(|p| matches!(p.kind, BlockKind::Paragraph)) {
+        return false;
     }
     let after_heading = settings["bodyText"]["indentAfterHeading"] == false;
     // What a box does follows what headings do, unless it is written.
