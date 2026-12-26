@@ -3,6 +3,7 @@
 pub(super) use super::super::super::literal::guard;
 use super::super::super::literal::{bracketed, escape_between, url, word};
 use super::Flags;
+use crate::utf16::Utf16 as _;
 #[derive(Default)]
 pub(super) struct Runs(Vec<Run>);
 struct Run {
@@ -55,7 +56,7 @@ impl Runs {
                 let left = a.text.trim_end_matches(word).len();
                 let right = r.text.len() - r.text.trim_start_matches(word).len();
                 if left < a.text.len() && right > 0 {
-                    if a.text[left..].encode_utf16().count() >= r.text[..right].encode_utf16().count() {
+                    if a.text[left..].utf16_len() >= r.text[..right].utf16_len() {
                         a.text.push_str(&r.text[..right]);
                         r.text.drain(..right);
                     } else {

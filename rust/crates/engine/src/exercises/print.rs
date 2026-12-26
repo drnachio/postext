@@ -9,6 +9,7 @@ use super::{
     random::Random,
     settings::{Settings, alphabetical, words},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, BlockKind, Inline, ParagraphStyle, ParsedChapter, Result, Styles,
     markup::{Attributes, ListKind, Marks, Strip, Text},
@@ -155,7 +156,7 @@ fn level(b: &Block) -> Option<u8> {
     if let BlockKind::ListItem(_, n, _) = b.kind { Some(n) } else { None }
 }
 fn trimmed(text: &Text) -> Range<usize> {
-    let units = |s: &str| s.encode_utf16().count();
+    let units = |s: &str| s.utf16_len();
     let start = units(&text.value) - units(text.value.trim_start());
     start..units(text.value.trim_end()).max(start)
 }
@@ -175,7 +176,7 @@ fn split(text: &Text, range: Range<usize>, separator: impl Fn(char) -> bool) -> 
             .filter(|(i, _)| *i >= from && *i < to)
             .map(|(_, c)| c)
             .collect();
-        let units = |s: &str| s.encode_utf16().count();
+        let units = |s: &str| s.utf16_len();
         let start = from + units(&sub) - units(sub.trim_start());
         let end = from + units(sub.trim_end());
         if end > start {
@@ -304,7 +305,7 @@ impl<'a> Sheet<'a> {
         }
         for g in self.gaps.iter().filter(|g| !g.choice) {
             let text = plain(&g.values[g.right[0] - 1]);
-            if text.encode_utf16().count() > self.longest.encode_utf16().count() {
+            if text.utf16_len() > self.longest.utf16_len() {
                 self.longest = text;
             }
         }
@@ -471,7 +472,7 @@ impl<'a> Sheet<'a> {
                 return false;
             }
             let mut last = 0;
-            let units = |s: &str| s.encode_utf16().count();
+            let units = |s: &str| s.utf16_len();
             let mut piece = |out: &mut Strip, part: Range<usize>, word: bool| {
                 let from = span.range.start + units(&value[..part.start]);
                 let to = from + units(&value[part.clone()]);
@@ -1026,7 +1027,7 @@ impl<'a> Sheet<'a> {
             let end = self.block(index).text.original(self.block(index).text.units()).unwrap_or(0);
             let marks = |line: &mut Strip, ctx: &mut dyn Setter, at: usize| -> Result<()> {
                 if config["look"] == "bracket" {
-                    let widest = if t.encode_utf16().count() > f.encode_utf16().count() { t } else { f };
+                    let widest = if t.utf16_len() > f.utf16_len() { t } else { f };
                     line.say(if self.wide() { "（" } else { "(" }, at, false);
                     self.field(
                         line,
@@ -1072,7 +1073,7 @@ impl<'a> Sheet<'a> {
     /// Both sides of a pair as ranges of its text.
     fn sides(text: &Text) -> Option<[Range<usize>; 2]> {
         let (at, len) = ["->", "→", "⟶"].iter().find_map(|s| text.value.find(s).map(|at| (at, s.len())))?;
-        let units = |s: &str| s.encode_utf16().count();
+        let units = |s: &str| s.utf16_len();
         let value = &text.value;
         let all = trimmed(text);
         let left = units(value[..at].trim_end());
@@ -1223,7 +1224,7 @@ impl<'a> Sheet<'a> {
         for (k, &index) in items.iter().enumerate() {
             let text = ctx.resolve(self.id(index), self.block(index));
             let end = text.value.find([':', '：']).unwrap_or(text.value.len());
-            let end = text.value[..end].trim_end().encode_utf16().count();
+            let end = text.value[..end].trim_end().utf16_len();
             let mut line = Strip::default();
             line.append_part(&text, trimmed(&text).start..end, true);
             self.paragraphs(out, "instruction", vec![(index, line.finish(), None)]);
@@ -1259,7 +1260,7 @@ impl<'a> Sheet<'a> {
                 line.tab(0);
                 let text = ctx.resolve(clue.block, self.block(index));
                 if let Some(at) = text.value.find([':', '：']) {
-                    let units = |s: &str| s.encode_utf16().count();
+                    let units = |s: &str| s.utf16_len();
                     let rest = &text.value[at..];
                     let rest = &rest[rest.chars().next().map_or(0, char::len_utf8)..];
                     let from = units(&text.value) - units(rest.trim_start());

@@ -85,6 +85,7 @@ pub(super) fn division(input: &super::Input, at: usize) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utf16::Utf16 as _;
 
     #[test]
     fn closing_quotes_and_opening_quotes_do_not_offer_the_same_break() {
@@ -114,7 +115,7 @@ mod tests {
     fn both_sides_of_a_range_survive_surrogate_pairs() {
         for (left, right) in [("١", "٢"), ("𝟡", "𝟘"), ("4", "７")] {
             let units = format!("{left}–{right}").encode_utf16().collect::<Vec<_>>();
-            let at = left.encode_utf16().count();
+            let at = left.utf16_len();
             assert!(protected(&units, at));
             assert!(protected(&units, at + 1));
         }

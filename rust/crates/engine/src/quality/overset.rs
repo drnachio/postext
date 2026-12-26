@@ -1,5 +1,6 @@
 //! Frames of composed pages that do not hold their content, and what would
 //! make them hold it.
+use crate::utf16::Utf16 as _;
 use crate::{
     ComposedPage, FitChange, FitStep, Page, ReflowChange, Snapshot, SourceRange,
     vdt::{LineRole, Shortfall},
@@ -98,7 +99,7 @@ impl Snapshot {
             .filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated) && !l.text().is_empty())
             .collect();
         let full: Vec<_> = lines.iter().filter(|l| !l.line.last).collect();
-        let length = |l: &crate::PlacedLine| l.text().encode_utf16().count();
+        let length = |l: &crate::PlacedLine| l.text().utf16_len();
         let (total, count) = if full.is_empty() {
             (lines.iter().map(|l| length(l)).sum::<usize>(), lines.len())
         } else {

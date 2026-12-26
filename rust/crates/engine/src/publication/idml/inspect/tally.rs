@@ -5,6 +5,7 @@ use super::super::{
     xml::Node,
 };
 use super::StoryCount;
+use crate::utf16::Utf16 as _;
 use indexmap::IndexMap;
 use std::collections::{HashMap, HashSet};
 
@@ -36,7 +37,7 @@ impl<'a> Tally<'a> {
                     let mut chars = 0;
                     for inline in &r.content {
                         match inline {
-                            Inline::Text { text } => chars += text.encode_utf16().count(),
+                            Inline::Text { text } => chars += text.utf16_len(),
                             Inline::Footnote { paragraphs } => {
                                 count.footnotes += 1;
                                 stack.push(paragraphs)
@@ -57,7 +58,7 @@ impl<'a> Tally<'a> {
                             Inline::IndexMark { .. } => count.index_marks += 1,
                             Inline::Variable { result, .. } => {
                                 count.variables += 1;
-                                chars += result.encode_utf16().count()
+                                chars += result.utf16_len()
                             }
                             Inline::Destination { .. } | Inline::Special { .. } => {}
                         }

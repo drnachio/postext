@@ -1,6 +1,7 @@
 //! Keep a pipe or bracket local only when the parser assigned its base
 //! to this exact reading. Never infer a reading or its layout from raw
 //! punctuation here. Unknown or nested syntax needs the document pass.
+use crate::utf16::Utf16 as _;
 use crate::{Block, Inline};
 
 pub(super) fn owned(block: &Block, raw: &str) -> bool {
@@ -29,8 +30,8 @@ pub(super) fn owned(block: &Block, raw: &str) -> bool {
         if base.is_empty() || base.contains(['[', ']', '{', '|']) || label.contains(['[', ']', '{']) {
             return false;
         }
-        let mut start = units + prefix.encode_utf16().count() + 1;
-        let end = start + base.encode_utf16().count();
+        let mut start = units + prefix.utf16_len() + 1;
+        let end = start + base.utf16_len();
         while start < end {
             let Some(span) = bases.next() else { return false };
             let Some(range) = block.text.original_range(span.range.clone()) else { return false };
@@ -39,7 +40,7 @@ pub(super) fn owned(block: &Block, raw: &str) -> bool {
             }
             start = range.end;
         }
-        units = end + body[base.len()..].encode_utf16().count() + 1;
+        units = end + body[base.len()..].utf16_len() + 1;
         tail = rest;
     }
     bases.next().is_none()

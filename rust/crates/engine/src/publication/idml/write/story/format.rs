@@ -5,6 +5,7 @@ use super::super::{
 };
 use super::{Entry, Writer};
 use crate::style::pixels;
+use crate::utf16::Utf16 as _;
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -61,7 +62,7 @@ pub(super) fn dominant(rows: &[Row]) -> Option<(&Props, usize)> {
     let mut best = None;
     let mut max = 0;
     for p in rows.iter().flat_map(|r| &r.pieces) {
-        let len = p.text.trim().encode_utf16().count();
+        let len = p.text.trim().utf16_len();
         chars += len;
         let (props, n) = if let Some((props, n)) = scores.iter_mut().find(|(b, _)| p.props.same(b)) {
             *n += len;

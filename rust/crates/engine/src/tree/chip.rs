@@ -1,4 +1,5 @@
 use super::{Record, Sheet, block::face, hex, styled};
+use crate::tree::value::{Value, json};
 use crate::{
     Color, GlyphRun, Line, ParagraphStyle,
     exercises::print::BLANK,
@@ -11,7 +12,6 @@ use crate::{
     },
     style::dim,
 };
-use serde_json::{Value, json};
 use std::ops::Range;
 
 /// A box in the line: a label, a sample of colour or a picture. `ink` is the

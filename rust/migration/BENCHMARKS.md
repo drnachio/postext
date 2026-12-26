@@ -22604,3 +22604,27 @@ citations are left out, because the page had no citation processor for the TypeS
 | Newspaper with videos | 4 | 91.1 | 53.7 | 19.2 | 6.5 |
 
 The first layout includes opening the document in the session and writing its whole tree, about 2 ms a page in WebAssembly.
+
+### Cheaper document trees (2026-12-26, #2702)
+
+The tree writer builds its own light values instead of `serde_json::Value` (ADR 411), looks only at the spans near each run, asks each face
+for the width of its space once, and counts UTF-16 units with a loop that the compiler can vectorise. `examples/tree_cost`, 180 pages, 8 workers,
+native, in ms:
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Whole tree as bytes | 141 | 86 |
+| One page | 1.24 | 0.67 |
+
+The same Chrome benchmark as above, with the earlier and the new WebAssembly measured one after the other, in ms:
+
+| Chapter | First, before | First, after | Letter p50, before | Letter p50, after |
+| --- | --- | --- | --- | --- |
+| Pocket novel | 170.2 | 155.9 | 5.9 | 6.9 |
+| Newspaper, six columns | 63.8 | 61.0 | 6.2 | 5.0 |
+| Hardcover with jacket | 59.5 | 54.4 | 2.7 | 2.6 |
+| Paperback with flaps | 57.5 | 51.9 | 2.8 | 2.7 |
+| Newspaper with videos | 54.0 | 47.9 | 6.9 | 4.9 |
+
+The letter in the pocket novel did not get faster: three more runs of the new build gave 6.4, 7.3 and, on a busy machine, 10.9 ms. Its
+edits compose the whole chapter again, and that is most of their time. The cause of the difference with the earlier build was not found.

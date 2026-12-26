@@ -6,6 +6,8 @@ use super::{
     cell, chip, hex, math,
 };
 use crate::paragraph::{Cell, Chip, chip::label_text, decor::marked_by_style, joins};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign, TabLeaderKind,
     exercises::print::SLOT,
@@ -13,7 +15,6 @@ use crate::{
     style::annotations::{MARK, MARK_STYLE},
     vdt::{Fragment, GeneratedKind, LineRole, PlacedLine, ReferenceKind},
 };
-use serde_json::{Value, json};
 use std::ops::Range;
 
 /// The width of each space before the line is justified, by the run of its
@@ -118,7 +119,7 @@ fn free(line: &Line, run: &GlyphRun, text: Option<&Text>, entry: bool, marks: &M
         return 0;
     }
     let span = run.span.and_then(|n| text?.spans.get(n as usize)).filter(|s| matches!(s.role, Inline::Reference(_)));
-    let mut at = line.text[..run.text.start].encode_utf16().count();
+    let mut at = line.text[..run.text.start].utf16_len();
     let mut count = 0;
     for c in words.chars() {
         let place = marks.plain(at);
@@ -145,14 +146,13 @@ fn natural_space(book: &Snapshot, style: &ParagraphStyle, span: Option<&Span>, l
     let italic = italic || base.italic || named.is_some_and(|n| n.italic);
     let tracking = named.and_then(|n| n.tracking).map_or(base.tracking, |s| s.pixels(size));
     let more = named.and_then(|n| n.word_spacing).map_or(0., |s| s.pixels(size));
-    let face = book.fonts().get(book.fonts().select(family, weight, italic)?)?.open().ok()?;
-    let units = face.glyph_hor_advance(face.glyph_index(' ')?)?;
-    Some(f64::from(units) * size / f64::from(face.units_per_em()) + tracking + base.word_spacing + more)
+    let face = book.fonts().get(book.fonts().select(family, weight, italic)?)?;
+    Some(face.space()? * size + tracking + base.word_spacing + more)
 }
 
 /// The room that the spaces of one kind take in a run.
 fn painted(line: &Line, run: &GlyphRun, space: char) -> f64 {
-    let mut at = line.text[..run.text.start].encode_utf16().count();
+    let mut at = line.text[..run.text.start].utf16_len();
     let mut spaces = vec![];
     for c in line.text[run.text.clone()].chars() {
         if c == space {
@@ -197,7 +197,7 @@ pub(super) fn passages(out: &mut Record, text: &Text, range: Range<usize>, word:
     if !word {
         return;
     }
-    let mut passage = |key: &str, i: usize, same: &dyn Fn(&Span) -> bool, style: Option<&str>| {
+    let mut passage = |key: &'static str, i: usize, same: &dyn Fn(&Span) -> bool, style: Option<&str>| {
         let (from, to) = (text.spans[start(i, same)].range.start, stop(i, same));
         let mut part = Record::default();
         part.set("id", start(i, same)).some("style", style);
@@ -245,7 +245,7 @@ pub(super) fn write(
     let made = f.generated.as_ref().map(|g| &g.kind);
     let entry = matches!(made, Some(GeneratedKind::BibliographyEntry(_)));
     let head = match made {
-        Some(GeneratedKind::Index(e)) => e.head.as_ref().map_or(0, |h| h.encode_utf16().count()),
+        Some(GeneratedKind::Index(e)) => e.head.as_ref().map_or(0, |h| h.utf16_len()),
         _ => 0,
     };
     let row = matches!(made, Some(GeneratedKind::Glossary(_)));
@@ -260,6 +260,7 @@ pub(super) fn write(
     });
     let reach = f.lines.iter().filter(|l| l.role == placed.role).map(|l| l.line.measure).fold(line.measure, f64::max);
     let mut out: Vec<Record> = vec![];
+    let mut counted = (0, 0);
     let mut pens = vec![];
     // The room at both sides of a leader is a space of its own.
     let mut edge: Option<(f64, bool)> = None;
@@ -268,7 +269,7 @@ pub(super) fn write(
     // A contents row ends with its page and its subtitle.
     let (tail, second) = match made {
         Some(GeneratedKind::Contents(e)) if e.level > 0 => {
-            let units = |s: &str| 1 + s.encode_utf16().count();
+            let units = |s: &str| 1 + s.utf16_len();
             let end = text.map_or(usize::MAX, Text::units);
             let second = end.saturating_sub(e.subtitle.as_deref().map_or(0, units));
             let label = e.label.as_deref().filter(|s| !s.is_empty()).map_or(0, units);
@@ -316,7 +317,7 @@ pub(super) fn write(
                 // The leader of a tab stands within its space.
                 let tab = runs[n..].iter().find(|r| run.is_leader() && &line.text[r.text.clone()] == "\t");
                 if let Some(tab) = tab.filter(|_| !verse) {
-                    let at = line.text[..tab.text.start].encode_utf16().count();
+                    let at = line.text[..tab.text.start].utf16_len();
                     space.set("text", "\t").set("labelTab", true).some("tab", halt((line, reach), marks.plain(at)));
                     led = Some(end);
                 }
@@ -344,8 +345,8 @@ pub(super) fn write(
                 segment.set("width", example.frame.advance());
                 segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
                 if let Some(text) = text {
-                    let at = marks.plain(line.text[..example.text.start].encode_utf16().count());
-                    let end = at + line.text[example.text.clone()].encode_utf16().count();
+                    let at = marks.plain(line.text[..example.text.start].utf16_len());
+                    let end = at + line.text[example.text.clone()].utf16_len();
                     segment.some("href", run.hyperlink(text));
                     passages(&mut segment, text, at..end, true, style);
                 }
@@ -368,19 +369,21 @@ pub(super) fn write(
         let words = &line.text[run.text.clone()];
         let mut look = look(sheet, placed, run, text, style);
         // They have a face of their own, as the leader does.
-        let mut at = line.text[..run.text.start].encode_utf16().count();
+        // The runs come in the order of their text: the count goes on from the one before.
+        counted = (run.text.start, counted.1 + line.text[counted.0..run.text.start].utf16_len());
+        let mut at = counted.1;
         let place = marks.plain(at);
         let leads = tail != usize::MAX && run.is_leader();
         if leads || place >= tail {
             let plain: &[&str] =
                 if leads || place < second { &["bold", "italic", "rtl", "level"] } else { &["bold", "italic"] };
             for key in plain {
-                look.0.remove(*key);
+                look.0.shift_remove(key);
             }
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
         }
         // The letter above a group of the index has a face of its own.
-        if head > line.plain.start && look.0.remove("bold").is_some() {
+        if head > line.plain.start && look.0.shift_remove("bold").is_some() {
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
         }
         let glyphs = &line.glyphs[run.glyphs.clone()];
@@ -390,7 +393,7 @@ pub(super) fn write(
             segment.0.extend(look.0);
             if line.cells && run.space {
                 // The room beside a character with marks, or between scripts.
-                segment.0.retain(|key, _| key == "text" || key == "width");
+                segment.0.retain(|key| key == "text" || key == "width");
                 segment.set("kind", "space").set("autospace", true);
             }
             // The room before the rest of a row, with the mark that tells it.
@@ -404,13 +407,13 @@ pub(super) fn write(
             if let Some(equation) = &run.equation {
                 segment.set("kind", "math").set("mathRender", math::write(equation));
                 // The formula has no face of its own.
-                segment.0.remove("fontString");
+                segment.0.shift_remove("fontString");
             }
             if let Some(chip) = run.chip.as_ref().filter(|_| !(line.cells && run.space)) {
                 let span = run.span.and_then(|n| text?.spans.get(n as usize));
                 chip::segment(&mut segment, sheet, chip, run.color, span.map(|s| (s, style)));
                 // The sign that holds its place has no face of its own.
-                segment.0.remove("fontString");
+                segment.0.shift_remove("fontString");
                 let place = chip.attrs.get(SLOT).zip(sheet.book.exercises().at(f.block));
                 if let Some((label, (slot, e))) = segment.0.get_mut("chip").zip(place) {
                     label["exercise"] = json!({"ex":((f.block.chapter as u64) << 24) + e.id as u64,"slot":slot});
@@ -432,7 +435,7 @@ pub(super) fn write(
                 // The parts of a pattern can be runs of their own.
                 let count = |s: &Record| s.0["text"].as_str().map_or(0, |t| t.chars().count());
                 let field = runs[n..].iter().find(|r| &line.text[r.text.clone()] == "\t").map(|r| r.text.start);
-                let field = field.map(|at| marks.plain(line.text[..at].encode_utf16().count()));
+                let field = field.map(|at| marks.plain(line.text[..at].utf16_len()));
                 let written = line.tabs().iter().find(|t| Some(t.offset) == field).and_then(|t| t.leader.as_ref());
                 let written = match written.map(|l| &l.kind) {
                     Some(TabLeaderKind::Text(words)) if pattern.is_none() => Some(words.as_ref()),
@@ -467,14 +470,14 @@ pub(super) fn write(
         let mut start = at;
         let parts = marks.cut(words, at).into_iter().flat_map(|part| {
             let from = marks.plain(start);
-            start += part.encode_utf16().count();
+            start += part.utf16_len();
             pieces(part, from, text, (entry || row, wide), parted)
         });
         let ordered = glyphs.is_sorted_by_key(|g| g.cluster);
         let before = n.checked_sub(1).map_or(0, |n| runs[n].text.end);
         let mut turn = line.text.get(before..run.text.start).filter(|s| !s.is_empty() && s.chars().all(directs));
         for piece in parts {
-            let end = at + piece.encode_utf16().count();
+            let end = at + piece.utf16_len();
             let place = |unit: usize| glyphs.partition_point(|g| (g.cluster as usize) < unit);
             let own = if ordered { &glyphs[place(at)..place(end)] } else { glyphs };
             let own = own.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
@@ -515,22 +518,23 @@ pub(super) fn write(
             segment.set("width", if space { spaces.width(run, width) } else { label.unwrap_or(width) });
             segment.0.extend(look.0.clone());
             if let Some(text) = text {
-                let first = text.spans.iter().find(|s| s.range.contains(&from));
+                let first = text.spans.get(text.spans.partition_point(|s| s.range.end <= from));
+                let first = first.filter(|s| s.range.contains(&from));
                 if let Some(first) = first {
                     cell::turned(&mut segment, line, first);
-                    owned(&mut segment, sheet, (first, text), from..from + piece.encode_utf16().count(), style, parted);
+                    owned(&mut segment, sheet, (first, text), from..from + piece.utf16_len(), style, parted);
                 }
-                passages(&mut segment, text, from..from + piece.encode_utf16().count(), !space, style);
+                passages(&mut segment, text, from..from + piece.utf16_len(), !space, style);
             }
             if let Some(lang) = passage.filter(|_| !segment.0.contains_key("lang")) {
                 segment.set("lang", lang);
             }
             if space {
                 for key in ["href", "pageLink", "lang"] {
-                    segment.0.remove(key);
+                    segment.0.shift_remove(key);
                 }
             }
-            let stop = from + piece.encode_utf16().count();
+            let stop = from + piece.utf16_len();
             // The note that a use calls is not part of it, nor is the hyphen
             // of a divided word.
             let apart = space || segment.0.contains_key("footnoteId");
@@ -549,7 +553,7 @@ pub(super) fn write(
             } else {
                 cell::write(&mut segment, run);
                 cell::beside(&mut segment, run, piece);
-                if let Some((text, signs)) = cell::lengthened(line, piece, end - piece.encode_utf16().count()) {
+                if let Some((text, signs)) = cell::lengthened(line, piece, end - piece.utf16_len()) {
                     segment.set("text", text).set("kashida", signs);
                 }
                 // A reading stands over all the faces of its characters.
@@ -576,8 +580,8 @@ pub(super) fn write(
             if tab {
                 let stop = halt((line, reach), from);
                 if stop.is_none() {
-                    segment.0.remove("rtl");
-                    segment.0.remove("level");
+                    segment.0.shift_remove("rtl");
+                    segment.0.shift_remove("level");
                 }
                 segment.some("tab", stop.filter(|_| piece == "\t"));
             }
@@ -632,7 +636,7 @@ fn letters(book: &Snapshot, f: &Fragment, (text, span): (&Text, &Span), chip: &C
     }
     let words = label_text(label);
     let places: Option<Vec<_>> = (0..words.units()).map(|i| set.get(words.original(i)?).copied()).collect();
-    places.filter(|p| p.len() == chip.text().encode_utf16().count())
+    places.filter(|p| p.len() == chip.text().utf16_len())
 }
 
 /// A note call or the label of a reference whose signs are runs of their own,
@@ -663,7 +667,7 @@ fn noted(
     out.set("kind", "text").set("text", words);
     out.set("width", runs[..count].iter().map(|r| r.advance).sum::<f64>());
     out.0.extend(look(sheet, placed, first, text, style).0);
-    out.0.remove("scriptContext");
+    out.0.shift_remove("scriptContext");
     out.some("lang", span.attrs.get("lang").map(String::as_str));
     Some((out, count))
 }
@@ -702,9 +706,18 @@ fn pieces<'a>(
     (entry, wide): (bool, bool),
     parted: Parted,
 ) -> Vec<&'a str> {
-    let stop = start + words.encode_utf16().count();
-    let spans =
-        || text.into_iter().flat_map(|t| t.spans.iter()).filter(|s| s.range.start < stop && s.range.end > start);
+    let stop = start + words.utf16_len();
+    let near = text.map_or(&[][..], |t| {
+        let from = t.spans.partition_point(|s| s.range.end <= start);
+        let to = t.spans.partition_point(|s| s.range.start < stop);
+        &t.spans[from..to.max(from)]
+    });
+    // Most words are one piece.
+    let whole = |c: char| c == ' ' || c == '\u{2002}' || wide && spacious(c);
+    if near.len() < 2 && !words.contains(whole) {
+        return vec![words];
+    }
+    let spans = || near.iter().filter(|s| s.range.start < stop && s.range.end > start);
     let mut targets = spans().filter_map(Span::hyperlink);
     let first = targets.next();
     let several = targets.any(|l| Some(l) != first);
@@ -721,6 +734,8 @@ fn pieces<'a>(
     let mut out = vec![];
     let (mut from, mut at) = (0, start);
     let mut last = None;
+    // The spans follow one another: what a character belongs to is read once.
+    let (mut until, mut owner) = (0, None);
     for (i, c) in words.char_indices() {
         let kind = match c {
             ' ' if !joined(at) => 1,
@@ -728,7 +743,12 @@ fn pieces<'a>(
             c if wide && spacious(c) => 3,
             _ => 0,
         };
-        let now = (kind, belongs(at));
+        if at >= until {
+            owner = belongs(at);
+            let next = near.iter().find(|s| s.range.end > at);
+            until = next.map_or(stop, |s| if s.range.start > at { s.range.start } else { s.range.end });
+        }
+        let now = (kind, owner);
         if last.as_ref().is_some_and(|l| *l != now || kind == 1) {
             out.push(&words[from..i]);
             from = i;
@@ -815,12 +835,12 @@ fn owned(
     let inner = out.0.get("href").and_then(Value::as_str).map(|l| apart(l, parted));
     match (inner, span.hyperlink()) {
         (Some(_), Some(link)) => _ = out.set("href", link),
-        (Some(true), None) => _ = out.0.remove("href"),
+        (Some(true), None) => _ = out.0.shift_remove("href"),
         _ => (),
     }
     let to_page = |v: &Value| v.as_str().is_some_and(|l| l.starts_with(PAGE));
     if out.0.get("href").is_some_and(to_page) {
-        out.0.remove("href");
+        out.0.shift_remove("href");
         out.some("pageLink", span.hyperlink().and_then(|l| sheet.book.reference_location(&l[1..])).map(|l| l.page));
     }
     let named = style.character(span);

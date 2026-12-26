@@ -1,7 +1,9 @@
 //! Time of the document tree of 1.x for a composed book, as the values of
 //! the engine and as the bytes that a session returns.
 //!
-//!     tree_cost SECTIONS [ROUNDS]
+//!     tree_cost SECTIONS [ROUNDS] [bytes]
+//!
+//! `bytes` leaves the values out, for a profiler.
 use postext_engine::{CONFIG_VERSION, Chapter, Engine, FontDescriptor, OpenOptions};
 use serde_json::json;
 use std::time::Instant;
@@ -42,7 +44,8 @@ fn main() {
     let doc =
         OpenOptions::default().from_parts(manifest, vec![Chapter::new("a.md", "A", text)], Default::default()).unwrap();
     let (compose, book) = best(3, || engine.compose(&doc).unwrap());
-    let (values, _) = best(rounds, || book.document_tree());
+    let frames = args.get(3).is_some_and(|a| a == "bytes");
+    let (values, _) = best(if frames { 1 } else { rounds }, || book.document_tree());
     let (bytes, frame) = best(rounds, || book.document_frame().unwrap());
     let (page, _) = best(rounds, || book.page_frame(book.page_count() / 2).unwrap());
     println!(

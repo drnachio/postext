@@ -13,6 +13,7 @@ use super::super::{
     setup::rounded,
     style::pt,
 };
+use crate::utf16::Utf16 as _;
 
 #[derive(Hash, PartialEq, Eq)]
 pub(in super::super) struct FaceKey {
@@ -222,7 +223,7 @@ impl Text<'_> {
         if f.no_break && !self.kept {
             text = text.replace(' ', "\u{a0}")
         }
-        let n = text.trim().encode_utf16().count();
+        let n = text.trim().utf16_len();
         if n > 0
             && let Some(family) = f.font_family.as_ref().filter(|s| !s.is_empty())
         {

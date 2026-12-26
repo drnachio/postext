@@ -4,6 +4,7 @@ mod catalog;
 mod frame;
 
 use super::{Block, BlockId, Diagnostic, Fragment, Result, Story, Writer, heading::Face, twips};
+use crate::utf16::Utf16 as _;
 use crate::{SourceRange, publication::word::inline::text_run};
 pub(crate) use catalog::Catalog;
 use catalog::Design;
@@ -44,7 +45,7 @@ impl Height {
             } else if (node.starts_with("w:t>") || node.starts_with("w:t "))
                 && let Some((_, text)) = node.split_once('>')
             {
-                self.units += text.encode_utf16().count();
+                self.units += text.utf16_len();
             } else if node.starts_with("wp:extent ")
                 && let Some((_, y)) = node.split_once(" cy=\"")
                 && let Some((cy, _)) = y.split_once('"')

@@ -1,6 +1,7 @@
 //! A direct link owns its literal label and address. A field owns the
 //! replacement range already recognized by the parser. Keep all other
 //! brackets and cross-block constructs on the full chapter path.
+use crate::utf16::Utf16 as _;
 use crate::{Block, Inline, source::byte_of};
 use std::ops::Range;
 
@@ -30,7 +31,7 @@ fn controls(block: &Block, raw: &str) -> Option<()> {
             Inline::Link(href) => {
                 let label = block.text.original_range(span.range.clone())?;
                 let start = label.start.checked_sub(1)?;
-                let end = label.end.checked_add(3 + href.encode_utf16().count())?;
+                let end = label.end.checked_add(3 + href.utf16_len())?;
                 start..end
             }
             // Never make a link nested in a reading local.

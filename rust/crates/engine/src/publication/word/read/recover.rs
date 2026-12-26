@@ -12,6 +12,7 @@ use super::{
     map, settle,
     trace::{Trace, counter},
 };
+use crate::utf16::Utf16 as _;
 use crate::{ExportOptions, Format};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -488,8 +489,7 @@ impl WordDocument {
         let policy = settle::Policy {
             typed_capitals: !self.capitals,
             other_writer,
-            code_lost: prose().map(|(f, _)| code(settle::formats(f, text(f).encode_utf16().count()))).sum::<usize>()
-                >= 12
+            code_lost: prose().map(|(f, _)| code(settle::formats(f, text(f).utf16_len()))).sum::<usize>() >= 12
                 && prose().all(|(_, r)| r.looks.iter().all(|l| l.2 & look::CODE == 0)),
         };
         for f in &kept {

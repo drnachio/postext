@@ -88,7 +88,7 @@ impl<'a> Flow<'a> {
             }
             let Some(b) = f.bounds else { continue };
             let text = words(t);
-            if !text.trim().is_empty() && text.trim().encode_utf16().count() <= 400 {
+            if !text.trim().is_empty() && text.trim().utf16_len() <= 400 {
                 short.entry(f.page_index).or_default().push((t, f.item, b))
             }
         }
@@ -135,10 +135,7 @@ impl<'a> Flow<'a> {
     fn furniture(&self, t: &Thread<'_>) -> bool {
         let [f] = &t.frames[..] else { return false };
         let (Some(p), Some(b)) = (f.page, f.bounds) else { return false };
-        if self.shares.first(f.page_index).is_none()
-            || t.paragraphs.len() > 2
-            || words(t).trim().encode_utf16().count() > 200
-        {
+        if self.shares.first(f.page_index).is_none() || t.paragraphs.len() > 2 || words(t).trim().utf16_len() > 200 {
             return false;
         }
         b.bottom <= p.margins.top + 2. || b.top >= p.bounds.height() - p.margins.bottom - 2.

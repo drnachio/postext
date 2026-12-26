@@ -10,6 +10,7 @@ use super::{
     CancellationToken, Document, Inline, Paragraph, Plan, Result, Run, checkpoint, prefix, setup::rounded,
     threads::dominant,
 };
+use crate::utf16::Utf16 as _;
 use indexmap::IndexSet;
 pub(super) use names::{italic, weight};
 use std::{
@@ -176,7 +177,7 @@ impl<'p> Look<'p> {
     fn count(&mut self, para: &Paragraph) {
         let text = own_text(para);
         self.paragraphs += 1;
-        self.characters += text.encode_utf16().count();
+        self.characters += text.utf16_len();
         let trimmed = text.trim();
         if trimmed.ends_with(['.', '!', '?', '…', ':', ';', '»', '”', '"', '。', '！', '？']) {
             self.sentences += 1

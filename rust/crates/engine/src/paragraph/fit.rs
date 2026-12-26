@@ -2,6 +2,7 @@
 //! interval is shaped afresh when it is painted. Its reserved width can
 //! differ from that shaped advance, especially in the presence of kerning.
 use super::ink::{Context, Ink, Piece};
+use crate::utf16::Utf16 as _;
 use crate::{Error, Result, Typesetter};
 use postext_measure::rich::tokenize::joining_script_in;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
@@ -70,7 +71,7 @@ impl Word {
         let mut at = start;
         let mut steps = Vec::with_capacity(text.len().min(units.len()));
         for g in text.graphemes(true) {
-            let end = at + g.encode_utf16().count();
+            let end = at + g.utf16_len();
             let alone = measure(at, end)?;
             steps.push(Step { end, alone, advance: alone });
             at = end;

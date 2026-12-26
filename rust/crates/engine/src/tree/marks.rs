@@ -1,12 +1,13 @@
 //! Where the marks of the text landed: anchors and entries of the index.
 use super::{Record, hex, ink, rect};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, BlockKind, Rect, Snapshot,
     layout::{part_hidden, part_palette},
     markup::{Annotation, ListKind},
     vdt::{Decoration, DecorationSource, GeneratedKind, LineRole, Page, ReferenceKind, Role},
 };
-use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 /// The page and the box of the line that sets a character of a block.
@@ -59,14 +60,14 @@ fn labelled(book: &Snapshot, id: BlockId, key: &str) -> Option<usize> {
         let rest = &text[i + m.len()..];
         rest.split('}').next().is_some_and(|name| name.trim() == key)
     })?;
-    Some(span.start.utf16 + text[..at.0].encode_utf16().count())
+    Some(span.start.utf16 + text[..at.0].utf16_len())
 }
 
 /// The numbers of the callouts of a listing, each with its row.
 fn callouts(block: &Block) -> Vec<(usize, u64)> {
     let model = block.model.as_deref().filter(|_| matches!(block.kind, BlockKind::Code(_)));
     let rows = model.and_then(|m| m["callouts"].as_array()).into_iter().flatten();
-    let numbers = |row: &Value| -> Vec<_> {
+    let numbers = |row: &serde_json::Value| -> Vec<_> {
         let at = row["line"].as_u64().unwrap_or_default() as usize;
         row["numbers"].as_array().into_iter().flatten().filter_map(|n| Some((at, n.as_u64()?))).collect()
     };
@@ -82,7 +83,7 @@ fn listing(book: &Snapshot, id: BlockId) -> Vec<(BlockId, String, usize)> {
     let Some(name) = name else { return vec![] };
     let start = |id| book.source(id).map_or(0, |s| s.start.utf16);
     let row = |n: usize| {
-        let unit = block.text.value.split_inclusive('\n').take(n).map(|l| l.encode_utf16().count()).sum();
+        let unit = block.text.value.split_inclusive('\n').take(n).map(|l| l.utf16_len()).sum();
         start(id) + block.text.original(unit).unwrap_or_default()
     };
     let mut out = vec![(id, name.to_owned(), row(0))];
@@ -289,8 +290,10 @@ pub(super) fn line_numbers(sheet: super::Sheet<'_>) -> Option<Value> {
         whole = Some(whole.map_or(bounds, |w| w.union(bounds)));
         let mut out = Record::default();
         super::slot::text(&mut out, sheet, line.bounds, &[line], false, axes);
-        out.0.remove("direction");
-        out.0["lines"][0]["xOffset"] = 0.into();
+        out.0.shift_remove("direction");
+        if let Some(first) = out.0.get_mut("lines").and_then(|l| l.as_array_mut()?.first_mut()) {
+            first["xOffset"] = 0.into();
+        }
         blocks.push(Value::from(std::mem::take(out.set("artifact", true))));
     }
     let flat = !sheet.book.styles().page.writing.vertical() && page.composed.is_none();

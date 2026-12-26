@@ -804,14 +804,15 @@ pub(super) fn plan(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utf16::Utf16 as _;
     use serde_json::json;
     fn part(label: &str, n: usize, at: usize, text: &str) -> Value {
-        let len = text.encode_utf16().count();
+        let len = text.utf16_len();
         json!({"id":format!("{label}-{n}"),"block":label,"part":n,"role":"body",
             "target":{"kind":"markdown","chapter":0},"text":text,"range":[at,at+len],"m":[at,len]})
     }
     fn seen(text: &str) -> Record {
-        Record { text: text.to_owned(), units: text.encode_utf16().count(), complete: true, ..Default::default() }
+        Record { text: text.to_owned(), units: text.utf16_len(), complete: true, ..Default::default() }
     }
     fn review(base: &Base<'_>) -> Plans {
         plan(
@@ -840,7 +841,7 @@ mod tests {
     #[test]
     fn a_detached_dash_cannot_replace_the_list_marker_below_it() {
         let open = ":::callout{type=\"card\"}\n";
-        let at = open.encode_utf16().count();
+        let at = open.utf16_len();
         let text = format!("{open}- First\n:::");
         let mut a = part("a", 0, at, "Lemma 1 -");
         a["range"] = json!([at, at + 1]);
@@ -854,14 +855,14 @@ mod tests {
     #[test]
     fn a_single_authored_letter_can_also_appear_in_the_label() {
         let open = ":::callout{type=\"card\"}\n";
-        let at = open.encode_utf16().count();
+        let at = open.utf16_len();
         for ch in ['a', '1', 'L', '.', 'b'] {
             let text = format!("{open}{ch}\n:::");
             for mark in ["", "\t✓"] {
                 let shown = format!("Lemma\u{a0}1. {ch}{mark}");
                 let mut a = part("a", 0, at, &shown);
                 a["range"] = json!([at, at + 1]);
-                a["m"] = json!((0..shown.encode_utf16().count()).flat_map(|_| [at, 1]).collect::<Vec<_>>());
+                a["m"] = json!((0..shown.utf16_len()).flat_map(|_| [at, 1]).collect::<Vec<_>>());
                 if !mark.is_empty() {
                     a["atoms"] = json!([{"at":10,"kind":"tab","start":at,"end":at+1}]);
                 }
@@ -877,14 +878,14 @@ mod tests {
     }
 
     fn closing_break(left: &str, gap: &str, right: &str, first: &str, second: &str) -> Plans {
-        let n = left.encode_utf16().count();
+        let n = left.utf16_len();
         let mut a = part("body", 0, 0, &format!("{left}\n"));
         a["range"] = json!([0, n]);
         a["m"] = json!([0, n, -1, 1]);
-        let b = part("body", 1, n + gap.encode_utf16().count(), right);
+        let b = part("body", 1, n + gap.utf16_len(), right);
         let src = format!("{left}{gap}{right}");
         let (r, mut s) = (seen(first), seen(second));
-        s.comments.push(("proof".into(), 0, second.encode_utf16().count()));
+        s.comments.push(("proof".into(), 0, second.utf16_len()));
         review(&Base { id: "book.md", text: &src, fragments: vec![(&b, &s), (&a, &r)] })
     }
     #[test]
@@ -892,7 +893,7 @@ mod tests {
         for gap in [" ", "   ", "\u{a0}", "\t", "\n"] {
             let out = closing_break("Sea🦉", gap, "land", "Sea🦉", "land");
             assert!(out.edits.is_empty(), "{gap:?}");
-            let n = 5 + gap.encode_utf16().count();
+            let n = 5 + gap.utf16_len();
             assert_eq!(out.comments, [("proof".to_owned(), n..n + 4)], "{gap:?}");
         }
     }
@@ -952,12 +953,12 @@ mod tests {
         ] {
             let src = format!("{left}{right}");
             let a = part("body", 0, 0, left);
-            let b = part("body", 1, left.encode_utf16().count(), right);
+            let b = part("body", 1, left.utf16_len(), right);
             let (r, s) = (seen(returned), seen(other));
             let out = review(&Base { id: "book.md", text: &src, fragments: vec![(&b, &s), (&a, &r)] });
             assert_eq!(out.edits.len(), 1);
             let edit = &out.edits[0];
-            assert_eq!(edit.at, 0..src.encode_utf16().count(), "{src}");
+            assert_eq!(edit.at, 0..src.utf16_len(), "{src}");
             assert_eq!(edit.text, format!("{returned}{other}"));
             assert!(edit.issue.is_none());
         }

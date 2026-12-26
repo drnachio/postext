@@ -54,10 +54,7 @@ fn a_grid_that_cannot_be_read_is_reported() {
             ["SplitSyntax", 22, 23, 0, ["a list mixes \"/\" and \"|\": put one of them inside brackets"]]
         ]),
     );
-    same(
-        "Text.\n\n:::page{split=\"70 / 50\"}\n::panel\n::panel\n:::\n",
-        json!([["SplitOverflow", 22, 29, 1, [120.0]]]),
-    );
+    same("Text.\n\n:::page{split=\"70 / 50\"}\n::panel\n::panel\n:::\n", json!([["SplitOverflow", 22, 29, 1, [120]]]));
     same(":::page{split=\"* / *\"}\n::panel\n:::\n", json!([["PanelCount", 0, 22, 0, [1, 2]]]));
     same("😀 a\n\n:::strip{split=\"*\"}\n::panel\n::panel\n:::\n", json!([["PanelCount", 6, 25, 0, [2, 1]]]));
     same(":::page{split=\"*\"}\n::panel{inset=}\n::panel{inset=\"10 10 10 10\"}\n:::\n", json!([]));

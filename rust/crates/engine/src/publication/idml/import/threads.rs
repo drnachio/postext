@@ -171,7 +171,7 @@ pub(super) fn dominant(p: &Paragraph) -> Option<&Run> {
             .content
             .iter()
             .map(|i| match i {
-                Inline::Text { text } => text.trim().encode_utf16().count(),
+                Inline::Text { text } => text.trim().utf16_len(),
                 _ => 0,
             })
             .sum::<usize>();

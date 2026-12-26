@@ -2,6 +2,7 @@
 //! blocks, so an editor sees where it begins and ends and the fences are
 //! never set as text.
 use super::{Block, BlockId, Piece, Result, Story, Writer, twips};
+use crate::utf16::Utf16 as _;
 use crate::{ParagraphStyle, publication::word::styles};
 use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
@@ -215,7 +216,7 @@ impl Writer<'_> {
             && b.attrs.iter().map(|(k, v)| k.len() + v.len() + 6).sum::<usize>() <= 3 * 255
         {
             let alias = serde_json::to_string(&b.attrs).map_err(|e| crate::Error::Export(e.to_string()))?;
-            if alias.encode_utf16().count() <= 255 {
+            if alias.utf16_len() <= 255 {
                 write!(self.body, r#"<w:alias w:val="{}"/>"#, super::super::Xml(&alias))?;
             }
         }

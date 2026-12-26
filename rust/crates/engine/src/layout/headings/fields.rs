@@ -1,6 +1,7 @@
 //! Source-aware substitution for a heading slot. Never re-expand a token
 //! embedded in an authored value.
 use super::{Head, Plan};
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, Error, Part, Result,
     article::Front,
@@ -186,7 +187,7 @@ impl Source for Fields<'_> {
                         if template.trim() == &part[before.len()..] {
                             source = Some(span.clone())
                         }
-                        if span.len() == raw.encode_utf16().count() {
+                        if span.len() == raw.utf16_len() {
                             label.escaped(raw, Some(span.start))
                         } else {
                             label.escaped(raw, None)

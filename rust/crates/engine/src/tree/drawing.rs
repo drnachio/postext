@@ -1,12 +1,12 @@
 //! Scores and diagrams as the paths and words of their drawing.
 use super::{Record, Sheet, font, hex, rect};
+use crate::tree::value::{Value, json};
 use crate::{
     Color,
     engraving::ScoreStyle,
     vdt::{Fragment, Image, Location, Object},
 };
 use roxmltree::Node;
-use serde_json::{Value, json};
 
 fn number(node: Node<'_, '_>, key: &str) -> Option<f64> {
     node.attribute(key)?.trim().trim_end_matches("px").parse().ok()
@@ -94,14 +94,14 @@ pub(super) fn score(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, place: Loc
 }
 
 /// The title and the composer that a score in ABC tells by itself.
-fn told(score: &Value) -> String {
+fn told(score: &serde_json::Value) -> String {
     let source = score["source"].as_str().filter(|_| score["format"] == "abc").unwrap_or_default();
     let field = |key: &str| source.lines().find_map(|l| l.strip_prefix(key).map(str::trim).filter(|s| !s.is_empty()));
     [field("T:"), field("C:")].into_iter().flatten().collect::<Vec<&str>>().join(", ")
 }
 
 /// The systems of a score that is a figure, one under another.
-pub(super) fn music(sheet: Sheet<'_>, f: &Fragment, image: &Image, spec: &Value) -> Record {
+pub(super) fn music(sheet: Sheet<'_>, f: &Fragment, image: &Image, spec: &serde_json::Value) -> Record {
     let Sheet { book, .. } = sheet;
     let (score, width) = (&spec["score"], image.bounds.width);
     let style = ScoreStyle::of(sheet.styles(f), score["styleId"].as_str());
@@ -136,7 +136,7 @@ fn notes(svg: &str, family: &str) -> Vec<Value> {
     }
     for item in items.iter_mut().filter_map(Value::as_object_mut) {
         if item.get("color").is_some_and(|c| c == "currentColor") {
-            item.remove("color");
+            item.shift_remove("color");
         }
     }
     items

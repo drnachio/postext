@@ -3,6 +3,7 @@
 //! The marks stand in the space between the lines, which never grows for
 //! them. Two lines are compared at every pixel along them, by the outlines of
 //! their glyphs, and only where one of the two words has marks.
+use crate::utf16::Utf16 as _;
 use crate::{
     CancellationToken, FontId, Point, Result, Snapshot, SourceRange,
     paint::{GlyphCache, PathElement},
@@ -224,7 +225,7 @@ fn words(line: &Line) -> Option<Vec<bool>> {
     let mut out = Vec::with_capacity(line.text.len());
     for word in line.text.split_inclusive(char::is_whitespace) {
         let marked = word.chars().any(vowel);
-        out.extend(std::iter::repeat_n(marked, word.encode_utf16().count()));
+        out.extend(std::iter::repeat_n(marked, word.utf16_len()));
     }
     Some(out)
 }

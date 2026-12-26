@@ -1,6 +1,7 @@
 //! A design text whose lines differ in width: a letter beside its first
 //! lines, justified lines, or a set-in line at the head of a paragraph.
 use super::{Label, Row};
+use crate::utf16::Utf16 as _;
 use crate::{Alignment, Composer, Error, Measures, ParagraphStyle, Result, source::byte_of, style::dim};
 use serde_json::Value;
 use std::sync::Arc;
@@ -66,9 +67,9 @@ impl<'a> Wrapped<'a> {
         for raw in label.text.split('\n') {
             let text = raw.trim();
             if !text.is_empty() {
-                paragraphs.push((text, at + raw[..raw.len() - raw.trim_start().len()].encode_utf16().count()));
+                paragraphs.push((text, at + raw[..raw.len() - raw.trim_start().len()].utf16_len()));
             }
-            at += raw.encode_utf16().count() + 1;
+            at += raw.utf16_len() + 1;
         }
         let mut initial = None;
         let mut room = 0.;
@@ -91,7 +92,7 @@ impl<'a> Wrapped<'a> {
             room = line.natural + dim(&self.initial["gap"], style.dpi, style.text.size, 0.).max(0.);
             initial = Some(Initial { row: Row { line, editable, lead: 0. }, line: beside });
             let rest = text[first.len_utf8()..].trim_start();
-            *at += text[..text.len() - rest.len()].encode_utf16().count();
+            *at += text[..text.len() - rest.len()].utf16_len();
             *text = rest;
         }
         if initial.is_none() && !self.justify && paragraphs.len() < 2 {

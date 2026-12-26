@@ -1,11 +1,11 @@
 //! The document tree that a reader holds, brought up to date: after an edit
 //! only the pages that it changed are written.
 use super::{block::Names, frame::encode, page};
+use crate::tree::value::{Value, json};
 use crate::{
     BlockKind, Offset, Page, Result, Snapshot, SourceRange, Update,
     vdt::{Fragment, GeneratedKind, Object},
 };
-use serde_json::{Value, json};
 use std::sync::Arc;
 
 /// What an edit did to the source: the part that it replaced, and where the
@@ -114,7 +114,11 @@ impl HeldTree {
     ///
     /// The whole tree, without `moves`, is for a book of several chapters
     /// and for an edit of a fence, of attributes or of the number of blocks.
-    pub fn update(&mut self, now: &Snapshot) -> Value {
+    pub fn update(&mut self, now: &Snapshot) -> serde_json::Value {
+        self.changes(now).into()
+    }
+
+    fn changes(&mut self, now: &Snapshot) -> Value {
         let edits = std::mem::take(&mut self.edits);
         let old = std::mem::replace(&mut self.shown, now.clone());
         let wide = std::mem::take(&mut self.wide);
@@ -125,7 +129,7 @@ impl HeldTree {
         // The numbers of the blocks follow from where the figures are named.
         let numbers = |book: &Snapshot| book.chapters.get(0).and_then(|c| c.exchange.clone());
         if wide || !single || numbers(&old) != numbers(now) || Names::of(&old) != names {
-            return now.document_tree();
+            return now.tree();
         }
         let mut touched: Vec<SourceRange> = vec![];
         for edit in &edits {
@@ -155,6 +159,6 @@ impl HeldTree {
 
     /// [Self::update] as a PVDT v1 frame.
     pub fn frame(&mut self, now: &Snapshot) -> Result<Vec<u8>> {
-        encode(&self.update(now))
+        encode(&self.changes(now))
     }
 }

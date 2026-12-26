@@ -1,10 +1,10 @@
 use super::{Record, hex, rect};
+use crate::tree::value::{Value, json};
 use crate::{
     Blend, Color, Effect, Gradient, GradientLine, PathElement, Point, Rect, Shape, Transform, Winding,
     paint::{Cap, Ink, Join, boxes::turned, outline},
     vdt::BoxPaint,
 };
-use serde_json::{Value, json};
 
 /// The surface of a box: a frame, or the paths of its outline with a tab.
 pub(super) fn surface(bounds: Rect, paint: &BoxPaint, axes: Transform) -> Vec<Record> {
@@ -186,7 +186,7 @@ fn drawn(out: &mut Record, shape: &Shape, hull: Rect) {
     }
 }
 
-fn clear(out: &mut Record, key: &str, alpha: u8) {
+fn clear(out: &mut Record, key: &'static str, alpha: u8) {
     if alpha != 255 {
         out.set(key, f64::from(alpha) / 255.);
     }

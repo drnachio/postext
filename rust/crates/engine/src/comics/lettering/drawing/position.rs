@@ -4,6 +4,7 @@ use super::{
     Error, Glyph, GlyphRun, LetterDraw, Output, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Span,
     cells::Piece,
 };
+use crate::utf16::Utf16 as _;
 use std::ops::Range;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -51,13 +52,13 @@ impl Buffer {
         {
             return Err(Error::Layout("invalid lettering transform".into()));
         }
-        let len = text.encode_utf16().count();
+        let len = text.utf16_len();
         let units = s.units(p.offset..p.offset + len)?;
         self.ends.clear();
         if p.tracking != 0. {
             let mut end = 0;
             for g in text.graphemes(true) {
-                end += g.encode_utf16().count();
+                end += g.utf16_len();
                 self.ends.push(end)
             }
         }

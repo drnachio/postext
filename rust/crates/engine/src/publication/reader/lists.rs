@@ -1,6 +1,7 @@
 //! Lists that the book writes itself: contents, glossary, index and
 //! bibliography, and the definitions beside the text.
 use super::{Reader, Xml};
+use crate::utf16::Utf16 as _;
 use crate::{
     Result,
     markup::Text,
@@ -9,7 +10,7 @@ use crate::{
 use std::{fmt::Write, ops::Range};
 
 fn units(s: &str) -> usize {
-    s.encode_utf16().count()
+    s.utf16_len()
 }
 
 /// A list with an element around its rows.

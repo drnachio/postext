@@ -1,13 +1,14 @@
 //! What the composer of ideographs did to a piece of a line, the marks beside
 //! its characters, its reading, and the letters of Arabic made longer.
 use super::{Record, Sheet, block::face, hex, styled};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle,
     markup::Span,
     paragraph::{Cell, Reading, RubyPosition, decor::eastern, ruby_style},
     quality::vowel,
 };
-use serde_json::{Value, json};
 
 /// The room of the characters of a run and the place of their glyphs.
 pub(super) fn write(out: &mut Record, run: &GlyphRun) {
@@ -85,7 +86,7 @@ pub(super) fn ruby(sheet: Sheet<'_>, reading: &Reading, style: &ParagraphStyle) 
 /// A piece of the text with the signs that make its letters longer, and the
 /// places of these. `at` is where it stands in the line.
 pub(super) fn lengthened(line: &Line, piece: &str, at: usize) -> Option<(String, Vec<usize>)> {
-    let end = at + piece.encode_utf16().count();
+    let end = at + piece.utf16_len();
     let own: Vec<_> =
         line.kashida.iter().flat_map(|k| k.iter()).map(|&k| k as usize).filter(|k| *k > at && *k <= end).collect();
     if own.is_empty() {

@@ -1,5 +1,6 @@
 use super::super::design::reference;
 use super::{Change, CrossReference, Element, Inline, Paragraph, Properties, Run, Special};
+use crate::utf16::Utf16 as _;
 use std::sync::Arc;
 
 #[derive(Default, Clone)]
@@ -190,7 +191,7 @@ pub fn plain_text(paragraphs: &[Paragraph]) -> String {
 
 pub(crate) fn plain_len_utf16(paragraphs: &[Paragraph]) -> usize {
     let mut total = 0usize;
-    visit_plain(paragraphs, |s| total = total.saturating_add(s.encode_utf16().count()));
+    visit_plain(paragraphs, |s| total = total.saturating_add(s.utf16_len()));
     total
 }
 

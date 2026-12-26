@@ -9,6 +9,7 @@ use super::{
     story::Entry,
 };
 use crate::Result;
+use crate::utf16::Utf16 as _;
 use indexmap::IndexMap;
 use serde_json::Value;
 use std::{
@@ -181,7 +182,7 @@ impl Writer<'_> {
                 || self
                     .titles
                     .iter()
-                    .any(|k| k.encode_utf16().count() > 4 && k.strip_suffix('…').is_some_and(|s| title.starts_with(s))))
+                    .any(|k| k.utf16_len() > 4 && k.strip_suffix('…').is_some_and(|s| title.starts_with(s))))
     }
     fn master_content(&mut self, plan: &FurniturePlan, page: &Sheet) -> Result<String> {
         let mut out = String::new();
@@ -197,7 +198,7 @@ impl Writer<'_> {
                     let width = l.runs.iter().map(|r| r.width).sum();
                     l.runs.truncate(1);
                     l.text = template.clone();
-                    l.map = vec![-1; template.encode_utf16().count()];
+                    l.map = vec![-1; template.utf16_len()];
                     if let Some(align) = alignment {
                         l.align = align.clone()
                     }

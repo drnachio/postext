@@ -6,6 +6,7 @@ use super::{
     Composer, Context, Faces, Input, Line, ListingLine, Paragraph,
     ink::{LineSpec, Piece},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, CancellationToken, Color, Error, ParagraphStyle, Result, Styles,
     style::{Explain, dim},
@@ -294,7 +295,7 @@ impl Row {
                     col += s.graphemes(true).map(|g| 1 + usize::from(wide(g))).sum::<usize>();
                 }
                 for (s, rotation) in turned(s, ctx.style.writing.vertical()) {
-                    let end = at + s.encode_utf16().count();
+                    let end = at + s.utf16_len();
                     let mut piece = Piece::new(at..end, slot, 0, false, 0.);
                     piece.rotation = rotation;
                     piece.width = worker.ink.measure(&mut worker.worker, ctx, &piece)?;
@@ -395,7 +396,7 @@ impl Setter<'_> {
                 if cells.len() % 1024 == 0 {
                     self.policy.cancel.check()?;
                 }
-                let end = at + g.encode_utf16().count();
+                let end = at + g.utf16_len();
                 let width = if g == "\t" {
                     tabs.next().ok_or(Error::InvalidPosition)?.width
                 } else {

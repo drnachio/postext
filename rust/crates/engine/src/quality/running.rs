@@ -1,4 +1,5 @@
 //! Coverage of the visible running heads and folios in a revision.
+use crate::utf16::Utf16 as _;
 use crate::{Diagnostic, FontId, FontLibrary, Line, Page, Snapshot, vdt::DecorationSource};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -112,7 +113,7 @@ pub(crate) fn inspect(
         let mut spans: Vec<_> = glyphs.iter().filter(|g| g.id == 0).map(|g| (g.cluster, g.cluster_end)).collect();
         spans.sort_unstable();
         let mut spans = spans.into_iter().peekable();
-        let mut offset = line.text[..run.text.start].encode_utf16().count() as u32;
+        let mut offset = line.text[..run.text.start].utf16_len() as u32;
         for c in raw.chars() {
             while spans.peek().is_some_and(|&(_, end)| end <= offset) {
                 spans.next();

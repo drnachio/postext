@@ -1,5 +1,5 @@
+use crate::tree::value::{Value, json};
 use crate::{Equation, PathElement, math::MathFill};
-use serde_json::{Value, json};
 use std::fmt::Write;
 
 /// A formula as flat paths in its own view box.

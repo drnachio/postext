@@ -8,12 +8,12 @@ pub(super) use strip::{caption, spanned, spans};
 pub(super) use text::{Loose, Story, held, room, stories};
 
 use super::{Record, Sheet, rect};
+use crate::tree::value::{Value, json};
 use crate::{
     Point,
     comics::{Axis, BorderStyle, Direction, Divider, PanelBox, PictureKind, PlacedPicture, Side},
     vdt::{Comic, ComposedFrame, Fragment},
 };
-use serde_json::{Value, json};
 
 fn point(p: Point) -> Value {
     json!({"x":p.x,"y":p.y})

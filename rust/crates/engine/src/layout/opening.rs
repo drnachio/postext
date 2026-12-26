@@ -3,6 +3,7 @@
 mod parts;
 mod place;
 mod rules;
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, Composer, Error, Initial, InitialNotice, Line, Measures, Opening, Paragraph, ParagraphStyle, Result,
     markup::Text,
@@ -74,7 +75,7 @@ fn address(line: &mut Line, text: &Text, range: Range<usize>) -> Result<()> {
         g.source_end = r.end as u32;
     }
     for run in Arc::make_mut(&mut line.runs) {
-        let start = range.start + line.text[..run.text.start].encode_utf16().count();
+        let start = range.start + line.text[..run.text.start].utf16_len();
         let index = text.spans.partition_point(|s| s.range.end <= start);
         if let Some(span) = text.spans.get(index) {
             run.span = Some(index as u32);

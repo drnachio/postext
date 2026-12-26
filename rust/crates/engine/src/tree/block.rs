@@ -1,4 +1,6 @@
 use super::{Record, Sheet, activity, chip, comic, figures, font, hex, line, rect, resource, slot, styled};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, TextStyle, Transform,
     markup::ListKind,
@@ -7,7 +9,6 @@ use crate::{
         passages::{Passage, passages},
     },
 };
-use serde_json::{Value, json};
 use std::{collections::BTreeMap, ops::Range};
 
 /// The part of an ordinal that counts. The rest tells its kind.
@@ -71,7 +72,7 @@ fn asked(book: &Snapshot, passage: &Passage<'_>) -> Option<Value> {
         let room = attrs.get(key).and_then(|raw| crate::layout::passages::extent(raw, style.dpi, em));
         out.some(name, room.filter(|_| em > 0.).map(|v| (v / em).max(0.)));
     }
-    (!out.0.is_empty()).then(|| Value::Object(out.0))
+    (!out.0.is_empty()).then_some(Value::Object(out.0))
 }
 
 impl Names {
@@ -331,7 +332,7 @@ pub(super) fn margin_notes(sheet: Sheet<'_>, names: &Names) -> Vec<Value> {
             for key in ["contentIndex", "refColor", "sourceStart", "sourceEnd", "sourceMap", "plainPrefixLen"] {
                 note.shift_remove(key);
             }
-            note.insert("columnIndex".into(), json!(-1));
+            note.insert("columnIndex", json!(-1));
             let lines = note.get_mut("lines").and_then(Value::as_array_mut).into_iter().flatten();
             for line in lines.filter_map(Value::as_object_mut) {
                 for key in ["plainStart", "plainEnd", "sourceStart", "sourceEnd"] {
@@ -440,7 +441,7 @@ pub(super) fn write(
     // A hidden title keeps its words in a line without height.
     if let Some((title, span)) = f.title.as_deref().zip(book.source(f.block)) {
         let area = rect(Rect { height: 0., ..bounds });
-        written.push(json!({"text":title.value.as_ref(),"baseline":area["y"],"bbox":area,"hyphenated":false,
+        written.push(json!({"text":title.value.as_ref(),"baseline":&area["y"],"bbox":area,"hyphenated":false,
             "segments":[{"kind":"text","text":title.value.as_ref(),"width":0}],"isLastLine":true,
             "plainStart":0,"plainEnd":words.plain(title.units()),
             "sourceStart":span.start.utf16,"sourceEnd":span.end.utf16}));
@@ -458,7 +459,9 @@ pub(super) fn write(
             if let Some(equation) = runs.filter_map(|r| r.equation.as_deref()).next() {
                 out.set("mathRender", super::math::write(equation));
                 out.set("tex", equation.formula.tex());
-                out.0["lines"][0]["text"] = "".into();
+                if let Some(line) = out.0.get_mut("lines").and_then(|l| l.as_array_mut()?.first_mut()) {
+                    line["text"] = "".into();
+                }
             }
         }
         "resource" | "callout" | "score" => {
@@ -519,7 +522,7 @@ pub(super) fn write(
             if counter {
                 map.clear();
             }
-            out.set("sourceMap", map).set("plainPrefixLen", prefix);
+            out.set("sourceMap", Value::places(map)).set("plainPrefixLen", prefix);
         }
     }
     if let Some(cap) = f.opening.as_ref().and_then(|o| o.initial.as_ref()) {
@@ -559,14 +562,14 @@ pub(super) fn write(
             }
             let area = rect(area);
             let line =
-                json!({"text":"","baseline":area["y"],"bbox":area,"hyphenated":false,"segments":[],"isLastLine":true});
+                json!({"text":"","baseline":&area["y"],"bbox":area,"hyphenated":false,"segments":[],"isLastLine":true});
             out.set("lines", json!([line]));
         }
         out.some("resourceBlock", resource::write(sheet, f, outer));
         if floats && f.comic().is_none() {
             // It belongs to no place of the manuscript.
-            out.0.remove("sourceStart");
-            out.0.remove("sourceEnd");
+            out.0.shift_remove("sourceStart");
+            out.0.shift_remove("sourceEnd");
         }
     }
     contained(&mut out, book, page, f, frame);
@@ -588,7 +591,7 @@ pub(super) fn write(
     // Its letters are painted by the design, which has no columns to clip.
     if out.0.contains_key("designOverlay") {
         for line in out.0.get_mut("lines").and_then(Value::as_array_mut).into_iter().flatten() {
-            line.as_object_mut().and_then(|l| l.remove("markInk"));
+            line.as_object_mut().and_then(|l| l.shift_remove("markInk"));
         }
     }
     if let Some(c) = &f.callout {
@@ -619,7 +622,7 @@ fn terms(book: &Snapshot, f: &Fragment, text: Option<&crate::markup::Text>) -> V
             let settings = &book.styles().settings["glossary"];
             let separator = settings["separator"].as_str().unwrap_or("\u{2002}");
             let end = text.value.find(separator).filter(|_| !separator.is_empty()).unwrap_or(text.value.len());
-            let head = 0..text.value[..end].encode_utf16().count();
+            let head = 0..text.value[..end].utf16_len();
             return vec![(head, json!({"id":id.as_ref(),"role":"head","n":0}))];
         }
         Some(_) => return vec![],
@@ -867,7 +870,7 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         && !block.attrs.is_empty()
     {
         out.flag("unnumbered", !crate::math::numbering::counted(block, &book.styles().settings));
-        out.set("attrs", json!(block.attrs));
+        out.set("attrs", json!(&block.attrs));
         let places = book.document().chapter(f.block.chapter).zip(book.source(f.block));
         // The passage of a title ends with its words, before its attributes.
         let places = places.and_then(|(c, mut span)| {
@@ -877,7 +880,7 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
             crate::composed::attributes(&c.source, span, block).ok()
         });
         let place = |(k, r): (String, SourceRange)| (k, json!({"start":r.start.utf16,"end":r.end.utf16}));
-        let places: serde_json::Map<_, _> = places.unwrap_or_default().into_iter().map(place).collect();
+        let places: crate::tree::value::Map = places.unwrap_or_default().into_iter().map(place).collect();
         if !places.is_empty() {
             out.set("attrSources", places);
         }
@@ -1120,7 +1123,7 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
                 out.set("tocPart", row).set("sourceMap", json!([]));
                 let start = out.0.get("sourceStart").cloned();
                 if let Some(at) = start {
-                    if let Some(line) = out.0.get_mut("lines").and_then(|l| l.get_mut(0)) {
+                    if let Some(line) = out.0.get_mut("lines").and_then(|l| l.as_array_mut()?.first_mut()) {
                         line["sourceEnd"] = at.clone();
                     }
                     out.set("sourceEnd", at);

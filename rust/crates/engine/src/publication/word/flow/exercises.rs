@@ -3,6 +3,7 @@
 //! What the author wrote stays tied to its source. Blanks, labels, shuffled
 //! columns and keys are made by the engine, and an edit there is reported.
 use super::{Block, BlockId, Fragment, Piece, Result, Story, Track, Writer, group::Group, tables, twips};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockKind, Inline, Offset, ParagraphStyle, ParsedChapter, SourceRange,
     exercises::{
@@ -171,7 +172,7 @@ impl Writer<'_> {
         let Some(all) = s.exercises().filter(|all| !all.digital.teacher) else { return Ok(None) };
         let Some(ex) = all.at(id) else { return Ok(None) };
         let looks = self.exercise_looks(all, &ex.style)?;
-        let units = |byte: usize| text.value[..byte].encode_utf16().count();
+        let units = |byte: usize| text.value[..byte].utf16_len();
         let mut out = Strip::default();
         let mut last = 0;
         while let Some(open) = text.value[last..].find("[[").map(|at| last + at)

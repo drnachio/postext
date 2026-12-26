@@ -1,5 +1,6 @@
 //! Fit cells and their local content before placing the table in a frame.
 use super::{Plan, image, paragraph_lines, text, value};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, Color, Composer, Error, Line, Paragraph, ParagraphStyle, Point, Rect, Result,
     markup::{Inline, Marks, Text},
@@ -206,7 +207,7 @@ pub(super) fn measure(
             let source = plan.outline.described(source, plan.labels);
             let capitals = (header && settings["headerTextTransform"] == "uppercase").then(|| source.in_capitals());
             let printed = capitals.as_ref().unwrap_or(&source);
-            let mut p = worker.cell(printed, content.encode_utf16().count(), &style, measure, gap)?;
+            let mut p = worker.cell(printed, content.utf16_len(), &style, measure, gap)?;
             hold(&mut p);
             let attributed = source.value.as_ref() != content
                 || source.spans.iter().any(|s| {

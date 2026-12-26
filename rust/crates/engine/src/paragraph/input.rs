@@ -1,4 +1,5 @@
 use super::annotations::Passages;
+use crate::utf16::Utf16 as _;
 use crate::{
     Error, Languages, ParagraphStyle, Result,
     markup::{Inline, Span, Text},
@@ -451,7 +452,7 @@ impl Input {
         if !raw.is_ascii() {
             let mut at = offset;
             for g in raw.graphemes(true) {
-                at += g.encode_utf16().count();
+                at += g.utf16_len();
                 // A hidden discretionary has a source position but no
                 // glyph. Do not charge a second tracking advance at the
                 // same displayed cluster boundary.
@@ -697,7 +698,7 @@ impl Input {
         let mut at = range.start;
         let text = String::from_utf16_lossy(&self.units[range]);
         for g in text.graphemes(true) {
-            let end = at + g.encode_utf16().count();
+            let end = at + g.utf16_len();
             let eastern = g.chars().next().is_some_and(super::decor::eastern);
             match out.last_mut() {
                 Some(last) if last.1 == eastern => last.0.end = end,

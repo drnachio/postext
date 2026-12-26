@@ -2,6 +2,7 @@
 //! span boundaries must never change the map back to the authored text.
 use super::{Attributes, Builder, Inline, Span};
 use crate::style::annotations::{carry, inherited};
+use crate::utf16::Utf16 as _;
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(in crate::markup) struct Start {
@@ -68,7 +69,7 @@ impl Builder {
             while style + 1 < styles.len() && styles[style].range.end <= at {
                 style += 1;
             }
-            let end = at + g.encode_utf16().count();
+            let end = at + g.utf16_len();
             let mut attrs = attrs.clone();
             attrs.extend(inherited(&styles[style].attrs));
             self.spans.push(Span {

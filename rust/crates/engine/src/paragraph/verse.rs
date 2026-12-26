@@ -2,6 +2,7 @@
 //! placed against the longest line of the whole poem. The two halves of
 //! a classical bayt are brought to one width and share a line.
 use super::{Composer, Context, Glyph, GlyphRun, Line, Measures, Paragraph, Setting, ink::Piece};
+use crate::utf16::Utf16 as _;
 use crate::{
     Error, ParagraphStyle, Point, Result, Typesetter,
     markup::{Fragment, Text},
@@ -180,14 +181,14 @@ impl Assembly {
             self.edges.extend(line.letter_edges.iter().map(|(i, x)| (i + units, x + start)));
             self.kashida.extend(line.kashida.iter().flat_map(|k| k.iter()).map(|k| k + units));
             self.text.push_str(&line.text);
-            self.units += line.text.encode_utf16().count() as u32;
+            self.units += line.text.utf16_len() as u32;
         }
     }
     /// White space of a set width, in the look of a run beside it.
     pub(super) fn gap(&mut self, text: &str, start: f64, advance: f64, beside: Option<&GlyphRun>, rtl: bool) {
         let from = self.text.len();
         self.text.push_str(text);
-        self.units += text.encode_utf16().count() as u32;
+        self.units += text.utf16_len() as u32;
         let Some(beside) = beside else { return };
         self.runs.push(GlyphRun {
             chip: None,

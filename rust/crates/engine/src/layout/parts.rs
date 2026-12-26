@@ -3,6 +3,7 @@
 mod art;
 mod number;
 use super::Plan;
+use crate::utf16::Utf16 as _;
 use crate::{Block, BlockId, Error, Page, Part, Result, Styles};
 #[cfg(feature = "publication")]
 pub(super) use art::row_look;
@@ -53,8 +54,8 @@ fn read(plan: &Plan<'_>, block: BlockId, opening: Option<usize>) -> Result<Arc<P
     let title = raw.trim();
     let title_range = if let Some(span) = attrs.get("title") {
         let skipped = if title.is_empty() { 0 } else { raw.len() - raw.trim_start().len() };
-        let start = span.start.utf16 - range.start.utf16 + raw[..skipped].encode_utf16().count();
-        start..start + title.encode_utf16().count()
+        let start = span.start.utf16 - range.start.utf16 + raw[..skipped].utf16_len();
+        start..start + title.utf16_len()
     } else {
         0..b.length.utf16
     };

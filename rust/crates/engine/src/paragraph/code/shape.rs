@@ -1,5 +1,6 @@
 use super::super::capitals;
 use super::{Chip, Composer, InlineWord, Label, Part};
+use crate::utf16::Utf16 as _;
 use crate::{Alignment, Color, Error, InlineBoxKind, InlineCodeStyle, ParagraphStyle, Result, WritingMode};
 use std::ops::Range;
 use std::sync::Arc;
@@ -185,7 +186,7 @@ pub(super) fn label(
                 .ok_or_else(|| Error::Layout("empty inline space".into()))?;
         }
         parts.push(Part { byte, at, line, width });
-        at += s.encode_utf16().count();
+        at += s.utf16_len();
         byte += s.len();
         Ok(width)
     };
@@ -205,7 +206,7 @@ pub(super) fn label(
             };
             if caps { capitals::groups(part, &mut measure) } else { measure(part, false) }
         })?;
-        let len = s.encode_utf16().count() as u32;
+        let len = s.utf16_len() as u32;
         let mut next = start + len;
         width += gap + (natural + edges);
         let join = if let Some(after) = iter.peek() {

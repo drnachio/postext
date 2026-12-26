@@ -1,5 +1,6 @@
 //! Names that lead nowhere: styles the book does not declare, figures it
 //! does not have, notes without their text and figures left without a place.
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, BlockKind, CancellationToken, Inline, Result, Snapshot, SourceRange,
     markup::Text,
@@ -203,7 +204,7 @@ impl<'a> Review<'a> {
         let raw = self.book.document().chapter(id.chapter)?.source.slice(whole.bytes()).ok()?;
         let from = crate::source::byte_of(&raw, start)?;
         let end = raw[from..].find('}').map_or(raw.len(), |n| from + n + 1);
-        let end = start + raw[from..end].encode_utf16().count();
+        let end = start + raw[from..end].utf16_len();
         self.book.source_units(id, start..end)
     }
 
@@ -228,7 +229,7 @@ impl<'a> Review<'a> {
             None
         })?;
         let end = if raw[close..].starts_with('{') { close + raw[close..].find('}')? + 1 } else { close };
-        let units = |s: &str| s.encode_utf16().count();
+        let units = |s: &str| s.utf16_len();
         let start = units(&raw[..open]);
         self.book.source_units(id, start..start + units(&raw[open..end]))
     }

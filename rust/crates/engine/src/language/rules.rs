@@ -1,5 +1,6 @@
 //! Passage and document rules above the language-neutral Liang trie.
 use super::{Dictionary, Languages, packed, tag_of};
+use crate::utf16::Utf16 as _;
 use crate::{Offset, Result};
 use postext_measure::rich::tokenize::joining_script_in;
 use std::borrow::Cow;
@@ -114,7 +115,7 @@ impl Hyphenation {
                 custom.or_else(|| (cap && (self.protect_capitals || names.contains(&key))).then_some(&[][..]))
             {
                 points.retain(|&(i, c)| c != SHY || i <= range.start || i >= range.end);
-                if !breaks.is_empty() && key.encode_utf16().count() == run.encode_utf16().count() {
+                if !breaks.is_empty() && key.utf16_len() == run.utf16_len() {
                     points.extend(
                         super::positions(run, breaks.iter().copied())
                             .into_iter()
@@ -273,7 +274,7 @@ impl Dictionary {
             }
             end = range.end;
             let run = &word[range.clone()];
-            if run.len() < min || run.encode_utf16().count() < min || run.contains(SHY) {
+            if run.len() < min || run.utf16_len() < min || run.contains(SHY) {
                 continue;
             }
             if mode == Class::Cyrillic {

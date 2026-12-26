@@ -28,7 +28,7 @@ impl Shares {
         let Some(t) = main else { return this };
         let mut total = 0;
         for p in t.paragraphs.iter() {
-            total += own_text(p).encode_utf16().count() + 1;
+            total += own_text(p).utf16_len() + 1;
             this.ends.push(total);
         }
         let frames = t.frames.iter().filter(|f| f.page_index >= 0).filter_map(|f| f.bounds.map(|b| (f.page_index, b)));

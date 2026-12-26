@@ -7,6 +7,7 @@ use crate::markup::{Attributes, Inline, Span, Text};
 use crate::style::annotations::{Annotations, BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE};
 use crate::style::highlight::{DotShape, Dots, LineShape, MarkStyle, over};
 use crate::style::links::LinkLook;
+use crate::utf16::Utf16 as _;
 use crate::{Color, FontFace, ParagraphStyle, PathElement, Rect, TextLength};
 use std::ops::Range;
 use std::sync::{Arc, OnceLock};
@@ -739,7 +740,7 @@ impl<'a> Artist<'a> {
         let mut unit = glyphs.iter().map(|g| g.cluster).min().unwrap_or(0);
         for g in text.graphemes(true) {
             let at = unit;
-            unit += g.encode_utf16().count() as u32;
+            unit += g.utf16_len() as u32;
             if g.chars().next().is_none_or(|c| unmarked(c) || look.eastern && !eastern(c)) {
                 continue;
             }

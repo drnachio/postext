@@ -2,6 +2,7 @@
 //! to the publication's settings: every id starts with `__postext-ex-`, so
 //! no authored fence can select one.
 use super::settings::color;
+use crate::utf16::Utf16 as _;
 use crate::{Color, ParagraphStyle, Result, Styles, style::dim};
 use serde_json::{Map, Value, json};
 use std::{collections::BTreeMap, sync::Arc};
@@ -194,7 +195,7 @@ fn label_room(options: &Value, suffix: &str) -> f64 {
     if options["labels"] == "none" {
         return marker;
     }
-    let units = |s: &str| s.encode_utf16().count() as f64;
+    let units = |s: &str| s.utf16_len() as f64;
     let affix = units(options["prefix"].as_str().unwrap_or("")) + units(options["suffix"].as_str().unwrap_or(suffix));
     (1.1 + affix * 0.4).max(1.5) + marker
 }

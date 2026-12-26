@@ -2,6 +2,7 @@
 //! sequence. The interchange layout also allocates widths to discretionary
 //! segments inside that word, and assigns a position inside ligatures.
 use super::{Context, Ink, Part, Piece};
+use crate::utf16::Utf16 as _;
 use crate::{Result, Typesetter, source::byte_of};
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -29,7 +30,7 @@ impl Ink {
             let shape = self.shape(worker, ctx, piece, part, s)?;
             Ok(shape.iter().map(|g| f64::from(g.x_advance) * scale).sum::<f64>())
         };
-        let final_cut = (text.encode_utf16().count(), piece.width);
+        let final_cut = (text.utf16_len(), piece.width);
         for &(end, after_width) in piece.cuts.iter().chain(std::iter::once(&final_cut)) {
             let Some(from) = byte_of(text, start) else { break };
             let Some(to) = byte_of(text, end) else { break };
@@ -66,7 +67,7 @@ impl Ink {
                         last + tracking * g as f64 / count as f64
                     };
                     previous = at.min(advance).max(previous);
-                    let offset = cluster + start + segment[..cuts[g]].encode_utf16().count();
+                    let offset = cluster + start + segment[..cuts[g]].utf16_len();
                     out.push((offset as u32, x + before_width + previous));
                     before = through;
                 }

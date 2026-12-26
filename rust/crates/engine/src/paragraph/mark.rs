@@ -8,6 +8,7 @@ use super::{
     ink::{self, LineSpec, Piece},
     kept::{Key, Kind},
 };
+use crate::utf16::Utf16 as _;
 use crate::{ParagraphStyle, Result, markup::Text};
 use postext_measure::rich::tokenize::is_breaking_space_u16;
 use std::sync::Arc;
@@ -224,7 +225,7 @@ impl Composer {
         let mut spans = self.input.spans.iter().peekable();
         let mut slot = 0;
         for g in display.graphemes(true) {
-            let end = at + g.encode_utf16().count();
+            let end = at + g.utf16_len();
             let space = measure != Measure::Literal && is_breaking_space_u16(self.input.units[at]);
             let level = levels.map_or(0, |v| v[at]);
             if space {

@@ -1,3 +1,4 @@
+use crate::utf16::Utf16 as _;
 use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -163,7 +164,7 @@ impl ContentRule {
                 }
             }
         }
-        allow.sort_by_cached_key(|entry| std::cmp::Reverse(entry.value.encode_utf16().count()));
+        allow.sort_by_cached_key(|entry| std::cmp::Reverse(entry.value.utf16_len()));
         Self { max_chars: limit("maxChars", 24), max_words: limit("maxWords", 2), allow }
     }
 

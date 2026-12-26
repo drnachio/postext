@@ -176,7 +176,7 @@ impl<'a> Context<'a> {
         for p in paragraphs {
             let id = self.looks.ensure(p);
             let n = tally.entry(id).or_default();
-            *n += own_text(p).encode_utf16().count();
+            *n += own_text(p).utf16_len();
             let n = *n;
             if best.is_none_or(|b| n > tally[&b]) {
                 best = Some(id)

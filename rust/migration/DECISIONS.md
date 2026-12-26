@@ -11435,3 +11435,18 @@ several chapters, whose places do not name their chapter. A reader that missed a
 
 The alternative was to compare the bytes of each page, which needs them written first. Writing is the largest part of the time that an
 edit takes in WebAssembly, about 2 ms a page.
+
+## 411. The document tree has its own values
+
+Status: accepted (2026-12-26), #2702.
+
+The tree was written as `serde_json::Value`, whose maps hash every key and whose strings are all allocated. A page has thousands of
+segments with some ten fields each, and almost all their names are known when the engine is compiled.
+
+`tree/value.rs` has a value for the tree alone: the fields of an object are a list of pairs in the order they were written, their names
+are borrowed when they are literals, texts of up to 22 bytes are kept in place, and lists of source positions are plain integers. The
+session writes its frames from these values directly. `document_tree()` and `page_tree()` still return `serde_json::Value`, made at the end.
+
+Whole numbers are written as integers (`0`, not `0.0`), as `JSON.stringify` writes them. The details of the findings, which come from
+the same writer, change in the same way. This is a change of representation only: the trees compared with 1.x give the same results
+(2,139 of 2,209 stored cases, 364 of 431 public chapters).

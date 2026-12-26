@@ -1,6 +1,7 @@
 //! Public Word families use GDI's 31 UTF-16 unit limit. The embedded
 //! face's internal Windows names must select exactly the same slot.
 use super::Slot;
+use crate::utf16::Utf16 as _;
 use std::collections::BTreeMap;
 
 fn tag(s: &str) -> u32 {
@@ -9,7 +10,7 @@ fn tag(s: &str) -> u32 {
 
 pub(super) fn family(s: &str) -> String {
     let full = format!("{s} PTX");
-    if full.encode_utf16().count() <= 31 {
+    if full.utf16_len() <= 31 {
         return full;
     }
     let id = super::super::map::base36(tag(&full) as usize).to_ascii_uppercase();
@@ -106,7 +107,7 @@ mod tests {
         for n in 0..42 {
             let value = format!("{}🔤石墨 Indivisible", "A".repeat(n));
             let x = family(&value);
-            assert!(x.encode_utf16().count() <= 31);
+            assert!(x.utf16_len() <= 31);
             assert!(x.ends_with(" PTX"));
             assert!(postscript(&x, "Bold Italic").is_ascii());
         }

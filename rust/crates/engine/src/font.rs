@@ -150,6 +150,7 @@ pub struct FontFace {
     postscript: Option<Arc<str>>,
     rules: [Option<(f64, f64)>; 2],
     prepared: Arc<OnceLock<Option<PreparedFace>>>,
+    space: Arc<OnceLock<Option<f64>>>,
 }
 
 impl std::fmt::Debug for FontFace {
@@ -280,6 +281,7 @@ impl FontFace {
             postscript,
             rules: [underline, strike],
             prepared: Arc::default(),
+            space: Arc::default(),
         })
     }
 
@@ -336,6 +338,14 @@ impl FontFace {
     /// Test nominal coverage. Actual glyph substitution depends on shaping.
     pub fn covers(&self, c: char) -> bool {
         parse(&self.descriptor, &self.bytes).is_ok_and(|f| f.glyph_index(c).is_some())
+    }
+    /// Advance of a word space, in ems.
+    pub(crate) fn space(&self) -> Option<f64> {
+        let read = || {
+            let face = self.open().ok()?;
+            Some(f64::from(face.glyph_hor_advance(face.glyph_index(' ')?)?) / f64::from(face.units_per_em()))
+        };
+        *self.space.get_or_init(read)
     }
     /// Interpret this exact variation instance for a native renderer.
     pub fn open(&self) -> Result<Face<'_>> {

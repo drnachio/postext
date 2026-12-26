@@ -2,6 +2,7 @@
 //! nor resets the running line index used by measures and insets.
 use super::ink::{Context, LineSpec, Piece};
 use super::{Line, Result};
+use crate::utf16::Utf16 as _;
 use postext_linebreak::adjust_line;
 use postext_measure::rich::tokenize::joining_script_in;
 use unicode_segmentation::UnicodeSegmentation;
@@ -130,7 +131,7 @@ pub(super) fn set<'a, L>(
         }
         result.record(status);
         if !last {
-            offset += raw.encode_utf16().count() + 1;
+            offset += raw.utf16_len() + 1;
         }
     }
     if trials.is_empty() {

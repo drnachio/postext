@@ -7,6 +7,7 @@ use super::{
     css::{lettering, ratio, readable, token, transform},
     text::{align, hyphens},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, Block, BlockKind, Color, ParagraphStyle, Result, Styles,
     layout::{TableLook, cell_style, table_settings},
@@ -437,7 +438,7 @@ impl Reader<'_> {
             if n > 0 {
                 out.push('\n');
             }
-            let end = at + row.runs.iter().map(|r| r.0.encode_utf16().count()).sum::<usize>();
+            let end = at + row.runs.iter().map(|r| r.0.utf16_len()).sum::<usize>();
             while let Some(&&(_, page)) = breaks.peek().filter(|b| b.0 <= end) {
                 self.page_mark(out, page)?;
                 breaks.next();

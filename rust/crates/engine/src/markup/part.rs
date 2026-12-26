@@ -1,6 +1,7 @@
 //! Forced breaks in an authored part title. Keep source offsets in
 //! UTF-16 for the design and the plain-text reading of the heading.
 use super::{Text, text::Builder};
+use crate::utf16::Utf16 as _;
 use std::borrow::Cow;
 use unicode_script::{Script, UnicodeScript};
 
@@ -108,7 +109,7 @@ pub(crate) fn pieces(mut raw: &str, mut unit: usize, mut push: impl FnMut(&str, 
         let right = tail.trim_start_matches([' ', '\t']);
         let gap = join(left.chars().next_back(), right.chars().next());
         push(left, unit, Some(gap));
-        unit += head.encode_utf16().count() + 2 + tail.len() - right.len();
+        unit += head.utf16_len() + 2 + tail.len() - right.len();
         raw = right;
     }
     push(raw, unit, None);
@@ -138,7 +139,7 @@ impl Text {
         pieces(raw, at, |part, start, gap| {
             b.plain(part, start);
             if let Some(value) = gap {
-                b.plain(value, start + part.encode_utf16().count());
+                b.plain(value, start + part.utf16_len());
             }
         });
         b.finish()

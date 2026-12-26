@@ -3,6 +3,7 @@
 //! word or split a grapheme just to make a run fit.
 use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Widths, WordDivision};
+use crate::utf16::Utf16 as _;
 use crate::{Alignment, Error, Languages, Result, Typesetter};
 use postext_measure::rich::tokenize::{is_breaking_space_u16, joining_script_in};
 use std::sync::Arc;
@@ -41,7 +42,7 @@ pub(super) fn units(
     let mut result: Vec<Unit> = vec![];
     let mut a = 0;
     for g in text.graphemes(true) {
-        let b = a + g.encode_utf16().count();
+        let b = a + g.utf16_len();
         let slot = input.spans.partition_point(|s| (s.start + s.len) as usize <= a);
         let font = input.spans.get(slot).map_or(0, |s| s.font_slot as usize);
         // The room after the number of a note is no space of its line.
@@ -268,7 +269,7 @@ pub(super) fn emergency(
     }
     for g in text.graphemes(true) {
         let start = end;
-        let to = start + g.encode_utf16().count();
+        let to = start + g.utf16_len();
         let mut part = piece.clone();
         part.units = start..to;
         sum += ink.measure(worker, ctx, &part)?;
@@ -292,7 +293,7 @@ pub(super) fn emergency(
         && token.end == Some(true)
         && let Some(g) = text.graphemes(true).next_back()
     {
-        end -= g.encode_utf16().count();
+        end -= g.utf16_len();
         fitted -= g.len();
     }
     if end == piece.units.end || end <= piece.units.start {
@@ -359,7 +360,7 @@ pub(super) fn emergency(
                     break;
                 }
             }
-            at -= g.encode_utf16().count();
+            at -= g.utf16_len();
         }
         let Some(head) = first else { return Ok(None) };
         end = head.units.end;

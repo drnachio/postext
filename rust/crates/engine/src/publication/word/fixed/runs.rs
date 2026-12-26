@@ -12,6 +12,7 @@ use super::{
     text::Content,
     twips,
 };
+use crate::utf16::Utf16 as _;
 use crate::{GlyphRun, Inline, PlacedLine, markup::Span};
 use std::fmt::Write;
 
@@ -297,11 +298,11 @@ impl PageWriter<'_, '_> {
                 }
                 let label = chip.text();
                 let prefix = match span.map(|s| &s.role) {
-                    Some(Inline::Object(kind, _)) => kind.encode_utf16().count() + 2,
+                    Some(Inline::Object(kind, _)) => kind.utf16_len() + 2,
                     _ => 0,
                 };
                 let start = source.as_ref().map(|r| r.start + prefix);
-                for n in 0..label.encode_utf16().count() {
+                for n in 0..label.utf16_len() {
                     log.unit(start.map(|v| v + n).filter(|v| source.as_ref().is_some_and(|r| *v < r.end)));
                 }
                 log.text.push_str(label);
@@ -322,7 +323,7 @@ impl PageWriter<'_, '_> {
                         pending.push(self.writer, xml, props, None, word)?;
                     }
                 }
-                index += raw.encode_utf16().count();
+                index += raw.utf16_len();
                 previous = Some(r);
                 continue;
             }

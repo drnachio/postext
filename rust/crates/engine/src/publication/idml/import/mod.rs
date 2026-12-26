@@ -3,6 +3,7 @@
 //! page designs or to reflow the stories.
 mod editions;
 mod escape;
+use crate::utf16::Utf16 as _;
 pub use escape::{escape_story, guard_block_start};
 mod context;
 mod convert;
@@ -126,7 +127,7 @@ fn sample(p: &Paragraph) -> String {
     let mut out = String::new();
     for i in p.runs.iter().flat_map(|r| &r.content) {
         if let Inline::Text { text } = i {
-            if out.encode_utf16().count() >= 60 {
+            if out.utf16_len() >= 60 {
                 break;
             }
             out.push_str(text);

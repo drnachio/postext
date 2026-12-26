@@ -1,11 +1,12 @@
 //! The words of a figure on its picture, as 1.x keeps them with it.
 use super::{Record, Sheet, hex, line, rect, resource, styled};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Point, Rect, Snapshot, Transform,
     markup::LabelSite,
     vdt::{Fragment, Image, PictureLabel},
 };
-use serde_json::{Value, json};
 use std::ops::Range;
 
 pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec<Value>> {
@@ -81,7 +82,7 @@ fn placed(sheet: Sheet<'_>, figure: crate::BlockId, label: &crate::markup::Figur
     let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''));
     let start = at + usize::from(quote.is_some());
     let end = start + text[start..].find(|c: char| quote.map_or(c == '}' || c.is_whitespace(), |q| c == q))?;
-    let units = |byte: usize| label.source.start + text[..byte].encode_utf16().count();
+    let units = |byte: usize| label.source.start + text[..byte].utf16_len();
     Some(units(start)..units(end))
 }
 
@@ -175,7 +176,7 @@ fn layout(sheet: Sheet<'_>, f: &Fragment, image: &Image, label: &PictureLabel) -
         let to = place(leader.to);
         let mut stroke = json!({"color": hex(leader.color), "widthPx": leader.width});
         if leader.dash.iter().any(|d| *d > 0.) {
-            stroke["dash"] = json!(leader.dash);
+            stroke["dash"] = json!(leader.dash.as_slice());
         }
         let mut line = Record::default();
         line.set("x", to.x).set("y", to.y).set("routing", if leader.elbow { "elbow" } else { "straight" });

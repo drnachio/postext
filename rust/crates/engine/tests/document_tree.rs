@@ -231,7 +231,7 @@ fn annotations_are_segments_of_their_line() {
     let called =
         segments("A word[^a] here.\n\n[^a]: Note.", json!({"locale":"en","footnotes":{"markerPosition":"side"}}));
     let call = find(&called, "sideMarker");
-    assert_eq!((&call["text"], &call["footnoteId"], &call["width"]), (&json!("1"), &json!("a"), &json!(0.)));
+    assert_eq!((&call["text"], &call["footnoteId"], &call["width"]), (&json!("1"), &json!("a"), &json!(0)));
 }
 
 /// A line that asks for more than three times its spaces stays ragged, also
@@ -449,7 +449,7 @@ fn a_label_tells_its_colour_its_field_and_the_places_of_its_words() {
     assert_eq!((&labels[0]["color"], &labels[0]["sourceOffsets"]), (&json!("#112233"), &json!([6, 7, 9])));
     let field = &labels[1]["field"];
     assert_eq!((&field["name"], &field["kind"], &field["readonly"]), (&json!("total"), &json!("number"), &json!(true)));
-    assert_eq!(field["calc"], json!({"op":"sum","args":["a", 2.0],"fields":["a"]}));
+    assert_eq!(field["calc"], json!({"op":"sum","args":["a", 2],"fields":["a"]}));
     let samples: Vec<_> = parts.iter().filter(|s| s["kind"] == "swatch").map(|s| &s["swatch"]).collect();
     assert_eq!(samples[0], &json!({"color":"#aa0000"}));
     assert!(samples[1]["side"].is_number() && samples[1]["borderWidth"].is_null());

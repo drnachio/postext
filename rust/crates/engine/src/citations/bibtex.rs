@@ -1,5 +1,6 @@
 //! Single-pass, iterative BibTeX reader. Even malformed entries are
 //! recoverable. Meter expansion across fields to bound repeated strings.
+use crate::utf16::Utf16 as _;
 use crate::{Error, Result};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -48,7 +49,7 @@ impl<'a> Reader<'a> {
     fn take(&mut self, len: usize) -> &'a str {
         let (token, tail) = self.s.split_at(len);
         self.s = tail;
-        self.pos += token.encode_utf16().count();
+        self.pos += token.utf16_len();
         token
     }
     fn word(&mut self, accept: impl Fn(char) -> bool) -> &'a str {

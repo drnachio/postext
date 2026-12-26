@@ -3,6 +3,7 @@
 use super::super::super::resources::{NestedKind, NestedStyle, StyleKind};
 use super::super::looks::{italic, own_text, weight};
 use super::{Context, Paragraph, Segment, Severity::*, prefix};
+use crate::utf16::Utf16 as _;
 #[derive(Clone, Copy, Debug, Default)]
 pub(in super::super) struct Lead {
     chars: usize,
@@ -31,7 +32,7 @@ impl Lead {
                 runs.insert(i + 1, next);
             }
             let r = &mut runs[i];
-            left = left.saturating_sub(r.text.encode_utf16().count());
+            left = left.saturating_sub(r.text.utf16_len());
             r.bold |= self.bold;
             r.italic |= self.italic;
             r.small_caps |= self.small;
@@ -71,10 +72,10 @@ fn extent(text: &str, rule: &NestedStyle) -> Option<usize> {
         n += 1;
         if n as f64 == rule.repetition.unwrap_or(1.).max(1.) {
             let end = if rule.inclusive == Some(true) { chars.peek().map_or(text.len(), |p| p.0) } else { at };
-            return Some(text[..end].encode_utf16().count());
+            return Some(text[..end].utf16_len());
         }
     }
-    Some(text.encode_utf16().count())
+    Some(text.utf16_len())
 }
 impl<'p> Context<'p> {
     fn lead_marks(&mut self, rule: &NestedStyle) -> Lead {

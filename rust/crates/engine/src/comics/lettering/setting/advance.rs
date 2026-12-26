@@ -1,6 +1,7 @@
 //! Text advances in logical (reading) order. Split at word separators
 //! before adding tracking. Each substring is shaped on its own.
 use super::{Format, LetterMeasure, LetterOptions, Orientation};
+use crate::utf16::Utf16 as _;
 use crate::{Error, Result, Typesetter};
 use postext_bidi::{WorkBuf, line_levels, resolve_paragraph};
 use postext_measure::{
@@ -142,7 +143,7 @@ impl Scratch {
         self.clusters.clear();
         let mut end = 0;
         for g in src.graphemes(true) {
-            end += g.encode_utf16().count() as u32;
+            end += g.utf16_len() as u32;
             self.clusters.push(end);
         }
         let mut width = 0.;

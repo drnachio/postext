@@ -65,7 +65,7 @@ impl Context<'_> {
                 if self.looks.all[id].role == Role::Heading(1) && !text.trim().is_empty() {
                     offsets.push(total)
                 }
-                total += text.encode_utf16().count() + 1;
+                total += text.utf16_len() + 1;
             }
             if offsets.is_empty() {
                 continue;

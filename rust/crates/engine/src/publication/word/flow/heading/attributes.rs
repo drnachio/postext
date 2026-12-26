@@ -1,6 +1,7 @@
 //! One bookmark per authored value or printed line. A manuscript keeps
 //! hard breaks in the same paragraph, mapping the entire escaped separator.
 use super::{Face, Fragment, Result, Story, Writer};
+use crate::utf16::Utf16 as _;
 use crate::{Error, SourceRange, publication::word::inline::text_run};
 
 struct Piece<'a> {
@@ -12,7 +13,7 @@ struct Piece<'a> {
 fn pieces(raw: &str, mut start: usize) -> Vec<Piece<'_>> {
     let mut parts = vec![];
     for text in raw.split("\\n") {
-        let end = start + text.encode_utf16().count();
+        let end = start + text.utf16_len();
         if !text.trim().is_empty() {
             parts.push(Piece { text, start, end });
         }

@@ -1,10 +1,11 @@
 //! Figures and tables, with their captions and notes.
 use super::{Record, Sheet, block::align, hex, line, rect, styled};
+use crate::tree::value::{Map, Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, ParagraphStyle, Point, Rect, Snapshot, Transform,
     vdt::{Fragment, Image, LineRole, Object, PlacedLine, PlateArea, ReferenceKind, Table, TableRules},
 };
-use serde_json::{Value, json};
 
 /// A figure stands upright among vertical lines, so it is turned on the axes
 /// of the flow.
@@ -72,7 +73,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
     if let Some(fields) = record.as_object_mut().filter(|r| r["kind"] == "table" && doc.resource(id).is_none()) {
         // A table that the text writes has no dates, and a resource has both.
         for key in ["createdAt", "updatedAt"] {
-            fields.entry(key).or_insert(json!(0));
+            fields.entry(key).or_insert(0.into());
         }
     }
     if let Some(fields) = record.as_object_mut().filter(|_| own.is_some() && doc.resource(id).is_none())
@@ -93,8 +94,8 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
     let kinds = spec["typeId"].as_str().and_then(|t| doc.type_for_resource(t));
     let placement = kinds.map(|k| &k["defaultPlacement"]);
     let asked =
-        ["width", "align"].iter().filter_map(|key| Some((*key, placement?.get(*key).filter(|v| !v.is_null())?)));
-    let asked: serde_json::Map<_, _> = asked.map(|(k, v)| (k.to_owned(), v.clone())).collect();
+        ["width", "align"].into_iter().filter_map(|key| Some((key, placement?.get(key).filter(|v| !v.is_null())?)));
+    let asked: Map = asked.map(|(k, v)| (k, v.into())).collect();
     out.some("typePlacement", (!asked.is_empty()).then_some(asked));
     out.set("number", number);
     out.set("captionPrefix", kinds.and_then(|k| k["captionPrefix"].as_str()).unwrap_or_default());
@@ -130,7 +131,7 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
                 let details = d.details.as_deref()?;
                 details.get("resourceId").filter(|v| v.as_str() == Some(id)).and_then(|_| details.get("scale"))
             });
-            out.some("shrinkScale", scale.cloned());
+            out.some("shrinkScale", scale);
         }
         Object::Table(t) => {
             out.set("bodyRect", rect(inside(t.bounds))).set("table", table(sheet, f, t, spec)?);
@@ -162,13 +163,13 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
 
 pub(super) fn faces(out: &mut Record, book: &Snapshot, prefix: &str, style: &ParagraphStyle) {
     let t = &style.text;
-    let mut face = |key: &str, weight: u16, italic: bool| {
+    let mut face = |key: &'static str, weight: u16, italic: bool| {
         let key = if prefix.is_empty() {
             format!("{}{}", key[..1].to_lowercase(), &key[1..])
         } else {
             format!("{prefix}{key}")
         };
-        out.set(&key, styled(book, t, weight, italic, t.size));
+        out.0.insert(key, Value::from(styled(book, t, weight, italic, t.size)));
     };
     face("FontString", t.weight, t.italic);
     face("BoldFontString", t.bold_weight, t.italic);
@@ -197,7 +198,11 @@ fn surrounding(sheet: Sheet<'_>, f: &Fragment) -> ParagraphStyle {
 }
 
 /// The style of the captions of a type, and the colour of their labels.
-pub(super) fn caption(sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>) -> Option<(ParagraphStyle, crate::Color)> {
+pub(super) fn caption(
+    sheet: Sheet<'_>,
+    f: &Fragment,
+    kind: Option<&serde_json::Value>,
+) -> Option<(ParagraphStyle, crate::Color)> {
     let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
     let caption = inked(surrounding(sheet, f).overlay(&settings, &styles.page).ok()?);
@@ -205,7 +210,13 @@ pub(super) fn caption(sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>) -> O
     Some((caption, label))
 }
 
-fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, kind: Option<&Value>, number: &str) -> Option<()> {
+fn legend(
+    out: &mut Record,
+    sheet: Sheet<'_>,
+    f: &Fragment,
+    kind: Option<&serde_json::Value>,
+    number: &str,
+) -> Option<()> {
     let styles = sheet.styles(f);
     let settings = styles.caption_style(kind).ok()?;
     let (caption, label_color) = caption(sheet, f, kind)?;
@@ -235,7 +246,7 @@ pub(super) fn label(text: &crate::markup::Text, number: &str) -> usize {
     let rest = head[at..].find([' ', '\u{2028}']).unwrap_or(head.len() - at);
     let end = at + rest;
     let space = head[end..].starts_with(' ');
-    head[..end + usize::from(space)].encode_utf16().count()
+    head[..end + usize::from(space)].utf16_len()
 }
 
 pub(super) fn lines(
@@ -261,18 +272,18 @@ pub(super) fn field(
     let mut out = line::write(sheet, f, placed, words, style);
     if let Value::Object(fields) = &mut out {
         for key in ["sourceStart", "sourceEnd", "plainStart", "plainEnd", "markInk"] {
-            fields.remove(key);
+            fields.shift_remove(key);
         }
         if placed.line.space_ratio.is_some() && !placed.line.rtl && !matches!(placed.role, LineRole::Cell(..)) {
             stretch(fields, placed.line.advance);
         }
         if placed.line.letter_spacing != 0. && matches!(placed.role, LineRole::Cell(..)) {
-            fields.insert("letterSpacing".into(), (placed.line.letter_spacing + placed.line.tracking).into());
+            fields.insert("letterSpacing", (placed.line.letter_spacing + placed.line.tracking).into());
         }
         aligned(fields, placed, sheet.axes);
         // The parts of a resource have no field for the tracking of their style.
         if style.text.tracking != 0. && !fields.contains_key("letterSpacing") {
-            fields.insert("letterSpacing".into(), style.text.tracking.into());
+            fields.insert("letterSpacing", style.text.tracking.into());
         }
         let mut at = placed.line.plain.start;
         let mut bold = None;
@@ -281,7 +292,7 @@ pub(super) fn field(
                 segment["captionLabel"] = true.into();
                 // Its colour is that of all the labels.
                 if let Some(own) = segment.as_object_mut() {
-                    own.remove("color");
+                    own.shift_remove("color");
                 }
                 match bold.take() {
                     Some(Value::Bool(true)) if segment["kind"] == "space" => segment["bold"] = true.into(),
@@ -298,7 +309,7 @@ pub(super) fn field(
                     segment["italic"] = true.into();
                 }
             }
-            at += segment["text"].as_str().map_or(0, |t| t.encode_utf16().count());
+            at += segment["text"].as_str().map_or(0, |t| t.utf16_len());
         }
     }
     out
@@ -306,7 +317,7 @@ pub(super) fn field(
 
 /// The room before an aligned line is no part of it. What goes with its letters
 /// keeps its place.
-fn aligned(line: &mut serde_json::Map<String, Value>, placed: &PlacedLine, axes: Transform) {
+fn aligned(line: &mut crate::tree::value::Map, placed: &PlacedLine, axes: Transform) {
     let room = placed.line.alignment;
     // On a mirrored page a line without room before it can end its cell.
     if room == 0. && !(axes.0[0] < 0. && placed.line.rtl) {
@@ -325,7 +336,7 @@ fn aligned(line: &mut serde_json::Map<String, Value>, placed: &PlacedLine, axes:
 
 /// Share the room of a justified line among its spaces. A caption is painted
 /// as it is written, unlike a cell or a paragraph.
-fn stretch(line: &mut serde_json::Map<String, Value>, measure: f64) {
+fn stretch(line: &mut crate::tree::value::Map, measure: f64) {
     let Some(parts) = line.get_mut("segments").and_then(Value::as_array_mut) else { return };
     let (mut words, mut spaces) = (0., 0);
     for part in parts.iter() {
@@ -345,7 +356,7 @@ fn stretch(line: &mut serde_json::Map<String, Value>, measure: f64) {
     line["bbox"]["width"] = measure.into();
 }
 
-fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Value> {
+fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &serde_json::Value) -> Option<Value> {
     let styles = sheet.styles(f);
     let axes = sheet.axes;
     let settings = crate::layout::table_settings(styles, spec);
@@ -379,7 +390,7 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
     let rows = spec["table"]["model"]["rows"].as_array();
     let cells = t.cells.iter().map(|c| {
         let mut out = Record::default();
-        let source = rows.and_then(|r| r.get(c.row)?.get(c.source_column?)).unwrap_or(&Value::Null);
+        let source = rows.and_then(|r| r.get(c.row)?.get(c.source_column?)).unwrap_or(&serde_json::Value::Null);
         out.set("row", c.row).set("col", c.column).set("colSpan", c.column_span).set("rowSpan", c.row_span);
         // The text of the book is justified, a cell only when it asks for it.
         let left = c.alignment == Alignment::Justify && source["align"] != "justify";

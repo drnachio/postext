@@ -1,6 +1,7 @@
 //! Writing areas and puzzle grids of the exercises. One set of cells and
 //! layers serves selection, paint and publication.
 use super::{Content, Display, Item, Plan, design::Label, objects::paragraph_lines};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, CancellationToken, Color, Composer, Error, ParagraphStyle, ParsedChapter, PathElement as P,
     Point, Rect, Result, WritingMode,
@@ -520,7 +521,7 @@ impl Drawing<'_, '_> {
             cancel.check()?;
             let mut rows = 0;
             for text in sides {
-                rows = rows.max(text.encode_utf16().count().div_ceil(count).clamp(1, 3));
+                rows = rows.max(text.utf16_len().div_ceil(count).clamp(1, 3));
                 if !text.is_empty() {
                     rows = rows.max(self.worker.plain(text, &style, room)?.lines.len());
                 }

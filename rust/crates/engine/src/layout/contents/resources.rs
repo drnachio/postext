@@ -2,6 +2,7 @@
 //! has the number and the caption of a resource and the page it stands
 //! on, which is rarely the page that cites it.
 use super::{Format, Layout, Level, Ready, group_rank};
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, CancellationToken, Document, Inline, Result,
     layout::{Item, headings::HeadingSource},
@@ -134,7 +135,7 @@ pub(super) fn rows<'a>(
             let full = caption(crate::layout::objects::text(&spec["caption"]));
             match sentence(&full.value) {
                 Some(end) if setting(b, own, "caption", ["full", "sentence"]) == "sentence" => {
-                    full.head(full.value[..end].trim_end().encode_utf16().count())
+                    full.head(full.value[..end].trim_end().utf16_len())
                 }
                 _ => full,
             }

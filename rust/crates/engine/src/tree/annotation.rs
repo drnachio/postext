@@ -1,6 +1,8 @@
 //! What stands beside the letters of a line or folds them: brackets that the
 //! layout adds, notes in two rows, kanbun marks and note calls over a word.
 use super::{Record, Sheet, block::face, hex, segment, styled};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     FontFace, GlyphRun, Inline, Line, ParagraphStyle,
     markup::{Span, Text},
@@ -8,7 +10,6 @@ use crate::{
     style::annotations::FOLD,
     vdt::PlacedLine,
 };
-use serde_json::{Value, json};
 use std::ops::Range;
 
 /// The annotations of one line. Places are units of the text of the line.
@@ -109,7 +110,7 @@ impl<'a> Marks<'a> {
     fn note(&self, run: &GlyphRun) -> Option<&'a str> {
         let own = |s: &'a Span| s.attrs.get(FOLD).map(String::as_str);
         if run.span.is_none() && !run.text.is_empty() && !self.brackets.is_empty() {
-            let at = self.line.text[..run.text.start].encode_utf16().count();
+            let at = self.line.text[..run.text.start].utf16_len();
             let bracket = self.brackets.iter().find(|b| b.row && b.units.contains(&at))?;
             return own(self.text?.spans.iter().find(|s| s.range.contains(&bracket.inside))?);
         }
@@ -186,11 +187,11 @@ impl<'a> Marks<'a> {
         out.set("kind", "text").set("text", first + &second);
         out.set("width", runs.iter().map(|r| r.advance).sum::<f64>()).set("warichu", rows);
         if let Some(text) = self.text {
-            let unit = |byte: usize| self.plain(self.line.text[..byte].encode_utf16().count());
+            let unit = |byte: usize| self.plain(self.line.text[..byte].utf16_len());
             let range = unit(runs[0].text.start)..unit(runs[runs.len() - 1].text.end);
             segment::passages(&mut out, text, range, true, style);
             // The style of its letters is told by their faces.
-            out.0.remove("charStyle");
+            out.0.shift_remove("charStyle");
         }
         out.some("href", self.text.and_then(|t| runs.iter().find_map(|r| r.hyperlink(t))));
         out
@@ -223,11 +224,11 @@ impl<'a> Marks<'a> {
         out.set("width", if width.abs() < 1e-6 { 0. } else { width });
         out.0.extend(segment::look(sheet, placed, first, self.text, style).0);
         for key in ["script", "baselineShift"] {
-            out.0.remove(key);
+            out.0.shift_remove(key);
         }
         let own = face(sheet.book, first);
         let dy = beside(style.text.size, first.size, -(style.text.size + first.size) / 2.);
-        let run = json!({"text":text,"dx":runs[0].advance,"dy":dy,"fontString":own});
+        let run = json!({"text":text,"dx":runs[0].advance,"dy":dy,"fontString":&own});
         out.set("fontString", own).set("sideMarker", json!({"runs":[run]}));
         Some((out, end))
     }

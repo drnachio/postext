@@ -1,6 +1,7 @@
 //! Passage language, base direction and editorial quotation marks. Text,
 //! span boundaries and source correspondence are changed as one operation.
 use super::{At, BlockKind, Inline, Text};
+use crate::utf16::Utf16 as _;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -142,7 +143,7 @@ fn replace(text: &mut Text, cfg: &Value, lang: &str) {
         let opening = context && !closing && after.is_some_and(|c| !c.is_whitespace() || spaced);
         let mut add = |value: &str, k: usize| {
             out.push_str(value);
-            from.extend(std::iter::repeat_n(k, value.encode_utf16().count()));
+            from.extend(std::iter::repeat_n(k, value.utf16_len()));
         };
         if ch == '\'' {
             if let Some(pair) = here
@@ -185,7 +186,7 @@ fn replace(text: &mut Text, cfg: &Value, lang: &str) {
                 }
             }
             out.push_str(p.main.1);
-            from.extend(std::iter::repeat_n(at, p.main.1.encode_utf16().count()));
+            from.extend(std::iter::repeat_n(at, p.main.1.utf16_len()));
             double.pop();
         } else {
             add("\"", at);

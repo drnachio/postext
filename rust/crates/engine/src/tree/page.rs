@@ -1,10 +1,10 @@
 use super::{Record, Sheet, block, comic, composed, marks, rect, slot};
+use crate::tree::value::{Value, json};
 use crate::{
     Snapshot, WritingMode,
     style::PageBreak,
     vdt::{BlankReason, Fragment, Page, PageRole, PlateArea, Role},
 };
-use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value {
@@ -82,7 +82,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
             "rotation":{"direction":"cw","originX":page.bounds.width,"originY":0,"width":page.bounds.height,"height":page.bounds.width}});
         let axes = central_axes(book, page);
         if !axes.is_empty() {
-            flow["centralBaselines"] = axes.into_iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<Value>();
+            flow["centralBaselines"] = axes.into();
         }
         let dashes = dash_advances(book, page);
         if !dashes.is_empty() {

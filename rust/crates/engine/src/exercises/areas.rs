@@ -1,5 +1,6 @@
 //! Queries for writing boxes, puzzle cells and inline controls.
 use super::{Exercise, Kind, Slot, SlotKind};
+use crate::utf16::Utf16 as _;
 use crate::{
     BlockId, Color, Location, PathElement, Point, Rect, Result, Selection, Snapshot, Transform,
     vdt::{LineRole, Object},
@@ -142,8 +143,8 @@ impl Snapshot {
                         if let Some(i) = text[*offset..].find(&place.label) {
                             let from = *offset + i;
                             *offset = from + place.label.len();
-                            range.start += text[..from].encode_utf16().count();
-                            range.end = range.start + place.label.encode_utf16().count();
+                            range.start += text[..from].utf16_len();
+                            range.end = range.start + place.label.utf16_len();
                         }
                     }
                     if let Some(source) = b.text.original_range(range).and_then(|r| self.source_units(place.block, r)) {

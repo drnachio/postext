@@ -5,6 +5,7 @@ use super::{
     kept::{Key, Kind},
     verse::{Assembly, Frame, paragraph},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Error, ParagraphStyle, Result,
     markup::{Fragment, Inline, Text},
@@ -135,7 +136,7 @@ impl Composer {
             let sign = sign.lines.first().ok_or_else(|| Error::Layout("a list mark has no line".into()))?;
             let hang = sign.advance + gap;
             let level = (open.len().min(DEEPEST) - 1) as f64 * hang;
-            let skip = value[..mark.words].encode_utf16().count();
+            let skip = value[..mark.words].utf16_len();
             let (rest, spans) = row.text.remainder(skip)?;
             let words = Fragment { text: rest, start: row.start + skip, spans: row.spans + spans };
             let p = self.piece(whole, &words, style, (width - level - hang).max(1.))?;
@@ -144,7 +145,7 @@ impl Composer {
                 let mut line = Line::clone(line);
                 line.alignment = 0.;
                 if n == 0 {
-                    let at = row.start + value[..mark.indent].encode_utf16().count();
+                    let at = row.start + value[..mark.indent].utf16_len();
                     line.plain.start = at;
                     line.source.start = text.original(at).ok_or(Error::InvalidPosition)?;
                     let space = &value[mark.indent + mark.mark..mark.words];

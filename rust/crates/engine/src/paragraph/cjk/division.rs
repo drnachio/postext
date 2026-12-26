@@ -2,6 +2,7 @@
 //! Ask for discretionary points only once the word has a measured line.
 //! Prefix and hyphen are charged independently, as in the 1.x composer.
 use super::{Context, Ink, Piece, Widths};
+use crate::utf16::Utf16 as _;
 use crate::{Error, Languages, Result, Typesetter};
 use postext_measure::{
     cjk::Overflow,
@@ -44,7 +45,7 @@ impl Divisions {
         let mut stops = Vec::new();
         let mut at = start;
         for g in text.graphemes(true) {
-            at += g.encode_utf16().count();
+            at += g.utf16_len();
             stops.push(at);
         }
         let mut points = Vec::new();

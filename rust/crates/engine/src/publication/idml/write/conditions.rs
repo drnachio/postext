@@ -7,6 +7,7 @@ use super::{
     Writer,
     markup::{Attr, attr},
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     BlockId, Snapshot,
     markup::{self, Outline, Scope, review, versions},
@@ -293,7 +294,7 @@ impl Plan {
     pub fn cuts(&self, place: &Place<'_>, line: &crate::Line, run: &crate::GlyphRun) -> Vec<Cut> {
         let Some(chapter) = self.chapters.get(place.chapter) else { return vec![] };
         let mut out: Vec<Cut> = Vec::new();
-        let mut units = line.text.get(..run.text.start).map_or(0, |s| s.encode_utf16().count()) as u32;
+        let mut units = line.text.get(..run.text.start).map_or(0, |s| s.utf16_len()) as u32;
         let mut glyphs: Vec<_> = line
             .run_glyphs(run)
             .into_iter()

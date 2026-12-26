@@ -2,6 +2,7 @@
 //! across several differently styled runs.
 use super::super::{design::DestinationKind, spreads::Item};
 use super::{Context, Inline, Paragraph, Result, Run, Severity::*, Special, checkpoint, looks::Role, prefix};
+use crate::utf16::Utf16 as _;
 use indexmap::IndexMap;
 use std::collections::{HashMap, HashSet};
 
@@ -173,14 +174,14 @@ impl<'p> Context<'p> {
             for object in &r.content {
                 match object {
                     Inline::Text { text } => generated.push_str(text),
-                    Inline::Variable { .. } if page_at.is_none() => page_at = Some(generated.encode_utf16().count()),
+                    Inline::Variable { .. } if page_at.is_none() => page_at = Some(generated.utf16_len()),
                     Inline::Special { character: Special::EndNestedStyle, .. } => {}
                     _ => return None,
                 }
             }
         }
         let (mut fixed, mut open, mut pages) = (0usize, 0, 0);
-        let len = |value: &Option<String>| value.as_ref().map_or(0, |s| s.encode_utf16().count());
+        let len = |value: &Option<String>| value.as_ref().map_or(0, |s| s.utf16_len());
         for b in &format.blocks {
             match b.kind.as_str() {
                 "CustomStringBuildingBlock" => fixed = fixed.checked_add(len(&b.text))?,
@@ -189,7 +190,7 @@ impl<'p> Context<'p> {
                 _ => return None,
             }
         }
-        let free = generated.encode_utf16().count().checked_sub(fixed)?;
+        let free = generated.utf16_len().checked_sub(fixed)?;
         if open > 1
             || pages > 1
             || (pages == 1 && page_at.is_none() && open > 0)
@@ -217,7 +218,7 @@ impl<'p> Context<'p> {
             let variable = b.kind != "CustomStringBuildingBlock";
             let n = if variable { free } else { len(&b.text) };
             let words = prefix(rest, n);
-            if words.encode_utf16().count() != n {
+            if words.utf16_len() != n {
                 return None;
             }
             rest = &rest[words.len()..];

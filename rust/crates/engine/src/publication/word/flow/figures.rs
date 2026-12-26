@@ -3,6 +3,7 @@
 use super::super::{Xml, inline::text_run, map::figure_range};
 use super::{Fragment, Result, Story, Writer, twips};
 use crate::markup::FigureWords;
+use crate::utf16::Utf16 as _;
 use crate::{BlockId, Document, Offset, Parser, Rect, Resource, SourceRange, Styles, style::dim, vdt::Image};
 use serde_json::{Value, json};
 use std::fmt::Write;
@@ -157,7 +158,7 @@ impl Writer<'_> {
         }
         let mut log = Fragment::default();
         log.text = format!("{head}{number}{tail}");
-        for _ in 0..log.text.encode_utf16().count() {
+        for _ in 0..log.text.utf16_len() {
             log.unit(None);
         }
         log.format(0, &flags, None);

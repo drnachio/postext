@@ -1,4 +1,6 @@
 use super::{Record, Sheet, block::face, hex, ink, line, rect, segment, styled};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     BlockId, Color, Rect, Snapshot, SourceRange, Transform,
     markup::{Attributes, Text},
@@ -10,7 +12,6 @@ use crate::{
         RunningKind, RunningOwner,
     },
 };
-use serde_json::{Value, json};
 
 /// The whole text of an element that did not fit.
 fn cut(out: &mut Record, slot: &str, element: Option<&str>, cut: Option<&CutText>) {
@@ -51,7 +52,7 @@ pub(super) fn ruled(sheet: Sheet<'_>, frame: &crate::ComposedFrame) -> Vec<Value
         let mut lines = element(sheet, "decoration", e, None);
         for line in lines.iter_mut().filter_map(Value::as_object_mut) {
             for key in ["bbox", "direction", "thicknessPx"] {
-                line.insert(key.into(), place.0[key].clone());
+                line.insert(key, place.0[key].clone());
             }
         }
         lines
@@ -140,7 +141,7 @@ fn element(sheet: Sheet<'_>, slot: &str, e: &RunningElement, under: Option<&BoxP
         // The pictures of a running head are repeated on each page, and are
         // not read aloud.
         if slot != "decoration" {
-            out.0.remove("altText");
+            out.0.shift_remove("altText");
         }
         out.some("elementId", e.source.element().map(AsRef::as_ref));
         // The lines of a ruled frame are no elements of the template.
@@ -173,7 +174,7 @@ fn front(out: &mut Record, book: &Snapshot, template: &str) -> bool {
     out.set("sourceStart", start).set("sourceEnd", end);
     let front = crate::article::Front::new(book.document(), Some(first), &book.styles().locale);
     let value = front.text(name);
-    if start < end && value.encode_utf16().count() == end - start {
+    if start < end && value.utf16_len() == end - start {
         out.set("sourceText", &*value).set("sourceMap", (start..end).collect::<Vec<_>>());
     }
     true
@@ -185,7 +186,7 @@ fn fence<'a>(sheet: Sheet<'a>, e: &RunningElement, key: &str) -> Option<(&'a str
     let page = sheet.page.composed.as_deref()?;
     let owner = || {
         let template = page.backdrop.as_ref()?.template.settings();
-        let own = |m: &&Value| {
+        let own = |m: &&serde_json::Value| {
             let at = |key: &str| m["decoration"][key].as_u64().map(|n| n as usize);
             at("start").zip(at("end")).is_some_and(|(a, b)| (a..b).contains(&e.ordinal))
         };
@@ -205,7 +206,7 @@ fn fenced(out: &mut Record, sheet: Sheet<'_>, e: &RunningElement, template: &str
     out.set("attr", key).set("sourceStart", start).set("sourceEnd", end);
     // The marks of a text are not printed.
     let written = !marked || crate::markup::design_text(value).value.as_ref() == value;
-    if written && start < end && value.encode_utf16().count() == end - start {
+    if written && start < end && value.utf16_len() == end - start {
         out.set("sourceText", value).set("sourceMap", (start..end).collect::<Vec<_>>());
     }
 }
@@ -351,14 +352,14 @@ pub(super) fn text(
 
 /// How columns of text are painted on a page that is read across.
 pub(super) fn vertical(book: &crate::Snapshot, lines: &[&PlacedLine]) -> Value {
-    let mut centres = serde_json::Map::new();
+    let mut centres = crate::tree::value::Map::default();
     for run in lines.iter().flat_map(|l| l.line.runs.iter()) {
         if let Some(font) = book.fonts().get(run.font) {
             centres.insert(font.descriptor().family.to_string(), font.central_baseline().into());
         }
     }
     let cjk = &book.styles().settings["cjk"];
-    json!({"region":cjk["region"],"uprightDigits":cjk["uprightDigits"],"centralBaselines":centres})
+    json!({"region":&cjk["region"],"uprightDigits":&cjk["uprightDigits"],"centralBaselines":centres})
 }
 
 /// The look of an element whose words do not tell it.
@@ -383,13 +384,13 @@ fn designed(
     list: &[HeadingElement],
     lines: &[PlacedLine],
     title: bool,
-    (written, attrs): (&[Value], Option<&Attributes>),
+    (written, attrs): (&[serde_json::Value], Option<&Attributes>),
 ) -> Vec<(Value, usize)> {
     let axes = sheet.axes;
     let mut out = vec![];
     for (at, e) in list.iter().enumerate() {
         let bounds = axes.bounds(e.bounds);
-        let design = written.iter().find(|d| d["id"] == *e.id).unwrap_or(&Value::Null);
+        let design = written.iter().find(|d| d["id"] == *e.id).unwrap_or(&serde_json::Value::Null);
         let drawn = icon(e) && design.is_null();
         let parts = match &e.content {
             HeadingContent::Text { lines: range, panel, cut: lost, .. } => {
@@ -401,7 +402,7 @@ fn designed(
                 letters(&mut out, sheet, design, lines.first());
                 cut(&mut out, "heading", Some(&e.id), lost.as_deref().filter(|_| title));
                 if drawn {
-                    out.0.remove("direction");
+                    out.0.shift_remove("direction");
                     out.flag("artifact", &*e.id == "label-icon");
                 }
                 vec![out]
@@ -509,7 +510,7 @@ fn written(
     let shown = printed.concat();
     let found = shown.match_indices(&*title.value).map(|(i, _)| i).find(|&i| Some(bare(&shown[..i]).len()) == place);
     if let Some(from) = found.filter(|_| !numbered && own != words) {
-        let units = |s: &str| s.encode_utf16().count();
+        let units = |s: &str| s.utf16_len();
         let (before, after) = (units(&shown[..from]), units(&shown[from + title.value.len()..]));
         let mut map = vec![span.start.utf16; before];
         map.extend(line::Words::new(Some(title)).map(0, base.start.utf16, origin));
@@ -593,9 +594,9 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
 }
 
 /// The outline of the letters of a text, or the dots that they are set in.
-fn letters(out: &mut Record, sheet: Sheet<'_>, design: &Value, line: Option<&PlacedLine>) {
+fn letters(out: &mut Record, sheet: Sheet<'_>, design: &serde_json::Value, line: Option<&PlacedLine>) {
     let Some(run) = line.filter(|l| !l.line.writing.vertical()).and_then(|l| l.line.runs.first()) else { return };
-    let long = |v: &Value, or: f64| dim(v, sheet.book.styles().page.dpi, run.size, or);
+    let long = |v: &serde_json::Value, or: f64| dim(v, sheet.book.styles().page.dpi, run.size, or);
     let (dots, stroke) = (&design["dotted"], &design["stroke"]);
     if dots.is_object() {
         let positive = |n: f64, or: f64| if n > 0. { n } else { or };
@@ -620,7 +621,7 @@ fn titled(out: &mut Record, title: &str, printed: &[&str], span: SourceRange) {
     let bare = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
     let whole = printed.concat();
     // A break is written with the spaces around it.
-    let units = |s: &str| s.encode_utf16().count();
+    let units = |s: &str| s.utf16_len();
     let (mut lines, mut map, mut at) = (String::new(), vec![], span.start.utf16);
     let rows: Vec<_> = title.split(r"\\").collect();
     for (n, row) in rows.iter().enumerate() {
@@ -665,9 +666,11 @@ fn titled(out: &mut Record, title: &str, printed: &[&str], span: SourceRange) {
 }
 
 /// The elements that the design of a title was written with.
-fn authored<'a>(book: &'a Snapshot, title: BlockId, band: &HeadingBand) -> &'a [Value] {
+fn authored<'a>(book: &'a Snapshot, title: BlockId, band: &HeadingBand) -> &'a [serde_json::Value] {
     let settings = &book.styles().settings;
-    let find = |list: &'a Value, key: &str, value: Value| list.as_array()?.iter().find(|v| v[key] == value);
+    let find = |list: &'a serde_json::Value, key: &str, value: serde_json::Value| {
+        list.as_array()?.iter().find(|v| v[key] == value)
+    };
     let level = || match book.block(title)?.kind {
         crate::BlockKind::Heading(n) => find(&settings["headings"]["levels"], "level", n.into()),
         _ => None,

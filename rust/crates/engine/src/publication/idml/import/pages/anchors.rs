@@ -136,7 +136,7 @@ impl<'a> Sheets<'a> {
             }
             let columns = self.columns(ctx, t);
             let Some(last) = columns.last().filter(|c| c.to > 0.) else { continue };
-            let len = |p: &Paragraph| own_text(p).encode_utf16().count() + 1;
+            let len = |p: &Paragraph| own_text(p).utf16_len() + 1;
             let total = t.paragraphs.iter().map(len).sum::<usize>();
             let mut before = 0;
             for p in t.paragraphs.iter() {
@@ -145,7 +145,7 @@ impl<'a> Sheets<'a> {
                 let mut inside = 0;
                 for inline in p.runs.iter().flat_map(|r| &r.content) {
                     if let Inline::Text { text } = inline {
-                        inside += text.encode_utf16().count()
+                        inside += text.utf16_len()
                     }
                     let Inline::Item { item } = inline else { continue };
                     if !custom(item) {

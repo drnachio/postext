@@ -23,6 +23,7 @@ mod tail;
 /// accompanying distributed binaries.
 pub const CONTOUR_NOTICES: &str = include_str!("../../data/CONTOUR_NOTICES.txt");
 
+use crate::utf16::Utf16 as _;
 pub use body::{Body, BodyBuilder};
 pub use breaks::{BreakPoint, BreakPolicy, Breaker, CjkLineBreakLevel};
 pub use catalogue::{Catalogue, Character, StyleRequest};
@@ -184,7 +185,7 @@ impl LetterText {
     /// unit. Positions may repeat, for example on generated labels.
     /// An invalid map leaves the previous text intact.
     pub fn append(&mut self, text: &str, marks: &Marks, source: &[usize]) -> Result<()> {
-        if source.len() != text.encode_utf16().count() {
+        if source.len() != text.utf16_len() {
             return Err(Error::InvalidPosition);
         }
         let mut at = 0;

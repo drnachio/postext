@@ -1,5 +1,6 @@
 //! Text in positioned design slots. Keep generated prefixes out of
 //! the editable clusters even when they share the title's font run.
+use crate::utf16::Utf16 as _;
 use crate::vdt::{CutText, TextCut};
 use crate::{Composer, Line, ParagraphStyle, Result, WordDivision};
 use postext_measure::rich::tokenize::joins_letters;
@@ -59,7 +60,7 @@ impl Label {
     }
     pub fn literal(&mut self, s: &str) {
         self.text.push_str(s);
-        self.offsets.resize(self.offsets.len() + s.encode_utf16().count(), GENERATED);
+        self.offsets.resize(self.offsets.len() + s.utf16_len(), GENERATED);
     }
     /// Only a literal part of a design template or an attribute
     /// interprets the two characters backslash and n as a new row.
@@ -69,7 +70,7 @@ impl Label {
             let text = piece.strip_suffix("\\n").unwrap_or(piece);
             if let Some(at) = source {
                 self.authored(text, at);
-                source = Some(at + text.encode_utf16().count() + 2);
+                source = Some(at + text.utf16_len() + 2);
             } else {
                 self.literal(text);
             }
@@ -133,8 +134,8 @@ impl Label {
 
     fn keep(&mut self, head: usize, tail: usize) {
         let s = &self.text;
-        let a = s[..head].encode_utf16().count();
-        let b = self.offsets.len() - s[tail..].encode_utf16().count();
+        let a = s[..head].utf16_len();
+        let b = self.offsets.len() - s[tail..].utf16_len();
         if !self.faces.is_empty() {
             self.faces.resize(self.offsets.len(), rich::Face::default());
             self.faces.splice(a..b, [rich::Face::default()]);
@@ -387,7 +388,7 @@ impl Label {
         if style.writing.vertical() || text.chars().any(joins_letters) {
             return Ok(None);
         }
-        let units = |byte: usize| text[..byte].encode_utf16().count();
+        let units = |byte: usize| text[..byte].utf16_len();
         let measured = |worker: &mut Composer, row: usize, from: usize, to: usize| -> Result<bool> {
             let width = width(row);
             Ok(self.measured(worker, style, &text[from..to], at + units(from), width, None)?.natural <= width)
@@ -497,17 +498,14 @@ fn cuts(s: &str, stops: &[usize], mut head: usize, mut tail: usize, middle: bool
     if !boundary(s, stops[head]) {
         let (i, _, joining) = word(head);
         let before = trim_left(i);
-        if joining
-            || !middle && s[..stops[before]].encode_utf16().count() * 2 >= s[..stops[head]].encode_utf16().count()
-        {
+        if joining || !middle && s[..stops[before]].utf16_len() * 2 >= s[..stops[head]].utf16_len() {
             head = before;
         }
     }
     if !boundary(s, stops[tail]) {
         let (_, j, joining) = word(tail);
         let after = trim_right(j);
-        if joining || !middle && s[stops[after]..].encode_utf16().count() * 2 >= s[stops[tail]..].encode_utf16().count()
-        {
+        if joining || !middle && s[stops[after]..].utf16_len() * 2 >= s[stops[tail]..].utf16_len() {
             tail = after;
         }
     }
@@ -566,7 +564,7 @@ pub(super) fn lines(
         if label.text.contains('\n') {
             let mut start = 0;
             for raw in label.text.split('\n') {
-                let end = start + raw.encode_utf16().count();
+                let end = start + raw.utf16_len();
                 let mut part = Label {
                     text: raw.to_owned(),
                     offsets: label.offsets[start..end].to_vec(),
@@ -631,7 +629,7 @@ pub(super) fn lines(
                     add(line, at + part.plain.start, &label);
                 }
             }
-            at += paragraph.encode_utf16().count() + 1;
+            at += paragraph.utf16_len() + 1;
         }
     }
     let cut = mode.zip(whole).filter(|_| shortened);

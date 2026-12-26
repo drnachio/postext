@@ -1,3 +1,4 @@
+use crate::utf16::Utf16 as _;
 use crate::{
     BlockId, CancellationToken, Inline, Result, Snapshot, SourceRange,
     vdt::{ReferenceKind, ReferenceTarget},
@@ -59,7 +60,7 @@ fn before(text: &str) -> Option<&str> {
     let bare = s.strip_suffix('.').unwrap_or(s);
     let start = bare.trim_end_matches(part).len();
     let word = &s[start..];
-    (word.starts_with(letter) && word.encode_utf16().count() <= 40).then_some(word)
+    (word.starts_with(letter) && word.utf16_len() <= 40).then_some(word)
 }
 
 /// Last label in the author's text. Each branch consumes a disjoint
@@ -126,7 +127,7 @@ impl<'a> Vocabulary<'a> {
         let name = word.trim_end_matches('.').to_lowercase();
         let mut named = false;
         let mut correct = false;
-        if name.encode_utf16().count() >= 2 || name.contains(|c: char| c.general_category() == Cat::OtherLetter) {
+        if name.utf16_len() >= 2 || name.contains(|c: char| c.general_category() == Cat::OtherLetter) {
             for (id, words) in &self.classes {
                 if words.iter().any(|w| w.starts_with(&name)) {
                     named = true;

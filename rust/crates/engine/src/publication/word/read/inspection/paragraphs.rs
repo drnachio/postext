@@ -1,4 +1,5 @@
 use super::{Item, Paragraph, Role, Targets, Walk, WordDocument};
+use crate::utf16::Utf16 as _;
 
 /// Limit by UTF-16 units without manufacturing an unpaired surrogate.
 pub(super) fn sample(text: &str) -> String {
@@ -9,7 +10,7 @@ pub(super) fn sample(text: &str) -> String {
         for c in separator.into_iter().chain(word.chars()) {
             len += c.len_utf16();
             if len > 72 {
-                while s.encode_utf16().count() > 71 || s.ends_with(' ') {
+                while s.utf16_len() > 71 || s.ends_with(' ') {
                     s.pop();
                 }
                 s.push('…');

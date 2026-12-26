@@ -6,6 +6,7 @@ use super::annotations::Place;
 use super::faces::Faces;
 use super::input::Input;
 use super::{Glyph, GlyphRun, Line, model::Cell};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, Error, FontId, ParagraphStyle, Point, Result, RunDirection, ShapeOptions, ShapedGlyph, Typesetter,
     markup::{Inline, Text},
@@ -218,7 +219,7 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
     let mut unit = 0;
     for (i, g) in text.grapheme_indices(true) {
         if g.chars().all(super::direction::control) {
-            unit += g.encode_utf16().count();
+            unit += g.utf16_len();
             continue;
         }
         let font = faces.choose(worker, slot, g);
@@ -235,7 +236,7 @@ fn parts(worker: &Typesetter, faces: &Faces, slot: usize, text: &str) -> Vec<Par
         } else {
             result.push(Part { text: i..i + g.len(), unit, font, script: tag });
         }
-        unit += g.encode_utf16().count();
+        unit += g.utf16_len();
     }
     result
 }
@@ -314,7 +315,7 @@ impl Ink {
                 let word = &s[word];
                 worker.shape_graphemes_into(part.font, word, &options, &mut self.scratch)?;
                 all.extend(self.scratch.iter().map(|g| ShapedGlyph { cluster: g.cluster + start, ..*g }));
-                start += word.encode_utf16().count() as u32;
+                start += word.utf16_len() as u32;
             }
             all.into()
         } else {
@@ -688,7 +689,7 @@ impl Ink {
                     group_advance
                 };
                 let horizontal = if p.combined && unscaled > 0.0 { (piece_width / unscaled).min(1.0) } else { p.scale };
-                let length = paint.encode_utf16().count();
+                let length = paint.utf16_len();
                 if !vertical
                     && !p.space
                     && count == 1

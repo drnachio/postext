@@ -6,6 +6,7 @@ use super::{
     levels,
     pages::locators,
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, Color, Composer, Document, Error, Line, Paragraph, ParagraphStyle, Parser, Result, Styles,
     layout::{Content, Item, Outline, Plan, contents},
@@ -212,7 +213,7 @@ fn joined(head: Option<Arc<str>>, terms: &[(usize, Text)]) -> (Text, IndexEntry)
     let mut at = 0;
     if let Some(head) = &head {
         runs.push(head, &Marks { bold: true, ..Marks::default() });
-        at = head.encode_utf16().count();
+        at = head.utf16_len();
     }
     let mut list = Vec::with_capacity(terms.len());
     for (level, text) in terms {
@@ -240,7 +241,7 @@ fn compose(
 ) -> Result<Option<Paragraph>> {
     let mut lines: Vec<Arc<Line>> = vec![];
     let mut out: Option<Paragraph> = None;
-    let head = entry.head.as_ref().map(|h| (0..h.encode_utf16().count(), None));
+    let head = entry.head.as_ref().map(|h| (0..h.utf16_len(), None));
     for (range, level) in head.into_iter().chain(entry.terms.iter().map(|t| (t.range.clone(), Some(t.level)))) {
         if range.end <= from {
             continue;
@@ -274,7 +275,7 @@ fn compose(
     let Some(mut p) = out.filter(|_| !lines.is_empty()) else { return Ok(None) };
     // The source is the directive. A line past the units of the terms stands
     // at its end, and the word that heads them counts among those units.
-    let head = entry.head.as_ref().map_or(0, |h| h.encode_utf16().count() + 1);
+    let head = entry.head.as_ref().map_or(0, |h| h.utf16_len() + 1);
     let total = text.units() - head;
     let units: Vec<_> = lines.iter().map(|l| l.plain.start - usize::from(head > 0 && l.plain.start > 0)).collect();
     let place = |n: usize| if n >= total { end } else { 0 };

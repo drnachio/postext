@@ -4,6 +4,7 @@
 //! keeps together. They stretch with the others, but a break
 //! there costs demerits.
 use super::ties::{Language, Tie};
+use crate::utf16::Utf16 as _;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -86,7 +87,7 @@ impl Costs {
             return None;
         }
         let text: Vec<u16> = format!("{head} {tail}").encode_utf16().collect();
-        let at = head.encode_utf16().count();
+        let at = head.utf16_len();
         let held = self.held(&text, &[]).into_iter().find(|h| h.space as usize == at)?;
         let start = held.hold != Hold::Operator || held.words.start > at;
         Some((held.hold, start, String::from_utf16_lossy(&text[held.words])))

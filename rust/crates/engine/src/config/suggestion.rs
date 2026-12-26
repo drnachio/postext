@@ -2,6 +2,8 @@
 //! transposition and tie rules as config warnings in the public API.
 //! Only calculate the narrow band that can yield a useful suggestion.
 
+use crate::utf16::Utf16 as _;
+
 fn distance(a: &[u16], b: &[u16], max: usize) -> usize {
     let too_far = max + 1;
     if a.len().abs_diff(b.len()) > max {
@@ -36,7 +38,7 @@ fn distance(a: &[u16], b: &[u16], max: usize) -> usize {
     prev[b.len() + 3 - a.len()].min(too_far)
 }
 pub(crate) fn closest(key: &str, known: impl IntoIterator<Item = impl AsRef<str>>) -> Option<String> {
-    let max = if key.encode_utf16().count() >= 8 { 2 } else { 1 };
+    let max = if key.utf16_len() >= 8 { 2 } else { 1 };
     let lower = key.to_lowercase().encode_utf16().collect::<Vec<_>>();
     let mut closest = max + 1;
     let mut suggestion = None;

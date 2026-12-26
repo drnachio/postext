@@ -1,5 +1,6 @@
 //! Boundaries of a shaped initial in the original attributed text.
 use super::rules::{Punctuation, Rule};
+use crate::utf16::Utf16 as _;
 use crate::{InitialNotice, Inline, markup::Text};
 use postext_measure::{cjk::classes::is_cjk_code_point, rich::tokenize::joins_next};
 use std::ops::Range;
@@ -14,7 +15,7 @@ fn cjk(c: char) -> bool {
     is_cjk_code_point(u32::from(c), false)
 }
 fn units(text: &str) -> usize {
-    text.encode_utf16().count()
+    text.utf16_len()
 }
 
 pub(super) struct Parts<'a> {

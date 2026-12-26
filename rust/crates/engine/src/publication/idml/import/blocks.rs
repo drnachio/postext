@@ -191,7 +191,7 @@ impl<'p> Context<'p> {
             }
             self.counts.paragraphs += 1;
             let plain = own_text(p);
-            self.counts.characters += plain.encode_utf16().count();
+            self.counts.characters += plain.utf16_len();
             let look = &self.looks.all[index];
             let heading = matches!(look.role, Role::Heading(_));
             if let Some(mark) = look.pf.start_paragraph.as_deref().and_then(break_of) {

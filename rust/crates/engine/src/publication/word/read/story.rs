@@ -8,6 +8,7 @@ use super::{
     opc::{Links, Parts},
     props, val, w,
 };
+use crate::utf16::Utf16 as _;
 const MC: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
 impl Review {
@@ -217,7 +218,7 @@ impl Review {
             rec.equations.insert(rec.units, eq);
         }
         let start = rec.units;
-        rec.units += text.encode_utf16().count();
+        rec.units += text.utf16_len();
         rec.text.push_str(text);
         if start == rec.units {
             return;

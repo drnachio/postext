@@ -1,4 +1,5 @@
 use crate::sequence::Sequence;
+use crate::utf16::Utf16 as _;
 use crate::{Error, Result};
 use std::borrow::Cow;
 use std::ops::{Add, Range};
@@ -19,7 +20,7 @@ impl Offset {
 
     /// Length in both units. Line endings and combining marks are retained.
     pub fn len_of(text: &str) -> Self {
-        Self { utf8: text.len(), utf16: if text.is_ascii() { text.len() } else { text.encode_utf16().count() } }
+        Self { utf8: text.len(), utf16: if text.is_ascii() { text.len() } else { text.utf16_len() } }
     }
 }
 
@@ -244,7 +245,7 @@ mod tests {
         let src = Source::new(input.as_str());
         for (byte, _) in input.char_indices() {
             let offset = src.at_byte(byte).unwrap();
-            assert_eq!(offset.utf16, input[..byte].encode_utf16().count());
+            assert_eq!(offset.utf16, input[..byte].utf16_len());
             assert_eq!(src.at_utf16(offset.utf16).unwrap(), offset);
         }
         assert_eq!(src.at_byte(CHUNK), Err(Error::InvalidPosition));
@@ -266,7 +267,7 @@ mod tests {
             source = source.replace(start..end, add).unwrap();
             plain.replace_range(start..end, add);
             assert_eq!(source.len(), Offset::len_of(&plain));
-            assert_eq!(source.at_utf16(plain[..start].encode_utf16().count()).unwrap().utf8, start);
+            assert_eq!(source.at_utf16(plain[..start].utf16_len()).unwrap().utf8, start);
             assert_eq!(source.text(), plain);
         }
         let deleted = source.replace(0..plain.len(), "").unwrap();

@@ -287,6 +287,20 @@ impl Text {
         Some(start..end.max(start))
     }
 
+    /// Where a unit of the text comes from, and how many units from it on come
+    /// one after another from the same words of the block.
+    pub(crate) fn direct(&self, unit: usize) -> Option<(usize, usize)> {
+        let span = self.spans.get(self.spans.partition_point(|span| span.range.end <= unit));
+        if unit >= self.units || span.is_some_and(|s| s.replacement.is_some()) || self.expansion(unit).is_some() {
+            return None;
+        }
+        let expansion = self.expansions.get(self.expansions.partition_point(|r| r.end <= unit));
+        let jump = self.jumps.get(self.jumps.partition_point(|j| j.display as usize <= unit));
+        let stops = [span.map(|s| s.range.end), expansion.map(|r| r.start), jump.map(|j| j.display as usize)];
+        let end = stops.into_iter().flatten().fold(self.units, usize::min);
+        Some((self.original(unit)?, end - unit))
+    }
+
     /// The text that comes from an interval of the block. The inverse of
     /// [Self::original_range] for the words that replace an expression.
     pub(crate) fn written_at(&self, source: Range<usize>) -> Option<Range<usize>> {

@@ -8,6 +8,7 @@ mod line;
 mod logical;
 mod resources;
 use super::{Content, Control, Item, ListMarker, Plan, headings::HeadingSource, measure};
+use crate::utf16::Utf16 as _;
 use crate::{
     Block, BlockId, Composer, Diagnostic, Error, Line, Paragraph, ParagraphStyle, Result, Statistics,
     markup::Text,
@@ -444,7 +445,7 @@ fn row(
         let sub = subtitle_style(format, style);
         let secondary = worker.plain(subtitle, &sub, width.max(sub.indent + 1.))?;
         let mut all = p.lines.to_vec();
-        let offset = title.units() + label.map_or(0, |v| 1 + v.encode_utf16().count()) + 1;
+        let offset = title.units() + label.map_or(0, |v| 1 + v.utf16_len()) + 1;
         p.substituted |= secondary.substituted;
         p.emergency |= secondary.emergency;
         for mut line in secondary.lines.iter().cloned() {
@@ -482,7 +483,7 @@ pub(super) fn remeasure(
     let mut entry = (**entry).clone();
     let target = entry.target;
     let title = if entry.resource.is_some() || entry.continued {
-        generated.text.head(entry.title.encode_utf16().count().max(1))
+        generated.text.head(entry.title.utf16_len().max(1))
     } else {
         let heading = plan.chapters[target.chapter].block(target.index).ok_or(Error::InvalidPosition)?;
         let heading = plan.outline.title(target, heading);
@@ -491,9 +492,8 @@ pub(super) fn remeasure(
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?.plain.start;
     let mut fresh = if first > title.units() {
         let sub = entry.subtitle.as_deref().ok_or(Error::InvalidPosition)?;
-        let tail =
-            crate::source::byte_of(sub, first.saturating_sub(generated.text.units() - sub.encode_utf16().count()))
-                .ok_or(Error::InvalidPosition)?;
+        let tail = crate::source::byte_of(sub, first.saturating_sub(generated.text.units() - sub.utf16_len()))
+            .ok_or(Error::InvalidPosition)?;
         let sub_style = subtitle_style(&format, &item.style);
         let mut p = worker.plain(&sub[tail..], &sub_style, width.max(sub_style.indent + 1.))?;
         for l in Arc::make_mut(&mut p.lines) {

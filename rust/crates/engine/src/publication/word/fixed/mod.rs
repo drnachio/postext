@@ -13,6 +13,7 @@ mod table;
 mod tabs;
 mod text;
 use super::{Result, Writer, twips};
+use crate::utf16::Utf16 as _;
 use crate::{
     Fragment, Page, Rect, Snapshot, Stage, Transform,
     runtime::Job,
@@ -450,7 +451,7 @@ impl PageWriter<'_, '_> {
             };
             let bounds = if role == "marker" {
                 let size = first.line.runs.first().map_or(first.line.height, |r| r.size);
-                Rect { width: 0.55 * size * first.text().encode_utf16().count() as f64, ..first.bounds }
+                Rect { width: 0.55 * size * first.text().utf16_len() as f64, ..first.bounds }
             } else if matches!(role, "caption" | "note") {
                 group.iter().fold(first.bounds, |r, l| r.union(l.bounds))
             } else {

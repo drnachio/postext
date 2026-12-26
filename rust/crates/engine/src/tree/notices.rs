@@ -1,5 +1,6 @@
 //! The findings of a book under the names that 1.x gives them.
 use super::Record;
+use crate::tree::value::{Value, json};
 use crate::{
     BlockId, BlockKind, Diagnostic, FitChange, Snapshot, SourceRange,
     paragraph::number,
@@ -10,7 +11,6 @@ use crate::{
     },
     vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind, Role},
 };
-use serde_json::{Value, json};
 
 fn notice(kind: &str, source: Option<SourceRange>, page: Option<usize>) -> Record {
     let mut out = Record::default();
@@ -84,9 +84,11 @@ impl Snapshot {
         let pages: Vec<_> = marked(self, &super::block::Names::of(self)).collect();
         let written = write(self, &pages).into_iter().map(|mut details| {
             let chapter = details.as_object_mut().and_then(|d| d.shift_remove(CHAPTER));
-            Finding { chapter: chapter.and_then(|n| usize::try_from(n.as_u64()?).ok()), details }
+            Finding { chapter: chapter.and_then(|n| usize::try_from(n.as_u64()?).ok()), details: details.into() }
         });
-        written.chain(settings(self).into_iter().map(|details| Finding { chapter: None, details })).collect()
+        written
+            .chain(settings(self).into_iter().map(|details| Finding { chapter: None, details: details.into() }))
+            .collect()
     }
 
     /// The diagnostics that [Self::findings] does not have: missing fonts and
@@ -178,7 +180,7 @@ fn names(book: &Snapshot) -> impl Iterator<Item = Value> {
                 item.set("row", row).set("col", column).set("count", count);
             }
             // The place where it is only cited is in the text, not on a page.
-            HereNotEmbedded => _ = item.0.remove("pageIndex"),
+            HereNotEmbedded => _ = item.0.shift_remove("pageIndex"),
             ListCaptionMissing | ListCaptionLonger => {
                 if let Some(ReferenceKind::Resource(kind)) = book.reference_target(&n.name).map(|t| &t.kind) {
                     item.set("typeId", kind.as_ref());
@@ -647,7 +649,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
     }
     for (n, page) in book.condition_notices() {
         let mut item = notice("condition", Some(n.source), page);
-        item.0.extend(n.fields());
+        item.0.extend((&n.fields()).into());
         out.push(item.into());
     }
     drawn(pages, &mut out);
@@ -760,7 +762,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             });
             let mut item = notice("glossary", source, page);
             item.set("problem", problem);
-            item.0.extend(d.details.iter().flat_map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone()))));
+            d.details.iter().for_each(|m| item.0.extend(m.as_ref().into()));
             out.push(item.into());
             continue;
         }
@@ -804,7 +806,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
                 item.some("ratio", line.line.ragged_space_ratio);
             }
         }
-        item.0.extend(d.details.iter().flat_map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone()))));
+        d.details.iter().for_each(|m| item.0.extend(m.as_ref().into()));
         out.push(item.into());
     }
     for n in book.formula_notices() {
@@ -848,5 +850,5 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
 /// Markdown.
 pub(super) fn settings(book: &Snapshot) -> Vec<Value> {
     let texts = book.content_in_config().iter().map(crate::config::ContentInConfig::exchange);
-    book.setting_notices().iter().map(crate::config::SettingNotice::exchange).chain(texts).collect()
+    book.setting_notices().iter().map(crate::config::SettingNotice::exchange).chain(texts).map(Value::from).collect()
 }

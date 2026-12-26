@@ -1,5 +1,6 @@
 //! A text of one line set again after itself, as the copies that a school
 //! notebook gives to trace.
+use crate::utf16::Utf16 as _;
 use crate::{Line, Point, style::dim};
 use serde_json::Value;
 
@@ -17,7 +18,7 @@ pub(super) fn repeat(line: &mut Line, setting: &Value, dpi: f64, em: f64, room: 
     if count < 2 {
         return;
     }
-    let (step, bytes, units) = (width + gap, line.text.len() + 1, line.text.encode_utf16().count() as u32 + 1);
+    let (step, bytes, units) = (width + gap, line.text.len() + 1, line.text.utf16_len() as u32 + 1);
     let (letters, words) = (line.glyphs.len(), line.runs.len());
     let mut glyphs = Vec::with_capacity(letters * count);
     let mut runs = Vec::with_capacity(words * count);

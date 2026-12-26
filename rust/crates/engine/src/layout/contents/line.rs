@@ -1,6 +1,7 @@
 //! Combine independently shaped title, leader and folio. The tail has
 //! a fixed physical order even when the title has embedded bidi runs.
 use super::format::Format;
+use crate::utf16::Utf16 as _;
 use crate::{Composer, Glyph, GlyphRun, Line, Point, Result, style::dim};
 use std::sync::Arc;
 
@@ -113,7 +114,7 @@ pub(in crate::layout) fn join(title: &mut Line, folio: &Line, dots: Option<&Line
         ),
         edges: Vec::with_capacity(title.letter_edges.len() + folio.letter_edges.len()),
         bytes: title.text.len(),
-        units: title.text.encode_utf16().count() as u32,
+        units: title.text.utf16_len() as u32,
         baseline: title.baseline,
     };
     if title.rtl {
@@ -130,7 +131,7 @@ pub(in crate::layout) fn join(title: &mut Line, folio: &Line, dots: Option<&Line
         }
         row.append(folio, Part::Folio, pen);
     }
-    title.plain.end += 1 + folio.text.encode_utf16().count();
+    title.plain.end += 1 + folio.text.utf16_len();
     title.text = format!("{} {}", title.text, folio.text).into();
     title.runs = row.runs.into();
     title.glyphs = row.glyphs.into();

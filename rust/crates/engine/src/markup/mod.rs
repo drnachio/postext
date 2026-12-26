@@ -1,6 +1,7 @@
 //! Native structured reading of Postext Markdown.
 mod boundary;
 mod callouts;
+use crate::utf16::Utf16 as _;
 pub(crate) use callouts::reads as reads_callouts;
 #[cfg(feature = "csl")]
 mod cited;
@@ -175,9 +176,9 @@ impl Parser {
             // The level of an item shows in the white space before it.
             let indent = crate::paragraph::cell::indent(line).unwrap_or(0);
             builder.plain(&line[..indent], start);
-            let at = start + line[..indent].encode_utf16().count();
+            let at = start + line[..indent].utf16_len();
             inline::append(&mut builder, &mut annotations, &line[indent..], at, &options);
-            start += line.encode_utf16().count();
+            start += line.utf16_len();
             if row.len() > line.len() {
                 builder.plain("\n", start);
                 start += row.len() - line.len();

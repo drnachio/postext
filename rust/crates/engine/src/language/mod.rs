@@ -4,6 +4,7 @@ mod breaks;
 mod cjk_words;
 pub(crate) mod dates;
 mod exceptions;
+use crate::utf16::Utf16 as _;
 pub use cjk_words::{CjkWords, WordEnd};
 pub(crate) mod collate;
 mod rules;
@@ -35,7 +36,7 @@ pub struct Dictionary {
 
 fn lower(text: &str) -> String {
     let result = text.to_lowercase();
-    if result.encode_utf16().count() == text.encode_utf16().count() {
+    if result.utf16_len() == text.utf16_len() {
         return result;
     }
     text.chars()

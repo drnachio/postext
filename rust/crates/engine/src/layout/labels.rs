@@ -5,6 +5,7 @@ use super::{
     design::connector::{Stroke, dashes, line},
     objects::paragraph_lines,
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, Color, Composer, Emphasis, Paragraph, ParagraphStyle, Point, Rect, Result, Transform,
     WritingMode,
@@ -154,7 +155,7 @@ impl<'a> Look<'a> {
         let mut word = 0f64;
         let free = Room { width: None, ..*room };
         for piece in pieces(&text.value) {
-            let line = self.set(worker, &Text::plain(piece, 0), piece.encode_utf16().count(), &free, 1.)?;
+            let line = self.set(worker, &Text::plain(piece, 0), piece.utf16_len(), &free, 1.)?;
             word = word.max(line.widest);
         }
         if word > width {

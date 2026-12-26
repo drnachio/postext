@@ -24,27 +24,28 @@ mod page;
 mod resource;
 mod segment;
 mod slot;
+pub(crate) mod value;
 
 use crate::{Color, Rect, Snapshot, TextStyle, Transform, style::figures, vdt::Page};
-use serde_json::{Map, Value, json};
+use value::{Map, Value, json};
 
 /// A record with only the fields that it has.
 #[derive(Default)]
-struct Record(Map<String, Value>);
+struct Record(Map);
 
 impl Record {
-    fn set(&mut self, key: &str, value: impl Into<Value>) -> &mut Self {
-        self.0.insert(key.into(), value.into());
+    fn set(&mut self, key: &'static str, value: impl Into<Value>) -> &mut Self {
+        self.0.insert(key, value.into());
         self
     }
-    fn some(&mut self, key: &str, value: Option<impl Into<Value>>) -> &mut Self {
+    fn some(&mut self, key: &'static str, value: Option<impl Into<Value>>) -> &mut Self {
         if let Some(value) = value {
             self.set(key, value);
         }
         self
     }
     /// A field that 1.x writes only when it holds.
-    fn flag(&mut self, key: &str, on: bool) -> &mut Self {
+    fn flag(&mut self, key: &'static str, on: bool) -> &mut Self {
         if on {
             self.set(key, true);
         }
@@ -126,11 +127,23 @@ pub use held::HeldTree;
 
 impl Snapshot {
     /// The whole book as 1.x describes it, without its configuration.
-    pub fn document_tree(&self) -> Value {
+    pub fn document_tree(&self) -> serde_json::Value {
         let names = block::Names::of(self);
+        let pages = self.pages_tree(&names);
+        let mut out = serde_json::Value::from(Value::from(self.around(&pages, &names)));
+        let all = crate::parallel::map(&pages, crate::parallel::workers(), || (), |_, p| serde_json::Value::from(p));
+        out["pages"] = all.into();
+        out
+    }
+
+    fn pages_tree(&self, names: &block::Names) -> Vec<Value> {
         let pages: Vec<_> = self.pages.iter().collect();
-        let pages =
-            crate::parallel::map(&pages, crate::parallel::workers(), || (), |_, p| page::write(self, p, &names));
+        crate::parallel::map(&pages, crate::parallel::workers(), || (), |_, p| page::write(self, p, names))
+    }
+
+    fn tree(&self) -> Value {
+        let names = block::Names::of(self);
+        let pages = self.pages_tree(&names);
         let mut out = self.around(&pages, &names);
         out.set("pages", pages);
         out.into()
@@ -156,10 +169,10 @@ impl Snapshot {
         out.set("baselineGrid", own.as_ref().unwrap_or(book).body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
         let first = self.chapter(0);
-        let mut metadata = first.map_or_else(|| json!({}), |c| c.front.metadata.clone());
+        let mut metadata = first.map_or_else(|| json!({}), |c| Value::from(&c.front.metadata));
         if let Some((given, own)) = self.document().metadata()["front"].as_object().zip(metadata.as_object_mut()) {
-            let mut all = given.clone();
-            all.extend(std::mem::take(own));
+            let mut all: Map = given.iter().map(|(k, v)| (k.clone(), v.into())).collect();
+            own.fields().iter().for_each(|(k, v)| all.insert(k.clone(), v.clone()));
             *own = all;
         }
         let front = crate::article::Front::new(self.document(), first, &self.styles().locale);
@@ -171,14 +184,13 @@ impl Snapshot {
         out.set("metadata", metadata);
         // Where each field is written.
         let places = first.iter().flat_map(|c| c.front.fields.iter());
-        let places: Map<String, Value> =
-            places.map(|(k, r)| (k.clone(), json!({"start":r.start.utf16,"end":r.end.utf16}))).collect();
+        let places: Map = places.map(|(k, r)| (k.clone(), json!({"start":r.start.utf16,"end":r.end.utf16}))).collect();
         if !places.is_empty() {
             out.set("metadataSources", places);
         }
         out.set("converged", self.statistics().converged);
         let mut notices = notices::write(self, pages);
-        for item in notices.iter_mut().filter_map(serde_json::Value::as_object_mut) {
+        for item in notices.iter_mut().filter_map(Value::as_object_mut) {
             item.shift_remove(notices::CHAPTER);
         }
         if !notices.is_empty() {
@@ -210,7 +222,11 @@ impl Snapshot {
 
     /// One page of [Self::document_tree]. The names of its blocks are only
     /// unique within it.
-    pub fn page_tree(&self, index: usize) -> Option<Value> {
+    pub fn page_tree(&self, index: usize) -> Option<serde_json::Value> {
+        self.sheet_tree(index).map(Into::into)
+    }
+
+    fn sheet_tree(&self, index: usize) -> Option<Value> {
         Some(page::write(self, self.page(index)?, &block::Names::of(self)))
     }
 }

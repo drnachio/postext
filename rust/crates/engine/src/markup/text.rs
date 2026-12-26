@@ -2,6 +2,7 @@ mod reading;
 use super::model::Jump;
 use super::{Attributes, Inline, Marks, Span, Text};
 use crate::Offset;
+use crate::utf16::Utf16 as _;
 use std::ops::Range;
 
 /// Emit in logical order. Store jumps instead of a source index per character.
@@ -264,7 +265,7 @@ impl Text {
         if !separator.is_empty()
             && let [label] = &self.spans[..]
         {
-            let units = separator.encode_utf16().count();
+            let units = separator.utf16_len();
             let mut text = self.clone();
             text.value = format!("{}{separator}", self.value).into();
             text.units += units;
@@ -278,7 +279,7 @@ impl Text {
 
     fn suffixed(&self, suffix: &str, joiner: &str) -> Self {
         let words = format!("{joiner}{suffix}");
-        let units = words.encode_utf16().count();
+        let units = words.utf16_len();
         let mut text = self.clone();
         let mut spans = text.spans.to_vec();
         spans.push(Span {
@@ -298,7 +299,7 @@ impl Text {
     pub(crate) fn labelled(prefix: &str, text: &str, label: Marks, description: Marks) -> Self {
         let mut b = Builder::new(prefix.len() + text.len());
         b.push(prefix, 0, &label, Inline::Text, &Attributes::new(), None);
-        b.push(text, prefix.encode_utf16().count(), &description, Inline::Text, &Attributes::new(), None);
+        b.push(text, prefix.utf16_len(), &description, Inline::Text, &Attributes::new(), None);
         b.finish()
     }
 
@@ -341,7 +342,7 @@ impl Text {
 
     pub(crate) fn note(&self, label: &str, gap: char, superscript: bool) -> Self {
         let mut text = self.expanded(&format!("{label}{gap}"), &Default::default());
-        let n = label.encode_utf16().count();
+        let n = label.utf16_len();
         let mut spans = text.spans.to_vec();
         if n > 0 {
             let mut first = spans[0].clone();
@@ -435,13 +436,13 @@ impl Text {
         let mut projection = vec![];
         if !prefix.is_empty() {
             b.push(prefix, 0, &Marks::default(), Inline::Text, &Attributes::new(), Some(0..0));
-            projection.resize(prefix.encode_utf16().count(), 0);
+            projection.resize(prefix.utf16_len(), 0);
         }
         if let Some(counted) = statement {
             let head = &counted.label;
             let mut push = |s: &str, m: &Marks| {
                 b.push(s, 0, m, Inline::Text, &Attributes::new(), Some(0..0));
-                projection.resize(projection.len() + s.encode_utf16().count(), 0);
+                projection.resize(projection.len() + s.utf16_len(), 0);
             };
             push(&head.head, &head.marks);
             if !head.note.is_empty() {
@@ -488,7 +489,7 @@ impl Text {
                 } else {
                     let marks = if let Inline::Footnote(_) = s.role { &s.marks.upright() } else { &s.marks };
                     b.push(value, at, marks, s.role.clone(), &s.attrs, replacement);
-                    projection.resize(projection.len() + value.encode_utf16().count(), at);
+                    projection.resize(projection.len() + value.utf16_len(), at);
                 }
             } else {
                 b.push(&self.value[from + drop..start], at, &s.marks, s.role.clone(), &s.attrs, s.replacement.clone());
@@ -576,7 +577,7 @@ impl Text {
         let mut out = Vec::new();
         let (mut start, mut span, mut jump) = (0, 0, 0);
         for value in self.value.split(separator) {
-            let units = value.encode_utf16().count();
+            let units = value.utf16_len();
             let end = start + units;
             span += self.spans[span..].partition_point(|s| s.range.end <= start);
             jump += self.jumps[jump..].partition_point(|j| j.display as usize <= start);
@@ -740,7 +741,7 @@ impl Text {
                 })
                 .unwrap_or(value.len())
         };
-        let limit = value[..boundary].encode_utf16().count();
+        let limit = value[..boundary].utf16_len();
         if upper && boundary != 0 {
             let head = crate::paragraph::capitalized(&value[..boundary])?;
             value.replace_range(..boundary, &head);

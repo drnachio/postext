@@ -41,7 +41,7 @@ impl<'a> Flow<'a> {
         let mut running = HashMap::<_, Vec<_>>::new();
         for t in &ctx.plan.stories {
             checkpoint(ctx.cancel)?;
-            let n = t.plain_text().trim().encode_utf16().count();
+            let n = t.plain_text().trim().utf16_len();
             if n < 200 && !self.main_is(t) {
                 continue;
             }

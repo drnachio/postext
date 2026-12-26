@@ -6,6 +6,7 @@ use crate::paragraph::{
     orientation::{Mark, mark, narrow_pair},
     vertical::Cells,
 };
+use crate::utf16::Utf16 as _;
 use postext_measure::{
     FontSpec,
     cjk::classes::{CjkClass, char_class_mapped, is_cjk_code_point},
@@ -185,7 +186,7 @@ impl Plan {
                 let mut offset = 0;
                 for (i, g) in text.grapheme_indices(true) {
                     c.cell(i..i + g.len(), offset, 1., false, region, true);
-                    offset += g.encode_utf16().count();
+                    offset += g.utf16_len();
                 }
             }
             None => {

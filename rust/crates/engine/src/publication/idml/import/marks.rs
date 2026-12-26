@@ -2,6 +2,7 @@
 //! Ignoring a layer or trimming an edge borrows the original run text.
 use super::super::super::literal::{bracketed, url};
 use super::{escape::JOIN, escape_story, guard_block_start};
+use crate::utf16::Utf16 as _;
 use std::fmt::Write;
 #[cfg(test)]
 mod tests;
@@ -160,7 +161,7 @@ impl<'a> Part<'a> {
         s == ":tab"
             || s.strip_prefix(":tab{")
                 .and_then(|v| v.strip_suffix('}'))
-                .is_some_and(|v| !v.contains(['{', '}']) && v.encode_utf16().count() <= 120)
+                .is_some_and(|v| !v.contains(['{', '}']) && v.utf16_len() <= 120)
     }
 }
 fn fixed(c: char) -> bool {

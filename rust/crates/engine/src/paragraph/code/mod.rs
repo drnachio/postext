@@ -2,6 +2,7 @@
 //! line. Keep real text in the line solver and reuse the shaped runs in
 //! the VDT. No replacement character stands in for a string of letters.
 mod place;
+use crate::utf16::Utf16 as _;
 pub(super) use place::Placement;
 mod shape;
 
@@ -112,7 +113,7 @@ impl Composer {
             // A forced break starts a new line with two fresh edges.
             let mut start = s.range.start;
             for literal in raw.split(['\n', '\u{2028}', '\u{2029}']) {
-                let end = start + literal.encode_utf16().count();
+                let end = start + literal.utf16_len();
                 if start < end {
                     let key = (literal, s.marks.bold, s.marks.italic, s.marks.small_caps);
                     let label = match cache.entry(key) {

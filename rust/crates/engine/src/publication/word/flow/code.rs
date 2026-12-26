@@ -5,6 +5,7 @@ use super::{
     super::{inline::text_run, objects::badge},
     Block, Fragment, Result, SourceRange, Story, Writer,
 };
+use crate::utf16::Utf16 as _;
 use crate::{
     Color,
     paragraph::listing::{self, SourceRow},
@@ -141,7 +142,7 @@ impl Writer<'_> {
                 let number = self.generated_ink(s, &format!("{n:>digits$}\t"), "code:number", &pale)?;
                 self.body.push_str(&number);
             }
-            let units = row.runs.iter().map(|run| run.0.encode_utf16().count()).sum::<usize>();
+            let units = row.runs.iter().map(|run| run.0.utf16_len()).sum::<usize>();
             if units > 0 {
                 let words = self.code_lines(s, (r, b), std::slice::from_ref(row), at, &role)?;
                 self.body.push_str(&words);

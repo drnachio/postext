@@ -1,13 +1,13 @@
 //! The drawn parts of a printed exercise: dots to join, squares and rows to
 //! write on. They are boxes without words of the manuscript.
 use super::{Record, Sheet, ink, rect, slot};
+use crate::tree::value::{Value, json};
 use crate::{
     BlockId, Shape, Snapshot, Winding,
     exercises::{AnswerPolicy, Exercise, Kind, Pen},
     paint::{self, Ink},
     vdt::{Fragment, LineRole, Object, Table},
 };
-use serde_json::{Value, json};
 
 /// The sheet of an exercise that a fragment is.
 pub(super) fn of(f: &Fragment) -> Option<&Table> {
@@ -26,7 +26,8 @@ pub(super) fn first(block: BlockId) -> u64 {
 /// those drawn in it by their numbers in the tree.
 pub(super) fn records(book: &Snapshot) -> Vec<Value> {
     let record = |e: &Exercise| {
-        let mut out = book.exercise_record(e, AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+        let record = book.exercise_record(e, AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+        let mut out = Value::from(record);
         let own = |v: &mut Value| {
             if let Some(n) = v.as_u64() {
                 *v = (first(e.start) + n).into();

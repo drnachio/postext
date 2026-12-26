@@ -9,6 +9,7 @@ use super::{
     random::Random,
     settings::{Settings, words},
 };
+use crate::utf16::Utf16 as _;
 use crate::{Block, BlockId, CancellationToken, Error, Result};
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -144,9 +145,8 @@ fn matching(
     let room = ((col - dot * 4.) / (s.size * 0.5)).floor().max(1.) as usize;
     // Without a registered body font the original host uses half an em
     // per character in its extra cell-width check.
-    let wrapped = |t: &str| t.split('\n').map(|l| l.encode_utf16().count().div_ceil(room).max(1)).sum::<usize>();
-    let lines =
-        |text: &str| text.split('\n').map(|l| l.encode_utf16().count().div_ceil(per_line).max(1)).sum::<usize>();
+    let wrapped = |t: &str| t.split('\n').map(|l| l.utf16_len().div_ceil(room).max(1)).sum::<usize>();
+    let lines = |text: &str| text.split('\n').map(|l| l.utf16_len().div_ceil(per_line).max(1)).sum::<usize>();
     let mut y = 0.;
     for (j, &k) in order.iter().enumerate() {
         let id = pairs[j].0;

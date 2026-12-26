@@ -1,6 +1,7 @@
 //! The bands and the lines that go with the letters, from the start of the
 //! line and from its baseline.
 use super::{Record, Sheet, hex};
+use crate::tree::value::Value;
 use crate::{
     Color, Line, LineMark,
     LineMarkKind::HighlightLine,
@@ -10,7 +11,6 @@ use crate::{
     style::annotations::MARK,
     vdt::PlacedLine,
 };
-use serde_json::Value;
 
 /// The axes in which the drawings of a line are written.
 struct Frame<'a> {

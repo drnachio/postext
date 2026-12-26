@@ -1,5 +1,6 @@
 //! Resolve named styles and their inherited roles at the Word boundary.
 use super::{Flags, Index, Item, Paragraph, Value, WordDocument};
+use crate::utf16::Utf16 as _;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Role {
     Body,
@@ -215,11 +216,7 @@ impl<'a> Targets<'a> {
     }
     pub fn manual(&self, p: &Paragraph, text: &str) -> Option<Role> {
         let level = self.options["manualHeadings"].as_u64().filter(|v| (1..=6).contains(v))?;
-        if p.list.is_some()
-            || text.is_empty()
-            || text.encode_utf16().count() > 120
-            || text.ends_with(['.', ':', ';', ','])
-        {
+        if p.list.is_some() || text.is_empty() || text.utf16_len() > 120 || text.ends_with(['.', ':', ';', ',']) {
             return None;
         }
         for r in &p.items {

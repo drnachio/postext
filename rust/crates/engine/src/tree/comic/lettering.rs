@@ -1,5 +1,6 @@
 //! Balloons, captions, notes and sounds: their outlines and their words.
 use super::point;
+use crate::tree::value::{Map, Value, json};
 use crate::{
     Point, Snapshot,
     comics::{
@@ -11,7 +12,6 @@ use crate::{
     },
     tree::{Record, font, rect},
 };
-use serde_json::{Value, json};
 
 /// A balloon on its page. `start` is where the comic starts in the chapter.
 pub(super) fn balloon(book: &Snapshot, placed: PlacedBalloon<'_>, start: usize, panel: Option<&PanelBox>) -> Value {
@@ -119,7 +119,7 @@ fn block(book: &Snapshot, b: &LetterBlock, by: Point) -> Record {
             CjkRegion::HongKong => "hongkong",
             CjkRegion::Japan => "japan",
         };
-        let centres = json!({b.family.as_ref():b.central});
+        let centres: Map = [(b.family.to_string(), Value::from(b.central))].into_iter().collect();
         out.set("vertical", json!({"region":region,"uprightDigits":b.upright_digits,"centralBaselines":centres}));
     }
     out

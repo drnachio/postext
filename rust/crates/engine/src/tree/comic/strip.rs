@@ -1,12 +1,12 @@
 //! Comic strips in the text: their caption, their room in the column and the
 //! box of what crosses the page.
+use crate::tree::value::{Value, json};
 use crate::{
     BlockKind, Rect, Snapshot,
     comics::StripPosition,
     tree::{Record, Sheet, block, hex, rect, resource, styled},
     vdt::{Comic, Fragment, LineRole},
 };
-use serde_json::{Value, json};
 
 /// The first number of the boxes around what crosses the columns.
 const SPANS: usize = 2_000_000_000;
@@ -41,7 +41,7 @@ pub(in crate::tree) fn spanned(inner: &mut Value, id: String, n: usize) -> Value
     out.set("containerId", number);
     out.some("contentIndex", inner["contentIndex"].as_u64().map(|n| n.saturating_sub(1)));
     out.set("callout", json!({"styleId":"__postext-span-embed"}));
-    out.set("designOverlay", json!({"bbox":inner["bbox"],"blocks":[]}));
+    out.set("designOverlay", json!({"bbox":&inner["bbox"],"blocks":[]}));
     inner["containerId"] = number.into();
     if inner.get("comic").is_none() {
         inner["sourceMap"] = json!([]);
@@ -106,10 +106,10 @@ fn legend(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, comic: &Comic) -> Op
             let on = |key: &str| part.get(key).is_some_and(|v| v == true);
             let (font, named) = (face(on("bold"), on("italic")), on("captionLabel"));
             if part.get("kind").is_some_and(|k| k == "text" || k == "space") {
-                part.entry("fontString").or_insert(font.into());
+                part.missing("fontString", || font.into());
             }
             if !part.contains_key("refResourceId") {
-                part.entry("color").or_insert(if named { label_ink.as_str() } else { ink.as_str() }.into());
+                part.missing("color", || if named { label_ink.as_str() } else { ink.as_str() }.into());
             }
         }
     }

@@ -3,6 +3,7 @@
 //! structure of the block, so an edit that keeps the structure leaves every
 //! number, every destination and every other block as they were.
 use super::Measured;
+use crate::utf16::Utf16 as _;
 use crate::{Block, BlockKind, Inline, Paragraph, markup::Text, source::byte_of};
 use std::{collections::BTreeMap, ops::Range};
 
@@ -22,7 +23,7 @@ fn marked(block: &Block) -> Option<Vec<Range<usize>>> {
             Inline::Text => continue,
             Inline::Link(href) => {
                 let label = block.text.original_range(span.range.clone())?;
-                label.start.checked_sub(1)?..label.end + 3 + href.encode_utf16().count()
+                label.start.checked_sub(1)?..label.end + 3 + href.utf16_len()
             }
             // The base and its readings are divided by the same marks.
             Inline::Ruby(..) => return None,
@@ -86,8 +87,8 @@ impl<'a> Prose<'a> {
         if !admits(old) || placed(&alone, old) != *old {
             return None;
         }
-        let start = raw.get(..at.start)?.encode_utf16().count();
-        let end = start + raw.get(at.clone())?.encode_utf16().count();
+        let start = raw.get(..at.start)?.utf16_len();
+        let end = start + raw.get(at.clone())?.utf16_len();
         let mut from = 0;
         for part in marked(old)? {
             // A letter beside a sign can join it.

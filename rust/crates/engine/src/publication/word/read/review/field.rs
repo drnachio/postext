@@ -1,6 +1,7 @@
 //! Independent fields may share a single facsimile block id. Resolve the
 //! original UTF-16 value using the same grammar as the Markdown parser.
 use super::{Edit, Result, Value, utf16};
+use crate::utf16::Utf16 as _;
 use postext_parse::{attrs::match_heading_attrs, edges::is_js_whitespace};
 use std::ops::Range;
 
@@ -250,7 +251,7 @@ impl Fields {
             let raw = utf16(&original[self.line.clone()])?;
             let mut attrs = Vec::new();
             if let Some((_, pos, _)) = match_heading_attrs(&raw, &mut attrs) {
-                let base = from + raw[..pos].encode_utf16().count();
+                let base = from + raw[..pos].utf16_len();
                 for a in attrs {
                     let range = if a.has_value {
                         base + a.val_start_u16 as usize..base + a.val_end_u16 as usize
@@ -421,7 +422,7 @@ impl Field {
                 }
                 _ => {}
             }
-            len = len.saturating_sub(e.at.len()) + e.text.encode_utf16().count();
+            len = len.saturating_sub(e.at.len()) + e.text.utf16_len();
         }
         self.bracketed() || len > 0 || self.delimiter.is_some()
     }
@@ -442,7 +443,7 @@ mod tests {
         let src: Vec<_> = line.encode_utf16().collect();
         let mut fields = Fields::default();
         let mut field = |key: &str| {
-            let at = line[..line.find(key).unwrap()].encode_utf16().count();
+            let at = line[..line.find(key).unwrap()].utf16_len();
             fields.at(&json!({"role":"opener", "range":[at, at+1]}), &src).unwrap()
         };
         assert_eq!(field("山"), None);

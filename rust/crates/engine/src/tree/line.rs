@@ -1,10 +1,11 @@
 use super::{Record, Sheet, cell, decor, hex, rect, segment};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Inline, ParagraphStyle, Snapshot, SourceRange, WordDivision,
     markup::{Span, Text},
     vdt::{Fragment, GeneratedKind, LineRole, NoteCode, Page, PlacedLine, Role},
 };
-use serde_json::{Value, json};
 use std::ops::Range;
 
 /// The text of a block and the places where 1.x counts its characters in
@@ -71,11 +72,20 @@ impl<'a> Words<'a> {
             (_, own) => base + own.map_or(0, |r| r.start),
         };
         let mut folds = self.folds.iter().peekable();
-        let mut out = vec![];
+        let mut out = Vec::with_capacity(text.units().saturating_sub(prefix));
         let mut i = prefix;
         while i < text.units() {
-            out.push(at(i));
             while folds.next_if(|f| f.end <= i).is_some() {}
+            let direct = text.direct(i).filter(|_| matches!(made, None | Some(Made::Part(_))));
+            if let Some((from, count)) = direct {
+                let end = folds.peek().map_or(i + count, |f| f.start.min(i + count));
+                if end > i {
+                    out.extend((from..from + end - i).map(|n| base + n));
+                    i = end;
+                    continue;
+                }
+            }
+            out.push(at(i));
             i = folds.peek().filter(|f| f.start == i).map_or(i + 1, |f| f.end);
         }
         out
@@ -135,7 +145,7 @@ pub(super) fn write(
     let forced = placed.role == LineRole::Body && breaks(words.text, line.plain.end);
     // Each line of the words under a title of the contents ends by itself.
     let under = match f.generated.as_ref().map(|g| &g.kind) {
-        Some(GeneratedKind::Contents(e)) => e.subtitle.as_deref().map_or(0, |s| s.encode_utf16().count()),
+        Some(GeneratedKind::Contents(e)) => e.subtitle.as_deref().map_or(0, |s| s.utf16_len()),
         _ => 0,
     };
     let under = under > 0 && words.text.is_some_and(|t| line.plain.end + 1 + under >= t.units());
@@ -286,9 +296,9 @@ fn pair(book: &Snapshot, f: &Fragment, placed: &PlacedLine, words: &Words<'_>) -
     let (mut start, mut bayt) = (0, 0);
     for row in words.text?.value.split('\n') {
         let written = row.split('\t').filter(|h| !h.trim().is_empty()).count();
-        let end = start + row.encode_utf16().count();
+        let end = start + row.utf16_len();
         if at <= end {
-            let first = row.split('\t').next().map_or(0, |h| h.encode_utf16().count());
+            let first = row.split('\t').next().map_or(0, |h| h.utf16_len());
             let part = match written {
                 0 | 1 => "single",
                 _ if placed.line.text.contains('\t') => "bayt",

@@ -2,6 +2,7 @@
 //! line, titles, marks beside characters and named styles. One element holds
 //! the whole passage, so that its look does not start again at every run.
 use super::css::token;
+use crate::utf16::Utf16 as _;
 use crate::{
     Inline, ParagraphStyle, Result,
     markup::{Block, Span, Text},
@@ -420,7 +421,7 @@ fn pieces(mut rest: &str) -> impl Iterator<Item = &str> {
     })
 }
 fn units(s: &str) -> usize {
-    s.encode_utf16().count()
+    s.utf16_len()
 }
 
 /// Every passage of a text of an item.

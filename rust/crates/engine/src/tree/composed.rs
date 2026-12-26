@@ -1,11 +1,12 @@
 //! Pages with a template. Each frame is a box in the order of the design,
 //! followed by what stands in it.
 use super::{Record, Sheet, block, ink, rect, slot};
+use crate::tree::value::{Value, json};
+use crate::utf16::Utf16 as _;
 use crate::{
     Rect, SourceRange,
     vdt::{ComposedFrame, ComposedPage, DecorationSource, PlacedLine},
 };
-use serde_json::{Value, json};
 
 /// The first number of the boxes that are frames. Those of the text number
 /// their blocks and stay below it.
@@ -17,7 +18,7 @@ pub(super) const FRAME: &str = "__postext-frame";
 fn attributes<'a>(
     keys: impl Iterator<Item = &'a String>,
     range: impl Fn(&str) -> Option<SourceRange>,
-) -> serde_json::Map<String, Value> {
+) -> crate::tree::value::Map {
     let place = |k: &'a String| {
         let r = range(k)?;
         Some((k.clone(), json!({"sourceStart":r.start.utf16,"sourceEnd":r.end.utf16})))
@@ -273,7 +274,7 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
         let mut out = Record::default();
         slot::text(&mut out, sheet, bounds, lines, false, axes);
         // It reads as the page does, whatever the frame holds.
-        out.0.remove("direction");
+        out.0.shift_remove("direction");
         if axes.0[0] < 0. {
             out.set("direction", "rtl");
         }
@@ -287,7 +288,7 @@ pub(super) fn panel(sheet: Sheet<'_>, composed: Option<(&ComposedPage, usize)>, 
         // A title that lost its breaks has no place of its own there.
         if shown.trim().to_lowercase() == value.trim().to_lowercase() {
             out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
-            if shown == value && span.end.utf16 - span.start.utf16 == value.encode_utf16().count() {
+            if shown == value && span.end.utf16 - span.start.utf16 == value.utf16_len() {
                 out.set("sourceMap", (span.start.utf16..span.end.utf16).collect::<Vec<_>>());
             }
         }

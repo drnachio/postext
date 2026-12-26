@@ -2,6 +2,7 @@
 //! measurement. Page labels are supplied by the previous pass.
 mod pictures;
 mod reads;
+use crate::utf16::Utf16 as _;
 pub(crate) use pictures::BodyBlock;
 pub(super) use reads::{Changes, lists as lists_book};
 
@@ -1049,7 +1050,7 @@ impl Outline {
         let mut text = b.text.annotated(prefix, &changes, statement, end, replacements, after.as_ref());
         self.keep_labels(&mut text);
         if matches!(b.kind, BlockKind::Heading(_)) && prefix.ends_with(['、', '・']) {
-            text.label = prefix.encode_utf16().count();
+            text.label = prefix.utf16_len();
         }
         if matches!(b.kind, BlockKind::Heading(_)) && text.value.contains('\u{2028}') {
             if let std::borrow::Cow::Owned(compact) = crate::markup::part::printable(&text) {

@@ -1,11 +1,11 @@
 //! Text of the manuscript in the panels of a comic. Each panel is a box that
 //! holds its blocks, in its frame or, without one, in the columns.
+use crate::tree::value::{Value, json};
 use crate::{
     BlockId, BlockKind, Point, Snapshot, Transform,
     tree::{Record, Sheet, block, composed, rect},
     vdt::{Comic, ComposedFrame, Fragment, Page},
 };
-use serde_json::{Value, json};
 
 /// The first number of the boxes that are text panels.
 const PANELS: usize = 1_900_000_000;
@@ -200,7 +200,7 @@ impl Loose {
         }
         let area = rect(sheet.place(self.area));
         let own = &mut column[self.at];
-        own["designOverlay"] = json!({"bbox":area,"blocks":[]});
+        own["designOverlay"] = json!({"bbox":&area,"blocks":[]});
         own["bbox"] = area;
         self.count += 1;
         column.push(block);

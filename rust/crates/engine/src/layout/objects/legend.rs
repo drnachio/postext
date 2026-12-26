@@ -1,6 +1,7 @@
 //! Prepare authored text and styles once, including citation substitutions.
 //! An upright picture can try more than one measure before placing them.
 use super::{paragraph_lines, text, translated};
+use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, Color, Composer, Paragraph, ParagraphStyle, Point, Rect, Result,
     layout::Plan,
@@ -178,7 +179,7 @@ impl Legend {
             let painted = settings["backgroundEnabled"] == true;
             let pad = if painted { dim(&settings["padding"], page.dpi, c.text.size, 0.).max(0.) } else { 0. };
             let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
-            let field = Field { source: Arc::new(full), length: caption.encode_utf16().count(), style: c, gap };
+            let field = Field { source: Arc::new(full), length: caption.utf16_len(), style: c, gap };
             Some(Caption {
                 field,
                 pad,
@@ -207,7 +208,7 @@ impl Legend {
             crate::layout::symbols::attach(&mut source, plan.doc);
             let source = plan.outline.described(source, plan.labels);
             let gap = dim(&settings["gap"], page.dpi, c.text.size, 0.);
-            Some(Field { source: Arc::new(source), length: note.encode_utf16().count(), style: c, gap })
+            Some(Field { source: Arc::new(source), length: note.utf16_len(), style: c, gap })
         };
         Ok(Self { caption, note: resource_note, strip: matches!(source, Source::Strip(..)) })
     }

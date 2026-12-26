@@ -1,6 +1,7 @@
 //! Keep the script on the same conditional, substitution and index projection
 //! as prose. Ranges stay local so moving a block does not visit its panels.
 use super::{At, Cursor, Options, Parser, delta, extended, rewrite::Projection, rows};
+use crate::utf16::Utf16 as _;
 use crate::{
     Error, Offset, Result, Source,
     comics::{Properties, Script, SplitList},
@@ -35,7 +36,7 @@ fn blank(raw: &str, lost: &mut Vec<(usize, usize)>, bytes: bool) -> String {
     let mut text = String::with_capacity(raw.len());
     let mut units = 0;
     for line in raw.split_inclusive('\n') {
-        units += line.encode_utf16().count();
+        units += line.utf16_len();
         if !line.trim_start().starts_with(":::") {
             text.push_str(line);
             continue;
