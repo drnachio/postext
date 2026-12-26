@@ -132,9 +132,11 @@ impl Section {
         let later = next.zip(self.last).filter(|(a, b)| a <= b);
         let mut later = later.into_iter().flat_map(|(a, b)| source.outline.chapters.range(a..=b)).peekable();
         let several = later.peek().is_some()
-            && later.all(|(id, c)| {
+            && later.all(|(id, _)| {
                 let block = source.chapters[id.chapter].block(id.index);
-                c.number.is_empty() && block.is_some_and(|b| writer.simple_title(b))
+                // A number is part of the paragraph that Word finds.
+                let numbered = source.outline.prefixes.get(id).is_some_and(|p| !p.is_empty());
+                !numbered && block.is_some_and(|b| writer.simple_title(b))
             });
         Running {
             chapter: self.chapter(story, tail).unwrap_or(&NONE),
@@ -293,7 +295,8 @@ impl Writer<'_> {
         }
         s.reached = styled;
         s.sheet = own;
-        s.last = Some(id);
+        // A box moved to the foot of its page comes after later blocks.
+        s.last = s.last.max(Some(id));
         if matches!(piece, Piece::Break) {
             if s.content || s.start == Start::Continuous {
                 s.pending.get_or_insert(self.body.len());

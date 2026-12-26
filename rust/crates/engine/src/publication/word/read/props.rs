@@ -4,6 +4,7 @@ use super::{
     look::{self, Look},
     val, w,
 };
+use crate::publication::word::dress::undressed;
 use std::collections::BTreeMap;
 
 fn manual(n: Node<'_, '_>) -> bool {
@@ -101,8 +102,15 @@ pub(super) fn styles(doc: &mut WordDocument, root: Node<'_, '_>) {
         let Some(id) = attr(s, "styleId") else {
             continue;
         };
+        let mut name = val(s, "name").unwrap_or(id);
+        // A style of a chapter style has its name after its own.
+        if undressed(id) != id
+            && let Some((own, _)) = name.strip_suffix(')').and_then(|s| s.split_once(" ("))
+        {
+            name = own;
+        }
         let mut style = Style {
-            name: val(s, "name").unwrap_or(id).to_owned(),
+            name: name.to_owned(),
             paragraph: attr(s, "type") == Some("paragraph"),
             base: val(s, "basedOn").unwrap_or_default().to_owned(),
             ..Default::default()

@@ -253,10 +253,10 @@ impl Plan {
 }
 
 impl Writer<'_> {
-    pub(super) fn plan_fonts(
+    pub(super) fn plan_fonts<'s>(
         &mut self,
         doc: &Document,
-        styles: &Styles,
+        styles: impl IntoIterator<Item = &'s Styles>,
         fonts: Option<&FontLibrary>,
         cancel: &CancellationToken,
     ) -> Result<()> {
@@ -275,7 +275,9 @@ impl Writer<'_> {
             &project
         };
         let mut wanted = BTreeSet::new();
-        used(&styles.settings, &mut wanted);
+        for styles in styles {
+            used(&styles.settings, &mut wanted);
+        }
         let names = library.iter().map(|(_, f)| f.descriptor().family.to_lowercase()).collect::<BTreeSet<_>>();
         let mut private = BTreeMap::new();
         for f in doc.config()["customFonts"].as_array().into_iter().flatten() {

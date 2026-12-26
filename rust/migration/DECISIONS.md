@@ -11171,3 +11171,22 @@ over the text. That is not kept.
 
 The section in force follows 1.x and not the page: a named heading takes over the heads whatever its level. A page that Word
 adds after a masthead then has the heads of the book.
+
+## 401. A chapter style has catalogs of its own in Word, settled when the file is put together
+
+Status: accepted (2026-12-26), #2718.
+
+A chapter in a chapter style (`chapterStyles`) is written with its settings over those of the book. The writer changes its
+catalogs of styles, boxes, lists and colours when such a chapter begins (`publication/word/dress.rs`), so no other code knows
+which chapter it writes. The identifiers of the styles are the usual ones in every chapter.
+
+When the file is put together, the style sheet of each chapter style is compared with that of the book. A style that says the same
+is the one of the book. Any other, or one that stands on it, is added as `NormalCs1`, `Normal (Appendix)`, as in 1.x, and the
+text, the notes and the running heads of those chapters name it. A paragraph without a style takes the one of the book in Word, so
+it gets one there. The readers know a style by its identifier without that ending.
+
+A box for the foot of the page (`placement: bottom`) is written after the story that it closes, as in 1.x: Word has no such place
+in a flowing story. Its words keep their source.
+
+Three things of the page are now in Word too: a picture in a box takes the width of the box, the title that a box begins with has no
+space above, and the running heads of a section with several unnumbered chapters find the title of each page.

@@ -18,7 +18,7 @@ pub(super) struct Figure<'a> {
 impl<'a> Figure<'a> {
     /// A resource as large as its place allows.
     pub(super) fn image(doc: &Document, resource: &Resource, sheet: &Styles, plain: bool) -> Image {
-        Slot::new(doc, resource, sheet, plain).image
+        Slot::new(doc, resource, sheet, plain, None).image
     }
     fn text(self, field: &str) -> &'a str {
         if let Some(words) = self.words
@@ -37,7 +37,8 @@ struct Slot {
     small: bool,
 }
 impl Slot {
-    fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool) -> Self {
+    /// `inner` is the measure of the box that the picture stands in.
+    fn new(doc: &Document, res: &Resource, styles: &Styles, plain: bool, inner: Option<f64>) -> Self {
         let entry = res.editorial(doc);
         let spec = entry.as_ref();
         let place = res.placement_in(doc);
@@ -47,6 +48,8 @@ impl Slot {
         let page_width = page.content_area(0).width;
         let column = page.frames(0, false).first().map_or(page_width, |r| r.width);
         let width = match placement("span").as_str() {
+            // A box has the width that its picture takes.
+            span if inner.is_some() && span != Some("side") => inner.unwrap_or(column),
             _ if place.spans_page(page.columns, true) => page_width,
             Some("side") => page.side.map_or(column, |frac| page_width * frac),
             _ => column,
@@ -257,7 +260,9 @@ impl Writer<'_> {
         max: Option<f64>,
     ) -> Result<()> {
         let res = figure.resource;
-        let mut slot = Slot::new(doc, res, sheet, self.plain);
+        let inner = max.filter(|_| !self.plain && !self.drawings.contains_key(res.id()));
+        let side = res.placement_in(doc).get("span").as_str() == Some("side");
+        let mut slot = Slot::new(doc, res, sheet, self.plain, inner);
         match self.drawings.get(res.id()) {
             Some(Some(drawing)) => slot.image = super::local::image(drawing),
             Some(None) => {
@@ -269,7 +274,7 @@ impl Writer<'_> {
         if let Some(alt) = figure.words.and_then(|words| words.alt.as_ref()) {
             slot.image.alt = alt.text.clone();
         }
-        let run = self.picture_run(doc, res, &slot.image, max)?;
+        let run = self.picture_run(doc, res, &slot.image, max.filter(|_| inner.is_none() || side))?;
         if run.is_empty() {
             return Ok(());
         }
@@ -293,7 +298,7 @@ impl Writer<'_> {
             return Ok(String::new());
         };
         let fraction = cell["image"]["width"].as_f64().filter(|w| *w > 0.).unwrap_or(1.).min(1.);
-        let slot = Slot::new(doc, res, &self.styles, self.plain);
+        let slot = Slot::new(doc, res, &self.styles, self.plain, None);
         self.review.resource(doc, res)?;
         self.picture_run(doc, res, &slot.image, Some((width * fraction).max(1.)))
     }

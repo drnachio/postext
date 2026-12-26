@@ -130,6 +130,45 @@ pub(crate) fn chapter_settings(config: &Value, chapter: &ParsedChapter) -> Value
     style.map_or_else(|| config.clone(), |style| styled(config, style))
 }
 
+/// A chapter style of the book, resolved.
+#[cfg(feature = "publication")]
+pub(crate) struct ChapterStyle {
+    pub id: Arc<str>,
+    pub name: Arc<str>,
+    pub config: Arc<Value>,
+    pub styles: Arc<Styles>,
+}
+
+/// The chapter styles that these chapters are set in, and which of them
+/// each chapter has.
+#[cfg(feature = "publication")]
+pub(crate) fn chapter_styles(
+    doc: &Document,
+    chapters: &[Arc<ParsedChapter>],
+    book: &Styles,
+) -> Result<(Vec<ChapterStyle>, Vec<Option<usize>>)> {
+    let list = crate::style::array(&doc.config()["chapterStyles"]);
+    let mut part = book.start.part.as_ref().and_then(|p| p.style.as_deref());
+    let mut known: Vec<ChapterStyle> = vec![];
+    let mut own = Vec::with_capacity(chapters.len());
+    for chapter in chapters {
+        let Some(style) = chosen(chapter, &mut part).and_then(|id| list.iter().find(|s| s["id"] == id)) else {
+            own.push(None);
+            continue;
+        };
+        let id = style["id"].as_str().unwrap_or_default();
+        let at = known.iter().position(|k| *k.id == *id);
+        own.push(Some(at.unwrap_or(known.len())));
+        if at.is_none() {
+            let config = styled(doc.config(), style);
+            let styles = Styles::resolve(&config, doc.default_text_language())?.starting(book.start.clone());
+            let name = style["name"].as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or(id);
+            known.push(ChapterStyle { id: id.into(), name: name.into(), config: config.into(), styles: styles.into() });
+        }
+    }
+    Ok((known, own))
+}
+
 /// Add the colours that a styled section gives to its pages.
 fn section_palette(styles: &Styles, index: Option<usize>, palette: &mut Palette) {
     let fields = index.and_then(|i| styles.settings["headingStyles"][i]["palette"].as_object());

@@ -151,7 +151,7 @@ pub(super) fn defaults(locale: &str) -> String {
 }
 /// Gives each style a name of its own. Word joins two styles that share
 /// one, as those of a box in the colours of two parts do.
-fn own_names(sheet: &str) -> String {
+pub(super) fn own_names(sheet: &str) -> String {
     const NAME: &str = r#"<w:name w:val=""#;
     let mut seen = BTreeSet::new();
     let mut out = String::with_capacity(sheet.len() + 64);
@@ -207,7 +207,7 @@ impl Writer<'_> {
         text
     }
 
-    /// Every style that the file defines.
+    /// The styles of the settings in use.
     pub(super) fn style_sheet(&self) -> Result<String> {
         // A metadata fallback is not a request for a proofing dictionary.
         let language = if self.explicit_language { self.meta.language.as_str() } else { "" };
@@ -534,6 +534,6 @@ impl Writer<'_> {
         for (_, style) in self.chips.values() {
             s.push_str(style);
         }
-        Ok(own_names(&s))
+        Ok(s)
     }
 }

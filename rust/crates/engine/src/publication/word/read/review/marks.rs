@@ -8,6 +8,7 @@ use super::{
     fragment::View,
     invalid, number, string, utf16,
 };
+use crate::publication::word::dress::undressed;
 use std::ops::Range;
 
 const B: u8 = 1;
@@ -57,7 +58,7 @@ fn from_flags(f: &Flags) -> u8 {
     if f.script == "sub" {
         bits |= SUB;
     }
-    if f.style == "PostextCodeChar" {
+    if undressed(&f.style) == "PostextCodeChar" {
         bits |= CODE;
     }
     bits

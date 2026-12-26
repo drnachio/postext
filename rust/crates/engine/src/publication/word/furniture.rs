@@ -137,17 +137,20 @@ impl Writer<'_> {
 
     /// The words of a text of the design, and the room that they take.
     fn running(&self, e: &Value, run: &Running<'_>) -> Result<Option<Words>> {
+        let content = e["content"].as_str().unwrap_or_default();
+        // Word finds the title of each page, and not its number.
+        let counted = content.contains("chapterNumber");
         let front = Front::merged(run.meta, &self.styles.locale);
         let total = PageTotals::marked(TOTAL);
         let named = RunningChapter { title: TITLE.into(), ..run.chapter.clone() };
         let values = flowing::Values {
             front: &front,
-            chapter: if run.several { &named } else { run.chapter },
+            chapter: if run.several && !counted { &named } else { run.chapter },
             part: run.part.as_ref(),
             page: PAGE,
             total: &total,
         };
-        let text = flowing::words(&run.styles, &values, e["content"].as_str().unwrap_or_default());
+        let text = flowing::words(&run.styles, &values, content);
         let text = text.trim();
         let mark = |c: char| matches!(c, '\u{1}'..='\u{3}');
         if !text.chars().any(|c| c.is_alphanumeric() || mark(c)) {

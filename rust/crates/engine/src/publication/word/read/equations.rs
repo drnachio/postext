@@ -2,6 +2,7 @@
 //! fingerprint so unchanged equations keep their authored spelling.
 mod symbols;
 use super::{Error, Item, MATH, Node, Paragraph, Result, math};
+use crate::publication::word::dress::undressed;
 use std::fmt::Write;
 
 pub(super) fn read(node: Node<'_, '_>) -> Result<(String, String)> {
@@ -201,7 +202,7 @@ pub(super) fn numbered(p: &mut Paragraph) {
         && !inner.contains(['(', ')', '\r', '\n'])
     {
         format!(r"\tag{{{inner}}}")
-    } else if p.style == "PostextEquation" && !label.contains(char::is_whitespace) {
+    } else if undressed(&p.style) == "PostextEquation" && !label.contains(char::is_whitespace) {
         format!(r"\tag*{{{label}}}")
     } else {
         return;

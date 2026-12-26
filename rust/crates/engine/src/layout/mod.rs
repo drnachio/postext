@@ -75,6 +75,8 @@ pub(crate) use reuse::Measured;
 use reuse::{Moved, Trial, Tried, Working};
 pub(crate) use scopes::{Cache as ScopeCache, chapter_settings};
 #[cfg(feature = "publication")]
+pub(crate) use scopes::{ChapterStyle, chapter_styles};
+#[cfg(feature = "publication")]
 pub(crate) use verse::{Verse, rows as verse_rows};
 
 use crate::{

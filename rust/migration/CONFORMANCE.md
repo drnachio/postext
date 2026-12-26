@@ -16196,3 +16196,10 @@ Over 248 books the words of 4,317 headers and footers are those of 1.x and 130 d
 the header although they hang from the foot of the page, texts over the body (now in a frame), covers with heads of their own that
 1.x gives those of the book, and `STYLEREF` to the style of a designed title, where native prints the title. Boxes and pictures
 of a running head are left out in both. `tests/word_heads.rs` holds the placement.
+
+### Chapter styles and boxes at the foot in Word (#2718)
+
+`appendices-in-two-columns`, the one book of the corpus with chapter styles, has the pages of 1.x in LibreOffice, and
+`newspaper-front-page` those of 1.x but for the balance of two columns. The passages agree in 213 of 247 books and 4,412 running
+heads have the words of 1.x. `tests/word_chapter_styles.rs` and `tests/word_foot_boxes.rs` hold both, with their round trip.
+Diagrams are drawn with the settings of the book in every chapter.

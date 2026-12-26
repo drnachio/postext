@@ -84,7 +84,7 @@ impl Writer<'_> {
             Some(tone) => tone,
             None => {
                 let doc = s.source.document;
-                let styles = Styles::coloured(doc.config(), doc.default_text_language(), &palette)?;
+                let styles = Styles::coloured(self.config(doc), doc.default_text_language(), &palette)?;
                 let tone = Tone { key: key.into(), styles: Arc::new(styles) };
                 self.tones.push(tone.clone());
                 tone

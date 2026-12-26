@@ -25,10 +25,15 @@ pub(super) struct List {
     /// The unordered lists of the text, the ordered ones, and then those of
     /// each design of box.
     pub(super) series: usize,
+    /// The chapter style it is written in, from one.
+    pub(super) dress: usize,
     pub(super) start: usize,
     /// The colour of its numbers on the ground of a page.
     pub(super) ink: Option<Color>,
 }
+
+/// A series of lists and the colour of its numbers.
+type Kind = (usize, Option<Color>);
 
 impl Writer<'_> {
     /// Sets the numbers of the lists of the text in the ink of their page.
@@ -38,19 +43,52 @@ impl Writer<'_> {
         }
     }
 
-    pub(super) fn numbering(&self) -> Result<String> {
+    /// The lists of the file: the kinds of each settings, then the lists.
+    pub(super) fn numbering(&mut self) -> Result<String> {
         let mut s = String::new();
+        let mut known: Vec<(usize, Kind)> = vec![];
+        let mut ordered = vec![];
+        for dress in 0..=self.dresses.len() {
+            let own: Vec<_> = self.list_starts.iter().filter(|l| l.dress == dress).copied().collect();
+            if dress > 0 && own.is_empty() {
+                continue;
+            }
+            self.wear(dress);
+            let mut kinds: Vec<Kind> = (0..2 + self.callouts.variants.len()).map(|id| (id, None)).collect();
+            for list in own {
+                if !kinds.contains(&(list.series, list.ink)) {
+                    kinds.push((list.series, list.ink));
+                }
+            }
+            self.kinds(&mut s, &kinds, known.len())?;
+            ordered.extend(kinds.iter().map(|&(id, _)| match id.checked_sub(2) {
+                Some(k) => self.callouts.variants[k].0,
+                None => id == 1,
+            }));
+            known.extend(kinds.into_iter().map(|kind| (dress, kind)));
+        }
+        self.wear(0);
+        for (i, &List { series, dress, start, ink }) in self.list_starts.iter().enumerate() {
+            let kind = known.iter().position(|&kind| kind == (dress, (series, ink))).unwrap_or(series);
+            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, kind)?;
+            if ordered[kind] {
+                for level in 0..9 {
+                    let n = if level == 0 { start } else { 1 };
+                    write!(s, r#"<w:lvlOverride w:ilvl="{level}"><w:startOverride w:val="{n}"/></w:lvlOverride>"#)?;
+                }
+            }
+            s.push_str("</w:num>");
+        }
+        Ok(s)
+    }
+
+    /// Writes the definitions of some kinds of list, numbered from one.
+    fn kinds(&self, s: &mut String, kinds: &[Kind], from: usize) -> Result<()> {
         let dpi = self.styles.page.dpi;
         let plain = self.plain;
         let tw = |px| twips(px, dpi);
-        let series = 2 + self.callouts.variants.len();
-        let mut kinds: Vec<(usize, Option<Color>)> = (0..series).map(|id| (id, None)).collect();
-        for list in &self.list_starts {
-            if !kinds.contains(&(list.series, list.ink)) {
-                kinds.push((list.series, list.ink));
-            }
-        }
-        for (abstract_id, &(id, ink)) in kinds.iter().enumerate() {
+        for (at, &(id, ink)) in kinds.iter().enumerate() {
+            let abstract_id = from + at;
             let variant = id.checked_sub(2).map(|k| &self.callouts.variants[k]);
             let ordered = variant.map_or(id == 1, |(ordered, _)| *ordered);
             let local = variant.map(|(_, design)| design.as_ref());
@@ -155,18 +193,6 @@ impl Writer<'_> {
             }
             s.push_str("</w:abstractNum>");
         }
-        for (i, &List { series: id, start, ink }) in self.list_starts.iter().enumerate() {
-            let kind = kinds.iter().position(|&kind| kind == (id, ink)).unwrap_or(id);
-            let ordered = id == 1 || id >= 2 && self.callouts.variants[id - 2].0;
-            write!(s, r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, kind)?;
-            if ordered {
-                for level in 0..9 {
-                    let n = if level == 0 { start } else { 1 };
-                    write!(s, r#"<w:lvlOverride w:ilvl="{level}"><w:startOverride w:val="{n}"/></w:lvlOverride>"#)?;
-                }
-            }
-            s.push_str("</w:num>");
-        }
-        Ok(s)
+        Ok(())
     }
 }

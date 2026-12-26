@@ -4,6 +4,7 @@
 //! The default review copy contains the original Markdown, including
 //! nonprinting text. Set [Options::include_source] to false before sharing
 //! a copy with readers who should not receive the source.
+mod dress;
 mod fixed;
 mod flow;
 mod fonts;
@@ -113,6 +114,12 @@ struct Writer<'a> {
     chips: BTreeMap<String, (String, String)>,
     review: map::Log,
     settings: String,
+    /// The chapter styles of the book, and the one being worn, from one.
+    dresses: Vec<dress::Dress>,
+    dress: usize,
+    /// What has been written in a chapter style: in the story or in the
+    /// notes, from where to where, and which.
+    worn: Vec<dress::Worn>,
     warnings: Vec<Diagnostic>,
     warned_body_lines: bool,
     /// The colours of the page being written, and those of the pages before.
@@ -129,11 +136,12 @@ pub(super) fn publish(
     let cited = source.printed(job.cancel)?;
     let source = cited.as_ref().unwrap_or(source);
     let mut writer = Writer::new(source.document(), source.chapter(0), format, options)?;
-    let styles = writer.styles.clone();
-    writer.plan_fonts(source.document(), &styles, source.fonts, job.cancel)?;
+    let own = writer.plan_dresses(source)?;
+    let styles = writer.every_style();
+    writer.plan_fonts(source.document(), styles.iter().map(|s| &**s), source.fonts, job.cancel)?;
     writer.faces = source.fonts.cloned();
     writer.drawings = flow::local::drawings(source, &mut writer.warnings, job.cancel)?;
-    writer.flow(source, job)?;
+    writer.flow(source, &own, job)?;
     let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
     Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings, weight: None })
 }
@@ -171,7 +179,7 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
     let mut writer = Writer::new(first.document(), first.chapter(0), format, options)?;
     writer.review.qualify_figures = chapters.len() > 1;
     for view in volumes {
-        writer.plan_fonts(view.document(), view.styles(), Some(view.fonts()), job.cancel)?;
+        writer.plan_fonts(view.document(), [view.styles()], Some(view.fonts()), job.cancel)?;
     }
     writer.pages(volumes, job)?;
     let bytes = writer.pack(&chapters, job)?;
@@ -231,6 +239,9 @@ impl<'a> Writer<'a> {
             } else {
                 String::new()
             },
+            dresses: vec![],
+            dress: 0,
+            worn: vec![],
             warnings: vec![],
             warned_body_lines: false,
             tone: None,

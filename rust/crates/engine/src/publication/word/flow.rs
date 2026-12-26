@@ -131,7 +131,7 @@ impl Writer<'_> {
         }
     }
 
-    pub(super) fn flow(&mut self, source: &Manuscript<'_>, job: &mut Job<'_>) -> Result<()> {
+    pub(super) fn flow(&mut self, source: &Manuscript<'_>, own: &[usize], job: &mut Job<'_>) -> Result<()> {
         self.body.push_str("<w:body>");
         let mut chapter_names = vec![];
         let mut numbering = Vec::with_capacity(source.chapters.len());
@@ -229,6 +229,8 @@ impl Writer<'_> {
         let (mut styled, mut headed) = (None, None);
         for (c, chapter) in source.chapters.iter().enumerate() {
             job.send(Stage::Export, c, Some(source.chapters.len()))?;
+            self.wear(own[c]);
+            let from = self.reach();
             self.review.chapter();
             self.review.anchor(&chapter_names[c], &mut self.body)?;
             let mut s = Story {
@@ -262,6 +264,7 @@ impl Writer<'_> {
             self.solutions(&mut s, &mut track, last, None)?;
             self.works(&mut s, last, false)?;
             self.section(&s, if c + 1 == source.chapters.len() { SectionEnd::Document } else { SectionEnd::Page })?;
+            self.wore(from);
             (styled, headed) = (s.styled, s.headed);
         }
         job.send(Stage::Export, source.chapters.len(), Some(source.chapters.len()))
@@ -272,9 +275,18 @@ impl Writer<'_> {
         let source = s.source;
         let mut last = range.start;
         let mut next = range.start;
+        // A box for the foot of its page, and the block that it goes before.
+        let mut held: Option<(Range<usize>, usize)> = None;
+        let whole = range == (0..source.chapters[chapter].len());
         for (index, step) in source.outline.body_from(&source.chapters[chapter], range.start) {
             if index >= range.end {
                 break;
+            }
+            if let Some((block, _)) = held.take_if(|(_, until)| index >= *until) {
+                self.walk(s, track, chapter, block)?;
+            }
+            if held.as_ref().is_some_and(|(block, _)| block.contains(&index)) {
+                continue;
             }
             if index % 128 == 0 {
                 s.cancel.check()?;
@@ -298,6 +310,13 @@ impl Writer<'_> {
             if index < next || b.footnote.is_some() || section_break::fence(b) {
                 continue;
             }
+            if whole
+                && !s.nested()
+                && let Some(until) = self.foot_box(&source.chapters[chapter], track, id)
+            {
+                held = Some((index..track.scopes[&id] + 1, until));
+                continue;
+            }
             next = self.step(s, track, id, b)?;
             if !s.nested() {
                 for (id, key) in std::mem::take(&mut s.later) {
@@ -307,7 +326,43 @@ impl Writer<'_> {
                 }
             }
         }
+        if let Some((block, _)) = held {
+            self.walk(s, track, chapter, block)?;
+        }
         Ok(last)
+    }
+
+    /// Where a box for the foot of its page is written: after the story that
+    /// it closes. That is before the next heading as high as the last one, a
+    /// new page or another of these boxes.
+    fn foot_box(&self, chapter: &crate::ParsedChapter, track: &Track, id: BlockId) -> Option<usize> {
+        let styles = crate::style::array(&self.styles.settings["calloutStyles"]);
+        let low = |at: usize| {
+            let b = chapter.block(at).filter(|b| matches!(&b.kind, BlockKind::Begin(n) if n.as_ref() == "callout"))?;
+            let kind = b.attrs.get("type").map(String::as_str);
+            let own = || styles.iter().find(|s| s["id"].as_str() == kind && kind.is_some())?["placement"].as_str();
+            (b.attrs.get("placement").map(String::as_str).or_else(own) == Some("bottom")).then_some(())
+        };
+        low(id.index)?;
+        let end = |at: usize| track.scopes.get(&BlockId { index: at, ..id }).copied().unwrap_or(at);
+        let heading = |at: usize| match chapter.block(at)?.kind {
+            BlockKind::Heading(level) => Some(level),
+            _ => None,
+        };
+        let level = (0..id.index).rev().find_map(heading);
+        let first = end(id.index) + 1;
+        let mut at = first;
+        while let Some(b) = chapter.block(at) {
+            let last = end(at);
+            let stops = matches!(&b.kind, BlockKind::Directive(n) if n.as_ref() == "pagebreak")
+                || low(at).is_some()
+                || (at..=last).find_map(heading).is_some_and(|h| level.is_none_or(|level| h <= level));
+            if stops {
+                break;
+            }
+            at = last + 1;
+        }
+        (at > first).then_some(at)
     }
 
     /// Writes one block. Returns the first block after what it printed, when
@@ -542,6 +597,10 @@ impl Writer<'_> {
                 style = self.heading_base(*n, named.map(|name| (name, &*own)))?;
                 let listed = s.source.outline.listed_heading(id);
                 let outline = if listed { n.saturating_sub(1).min(8) } else { 9 };
+                // The first line of a box is at its top.
+                if s.boxes.last().is_some_and(|open| open.body_start == self.body.len()) {
+                    p.push_str(r#"<w:spacing w:before="0"/>"#);
+                }
                 write!(p, r#"<w:outlineLvl w:val="{outline}"/>"#)?;
             }
             BlockKind::Paragraph if b.verse && s.passage.is_none() => return self.verse(s, (id, r), b, anchors),
@@ -589,7 +648,7 @@ impl Writer<'_> {
                 if first {
                     let series = self.callouts.series(region, ordered, self.plain);
                     let start = start.unwrap_or(1) as usize;
-                    self.list_starts.push(List { series, start, ink: None });
+                    self.list_starts.push(List { series, dress: self.dress, start, ink: None });
                 }
                 s.last_list = Some(ordered);
                 let level = level.saturating_sub(1).min(8);

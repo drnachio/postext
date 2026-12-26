@@ -123,6 +123,7 @@ impl Writer<'_> {
         job.cancel.check()?;
         let mut pkg = Package::new(self.options.max_bytes)?;
         pkg.properties(&self.meta)?;
+        let styles = self.settle()?;
         self.body.push_str("</w:body>");
         // The colour of the paper, which a page of a fixed file paints itself.
         let ground = self.styles.page.background;
@@ -133,7 +134,7 @@ impl Writer<'_> {
         }
         pkg.add("word/document.xml", &format!("{CT}.wordprocessingml.document.main"), &word("document", &self.body))?;
         self.body = String::new();
-        pkg.part("Styles", "styles", "styles.xml", "styles", &self.style_sheet()?)?;
+        pkg.part("Styles", "styles", "styles.xml", "styles", &styles)?;
         let mut settings = String::new();
         if paper.is_some() {
             settings.push_str("<w:displayBackgroundShape/>");
