@@ -16323,7 +16323,8 @@ The comparison also found faults of the layout, now corrected:
 | Cases | Same tree as 1.x |
 | --- | --- |
 | stored chapters | 2,141 of 2,209 |
-| chapters of the published books, with their faces, pictures and music | 377 of 431 |
+| chapters of the published books, with their faces, pictures and music | 372 of 431 |
+| the same for the Spanish editions of the cookbook | 185 of 222 |
 
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
 
@@ -16341,8 +16342,8 @@ ADR 409 has the differences that are kept. The others are listed in #2702. The c
 - kashida could be added inside the label of a reference or a note call;
 - the word bank of a Japanese exercise was not in the order of JIS X 0208.
 
-The other 54 chapters have the same pages and the same words in every line, except where the table says otherwise. The names are those of
-the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 409.
+The other chapters have the same pages and the same words in every line, except where the table says otherwise. The names are those of
+the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 409. A recipe differs for the same cause in all its languages.
 
 | What differs from 1.x | Chapters |
 | --- | --- |
@@ -16356,7 +16357,12 @@ the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 
 | Warnings: marks that 1.x takes from the bounds of the face, and a picture moved by a rule of the page | `bulaq-framed-page`, `arabic-research-article`, the shared design in Arabic, `corporate-fifth-ink-report` |
 | Extent of ink, height of a mark, or a highlight that takes in the hyphen | `qasida-diwan-page`, `arabic-novel-right-bound`, `vertical-notes-and-sidenotes`, `proper-name-marks`, `colour-coded-study-highlights` |
 | `jukugo` of a reading in verse | `haiku-and-tanka` |
-| Axes of a variable face in the head of a table | `variable-font-axes` |
+| Axes of a variable face in the head of a table, and its kerning, which the stored trees have without the correction of #2767. The printed pages are the same | `variable-font-axes` |
+| Measure of a first line that opens with a bracket (ADR 424) | `japanese-technical-manual`, `jukugo-furigana-textbook`, `romaji-nikki`, `newspaper-daily-strip` (ja) |
+| Colours of JSON, from before #2532 in the stored trees. The printed pages are the same | `code-callouts-from-the-fence` |
+| Highlights and passages that take in a hyphen at the end of a line | `prose-without-stacks`, `amendment-redline` |
+| A heading that 1.x leaves alone at the foot of a page, a fault of 1.x (#2766) | `songbook-melody-words-chords` (es) |
+| Faces that the replay does not have. The printed pages are the same | `accessible-tagged-pdf`, `print-ready-pdf`, `boxes-split-float-pin` (es) |
 | A formula beside coloured text, which 1.x records in the colour of the paragraph | `course-notes-accessible-maths` |
 | An invisible mark after a sign in right-to-left text, and a colon in a balloon's name | `markdown-from-other-tools` (ar), `balloon-kinds` (ar) |
 | Order of the parts of a web address in Arabic | `nights-ordinal-headings` |

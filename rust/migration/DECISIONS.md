@@ -11824,3 +11824,15 @@ adds nothing to it. A face without variations, or whose pairs have none, uses th
 The kernel is the one of the WebAssembly build, so the packages of npm have the correction too. It can go when the crate corrects its offset.
 
 **Check.** The advances of six pairs of an instance are those of HarfBuzz.
+
+## 427. Balancing goes on reading its whole chapter
+
+Status: accepted (2026-12-26), #2701.
+
+A sentence that changes the number of lines places its chapter again from the first page. The pages before it could be kept only with a proof
+of how far each decision of the balancing reaches, and those decisions look back: a cap that is raised at the end of a section moves the cut
+of columns that were already full, and a figure can go to a page before the paragraph that cites it.
+
+The solver stays as it is. Keeping pages would add a second set of rules that must agree with the first, for a book that is one single chapter
+of some hundreds of balanced pages. There the edit takes 15.7 ms (p50) and 21.9 ms (p95) at 320 pages, against the goal of 16 ms. A chapter
+of 40 pages takes 1.6 and 2.3 ms. A letter does not place the chapter (decision 361), and the other chapters are not touched (decision 363).
