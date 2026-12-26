@@ -87,6 +87,13 @@ impl Output<'_> {
                 let Some(f) = p.fill() else { continue };
                 (f.paint(), f.opacity(), None)
             };
+            let hidden = match paint {
+                Paint::Color(c) => self.inks.hides(rgb(*c)),
+                _ => self.inks.replay,
+            };
+            if hidden {
+                continue;
+            }
             form.data.push_str("q\n");
             let mut keys = String::new();
             if opacity.get() != 1. {
@@ -95,11 +102,11 @@ impl Output<'_> {
             }
             if let Paint::Color(c) = paint {
                 let color = rgb(*c);
-                if self.inks.overprint(color) {
+                if self.inks.overprint(color, false)? {
                     keys.push_str(" /OP true /op true /OPM 1")
                 }
                 form.state(keys)?;
-                self.inks.paint(&mut form.data, color, stroke, false)?;
+                self.inks.paint(&mut form.data, color, stroke)?;
                 if let Some(s) = pen {
                     line_style(&mut form.data, s)?
                 }

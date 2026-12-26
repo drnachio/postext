@@ -1,6 +1,6 @@
 //! Axial and radial shadings with piecewise interpolation. The gradient
 //! axes and the opacity mask share the same user-space transformation.
-use super::super::{ColorSpace, inks::luma, shading::function};
+use super::super::{ColorSpace, shading::function};
 use super::{Form, Num, Output, Ref, path, paths::rgb, transform, usvg};
 use crate::{Error, Rect, Result};
 use std::fmt::Write;
@@ -46,32 +46,16 @@ impl Output<'_> {
     }
 
     fn shading(&mut self, ramp: &Ramp<'_>, alpha: bool) -> Result<Ref> {
-        let space = if alpha { ColorSpace::Grayscale } else { self.target.space };
         let stops = ramp.gradient.stops();
-        let mut points = Vec::with_capacity(stops.len());
-        for (i, s) in stops.iter().enumerate() {
-            if i % 256 == 0 {
-                self.cancel.check()?
-            }
-            let c = rgb(s.color());
-            let value = if alpha {
-                Num(s.opacity().get().into()).to_string()
-            } else if let Some(t) = &self.inks.press {
-                let [c, m, y, k] = t.from_rgb(c.channels()).map(Num);
-                format!("{c} {m} {y} {k}")
-            } else if space == ColorSpace::Grayscale {
-                Num(luma(c)).to_string()
-            } else {
-                let [r, g, b] = c.channels().map(Num);
-                format!("{r} {g} {b}")
-            };
-            points.push((s.offset().get().into(), value));
-        }
+        let (space, amounts) = if alpha {
+            let values = stops.iter().map(|s| Num(s.opacity().get().into()).to_string());
+            (format!("/{}", ColorSpace::Grayscale.device()), values.collect())
+        } else {
+            self.inks.knock();
+            self.inks.ramp(&mut self.file, &stops.iter().map(|s| rgb(s.color())).collect::<Vec<_>>())?
+        };
+        let points: Vec<_> = stops.iter().map(|s| f64::from(s.offset().get())).zip(amounts).collect();
         let f = function(&mut self.file, &points)?;
-        self.file.add(&format!(
-            "<< {} /ColorSpace /{} /Function {f} /Extend [true true] >>",
-            ramp.geometry,
-            space.device()
-        ))
+        self.file.add(&format!("<< {} /ColorSpace {space} /Function {f} /Extend [true true] >>", ramp.geometry,))
     }
 }

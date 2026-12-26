@@ -1,3 +1,4 @@
+mod layers;
 mod letters;
 mod opening;
 use super::{
@@ -110,6 +111,7 @@ impl<'a> Output<'a> {
             negative: self.target.negative.then_some(sheet.bleed),
         };
         let scale = self.scale;
+        self.inks.sheet();
         if self.options.paper.a > 0 {
             self.tags.begin(&mut p.data, None, index, p.id)?;
             p.data.push_str("q\n");
@@ -126,6 +128,9 @@ impl<'a> Output<'a> {
             return Err(Error::Export("unbalanced PDF paint stream".into()));
         }
         p.data.push_str("Q\n");
+        if self.inks.is_cut() {
+            self.layers(&mut p)?;
+        }
         // Draw the proof in physical points, bounded by the bleed. The
         // marks begin outside this box. A second multiplication of a
         // rounded DPI matrix can leave a one-pixel seam at the bottom.
@@ -223,6 +228,8 @@ impl<'a> Output<'a> {
         let contours = crate::Path::Contours(&shape.path);
         let even = shape.winding == Winding::EvenOdd;
         match shape.fill.as_ref().filter(|ink| !ink.is_clear()) {
+            Some(Ink::Solid(color)) if self.inks.hides(*color) => (),
+            Some(Ink::Gradient(_)) if self.inks.replay => (),
             Some(Ink::Solid(color)) => {
                 p.data.push_str("q\n");
                 self.inks.set(&mut p.data, *color, false, false)?;
@@ -238,7 +245,7 @@ impl<'a> Output<'a> {
             }
             None => (),
         }
-        if let Some(pen) = shape.line() {
+        if let Some(pen) = shape.line().filter(|pen| !self.inks.hides(pen.color)) {
             p.data.push_str("q\n");
             self.inks.set(&mut p.data, pen.color, true, false)?;
             let cap = match pen.cap {
@@ -261,10 +268,8 @@ impl<'a> Output<'a> {
         }
         Ok(())
     }
-    fn push(&mut self, p: &mut Page<'a>, g: Group<'a>) -> Result<()> {
-        if g.blend == crate::paint::Blend::DestinationIn {
-            return Err(Error::Unsupported("PDF destination-in group".into()));
-        }
+    /// Take the coordinates, the opacity and the clips of a group.
+    fn enter(&mut self, p: &mut Page<'a>, g: &Group<'a>) -> Result<()> {
         let parent = p.state.map;
         p.stack.push(p.state);
         p.state.map = g.transform.then(parent);
@@ -285,7 +290,7 @@ impl<'a> Output<'a> {
             matrix = matrix.then(page);
         }
         path::transform(&mut p.data, matrix)?;
-        self.mixing(p, &g)?;
+        self.mixing(p, g)?;
         if let Some(r) = g.clip {
             path::rect(&mut p.data, path::points(r, self.scale))?;
             p.data.push_str("W n\n");
@@ -294,6 +299,13 @@ impl<'a> Output<'a> {
             path::path(&mut p.data, crate::Path::Contours(contours), self.scale)?;
             p.data.push_str(if rule == Winding::EvenOdd { "W* n\n" } else { "W n\n" });
         }
+        Ok(())
+    }
+    fn push(&mut self, p: &mut Page<'a>, g: Group<'a>) -> Result<()> {
+        if g.blend == crate::paint::Blend::DestinationIn {
+            return Err(Error::Unsupported("PDF destination-in group".into()));
+        }
+        self.enter(p, &g)?;
         match g.owner {
             Owner::Fragment(_, location) => {
                 let f = self.book.view.fragment(location).ok_or(Error::InvalidPosition)?;
@@ -368,7 +380,7 @@ impl<'a> Output<'a> {
                     // Some readers use the text fill and others inherit the
                     // stroking colour when replaying the stencil's paths.
                     self.inks.set(&mut p.data, line.line.base_color, false, false)?;
-                    self.inks.paint(&mut p.data, line.line.base_color, true, false)?;
+                    self.inks.paint(&mut p.data, line.line.base_color, true)?;
                     self.fonts.task(&mut p.data, task, self.scale)?;
                     p.end(self.target.tagged);
                 }
@@ -520,6 +532,134 @@ impl<'a> Output<'a> {
         }
         Ok(())
     }
+    /// Fill or stroke a path.
+    fn mark(&mut self, p: &mut Page<'a>, shape: crate::Path<'_>, brush: Brush) -> Result<()> {
+        p.data.push_str("q\n");
+        let op = match brush {
+            Brush::Fill(color, winding) => {
+                let large =
+                    matches!(shape,crate::Path::Rect(r) if r.width.min(r.height)>=self.inks.policy.rich_black_min);
+                self.inks.set(&mut p.data, color, false, large)?;
+                if winding == Winding::EvenOdd { "f*" } else { "f" }
+            }
+            Brush::Stroke(_, width) if p.state.marks => {
+                writeln!(p.data, "/Register CS 1 SCN {} w", Num((width * self.scale).max(0.01)))?;
+                "S"
+            }
+            Brush::Stroke(color, width) | Brush::RoundStroke(color, width) => {
+                self.inks.set(&mut p.data, color, true, false)?;
+                if matches!(brush, Brush::RoundStroke(..)) {
+                    p.data.push_str("1 J 1 j\n");
+                }
+                writeln!(p.data, "{} w", Num(width * self.scale))?;
+                "S"
+            }
+        };
+        if let (crate::Path::Rect(r), Brush::Stroke(..)) = (shape, brush)
+            && !p.state.nested
+            && p.state.item.is_some_and(|i| matches!(self.book.items[i].read.first.role, crate::vdt::Role::Table))
+        {
+            path::cell(&mut p.data, path::points(r, self.scale))?
+        } else {
+            path::path(&mut p.data, shape, self.scale)?;
+        }
+        writeln!(p.data, "{op}\nQ")?;
+        Ok(())
+    }
+    fn dashed(&mut self, p: &mut Page<'a>, d: crate::paint::Dashed<'_>) -> Result<()> {
+        p.data.push_str("q\n0 J 1 j\n");
+        self.inks.set(&mut p.data, d.color, true, false)?;
+        write!(p.data, "{} w [", Num(d.width * self.scale))?;
+        for len in d.lengths() {
+            write!(p.data, "{} ", Num(len * self.scale))?;
+        }
+        p.data.push_str("] 0 d\n");
+        path::path(&mut p.data, crate::Path::Contours(d.path), self.scale)?;
+        p.data.push_str("S\nQ\n");
+        Ok(())
+    }
+    fn halo(&mut self, p: &mut Page<'a>, letters: crate::Letters<'_>, ink: crate::Color, width: f64) -> Result<()> {
+        if !letters.face.embedding().outlines {
+            return Err(Error::Export(format!(
+                "outline embedding restricted for {}",
+                letters.face.descriptor().family
+            )));
+        }
+        let data = &mut p.data;
+        data.push_str("q\n1 j\n");
+        self.inks.set(data, ink, true, false)?;
+        self.inks.set(data, ink, false, false)?;
+        writeln!(data, "{} w", Num(width * letters.face.metrics().units_per_em as f64 / letters.run.size))?;
+        let cache = p.halos.get_or_insert_with(|| crate::GlyphCache::new(self.book.view.fonts(), 1 << 20));
+        for glyph in letters.glyphs {
+            self.cancel.check()?;
+            let vertices = cache.outline(letters.run.font, glyph.id)?;
+            if vertices.is_empty() {
+                continue;
+            }
+            data.push_str("q\n");
+            path::transform(data, letters.placement(glyph).then(Transform::scale(self.scale, self.scale)))?;
+            path::contours(data, vertices.iter().copied())?;
+            data.push_str("B\nQ\n");
+        }
+        data.push_str("Q\n");
+        Ok(())
+    }
+    fn equation(&mut self, p: &mut Page<'a>, ink: &crate::paint::EquationInk<'_>) -> Result<()> {
+        p.data.push_str("q\n");
+        // Math uses local coordinates for its glyphs and contours.
+        // Convert both through its existing placement exactly once.
+        path::transform(&mut p.data, ink.transform.then(crate::Transform::scale(self.scale, self.scale)))?;
+        let mut last = None;
+        ink.visit(|color, part| -> Result<()> {
+            self.cancel.check()?;
+            if self.inks.hides(color) {
+                return Ok(());
+            }
+            if last.is_none() {
+                self.inks.set(&mut p.data, color, false, false)?;
+            } else if last != Some(color) {
+                self.inks.change(&mut p.data, color, false)?;
+            }
+            last = Some(color);
+            match part {
+                crate::paint::EquationPart::Contours(contours) => {
+                    path::contours(&mut p.data, contours.iter().copied())?;
+                    p.data.push_str("f\n");
+                }
+                crate::paint::EquationPart::Glyph(g) => {
+                    let face = self.book.view.fonts().get(g.face).ok_or(crate::Error::InvalidPosition)?;
+                    let font = self.fonts.select(&mut self.file, g.face, face)?;
+                    let mut units = [0; 2];
+                    let units = g.scalar.encode_utf16(&mut units);
+                    let replacement = !font.matches_mapping(g.id, units);
+                    let cid = font.cid(g.id, units);
+                    let [a, _, _, _, x, y] = g.transform.0;
+                    let size = a * f64::from(face.metrics().units_per_em);
+                    if replacement {
+                        writeln!(p.data, "/Span << /ActualText {} >> BDC", string(&g.scalar.to_string()))?
+                    }
+                    writeln!(
+                        p.data,
+                        "BT /F{} {} Tf 1 0 0 -1 {} {} Tm <{cid:04X}> Tj ET",
+                        g.face.index(),
+                        Num(size),
+                        Num(x),
+                        Num(y)
+                    )?;
+                    if replacement {
+                        p.data.push_str("EMC\n")
+                    }
+                }
+            }
+            if p.data.len() > self.options.max_bytes {
+                return Err(Error::Limit("publication bytes"));
+            }
+            Ok(())
+        })?;
+        p.data.push_str("Q\n");
+        Ok(())
+    }
     fn draw(&mut self, p: &mut Page<'a>, cmd: Command<'a>) -> Result<()> {
         self.cancel.check()?;
         if p.data.len() > self.options.max_bytes.saturating_mul(64).max(64 << 10) {
@@ -529,6 +669,10 @@ impl<'a> Output<'a> {
             p.close_text(self.target.tagged);
         }
         match cmd {
+            Command::Path(_, Brush::Fill(ink, _) | Brush::Stroke(ink, _) | Brush::RoundStroke(ink, _))
+            | Command::Halo(_, ink, _)
+                if self.inks.hides(ink) => {}
+            Command::Dashed(d) if self.inks.hides(d.color) => (),
             Command::Push(g) => self.push(p, g)?,
             Command::Pop => {
                 let prev = p.stack.pop().ok_or_else(|| Error::Export("unbalanced PDF group".into()))?;
@@ -555,37 +699,7 @@ impl<'a> Output<'a> {
                 if !p.state.grouped_ink {
                     self.tags.begin(&mut p.data, None, p.index, p.id)?;
                 }
-                p.data.push_str("q\n");
-                let op = match brush {
-                    Brush::Fill(color, winding) => {
-                        let large = matches!(shape,crate::Path::Rect(r) if r.width.min(r.height)>=self.inks.policy.rich_black_min);
-                        self.inks.set(&mut p.data, color, false, large)?;
-                        if winding == Winding::EvenOdd { "f*" } else { "f" }
-                    }
-                    Brush::Stroke(_, width) if p.state.marks => {
-                        writeln!(p.data, "/Register CS 1 SCN {} w", Num((width * self.scale).max(0.01)))?;
-                        "S"
-                    }
-                    Brush::Stroke(color, width) | Brush::RoundStroke(color, width) => {
-                        self.inks.set(&mut p.data, color, true, false)?;
-                        if matches!(brush, Brush::RoundStroke(..)) {
-                            p.data.push_str("1 J 1 j\n");
-                        }
-                        writeln!(p.data, "{} w", Num(width * self.scale))?;
-                        "S"
-                    }
-                };
-                if let (crate::Path::Rect(r), Brush::Stroke(..)) = (shape, brush)
-                    && !p.state.nested
-                    && p.state
-                        .item
-                        .is_some_and(|i| matches!(self.book.items[i].read.first.role, crate::vdt::Role::Table))
-                {
-                    path::cell(&mut p.data, path::points(r, self.scale))?
-                } else {
-                    path::path(&mut p.data, shape, self.scale)?;
-                }
-                writeln!(p.data, "{op}\nQ")?;
+                self.mark(p, shape, brush)?;
                 if !p.state.grouped_ink {
                     p.end(self.target.tagged);
                 }
@@ -601,96 +715,19 @@ impl<'a> Output<'a> {
             }
             Command::Dashed(d) => {
                 self.tags.begin(&mut p.data, None, p.index, p.id)?;
-                p.data.push_str("q\n0 J 1 j\n");
-                self.inks.set(&mut p.data, d.color, true, false)?;
-                write!(p.data, "{} w [", Num(d.width * self.scale))?;
-                for len in d.lengths() {
-                    write!(p.data, "{} ", Num(len * self.scale))?;
-                }
-                p.data.push_str("] 0 d\n");
-                path::path(&mut p.data, crate::Path::Contours(d.path), self.scale)?;
-                p.data.push_str("S\nQ\n");
+                self.dashed(p, d)?;
                 p.end(self.target.tagged);
             }
             Command::Halo(letters, ink, width) => {
-                if !letters.face.embedding().outlines {
-                    return Err(Error::Export(format!(
-                        "outline embedding restricted for {}",
-                        letters.face.descriptor().family
-                    )));
-                }
-                let data = &mut p.data;
-                self.tags.begin(data, None, p.index, p.id)?;
-                data.push_str("q\n1 j\n");
-                self.inks.set(data, ink, true, false)?;
-                self.inks.set(data, ink, false, false)?;
-                writeln!(data, "{} w", Num(width * letters.face.metrics().units_per_em as f64 / letters.run.size))?;
-                let cache = p.halos.get_or_insert_with(|| crate::GlyphCache::new(self.book.view.fonts(), 1 << 20));
-                for glyph in letters.glyphs {
-                    self.cancel.check()?;
-                    let vertices = cache.outline(letters.run.font, glyph.id)?;
-                    if vertices.is_empty() {
-                        continue;
-                    }
-                    data.push_str("q\n");
-                    path::transform(data, letters.placement(glyph).then(Transform::scale(self.scale, self.scale)))?;
-                    path::contours(data, vertices.iter().copied())?;
-                    data.push_str("B\nQ\n");
-                }
-                data.push_str("Q\n");
+                self.tags.begin(&mut p.data, None, p.index, p.id)?;
+                self.halo(p, letters, ink, width)?;
                 p.end(self.target.tagged);
             }
             Command::Glyphs(r) => self.letters(p, r)?,
             Command::Equation(ink) => {
                 let tag = self.tags.equation(p.state.tag, ink.equation)?;
                 self.tags.begin(&mut p.data, tag, p.index, p.id)?;
-                p.data.push_str("q\n");
-                // Math uses local coordinates for its glyphs and contours.
-                // Convert both through its existing placement exactly once.
-                path::transform(&mut p.data, ink.transform.then(crate::Transform::scale(self.scale, self.scale)))?;
-                let mut last = None;
-                ink.visit(|color, part| -> Result<()> {
-                    self.cancel.check()?;
-                    if last != Some(color) {
-                        self.inks.set(&mut p.data, color, false, false)?;
-                        last = Some(color);
-                    }
-                    match part {
-                        crate::paint::EquationPart::Contours(contours) => {
-                            path::contours(&mut p.data, contours.iter().copied())?;
-                            p.data.push_str("f\n");
-                        }
-                        crate::paint::EquationPart::Glyph(g) => {
-                            let face = self.book.view.fonts().get(g.face).ok_or(crate::Error::InvalidPosition)?;
-                            let font = self.fonts.select(&mut self.file, g.face, face)?;
-                            let mut units = [0; 2];
-                            let units = g.scalar.encode_utf16(&mut units);
-                            let replacement = !font.matches_mapping(g.id, units);
-                            let cid = font.cid(g.id, units);
-                            let [a, _, _, _, x, y] = g.transform.0;
-                            let size = a * f64::from(face.metrics().units_per_em);
-                            if replacement {
-                                writeln!(p.data, "/Span << /ActualText {} >> BDC", string(&g.scalar.to_string()))?
-                            }
-                            writeln!(
-                                p.data,
-                                "BT /F{} {} Tf 1 0 0 -1 {} {} Tm <{cid:04X}> Tj ET",
-                                g.face.index(),
-                                Num(size),
-                                Num(x),
-                                Num(y)
-                            )?;
-                            if replacement {
-                                p.data.push_str("EMC\n")
-                            }
-                        }
-                    }
-                    if p.data.len() > self.options.max_bytes {
-                        return Err(Error::Limit("publication bytes"));
-                    }
-                    Ok(())
-                })?;
-                p.data.push_str("Q\n");
+                self.equation(p, &ink)?;
                 p.end(self.target.tagged);
             }
             Command::Image(image) if p.state.grouped_ink => self.image(&mut p.data, image)?,

@@ -48,7 +48,17 @@ fn mode(blend: BlendMode) -> &'static str {
 impl Output<'_> {
     pub(super) fn write_vector(&mut self, tree: &usvg::Tree) -> Result<Ref> {
         let mut drawing = Form::default();
+        let around = self.inks.sheet();
         self.group(&mut drawing, tree.root(), tree.fontdb())?;
+        if self.inks.is_cut() {
+            drawing.data.push_str("/Artifact BMC\n");
+            self.inks.replay = true;
+            let drawn = self.group(&mut drawing, tree.root(), tree.fontdb());
+            self.inks.replay = false;
+            drawn?;
+            drawing.data.push_str("EMC\n");
+        }
+        self.inks.resume(around);
         let size = tree.size();
         let bounds = Rect::new(0., 0., size.width().into(), size.height().into());
         drawing.finish(&mut self.file, self.inks.spaces, bounds, None)
@@ -76,7 +86,10 @@ impl Output<'_> {
             }
             if let Some(mask) = g.mask() {
                 let mut stencil = Form::default();
+                // Whites and varnishes show through the same mask again.
+                let replay = std::mem::take(&mut self.inks.replay);
                 self.group(&mut stencil, mask.root(), db)?;
+                self.inks.replay = replay;
                 let id =
                     stencil.finish(&mut self.file, self.inks.spaces, rect(mask.rect()), Some(self.target.space))?;
                 let channel = match mask.kind() {
@@ -132,9 +145,10 @@ impl Output<'_> {
     /// corner in pixels, and that of a PDF image from the bottom left.
     fn svg_image(&mut self, form: &mut Form, image: &usvg::Image) -> Result<()> {
         use usvg::ImageKind;
-        if !image.is_visible() {
+        if !image.is_visible() || self.inks.replay {
             return Ok(());
         }
+        self.inks.knock();
         let bytes = match image.kind() {
             ImageKind::JPEG(b) | ImageKind::PNG(b) | ImageKind::GIF(b) | ImageKind::WEBP(b) => b,
             ImageKind::SVG(_) => return Err(Error::Unsupported("drawing inside an SVG picture".into())),

@@ -52,6 +52,11 @@ impl OutputTransform {
         }
         Ok(Self { profile, options, black, xyz, ramp: Arc::new(ramp) })
     }
+    /// The same press with another policy.
+    #[cfg(all(feature = "pdf", feature = "raster"))]
+    pub(crate) fn adjusted(&self, options: TransformOptions) -> Self {
+        Self { options, ..self.clone() }
+    }
     /// Profile used by this transform.
     pub fn profile(&self) -> &IccProfile {
         &self.profile

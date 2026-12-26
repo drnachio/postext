@@ -11597,3 +11597,35 @@ The document tree had both and no output painted them.
 - Word and InDesign files print these letters filled, as in 1.x.
 - The engine asks `ttf-parser` for `gvar-alloc`. Only the PDF and picture features did. In a build without them, the glyphs of a variable
   font with many variations had no outlines, so an SVG page lost its text.
+
+## 417. Print pictures keep the values of their file
+
+Status: accepted (2026-12-26), #2729.
+
+A print PDF separated every picture from its RGB preview, printed all jobs on the four process plates, and treated a white or a varnish
+as an ordinary spot colour. The settings for these (`print.imageColor`, `printColor`, `convertImages`, `print.plates` and the finishes
+of the inks) had an effect in 1.x only.
+
+- `color::picture` turns the settings into tables of colour, one per kind of picture and source profile. The PDF writer keeps them for
+  the whole file, so a book with forty paintings computes one table.
+- A CMYK or grey JPEG goes into the file as it is. A picture is decoded again only if its values have to change.
+- `media::original` reads the TIFF and Photoshop files of a printer: strips and tiles, the usual compressions, 1, 8 and 16 bits, and the
+  flattened picture of a Photoshop file. The size is checked before any memory is taken. If a file cannot be read, its preview is printed
+  and `pictureOriginalUnreadable` says so.
+- A job on few plates has a colour space with the inks of the job only. Text, rules, gradients and pictures go through the same
+  function, so a colour cannot reach a plate that the job does not print.
+- Marks in white or varnish are drawn with the page, and the page is drawn a second time for the inks that the marks above them had
+  knocked out. The second drawing is an artifact with overprint: it adds nothing to the text, the structure or the other plates.
+- Every change of colour writes its overprint state. Before, the state of one colour stayed on for the next colour of the same formula or
+  outline.
+
+**Differences that are kept**
+
+- With `convertImages: false`, each RGB picture names its own profile, or sRGB. 1.x names one profile for the whole page
+  (`/DefaultRGB`).
+- A CMYK JPEG is inverted if its Adobe marker says so. 1.x always inverts it.
+- A white or a varnish that the job does not print leaves no mark. 1.x draws it with no ink.
+- The colours of an SVG gradient that are inks of the book print in these inks.
+- A PDF named as the master of a figure is not placed: its preview is printed.
+- As in 1.x, a grey PNG is separated in four inks also when `grayDotGain` is `none`, though the documentation of the setting says black
+  alone.

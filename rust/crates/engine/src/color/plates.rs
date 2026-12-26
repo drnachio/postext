@@ -1,6 +1,6 @@
 use super::{
     Cmyk, Lab, OutputTransform, PrintPolicy, Separation,
-    inks::{KEYS, NAMES, key},
+    inks::{KEYS, NAMES, defaults_to_overprint, key},
 };
 use crate::{Color, Error, Result};
 use serde_json::Value;
@@ -70,8 +70,11 @@ impl Plates {
             } else {
                 ink.and_then(|e| e.alternate).or_else(|| spot.map(|s| s.alternate))
             };
-            let overprint =
-                process.is_none() && ink.and_then(|e| e.overprint).unwrap_or_else(|| spot.is_some_and(|s| s.overprint));
+            let overprint = process.is_none()
+                && ink.and_then(|e| e.overprint).unwrap_or_else(|| match spot {
+                    Some(s) => s.overprint,
+                    None => defaults_to_overprint(ink.and_then(|e| e.finish)),
+                });
             out.inks.push(Plate { name, process, alternate, overprint, curve: vec![] });
         }
         if out.inks.is_empty() {
@@ -111,6 +114,31 @@ impl Plates {
     /// Process channels above the print tolerance and absent from the job.
     pub fn missing(&self, c: Cmyk) -> Vec<&'static str> {
         (0..4).filter(|&j| c[j] > 0.0005 && !self.inks.iter().any(|i| i.process == Some(j))).map(|j| KEYS[j]).collect()
+    }
+    /// The ink of picture plate `n` for each tone, 0 for paper and 255 for
+    /// the darkest shadow. Without a curve of its own, one plate follows the
+    /// tone, and of two the first takes the shadows and the second the
+    /// middle tones.
+    #[cfg(all(feature = "pdf", feature = "raster"))]
+    pub(crate) fn tone_curve(&self, n: usize) -> [u8; 256] {
+        let own = self.images.get(n).map_or(&[][..], |&i| &self.inks[i].curve);
+        let points: &[(f64, f64)] = match (own, self.images.len(), n) {
+            ([_, ..], _, _) => own,
+            (_, 0 | 1, _) => &[(0., 0.), (100., 100.)],
+            (_, _, 0) => &[(0., 0.), (40., 10.), (75., 50.), (100., 100.)],
+            _ => &[(0., 0.), (30., 25.), (70., 60.), (100., 75.)],
+        };
+        std::array::from_fn(|t| {
+            let t = t as f64 / 2.55;
+            let next = points.partition_point(|p| p.0 < t);
+            let ink = match (next.checked_sub(1).map(|i| points[i]), points.get(next)) {
+                (None, Some(p)) => p.1,
+                (Some(p), None) => p.1,
+                (Some(a), Some(b)) => a.1 + (t - a.0) / (b.0 - a.0) * (b.1 - a.1),
+                (None, None) => t,
+            };
+            (ink.clamp(0., 100.) * 2.55).round() as u8
+        })
     }
     /// Sum the process equivalents and clamp the result.
     pub fn alternate(&self, tints: &[(usize, f64)]) -> Cmyk {

@@ -38,6 +38,21 @@ impl SeparationLut {
     pub fn new(output: &OutputTransform, size: usize, cancel: &CancellationToken) -> Result<Self> {
         Ok(Self(Lut::new(size, cancel, |rgb| output.from_rgb(rgb))?))
     }
+    /// The table for pixels that `source` describes.
+    #[cfg(all(feature = "pdf", feature = "raster"))]
+    pub(crate) fn through(
+        output: &OutputTransform,
+        source: Option<&super::IccProfile>,
+        size: usize,
+        cancel: &CancellationToken,
+    ) -> Result<Self> {
+        let Some(source) = source else { return Self::new(output, size, cancel) };
+        source.device_to_xyz(&[0.; 3], output.options().intent)?;
+        let intent = output.options().intent;
+        Ok(Self(Lut::new(size, cancel, |rgb| {
+            output.from_xyz(source.device_to_xyz(&rgb, intent).expect("checked source profile"))
+        })?))
+    }
     /// Separate into exactly four bytes per pixel. Supply one alpha byte
     /// per pixel to retain transparency. Otherwise flatten onto white.
     /// Returns true if any retained alpha is below 255.

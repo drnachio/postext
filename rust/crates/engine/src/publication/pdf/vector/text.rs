@@ -57,17 +57,20 @@ impl Output<'_> {
             let Some(fill) = span.fill.as_ref() else { continue };
             let usvg::Paint::Color(color) = fill.paint() else { continue };
             let color = rgb(*color);
+            if self.inks.hides(color) {
+                continue;
+            }
             form.data.push_str("q\n");
             let mut keys = String::new();
             if fill.opacity().get() != 1. {
                 let a = Num(fill.opacity().get().into());
                 write!(keys, "/ca {a} /CA {a}")?;
             }
-            if self.inks.overprint(color) {
+            if self.inks.overprint(color, false)? {
                 keys.push_str(" /OP true /op true /OPM 1")
             }
             form.state(keys)?;
-            self.inks.paint(&mut form.data, color, false, false)?;
+            self.inks.paint(&mut form.data, color, false)?;
             form.data.push_str("BT\n");
             let mut active = None;
             for g in &span.positioned_glyphs {

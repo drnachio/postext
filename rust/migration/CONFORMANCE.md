@@ -16382,6 +16382,31 @@ The cases of `tree/settings.py` were also painted (`painted_pages`), and `tree/u
 leave the SVG pages alone. These letters were the only setting that no page showed. The rest of the list has no ink to change: a radius
 on a box without a border, a weight that the family does not have, an indent on a line set to the right.
 
+### Pictures, plates and special inks of a print PDF (#2729)
+
+`pintura-espanola` (48 pages, colour paintings) was printed by both engines with six print settings, and Ghostscript separated pages of
+each file (`tiffsep`, 36 dpi). The table gives the ink of each plate, from 0 to 255, as a mean of 12 pages.
+
+| Print settings | Plate | Native | 1.x |
+| --- | --- | ---: | ---: |
+| PDF/X-4 and PDF/X-1a | Cyan | 49.0 | 49.6 |
+| | Magenta | 41.8 | 42.4 |
+| | Yellow | 37.0 | 37.4 |
+| | Black | 39.9 | 40.7 |
+| `convertImages: false` | Cyan | 48.0 | 48.5 |
+| | Black | 37.7 | 38.4 |
+| Two inks, `Black` and `Warm` | Black | 50.2 | 51.0 |
+| | Warm | 37.8 | 38.6 |
+| | Cyan, magenta, yellow | 0 | 0 |
+
+The difference left is in the edges of the letters, and it goes away with the resolution: on a page of text only, black is 13.5 against
+16.6 at 36 dpi and 7.34 against 7.33 at 1,200 dpi. With a white, a varnish and a spot colour in the running head, those three plates are
+the same in both files.
+
+The times of the whole command, one run each on the development computer, were 3.7 s (1.x: 9.3 s) for PDF/X-4, 2.1 s (7.9 s) for two
+inks and 0.16 s (0.89 s) with the pictures left as they are. In PDFs without print settings, the only change in eight public books is
+the order of the entries of the pictures.
+
 ### The native engine in the layout worker (#2725)
 
 The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with

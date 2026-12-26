@@ -93,24 +93,17 @@ impl Shadings {
         Ok(())
     }
 
-    fn shading(&mut self, file: &mut File, g: &Gradient, scale: f64, inks: Option<&Inks<'_>>) -> Result<Ref> {
-        let mut stops = Vec::with_capacity(g.stops.len());
-        for s in g.stops.iter() {
-            stops.push((
-                s.offset,
-                match inks {
-                    Some(inks) => inks.channels(s.color),
-                    None => Num(f64::from(s.color.a) / 255.).to_string(),
-                },
-            ));
-        }
-        let space = inks.map_or(ColorSpace::Grayscale, Inks::space);
+    fn shading(&mut self, file: &mut File, g: &Gradient, scale: f64, inks: Option<&mut Inks<'_>>) -> Result<Ref> {
+        let (space, amounts) = match inks {
+            Some(inks) => inks.ramp(file, &g.stops.iter().map(|s| s.color).collect::<Vec<_>>())?,
+            None => {
+                let alpha = g.stops.iter().map(|s| Num(f64::from(s.color.a) / 255.).to_string());
+                (format!("/{}", ColorSpace::Grayscale.device()), alpha.collect())
+            }
+        };
+        let stops = g.stops.iter().map(|s| s.offset).zip(amounts).collect::<Vec<_>>();
         let f = function(file, &stops)?;
-        file.add(&format!(
-            "<< {} /ColorSpace /{} /Function {f} /Extend [true true] >>",
-            geometry(g.line, scale),
-            space.device()
-        ))
+        file.add(&format!("<< {} /ColorSpace {space} /Function {f} /Extend [true true] >>", geometry(g.line, scale),))
     }
 
     /// Paint the current clip with a gradient.
@@ -122,6 +115,7 @@ impl Shadings {
         g: &Gradient,
         scale: f64,
     ) -> Result<()> {
+        inks.knock();
         let mut g = g.clone();
         if g.stops.iter().any(|s| s.color.a != 255) {
             let mut stops = g.stops.to_vec();

@@ -15,6 +15,8 @@ mod metadata;
 mod navigation;
 mod page;
 mod path;
+#[cfg(feature = "raster")]
+mod pictures;
 mod settings;
 mod shading;
 mod tags;
@@ -139,7 +141,9 @@ pub(super) fn publish(
         job.send(Stage::Export, i + 1, Some(view.page_count()))?;
     }
     let navigation = out.navigation()?;
-    let Output { mut file, book, pages, fonts, inks, dies, tags, images, shadings, forms, log: mut warnings, .. } = out;
+    let Output {
+        mut file, book, pages, fonts, mut inks, dies, tags, images, shadings, forms, log: mut warnings, ..
+    } = out;
     log.append(&mut warnings);
     let font = fonts.write(&mut file, target.part == 1, job.cancel)?;
     inks.finish(&mut file, &shadings, dies.any(), log)?;

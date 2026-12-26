@@ -9,6 +9,8 @@ pub(crate) use inks::key as ink_key;
 pub use inks::{PrintPolicy, Separation, Spot, ink_name_problem, printable_ink_name};
 pub use plates::{Mix, Plate, Plates};
 mod lookup;
+#[cfg(all(feature = "pdf", feature = "raster"))]
+pub(crate) mod picture;
 mod pixel;
 mod proof;
 mod transform;

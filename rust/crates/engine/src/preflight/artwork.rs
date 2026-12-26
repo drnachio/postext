@@ -99,10 +99,12 @@ impl Scan<'_> {
             let global = &self.view.styles.settings["print"]["imageColor"];
             let field = |k: &str| spec["printColor"].get(k).unwrap_or(&global[k]);
             let bmp = &spec["bitmap"];
+            let extension = file.rsplit('.').next().unwrap_or_default();
             if field("cmykProfile") == "convert"
                 && field("embeddedProfile") == "use"
                 && bmp["printFileId"].is_null()
-                && bmp["format"].as_str().is_some_and(|s| s.to_lowercase().starts_with("jp"))
+                && spec["printFile"].is_null()
+                && bmp["format"].as_str().unwrap_or(extension).to_lowercase().starts_with("jp")
                 && self.foreign.insert(file.to_owned())
             {
                 issues.push(issue(Check::CmykImageForeign(profile.info().description.clone()), Level::Warning))

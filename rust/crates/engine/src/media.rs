@@ -2,6 +2,8 @@
 //! Reads dimensions for preflight, not a validation of complete image data.
 pub(crate) mod crop;
 mod density;
+#[cfg(all(feature = "pdf", feature = "raster"))]
+pub(crate) mod original;
 pub use postext_layout::qr;
 pub(crate) mod video;
 use crate::color::{ColorSpace, IccProfile};
@@ -33,6 +35,27 @@ fn le32(b: &[u8], i: usize) -> Option<u32> {
 fn be32(b: &[u8], i: usize) -> Option<u32> {
     Some(u32::from_be_bytes(b.get(i..i + 4)?.try_into().ok()?))
 }
+/// The most that an embedded profile may inflate to.
+const MAX_PROFILE: usize = 16 << 20;
+
+/// The profile before the pixels: a name, a compression method and a zlib
+/// stream.
+fn png_profile(bytes: &[u8]) -> Option<IccProfile> {
+    let mut rest = bytes.get(33..)?;
+    loop {
+        let length = be32(rest, 0)? as usize;
+        let (kind, data) = (rest.get(4..8)?, rest.get(8..8usize.checked_add(length)?)?);
+        match kind {
+            b"iCCP" => {
+                let name = data.iter().take(80).position(|&b| b == 0)?;
+                let stream = data.get(name + 1..)?.strip_prefix(&[0])?;
+                return IccProfile::parse(postext_compress::unzlib(stream, MAX_PROFILE).ok()?).ok();
+            }
+            b"IDAT" | b"IEND" => return None,
+            _ => rest = rest.get(length + 12..)?,
+        }
+    }
+}
 fn space(n: u8) -> Option<ColorSpace> {
     match n {
         1 => Some(ColorSpace::Gray),
@@ -53,6 +76,7 @@ impl ImageInfo {
                 2 | 3 | 6 => Some(ColorSpace::Rgb),
                 _ => return None,
             };
+            v.profile = png_profile(bytes);
             (be32(bytes, 16)?, be32(bytes, 20)?)
         } else if bytes.starts_with(b"\xff\xd8\xff") {
             v.jpeg(bytes)?

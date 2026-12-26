@@ -198,6 +198,16 @@ impl<'a> Output<'a> {
     ) -> Result<Ref> {
         self.paint_reading(data, units, r, Reading::Original, false)
     }
+    /// Letters drawn once more, which nobody reads.
+    pub(super) fn paint_detached(
+        &mut self,
+        data: &mut String,
+        units: &[u16],
+        r: Letters<'_>,
+        vertical: bool,
+    ) -> Result<()> {
+        self.paint_reading(data, units, r, Reading::Detached, vertical).map(|_| ())
+    }
     fn paint_reading(
         &mut self,
         data: &mut String,
@@ -218,18 +228,38 @@ impl<'a> Output<'a> {
             || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
         let start = data.len();
         data.push_str("q\n");
-        let mode = match r.ink {
+        let mut ink = r.ink;
+        // Letters in an ink that leaves no mark can still be read.
+        if ink != LetterInk::Hidden
+            && !matches!(ink, LetterInk::Outline { hollow: true, .. })
+            && self.inks.hides(r.color)
+        {
+            ink = match ink {
+                LetterInk::Outline { color, width, .. } => LetterInk::Outline { color, width, hollow: true },
+                _ => LetterInk::Hidden,
+            };
+        }
+        if let LetterInk::Outline { color, hollow, .. } = ink
+            && self.inks.hides(color)
+        {
+            ink = if hollow { LetterInk::Hidden } else { LetterInk::Filled };
+        }
+        let mode = match ink {
             LetterInk::Filled => "",
             LetterInk::Outline { hollow: true, .. } => "1 Tr\n",
             LetterInk::Outline { .. } => "2 Tr\n",
             LetterInk::Hidden => "3 Tr\n",
         };
-        if r.ink != LetterInk::Hidden {
-            self.inks.set(data, r.color, false, false)?;
-        }
-        if let LetterInk::Outline { color, width, .. } = r.ink {
-            self.inks.set(data, color, true, false)?;
+        if let LetterInk::Outline { color, width, hollow } = ink {
+            if hollow {
+                self.inks.set(data, color, true, false)?;
+            } else {
+                self.inks.set(data, r.color, false, false)?;
+                self.inks.change(data, color, true)?;
+            }
             writeln!(data, "{} w", Num(width * self.scale))?;
+        } else if ink == LetterInk::Filled {
+            self.inks.set(data, r.color, false, false)?;
         }
         data.push_str(mode);
         let mut slot = None;

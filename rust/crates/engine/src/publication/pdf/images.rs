@@ -25,6 +25,11 @@ pub(super) struct Images {
     #[cfg(feature = "raster")]
     nested: BTreeMap<Uuid, Ref>,
     ids: Vec<Ref>,
+    /// The pictures with colours or an original of their own, by file.
+    own: Option<BTreeMap<String, OwnColors>>,
+    /// What the colours of the bitmaps have needed so far.
+    #[cfg(feature = "raster")]
+    pub colors: super::pictures::Colors,
 }
 impl Images {
     pub fn write(self, file: &mut File) -> Result<Ref> {
@@ -36,7 +41,26 @@ impl Images {
         file.add(&d)
     }
 }
+/// How a picture asks to be printed, and the file of its original.
+type OwnColors = (serde_json::Value, Option<String>);
+
 impl Output<'_> {
+    /// What the resource of this file says for print.
+    fn own_colors(&mut self, file: &str) -> Option<OwnColors> {
+        let doc = self.book.view.document();
+        let table = self.images.own.get_or_insert_with(|| {
+            let mut table = BTreeMap::new();
+            for r in doc.resources() {
+                let (data, Some(file)) = (r.metadata(), r.file()) else { continue };
+                let original = data["printFile"].as_str().or(data["bitmap"]["printFileId"].as_str()).map(str::to_owned);
+                if original.is_some() || data["printColor"].is_object() {
+                    table.entry(file.to_owned()).or_insert_with(|| (data["printColor"].clone(), original));
+                }
+            }
+            table
+        });
+        table.get(file).cloned()
+    }
     pub(super) fn image(&mut self, out: &mut String, img: &Image) -> Result<()> {
         let asset = Asset::read(self.book.view.document(), img, self.book.view.styles().figure_ink())?;
         self.picture(out, img.destination(), asset)
@@ -49,13 +73,19 @@ impl Output<'_> {
             return Ok(());
         }
         let svg = asset.mime == "image/svg+xml";
+        let own = asset.file.as_deref().and_then(|f| self.own_colors(f));
         let size = |n: f64| if svg { (n * self.scale * self.options.dpi / 72.).ceil().max(1.) as u32 } else { 0 };
-        let key = (Uuid::new_v5(&Uuid::NAMESPACE_OID, &asset.bytes), size(r.width), size(r.height));
+        let mut name = Uuid::new_v5(&Uuid::NAMESPACE_OID, &asset.bytes);
+        if let Some((colors, original)) = &own {
+            // Two pictures of one file can ask for different inks.
+            name = Uuid::new_v5(&name, format!("{colors} {original:?}").as_bytes());
+        }
+        let key = (name, size(r.width), size(r.height));
         let reusable = (key.0, 0, 0);
         let placement = if let Some(&p) = self.images.names.get(&reusable).or_else(|| self.images.names.get(&key)) {
             p
         } else {
-            let Embedded { id, vector } = self.embed(&asset, svg, key.1, key.2)?;
+            let Embedded { id, vector } = self.embed(&asset, own, svg, key.1, key.2)?;
             let p = Placement { index: self.images.ids.len(), vector };
             self.images.ids.push(id);
             self.images.names.insert(if vector.is_some() { reusable } else { key }, p);
@@ -64,7 +94,11 @@ impl Output<'_> {
         let r = super::path::points(r, self.scale);
         // A stencil prints in the ink of its color, on its own plate.
         let mut paint = String::new();
+        self.inks.knock();
         if let Some(color) = asset.stencil {
+            if self.inks.hides(color) {
+                return Ok(());
+            }
             self.inks.set(&mut paint, color, false, false)?;
         }
         let (w, h, y) = if let Some((w, h)) = placement.vector {
@@ -91,13 +125,20 @@ impl Output<'_> {
         Ok(Embedded { id: self.file.stream(&fields, &bits, true)?, vector: None })
     }
     #[cfg(not(feature = "raster"))]
-    fn embed(&mut self, _asset: &Asset, _svg: bool, _width: u32, _height: u32) -> Result<Embedded> {
+    fn embed(
+        &mut self,
+        _asset: &Asset,
+        _own: Option<OwnColors>,
+        _svg: bool,
+        _width: u32,
+        _height: u32,
+    ) -> Result<Embedded> {
         Err(Error::Unsupported("enable raster to include images in PDF".into()))
     }
     #[cfg(feature = "raster")]
-    fn embed(&mut self, asset: &Asset, svg: bool, width: u32, height: u32) -> Result<Embedded> {
-        use crate::{Diagnostic, publication::raster::codec};
-        let (w, h, pixels) = if svg {
+    fn embed(&mut self, asset: &Asset, own: Option<OwnColors>, svg: bool, width: u32, height: u32) -> Result<Embedded> {
+        use crate::{Diagnostic, color::picture::ImageColor, publication::raster::codec};
+        let (w, h, mut pixels) = if svg {
             self.cancel.check()?;
             let tree = codec::parse_svg(self.book.view, &asset.bytes, self.options.max_pixels)?;
             let size = tree.size();
@@ -124,18 +165,31 @@ impl Output<'_> {
             ));
             (width, height, canvas.take())
         } else {
-            if asset.stencil.is_none()
-                && let Some(id) = self.carry(&asset.bytes)?
-            {
-                return Ok(Embedded { id, vector: None });
-            }
-            let bitmap = codec::decode(&asset.bytes, self.options.max_pixels)?;
             if asset.stencil.is_some() {
+                let bitmap = codec::decode(&asset.bytes, self.options.max_pixels)?;
                 return self.stencil(&bitmap);
             }
-            (bitmap.width, bitmap.height, bitmap.rgba)
+            let (own, original) = own.unwrap_or_default();
+            let colors = ImageColor::resolve(&self.inks.policy.pictures, &own);
+            if let Some(original) = original {
+                match self.original(&original, &colors) {
+                    Err(Error::Cancelled) => return Err(Error::Cancelled),
+                    Ok(id) => return Ok(Embedded { id, vector: None }),
+                    Err(e) => self.log.push(Diagnostic::warning(
+                        "pictureOriginalUnreadable",
+                        format!("printed the preview of {original}, whose original cannot be read: {e}"),
+                    )),
+                }
+            }
+            return Ok(Embedded { id: self.bitmap(&asset.bytes, &colors)?, vector: None });
         };
-        Ok(Embedded { id: self.bitmap((w, h), &pixels, svg)?, vector: None })
+        for px in pixels.as_chunks_mut::<4>().0 {
+            let a = u32::from(px[3]);
+            if a != 0 && a != 255 {
+                px[..3].iter_mut().for_each(|v| *v = ((u32::from(*v) * 255 + a / 2) / a).min(255) as u8);
+            }
+        }
+        Ok(Embedded { id: self.pixels((w, h), pixels, None)?, vector: None })
     }
     /// A bitmap carried inside a vector picture, in the unit square.
     #[cfg(feature = "raster")]
@@ -144,78 +198,9 @@ impl Output<'_> {
         if let Some(&id) = self.images.nested.get(&key) {
             return Ok(id);
         }
-        let id = if let Some(id) = self.carry(bytes)? {
-            id
-        } else {
-            let image = crate::publication::raster::codec::decode(bytes, self.options.max_pixels)?;
-            self.bitmap((image.width, image.height), &image.rgba, false)?
-        };
+        let colors = crate::color::picture::ImageColor::resolve(&self.inks.policy.pictures, &serde_json::Value::Null);
+        let id = self.bitmap(bytes, &colors)?;
         self.images.nested.insert(key, id);
         Ok(id)
-    }
-    /// A picture whose file is already what this PDF needs.
-    #[cfg(feature = "raster")]
-    fn carry(&mut self, bytes: &[u8]) -> Result<Option<Ref>> {
-        use super::ColorSpace;
-        self.cancel.check()?;
-        if self.inks.press.is_some() {
-            return Ok(None);
-        }
-        let found = super::carried::read(bytes, self.options.max_pixels)?.filter(|c| match self.target.space {
-            ColorSpace::Rgb => true,
-            ColorSpace::Grayscale => c.grey,
-            ColorSpace::Cmyk => false,
-        });
-        let Some(c) = found else { return Ok(None) };
-        let fields = format!("/Type /XObject /Subtype /Image /Width {} /Height {} {}", c.width, c.height, c.fields);
-        self.file.stream(&fields, &c.data, false).map(Some)
-    }
-    #[cfg(feature = "raster")]
-    fn bitmap(&mut self, (w, h): (u32, u32), pixels: &[u8], premultiplied: bool) -> Result<Ref> {
-        let mut data = Vec::with_capacity(pixels.len());
-        let mut alpha = Vec::new();
-        let mut opaque = true;
-        let space = self.target.space;
-        let mut grey = self.inks.press.is_none() && space == super::ColorSpace::Rgb;
-        for (i, &[r, g, b, a]) in pixels.as_chunks::<4>().0.iter().enumerate() {
-            if i % 65536 == 0 {
-                self.cancel.check()?
-            }
-            let straight = |n: u8| {
-                if !premultiplied || a == 0 || a == 255 {
-                    n
-                } else {
-                    ((u32::from(n) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8
-                }
-            };
-            let c = self.inks.flatten(crate::Color { r: straight(r), g: straight(g), b: straight(b), a })?;
-            if !self.target.classic() {
-                alpha.push(c.a);
-                opaque &= c.a == 255
-            }
-            if let Some(t) = &self.inks.press {
-                let process = t.from_rgb(c.channels());
-                data.extend_from_slice(&process.map(|v| (v * 255.).round() as u8));
-            } else if space == super::ColorSpace::Grayscale {
-                data.push((super::inks::luma(c) * 255.).round() as u8);
-            } else {
-                grey &= c.r == c.g && c.g == c.b;
-                data.extend_from_slice(&[c.r, c.g, c.b])
-            }
-        }
-        let fields = format!("/Type /XObject /Subtype /Image /Width {w} /Height {h} /BitsPerComponent 8");
-        let mask = if opaque {
-            String::new()
-        } else {
-            let id = self.file.stream(&format!("{fields} /ColorSpace /DeviceGray"), &alpha, true)?;
-            format!(" /SMask {id}")
-        };
-        let space = if grey {
-            data = data.iter().step_by(3).copied().collect();
-            "DeviceGray"
-        } else {
-            space.device()
-        };
-        self.file.stream(&format!("{fields} /ColorSpace /{space}{mask}"), &data, true)
     }
 }

@@ -53,7 +53,7 @@ fn finish(v: &Value) -> Option<(&'static str, Option<&'static str>)> {
     };
     Some((k, sheen))
 }
-fn defaults_to_overprint(f: Option<(&str, Option<&str>)>) -> bool {
+pub(super) fn defaults_to_overprint(f: Option<(&str, Option<&str>)>) -> bool {
     matches!(f, Some(("white" | "varnish", _)))
 }
 /// One named separation. Its alternate is at full strength.
@@ -164,6 +164,9 @@ pub struct PrintPolicy {
     pub rich_black_min: f64,
     /// Convert RGB bitmaps to process colors at output.
     pub convert_images: bool,
+    /// How the colours of pictures are read, as declared.
+    #[cfg_attr(not(all(feature = "pdf", feature = "raster")), allow(dead_code))]
+    pub(crate) pictures: Value,
     /// Overprint K-only black.
     pub overprint_black: bool,
     /// Rendering intent, neutral and black-point handling.
@@ -196,6 +199,7 @@ impl PrintPolicy {
             rich_black: (b["richBlack"] != false).then(|| inks(&b["richBlackColor"], [0.6, 0.4, 0.4, 1.])),
             rich_black_min: crate::style::dim(&b["richBlackMinSize"], dpi, 0., dpi * 6. / 25.4),
             overprint_black: b["overprint"] != false,
+            pictures: p["imageColor"].clone(),
             convert_images: p["convertImages"] != false,
             options: TransformOptions {
                 intent: match p["renderingIntent"].as_str() {
