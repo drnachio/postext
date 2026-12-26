@@ -28,6 +28,11 @@ FONT = re.compile(r'(\d+\.\d+|\d+)px')
 PASSAGES = {'charStyle'}
 
 
+def rounded(v):
+    """A value by which findings can be put in order, whatever the type of its numbers."""
+    return f'{v:.3f}' if isinstance(v, (int, float)) else json.dumps(v, sort_keys=True)
+
+
 def near(a, b):
     if isinstance(a, bool) or isinstance(b, bool):
         return a is b
@@ -73,9 +78,14 @@ def passages(parts):
                 continue
             row = found.setdefault((k, m['id']), [at + m.get('from', 0), 0, m.get('style')])
             row[1] = at + m.get('to', len(p['text']))
+        # A use of the glossary has the same number in all its pieces.
+        g = p.pop('gloss', None)
+        if g is not None:
+            row = found.setdefault(('gloss', json.dumps({k: v for k, v in g.items() if k not in ('from', 'to')}, sort_keys=True)), [at + g.get('from', 0), 0, None])
+            row[1] = at + g.get('to', len(p['text']))
         at += len(p['text'])
         out.append(p)
-    return out, [[k, *row] for (k, _), row in found.items()]
+    return out, [[k, n, *row] if k == 'gloss' else [k, *row] for (k, n), row in found.items()]
 
 
 def painted(b):
@@ -202,7 +212,8 @@ def settle(v):
             kinds = collections.defaultdict(list)
             for w in x:
                 kinds[w['kind']].append(w)
-            x = {n: sorted(w, key=lambda w: (w.get('sourceStart', -1), str(w))) for n, w in kinds.items()}
+            rank = lambda w: (w.get('sourceStart', -1), w.get('pageIndex', -1), sorted((i, rounded(y)) for i, y in w.items()))
+            x = {n: sorted(w, key=rank) for n, w in kinds.items()}
         if k == 'callout':
             x = {i: y for i, y in x.items() if i in ('styleId', 'part', 'continued')}
         if k == 'designOverlay':
@@ -260,12 +271,16 @@ class Report:
                 a, b = bare(a), bare(b)
             if a.get('converged') is False:
                 a = {**a, 'converged': b.get('converged')}  # 1.x gives up after some passes.
+            if 'glyphFallback' in b.get('contentWarnings', ()) and 'glyphFallback' not in a.get('contentWarnings', ()):
+                # The reference has no way to ask a font for its letters.
+                rest = {k: x for k, x in b['contentWarnings'].items() if k != 'glyphFallback'}
+                b = {**{k: x for k, x in b.items() if k != 'contentWarnings'}, **({'contentWarnings': rest} if rest else {})}
             if 'startRow' in a and not a.get('continued') and not b.get('continued'):
                 a = {**a, 'startRow': b.get('startRow')}  # Before or after the header.
             if 'attrSources' in b and 'attrSources' not in a:
                 # 1.x writes them on some of the titles.
                 b = {k: x for k, x in b.items() if k != 'attrSources'}
-            if a.get('ex'):
+            if a.get('ex') and 'lines' in a and 'lines' in b:
                 # The parts of an exercise. 1.x places them where the exercise
                 # opens, and Rust where their words are.
                 a, b = ({k: x for k, x in d.items() if k not in ('ex', 'sourceStart', 'sourceEnd', 'sourceMap')} for d in (a, b))

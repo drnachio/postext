@@ -5,12 +5,12 @@
 //! the box is given in those axes, with the map that puts it on the page.
 use super::design::{gradient, is_gradient};
 use crate::{
-    Color, Rect, Transform,
+    Color, Point, Rect, Transform,
     paint::{
         Gradient, Ink, Shape, Winding,
-        boxes::{Borders, Outline, RIGHT, Radii, TOP, Tab, strip},
+        boxes::{Borders, Outline, RIGHT, Radii, TOP, Tab, strip, turned},
     },
-    vdt::BoxPaint,
+    vdt::{BoxPaint, Form},
 };
 use serde_json::Value;
 use std::sync::Arc;
@@ -113,22 +113,28 @@ impl Look {
         };
         let mut paint = BoxPaint::even(map.bounds(area), self.fill.color, line, most(&self.radii));
         paint.even = alike;
+        let (radii, borders) = turned(self.radii, self.borders, map);
+        let mut form = Form { fill: self.fill.color, radii, borders, grounds: 0, joined: tab.is_some(), clip: None };
         if alike && self.fill.graded.is_none() {
+            paint.form = Some(Arc::new(form));
             return paint;
         }
         let outline = Outline::new(area, self.radii, tab.map(|(tab, _)| tab));
         let mut filled = false;
         let fill = |bounds| self.fill.ink(bounds).inspect(|_| filled = true);
         let mut shapes = outline.shapes(fill, self.borders);
+        form.grounds = usize::from(filled);
         if let Some((tab, Some(own))) = tab {
             // Over the background of the box and under its border.
             let region = Outline::of_tab(area, self.radii, tab);
             // A border that leaves no room comes without one.
             let behind = usize::from(filled);
             let own = region.shapes(|bounds| own.ink(bounds), [None; 4]);
+            form.grounds += own.len();
             shapes.splice(behind..behind, own);
         }
         paint.shapes = shapes.iter().map(|s| s.transformed(map)).collect();
+        paint.form = Some(Arc::new(form));
         paint
     }
 
@@ -156,6 +162,11 @@ impl Look {
                 let path = crate::paint::outline::transformed(&strip(area, corners, side, width), map);
                 let shape = Shape::filled(path, Ink::Solid(color), Winding::NonZero);
                 (paint.shapes, paint.even) = ([shape].into(), false);
+                let own = map.bounds(r);
+                let clip = map.bounds(area).translate(Point::new(-own.x, -own.y));
+                let (radii, borders) = turned(corners, [None; 4], map);
+                let form = Form { fill: color, radii, borders, grounds: 1, joined: false, clip: Some(clip) };
+                paint.form = Some(Arc::new(form));
             }
         }
         (map.bounds(r), paint)

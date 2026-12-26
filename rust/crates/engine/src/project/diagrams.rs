@@ -72,8 +72,11 @@ pub(super) fn fence(block: &Block, model: &Value, config: &Value) -> Value {
     let usual = config["diagrams"]["resourceType"].as_str().filter(|t| !t.is_empty()).unwrap_or("figure");
     let kind = if caption.is_some() { attr("type").unwrap_or(usual) } else { "unnumbered" };
     let mut out = json!({
-        "id": model["id"], "kind": "diagram", "typeId": kind, "placement": placement, "diagram": diagram,
+        "id": model["id"], "kind": "diagram", "typeId": kind, "diagram": diagram,
     });
+    if placement.as_object().is_some_and(|p| !p.is_empty()) {
+        out["placement"] = placement;
+    }
     for (key, value) in [("caption", caption), ("note", attr("note")), ("altText", attr("alt"))] {
         if let Some(value) = value {
             out[key] = value.into();

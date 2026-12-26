@@ -2,7 +2,7 @@ use super::{Record, Sheet, block, composed, marks, rect, slot};
 use crate::{
     Snapshot, WritingMode,
     style::PageBreak,
-    vdt::{BlankReason, Fragment, Page, PageRole, Role},
+    vdt::{BlankReason, Fragment, Page, PageRole, PlateArea, Role},
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -36,7 +36,8 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
             if c.reserved_for_floats || c.spanning {
                 out.set("kind", if c.spanning { "span" } else { "side" });
             }
-            if bands {
+            // The side column of the first band has no number.
+            if bands && (c.band > 0 || !c.reserved_for_floats || c.spanning) {
                 out.set("band", c.band);
             }
             Value::from(out)
@@ -48,7 +49,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     } else {
         columns
     };
-    out.set("columns", columns).set("marginNotes", json!([]));
+    out.set("columns", columns).set("marginNotes", block::margin_notes(sheet, names));
     out.set("pageNumberValue", page.number).set("pageLabel", page.label.as_ref());
     out.set("pageNumberFormat", page.number_format.as_ref());
     out.set("role", role(book, page));
@@ -77,6 +78,7 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &mut block::Names) -> V
     out.some("paper", page.paper.as_deref().map(paper));
     out.some("partInfo", page.part_opener().map(|p| part(book, page.index, p)));
     out.some("lineNumbers", marks::line_numbers(sheet)).some("dieCut", marks::die(page));
+    out.some("plates", marks::plates(page));
     out.some("header", slot::margin(sheet, true)).some("footer", slot::margin(sheet, false));
     let notes: Vec<_> = page
         .note_areas
@@ -107,7 +109,7 @@ fn paper(p: &crate::vdt::Paper) -> Record {
     let mut out = Record::default();
     out.some("type", p.stock.as_deref()).some("finish", p.finish.as_deref()).some("texture", p.texture.as_deref());
     out.some("textureStrength", p.texture_strength).some("grammage", p.grammage).some("bulk", p.bulk);
-    out.some("shade", p.shade.map(super::hex)).some("showThrough", p.show_through);
+    out.some("shade", p.shade.map(|c| json!({"hex":super::hex(c),"model":"hex"}))).some("showThrough", p.show_through);
     out
 }
 
@@ -141,7 +143,7 @@ fn role(book: &Snapshot, page: &Page) -> &'static str {
         "comic"
     } else if page.composed.is_some() {
         "composed"
-    } else if book.plate(page.index).is_some() {
+    } else if book.plate(page.index).is_some_and(|p| p.area != PlateArea::Content) {
         "plate"
     } else if page.fragments.is_empty() {
         "blank"

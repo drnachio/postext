@@ -1,14 +1,14 @@
 //! The findings of a book under the names that 1.x gives them.
 use super::Record;
 use crate::{
-    Diagnostic, FitChange, Snapshot, SourceRange,
+    BlockId, BlockKind, Diagnostic, FitChange, Snapshot, SourceRange,
     paragraph::number,
     quality::{
         ColumnConcern, ComicConcern, ContentChange, ExerciseConcern, Finding, FrameEdge, LabelConcern, LabelNeighbour,
         LineFault, MarkProblem, MediaChange, MissingCharacters, NameProblem, OpeningConcern, Overlap, OverlapChange,
         OverlayConcern, Written,
     },
-    vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind},
+    vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind, Role},
 };
 use serde_json::{Value, json};
 
@@ -191,6 +191,24 @@ fn names(book: &Snapshot) -> impl Iterator<Item = Value> {
     })
 }
 
+/// Listings with rows that are longer than their box.
+fn listings(book: &Snapshot) -> impl Iterator<Item = Value> {
+    let parts = book.pages().flat_map(|p| p.fragments.iter().map(move |f| (p.index, f)));
+    let first = parts.filter(|(_, f)| f.role == Role::Code && f.first_line == 0 && f.generated.is_none());
+    first.filter_map(move |(page, f)| {
+        let fit = super::block::fit(book, f.block)?;
+        let BlockKind::Code(info) = &book.block(f.block)?.kind else { return None };
+        let own = || f.lines.iter().filter(|l| l.role == LineRole::Body);
+        let mut source = book.exchange_line_source(f, own().next()?)?;
+        source.end = book.exchange_line_source(f, own().next_back()?)?.end;
+        let mut item = notice("codeOverflow", Some(source), Some(page));
+        item.set("mode", fit["mode"].clone()).set("lines", fit["lines"].clone());
+        let lang = info.split(|c: char| c.is_whitespace() || c == '{').next().filter(|l| !l.is_empty());
+        item.some("lang", lang);
+        Some(item.into())
+    })
+}
+
 /// Forms of Markdown set in another way, and listings with their marks.
 fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
     book.written_notices().into_iter().map(|n| {
@@ -324,6 +342,48 @@ fn marks(book: &Snapshot) -> impl Iterator<Item = Value> {
         }
         item.into()
     })
+}
+
+/// Short lists whose items stand in more than one column.
+fn short_lists(book: &Snapshot) -> Vec<Value> {
+    let body = &book.styles().settings["bodyText"];
+    if !matches!(body["shortListSplit"].as_str(), Some("warn" | "avoid")) {
+        return vec![];
+    }
+    let most = body["shortListMaxItems"].as_u64().unwrap_or(3) as usize;
+    let mut out = vec![];
+    for (chapter, blocks) in (0..).map_while(|n| Some((n, book.chapter(n)?))) {
+        let mut items = vec![];
+        for index in 0..=blocks.len() {
+            match blocks.block(index).map(|b| &b.kind) {
+                Some(BlockKind::ListItem(..)) => items.push(BlockId { chapter, index }),
+                Some(BlockKind::Begin(_) | BlockKind::End(_)) => (),
+                _ => out.extend(divided_list(book, &std::mem::take(&mut items), most)),
+            }
+        }
+    }
+    out
+}
+
+fn divided_list(book: &Snapshot, items: &[BlockId], most: usize) -> Option<Value> {
+    let (first, last) = items.first().zip(items.last()).filter(|_| items.len() <= most)?;
+    // The items of a box are not looked at.
+    let places = |id: &BlockId| {
+        let places = book.locations(*id).iter().filter_map(|l| {
+            let f = book.fragment(*l)?;
+            let text = matches!(f.role, Role::ListItem(_)) && f.parent.is_none() && !f.floating;
+            (text && book.page(l.page)?.composed.is_none()).then_some((l.page, f.column))
+        });
+        places.collect::<Vec<_>>()
+    };
+    let page = places(first).first()?.0;
+    let mut columns: Vec<_> = items.iter().flat_map(places).collect();
+    columns.sort_unstable();
+    columns.dedup();
+    let source = SourceRange { end: book.source(*last)?.end, ..book.source(*first)? };
+    let mut item = notice("shortListSplit", Some(source), Some(page));
+    item.set("items", items.len());
+    (columns.len() > 1).then(|| item.into())
 }
 
 /// Exercises that cannot be used as written.
@@ -658,10 +718,12 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
     out.extend(lines(book));
     out.extend(names(book));
     out.extend(written(book));
+    out.extend(listings(book));
     out.extend(labels(book));
     out.extend(comics(book));
     out.extend(marks(book));
     out.extend(exercises(book));
+    out.extend(short_lists(book));
     out.extend(overlays(book));
     for n in book.opening_notices() {
         let mut item = notice(n.concern.code(), n.source, Some(n.page));

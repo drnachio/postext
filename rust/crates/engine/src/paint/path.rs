@@ -157,6 +157,14 @@ pub(crate) enum Rule {
     Dots(Arc<[PathElement]>),
 }
 impl Rule {
+    /// Its pattern, as the styles name it.
+    pub(crate) fn kind(&self) -> &'static str {
+        match self {
+            Self::Dots(_) => "dotted",
+            Self::Line(path) if path.len() > 2 => "dashed",
+            Self::Line(_) => "solid",
+        }
+    }
     /// `kind` is solid, dashed or dotted. A dot is one stroke wide.
     pub(crate) fn under(bounds: Rect, width: f64, kind: &str) -> Self {
         Self::across(bounds.x, bounds.right(), bounds.bottom() - width / 2., width, kind, 2.2)

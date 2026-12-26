@@ -77,7 +77,13 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block
     }
     let decoration = slot::running(sheet, "decoration", |s| matches!(s, DecorationSource::Template { .. }));
     if !decoration.is_empty() {
-        out.set("decoration", json!({"bbox":rect(axes.bounds(page.content)),"blocks":decoration}));
+        // It is drawn on the page itself. That of a spread goes on to the fold.
+        let mut area = page.content;
+        if let Some(side) = out.0.get("spread") {
+            let (from, to) = if side == "left" { (area.x, page.bleed.right()) } else { (page.bleed.x, area.right()) };
+            area = Rect::new(from, area.y, to - from, area.height);
+        }
+        out.set("decoration", json!({"bbox":rect(area),"blocks":decoration}));
     }
     let mut blocks = vec![];
     let frames = composed.frames.iter().enumerate().map(|(i, f)| frame(sheet, composed, (i, f), &mut blocks, names));
@@ -85,7 +91,7 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &mut block
     out.set("frames", frames);
     // What stands on the page outside its frames: the notes at its foot.
     for (at, f) in page.fragments.iter().enumerate() {
-        if !composed.frames.iter().any(|b| b.fragments.contains(&at)) {
+        if block::defined(f).is_none() && !composed.frames.iter().any(|b| b.fragments.contains(&at)) {
             let id = names.fragment(f);
             blocks.push(block::write(sheet, at, f, id, None, names));
         }
@@ -132,6 +138,10 @@ fn frame(
         blocks.extend(made);
     }
     out.set("blockIds", own);
+    let rules = slot::ruled(sheet, frame);
+    if !rules.is_empty() {
+        out.set("rules", rules);
+    }
     out.into()
 }
 
@@ -244,19 +254,13 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
         out
     };
     if let Some(panel) = &frame.panel {
-        for s in panel.surfaces.iter() {
+        for s in panel.surfaces.iter().filter(|s| !s.rule && ink::seen(&s.paint)) {
             // The outline of a scaled frame grows with its box.
             let grown = match frame.scale {
                 1. => axes,
                 scale => crate::Transform::scale_about(frame.rect.origin(), 1. / scale).then(axes),
             };
-            let mut drawn = ink::surface(s.bounds, &s.paint, grown);
-            if let [one] = &mut drawn[..]
-                && one.0.contains_key("box")
-            {
-                *one = ink::surface(frame.exchange_surface(s.bounds), &s.paint, axes).remove(0);
-            }
-            out.extend(drawn);
+            out.extend(ink::surface(s.bounds, &s.paint, grown));
         }
         if let Some(first) = panel.title.first() {
             let title: Vec<_> = panel.title.iter().collect();
@@ -285,6 +289,9 @@ fn panel(sheet: Sheet<'_>, composed: &ComposedPage, index: usize, frame: &Compos
             let tab = panel.tab.map_or(label.bounds, |t| frame.exchange_surface(t));
             let label = line(&[label], label.text(), tab, "label");
             out.push(label);
+        }
+        for s in panel.surfaces.iter().filter(|s| s.rule) {
+            out.push(slot::rule(axes.bounds(frame.exchange_surface(s.bounds)), s.paint.fill));
         }
     }
     for mark in composed.continuation_marks(index) {

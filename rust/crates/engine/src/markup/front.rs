@@ -154,7 +154,7 @@ pub(crate) fn read(chapter: usize, text: &str, issues: &mut Vec<Diagnostic>) -> 
             let key = key.trim_end();
             if out.metadata.get(key).is_some() {
                 let mut value = value.trim();
-                let mut byte = line.len() - line.split_once(':').unwrap().1.trim_start().len();
+                let mut byte = line.len() - line.split_once(':').unwrap().1.trim_start_matches([' ', '\t']).len();
                 if value.len() >= 2
                     && value.starts_with(['\'', '"'])
                     && value.as_bytes().first() == value.as_bytes().last()

@@ -106,7 +106,22 @@ impl Snapshot {
         );
         out.set("baselineGrid", self.styles().body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
-        out.set("metadata", serde_json::Value::Object(Default::default()));
+        let first = self.chapter(0);
+        let mut metadata = first.map_or_else(|| json!({}), |c| c.front.metadata.clone());
+        let front = crate::article::Front::new(self.document(), first, &self.styles().locale);
+        for key in ["title", "subtitle", "author", "publishDate"] {
+            if metadata.get(key).is_some() {
+                metadata[key] = front.text(key).into_owned().into();
+            }
+        }
+        out.set("metadata", metadata);
+        // Where each field is written.
+        let places = first.iter().flat_map(|c| c.front.fields.iter());
+        let places: Map<String, Value> =
+            places.map(|(k, r)| (k.clone(), json!({"start":r.start.utf16,"end":r.end.utf16}))).collect();
+        if !places.is_empty() {
+            out.set("metadataSources", places);
+        }
         out.set("converged", self.statistics().converged);
         let mut notices = notices::write(self, &pages);
         for item in notices.iter_mut().filter_map(serde_json::Value::as_object_mut) {
@@ -122,6 +137,10 @@ impl Snapshot {
         }
         if !self.restarts.is_empty() {
             out.set("pageNumberRestarts", self.restarts.to_vec());
+        }
+        let exercises = activity::records(self);
+        if !exercises.is_empty() {
+            out.set("exercises", exercises).set("exerciseDigital", self.exercises().digital.interchange());
         }
         let lists = [
             ("anchors", marks::anchors(self)),

@@ -27,6 +27,8 @@ pub(super) struct Mark {
     number: usize,
     /// Position in its chapter of the character it stands at.
     pub anchor: i64,
+    /// Position in its chapter of the mark itself.
+    pub start: i64,
     /// It follows that character on its line.
     pub follows: bool,
     pub index: Arc<str>,
@@ -113,6 +115,7 @@ impl Mark {
             block,
             number,
             anchor: base + a.anchor,
+            start: base + a.range.start,
             follows: a.anchor < a.range.start,
             index: a.attrs.get("index").map_or("", |s| s.trim()).into(),
             path,

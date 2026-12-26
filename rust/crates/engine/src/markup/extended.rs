@@ -145,7 +145,8 @@ fn at(lines: &[LineSpan], i: usize, j: usize, kind: BlockKind) -> At {
 }
 
 fn lang(info: &str) -> &str {
-    info.trim_start_matches(['{', '.']).split([' ', '{', '}', '\t']).next().unwrap_or("")
+    // A language does not stand in braces.
+    info.split([' ', '{', '\t']).next().unwrap_or("")
 }
 
 fn code_text(src: &str, lines: &[LineSpan], range: std::ops::Range<usize>, indent: usize, start: u32) -> super::Text {

@@ -141,6 +141,17 @@ impl Snapshot {
                     || next.callout.is_some())
     }
 
+    /// Whether a figure that the text cites was set in the flow of the
+    /// columns, where a box across the page cuts them.
+    pub(crate) fn floats_at_cut(&self, f: &Fragment) -> bool {
+        let doc = self.document();
+        let key = f.anchor.as_deref().filter(|_| !f.floating && f.object.is_some());
+        let placed =
+            |r: &crate::project::Resource| matches!(r.placement(doc, "position").as_str(), Some("here" | "paragraph"));
+        let cites = |b: &Block| b.text.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_)));
+        key.and_then(|k| doc.resource(k)).is_some_and(|r| !placed(r)) && self.block(f.block).is_some_and(cites)
+    }
+
     fn floats_on_openers(&self) -> Vec<OpeningNotice> {
         let mut out = vec![];
         let mut seen = BTreeSet::new();
@@ -155,7 +166,8 @@ impl Snapshot {
             if page.part_opener().is_none() && !page.fragments.iter().enumerate().any(opens) {
                 continue;
             }
-            for f in page.floats().filter(|f| f.parent.is_none() && f.first_line == 0) {
+            let cut = page.fragments.iter().filter(|f| page.composed.is_none() && self.floats_at_cut(f));
+            for f in page.floats().chain(cut).filter(|f| f.parent.is_none() && f.first_line == 0) {
                 let boxed = f.callout.is_some();
                 // A box beside the text stands where the author fenced it.
                 let beside = page.columns.get(f.column).is_some_and(|c| c.reserved_for_floats);

@@ -2,17 +2,52 @@
 use super::{Record, Sheet, block::align, font, hex, line, rect};
 use crate::{
     Alignment, ParagraphStyle, Point, Rect, Transform,
-    vdt::{Fragment, Image, LineRole, Object, PlacedLine, ReferenceKind, Table, TableRules},
+    vdt::{Fragment, Image, LineRole, Object, PlacedLine, PlateArea, ReferenceKind, Table, TableRules},
 };
 use serde_json::{Value, json};
 
+/// A figure stands upright among vertical lines, so it is turned on the axes
+/// of the flow.
+fn upright(sheet: Sheet<'_>, f: &Fragment) -> bool {
+    f.transform == Transform::IDENTITY && sheet.page.writing.vertical() && sheet.axes.0[0] == 0.
+}
+
+/// The depth of an upright figure, without the room that the flow leaves
+/// after it.
+fn depth(f: &Fragment) -> f64 {
+    let body = match f.object.as_deref() {
+        Some(Object::Image(i)) => Some(i.bounds),
+        Some(Object::Table(t)) => Some(t.bounds),
+        Some(Object::Vector { bounds, .. }) => Some(*bounds),
+        _ => None,
+    };
+    let bar = f.caption_background.as_deref().map(|c| c.0);
+    let ends = body.into_iter().chain(bar).chain(f.lines.iter().map(|l| l.bounds)).map(|r| r.bottom());
+    ends.reduce(f64::max).map_or(f.bounds.height, |end| end - f.bounds.y)
+}
+
 /// A turned object is described upright, from the corner of its own frame.
 fn local<'a>(sheet: Sheet<'a>, f: &Fragment) -> Sheet<'a> {
-    if f.transform == Transform::IDENTITY {
+    if f.transform == Transform::IDENTITY && !upright(sheet, f) {
         return sheet;
     }
     let origin = f.bounds.origin();
     Sheet { axes: Transform::translation(Point::new(-origin.x, -origin.y)), ..sheet }
+}
+
+/// The foot of a figure or a table and of its words, without the room up to
+/// the grid. None for a comic, which has no words around it.
+pub(super) fn foot(f: &Fragment) -> Option<f64> {
+    let body = match f.object.as_deref()? {
+        Object::Image(i) => i.bounds,
+        Object::Table(t) => t.bounds,
+        Object::Vector { bounds, .. } => *bounds,
+        Object::Comic(_) => return None,
+    };
+    let words = |l: &&PlacedLine| matches!(l.role, LineRole::Caption | LineRole::ResourceNote | LineRole::Generated);
+    let lines = f.lines.iter().filter(words).map(|l| l.bounds.bottom());
+    let bar = f.caption_background.as_deref().map(|b| b.0.bottom());
+    Some(lines.chain(bar).fold(body.bottom(), f64::max))
 }
 
 pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Value> {
@@ -33,7 +68,14 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
     let whole = axes.bounds(outline);
     let inside = |r: Rect| axes.bounds(r).translate(Point::new(-whole.x, -whole.y));
     let mut out = Record::default();
-    out.set("resource", spec.clone());
+    let mut record = spec.clone();
+    if let Some(fields) = record.as_object_mut().filter(|r| r["kind"] == "table" && doc.resource(id).is_none()) {
+        // A table that the text writes has no dates, and a resource has both.
+        for key in ["createdAt", "updatedAt"] {
+            fields.entry(key).or_insert(json!(0));
+        }
+    }
+    out.set("resource", record);
     let kind = match object {
         Object::Table(_) => "table",
         _ => spec["kind"].as_str().unwrap_or("svg"),
@@ -50,8 +92,23 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
             out.some("fileId", image.file.as_deref()).some("bodySource", image.crop.map(rect));
             out.some("format", spec["bitmap"]["format"].as_str()).some("href", spec["href"].as_str());
             let body = &book.styles().body.text;
-            out.some("labels", super::label::write(sheet, f, image));
+            let on = if upright(outer, f) { outer } else { sheet };
+            out.some("labels", super::label::write(on, f, image));
             out.some("score", super::drawing::diagram(image, &body.family, body.color));
+            if spec["kind"] == "score" {
+                out.set("score", super::drawing::music(sheet, image, spec));
+            }
+            if let Some(plate) = book.plate(sheet.page.index).filter(|p| std::ptr::eq(p.image, image)) {
+                out.set("plateScale", plate.scale);
+                out.some("plateArea", (plate.area != PlateArea::Content).then(|| plate.area.as_str()));
+            }
+            // How much smaller the layout made it to fit its slot.
+            let here = |d: &&crate::Diagnostic| d.code == "floatShrunk" && d.page == Some(sheet.page.index);
+            let scale = book.diagnostics().iter().filter(|_| f.floating).filter(here).find_map(|d| {
+                let details = d.details.as_deref()?;
+                details.get("resourceId").filter(|v| v.as_str() == Some(id)).and_then(|_| details.get("scale"))
+            });
+            out.some("shrinkScale", scale.cloned());
         }
         Object::Table(t) => {
             out.set("bodyRect", rect(inside(t.bounds))).set("table", table(sheet, f, t, spec)?);
@@ -67,13 +124,14 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, outline: Rect) -> Option<Val
         }
         Object::Comic(_) => return None,
     }
-    if f.transform != Transform::IDENTITY {
-        let [_, b, ..] = f.transform.0;
+    let stands = upright(outer, f);
+    if stands || f.transform != Transform::IDENTITY {
+        let [_, b, ..] = if stands { outer.axes.0 } else { f.transform.0 };
         let origin = outer.axes.apply(f.transform.apply(f.bounds.origin()));
         out.set(
             "rotation",
             json!({"direction":if b < 0. {"ccw"} else {"cw"},"originX":origin.x,"originY":origin.y,
-                "width":f.bounds.width,"height":f.bounds.height}),
+                "width":f.bounds.width,"height":if stands { depth(f) } else { f.bounds.height }}),
         );
     }
     legend(&mut out, sheet, f, kinds, number)?;
@@ -153,11 +211,18 @@ pub(super) fn field(
         for key in ["sourceStart", "sourceEnd", "plainStart", "plainEnd"] {
             fields.remove(key);
         }
+        if placed.line.space_ratio.is_some() && !placed.line.rtl && !matches!(placed.role, LineRole::Cell(..)) {
+            stretch(fields, placed.line.advance);
+        }
         let mut at = placed.line.plain.start;
         let mut bold = None;
         for segment in fields.get_mut("segments").and_then(Value::as_array_mut).into_iter().flatten() {
             if at < label {
                 segment["captionLabel"] = true.into();
+                // Its colour is that of all the labels.
+                if let Some(own) = segment.as_object_mut() {
+                    own.remove("color");
+                }
                 match bold.take() {
                     Some(Value::Bool(true)) if segment["kind"] == "space" => segment["bold"] = true.into(),
                     _ => bold = segment.get("bold").cloned(),
@@ -167,6 +232,28 @@ pub(super) fn field(
         }
     }
     out
+}
+
+/// Share the room of a justified line among its spaces. A caption is painted
+/// as it is written, unlike a cell or a paragraph.
+fn stretch(line: &mut serde_json::Map<String, Value>, measure: f64) {
+    let Some(parts) = line.get_mut("segments").and_then(Value::as_array_mut) else { return };
+    let (mut words, mut spaces) = (0., 0);
+    for part in parts.iter() {
+        if part["kind"] == "space" {
+            spaces += 1;
+        } else {
+            words += part["width"].as_f64().unwrap_or_default();
+        }
+    }
+    if spaces == 0 {
+        return;
+    }
+    let width = (measure - words) / f64::from(spaces);
+    for part in parts.iter_mut().filter(|p| p["kind"] == "space") {
+        part["width"] = width.into();
+    }
+    line["bbox"]["width"] = measure.into();
 }
 
 fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Value> {
@@ -186,21 +273,45 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
             out.set(key, hex(crate::Color::read(&settings[key], crate::Color::WHITE)));
         }
     }
+    // The sides of a table that reads against its page are those of the page.
+    let rtl = spec["table"]["direction"].as_str().map_or(styles.body.rtl, |d| d == "rtl");
+    let against = !styles.body.writing.vertical() && rtl != styles.page.mirrored_flow;
+    let side = |a: Alignment| match (a, against) {
+        (Alignment::Right, true) => "left",
+        (Alignment::Right, false) => "right",
+        (a, true) => match align(a) {
+            "left" => "right",
+            "center" => "center",
+            _ => "left",
+        },
+        (a, false) => align(a),
+    };
     let zebra = settings["bodyAlternateBackgroundEnabled"] == true;
     let rows = spec["table"]["model"]["rows"].as_array();
     let cells = t.cells.iter().map(|c| {
         let mut out = Record::default();
         let source = rows.and_then(|r| r.get(c.row)?.get(c.source_column?)).unwrap_or(&Value::Null);
         out.set("row", c.row).set("col", c.column).set("colSpan", c.column_span).set("rowSpan", c.row_span);
-        out.set("isHeader", c.header)
-            .set("align", if c.alignment == Alignment::Justify { "left" } else { align(c.alignment) });
+        // The text of the book is justified, a cell only when it asks for it.
+        let left = c.alignment == Alignment::Justify && source["align"] != "justify";
+        out.set("isHeader", c.header).set("align", if left { "left" } else { side(c.alignment) });
         out.set("verticalAlign", source["verticalAlign"].as_str().unwrap_or("top"));
         out.set("rect", rect(axes.bounds(c.bounds)));
         let role = LineRole::Cell(c.row, c.column);
         let words = line::Words::new(c.rich_text.as_deref());
         let style = if c.header { &head } else { &plain };
         let own = f.lines[c.lines.clone()].iter().filter(|l| l.role == role);
-        out.set("lines", own.map(|l| field(sheet, f, l, &words, style, 0)).collect::<Vec<_>>());
+        let own = own.map(|l| {
+            let mut out = field(sheet, f, l, &words, style, 0);
+            // The room before an aligned line is no part of it.
+            let room = l.line.alignment;
+            if room != 0. {
+                let by = if l.line.writing.vertical() { Point::new(0., room) } else { Point::new(room, 0.) };
+                out["bbox"] = rect(axes.bounds(l.bounds.translate(by)));
+            }
+            out
+        });
+        out.set("lines", own.collect::<Vec<_>>());
         out.some("image", c.image.as_deref().map(|i| picture(sheet, i)));
         out.some("background", source["background"].as_str());
         let body = c.row.checked_sub(t.entire().header_rows).filter(|_| !c.header);
@@ -208,14 +319,17 @@ fn table(sheet: Sheet<'_>, f: &Fragment, t: &Table, spec: &Value) -> Option<Valu
         Value::from(out)
     });
     out.set("cells", cells.collect::<Vec<_>>());
+    // A vertical table keeps the edges of its own rows and columns.
+    let within = |r: Rect| if axes.0[0] == 0. { r } else { axes.bounds(r) };
     let edges = |of: &dyn Fn(Rect) -> [f64; 2], start: f64| {
-        let mut edges: Vec<f64> = t.cells.iter().flat_map(|c| of(c.bounds)).map(|n| n - start).collect();
+        let mut edges: Vec<f64> = t.cells.iter().flat_map(|c| of(within(c.bounds))).map(|n| n - start).collect();
         edges.sort_by(f64::total_cmp);
         edges.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
         edges
     };
-    out.set("columnEdges", edges(&|r| [r.x, r.right()], t.bounds.x));
-    out.set("rowEdges", edges(&|r| [r.y, r.bottom()], t.bounds.y));
+    let whole = within(t.bounds);
+    out.set("columnEdges", edges(&|r| [r.x, r.right()], whole.x));
+    out.set("rowEdges", edges(&|r| [r.y, r.bottom()], whole.y));
     out.set(
         "rules",
         match &t.rules {

@@ -874,6 +874,7 @@ impl SheetBuilder<'_> {
                 let lines = lines.map(|(bounds, fill)| crate::vdt::FrameSurface {
                     bounds,
                     paint: crate::vdt::BoxPaint::solid(fill),
+                    rule: true,
                 });
                 let ((label, tab), title, below) = match panel.as_deref() {
                     Some(p) => ((p.label.clone(), p.tab), p.title.clone(), p.surfaces.clone()),

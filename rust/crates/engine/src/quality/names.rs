@@ -319,6 +319,8 @@ impl<'a> Review<'a> {
         let cells = cells.flatten().filter(|c| c["hiddenBy"].is_null());
         let words = [&spec["caption"], &spec["note"]].into_iter().chain(cells.clone().map(|c| &c["content"]));
         let mut seen = BTreeSet::new();
+        // The words are printed where the figure stands.
+        let page = self.book.reference_location(r.id()).map(|at| at.page).or(page);
         let mut add = |problem, name: &str| {
             if seen.insert((problem, name.to_owned())) {
                 let within = Some(r.id().into());

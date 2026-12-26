@@ -1,6 +1,10 @@
 //! Scores and diagrams as the paths and words of their drawing.
-use super::{Record, hex};
-use crate::{Color, vdt::Image};
+use super::{Record, Sheet, font, hex, rect};
+use crate::{
+    Color,
+    engraving::ScoreStyle,
+    vdt::{Fragment, Image, Location, Object},
+};
 use roxmltree::Node;
 use serde_json::{Value, json};
 
@@ -45,6 +49,94 @@ fn words(node: Node<'_, '_>, family: &str, out: &mut Vec<Value>) {
     out.push(item.into());
 }
 
+/// One system of a score in the text, as a line of its own height. The system
+/// keeps the size of its drawing, and a narrower room reduces it.
+pub(super) fn score(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, place: Location) {
+    let Sheet { book, .. } = sheet;
+    let Some((Object::Vector { bounds, alt, .. }, block)) = f.object.as_deref().zip(book.block(f.block)) else {
+        return;
+    };
+    let styles = book.styles();
+    let style = ScoreStyle::of(styles, block.attrs.get("style").map(String::as_str));
+    let (family, page) = (style.family(), &styles.page);
+    let first = page.frames(0, false).first().map(|r| page.page_to_flow(page.trim()).bounds(*r).width);
+    let column = first.unwrap_or(bounds.width);
+    let parts = book.locations(f.block);
+    let index = parts.iter().position(|l| *l == place).unwrap_or_default();
+    let engraving = block.model.as_deref().and_then(|m| style.engraving(book.document(), m, column));
+    let drawn = engraving.and_then(|e| e.systems.get(index));
+    let system = drawn.map_or_else(
+        || json!({"widthPx":column,"heightPx":bounds.height * column / bounds.width,"items":[],"svg":"","textFont":family}),
+        |s| json!({"widthPx":s.width,"heightPx":s.height,"items":notes(&s.svg, family),"svg":&*s.svg,"textFont":family}),
+    );
+    let area = sheet.place(f.transform.bounds(*bounds));
+    let segment = json!({"kind":"score","text":"\u{fffc}","width":area.width,"scoreSystem":system});
+    let mut line = json!({"text":"","bbox":rect(area),"baseline":area.bottom(),"hyphenated":false,
+        "segments":[segment],"isLastLine":true,"plainStart":0,"plainEnd":1});
+    if let Some(span) = book.source(f.block) {
+        // The systems after the first one stand at the end of the source.
+        let start = if index == 0 { span.start.utf16 } else { span.end.utf16 };
+        out.set("sourceStart", start).set("sourceEnd", span.end.utf16);
+        line["sourceStart"] = start.into();
+        line["sourceEnd"] = span.end.utf16.into();
+    }
+    let mut info = Record::default();
+    info.set("index", index).set("count", parts.len());
+    let alt = if alt.is_empty() { block.model.as_deref().map(told).unwrap_or_default() } else { alt.to_string() };
+    info.some("alt", Some(alt).filter(|a| index == 0 && !a.is_empty()));
+    out.set("fontString", font(family, 400, false, styles.body.text.size)).set("color", hex(style.ink()));
+    out.set("lines", json!([line])).set("score", info).set("sourceMap", json!([])).set("plainPrefixLen", 0);
+}
+
+/// The title and the composer that a score in ABC tells by itself.
+fn told(score: &Value) -> String {
+    let source = score["source"].as_str().filter(|_| score["format"] == "abc").unwrap_or_default();
+    let field = |key: &str| source.lines().find_map(|l| l.strip_prefix(key).map(str::trim).filter(|s| !s.is_empty()));
+    [field("T:"), field("C:")].into_iter().flatten().collect::<Vec<&str>>().join(", ")
+}
+
+/// The systems of a score that is a figure, one under another.
+pub(super) fn music(sheet: Sheet<'_>, image: &Image, spec: &Value) -> Record {
+    let Sheet { book, .. } = sheet;
+    let (score, width) = (&spec["score"], image.bounds.width);
+    let style = ScoreStyle::of(book.styles(), score["styleId"].as_str());
+    let engraving = style.engraving(book.document(), score, width);
+    let family = style.family();
+    let mut y = 0.;
+    let systems = engraving.iter().flat_map(|e| e.systems.iter()).map(|s| {
+        let system = json!({"widthPx":s.width,"heightPx":s.height,"items":notes(&s.svg, family),"svg":&*s.svg,"textFont":family});
+        let out = json!({"system":system,"y":y,"width":s.width,"height":s.height});
+        y += s.height + style.gap();
+        out
+    });
+    let mut out = Record::default();
+    out.set("systems", systems.collect::<Vec<_>>()).set("color", hex(style.ink()));
+    let alt = spec["altText"].as_str().map(|s| s.trim().to_owned()).filter(|s| !s.is_empty());
+    let alt = alt.unwrap_or_else(|| engraving.map_or_else(|| told(score), |e| e.name()));
+    out.some("alt", Some(alt).filter(|s| !s.is_empty()));
+    out
+}
+
+/// The paths and the words of an engraved system. What takes the ink of the
+/// score has no colour of its own.
+fn notes(svg: &str, family: &str) -> Vec<Value> {
+    let mut items = vec![];
+    let Ok(tree) = roxmltree::Document::parse(svg) else { return items };
+    for node in tree.descendants() {
+        match node.tag_name().name() {
+            "path" => path(node, &mut items),
+            "text" => words(node, family, &mut items),
+            _ => (),
+        }
+    }
+    for item in items.iter_mut().filter_map(Value::as_object_mut) {
+        if item.get("color").is_some_and(|c| c == "currentColor") {
+            item.remove("color");
+        }
+    }
+    items
+}
+
 /// A diagram at the size of its own drawing. The page scales it to its place.
 pub(super) fn diagram(image: &Image, family: &str, ink: Color) -> Option<Value> {
     let info = image.diagram.as_deref()?;
@@ -77,13 +169,22 @@ pub(super) fn diagram(image: &Image, family: &str, ink: Color) -> Option<Value> 
         });
         let nodes: Vec<_> = nodes.collect();
         let mut about = Record::default();
-        about.some("type", info.kind).set("scale", scale).set("em", info.em).set("nodes", nodes);
+        about.some("type", info.kind).set("scale", scale);
+        // Only a graph has nodes to tell.
+        if info.em > 0. {
+            about.set("em", info.em).set("nodes", nodes);
+        }
         about.set("minStrokePx", info.min_stroke * scale).set("minTextPx", info.min_text * scale);
-        about.set("description", info.description.as_ref()).set("warnings", json!([]));
+        if !info.description.is_empty() {
+            about.set("description", info.description.as_ref());
+        }
+        about.set("warnings", json!([]));
         if info.steps > 0 {
             about.set("steps", info.steps);
         }
         out.flag("reveal", info.reveal).set("diagram", about);
+    } else {
+        out.set("diagram", json!({"scale":1,"failed":true,"warnings":[],"minStrokePx":0,"minTextPx":0}));
     }
     Some(out.into())
 }

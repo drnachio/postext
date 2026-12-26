@@ -949,6 +949,7 @@ impl Ink {
             listing: None,
             plain_fallback: false,
             formatted_fallback: false,
+            cells: false,
             resumed_wrap: false,
             task: None,
             base_color: style.text.color,

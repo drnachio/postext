@@ -1,7 +1,10 @@
 //! The ink of a box, whatever it belongs to.
 use crate::{
     Color, PathElement, Point, Rect, Transform,
-    paint::{FramePaths, Ink, Shape, boxes::Outline},
+    paint::{
+        FramePaths, Ink, Shape,
+        boxes::{Borders, Outline, Radii},
+    },
 };
 use std::sync::Arc;
 
@@ -22,6 +25,22 @@ pub struct BoxPaint {
     /// The shapes only add a gradient to that rectangle.
     pub(crate) even: bool,
     pub(crate) paths: FramePaths,
+    /// What its settings ask for, on the axes of the page.
+    pub(crate) form: Option<Arc<Form>>,
+}
+
+/// The settings of a box before they become ink.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Form {
+    pub fill: Color,
+    pub radii: Radii,
+    pub borders: Borders,
+    /// How many of its first shapes are backgrounds.
+    pub grounds: usize,
+    /// A tab is part of its outline.
+    pub joined: bool,
+    /// The box whose corners cut it, from its own corner.
+    pub clip: Option<Rect>,
 }
 
 #[cfg(feature = "publication")]
@@ -36,7 +55,7 @@ impl BoxPaint {
         let (fill, border) = if border > 0. && border >= least { (stroke, 0.) } else { (fill, border) };
         let radius = radius.min(least * 0.5).max(0.);
         let paths = FramePaths::new(bounds, radius, border, fill, stroke);
-        let mut paint = Self { fill, stroke, border, radius, shapes: Arc::default(), even: true, paths };
+        let mut paint = Self { fill, stroke, border, radius, shapes: Arc::default(), even: true, paths, form: None };
         // The middle of a border thicker than twice the radius has no round
         // corner, but its outer edge does.
         if radius > 0. && radius <= border * 0.5 {
@@ -48,7 +67,7 @@ impl BoxPaint {
     /// A square box without a border.
     pub(crate) fn solid(fill: Color) -> Self {
         let (shapes, paths) = Default::default();
-        Self { fill, stroke: Color::CLEAR, border: 0., radius: 0., shapes, even: true, paths }
+        Self { fill, stroke: Color::CLEAR, border: 0., radius: 0., shapes, even: true, paths, form: None }
     }
     /// The border, when it leaves ink on every side alike.
     pub fn line(&self) -> Option<(Color, f64)> {

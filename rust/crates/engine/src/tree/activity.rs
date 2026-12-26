@@ -2,8 +2,8 @@
 //! write on. They are boxes without words of the manuscript.
 use super::{Record, Sheet, ink, rect, slot};
 use crate::{
-    Shape, Winding,
-    exercises::{Kind, Pen},
+    BlockId, Shape, Snapshot, Winding,
+    exercises::{AnswerPolicy, Exercise, Kind, Pen},
     paint::{self, Ink},
     vdt::{Fragment, LineRole, Object, Table},
 };
@@ -15,6 +15,34 @@ pub(super) fn of(f: &Fragment) -> Option<&Table> {
         Object::Table(t) if t.answer.is_some() => Some(t),
         _ => None,
     }
+}
+
+/// Where the numbers of the boxes of a chapter start.
+pub(super) fn first(block: BlockId) -> u64 {
+    (block.chapter as u64) << 24
+}
+
+/// The exercises of the book with their answers. Each one names its box and
+/// those drawn in it by their numbers in the tree.
+pub(super) fn records(book: &Snapshot) -> Vec<Value> {
+    let record = |e: &Exercise| {
+        let mut out = e.interchange(AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+        let own = |v: &mut Value| {
+            if let Some(n) = v.as_u64() {
+                *v = (first(e.start) + n).into();
+            }
+        };
+        own(&mut out["id"]);
+        for key in ["slots", "grids"] {
+            for item in out.get_mut(key).and_then(Value::as_array_mut).into_iter().flatten() {
+                if let Some(n) = item.get_mut("box") {
+                    own(n);
+                }
+            }
+        }
+        out
+    };
+    book.exercises().all().iter().map(record).collect()
 }
 
 pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table) {

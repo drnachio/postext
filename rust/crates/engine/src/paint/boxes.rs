@@ -6,7 +6,7 @@
 //! its border, so that a round corner becomes tighter and the hollow where a
 //! tab meets the box becomes wider.
 use super::{Ink, PathElement, Shape, Winding, outline::KAPPA};
-use crate::{Color, Point, Rect};
+use crate::{Color, Point, Rect, Transform};
 
 /// Top left, top right, bottom right and bottom left.
 pub(crate) type Radii = [f64; 4];
@@ -17,6 +17,24 @@ pub(crate) const TOP: usize = 0;
 pub(crate) const RIGHT: usize = 1;
 pub(crate) const BOTTOM: usize = 2;
 pub(crate) const LEFT: usize = 3;
+
+/// Corners and sides once a map has turned over or turned their box.
+pub(crate) fn turned(radii: Radii, borders: Borders, map: Transform) -> (Radii, Borders) {
+    let [a, b, c, d, ..] = map.0;
+    let place = |list: [(f64, f64); 4], (x, y): (f64, f64)| {
+        let (x, y) = (a * x + c * y, b * x + d * y);
+        let near = |i: usize| list[i].0 * x + list[i].1 * y;
+        (0..4).max_by(|&i, &j| near(i).total_cmp(&near(j))).unwrap_or(0)
+    };
+    let corners = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)];
+    let sides = [(0., -1.), (1., 0.), (0., 1.), (-1., 0.)];
+    let mut out = (radii, borders);
+    for i in 0..4 {
+        out.0[place(corners, corners[i])] = radii[i];
+        out.1[place(sides, sides[i])] = borders[i];
+    }
+    out
+}
 
 /// A tab closer than this to a side of its box stands on it.
 const FLUSH: f64 = 0.5;

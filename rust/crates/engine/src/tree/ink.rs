@@ -1,20 +1,53 @@
 use super::{Record, hex, rect};
 use crate::{
     Blend, Color, Effect, Gradient, GradientLine, PathElement, Point, Rect, Shape, Transform, Winding,
-    paint::{Cap, Ink, Join, outline},
+    paint::{Cap, Ink, Join, boxes::turned, outline},
     vdt::BoxPaint,
 };
 use serde_json::{Value, json};
 
-/// The surface of a box: a frame that a line can paint, or its paths.
+/// The surface of a box: a frame, or the paths of its outline with a tab.
 pub(super) fn surface(bounds: Rect, paint: &BoxPaint, axes: Transform) -> Vec<Record> {
-    let graded = paint.shapes.iter().any(|s| matches!(s.fill, Some(Ink::Gradient(_))));
-    if !paint.shapes.is_empty() && (graded || !paint.uniform()) {
-        return paint.shapes.iter().map(|s| path(s, axes)).collect();
+    if let Some(form) = paint.form.as_deref().filter(|f| f.joined && !paint.shapes.is_empty()) {
+        let part = |(i, shape): (usize, &Shape)| {
+            let mut out = path(shape, axes);
+            if i < form.grounds {
+                out.set("boxPart", "fill");
+                return out;
+            }
+            let ink = shape.fill.as_ref().map(Ink::color);
+            let own = form.borders.iter().flatten().filter(|(c, _)| Some(*c) == ink);
+            let width = own.fold(0., |most: f64, (_, w)| most.max(*w));
+            out.set("boxPart", "border").set("borderWidthPx", width * growth(axes));
+            out
+        };
+        return paint.shapes.iter().enumerate().map(part).collect();
     }
     let mut out = Record::default();
-    out.set("kind", "box").set("bbox", rect(axes.bounds(bounds))).set("box", frame(paint, axes));
+    out.set("kind", "box").set("bbox", rect(axes.bounds(bounds)));
+    match paint.form.as_deref().and_then(|f| Some((f, f.clip?))) {
+        // The corners of its box cut a stripe.
+        Some((form, clip)) => {
+            let mut clip = rect(axes.bounds(clip.translate(bounds.origin())));
+            let radii = turned(form.radii, form.borders, axes).0;
+            clip["radii"] = json!(radii.map(|r| r * growth(axes)));
+            out.set("box", json!({"backgroundColor":hex(form.fill),"borderWidthPx":0,"borderRadiusPx":0}));
+            out.set("clip", clip);
+        }
+        None => _ = out.set("box", frame(paint, axes)),
+    }
     vec![out]
+}
+
+/// How much larger a length is on other axes.
+fn growth(axes: Transform) -> f64 {
+    let [a, b, ..] = axes.0;
+    a.hypot(b)
+}
+
+/// Whether a box leaves any ink.
+pub(super) fn seen(paint: &BoxPaint) -> bool {
+    paint.fill.a != 0 || paint.line().is_some() || !paint.shapes.is_empty()
 }
 
 /// A dot, or the band between two circles.
@@ -48,15 +81,45 @@ pub(super) fn ring(bounds: Rect, paint: &BoxPaint) -> Record {
 }
 
 pub(super) fn frame(paint: &BoxPaint, axes: Transform) -> Value {
-    let [a, b, ..] = axes.0;
-    let grown = a.hypot(b);
+    let grown = growth(axes);
     let mut out = Record::default();
-    if paint.fill.a != 0 {
-        out.set("backgroundColor", hex(paint.fill));
+    let Some(form) = paint.form.as_deref() else {
+        if paint.fill.a != 0 {
+            out.set("backgroundColor", hex(paint.fill));
+        }
+        let line = paint.line();
+        out.some("borderColor", line.map(|(c, _)| hex(c)));
+        out.set("borderWidthPx", line.map_or(0., |(_, w)| w * grown)).set("borderRadiusPx", paint.radius * grown);
+        return out.into();
+    };
+    if form.fill.a != 0 {
+        out.set("backgroundColor", hex(form.fill));
     }
-    let line = paint.line();
-    out.some("borderColor", line.map(|(c, _)| hex(c)));
-    out.set("borderWidthPx", line.map_or(0., |(_, w)| w * grown)).set("borderRadiusPx", paint.radius * grown);
+    let ground = paint.shapes.first().map(|s| s.transformed(axes));
+    if let Some((Ink::Gradient(g), path)) = ground.as_ref().and_then(|s| Some((s.fill.as_ref()?, &s.path))) {
+        let mut graded = gradient(g, outline::hull(path).unwrap_or_default());
+        // A box has no opacity of its own.
+        for (stop, own) in graded["stops"].as_array_mut().into_iter().flatten().zip(g.stops.iter()) {
+            stop["color"] = hex(own.color).into();
+        }
+        out.set("backgroundGradient", graded);
+    }
+    let (radii, sides) = turned(form.radii, form.borders, axes);
+    let radii = radii.map(|r| r * grown);
+    let sides = sides.map(|s| s.map(|(color, width)| (color, width * grown)));
+    let most = |list: [f64; 4]| list.into_iter().fold(0., f64::max);
+    let first = sides.iter().flatten().next();
+    out.some("borderColor", first.map(|(color, _)| hex(*color)));
+    out.set("borderWidthPx", most(sides.map(|s| s.map_or(0., |(_, width)| width))));
+    out.set("borderRadiusPx", most(radii));
+    if radii.iter().any(|r| *r != radii[0]) {
+        out.set("borderRadiiPx", json!(radii));
+    }
+    if first.is_some() && sides.iter().any(|s| *s != sides[0]) {
+        let [top, right, bottom, left] =
+            sides.map(|s| s.map(|(color, width)| json!({"color":hex(color),"widthPx":width})));
+        out.set("borderSides", json!({"top":top,"right":right,"bottom":bottom,"left":left}));
+    }
     out.into()
 }
 
@@ -73,7 +136,8 @@ pub(super) fn path(shape: &Shape, axes: Transform) -> Record {
 pub(super) fn group(shapes: &[Shape], bounds: Rect) -> Record {
     let items = shapes.iter().map(|s| {
         let mut out = Record::default();
-        drawn(&mut out, s, outline::hull(&s.path).unwrap_or_default());
+        // A gradient runs over the box of the group.
+        drawn(&mut out, s, bounds);
         if s.opacity != 1. {
             out.set("opacity", s.opacity);
         }

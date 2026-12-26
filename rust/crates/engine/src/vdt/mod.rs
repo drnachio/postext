@@ -10,6 +10,7 @@ pub(crate) use backdrop::{Backdrop, Laid, Place};
 pub use box_art::CalloutArt;
 pub(crate) use box_art::place as place_art;
 pub use box_paint::BoxPaint;
+pub(crate) use box_paint::Form;
 mod comic;
 #[cfg(feature = "publication")]
 pub(crate) use comic::PanelDrawing;

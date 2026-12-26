@@ -61,8 +61,11 @@ pub(super) fn finish(styles: &Styles, columns: &[Column], fragments: &mut [Fragm
         }
         let line_top = y(&group[0]) - below - thickness;
         let top = line_top - if endnote { 0. } else { above };
+        // It starts where the lines of the notes start.
+        let mirrored = styles.page.mirrored_flow && !mode.vertical();
+        let from = if mirrored { advance * (1. - fraction) } else { 0. };
         let rule = (thickness > 0. && fraction > 0.)
-            .then(|| (mode.physical(frame, 0., line_top, advance * fraction, thickness), color));
+            .then(|| (mode.physical(frame, from, line_top, advance * fraction, thickness), color));
         if !endnote || rule.is_some() {
             areas.push(NoteArea {
                 column,

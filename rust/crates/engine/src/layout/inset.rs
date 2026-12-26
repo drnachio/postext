@@ -257,7 +257,7 @@ impl Scope {
         let mut body = if listing {
             let mut code = plan.styles.code.as_ref().clone();
             code.hyphenate &= v["hyphenation"] != false;
-            code.text.bold_color = Color::read(&v["boldColor"], code.text.color);
+            code.text.bold_color = Color::read(&v["boldColor"], plan.styles.body.text.bold_color);
             code.text.italic_color = code.text.color;
             code.box_spacing(&v["paragraphSpacing"], &plan.styles.settings["bodyText"]["paragraphSpacing"]);
             code.snap = false;
@@ -399,12 +399,17 @@ impl Scope {
         ts.align = Alignment::Start;
         ts.hyphenate = false;
         ts.runt.0 = 0.;
+        // The spaces of the body are not those of its title.
+        ts.text.word_spacing = dim(&t["wordSpacing"], page.dpi, ts.text.size, 0.);
         let mut header = |source: &str| -> Result<Header> {
             if source.trim().is_empty() {
                 return Ok(Header::default());
             }
+            // The title of a listing is text of a design: a run of white
+            // space in it is one space.
+            let set = if listing { crate::layout::collapsed(source) } else { source.to_owned() };
             // The paragraph shaper applies length-preserving capitals.
-            let p = worker.plain(source, &ts, inner)?;
+            let p = worker.plain(&set, &ts, inner)?;
             measure::check(plan, id, &p, &ts, diagnostics)?;
             let height = p.lines.iter().map(|l| l.height).sum::<f64>() + title_gap;
             Ok(Header { lines: p.lines, height, gap: title_gap })

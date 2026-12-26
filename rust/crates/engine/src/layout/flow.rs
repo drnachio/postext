@@ -1705,7 +1705,10 @@ fn placed_fragment(
                 let start = if item.style.rtl && !writing.vertical() {
                     bounds.width - line.offset - line.natural
                 } else {
-                    line.offset
+                    // Beside a picture or a hole it goes past it, with the text.
+                    let own = item.style.inset + item.style.first_indent;
+                    let past = paragraph.lines.first().map_or(0., |l| l.offset - own);
+                    line.offset + if matches!(item.role, Role::ListItem(_)) && past > 0.01 { past } else { 0. }
                 };
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine::new(area, line.clone(), LineRole::Marker));

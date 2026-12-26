@@ -1,7 +1,7 @@
 //! The words of a figure on its picture, as 1.x keeps them with it.
 use super::{Record, Sheet, font, hex, line, rect, resource};
 use crate::{
-    Point, Rect, Transform,
+    Point, Rect, Snapshot, Transform,
     markup::LabelSite,
     vdt::{Fragment, Image, PictureLabel},
 };
@@ -14,9 +14,10 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
     let block = book.block(labels.owner)?;
     let base = book.source(labels.owner)?.start.utf16;
     let authored = &block.figure.as_ref()?.labels;
+    let family = family(book, labels.owner);
     let one = |(i, label): (usize, &crate::markup::FigureLabel)| {
         let mut out = Record::default();
-        out.set("text", label.text.value.as_ref());
+        out.set("text", label.text.value.replace('\n', "\u{2028}"));
         match &label.site {
             LabelSite::Anchor(name) => out.set("at", json!({"anchor": name.as_ref()})),
             LabelSite::Point(p) => out.set("at", json!({"x": p.x, "y": p.y})),
@@ -24,6 +25,13 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
         out.some("style", label.style.as_deref());
         let source = book.label_source(labels.owner, i)?;
         out.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
+        if let Some(family) = &family {
+            let name = match &label.site {
+                LabelSite::Anchor(name) => name.to_string(),
+                LabelSite::Point(_) => format!("@{i}"),
+            };
+            out.set("id", format!("{family}:label:{name}"));
+        }
         let units = 0..label.text.units();
         out.set("sourceMap", units.filter_map(|u| label.text.original(u)).map(|u| base + u).collect::<Vec<_>>());
         out.some("leader", label.leader);
@@ -42,6 +50,17 @@ pub(super) fn write(sheet: Sheet<'_>, f: &Fragment, image: &Image) -> Option<Vec
         Some(Value::from(out))
     };
     authored.iter().enumerate().map(one).collect()
+}
+
+/// How the ids of the labels of a figure start on a page with a template:
+/// the page, and the slot of the figure or of the frame around it.
+fn family(book: &Snapshot, figure: crate::BlockId) -> Option<String> {
+    let source = &book.document().chapter(figure.chapter)?.source;
+    let chapter = book.chapter(figure.chapter)?;
+    let page = chapter.page_sources(source).flatten().find(|p| p.blocks.contains(&figure.index))?;
+    let piece = page.pieces.iter().find(|p| p.indices.contains(&figure.index))?;
+    let piece = piece.inner.iter().find(|p| p.indices.contains(&figure.index)).unwrap_or(piece);
+    Some(format!("cp{}:{}", page.index, piece.slot))
 }
 
 /// The value of the attribute that places a label, from the start of the

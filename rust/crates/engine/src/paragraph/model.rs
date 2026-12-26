@@ -244,6 +244,7 @@ impl Line {
             word_divided: None,
             plain_fallback: false,
             formatted_fallback: false,
+            cells: false,
             resumed_wrap: false,
             joined: false,
         }
@@ -324,6 +325,8 @@ pub struct Line {
     /// A justified line of ideographs that would need more space between its
     /// characters than the settings allow.
     pub cjk_loose: bool,
+    /// Set cell by cell, by the composer of ideographic text.
+    pub cells: bool,
     /// Tracking in the base text style, before justification.
     pub letter_spacing: f64,
     /// Additional tracking used for justification.

@@ -1,11 +1,12 @@
 //! The pieces of a line.
 use super::{Record, Sheet, block::face, chip, font, hex, math};
-use crate::paragraph::joins;
+use crate::paragraph::{Chip, chip::label_text, joins};
 use crate::{
     GlyphRun, Inline, Line, ParagraphStyle, Snapshot, TabAlign,
+    exercises::print::SLOT,
     markup::{Span, Text},
     style::annotations::{MARK, MARK_STYLE},
-    vdt::{Fragment, GeneratedKind, PlacedLine, ReferenceKind},
+    vdt::{Fragment, GeneratedKind, LineRole, PlacedLine, ReferenceKind},
 };
 use serde_json::{Value, json};
 use std::ops::Range;
@@ -17,16 +18,29 @@ struct Spaces {
     ratio: f64,
     /// Own widths, in a line whose spaces are not all of one type.
     own: Vec<(usize, f64)>,
+    /// The room after the head of an entry of the glossary.
+    label: Option<f64>,
 }
 
 impl Spaces {
-    fn of(book: &Snapshot, line: &Line, text: Option<&Text>, style: &ParagraphStyle) -> Self {
-        let mut out = Self { slack: 0., ratio: 1., own: vec![] };
+    fn of(book: &Snapshot, line: &Line, text: Option<&Text>, style: &ParagraphStyle, row: bool) -> Self {
+        let mut out = Self { slack: 0., ratio: 1., own: vec![], label: None };
         if line.tracking != 0. {
             out.ratio = line.space_ratio.unwrap_or(1.);
             return out;
         }
         if line.space_ratio.is_none() && line.advance >= line.natural - 1e-6 {
+            return out;
+        }
+        // The room after the head of an entry is justified as one more space.
+        if row
+            && let Some(ratio) = line.space_ratio.filter(|r| *r > 0.)
+            && line.text.matches(LABEL_SPACE).count() == 1
+        {
+            let room = |c: char| line.runs.iter().map(|r| painted(line, r, c)).sum::<f64>();
+            let (label, spaces) = (room('\u{2002}'), room(' '));
+            out.ratio = ratio;
+            out.label = Some(label + spaces - spaces / ratio + line.natural - line.advance);
             return out;
         }
         let spaced: Vec<_> = line
@@ -54,7 +68,8 @@ impl Spaces {
             let own = |r: &GlyphRun| Some((r.glyphs.start, natural_space(book, style, span(r), look(r))?));
             let own: Vec<_> = spaced.iter().filter_map(|(r, _)| own(r)).collect();
             if own.len() == spaced.len() {
-                let room: f64 = spaced.iter().zip(&own).map(|((r, n), (_, w))| painted(line, r) - w * *n as f64).sum();
+                let room: f64 =
+                    spaced.iter().zip(&own).map(|((r, n), (_, w))| painted(line, r, ' ') - w * *n as f64).sum();
                 out.slack += room / count as f64;
                 out.own = own;
             }
@@ -86,18 +101,33 @@ fn natural_space(book: &Snapshot, style: &ParagraphStyle, span: Option<&Span>, l
     Some(f64::from(units) * size / f64::from(face.units_per_em()) + tracking + base.word_spacing + more)
 }
 
-/// The room that the spaces of a run take.
-fn painted(line: &Line, run: &GlyphRun) -> f64 {
+/// The room that the spaces of one kind take in a run.
+fn painted(line: &Line, run: &GlyphRun, space: char) -> f64 {
     let mut at = line.text[..run.text.start].encode_utf16().count();
     let mut spaces = vec![];
     for c in line.text[run.text.clone()].chars() {
-        if c == ' ' {
+        if c == space {
             spaces.push(at);
         }
         at += c.len_utf16();
     }
     let glyphs = line.glyphs[run.glyphs.clone()].iter();
     glyphs.filter(|g| spaces.contains(&(g.cluster as usize))).map(|g| g.advance).sum()
+}
+
+/// The width of the spaces of a line against their own, when they are narrower.
+pub(super) fn tightened(book: &Snapshot, line: &Line, text: &Text, style: &ParagraphStyle) -> Option<f64> {
+    let (mut set, mut own) = (0., 0.);
+    for run in line.runs.iter() {
+        let count = line.text[run.text.clone()].matches(' ').count();
+        if count > 0 {
+            let span = run.span.and_then(|n| text.spans.get(n as usize));
+            let look = span.map(|s| (s.marks.bold, s.marks.italic)).unwrap_or_default();
+            own += natural_space(book, style, span, look)? * count as f64;
+            set += painted(line, run, ' ');
+        }
+    }
+    (own > 0. && set < own * (1. - 1e-4)).then(|| set / own)
 }
 
 /// The runs of a text that hold a stretch of it: a highlight, a line
@@ -167,11 +197,32 @@ pub(super) fn write(
     let row = matches!(made, Some(GeneratedKind::Glossary(_)));
     let mut runs: Vec<&GlyphRun> = line.runs.iter().collect();
     runs.sort_by_key(|r| (r.text.start, r.text.end));
-    let spaces = Spaces::of(sheet.book, line, text, style);
+    let spaces = Spaces::of(sheet.book, line, text, style, row);
+    // The language that a container gives to its words.
+    let passage = sheet.book.block(f.block).and_then(|b| b.language.as_deref()).filter(|l| {
+        let own = made.is_none() && !code && !matches!(f.role, crate::vdt::Role::Note(_));
+        own && !crate::language::tag::same(l, &sheet.book.styles().body.text.language)
+    });
     let mut out: Vec<Record> = vec![];
     let mut pens = vec![];
     // The room at both sides of a leader is a space of its own.
     let mut edge: Option<(f64, bool)> = None;
+    // A contents row ends with its page and its subtitle.
+    let (tail, second) = match made {
+        Some(GeneratedKind::Contents(e)) if e.level > 0 => {
+            let units = |s: &str| 1 + s.encode_utf16().count();
+            let end = text.map_or(usize::MAX, Text::units);
+            let second = end.saturating_sub(e.subtitle.as_deref().map_or(0, units));
+            let label = e.label.as_deref().filter(|s| !s.is_empty()).map_or(0, units);
+            (second.saturating_sub(label), second)
+        }
+        _ => (usize::MAX, usize::MAX),
+    };
+    let mut code_box = None;
+    let base = &style.text;
+    let formatted = line.runs.iter().any(|r| r.italic != base.italic || r.weight != base.weight)
+        || text.is_some_and(|t| t.spans.iter().any(|s| s.marks.bold || s.marks.italic));
+    let verse = placed.role == LineRole::Body && sheet.book.block(f.block).is_some_and(|b| b.verse);
     for (n, &run) in runs.iter().enumerate() {
         let end = if style.rtl { run.start } else { run.start + run.advance };
         // So is the one before the page of a contents row without a leader.
@@ -184,13 +235,48 @@ pub(super) fn write(
         if let Some((from, _)) = edge.filter(|&(_, leader)| leader || apart || run.is_leader()) {
             let gap = if style.rtl { from - run.start - run.advance } else { run.start - from };
             if gap > 0.01 {
-                out.push(room(gap));
-                pens.push(run.start.min(from));
+                let mut space = room(gap);
+                if verse {
+                    space.set("text", "").set("labelTab", true);
+                }
+                out.push(space);
+                pens.push(if style.rtl { from - gap } else { from });
             }
         }
         edge = Some((end, run.is_leader()));
+        // Framed code is one box on its line.
+        if let Some(i) = line.code_index(run) {
+            let example = &line.code_boxes()[i];
+            if code_box.replace(i) != Some(i) {
+                let runs = &line.runs[example.runs.clone()];
+                let mut segment = Record::default();
+                segment.set("kind", "chip").set("text", line.exchange_code_text(i).unwrap_or_default());
+                segment.set("width", example.frame.advance());
+                segment.set("chip", chip::framed(sheet, &example.frame, Some((&**line, runs)), Some(style.text.color)));
+                if let Some(text) = text {
+                    let at = line.plain.start + line.text[..example.text.start].encode_utf16().count();
+                    let end = at + line.text[example.text.clone()].encode_utf16().count();
+                    segment.some("href", run.hyperlink(text));
+                    passages(&mut segment, text, at..end, true);
+                }
+                out.push(segment);
+                pens.push(example.start);
+            }
+            continue;
+        }
         let words = &line.text[run.text.clone()];
         let mut look = look(sheet, placed, run, text, style);
+        // They have a face of their own, as the leader does.
+        let place = line.plain.start + line.text[..run.text.start].encode_utf16().count();
+        let leads = tail != usize::MAX && run.is_leader();
+        if leads || place >= tail {
+            let plain: &[&str] =
+                if leads || place < second { &["bold", "italic", "rtl", "level"] } else { &["bold", "italic"] };
+            for key in plain {
+                look.0.remove(*key);
+            }
+            look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
+        }
         // The letter above a group of the index has a face of its own.
         if head > line.plain.start && look.0.remove("bold").is_some() {
             look.set("fontString", face(sheet.book, run)).set("color", hex(run.color));
@@ -200,13 +286,38 @@ pub(super) fn write(
             let mut segment = Record::default();
             segment.set("kind", "text").set("text", words).set("width", run.advance);
             segment.0.extend(look.0);
+            // The room before the rest of a row, with the mark that tells it.
+            if let Some(row) = line.listing.as_ref().filter(|r| r.continued && n == 0 && words.is_empty()) {
+                segment.set("inserted", true);
+                if let Some((label, sign)) = row.label.as_ref().and_then(|l| Some((l, l.runs.first()?))) {
+                    segment.set("text", label.text.as_ref()).set("leader", "text");
+                    segment.set("fontString", face(sheet.book, sign)).set("color", hex(sign.color));
+                }
+            }
             if let Some(equation) = &run.equation {
                 segment.set("kind", "math").set("mathRender", math::write(equation));
+                // The formula has no face of its own.
+                segment.0.remove("fontString");
             }
             if let Some(chip) = &run.chip {
-                chip::segment(&mut segment, sheet, chip);
+                chip::segment(&mut segment, sheet, chip, run.color);
+                let place = chip.attrs.get(SLOT).zip(sheet.book.exercises().at(f.block));
+                if let Some((label, (slot, e))) = segment.0.get_mut("chip").zip(place) {
+                    label["exercise"] = json!({"ex":((f.block.chapter as u64) << 24) + e.id as u64,"slot":slot});
+                }
+                let span = run.span.and_then(|n| text?.spans.get(n as usize));
+                let own = f.generated.is_none() && placed.role == LineRole::Body;
+                let letters = text.zip(span).filter(|_| own).and_then(|from| letters(sheet.book, f, from, chip));
+                if let (Some(letters), Some(chip)) = (letters, segment.0.get_mut("chip")) {
+                    chip["sourceOffsets"] = letters.into();
+                }
             }
-            if run.is_leader() {
+            if verse && run.is_leader() {
+                // The mark of a turned line, or the sign between two halves.
+                let ink = glyphs.iter().filter_map(|g| line.leader_units(run.font, g.id));
+                let ink: Vec<u16> = ink.flatten().copied().collect();
+                segment.set("text", String::from_utf16_lossy(&ink)).set("inserted", true);
+            } else if run.is_leader() {
                 let pattern = sheet.book.styles().settings["toc"]["leader"]["char"].as_str();
                 let pattern = pattern.filter(|p| !p.is_empty() && matches!(made, Some(GeneratedKind::Contents(_))));
                 // The parts of a pattern can be runs of their own.
@@ -226,7 +337,7 @@ pub(super) fn write(
             continue;
         }
         let mut at = line.text[..run.text.start].encode_utf16().count();
-        for piece in pieces(words, line.plain.start + at, text, entry || row) {
+        for piece in pieces(words, line.plain.start + at, text, entry || row, formatted) {
             let end = at + piece.encode_utf16().count();
             let own = glyphs.iter().filter(|g| (at..end).contains(&(g.cluster as usize)));
             let (mut width, mut pen) = (0., f64::INFINITY);
@@ -245,11 +356,13 @@ pub(super) fn write(
             at = end;
             // A listing keeps its spaces within the words.
             let space = piece == " " && !code;
+            // An em space parts a box from what follows it.
+            let after = piece == "\u{2003}" && n > 0 && runs[n - 1].chip.is_some();
+            let blank = space || after || piece == "\t" || row && piece == LABEL_SPACE;
             let mut segment = Record::default();
-            segment
-                .set("kind", if space || piece == "\t" || row && piece == LABEL_SPACE { "space" } else { "text" })
-                .set("text", piece);
-            segment.set("width", if space { spaces.width(run, width) } else { width });
+            segment.set("kind", if blank { "space" } else { "text" }).set("text", piece);
+            let label = spaces.label.filter(|_| piece == LABEL_SPACE);
+            segment.set("width", if space { spaces.width(run, width) } else { label.unwrap_or(width) });
             segment.0.extend(look.0.clone());
             if let Some(text) = text {
                 let first = text.spans.iter().find(|s| s.range.contains(&from));
@@ -258,17 +371,24 @@ pub(super) fn write(
                 }
                 passages(&mut segment, text, from..from + piece.encode_utf16().count(), !space);
             }
+            if let Some(lang) = passage.filter(|_| !segment.0.contains_key("lang")) {
+                segment.set("lang", lang);
+            }
             if space {
                 for key in ["href", "pageLink", "lang"] {
                     segment.0.remove(key);
                 }
             }
             let stop = at + line.plain.start;
-            if let Some((r, term)) = terms.iter().find(|(r, _)| !space && r.start < stop && from < r.end) {
+            // The note that a use calls is not part of it, nor is the hyphen
+            // of a divided word.
+            let apart = space || segment.0.contains_key("footnoteId");
+            if let Some((r, term)) = terms.iter().find(|(r, _)| !apart && r.start < stop && from < r.end) {
                 let mut term = term.clone();
-                if r.start > from || r.end < stop {
+                let last = r.end.min(stop).min(line.plain.end);
+                if r.start > from || last < stop {
                     term["from"] = (r.start.max(from) - from).into();
-                    term["to"] = (r.end.min(stop) - from).into();
+                    term["to"] = last.saturating_sub(from).into();
                 }
                 segment.set("gloss", term);
             }
@@ -286,10 +406,15 @@ pub(super) fn write(
             pens.push(pen);
         }
     }
-    callouts(&mut out, sheet, line);
+    if verse && out.is_empty() {
+        let mut blank = Record::default();
+        blank.set("kind", "text").set("text", "").set("width", 0).set("inserted", true);
+        out.push(blank);
+    }
+    callouts(&mut out, sheet, f, line);
     pens.resize(out.len(), f64::INFINITY);
     let mut order: Vec<_> = (0..out.len()).collect();
-    if line.runs.iter().any(|r| r.level > 0) {
+    if line.runs.iter().any(|r| r.level > 0) || sheet.axes.0[0] < 0. {
         order.sort_by(|&a, &b| pens[a].total_cmp(&pens[b]));
         // The page is mirrored: its lines are painted from their start.
         if sheet.axes.0[0] < 0. {
@@ -298,6 +423,23 @@ pub(super) fn write(
     }
     let same = order.iter().enumerate().all(|(i, &n)| i == n);
     (out.into_iter().map(Value::from).collect(), (!same).then_some(order))
+}
+
+/// Where each character of a chip stands in the manuscript, from the start of
+/// its mark. A label whose spaces are joined has no such places.
+fn letters(book: &Snapshot, f: &Fragment, (text, span): (&Text, &Span), chip: &Chip) -> Option<Vec<usize>> {
+    const OPEN: &str = ":chip[";
+    let Inline::Object(_, label) = &span.role else { return None };
+    if label.contains("  ") || label.chars().any(|c| c != ' ' && c.is_whitespace()) {
+        return None;
+    }
+    let own = book.source_units(f.block, text.original_range(span.range.clone())?)?;
+    let source = book.document().chapter(own.chapter)?.source.slice(own.bytes()).ok()?;
+    source.strip_prefix(OPEN).filter(|s| s.starts_with(&**label))?;
+    let start = OPEN.len() + label.len() - label.trim_start().len();
+    let words = label_text(label);
+    let places: Option<Vec<_>> = (0..words.units()).map(|i| Some(start + words.original(i)?)).collect();
+    places.filter(|p| p.len() == chip.text().encode_utf16().count())
 }
 
 /// Between the number of an entry and its words.
@@ -311,16 +453,21 @@ fn room(width: f64) -> Record {
 
 /// The words of a run, its spaces, and the stretches of a word that lead to
 /// different places or are in different languages.
-fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool) -> Vec<&'a str> {
+fn pieces<'a>(words: &'a str, start: usize, text: Option<&Text>, entry: bool, formatted: bool) -> Vec<&'a str> {
     let stop = start + words.encode_utf16().count();
     let spans =
         || text.into_iter().flat_map(|t| t.spans.iter()).filter(|s| s.range.start < stop && s.range.end > start);
     let mut targets = spans().filter_map(Span::hyperlink);
     let first = targets.next();
     let several = targets.any(|l| Some(l) != first);
+    // In a formatted text the stop after a citation is not part of its link.
+    let cited = formatted && first.is_some_and(|l| l.starts_with("#ref-"));
     let belongs = |at: usize| {
         let span = spans().find(|s| s.range.contains(&at))?;
-        Some((span.attrs.get("lang"), span.hyperlink().filter(|l| several || apart(l))))
+        Some((
+            span.attrs.get("lang"),
+            span.hyperlink().filter(|l| several || apart(l) || cited && l.starts_with("#ref-")),
+        ))
     };
     // Such a space is a letter of the label of a reference.
     let joined = |at: usize| {
@@ -394,7 +541,9 @@ fn owned(
         out.some("pageLink", span.hyperlink().and_then(|l| sheet.book.reference_location(&l[1..])).map(|l| l.page));
     }
     let named = style.character(span);
-    if let Some(words) = named.filter(|n| n.uppercase).and_then(|_| text.value.get(units(&text.value, range)?)) {
+    if let Some(words) = named.filter(|n| n.uppercase).and_then(|_| text.value.get(units(&text.value, range)?))
+        && out.0["text"] != words
+    {
         out.set("sourceText", words);
     }
     if let Some(tracking) = named.and_then(|n| n.tracking) {
@@ -403,26 +552,31 @@ fn owned(
     }
 }
 
-/// The number of a callout of a listing.
+/// The number of a callout of a listing, without the marks around it.
 pub(super) fn number(line: &std::sync::Arc<Line>) -> Option<String> {
     let chip = line.runs.iter().find_map(|r| r.chip.as_ref())?;
-    Some(chip.label.as_ref()?.text().trim().to_owned())
+    Some(chip.label.as_ref()?.text().trim().trim_matches(['(', ')', '[', ']']).to_owned())
 }
 
 /// The numbers that stand beside a row of a listing, at the end of the line.
-fn callouts(out: &mut Vec<Record>, sheet: Sheet<'_>, line: &Line) {
+fn callouts(out: &mut Vec<Record>, sheet: Sheet<'_>, f: &Fragment, line: &Line) {
     let Some(row) = &line.listing else { return };
+    if line.text.is_empty() && !row.callouts.is_empty() {
+        out.clear();
+    }
+    let id = sheet.book.block(f.block).and_then(|b| b.attrs.get("id")).map(|id| id.trim()).filter(|id| !id.is_empty());
     let mut pen: f64 = line.runs.iter().map(|r| r.start + r.advance).fold(0., f64::max);
     for number in row.callouts.iter() {
         let Some((run, chip)) = number.runs.iter().find_map(|r| Some((r, r.chip.as_ref()?))) else { continue };
-        let start = number.offset + run.start;
+        let start = number.offset + run.start - line.offset;
         let mut gap = Record::default();
         gap.set("kind", "text").set("text", "").set("width", start - pen).set("inserted", true);
         let mut mark = Record::default();
         mark.set("text", "").set("width", run.advance).set("inserted", true);
-        chip::segment(&mut mark, sheet, chip);
+        chip::segment(&mut mark, sheet, chip, line.base_color);
         mark.set("kind", "text");
         let n = self::number(number).unwrap_or_default();
+        mark.some("href", id.map(|id| format!("#{id}-{n}-item")));
         mark.set("codeCallout", json!({"number":n.parse::<u64>().unwrap_or(0),"label":n}));
         out.extend([gap, mark]);
         pen = start + run.advance;
@@ -441,7 +595,9 @@ fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Tex
     let bold = run.weight == base.weight && run.weight == base.bold_weight && span.is_some_and(told)
         || run.weight != base.weight
             && span.is_none_or(|s| s.marks.bold || run.weight == base.bold_weight && s.marks.character.is_none());
-    let italic = run.italic != base.italic;
+    // The slant of a named style is no emphasis either.
+    let slanted = span.is_some_and(|s| !s.marks.italic && style.character(s).is_some_and(|c| c.italic));
+    let italic = run.italic != base.italic && !slanted;
     out.flag("bold", bold).flag("italic", italic);
     let mut ink = if bold {
         base.bold_color
@@ -461,18 +617,27 @@ fn look(sheet: Sheet<'_>, placed: &PlacedLine, run: &GlyphRun, text: Option<&Tex
     }
     let own = face(sheet.book, run);
     let weight = if bold { base.bold_weight } else { base.weight };
-    if own != font(&base.family, weight, run.italic, base.size) {
+    if own != font(&base.family, weight, base.italic != italic, base.size) {
         out.set("fontString", own);
     }
     if run.script_size
         && let Some(g) = line.glyphs.get(run.glyphs.start)
     {
-        let shift = if line.writing.vertical() { line.baseline - g.origin.x } else { g.origin.y - line.baseline };
+        // Letters on their side stand beside the centre of a vertical line.
+        let level = |r: &&GlyphRun| !r.script_size && run.rotation != 0 && r.rotation == run.rotation;
+        let beside = line.runs.iter().find(level).and_then(|r| line.glyphs.get(r.glyphs.start));
+        let shift = if line.writing.vertical() {
+            beside.map_or(line.baseline, |b| b.origin.x) - g.origin.x
+        } else {
+            g.origin.y - line.baseline
+        };
         if shift != 0. {
             out.set("script", if shift > 0. { "sub" } else { "sup" }).set("baselineShift", shift);
         }
     }
-    if run.color != ink && !run.linked {
+    // A link in a named style has its colour.
+    let dyed = span.is_some_and(|s| style.character(s).is_some_and(|c| c.color.is_some()));
+    if run.color != ink && (!run.linked || dyed) {
         out.set("color", hex(run.color));
     }
     out.flag("rtl", run.rtl());

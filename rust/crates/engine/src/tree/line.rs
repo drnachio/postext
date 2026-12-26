@@ -1,6 +1,6 @@
 use super::{Record, Sheet, hex, rect, segment};
 use crate::{
-    Inline, ParagraphStyle, Snapshot, WordDivision,
+    Color, Inline, ParagraphStyle, Snapshot, WordDivision,
     markup::{Span, Text},
     vdt::{Fragment, GeneratedKind, LineRole, NoteCode, Page, PlacedLine, Role},
 };
@@ -26,6 +26,8 @@ pub(super) enum Made {
     Whole(usize),
     /// Those that are not in the manuscript.
     Part(usize),
+    /// The number of a note, of this length, and then its words.
+    Note { start: usize, label: usize, words: usize },
 }
 
 impl<'a> Words<'a> {
@@ -59,6 +61,13 @@ impl<'a> Words<'a> {
         let Some(text) = self.text else { return vec![] };
         let at = |i: usize| match (made, text.original_range(i..i + 1)) {
             (Some(Made::Whole(place)), _) | (Some(Made::Part(place)), None) => place,
+            (Some(Made::Note { start, label, words }), _) => {
+                if i < label {
+                    start
+                } else {
+                    words
+                }
+            }
             (_, own) => base + own.map_or(0, |r| r.start),
         };
         let mut folds = self.folds.iter().peekable();
@@ -89,7 +98,10 @@ pub(super) fn write(
     let mut out = Record::default();
     let mut bounds = placed.exchange_bounds(axes);
     if let Some(row) = &line.listing {
-        let ends = row.callouts.iter().filter_map(|l| Some(l.offset + l.runs.last().map(|r| r.start + r.advance)?));
+        let end = |l: &std::sync::Arc<crate::Line>| {
+            Some(l.offset - line.offset + l.runs.last().map(|r| r.start + r.advance)?)
+        };
+        let ends = row.callouts.iter().filter_map(end);
         bounds.width = ends.fold(bounds.width, f64::max);
     }
     out.set("text", book.exchange_line_text(f, placed)).set("bbox", rect(bounds));
@@ -98,12 +110,12 @@ pub(super) fn write(
     out.flag("hardHyphen", line.hard_hyphen && line.hyphenated).flag("repeatedHyphen", line.repeated_hyphen);
     let (segments, order) = segment::write(sheet, f, placed, words, style);
     out.set("segments", segments).some("order", order);
-    let forced = line.last && placed.role == LineRole::Body && breaks(words.text, line.plain.end);
+    let forced = placed.role == LineRole::Body && breaks(words.text, line.plain.end);
     out.set("isLastLine", line.last && !(forced && line.space_ratio.is_some())).flag("hardBreak", forced);
     out.some("justifiedSpaceRatio", line.space_ratio);
     let set = !line.tabs().is_empty() || line.listing.is_some();
     out.flag("ragged", line.ragged_space_ratio.is_some() || line.cjk_loose || set);
-    out.flag("cjkLoose", line.cjk_loose);
+    out.flag("cjkLoose", line.cjk_loose).flag("cjkComposed", line.cells);
     out.some("raggedSpaceRatio", line.ragged_space_ratio);
     out.flag("wordOverflow", line.word_overflow).flag("numberOverflow", line.number_overflow);
     out.some("wordDivided", divided(line));
@@ -114,13 +126,17 @@ pub(super) fn write(
     // Neither a line of fields nor one of code is stretched to the measure.
     out.flag("tabbed", !line.tabs().is_empty());
     if let Some((span, _)) = &words.made {
-        out.set("sourceStart", span.start).set("sourceEnd", span.end);
+        // The lines that only leave room for a code follow the words.
+        let blank = line.text.is_empty() && f.generated.as_ref().is_some_and(|g| g.code.is_some());
+        out.set("sourceStart", if blank { span.end } else { span.start }).set("sourceEnd", span.end);
     } else if let Some(span) = book.exchange_line_source(f, placed).filter(|_| placed.role != LineRole::Marker) {
         out.set("sourceStart", span.start.utf16).set("sourceEnd", span.end.utf16);
     }
     if let Some(row) = &line.listing {
         let mut row_ = Record::default();
-        row_.set("line", row.row).some("number", row.label.as_ref().map(|l| l.text.trim().to_owned()));
+        // The label of the rest of a row is the mark of its turn.
+        let number = row.label.as_ref().filter(|_| row.number.is_some());
+        row_.set("line", row.row).some("number", number.map(|l| l.text.trim().to_owned()));
         row_.flag("continued", row.continued).flag("wrapped", row.wrapped).flag("highlight", row.highlight.is_some());
         row_.flag("clipped", row.clipped.is_some());
         let callouts: Vec<u64> =
@@ -152,11 +168,21 @@ pub(super) fn write(
             out.set("measure", json!({"x":bounds.x,"width":line.measure,"wrap":true}));
         }
         if f.first_line == 0 && f.lines.first().is_some_and(|l| std::ptr::eq(l, placed)) {
-            out.set("qr", symbol(code, f.bounds.x + code.offset - placed.bounds.x, style));
+            let at = f.bounds.x + code.offset;
+            // A mirrored page counts it from the other side.
+            let dx = if axes.0[0] < 0. {
+                axes.bounds(crate::Rect { x: at, width: code.side, ..f.bounds }).x - bounds.x
+            } else {
+                at - placed.bounds.x
+            };
+            out.set("qr", symbol(code, dx, style));
         }
     }
-    out.some("verseLine", verse(book, f, placed, words));
-    drawings(&mut out, placed, underlined(book));
+    match pair(book, f, placed, words) {
+        Some(pair) => _ = out.set("verse", pair),
+        None => _ = out.some("verseLine", verse(book, f, placed, words, style)),
+    }
+    drawings(&mut out, placed, underlined(book), style.text.color);
     out.into()
 }
 
@@ -211,9 +237,44 @@ fn measure(
     short.then(|| json!({"x":x,"width":line.measure,"wrap":true}))
 }
 
+/// The line of a poem that is set in halves: which of its lines it is, and
+/// whether it holds both halves, one of them, or a line that has no halves.
+fn pair(book: &Snapshot, f: &Fragment, placed: &PlacedLine, words: &Words<'_>) -> Option<Value> {
+    let model = book.block(f.block).filter(|b| b.verse)?.model.as_ref()?;
+    let halves = &book.styles().settings["bodyText"]["verse"]["layout"];
+    if model["paired"] != true && !(model["auto"] == true && halves == "bayt") {
+        return None;
+    }
+    let at = placed.line.plain.start;
+    let (mut start, mut bayt) = (0, 0);
+    for row in words.text?.value.split('\n') {
+        let written = row.split('\t').filter(|h| !h.trim().is_empty()).count();
+        let end = start + row.encode_utf16().count();
+        if at <= end {
+            let first = row.split('\t').next().map_or(0, |h| h.encode_utf16().count());
+            let part = match written {
+                0 | 1 => "single",
+                _ if placed.line.text.contains('\t') => "bayt",
+                _ if at - start > first => "ajuz",
+                _ => "sadr",
+            };
+            return Some(json!({"bayt":bayt,"part":part}));
+        }
+        bayt += usize::from(written > 0);
+        start = end + 1;
+    }
+    None
+}
+
 /// The line of a poem that is set as it is written: its stanza, its place in
 /// the poem, and where it starts.
-fn verse(book: &Snapshot, f: &Fragment, placed: &PlacedLine, words: &Words<'_>) -> Option<Value> {
+fn verse(
+    book: &Snapshot,
+    f: &Fragment,
+    placed: &PlacedLine,
+    words: &Words<'_>,
+    style: &ParagraphStyle,
+) -> Option<Value> {
     let block = book.block(f.block).filter(|b| b.verse)?;
     let model = block.model.as_ref().filter(|m| m["paired"] == false)?;
     let row = |text: &Text, at: usize| {
@@ -255,6 +316,7 @@ fn verse(book: &Snapshot, f: &Fragment, placed: &PlacedLine, words: &Words<'_>) 
     }
     let last = model["last"] != true && f.last && f.lines.last().is_some_and(|l| std::ptr::eq(l, placed));
     out.flag("stanzaEnd", last).flag("empty", written[2] == true);
+    out.some("spaceRatio", segment::tightened(book, &placed.line, text, style));
     Some(out.into())
 }
 
@@ -265,7 +327,7 @@ fn underlined(book: &Snapshot) -> bool {
 
 /// The bands and the rules that go with the letters, from the start of the
 /// line and from its baseline.
-fn drawings(out: &mut Record, placed: &PlacedLine, underlined: bool) {
+fn drawings(out: &mut Record, placed: &PlacedLine, underlined: bool, ink: Color) {
     use crate::LineMarkKind::{Emphasis, Highlight};
     let line = &placed.line;
     let base = line.baseline;
@@ -288,7 +350,9 @@ fn drawings(out: &mut Record, placed: &PlacedLine, underlined: bool) {
         .map(|m| {
             let b = m.bounds;
             let mut mark = Record::default();
-            mark.set("x", b.x).set("y", b.center().y - base).set("color", hex(m.color));
+            mark.set("x", b.x).set("y", b.center().y - base);
+            // Without one it has the colour of the text.
+            mark.some("color", (m.color != ink).then(|| hex(m.color)));
             if m.kind == Emphasis {
                 mark.set("kind", "dot").set("size", b.height).set("thickness", m.stroke.unwrap_or(0.));
             } else {

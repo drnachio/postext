@@ -93,8 +93,12 @@ impl<'a> ScoreStyle<'a> {
     pub fn least(&self) -> usize {
         self.get("minSystemsAtBreak").as_f64().map_or(1, |n| n.round().max(1.) as usize)
     }
-    fn ink(&self) -> crate::Color {
+    pub fn ink(&self) -> crate::Color {
         crate::Color::read(self.get("color"), self.styles.body.text.color)
+    }
+    /// Family of lyrics, titles and directions.
+    pub fn family(&self) -> &'a str {
+        self.get("textFont").as_str().filter(|s| !s.is_empty()).unwrap_or(&self.styles.body.text.family)
     }
 
     /// The drawing made for this width. One made for a wider room is

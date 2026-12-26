@@ -72,7 +72,8 @@ fn rich(out: &mut Builder, content: &Rich, (original, outer): (&Marks, &Attribut
             small_caps: original.small_caps,
             character: original.character.clone(),
         };
-        let target = set.href.or(run.href.as_deref());
+        // An address leads to its own page and not to the entry.
+        let target = run.href.as_deref().or(set.href);
         let mark = match f.vertical {
             Vertical::Superscript => Some("sup"),
             Vertical::Subscript => Some("sub"),

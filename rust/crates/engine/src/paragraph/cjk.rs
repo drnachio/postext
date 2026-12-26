@@ -680,6 +680,7 @@ pub(super) fn set(
         )?;
         super::ruby::attach(&mut line, ctx, seeds, &readings, &out.readings);
         super::ruby::attach_kunten(&mut line, ctx, marks, &cjk.kunten);
+        Arc::make_mut(&mut line).cells = true;
         if loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO != 0 {
             Arc::make_mut(&mut line).space_ratio = Some(dim[2])
         }

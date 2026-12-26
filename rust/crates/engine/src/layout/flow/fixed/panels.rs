@@ -255,7 +255,11 @@ pub(super) fn prepare(
             // Paragraph shaping applies length-preserving capitals while
             // retaining offsets in the original fence value.
             let text = text.to_string();
-            let style = heading(styles, ts, format)?;
+            let mut style = heading(styles, ts, format)?;
+            if ts["color"].is_null() {
+                // The colour of the titles of every other box.
+                style.text.color = Color::rgb(0x29, 0x5a, 0xa3);
+            }
             trials.stats.measured += 1;
             let indent = dim(&ts["indent"], dpi, style.text.size, 0.).max(0.);
             let set = trials.worker.plain(&text, &style, (format.measure - indent).max(1.))?;
@@ -315,17 +319,18 @@ impl Panel {
             Some((tab, joined.own.then_some(&t.fill)))
         });
         let paint = self.look.paint(b, joint.as_ref().map(|(tab, own)| (tab, *own)), map);
-        let mut surfaces = vec![FrameSurface { bounds: physical(b), paint }];
+        let mut surfaces = vec![FrameSurface { bounds: physical(b), paint, rule: false }];
         if let Some(stripe) = self.stripe {
             let (bounds, paint) = self.look.stripe(stripe, b, joint.as_ref().map(|(tab, _)| tab), map);
-            surfaces.push(FrameSurface { bounds, paint });
+            surfaces.push(FrameSurface { bounds, paint, rule: false });
         }
         let tab = label.map(|t| physical(seat(t)));
         let label = label.map(|t| {
             let area = seat(t);
             if t.joined.is_none() {
                 let look = Look::plain(t.fill.clone(), t.radii.unwrap_or_default());
-                surfaces.push(FrameSurface { bounds: physical(area), paint: look.paint(area, None, map) });
+                let paint = look.paint(area, None, map);
+                surfaces.push(FrameSurface { bounds: physical(area), paint, rule: false });
             }
             PlacedLine::new(
                 lettering(area.x + t.pad, area.y + t.height / 2. + t.baseline * scale, &t.line),

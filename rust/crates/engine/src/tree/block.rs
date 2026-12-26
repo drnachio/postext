@@ -2,7 +2,9 @@ use super::{Record, Sheet, activity, chip, font, hex, line, rect, resource, slot
 use crate::{
     Alignment, BlockId, BlockKind, GlyphRun, ParagraphStyle, Rect, Snapshot, SourceRange, Transform,
     markup::ListKind,
-    vdt::{Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, Role, passages::passages},
+    vdt::{
+        Callout, ComposedFrame, Fragment, GeneratedKind, LineRole, Location, Page, PlacedLine, Role, passages::passages,
+    },
 };
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, ops::Range};
@@ -33,11 +35,22 @@ pub(super) struct Names {
     made: BTreeMap<BlockId, usize>,
 }
 
+/// A part that an exercise draws after the block that asks for it: the bank
+/// of words, a room to write or a grid. 1.x counts it as a block of its own.
+fn drawn(book: &Snapshot, f: &Fragment) -> bool {
+    let inner = || book.exercises().at(f.block).is_some_and(|e| e.start != f.block);
+    f.generated.is_none() && (activity::of(f).is_some() || f.callout.is_some() && inner())
+}
+
 impl Names {
     pub fn of(book: &Snapshot) -> Self {
         let styles = passages(book).into_iter().filter_map(|(id, p)| Some((id, p.style?.to_owned())));
         let mut out = Self { styles: styles.collect(), ..Self::default() };
         for f in book.pages().flat_map(|p| p.fragments.iter()) {
+            if drawn(book, f) {
+                let last = out.made.entry(f.block).or_default();
+                *last = 1.max(*last);
+            }
             if let Some(g) = &f.generated {
                 let count = match g.kind {
                     // They stand beside the block that makes them.
@@ -83,7 +96,7 @@ impl Names {
     }
 
     fn content(&self, book: &Snapshot, f: &Fragment) -> usize {
-        let own = f.generated.as_ref().map_or(0, |g| match g.kind {
+        let own = f.generated.as_ref().map_or(usize::from(drawn(book, f)), |g| match g.kind {
             GeneratedKind::CitationNote(_) | GeneratedKind::Definition(_) => 0,
             GeneratedKind::Exercise(_) => (g.ordinal & ORDINAL) + 1,
             _ => g.ordinal,
@@ -143,6 +156,9 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
         if title && page.part_band.as_ref().is_some_and(|b| b.fragment == at) {
             continue;
         }
+        if defined(f).is_some() {
+            continue;
+        }
         let id = names.fragment(f);
         let block = write(sheet, at, f, id, None, names);
         match columns.get_mut(f.column) {
@@ -151,6 +167,53 @@ pub(super) fn flow(sheet: Sheet<'_>, names: &mut Names) -> (Vec<Value>, Vec<Vec<
         }
     }
     (floats, columns)
+}
+
+/// The entry that a note beside the text defines.
+pub(super) fn defined(f: &Fragment) -> Option<&str> {
+    match &f.generated.as_ref()?.kind {
+        GeneratedKind::Definition(id) => Some(id.as_ref()),
+        _ => None,
+    }
+}
+
+/// The definitions beside the text. 1.x sets them on a finished page: they
+/// have no column and no place in the manuscript.
+pub(super) fn margin_notes(sheet: Sheet<'_>, names: &Names) -> Vec<Value> {
+    let mut out = vec![];
+    for (at, f) in sheet.page.fragments.iter().enumerate() {
+        let Some(id) = defined(f) else { continue };
+        let name = format!("gls-margin:{id}#{}", use_number(sheet.book, f, id));
+        let mut note = write(sheet, at, f, name, None, names);
+        if let Some(note) = note.as_object_mut() {
+            for key in ["contentIndex", "refColor", "sourceStart", "sourceEnd", "sourceMap", "plainPrefixLen"] {
+                note.shift_remove(key);
+            }
+            note.insert("columnIndex".into(), json!(-1));
+            let lines = note.get_mut("lines").and_then(Value::as_array_mut).into_iter().flatten();
+            for line in lines.filter_map(Value::as_object_mut) {
+                for key in ["plainStart", "plainEnd", "sourceStart", "sourceEnd"] {
+                    line.shift_remove(key);
+                }
+            }
+        }
+        out.push(note);
+    }
+    out
+}
+
+/// The number of a use among those of its entry in the chapter, from one.
+fn use_number(book: &Snapshot, f: &Fragment, id: &str) -> usize {
+    let at = f.generated.as_ref().map_or(0, |g| g.source.start) as i64;
+    let id = id.replace(['"', '!'], "");
+    let has = |a: &crate::markup::Annotation, key: &str, value: &str| a.attrs.get(key).is_some_and(|v| v == value);
+    let uses = |index: usize| {
+        let block = book.block(BlockId { index, ..f.block });
+        let marks = block.map_or(&[][..], |b| &b.annotations);
+        let marks = marks.iter().filter(|a| has(a, "index", "postext-glossary") && has(a, "term", &id));
+        marks.filter(|a| index < f.block.index || a.anchor <= at).count()
+    };
+    (0..=f.block.index).map(uses).sum()
 }
 
 pub(super) fn align(a: Alignment) -> &'static str {
@@ -176,11 +239,22 @@ pub(super) fn write(
     out.set("id", id).set("type", kind);
     // A picture narrower than the lines of its frame has the room of a line.
     let column = page.fragment_flow_box(at).filter(|_| frame.is_some() && kind == "resource" && f.parent.is_none());
-    let outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
+    let mut outer = column.filter(|_| f.transform == Transform::IDENTITY).map_or(f.bounds, |c| Rect {
         x: c.x,
         width: c.width,
         ..f.bounds
     });
+    // In the text it ends with its words. The room up to the grid is not
+    // its own.
+    let level = f.transform == Transform::IDENTITY && page.writing == crate::WritingMode::Horizontal;
+    if kind == "resource"
+        && !f.floating
+        && frame.is_none()
+        && level
+        && let Some(foot) = resource::foot(f)
+    {
+        outer.height = outer.height.min(foot - outer.y);
+    }
     out.set("bbox", rect(sheet.place(f.transform.bounds(outer))));
     let band = page.heading_band(at);
     let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
@@ -189,12 +263,29 @@ pub(super) fn write(
     let mut words = line::Words::new(text);
     words.made = f.generated.as_ref().zip(book.source(f.block)).map(|(g, span)| made(book, f, &g.kind, &span));
     words.terms = terms(book, f, text);
-    let own: Vec<_> = lines.iter().filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated)).collect();
+    // The line that a divided table repeats belongs to its legend.
+    let own =
+        |l: &&crate::vdt::PlacedLine| l.role == LineRole::Body || l.role == LineRole::Generated && kind != "resource";
+    let own: Vec<_> = lines.iter().filter(own).collect();
     out.set("lines", own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect::<Vec<_>>());
     out.set("pageIndex", page.index).set("columnIndex", if page.composed.is_some() { 0 } else { f.column });
     out.set("dirty", false).set("snappedToGrid", false);
     match kind {
-        "resource" | "callout" | "mathDisplay" | "score" => {
+        "mathDisplay" => {
+            let (body, math) = (&book.styles().body.text, &style.math);
+            out.set("fontString", font(&body.family, body.weight, body.italic, body.size * math.font_size_scale));
+            // The formula stands in the middle of the block, not its line.
+            out.set("color", hex(math.color.unwrap_or(body.color))).set("textAlign", "center");
+            let runs = own.iter().flat_map(|l| l.line.runs.iter());
+            if let Some(equation) = runs.filter_map(|r| r.equation.as_deref()).next() {
+                out.set("mathRender", super::math::write(equation));
+                if let Some(BlockKind::Math(tex)) = book.block(f.block).map(|b| &b.kind) {
+                    out.set("tex", tex.as_ref());
+                }
+                out.0["lines"][0]["text"] = "".into();
+            }
+        }
+        "resource" | "callout" | "score" => {
             let body = &book.styles().body.text;
             out.set("fontString", font(&body.family, body.weight, body.italic, body.size));
             out.set("color", hex(body.color)).set("textAlign", "left");
@@ -202,6 +293,10 @@ pub(super) fn write(
         _ => {
             faces(&mut out, style, matches!(kind, "paragraph" | "listItem" | "code"));
             out.set("textAlign", align(style.align));
+            // Its own direction, where the page reads the other way.
+            if !style.writing.vertical() && style.rtl != (sheet.axes.0[0] < 0.) {
+                out.set("direction", if style.rtl { "rtl" } else { "ltr" });
+            }
         }
     }
     let tracking = own.first().map_or(style.text.tracking, |l| l.line.letter_spacing);
@@ -216,11 +311,22 @@ pub(super) fn write(
         && f.first_line == 0
     {
         prefix = heading(&mut out, sheet, f, level);
+        if (frame.is_some() || f.parent.is_some()) && !f.hidden && designs(book, f, level) {
+            // What the design of a title in a box is made from.
+            let mut design = Record::default();
+            design.some("styleId", out.0.get("headingStyleId").cloned());
+            design.some("attrs", out.0.get("attrs").cloned());
+            design.some("attrSources", out.0.get("attrSources").cloned());
+            out.set("boxDesign", design);
+        }
     }
     marker(&mut out, sheet, f);
     out.flag("hidden", f.hidden || band.is_some_and(|b| b.opener));
     out.set("contentIndex", names.content(book, f));
-    if let Some(span) = book.source(f.block) {
+    // A figure set after its paragraph stands at the end of it.
+    let place =
+        if kind == "resource" && f.generated.is_none() { book.fragment_source(f) } else { book.source(f.block) };
+    if let Some(span) = place {
         let made = words.made.clone();
         let ends = own.first().zip(own.last()).filter(|_| !matches!(kind, "callout" | "resource" | "mathDisplay"));
         let ends = ends.and_then(|(a, b)| book.exchange_line_source(f, a).zip(book.exchange_line_source(f, b)));
@@ -228,7 +334,10 @@ pub(super) fn write(
         let (start, end) = made.as_ref().map_or((start, end), |(r, _)| (r.start, r.end));
         out.set("sourceStart", start).set("sourceEnd", end);
         if text.is_some() && !matches!(kind, "callout" | "resource") {
-            out.set("sourceMap", words.map(prefix, span.start.utf16, made.map(|m| m.1))).set("plainPrefixLen", prefix);
+            // The characters of a formula have no places of their own.
+            let map =
+                if kind == "mathDisplay" { vec![] } else { words.map(prefix, span.start.utf16, made.map(|m| m.1)) };
+            out.set("sourceMap", map).set("plainPrefixLen", prefix);
         }
     }
     if let Some(cap) = f.opening.as_ref().and_then(|o| o.initial.as_ref()) {
@@ -240,14 +349,23 @@ pub(super) fn write(
         out.some("indexLevel", entry.terms.last().map(|t| t.level));
     }
     if kind == "resource" {
-        if !f.floating {
-            // It takes the place of a line in the column. In a frame the
-            // line is as wide as its picture.
+        // A float where a box across the page cuts the columns is in their
+        // flow, but it is still a float.
+        let floats = f.floating || frame.is_none() && book.floats_at_cut(f);
+        if !floats {
+            // It takes the place of a line in the column. The line
+            // is as wide as its picture or table.
             let mut area = sheet.place(f.transform.bounds(outer));
-            if frame.is_some() {
+            if frame.is_some() || resource::foot(f).is_some() {
                 let drawn = f.exchange_resource_line(Transform::IDENTITY, f.bounds).unwrap_or(f.bounds);
                 area.width = sheet.place(f.transform.bounds(drawn)).width;
+            }
+            if frame.is_some() {
                 out.set("sourceMap", json!([])).set("plainPrefixLen", 0);
+            } else if beside(page, f)
+                && let Some(drawn) = f.exchange_resource_line(Transform::IDENTITY, f.bounds)
+            {
+                area.width = sheet.place(f.transform.bounds(drawn)).width;
             }
             let area = rect(area);
             let line =
@@ -255,13 +373,16 @@ pub(super) fn write(
             out.set("lines", json!([line]));
         }
         out.some("resourceBlock", resource::write(sheet, f, outer));
-        if f.floating {
+        if floats {
             // It belongs to no place of the manuscript.
             out.0.remove("sourceStart");
             out.0.remove("sourceEnd");
         }
     }
-    contained(&mut out, page, f, frame);
+    contained(&mut out, book, page, f, frame);
+    if kind == "score" {
+        super::drawing::score(&mut out, sheet, f, Location { page: page.index, fragment: at });
+    }
     if let Some(t) = activity::of(f) {
         activity::write(&mut out, sheet, f, t);
     }
@@ -306,16 +427,30 @@ fn terms(book: &Snapshot, f: &Fragment, text: Option<&crate::markup::Text>) -> V
     }
     let marks = book.block(f.block).map_or(&[][..], |b| &b.annotations);
     let uses = marks.iter().filter(|a| a.attrs.get("index").is_some_and(|i| i == "postext-glossary"));
-    let uses = uses.enumerate().filter_map(|(n, a)| {
+    let uses = uses.filter_map(|a| {
         let (what, id) = a.attrs.get("use").zip(a.attrs.get("term"))?;
         let range = text.written_at(a.range.start.max(0) as usize..a.range.end.max(0) as usize)?;
-        let mut out = json!({"id":id,"role":if what == "short" {"abbr"} else {"dfn"},"n":n});
+        let mut out = json!({"id":id,"role":if what == "short" {"abbr"} else {"dfn"}});
         if let Some(long) = a.attrs.get("long").filter(|_| what == "short") {
             out["expansion"] = long.as_str().into();
         }
         Some((range, out))
     });
-    uses.collect()
+    let mut uses: Vec<(Range<usize>, Value)> = uses.collect();
+    // A use has its number among the links of the paragraph.
+    let mut starts: std::collections::BTreeSet<usize> = uses.iter().map(|(r, _)| r.start).collect();
+    let mut last = None;
+    for span in text.spans.iter() {
+        let link = span.hyperlink();
+        if link.is_some() && link != last {
+            starts.insert(span.range.start);
+        }
+        last = link;
+    }
+    for (range, out) in &mut uses {
+        out["n"] = starts.range(..range.start).count().into();
+    }
+    uses
 }
 
 /// The place in the manuscript of what the book writes itself.
@@ -328,7 +463,14 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
             (at..at, Made::Part(at))
         }
         GeneratedKind::Statement => (start..end, Made::Part(start)),
-        GeneratedKind::CitationNote(_) => (start..end, Made::Whole(start)),
+        GeneratedKind::CitationNote(_) => {
+            // Its words come from the first of those that call it.
+            let first = book.block(f.block).and_then(|b| b.text.original_range(0..1));
+            let gap = |s: &&crate::markup::Span| matches!(&s.role, crate::Inline::Mark(m) if m.as_ref() == "fixed-gap");
+            let gap = book.line_text(f, LineRole::Body).and_then(|t| t.spans.iter().find(gap));
+            let label = gap.map_or(0, |s| s.range.end);
+            (start..end, Made::Note { start, label, words: first.map_or(start, |r| start + r.start) })
+        }
         // The data of the references are no place for their list.
         GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_)
             if book
@@ -336,6 +478,11 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
                 .is_some_and(|b| matches!(&b.kind, BlockKind::Directive(n) if n.as_ref() == "references")) =>
         {
             (end..end, Made::Whole(end))
+        }
+        GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_)
+            if book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Directive(_))) =>
+        {
+            (start..start, Made::Whole(start))
         }
         // A list without a directive follows the last words of the text.
         _ if book.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Directive(_))) => {
@@ -366,8 +513,13 @@ fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout) -> Option
     let close = close?;
     let within = page.fragments[c.children.clone()].iter().map(|f| f.block);
     let within: Vec<_> = within.filter(|&b| f.block < b && b < close).collect();
-    let inside =
-        |id: &BlockId| book.block(*id).is_some_and(|b| !matches!(b.kind, BlockKind::Begin(_) | BlockKind::End(_)));
+    // The fences of a passage are blocks of the box, though they print nothing.
+    let inside = |id: &BlockId| {
+        book.block(*id).is_some_and(|b| match &b.kind {
+            BlockKind::Begin(name) | BlockKind::End(name) => name.as_ref() == "paragraphs",
+            _ => true,
+        })
+    };
     let ids = || (f.block.index + 1..close.index).map(|index| BlockId { index, ..f.block }).filter(inside);
     let opens = f.first_line == 0 || within.iter().min().is_some_and(|b| Some(*b) == ids().next());
     let closes = f.last || within.iter().max().is_some_and(|b| Some(*b) == ids().next_back());
@@ -376,19 +528,30 @@ fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout) -> Option
     Some((start.utf16, end.utf16))
 }
 
+/// Whether text of the same column runs beside an object.
+fn beside(page: &Page, f: &Fragment) -> bool {
+    let near = f.bounds.expand(-0.5);
+    let text = |t: &&Fragment| t.object.is_none() && t.callout.is_none() && !t.floating && t.parent == f.parent;
+    page.fragments.iter().filter(text).any(|t| t.column == f.column && t.bounds.intersects(near))
+}
+
 /// The outermost box around the fragment and those between both.
 /// A group of columns. 1.x gives it no box of its own in a frame.
 pub(super) fn columns(f: &Fragment) -> bool {
     f.callout.as_ref().is_some_and(|c| c.style.starts_with("__postext-flow-columns"))
 }
 
-fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) {
-    let id = |f: &Fragment| 1 + f.block.index as u64 + ((f.block.chapter as u64) << 24);
+fn contained(out: &mut Record, book: &Snapshot, page: &Page, f: &Fragment, frame: Option<usize>) {
+    // The record of an exercise names its own box and those drawn in it.
+    let id = |f: &Fragment| {
+        let own = book.exercises().at(f.block).filter(|e| e.start == f.block);
+        activity::first(f.block) + own.map_or((1 << 23) + f.block.index as u64, |e| e.id as u64)
+    };
     let mut path = vec![];
     if f.callout.is_some() {
         path.push(id(f));
     } else if let Some(t) = activity::of(f).and_then(|t| t.answer.as_ref()) {
-        path.push((1 << 48) + ((f.block.chapter as u64) << 24) + t.id as u64);
+        path.push(activity::first(f.block) + t.id as u64);
     }
     let mut parent = f.parent;
     while let Some(i) = parent {
@@ -409,6 +572,7 @@ fn contained(out: &mut Record, page: &Page, f: &Fragment, frame: Option<usize>) 
 fn kind(sheet: Sheet<'_>, f: &Fragment) -> &'static str {
     match f.object.as_deref() {
         Some(_) if activity::of(f).is_some() => "callout",
+        Some(crate::vdt::Object::Vector { .. }) if f.role == Role::Score && sheet.page.composed.is_none() => "score",
         Some(_) => "resource",
         None if f.callout.is_some() => "callout",
         None => match f.role {
@@ -474,6 +638,16 @@ fn initial(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, cap: &crate::Initia
     out.set("dropCap", it);
 }
 
+/// Whether the titles of a level or of a named style have a design.
+fn designs(book: &Snapshot, f: &Fragment, level: u8) -> bool {
+    let settings = &book.styles().settings;
+    let named = book.block(f.block).and_then(|b| crate::math::numbering::heading_style(b, settings));
+    let named = named.map(|(_, style)| &style["advancedDesign"]).filter(|d| d.is_object());
+    let levels = settings["headings"]["levels"].as_array();
+    let own = || Some(&levels?.iter().find(|l| l["level"] == level)?["advancedDesign"]);
+    named.or_else(own).is_some_and(|d| d["enabled"] == true)
+}
+
 /// The number and the attributes of a title. Returns the length of its number.
 fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize {
     let book = sheet.book;
@@ -503,7 +677,8 @@ fn heading(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, level: u8) -> usize
         out.some("headingStyleId", block.attrs.get("style").filter(known).cloned());
     }
     let Some(whole) = book.resolved_text(f.block) else { return 0 };
-    if let Some(title) = book.block(f.block).map(|b| &b.text).filter(|t| !whole.value.ends_with(t.value.as_ref()))
+    if let Some(title) =
+        book.block(f.block).map(|b| &b.text).filter(|t| style(book, f).uppercase && !t.value.is_empty())
         && !title.spans.iter().any(|s| matches!(s.role, crate::Inline::Reference(_)))
     {
         out.set("sourceTitle", title.value.as_ref());
@@ -566,7 +741,7 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
         return;
     }
     if let Some(chip) = run.and_then(|r| r.chip.as_ref()) {
-        out.set("bulletChip", chip::label(sheet, chip)).set("bulletColor", hex(line.base_color));
+        out.set("bulletChip", chip::label(sheet, chip, None)).set("bulletColor", hex(line.base_color));
         let at = bounds.y + placed.exchange_baseline(book.fonts());
         out.set("bulletBaselineY", at)
             .set("bulletY", at - 0.3 * f.lines.last().map_or(0., |l| l.line.runs.first().map_or(0., |r| r.size)));
@@ -602,7 +777,8 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
     let at = bounds.y + placed.exchange_baseline(book.fonts());
     out.set("bulletY", at - 0.3 * size);
     if f.contents_entry().is_some() {
-        out.set("bulletBaselineY", at);
+        // It is centred on the letters of the row and not on its own.
+        out.set("bulletBaselineY", at).set("bulletY", at - 0.3 * style(book, f).text.size);
     }
     out.set("bulletText", number);
     out.some("bulletFontString", run.map(|r| face(book, r)));
@@ -628,7 +804,17 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
             BlockKind::Directive(name) if name.as_ref() == "space" => {
                 lines += block.attrs.get("lines").and_then(|n| n.parse::<f64>().ok()).unwrap_or(1.);
             }
-            BlockKind::Directive(name) if name.as_ref() == "pagebreak" => _ = out.set("pageBreakBefore", true),
+            BlockKind::Directive(name) if name.as_ref() == "pagebreak" => {
+                // A break that opens the text comes before nothing.
+                let set = |index| match book.block(BlockId { index, ..f.block }).map(|b| &b.kind) {
+                    Some(BlockKind::Directive(n)) => {
+                        !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering")
+                    }
+                    Some(BlockKind::Begin(_) | BlockKind::End(_)) | None => false,
+                    Some(_) => true,
+                };
+                out.flag("pageBreakBefore", (0..index).any(set));
+            }
             BlockKind::Begin(name) | BlockKind::End(name) if name.as_ref() != "part" => (),
             _ => break,
         }
@@ -636,6 +822,33 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
     if lines > 0. {
         out.set("spaceBefore", lines);
     }
+}
+
+/// The lines of a listing on all its pages.
+fn rows(book: &Snapshot, id: BlockId) -> impl Iterator<Item = &PlacedLine> {
+    let parts = book.locations(id).iter().filter_map(|l| book.fragment(*l)).filter(|f| f.role == Role::Code);
+    parts.flat_map(|f| f.lines.iter()).filter(|l| l.role == LineRole::Body)
+}
+
+/// The room and the look of the numbers of a listing.
+fn gutter(book: &Snapshot, id: BlockId) -> Option<Value> {
+    let (line, label) = rows(book, id).find_map(|l| {
+        let row = l.line.listing.as_ref().filter(|r| r.number.is_some())?;
+        Some((&l.line, row.label.as_ref()?))
+    })?;
+    let run = label.runs.first()?;
+    let gap = line.offset - label.offset - label.natural;
+    Some(json!({"gap":gap,"fontString":face(book, run),"color":hex(run.color)}))
+}
+
+/// How the rows that are too long for a listing were set. Those of a listing
+/// with smaller letters are not counted: nothing tells them from the others.
+pub(super) fn fit(book: &Snapshot, id: BlockId) -> Option<Value> {
+    let mode = book.styles().settings["codeStyle"]["overflow"].as_str().unwrap_or("wrap");
+    let long =
+        |l: &&PlacedLine| l.line.listing.as_ref().is_some_and(|r| r.wrapped && !r.continued || r.clipped.is_some());
+    let count = rows(book, id).filter(long).count();
+    (count > 0 && mode != "shrink").then(|| json!({"mode":mode,"lines":count,"scale":1}))
 }
 
 /// The names that a paragraph has: its style, and the entry that it is.
@@ -647,13 +860,8 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
     {
         let mut code = Record::default();
         let lang = info.split(|c: char| c.is_whitespace() || c == '{').next().filter(|l| !l.is_empty());
-        out.set(
-            "code",
-            Value::from({
-                code.some("lang", lang);
-                code
-            }),
-        );
+        code.some("lang", lang).some("numbers", gutter(book, f.block)).some("fit", fit(book, f.block));
+        out.set("code", code).some("direction", (sheet.axes.0[0] < 0.).then_some("ltr"));
     }
     let Some(generated) = &f.generated else {
         let named = &book.styles().named;
@@ -669,7 +877,11 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
     match &generated.kind {
         GeneratedKind::Contents(entry) => {
             let mut row = Record::default();
-            let place = entry.destination.or(Some(entry.target)).and_then(|id| book.locations(id).first().copied());
+            // A figure is where it stands and not where the text cites it.
+            let place = match entry.resource {
+                Some(_) => book.contents_destination(f),
+                None => entry.destination.or(Some(entry.target)).and_then(|id| book.locations(id).first().copied()),
+            };
             if entry.level == 0 {
                 // The words of a part are the ones of its design.
                 row.flag("continued", entry.continued).set("number", entry.number.as_ref());
@@ -693,7 +905,7 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
             if entry.resource.is_none() {
                 row.some("headingSource", book.source(entry.target).map(|s| s.start.utf16));
             }
-            row.some("list", block.and_then(|b| b.attrs.get("of").cloned()));
+            row.some("list", block.filter(|b| b.attrs.contains_key("of")).and_then(|_| listed(book, f)));
             out.set("tocEntry", row);
         }
         GeneratedKind::Glossary(id) => {
@@ -705,11 +917,27 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
         _ => (),
     }
     let style = match generated.kind {
-        GeneratedKind::Glossary(_) => "__postext-glossary",
+        GeneratedKind::Glossary(_) => {
+            let own = &book.styles().settings["glossary"]["paragraphStyle"];
+            own.as_str().unwrap_or("__postext-glossary")
+        }
         GeneratedKind::BibliographyHeading | GeneratedKind::BibliographyEntry(_) => "__postext-bibliography",
         _ => return,
     };
-    out.set("paragraphStyleId", style);
+    let known = |id: &&str| id.starts_with("__postext-") || book.styles().named.contains_key(*id);
+    out.some("paragraphStyleId", Some(style).filter(known));
+}
+
+/// The type of the resource that a row of a list stands for. A title has
+/// the type of the row under it.
+fn listed(book: &Snapshot, f: &Fragment) -> Option<String> {
+    let rows = book.locations(f.block).iter().filter_map(|l| book.fragment(*l));
+    let mut rows = rows.skip_while(|r| !std::ptr::eq(*r, f)).filter_map(|r| r.contents_entry());
+    let (target, key) = rows.find_map(|e| Some((e.target, e.resource.as_deref()?)))?;
+    let doc = book.document();
+    let own = book.block(target).filter(|b| matches!(&b.kind, BlockKind::Resource(id) if id.as_ref() == key));
+    let own = own.and_then(|b| doc.block_resource(b)).and_then(|r| r["typeId"].as_str().map(str::to_owned));
+    own.or_else(|| Some(doc.resource(key)?.type_id().to_owned()))
 }
 
 /// The font of a run as CSS writes it.

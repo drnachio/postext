@@ -33,6 +33,8 @@ pub struct FrameSurface {
     pub bounds: Rect,
     /// Background and border.
     pub paint: super::BoxPaint,
+    /// A line to write on, and not a part of the box.
+    pub rule: bool,
 }
 /// A named frame's decoration. Apply [ComposedFrame::transform]
 /// to surfaces and [ComposedFrame::content_transform] to lettering.

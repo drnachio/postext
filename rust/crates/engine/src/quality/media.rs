@@ -243,6 +243,27 @@ impl Snapshot {
         Ok(())
     }
 
+    /// Whether only boxes set beside the text or floated stand between two
+    /// blocks of it.
+    fn follows(&self, last: BlockId, next: BlockId) -> bool {
+        let mut depth = 0;
+        (last.index + 1..next.index).all(|index| {
+            let id = BlockId { index, ..next };
+            match self.block(id).map(|b| &b.kind) {
+                Some(BlockKind::Begin(_)) => {
+                    depth += 1;
+                    let apart = |f: &Fragment| f.floating && f.callout.is_some();
+                    depth > 1 || self.locations(id).iter().any(|l| self.fragment(*l).is_some_and(apart))
+                }
+                Some(BlockKind::End(_)) => {
+                    depth -= 1;
+                    depth >= 0
+                }
+                _ => depth > 0,
+            }
+        })
+    }
+
     fn media_moves(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
         let mut previous: Option<(&Page, &Fragment)> = None;
         for page in self.pages() {
@@ -265,7 +286,7 @@ impl Snapshot {
                 // A zero-width placement immediately follows its
                 // paragraph or box and has no separate source index.
                 if source.start != source.end
-                    && (last.block.index + 1 != f.block.index
+                    && (!self.follows(last.block, f.block)
                         || !self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))))
                 {
                     continue;

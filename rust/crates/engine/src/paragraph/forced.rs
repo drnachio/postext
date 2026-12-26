@@ -81,7 +81,7 @@ impl Close {
         if Line::loose_ratio(style.align, false, spec.ratio).is_some() {
             return None;
         }
-        spec.tracking = tracking;
+        spec.tracking += tracking;
         spec.natural = pieces.iter().map(|p| p.width).sum();
         Some(pieces)
     }

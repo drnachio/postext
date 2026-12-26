@@ -1,12 +1,13 @@
 //! Where the marks of the text landed: anchors and entries of the index.
-use super::{Record, ink, rect};
+use super::{Record, hex, ink, rect};
 use crate::{
-    BlockId, BlockKind, Rect, Snapshot,
+    Block, BlockId, BlockKind, Rect, Snapshot,
     layout::{part_hidden, part_palette},
-    markup::Annotation,
-    vdt::{Decoration, DecorationSource, GeneratedKind, Page, ReferenceKind},
+    markup::{Annotation, ListKind},
+    vdt::{Decoration, DecorationSource, GeneratedKind, LineRole, Page, ReferenceKind, Role},
 };
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 /// The page and the box of the line that sets a character of a block.
 fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
@@ -15,7 +16,8 @@ fn place(book: &Snapshot, id: BlockId, at: usize) -> Option<(usize, Rect)> {
         let page = book.page(location.page)?;
         let axes = page.flow_axes(&book.styles().page);
         let f = &page.fragments[location.fragment];
-        for line in f.lines.iter() {
+        // The numbers beside a listing are at no place of their own.
+        for line in f.lines.iter().filter(|l| f.role != Role::Code || l.role == LineRole::Body) {
             let Some(span) = book.exchange_line_source(f, line) else { continue };
             if span.start.utf16 <= at || last.is_none() {
                 last = Some((page.index, line.exchange_bounds(axes)));
@@ -56,6 +58,50 @@ fn labelled(book: &Snapshot, id: BlockId, key: &str) -> Option<usize> {
     Some(span.start.utf16 + text[..at.0].encode_utf16().count())
 }
 
+/// The numbers of the callouts of a listing, each with its row.
+fn callouts(block: &Block) -> Vec<(usize, u64)> {
+    let model = block.model.as_deref().filter(|_| matches!(block.kind, BlockKind::Code(_)));
+    let rows = model.and_then(|m| m["callouts"].as_array()).into_iter().flatten();
+    let numbers = |row: &Value| -> Vec<_> {
+        let at = row["line"].as_u64().unwrap_or_default() as usize;
+        row["numbers"].as_array().into_iter().flatten().filter_map(|n| Some((at, n.as_u64()?))).collect()
+    };
+    rows.flat_map(numbers).collect()
+}
+
+/// A listing with callouts, its numbered rows and the items after it that
+/// explain them, with their places in the source.
+fn listing(book: &Snapshot, id: BlockId) -> Vec<(BlockId, String, usize)> {
+    let Some(block) = book.block(id) else { return vec![] };
+    let numbers = callouts(block);
+    let name = block.attrs.get("id").map(|n| n.trim()).filter(|n| !n.is_empty() && !numbers.is_empty());
+    let Some(name) = name else { return vec![] };
+    let start = |id| book.source(id).map_or(0, |s| s.start.utf16);
+    let row = |n: usize| {
+        let unit = block.text.value.split_inclusive('\n').take(n).map(|l| l.encode_utf16().count()).sum();
+        start(id) + block.text.original(unit).unwrap_or_default()
+    };
+    let mut out = vec![(id, name.to_owned(), row(0))];
+    let mut read = BTreeSet::new();
+    let first = numbers.into_iter().filter(|(_, n)| read.insert(*n));
+    out.extend(first.map(|(line, n)| (id, format!("{name}-{n}"), row(line))));
+    let mut read = BTreeSet::new();
+    for index in id.index + 1.. {
+        let item = BlockId { index, ..id };
+        let Some(b) = book.block(item) else { break };
+        match b.kind {
+            BlockKind::ListItem(_, depth, _) if depth > 1 && !read.is_empty() => (),
+            BlockKind::ListItem(ListKind::Ordered, 1, number) => {
+                let n = number.map_or(read.len() as u64 + 1, u64::from);
+                read.insert(n);
+                out.push((item, format!("{name}-{n}-item"), start(item) + b.text.original(0).unwrap_or_default()));
+            }
+            _ => break,
+        }
+    }
+    out
+}
+
 /// The destinations with a name: the titles, the pages, the entries of the
 /// bibliography and of the glossary, and the marks of the text.
 pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
@@ -74,14 +120,19 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         if key.starts_with("index-mark-") || block.figure.is_some() || matches!(block.kind, BlockKind::Score(..)) {
             continue;
         }
+        // Its rows are destinations of their own.
+        if !callouts(block).is_empty() {
+            continue;
+        }
         let titled = matches!(target.kind, ReferenceKind::Heading(_));
         // A title is a destination there by the name its author gave it only.
         if titled && block.attrs.get("id").is_none_or(|id| id.as_str() != key) {
             continue;
         }
         let base = book.source(id).map_or(0, |s| s.start.utf16) as i64;
+        let body = book.chapter(id.chapter).map_or(0, |c| c.front.body.utf16) as i64;
         let mut mark = |turn: (BlockId, bool, i64), (page, r): (usize, Rect), at: i64| {
-            let anchor = json!({"id":key,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at});
+            let anchor = json!({"id":key,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at - body});
             out.push(((MARK, turn.0, turn.1, turn.2), anchor));
         };
         let of = |m: &&Annotation| m.name.as_ref() == "anchor" && m.attrs.get("id").is_some_and(|v| v == key);
@@ -128,9 +179,19 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         };
         let kind = if titled { "heading" } else { "anchor" };
         let anchor = json!({"id":key,"kind":kind,"pageIndex":page.index,"x":bounds.x,"y":bounds.y});
-        // Entries made by one directive follow the pages.
-        let at = if titled { base } else { page.index as i64 * 1_000_000 + bounds.y as i64 };
+        // Entries made by one directive follow the order of their list.
+        let listed = f.generated.as_ref().filter(|g| entry || matches!(g.kind, GeneratedKind::Glossary(_)));
+        let row = listed.map_or(page.index as i64 * 1_000_000 + bounds.y as i64, |g| g.ordinal as i64);
+        let at = if titled { base } else { row };
         out.push(((class, id, false, at), anchor));
+    }
+    for chapter in 0.. {
+        let Some(text) = book.chapter(chapter) else { break };
+        for (host, name, at) in (0..text.len()).flat_map(|index| listing(book, BlockId { chapter, index })) {
+            let Some((page, r)) = place(book, host, at) else { continue };
+            let anchor = json!({"id":name,"kind":"anchor","pageIndex":page,"x":r.x,"y":r.y,"sourceStart":at});
+            out.push(((MARK, host, true, at as i64), anchor));
+        }
     }
     let nowhere = BlockId { chapter: 0, index: 0 };
     let mut named = std::collections::BTreeSet::new();
@@ -193,12 +254,14 @@ pub(super) fn index(book: &Snapshot) -> Vec<Value> {
     let mut out = vec![];
     for chapter in 0.. {
         let Some(text) = book.chapter(chapter) else { break };
+        // The places of the marks are in the text after the front matter.
+        let body = text.front.body.utf16 as i64;
         for (index, block) in text.blocks().enumerate() {
             let id = BlockId { chapter, index };
             let Some(base) = book.source(id).map(|s| s.start.utf16 as i64) else { continue };
             for mark in block.annotations.iter().filter(|m| m.name.as_ref() == "index") {
                 if let Some((page, _)) = place(book, id, (base + mark.anchor) as usize) {
-                    out.push(json!({"sourceStart":base + mark.range.start,"pageIndex":page}));
+                    out.push(json!({"sourceStart":base + mark.range.start - body,"pageIndex":page}));
                 }
             }
         }
@@ -224,7 +287,35 @@ pub(super) fn line_numbers(sheet: super::Sheet<'_>) -> Option<Value> {
         out.0["lines"][0]["xOffset"] = 0.into();
         blocks.push(Value::from(std::mem::take(out.set("artifact", true))));
     }
+    let flat = !sheet.book.styles().page.writing.vertical() && page.composed.is_none();
+    let listings = page.fragments.iter().filter(|f| flat && f.role == Role::Code);
+    for line in listings.flat_map(|f| f.lines.iter()) {
+        let Some(row) = line.line.listing.as_ref().filter(|r| r.number.is_some()) else { continue };
+        let Some((label, run)) = row.label.as_ref().and_then(|l| Some((l, l.runs.first()?))) else { continue };
+        let own = axes.bounds(line.bounds);
+        let baseline = own.y + line.exchange_baseline(sheet.book.fonts());
+        let left = own.x - line.line.offset + label.offset;
+        let bounds = Rect::new(left, baseline - run.size * 0.8, label.natural, run.size);
+        whole = Some(whole.map_or(bounds, |w| w.union(bounds)));
+        blocks.push(json!({
+            "kind":"text","bbox":rect(bounds),"fontString":super::block::face(sheet.book, run),"color":hex(run.color),
+            "lines":[{"text":label.text.trim(),"xOffset":0,"baselineY":baseline,"width":label.natural}],
+            "clip":false,"artifact":true,
+        }));
+    }
     whole.map(|w| json!({"bbox":rect(w),"blocks":blocks}))
+}
+
+/// The dies that raise or press the paper.
+pub(super) fn plates(page: &Page) -> Option<Vec<Value>> {
+    let one = |p: &crate::ReliefPlate| {
+        let process = match p.relief {
+            crate::Relief::Emboss => "emboss",
+            crate::Relief::Deboss => "deboss",
+        };
+        json!({"process":process,"paths":ink::contours(&p.path),"source":p.source.as_ref()})
+    };
+    (!page.plates.is_empty()).then(|| page.plates.iter().map(one).collect())
 }
 
 /// The holes of the leaf and its outline.
