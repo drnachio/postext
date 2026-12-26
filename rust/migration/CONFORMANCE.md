@@ -16394,6 +16394,16 @@ ADR 413 has the rules and the differences that are kept. The comparison found th
 - in the contents, a title cut between two ideographs lost its space, and the leader ran through a wide folio;
 - a design text that asks to be cut at its box was painted whole.
 
+### Vector plates against librsvg (#2454)
+
+`python3 rust/migration/pdf-plates.py OUT COMMAND...` prints the 20 drawings of `pdf-vector.mjs` as figures of a book and compares the page
+with librsvg at 288 dpi. The PDF of the native engine agrees on all of them: at most 0.72 % of the pixels of a plate differ, in the crossings
+of 250 thin lines, and none in 16 plates. The plate with a word is not judged, because librsvg takes the face from the machine.
+
+1.x has other colours in four plates and in a gradient on a stroke (#2768). So the strict comparison of pixels between both writers
+cannot be equal there, and the native writer keeps the colours of the drawing. The blur of the plate `filter` is drawn in pixels, with the
+warning `pdfRasterizedSvg`.
+
 ### One setting at a time (#2727)
 
 12,811 cases, each with one setting changed (`tree/settings.py`). 12,012 have the tree of 1.x, and 413 more differ only in how the marks
