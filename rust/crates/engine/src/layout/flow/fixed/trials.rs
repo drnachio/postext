@@ -165,26 +165,21 @@ impl Trials<'_, '_> {
             };
             let mut end = 0f64;
             for item in sample {
-                match &item.content {
-                    content if let Some(paragraph) = content.words() => {
-                        for l in paragraph.lines.iter() {
-                            if !l.text.is_empty() {
-                                end = end.max(l.offset + l.natural)
-                            }
-                        }
+                for l in item.content.words().iter().flat_map(|p| p.lines.iter()) {
+                    if !l.text.is_empty() {
+                        end = end.max(l.offset + l.natural)
                     }
-                    Content::Display(d) => {
-                        if let Some(obj) = d.object.as_deref() {
-                            let r = match obj {
-                                Object::Comic(c) => c.sheet().frame,
-                                Object::Image(v) => v.bounds,
-                                Object::Table(t) => t.bounds,
-                                Object::Vector { bounds, .. } => *bounds,
-                            };
-                            end = end.max(if f.body.writing.vertical() { r.bottom() } else { r.right() });
-                        }
-                    }
-                    _ => {}
+                }
+                if let Content::Display(d) = &item.content
+                    && let Some(obj) = d.object.as_deref()
+                {
+                    let r = match obj {
+                        Object::Comic(c) => c.sheet().frame,
+                        Object::Image(v) => v.bounds,
+                        Object::Table(t) => t.bounds,
+                        Object::Vector { bounds, .. } => *bounds,
+                    };
+                    end = end.max(if f.body.writing.vertical() { r.bottom() } else { r.right() });
                 }
             }
             let pad = f.padding.left + f.padding.right;
