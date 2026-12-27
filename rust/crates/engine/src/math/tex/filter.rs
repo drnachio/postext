@@ -4,6 +4,7 @@ use super::{
     parser::State,
     tree::{Id, Item, NONE, ORD, REL, Tree, Val, is},
 };
+use crate::Result;
 
 fn bolder(face: &str) -> Option<&'static str> {
     Some(match face {
@@ -17,7 +18,7 @@ fn bolder(face: &str) -> Option<&'static str> {
         _ => return None,
     })
 }
-pub(super) fn clean(st: &mut State, root: Id, display: bool) {
+pub(super) fn clean(st: &mut State, root: Id, display: bool) -> Result<()> {
     let t = &mut st.tree;
     for n in t.live(root) {
         if t.nodes[n].mark.prescript {
@@ -56,6 +57,7 @@ pub(super) fn clean(st: &mut State, root: Id, display: bool) {
             relations(t, *n)
         }
     }
+    super::balance::proofs(t, root)?;
     for n in all {
         if t.nodes[n].mark.bold {
             let old = t.explicit(n, "mathvariant").or_else(|| t.inherited(n, "mathvariant")).map(|v| v.to_string());
@@ -82,6 +84,7 @@ pub(super) fn clean(st: &mut State, root: Id, display: bool) {
         st.tree.nodes[n].own = st.tree.class_of(n).unwrap_or(NONE)
     }
     st.tree.classify(root, None);
+    Ok(())
 }
 impl Tree {
     /// Nodes below a root, in the order they were made.

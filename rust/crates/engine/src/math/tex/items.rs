@@ -71,6 +71,7 @@ pub(super) enum Kind {
     Array(Box<Array>),
     Equation,
     Braket(Bars),
+    Proof(Box<super::proofs::Proof>),
 }
 impl Kind {
     pub fn open(&self) -> bool {
@@ -417,6 +418,7 @@ impl P<'_> {
                 Ok(Replace(vec![mml(dots), item]))
             }
             Kind::Array(_) if item.kind.close() && !matches!(item.kind, Kind::Over(_)) => self.close_table(top, item),
+            Kind::Proof(p) => self.check_proof(p, &top.nodes, item),
             Kind::Braket(bars) => {
                 if matches!(item.kind, Kind::Close) {
                     return Ok(Replace(vec![mml(self.braket(top)?)]));

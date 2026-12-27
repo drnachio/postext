@@ -230,6 +230,18 @@ struct Style<'a> {
     page: bool,
     work: &'a Cell<u32>,
 }
+/// Widths of parts of a formula that is still being read. They are taken in
+/// the size the reference reads in, which only lengths in pixels show.
+#[derive(Default)]
+pub(super) struct Measure(Cell<u32>);
+impl Measure {
+    /// Width in em of the element itself.
+    pub fn width(&self, n: &Node) -> Result<f64> {
+        let fill = MathFill::Foreground;
+        let style = Style { em: 16., scale: 1., asked: 1., variant: None, fill, page: true, work: &self.0 };
+        style.child(n).map(|b| b.w)
+    }
+}
 impl Style<'_> {
     fn size(self, level: u8) -> f64 {
         let step = if level == 0 { 1. } else { (1. / 2_f64.sqrt()).powi(level.min(2) as i32).max(8. / self.em) };

@@ -221,7 +221,8 @@ impl Style<'_> {
         set.wide = self.widths(&set, &shape, asked.filter(|_| !share).map(|v| self.length(v, 0.)));
         let total = |set: &Settings, shape: &Grid| {
             let all = set.wide.iter().zip(&shape.columns).map(|(a, b)| a.unwrap_or(*b));
-            all.sum::<f64>() + set.between(0) + 2. * (set.edge + set.inside[0])
+            // One sum from left to right. A proof tree rounds this width.
+            all.chain(set.lines(0)).chain(set.gaps[0].iter().copied()).sum::<f64>() + 2. * (set.edge + set.inside[0])
         };
         let mut w = total(&set, &shape);
         if let Some(v) = asked {
@@ -243,7 +244,9 @@ impl Style<'_> {
                 *row = [(highest + h - d) / 2., (highest - h + d) / 2.]
             }
         }
-        let height = shape.rows.iter().flatten().sum::<f64>() + set.between(1) + 2. * (set.edge + set.inside[1]);
+        let of = |i: usize| shape.rows.iter().map(move |r| r[i]);
+        let all = of(0).chain(of(1)).chain(set.lines(1)).chain(set.gaps[1].iter().copied());
+        let height = all.sum::<f64>() + 2. * (set.edge + set.inside[1]);
         let (h, d) = place(&set, &shape, height);
         let mut out = Boxed { w, h, d, l: 0., ..Boxed::empty() };
         self.fill_table(&mut out, &set, &shape, cells, labels);
@@ -264,11 +267,12 @@ impl Style<'_> {
             std::iter::once(set.edge).chain(inner).chain([set.edge]).collect::<Vec<_>>()
         };
         let (upright, level) = (edges(0), edges(1));
-        let mut y = out.h - set.edge;
+        // Added in the order of the reference, which rounds each place.
+        let mut top = out.h - set.edge;
         let mut marks = Boxed::empty();
         for (j, ((row, line), label)) in set.n.children.iter().zip(cells).zip(labels).enumerate() {
             let [h, d] = shape.rows[j];
-            y -= down[j] + h;
+            let y = top - down[j] - h;
             let ground = |n: &Node| n.attribute("mathbackground").and_then(color::read).map(MathFill::Rgb);
             if let Some(fill) = ground(row) {
                 let low = d + down[j + 1] + level[j + 1] / 2.;
@@ -300,7 +304,7 @@ impl Style<'_> {
                 let up = raise(c, &b, [own_h, own_d]) * ratio;
                 out.labels.push((y + up, b))
             }
-            y -= d + down[j + 1] + level[j + 1]
+            top -= down[j] + h + d + down[j + 1] + level[j + 1]
         }
         let fill = self.fill;
         let mut rule = |[a, b, c, d]: [f64; 4], style: &str| {
@@ -374,7 +378,7 @@ fn place(set: &Settings, shape: &Grid, height: f64) -> (f64, f64) {
     let (space, lines) = (set.halves(1), set.lines(1));
     let mut y = set.edge;
     for j in 0..i {
-        y += space[j] + shape.rows[j][0] + shape.rows[j][1] + space[j + 1] + lines[j]
+        y += space[j] + (shape.rows[j][0] + shape.rows[j][1]) + space[j + 1] + lines[j]
     }
     let [h, d] = shape.rows[i];
     y += match name {

@@ -239,6 +239,7 @@ impl P<'_> {
                 let tex = super::chem::to_tex(&arg, e.text(0) == "pu")?;
                 self.expand(&tex)?
             }
+            f if f.starts_with("Buss") => return self.proof_command(e, name),
             _ => return self.mathtools(e, name),
         }
         Ok(())

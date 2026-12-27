@@ -15,6 +15,11 @@ const REFERENCE: &str = include_str!("math_reference/formulas.ndjson");
 fn redrawn(tex: &str) -> bool {
     [r"\fcolorbox", "border:", "bracket", r"\sqrt[abcdef]", r"\mathtip"].iter().any(|s| tex.contains(s))
 }
+/// 1.x counts the sequents of a hidden copy more than once and leaves empty
+/// spaces in it. What shows is the same.
+fn hidden_copy(tex: &str) -> bool {
+    tex.contains("empheq") && tex.contains(r"\fCenter")
+}
 fn cases() -> impl Iterator<Item = (String, bool, Vec<Value>)> {
     REFERENCE.lines().map(|l| {
         let mut v: Vec<Value> = serde_json::from_str(l).unwrap();
@@ -51,12 +56,13 @@ fn formulas_have_the_mathml_size_and_ink_of_the_reference() {
     for (tex, display, want) in cases() {
         let Some(mathml) = want.first() else {
             refused += 1;
-            assert!(Formula::parse(&tex, display).is_err(), "{tex}");
+            if Formula::parse(&tex, display).is_ok() {
+                wrong.push(format!("{tex}: read here only"))
+            }
             continue;
         };
         let f = match Formula::inspect(&tex, display) {
             Ok(f) => f,
-            Err(_) if tex.contains("prooftree") => continue,
             Err(e) => {
                 wrong.push(format!("{tex}: {e}"));
                 continue;
@@ -64,7 +70,7 @@ fn formulas_have_the_mathml_size_and_ink_of_the_reference() {
         };
         let all = f.mathml();
         let own = all.split_once("<semantics>").unwrap().1.split_once("<annotation ").unwrap().0;
-        if own != mathml.as_str().unwrap() {
+        if own != mathml.as_str().unwrap() && !hidden_copy(&tex) {
             wrong.push(format!("{tex}\n  {own}\n  {mathml}"));
             continue;
         }
@@ -95,17 +101,21 @@ fn word_equations_are_those_of_the_reference() {
         let step = |h: u64, b: u8| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3);
         format!("{:x}", s.bytes().fold(0xcbf2_9ce4_8422_2325, step))
     };
-    let mut same = 0;
+    let (mut same, mut wrong) = (0, vec![]);
     for (tex, display, want) in cases() {
         let Some(want) = want.get(5) else { continue };
         match tex_to_omml(&tex, display, 22) {
             Ok(xml) => {
-                assert_eq!(Some(&*hash(&xml.replace("&quot;", "\""))), want.as_str(), "{tex} {display}\n{xml}");
-                same += 1
+                if Some(&*hash(&xml.replace("&quot;", "\""))) == want.as_str() {
+                    same += 1
+                } else {
+                    wrong.push(format!("{tex} {display}\n{xml}"))
+                }
             }
-            Err(e) => assert!(want.is_null() || tex.contains("prooftree"), "{tex}: {e}"),
+            Err(e) => assert!(want.is_null(), "{tex}: {e}"),
         }
     }
+    assert!(wrong.is_empty(), "{} differ\n{}", wrong.len(), wrong.join("\n"));
     assert!(same > 700, "{same}");
 }
 

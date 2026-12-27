@@ -113,6 +113,11 @@ impl Node {
     pub fn children(&self) -> &[Self] {
         &self.children
     }
+    /// A line of a proof tree with its premises and conclusion.
+    #[cfg(feature = "publication")]
+    pub(crate) fn inference(&self) -> bool {
+        self.name == "mtable" && self.attribute("semantics").is_some_and(|s| s.starts_with("bspr_inferenceRule"))
+    }
     /// An explicitly assigned MathML attribute.
     pub fn attribute(&self, key: &str) -> Option<&str> {
         self.attrs.iter().find(|(k, _)| *k == key).map(|(_, v)| v.as_str())

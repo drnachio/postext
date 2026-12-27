@@ -114,6 +114,7 @@ pub(super) struct Item {
 #[derive(Debug, Default)]
 pub(super) struct Tree {
     pub nodes: Vec<Item>,
+    pub proofs: super::proofs::Proofs,
     spent: usize,
     deep: bool,
 }
@@ -278,6 +279,9 @@ impl Tree {
         if self.spent > NODES {
             return new;
         }
+        if !self.proofs.props.is_empty() {
+            self.copy_proof(id, new)
+        }
         for k in kids {
             let k = k.map(|k| {
                 let c = self.copy(k);
@@ -439,7 +443,7 @@ impl Tree {
         out
     }
 }
-fn put(list: &mut Vec<(&'static str, Val)>, key: &'static str, value: Val) {
+pub(super) fn put(list: &mut Vec<(&'static str, Val)>, key: &'static str, value: Val) {
     match list.iter_mut().find(|(k, _)| *k == key) {
         Some(slot) => slot.1 = value,
         None => list.push((key, value)),

@@ -20,6 +20,11 @@ use writer::{Last, Writer};
 /// switch indicators. Unsupported notation returns an error. The caller
 /// can then offer the original TeX to a transcriber.
 pub fn nemeth(expression: &Formula) -> Result<String> {
+    // The code has no form for the lines of a proof. As a table of tables
+    // the premises could not be told from the conclusion.
+    if any(expression.root(), &Node::inference) {
+        return Err(Error::Unsupported("proof tree in Nemeth".into()));
+    }
     let mut w = Writer::new(expression.root());
     // Every byte must have a cell. A letter with no sign never passes.
     if w.visit(expression.root()).is_none()

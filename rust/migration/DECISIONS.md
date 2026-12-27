@@ -12080,7 +12080,7 @@ too. `math_reference` keeps the answers of 1.x for 854 cases, with their Word eq
 15,742, 9 have other MathML and 1 is refused here alone. In a release build the 983 formulas are read in 16 ms and measured in 23 ms;
 1.x takes 1,531 and 3,588 ms.
 
-**Cost.** Proof trees are refused (#2782). Input that 1.x rejects, such as a bare `&` inside `\text`, is now rejected here too. The
+**Cost.** Proof trees were refused until decision 442. Input that 1.x rejects, such as a bare `&` inside `\text`, is now rejected here too. The
 unnumbered `multline` keeps the width of 80 em of 1.x (#2781).
 
 ## 439. A long job is cancelled by ending its worker
@@ -12170,3 +12170,26 @@ words that it finds in the file of 1.x; before, it found 24,483. That file is 12
 same to one level of 255 at 100 dpi.
 
 **Cost.** A rotated or vertical run from right to left still has one replacement for the whole run, and Poppler turns it round.
+
+## 442. Proof trees are balanced with measured widths, as in MathJax
+
+Status: accepted (2026-12-27), #2782. Replaces the refusal of proof trees in decision 438.
+
+MathJax moves the parts of a proof tree after it has read the formula. It measures the premises, conclusions and labels, and adds positive
+and negative spaces so that each line is only as wide as it needs to be.
+
+- The reader keeps finished premises on the environment. A separate pass then balances the tree at the same point as MathJax, between the
+  joining of relations and the bold letters. It asks the drawing for the width of a part, at 16 px per em. Other formulas skip the pass.
+- Table sizes are added in the order in which MathJax adds them. The spaces are rounded to three decimals, and another order of the same sum
+  can change the last one.
+- Word receives nested matrices, the same equation as in 1.x. The lines of inference are not in it.
+- Nemeth braille refuses a tree with an inference, and the TeX source is written with the usual warning. 1.x writes the conclusion and the
+  premises one after another, which reads as a product.
+- A sequent without an inference is set. 1.x stops with an error there.
+- A tree after `\Large`, `\tiny` or `\small` is scaled as a whole. In 1.x its balancing spaces keep the main size, and the parts leave
+  their lines.
+- There is no double line, because MathJax 3.2.2 has no command for it.
+
+**Cost.** The nesting limit of formulas allows 21 inferences one above another, or about 18 with labels and tall premises. A higher tree
+keeps its source with a warning. Raising the limit would need more stack for every formula. Spaces are always measured at 16 px per em, so
+lengths in px can leave a part slightly off its line at other sizes. In 1.x that measure depends on the formula drawn before.

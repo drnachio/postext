@@ -56,7 +56,7 @@ impl Boxed {
     }
     /// Width of the atom with its spaces, in em of the parent.
     pub fn outer(&self) -> f64 {
-        (self.l + self.w + self.r) * self.ratio
+        (self.w + self.l + self.r) * self.ratio
     }
     pub fn width(&self) -> f64 {
         self.w * self.ratio

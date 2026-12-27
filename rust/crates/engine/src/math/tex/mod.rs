@@ -1,5 +1,6 @@
 //! TeX to a presentation tree. Follows MathJax step by step, so a formula
 //! has the same elements, attributes and atom classes in both engines.
+mod balance;
 mod bars;
 mod chem;
 mod classes;
@@ -15,6 +16,7 @@ mod keys;
 mod mathtools;
 mod packages;
 mod parser;
+mod proofs;
 mod source;
 mod tables;
 mod tags;
@@ -45,14 +47,26 @@ pub(super) fn read(tex: &str, display: bool) -> Result<Read> {
     }
     let math = st.tree.node("math", &[body]);
     st.tree.check()?;
-    filter::clean(&mut st, math, display);
+    filter::clean(&mut st, math, display)?;
     st.tree.check()?;
     let mut labels = vec![];
     let row = st.tree.kid(math, 0).unwrap_or(math);
     let children = nodes(&st.tree, row, &mut labels);
     let mut root = Node::row(children);
     root.tex = place(&st.tree, math);
+    if st.unknown.len() > 1 {
+        // In the order they show. A proof tree reads its labels first.
+        let mut shown = vec![];
+        texts(&root, &mut shown);
+        st.unknown.sort_by_key(|s| shown.iter().position(|t| t == s).unwrap_or(usize::MAX))
+    }
     Ok(Read { root, labels, unknown: st.unknown })
+}
+fn texts<'a>(n: &'a Node, out: &mut Vec<&'a str>) {
+    if n.name == "mtext" && n.text.starts_with('\\') {
+        out.push(&n.text)
+    }
+    n.children.iter().for_each(|c| texts(c, out))
 }
 fn nodes(t: &Tree, id: Id, labels: &mut Vec<String>) -> Vec<Node> {
     t.kids(id).into_iter().map(|k| node(t, k, labels)).collect()
@@ -179,7 +193,6 @@ mod tests {
     use super::*;
     #[test]
     fn every_command_is_known() {
-        // Only the proof trees have no counterpart.
         for (kind, make) in [(b'm', "{}{}{}{}{}{}"), (b't', "{}{}")] {
             for name in data::names(kind) {
                 let _ = read(&format!("\\{name}{make}"), true);

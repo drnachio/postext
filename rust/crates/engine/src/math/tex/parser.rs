@@ -10,7 +10,7 @@ use crate::{Error, Result};
 use std::collections::HashMap;
 
 /// Arguments nested in arguments. Each level is a parser of its own.
-const NESTED: usize = 48;
+pub(super) const NESTED: usize = 48;
 /// Groups open at the same time.
 const OPEN: usize = 160;
 const EXPANSIONS: usize = 1000;

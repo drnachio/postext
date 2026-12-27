@@ -68,7 +68,7 @@ Two engines never share one document.
 | | Any error of the session | 1.x lays it out, and the message is the reason |
 | Command | `--validate` in `pdf`, `cover` and `build` | Unknown option, exit status 2. The native program starts no other one: run veraPDF on the file |
 | | `html --switcher` | It works. The markup is not that of 1.x: words have no `<span>` of their own, and shared files have other names |
-| Formulas | Proof trees (`prooftree`) | The source is printed, with a warning ([#2782](https://github.com/drnachio/postext/issues/2782)) |
+| Formulas | More than about 18 inferences one above another in a proof tree (21 without labels) | The source is printed, with a warning ([ADR 442](DECISIONS.md#442-proof-trees-are-balanced-with-measured-widths-as-in-mathjax)) |
 | EPUB | The panel view of Kindle (`kindlePanelView`) | Not written ([ADR 385](DECISIONS.md#385-comics-in-html-epub-word-and-indesign)). It has no issue of its own |
 
 ## Differences with 1.x that are kept

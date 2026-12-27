@@ -60,6 +60,10 @@ impl P<'_> {
                 self.st.tags.start("equation", true);
                 self.push(Elem::new(Kind::Equation))
             }
+            "BussProoftree" => {
+                self.push_begin(begin)?;
+                self.push(Elem::new(Kind::Proof(Box::default())))
+            }
             _ => {
                 let a = self.environment(&name, e, begin)?;
                 self.push(Elem::new(Kind::Array(Box::new(a))))
@@ -233,7 +237,7 @@ impl P<'_> {
                 a.set("displaystyle", true);
                 return Ok(a);
             }
-            _ => return Err(bad("proof trees")),
+            _ => return Err(bad("unknown environment")),
         };
         self.push_begin(begin)?;
         Ok(a)

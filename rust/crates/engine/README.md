@@ -2421,8 +2421,10 @@ already does this. Substitutions run for up to 16 passes and have no
 network, file, process or host access. The parser accepts up to 65,536 input bytes and a
 bounded amount of recursive work. It covers the packages of 1.x: the
 AMS environments and signs, `mathtools`, `braket`, colors,
-boxes, `\ce` and `\pu`. Proof trees (`prooftree`) are refused, and their
-source is kept.
+boxes, `\ce` and `\pu`, and the proof trees of `bussproofs`, up to 21
+inferences one above another, or about 18 with labels. A higher tree keeps
+its source. Word receives a proof tree as nested
+matrices. Nemeth refuses it, because it has no form for its lines.
 
 `braille::nemeth(&formula)` emits cells for an expression without literary
 switches. The book writer adds UEB switches and caches repeated formulas
