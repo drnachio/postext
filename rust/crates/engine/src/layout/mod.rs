@@ -160,10 +160,35 @@ struct ListMarker {
     shift: f64,
 }
 
+/// The title of a hidden heading. Its lines have no height.
+struct Anchor {
+    title: Arc<crate::markup::Text>,
+    lines: Vec<Arc<Line>>,
+}
+
+impl Anchor {
+    fn new(
+        title: crate::markup::Text,
+        length: usize,
+        style: &ParagraphStyle,
+        width: f64,
+        worker: &mut crate::Composer,
+    ) -> Result<Self> {
+        let set = worker.text(&title, length, style, &crate::Measures::uniform(&width))?;
+        let mut lines = set.lines.to_vec();
+        for line in lines.iter_mut().map(Arc::make_mut) {
+            // The axis of a vertical line runs through its middle.
+            line.baseline = if line.writing.vertical() { line.height / 2. } else { 0. };
+            line.height = 0.;
+        }
+        Ok(Self { title: Arc::new(title), lines })
+    }
+}
+
 #[derive(Clone)]
 enum Content {
     // One flow reservation with no ink. The source and outline own the title.
-    HeadingAnchor(Arc<crate::markup::Text>),
+    HeadingAnchor(Arc<Anchor>),
     Designed(Arc<headings::Prepared>),
     Text {
         paragraph: Paragraph,
@@ -201,6 +226,11 @@ struct Run {
     /// The same items at the measure of the wide column, for a page whose
     /// columns differ.
     wide: Vec<Item>,
+    /// Set when the run starts below the head of a page. Its sheets come
+    /// with the next one.
+    door: Option<Box<measure::Door>>,
+    /// A manual page break follows, so the last page is not a closing one.
+    broken: bool,
 }
 #[derive(Clone)]
 struct Item {

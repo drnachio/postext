@@ -435,6 +435,13 @@ impl VisualDocument {
                 }
             }
         }
+        if let Some((title, style)) = fragment.title.as_deref().zip(fragment.written.as_deref())
+            && !line.last
+            && !line.hyphenated
+            && crate::paragraph::plain_greedy(title, style)
+        {
+            out.to_mut().push(' ');
+        }
         if !line.code_boxes().is_empty() && out.contains('\u{ad}') {
             out.to_mut().retain(|c| c != '\u{ad}');
         }

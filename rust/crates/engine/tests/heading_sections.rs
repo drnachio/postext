@@ -1,6 +1,6 @@
 //! Source-owned headings and page-local running designs (#2571).
 use postext_engine::{
-    Document, Edit, Engine, FontDescriptor, Snapshot,
+    Chapter, Document, Edit, Engine, FontDescriptor, Snapshot,
     paint::Command,
     vdt::{BlankReason, Decoration, DecorationSource, Role, RunningOwner},
 };
@@ -72,6 +72,9 @@ fn a_nonprinting_heading_owns_a_page_and_a_source_but_no_body_ink() {
         let f = &p.fragments[0];
         assert_eq!(f.role, Role::Heading(1));
         assert!(f.hidden && f.lines.is_empty() && f.painted_lines().is_empty());
+        // Its words keep their place in lines that nobody paints.
+        assert!(!f.title_lines.is_empty());
+        assert!(f.title_lines.iter().all(|l| l.bounds.height == 0. && l.bounds.y == f.bounds.y));
         assert_eq!(f.bounds.height, 0.);
         assert_eq!(f.bounds.y, p.content.y);
         assert_eq!(p.section.as_ref().unwrap().block, f.block);
@@ -461,4 +464,119 @@ fn publication_keeps_illustrated_lessons_and_omits_decorative_pictures() {
         let publication = view.export(mode).unwrap();
         assert!(!publication.diagnostics.iter().any(|d| d.code == "missing-alt"));
     }
+}
+
+/// Pages of 220 by 210 points of text. The section has a narrower measure.
+fn narrow() -> (Value, String) {
+    let mut c = config();
+    let page = json!({"left":pt(20),"right":pt(120)});
+    c["headingStyles"].as_array_mut().unwrap().push(json!({"id":"narrow","numbered":false,"margins":page}));
+    let p = "The river carries fine sand along the bank where the older houses stand and the road turns. ".repeat(3);
+    let text = |n: usize| format!("{}\n\n", p.trim_end()).repeat(n);
+    let source = format!("{}## Narrow {{style=narrow}}\n\n{}## Wide\n\n{}", text(1), text(6), text(6));
+    (c, source)
+}
+
+/// 1.x sets a paragraph that opens such a page at the measure of the page
+/// before, past the edge of its column. Here each line fits.
+#[test]
+fn a_section_that_starts_in_the_middle_of_a_page_has_the_next_one() {
+    let (c, source) = narrow();
+    let v = engine().compose(&document(&source, c)).unwrap();
+    let widths: Vec<_> = v.pages().map(|p| p.columns[0].bounds.width).collect();
+    let wide = widths[0];
+    let after = widths.iter().position(|w| *w < wide).unwrap();
+    assert_eq!(after, 1, "{widths:?}");
+    // Once the ordinary heading has come, the page after it is wide again.
+    let last = v.pages().position(|p| p.fragments.iter().any(|f| f.block.index == 8)).unwrap();
+    assert!(widths[1..=last].iter().all(|w| *w == wide - 100.), "{widths:?}");
+    assert!(widths[last + 1..].iter().all(|w| *w == wide) && widths.len() > last + 1, "{widths:?}");
+    for (p, width) in v.pages().zip(&widths) {
+        for l in p.fragments.iter().flat_map(|f| f.lines.iter()) {
+            assert!(l.bounds.right() <= p.columns[0].bounds.x + width + 0.5, "{} on {}", l.line.text, p.index);
+        }
+    }
+}
+
+#[test]
+fn an_edit_that_moves_a_section_to_another_page_equals_a_new_composition() {
+    let (c, source) = narrow();
+    let e = engine();
+    let chapters = vec![Chapter::new("a.md", "", source.as_str()), Chapter::new("b.md", "", "After it.\n\nMore.")];
+    let mut session = e.session(Document::book("Two", "en", chapters, c).unwrap()).unwrap();
+    let mut v = session.compose().unwrap();
+    assert_eq!(v.pages().last().unwrap().columns[0].bounds.width, v.page(0).unwrap().columns[0].bounds.width);
+    let more = "One more sentence stands above the title of the section and pushes it down the page. ".repeat(9);
+    let steps = [(0..0, more.as_str()), (0..more.len(), ""), (700..700, "few words "), (700..710, "")];
+    for (at, text) in steps {
+        v = session.edit(Edit::new(&v, 0, at, text)).unwrap().snapshot;
+        fresh(&e, &v);
+    }
+}
+
+/// A page of 120 by 90 mm.
+fn small(layout: Value) -> Value {
+    let mm = |n: usize| json!({"unit":"mm","value":n});
+    json!({"page":{"sizePreset":"custom","dpi":100,"width":mm(120),"height":mm(90),
+      "margins":{"top":mm(12),"bottom":mm(12),"left":mm(12),"right":mm(12)}},
+      "layout":layout,"bodyText":{"fontFamily":"Open Sans","fontSize":pt(9),"lineHeight":pt(12)},
+      "headings":{"fontFamily":"Open Sans"},
+      "headingStyles":[{"id":"s","breakBefore":{"enabled":false},"margins":{"left":mm(25)}}]})
+}
+
+/// The text that a section sets on the open page has the measure of that
+/// page. An edit in it cannot start from the measure of the section.
+#[test]
+fn an_edit_in_the_first_lines_of_a_section_keeps_the_measure_of_the_page() {
+    let e = engine();
+    let p = "nets houses in nets in in of nets of houses houses river river of a river nets gulls stone houses houses a \
+        tide river river valley a valley stone over houses the tide in tide river nets the stone houses tide tide \
+        houses valley over a over in a of gulls in river nets gulls valley tide tide the a.";
+    let source = format!("{p}\n\n## Sec {{style=s}}\n\n{p}");
+    let chapters = vec![
+        Chapter::new("a.md", "", source.as_str()),
+        Chapter::new("b.md", "", "## Next\n\n## Sec {style=s}\n\n# Head\n\nMore."),
+    ];
+    let mut session =
+        e.session(Document::book("Two", "en", chapters, small(json!({"layoutType":"single"}))).unwrap()).unwrap();
+    let mut v = session.compose().unwrap();
+    for back in [8, 60, 130, 200] {
+        let at = source.len() - back;
+        v = session.edit(Edit::new(&v, 0, at..at, "in")).unwrap().snapshot;
+        fresh(&e, &v);
+    }
+}
+
+/// Only the first line of the next chapter is read when one chapter is set
+/// again. A section further on in it does not count.
+#[test]
+fn an_edit_leaves_out_the_sections_of_the_next_chapter() {
+    let (c, source) = narrow();
+    let e = engine();
+    let own = format!("## Narrow {{style=narrow}}\n\n{}", source.split("## Narrow").next().unwrap().repeat(4));
+    let next = "- One item\n- Another item\n\n:::pagebreak\n\n## Narrow {style=narrow}\n\n";
+    let chapters = vec![Chapter::new("a.md", "", own.as_str()), Chapter::new("b.md", "", next)];
+    let mut session = e.session(Document::book("Two", "en", chapters, c).unwrap()).unwrap();
+    let mut v = session.compose().unwrap();
+    let start = own.find("The river").unwrap();
+    for (at, text) in [(start + 60, "few words "), (start, "# Title\n\n"), (start + 90, "one more ")] {
+        v = session.edit(Edit::new(&v, 0, at..at, text)).unwrap().snapshot;
+        fresh(&e, &v);
+    }
+}
+
+/// A refused trial used to leave the lines of the wide column in a
+/// paragraph placed in both.
+#[test]
+fn a_refused_trial_puts_back_the_lines_of_a_side_column() {
+    let words = "gulls houses stone in of stone in the gulls of stone over houses houses nets valley houses tide \
+        stone stone river of stone houses in houses a houses over of a over nets of valley river river tide valley \
+        tide gulls of the over gulls a valley nets valley gulls nets valley";
+    let mut c = small(json!({"layoutType":"oneAndHalf","writingMode":"vertical-rl"}));
+    c["direction"] = json!("rtl");
+    c["headings"]["balancing"] = json!({"enabled":true});
+    let v = engine().compose(&document(&format!("{words}.\n\n## Next\n\nStone."), c)).unwrap();
+    let own = v.pages().flat_map(|p| p.fragments.iter()).filter(|f| f.block.index == 0);
+    let set: Vec<_> = own.flat_map(|f| f.lines.iter()).flat_map(|l| l.line.text.split_whitespace()).collect();
+    assert_eq!(set.join(" ").replace("- ", ""), format!("{words}."));
 }

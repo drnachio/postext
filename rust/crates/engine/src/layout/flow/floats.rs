@@ -222,7 +222,7 @@ impl Pending {
 }
 
 /// Where a paragraph first names a resource.
-fn citation_offset(plan: &crate::layout::Plan<'_>, id: crate::BlockId, item: &Item) -> Option<usize> {
+pub(super) fn citation_offset(plan: &crate::layout::Plan<'_>, id: crate::BlockId, item: &Item) -> Option<usize> {
     let key = item.anchor.as_ref()?;
     let text = &plan.chapters[id.chapter].block(id.index)?.text;
     let span = text.spans.iter().find(|span| {
@@ -230,6 +230,29 @@ fn citation_offset(plan: &crate::layout::Plan<'_>, id: crate::BlockId, item: &It
             if plan.outline.resource_key(name).is_some_and(|found| found == key))
     })?;
     text.original(span.range.start)
+}
+
+/// Whether an item calls a note in these rows of its text.
+pub(super) fn calls(
+    plan: &crate::layout::Plan<'_>,
+    item: &Item,
+    rows: Option<std::ops::Range<usize>>,
+    note: &Item,
+) -> bool {
+    let Role::Note(key) = &note.role else { return false };
+    let mut found = false;
+    notes::passages(item, rows.map(Into::into), &mut |id, source| {
+        let text = plan.chapters[id.chapter].block(id.index).map(|b| &b.text);
+        found |= id.chapter == note.id.chapter
+            && text.is_some_and(|text| {
+                text.spans.iter().enumerate().any(|(i, span)| {
+                    let own = plan.outline.note_key(id, i, &span.role).or_else(|| plan.outline.links.call(id, i));
+                    own.is_some_and(|own| own == key)
+                        && text.original(span.range.start).is_some_and(|at| source.contains(&at))
+                })
+            });
+    });
+    found
 }
 
 /// The sequence that numbers a resource.
@@ -495,7 +518,7 @@ impl Floats {
             };
             let spared = plan.styles.settings["layout"]["openerFloats"] == "avoid";
             let heads = flow.slices.iter().filter(|s| spared && s.item < self.regular && s.lines.start == 0);
-            let openers = heads.filter(|s| super::opens_page(items, s.item)).map(|s| s.page).collect();
+            let openers = heads.filter(|s| plan.opens_page(items, s.item)).map(|s| s.page).collect();
             let frame = (grid, height, embed);
             let sides = side::stack(
                 (&self.asides, self.regular, self.holds(flow)),

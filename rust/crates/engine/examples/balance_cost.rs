@@ -3,7 +3,8 @@
 //! Arguments: approximate pages, samples, `single` or `double` columns, and
 //! `letters` to change letters all over the book instead of one word whose
 //! paragraph ends in a space, which only a pass of the chapter can read, or
-//! `lines` to write a sentence and take it out again.
+//! `lines` to write a sentence and take it out again. With `cap` after them
+//! each section opens with a drop cap of three lines.
 #[path = "support/allocations.rs"]
 mod allocations;
 use postext_engine::{Chapter, Document, Edit, Engine, FontDescriptor, Result};
@@ -49,14 +50,13 @@ fn main() -> Result<()> {
     )?;
     let src = source(pages * 4 / 5, args.get(4).is_some());
     let kind = args.get(3).map_or("double", String::as_str);
-    let doc = Document::book(
-        "Survey",
-        "en",
-        vec![Chapter::new("x.md", "", src.as_str())],
-        json!({"layout":{"layoutType":kind}}),
-    )?;
+    let mut config = json!({"layout":{"layoutType":kind}});
+    if args.get(5).is_some_and(|a| a == "cap") {
+        config["headings"] = json!({"levels":[{"level":2,"dropCap":{"lines":3}}]});
+    }
+    let doc = Document::book("Survey", "en", vec![Chapter::new("x.md", "", src.as_str())], config)?;
     let (mut full, mut edits, mut calls) = (vec![], vec![], (0, 0));
-    for _ in 0..n.min(9) {
+    for _ in 0..n.min(200) {
         let before = allocations::totals().0;
         let now = Instant::now();
         std::hint::black_box(engine.compose(&doc)?);

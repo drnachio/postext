@@ -4,7 +4,10 @@ use super::{Content, FlowRunConfig, FlowRunOutput, Item, Role, SLICE_F64_STRIDE,
 // *after* placement. No second solve or cursor adjustment is needed.
 // Slices in this run are ordered by column. An unused column ends at the
 // head that an object left it.
-pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, heads: &[f64], crowded: bool) -> Option<f64> {
+//
+// Level text without a grid line above the foot of the page keeps its
+// columns whole: no other cut is tried.
+pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, heads: &[f64], crowded: bool) -> Option<Option<f64>> {
     let grid = cfg.baseline_grid;
     if grid <= 0. {
         return None;
@@ -26,7 +29,11 @@ pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, heads: &[f64], 
     let tallest = bottoms.iter().copied().fold(0., f64::max);
     let smallest = bottoms.iter().copied().fold(f64::INFINITY, f64::min);
     let cut = ((painted.max(tallest) - 0.01) / grid).ceil() * grid;
-    (tallest - smallest <= grid + 0.5 && cut > 0. && (crowded || cut < cfg.col_height - 0.01)).then_some(cut)
+    let cut = cut.max(0.);
+    // A page with nothing but hidden titles closes at its head.
+    let bare = initial.blocks_consumed > 0;
+    (tallest - smallest <= grid + 0.5 && (cut > 0. || bare))
+        .then(|| Some(cut).filter(|c| crowded || *c < cfg.col_height - 0.01))
 }
 
 /// One trial of a closing depth.

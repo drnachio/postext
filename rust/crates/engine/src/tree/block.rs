@@ -421,7 +421,8 @@ pub(super) fn write(
     }
     out.set("bbox", rect(bounds));
     let band = page.heading_band(at);
-    let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
+    // A hidden title keeps its words in lines without height.
+    let lines = if f.hidden { &f.title_lines } else { band.map_or(&f.lines, |band| &band.ordinary) };
     let style = style(book, f);
     let text = f.title.as_deref().or_else(|| book.line_text(f, LineRole::Body));
     let mut words = line::Words::new(text);
@@ -437,15 +438,7 @@ pub(super) fn write(
     let own =
         |l: &&crate::vdt::PlacedLine| l.role == LineRole::Body || l.role == LineRole::Generated && kind != "resource";
     let own: Vec<_> = lines.iter().filter(own).collect();
-    let mut written: Vec<_> = own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect();
-    // A hidden title keeps its words in a line without height.
-    if let Some((title, span)) = f.title.as_deref().zip(book.source(f.block)) {
-        let area = rect(Rect { height: 0., ..bounds });
-        written.push(json!({"text":title.value.as_ref(),"baseline":&area["y"],"bbox":area,"hyphenated":false,
-            "segments":[{"kind":"text","text":title.value.as_ref(),"width":0}],"isLastLine":true,
-            "plainStart":0,"plainEnd":words.plain(title.units()),
-            "sourceStart":span.start.utf16,"sourceEnd":span.end.utf16}));
-    }
+    let written: Vec<_> = own.iter().map(|l| line::write(sheet, f, l, &words, style)).collect();
     out.set("lines", written);
     out.set("pageIndex", page.index).set("columnIndex", if page.composed.is_some() { 0 } else { f.column });
     out.set("dirty", false).set("snappedToGrid", false);

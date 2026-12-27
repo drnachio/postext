@@ -14,6 +14,7 @@ pub(super) use fixed::exclusions::contour;
 mod floats;
 mod groups;
 mod heading;
+mod joints;
 mod lead;
 mod leaves;
 mod lists;
@@ -31,6 +32,7 @@ pub(super) mod revision;
 mod stretch;
 mod tables;
 pub(super) mod turns;
+use joints::Joint;
 pub(super) use region::{Region, region};
 pub(crate) use resume::Tail;
 pub(super) use resume::resume;
@@ -242,17 +244,21 @@ struct Geometry<'a> {
     start: usize,
     max_pages: usize,
     levers: &'a stretch::Levers,
+    /// How the run meets the ones beside it.
+    joint: Joint,
 }
 
 const RUN_LIMIT: usize = 4096;
 
-/// Whether item `i` is a title that opens its page: with its own break, or
-/// as the first text of the chapter.
-fn opens_page(items: &[Item], i: usize) -> bool {
-    use PageBreak::{Even, Odd, Page};
-    matches!(items[i].role, Role::Heading(_))
-        && (matches!(items[i].style.break_before, Page | Odd | Even)
-            || items[..i].iter().all(|item| matches!(item.content, Content::Control(_))))
+impl Geometry<'_> {
+    /// Whether item `i` is a title that opens its page: with its own break,
+    /// or as the first text of the chapter.
+    fn opens_page(&self, items: &[Item], i: usize) -> bool {
+        use PageBreak::{Even, Odd, Page};
+        matches!(items[i].role, Role::Heading(_))
+            && (matches!(items[i].style.break_before, Page | Odd | Even)
+                || !self.joint.goes_on && items[..i].iter().all(|item| matches!(item.content, Content::Control(_))))
+    }
 }
 
 /// The section ends before this item.
@@ -841,7 +847,7 @@ impl Flow {
         let others = turns.as_deref().map(|t| t.others);
         let column = Cell::new(0);
         let stops = self.closing
-            || next.is_none_or(|n| {
+            || next.map_or(!plan.joint.broken, |n| {
                 !matches!(n.style.break_before, PageBreak::Auto | PageBreak::Column)
                     || matches!(
                         n.content,
@@ -987,19 +993,21 @@ impl Flow {
                 let mut homes = live.here(seats);
                 homes.extend(live.homes(seats, self.output.cursor));
                 let heads = live.outcome(seats, &homes, cfg.cols_per_page).heads;
-                if ends && let Some(cap) = balance::level(&self.output, cfg, &heads, live.crowded()) {
-                    live.cut_at(Some(cap + self.top), false);
-                    out.caps.insert(
-                        key,
-                        Cut {
-                            depth: cap + self.top,
-                            natural,
-                            after_layout: true,
-                            closing: true,
-                            for_box: false,
-                            exit: None,
-                        },
-                    );
+                if ends && let Some(level) = balance::level(&self.output, cfg, &heads, live.crowded()) {
+                    if let Some(cap) = level {
+                        live.cut_at(Some(cap + self.top), false);
+                        out.caps.insert(
+                            key,
+                            Cut {
+                                depth: cap + self.top,
+                                natural,
+                                after_layout: true,
+                                closing: true,
+                                for_box: false,
+                                exit: None,
+                            },
+                        );
+                    }
                 } else {
                     let mut reserved =
                         live.space(section).group(section, self.band).closing_occupancy(section, cfg.cols_per_page);
@@ -1345,14 +1353,17 @@ fn placement_with(
     let mut skipped = None;
     let mut i = 0;
     // Where the item resumes when its band is set again.
-    let mut again = None;
+    let mut again = items.first().filter(|_| plan.joint.line > 0).map(|item| match &item.content {
+        Content::Inset(_) => cuts::Row::Part(crate::layout::inset::Cursor::at(plan.joint.line)),
+        _ => cuts::Row::Line(plan.joint.line),
+    });
     loop {
         job.cancel.check()?;
         if flow.escaped() {
             let (at, row) = flow.retry(&mut out);
             (i, again, skipped) = (at, Some(row), None);
         }
-        if again.is_none() && items.get(i).is_none_or(stops) {
+        if again.is_none() && items.get(i).map_or(!plan.joint.broken, stops) {
             let verdict = flow.settle(plan, seats, items, (i, cuts::End::Stop), &mut out);
             if matches!(verdict, cuts::Verdict::Again) {
                 let (at, row) = flow.restart(&mut out);
@@ -1389,6 +1400,13 @@ fn placement_with(
                 Control::PageFence => {
                     flow.close(plan, seats, i)?;
                     flow.page(PageBreak::Page, false, columns, &mut out);
+                }
+                // Nothing to end in an empty column. A page that the break
+                // opened before the sheets changed stays.
+                Control::Break { target: PageBreak::Column, .. } if flow.cursor.blocks_in_col == 0 => {
+                    if plan.joint.goes_on && out.slices.is_empty() {
+                        out.requested_pages = out.requested_pages.max(flow.cursor.page_index as usize + 1);
+                    }
                 }
                 Control::Break { target, force, manual } => {
                     let before = flow.cursor.page_index;
@@ -1465,7 +1483,7 @@ fn placement_with(
             }
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
         }
-        if resumed.is_none() && opens_page(items, i) {
+        if resumed.is_none() && plan.opens_page(items, i) {
             flow.live.titled(seats, flow.cursor.page_index);
         }
         if resumed.is_none() && item.skip > 0. && skipped != Some(i) {
@@ -1581,16 +1599,18 @@ fn placement_with(
                 || panels::barrier(n)
                 || matches!(n.content, Content::Control(Control::Break { manual: true, .. }))
         });
+        let broken = plan.joint.broken && items[end..].iter().all(|i| matches!(i.content, Content::Control(_)));
+        let apart = apart || broken && end == items.len();
         // A title keeps the room of its text above whatever is next, a box
         // across the page included.
         flow.external_next = apart || items.get(end).is_some_and(|n| !matches!(n.content, Content::Control(_)));
         flow.following_space =
             if matches!(items[end - 1].role, Role::Heading(_)) { heading::space_after(&items[end..]) } else { 0. };
-        flow.closing = ends_band(&items[end..]);
+        flow.closing = !broken && ends_band(&items[end..]);
         flow.balance = page.balance
+            && !apart
             && !items.get(end).is_some_and(|next| {
-                apart
-                    || panels::titled(&items[end..], config)
+                panels::titled(&items[end..], config)
                     || crosses(next)
                     || next.style.break_before == PageBreak::Column
                     || end - i == RUN_LIMIT
@@ -1616,6 +1636,9 @@ fn placement_with(
                 flow.cursor.used_height += gap;
             }
         }
+    }
+    if plan.joint.broken {
+        flow.turn(seats, items.len(), None, &out);
     }
     flow.close(plan, seats, items.len())?;
     out.space = flow.live.finish_pass(seats);
@@ -1710,6 +1733,7 @@ fn placed_fragment(
     let mut caption_background = None;
     let mut callout = None;
     let mut opening = None;
+    let mut title_lines = vec![];
     let mut lines = Vec::new();
     let mut object = None;
     match &item.content {
@@ -1819,15 +1843,21 @@ fn placed_fragment(
             let p = &design.paragraph;
             opening = plan.rows.place_text(&mut lines, p, &item.style, 0..p.lines.len(), bounds, LineRole::Body);
         }
-        Content::HeadingAnchor(_) => (),
+        Content::HeadingAnchor(anchor) => {
+            for line in &anchor.lines {
+                let area = writing.physical(bounds, line.offset, 0., line.natural, 0.);
+                title_lines.push(PlacedLine::new(area, line.clone(), LineRole::Body));
+            }
+        }
         Content::Control(_) => unreachable!("no geometry for a control"),
     }
     Fragment {
         hidden: matches!(item.content, Content::HeadingAnchor(_)),
         title: match &item.content {
-            Content::HeadingAnchor(title) => Some(title.clone()),
+            Content::HeadingAnchor(anchor) => Some(anchor.title.clone()),
             _ => None,
         },
+        title_lines: title_lines.into(),
         opening,
         parent: None,
         callout,
@@ -1949,26 +1979,53 @@ pub(super) fn paginate(
     work.whole = false;
     work.steps = [diagnostics.len(); 3];
     let several = runs.len() > 1 || !plan.scopes.uniform();
-    let mut settled = Vec::with_capacity(runs.len());
+    let mut settled = Vec::<Settled>::with_capacity(runs.len());
     let mut start = plan.only.map_or(0, |o| o.start);
     let mut left = runs.len();
-    for run in runs {
+    let mut follows = None;
+    let mut runs = runs.into_iter().peekable();
+    while let Some(run) = runs.next() {
         left -= 1;
-        let styles = run.styles.clone();
-        let local = Plan { styles: &styles, ..*plan };
-        let mut run = place(&local, worker, run, start, diagnostics, stats, work, job)?;
-        if several {
-            work.unreserved = false;
-            work.whole = true;
-            run.terminal = None;
+        let mut chain = vec![run];
+        while let Some(next) = runs.next_if(|run| run.door.is_some()) {
+            left -= 1;
+            chain.push(next);
         }
-        if left == 0 && run.pages.end == 0 {
+        let last = &chain[chain.len() - 1];
+        let broken = last.broken.then(|| last.styles.clone());
+        let mut set = if chain.len() > 1 {
+            let after = runs.peek().and_then(|run| run.items.first()).map(|item| item.id);
+            joints::settle(plan, worker, (&chain, after), start, diagnostics, stats, work, job)?
+        } else {
+            let run = chain.remove(0);
+            let styles = run.styles.clone();
+            let local = Plan { styles: &styles, ..*plan };
+            let joint = Joint { broken: run.broken, ..Joint::WHOLE };
+            vec![place(&local, worker, run, (start, joint, &|_, _| usize::MAX), diagnostics, stats, work, job)?]
+        };
+        for run in &mut set {
+            if several {
+                work.unreserved = false;
+                work.whole = true;
+                run.terminal = None;
+            }
+            work.whole |= !run.placed.fixed.is_empty() || !run.placed.parts.is_empty();
+        }
+        if left == 0
+            && let Some(run) = set.last_mut().filter(|run| run.pages.end == 0)
+        {
             // A book without anything to print still has a page.
             run.pages.end = 1;
         }
-        start = run.pages.end;
-        work.whole |= !run.placed.fixed.is_empty() || !run.placed.parts.is_empty();
-        settled.push(run);
+        if let Some(run) = set.last_mut().filter(|_| left > 0) {
+            run.placed.yield_blank(&mut run.pages);
+        }
+        start = set.last().map_or(start, |run| run.pages.end);
+        if let (Some(sheet), Some(run)) = (follows, set.first_mut()) {
+            settled.extend(run.lead_blanks(sheet));
+        }
+        follows = broken;
+        settled.append(&mut set);
     }
     work.steps[1] = diagnostics.len();
     let kept = work.pages.take();
@@ -2000,25 +2057,27 @@ pub(super) fn paginate(
     Ok(pages.ready)
 }
 
+/// `until` tells the first page that another run will set.
 #[allow(clippy::too_many_arguments)]
 fn place(
     plan: &Plan<'_>,
     worker: &mut Composer,
     run: super::Run,
-    start: usize,
+    (start, joint, until): (usize, Joint, joints::Until<'_>),
     diagnostics: &mut Vec<Diagnostic>,
     stats: &mut Statistics,
     work: &mut super::Working<'_>,
     job: &mut Job<'_>,
 ) -> Result<Settled> {
-    let super::Run { styles, mut items, wide } = run;
-    let geometry = Geometry {
+    let super::Run { styles, mut items, wide, .. } = run;
+    let mut geometry = Geometry {
         rows: RowOrigin::Paragraph,
         chapters: plan.chapters,
         styles: plan.styles,
         start,
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
+        joint,
     };
     let mut floats = floats::Floats::collect(&mut items, plan);
     let others = others::Others::new(plan, work, &items, wide);
@@ -2062,6 +2121,7 @@ fn place(
         let plan = Geometry { levers: &levers, ..geometry };
         placed = floats.place(&plan, &mut items, job, diagnostics, Some(fit.again()))?;
     }
+    geometry.joint.until = until(&items, &placed);
     let mut influence = BTreeMap::new();
     let mut round = stretch::Round {
         plan: &geometry,
@@ -2138,6 +2198,7 @@ fn publish(
         start: span.start,
         max_pages: plan.max_pages,
         levers: &stretch::NONE,
+        joint: Joint::WHOLE,
     };
     let first = pages.ready.len();
     if first > span.end

@@ -208,6 +208,7 @@ pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Jo
         styles: old.styles(),
         max_pages: PAGE_LIMIT + 1,
         levers: &super::stretch::NONE,
+        joint: super::Joint::WHOLE,
     };
     let mut window = Window { old, id, first, measured, items: Vec::new() };
     let mut row = 0;

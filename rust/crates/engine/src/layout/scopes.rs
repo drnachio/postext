@@ -57,6 +57,14 @@ pub(super) struct Local {
     pub text: Arc<Styles>,
 }
 
+impl Local {
+    /// The same text on other sheets.
+    pub fn on(&self, sheet: &Arc<Styles>) -> Self {
+        let on = |styles: &Arc<Styles>| Arc::new(styles.on(sheet));
+        Self { recoloured: self.recoloured, sheet: sheet.clone(), design: on(&self.design), text: on(&self.text) }
+    }
+}
+
 struct Known {
     chapter: Arc<Styles>,
     section: Option<usize>,

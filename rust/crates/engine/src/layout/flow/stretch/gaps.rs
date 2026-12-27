@@ -74,8 +74,13 @@ impl Segment {
     pub fn settled(&self) -> bool {
         self.empty() == 0 && self.box_room() <= super::BOX_EPS
     }
-    pub fn frames(&self, key: Key) -> bool {
-        self.gaps.iter().flat_map(|g| &g.candidates).any(|c| c.key == key && matches!(c.kind, Kind::Box(_)))
+    /// The boxes that take the room below them, among sorted `keys`.
+    pub fn frames(&self, keys: &[Key]) -> Vec<Key> {
+        let boxes = self.gaps.iter().flat_map(|g| &g.candidates).filter(|c| matches!(c.kind, Kind::Box(_)));
+        let mut found: Vec<Key> = boxes.map(|c| c.key).filter(|k| keys.binary_search(k).is_ok()).collect();
+        found.sort_unstable();
+        found.dedup();
+        found
     }
     /// The first page and column that hold other content in `next`.
     pub fn divergence(&self, next: &[Self]) -> Option<(usize, usize)> {
@@ -223,7 +228,8 @@ impl Sheet<'_> {
         for (_, f) in floats() {
             out.shape.entry((page, usize::MAX, f.column)).or_default().push((f.item, false));
         }
-        if self.placed.parts.contains_key(&page) {
+        // Another run sets the pages past the last one of this.
+        if self.placed.parts.contains_key(&page) || page >= self.plan.joint.until {
             return;
         }
         let styles = self.plan.styles;
@@ -362,6 +368,11 @@ impl Sheet<'_> {
         }
     }
 
+    /// Whether nothing in sight stands above the last item of the column.
+    fn alone(&self, c: &Column<'_>) -> bool {
+        !c.titled && c.slices[..c.slices.len() - 1].iter().all(|s| hidden(&self.items[s.item]))
+    }
+
     /// The last column of a section ends where its text ends. A box there
     /// still settles level with the last line beside it, if that is less
     /// than a line away.
@@ -370,7 +381,7 @@ impl Sheet<'_> {
         if self.policy.boxes == Boxes::Off
             || !matches!(self.items[s.item].content, Content::Inset(_))
             || self.beside_text(s)
-            || c.slices.len() < 2 && !c.titled
+            || self.alone(c)
             || s.lines.start > 0
         {
             return None;
@@ -393,7 +404,7 @@ impl Sheet<'_> {
         if !matches!(self.items[s.item].content, Content::Inset(_)) || self.beside_text(s) {
             return;
         }
-        let opens = c.slices.len() == 1 && !c.titled;
+        let opens = self.alone(c);
         if opens && (c.anchor || !under || closing) {
             return;
         }

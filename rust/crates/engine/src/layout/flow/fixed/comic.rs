@@ -356,6 +356,7 @@ impl Prepared {
             styles: plan.styles,
             max_pages: plan.max_pages,
             levers: &super::super::stretch::NONE,
+            joint: crate::layout::flow::Joint::WHOLE,
         };
         if !stories.iter().flatten().all(remake::supple) {
             // The page to go through again has a fence before its text and

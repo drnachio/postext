@@ -165,6 +165,25 @@ impl Styles {
         Ok(())
     }
 
+    fn turn(&mut self, writing: crate::style::WritingMode) {
+        if writing == self.page.writing {
+            return;
+        }
+        let turn = |p: &mut Arc<crate::ParagraphStyle>| Arc::make_mut(p).writing = writing;
+        [&mut self.body, &mut self.quote, &mut self.note, &mut self.code].into_iter().for_each(turn);
+        self.headings.iter_mut().for_each(turn);
+        self.named.values_mut().for_each(turn);
+        self.named_headings.values_mut().flatten().for_each(turn);
+    }
+
+    /// The same text on the sheets of `other`.
+    pub(crate) fn on(&self, other: &Self) -> Self {
+        let mut local = self.clone();
+        local.turn(other.page.writing);
+        local.page = other.page.clone();
+        local
+    }
+
     /// The sheets and the text of a section, from the heading style that
     /// opens it. Either is `None` when the style leaves it alone.
     pub(crate) fn section(&self, index: usize) -> Result<Section> {
@@ -201,13 +220,7 @@ impl Styles {
             }
             let mut local = self.clone();
             let page = crate::PageStyle::read(&full)?;
-            if page.writing != self.page.writing {
-                let turn = |p: &mut Arc<crate::ParagraphStyle>| Arc::make_mut(p).writing = page.writing;
-                [&mut local.body, &mut local.quote, &mut local.note, &mut local.code].into_iter().for_each(turn);
-                local.headings.iter_mut().for_each(turn);
-                local.named.values_mut().for_each(turn);
-                local.named_headings.values_mut().flatten().for_each(turn);
-            }
+            local.turn(page.writing);
             local.page = crate::PageStyle { numbering: self.page.numbering.clone(), before: self.page.before, ..page };
             section.sheet = Some(local);
         }

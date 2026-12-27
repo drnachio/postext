@@ -140,6 +140,9 @@ pub(super) struct Frame {
     /// Its left is on the right of the page.
     mirror: bool,
     pub keep: bool,
+    /// The depth of a full column of its own sheets, when it starts on
+    /// those of another section.
+    pub column: Option<f64>,
     /// Every object asked for above it is placed first.
     pub barrier: bool,
     /// Set in the column of floats beside the text. Whether it follows
@@ -507,6 +510,7 @@ impl Scope {
                 look,
                 stripe,
                 keep: asked.is_some() || cfg["keepTogether"] != false,
+                column: None,
                 barrier: cfg["floatBarrier"] == true,
                 aside: aside.then(|| cfg["sideAtColumnEnd"] == "after"),
                 floating,
@@ -595,6 +599,7 @@ impl Scope {
         if frame.label {
             children.clear();
         }
+        let (mut stands, mut raised) = (false, 0.);
         for mut child in children {
             if let Content::Control(Control::Skip(amount)) = child.content {
                 gap += amount;
@@ -607,9 +612,17 @@ impl Scope {
                 d.floating = None
             }
             let start = frame.local_rows();
+            // A hidden heading stands right under the title, or under what is
+            // above it, and counts for nothing below.
+            if matches!(child.content, Content::HeadingAnchor(_)) {
+                let raise = if start == 0 { frame.first.gap } else { 0. };
+                raised += raise;
+                frame.push(child, -raise);
+                continue;
+            }
             // Authored space adds to the collapsed margins. At the
             // head it needs a visible title to separate from the text.
-            let before = if start == 0 {
+            let before = if !std::mem::replace(&mut stands, true) {
                 if frame.first.lines.is_empty() {
                     gap = 0.;
                 }
@@ -619,15 +632,19 @@ impl Scope {
             } else {
                 pending.max(child.style.before)
             };
-            let before = before + std::mem::take(&mut gap);
+            let before = before + std::mem::take(&mut gap) + std::mem::take(&mut raised);
             pending = child.style.after;
             frame.push(child, before);
         }
         // A trailing directive also sizes an otherwise empty answer box.
         frame.trailing = gap;
-        if frame.children.is_empty() {
+        if !stands {
             // Nothing stands under the title to be kept away from it.
             frame.first.height -= frame.first.gap;
+            frame.prefix[1..].iter_mut().for_each(|y| *y += raised);
+            if let Some(child) = frame.children.first_mut() {
+                child.before = 0.;
+            }
         }
         frame.finish_group();
         if let Some(asked) = &frame.asked {

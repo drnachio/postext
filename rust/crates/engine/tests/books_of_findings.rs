@@ -9,7 +9,7 @@ const BOOKS: &str = include_str!("../../../migration/findings/books.json");
 
 /// Books that are composed in another way, on purpose. In `unplaced` the
 /// second box has no column left once a section of one column begins: 1.x
-/// leaves it out, and here it gets a page.
+/// leaves it out, and here it gets a page, which is told to have no text.
 const APART: &[&str] = &["unplaced"];
 
 type Row = (String, String, usize, Option<String>);
@@ -58,7 +58,10 @@ fn small_books_report_the_same_as_in_1_x() {
         own.sort();
         expected.sort();
         if APART.contains(&name) {
-            assert!(own.is_empty() && !expected.is_empty(), "{name}: {own:?}");
+            let of = |rows: &[Row]| rows.iter().map(|r| (r.0.clone(), r.2)).collect::<Vec<_>>();
+            assert_eq!(of(&expected), [("unplaced".to_owned(), 38)], "{name}");
+            assert_eq!(of(&own), [("afterText".to_owned(), 38)], "{name}");
+            assert_eq!(own[0].3.as_deref(), Some("2"), "{name}");
             continue;
         }
         // Here an exercise laid over a page has the page that 1.x misses.

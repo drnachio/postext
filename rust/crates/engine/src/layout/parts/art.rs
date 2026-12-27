@@ -405,6 +405,7 @@ impl Opening<'_> {
             resource_note: None,
             generated: None,
             title: None,
+            title_lines: [].into(),
             written: None,
             object: None,
         };

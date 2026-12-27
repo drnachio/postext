@@ -1,14 +1,30 @@
 //! Edits of chapters whose figures ask for a place: a pin, the head of the
 //! page that names them, a row at the foot, a common line across the
 //! columns, room on the page of their citation, no place under a title that
-//! opens a page, or the cut over a page-wide box. Whatever a session reuses,
+//! opens a page, or the cut over a page-wide box. Also of sections that
+//! start in the middle of a page, and of hidden headings. Whatever a session reuses,
 //! the pages are those of a new composition.
 use postext_engine::{CONFIG_VERSION, Chapter, Edit, Engine, FontDescriptor, OpenOptions, Reflow};
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
-const GROUPS: [&str; 11] =
-    ["pin/", "citing/", "row/", "align/", "pull/", "opener/", "openerfloats/", "cut/", "end/", "break/", "of/"];
+const GROUPS: [&str; 15] = [
+    "pin/",
+    "citing/",
+    "row/",
+    "align/",
+    "pull/",
+    "opener/",
+    "openerfloats/",
+    "cut/",
+    "end/",
+    "break/",
+    "of/",
+    "section mid: half/",
+    "section mid: mirrored/",
+    "section notes: half/",
+    "hidden heading: double/",
+];
 
 fn engine() -> Engine {
     let mut e = Engine::new();

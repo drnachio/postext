@@ -16370,7 +16370,7 @@ The comparison also found faults of the layout, now corrected:
 
 | Cases | Same tree as 1.x |
 | --- | --- |
-| stored chapters | 2,141 of 2,209 |
+| stored chapters | 2,142 of 2,209 |
 | chapters of the published books, with their faces, pictures and music | 372 of 431 |
 | the same for the Spanish editions of the cookbook | 185 of 222 |
 

@@ -17,7 +17,7 @@ use crate::{
     style::PageBreak,
     vdt::{Generated, GeneratedKind, LineRole, Role},
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 fn role(b: &Block) -> Role {
@@ -240,7 +240,10 @@ fn check_known(
 mod crew;
 pub(super) mod explained;
 pub(super) mod lists;
+mod sheets;
 use lists::Lists;
+use sheets::Sheets;
+pub(super) use sheets::{Door, Entry, Spill, spill};
 
 /// Whether the open scope is a group of columns that no box holds.
 fn alone(scopes: &[(inset::Scope, Lists)]) -> bool {
@@ -269,6 +272,35 @@ fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) ->
         _ => return None,
     };
     Some(Item::control(id, command, plan.styles))
+}
+
+/// The notes that stand after the text of a chapter.
+fn end_notes(
+    plan: &Plan<'_>,
+    worker: &mut Composer,
+    ends: &mut Vec<(Arc<str>, BlockId)>,
+    width: f64,
+    (work, stats): (&mut Working<'_>, &mut Statistics),
+    mut crew: Option<&mut crew::Crew>,
+    list: &mut Vec<Item>,
+) -> Result<()> {
+    let first = list.len();
+    for (key, id) in ends.drain(..) {
+        list.extend(note(plan, worker, &key, id, width, Some((&mut *work, &mut *stats)), crew.as_deref_mut())?);
+    }
+    let set = &mut list[first..];
+    let end = set.len();
+    for (i, n) in set.iter_mut().enumerate() {
+        let style = Arc::make_mut(&mut n.style);
+        style.snap = i + 1 == end;
+        if i > 0 {
+            style.before = 0.;
+        }
+        if style.snap {
+            style.after = 0.;
+        }
+    }
+    Ok(())
 }
 
 /// A note at a width. `kept` holds the notes of the build before, at the
@@ -391,7 +423,7 @@ pub(super) fn all(
     if crew.is_some() {
         let ends = (diagnostics.len(), work.media.len(), work.callout_overflows.len());
         let before = (*stats, work.measured.clone());
-        let walked = walk(plan, worker, diagnostics, stats, work, job, (crew, None));
+        let walked = walk(plan, worker, diagnostics, stats, work, job, (crew, Entry::Book));
         if let Ok(Some(runs)) = walked {
             return Ok(runs);
         }
@@ -405,7 +437,7 @@ pub(super) fn all(
         *stats = before.0;
         work.ready = std::mem::replace(&mut work.measured, before.1);
     }
-    let runs = walk(plan, worker, diagnostics, stats, work, job, (None, None));
+    let runs = walk(plan, worker, diagnostics, stats, work, job, (None, Entry::Book));
     work.ready.clear();
     Ok(runs?.unwrap_or_default())
 }
@@ -420,7 +452,7 @@ pub(super) fn again(
     job: &mut Job<'_>,
     page: &Again<'_>,
 ) -> Result<Vec<Item>> {
-    let runs = walk(plan, worker, &mut vec![], stats, work, job, (None, Some(page)))?;
+    let runs = walk(plan, worker, &mut vec![], stats, work, job, (None, Entry::Page(page)))?;
     Ok(runs.into_iter().flatten().flat_map(|run| run.items).collect())
 }
 
@@ -432,9 +464,13 @@ fn walk(
     stats: &mut Statistics,
     work: &mut Working<'_>,
     job: &mut Job<'_>,
-    (mut crew, again): (Option<crew::Crew>, Option<&Again<'_>>),
+    (mut crew, entry): (Option<crew::Crew>, Entry<'_, '_>),
 ) -> Result<Option<Vec<super::Run>>> {
+    let again = if let Entry::Page(page) = entry { Some(page) } else { None };
+    let spill = if let Entry::Spill(spill) = entry { Some(spill) } else { None };
+    let fresh_start = again.is_none() && spill.is_none();
     let total = match (plan.only, again) {
+        _ if spill.is_some() => 0,
         (_, Some(_)) => 0,
         (Some(only), _) => plan.chapters[only.chapter].len(),
         _ => plan.outline.body_len(plan.chapters),
@@ -454,29 +490,34 @@ fn walk(
     let mut list = Vec::with_capacity(capacity);
     let mut part_scope: Option<Arc<(crate::Styles, Arc<crate::PageStyle>)>> = None;
     let mut pages = super::flow::Pages::new(plan);
-    let mut section = plan.only.and_then(|o| o.section.clone());
-    let mut palette = None::<super::scopes::Palette>;
-    let first = plan.scopes.chapter(0);
-    let mut local = plan.scopes.local(plan.doc, 0, section.as_deref(), None)?;
-    let mut sheets = Sheets {
-        room: Room::new(first, plan.main_measure),
-        main: plan.main_measure,
-        first: first.clone(),
-        current: first.clone(),
-        cuts: vec![],
+    let door = spill.map(|s| s.door);
+    let mut section = door.map_or_else(|| plan.only.and_then(|o| o.section.clone()), |d| d.section.clone());
+    let mut palette = door.and_then(|d| d.palette.clone());
+    let opening = door.map_or(0, |d| d.id.chapter);
+    let first = plan.scopes.chapter(opening);
+    // The sheets of another section keep the text of this one.
+    let scope = |chapter: usize, section: Option<&crate::HeadingSection>, palette: Option<&super::scopes::Palette>| {
+        let local = plan.scopes.local(plan.doc, chapter, section, palette)?;
+        Ok::<_, Error>(match spill {
+            Some(s) => local.on(s.sheet),
+            None => local,
+        })
     };
+    let mut local = scope(opening, section.as_deref(), palette.as_ref())?;
+    let mut sheets = Sheets::new(spill.map_or(first, |s| s.sheet), plan.main_measure, spill.is_some());
     let mut owner = first;
-    let mut seen = plan.only.map(|o| o.seen.clone()).unwrap_or_default();
+    let seen = door.map(|d| d.seen.clone()).or_else(|| plan.only.map(|o| o.seen.clone()));
+    let mut seen = seen.unwrap_or_default();
     let mut told = Default::default();
     let mut poem_style;
-    let mut seen_notes = BTreeSet::new();
+    let mut seen_notes = door.map(|d| d.called.clone()).unwrap_or_default();
     let mut routes = super::flow::fixed::Routes::default();
     let mut count = 0;
     let boxes = inset::first_style(plan).is_some();
-    if let Some(only) = plan.only.filter(|_| again.is_none()) {
+    if let Some(only) = plan.only.filter(|_| fresh_start) {
         only.lead(plan, worker, &mut list)?;
     }
-    let first = again.map(Again::chapter).or(plan.only.map(|o| o.chapter)).unwrap_or(0);
+    let first = again.map(Again::chapter).or(door.map(|d| d.id.chapter)).or(plan.only.map(|o| o.chapter)).unwrap_or(0);
     for (chapter, c) in plan.chapters.iter().enumerate().skip(first) {
         work.enter(chapter, c.len());
         let own = plan.scopes.chapter(chapter);
@@ -486,9 +527,9 @@ fn walk(
             owner = own;
             section = None;
             part_scope = None;
-            local = plan.scopes.local(plan.doc, chapter, None, palette.as_ref())?;
+            local = scope(chapter, None, palette.as_ref())?;
         }
-        if chapter > 0 && !c.is_empty() && again.is_none() {
+        if chapter > 0 && !c.is_empty() && fresh_start {
             list.push(Item::control(
                 BlockId { chapter, index: 0 },
                 Control::Break { target: PageBreak::Page, force: false, manual: false },
@@ -509,24 +550,11 @@ fn walk(
         let mut notes = vec![];
         // The figures that the text of a box names first. They stand outside.
         let mut leaving = vec![];
-        let flush = |items: &mut Vec<Item>, notes: &mut Vec<Item>| {
-            if plan.styles.settings["footnotes"]["placement"] == "chapterEnd" {
-                let end = notes.len();
-                for (i, n) in notes.iter_mut().enumerate() {
-                    let style = Arc::make_mut(&mut n.style);
-                    style.snap = i + 1 == end;
-                    if i > 0 {
-                        style.before = 0.;
-                    }
-                    if style.snap {
-                        style.after = 0.;
-                    }
-                }
-            }
-            items.append(notes);
-        };
-        let start = again.map_or(0, Again::start);
-        let ordinal = again.map(|page| page.opening.ordinal);
+        // Those of the chapter end wait for the sheets that they stand on.
+        let mut ends = door.map(|d| d.ends.clone()).unwrap_or_default();
+        let gathered = plan.styles.settings["footnotes"]["placement"] == "chapterEnd";
+        let start = again.map(Again::start).or(door.map(|d| d.id.index)).unwrap_or(0);
+        let ordinal = again.map(|page| page.opening.ordinal).or(door.map(|d| d.ordinal));
         let mut source = printed::Source::resume(c, plan.outline.body_from(c, start), ordinal);
         let mut last = None;
         // A page that is set again keeps the pictures that it placed.
@@ -540,6 +568,10 @@ fn walk(
                 job.cancel.check()?
             }
             count += 1;
+            if spill.is_some_and(|s| scopes.is_empty() && active.is_none() && sheets.reaches(s, &list)) {
+                list.append(&mut notes);
+                return Ok(Some(sheets.runs(list)));
+            }
             // The text of a comic has no closing fence of its own.
             if let Some(page) = active.take_if(|p| last.is_some_and(|i| p.ends_comic(i))) {
                 let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
@@ -578,6 +610,14 @@ fn walk(
             };
             let id = BlockId { chapter, index };
             last = Some(index);
+            // Another section starts here, or something that takes whole pages.
+            if spill.is_some_and(|s| s.stops(plan, id)) {
+                list.append(&mut notes);
+                if matches!(c.block(index).map(|b| &b.kind), Some(BlockKind::Heading(1))) && scopes.is_empty() {
+                    end_notes(plan, worker, &mut ends, sheets.room.measure, (work, stats), None, &mut list)?;
+                }
+                return Ok(Some(sheets.runs(list)));
+            }
             if hidden_through.is_some_and(|end| index <= end) {
                 continue;
             }
@@ -647,7 +687,7 @@ fn walk(
                 if palette != colours {
                     palette = colours;
                     part_scope = None;
-                    local = plan.scopes.local(plan.doc, chapter, section.as_deref(), palette.as_ref())?;
+                    local = scope(chapter, section.as_deref(), palette.as_ref())?;
                 }
                 if super::parts::hidden(plan.styles, b) {
                     hidden_through = Some(end);
@@ -658,7 +698,7 @@ fn walk(
                 if active.is_none() && scopes.is_empty() {
                     // A divider stands above every heading level.
                     section = None;
-                    local = plan.scopes.local(plan.doc, chapter, None, palette.as_ref())?;
+                    local = scope(chapter, None, palette.as_ref())?;
                     sheets.enter(&local.sheet, true, &mut list, &mut notes);
                     if part_scope.is_none() {
                         let styles = local.design.part_body()?;
@@ -707,6 +747,7 @@ fn walk(
                 page.finish(sheet, &mut list, diagnostics, job, trials)?;
                 if !plan.main_measure
                     && notes.is_empty()
+                    && ends.is_empty()
                     && routes.streaming()
                     && plan.outline.parts.range(..=id).next_back().is_none()
                 {
@@ -731,19 +772,23 @@ fn walk(
             let root = plan;
             let opened;
             let mut entered = None;
+            let before = section.clone();
             if let BlockKind::Heading(level) = b.kind
                 && authored
             {
-                let before = section.clone();
                 plan.outline.transition(&mut section, id, level);
                 if before != section {
-                    local = plan.scopes.local(plan.doc, chapter, section.as_deref(), palette.as_ref())?;
+                    local = scope(chapter, section.as_deref(), palette.as_ref())?;
                     opened = (local.text.clone(), local.design.clone());
                     entered = Some(Plan { styles: &opened.0, main: &opened.1, ..*root });
                 }
             }
             if scopes.is_empty() && again.is_some_and(|page| page.skips(index, &b.kind)) {
                 continue;
+            }
+            if matches!(b.kind, BlockKind::Heading(1)) && !ends.is_empty() {
+                let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
+                end_notes(story, worker, &mut ends, sheets.room.measure, kept, hands, &mut list)?;
             }
             let mut width = width;
             if frame.is_none() && scopes.is_empty() && part_end.is_none() {
@@ -753,14 +798,23 @@ fn walk(
                         PageBreak::Page | PageBreak::Odd | PageBreak::Even
                     );
                 sheets.enter(&local.sheet, turns, &mut list, &mut notes);
+                if sheets.waits(&local.sheet) {
+                    let ordinal = source.ordinal();
+                    let door = Door {
+                        id,
+                        section: before,
+                        palette: palette.clone(),
+                        seen: seen.clone(),
+                        called: seen_notes.clone(),
+                        ends: ends.clone(),
+                        ordinal,
+                    };
+                    sheets.turn(&local.sheet, &mut list, &mut notes, door);
+                }
                 width = sheets.room.measure;
             }
             let plan = entered.as_ref().filter(|_| part_end.is_none() && frame.is_none()).unwrap_or(story);
             let measure = frame.map_or(width, |f| f.measure);
-            if matches!(b.kind, BlockKind::Heading(1)) && plan.styles.settings["footnotes"]["placement"] == "chapterEnd"
-            {
-                flush(&mut list, &mut notes);
-            }
             let column_measure = measure;
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]
@@ -1058,13 +1112,15 @@ fn walk(
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
                     let title = plan.outline.styled(id, b, plan.labels, &style, worker, &mut vec![])?;
+                    let room = if style.span { sheets.room.wide } else { measure };
+                    let anchor = super::Anchor::new(title, b.length.utf16, &style, room, worker)?;
                     list.push(Item {
                         skip: 0.,
                         id,
                         role: semantic,
                         anchor: b.attrs.get("id").map(|s| s.as_str().into()),
                         style,
-                        content: Content::HeadingAnchor(Arc::new(title)),
+                        content: Content::HeadingAnchor(Arc::new(anchor)),
                     });
                 }
                 continue;
@@ -1361,8 +1417,7 @@ fn walk(
                         let i = if printed { source.iter().position(|s| s.role == span.role).unwrap_or(i) } else { i };
                         // On a composed page the note band spans the content
                         // area independently of the citing frame's measure.
-                        let width = if plan.styles.settings["footnotes"]["placement"] != "chapterEnd" && frame.is_some()
-                        {
+                        let width = if frame.is_some() {
                             active.as_ref().map_or(measure, |page| page.note_width())
                         } else {
                             // A note called in a box leaves it.
@@ -1372,9 +1427,13 @@ fn walk(
                         let calm = frame.is_none() && active.is_none();
                         for key in plan.outline.note_key(id, i, &span.role).into_iter().chain(link) {
                             let hands = crew.as_mut().filter(|_| calm);
-                            if seen_notes.insert((chapter, key.clone()))
-                                && let Some(item) =
-                                    note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
+                            if !seen_notes.insert((chapter, key.clone())) {
+                                continue;
+                            }
+                            if gathered {
+                                ends.push((key.clone(), id));
+                            } else if let Some(item) =
+                                note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
                             {
                                 notes.push(item)
                             }
@@ -1402,8 +1461,14 @@ fn walk(
                 job.cancel,
             )?;
         }
-        flush(&mut list, &mut notes);
-        if plan.only.is_some_and(|o| o.ends(chapter, &mut list)) {
+        list.append(&mut notes);
+        if !ends.is_empty() {
+            let set = Plan { styles: &local.text, main: &local.design, ..*plan };
+            let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
+            end_notes(&set, worker, &mut ends, sheets.room.measure, kept, hands, &mut list)?;
+        }
+        if spill.is_some() || plan.only.is_some_and(|o| o.ends(chapter, &mut list)) {
+            sheets.within(list.len());
             break;
         }
     }
@@ -1435,119 +1500,4 @@ fn first_use(seen: &mut BTreeMap<Arc<str>, usize>, key: &Arc<str>, chapter: usiz
         seen.insert(key.clone(), chapter);
     }
     first
-}
-
-/// The measures of the sheets in effect.
-struct Room {
-    measure: f64,
-    main: f64,
-    wide: f64,
-    side_text: bool,
-}
-impl Room {
-    fn new(styles: &crate::Styles, main: bool) -> Self {
-        let page = &styles.page;
-        let mut frames = page.frames(0, styles.body.rtl);
-        if main {
-            frames.truncate(1);
-        }
-        Self {
-            measure: frames.iter().map(|r| page.writing.measure(*r)).fold(f64::INFINITY, f64::min),
-            main: page.writing.measure(frames[0]),
-            wide: page.writing.measure(page.content_area(0)),
-            side_text: page.side.is_some() && page.side_text,
-        }
-    }
-}
-
-/// A space belongs to the block below it, so it never divides the run of
-/// text it stands in. One with no block below it stays on its own.
-fn spaced(list: &mut Vec<Item>, cuts: &mut [(usize, Arc<crate::Styles>)]) {
-    let skips = |item: &Item| matches!(item.content, Content::Control(Control::Skip(_)));
-    if !list.iter().any(skips) {
-        return;
-    }
-    let old = std::mem::take(list);
-    let mut waiting: Vec<Item> = Vec::new();
-    let mut at = 0;
-    for (i, mut item) in old.into_iter().enumerate() {
-        let cut = cuts.get(at).is_some_and(|c| c.0 == i);
-        if cut {
-            list.append(&mut waiting);
-            cuts[at].0 = list.len();
-            at += 1;
-        }
-        if skips(&item) {
-            waiting.push(item);
-            continue;
-        }
-        if item.aside() || matches!(item.content, Content::Control(_)) {
-            list.append(&mut waiting);
-        } else {
-            item.skip = waiting
-                .drain(..)
-                .map(|w| if let Content::Control(Control::Skip(amount)) = w.content { amount } else { 0. })
-                .sum();
-        }
-        list.push(item);
-    }
-    list.append(&mut waiting);
-    for cut in &mut cuts[at..] {
-        cut.0 = list.len();
-    }
-}
-
-/// Where the geometry of the sheets changes. A section that asks for
-/// other sheets gets them where it opens a page. One that starts lower
-/// down waits for the next forced page.
-struct Sheets {
-    room: Room,
-    main: bool,
-    first: Arc<crate::Styles>,
-    current: Arc<crate::Styles>,
-    cuts: Vec<(usize, Arc<crate::Styles>)>,
-}
-impl Sheets {
-    fn enter(&mut self, wanted: &Arc<crate::Styles>, turns: bool, list: &mut Vec<Item>, notes: &mut Vec<Item>) {
-        if Arc::ptr_eq(wanted, &self.current) {
-            return;
-        }
-        // The controls that opened this page belong to it.
-        let from = self.cuts.last().map_or(0, |c| c.0);
-        let mut at = list.len();
-        let mut fresh = turns;
-        while at > from {
-            match &list[at - 1].content {
-                Content::Control(Control::Break { target, .. }) if *target != PageBreak::Column => fresh = true,
-                Content::Control(Control::EndPart) => fresh = true,
-                Content::Control(Control::Number(_)) => (),
-                _ => break,
-            }
-            at -= 1;
-        }
-        if !fresh && at > from {
-            return;
-        }
-        if wanted.settings["footnotes"]["placement"] != "chapterEnd" && !notes.is_empty() {
-            let count = notes.len();
-            list.splice(at..at, notes.drain(..));
-            at += count;
-        }
-        self.cuts.push((at, wanted.clone()));
-        self.current = wanted.clone();
-        self.room = Room::new(wanted, self.main);
-    }
-
-    fn runs(mut self, mut list: Vec<Item>) -> Vec<super::Run> {
-        spaced(&mut list, &mut self.cuts);
-        let mut runs = Vec::with_capacity(self.cuts.len() + 1);
-        for (at, styles) in self.cuts.into_iter().rev() {
-            runs.push(super::Run { styles, items: list.split_off(at), wide: vec![] });
-        }
-        if !list.is_empty() || runs.is_empty() {
-            runs.push(super::Run { styles: self.first, items: list, wide: vec![] });
-        }
-        runs.reverse();
-        runs
-    }
 }

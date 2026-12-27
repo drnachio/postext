@@ -88,6 +88,11 @@ impl Measured {
         }
         super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
     }
+    /// The same text with these lines.
+    pub(super) fn with_lines(&self, paragraph: Paragraph, width: f64) -> Self {
+        let set = Self::new(self.text.clone(), self.length, self.style.clone(), width, paragraph);
+        Self { poem: self.poem.clone(), ..set.with_opening(self.opening.clone()) }
+    }
     /// Whether it was set from this input.
     fn answers(&self, input: &Input, opening: Option<&Arc<super::opening::Rule>>) -> bool {
         self.length == input.length

@@ -9359,7 +9359,8 @@ Known differences from 1.x:
 - In 1.x the source of a heading ends before its closing marks. Here it ends
   after the last authored word.
 - 1.x keeps lines of no height for a hidden heading. Here a hidden heading has
-  its place in the outline and no lines.
+  its place in the outline and no lines. Decision 440 replaced this point: the
+  lines are kept in a list of their own.
 - On a narrow line, a word with several hard hyphens can move whole to the next
   line where 1.x divides it at one of them. Three widths of a code such as
   `SK-C-251` show it. The cause is still open.
@@ -12102,3 +12103,37 @@ Protocol 1 has no command to cancel. A call through the bindings is synchronous,
 **Not chosen.** A `px_cancel` that another thread can call would need a list of tokens shared by all threads and a new function in the ABI. A browser could not call it, because each worker has its own instance of the module. Calls that return in parts would make every client keep the state of a job. Either can be added later as an optional function, without a new protocol number.
 
 `rust/migration/session-cancel.mjs` checks the contract on WASM, on the addon and in Chrome. Python and C processes are not part of the check.
+
+## 440. A section that starts below the head of a page changes the sheets on the next page
+
+Status: accepted (2026-12-27), #2624.
+
+A heading style can have its own margins, columns, body style and palette. In 1.x a page has the geometry of the section of the first
+block on it. The native engine changed sheets only at a page break, so a section that began in the middle of a page kept the old ones.
+
+**Decision.** A styled heading below the head of a page starts a new run of text with a door: the state of the manuscript at that point.
+Runs joined by doors are settled together (`layout/flow/joints.rs`). The engine places a stretch of pages of one geometry, with the text
+that follows measured for these sheets. It finds the first page that another section heads, cuts there, breaks the rest of a divided
+paragraph, box or table for the new sheets, carries the objects that wait, and goes on. Two pages of the text that follows are measured
+first, and more only when no turn is found. A book without such a section does not take this path.
+
+- Notes at the foot stay with the text that cites them. Notes at the end of a chapter are measured when they are placed, for the sheets in
+  force there. The start of a section carries the notes called so far and the chapter-end notes still to be set.
+- Pages that a manual break adds for parity keep the sheets of the text before it. The page it lands on has those of the text after it,
+  blank or not. A break at the end of the book leaves its page on the sheets of the section.
+- Text that a section sets on the open page is pinned: an edit in it places the text again instead of starting from the stored lines.
+- A hidden heading has lines of no height in a list of its own (`title_lines`), so that readers of the visible lines do not print them. A
+  page with only hidden headings closes at 0, and the text after a hidden heading returns to the baseline grid. This replaces the point
+  about hidden headings in decision 342.
+- A level band of columns with no grid line above its foot gets no cut. Short columns that open with a drop cap are then level as in 1.x
+  (#2619).
+- A column break in an empty column does nothing, as in 1.x.
+
+**Differences kept.** In 1.x a whole paragraph that opens the first page of the new sheets keeps the measure of the page before, and its
+lines can run up to 316 px out of the column. Here it is measured for its own page. A hidden heading with `span: page` does not open a
+page; in 1.x it does. A figure on a page of its own before a heading that opens a page has the sheets of its section; in 1.x it has the
+following ones.
+
+**Cost.** An edit in a chapter with such a section usually composes the chapter again, and in the worst case the book. A book that
+alternates sections on every page takes about four times as long as a plain one of the same length. A page that starts with the rest of a
+note, or of parallel columns inside a box, keeps the earlier sheets for one page more.

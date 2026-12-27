@@ -841,6 +841,8 @@ pub struct Fragment {
     pub generated: Option<Arc<Generated>>,
     /// The words of a hidden heading, with its number.
     pub(crate) title: Option<Arc<crate::markup::Text>>,
+    /// Its lines, which have no height. Nothing paints or reads them.
+    pub title_lines: Arc<[PlacedLine]>,
     /// The type of a hidden heading or of a generated paragraph, which has no
     /// block of its own.
     pub(crate) written: Option<Arc<crate::ParagraphStyle>>,

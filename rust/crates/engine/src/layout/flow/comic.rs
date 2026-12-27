@@ -182,6 +182,7 @@ pub(super) fn page(pages: &Pages, styles: &crate::Styles, block: BlockId, comic:
         resource_note: None,
         generated: None,
         title: None,
+        title_lines: [].into(),
         written: None,
         block,
         role: Role::Figure,

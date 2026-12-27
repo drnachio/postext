@@ -7,7 +7,7 @@ use super::{
 use crate::{
     BlockKind,
     layout::{
-        inset::{Cursor, Span},
+        inset::{Cursor, Frame, Span},
         measure::explained::numbers,
     },
     markup::ListKind,
@@ -36,7 +36,12 @@ pub(super) fn barrier(item: &Item) -> bool {
 
 pub(super) fn can_split(item: &Item, config: FlowRunConfig) -> bool {
     matches!(&item.content, Content::Inset(frame) if frame.rows() > 1 &&
-        (!frame.keep || item.height() > config.col_height + FIT_EPS))
+        (!frame.keep || item.height() > full(frame, config) + FIT_EPS))
+}
+
+/// The depth of a full column, as the box finds it further on.
+fn full(frame: &Frame, config: FlowRunConfig) -> f64 {
+    frame.column.unwrap_or(config.col_height)
 }
 
 /// The box that the headings at the start of `items` stand over, or the box
@@ -153,7 +158,7 @@ impl Flow {
         let Content::Inset(frame) = &items[at].content else { return None };
         let room = height - origin(cursor, items[at].style.before, frame.snap_top, grid);
         let stays = if can_split(&items[at], config) {
-            frame.cut(Cursor::default(), room, config.col_height).is_some()
+            frame.cut(Cursor::default(), room, full(frame, config)).is_some()
         } else {
             frame.depth(0..frame.rows()) <= room + FIT_EPS
         };
@@ -209,9 +214,9 @@ impl Flow {
         let explained = items.get(index + 1).is_some_and(|next| explained(plan, item, next));
         let turned = turns.as_ref().is_some_and(|t| !wide && t.others.wide(index).is_some());
         // The rows placed before, when the band is set again.
-        let mut held = (turned && start.row > 0)
-            .then(|| out.slices.iter().rfind(|s| s.item == index).map(|s| Arc::new(out.shown(items, s).clone())))
-            .flatten();
+        let mut held = (turned && start.row > 0).then(|| {
+            Arc::new(out.slices.iter().rfind(|s| s.item == index).map_or(item, |s| out.shown(items, s)).clone())
+        });
         loop {
             job.cancel.check()?;
             if self.escaped() {
@@ -265,12 +270,14 @@ impl Flow {
             }
             // The rest of a box taller than a column stays together as soon
             // as a column can hold it.
-            let divides = !frame.keep || rest > config.col_height + FIT_EPS;
-            let cut = frame.cut(start, room, config.col_height).filter(|end| divides || end.row == frame.rows());
+            let divides = !frame.keep || rest > full(frame, config) + FIT_EPS;
+            let cut = frame.cut(start, room, full(frame, config)).filter(|end| divides || end.row == frame.rows());
             let end = if let Some(end) = cut {
                 end
             } else if occupied
-                || (self.top + config.col_height - height > grid && attempts < 4 && rest <= config.col_height + FIT_EPS)
+                || (self.top + config.col_height - height > grid
+                    && attempts < 4
+                    && rest <= full(frame, config) + FIT_EPS)
             {
                 attempts += 1;
                 self.page(PageBreak::Column, false, cols, out);

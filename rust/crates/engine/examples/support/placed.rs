@@ -154,7 +154,7 @@ pub fn project<const INCLUDE_CHILDREN: bool>(snapshot: &Snapshot) -> Value {
                     slots.push(json!({"page":page,"column":column,"level":level,"style":band.style.as_deref(),
                         "owner":band.opener,"advanced":band.advanced,"source":span,"frame":rect(axes.bounds(band.bounds)),"marks":marks}));
                 }
-                let lines = band.map_or(f.lines.as_ref(), |band| band.ordinary.as_ref());
+                let lines = if f.hidden { &f.title_lines } else { band.map_or(&f.lines, |band| &band.ordinary) };
                 let rows = lines
                     .iter()
                     .filter(|l| l.role == LineRole::Body || l.role != LineRole::Marker && works(f, gathered))

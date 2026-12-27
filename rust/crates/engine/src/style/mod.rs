@@ -706,10 +706,10 @@ impl Styles {
                 let s = Arc::make_mut(&mut result);
                 s.hidden = hidden;
                 if hidden {
-                    // A structural destination has no display band.
+                    // A structural destination has no display band. What
+                    // follows it still starts on the grid.
                     s.before = 0.;
                     s.after = 0.;
-                    s.snap = false;
                     s.span = false;
                 }
             }

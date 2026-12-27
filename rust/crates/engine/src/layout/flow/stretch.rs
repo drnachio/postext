@@ -367,6 +367,8 @@ impl Driver<'_, '_, '_, '_, '_> {
         self.levers.caps = Some(placed.caps.clone());
         let mut ended = false;
         for _ in 0..DOCUMENT_ROUNDS {
+            // Lines set for a side column. A trial puts others in their place.
+            let set = !self.on.fit.original.is_empty();
             let accepted = std::mem::take(&mut self.applied.lines);
             let mut lines = accepted.clone();
             let mut trials = Vec::with_capacity(self.segments.len());
@@ -410,7 +412,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 if kept > 0 {
                     *placed = next;
                     self.stale = refused > 0;
-                } else if !self.on.fit.original.is_empty() || !self.on.floats.is_empty() {
+                } else if set || !self.on.fit.original.is_empty() || !self.on.floats.is_empty() {
                     self.stale = true;
                 }
             }
@@ -435,7 +437,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         // An earlier segment that changed its pages moved this one. The
         // round says nothing about its own levers.
         let aligned = next.is_none_or(|(_, found, level)| found.len() > at && level);
-        let framed: Vec<_> = lines.iter().copied().filter(|k| s.frames(*k)).collect();
+        let framed = s.frames(&lines);
         let only_frames = !lines.is_empty() && framed.len() == lines.len() && offered.is_empty();
         let mut divergent = None;
         if aligned && let Some((placed, found, _)) = next {

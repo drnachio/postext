@@ -11,7 +11,7 @@ use crate::{
 use std::{collections::BTreeMap, sync::Arc};
 
 /// The main column, when the columns of the page differ and all take text.
-fn main_column(styles: &crate::Styles) -> Option<Vec<bool>> {
+pub(super) fn main_column(styles: &crate::Styles) -> Option<Vec<bool>> {
     let page = &styles.page;
     if page.side.is_none() || !page.side_text {
         return None;

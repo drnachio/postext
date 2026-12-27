@@ -215,6 +215,7 @@ impl Isolated {
             styles: self.prepared.colours().map_or(old.styles(), |local| &local.design),
             max_pages: 1,
             levers: &super::super::stretch::NONE,
+            joint: crate::layout::flow::Joint::WHOLE,
         };
         let mut found = false;
         for members in &self.stories {
