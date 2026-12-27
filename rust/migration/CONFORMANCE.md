@@ -113,6 +113,11 @@ Read them with `parse-host.mjs` and `parse_probe`, and compare as above.
 | Wrapped at 60 letters, or between two Chinese or Japanese characters | 1,269 | 22 for text and positions | An `:index[…]` or a `[words]{#id}` cut by the line end: 1.x prints the mark, this engine reads it. The place of a formula cut by a line end is its last character here |
 | One to three faults in each chapter | 1,458 | 25 for text and blocks | Pairs of marks that no rule covers, such as a doubled backtick inside bold |
 
+With Windows line ends, a third of the chapters (1,149) give the same text and
+structure. In 387 some block ends one unit earlier, before the carriage return,
+or the space of a line end points at the carriage return and not at the line
+feed.
+
 Inline code that crosses a line end is code here, as in CommonMark. 1.x loses
 the code style. This engine also reports a list of references or a table of
 contents that is never closed (41 times in the text with faults). 1.x says

@@ -6,8 +6,9 @@
 //! glyphs that the pages use, a character map to those very glyphs, metrics
 //! known here and no rules of substitution or spacing. A character that asks
 //! a face for two glyphs, and any run that is not one glyph for each
-//! character, stays as an outline.
+//! character, stays as an outline. [shapes] has the letters of Arabic.
 mod face;
+mod shapes;
 use super::N;
 use crate::{
     CancellationToken, Color, Command, ExportOptions, FontId, Glyph, GlyphRun, Letters, Medium, Point, Rect, Snapshot,
@@ -52,6 +53,7 @@ type Used = BTreeMap<(FontId, bool), BTreeMap<char, u16>>;
 /// The faces of a book that set its pages.
 pub(in crate::publication) struct Live {
     faces: BTreeMap<(FontId, bool), Face>,
+    shapes: shapes::Shapes,
 }
 
 /// One glyph for each character, all upright, with none of them moved,
@@ -95,27 +97,47 @@ impl Live {
             &pages,
             parallel::workers(),
             || (),
-            |(), &n| -> crate::Result<Used> {
+            |(), &n| -> crate::Result<(Used, shapes::Counts)> {
                 cancel.check()?;
-                let (mut frames, mut used) = (Frames::default(), Used::new());
+                let (mut frames, mut used, mut counts) = (Frames::default(), Used::new(), shapes::Counts::new());
+                let (mut areas, mut spoiled) = (vec![], false);
                 view.paint_for(Medium::Epub, n, None, |op| {
-                    if let Some((line, _)) = frames.step(&op)
-                        && let Command::Glyphs(own) = op
-                        && let Some(all) = letters(line, own.run)
-                    {
-                        let glyphs = used.entry((own.run.font, line.writing.vertical())).or_default();
-                        for (c, g) in all {
-                            glyphs.entry(c).or_insert(g.id);
+                    if spoiled {
+                        return Ok(());
+                    }
+                    if let Some((line, area)) = frames.step(&op) {
+                        let Command::Glyphs(own) = op else { return Ok(()) };
+                        if !face::free(own.face) {
+                            return Ok(());
                         }
+                        if let Some(all) = letters(line, own.run) {
+                            let glyphs = used.entry((own.run.font, line.writing.vertical())).or_default();
+                            for (c, g) in all {
+                                glyphs.entry(c).or_insert(g.id);
+                            }
+                        } else if !shapes::count(own.face, line, own.run, &mut counts) {
+                            return Ok(());
+                        }
+                        areas.push(area);
+                    } else {
+                        spoiled = frames.over(&op, |mark| areas.iter().any(|a: &Rect| a.intersects(mark)));
                     }
                     Ok(())
                 })?;
-                Ok(used)
+                // Such a page is drawn whole, and needs no letters here.
+                Ok(if spoiled { Default::default() } else { (used, counts) })
             },
         );
-        let mut used = Used::new();
+        let (mut used, mut counts) = (Used::new(), shapes::Counts::new());
         for page in found {
-            for (key, glyphs) in page? {
+            let (own, shapes) = page?;
+            for (font, shapes) in shapes {
+                let all = counts.entry(font).or_default();
+                for (shape, n) in shapes {
+                    *all.entry(shape).or_default() += n;
+                }
+            }
+            for (key, glyphs) in own {
                 let all = used.entry(key).or_default();
                 for (c, g) in glyphs {
                     all.entry(c).or_insert(g);
@@ -132,11 +154,15 @@ impl Live {
                 faces.insert(key, face);
             }
         }
-        Ok((!faces.is_empty()).then_some(Self { faces }))
+        let shapes = shapes::Shapes::new(view, counts, cancel)?;
+        Ok((!faces.is_empty() || !shapes.is_empty()).then_some(Self { faces, shapes }))
     }
 
     pub fn css(&self) -> String {
-        let mut css = String::from(CSS);
+        let mut css = String::new();
+        if !self.faces.is_empty() {
+            css.push_str(CSS);
+        }
         for (i, face) in self.faces.values().enumerate() {
             let _ = write!(
                 css,
@@ -144,6 +170,7 @@ impl Live {
                 face.file
             );
         }
+        self.shapes.css(&mut css);
         css
     }
 
@@ -152,10 +179,17 @@ impl Live {
         self.faces
             .values()
             .map(|f| (&*f.file, if f.file.ends_with("otf") { "font/otf" } else { "font/ttf" }, &f.bytes[..]))
+            .chain(self.shapes.files())
     }
 
-    /// Whether the reader draws these glyphs.
-    pub fn draws(&self, line: &Line, run: &GlyphRun) -> bool {
+    /// Whether the reader draws these glyphs, and how.
+    pub fn draws(&self, line: &Line, run: &GlyphRun) -> Option<Way> {
+        if self.sets(line, run) {
+            return Some(Way::Text);
+        }
+        self.shapes.draws(line, run).then_some(Way::Shapes)
+    }
+    fn sets(&self, line: &Line, run: &GlyphRun) -> bool {
         let Some(face) = self.faces.get(&(run.font, line.writing.vertical())) else { return false };
         letters(line, run)
             .is_some_and(|mut all| all.all(|(c, g)| face.glyphs.get(&c).is_some_and(|cast| cast.glyph == g.id)))
@@ -226,6 +260,7 @@ impl Live {
     /// Writes the runs that no text of the page has.
     pub fn rest(&self, out: &mut String, left: &mut Left, scale: f64) -> std::fmt::Result {
         left.places.clear();
+        self.shapes.write(out, &std::mem::take(&mut left.shapes), scale)?;
         let mut open = None;
         for shown in std::mem::take(&mut left.runs).into_iter().flatten() {
             let writing = shown.line.writing;
@@ -248,6 +283,14 @@ impl Live {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(in crate::publication) enum Way {
+    /// Text of the page.
+    Text,
+    /// Private codes behind the text of the page.
+    Shapes,
+}
+
 /// A run that a page leaves to the reader.
 pub(in crate::publication) struct Shown {
     line: Arc<Line>,
@@ -264,6 +307,8 @@ pub(in crate::publication) struct Shown {
 pub(in crate::publication) struct Left {
     runs: Vec<Option<Shown>>,
     places: BTreeMap<(usize, u64, u64), usize>,
+    /// Those that go behind the text, in their order.
+    shapes: Vec<Shown>,
     /// Something lies over the letters, so the page has to be drawn.
     spoiled: bool,
 }
@@ -273,14 +318,19 @@ impl Left {
     }
     /// Returns false for a run that is already in this place, or is not one
     /// of the line.
-    pub fn add(&mut self, line: &Arc<Line>, letters: &Letters<'_>, area: Rect) -> bool {
+    pub fn add(&mut self, line: &Arc<Line>, letters: &Letters<'_>, area: Rect, way: Way) -> bool {
         let Some(run) = line.runs.iter().position(|r| std::ptr::eq(r, letters.run)) else { return false };
+        let shown = Shown { line: line.clone(), run, origin: letters.origin, color: letters.color, area };
+        if way == Way::Shapes {
+            self.shapes.push(shown);
+            return true;
+        }
         let key = Self::key(letters.run, letters.origin);
         if self.places.contains_key(&key) {
             return false;
         }
         self.places.insert(key, self.runs.len());
-        self.runs.push(Some(Shown { line: line.clone(), run, origin: letters.origin, color: letters.color, area }));
+        self.runs.push(Some(shown));
         true
     }
     pub fn has(&self, run: &GlyphRun, origin: Point) -> bool {
@@ -290,7 +340,7 @@ impl Left {
         self.places.remove(&Self::key(run, origin)).and_then(|i| self.runs[i].take())
     }
     pub fn is_empty(&self) -> bool {
-        self.runs.is_empty()
+        self.runs.is_empty() && self.shapes.is_empty()
     }
     pub fn spoil(&mut self) {
         self.spoiled = true;
@@ -300,6 +350,6 @@ impl Left {
     }
     /// Whether a mark painted now would lie over one of them.
     pub fn under(&self, mark: Rect) -> bool {
-        self.runs.iter().flatten().any(|s| s.area.intersects(mark))
+        self.runs.iter().flatten().chain(&self.shapes).any(|s| s.area.intersects(mark))
     }
 }

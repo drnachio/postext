@@ -49,7 +49,7 @@ fn a_highlight_keeps_its_link_and_its_ink_wins() {
         "characterStyles":[{"id":"c","color":ink("#aa0000")}]});
     let source = "A [link :mark[in *it*]{style=\"m\"} on](https://example.com) and :mark[a :span[b]{style=\"c\"}].\n";
     let out = text(source, styles);
-    has(&out, "<mark class=\"pt-mk-m\"><a href=\"https://example.com\">in </a>");
+    has(&out, "<a href=\"https://example.com\">link <mark class=\"pt-mk-m\">in <em>it</em></mark> on</a>");
     let inside = ".pt-mk-m strong,.pt-mk-m em,.pt-mk-m code,.pt-mk-m [class*=pt-cs-],.chapter .pt-mk-m a.pt-ref";
     assert_eq!(rule(&out, inside), "color:inherit");
     // Without styles the page has no highlighter.
@@ -128,7 +128,7 @@ const TERMS: &str = ":::terms\npdfua:\n  short: PDF/UA\n  long: PDF for Universa
 fn a_glossary_is_a_list_of_definitions() {
     let source = format!("{TERMS}We tag for :gls{{pdfua}} and :gls{{kerning}}, then :gls{{pdfua}}.\n\n:::glossary\n");
     let out = text(&source, json!({}));
-    has(&out, "<dfn><a href=\"#gls1b3e1\" class=\"pt-gls-ref\">kerning</a></dfn>");
+    has(&out, "<a href=\"#gls1b3e1\" class=\"pt-gls-ref\"><dfn>kerning</dfn></a>");
     has(&out, "<abbr title=\"PDF for Universal Accessibility\">PDF/UA</abbr>.");
     has(
         &out,

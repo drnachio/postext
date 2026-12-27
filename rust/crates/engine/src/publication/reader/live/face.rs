@@ -5,15 +5,15 @@ use crate::{
     font::collection::{Directory, Tables, assemble},
     publication::pdf::fonts::subset_face,
 };
-use postext_shaping::ttf_parser::{GlyphId, name_id};
+use postext_shaping::ttf_parser::{Face as Font, GlyphId, name_id};
 use std::collections::BTreeMap;
 
-fn put(out: &mut Vec<u8>, values: &[i32]) {
+pub(super) fn put(out: &mut Vec<u8>, values: &[i32]) {
     for v in values {
         out.extend((*v as u16).to_be_bytes());
     }
 }
-fn put32(out: &mut Vec<u8>, values: &[u32]) {
+pub(super) fn put32(out: &mut Vec<u8>, values: &[u32]) {
     for v in values {
         out.extend(v.to_be_bytes());
     }
@@ -52,9 +52,14 @@ fn names(all: &[(u16, String)]) -> Vec<u8> {
     out
 }
 
+/// Whether the glyphs of a face can be given to other people.
+pub(super) fn free(face: &FontFace) -> bool {
+    face.descriptor().redistributable && face.embedding().subset
+}
+
 /// None if the face cannot be embedded or cut.
 pub(super) fn write(face: &FontFace, used: &BTreeMap<char, u16>, down: bool, name: &str, index: usize) -> Option<Face> {
-    if !face.descriptor().redistributable || !face.embedding().subset {
+    if !free(face) {
         return None;
     }
     let font = face.open().ok()?;
@@ -68,10 +73,43 @@ pub(super) fn write(face: &FontFace, used: &BTreeMap<char, u16>, down: bool, nam
     let mut tables: Tables<'_> = parts.entries().map(|(tag, data)| Some((tag, data?))).collect::<Option<_>>()?;
     let upem = f64::from(font.units_per_em());
     let em = |v: f64| (v * upem).round() as i32;
-    let (rise, drop) = (em(RISE), em(RISE) - upem as i32);
-
+    let rise = em(RISE);
     let map: Vec<(u32, u16)> = used.iter().map(|(c, g)| (u32::from(*c), new[g])).collect();
-    let characters = cmap(&map);
+    // Down the page every glyph has one em, and hangs from the same height.
+    let (mut vhea, mut vmtx) = (vec![], vec![]);
+    if down {
+        let top = |g: u16| font.glyph_bounding_box(GlyphId(g)).map_or(0, |b| i32::from(b.y_max));
+        put32(&mut vhea, &[0x10000]);
+        put(&mut vhea, &[em(0.5), em(-0.5), 0, em(1.), 0, 0, em(1.), 0, 1, 0, 0, 0, 0, 0, 0, 1]);
+        put(&mut vmtx, &[em(1.), rise - top(0)]);
+        put(&mut vmtx, &old.iter().filter(|g| **g != 0).map(|&g| rise - top(g)).collect::<Vec<_>>());
+        tables.insert(*b"vhea", &vhea);
+        tables.insert(*b"vmtx", &vmtx);
+    }
+    let kind: [u8; 4] = cut[..4].try_into().ok()?;
+    let bytes = finish(&font, kind, &tables, &map, name)?;
+    let wide = |g: u16| f64::from(font.glyph_hor_advance(GlyphId(g)).unwrap_or(0)) / upem;
+    Some(Face {
+        glyphs: used.iter().map(|(c, &glyph)| (*c, Cast { glyph, wide: wide(glyph) })).collect(),
+        file: format!("fonts/pages-{}.{}", index + 1, if &kind == b"OTTO" { "otf" } else { "ttf" }),
+        bytes,
+    })
+}
+
+/// Adds the tables that tell a program what the glyphs are for. The
+/// characters come in order.
+pub(super) fn finish(
+    font: &Font<'_>,
+    kind: [u8; 4],
+    tables: &Tables<'_>,
+    map: &[(u32, u16)],
+    name: &str,
+) -> Option<Vec<u8>> {
+    let upem = f64::from(font.units_per_em());
+    let em = |v: f64| (v * upem).round() as i32;
+    let (rise, drop) = (em(RISE), em(RISE) - upem as i32);
+    let mut tables: Tables<'_> = tables.clone();
+    let characters = cmap(map);
     let (first, last) = (map.first()?.0, map.last()?.0);
     // Version 4 of OS/2. The rights are those of the original.
     let rights = font.raw_face().table(postext_shaping::ttf_parser::Tag::from_bytes(b"OS/2"));
@@ -105,26 +143,8 @@ pub(super) fn write(face: &FontFace, used: &BTreeMap<char, u16>, down: bool, nam
     for (at, v) in [(4, rise), (6, drop), (8, 0)] {
         hhea[at..at + 2].copy_from_slice(&(v as i16).to_be_bytes());
     }
-    // Down the page every glyph has one em, and hangs from the same height.
-    let (mut vhea, mut vmtx) = (vec![], vec![]);
-    if down {
-        let top = |g: u16| font.glyph_bounding_box(GlyphId(g)).map_or(0, |b| i32::from(b.y_max));
-        put32(&mut vhea, &[0x10000]);
-        put(&mut vhea, &[em(0.5), em(-0.5), 0, em(1.), 0, 0, em(1.), 0, 1, 0, 0, 0, 0, 0, 0, 1]);
-        put(&mut vmtx, &[em(1.), rise - top(0)]);
-        put(&mut vmtx, &old.iter().filter(|g| **g != 0).map(|&g| rise - top(g)).collect::<Vec<_>>());
-        tables.insert(*b"vhea", &vhea);
-        tables.insert(*b"vmtx", &vmtx);
-    }
     for (tag, data) in [(b"cmap", &characters), (b"OS/2", &os), (b"post", &post), (b"name", &words), (b"hhea", &hhea)] {
         tables.insert(*tag, data);
     }
-    let kind: [u8; 4] = cut[..4].try_into().ok()?;
-    let bytes = assemble(kind, &tables, usize::MAX, "font of the pages", |_, _| ()).ok()?;
-    let wide = |g: u16| f64::from(font.glyph_hor_advance(GlyphId(g)).unwrap_or(0)) / upem;
-    Some(Face {
-        glyphs: used.iter().map(|(c, &glyph)| (*c, Cast { glyph, wide: wide(glyph) })).collect(),
-        file: format!("fonts/pages-{}.{}", index + 1, if &kind == b"OTTO" { "otf" } else { "ttf" }),
-        bytes,
-    })
+    assemble(kind, &tables, usize::MAX, "font of the pages", |_, _| ()).ok()
 }

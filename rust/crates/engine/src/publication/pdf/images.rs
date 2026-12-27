@@ -6,16 +6,25 @@ use crate::{Error, Rect, Result, publication::media::Asset, vdt::Image};
 use std::{collections::BTreeMap, fmt::Write};
 use uuid::Uuid;
 
+/// The space of an XObject.
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(not(feature = "raster"), allow(dead_code))]
+pub(super) enum Shape {
+    /// The unit square of a bitmap, from the bottom left.
+    Unit,
+    /// A drawing in the units of its SVG, from the top left.
+    Down(f64, f64),
+    /// A page of another PDF, from the bottom left.
+    Up(f64, f64),
+}
 #[derive(Clone, Copy)]
 struct Placement {
     index: usize,
-    // Raster XObjects have a unit square and a bottom-left origin.
-    // Vector forms retain the top-left origin and units of the SVG.
-    vector: Option<(f64, f64)>,
+    shape: Shape,
 }
 struct Embedded {
     id: Ref,
-    vector: Option<(f64, f64)>,
+    shape: Shape,
 }
 #[derive(Default)]
 pub(super) struct Images {
@@ -27,6 +36,8 @@ pub(super) struct Images {
     ids: Vec<Ref>,
     /// The pictures with colours or an original of their own, by file.
     own: Option<BTreeMap<String, OwnColors>>,
+    #[cfg(feature = "raster")]
+    pub placed: super::placed::Placed,
     /// What the colours of the bitmaps have needed so far.
     #[cfg(feature = "raster")]
     pub colors: super::pictures::Colors,
@@ -62,8 +73,43 @@ impl Output<'_> {
         table.get(file).cloned()
     }
     pub(super) fn image(&mut self, out: &mut String, img: &Image) -> Result<()> {
-        let asset = Asset::read(self.book.view.document(), img, self.book.view.styles().figure_ink())?;
-        self.picture(out, img.destination(), asset)
+        let asset = Asset::read(self.book.view.document(), img, self.book.view.styles().figure_ink());
+        #[cfg(feature = "raster")]
+        if let Err(Error::Unsupported(_)) = asset
+            && let Some(file) = self.document_file(img)
+        {
+            // A job on a few plates has no way to move the inks of a page.
+            if self.inks.job().is_some() {
+                self.log.push(crate::Diagnostic::warning(
+                    "artworkOffPlates",
+                    format!("the placed PDF {file} kept its own inks in a job on a few plates"),
+                ));
+            }
+            return match self.place(&file, None)? {
+                Some((id, shape)) => {
+                    let placement = self.placement(id, shape);
+                    self.set_picture(out, img.destination(), placement, None)
+                }
+                None => self.picture(out, img.destination(), Asset::blank(img)),
+            };
+        }
+        self.picture(out, img.destination(), asset?)
+    }
+    /// The file of a figure that is a PDF.
+    #[cfg(feature = "raster")]
+    fn document_file(&self, img: &Image) -> Option<String> {
+        let doc = self.book.view.document();
+        let file = img.artwork_file(doc).ok().filter(|_| img.svg.is_none())?;
+        doc.file(file).ok().filter(|b| b.starts_with(b"%PDF-")).map(|_| file.to_owned())
+    }
+    /// The place of an XObject among the resources of the pages.
+    #[cfg(feature = "raster")]
+    fn placement(&mut self, id: Ref, shape: Shape) -> Placement {
+        let index = self.images.ids.iter().position(|known| *known == id).unwrap_or_else(|| {
+            self.images.ids.push(id);
+            self.images.ids.len() - 1
+        });
+        Placement { index, shape }
     }
     pub(super) fn vector(&mut self, out: &mut String, r: Rect, svg: &str) -> Result<()> {
         self.picture(out, r, Asset::svg(svg))
@@ -73,6 +119,13 @@ impl Output<'_> {
             return Ok(());
         }
         let svg = asset.mime == "image/svg+xml";
+        #[cfg(feature = "raster")]
+        if let Some(file) = asset.file.as_deref().filter(|_| svg)
+            && let Some((id, shape)) = self.master(file)?
+        {
+            let placement = self.placement(id, shape);
+            return self.set_picture(out, r, placement, None);
+        }
         let own = asset.file.as_deref().and_then(|f| self.own_colors(f));
         let size = |n: f64| if svg { (n * self.scale * self.options.dpi / 72.).ceil().max(1.) as u32 } else { 0 };
         let mut name = Uuid::new_v5(&Uuid::NAMESPACE_OID, &asset.bytes);
@@ -85,26 +138,35 @@ impl Output<'_> {
         let placement = if let Some(&p) = self.images.names.get(&reusable).or_else(|| self.images.names.get(&key)) {
             p
         } else {
-            let Embedded { id, vector } = self.embed(&asset, own, svg, key.1, key.2)?;
-            let p = Placement { index: self.images.ids.len(), vector };
+            let Embedded { id, shape } = self.embed(&asset, own, svg, key.1, key.2)?;
+            let p = Placement { index: self.images.ids.len(), shape };
             self.images.ids.push(id);
-            self.images.names.insert(if vector.is_some() { reusable } else { key }, p);
+            self.images.names.insert(if matches!(shape, Shape::Unit) { key } else { reusable }, p);
             p
         };
+        self.set_picture(out, r, placement, asset.stencil)
+    }
+    fn set_picture(
+        &mut self,
+        out: &mut String,
+        r: Rect,
+        placement: Placement,
+        stencil: Option<crate::Color>,
+    ) -> Result<()> {
         let r = super::path::points(r, self.scale);
         // A stencil prints in the ink of its color, on its own plate.
         let mut paint = String::new();
         self.inks.knock();
-        if let Some(color) = asset.stencil {
+        if let Some(color) = stencil {
             if self.inks.hides(color) {
                 return Ok(());
             }
             self.inks.set(&mut paint, color, false, false)?;
         }
-        let (w, h, y) = if let Some((w, h)) = placement.vector {
-            (r.width / w, r.height / h, r.y)
-        } else {
-            (r.width, -r.height, r.bottom())
+        let (w, h, y) = match placement.shape {
+            Shape::Unit => (r.width, -r.height, r.bottom()),
+            Shape::Down(w, h) => (r.width / w, r.height / h, r.y),
+            Shape::Up(w, h) => (r.width / w, -r.height / h, r.bottom()),
         };
         writeln!(out, "q {paint}{} 0 0 {} {} {} cm /I{} Do Q", Num(w), Num(h), Num(r.x), Num(y), placement.index)?;
         Ok(())
@@ -122,7 +184,7 @@ impl Output<'_> {
         let (w, h) = (bitmap.width, bitmap.height);
         let fields =
             format!("/Type /XObject /Subtype /Image /Width {w} /Height {h} /ImageMask true /BitsPerComponent 1");
-        Ok(Embedded { id: self.file.stream(&fields, &bits, true)?, vector: None })
+        Ok(Embedded { id: self.file.stream(&fields, &bits, true)?, shape: Shape::Unit })
     }
     #[cfg(not(feature = "raster"))]
     fn embed(
@@ -146,7 +208,7 @@ impl Output<'_> {
                 self.inks.single = asset.ink.and_then(|c| self.inks.plate(c));
                 let id = self.write_vector(&tree);
                 self.inks.single = None;
-                return Ok(Embedded { id: id?, vector: Some((size.width().into(), size.height().into())) });
+                return Ok(Embedded { id: id?, shape: Shape::Down(size.width().into(), size.height().into()) });
             };
             if u64::from(width) * u64::from(height) > self.options.max_pixels {
                 return Err(Error::Limit("raster pixels"));
@@ -174,14 +236,14 @@ impl Output<'_> {
             if let Some(original) = original {
                 match self.original(&original, &colors) {
                     Err(Error::Cancelled) => return Err(Error::Cancelled),
-                    Ok(id) => return Ok(Embedded { id, vector: None }),
+                    Ok(id) => return Ok(Embedded { id, shape: Shape::Unit }),
                     Err(e) => self.log.push(Diagnostic::warning(
                         "pictureOriginalUnreadable",
                         format!("printed the preview of {original}, whose original cannot be read: {e}"),
                     )),
                 }
             }
-            return Ok(Embedded { id: self.bitmap(&asset.bytes, &colors)?, vector: None });
+            return Ok(Embedded { id: self.bitmap(&asset.bytes, &colors)?, shape: Shape::Unit });
         };
         for px in pixels.as_chunks_mut::<4>().0 {
             let a = u32::from(px[3]);
@@ -189,7 +251,7 @@ impl Output<'_> {
                 px[..3].iter_mut().for_each(|v| *v = ((u32::from(*v) * 255 + a / 2) / a).min(255) as u8);
             }
         }
-        Ok(Embedded { id: self.pixels((w, h), pixels, None)?, vector: None })
+        Ok(Embedded { id: self.pixels((w, h), pixels, None)?, shape: Shape::Unit })
     }
     /// A bitmap carried inside a vector picture, in the unit square.
     #[cfg(feature = "raster")]

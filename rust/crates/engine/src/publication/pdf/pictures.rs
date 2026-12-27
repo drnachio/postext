@@ -71,7 +71,7 @@ impl Output<'_> {
         self.images.colors.spaces.insert(id, space);
         Ok(space.to_string())
     }
-    fn rgb_space(&mut self, source: Option<&IccProfile>) -> Result<String> {
+    pub(super) fn rgb_space(&mut self, source: Option<&IccProfile>) -> Result<String> {
         let profile = match (source, &self.images.colors.srgb) {
             (Some(p), _) | (None, Some(p)) => p.clone(),
             (None, None) => {

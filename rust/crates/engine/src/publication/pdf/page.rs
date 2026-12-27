@@ -80,6 +80,16 @@ impl Page<'_> {
             self.end(tagged)
         }
     }
+    /// One area for the part of a link on a line, whatever its runs.
+    fn area(&mut self, link: Link) {
+        let same = |l: &&mut Link| l.row == link.row && l.item == link.item && l.span == link.span;
+        if let Some(last) = self.links.last_mut().filter(same) {
+            last.rect = last.rect.union(link.rect);
+            last.text.push_str(&link.text)
+        } else {
+            self.links.push(link)
+        }
+    }
     fn end(&mut self, tagged: bool) {
         if tagged {
             self.data.push_str("EMC\n")
@@ -344,7 +354,8 @@ impl<'a> Output<'a> {
                 }
             }
             Owner::Line(_, line) => {
-                p.row += 1;
+                // The words of a chip stand on the line around it.
+                p.row += usize::from(!p.state.nested);
                 p.state.line = Some(line);
                 p.state.vertical = line.line.writing.vertical();
                 p.units.clear();
@@ -444,9 +455,9 @@ impl<'a> Output<'a> {
                 {
                     // The run itself has no text glyphs. The nested label
                     // has its own local spans, unrelated to the outer link.
-                    let span = span as usize;
+                    let span = self.link_start(item, p.state.words(line.role), span as usize);
                     p.state.tag = self.tags.inline(p.state.tag, span, "Link");
-                    p.links.push(Link {
+                    p.area(Link {
                         node: p.state.tag,
                         span,
                         item,
@@ -787,13 +798,38 @@ impl<'a> Output<'a> {
             Destination::Url(href) => format!(" /A << /Type /Action /S /URI /URI {} >>", string(href)),
         }
     }
+    fn words_of(&self, i: usize, words: Words<'a>) -> Option<&'a crate::markup::Text> {
+        match words {
+            Words::Label(label) => Some(&label.text),
+            Words::Line(role) => self.book.items[i].read.line_text(role),
+        }
+    }
+    /// The first of the runs that share the link of run `k`.
+    fn link_start(&mut self, i: usize, words: Words<'a>, k: usize) -> usize {
+        let Some(spans) = self.words_of(i, words).and_then(|t| t.spans.get(..=k)) else { return k };
+        let url = spans[k].hyperlink();
+        if url.is_none() {
+            return k;
+        }
+        // Go back only to the runs already seen, or a long link costs the
+        // square of its length.
+        let seen = if self.link.0 == spans.as_ptr() { self.link.1.clone() } else { 0..0 };
+        if seen.contains(&k) {
+            return seen.start;
+        }
+        let mut start = k;
+        while start > 0 && start != seen.end && spans[start - 1].hyperlink() == url {
+            start -= 1;
+        }
+        if start == seen.end && start > 0 && spans[start - 1].hyperlink() == url {
+            start = seen.start;
+        }
+        self.link = (spans.as_ptr(), start..k + 1);
+        start
+    }
     fn link(&self, i: usize, words: Words<'a>, k: usize) -> Option<String> {
         let read = self.book.items[i].read;
-        let text = match words {
-            Words::Label(label) => &label.text,
-            Words::Line(role) => read.line_text(role)?,
-        };
-        let span = text.spans.get(k)?;
+        let span = self.words_of(i, words)?.spans.get(k)?;
         let url = |href: &str| self.book.destination(href).map(|dest| self.action(dest));
         match &span.role {
             Inline::Reference(key) => self.book.target(key).map(|p| self.destination(p)),

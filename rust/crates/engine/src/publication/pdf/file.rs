@@ -99,17 +99,22 @@ impl File {
     }
     /// Stream dictionaries are supplied without the outer brackets.
     pub fn stream(&mut self, fields: &str, data: &[u8], compress: bool) -> Result<Ref> {
+        let id = self.reserve();
+        self.fill(id, fields, data, compress)?;
+        Ok(id)
+    }
+    /// The same for an object that something has referred to.
+    pub fn fill(&mut self, id: Ref, fields: &str, data: &[u8], compress: bool) -> Result<()> {
         let compress = compress && data.len() > 64;
         if self.workers > 1 && (compress || !self.waiting.is_empty()) {
-            return self.wait(fields, data, compress);
+            return self.wait(id, fields, data, compress);
         }
         // The borrowed encoded bytes stay live while writing the object header.
         let mut encoder = std::mem::take(&mut self.encoder);
         let (filter, bytes) = if compress { encode(&mut encoder, data) } else { ("", data) };
-        let id = self.reserve();
         self.stored(id, fields, filter, bytes)?;
         self.encoder = encoder;
-        Ok(id)
+        Ok(())
     }
     fn stored(&mut self, id: Ref, fields: &str, filter: &str, bytes: &[u8]) -> Result<()> {
         self.start(id)?;
@@ -117,8 +122,7 @@ impl File {
         self.push(bytes)?;
         self.push(b"\nendstream\nendobj\n")
     }
-    fn wait(&mut self, fields: &str, data: &[u8], compress: bool) -> Result<Ref> {
-        let id = self.reserve();
+    fn wait(&mut self, id: Ref, fields: &str, data: &[u8], compress: bool) -> Result<()> {
         if compress {
             self.waiting.push(Waiting { id, fields: fields.into(), data: data.into(), after: self.later.len() });
         } else {
@@ -131,7 +135,7 @@ impl File {
         if self.weight >= WINDOW {
             self.settle()?;
         }
-        Ok(id)
+        Ok(())
     }
     /// Compress the streams that wait and write every object in the order
     /// in which it was asked for.

@@ -2,7 +2,6 @@
 //! line, titles, marks beside characters and named styles. One element holds
 //! the whole passage, so that its look does not start again at every run.
 use super::css::token;
-use crate::utf16::Utf16 as _;
 use crate::{
     Inline, ParagraphStyle, Result,
     markup::{Block, Span, Text},
@@ -12,6 +11,7 @@ use crate::{
         BOOK, DOTS, FOLD, FOLD_CLOSE, FOLD_OPEN, ISOLATE, KAERI, KUNTEN, MARK, MARK_STYLE, NAME, OKURI, SIDE, TATE,
     },
 };
+use crate::{source::byte_of, utf16::Utf16 as _};
 use std::{borrow::Cow, fmt::Write, ops::Range};
 
 /// What the reader itself adds to the attributes of a run.
@@ -35,6 +35,8 @@ pub(super) enum Kind {
     Ruby,
     /// Named styles, small capitals and the direction of the letters.
     Look,
+    /// A link, whose tag the reader writes.
+    Link,
 }
 
 /// A passage that contains a run.
@@ -55,6 +57,10 @@ pub(super) struct Rules<'a> {
     pub style: &'a ParagraphStyle,
 }
 
+/// What has no place in the source stands inside the rest.
+const LAST: usize = usize::MAX;
+const STYLED: usize = LAST - 4;
+
 fn number(s: &str) -> usize {
     s.parse().unwrap_or(0)
 }
@@ -68,8 +74,6 @@ impl<'a> Rules<'a> {
         let rules = style.annotations.as_deref();
         let get = |key: &str| span.attrs.get(key).map(String::as_str);
         let level = |at: usize, kind, value: Cow<'a, str>| Level { at, kind, value, ends: Default::default() };
-        // What has no place in the source stands inside the rest.
-        const LAST: usize = usize::MAX;
         if !span.attrs.is_empty() {
             if let Some(id) = get(MARK)
                 && let Some(rules) = rules
@@ -154,11 +158,9 @@ impl<'a> Rules<'a> {
         if let Some(look) = marked_by_style(style, span) {
             let mut class = String::new();
             token(&mut class, "pt-mk-", &look.id)?;
-            out.push(level(LAST - 4, Kind::Mark, class.into()));
+            out.push(level(STYLED, Kind::Mark, class.into()));
         }
-        if let Inline::Ruby(reading, _) = &span.role
-            && span.hyperlink().is_none()
-        {
+        if let Inline::Ruby(reading, _) = &span.role {
             let mut one = level(LAST - 1, Kind::Ruby, ruby_class(span, style, reading).into());
             // Two words in a row have the same class.
             one.ends[0] = ruby.to_string().into();
@@ -204,6 +206,89 @@ impl<'a> Rules<'a> {
     }
 }
 
+/// Runs of a text that share one link, which holds their passages except
+/// those that go on beyond it.
+pub(super) struct Linked {
+    /// Where its first run starts in the text.
+    pub at: usize,
+    pub runs: Range<usize>,
+    /// How many passages hold the link.
+    outer: usize,
+}
+
+impl Linked {
+    /// The link of run `n`, whose words start `rest`. A run that calls a note
+    /// or names a reference has one of its own.
+    pub fn new<'a>(rules: Rules<'a>, t: &'a Text, n: usize, rest: &str) -> Result<Option<Self>> {
+        let Some(runs) = link_runs(t, n, rest) else { return Ok(None) };
+        let (mut outer, mut other) = (vec![], vec![]);
+        rules.levels(&t.spans[n], 0, &mut outer)?;
+        outer.truncate(outer.iter().take_while(|l| l.placed()).count());
+        let mut keep = |outer: &mut Vec<Level<'a>>, i: usize| -> Result<()> {
+            if !outer.is_empty() {
+                rules.levels(&t.spans[i], 0, &mut other)?;
+                outer.truncate(outer.iter().zip(&other).take_while(|(a, b)| a == b).count());
+            }
+            Ok(())
+        };
+        for i in runs.clone().skip(1) {
+            keep(&mut outer, i)?;
+        }
+        let mut before = outer.clone();
+        match runs.start.checked_sub(1) {
+            Some(i) => keep(&mut before, i)?,
+            None => before.clear(),
+        }
+        match t.spans.get(runs.end) {
+            Some(_) => keep(&mut outer, runs.end)?,
+            None => outer.clear(),
+        }
+        Ok(Some(Self { at: t.spans[runs.start].range.start, runs, outer: outer.len().max(before.len()) }))
+    }
+    /// The link among the passages of one of its runs.
+    pub fn insert(&self, levels: &mut Vec<Level<'_>>, all: bool) {
+        levels.insert(if all { 0 } else { self.outer.min(levels.len()) }, Level::link(self.at));
+    }
+}
+
+/// The runs from `n` on that share its link, with the spaces between them.
+/// `rest` is the text from the first of them on.
+pub(super) fn link_runs(t: &Text, n: usize, mut rest: &str) -> Option<Range<usize>> {
+    let url = address(t.spans.get(n)?)?;
+    let same = |i: usize| t.spans.get(i).is_some_and(|s| address(s) == Some(url));
+    let mut end = n;
+    loop {
+        // The words of a run with the link, or of the space after one.
+        let Some(span) = t.spans.get(end) else { return Some(n..end) };
+        let (words, after) = rest.split_at(byte_of(rest, span.range.len()).unwrap_or(rest.len()));
+        if !same(end) && !(same(end + 1) && space(span, words)) {
+            return Some(n..end);
+        }
+        rest = after;
+        end += 1;
+    }
+}
+
+/// Whether a run is a space or a tab that two parts of one link can have
+/// between them.
+pub(super) fn space(s: &Span, text: &str) -> bool {
+    let plain = match &s.role {
+        Inline::Text | Inline::Tabs(_) => true,
+        Inline::Mark(name) => name.as_ref() == "tab",
+        _ => false,
+    };
+    plain && !text.is_empty() && text.chars().all(|c| c.is_whitespace() && !matches!(c, '\n' | '\u{2028}' | '\u{2029}'))
+}
+
+/// The address of the link around a run. A formula has it as an attribute.
+pub(super) fn address(s: &Span) -> Option<&str> {
+    match s.role {
+        Inline::Footnote(_) | Inline::Reference(_) => None,
+        Inline::Math(_) => s.attrs.get("href").map(String::as_str),
+        _ => s.hyperlink(),
+    }
+}
+
 fn ruby_class(span: &Span, style: &ParagraphStyle, reading: &str) -> String {
     let side = span.attrs.get("pos").or_else(|| span.attrs.get("position")).map(String::as_str);
     let side = side.or_else(|| style.cjk["ruby"]["position"].as_str());
@@ -228,12 +313,21 @@ pub(super) struct Nest<'a> {
 }
 
 impl<'a> Nest<'a> {
+    /// The passages after the start tag of a link that is still open.
+    pub fn within(link: Option<usize>) -> Self {
+        Self { open: link.map(Level::link).into_iter().collect() }
+    }
     /// Leave the passages that the next run is not in and enter its own.
-    pub fn enter(&mut self, out: &mut String, next: &[Level<'a>]) -> Result<()> {
+    /// `tag` is the start tag of its link.
+    pub fn enter(&mut self, out: &mut String, next: &[Level<'a>], tag: &str) -> Result<()> {
         let same = self.open.iter().zip(next).take_while(|(a, b)| a == b).count();
         self.leave(out, same)?;
         for l in &next[same..] {
-            l.start(out)?;
+            if l.kind == Kind::Link {
+                out.push_str(tag);
+            } else {
+                l.start(out)?;
+            }
             self.open.push(l.clone());
         }
         Ok(())
@@ -246,6 +340,25 @@ impl<'a> Nest<'a> {
             l.end(out)?;
         }
         Ok(())
+    }
+    /// Leave the link, for what cannot stand in one.
+    pub fn unlink(&mut self, out: &mut String) -> Result<()> {
+        let at = self.open.iter().position(|l| l.kind == Kind::Link);
+        self.leave(out, at.unwrap_or(self.open.len()))
+    }
+}
+
+impl<'a> Level<'a> {
+    /// The link whose first run starts at `at`.
+    fn link(at: usize) -> Self {
+        Self { at, kind: Kind::Link, value: Cow::Borrowed(""), ends: Default::default() }
+    }
+    /// Whether the author opens and closes it at places of the source.
+    fn placed(&self) -> bool {
+        matches!(
+            self.kind,
+            Kind::Mark | Kind::Isolate | Kind::Title | Kind::Note | Kind::Kunten | Kind::Name | Kind::Side
+        ) && self.at < STYLED
     }
 }
 
@@ -275,6 +388,7 @@ impl Level<'_> {
             Kind::Mark => out.push_str("</mark>"),
             Kind::Isolate => out.push_str("</bdi>"),
             Kind::Ruby => out.push_str("</ruby>"),
+            Kind::Link => out.push_str("</a>"),
             Kind::Term => out.push_str("</dfn>"),
             Kind::Short => out.push_str("</abbr>"),
             Kind::Title | Kind::Note => {

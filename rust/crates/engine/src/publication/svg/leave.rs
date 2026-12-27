@@ -1,6 +1,6 @@
 //! Letters that a drawing leaves to the text over it. They have to be
 //! upright and whole on the page, with nothing painted over them later.
-use super::{Command, Owner, Path, PathElement, Rect, Transform, Writer};
+use super::{Brush, Command, Owner, Path, PathElement, Rect, Transform, Writer};
 use crate::{GlyphRun, LetterInk, paint::Blend, paragraph::Line};
 use std::{ops::Range, sync::Arc};
 
@@ -18,6 +18,8 @@ pub(in crate::publication) struct Frames {
     stack: Vec<Frame>,
     /// Address of the last run with a halo.
     halo: usize,
+    /// Where each open group of the drawing starts, and where its content.
+    groups: Vec<[usize; 2]>,
 }
 impl Frames {
     pub fn start(&mut self, on: bool) {
@@ -77,23 +79,37 @@ impl Frames {
         None
     }
 
-    /// Where a mark is on the page. The rules and bands of a line go with
-    /// its letters, and a hairline beside letters is not over them.
-    fn mark(&self, op: &Command<'_>) -> Option<Rect> {
+    /// Whether a mark lies over an area of the page. The rules and bands of
+    /// a line go with its letters, and a hairline beside letters is not over
+    /// them. Neither is a frame around them, of which only the sides count.
+    pub fn over(&self, op: &Command<'_>, under: impl Fn(Rect) -> bool) -> bool {
         let frame = self.stack.last();
         if frame.is_some_and(|f| f.line.is_some()) {
-            return None;
+            return false;
         }
-        let mark = match op {
-            Command::Path(Path::Rect(r), _) | Command::Vector(r, ..) => *r,
-            Command::Path(Path::Contours(c), _) => hull(c)?,
-            Command::Shape(s) => hull(&s.path)?,
-            Command::Image(i) => i.destination(),
-            _ => return None,
+        let on_page = |mark: Rect| {
+            let Some(frame) = frame else { return Some(mark) };
+            let mark = frame.map.bounds(mark);
+            frame.clip.map_or(Some(mark), |c| mark.intersection(c))
         };
-        let Some(frame) = frame else { return Some(mark) };
-        let mark = frame.map.bounds(mark);
-        frame.clip.map_or(Some(mark), |c| mark.intersection(c))
+        let mark = match op {
+            Command::Path(Path::Rect(r), Brush::Stroke(_, w) | Brush::RoundStroke(_, w)) => {
+                let (out, w) = (r.expand(w / 2.), *w);
+                let sides = [
+                    Rect::new(out.x, out.y, out.width, w),
+                    Rect::new(out.x, out.bottom() - w, out.width, w),
+                    Rect::new(out.x, out.y, w, out.height),
+                    Rect::new(out.right() - w, out.y, w, out.height),
+                ];
+                return sides.into_iter().filter_map(on_page).any(under);
+            }
+            Command::Path(Path::Rect(r), _) | Command::Vector(r, ..) => Some(*r),
+            Command::Path(Path::Contours(c), _) => hull(c),
+            Command::Shape(s) => hull(&s.path),
+            Command::Image(i) => Some(i.destination()),
+            _ => None,
+        };
+        mark.and_then(on_page).is_some_and(under)
     }
 }
 
@@ -102,17 +118,28 @@ fn address(run: &GlyphRun) -> usize {
 }
 
 impl Writer<'_> {
+    /// Notes that a group has just opened at `start` of the drawing.
+    pub(super) fn opened(&mut self, start: usize) {
+        self.frames.groups.push([start, self.body.len()]);
+    }
+    /// Takes away the group that ends here if it has nothing to show,
+    /// because its letters are in the page. Nobody hears its label.
+    pub(super) fn vacant(&mut self) -> bool {
+        let Some([start, inside]) = self.frames.groups.pop() else { return false };
+        let vacant = self.paths.left.is_some() && self.body.len() == inside;
+        if vacant {
+            self.body.truncate(start);
+        }
+        vacant
+    }
     /// Returns true for the letters that this drawing does not have.
     pub(super) fn leaves(&mut self, op: &Command<'_>) -> bool {
         let Some((live, left)) = self.paths.left.as_mut().filter(|_| self.frames.on) else { return false };
         if let Some((line, area)) = self.frames.step(op) {
             let Command::Glyphs(letters) = op else { return false };
-            return live.draws(line, letters.run) && left.add(line, letters, area);
+            return live.draws(line, letters.run).is_some_and(|way| left.add(line, letters, area, way));
         }
-        if !left.is_empty()
-            && let Some(mark) = self.frames.mark(op)
-            && left.under(mark)
-        {
+        if !left.is_empty() && self.frames.over(op, |mark| left.under(mark)) {
             left.spoil();
         }
         false

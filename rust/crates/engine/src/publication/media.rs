@@ -106,7 +106,7 @@ impl Asset {
         Ok(Self { file: Some(file.into()), ..Self::new(mime, bytes) })
     }
     /// Dark for a film, so that its controls stand out.
-    fn blank(image: &Image) -> Self {
+    pub fn blank(image: &Image) -> Self {
         let (w, h) = (N(image.bounds.width.max(1.)), N(image.bounds.height.max(1.)));
         let fill = if image.video.is_some() { crate::vdt::Video::FALLBACK.css_hex() } else { "#eeeeee".into() };
         Self::svg(&format!(

@@ -11629,7 +11629,6 @@ of the inks) had an effect in 1.x only.
 - A CMYK JPEG is inverted if its Adobe marker says so. 1.x always inverts it.
 - A white or a varnish that the job does not print leaves no mark. 1.x draws it with no ink.
 - The colours of an SVG gradient that are inks of the book print in these inks.
-- A PDF named as the master of a figure is not placed: its preview is printed.
 - As in 1.x, a grey PNG is separated in four inks also when `grayDotGain` is `none`, though the documentation of the setting says black
   alone.
 
@@ -11950,3 +11949,94 @@ Status: accepted by the owner (2026-12-26), #2441.
 The native engine must behave as 1.x, except where the old behaviour is a fault that the new one corrects. A difference that corrects a fault
 stays, and a decision explains it. Any other difference is pending work, also when an earlier decision recorded it as kept. The kept
 differences are read against this rule in #2451 before the default changes. Stored results of 1.x are never edited to hide a difference.
+
+## 434. Links in the reader formats are written once
+
+Status: accepted (2026-12-27), #2772.
+
+A link can hold several runs: bold words, code, a formula, a highlight. The native writers wrote one `<a>` for each run, so the Tab key and a
+screen reader met the same link several times. 1.x writes one.
+
+In reflowable text a link is now one of the nested passages of the text. It stands outside emphasis, named styles, glossary terms and
+readings. Only a highlight, a book title or a direction that goes on beyond the link stands outside it, because each of those is also one
+element.
+
+On a fixed page each line has its own `<a>` for the part of the link on it, as in 1.x. A line is a positioned element, so one `<a>` cannot start
+in the middle of one line and end in another.
+
+Two links to the same address with nothing, a space or a tab between them are one, as 1.x does for a space. A call to a note and a reference
+are links of their own. They close the link around them and it opens again after them, because a link in a link is not valid. The controls
+of an exercise do the same.
+
+On a fixed page a link inside a word has only its own letters, as in the reflowable text. 1.x gives the whole word to the link.
+
+We differ from 1.x in three other places. A formula or a chip inside a link belongs to it, where 1.x writes two links around it. A page that
+starts inside a reflowable link does not divide it, and neither does a change of direction. The parser keeps the address of the link on the
+formula as an attribute. Span::hyperlink does not report it, so the layout and the PDF stay as they were.
+
+Notes on fixed pages now have the links and the emphasis of their text, as in 1.x.
+
+The PDF has one annotation for each line of a link, as 1.x. The runs of a link share its first run as their key, for the annotation and for
+the structure element.
+
+## 435. Print masters are placed by the native PDF writer
+
+Status: accepted (2026-12-27), #2771. Replaces the limit recorded with the figures of the PDF.
+
+Context. A resource may name a PDF as its print master. 1.x places page 1 of that file as vector artwork with pdf-lib. The native writer
+printed the preview picture. Neither the engine nor its locked dependencies could read a PDF.
+
+Decision. The engine has its own small, bounded PDF reader in publication/pdf/placed. It copies the first page as one form XObject with only
+the objects the page can reach, and every use of the file shares that form. Figures, table cells, running heads, page backgrounds and comic
+panels use the same path.
+
+Master files are not trusted. The reader limits decoded bytes, object count, nesting and recursion. A file it cannot read, or that is
+encrypted, gives printMasterUnreadable and the preview is printed. The export does not stop.
+
+The visible page is the CropBox inside the MediaBox, turned by Rotate, as PDF readers show it. 1.x ignores these entries, so such masters
+look different there.
+
+The writer warns about fonts that are not embedded, RGB, transparency and unlisted inks, as 1.x does. It does not convert the master's
+colours.
+
+For PDF/A the copy is mended where that is safe. Otherwise the drawing is printed with pdfaPlacedPdf, or the export stops in strict mode. In
+a tagged PDF the master's own structure marks are dropped, and the figure's alternative text describes it.
+
+Books in a single ink and jobs that print chosen plates use the drawing, because the colours of a master cannot be separated.
+
+Consequences. No new dependency and no unsafe code. Font faults inside a master can still fail PDF/A or PDF/UA validation. A figure that is
+itself a PDF has no drawing to fall back on under PDF/A. The warnings come at export; the check command does not give them yet.
+
+Limits: one object, or the operands of one operator, holds at most 2 million values. Reading is charged against a budget of 512 MB, and once
+it is spent the file is refused.
+
+## 436. The fixed EPUB of an Arabic book has the glyphs of the engine under private codes
+
+Status: accepted (2026-12-27), #2731. Replaces the paragraph on Arabic in decision 419.
+
+Decision 419 kept outlines for Arabic: a reader may shape the text in another way, and a program that reads aloud could find private codes.
+
+- Each shape on the pages (a glyph, its shift from the pen and its advance) is a composite glyph in a subset of the book's font, under a
+  private code. The reader shapes nothing. Alf layla has 2,418 shapes in four fonts, 0.11 MB in the package.
+- A line is usually one element with its codes and one word space. It is set at 200 px and scaled, so the metrics are whole pixels.
+- The codes are the value of an attribute that `::before` shows, in a layer hidden from assistive technology and from selection. They are
+  never text of the page. The transparent text on top is the same as before.
+- This applies to upright letters in lines from right to left, or in Arabic, Hebrew, Syriac or Thaana. Lines wholly in Latin script keep
+  outlines.
+- The rules of decision 419 on rights hold: licence records go with the glyphs, and a font that may not be given away or cut keeps its
+  outlines. So does one without TrueType outlines.
+- A page with a mark over its letters is drawn whole and puts nothing in the fonts. Chinese or Japanese characters in a line from right to
+  left stay as real text.
+- A stroked frame around the text is not over it: only its sides count. Empty groups of a page drawing are left out, in every script.
+
+| Alf layla, 2,700 pages | Size | Processor time |
+| --- | --- | --- |
+| Outlines | 117.1 MB | 21 s |
+| Private codes | 33.1 MB | 11 s |
+| 1.x | 38.3 MB | 23 s |
+
+32 pages were compared in Chrome at three times their size. The mean difference with the outlines is 0.007 of the range at most. The
+difference with the PDF is about the same for both. EPUBCheck reports nothing.
+
+**Cost.** A reader without `::before` (Amazon's table for KF8 says so), or one that does not load the font, does not show the letters. An
+export without embedded fonts keeps the outlines. Only Chrome was tried.

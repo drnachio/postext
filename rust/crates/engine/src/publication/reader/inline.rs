@@ -1,5 +1,8 @@
 use super::super::book::Destination;
-use super::{Reader, Xml};
+use super::{
+    Reader, Xml,
+    nest::{self, address},
+};
 use crate::{
     Inline, Result,
     markup::{Span, Text},
@@ -63,9 +66,9 @@ pub(super) fn passage(
         Inline::Mark(name) if !nested && matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
         _ => (),
     }
-    // The bases of one word share an element, unless they are a link.
     let ruby = if let Inline::Ruby(reading, _) = &s.role { Some(reading) } else { None };
-    let whole = ruby.is_some() && (!nested || s.hyperlink().is_some());
+    // The bases of one word share an element.
+    let whole = ruby.is_some() && !nested;
     if whole {
         out.push_str("<ruby>");
     }
@@ -122,7 +125,7 @@ impl Link {
             Inline::Reference(_) => return Some(Self::Reference),
             _ => (),
         }
-        let url = span.hyperlink()?;
+        let url = address(span)?;
         Some(match () {
             _ if url.starts_with("#ref-") => Self::Citation,
             _ if url.starts_with("#gls-") => Self::Term,
@@ -146,6 +149,11 @@ impl Link {
         matches!(self, Self::Reference | Self::Web) && !matches!(span.role, Inline::Reference(_))
     }
 }
+pub(super) fn leave_link(out: &mut String, open: &mut Option<&str>) {
+    if open.take().is_some() {
+        out.push_str("</a>");
+    }
+}
 impl Reader<'_> {
     pub(super) fn resolve(&self, destination: Destination<'_>) -> Option<String> {
         match destination {
@@ -162,7 +170,7 @@ impl Reader<'_> {
                 note = true;
                 self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
             }
-            _ => span.hyperlink().and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
+            _ => address(span).and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;
@@ -180,6 +188,25 @@ impl Reader<'_> {
         }
         out.push('>');
         Ok(true)
+    }
+    /// Go on in the link of the run before, or leave it and enter that of this
+    /// one. Return whether the run has a link of its own to close.
+    pub(super) fn enter_link<'a>(
+        &self,
+        out: &mut String,
+        open: &mut Option<&'a str>,
+        (i, k): (usize, usize),
+        span: &'a Span,
+        identify: bool,
+    ) -> Result<bool> {
+        let url = address(span);
+        if url.is_some() && *open == url {
+            return Ok(false);
+        }
+        leave_link(out, open);
+        let linked = self.open_link(out, i, k, span, identify)?;
+        *open = url.filter(|_| linked);
+        Ok(linked && url.is_none())
     }
     pub(super) fn page_mark(&self, out: &mut String, page: usize) -> Result<()> {
         let label = self.book.view.page(page).map_or("", |p| &*p.label);
@@ -239,7 +266,8 @@ impl Reader<'_> {
         fields.open(out)?;
         let caption = !self.fixed && read.first.caption.as_deref().is_some_and(|c| std::ptr::eq(c, t));
         let mut written = 0;
-        let mut continued = false;
+        // A link that the initial opens and the text goes on in.
+        let mut continued = None;
         if let Some(cap) = read.initial()
             && read.text.is_some_and(|value| std::ptr::eq(value, t))
         {
@@ -251,15 +279,27 @@ impl Reader<'_> {
             written = cap.exchange_plain.end;
         }
         let own = read.text.is_some_and(|value| std::ptr::eq(value, t));
-        let style = super::nest::style_of(&self.book, i, own);
-        let rules = super::nest::Rules { style };
+        let style = nest::style_of(&self.book, i, own);
+        let rules = nest::Rules { style };
         let authored = (own && read.first.generated.is_none()).then_some(read.block);
-        let cut = if self.fixed { None } else { super::nest::cut(t, authored, style) };
+        let cut = if self.fixed { None } else { nest::cut(t, authored, style) };
         let (t, ids) = cut.as_ref().map_or((t, None), |(t, ids)| (t, Some(ids)));
-        let (mut nest, mut levels) = (super::nest::Nest::default(), vec![]);
-        let mut words = super::nest::Words::default();
+        let (mut nest, mut levels) = (nest::Nest::within(continued), vec![]);
+        // The link of the run, and its start tag when it leads somewhere.
+        let (mut link, mut tag) = (None::<nest::Linked>, String::new());
+        let mut words = nest::Words::default();
+        let mut next = 0;
         for (j, (span, text)) in t.runs().enumerate() {
+            let from = next;
+            next += text.len();
             let k = first + ids.map_or(j, |ids| ids[j]);
+            if link.as_ref().is_none_or(|l| l.runs.end <= j) {
+                link = nest::Linked::new(rules, t, j, &t.value[from..])?;
+                tag.clear();
+                if link.is_some() {
+                    self.open_link(&mut tag, i, k, span, false)?;
+                }
+            }
             if written != 0 && span.range.end <= written {
                 continue;
             }
@@ -269,8 +309,14 @@ impl Reader<'_> {
                 self.page_mark(out, page)?;
                 marks.next();
             }
-            if self.answers() && self.exercise_span(out, i, k, t, (span, text))? {
-                continue;
+            if self.answers() {
+                // A control cannot stand in a link.
+                let mut control = String::new();
+                if self.exercise_span(&mut control, i, k, t, (span, text))? {
+                    nest.unlink(out)?;
+                    out.push_str(&control);
+                    continue;
+                }
             }
             let mut unit = span.range.start.max(written);
             let mut start =
@@ -283,13 +329,16 @@ impl Reader<'_> {
                     return Err(crate::Error::InvalidPosition);
                 }
                 if limit > unit || span.range.is_empty() {
+                    levels.clear();
                     if !self.fixed {
                         rules.levels(span, words.of(t, span), &mut levels)?;
-                        nest.enter(out, &levels)?;
                     }
-                    let link = (continued && j == 0) || self.open_link(out, i, k, span, true)?;
-                    continued = false;
-                    let note = link && matches!(span.role, Inline::Footnote(_));
+                    if let Some(l) = link.as_ref().filter(|_| !tag.is_empty()) {
+                        l.insert(&mut levels, self.fixed || continued == Some(l.at));
+                    }
+                    nest.enter(out, &levels, &tag)?;
+                    let own = address(span).is_none() && self.open_link(out, i, k, span, true)?;
+                    let note = own && matches!(span.role, Inline::Footnote(_));
                     if note {
                         out.push_str("<sup>")
                     }
@@ -319,8 +368,7 @@ impl Reader<'_> {
                             out.push_str("</span>");
                         } else {
                             let mut from = 0;
-                            for (a, b) in if self.fixed { vec![] } else { super::nest::link_cells(style, span, words) }
-                            {
+                            for (a, b) in if self.fixed { vec![] } else { nest::link_cells(style, span, words) } {
                                 if a > from {
                                     marked(out, span, &words[from..a], hard, self.book.references(), true)?;
                                 }
@@ -337,7 +385,7 @@ impl Reader<'_> {
                     if note {
                         out.push_str("</sup>")
                     }
-                    if link {
+                    if own {
                         out.push_str("</a>")
                     }
                     start = end;

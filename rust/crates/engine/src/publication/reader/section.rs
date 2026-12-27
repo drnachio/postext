@@ -1,6 +1,6 @@
 //! Fixed and reflowing editions use one authored sequence. Fixed pages
 //! retain line geometry above the hidden SVG, while flow text is unbroken.
-use super::{Reader, Xml, assets::Picture, fixed::Seen, opening::Piece};
+use super::{Reader, Xml, assets::Picture, fixed::Seen, inline::leave_link, nest::link_runs, opening::Piece};
 use crate::{
     Error, Page, Result,
     vdt::{Decoration, SectionContent},
@@ -56,13 +56,21 @@ impl Reader<'_> {
                         self.line_copy(out, i, page, piece, seen)?;
                     }
                 } else {
+                    let (mut open, mut link) = (None, 0..0);
+                    let mut next = 0;
                     for (n, (span, value)) in text.runs().enumerate() {
-                        let link = self.open_link(out, i, n, span, false)?;
+                        let inside = link.contains(&n);
+                        if !inside {
+                            link = link_runs(text, n, &text.value[next..]).unwrap_or(n..n);
+                        }
+                        next += value.len();
+                        let own = !inside && self.enter_link(out, &mut open, (i, n), span, false)?;
                         super::inline::marked(out, span, value, true, self.book.references(), false)?;
-                        if link {
+                        if own {
                             out.push_str("</a>");
                         }
                     }
+                    leave_link(out, &mut open);
                 }
             } else {
                 let key = element.decorations.start;

@@ -1,7 +1,12 @@
 //! The styled range belongs to the original paragraph. It can cross
 //! inline marks. Keep one float and the original source order instead
 //! of rebuilding the first word from a sequence of painted lines.
-use super::{N, Reader, Xml, assets::family, inline::marked};
+use super::{
+    N, Reader, Xml,
+    assets::family,
+    inline::{leave_link, marked},
+    nest::link_runs,
+};
 use crate::{Error, Initial, Result, markup::Text, source::byte_of};
 use std::fmt::Write;
 use std::ops::Range;
@@ -43,6 +48,7 @@ impl Reader<'_> {
         if range.is_empty() {
             return Ok(());
         }
+        let mut open = None;
         for (k, (span, text)) in t.runs().enumerate() {
             if span.range.start >= range.end {
                 break;
@@ -52,28 +58,43 @@ impl Reader<'_> {
             }
             let a = byte(text, range.start.saturating_sub(span.range.start))?;
             let b = byte(text, range.end.min(span.range.end) - span.range.start)?;
-            let link = !outer && self.open_link(out, i, k, span, true)?;
+            let link = !outer && self.enter_link(out, &mut open, (i, k), span, true)?;
             marked(out, span, &text[a..b], true, self.book.references(), false)?;
             if link {
                 out.push_str("</a>");
             }
         }
+        leave_link(out, &mut open);
         Ok(())
     }
 
-    /// Return whether the first Markdown link continues into the body.
-    pub(super) fn opening(&self, out: &mut String, i: usize, t: &Text, cap: &Initial) -> Result<bool> {
+    /// Return where the link starts that continues into the body.
+    pub(super) fn opening(&self, out: &mut String, i: usize, t: &Text, cap: &Initial) -> Result<Option<usize>> {
         let range = &cap.exchange_plain;
-        let outer = if let Some(first) = t.spans.first().filter(|s| s.range.end > range.end) {
-            self.open_link(out, i, 0, first, true)?
-        } else {
-            false
-        };
-        self.marked_range(out, i, t, 0..range.start, outer)?;
+        let mut k = 0;
+        let mut link = None;
+        while link.is_none() && t.spans.get(k).is_some_and(|s| s.range.start < range.end) {
+            let rest = &t.value[byte(&t.value, t.spans[k].range.start)?..];
+            let runs = link_runs(t, k, rest);
+            k = runs.as_ref().map_or(k + 1, |r| r.end);
+            link = runs.filter(|r| t.spans[r.end - 1].range.end > range.end);
+        }
+        let start = link.as_ref().map_or(range.start, |r| t.spans[r.start].range.start);
+        // A quotation mark in the initial goes into a link that starts after
+        // it, or the letter and the rest of its word would be two links.
+        let from = start.min(range.start);
+        let lead = &t.value[byte(&t.value, from)?..byte(&t.value, start)?];
+        let link = link.filter(|_| !lead.contains(char::is_alphanumeric));
+        self.marked_range(out, i, t, 0..from, false)?;
+        let mut outer = false;
+        if let Some(r) = link {
+            outer = self.open_link(out, i, r.start, &t.spans[r.start], true)?;
+        }
+        self.marked_range(out, i, t, from..range.start, outer)?;
         self.cap_tag(out, cap)?;
         self.marked_range(out, i, t, range.clone(), outer)?;
         out.push_str("</span>");
-        Ok(outer)
+        Ok(outer.then_some(start))
     }
 }
 /// Keep a generated break in the artwork only. A free joint inside a

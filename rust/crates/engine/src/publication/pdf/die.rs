@@ -26,8 +26,10 @@ pub(super) struct Dies {
     /// Entries for the resources of the pages.
     pub spaces: String,
     pub properties: String,
-    /// Entry for the catalog.
-    pub layers: String,
+    /// The layers of the file, and those that are off. The plates have
+    /// theirs, and so can a placed page.
+    groups: Vec<Ref>,
+    hidden: Vec<Ref>,
     used: [bool; 3],
     width: f64,
 }
@@ -60,7 +62,6 @@ impl Dies {
             ("Emboss".into(), "Emboss", [1., 0., 0., 0.]),
             ("Deboss".into(), "Deboss", [0., 0., 1., 0.]),
         ];
-        let mut groups: Vec<Ref> = vec![];
         for (id, (ink, layer, inks)) in all.iter().enumerate().filter(|(id, _)| die.used[*id]) {
             // An archive for the screen has no press intent to give a
             // process colour a meaning.
@@ -81,16 +82,31 @@ impl Dies {
             if !target.classic() {
                 let group = file.add(&format!("<< /Type /OCG /Name {} >>", string(layer)))?;
                 write!(die.properties, " /Layer{id} {group}")?;
-                groups.push(group);
+                die.groups.push(group);
             }
         }
-        if !groups.is_empty() {
-            let all = refs(&groups);
+        if !die.groups.is_empty() {
             die.properties = format!(" /Properties <<{} >>", die.properties);
-            die.layers =
-                format!(" /OCProperties << /OCGs {all} /D << /Name (Postext) /Order {all} /ON {all} /OFF [] >> >>");
         }
         Ok(die)
+    }
+    /// A layer of a placed page, as its author left it.
+    #[cfg(feature = "raster")]
+    pub fn layer(&mut self, id: Ref, hidden: bool) {
+        self.groups.push(id);
+        if hidden {
+            self.hidden.push(id);
+        }
+    }
+    /// Entry for the catalog.
+    pub fn layers(&self) -> String {
+        if self.groups.is_empty() {
+            return String::new();
+        }
+        let on = self.groups.iter().copied().filter(|g| !self.hidden.contains(g)).collect::<Vec<_>>();
+        let off = if self.hidden.is_empty() { "[]".into() } else { refs(&self.hidden) };
+        let (all, on) = (refs(&self.groups), refs(&on));
+        format!(" /OCProperties << /OCGs {all} /D << /Name (Postext) /Order {all} /ON {on} /OFF {off} >> >>")
     }
 
     pub fn any(&self) -> bool {
@@ -107,7 +123,7 @@ impl Dies {
             if tagged {
                 out.push_str("/Artifact << /Type /Layout >> BDC\n")
             }
-            if !self.layers.is_empty() {
+            if !self.properties.is_empty() {
                 writeln!(out, "/OC /Layer{id} BDC")?
             }
             writeln!(out, "q /Die gs 1 0 0 -1 0 {} cm", Num(page.bounds.height * scale))?;
@@ -127,7 +143,7 @@ impl Dies {
                 }
                 out.push_str("f Q\n");
             }
-            if !self.layers.is_empty() {
+            if !self.properties.is_empty() {
                 out.push_str("EMC\n")
             }
             if tagged {

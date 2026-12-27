@@ -75,7 +75,7 @@ impl<'a> Output<'a> {
             && let (Some(i), Some(k)) = (p.state.item, r.run.hyperlink_span().or(r.run.span))
             && let Some(target) = self.link(i, p.state.words(line.role), k as usize)
         {
-            let span = k as usize;
+            let span = self.link_start(i, p.state.words(line.role), k as usize);
             node = self.tags.inline(node, span, "Link");
             let start = r.run.start;
             let rect = if line.line.writing.vertical() {
@@ -86,12 +86,7 @@ impl<'a> Output<'a> {
             let rect = reading.and_then(|n| line.reading_bounds(n)).map_or(rect, |ink| rect.union(ink));
             let rect = line.line.code_index(r.run).and_then(|n| line.code_bounds(n)).map_or(rect, |b| rect.union(b));
             let rect = p.state.map.bounds(rect);
-            if let Some(last) = p.links.last_mut().filter(|l| l.row == p.row && l.item == i && l.span == span) {
-                last.rect = last.rect.union(rect);
-                last.text.push_str(r.text)
-            } else {
-                p.links.push(Link { node, span, item: i, rect, target, text: r.text.to_string(), row: p.row })
-            }
+            p.area(Link { node, span, item: i, rect, target, text: r.text.to_string(), row: p.row });
         }
 
         if !p.state.nested

@@ -17,6 +17,8 @@ mod page;
 mod path;
 #[cfg(feature = "raster")]
 mod pictures;
+#[cfg(feature = "raster")]
+mod placed;
 mod settings;
 mod shading;
 mod tags;
@@ -94,6 +96,8 @@ struct Output<'a> {
     shadings: shading::Shadings,
     forms: forms::Forms,
     log: Vec<Diagnostic>,
+    /// The link painted last: its text and its runs so far.
+    link: (*const crate::markup::Span, std::ops::Range<usize>),
 }
 pub(super) fn publish(
     view: &Snapshot,
@@ -120,6 +124,7 @@ pub(super) fn publish(
     let inks = Inks::new(&mut file, view, &options.pdf, target, options.paper, &dies.spaces)?;
     let mut out = Output {
         book,
+        link: (std::ptr::null(), 0..0),
         options,
         cancel: job.cancel,
         scale: 72. / view.styles().page.dpi,
@@ -166,7 +171,7 @@ pub(super) fn publish(
         string(&metadata::language(&book.meta.language)),
         tags.catalog,
         inks.intents,
-        dies.layers
+        dies.layers()
     );
     catalog += &forms.write(&mut file, font, log)?;
     catalog.push_str(" >>");

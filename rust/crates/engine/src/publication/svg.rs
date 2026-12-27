@@ -605,9 +605,21 @@ impl Writer<'_> {
             return Ok(());
         }
         match op {
-            Command::Push(g) => self.group(g)?,
+            Command::Push(g) => {
+                #[cfg(feature = "pdf")]
+                let start = self.body.len();
+                self.group(g)?;
+                #[cfg(feature = "pdf")]
+                self.opened(start);
+            }
             Command::Pop => {
-                self.body.push_str("</g>");
+                #[cfg(feature = "pdf")]
+                let vacant = self.vacant();
+                #[cfg(not(feature = "pdf"))]
+                let vacant = false;
+                if !vacant {
+                    self.body.push_str("</g>");
+                }
                 if self.link_depth == Some(self.depth) {
                     self.body.push_str("</a>");
                     self.link_depth = None;

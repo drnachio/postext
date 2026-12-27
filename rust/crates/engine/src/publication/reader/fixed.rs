@@ -1,21 +1,93 @@
 use super::super::{ExportOptions, svg};
 use super::{
     N, Reader, Xml,
-    inline::{Words, passage},
+    inline::{Words, leave_link, passage},
+    nest::{address, space},
     opening::Piece,
 };
 use crate::{
     GlyphRun, Page, Result, WritingMode,
+    markup::Text,
+    paragraph::Line,
     runtime::Job,
+    source::byte_of,
+    utf16::Utf16 as _,
     vdt::{LineRole, Object, Role},
 };
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::fmt::Write;
+
+/// The runs of a line, one for each run of the text. Words joined to a link
+/// are shaped with it, so one run of glyphs can have the letters of both.
+fn parted<'a>(
+    l: &Line,
+    runs: Vec<&'a GlyphRun>,
+    text: &Text,
+    whole: impl Fn(&GlyphRun) -> bool,
+) -> Vec<Cow<'a, GlyphRun>> {
+    let mut out = Vec::with_capacity(runs.len());
+    // Places in the line, in bytes and units, and what the units count from.
+    let (mut byte, mut unit) = (0, 0);
+    let first = l.plain.start.saturating_sub(usize::from(l.repeated_hyphen));
+    for r in runs {
+        unit += l.text.get(byte..r.text.start).map_or(0, |s| s.utf16_len());
+        byte = byte.max(r.text.start);
+        let end = (first + unit + l.text[r.text.clone()].utf16_len()).min(l.plain.end);
+        let start = first + unit;
+        // A run of a word joined to others names the first run of the word.
+        let at = text.spans.partition_point(|s| s.range.end <= start);
+        let spans = text.spans.get(at..).unwrap_or_default();
+        let named = r.span.map(|j| j as usize);
+        let exact = named.is_none_or(|j| j > at || j == at && spans.first().is_none_or(|s| s.range.end >= end));
+        let glyphs = &l.glyphs[r.glyphs.clone()];
+        let source = || glyphs.iter().min_by_key(|g| g.cluster).map(|g| g.source_start as usize);
+        if exact
+            || spans.is_empty()
+            || r.chip.is_some()
+            || r.equation.is_some()
+            || whole(r)
+            || source() != text.original(start)
+        {
+            out.push(Cow::Borrowed(r));
+            continue;
+        }
+        let (mut from, mut unit) = (r.text.start, start);
+        for (n, span) in spans.iter().enumerate() {
+            let last = span.range.end >= end || n + 1 == spans.len();
+            let to = if last {
+                Some(r.text.end)
+            } else {
+                byte_of(&l.text[from..r.text.end], span.range.end - unit).map(|b| from + b)
+            };
+            let Some(to) = to else { break };
+            let stop = if last { usize::MAX } else { span.range.end };
+            if to > from {
+                let mut part = r.clone();
+                part.text = from..to;
+                part.span = Some((at + n) as u32);
+                let inside = glyphs
+                    .iter()
+                    .filter(|g| first + (g.cluster as usize) < stop && first + g.cluster_end as usize > unit);
+                let (a, b) = inside.fold((f64::MAX, f64::MIN), |(a, b), g| (a.min(g.pen), b.max(g.pen + g.advance)));
+                if a <= b {
+                    (part.start, part.advance) = (a, b - a);
+                }
+                out.push(Cow::Owned(part));
+            }
+            if last {
+                break;
+            }
+            (from, unit) = (to, span.range.end);
+        }
+    }
+    out
+}
 
 // An aligned field has a physical origin even when the previous field
 // uses another font. Preserve DOM order for selection and let the SVG
 // supply the visible ink. Clip a detached opening to its own slice.
-fn field(out: &mut String, piece: &Piece<'_>, runs: &[&GlyphRun], separator: bool) -> Result<()> {
+fn field(out: &mut String, piece: &Piece<'_>, runs: &[Cow<'_, GlyphRun>], separator: bool) -> Result<()> {
     let b = piece.bounds;
     let origin = piece.line.origin();
     if let [run] = runs
@@ -109,11 +181,7 @@ impl Reader<'_> {
             _ => (),
         }
         out.push_str("\">");
-        let text = design.or_else(|| {
-            item.read
-                .line_text(line.role)
-                .filter(|_| line.role != LineRole::Marker && !matches!(item.read.first.role, Role::Note(_)))
-        });
+        let text = design.or_else(|| item.read.line_text(line.role).filter(|_| line.role != LineRole::Marker));
         let fields = !l.tabs().is_empty() && r.width > 0.;
         let boxes = l.runs.iter().any(|r| r.chip.is_some());
         let origin = line.origin();
@@ -129,18 +197,25 @@ impl Reader<'_> {
         } else if text.is_some() || positioned || boxes {
             let mut runs: Vec<_> = l.runs.iter().filter(|r| !r.is_leader()).collect();
             runs.sort_by_key(|r| r.text.start);
+            let runs = match text {
+                Some(text) if line.role != LineRole::Initial => parted(l, runs, text, |r| live(seen, r)),
+                _ => runs.into_iter().map(Cow::Borrowed).collect(),
+            };
             let mut start = range.start;
             let mut k = 0;
+            let mut open = None;
+            let spans = text.map_or(&[][..], |t| &*t.spans);
+            let span_of = |r: &GlyphRun| spans.get(r.span? as usize);
             while k < runs.len() {
                 let first = k;
-                let a = runs[k];
+                let a = &*runs[k];
                 let separator = fields && &l.text[a.text.clone()] == "\t";
                 k += 1;
                 let mut end = a.text.end;
                 let own = live(seen, a);
                 while k < runs.len()
                     && !own
-                    && !live(seen, runs[k])
+                    && !live(seen, &runs[k])
                     && a.chip.is_none()
                     && runs[k].chip.is_none()
                     && runs[k].span == a.span
@@ -158,10 +233,24 @@ impl Reader<'_> {
                 if end <= start {
                     continue;
                 }
+                let value = &l.text[start.max(a.text.start)..end];
+                // One link holds its runs on the line and what is between.
+                let span = span_of(a);
+                let next = runs.get(k).and_then(|r| span_of(r)).and_then(address);
+                let stays = open.is_some()
+                    && (span.and_then(address) == open || next == open && span.is_some_and(|s| space(s, value)));
+                if !stays {
+                    leave_link(out, &mut open);
+                }
                 if a.text.start > start {
                     write!(out, "{}", Xml(&l.text[start..a.text.start]))?
                 }
-                let value = &l.text[start.max(a.text.start)..end];
+                if !stays
+                    && !linked
+                    && let Some(span) = span.filter(|s| address(s).is_some())
+                {
+                    self.enter_link(out, &mut open, (i, 0), span, false)?;
+                }
                 // The mark of the words has them as they show.
                 let mut set = String::new();
                 if own {
@@ -173,9 +262,10 @@ impl Reader<'_> {
                     field(out, &piece, &runs[first..k], separator)?;
                 }
                 if let Some(j) = a.span.map(|x| x as usize)
-                    && let Some(span) = text.and_then(|t| t.spans.get(j))
+                    && let Some(span) = span
                 {
-                    let link = !linked
+                    let call = !linked
+                        && address(span).is_none()
                         && self.open_link(
                             out,
                             i,
@@ -191,7 +281,7 @@ impl Reader<'_> {
                         let value = if own { Words::Set(&set) } else { Words::Plain(value) };
                         passage(out, span, value, false, self.book.references(), false)?;
                     }
-                    if link {
+                    if call {
                         out.push_str("</a>")
                     }
                 } else if let Some(chip) = a.chip.as_deref() {
@@ -206,6 +296,7 @@ impl Reader<'_> {
                 }
                 start = end;
             }
+            leave_link(out, &mut open);
             write!(out, "{}", Xml(&l.text[start..range.end]))?
         } else {
             write!(out, "{}", Xml(&line.text()[range.clone()]))?

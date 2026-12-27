@@ -1192,11 +1192,13 @@ Continuation labels are
 separate from authored text. Frame backgrounds, borders, tabs and
 titles are available on `panel` and emitted by the display list.
 
-This is an incremental port. A fit trial operates on an independent
-text story and retains the original size in the paragraph cache.
-Multi-width threads, continuation to a different design, nested
-groups, page artwork and full production paint are still under
-differential testing. The engine can keep and report overflowing
+A fit trial operates on an independent text story and retains the
+original size in the paragraph cache. Composed pages are compared
+with 1.x field by field. Decisions
+[390](../../migration/DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs) and
+[391](../../migration/DECISIONS.md#391-the-tree-of-a-composed-page-describes-its-frames-in-their-own-coordinates)
+list what differs, and [#2474](https://github.com/drnachio/postext/issues/2474)
+has the remaining checks. The engine can keep and report overflowing
 content. Register the actual faces and check font substitutions
 before comparing two publications. For strict font checks set
 `EngineOptions::strict_fonts` before creating the session.
@@ -1229,9 +1231,11 @@ Use `compose_with` to receive pass and stage information and check a
 `CancellationToken`. Pages reported in the middle of a pass are provisional
 until the call succeeds. Inspect `statistics().converged` and `diagnostics()`
 before publishing. A specialized block can still produce a diagnostic and
-a source representation. Full placement of notes, diagrams, equations,
-scores and some custom layouts is under development. The migration
-conformance report lists the exact fields and projects compared.
+a source representation. A formula with TeX that the engine does not
+read prints its source ([#2770](https://github.com/drnachio/postext/issues/2770)),
+and a score needs the drawing that its host engraves. The
+[status page](../../migration/STATUS.md) lists what is pending, and the
+conformance report the exact fields and projects compared.
 
 For a line starting with an escaped punctuation mark, `line_source`
 includes the unprinted backslash. In `pay \$9`, the display index of
@@ -1395,8 +1399,12 @@ The writer always emits checksummed v1, in JavaScript property order.
 
 Archive values preserve types such as own undefined properties and
 byte fields. Use the typed `Snapshot` above for new composition, source
-editing and hit testing. The archive API does not project new snapshots
-onto every historical field or turn an archive into editable source.
+editing and hit testing. The archive API does not turn an archive into
+editable source. In the other direction, `Snapshot::document_tree`
+writes a new composition as the document tree of 1.x, and
+`Snapshot::page_tree` writes one page. Decision
+[408](../../migration/DECISIONS.md#408-where-the-document-tree-differs-from-that-of-1x)
+lists the fields that differ.
 
 If the caller cannot borrow the input for the lifetime of a viewer,
 transfer the buffer to `OwnedFrame`. The directory stores offsets and
@@ -1995,7 +2003,11 @@ and self-contained. Active SVG, external references and DTDs can cause a
 structured error. Page artwork uses positioned glyph outlines and obeys
 outline embedding policy. In a fixed EPUB, upright Chinese and Japanese
 letters are text in subsets of the book's fonts instead, if the fonts are
-redistributable and may be subset. A separate layer carries logical
+redistributable and may be subset. Arabic and other letters from right to
+left are glyphs of such a font as the engine shaped them, under private
+codes that styles take from an attribute. No program finds these codes in
+the text of the page. A reader without `::before` needs an export with
+`embed_fonts: false`. A separate layer carries logical
 text, tables, page breaks, reading order, notes and hyperlinks. The HTML output does
 not include the interactive TypeScript viewer. See the [comparison and
 remaining gaps](../../migration/CONFORMANCE.md#reading-formats).
@@ -2401,13 +2413,16 @@ source. `labels()` contains explicit equation tags. No global equation
 label registry is shared between documents. `unsupported()` identifies
 non-Core MathML elements. `Formula::inspect` can additionally preserve
 unrecognised commands as inert text. Surface `unknown_macros()` to the
-reader when using it. The parser reads the supplied TeX without expanding
-macros. For edition settings, call `math::Macros::from_settings` with the
+reader when using it. A command that the formula itself defines with
+`\newcommand` or `\def` is expanded within that formula only. For edition
+settings, call `math::Macros::from_settings` with the
 `math.macros` object and `expand(tex)` before parsing. Page composition
 already does this. Substitutions run for up to 16 passes and have no
 network, file, process or host access. The parser accepts up to 65,536 input bytes and a
-bounded amount of recursive work. It covers the observed corpus grammar,
-with no claim to full TeX or MathJax compatibility.
+bounded amount of recursive work. It covers the packages of 1.x: the
+AMS environments and signs, `mathtools`, `braket`, colors,
+boxes, `\ce` and `\pu`. Proof trees (`prooftree`) are refused, and their
+source is kept.
 
 `braille::nemeth(&formula)` emits cells for an expression without literary
 switches. The book writer adds UEB switches and caches repeated formulas
@@ -4885,7 +4900,9 @@ A sheet job accepts up to 65,536 artwork annotations per picture
 and at most 1,048,576 copied foreign clip points per panel.
 `plan.policy.limits` applies to text and search. A consumer can
 cancel between panels and during a long search. This operation
-handles lettering. Rich body flow in text panels is still separate.
+handles lettering. The book compositor sets the Markdown of text panels
+([ADR 386](../../migration/DECISIONS.md#386-the-markdown-of-the-text-panels-of-comics)).
+
 ## Read comic pages from a book
 
 The book compositor handles `:::page` scripts between ordinary blocks.
