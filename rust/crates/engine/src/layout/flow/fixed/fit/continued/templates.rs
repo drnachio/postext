@@ -233,6 +233,12 @@ fn receive(
         for i in &chain {
             turn.hidden.remove(i);
         }
+        // The story goes on to a frame of any width.
+        if let Some(target) = &target {
+            let format = &mut input.formats[tail];
+            format.onward = true;
+            format.even |= chain.len() == 1 && target.template.as_ref() == design.id();
+        }
         for n in req.trailing {
             if let Some(i) = design.frame_index(&n) {
                 turn.hidden.remove(&i);

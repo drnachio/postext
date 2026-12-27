@@ -10940,7 +10940,7 @@ and more for columns. 161 trees are equal, and 24 of them are stored for
   closing fence for a part of the group. It shrinks the text of the next page
   instead. We end it there;
 - 1.x divides a group between frames of different width. We move the whole
-  group to the next frame. A box is never divided, in either engine.
+  group to the next frame. Boxes are in decision 454.
 
 ## 393. Write a lost export map again from the book
 
@@ -12130,9 +12130,8 @@ first, and more only when no turn is found. A book without such a section does n
 - A column break in an empty column does nothing, as in 1.x.
 
 **Differences kept.** In 1.x a whole paragraph that opens the first page of the new sheets keeps the measure of the page before, and its
-lines can run up to 316 px out of the column. Here it is measured for its own page. A hidden heading with `span: page` does not open a
-page; in 1.x it does. A figure on a page of its own before a heading that opens a page has the sheets of its section; in 1.x it has the
-following ones.
+lines can run up to 316 px out of the column. Here it is measured for its own page. Decision 452 has
+the rules of hidden headings and of figures left before a title.
 
 **Cost.** An edit in a chapter with such a section usually composes the chapter again, and in the worst case the book. A book that
 alternates sections on every page takes about four times as long as a plain one of the same length. A page that starts with the rest of a
@@ -12412,3 +12411,103 @@ of 3,518 and 13,152 formulas that nobody used while writing it also agree. The c
 **Cost.** The data adds 328 KB to the archive of crates.io, which has 10,265,542 of its 10,485,760 bytes. The first formula of a language
 takes 0.8 to 2.5 ms, and the next ones 0.1 ms at most on average. MathSpeak takes time in the square of the letters with scripts in one row
 (1,000 letters, 180 ms). The library is under Apache-2.0, and its licence travels with the data. Euro braille is not included.
+
+## 452. Closing bands, parts, hidden titles and vertical pages follow the page rules of 1.x
+
+Status: accepted (2026-12-27), #2785.
+
+Small documents made at random showed rules of 1.x that no public book uses.
+
+- Headings before a part, and formulas, tables and chapter-end notes in the band that closes a section, are level as in 1.x. A part followed
+  by a page break takes one page. Text can stand on the page of a part.
+- A hidden heading with `span: page` opens a page, as a visible one does.
+- Objects that wait when a title or a part opens a page with other sheets take the sheets that follow. A page break before the title still
+  belongs to the old section, and the objects go under it.
+- Figures, tables and boxes of vertical pages have the places and the notices of 1.x.
+- A title with nothing above it but a page-wide title stays in its column when the band is short, since there is no better place. Such a
+  chapter could not be composed before.
+- A box that floats after a part stands on the next page, never over the title of the part.
+- Titles at the head of a column that objects made short go on with their box when only a longer column holds both.
+- Chapter-end notes take the measure of the column or of the part page they stand in.
+- The definition of a note between two items does not end their list.
+- A box on other sheets than those of its section is pinned for editing. The book keeps its text at the measure of the section, so an edit
+  in it cannot start from the stored lines.
+
+**Faults of 1.x that are not copied.** It gives up raising a closing cut when another band of the document does not settle in four passes,
+and here each band is settled by itself. Its guard against endless loops can leave one line at the foot of a column. It can cut a band
+between a title and its text after hidden page-wide titles. In a vertical page it lets the rest of a box run off the paper.
+
+**Differences kept.** When the last chapter-end note has two or three lines, the empty column beside it has another height. A box that may
+divide at the end of a chapter in two columns can be cut at another line.
+
+**Still different.** In two vertical columns, a title followed by a floating object at the end of the text stays at the foot of its column,
+and 1.x moves it. Two boxes at the foot of one vertical page can stand in the opposite order. Some objects that wait across sheets of
+different layouts take another place.
+
+**Checked.** Of 330 documents of each kind, compared before and after: headings before a part 38 and 0 different, formulas 143 and 2, tables
+19 and 2, page-wide titles 25 and 0, parts and breaks 90 and 0, chapter-end notes 77 and 19 (the review then made 23 stored cases in a column and a half agree), vertical text 161 and 1, objects before a title
+138 and 0. The cases are in `migration/openers/chapter-rules.json`, and `float_edits` edits the same chapters.
+
+## 453. Whole books follow 1.x in the limits of their trials and in what crosses the side column
+
+Status: accepted (2026-12-27), #2680.
+
+The differences that whole books still had came from a few rules, and not from the measures of the text.
+
+- A paragraph tried with a line more or fewer, to fill a short column, may not be looser than its loosest line now, nor leave more lines
+  ragged. The limits are part of what a kept trial is compared with, so an edit gives the pages of a new composition.
+- An object as wide as the page takes the foot of the side column too. It takes its place in the order of the text, and waits if the side
+  column has no room.
+- Text in joined scripts, and text whose brackets take their script from a code, is planned as a whole paragraph with the costs of other
+  text. A word whose style changes between joined letters keeps the forms of its letters.
+- A heading takes whole lines of the grid only in the text itself. In a box or a frame it has its own height, and its indents in em count in
+  the text size there.
+- In the frames of composed pages no rule ties words, citations or operators.
+- The drawn parts of an exercise in vertical text are measured along the line and turned with it.
+- An upright table that is too deep for its column waits for another. No cut makes it less deep.
+- The caption of a strip is aligned in its whole measure, also on a page read from the right.
+- Lines set without optimal breaks do not divide a word at its signs, and a long word with signs shows the hyphen of its division.
+- A number or a text in the place of a section of settings is an error or is ignored. It stopped the program before.
+
+**Not copied.** In one French chapter set alone, 1.x keeps a trial that holds a floated box twice. In some openers it leaves a column empty
+when it moves a figure after a page-wide box.
+
+**Checked.** `don-quijote#en` (148 pages) and `corporate-fifth-ink-report` (8 pages, two languages) have no page that differs. The guide has
+the page counts of 1.x in Arabic, Russian, Greek, Japanese and Chinese, with 7, 3, 3, 22 and 21 pages that differ in some value. 1,500
+damaged documents were read without a panic.
+
+**Still different.** Some closing pages are one line higher or lower, and vertical guides record other sizes for floated tables and score
+boxes. A ligature divided by a change of style is set as two joined letters, 2 to 3 px wider.
+
+## 454. A frame of a composed page treats each kind of content as a box does
+
+Status: accepted (2026-12-27), #2786 and #2474.
+
+- A heading with a design is set in a frame as in a column of text. It takes the larger of its design, its least height and the lines of its
+  title. It does not open a page and does not span one. Elements that hang from the paper still stand on the paper when the frame is turned,
+  mirrored or scaled. When a story is measured again, the design is prepared again with it.
+- A box or a listing that does not fit is divided, also when the story goes on in a frame of another width, and its rest is broken again for
+  that width. This corrects decision 392. A group of columns still moves whole between frames of different width.
+- A line of code that turns over is kept whole when another cut fits.
+- A column break of the author ends the frame, however little stands before it. A page break does nothing there. Room asked for at the head
+  or the foot of a column is dropped.
+- A figure cited in a frame and the notes called in it leave the frame, and are set in the direction of the page.
+- A frame with a writing mode of its own is measured in that mode.
+- A stanza is measured with its poem, so an edit above a poem composes the page again. Verse that goes on in a frame of another width, or
+  in a frame with smaller text, is broken again for it.
+- A frame with automatic height is as tall as the text before the author's column break, and not as its whole story.
+- Pictures in a frame of several columns get smaller too. With `preferContinue: false` a story that goes on keeps their full size.
+
+**Differences kept, because 1.x is at fault.** In a frame read from the right, captions, notes, contents and index rows start at the right.
+Pictures and tables in a vertical frame of a horizontal page stand upright. Anchors and line numbers of a vertical or scaled frame are given
+where they are on the page. A display formula beside an obstacle takes the room that is left. A score in a frame that shrinks gets smaller.
+Verse is centred again in a scaled frame. A design is measured in the writing mode of its frame, and text that overflows a frame is printed.
+A column break of the author in a box that goes on to the next page opens one page, where 1.x opened 18. Code that goes on in a narrower
+frame is broken again and loses no word.
+
+**Still different.** An empty listing sets a blank line. The start of the source is another at a cut before `:::space` and after `:::toc`,
+and so are some values offered in `frameOverflow`. A table too large for a vertical frame settles on another scale.
+
+**Checked.** Of 3,807 cases, 141 kinds of content in 27 kinds of frame, 3,587 have the tree of 1.x (2,817 before). The others are the
+differences above and those that vertical text also has outside a frame. Of 1,400 frames with
+content chosen at random, 1,224 agree. 91 cases are stored in `migration/openers/chapter-rules.json`.

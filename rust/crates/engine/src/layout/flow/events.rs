@@ -1,7 +1,7 @@
 //! What the paginator asks while it places a run of text: the depth of the
 //! next column, once the objects named so far took their room, and a new
 //! measure for the lines that go on in it.
-use super::{Content, FlowCursor, Item, floats, turns};
+use super::{Content, FlowCursor, Item, Role, floats, panels, turns};
 use crate::Paragraph;
 use postext_layout::paginate::{ColumnEvents, ColumnPart, ColumnTurn, FlowMargins, HeadingRewind};
 use std::{cell::Cell, sync::Arc};
@@ -17,10 +17,14 @@ pub(super) struct Events<'e, 's, 't> {
     pub wide: bool,
     /// Depth of the band where the run starts, without any object.
     pub first: f64,
+    /// Depth of a whole column, or none where titles stay.
+    pub whole: f64,
+    /// What follows the run.
+    pub next: Option<&'e Item>,
     pub turns: Option<&'e mut turns::Turns<'t>>,
     pub rewinds: Option<&'e mut Vec<HeadingRewind>>,
     /// The column looked at last.
-    pub column: &'e Cell<u32>,
+    pub column: &'e Cell<(u32, u32)>,
 }
 
 /// The paragraphs of the run, by their place among all the items.
@@ -39,9 +43,36 @@ fn lines<'l>(
 
 impl Events<'_, '_, '_> {
     /// An object at the measure of its column, if that is not its first one.
-    fn shown(&self, block: usize, column: u32) -> Option<Arc<Item>> {
+    fn shown(&self, block: usize, at: (u32, u32)) -> Option<Arc<Item>> {
         let turns = self.turns.as_deref().filter(|_| !self.wide)?;
-        turns.others.at(self.offset + block, column).cloned()
+        turns.others.at(self.offset + block, at).cloned()
+    }
+
+    /// The titles at the head of a column that objects made short go on with
+    /// their box, if only a longer one holds it.
+    fn box_leaves(&self, turn: ColumnTurn, depth: f64) -> bool {
+        if self.wide || depth >= self.whole - self.seats.grid() {
+            return false;
+        }
+        let title = |i: &&Item| matches!(i.role, Role::Heading(_)) && i.style.keep_next && !i.style.span;
+        let titles = self.items[turn.block..].iter().take_while(title).count();
+        let at = turn.block + titles;
+        let first = self.items.get(at).or(self.next.filter(|i| !i.style.span && i.floats().is_none()));
+        let Some(first) = first.filter(|_| titles > 0) else { return false };
+        let Content::Inset(frame) = &first.content else { return false };
+        let other = self.shown(at, (turn.page, turn.column));
+        let own = other.as_deref().unwrap_or(first).height();
+        let grid = self.seats.grid();
+        let mut cursor = FlowCursor::default();
+        for item in &self.items[turn.block..at] {
+            let foot =
+                panels::origin(cursor, item.style.before, false, grid) + item.height() * item.lines().max(1) as f64;
+            cursor = panels::after(cursor, item, foot, grid, self.whole).0;
+        }
+        let top = panels::origin(cursor, first.style.before, frame.snap_top, grid);
+        // A box that may break leaves its first lines here if they fit.
+        let begins = || at == self.items.len() && panels::begins(frame, depth - top, self.whole);
+        top + own <= self.whole + 0.01 && top + own > depth + 0.01 && !begins()
     }
 
     /// Whether the lines of a block may run beside an object.
@@ -101,17 +132,17 @@ impl ColumnEvents for Events<'_, '_, '_> {
         let index = self.offset + turn.block;
         let skip = if turn.block == 0 { self.continuation } else { 0 };
         let first = turn.first_line == 0 && skip == 0;
-        let other = if first { turns.others.at(index, turn.column) } else { turns.chosen(index) }?;
+        let other = if first { turns.others.at(index, (turn.page, turn.column)) } else { turns.chosen(index) }?;
         let Content::Text { paragraph, .. } = &other.content else { return None };
         paragraph.lines.get(line as usize + skip).map(|l| l.joined)
     }
 
     fn room(&mut self, turn: ColumnTurn, cursor: &mut FlowCursor) -> f64 {
-        self.column.set(turn.column);
+        self.column.set((turn.page, turn.column));
         if !self.seats.active() {
             return if turn.page == self.section { self.first } else { f64::INFINITY };
         }
-        let other = self.shown(turn.block, turn.column);
+        let other = self.shown(turn.block, (turn.page, turn.column));
         let item = other.as_deref().unwrap_or(&self.items[turn.block]);
         let opens = matches!(&item.content, Content::Display(d) if d.floating.is_none()) && turn.first_line == 0;
         self.live.open(self.seats, turn.page, false, opens.then(|| item.height()));
@@ -136,7 +167,8 @@ impl ColumnEvents for Events<'_, '_, '_> {
                 self.live.open_beside(self.seats, cursor);
             }
         }
-        self.live.depth(self.seats, turn.column, self.wide)
+        let depth = self.live.depth(self.seats, turn.column, self.wide);
+        if turn.first_line == 0 && cursor.blocks_in_col == 0 && self.box_leaves(turn, depth) { 0. } else { depth }
     }
 
     fn owed(&mut self, turn: ColumnTurn, (block, line): (usize, u32)) -> f64 {
@@ -163,7 +195,7 @@ impl ColumnEvents for Events<'_, '_, '_> {
         let skip = if part.block == 0 { self.continuation } else { 0 };
         let index = self.offset + part.block;
         let lines = lines(self.items, self.offset, self.turns.as_deref());
-        let other = self.shown(part.block, part.column);
+        let other = self.shown(part.block, (part.page, part.column));
         let item = other.as_deref().unwrap_or(&self.items[part.block]);
         self.live.placed(self.seats, index, item, part, skip, self.wide, &lines);
     }

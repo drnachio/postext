@@ -3,7 +3,7 @@ use crate::tree::value::{Value, json};
 use crate::{
     Snapshot, WritingMode,
     style::PageBreak,
-    vdt::{BlankReason, Fragment, Page, PageRole, PlateArea, Role},
+    vdt::{BlankReason, ComposedFrame, Fragment, Page, PageRole, PlateArea, Role},
 };
 use std::collections::BTreeMap;
 
@@ -80,13 +80,8 @@ pub(super) fn write(book: &Snapshot, page: &Page, names: &block::Names) -> Value
         let left = page.writing == WritingMode::VerticalRl;
         let mut flow = json!({"writingMode":if left {"vertical-rl"} else {"vertical-lr"},
             "rotation":{"direction":"cw","originX":page.bounds.width,"originY":0,"width":page.bounds.height,"height":page.bounds.width}});
-        let axes = central_axes(book, page);
-        if !axes.is_empty() {
-            flow["centralBaselines"] = axes.into();
-        }
-        let dashes = dash_advances(book, page);
-        if !dashes.is_empty() {
-            flow["dashAdvances"] = json!(dashes);
+        for (key, value) in vertical(book, page, None) {
+            flow[key] = value;
         }
         out.set("flow", flow);
     } else if axes.0[0] < 0. {
@@ -153,28 +148,45 @@ fn part(book: &Snapshot, index: usize, part: &crate::vdt::Part) -> Record {
 }
 
 /// The lines of a vertical page that follow its flow. A figure stands upright.
-fn flowing(page: &Page) -> impl Iterator<Item = &crate::vdt::PlacedLine> {
-    let frames = page.composed.iter().flat_map(|c| c.frames.iter());
+/// Those of one frame when it is given.
+fn flowing<'a>(page: &'a Page, only: Option<&'a ComposedFrame>) -> impl Iterator<Item = &'a crate::vdt::PlacedLine> {
+    let own = move |f: &&ComposedFrame| only.is_none_or(|o| std::ptr::eq(o, *f));
+    let frames = page.composed.iter().flat_map(|c| c.frames.iter()).filter(own);
     let boxes = frames.flat_map(|frame| {
         let words = frame.panel.iter().flat_map(|p| p.title.iter().chain(p.label.iter()));
         words.chain(frame.marks.iter())
     });
-    let texts = page.fragments.iter().filter(|f| f.object.is_none() && !f.hidden).flat_map(|f| {
+    let texts = held(page, only).map(|(_, f)| f).filter(|f| f.object.is_none() && !f.hidden).flat_map(|f| {
         let art = f.callout.iter().filter_map(|c| c.art.as_deref()).flat_map(|a| a.lines.iter());
         f.positioned_lines().chain(art)
     });
     texts.chain(boxes)
 }
 
+/// The fragments of a page or of one of its frames.
+fn held<'a>(page: &'a Page, only: Option<&ComposedFrame>) -> impl Iterator<Item = (usize, &'a Fragment)> + use<'a> {
+    let range = only.map_or(0..page.fragments.len(), |f| f.fragments.clone());
+    page.fragments.iter().enumerate().take(range.end).skip(range.start)
+}
+
+/// What the readers of 1.x need to paint the vertical lines of a page, or
+/// of one frame: the axis of each family and the length of its dashes.
+pub(super) fn vertical(book: &Snapshot, page: &Page, only: Option<&ComposedFrame>) -> Vec<(&'static str, Value)> {
+    let axes = central_axes(book, page, only);
+    let dashes = dash_advances(book, page, only);
+    let axes = (!axes.is_empty()).then(|| ("centralBaselines", axes.into()));
+    axes.into_iter().chain((!dashes.is_empty()).then(|| ("dashAdvances", json!(dashes)))).collect()
+}
+
 /// The axis that each family of a vertical page is centred on, in ems.
-fn central_axes(book: &Snapshot, page: &Page) -> BTreeMap<std::sync::Arc<str>, f64> {
+fn central_axes(book: &Snapshot, page: &Page, only: Option<&ComposedFrame>) -> BTreeMap<std::sync::Arc<str>, f64> {
     let fonts = book.fonts();
-    let used = flowing(page).flat_map(|l| l.line.runs.iter()).map(|r| (r.font, r.figures));
+    let used = flowing(page, only).flat_map(|l| l.line.runs.iter()).map(|r| (r.font, r.figures));
     // The face of a text counts too when all its words have others.
     let shown = |&(at, f): &(usize, &Fragment)| {
         f.object.is_none() && !f.hidden && !page.heading_band(at).is_some_and(|b| b.opener)
     };
-    let named = page.fragments.iter().enumerate().filter(shown).filter_map(|(_, f)| {
+    let named = held(page, only).filter(shown).filter_map(|(_, f)| {
         let text = &super::block::style(book, f).text;
         Some((fonts.select(&text.family, text.weight, text.italic)?, figures::mask(&text.features)))
     });
@@ -184,9 +196,13 @@ fn central_axes(book: &Snapshot, page: &Page) -> BTreeMap<std::sync::Arc<str>, f
 }
 
 /// The advance of each dash that fills its cell in a vertical line, in ems.
-fn dash_advances(book: &Snapshot, page: &Page) -> BTreeMap<String, BTreeMap<String, f64>> {
+fn dash_advances(
+    book: &Snapshot,
+    page: &Page,
+    only: Option<&ComposedFrame>,
+) -> BTreeMap<String, BTreeMap<String, f64>> {
     let mut out: BTreeMap<_, BTreeMap<_, _>> = BTreeMap::new();
-    for line in flowing(page) {
+    for line in flowing(page, only) {
         for run in line.line.runs.iter() {
             let dashes = line.line.text[run.text.clone()].chars();
             let dashes = dashes.filter(|c| matches!(c, '\u{2013}'..='\u{2015}' | '\u{2e3a}' | '\u{2e3b}' | '\u{ff0d}'));
@@ -235,6 +251,7 @@ fn opens_chapter(book: &Snapshot, page: &Page) -> bool {
     let first = page.fragments.iter().filter(text).min_by_key(|f| f.column);
     first.is_some_and(|f| {
         matches!(f.role, Role::Heading(_))
-            && Some(super::block::style(book, f)).is_some_and(|s| s.span || s.break_before != PageBreak::Auto)
+            && Some(super::block::style(book, f))
+                .is_some_and(|s| s.span || s.opens_band.is_some() || s.break_before != PageBreak::Auto)
     })
 }

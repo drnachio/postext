@@ -27,24 +27,37 @@ impl<'a, 'b> Trials<'a, 'b> {
     }
 }
 pub(super) fn divides(story: &[Item]) -> bool {
-    story.iter().any(|item| {
-        matches!(&item.content,Content::Text{paragraph,..}
-        if paragraph.lines.iter().any(|line|line.hyphenated && !line.text.trim().contains(char::is_whitespace)))
+    story.iter().any(|item| match &item.content {
+        Content::Inset(frame) => frame.breaks(0..frame.rows(), &parted),
+        content => content.words().is_some_and(|p| parted(&p.lines)),
     })
 }
+/// A line that holds nothing but the head of a word wider than it.
+pub(super) fn parted(lines: &[std::sync::Arc<crate::Line>]) -> bool {
+    lines.iter().any(|line| line.hyphenated && !line.text.trim().contains(char::is_whitespace))
+}
 pub(super) fn scales(min: f64) -> Vec<f64> {
+    below(1., min)
+}
+/// The sizes to try under `from`, which was tried before.
+pub(super) fn below(from: f64, min: f64) -> Vec<f64> {
     let mut result = Vec::new();
     for k in 1..40 {
-        let s = 1. - f64::from(k) * 0.025;
+        let s = from - f64::from(k) * 0.025;
         if s <= min + 1e-6 {
             break;
         }
         result.push((s * 10000.).round() / 10000.);
     }
-    if min < 1. - 1e-6 {
+    if min < from - 1e-6 {
         result.push((min * 10000.).round() / 10000.)
     }
     result
+}
+/// The sizes to try for the text of a frame. A trial of a smaller least one
+/// starts under the size the text already has.
+pub(super) fn text_scales(fit: &Value) -> Vec<f64> {
+    below(fit["tried"].as_f64().unwrap_or(1.), fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.))
 }
 pub(super) const BUDGET: usize = 95;
 pub(super) fn initial_fit(
@@ -105,6 +118,9 @@ impl Trials<'_, '_> {
                 self.stats.measured += 1;
                 continue;
             }
+            if self.retitle(item, width, None)? {
+                continue;
+            }
             if let Content::Text { paragraph, .. } = &mut item.content
                 && let Some(measured) = self.work.measured[item.id.chapter][item.id.index].as_ref()
             {
@@ -139,8 +155,7 @@ impl Trials<'_, '_> {
             let Some(width) = sizing.widths.get_mut(&k) else { continue };
             let f = &input.formats[k];
             let room = f.measure;
-            let wrap =
-                story.iter().any(|item| matches!(&item.content,Content::Text{paragraph,..} if paragraph.lines.len()>1));
+            let wrap = story.iter().any(|item| item.content.words().is_some_and(|p| p.lines.len() > 1));
             let wider;
             let sample = if wrap {
                 wider = self.try_width(story, room * 8., job)?;
@@ -151,7 +166,7 @@ impl Trials<'_, '_> {
             let mut end = 0f64;
             for item in sample {
                 match &item.content {
-                    Content::Text { paragraph, .. } => {
+                    content if let Some(paragraph) = content.words() => {
                         for l in paragraph.lines.iter() {
                             if !l.text.is_empty() {
                                 end = end.max(l.offset + l.natural)
@@ -211,6 +226,7 @@ impl Trials<'_, '_> {
             doc: self.plan.doc,
             em: self.plan.styles.body.text.size,
             originals: keep.then(Default::default),
+            full: Default::default(),
         };
         let mut pictures = fitter.fit_pictures(input, stories, sizing, boxes, job)?;
         self.exclusions(input, stories, sizing, boxes, job)?;
@@ -296,7 +312,11 @@ impl Trials<'_, '_> {
                     .turn
                     .as_ref()
                     .map_or_else(|| super::fit::off_page(&input.source, f), |t| t.can_send(input, k));
-            if lacks && can_continue && fit["preferContinue"] != false {
+            let parted = sizing.turn.is_some() && super::fit::parted(story, start);
+            if can_continue && (parted || lacks && fit["preferContinue"] != false) {
+                if let Some(s) = owner {
+                    fitter.enlarge(format, (k, start, top), &mut stories[s], sizing);
+                }
                 if sizing.turn.is_none() || sizing.forward(input, k, stories, boxes, self)? {
                     continue;
                 }
@@ -305,7 +325,6 @@ impl Trials<'_, '_> {
                 if let Some(s) = owner
                     && f["next"].is_null()
                     && !mode.vertical()
-                    && format.count == 1
                     && template.picture_groups().get(k).is_none_or(Option::is_none)
                 {
                     fitter.fit_frame(input, (k, s, start, top), &mut stories[s], sizing, boxes, false);
@@ -313,12 +332,14 @@ impl Trials<'_, '_> {
                 }
             }
             let story = owner.map_or(&[][..], |i| stories[i].as_slice());
-            let shrink =
-                fit["shrinkText"] != false && budget > 0 && self.shrinks(story.get(start.item..).unwrap_or_default());
+            let shrink = fit["shrinkText"] != false && budget > 0 && self.shrinks(story, start.item);
             let measure = |scale| mode.measure(format.column_at(r, 0, scale)).max(1.);
             if !shrink {
                 if lacks && can_continue {
                     pictures.release(input, k, sizing, boxes, em);
+                    if let Some(s) = owner {
+                        fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
+                    }
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
                 continue;
@@ -329,10 +350,13 @@ impl Trials<'_, '_> {
             if !(lacks || whole) {
                 continue;
             }
-            let mut candidates = scales(fit["minScale"].as_f64().unwrap_or(0.9).clamp(0.1, 1.));
+            let mut candidates = text_scales(fit);
             if candidates.is_empty() {
                 if lacks && can_continue {
                     pictures.release(input, k, sizing, boxes, em);
+                    if let Some(s) = owner {
+                        fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
+                    }
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
                 continue;
@@ -359,6 +383,8 @@ impl Trials<'_, '_> {
                     self.reflow(&mut next, start, measure(scale), job)?;
                     next
                 };
+                let area = input.page.writing.depth(input.page.content_area(input.at));
+                self.stand(&mut candidate, start, (format, measure(scale), scale), area, job)?;
                 // The pictures keep the size on the page that they already have.
                 if let Some(&(by, _)) = sizing.pictures.get(&k) {
                     let items = &mut candidate[start.item..];
@@ -372,7 +398,7 @@ impl Trials<'_, '_> {
                 // siblings may move. Re-solve only when this can matter.
                 let title = format.rewrap_title(measure(scale), self)?;
                 let natural = super::fit::tail_height(&candidate, format, start, scale)
-                    + top
+                    + top * scale
                     + format.title_change(&title) * scale;
                 let height = pictures.chosen(input, k).map_or(natural, |by| {
                     natural - super::pictures::picture_depth(&candidate[start.item..]) * scale * (1. - by)
@@ -436,6 +462,9 @@ impl Trials<'_, '_> {
                 sizing.heights[k] = base;
                 if lacks && can_continue {
                     pictures.release(input, k, sizing, boxes, em);
+                    if let Some(s) = owner {
+                        fitter.enlarge(&input.formats[k], (k, start, top), &mut stories[s], sizing);
+                    }
                     sizing.forward(input, k, stories, boxes, self)?;
                 }
             }
@@ -527,6 +556,9 @@ impl Trials<'_, '_> {
                 self.stats.measured += 1;
                 continue;
             }
+            if cut == 0 && self.retitle(item, width, None)? {
+                continue;
+            }
             let Content::Text { paragraph, marker, .. } = &mut item.content else { continue };
             let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref() else { continue };
             // Only a new list context needs new labels. Reuse the original
@@ -548,6 +580,7 @@ impl Trials<'_, '_> {
                     previous: marker.as_deref(),
                     local: frame.lists(self.plan.styles),
                     area,
+                    held: true,
                 };
                 placed = lists.marker(self.worker, self.plan, item.id, options, mut_style, job)?;
                 item.style = style;
@@ -597,6 +630,15 @@ pub(in crate::layout::flow) fn rest(
     use crate::Error;
     use std::sync::Arc;
     if record.poem.is_some() {
+        // The lines that were not placed are those of the poem at its new
+        // measure. A line that turns over at the cut keeps its breaks.
+        let next = record.reflow(worker, base, measures)?;
+        let kept = |line: &Arc<crate::Line>| next.lines.binary_search_by_key(&line.plain.start, |l| l.plain.start);
+        let found = paragraph.lines.iter().enumerate().skip(cut).find_map(|(n, line)| Some((n, kept(line).ok()?)));
+        let (whole, from) = found.unwrap_or((paragraph.lines.len(), next.lines.len()));
+        let lines: Vec<_> = paragraph.lines[..whole].iter().chain(&next.lines[from..]).cloned().collect();
+        paragraph.depth = lines.iter().map(|l| l.height).sum();
+        paragraph.lines = lines.into();
         return Ok(());
     }
     let first = paragraph.lines.get(cut).ok_or(Error::InvalidPosition)?;

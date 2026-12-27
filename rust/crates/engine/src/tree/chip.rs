@@ -126,8 +126,10 @@ fn icon(sheet: Sheet<'_>, chip: &Chip) -> Record {
 }
 
 /// Letters that run from right to left.
+/// A letter written to the left. Digits are not.
 fn arabic(c: char) -> bool {
-    matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}')
+    !matches!(c, '\u{660}'..='\u{669}' | '\u{6f0}'..='\u{6f9}')
+        && matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{feff}')
 }
 
 /// A label. Its colour is left out when it is that of the words around it.

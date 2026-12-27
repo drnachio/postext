@@ -212,7 +212,14 @@ fn physical_placement_keeps_vertical_and_mirrored_captions_attached() -> Result<
         assert!((c.sheet().frame.x - art.x).abs() < 1e-10);
         assert!((c.sheet().frame.y - art.y).abs() < 1e-10);
         assert_eq!(f.caption_background.as_ref().unwrap().0, project(s.background.as_ref().unwrap().0));
-        assert_eq!(f.lines[0].bounds, project(s.caption[0].bounds));
+        let caption = project(s.caption[0].bounds);
+        if dir == "rtl" {
+            // The words end where the strip does, at the right.
+            assert!((f.lines[0].advance_bounds().right() - caption.right()).abs() < 1e-9);
+            assert_eq!(f.lines[0].bounds.y, caption.y);
+        } else {
+            assert_eq!(f.lines[0].bounds, caption);
+        }
         assert_eq!(f.lines[0].line.writing, page.writing);
         assert!(!art.intersects(f.lines[0].bounds));
     }

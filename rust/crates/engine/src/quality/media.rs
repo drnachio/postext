@@ -278,6 +278,11 @@ impl Snapshot {
         asked.is_some_and(|a| a.granted(column, (a.room(column, self.styles()), f.bounds.height), false).is_ok())
     }
 
+    fn crosses(&self, id: &str) -> bool {
+        let doc = self.document();
+        doc.resource(id).is_some_and(|r| r.placement_in(doc).get("span") == "page")
+    }
+
     fn media_moves(&self, cancel: &CancellationToken, out: &mut Vec<MediaNotice>) -> Result<()> {
         let mut previous: Option<(&Page, &Fragment)> = None;
         for page in self.pages() {
@@ -296,6 +301,14 @@ impl Snapshot {
                     continue;
                 }
                 let Some(resource) = &f.anchor else { continue };
+                if matches!(f.object.as_deref(), Some(crate::vdt::Object::Table(t)) if t.part.is_some()) {
+                    // A table that divides fills its columns as it can.
+                    continue;
+                }
+                if self.crosses(resource) {
+                    // One set across the page is a box of the page.
+                    continue;
+                }
                 let Some(source) = self.fragment_source(f) else { continue };
                 // A zero-width placement immediately follows its
                 // paragraph or box and has no separate source index.

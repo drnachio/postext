@@ -76,7 +76,12 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
         let Some(entry) = old.entry(target) else { return Ok(None) };
         let Some(record) = entry.measured.as_deref() else { return Ok(None) };
         let record = if target == id { measured } else { record };
-        if entry.influence != Influence::Free || record.style.span || record.style.break_before != PageBreak::Auto {
+        // A stanza is measured with its poem, whose style is not its own.
+        if record.poem.is_some()
+            || entry.influence != Influence::Free
+            || record.style.span
+            || record.style.break_before != PageBreak::Auto
+        {
             return Ok(None);
         }
         items.push(Item {
@@ -96,6 +101,7 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
     let plan = Geometry {
         start: 0,
         chapters: &[],
+        exercises: None,
         rows: super::RowOrigin::Paragraph,
         styles: old.styles(),
         max_pages: usize::MAX,

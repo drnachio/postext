@@ -291,6 +291,9 @@ pub(super) fn position(
     })
 }
 
+/// A measure that no line of a design fills, short enough for a vertical one.
+const OPEN: f64 = 1e7;
+
 pub(super) struct Row {
     pub line: Arc<Line>,
     pub editable: bool,
@@ -330,7 +333,7 @@ impl Label {
         }
         let mut wide = style.clone();
         wide.text.word_spacing += extra;
-        let mut set = self.row(worker, &wide, text, at, f64::MAX)?;
+        let mut set = self.row(worker, &wide, text, at, OPEN)?;
         let row = Arc::make_mut(&mut set);
         let space = worker.word_space(style)?;
         (row.natural, row.space_ratio) = (line.natural, Some((space + extra) / space));
@@ -391,7 +394,7 @@ impl Label {
         fill: bool,
     ) -> Result<Option<Vec<CutRow>>> {
         // Joined letters are never parted.
-        if style.writing.vertical() || text.chars().any(joins_letters) {
+        if text.chars().any(joins_letters) {
             return Ok(None);
         }
         let units = |byte: usize| text[..byte].utf16_len();

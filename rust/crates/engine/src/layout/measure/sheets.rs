@@ -23,6 +23,20 @@ pub(in crate::layout) struct Door {
     pub ends: Vec<(Arc<str>, BlockId)>,
     pub ordinal: usize,
 }
+impl Door {
+    /// The same state for a block further up.
+    pub fn at(&self, id: BlockId) -> Self {
+        Self {
+            id,
+            section: self.section.clone(),
+            palette: self.palette.clone(),
+            seen: self.seen.clone(),
+            called: self.called.clone(),
+            ends: vec![],
+            ordinal: 0,
+        }
+    }
+}
 
 /// The text from a door on, for the sheets of the section before it.
 pub(in crate::layout) struct Spill<'a> {
@@ -74,7 +88,14 @@ pub(super) struct Room {
     pub side_text: bool,
 }
 impl Room {
+    /// `main` asks for the wide column of a page whose columns differ, and
+    /// for the part page otherwise.
     fn new(styles: &crate::Styles, main: bool) -> Self {
+        let part = (main && (styles.page.side.is_none() || !styles.page.side_text)).then(|| styles.part_body());
+        if let Some(Ok(part)) = part {
+            let measure = part.page.writing.measure(part.page.content_area(0));
+            return Self { measure, main: measure, wide: measure, side_text: false };
+        }
         let page = &styles.page;
         let mut frames = page.frames(0, styles.body.rtl);
         if main {
@@ -131,6 +152,8 @@ struct Cut {
     at: usize,
     styles: Arc<crate::Styles>,
     door: Option<Box<Door>>,
+    /// The manuscript as it is there, when it does open one.
+    left: Option<Box<Door>>,
     /// A manual page break opens it.
     broken: bool,
 }
@@ -192,7 +215,7 @@ impl Sheets {
             _ => None,
         });
         let broken = door.is_none() && breaks.next() == Some(true);
-        self.cuts.push(Cut { at, styles: wanted.clone(), door, broken });
+        self.cuts.push(Cut { at, styles: wanted.clone(), door, left: None, broken });
         self.current = wanted.clone();
         self.room = Room::new(wanted, self.main);
     }
@@ -222,6 +245,13 @@ impl Sheets {
         self.cut(wanted, at, (list, notes), None);
     }
 
+    /// Objects of the text so far may still wait for a page at this change.
+    pub fn leave(&mut self, door: Option<Door>) {
+        if let Some(cut) = self.cuts.last_mut().filter(|_| door.is_some()) {
+            cut.left = door.map(Box::new);
+        }
+    }
+
     /// Forget the changes in text that has been left out of the list.
     pub fn within(&mut self, len: usize) {
         self.cuts.retain(|c| c.at < len);
@@ -231,12 +261,12 @@ impl Sheets {
         spaced(&mut list, &mut self.cuts);
         let mut runs = Vec::with_capacity(self.cuts.len() + 1);
         let mut followed = false;
-        for Cut { at, styles, door, broken } in self.cuts.into_iter().rev() {
-            runs.push(Run { styles, items: list.split_off(at), wide: vec![], door, broken: followed });
+        for Cut { at, styles, door, left, broken } in self.cuts.into_iter().rev() {
+            runs.push(Run { styles, items: list.split_off(at), wide: vec![], door, left, broken: followed });
             followed = broken;
         }
         if !list.is_empty() || runs.is_empty() {
-            runs.push(Run { styles: self.first, items: list, wide: vec![], door: None, broken: followed });
+            runs.push(Run { styles: self.first, items: list, wide: vec![], door: None, left: None, broken: followed });
         }
         runs.reverse();
         runs

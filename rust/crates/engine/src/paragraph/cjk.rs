@@ -707,6 +707,15 @@ pub(super) fn set(
             let between = |s: &&mut Piece| s.space && s.row == 0. && !s.units.is_empty();
             pieces.iter_mut().filter(between).for_each(|s| s.width += room / spaces as f64);
         }
+        let justified =
+            vertical && p.align == Alignment::Justify && !last && loc[2] & CJK_LINE_FLAG_HAS_SPACE_RATIO == 0;
+        let labelled = if justified && !loose { label_line(input, &pieces, composition.enclosed_as_cjk) } else { None };
+        let natural = natural - labelled.map_or(0., |w| (w - ctx.faces.space) * spaces as f64);
+        let asked = labelled.map(|w| w / ctx.faces.space);
+        if Line::loose_ratio(p.align, false, asked).is_some() {
+            // It would ask for too much space: it stays ragged.
+            pieces.iter_mut().filter(|s| s.space).for_each(|s| s.width = ctx.faces.space);
+        }
         let mut line = ink.line(
             worker,
             ctx,
@@ -730,6 +739,9 @@ pub(super) fn set(
             // A line that asks for too much space stays ragged.
             set.ragged_space_ratio = Line::loose_ratio(p.align, set.last, Some(dim[2]));
             set.space_ratio = set.ragged_space_ratio.is_none().then_some(dim[2]);
+        } else if asked.is_some() {
+            set.ragged_space_ratio = Line::loose_ratio(p.align, false, asked);
+            set.space_ratio = asked.filter(|_| set.ragged_space_ratio.is_none());
         }
         if loc[2] & CJK_LINE_FLAG_LOOSE != 0 {
             Arc::make_mut(&mut line).cjk_loose = true;
@@ -737,6 +749,22 @@ pub(super) fn set(
         lines.push(line);
     }
     Ok(Some(false))
+}
+
+/// The spaces of a line without ideographs whose only upright cells are the
+/// numbers of references. A label is a word of the line, whatever stands in it.
+fn label_line(input: &super::Input, pieces: &[Piece], enclosed: bool) -> Option<f64> {
+    use postext_measure::cjk::classes::is_cjk_grapheme;
+    let label = |at: usize| input.apart.iter().any(|a| a.whole && (a.start as usize..a.end as usize).contains(&at));
+    let mut labels = pieces.iter().filter(|p| !p.space && label(p.units.start)).peekable();
+    labels.peek()?;
+    let western = |p: &Piece| {
+        let mut text = char::decode_utf16(input.units[p.units.clone()].iter().copied());
+        label(p.units.start) || !p.combined && text.all(|c| c.is_ok_and(|c| !is_cjk_grapheme(u32::from(c), enclosed)))
+    };
+    let spaces = |p: &&Piece| p.space && p.row == 0. && !p.units.is_empty();
+    let space = pieces.iter().find(spaces)?.width;
+    pieces.iter().all(|p| !p.units.is_empty() && western(p)).then_some(space)
 }
 
 #[test]

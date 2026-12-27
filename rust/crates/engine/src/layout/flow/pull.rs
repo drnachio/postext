@@ -208,7 +208,8 @@ impl Round<'_, '_, '_, '_> {
             return Ok(None);
         }
         let text = plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]);
-        let [_, widest] = reuse::Trial::limits(plan.styles, &text, &item.style, paragraph);
+        let mut limits = reuse::Limits::new(plan.styles, &text, &item.style, paragraph);
+        limits.tracking = 0.;
         let source = self.fit.work.measured[item.id.chapter][item.id.index].as_deref();
         let of = reuse::Tried {
             text: &text,
@@ -217,7 +218,7 @@ impl Round<'_, '_, '_, '_> {
             paragraph,
             opening: source.and_then(|r| r.opening.as_deref()),
         };
-        of.set(self.fit.worker, self.fit.stats, self.job.cancel, ([0., widest], width), -1)
+        of.set(self.fit.worker, self.fit.stats, self.job.cancel, (limits, width), -1)
     }
 
     /// Read the white of the figures again off the last placement. It goes

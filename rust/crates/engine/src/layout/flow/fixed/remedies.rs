@@ -112,7 +112,17 @@ impl Review<'_, '_, '_, '_> {
 
     fn story(&self, k: usize) -> Option<usize> {
         let design = self.design();
-        self.input.plan.stories.iter().position(|s| design.chain(&s.head).contains(&k))
+        let stories = &self.input.plan.stories;
+        if let Some(s) = stories.iter().position(|s| design.chain(&s.head).contains(&k)) {
+            return Some(s);
+        }
+        // The story of another template came from one of its frames.
+        let name = design.frames()[k]["name"].as_str()?;
+        let from = self.info.frame(name)?.continued_from.as_deref()?.split_once(':')?.1;
+        let from = from.rsplit_once('~').map_or(from, |(name, _)| name);
+        let first = &self.before.template;
+        let sender = first.frame_index(from)?;
+        stories.iter().position(|s| first.chain(&s.head).contains(&sender))
     }
 
     /// Whether its content comes from another page, and goes on as it came.
@@ -244,6 +254,7 @@ impl Review<'_, '_, '_, '_> {
             if shrinks { f["fit"]["minScale"].as_f64().unwrap_or(0.9).min(self.info.frames[self.i].scale) } else { 1. };
         if from > LEAST + 1e-6 && self.story(k).is_some() {
             let patched = design.with_frame(k, |f| {
+                f["fit"]["tried"] = from.into();
                 f["fit"]["minScale"] = LEAST.into();
                 f["fit"]["shrinkText"] = true.into();
             });

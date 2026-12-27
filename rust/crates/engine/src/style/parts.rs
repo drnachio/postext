@@ -176,6 +176,15 @@ impl Styles {
         self.named_headings.values_mut().flatten().for_each(turn);
     }
 
+    /// The same styles for text that runs in another direction, in a frame of
+    /// its own writing mode.
+    pub(crate) fn turned(&self, writing: crate::style::WritingMode) -> Self {
+        let mut local = self.clone();
+        local.turn(writing);
+        local.page.writing = writing;
+        local
+    }
+
     /// The same text on the sheets of `other`.
     pub(crate) fn on(&self, other: &Self) -> Self {
         let mut local = self.clone();

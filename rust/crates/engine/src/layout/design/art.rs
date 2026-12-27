@@ -117,8 +117,16 @@ impl Layout<'_> {
         (Arc::new(panel), ink(if is_gradient(fill) { &fill["stops"][0]["color"] } else { fill }))
     }
 
+    /// The words of a title run as those of its frame.
+    fn writing(&self) -> WritingMode {
+        if self.sheet {
+            return WritingMode::Horizontal;
+        }
+        self.title.map_or(self.styles.page.writing, |t| t.style.writing)
+    }
+
     fn vertical(&self) -> bool {
-        !self.sheet && self.styles.page.writing.vertical()
+        self.writing().vertical()
     }
 
     pub fn element(&self, e: &Value, p: Placement, worker: &mut Composer) -> Result<Option<Placed>> {
@@ -217,11 +225,7 @@ impl Layout<'_> {
                 let leading =
                     if default { Some(style.text.leading / style.text.size) } else { design::leading(e, &style) };
                 let down = e["writingMode"] == "vertical-rl" && !self.vertical();
-                let writing = match self.sheet {
-                    _ if down => WritingMode::VerticalRl,
-                    true => WritingMode::Horizontal,
-                    false => styles.page.writing,
-                };
+                let writing = if down { WritingMode::VerticalRl } else { self.writing() };
                 let p = if down { p.turned() } else { p };
                 design::configure(&mut style, leading, writing, default || e["hyphenate"] == true);
                 let width = if default { Some(p.room) } else { p.width };
@@ -241,7 +245,7 @@ impl Layout<'_> {
                 };
                 let area = design::TextBox { padding, tracking: style.text.tracking, align: p.align };
                 let wrap = (width.unwrap_or(p.room) - padding.left - padding.right).max(0.01);
-                let wrapped = match design::Wrapped::read(e, &style).filter(|_| !self.vertical() && !down) {
+                let wrapped = match design::Wrapped::read(e, &style).filter(|_| !down) {
                     Some(w) => w.lines(&label, worker, &style, &styles.page, wrap)?,
                     None => None,
                 };
@@ -282,15 +286,30 @@ impl Layout<'_> {
                 let map = if down { DOWN.then(map) } else { map };
                 if let Some(mut letter) = letter {
                     let depth = letter.row.line.height;
-                    let foot = area.top(e, bounds, rows.len() as f64 * style.text.leading)
-                        + (letter.line as f64 + 0.8) * style.text.leading;
+                    let leading = style.text.leading;
+                    let head = area.top(e, bounds, rows.len() as f64 * leading) + letter.line as f64 * leading;
+                    // In a vertical line the letters stand on its middle, and
+                    // the feet of the initial are level with those beside it.
+                    let rise = |line: Option<&crate::Line>| {
+                        line.and_then(|l| l.runs.first()).map_or(0., |r| {
+                            let face = worker.fonts().get(r.font);
+                            r.size * face.map_or(crate::FontFace::DEFAULT_CENTRAL_BASELINE, |f| f.central_baseline())
+                        })
+                    };
+                    let (foot, own) = if self.vertical() {
+                        let beside = rise(rows.get(letter.line).map(|r| &*r.line));
+                        (head + 0.5 * leading + beside, 0.5 * depth + rise(Some(&letter.row.line)))
+                    } else {
+                        (head + 0.8 * leading, 0.8 * depth)
+                    };
                     let at = Rect::new(bounds.x + padding.left, foot - 0.8 * depth, letter.row.line.natural, depth);
+                    let row = Rect { y: foot - own, ..at };
                     let ink = ink(&e["dropCap"]["color"]).or_else(|| color.clone());
                     if let Some(pen) = pen(&ink) {
                         pen.set(&mut letter.row.line);
                     }
                     let lines: Vec<_> =
-                        design::position(vec![letter.row], &Value::Null, depth, at, map, false, Default::default())
+                        design::position(vec![letter.row], &Value::Null, depth, row, map, false, Default::default())
                             .collect();
                     let element = HeadingElement {
                         id: format!("{id}-dropcap").into(),

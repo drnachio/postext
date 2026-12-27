@@ -8,7 +8,13 @@ pub(super) fn write(e: &Equation, color: Option<Color>) -> Value {
     let b = layout.view_box;
     let mut paths = vec![];
     let mut svg = String::new();
-    layout.paths(|fill, path| {
+    // How many outlines are painted before each letter without one.
+    let mut before = vec![];
+    let _: Result<(), std::convert::Infallible> = layout.visit(|fill, path| {
+        let Some(path) = path else {
+            before.push(paths.len());
+            return Ok(());
+        };
         let d = data(path);
         let fill = match fill {
             MathFill::Foreground => "currentColor".into(),
@@ -17,6 +23,7 @@ pub(super) fn write(e: &Equation, color: Option<Color>) -> Value {
         };
         let _ = write!(svg, "<path d=\"{d}\" fill=\"{fill}\"/>");
         paths.push(json!({"d":d,"fill":fill}));
+        Ok(())
     });
     let height = layout.height();
     let svg = format!(
@@ -28,7 +35,10 @@ pub(super) fn write(e: &Equation, color: Option<Color>) -> Value {
         "heightPx":height,"ascentPx":layout.ascent,"depthPx":layout.depth,"scale":layout.scale});
     let letters: Vec<_> = layout
         .fallback_text()
-        .map(|t| json!({"text":t.scalar.to_string(),"x":t.origin.x,"y":t.origin.y,"em":t.em,"fill":"currentColor"}))
+        .zip(before)
+        .map(|(t, n)| {
+            json!({"text":t.scalar.to_string(),"x":t.origin.x,"y":t.origin.y,"em":t.em,"fill":"currentColor","beforePath":n})
+        })
         .collect();
     if !letters.is_empty() {
         out["fallbackText"] = letters.into();

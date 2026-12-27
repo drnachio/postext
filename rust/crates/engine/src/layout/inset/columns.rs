@@ -95,7 +95,7 @@ impl Scope {
         plan: &Plan<'_>,
         b: &Block,
         id: BlockId,
-        available: f64,
+        (available, holder): (f64, Option<&crate::layout::flow::fixed::Format>),
         start: usize,
         parent: Option<&Self>,
         nested: bool,
@@ -103,13 +103,16 @@ impl Scope {
         let attr = |k: &str| b.attrs.get(k).map(String::as_str);
         let page = &plan.styles.page;
         let inside = parent.is_some();
-        let body = parent.map_or(&plan.styles.body, |p| &p.body);
+        let own = holder.map_or(&plan.styles.body, |f| &f.body);
+        let body = parent.map_or(own, |p| &p.body);
+        let holder = holder.map(|f| f.columns(plan.styles));
         let em = body.text.size;
         let len = |k: &str| attr(k).and_then(|s| length(s, page.dpi, em));
-        let span = !inside && attr("span") == Some("page");
+        let span = !inside && holder.is_none() && attr("span") == Some("page");
         let inner = if span { page.writing.measure(page.content_area(0)) } else { available };
         let count = attr("count").and_then(integer).unwrap_or(2).clamp(1, MAX);
         let line = plan.main.body.text.leading;
+        let line = holder.map_or(line, |(gap, ..)| gap);
         let default_gap = parent.map_or(if span { page.gutter } else { line }, |p| p.column_gap);
         let gap = len("gap").unwrap_or(default_gap);
         let width = ((inner - gap * (count - 1) as f64) / count as f64).max(1.);
@@ -149,6 +152,7 @@ impl Scope {
             cuts: Breaks::default(),
             whole: Distribution::default(),
         };
+        let (words, lists) = holder.map_or((None, None), |(_, words, lists)| (words, lists));
         let name = if span { "__postext-flow-columns-page" } else { "__postext-flow-columns" };
         Self {
             id,
@@ -156,8 +160,8 @@ impl Scope {
             style: Arc::new(style),
             anchor: attr("id").map(Into::into),
             body: body.clone(),
-            text: parent.map(|p| p.text.clone()).unwrap_or_default(),
-            lists: parent.map(|p| p.lists.clone()).unwrap_or_default(),
+            text: parent.map_or_else(|| words.cloned().unwrap_or_default().into(), |p| p.text.clone()),
+            lists: parent.map(|p| &p.lists).or(lists).cloned().unwrap_or_default(),
             column: inner,
             column_gap: default_gap,
             frame: Frame {
@@ -216,8 +220,47 @@ impl Scope {
 }
 
 impl Frame {
+    /// Whether columns run in it, at any depth.
+    pub(in crate::layout) fn grouped(&self) -> bool {
+        self.group.is_some()
+            || self.items().any(|item| matches!(&item.content, crate::layout::Content::Inset(inner) if inner.grouped()))
+    }
+
     pub(in crate::layout) fn transparent_group(&self) -> bool {
         self.group.as_ref().is_some_and(|g| g.inside)
+    }
+
+    /// The depth of the pictures of a group of columns that holds any.
+    pub(in crate::layout) fn pictures(&self) -> Option<f64> {
+        self.group.as_ref()?;
+        let image = |c: &super::Child| match &c.item.content {
+            crate::layout::Content::Display(d) => d.picture_height(),
+            _ => None,
+        };
+        self.children.iter().filter_map(image).reduce(|a, b| a + b)
+    }
+
+    /// This group with its pictures at a share of their size.
+    pub(in crate::layout) fn reduced(&self, doc: &crate::Document, mirror: bool, scale: f64) -> Self {
+        let mut frame = self.clone();
+        let Some(mut group) = frame.group.take() else { return frame };
+        let children = std::mem::take(&mut frame.children);
+        frame.prefix.truncate(1);
+        frame.indivisible.clear();
+        (frame.monotone, frame.designed) = (true, false);
+        for child in children {
+            let mut item = child.item;
+            if let crate::layout::Content::Display(d) = &mut item.content
+                && d.picture_height().is_some()
+            {
+                d.reduce_picture(doc, group.width, mirror, scale);
+            }
+            frame.push(item, child.before);
+        }
+        frame.branches.clear();
+        group.divide(&frame);
+        frame.group = Some(group);
+        frame
     }
 
     pub(super) fn finish_group(&mut self) {
@@ -229,11 +272,14 @@ impl Frame {
 }
 
 impl Frame {
-    /// Where a group of columns can be divided in a room. Columns that run
-    /// beside each other stay together, and so does a box.
-    pub(in crate::layout) fn divide(&self, from: usize, room: f64) -> Option<usize> {
-        self.group.as_ref().filter(|g| !g.parallel)?;
-        self.cut(Cursor::at(from), room, room).map(|c| c.row)
+    /// Where a frame of a page can divide this: a group of columns, or a box
+    /// that need not keep together or that no column of `full` can hold.
+    /// Columns that run beside each other stay together.
+    pub(in crate::layout) fn divide(&self, from: usize, room: f64, full: f64) -> Option<usize> {
+        if self.group.as_ref().map_or(self.keep && self.depth(from..self.rows()) <= full + 0.01, |g| g.parallel) {
+            return None;
+        }
+        self.cut(Cursor::at(from), room, full).map(|c| c.row)
     }
 
     pub(in crate::layout) fn column_group(

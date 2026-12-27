@@ -125,6 +125,11 @@ fn frame(
         out.set("writingMode", if frame.writing.vertical() { "vertical-rl" } else { "horizontal-tb" });
         out.some("unmirrorX", (style.mirrored_flow && frame.writing.vertical()).then_some(page.trim.width));
     }
+    if frame.writing != style.writing && frame.writing.vertical() && frame.facing.is_none() {
+        for (key, value) in super::page::vertical(book, page, Some(frame)) {
+            out.set(key, value);
+        }
+    }
     out.flag("push", frame.pushes).flag("collapsed", frame.collapsed);
     out.some("styleId", frame.style.as_deref()).set("configPath", frame.config_path.as_ref());
     out.some("continuedFrom", frame.continued_from.as_deref()).some("continuesTo", frame.continues_to.as_deref());
@@ -197,7 +202,7 @@ pub(super) fn filled(
     sheet: Sheet<'_>,
     frame: &ComposedFrame,
     holder: Holder,
-    overlay: Vec<Value>,
+    mut overlay: Vec<Value>,
     names: &block::Names,
 ) -> Vec<Value> {
     let Sheet { page, .. } = sheet;
@@ -205,6 +210,10 @@ pub(super) fn filled(
         return vec![];
     }
     let Holder { name, number, index, source, first, back } = holder;
+    // The lines between the columns of a group belong to the box around it.
+    let groups = page.fragments[first + frame.fragments.start..first + frame.fragments.end].iter();
+    let rules = groups.filter(|f| block::columns(f)).filter_map(|f| f.callout.as_ref()).flat_map(|c| c.column_rules());
+    overlay.extend(rules.map(|(r, color)| slot::rule(sheet.axes.bounds(*r), *color).into()));
     let drawn = rect(sheet.place(frame.rect));
     let mut out = Record::default();
     if let Some((start, end)) = source {

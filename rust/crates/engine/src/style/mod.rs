@@ -368,6 +368,7 @@ impl Styles {
         let palette = palette::Palette::read(&varied, own);
         let config = &*palette.over(&varied);
         let mut full = crate::project::with_defaults(config);
+        regional::sections(&mut full)?;
         palette::name(&mut full["colorPalette"], own);
         // References follow the ink of bold words unless they have their own.
         if config["bodyText"]["referenceColor"].is_null() && !config["bodyText"]["boldColor"].is_null() {
@@ -677,6 +678,9 @@ impl Styles {
     }
 
     pub(crate) fn of_in(&self, b: &Block, body: &Arc<ParagraphStyle>) -> Arc<ParagraphStyle> {
+        // A quotation in a box is set over the text of the box.
+        let inner = (matches!(b.kind, BlockKind::Quote) && !Arc::ptr_eq(body, &self.body))
+            .then(|| Arc::new(quotation(body, &self.settings["bodyText"], self.page.dpi)));
         let base = if b.footnote.is_some() {
             &self.note
         } else if let BlockKind::Heading(n) = b.kind
@@ -691,7 +695,7 @@ impl Styles {
             match b.kind {
                 BlockKind::Heading(n) => self.headings.get(n.saturating_sub(1) as usize).unwrap_or(&self.body),
                 BlockKind::Code(_) => &self.code,
-                BlockKind::Quote => &self.quote,
+                BlockKind::Quote => inner.as_ref().unwrap_or(&self.quote),
                 _ => body,
             }
         };
@@ -706,6 +710,12 @@ impl Styles {
                 let s = Arc::make_mut(&mut result);
                 s.hidden = hidden;
                 if hidden {
+                    // It opens its page, or the band under the text.
+                    if s.span && s.break_before == PageBreak::Auto && !s.span_opens {
+                        s.opens_band = Some((s.before, s.after));
+                    } else if s.span && s.span_opens && matches!(s.break_before, PageBreak::Auto | PageBreak::Column) {
+                        s.break_before = PageBreak::Page;
+                    }
                     // A structural destination has no display band. What
                     // follows it still starts on the grid.
                     s.before = 0.;

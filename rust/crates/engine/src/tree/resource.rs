@@ -10,7 +10,8 @@ use crate::{
 /// A figure stands upright among vertical lines, so it is turned on the axes
 /// of the flow.
 pub(super) fn upright(sheet: Sheet<'_>, f: &Fragment) -> bool {
-    f.transform == Transform::IDENTITY && sheet.page.writing.vertical() && sheet.axes.0[0] == 0.
+    let writing = sheet.frame.map_or(sheet.page.writing, |frame| frame.writing);
+    f.transform == Transform::IDENTITY && writing.vertical() && sheet.axes.0[0].abs() < 1e-9
 }
 
 /// The depth of an upright figure, without the room that the flow leaves
@@ -331,8 +332,27 @@ pub(super) fn field(
             }
             at += segment["text"].as_str().map_or(0, |t| t.utf16_len());
         }
+        if !composed && let Some(parts) = fields.get_mut("segments").and_then(Value::as_array_mut) {
+            whole_label(parts);
+        }
     }
     out
+}
+
+/// A label whose signs come from two faces is one word all the same, but not
+/// where its direction turns.
+fn whole_label(parts: &mut Vec<Value>) {
+    parts.dedup_by(|next, first| {
+        let named = |p: &Value| p["captionLabel"] == true && p["kind"] == "text";
+        if !named(first) || !named(next) || first["level"] != next["level"] {
+            return false;
+        }
+        let words = [&*first, &*next].map(|p| p["text"].as_str().unwrap_or_default()).concat();
+        let width = first["width"].as_f64().unwrap_or_default() + next["width"].as_f64().unwrap_or_default();
+        first["text"] = words.into();
+        first["width"] = width.into();
+        true
+    });
 }
 
 /// The room before an aligned line is no part of it. What goes with its letters

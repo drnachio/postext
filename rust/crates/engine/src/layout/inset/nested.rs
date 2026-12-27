@@ -1,6 +1,6 @@
 //! A nested box contributes one row to its parent's minima. Only
 //! the slice cursor needs to address the cuts within that row.
-use super::{Child, Content, Cursor, Frame, Item, Range, Span};
+use super::{Arc, Child, Content, Cursor, Frame, Item, Range, Span};
 
 #[derive(Clone)]
 pub(super) struct Branch {
@@ -76,6 +76,45 @@ impl Frame {
     pub(super) fn place(&self, at: usize) -> (usize, usize) {
         let mark = self.mark(at);
         (mark.row, mark.inner)
+    }
+
+    /// The block that a row belongs to, in the innermost box.
+    pub(in crate::layout) fn opens(&self, at: usize) -> crate::BlockId {
+        let (row, inner) = self.place(at);
+        let child = &self.children[self.children.partition_point(|c| c.rows.end <= row).min(self.children.len() - 1)];
+        match &child.item.content {
+            Content::Inset(frame) if inner > 0 => frame.opens(inner),
+            _ => child.item.id,
+        }
+    }
+
+    /// Whether the lines of a text in some of its rows are as `test` asks.
+    pub(in crate::layout) fn breaks(&self, rows: Range<usize>, test: &dyn Fn(&[Arc<crate::Line>]) -> bool) -> bool {
+        self.pieces(rows.into()).any(|piece| {
+            let rows = piece.rows.lines();
+            match &piece.item.content {
+                Content::Inset(frame) => frame.breaks(rows, test),
+                Content::Text { paragraph, .. } => paragraph.lines.get(rows).is_some_and(test),
+                Content::Designed(title) => test(&title.paragraph.lines),
+                _ => false,
+            }
+        })
+    }
+
+    /// The last block before a row. A box that ends there gives its fence.
+    pub(in crate::layout) fn closes(&self, at: usize) -> usize {
+        let (row, inner) = self.place(at);
+        if inner > 0
+            && let Some(Content::Inset(frame)) =
+                self.children.iter().find(|c| c.rows.end > row).map(|c| &c.item.content)
+        {
+            return frame.closes(inner);
+        }
+        let last = self.children.partition_point(|c| c.rows.start < row).checked_sub(1).map(|i| &self.children[i]);
+        last.map_or(self.end, |c| match &c.item.content {
+            Content::Inset(frame) => frame.end,
+            _ => c.item.id.index,
+        })
     }
 
     fn local_origin(&self, row: usize) -> Origin {

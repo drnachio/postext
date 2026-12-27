@@ -81,6 +81,7 @@ pub(super) fn units(
             // A word keeps together where its style changes after a hyphen.
             && !(input.units[b - 1] == u16::from(b'-')
                 && input.spans.binary_search_by_key(&(b as u32), |s| s.start).is_ok())
+            && (space || host || !super::dash::closed(&input.units, b))
             // The slash policy already supplied all ordinary opportunities.
             && input.units[b - 1] != u16::from(b'/')
         {
@@ -322,6 +323,8 @@ pub(super) fn emergency(
         head
     } else if !plain
         && (token.composite
+            // Words that the dictionary divides show every cut.
+            || ctx.input.divided(ctx.style) && (ctx.style.align == Alignment::Justify || ctx.style.zone.is_some())
             // A generated counter can be glued to a word. When even
             // the letters before the protected space do not fit, take
             // a complete grapheme with its mark. Numbers stay whole.
@@ -476,8 +479,10 @@ pub(super) fn set(
     widths: &Widths<'_>,
     lines: &mut Vec<Arc<Line>>,
     split_words: bool,
-) -> Result<bool> {
+) -> Result<(bool, bool)> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
+    let mut plan = super::planned::ends(worker, ink, ctx, widths, &tokens)?;
+    let mut runt = false;
     let narrowest = widths.sizes.iter().copied().fold(f64::INFINITY, f64::min);
     // A paragraph with a word that the dictionary divides is set word by
     // word, unless it keeps the compounds of postext 1.4. The ragged words
@@ -595,7 +600,11 @@ pub(super) fn set(
         let mut room = width - sum;
         let mut prefix = start;
         let mut before = sum;
-        while z < tokens.len() {
+        if let Some((end, hyphen)) = plan.as_mut().and_then(Iterator::next) {
+            z = end;
+            last = Some((end, hyphen, false));
+        }
+        while plan.is_none() && z < tokens.len() {
             let item = &tokens[z];
             // Compare a shaped prefix with the available measure. Adding
             // individual syllable advances would drop kerning at joints
@@ -709,7 +718,7 @@ pub(super) fn set(
                         z += 1;
                     }
                 }
-                if !hyphen && (!ctx.input.costs.is_empty() || above.is_some()) {
+                if plan.is_none() && !hyphen && (!ctx.input.costs.is_empty() || above.is_some()) {
                     z = back_off(ctx, &tokens, start, z, width, stacks.as_ref().zip(above.as_ref()));
                 }
             }
@@ -814,6 +823,7 @@ pub(super) fn set(
         if hanging_advance > 0. {
             Arc::make_mut(&mut output).hanging_advance = hanging_advance;
         }
+        runt = plan.is_some() && is_last && n > 0 && natural < super::planned::least(ctx);
         lines.push(output);
         n += 1;
     }
@@ -827,5 +837,5 @@ pub(super) fn set(
             Arc::make_mut(line).plain_fallback = true;
         }
     }
-    Ok(forced)
+    Ok((runt, forced))
 }

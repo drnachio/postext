@@ -17,7 +17,7 @@ use super::{
 };
 use crate::{
     Block, BlockId, BlockKind, Composer, DesignRole, Diagnostic, Error, Page, Paragraph, ParagraphStyle, Point, Rect,
-    Result,
+    Result, Transform,
     math::numbering::heading_style,
     style::{PageBreak, dim},
     vdt::{HeadingBand, HeadingContent},
@@ -146,7 +146,7 @@ impl<'a> Head<'a> {
         fields: &'b Fields<'_>,
         color: &'b Option<Arc<str>>,
         frames: Frames,
-        projection: Option<crate::Transform>,
+        projection: Option<Transform>,
     ) -> Layout<'b> {
         Layout {
             defs: self.elements(),
@@ -281,8 +281,52 @@ impl<'a> Head<'a> {
 /// solver slices so that generated labels have no independent ownership.
 pub(super) struct Entry<'a> {
     pub index: usize,
-    pub style: &'a ParagraphStyle,
-    pub prepared: &'a Prepared,
+    pub style: &'a Arc<ParagraphStyle>,
+    pub prepared: &'a Arc<Prepared>,
+}
+
+/// A designed title of a frame. The sheet it stands on is drawn once its
+/// folio is known.
+pub(super) struct Kept {
+    index: usize,
+    style: Arc<ParagraphStyle>,
+    prepared: Arc<Prepared>,
+}
+
+impl Kept {
+    pub fn entry(&self) -> Entry<'_> {
+        Entry { index: self.index, style: &self.style, prepared: &self.prepared }
+    }
+}
+
+impl From<Entry<'_>> for Kept {
+    fn from(entry: Entry<'_>) -> Self {
+        Self { index: entry.index, style: entry.style.clone(), prepared: entry.prepared.clone() }
+    }
+}
+
+/// Where a title is drawn.
+struct Ground {
+    /// From the sheet to the lines of the title.
+    axes: Transform,
+    trim: Rect,
+    bleed: Rect,
+}
+
+impl Ground {
+    /// A frame can have a writing mode of its own. When its text was made
+    /// smaller, its designs are laid out at full size, so the paper is as much
+    /// larger there. In a turned frame the paper turns with the text.
+    fn new(sheet: &crate::PageStyle, page: &Page, fragment: usize) -> Self {
+        let axes = sheet.page_to_flow(page.trim);
+        let [trim, bleed] = [page.trim, page.bleed].map(|r| axes.bounds(r));
+        let mut frames = page.composed.iter().flat_map(|c| c.frames.iter());
+        let Some(f) = frames.find(|f| f.fragments.contains(&fragment)) else { return Self { axes, trim, bleed } };
+        let origin = f.exchange_on(sheet, page.trim).0.bounds(f.rect).origin();
+        let back = Transform::scale_about(origin, f.scale).inverse().filter(|_| f.scale != 1.);
+        let [trim, bleed] = [trim, bleed].map(|r| back.map_or(r, |by| by.bounds(r)));
+        Self { axes: f.exchange_content_on(sheet, page.trim), trim, bleed }
+    }
 }
 
 pub(super) fn publish(
@@ -298,14 +342,14 @@ pub(super) fn publish(
         return Ok(());
     }
     let sheet = &plan.styles.page;
-    let axes = sheet.page_to_flow(page.trim);
-    let projection = sheet.flow_to_page(page.trim);
-    let content = axes.bounds(page.content);
+    let content = sheet.page_to_flow(page.trim).bounds(page.content);
     // A title of a later band stands under text of its page.
     let first = sheet.frames(page.index, plan.styles.body.rtl).len();
     let mut bands = vec![];
     for &Entry { index, style, prepared } in entries {
         let role = plan.design_role(page);
+        let Ground { axes, trim, bleed } = Ground::new(sheet, page, index);
+        let projection = axes.inverse().ok_or(Error::InvalidPosition)?;
         let f = &mut Arc::make_mut(&mut page.fragments)[index];
         let id = f.block;
         let c = &plan.chapters[id.chapter];
@@ -327,14 +371,7 @@ pub(super) fn publish(
             }
         }
         let fields = Fields::new(plan, id, &head, &page.label, total, page.part.as_deref())?;
-        let frames = Frames {
-            band,
-            page: axes.bounds(page.trim),
-            bleed: axes.bounds(page.bleed),
-            outer: None,
-            start_right: false,
-            dpi: sheet.dpi,
-        };
+        let frames = Frames { band, page: trim, bleed, outer: None, start_right: false, dpi: sheet.dpi };
         let color = head.color(plan);
         let layout = head.layout(plan, &fields, &color, frames, Some(projection));
         let order = head.order(plan, page.index, Some(role));

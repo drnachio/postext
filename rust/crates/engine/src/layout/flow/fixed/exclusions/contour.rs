@@ -136,7 +136,7 @@ impl Pictures<'_> {
                 y += px;
                 continue;
             }
-            if fit::count(item) == 0 {
+            if fit::count(item) == 0 || fit::unseen(item) {
                 continue;
             }
             if let Some(last) = after {

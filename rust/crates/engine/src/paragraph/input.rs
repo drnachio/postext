@@ -217,6 +217,23 @@ impl Input {
         !style.writing.vertical() && !style.text.shaping_language().is_empty() && self.breaks.iter().any(|b| !b.bare)
     }
 
+    /// A paragraph whose dictionary cuts its words is measured word by word,
+    /// and there only a pair with three letters on each side of its slash
+    /// parts at it.
+    fn keep_short_pairs(&mut self) {
+        let mut breaks = std::mem::take(&mut self.breaks);
+        breaks.retain(|b| {
+            let at = b.at as usize;
+            let (head, tail) = self.units.split_at(at);
+            !b.bare
+                || head.last() != Some(&u16::from(b'/'))
+                || self.authored_break(at)
+                || self.inside_address(at - 1)
+                || super::slash::ordinary(head, tail.iter().map_while(|&u| char::from_u32(u.into())))
+        });
+        self.breaks = breaks;
+    }
+
     /// Whether a line ending here ends between two words of a script
     /// written without spaces.
     pub(super) fn word_end(&self, at: usize) -> bool {
@@ -350,7 +367,7 @@ impl Input {
             rest = n - token.len();
             let url = !space && (run.is_some_and(Span::address) || super::address::address(token));
             let beginning = self.units.len();
-            let whole = space || url || reference_at(text, original..original + token.len());
+            let whole = space || url || reference_at(text, original..original + token.utf16_len());
             let formatted = if whole || compound { Cow::Borrowed(token) } else { linguistic(lang, token, style, run)? };
             let mut authored = token.chars().peekable();
             let mut chars = formatted.chars().peekable();
@@ -471,6 +488,9 @@ impl Input {
             self.annotate(text, lined);
         }
         self.breaks.retain(|p| p.at > 0 && (p.at as usize) < self.units.len());
+        if plain_slashes && !self.whole_compounds && self.divided(style) {
+            self.keep_short_pairs();
+        }
         let mut next = 0;
         let fold = named.iter().position(|t| t.style.is_some_and(folded));
         let mut previous_span = None;

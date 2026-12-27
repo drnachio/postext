@@ -245,11 +245,20 @@ pub(super) fn set(
     widths: &Widths<'_>,
     lines: &mut Vec<Arc<Line>>,
     split_words: bool,
-) -> Result<bool> {
+) -> Result<(bool, bool)> {
     if ctx.input.units.iter().all(|&u| matches!(u, 9..=13 | 32 | 0xfeff | 0x2028 | 0x2029)) {
-        return Ok(false);
+        return Ok((false, false));
     }
     let mut tokens = general::units(worker, &mut segmentation, ink, ctx, false)?;
+    // A tab and the spaces before it read as the paragraph does, whatever the
+    // words at its sides do.
+    let mut parts = false;
+    for token in tokens.iter_mut().rev() {
+        parts = is_tab(ctx, token) || parts && token.piece.space;
+        if parts {
+            token.piece.level = u8::from(ctx.style.rtl);
+        }
+    }
     let mut seams = seams(worker, ink, ctx, &mut tokens)?;
     let whole = ctx.input.divided(ctx.style);
     let mut pieces = vec![];
@@ -475,5 +484,5 @@ pub(super) fn set(
         lines.push(row);
         n += 1;
     }
-    Ok(forced)
+    Ok((false, forced))
 }

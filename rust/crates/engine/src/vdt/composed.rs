@@ -749,7 +749,9 @@ impl ComposedPage {
     ) -> Option<SourceRange> {
         let frame = self.frames.get(ordinal)?;
         let content = fragments.get(frame.fragments.clone())?;
-        let mut spans = content.iter().filter_map(|f| {
+        // The fence of a box that goes on belongs to the frame before.
+        let opened = |f: &&Fragment| f.callout.is_none() || f.first_line == 0;
+        let mut spans = content.iter().filter(opened).filter_map(|f| {
             let r = source(f.block)?;
             match &f.generated {
                 Some(g) => r.units(doc, g.source.clone()),

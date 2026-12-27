@@ -4,8 +4,8 @@ use super::super::{Slice, append, fragment};
 use super::marks::Mark;
 use super::routes::{Delivery, Origin};
 use super::{ComposedPage, Content, Control, Geometry, Item, Job, Prepared, Set, Sheet, design};
-use crate::ComposedFrame;
 use crate::{BlockId, Column, Diagnostic, Error, Point, Rect, Result, Transform};
+use crate::{ComposedFrame, style::PageBreak};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
@@ -52,10 +52,13 @@ struct BoxContent {
     from_chapter: Option<usize>,
     to_chapter: Option<usize>,
     overflow: f64,
+    /// The box that goes on in the next frame, as it was before it took the
+    /// width of that one.
+    cut: Option<Item>,
 }
 pub(super) fn depth(item: &Item, range: Range<usize>) -> f64 {
     match &item.content {
-        Content::Inset(f) => f.depth(range),
+        Content::Inset(f) => f.depth(rows(f, range)),
         Content::Text { paragraph, .. } => {
             let mut depth: f64 = paragraph.lines[range.clone()].iter().map(|l| l.height).sum();
             if !range.is_empty()
@@ -71,46 +74,73 @@ pub(super) fn depth(item: &Item, range: Range<usize>) -> f64 {
             depth
         }
         Content::Display(d) => d.depth,
+        Content::Designed(title) => title.depth,
         _ => 0.,
     }
 }
+/// A box without text is still drawn. It counts as one row.
 pub(super) fn count(item: &Item) -> usize {
     match &item.content {
-        Content::Inset(f) => f.rows(),
+        Content::Inset(f) => f.rows().max(1),
         _ => item.lines(),
     }
+}
+fn rows(frame: &crate::layout::inset::Frame, range: Range<usize>) -> Range<usize> {
+    let all = frame.rows();
+    range.start.min(all)..range.end.min(all)
 }
 // Share the pending space between neighboring blocks in both the
 // fit probe and final placement. Negative pulls survive a zero margin.
 pub(super) fn spacing(after: f64, before: f64) -> f64 {
     if after < 0. && before <= 0. { after } else { after.max(before) }
 }
+/// A hidden heading takes no room, and what is around it is spaced as if it
+/// was not there.
+pub(super) fn unseen(item: &Item) -> bool {
+    matches!(item.content, Content::HeadingAnchor(_))
+}
+/// Room asked for before anything else is dropped, as at the head of a column.
+/// It stays under a title, and in a frame that holds nothing else.
+pub(super) fn lead(story: &mut [Item], titled: bool) {
+    if titled {
+        return;
+    }
+    let first = story.iter().position(|item| count(item) > 0).unwrap_or(0);
+    for item in &mut story[..first] {
+        if let Content::Control(Control::Skip(px)) = &mut item.content {
+            *px = 0.;
+        }
+    }
+}
 fn natural(story: &[Item]) -> f64 {
     remaining(story, Cursor::default())
 }
-fn remaining(story: &[Item], from: Cursor) -> f64 {
+pub(super) fn remaining(story: &[Item], from: Cursor) -> f64 {
     let mut total = 0.;
-    let mut after = 0.;
+    let mut after = None;
     for (i, item) in story.iter().enumerate().skip(from.item) {
         if let Content::Control(Control::Skip(px)) = item.content {
-            total += px;
+            // It is dropped at the head of a continuation.
+            if after.is_some() || from == Cursor::default() {
+                total += px;
+            }
             continue;
         }
-        if count(item) == 0 {
+        if count(item) == 0 || unseen(item) {
             continue;
         }
-        if total > 0. {
+        if let Some(after) = after {
             total += spacing(after, item.style.before)
         }
         let offset = if i == from.item { from.line } else { 0 };
         total += depth(item, offset..count(item));
-        after = item.style.after;
+        after = Some(item.style.after);
     }
     total
 }
 
 fn range(story: &[Item], mut from: Cursor, until: Cursor) -> Contents {
-    fill(story, &mut from, until, f64::INFINITY, true, (1, false))
+    fill(story, &mut from, until, f64::INFINITY, (true, false), (1, false, false, f64::INFINITY))
 }
 
 fn fill(
@@ -118,19 +148,34 @@ fn fill(
     at: &mut Cursor,
     until: Cursor,
     limit: f64,
-    force: bool,
-    (child_min, groups): (usize, bool),
+    (force, rough): (bool, bool),
+    (child_min, even, onward, column): (usize, bool, bool, f64),
 ) -> Contents {
     let mut out = Contents::default();
-    let mut after = 0.;
+    // The space owed by the last block seen here.
+    let mut after = None;
+    // Room that was asked for under the last block. It ends with the frame.
+    let mut idle = 0.;
+    let resumed = *at != Cursor::default();
     while *at != until
         && let Some(item) = story.get(at.item)
     {
         if let Content::Control(control) = &item.content {
             at.item += 1;
             match control {
-                Control::Break { .. } if !force => break,
-                Control::Skip(d) => out.used += d,
+                // A page break of the author is for the text of the book.
+                Control::Break { target, manual, .. }
+                    if !force && !out.pieces.is_empty() && (!manual || *target == PageBreak::Column) =>
+                {
+                    out.used -= idle;
+                    break;
+                }
+                // Room asked for at the head of a continuation is dropped.
+                Control::Skip(_) if resumed && out.pieces.is_empty() => (),
+                Control::Skip(d) => {
+                    out.used += d;
+                    idle += d;
+                }
                 _ => (),
             }
             continue;
@@ -141,16 +186,27 @@ fn fill(
             at.line = 0;
             continue;
         }
-        let gap = if out.pieces.is_empty() { 0. } else { spacing(after, item.style.before) };
+        let gap = after.filter(|_| !unseen(item)).map_or(0., |after| spacing(after, item.style.before));
         let y = out.used + gap;
         let available = limit - y;
         let full = depth(item, at.line..end);
         let mut stop = end;
         let mut height = full;
         if !force && full > available + EPS {
-            let group = if let Content::Inset(frame) = &item.content { groups.then_some(frame) } else { None };
-            if let Some(cut) = group.map(|frame| frame.divide(at.line, available)) {
-                let Some(row) = cut else { break };
+            // Columns side by side go on at the measure that they had.
+            let group = match &item.content {
+                Content::Inset(frame) => Some(frame).filter(|f| even || onward && !f.grouped()),
+                _ => None,
+            };
+            if let Some(cut) = group.filter(|f| f.rows() > 0).map(|frame| frame.divide(at.line, available, column)) {
+                // It moves whole when it could only be cut in a bad place.
+                let good = |&row: &usize| {
+                    rough || out.pieces.is_empty() || !matches!(&item.content, Content::Inset(frame) if frame.poor(row))
+                };
+                let Some(row) = cut.filter(good) else {
+                    out.used -= idle;
+                    break;
+                };
                 stop = row;
             } else if item.splittable() {
                 let mut used = 0.;
@@ -161,11 +217,13 @@ fn fill(
                     })
                     .unwrap_or(end);
             } else {
+                out.used -= idle;
                 break;
             }
             if stop < end && group.is_none() {
                 stop = stop.min(end.saturating_sub(child_min));
                 if stop < at.line + child_min {
+                    out.used -= idle;
                     break;
                 }
             }
@@ -173,13 +231,19 @@ fn fill(
         }
         out.pieces.push(Piece { item: at.item, lines: at.line..stop, y, height });
         out.used = y + height;
+        idle = 0.;
         if stop < end || at.item == until.item {
             at.line = stop;
             break;
         }
         at.item += 1;
         at.line = 0;
-        after = item.style.after;
+        if !unseen(item) {
+            after = Some(item.style.after);
+        }
+    }
+    if *at == until && until.item < story.len() && !out.pieces.is_empty() {
+        out.used -= idle;
     }
     out
 }
@@ -196,6 +260,12 @@ fn id(source: &Prepared, k: usize, continuation: usize) -> Arc<str> {
 }
 pub(super) fn identifier(n: usize, name: &str, continuation: usize) -> Arc<str> {
     if continuation == 0 { format!("cp{n}:{name}").into() } else { format!("cp{n}:{name}~{continuation}").into() }
+}
+/// Whether the author ends the column of a story between two of its blocks.
+pub(super) fn parted(story: &[Item], from: Cursor) -> bool {
+    let mut rest = story.get(from.item..).unwrap_or_default().iter().skip_while(|item| count(item) == 0);
+    rest.any(|item| matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, .. })))
+        && rest.any(|item| count(item) > 0)
 }
 pub(super) fn off_page(source: &crate::composed::PageSource, f: &serde_json::Value) -> bool {
     let rule = f["overflow"]["continueIn"].as_str().unwrap_or_default();
@@ -217,6 +287,15 @@ fn empty(n: usize) -> Vec<BoxContent> {
 }
 
 impl BoxContent {
+    /// Whether a word wider than its line is divided here.
+    fn divides(&self, story: &[Item]) -> bool {
+        self.columns.iter().flat_map(|c| &c.pieces).any(|p| match &story[p.item].content {
+            Content::Text { paragraph, .. } => super::trials::parted(&paragraph.lines[p.lines.clone()]),
+            Content::Designed(title) => super::trials::parted(&title.paragraph.lines),
+            Content::Inset(frame) => frame.breaks(rows(frame, p.lines.clone()), &super::trials::parted),
+            _ => false,
+        })
+    }
     fn used(&self) -> f64 {
         self.columns.iter().map(|c| c.used).fold(0., f64::max)
     }
@@ -235,9 +314,19 @@ impl BoxContent {
             let story = input.items;
             let from = *at;
             let end = input.limit(*at, format, room, force);
-            let mut laid = fill(story, at, end, room, force, (format.child_min, format.even));
-            if !force {
+            let cuts = (format.child_min, format.even, format.onward, format.full);
+            let mut laid = Contents::default();
+            // A bad place to cut is better than an empty frame.
+            for rough in [false, true] {
+                *at = from;
+                laid = fill(story, at, end, room, (force, rough), cuts);
+                if force {
+                    break;
+                }
                 laid.guard(story, from, at, format, settings);
+                if !laid.pieces.is_empty() || *at != from || from.item >= story.len() {
+                    break;
+                }
             }
             self.columns.clear();
             self.columns.push(laid);
@@ -340,8 +429,11 @@ fn collect(
                     // Smaller text can end before the last frame.
                     let end = p + 1 == chain.len() && leaf == 0;
                     if end
-                        && trials.is_some()
-                        && trials.as_deref().is_some_and(|t| search.retry(t, story, &design.frames()[k]["fit"], 0.))
+                        && trials.as_deref().is_some_and(|t| {
+                            let divides = |n: usize| leaves[leaf][chain[n]].divides(story);
+                            search.retry(t, story, &design.frames()[k]["fit"], 0.)
+                                || search.undivide(t, story, (design, &chain), divides, 0.)
+                        })
                     {
                         for &slot in &chain {
                             leaves[leaf][slot] = BoxContent::default();
@@ -375,6 +467,13 @@ fn collect(
                 let measure = if search.scale().is_some() { mode.measure(col).max(1.) } else { format.measure };
                 let capacity = mode.depth(col);
                 let force = end && !next_page;
+                if let Some((page, frame)) = prev
+                    && at.line > 0
+                    && let Some(item) = story.get(at.item)
+                    && matches!(item.content, Content::Inset(_))
+                {
+                    leaves[page][frame].cut = Some(item.clone());
+                }
                 let slot = (bounded && !force).then_some((format, capacity));
                 measured.ensure(story, at, measure, slot, |items, from| {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.resize(
@@ -503,8 +602,16 @@ fn collect(
                     && leaf == 0
                     && origin.is_none()
                     && !next_page
-                    && trials.is_some()
-                    && trials.as_deref().is_some_and(|t| search.retry(t, story, &f["fit"], content.overflow))
+                    && trials.as_deref().is_some_and(|t| {
+                        search.retry(t, story, &f["fit"], content.overflow)
+                            || search.undivide(
+                                t,
+                                story,
+                                (design, &chain),
+                                |n| (if n == p { &content } else { &leaves[leaf][chain[n]] }).divides(story),
+                                content.overflow,
+                            )
+                    })
                 {
                     for &slot in &chain {
                         leaves[leaf][slot] = BoxContent::default();
@@ -610,6 +717,22 @@ impl SheetBuilder<'_> {
         Some(Box::new(crate::vdt::ModuleWindow { source: source.clone(), first, placed }))
     }
 
+    fn exercise(&self, id: BlockId) -> Option<&crate::exercises::Exercise> {
+        self.geometry.exercises?.at(id)
+    }
+
+    /// The last block of the exercise that opens at `id`, or that block.
+    fn closing(&self, id: BlockId) -> usize {
+        self.exercise(id).filter(|e| e.start == id).map_or(id.index, |e| e.end - 1)
+    }
+
+    /// Whether a block of a story stands elsewhere: a note, or an exercise
+    /// laid over the page.
+    fn absent(&self, id: BlockId) -> bool {
+        let block = self.geometry.chapters.get(id.chapter).and_then(|c| c.block(id.index));
+        self.exercise(id).is_some_and(|e| e.overlay.is_some()) || block.is_some_and(|b| b.footnote.is_some())
+    }
+
     // A cut sits between story children, some of which have no ink.
     // Keep an extra bound only if a fence or control extends the range
     // beyond the blocks represented by visible fragments.
@@ -622,7 +745,14 @@ impl SheetBuilder<'_> {
         let last = pieces.next_back().unwrap_or(first);
         let a = items[first.item].id;
         let b = items[last.item].id;
-        let start = if first.lines.start != 0 {
+        // A box that goes on opens at the child where it was cut.
+        let inside = match &items[first.item].content {
+            Content::Inset(frame) if first.lines.start != 0 => Some(frame.opens(first.lines.start).index),
+            _ => None,
+        };
+        let start = if let Some(index) = inside {
+            index
+        } else if first.lines.start != 0 {
             a.index
         } else if let Some(prev) =
             items[..first.item].iter().rev().find(|it| !matches!(it.content, Content::Control(_)))
@@ -631,8 +761,10 @@ impl SheetBuilder<'_> {
                 Content::Inset(f) => f.end,
                 _ => prev.id.index,
             };
+            let previous = self.closing(BlockId { index: previous, ..prev.id });
             let i = indices.binary_search(&previous).ok().or_else(|| indices.iter().position(|&n| n == previous))?;
-            indices.get(i + 1).copied().unwrap_or(a.index)
+            let next = indices[i + 1..].iter().find(|&&index| !self.absent(BlockId { index, ..prev.id }));
+            next.copied().unwrap_or(a.index)
         } else {
             *indices.first()?
         };
@@ -641,18 +773,20 @@ impl SheetBuilder<'_> {
         let finished =
             last.lines.end == count(&items[last.item]) && items[last.item + 1..].iter().all(|item| count(item) == 0);
         let end = if content.to.is_none() || finished {
-            *indices.last()?
-        } else if let Content::Inset(frame) = &items[last.item].content
-            && last.lines.end == frame.rows()
-        {
-            frame.end
+            // The notes at its end stand elsewhere.
+            let stays = |&&index: &&usize| !self.absent(BlockId { index, ..b });
+            indices.iter().rev().find(stays).copied().unwrap_or(*indices.last()?)
+        } else if let Content::Inset(frame) = &items[last.item].content {
+            let shuts = last.lines.end == count(&items[last.item]);
+            let index = if shuts { frame.end } else { frame.closes(last.lines.end) };
+            self.closing(BlockId { index, ..b })
         } else {
             b.index
         };
-        if start >= a.index && end <= b.index {
+        if inside.is_none() && start >= a.index && end <= b.index {
             return None;
         }
-        Some([BlockId { index: start.min(a.index), ..a }, BlockId { index: end.max(b.index), ..b }])
+        Some([BlockId { index: inside.unwrap_or(start.min(a.index)), ..a }, BlockId { index: end.max(b.index), ..b }])
     }
 
     // The logical cut, addresses and links belong to the unsplit design.
@@ -724,6 +858,7 @@ impl SheetBuilder<'_> {
         let source = &input.source;
         let mut frames = vec![];
         let mut fragments = vec![];
+        let mut titles = vec![];
         let mut columns = vec![];
         let mut order = vec![];
         let mut names = BTreeMap::new();
@@ -791,6 +926,15 @@ impl SheetBuilder<'_> {
             let content_transform = Transform::scale_about(r.origin(), scale).then(transform);
             let mut marks = vec![];
             let mode = format.body.writing;
+            // What a frame holds is set as on a page that is written so.
+            let turned;
+            let mut geometry = Geometry { ..*self.geometry };
+            if mode != geometry.styles.page.writing {
+                let mut styles = geometry.styles.clone();
+                styles.page.writing = mode;
+                turned = styles;
+                geometry.styles = &turned;
+            }
             for n in 0..if facing.is_some() { 0 } else { format.count } {
                 let index = columns.len();
                 let bounds = format.column_at(r, n, scale);
@@ -817,6 +961,8 @@ impl SheetBuilder<'_> {
                     }
                     for (piece_number, part) in data.pieces.iter().enumerate() {
                         let item = &self.stories[story][part.item];
+                        let last = data.pieces.len() == piece_number + 1;
+                        let item = content.cut.as_ref().filter(|old| last && old.id == item.id).unwrap_or(item);
                         // A composed story reserves the exact rise above
                         // the body, without snapping it to the page grid.
                         let rise = if part.lines.start == 0 { item.initial().map_or(0., |i| i.rise) } else { 0. };
@@ -824,7 +970,10 @@ impl SheetBuilder<'_> {
                             item: part.item,
                             page: input.at,
                             column: index,
-                            lines: part.lines.clone(),
+                            lines: match &item.content {
+                                Content::Inset(frame) => rows(frame, part.lines.clone()),
+                                _ => part.lines.clone(),
+                            },
                             y: part.y + shift + gap * piece_number as f64 + rise,
                             depth: (part.height - rise).max(0.),
                             wide: false,
@@ -832,8 +981,10 @@ impl SheetBuilder<'_> {
                             grid_end: false,
                             floating: false,
                         };
-                        let placement = fragment(self.geometry, item, &slice, bounds);
-                        append(self.geometry, item, &slice, placement, &mut ids, &mut fragments, None);
+                        let placement = fragment(&geometry, item, &slice, bounds);
+                        let first = fragments.len();
+                        append(&geometry, item, &slice, placement, &mut ids, &mut fragments, None);
+                        item.titles(&fragments, first, &mut titles);
                     }
                 }
                 columns.push(Column {
@@ -982,6 +1133,7 @@ impl SheetBuilder<'_> {
             style: input.page.clone(),
             info: info.into(),
             columns: columns.into(),
+            titles: titles.into_iter().map(Into::into).collect(),
             fragments: fragments.into(),
         }
     }
@@ -995,6 +1147,13 @@ pub(super) fn place(
     trials: &mut super::Trials<'_, '_>,
 ) -> Result<Set> {
     super::panels::prepare(input, geometry.styles, false, trials, job)?;
+    for (s, story) in stories.iter_mut().enumerate() {
+        if let Some(k) = input.plan.template.frame_index(&input.plan.stories[s].head) {
+            let format = &input.formats[k];
+            let area = input.page.writing.depth(input.page.content_area(input.at));
+            trials.stand(story, Cursor::default(), (format, format.measure, 1.), area, job)?;
+        }
+    }
     let mut sizing = measurements(input, stories);
     trials.intrinsic(input, stories, &mut sizing, job)?;
     sizing.turn = continued::Turn::first(input, geometry.styles, trials.plan.max_continuations != usize::MAX);
@@ -1039,6 +1198,16 @@ pub(super) fn height(story: &[Item], style: &super::Format, scale: f64) -> f64 {
     tail_height(story, style, Cursor::default(), scale)
 }
 pub(super) fn tail_height(story: &[Item], style: &super::Format, from: Cursor, scale: f64) -> f64 {
+    // What the author sends to the next frame takes no room in this one.
+    let ends = |item: &Item| {
+        matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+    };
+    let mut seen = false;
+    let end = story.iter().skip(from.item).position(|item| {
+        seen |= count(item) > 0;
+        style.onward && seen && ends(item)
+    });
+    let story = end.map_or(story, |n| &story[..from.item + n]);
     let depth = if style.count > 1 { columns::height(story, style, from) } else { remaining(story, from) };
     (depth + style.title_depth()) * scale + style.padding.top + style.padding.bottom
 }

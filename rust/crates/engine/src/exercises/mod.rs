@@ -12,7 +12,7 @@ pub(crate) mod overlay;
 pub(crate) mod print;
 mod random;
 mod settings;
-mod wire;
+pub(crate) mod wire;
 
 use crate::{BlockId, ParsedChapter, Snapshot, SourceRange};
 use std::collections::BTreeMap;

@@ -10,6 +10,10 @@ use super::{
 use crate::layout::inset::Cursor;
 use std::collections::BTreeMap;
 
+mod edges;
+mod marks;
+pub(super) use edges::Edges;
+
 /// Where the first block of a band resumes.
 #[derive(Clone, Copy, Default)]
 pub(super) enum Row {
@@ -50,6 +54,7 @@ struct Start {
     under_opener: Option<UnderOpener>,
     opener_snaps: bool,
     opener_above: bool,
+    opener_keeps: bool,
     reentered: bool,
     deferred: bool,
     parted: Option<(usize, usize)>,
@@ -119,20 +124,6 @@ impl Cutting {
     }
 }
 
-/// The columns of the open band as the text left them, from the head of
-/// the page.
-struct Edges {
-    tops: Vec<f64>,
-    bottoms: Vec<f64>,
-    /// The same without the space that belongs to no line or box.
-    ink: Vec<f64>,
-    filled: Vec<bool>,
-    /// Where the page ends in each column.
-    floors: Vec<f64>,
-    /// The part of each foot that holds notes.
-    notes: Vec<f64>,
-}
-
 /// Where a figure across the page can stand under the open band.
 pub(super) struct Foot {
     pub foot: f64,
@@ -140,72 +131,6 @@ pub(super) struct Foot {
     pub floor: f64,
     /// The band holds text.
     pub text: bool,
-}
-
-impl Edges {
-    fn low(&self) -> f64 {
-        self.bottoms.iter().copied().fold(0., f64::max)
-    }
-    fn spread(&self) -> f64 {
-        self.low() - self.bottoms.iter().copied().fold(f64::INFINITY, f64::min)
-    }
-    fn top(&self) -> f64 {
-        self.tops.iter().copied().fold(f64::INFINITY, f64::min)
-    }
-    fn floor(&self) -> f64 {
-        self.floors.iter().copied().fold(f64::INFINITY, f64::min)
-    }
-    fn open(&self, cut: f64) -> impl Iterator<Item = usize> {
-        (0..self.tops.len()).filter(move |&c| self.floors[c].min(cut) - self.tops[c] > 0.5)
-    }
-}
-
-fn ink(out: &Pagination, item: &Item, s: &Slice) -> f64 {
-    match &item.content {
-        Content::Inset(frame) => out.stream(s).map_or_else(|| frame.depth(s.lines.clone()), |span| frame.depth(*span)),
-        Content::Text { paragraph, .. } if item.style.band.is_none() => {
-            paragraph.lines.get(s.lines.clone()).map_or(s.depth, |v| v.iter().map(|l| l.height).sum())
-        }
-        _ => s.depth.min(item.height()),
-    }
-}
-
-impl Pagination {
-    fn mark(&self, page: usize) -> Mark {
-        Mark {
-            slices: self.slices.len(),
-            blanks: self.blanks.len(),
-            blank_end: self.blanks.last().map_or(0, |b| b.pages.end),
-            requested: self.requested_pages,
-            numbers: self.numbers.range(page..).map(|(k, v)| (*k, *v)).collect(),
-        }
-    }
-
-    /// Forget what was placed since `mark`, taken where `item` was next.
-    fn back(&mut self, mark: &Mark, (page, band): (usize, usize), item: usize, row: Row) {
-        self.slices.truncate(mark.slices);
-        self.fitted.split_off(&item);
-        self.callout_excess.split_off(&item);
-        let line = match row {
-            Row::First => 0,
-            Row::Line(n) => n,
-            Row::Part(at) => at.row,
-        };
-        self.streams.split_off(&(item, line));
-        self.pieces.split_off(&(item, line));
-        self.caps.split_off(&(page, band));
-        self.boundaries.split_off(&(page, band));
-        self.heading_space.split_off(&(page, band, 0));
-        let gaps = self.gaps.split_off(&(page, 0, 0));
-        self.gaps.extend(gaps.into_iter().take_while(|(k, _)| k.0 == page).filter(|(k, _)| k.2 < item));
-        self.numbers.split_off(&page);
-        self.numbers.extend(mark.numbers.iter().map(|(k, v)| (*k, *v)));
-        self.blanks.truncate(mark.blanks);
-        if let Some(last) = self.blanks.last_mut() {
-            last.pages.end = mark.blank_end;
-        }
-        self.requested_pages = mark.requested;
-    }
 }
 
 impl Flow {
@@ -235,6 +160,7 @@ impl Flow {
             under_opener: self.under_opener,
             opener_snaps: self.opener_snaps,
             opener_above: self.opener_above,
+            opener_keeps: self.opener_keeps,
             reentered: self.reentered,
             deferred: self.deferred_cap,
             parted: self.parted,
@@ -300,6 +226,7 @@ impl Flow {
         self.under_opener = at.under_opener;
         self.opener_snaps = at.opener_snaps;
         self.opener_above = at.opener_above;
+        self.opener_keeps = at.opener_keeps;
         self.reentered = at.reentered;
         self.deferred_cap = at.deferred;
         self.parted = at.parted;
@@ -308,26 +235,13 @@ impl Flow {
         (at.item, at.row)
     }
 
-    fn edges(&self, plan: &Geometry<'_>, items: &[Item], out: &Pagination, columns: usize) -> Edges {
-        let page = self.cursor.page_index;
-        let style = &plan.styles.page;
-        let height = style.writing.depth(style.content_area(page as usize));
-        let group = self.group(page);
-        let tops = (0..columns as u32).map(|c| self.top + group.top(page, c)).collect::<Vec<_>>();
-        let floors = (0..columns as u32).map(|c| height - group.foot(page, c)).collect();
-        let notes = (0..columns as u32).map(|c| group.notes(page, c)).collect();
-        let mut e =
-            Edges { bottoms: tops.clone(), ink: tops.clone(), filled: vec![false; columns], tops, floors, notes };
-        if self.opener_above && self.cursor.col_index == 0 && self.cursor.blocks_in_col > 0 {
-            e.bottoms[0] = e.bottoms[0].max(self.top + self.cursor.used_height);
-        }
-        for s in out.slices.iter().rev().take_while(|s| s.page == page as usize && !s.wide) {
-            let c = s.column;
-            e.bottoms[c] = e.bottoms[c].max(s.y + s.depth + out.gap(s));
-            e.ink[c] = e.ink[c].max(s.y + ink(out, out.shown(items, s), s));
-            e.filled[c] = true;
-        }
-        e
+    /// The pieces of the open band, last first.
+    pub(super) fn open_band_of<'o>(&self, out: &'o Pagination) -> impl Iterator<Item = &'o Slice> {
+        let page = self.cursor.page_index as usize;
+        // A hidden title leaves nothing across the page to stop at.
+        let over = self.band.checked_sub(1).and_then(|band| out.boundaries.get(&(page, band)));
+        let head = over.filter(|b| b.hidden.is_some()).map_or(f64::NEG_INFINITY, |b| b.top - 0.02);
+        out.slices.iter().rev().take_while(move |s| s.page == page && !s.wide && s.y >= head)
     }
 
     /// How low the page lets a cut stand. A note takes only its own column.
@@ -377,38 +291,17 @@ impl Flow {
         if e.ink.iter().zip(&e.tops).any(|(ink, top)| *ink > cut.max(*top) + 0.5) {
             return false;
         }
-        let page = self.cursor.page_index as usize;
-        let here = out.slices.iter().rev().take_while(|s| s.page == page && !s.wide).count();
+        // Nor does it part a title across the page from what follows it. An
+        // object can follow it.
+        let titled = self.cutting.start.as_ref().is_some_and(|s| s.opener_keeps && s.opener_above);
+        let titled = titled && e.tops[0] <= self.top;
+        if titled && !e.filled[0] && e.filled.contains(&true) {
+            return false;
+        }
+        let here = self.open_band_of(out).count();
         out.slices[out.slices.len() - here..].windows(2).all(|pair| {
             pair[0].column == pair[1].column || !protects(&items[pair[0].item], pair[0].item == pair[1].item, true)
         })
-    }
-
-    /// The least lines that hold what the columns hold, shared out evenly.
-    /// Columns of different widths count by area.
-    fn level_lines(&self, plan: &Geometry<'_>, e: &Edges, feet: bool, pitch: f64) -> usize {
-        let style = &plan.styles.page;
-        let top = e.top();
-        let used = e.bottoms.iter().map(|b| b - top);
-        // Feet that only some columns have count as text. Notes do not:
-        // they stand under the cut.
-        let floors = || e.floors.iter().zip(&e.notes).map(|(f, n)| f + n);
-        let shared = floors().fold(0., f64::max);
-        let extra = if feet { floors().map(|f| shared - f).sum::<f64>() } else { 0. };
-        let widths = style
-            .frames(self.cursor.page_index as usize, plan.styles.body.rtl)
-            .iter()
-            .map(|f| style.writing.measure(*f))
-            .collect::<Vec<_>>();
-        let n = e.bottoms.len() as f64;
-        let mean = if widths.len() == e.bottoms.len() && widths.iter().any(|w| (w - widths[0]).abs() > 0.5) {
-            used.zip(&widths).map(|(u, w)| u * w).sum::<f64>() / widths.iter().sum::<f64>() + extra / n
-        } else {
-            (used.sum::<f64>() + extra) / n
-        };
-        let heads = (0..e.tops.len()).filter(|&c| !e.filled[c] && e.tops[c] > top).map(|c| e.tops[c] - top);
-        let head = heads.fold(0., f64::max);
-        ((mean.max(head) - 0.01) / pitch).ceil().max(1.) as usize
     }
 
     /// The band ends before item `index`, which closes it.
@@ -566,6 +459,47 @@ impl Flow {
         });
     }
 
+    /// The columns end level already. They only close under the last line.
+    fn close_level(&self, plan: &Geometry<'_>, e: &Edges, key: (usize, usize), out: &mut Pagination) {
+        let grid = plan.styles.body.text.leading;
+        let depth = ((e.low() - 0.02) / grid).ceil() * grid;
+        let height = plan.styles.page.writing.depth(plan.styles.page.content_area(key.0));
+        if depth > 0. && (self.live.crowded() || depth < height - 0.01) {
+            let cut = Cut { depth, natural: e.low(), after_layout: true, closing: true, for_box: false, exit: None };
+            out.caps.insert(key, cut);
+        }
+    }
+
+    /// A title across the page that finds no room under the level columns
+    /// of this band closes them as it leaves.
+    pub(super) fn left_level(&self, plan: &Geometry<'_>, items: &[Item], out: &Pagination) -> Option<Edges> {
+        let style = &plan.styles.page;
+        let key = (self.cursor.page_index as usize, self.band);
+        let columns = style.frames(key.0, plan.styles.body.rtl).len();
+        let grid = plan.styles.body.text.leading;
+        if columns < 2
+            || grid <= 0.
+            || !style.balance
+            || plan.levers.open
+            || self.parted == Some(key)
+            || out.parts.contains_key(&key.0)
+            || out.fixed.contains_key(&key.0)
+            || out.caps.contains_key(&key)
+            || self.live.shaped(key.0 as u32, key.1)
+        {
+            return None;
+        }
+        let e = self.edges(plan, items, out, columns);
+        let text = e.filled.contains(&true) || self.opener_above;
+        (text && e.spread() <= grid + 0.5).then_some(e)
+    }
+
+    pub(super) fn close_left(&self, plan: &Geometry<'_>, e: &Edges, key: (usize, usize), out: &mut Pagination) {
+        if key.0 != self.cursor.page_index as usize && !out.boundaries.contains_key(&key) {
+            self.close_level(plan, e, key, out);
+        }
+    }
+
     /// Cut the band level, as a section leaves it.
     fn even(
         &mut self,
@@ -582,14 +516,8 @@ impl Flow {
             return Verdict::Stands;
         }
         if e.spread() <= grid + 0.5 {
-            let depth = ((e.low() - 0.01) / grid).ceil() * grid;
-            let height = plan.styles.page.writing.depth(plan.styles.page.content_area(key.0));
-            if !matches!(end, End::Title | End::Exit(_)) && depth > 0. && (self.live.crowded() || depth < height - 0.01)
-            {
-                out.caps.insert(
-                    key,
-                    Cut { depth, natural: e.low(), after_layout: true, closing: true, for_box: false, exit: None },
-                );
+            if !matches!(end, End::Title | End::Exit(_)) {
+                self.close_level(plan, e, key, out);
             }
             return Verdict::Stands;
         }
@@ -598,7 +526,7 @@ impl Flow {
             return Verdict::Stands;
         }
         // The lines of an index or a bibliography count by their own leading.
-        let first = out.slices.iter().rposition(|s| s.page != key.0 || s.wide).map_or(0, |i| i + 1);
+        let first = out.slices.len() - self.open_band_of(out).count();
         let slices = || {
             let text = out.slices[first..]
                 .iter()

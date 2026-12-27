@@ -610,6 +610,21 @@ fn each_step_of_a_stepped_line_has_its_number() {
 }
 
 #[test]
+fn a_stepped_line_that_opens_a_stanza_starts_where_the_last_one_ended() {
+    let tree = compose(":::verse\nOne\n+ two\n\n+ three\nFour\n:::\n", small(), json!([])).document_tree();
+    let list = |v: &Value, key: &str| v[key].as_array().unwrap().clone();
+    let indents: Vec<_> = list(&tree, "pages")
+        .iter()
+        .flat_map(|p| list(p, "columns"))
+        .flat_map(|c| list(&c, "blocks"))
+        .flat_map(|b| list(&b, "lines"))
+        .map(|l| l["verseLine"]["indent"].as_f64().unwrap_or(0.))
+        .collect();
+    assert_eq!(indents.len(), 4);
+    assert!(indents[0] == 0. && indents[1] > 0. && indents[2] > indents[1] && indents[3] == 0., "{indents:?}");
+}
+
+#[test]
 fn a_section_can_have_its_own_line_between_columns() {
     let mut config = small();
     config["headingStyles"] = json!([{"id":"news","name":"News","layout":{"layoutType":"double",

@@ -110,6 +110,7 @@ pub(super) fn linked(
         || template.id() != input.source.fence.template()
         || template.settings()["overflowTemplate"].is_string()
         || styles.templates().has_variants(template.id())
+        || trials::divides(story)
     {
         return None;
     }
@@ -211,6 +212,7 @@ impl Isolated {
         let geometry = Geometry {
             start: 0,
             chapters: &[],
+            exercises: None,
             rows: super::super::RowOrigin::Frame,
             styles: self.prepared.colours().map_or(old.styles(), |local| &local.design),
             max_pages: 1,
@@ -260,7 +262,8 @@ impl Isolated {
         let mut sizing = fit::measurements(input, &stories);
         let mut placement = sizing.resolve(input, em);
         if !input.pictures.is_empty() {
-            let mut fitter = super::pictures::Fitter { doc: old.document(), em, originals: None };
+            let mut fitter =
+                super::pictures::Fitter { doc: old.document(), em, originals: None, full: Default::default() };
             let mut pictures = fitter.fit_pictures(input, &mut stories, &mut sizing, &mut placement, job)?;
             let mut budget = trials::BUDGET;
             if pictures.active() {

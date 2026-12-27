@@ -13,10 +13,13 @@ use std::{
     sync::Arc,
 };
 
+mod rows;
+use rows::Rows;
+
 const WIDTH_TOLERANCE: f64 = 0.5;
 
 pub(in crate::layout) fn eligible(role: &Role) -> bool {
-    matches!(role, Role::Paragraph | Role::Quote | Role::ListItem(_) | Role::Heading(_))
+    matches!(role, Role::Paragraph | Role::Quote | Role::ListItem(_) | Role::Heading(_) | Role::Note(_))
 }
 
 /// One set of float reservations. A subsequent pass can change the
@@ -67,7 +70,8 @@ pub(super) fn place(
     let widths = slots.iter().map(|f| page.writing.measure(*f)).collect::<Vec<_>>();
     let uniform = widths.iter().all(|w| (w - widths[0]).abs() <= WIDTH_TOLERANCE);
     let uneven = page.side.is_some() && page.side_text && !uniform;
-    let Some(fit) = fit.filter(|_| uneven || guard.is_some() || seats.beside()) else {
+    let part = others::parted(plan.styles, items);
+    let Some(fit) = fit.filter(|_| uneven || part.is_some() || guard.is_some() || seats.beside()) else {
         return placement_with(plan, items, seats, job, None);
     };
     for (index, prior) in std::mem::take(fit.original) {
@@ -78,6 +82,7 @@ pub(super) fn place(
     }
     let mut turns = Turns {
         widths,
+        part: part.unwrap_or(f64::INFINITY),
         others: fit.others,
         wide: BTreeSet::new(),
         uniform,
@@ -118,46 +123,6 @@ struct Current {
     insets: floats::Insets,
 }
 
-/// The measure of each line beside an object, up to the first whole one.
-struct Rows {
-    widths: Vec<f64>,
-    indents: Vec<f64>,
-}
-
-impl Rows {
-    /// `opens` tells whether the first line opens its paragraph.
-    fn new(insets: &[[f64; 2]], width: f64, style: &crate::ParagraphStyle, opens: bool) -> Self {
-        let mut rows = Self { widths: vec![], indents: vec![] };
-        if insets.is_empty() {
-            return rows;
-        }
-        for (n, [start, end]) in insets.iter().copied().chain([[0.; 2]]).enumerate() {
-            rows.widths.push((width - end).max(0.001));
-            rows.indents.push(start + if opens && n == 0 { style.first_indent } else { style.indent });
-        }
-        rows
-    }
-
-    fn measures<'a>(&'a self, whole: &'a f64) -> Measures<'a> {
-        if self.widths.is_empty() {
-            return Measures::uniform(whole);
-        }
-        Measures { widths: &self.widths, indents: &self.indents, looseness: 0, avoid_hyphens: &[], whole_words: true }
-    }
-
-    /// A line that reads from the right starts at the end of its own measure.
-    fn turn(&self, paragraph: &mut Paragraph, first: usize, whole: f64, style: &crate::ParagraphStyle) {
-        if !style.rtl || style.writing.vertical() {
-            return;
-        }
-        for (line, width) in Arc::make_mut(&mut paragraph.lines)[first..].iter_mut().zip(&self.widths) {
-            if *width < whole {
-                Arc::make_mut(line).offset += whole - width;
-            }
-        }
-    }
-}
-
 /// Which ends of a column keep a divided word off their last line.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Guard {
@@ -190,6 +155,8 @@ pub(super) struct Ends {
 
 pub(super) struct Turns<'a> {
     widths: Vec<f64>,
+    /// The measure of a part page that the text goes on in.
+    part: f64,
     pub others: &'a others::Others,
     /// Items that start in the wide column and take its measure.
     wide: BTreeSet<usize>,
@@ -220,6 +187,11 @@ impl<'a> Turns<'a> {
     pub fn begin(&mut self) {
         self.active = None;
         self.asked = None;
+    }
+
+    /// The measure of the column that receives the text.
+    fn width(&self, t: ColumnTurn) -> f64 {
+        if self.others.part.get() == Some(t.page) { self.part } else { self.widths[t.column as usize] }
     }
 
     pub fn columns(&self) -> u32 {
@@ -256,14 +228,14 @@ impl<'a> Turns<'a> {
         let index = offset + t.block;
         self.others
             .wide(index)
-            .map(|_| self.others.at(index, t.column).map_or(&items[t.block], |o| o).height().max(0.01))
+            .map(|_| self.others.at(index, (t.page, t.column)).map_or(&items[t.block], |o| o).height().max(0.01))
     }
 
     /// The space around an object that one of its columns has lines beside.
     pub fn margins(&self, items: &[Item], offset: usize, t: ColumnTurn) -> Option<FlowMargins> {
         let (index, item) = (offset + t.block, &items[t.block]);
         let wide = self.others.wide(index).filter(|o| o.wrap().is_some() || item.wrap().is_some())?;
-        let shown = self.others.at(index, t.column).map_or(item, |_| wide);
+        let shown = self.others.at(index, (t.page, t.column)).map_or(item, |_| wide);
         let (style, carry) = (&shown.style, super::owed_below(self.below, shown));
         let bottom = if carry.is_some() && !super::inline(shown) { 0. } else { style.after.max(0.) };
         Some(FlowMargins { top: style.before, bottom, carry, snap: style.snap })
@@ -316,7 +288,7 @@ impl<'a> Turns<'a> {
             if t.first_line > 0 || skip > 0 {
                 return Ok(None);
             }
-            let other = self.others.at(index, t.column);
+            let other = self.others.at(index, (t.page, t.column));
             if record && other.is_some() {
                 self.wide.insert(index);
             } else if record {
@@ -326,10 +298,10 @@ impl<'a> Turns<'a> {
         }
         let Some((base, paragraph)) = self.source(item, index) else { return Ok(None) };
         let own = self.keep.get(&index).copied().unwrap_or(base.width);
-        let width = self.widths[t.column as usize];
+        let width = self.width(t);
         let first = t.first_line as usize + skip;
         let mut current = self.active.take().filter(|v| v.index == index);
-        if self.uniform {
+        if self.uniform && self.others.part.get().is_none() {
             // Only a paragraph broken again for its ends has other lines.
             if skip > 0 && current.is_none() {
                 let set = self.proposals.get(&index).cloned();
@@ -457,7 +429,7 @@ impl<'a> Turns<'a> {
             return Ok(None);
         }
         let Some((base, natural)) = self.source(item, index) else { return Ok(None) };
-        let width = self.widths[t.column as usize];
+        let width = self.width(t);
         let mut shape = (0..first).map(|n| at(before, n)).collect::<Vec<_>>();
         shape.extend_from_slice(insets);
         self.cancel.check()?;
@@ -570,7 +542,7 @@ impl<'a> Turns<'a> {
         self.asked = Some((index, first));
         self.cancel.check()?;
         self.stats.measured += 1;
-        let width = self.widths[t.column as usize];
+        let width = self.width(t);
         // Broken as a whole, the paragraph often keeps the lines that are
         // placed. If not, only the rest is broken again.
         let before = current.map_or(&[][..], |c| &c.guarded).iter().copied().filter(|&n| n <= first);

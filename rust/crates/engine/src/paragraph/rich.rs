@@ -120,6 +120,9 @@ pub(super) fn set(
     {
         return Ok(None);
     }
+    if reads && super::script::labelled(worker, ctx) {
+        return Ok(None);
+    }
     // Text without a style, and without a cut of the dictionary, is measured
     // by the parts between its other breaks. A slash or a typed U+200B at a
     // line's end divides no word there.

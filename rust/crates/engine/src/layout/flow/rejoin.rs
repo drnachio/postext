@@ -204,6 +204,7 @@ pub(super) fn attempt(old: &Snapshot, id: BlockId, measured: &Measured, job: &Jo
     let plan = Geometry {
         start: 0,
         chapters: &[],
+        exercises: None,
         rows: super::RowOrigin::Paragraph,
         styles: old.styles(),
         max_pages: PAGE_LIMIT + 1,

@@ -133,6 +133,7 @@ impl Measurement<'_, '_> {
                 }
                 let Some(b) = chapter.block(i) else { break };
                 match b.kind {
+                    _ if b.footnote.is_some() => (),
                     BlockKind::ListItem(ListKind::Ordered, d, n) if d == level => {
                         let value = n.unwrap_or(next);
                         next = value.saturating_add(1);
@@ -160,6 +161,8 @@ pub(in crate::layout) struct Options<'a> {
     pub local: Option<&'a Value>,
     /// A room to write in follows the item.
     pub area: bool,
+    /// A box, a group of columns or a frame holds the item.
+    pub held: bool,
 }
 
 /// The settings of a level for items in one style. Nearly all the items of a
@@ -333,9 +336,14 @@ impl Lists {
         let chapter = &plan.chapters[id.chapter];
         let b = chapter.block(id.index).ok_or(crate::Error::InvalidPosition)?;
         let item = |b: Option<&crate::Block>| b.is_some_and(|b| matches!(b.kind, BlockKind::ListItem(..)));
-        let fence = |b: &&crate::Block| matches!(b.kind, BlockKind::Begin(_) | BlockKind::End(_));
-        // The fences of a box between two items do not part them.
-        let next = (id.index + 1..chapter.len()).map_while(|i| chapter.block(i)).find(|b| !fence(b));
+        // The fences of a box between two items do not part them in the text.
+        // Among what a box, a group or a frame holds they do. The text of a
+        // note, written between two items, stands elsewhere.
+        let parts = |name: &str| options.held && (name == "columns" || crate::layout::inset::boxed(name));
+        let passes = |b: &&crate::Block| {
+            b.footnote.is_some() || matches!(&b.kind, BlockKind::Begin(name) | BlockKind::End(name) if !parts(name))
+        };
+        let next = (id.index + 1..chapter.len()).map_while(|i| chapter.block(i)).find(|b| !passes(b));
         let ends = options.area || !item(next);
         let BlockKind::ListItem(kind, level, explicit) = b.kind else {
             self.active = None;
@@ -348,7 +356,7 @@ impl Lists {
         let level_style = settings.level(depth);
         let previous = self.active;
         let opens = {
-            let before = (0..id.index).rev().map_while(|i| chapter.block(i)).find(|b| !fence(b));
+            let before = (0..id.index).rev().map_while(|i| chapter.block(i)).find(|b| !passes(b));
             std::mem::take(&mut self.parted) || !item(before)
         };
         if previous.is_none() {

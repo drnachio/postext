@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 mod trial;
-pub(super) use trial::Tried;
+pub(super) use trial::{Limits, Tried};
 
 #[derive(Clone, Debug)]
 pub(crate) struct Measured {
@@ -33,8 +33,7 @@ pub(crate) struct Measured {
 /// paragraph means that no tracking within the limit gives them.
 #[derive(Clone, Debug)]
 pub(super) struct Trial {
-    /// Largest tracking and loosest line, which depend on the settings.
-    pub limits: [f64; 2],
+    pub limits: Limits,
     pub width: f64,
     pub paragraph: Option<Paragraph>,
 }
@@ -44,6 +43,27 @@ pub(super) struct Trial {
 pub(crate) struct Poem {
     pub stanzas: Vec<Stanza>,
     pub settings: VerseSettings,
+    pub again: Again,
+}
+
+/// The poem at the last other measure it was asked for, as in the frame that
+/// it goes on in. It says nothing of the poem itself.
+#[derive(Default)]
+pub(crate) struct Again(std::sync::Mutex<Option<(f64, Arc<[Paragraph]>)>>);
+impl Clone for Again {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+impl PartialEq for Again {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+impl std::fmt::Debug for Again {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Again")
+    }
 }
 
 impl Measured {
@@ -77,14 +97,33 @@ impl Measured {
         self.poem = Some(poem);
         self
     }
+    /// This stanza in its poem at another measure.
+    fn stanza(&self, poem: &Poem, width: f64, worker: &mut Composer) -> Result<Paragraph> {
+        let own = |s: &Stanza| s.length == self.length && s.text == self.text;
+        let place = poem.stanzas.iter().position(own).filter(|_| (width - self.width).abs() > 1e-8);
+        let Some(place) = place else { return Ok(self.paragraph.clone()) };
+        let mut again = poem.again.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let set = match &*again {
+            Some((at, set)) if *at == width => set.clone(),
+            _ => {
+                let set: Arc<[_]> = worker.poem(&poem.stanzas, &self.style, width, &poem.settings)?.into();
+                *again = Some((width, set.clone()));
+                set
+            }
+        };
+        Ok(set.get(place).unwrap_or(&self.paragraph).clone())
+    }
     pub(super) fn reflow(
         &self,
         worker: &mut Composer,
         style: &ParagraphStyle,
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
-        if self.poem.is_some() {
-            return Ok(self.paragraph.clone());
+        if let Some(poem) = &self.poem {
+            return match measures.widths {
+                [width] if measures.indents.is_empty() => self.stanza(poem, *width, worker),
+                _ => Ok(self.paragraph.clone()),
+            };
         }
         super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
     }

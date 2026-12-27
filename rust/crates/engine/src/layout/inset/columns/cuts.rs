@@ -58,11 +58,6 @@ fn candidates(frame: &Frame, keep_heading: bool, (before, after): (usize, usize)
 
 impl Group {
     pub(super) fn prepare(&mut self, frame: &Frame) {
-        let min = frame.minimum.min(frame.child_minimum);
-        self.cuts.whole = candidates(frame, self.keep_heading, self.first);
-        if self.first != (min, min) {
-            self.cuts.partial = Some(candidates(frame, self.keep_heading, (min, min)));
-        }
         let mut prev = 0.;
         let mut starts = Vec::with_capacity(self.breaks.len());
         for &i in &self.breaks {
@@ -74,8 +69,18 @@ impl Group {
                 }
             }
         }
-        let forced = !self.breaks.is_empty();
         self.breaks = starts;
+        self.divide(frame);
+    }
+
+    /// Fill the columns, whose breaks are known.
+    pub(super) fn divide(&mut self, frame: &Frame) {
+        let min = frame.minimum.min(frame.child_minimum);
+        self.cuts.whole = candidates(frame, self.keep_heading, self.first);
+        if self.first != (min, min) {
+            self.cuts.partial = Some(candidates(frame, self.keep_heading, (min, min)));
+        }
+        let forced = !self.breaks.is_empty();
         self.whole = self.distribute(frame, 0..frame.local_rows(), forced, false);
     }
 

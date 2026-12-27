@@ -377,3 +377,18 @@ fn the_blank_back_of_a_part_takes_a_design_of_its_own() {
         !p.decorations.iter().any(|d| matches!(d, Decoration::Text(l) if l.line.text.starts_with("Part")))
     }));
 }
+
+/// The tree gives the frame of a part on the axes of the text.
+#[test]
+fn the_frame_of_a_part_is_turned_with_vertical_text() {
+    let mut config = settings();
+    config["locale"] = "ja".into();
+    config["layout"] = json!({"layoutType":"single","writingMode":"vertical-rl"});
+    let doc = Document::markdown(":::part{number=1 title=\"Water\"}\n:::\n\nText.").with_config(config).unwrap();
+    let tree = engine().compose(&doc).unwrap().document_tree();
+    let page = tree["pages"].as_array().unwrap().iter().find(|p| p["openerBand"].is_object()).unwrap();
+    let size = |v: &Value, key: &str| v[key].as_f64().unwrap().round();
+    let frame = &page["openerBand"]["bbox"];
+    assert_eq!((size(page, "width"), size(page, "height")), (360., 246.));
+    assert_eq!((size(frame, "width"), size(frame, "height")), (246., 360.));
+}

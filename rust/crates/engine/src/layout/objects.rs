@@ -160,7 +160,15 @@ pub(super) enum Frame {
         width: f64,
     },
     /// Image and text remain horizontal in a vertical flow.
-    Upright { offset: f64, width: f64, height: f64, ignored: bool },
+    Upright {
+        offset: f64,
+        width: f64,
+        height: f64,
+        /// The length of the column, and the share of its room before a table.
+        extent: f64,
+        share: f64,
+        ignored: bool,
+    },
     /// An actual quarter-turn on a horizontal sheet.
     Turn {
         clockwise: bool,
@@ -270,21 +278,24 @@ pub(super) fn build(
         None
     };
     let place = crate::project::Placement::new(spec, kind);
+    let page = &plan.styles.page;
     // What leaves the text of a section does not take its pitch.
     let loose = fixed.is_none() && !matches!(place.get("position").as_str(), Some("here" | "paragraph"));
     let plan = &Plan { styles: if loose { plan.main } else { plan.styles }, ..*plan };
-    let page = &plan.styles.page;
     let inset = match measure {
         Measure::Inset(_, body) => Some(body),
         _ => None,
     };
-    let mut style = display_style(inset.unwrap_or(&plan.styles.body));
+    // Its words are set over the text of the box or of the frame.
+    let around = inset.or_else(|| fixed.map(|f| f.body.as_ref()));
+    let mut style = display_style(around.unwrap_or(&plan.styles.body));
     let placement = |key: &str| place.get(key);
     let writing = fixed.map_or(page.writing, |f| f.body.writing);
     let vertical = writing.vertical();
     let columns = if page.has_float_side() { 1 } else { page.columns };
     let plate = if fixed.is_none() && !vertical { place.plate_area() } else { None };
-    style.span = plate.is_some() || place.spans_page(columns, !vertical);
+    // A frame gives its own measure to what it holds.
+    style.span = plate.is_some() || fixed.is_none() && place.spans_page(columns, !vertical);
     let floating = match placement("position").as_str() {
         _ if plate.is_some() => Some(FloatPosition::Top),
         Some("here" | "paragraph") => None,
@@ -331,7 +342,6 @@ pub(super) fn build(
         && !style.span
         && columns == 1
         && plate.is_none()
-        && fixed.is_none()
         && (floating.is_none() || matches!(placement("captionSide"), Value::Null | Value::Bool(false)));
     let alongside = if alongside { super::beside::Request::resource(spec, place, plan.styles) } else { None };
     let align = match &alongside {
@@ -340,8 +350,9 @@ pub(super) fn build(
     };
     let own_width = alongside.as_ref().map_or(placement("width"), |asked| &asked.width);
     let is_table = spec["table"]["model"]["rows"].is_array();
-    let picture =
-        fixed.is_none() && !is_table && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "diagram"));
+    let picture = (fixed.is_none() || vertical)
+        && !is_table
+        && matches!(spec["kind"].as_str(), Some("bitmap" | "svg" | "video" | "diagram"));
     let fit_across = across && picture;
     let ordinary = !across && picture && plate.is_none();
     let inside = ordinary && placement("captionSide") == "inside";
@@ -354,7 +365,7 @@ pub(super) fn build(
             page.dpi,
             align,
             floating.is_some(),
-            floating.is_none() && fixed.is_none() && !across,
+            floating.is_none() && (fixed.is_none() || !in_text) && !across,
         ),
     };
     let side_width = if inside {
@@ -396,7 +407,7 @@ pub(super) fn build(
         let grid = table::measure(plan, worker, &style, spec, width)?;
         let (table, depth) = grid.set(None, &mut lines);
         // A table in a box or in a frame of the page stays whole.
-        if in_text && fixed.is_none() && !vertical {
+        if in_text && fixed.is_none() && (!vertical || floating.is_some()) {
             rows = Some((grid, table.clone()));
         }
         (Object::Table(table), depth)
@@ -441,7 +452,7 @@ pub(super) fn build(
         }
         (Object::Image(img), h)
     };
-    if let Some(body) = inset.or_else(|| fixed.map(|f| f.body.as_ref())) {
+    if let Some(body) = around {
         // A box suppresses its outer gaps. The layout setting only
         // controls the extra line of space, never an authored margin.
         let layout = &plan.styles.settings["layout"];
@@ -538,10 +549,17 @@ pub(super) fn build(
                 }
             }
             slot_width
+        } else if fixed.is_some() {
+            slot_width
         } else {
             depth
         };
-        frame = Some(Frame::Upright { offset, width, height, ignored: turn.is_some() });
+        let share = match align {
+            Some("right" | "end") if is_table && floating.is_some() => 1.,
+            Some("center") if is_table && floating.is_some() => 0.5,
+            _ => 0.,
+        };
+        frame = Some(Frame::Upright { offset, width, height, extent: slot_width, share, ignored: turn.is_some() });
         depth = width;
     } else if let Some(clockwise) = turn {
         frame = Some(Frame::Turn { clockwise, height: depth, full_slot: fit_across, offset, extent: slot_width });
@@ -567,7 +585,8 @@ pub(super) fn build(
         lines: lines.into(),
         depth: depth.max(0.01),
     };
-    if let Some(asked) = alongside.filter(|_| in_text) {
+    // In a frame, as in a box, it keeps its share and its side alone.
+    if let Some(asked) = alongside.filter(|_| in_text && fixed.is_none()) {
         let size = (slot_width, display.depth);
         match asked.granted(slot, size, floating.is_some()) {
             Ok(wrap) => display.wrap = Some(Arc::new(wrap)),

@@ -132,8 +132,10 @@ pub(super) fn lettering(line: &PlacedLine) -> Option<Rect> {
     if size <= 0. { Some(r) } else { Some(Rect::new(r.x, line.baseline() - 0.8 * size, r.width, size)) }
 }
 
-/// The ink of a frame, in paint order.
-pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Transform) -> Vec<Ink> {
+/// The ink of a frame, in paint order. As in 1.x, a check between frames
+/// reads a title with a design as the lines of its text, which are what
+/// moves with the frame.
+pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Transform, designs: bool) -> Vec<Ink> {
     let mut pen = Pen { doc, frame, to, out: vec![] };
     let map = frame.content_transform;
     if let Some(panel) = &frame.panel {
@@ -148,7 +150,8 @@ pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Tran
             continue;
         }
         let map = f.transform;
-        if let Some(band) = page.heading_band(i).filter(|b| b.advanced) {
+        let title = page.heading_band(i).filter(|b| b.advanced);
+        if let Some(band) = title.filter(|_| designs) {
             pen.design(&band.elements, &f.lines, map);
             continue;
         }
@@ -175,7 +178,7 @@ pub(super) fn frame(doc: &Document, page: &Page, frame: &ComposedFrame, to: Tran
             Some(Object::Vector { bounds, .. }) => pen.add(*bounds, map, Kind::Line, "", true),
             None => (),
         }
-        for l in f.lines.iter() {
+        for l in title.map_or(&f.lines, |band| &band.ordinary).iter() {
             let kind = match l.role {
                 // The boxes of an initial and of a marker carry leading that
                 // reaches past the lines beside them.

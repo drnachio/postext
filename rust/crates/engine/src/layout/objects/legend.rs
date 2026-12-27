@@ -161,7 +161,7 @@ impl Legend {
             let source = &plain;
             let source = plan.outline.described(source.clone(), plan.labels);
             let full = source.captioned(
-                if caption.is_empty() { prefix.trim_end() } else { &prefix },
+                if caption.is_empty() { ended(&prefix) } else { &prefix },
                 Marks {
                     bold: settings["labelBold"] != false,
                     italic: settings["labelItalic"] == true,
@@ -187,7 +187,7 @@ impl Legend {
                 above: settings["position"] == "above",
                 background: painted.then(|| Color::read(&settings["background"], Color::WHITE)),
                 label: label_style,
-                separator: if caption.is_empty() { prefix[prefix.trim_end().len()..].into() } else { Box::default() },
+                separator: if caption.is_empty() { prefix[ended(&prefix).len()..].into() } else { Box::default() },
             })
         } else {
             None
@@ -291,6 +291,7 @@ impl Legend {
             let page = &plan.styles.page;
             let mut c = note_style(cs.as_ref(), style, page)?;
             c.text.italic = true;
+            c.writing = crate::WritingMode::default();
             c.align = Alignment::Left;
             c.hyphenate = false;
             c.optimal = false;
@@ -380,6 +381,12 @@ impl Legend {
         }
         background
     }
+}
+
+/// A label with nothing after it. An ideographic space is a sign of its own
+/// and stays.
+fn ended(prefix: &str) -> &str {
+    prefix.trim_end_matches(' ')
 }
 
 pub(crate) fn note_style(cs: &Value, style: &ParagraphStyle, page: &crate::PageStyle) -> Result<ParagraphStyle> {

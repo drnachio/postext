@@ -216,7 +216,9 @@ impl Scope {
         worker: &mut Composer,
         b: &Block,
         id: BlockId,
-        (available, beside): (f64, bool),
+        // Its room, whether text can run beside it, and whether it stands in
+        // the frame of a page, which gives its own measure to what it holds.
+        (available, beside, framed): (f64, bool, bool),
         start: usize,
         diagnostics: &mut Vec<Diagnostic>,
     ) -> Result<Self> {
@@ -277,7 +279,7 @@ impl Scope {
         style.after = px(&cfg["marginBottom"]);
         style.snap = cfg["snapToGrid"] != false;
         let span = attr("span").unwrap_or_else(|| cfg["span"].as_str().unwrap_or("column"));
-        style.span = span == "page";
+        style.span = span == "page" && !framed;
         let aside = beside && span == "side" && page.has_float_side();
         let known = |v: &&str| matches!(*v, "here" | "auto" | "top" | "bottom" | "fixed");
         let placement = attr("placement").filter(known).or_else(|| cfg["placement"].as_str());
@@ -407,6 +409,11 @@ impl Scope {
         ts.indent = title_indent;
         ts.align = Alignment::Start;
         ts.hyphenate = false;
+        if listing {
+            // Its code reads from the left in every book, and its title as
+            // the book does.
+            ts.rtl = b.direction.as_deref().map_or(plan.styles.body.rtl, |d| d == "rtl");
+        }
         ts.runt.0 = 0.;
         ts.small_caps = t["smallCaps"] == true;
         // The spaces of the body are not those of its title.
@@ -664,6 +671,18 @@ impl Scope {
         });
     }
 }
+/// A listing set at another measure from one of its lines on. A line of code
+/// that turns over at the cut keeps the breaks it has.
+fn recoded(old: &crate::Paragraph, new: &crate::Paragraph, cut: usize) -> Option<crate::Paragraph> {
+    old.lines.get(cut)?.listing.as_ref()?;
+    let turns = |line: &crate::Line| line.listing.as_ref().is_some_and(|row| row.continued);
+    let whole = cut + old.lines[cut..].iter().take_while(|line| turns(line)).count();
+    let from = old.lines.get(whole).map(|line| line.plain.start);
+    let from = from.map_or(new.lines.len(), |at| new.lines.partition_point(|line| line.plain.start < at));
+    let lines: Vec<_> = old.lines[..whole].iter().chain(&new.lines[from..]).cloned().collect();
+    Some(crate::Paragraph { depth: lines.iter().map(|l| l.height).sum(), lines: lines.into(), ..new.clone() })
+}
+
 /// Breaks a paragraph again from one of its lines, at a measure.
 pub(super) type Rebreak<'a> = &'a mut dyn FnMut(&Item, usize, f64) -> Result<Option<crate::Paragraph>>;
 
@@ -721,9 +740,13 @@ impl Frame {
                         let Some(inside) = a.resumed(inner, b, text)? else { return Ok(None) };
                         Item { content: Content::Inset(Arc::new(inside)), ..new.item }
                     }
-                    (Content::Text { .. }, Content::Text { .. }) => {
+                    (Content::Text { paragraph: a, .. }, Content::Text { paragraph: b, .. }) => {
                         let mut item = old.item.clone();
-                        let Some(set) = text(&item, line, next.inner)? else { return Ok(None) };
+                        let set = match recoded(a, b, line) {
+                            Some(set) => Some(set),
+                            None => text(&item, line, next.inner)?,
+                        };
+                        let Some(set) = set else { return Ok(None) };
                         if let Content::Text { paragraph, .. } = &mut item.content {
                             *paragraph = set;
                         }
@@ -849,6 +872,25 @@ impl Frame {
         )
     }
 
+    /// Whether a line of code that turns over goes on at a row of a child.
+    fn turns_over(child: &Child, row: usize) -> bool {
+        let Content::Text { paragraph, .. } = &child.item.content else { return false };
+        let line = row.checked_sub(child.rows.start).filter(|&n| n > 0).and_then(|n| paragraph.lines.get(n));
+        line.is_some_and(|l| l.listing.as_ref().is_some_and(|code| code.continued))
+    }
+
+    /// Whether a cut at a row is only for a box that has no better one: it
+    /// parts a line of code from its rest, or an initial from its lines.
+    pub fn poor(&self, at: usize) -> bool {
+        let (row, inner) = self.place(at);
+        let Some(child) = self.children.get(self.children.partition_point(|c| c.rows.end <= row)) else { return false };
+        if inner > 0 {
+            return matches!(&child.item.content, Content::Inset(frame) if frame.poor(inner));
+        }
+        let taken = row - child.rows.start;
+        taken > 0 && child.item.initial().is_some_and(|cap| taken < cap.sink) || Self::turns_over(child, row)
+    }
+
     /// Largest legal head. Count the unplaced portion of the current
     /// child, including when a long paragraph spans several columns.
     /// A complete atomic object can stand alone at a child boundary.
@@ -862,6 +904,7 @@ impl Frame {
         let first_atom =
             self.indivisible.get(self.indivisible.partition_point(|&row| row < start)).copied().unwrap_or(rows);
         let mut cap_split = None;
+        let mut code_split = None;
         while end > start {
             if end - start < min && first_atom >= end {
                 break;
@@ -888,6 +931,13 @@ impl Frame {
                     end = child.rows.start;
                     continue;
                 }
+                if Self::turns_over(child, end) {
+                    if code_split.is_none() && self.local_depth(start..end) <= room + 0.01 {
+                        code_split = Some(end);
+                    }
+                    end -= 1;
+                    continue;
+                }
             }
             if self.local_depth(start..end) <= room + 0.01 {
                 return Some(end);
@@ -895,7 +945,7 @@ impl Frame {
             // Overlapping children can leave an earlier boundary deeper.
             end -= 1;
         }
-        cap_split
+        code_split.or(cap_split)
     }
 
     /// `verso` tells the outer corner of a page with mirrored margins.

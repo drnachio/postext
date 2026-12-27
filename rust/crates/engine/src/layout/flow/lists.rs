@@ -17,6 +17,7 @@ pub(super) fn flags(plan: &Geometry<'_>, item: &Item) -> u32 {
     let above = (0..item.id.index)
         .rev()
         .filter_map(|i| chapter.block(i))
+        .filter(|b| b.footnote.is_none())
         .find(|b| !matches!(b.kind, BlockKind::Begin(_) | BlockKind::End(_) | BlockKind::Directive(_)));
     let opens = !above.is_some_and(|b| matches!(b.kind, BlockKind::ListItem(..)));
     // The notes that its lines cite take their room at the same foot.

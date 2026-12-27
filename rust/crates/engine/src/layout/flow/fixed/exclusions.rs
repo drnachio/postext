@@ -285,17 +285,27 @@ impl Trials<'_, '_> {
         for (i, item) in story.iter_mut().enumerate().skip(at.item) {
             job.cancel.check()?;
             if let Content::Control(Control::Skip(px)) = item.content {
-                y += px;
+                if has_piece || at == Cursor::default() {
+                    y += px;
+                }
                 continue;
             }
-            if fit::count(item) == 0 {
+            if fit::count(item) == 0 || fit::unseen(item) {
                 continue;
             }
             if has_piece {
                 y += fit::spacing(after, item.style.before)
             }
             let cut = if i == at.item { at.line } else { 0 };
-            if let Content::Text { paragraph, generated: None, .. } = &mut item.content
+            if matches!(item.content, Content::Designed(_))
+                && let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref()
+            {
+                // The lines of the title go round, and its design does not.
+                let rows = band.rows(&item.style, y, record.length.saturating_add(1).min(999_999), true);
+                if !rows.widths.is_empty() {
+                    changed |= self.retitle(item, band.width, Some(&rows.measures()))?;
+                }
+            } else if let Content::Text { paragraph, generated: None, .. } = &mut item.content
                 && let Some(record) = self.work.measured[item.id.chapter][item.id.index].as_deref()
             {
                 let cap = record.length.saturating_add(1).min(999_999);

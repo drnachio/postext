@@ -76,6 +76,10 @@ pub(super) struct Space {
     /// Objects that no page took.
     pub(super) lost: std::collections::BTreeSet<usize>,
     beside: BTreeMap<u32, Band>,
+    /// Objects that cross the side column.
+    crossings: Vec<side::Crossing>,
+    /// Depth left by the side column to such an object on a page.
+    limits: BTreeMap<(usize, u32), f64>,
     captions: side::Verdict,
     /// Pages that only the side column fills, with what the figures of
     /// the text column take of them.
@@ -218,6 +222,11 @@ impl Pending {
     /// The text of the anchor names the object, which waits for that line.
     fn cited(&self) -> bool {
         self.mention != usize::MAX || self.offset.is_some() || self.within.is_some()
+    }
+
+    /// It stands before item `index`, or is named there.
+    fn precedes(&self, index: usize) -> bool {
+        self.anchor < index || self.before && self.anchor == index
     }
 }
 
@@ -536,6 +545,8 @@ impl Floats {
             space.after = sides.after;
             space.lost = sides.lost;
             space.sized = sides.sized;
+            space.limits = previous.limits.clone();
+            space.limits.extend(sides.limits);
             space.captions = sides.captions;
             space.captions.follow(&previous.captions);
             // Text after the end of a run starts past the pages that
@@ -590,7 +601,10 @@ impl Floats {
             if round >= 4 {
                 next.captions.keep(&base.captions);
             }
-            stable = next.bands == base.bands && next.sides == base.sides && next.captions.under == base.captions.under;
+            stable = next.bands == base.bands
+                && next.sides == base.sides
+                && next.limits == base.limits
+                && next.captions.under == base.captions.under;
             base = next;
             if stable {
                 break;
@@ -625,7 +639,7 @@ impl Floats {
     fn finish(&self, plan: &Geometry<'_>, items: &mut [Item], body: &mut Pagination, mut base: Space) {
         // An object in a band that another one follows is read with it.
         let mut bands = BTreeMap::new();
-        for s in body.slices.iter().filter(|s| s.wide && !s.floating) {
+        for s in body.slices.iter().filter(|s| body.opens(s)) {
             *bands.entry(s.page).or_insert(0_usize) += 1;
         }
         let space = &mut body.space;

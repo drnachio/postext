@@ -93,19 +93,23 @@ impl Snapshot {
     /// The lines that do not fit, at the characters of a full line.
     fn shorter(&self, page: &Page, sheet: &ComposedPage, i: usize) -> Option<FitChange> {
         let frame = &sheet.frames[i];
-        let fragments = page.fragments[frame.fragments.clone()].iter().filter(|f| f.object.is_none());
-        let lines: Vec<_> = fragments
-            .flat_map(|f| f.lines.iter())
-            .filter(|l| matches!(l.role, LineRole::Body | LineRole::Generated) && !l.text().is_empty())
-            .collect();
-        let full: Vec<_> = lines.iter().filter(|l| !l.line.last).collect();
-        let length = |l: &crate::PlacedLine| l.text().utf16_len();
-        let (total, count) = if full.is_empty() {
-            (lines.iter().map(|l| length(l)).sum::<usize>(), lines.len())
-        } else {
-            (full.iter().map(|l| length(l)).sum(), full.len())
+        let words = |i: usize| match page.heading_band(i) {
+            Some(title) => &title.ordinary,
+            None => &page.fragments[i].lines,
         };
-        let depth = lines.iter().map(|l| l.line.height).sum::<f64>() / lines.len() as f64 * frame.scale;
+        let fragments = frame.fragments.clone().filter(|&i| page.fragments[i].object.is_none());
+        let lines: Vec<_> = fragments
+            .flat_map(|i| words(i).iter().map(move |l| (&page.fragments[i], l)))
+            .filter(|(_, l)| matches!(l.role, LineRole::Body | LineRole::Generated) && !l.text().is_empty())
+            .collect();
+        let full: Vec<_> = lines.iter().filter(|(_, l)| !l.line.last).collect();
+        let length = |&&(f, l): &&(&_, &_)| self.exchange_line_text(f, l).as_ref().utf16_len();
+        let (total, count) = if full.is_empty() {
+            (lines.iter().map(|l| length(&l)).sum::<usize>(), lines.len())
+        } else {
+            (full.iter().map(length).sum(), full.len())
+        };
+        let depth = lines.iter().map(|(_, l)| l.line.height).sum::<f64>() / lines.len() as f64 * frame.scale;
         if lines.is_empty() || depth <= 0. {
             return None;
         }

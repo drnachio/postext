@@ -1,6 +1,34 @@
 //! The browser player uses this representation. Keep it at the boundary.
 use super::{AnswerPolicy, Exercise, Grid, Slot, SlotKind};
+use crate::{Rect, Transform, quality::PlacedOverlay};
 use serde_json::{Value, json};
+fn rectangle(r: Rect, map: Option<Transform>) -> Value {
+    let mut out = json!({"x":r.x,"y":r.y,"width":r.width,"height":r.height});
+    if let Some(Transform(map)) = map {
+        out["matrix"] = json!(map);
+    }
+    out
+}
+
+/// Adds to a record where the exercise and its responses are on the page.
+pub(crate) fn located(record: &mut Value, o: &PlacedOverlay<'_>, dpi: f64) {
+    record["overlay"] = json!({"pageIndex":o.page,"bbox":rectangle(o.flow, None)});
+    for (n, slot) in o.exercise.slots.iter().enumerate() {
+        let several = !matches!(slot.kind, SlotKind::Gap | SlotKind::Mark | SlotKind::Rank | SlotKind::Text);
+        for r in o.regions.iter().filter(|r| r.slot == n) {
+            let place = rectangle(r.flow, r.turn);
+            if several && r.key != slot.key {
+                record["slots"][n]["regions"][&r.key] = place;
+                continue;
+            }
+            record["slots"][n]["region"] = place;
+            if let Some(lines) = r.lines.filter(|_| slot.kind == SlotKind::Text) {
+                record["slots"][n]["linePt"] = json!(r.flow.height / lines * 72. / dpi);
+            }
+        }
+    }
+}
+
 impl Slot {
     fn wire(&self, include: bool) -> Value {
         let mut v = json!({"key":self.key,"kind":self.kind.name()});

@@ -352,6 +352,7 @@ impl Prepared {
         let geometry = Geometry {
             start: 0,
             chapters: plan.chapters,
+            exercises: Some(plan.exercises),
             rows: super::super::RowOrigin::Frame,
             styles: plan.styles,
             max_pages: plan.max_pages,

@@ -285,13 +285,17 @@ impl Text {
         let spans = std::sync::Arc::make_mut(&mut text.spans);
         let description = if !prefix.is_empty() {
             spans[0].marks = label;
+            if spans[0].marks.italic {
+                slant(&mut spans[0]);
+            }
             &mut spans[1..]
         } else {
             spans
         };
         if italic {
-            for span in description {
+            for span in description.iter_mut().filter(|s| !s.marks.italic) {
                 span.marks.italic = true;
+                slant(span);
             }
         }
         text
@@ -328,6 +332,7 @@ impl Text {
             attrs: Attributes::new(),
             replacement: Some(0..0),
         });
+        spans.last_mut().into_iter().for_each(slant);
         text.value = format!("{}{words}", text.value).into();
         text.units += units;
         text.spans = spans.into();
@@ -844,4 +849,9 @@ impl Text {
             indices,
         ))
     }
+}
+
+/// The italics of these words are those of a style, not emphasis.
+fn slant(span: &mut Span) {
+    span.attrs.insert(crate::style::annotations::SLANTED.into(), String::new());
 }

@@ -44,6 +44,11 @@ fn full(frame: &Frame, config: FlowRunConfig) -> f64 {
     frame.column.unwrap_or(config.col_height)
 }
 
+/// Whether the first rows of a box fit in `room`.
+pub(super) fn begins(frame: &Frame, room: f64, whole: f64) -> bool {
+    frame.cut(Cursor::default(), room, frame.column.unwrap_or(whole)).is_some()
+}
+
 /// The box that the headings at the start of `items` stand over, or the box
 /// that comes first.
 fn headed(items: &[Item]) -> Option<usize> {
@@ -97,7 +102,7 @@ pub(super) fn snap(y: f64, grid: f64) -> f64 {
     if grid > 0. { ((y - 0.01) / grid).ceil() * grid } else { y }
 }
 
-fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (FlowCursor, bool) {
+pub(super) fn after(cursor: FlowCursor, item: &Item, ink: f64, grid: f64, limit: f64) -> (FlowCursor, bool) {
     // Limit only the grid space and bottom margin, never the ink.
     let snapped = snap(ink + item.style.after, grid);
     let used_height = if item.style.snap { snapped.min(limit.max(ink)) } else { ink };
@@ -132,21 +137,27 @@ impl Flow {
     /// the headings there, finds no room in it and goes to the next one.
     pub(super) fn exit(&self, plan: &Geometry<'_>, items: &[Item], config: FlowRunConfig) -> Option<Exit> {
         let mut cursor = self.cursor;
-        if cursor.blocks_in_col == 0 {
-            return None;
-        }
         let at = headed(items)?;
         let height =
             self.group(cursor.page_index).available(cursor.page_index, cursor.col_index, false, config.col_height);
+        // Titles at the head of a column leave it if objects made it short.
+        let heads = cursor.blocks_in_col == 0;
+        if heads {
+            let short = height - self.top < config.col_height - config.baseline_grid && self.cutting.cut.is_none();
+            if at == 0 || !short || self.opener_above || !items[0].style.keep_next {
+                return None;
+            }
+        }
         let height = self.cutting.cut.map_or(height, |cut| height.min(cut)) - self.top;
         let grid = config.baseline_grid;
         let (mut ink, mut space) = (0., 0.);
         for title in &items[..at] {
             let y = origin(cursor, title.style.before, false, grid);
-            ink = self.top + y + title.height();
+            let foot = y + title.height() * title.lines().max(1) as f64;
+            ink = self.top + foot;
             space += y - cursor.used_height;
-            cursor = after(cursor, title, y + title.height(), grid, height).0;
-            if y + title.height() > height + FIT_EPS {
+            cursor = after(cursor, title, foot, grid, height).0;
+            if foot > height + FIT_EPS {
                 return None;
             }
         }
@@ -163,6 +174,8 @@ impl Flow {
             frame.depth(0..frame.rows()) <= room + FIT_EPS
         };
         let last = config.cols_per_page > 1 && cursor.col_index + 1 == config.cols_per_page;
+        // Nothing is won if the whole column does not hold them either.
+        let stays = stays || heads && cursor.used_height + frame.depth(0..frame.rows()) > config.col_height + FIT_EPS;
         (!stays).then_some(Exit { foot: self.top + cursor.used_height, ink, space, last })
     }
 
@@ -211,6 +224,7 @@ impl Flow {
         self.deferred_cap = false;
         let mut start = start;
         let mut attempts = 0;
+        let mut full_up = false;
         let explained = items.get(index + 1).is_some_and(|next| explained(plan, item, next));
         let turned = turns.as_ref().is_some_and(|t| !wide && t.others.wide(index).is_some());
         // The rows placed before, when the band is set again.
@@ -226,7 +240,8 @@ impl Flow {
             if self.cursor.page_index as usize >= plan.max_pages {
                 return Err(Error::Limit("pages"));
             }
-            self.live.open(seats, self.cursor.page_index, false, None);
+            // A page it needs whole opens without objects.
+            self.live.open(seats, self.cursor.page_index, false, full_up.then_some(f64::INFINITY));
             self.live.enter(seats, self.cursor.page_index, self.band, self.top, false);
             if wide {
                 self.live.cut_at(None, false);
@@ -235,7 +250,13 @@ impl Flow {
             }
             let cursor = self.cursor;
             if let Some(t) = turns.as_deref_mut().filter(|_| turned) {
-                let next = t.others.at(index, cursor.col_index).cloned().unwrap_or_else(|| Arc::new(item.clone()));
+                let part = out.parts.contains_key(&(cursor.page_index as usize)).then_some(cursor.page_index);
+                t.others.part.set(part);
+                let next = t
+                    .others
+                    .at(index, (cursor.page_index, cursor.col_index))
+                    .cloned()
+                    .unwrap_or_else(|| Arc::new(item.clone()));
                 held = match held.take().filter(|_| start.row > 0) {
                     Some(prior) if width(&prior) != width(&next) => {
                         Some(t.resume(&prior, start.row, &next)?.map_or(prior, Arc::new))
@@ -282,13 +303,18 @@ impl Flow {
                 attempts += 1;
                 self.page(PageBreak::Column, false, cols, out);
                 continue;
+            } else if height - self.top < 0.5 && attempts < 8 {
+                // Objects take the whole column.
+                (attempts, full_up) = (attempts + 1, true);
+                self.page(PageBreak::Column, false, cols, out);
+                continue;
             } else {
                 // An arbitrary cut here could leave a single text line
                 // on either side or detach a child from its own frame.
                 // Keep all the remaining rows and warn on the final pass.
                 Cursor::at(frame.rows())
             };
-            attempts = 0;
+            (attempts, full_up) = (0, false);
             let last = end.row == frame.rows();
             let span = Span { start, end };
             let natural = frame.depth(span);

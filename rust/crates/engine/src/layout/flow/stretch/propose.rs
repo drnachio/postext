@@ -6,7 +6,7 @@ use crate::{
         flow::{BTreeMap, Content},
         reuse,
     },
-    vdt::Influence,
+    vdt::{Influence, Role},
 };
 use std::sync::{Arc, OnceLock};
 
@@ -191,32 +191,32 @@ impl Driver<'_, '_, '_, '_, '_> {
         };
         let changed = all().filter(|i| self.applied.loose.contains_key(i)).count();
         let need = self.policy.loose.saturating_sub(changed).min(remaining);
+        let width = gap.measure.unwrap_or_else(|| {
+            let page = &self.on.fit.plan.styles.page;
+            page.writing.measure(page.frames(0, self.on.fit.plan.styles.body.rtl)[gap.column])
+        });
         if need > 0 {
             let picks: Vec<_> =
                 all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.loose.contains(i)).collect();
-            if self.attempt((&picks, gap.column), 1, need, trial)? {
+            if self.attempt((&picks, width), 1, need, trial)? {
                 return Ok(true);
             }
         }
         if self.policy.tight && !all().any(|i| self.applied.loose.get(&i).is_some_and(|r| r.lines < 0)) {
             let picks: Vec<_> =
                 all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.tight.contains(i)).collect();
-            return self.attempt((&picks, gap.column), -1, 1, trial);
+            return self.attempt((&picks, width), -1, 1, trial);
         }
         Ok(false)
     }
 
     fn attempt(
         &mut self,
-        (picks, column): (&[usize], usize),
+        (picks, width): (&[usize], f64),
         extra: i8,
         mut need: usize,
         trial: &mut Trial,
     ) -> Result<bool> {
-        let page = &self.on.fit.plan.styles.page;
-        let frames = page.frames(0, self.on.fit.plan.styles.body.rtl);
-        let width = page.writing.measure(frames[column]);
-
         for &item in picks {
             trial.offered.push((item, extra));
             if need == 0 {
@@ -246,20 +246,20 @@ impl Driver<'_, '_, '_, '_, '_> {
         let (plan, styles) = (fit.plan, fit.plan.styles);
         let item = &round.items[index];
         let Some(b) = plan.chapters[item.id.chapter].block(item.id.index) else { return Ok(None) };
-        let entry = item.citation();
+        let entry = item.closing_text();
         let Content::Text { paragraph, generated, .. } = &item.content else { return Ok(None) };
         if b.verse || generated.is_some() && entry.is_none() {
             return Ok(None);
         }
-        // An entry of a bibliography carries its own text.
-        let text = entry.map_or_else(
-            || plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]),
-            |entry| entry.text.clone(),
-        );
+        // A note is set with its number, which its block does not have.
+        let known = fit.work.measured[item.id.chapter][item.id.index].as_deref();
+        let numbered = known.filter(|_| matches!(item.role, Role::Note(_)) && entry.is_none());
+        let text = entry.map(|e| &e.text).or(numbered.map(|r| &r.text)).cloned();
+        let text = text.unwrap_or_else(|| plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]));
         let units = if entry.is_some() { text.units() } else { b.length.utf16 };
         // An edit elsewhere leaves this paragraph and its trials as they were.
-        let limits = reuse::Trial::limits(styles, &text, &item.style, paragraph);
-        let source = fit.work.measured[item.id.chapter][item.id.index].as_deref().filter(|_| entry.is_none());
+        let limits = reuse::Limits::new(styles, &text, &item.style, paragraph);
+        let source = known.filter(|_| entry.is_none());
         let record = source.filter(|r| {
             Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines)
                 && (Arc::ptr_eq(&r.style, &item.style) || r.style == item.style)

@@ -4,7 +4,8 @@
 //! of one geometry is placed with the text that follows it, measured for
 //! these sheets, and gives way at the page where the sheets change.
 use super::{
-    Content, Control, Item, Numbering, PageBreak, Pagination, Plan, Role, Settled, fixed, floats, others, turns,
+    Content, Control, Item, Numbering, PageBreak, Pagination, Plan, Role, Settled, fixed, floats, leftover, others,
+    turns,
 };
 use crate::{
     BlockId, Composer, Diagnostic, Measures, Result, Statistics, Styles,
@@ -19,6 +20,8 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
 };
+
+mod blanks;
 
 /// How a run meets the ones beside it.
 #[derive(Clone, Copy, Debug)]
@@ -65,7 +68,7 @@ fn depth(items: &[Item]) -> f64 {
     items.iter().map(|i| i.height() * i.lines() as f64).sum()
 }
 
-fn width(styles: &Styles) -> f64 {
+pub(super) fn width(styles: &Styles) -> f64 {
     let page = &styles.page;
     page.frames(0, styles.body.rtl).iter().map(|f| page.writing.measure(*f)).fold(f64::INFINITY, f64::min)
 }
@@ -174,6 +177,7 @@ pub(super) fn settle(
             items: stretch.items.clone(),
             wide: stretch.wide.clone(),
             door: None,
+            left: None,
             broken: false,
         };
         let broken = !stretch.open && stretch.stop.is_none() && runs[runs.len() - 1].broken;
@@ -195,7 +199,7 @@ pub(super) fn settle(
         let next = match turn {
             Some(turn) => {
                 let places = places(&set.items);
-                Some(chain.cut(&mut set, &turn, (&stretch, &places), worker, work)?)
+                Some(chain.cut(&mut set, &turn, (&stretch, &places), worker, (work, stats, job))?)
             }
             None => stretch.stop.map(|(run, item)| {
                 let last = set.placed.last_page(usize::MAX).map_or(head.page, |p| p + 1);
@@ -220,68 +224,10 @@ pub(super) fn settle(
     }
 }
 
-impl Settled {
-    /// The pages that a manual break leaves blank for its parity, on the
-    /// sheets of the text before it. The page it lands on has those of this
-    /// run, even when a heading then leaves it blank too.
-    pub(super) fn lead_blanks(&mut self, styles: Arc<Styles>) -> Option<Self> {
-        let first = self.items.iter().find_map(|item| match item.content {
-            Content::Control(Control::Break { target, force, .. }) => Some((target, force)),
-            _ => None,
-        });
-        let (target, force) = first?;
-        let start = self.pages.start;
-        let mut end = start + usize::from(force);
-        let recto = (end + styles.page.before).is_multiple_of(2);
-        end += usize::from(target == PageBreak::Odd && !recto || target == PageBreak::Even && recto);
-        let mut placed = Pagination::default();
-        while let Some(blank) = self.placed.blanks.first_mut().filter(|b| b.pages.start < end) {
-            let pages = blank.pages.start..blank.pages.end.min(end);
-            placed.blanks.push(super::Padding { pages: pages.clone(), reason: blank.reason });
-            blank.pages.start = pages.end;
-            if blank.pages.is_empty() {
-                self.placed.blanks.remove(0);
-            }
-        }
-        self.pages.start = placed.blanks.last()?.pages.end;
-        Some(Self { styles, items: vec![], placed, pages: start..self.pages.start, terminal: None })
-    }
-}
-
 /// Put these measurements in the place of those that the book keeps.
 fn exchange(work: &mut Working<'_>, records: &mut [Record]) {
     for (id, record) in records {
         std::mem::swap(&mut work.measured[id.chapter][id.index], record);
-    }
-}
-
-impl Pagination {
-    /// The last page before `end` with something on it.
-    fn last_page(&self, end: usize) -> Option<usize> {
-        let slices = self.slices.iter().map(|s| s.page).filter(|p| *p < end).max();
-        slices.max(self.fixed.range(..end).next_back().map(|(p, _)| *p))
-    }
-
-    /// Leave a last page with nothing on it to the run that follows.
-    pub(super) fn yield_blank(&mut self, pages: &mut std::ops::Range<usize>) {
-        let part = self.parts.last_key_value().map(|(p, _)| *p);
-        if let Some(last) = self.last_page(usize::MAX).max(part).filter(|last| last + 1 < pages.end) {
-            self.keep_before(last + 1);
-            pages.end = last + 1;
-        }
-    }
-
-    /// Give up the pages from `end` on.
-    fn keep_before(&mut self, end: usize) {
-        self.slices.retain(|s| s.page < end);
-        self.blanks.retain(|b| b.pages.start < end);
-        if let Some(last) = self.blanks.last_mut() {
-            last.pages.end = last.pages.end.min(end);
-        }
-        self.numbers.split_off(&end);
-        self.fixed.split_off(&end);
-        self.parts.split_off(&end);
-        self.requested_pages = self.requested_pages.min(end);
     }
 }
 
@@ -422,6 +368,18 @@ impl Chain<'_, '_> {
             if page <= head.page || self.same(run, head.run) {
                 return None;
             }
+            // Objects that go under a manual break have taken this page.
+            let (run, own) = stretch.origins[at]?;
+            let above = if own > 0 { self.runs[run].items.get(own - 1) } else { self.runs[run - 1].items.last() };
+            let carried = |s: &super::Slice| {
+                s.floating
+                    && s.page == page
+                    && places[s.item].is_none_or(|o| o < at)
+                    && !matches!(items[s.item].role, Role::Note(_))
+            };
+            if line == 0 && above.is_some_and(leftover::manual) && placed.slices.iter().any(carried) {
+                return None;
+            }
             if line > 0 {
                 let own = &self.runs[run].items[stretch.origins[at]?.1];
                 let goes_on = match (&items[item].content, &own.content) {
@@ -471,7 +429,7 @@ impl Chain<'_, '_> {
         turn: &Turn,
         (stretch, places): (&Stretch, &[Option<usize>]),
         worker: &mut Composer,
-        work: &mut Working<'_>,
+        (work, stats, job): (&mut Working<'_>, &mut Statistics, &mut Job<'_>),
     ) -> Result<Head> {
         let first = places[turn.item].expect("an item of the stretch");
         let (run, mut item) = stretch.origins[first].expect("an item of its run");
@@ -487,9 +445,11 @@ impl Chain<'_, '_> {
         if asks || stretch.origins[first] != Some((run, item)) {
             end = set.placed.last_page(end).map_or(end, |last| last + 1);
         }
+        end = leftover::from(set, end).clamp((set.pages.start + 1).min(end), end);
         let mut head = Head { run, item, line: turn.line, page: end, ..Head::default() };
         let styles = &self.runs[run].styles;
-        let (measure, first_column) = (width(styles), opening(styles));
+        let first_column = opening(styles);
+        let door = self.runs[run].door.as_deref().or(self.runs[run].left.as_deref());
         let text = &set.items[turn.item];
         let mut start = None;
         if turn.line > 0 {
@@ -529,7 +489,6 @@ impl Chain<'_, '_> {
             work.influence.insert(id, Influence::Pinned);
             head.begun = Some((content, record));
         }
-        let local = Plan { styles, main: styles, ..*self.plan };
         let mut told = BTreeSet::new();
         for s in set.placed.slices.iter().filter(|s| s.floating) {
             let float = &set.items[s.item];
@@ -546,7 +505,7 @@ impl Chain<'_, '_> {
             let before = origin.is_none_or(|(at, _)| at < first || named(at));
             if s.page >= end {
                 if before {
-                    head.carried.push(again(&local, worker, float, measure)?);
+                    head.carried.push(leftover::again(self.plan, worker, float, (door, styles), stats, job)?);
                 }
             } else if !before && let Some((_, (run, item))) = origin {
                 head.done.insert((run, self.names[run][item].clone()));
@@ -572,7 +531,7 @@ fn opens(item: &Item) -> bool {
 }
 
 /// A picture or a table that waits for a page, at the measure it finds there.
-fn again(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> Result<Item> {
+pub(super) fn again(plan: &Plan<'_>, worker: &mut Composer, item: &Item, width: f64) -> Result<Item> {
     if let Content::Display(_) = &item.content
         && let Some(key) = &item.anchor
         && let Some(resource) = plan.doc.resource(key)

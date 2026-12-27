@@ -33,8 +33,12 @@ pub(super) fn first(block: BlockId) -> u64 {
 /// The exercises of the book with their answers. Each one names its box and
 /// those drawn in it by their numbers in the tree.
 pub(super) fn records(book: &Snapshot) -> Vec<Value> {
-    let record = |e: &Exercise| {
-        let record = book.exercise_record(e, AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+    let dpi = book.styles().page.dpi;
+    let record = |e: &Exercise, over: Option<&crate::quality::PlacedOverlay<'_>>| {
+        let mut record = book.exercise_record(e, AnswerPolicy::Include, book.source(e.start).map(|s| s.start.utf16));
+        if let Some(over) = over {
+            crate::exercises::wire::located(&mut record, over, dpi);
+        }
         let mut out = Value::from(record);
         let own = |v: &mut Value| {
             if let Some(n) = v.as_u64() {
@@ -51,7 +55,12 @@ pub(super) fn records(book: &Snapshot) -> Vec<Value> {
         }
         out
     };
-    book.exercises().all().iter().map(record).collect()
+    let printed = book.exercises().all().iter().filter(|e| e.overlay.is_none());
+    // One laid over no composed page is nowhere.
+    let over = book.exercises().all().iter().any(|e| e.overlay.is_some()).then(|| book.overlays().0);
+    let mut out: Vec<_> = printed.map(|e| record(e, None)).collect();
+    out.extend(over.iter().flatten().map(|o| record(o.exercise, Some(o))));
+    out
 }
 
 pub(super) fn write(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, t: &Table) {

@@ -99,7 +99,7 @@ impl Pages {
         }
         let Content::Control(Control::Sheets(set)) = &list[index].content else { return Ok(()) };
         let [leaf] = set.pages.as_slice() else { return Ok(()) };
-        if set.spread || leaf.has_pending_marks() {
+        if set.spread || leaf.has_pending_marks() || !leaf.titles().is_empty() {
             return Ok(());
         }
         if index >= plan.max_pages {

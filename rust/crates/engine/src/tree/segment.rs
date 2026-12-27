@@ -69,7 +69,9 @@ impl Spaces {
         }
         // The letters of a tracked line are given a part of the room.
         if tracked.is_none() {
-            out.slack = (line.natural - line.advance) / count as f64;
+            // A mark that hangs stands past the end of the line.
+            let hangs = line.runs.iter().filter(|r| r.cell.has(Cell::HANGS)).map(|r| r.advance).sum::<f64>();
+            out.slack = (line.natural + hangs - line.advance) / count as f64;
         }
         let span = |r: &GlyphRun| text?.spans.get(r.span? as usize);
         // The weight and the slant of the words of the same span.
@@ -302,7 +304,12 @@ pub(super) fn write(
         if n < done {
             continue;
         }
-        let end = if style.rtl { run.start } else { run.start + run.advance };
+        // Words of the other direction stand in the order of their own.
+        let end = match edge {
+            _ if !style.rtl => run.start + run.advance,
+            Some((from, _)) => from.min(run.start),
+            None => run.start,
+        };
         // So is the one before the page of a contents row without a leader.
         let apart = |before: &GlyphRun| {
             let gap = line.text.get(before.text.end..run.text.start);
@@ -311,7 +318,13 @@ pub(super) fn write(
         };
         let apart = n > 0 && apart(runs[n - 1]);
         if let Some((from, _)) = edge.filter(|&(_, leader)| leader || apart || run.is_leader()) {
-            let gap = if style.rtl { from - run.start - run.advance } else { run.start - from };
+            let gap = if style.rtl {
+                // The dots of a leader have one place in the text.
+                let same = runs[n..].iter().take_while(|r| run.is_leader() && r.is_leader() && r.text == run.text);
+                from - same.fold(run.start + run.advance, |end, r| end.max(r.start + r.advance))
+            } else {
+                run.start - from
+            };
             if gap > 0.01 {
                 let mut space = room(gap);
                 // The leader of a tab stands within its space.
@@ -319,6 +332,7 @@ pub(super) fn write(
                 if let Some(tab) = tab.filter(|_| !verse) {
                     let at = line.text[..tab.text.start].utf16_len();
                     space.set("text", "\t").set("labelTab", true).some("tab", halt((line, reach), marks.plain(at)));
+                    space.flag("rtl", style.rtl);
                     led = Some(end);
                 }
                 if verse {
@@ -500,14 +514,21 @@ pub(super) fn write(
             let mut piece = piece;
             if pen.is_infinite() && style.rtl {
                 (width, pen) = (run.advance, run.start);
+            } else if pen.is_infinite() {
+                pen = run.start;
             }
             // The stop that a tab leads to is where the next words start.
             let filled = led.take_if(|_| words == "\t");
             if (width == 0. || filled.is_some())
                 && words.trim().is_empty()
-                && let Some(next) = runs.get(n + 1).filter(|_| !style.rtl)
+                && let Some(next) = runs.get(n + 1).filter(|_| filled.is_some() || !style.rtl)
             {
-                width = next.start - filled.unwrap_or(run.start);
+                if let Some(from) = filled.filter(|_| style.rtl) {
+                    pen = runs[n + 1..].iter().map(|r| r.start + r.advance).fold(f64::MIN, f64::max);
+                    width = from - pen;
+                } else {
+                    width = next.start - filled.unwrap_or(run.start);
+                }
                 if filled.is_some() {
                     piece = "";
                 }
@@ -599,8 +620,29 @@ pub(super) fn write(
             // The first of two scripts that share one place advances nothing.
             let shares = width == 0. && !piece.is_empty() && segment.0.contains_key("script");
             segment.flag("stacked", shares);
-            out.push(segment);
-            pens.push(pen);
+            let rule = line.tabs().iter().find(|t| tab && t.offset == from).and_then(ruled);
+            let Some([before, rule, after]) = rule else {
+                out.push(segment);
+                pens.push(pen);
+                continue;
+            };
+            // The rule of a tab parts the room before it from the one after.
+            segment.set("width", before.0);
+            let mut drawn = Record::default();
+            drawn.set("kind", "text").set("text", "").set("width", rule.0).set("leader", "rule");
+            drawn.flag("rtl", style.rtl);
+            out.extend([segment, drawn]);
+            pens.extend([before.1, rule.1]);
+            if after.0 > 0.01 {
+                let mut rest = Record::default();
+                rest.set("kind", "space")
+                    .set("text", "")
+                    .set("width", after.0)
+                    .set("labelTab", true)
+                    .flag("rtl", style.rtl);
+                out.push(rest);
+                pens.push(after.1);
+            }
         }
     }
     if verse && out.is_empty() {
@@ -626,6 +668,17 @@ pub(super) fn write(
     }
     let same = order.iter().enumerate().all(|(i, &n)| i == n);
     (out.into_iter().map(Value::from).collect(), (!same).then_some(order))
+}
+
+/// The widths and the left edges of the room before the rule of a tab, of the
+/// rule and of the room after it.
+fn ruled(tab: &crate::TabPlacement) -> Option<[(f64, f64); 3]> {
+    let rule = tab.leader.as_ref().filter(|l| l.kind == TabLeaderKind::Rule)?;
+    let (before, after) = (rule.start - tab.start, tab.end - rule.start - rule.width);
+    // In a line that runs to the left the first room is at the right.
+    let mirrored = (rule.x - tab.x - before).abs() > 0.01;
+    let ends = if mirrored { (rule.x + rule.width, tab.x) } else { (tab.x, rule.x + rule.width) };
+    Some([(before, ends.0), (rule.width, rule.x), (after, ends.1)])
 }
 
 /// Whether the mark at the end of a proof ends the line, at its far side.

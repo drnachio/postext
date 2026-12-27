@@ -2,13 +2,15 @@
 //! page that names them, a row at the foot, a common line across the
 //! columns, room on the page of their citation, no place under a title that
 //! opens a page, or the cut over a page-wide box. Also of sections that
-//! start in the middle of a page, and of hidden headings. Whatever a session reuses,
-//! the pages are those of a new composition.
+//! start in the middle of a page, of hidden headings, of part pages, of bands
+//! that notes or formulas close, of vertical pages with tables and boxes and
+//! of what stands in the frames of composed pages.
+//! Whatever a session reuses, the pages are those of a new composition.
 use postext_engine::{CONFIG_VERSION, Chapter, Edit, Engine, FontDescriptor, OpenOptions, Reflow};
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
-const GROUPS: [&str; 15] = [
+const GROUPS: [&str; 17] = [
     "pin/",
     "citing/",
     "row/",
@@ -24,6 +26,8 @@ const GROUPS: [&str; 15] = [
     "section mid: mirrored/",
     "section notes: half/",
     "hidden heading: double/",
+    "#2785 ",
+    "frame content: ",
 ];
 
 fn engine() -> Engine {

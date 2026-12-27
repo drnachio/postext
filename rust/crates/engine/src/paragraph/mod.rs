@@ -45,6 +45,7 @@ mod overline;
 pub use overline::EmphasisRule;
 pub(crate) mod number;
 pub(crate) mod pen;
+mod planned;
 mod rich;
 mod ruby;
 mod script;
@@ -678,7 +679,7 @@ impl Composer {
                     (last && short, false)
                 } else {
                     let set = if fields { tabs::set } else { general::set };
-                    let emergency = set(
+                    let (short, emergency) = set(
                         &mut self.worker,
                         general::Segmentation {
                             rich: &mut self.rich,
@@ -691,7 +692,7 @@ impl Composer {
                         lines,
                         split_words,
                     )?;
-                    (false, emergency)
+                    (last && short, emergency)
                 };
                 short.set(self.ink.close.take().is_some_and(|c| c.short));
                 Ok(status)

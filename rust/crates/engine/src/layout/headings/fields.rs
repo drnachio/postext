@@ -188,7 +188,10 @@ impl Source for Fields<'_> {
                 }
                 field if field.starts_with("attr.") => {
                     let key = &field[5..];
-                    let raw = self.block.attrs.get(key).map_or("", String::as_str);
+                    // What the heading does not say, the one that opens its chapter
+                    // may.
+                    let own = self.block.attrs.get(key).or_else(|| self.chapter.attrs.get(key));
+                    let raw = own.map_or("", String::as_str);
                     if let Some(span) = self.sources.get(key) {
                         if template.trim() == &part[before.len()..] {
                             source = Some(span.clone())

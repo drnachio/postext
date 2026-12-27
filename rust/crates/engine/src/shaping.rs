@@ -190,7 +190,7 @@ impl Typesetter {
         options: &ShapeOptions,
         result: &mut Vec<ShapedGlyph>,
     ) -> Result<()> {
-        self.shape_with_clusters(font, text, options, BufferClusterLevel::MonotoneCharacters, result)
+        self.shape_with_clusters(font, text, [false; 2], options, BufferClusterLevel::MonotoneCharacters, result)
     }
 
     /// Shape with the cluster policy used by composed text. A base and
@@ -203,13 +203,27 @@ impl Typesetter {
         options: &ShapeOptions,
         result: &mut Vec<ShapedGlyph>,
     ) -> Result<()> {
-        self.shape_with_clusters(font, text, options, BufferClusterLevel::MonotoneGraphemes, result)
+        self.shape_within(font, text, [false; 2], options, result)
+    }
+
+    /// Shape a run whose word goes on before or after it. Its letters join
+    /// what is there, which is not part of the result.
+    pub(crate) fn shape_within(
+        &mut self,
+        font: FontId,
+        text: &str,
+        joined: [bool; 2],
+        options: &ShapeOptions,
+        result: &mut Vec<ShapedGlyph>,
+    ) -> Result<()> {
+        self.shape_with_clusters(font, text, joined, options, BufferClusterLevel::MonotoneGraphemes, result)
     }
 
     fn shape_with_clusters(
         &mut self,
         font: FontId,
         text: &str,
+        [before, after]: [bool; 2],
         options: &ShapeOptions,
         clusters: BufferClusterLevel,
         result: &mut Vec<ShapedGlyph>,
@@ -227,13 +241,18 @@ impl Typesetter {
                     .ok_or_else(|| Error::Configuration("invalid script tag".into()))
             })
             .transpose()?;
+        const JOINER: u16 = 0x200d;
         self.input.clear();
+        self.input.extend(before.then_some(JOINER));
         self.input.extend(text.encode_utf16());
+        let start = usize::from(before);
+        let end = self.input.len();
+        self.input.extend(after.then_some(JOINER));
         self.registry.shape_utf16(
             slot.font_id,
             &self.input,
-            0,
-            self.input.len(),
+            start,
+            end,
             options.direction.into(),
             script,
             lang,
@@ -245,6 +264,7 @@ impl Typesetter {
         );
         result.clear();
         result.extend(self.output.as_chunks::<6>().0.iter().map(ShapedGlyph::from));
+        result.iter_mut().for_each(|g| g.cluster -= start as u32);
         Ok(())
     }
 }

@@ -25,6 +25,10 @@ enum Step {
     Free,
     Pictures,
     Text,
+    /// A size at which one of the frames divides no word.
+    Whole(usize),
+    /// No size did.
+    After(usize),
 }
 
 /// Pictures get smaller first, and the text only when that is not enough.
@@ -46,7 +50,8 @@ impl Search {
         self.steps.get(self.current).copied().filter(|_| self.step == step)
     }
     pub fn scale(&self) -> Option<f64> {
-        self.tried(Step::Text).or(self.settled.text)
+        let own = matches!(self.step, Step::Text | Step::Whole(_));
+        self.steps.get(self.current).copied().filter(|_| own).or(self.settled.text)
     }
     pub fn pictures(&self) -> Option<f64> {
         self.tried(Step::Pictures).or(self.settled.pictures)
@@ -56,14 +61,78 @@ impl Search {
     }
     /// Go to another step of the fit, from its smallest size.
     fn start(&mut self, step: Step, least: f64) -> bool {
+        self.begin(step, super::super::trials::scales(least.clamp(0.1, 1.)))
+    }
+    fn begin(&mut self, step: Step, steps: Vec<f64>) -> bool {
         self.settled = self.sizes();
-        self.steps = super::super::trials::scales(least.clamp(0.1, 1.));
+        self.steps = steps;
         self.step = step;
         (self.lo, self.hi) = (0, self.steps.len().saturating_sub(1));
         self.current = self.hi;
         !self.steps.is_empty()
     }
+    /// To divide a word is the last resort. Text that fits is set smaller when
+    /// that leaves the words of one of its frames whole. `divides` tells
+    /// whether a frame divides one, by its place in the chain.
+    pub fn undivide(
+        &mut self,
+        trials: &Trials<'_, '_>,
+        story: &[Item],
+        (design, chain): (&crate::composed::Template, &[usize]),
+        divides: impl Fn(usize) -> bool,
+        overflow: f64,
+    ) -> bool {
+        let last = chain.len() - 1;
+        let fails = |p: usize| p == last && overflow > 0.5 || divides(p);
+        let from = match self.step {
+            Step::Free if self.settled == Sizes::default() => 0,
+            Step::Text => last,
+            Step::After(p) => p + 1,
+            Step::Whole(p) => {
+                if fails(p) {
+                    if self.current == self.steps.len() - 1 {
+                        // The smallest size does not help either.
+                        self.steps.clear();
+                        self.step = Step::After(p);
+                        return true;
+                    }
+                    self.lo = self.current + 1;
+                } else {
+                    self.hi = self.current;
+                }
+                let next = (self.lo + self.hi) / 2;
+                if next != self.current {
+                    self.current = next;
+                    return true;
+                }
+                p + 1
+            }
+            _ => return false,
+        };
+        if overflow > 0.5 {
+            return false;
+        }
+        for (p, &k) in chain.iter().enumerate().skip(from) {
+            let f = &design.frames()[k];
+            let held = f["height"].is_object() || f["maxHeight"].is_object();
+            if held && f["fit"]["shrinkText"] != false && divides(p) && trials.shrinks(story, 0) {
+                let now = self.scale().unwrap_or(1.);
+                self.start(Step::Whole(p), f["fit"]["minScale"].as_f64().unwrap_or(0.9));
+                self.steps.retain(|&s| s < now - 1e-6);
+                self.hi = self.steps.len().saturating_sub(1);
+                self.current = self.hi;
+                if !self.steps.is_empty() {
+                    return true;
+                }
+                self.step = Step::After(p);
+            }
+        }
+        false
+    }
     pub fn retry(&mut self, trials: &Trials<'_, '_>, story: &[Item], fit: &Value, overflow: f64) -> bool {
+        if matches!(self.step, Step::Whole(_) | Step::After(_)) {
+            return false;
+        }
         let short = overflow > 0.5;
         let least = |key: &str, usual: f64| fit[key].as_f64().unwrap_or(usual);
         let settled = self.steps.is_empty() || self.lo == self.hi || (short && self.current == self.hi);
@@ -83,8 +152,8 @@ impl Search {
             }
             return self.step != Step::Text
                 && fit["shrinkText"] != false
-                && trials.shrinks(story)
-                && self.start(Step::Text, least("minScale", 0.9));
+                && trials.shrinks(story, 0)
+                && self.begin(Step::Text, super::super::trials::text_scales(fit));
         }
         if short {
             self.lo = self.current + 1;

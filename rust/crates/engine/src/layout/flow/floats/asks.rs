@@ -243,7 +243,7 @@ impl Floats {
         let page = self.line(items, flow, entry)?.page + pin.page as usize;
         let at = flow.space.landings.get(&s.item)?;
         let on_page = |s: &&Slice| s.page == page;
-        let bands = 1 + flow.slices.iter().filter(on_page).filter(|s| s.wide && !s.floating).count();
+        let bands = 1 + flow.slices.iter().filter(on_page).filter(|s| flow.opens(s)).count();
         let exists = flow.slices.iter().any(|s| s.page == page);
         let absent = !at.whole && exists && pin.column.is_some_and(|c| c >= bands * self.columns);
         let column = at.whole || absent || pin.column.is_none_or(|c| c == at.band * self.columns + at.column);

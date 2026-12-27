@@ -2,10 +2,13 @@
 //! and the places in it that could take them.
 use super::{Boxes, Policy};
 use crate::{
-    layout::flow::{BTreeMap, Content, Control, Geometry, Item, PageBreak, Pagination, Slice, balance::Adjustable},
+    layout::flow::{BTreeMap, Content, Geometry, Item, Pagination, Slice, balance::Adjustable},
     vdt::{GeneratedKind, Role},
 };
 use std::ops::RangeInclusive;
+
+mod ends;
+use ends::{Break, forced, leaves, left};
 
 const EPS: f64 = 0.01;
 
@@ -47,6 +50,8 @@ pub(super) struct Candidate {
 pub(super) struct Gap {
     pub page: usize,
     pub column: usize,
+    /// The measure of a part page.
+    pub measure: Option<f64>,
     pub lines: usize,
     pub candidates: Vec<Candidate>,
 }
@@ -93,54 +98,6 @@ impl Segment {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Break {
-    None,
-    Column,
-    Page,
-}
-
-fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
-    if last.item >= next.item {
-        return Break::None;
-    }
-    let following = &items[next.item];
-    let mut result = match following.style.break_before {
-        PageBreak::Auto if items[last.item].id.chapter == following.id.chapter => Break::None,
-        PageBreak::Column => Break::Column,
-        _ => Break::Page,
-    };
-    for item in &items[last.item + 1..next.item] {
-        match &item.content {
-            Content::Control(Control::Break { target: PageBreak::Column, .. }) if result == Break::None => {
-                result = Break::Column;
-            }
-            Content::Control(Control::Break { target: PageBreak::Column, .. }) => (),
-            Content::Control(
-                Control::Break { .. }
-                | Control::PageFence
-                | Control::Comic { .. }
-                | Control::Sheets(_)
-                | Control::Part(_)
-                | Control::EndPart,
-            ) => return Break::Page,
-            _ => (),
-        }
-    }
-    result
-}
-
-/// A page-wide box that finds no room under a band ends the page there,
-/// unless that band was cut level for it.
-fn leaves(plan: &Geometry<'_>, placed: &Pagination, band: usize, next: &Slice, items: &[Item], page: usize) -> bool {
-    let item = &items[next.item];
-    crate::layout::flow::crosses(item)
-        && next.lines.start == 0
-        && plan.styles.page.banded()
-        && plan.styles.settings["headings"]["balancing"]["beforeSpan"] != false
-        && placed.caps.get(&(page, band)).is_none_or(|cut| cut.after_layout)
-}
-
 struct Column<'a> {
     band: usize,
     index: usize,
@@ -175,7 +132,15 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
         let more = end < body.len();
         let flows = more
             && forced(body[end - 1], body[end], items) != Break::Page
-            && !leaves(plan, placed, body[start..end].iter().filter(|s| s.wide).count(), body[end], items, page);
+            && !left(body[end], items)
+            && !leaves(
+                plan,
+                placed,
+                body[start..end].iter().filter(|s| placed.opens(s)).count(),
+                body[end],
+                items,
+                page,
+            );
         let sheet = Sheet { plan, policy, items, placed, page, flows, adjustable };
         sheet.read(&body[start..end], body.get(end).copied(), &mut open);
         if !flows {
@@ -229,15 +194,18 @@ impl Sheet<'_> {
             out.shape.entry((page, usize::MAX, f.column)).or_default().push((f.item, false));
         }
         // Another run sets the pages past the last one of this.
-        if self.placed.parts.contains_key(&page) || page >= self.plan.joint.until {
+        if page >= self.plan.joint.until {
             return;
         }
         let styles = self.plan.styles;
-        let style = &styles.page;
+        let part = self.placed.parts.get(&page).map(|(_, sheet)| sheet.as_ref());
+        let style = part.unwrap_or(&styles.page);
         let grid = styles.body.text.leading;
         let depth = style.writing.depth(style.content_area(0));
-        let count = style.frames(0, styles.body.rtl).len();
-        let last_band = body.iter().filter(|s| s.wide).count();
+        let across = |sheet: &crate::PageStyle| sheet.writing.measure(sheet.content_area(0));
+        let count = if part.is_some() { 1 } else { style.frames(0, styles.body.rtl).len() };
+        let dropped = styles.settings["footnotes"]["chapterEndAlign"] != "text";
+        let last_band = body.iter().filter(|s| self.placed.opens(s)).count();
         for (at, c) in columns.iter().enumerate() {
             let last = at + 1 == columns.len();
             let cut = self.placed.caps.get(&(page, c.band)).filter(|cut| !cut.after_layout);
@@ -250,12 +218,17 @@ impl Sheet<'_> {
             };
             let (top, free) = self.placed.space.area(page as u32, c.index as u32, depth);
             let foot = top + free;
+            let noted = dropped && matches!(self.items[c.tail().item].role, Role::Note(_));
             let limit = match cut {
+                // Notes after the text go down to the foot of the page.
+                Some(_) if noted => foot,
                 Some(cut) => cut.depth.min(foot),
                 // The band ends where the next one starts, under a figure
                 // too that fills a column by itself.
                 None if c.band < last_band => {
-                    let next = body.iter().filter(|s| s.wide).nth(c.band).map_or(0., |s| s.y - s.before);
+                    let next = body.iter().filter(|s| self.placed.opens(s)).nth(c.band);
+                    let foot_of = |s: &&Slice| self.placed.opened(s).map_or(s.y - s.before, |b| b.bottom);
+                    let next = next.map_or(0., foot_of);
                     next.min(foot).max(c.used)
                 }
                 None => foot,
@@ -264,7 +237,7 @@ impl Sheet<'_> {
                 if let Some(px) = self.closing_box(c, limit, beside(&|k| self.ink(k)), grid) {
                     let item = c.tail().item;
                     let candidates = vec![Candidate { key: (item, self.piece(c.tail())), kind: Kind::Box(px), item }];
-                    out.gaps.push(Gap { page, column: c.index, lines: 0, candidates });
+                    out.gaps.push(Gap { page, column: c.index, measure: part.map(across), lines: 0, candidates });
                 }
                 continue;
             }
@@ -292,6 +265,10 @@ impl Sheet<'_> {
                 // Such a band ends with its tallest column.
                 spare = spare.max(limit - c.used).min((level - c.used).max(0.));
             }
+            // What the notes leave above them is not always room under the cut.
+            if noted && cut.is_some_and(|cut| c.used + ((spare + EPS) / grid).floor() * grid > cut.depth + EPS) {
+                continue;
+            }
             // Its lines are broken for the place where they stand.
             if self.placed.space.shaped.contains(&(page as u32, c.band, c.index as u32)) {
                 continue;
@@ -299,6 +276,7 @@ impl Sheet<'_> {
             let mut gap = Gap {
                 page,
                 column: c.index,
+                measure: part.map(across),
                 lines: ((spare + EPS) / grid).floor().max(0.) as usize,
                 candidates: vec![],
             };
@@ -326,6 +304,10 @@ impl Sheet<'_> {
                 anchor = matches!(self.items[s.item].content, Content::Designed(_));
                 titled = anchor && s.y > EPS;
                 continue;
+            }
+            if self.placed.opened(s).is_some() {
+                band += 1;
+                (anchor, titled) = (false, false);
             }
             if out.last().is_none_or(|c| (c.band, c.index) != (band, s.column)) {
                 let first = s.column == 0;
@@ -505,12 +487,12 @@ impl Sheet<'_> {
                 }
             }
             if self.policy.loose > 0
-                && (item.role == Role::Paragraph || item.citation().is_some())
+                && (matches!(item.role, Role::Paragraph | Role::Note(_)) || item.citation().is_some())
                 && s.lines == (0..item.lines())
                 && item.lines() >= 2
                 && !item.style.span
                 && self.adjustable.takes(&item.style)
-                && (item.citation().is_some() || matches!(&item.content, Content::Text { generated: None, .. }))
+                && (item.closing_text().is_some() || matches!(&item.content, Content::Text { generated: None, .. }))
             {
                 add((s.item, 0), Kind::Loose);
             }
@@ -546,8 +528,8 @@ impl Sheet<'_> {
         if c.band == 0 {
             return (top > 0.).then(|| floats.to_vec());
         }
-        let wide = body.iter().filter(|s| s.wide).take(c.band);
-        let opens = |s: &Slice| matches!(self.items[s.item].content, Content::Designed(_));
+        let wide = body.iter().filter(|s| self.placed.opens(s)).take(c.band);
+        let opens = |s: &Slice| matches!(self.items[s.item].content, Content::Designed(_) | Content::HeadingAnchor(_));
         let boxed = wide.filter(|s| !self.at_cut(s) && !opens(s)).last();
         let (from, head) = (boxed.map_or(0., |s| s.y + s.depth), c.slices[0].y);
         let stands = |s: &Slice| {

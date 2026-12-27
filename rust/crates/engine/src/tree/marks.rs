@@ -296,19 +296,31 @@ pub(super) fn line_numbers(sheet: super::Sheet<'_>) -> Option<Value> {
         }
         blocks.push(Value::from(std::mem::take(out.set("artifact", true))));
     }
-    let flat = !sheet.book.styles().page.writing.vertical() && page.composed.is_none();
-    let listings = page.fragments.iter().filter(|f| flat && f.role == Role::Code);
-    for line in listings.flat_map(|f| f.lines.iter()) {
+    let flat = !sheet.book.styles().page.writing.vertical();
+    let listings = page.fragments.iter().enumerate().filter(|(_, f)| flat && f.role == Role::Code);
+    let frames = page.composed.iter().flat_map(|c| c.frames.iter()).collect::<Vec<_>>();
+    for (line, scale) in listings.flat_map(|(at, f)| {
+        // They are on the page and not in the frame. Its size reaches them,
+        // but 1.x does not turn them with it.
+        let frame = frames.iter().find(|b| b.fragments.contains(&at));
+        let scale = frame
+            .map_or((Default::default(), 1.), |b| (crate::Transform::scale_about(b.rect.origin(), b.scale), b.scale));
+        f.lines.iter().map(move |line| (line, scale))
+    }) {
         let Some(row) = line.line.listing.as_ref().filter(|r| r.number.is_some()) else { continue };
         let Some((label, run)) = row.label.as_ref().and_then(|l| Some((l, l.runs.first()?))) else { continue };
         let own = axes.bounds(line.bounds);
         let baseline = own.y + line.exchange_baseline(sheet.book.fonts());
         let left = own.x - line.line.offset + label.offset;
-        let bounds = Rect::new(left, baseline - run.size * 0.8, label.natural, run.size);
+        let (to, scale) = scale;
+        let bounds = to.bounds(Rect::new(left, baseline - run.size * 0.8, label.natural, run.size));
+        let baseline = to.apply(crate::Point::new(0., baseline)).y;
+        let mut size = run.clone();
+        size.size *= scale;
         whole = Some(whole.map_or(bounds, |w| w.union(bounds)));
         blocks.push(json!({
-            "kind":"text","bbox":rect(bounds),"fontString":super::block::face(sheet.book, run),"color":hex(run.color),
-            "lines":[{"text":label.text.trim(),"xOffset":0,"baselineY":baseline,"width":label.natural}],
+            "kind":"text","bbox":rect(bounds),"fontString":super::block::face(sheet.book, &size),"color":hex(run.color),
+            "lines":[{"text":label.text.trim(),"xOffset":0,"baselineY":baseline,"width":bounds.width}],
             "clip":false,"artifact":true,
         }));
     }

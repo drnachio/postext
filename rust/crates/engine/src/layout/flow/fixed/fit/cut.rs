@@ -1,7 +1,8 @@
 //! Apply frame cuts after reserving the continuation furniture. Look
 //! only as far as the minimum on each side, even for book-length stories.
 use super::{Content, Contents, Cursor, Item, count};
-use crate::layout::cuts::Rules;
+use crate::layout::{Control, cuts::Rules};
+use crate::{style::PageBreak, vdt::Role};
 use serde_json::Value;
 
 fn holds(mut pieces: impl Iterator<Item = (bool, usize)>, min: usize, between: bool) -> bool {
@@ -12,7 +13,15 @@ fn holds(mut pieces: impl Iterator<Item = (bool, usize)>, min: usize, between: b
     })
 }
 fn object(item: &Item) -> bool {
-    matches!(item.content, Content::Inset(_) | Content::Display(_))
+    matches!(item.content, Content::Inset(_) | Content::Display(_)) || matches!(item.role, Role::Formula)
+}
+/// The lines that a cut counts from one on. A title with a design moves
+/// whole, and counts with the lines of its text.
+fn lines(item: &Item, from: usize) -> usize {
+    match &item.content {
+        Content::Designed(title) => title.paragraph.lines.len().max(1),
+        _ => count(item).saturating_sub(from),
+    }
 }
 impl Contents {
     pub(super) fn guard(
@@ -25,7 +34,12 @@ impl Contents {
     ) {
         let min = format.min_lines;
         let rules = Rules::read(settings);
-        if at.item >= story.len() {
+        // The author ends the frame here, however little stands in it.
+        let ends = |item: &Item| {
+            matches!(item.content, Content::Control(Control::Break { target: PageBreak::Column, manual: true, .. }))
+        };
+        let broken = at.line == 0 && at.item > start.item && ends(&story[at.item - 1]);
+        if at.item >= story.len() || broken {
             return;
         }
         while let Some(last) = self.pieces.last() {
@@ -34,10 +48,14 @@ impl Contents {
             if !between && object(&story[at.item]) {
                 return;
             }
-            let left = self.pieces.iter().rev().map(|p| (object(&story[p.item]), p.lines.len()));
+            let left = self.pieces.iter().rev().map(|p| {
+                let item = &story[p.item];
+                let n = if matches!(item.content, Content::Designed(_)) { lines(item, 0) } else { p.lines.len() };
+                (object(item), n)
+            });
             let right = story[at.item..].iter().enumerate().map(|(i, it)| {
                 let skip = if i == 0 { at.line } else { 0 };
-                (object(it), count(it).saturating_sub(skip))
+                (object(it), lines(it, skip))
             });
             if (!between || rules.allow(story[start.item..=last.item].iter(), story[last.item + 1..].iter()))
                 && holds(left, min, between)
@@ -52,7 +70,7 @@ impl Contents {
                 let later = story[last.item + 1..]
                     .iter()
                     .take(min)
-                    .map(|it| if object(it) { 1 } else { count(it) })
+                    .map(|it| if object(it) { 1 } else { lines(it, 0) })
                     .fold(0usize, usize::saturating_add);
                 let leave = format.child_min.max(min.saturating_sub(later));
                 if last.lines.len() >= leave + format.child_min {
@@ -63,6 +81,22 @@ impl Contents {
                     *at = Cursor { item: piece.item, line: piece.lines.end };
                     continue;
                 }
+            }
+            // A box offers the cuts inside it before the one above it.
+            if between
+                && let Content::Inset(frame) = &story[last.item].content
+                && (format.even || format.onward && !frame.grouped())
+                && let Some(row) = frame.divide(last.lines.start, last.height - 0.5, format.full)
+                && row > last.lines.start
+                && row < last.lines.end
+                && (self.pieces.len() == 1 || !frame.poor(row))
+            {
+                let piece = self.pieces.last_mut().unwrap();
+                piece.lines.end = row;
+                piece.height = super::depth(&story[piece.item], piece.lines.clone());
+                self.used = piece.y + piece.height;
+                *at = Cursor { item: piece.item, line: row };
+                return;
             }
             *at = Cursor { item: last.item, line: last.lines.start };
             self.pieces.pop();

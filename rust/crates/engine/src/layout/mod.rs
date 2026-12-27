@@ -80,12 +80,13 @@ mod verse;
 use flow::chapter;
 pub(crate) use flow::{Tail, chapter::Book, fixed::SheetPlan};
 pub(crate) use reuse::Measured;
-use reuse::{Moved, Trial, Tried, Working};
+use reuse::{Limits, Moved, Trial, Tried, Working};
 pub(crate) use scopes::{Cache as ScopeCache, PageStyles, chapter_settings};
 #[cfg(feature = "publication")]
 pub(crate) use scopes::{ChapterStyle, chapter_styles};
+pub(crate) use verse::Verse;
 #[cfg(feature = "publication")]
-pub(crate) use verse::{Verse, rows as verse_rows};
+pub(crate) use verse::rows as verse_rows;
 
 use crate::{
     BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,
@@ -164,6 +165,8 @@ struct ListMarker {
 struct Anchor {
     title: Arc<crate::markup::Text>,
     lines: Vec<Arc<Line>>,
+    /// The height its lines would have.
+    depth: f64,
 }
 
 impl Anchor {
@@ -176,12 +179,13 @@ impl Anchor {
     ) -> Result<Self> {
         let set = worker.text(&title, length, style, &crate::Measures::uniform(&width))?;
         let mut lines = set.lines.to_vec();
+        let depth = lines.iter().map(|l| l.height).sum();
         for line in lines.iter_mut().map(Arc::make_mut) {
             // The axis of a vertical line runs through its middle.
             line.baseline = if line.writing.vertical() { line.height / 2. } else { 0. };
             line.height = 0.;
         }
-        Ok(Self { title: Arc::new(title), lines })
+        Ok(Self { title: Arc::new(title), lines, depth })
     }
 }
 
@@ -229,8 +233,17 @@ struct Run {
     /// Set when the run starts below the head of a page. Its sheets come
     /// with the next one.
     door: Option<Box<measure::Door>>,
+    /// The manuscript as it is there, when the run does open a page.
+    left: Option<Box<measure::Door>>,
     /// A manual page break follows, so the last page is not a closing one.
     broken: bool,
+}
+impl Run {
+    /// The same run, without its door.
+    fn copy(&self) -> Self {
+        let (styles, items, wide) = (self.styles.clone(), self.items.clone(), self.wide.clone());
+        Self { styles, items, wide, door: None, left: None, broken: self.broken }
+    }
 }
 #[derive(Clone)]
 struct Item {
@@ -241,6 +254,16 @@ struct Item {
     content: Content,
     /// Space asked for above it by `:::space`. A column head drops it.
     skip: f64,
+}
+impl Content {
+    /// The words of a paragraph or of a heading with a design.
+    fn words(&self) -> Option<&Paragraph> {
+        match self {
+            Content::Text { paragraph, .. } => Some(paragraph),
+            Content::Designed(title) => Some(&title.paragraph),
+            _ => None,
+        }
+    }
 }
 impl Item {
     fn is_strip(&self) -> bool {
@@ -268,6 +291,14 @@ impl Item {
             }
             _ => None,
         }
+    }
+    /// An entry of a bibliography or a note after the text, which carry
+    /// their own text.
+    fn closing_text(&self) -> Option<&crate::vdt::Generated> {
+        self.citation().or(match &self.content {
+            Content::Text { generated: Some(g), .. } if matches!(self.role, Role::Note(_)) => Some(g),
+            _ => None,
+        })
     }
     fn lines(&self) -> usize {
         match &self.content {
@@ -326,6 +357,23 @@ impl Item {
     }
     fn initial(&self) -> Option<&crate::Initial> {
         if let Content::Text { paragraph, .. } = &self.content { paragraph.initial() } else { None }
+    }
+    /// Its titles with a design, with the fragments made from it.
+    fn titles<'a>(&'a self, fragments: &[crate::Fragment], first: usize, out: &mut Vec<headings::Entry<'a>>) {
+        match &self.content {
+            Content::Designed(prepared) => out.push(headings::Entry { index: first, style: &self.style, prepared }),
+            Content::Inset(frame) => frame.titles(fragments, first, out),
+            _ => (),
+        }
+    }
+    /// Whether one of them prints the number of pages.
+    fn counts_pages(&self) -> bool {
+        match &self.content {
+            Content::Designed(title) => title.depends_on_total,
+            Content::Inset(frame) => frame.items().any(Self::counts_pages),
+            Content::Control(Control::Sheets(set)) => set.counts_pages(),
+            _ => false,
+        }
     }
     fn splittable(&self) -> bool {
         matches!(&self.content, Content::Text { .. }) && !matches!(self.role, Role::Heading(_))

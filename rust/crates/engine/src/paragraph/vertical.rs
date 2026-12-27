@@ -8,6 +8,7 @@ use postext_measure::cjk::classes::{
     cjk_class_of, is_upright_mark_pair_u16, is_vertical_cell, is_word_inner_mark, may_hold_vertical_cell_u16,
     upright_digit_candidates, upright_digit_runs, vertical_cell_ems,
 };
+use postext_measure::cjk::units::Apart;
 
 /// Whether plain, greedy lines need the rich-text treatment of spaces.
 /// A candidate matters even when surrounding text turns it sideways.
@@ -37,6 +38,21 @@ pub(super) fn stands_upright(cp: u32, text: &[u16], at: usize, end: usize, enclo
             text.get(end).copied().map(u32::from),
             enclosed,
         )
+}
+
+/// The numbers of a text with references. The label of a reference is
+/// read by itself, and the words around it look past it.
+fn apart_numbers(s: &[u16], digits: u8, apart: &[Apart]) -> Vec<(usize, u8)> {
+    let mut rest = s.to_vec();
+    let mut runs = Vec::new();
+    for a in apart.iter().filter(|a| a.whole) {
+        let (start, end) = (a.start as usize, a.end as usize);
+        runs.extend(upright_digit_runs(&s[start..end], digits).map(|(at, len)| (start + at, len)));
+        rest[start..end].fill(0x200B);
+    }
+    runs.extend(upright_digit_runs(&rest, digits));
+    runs.sort_unstable();
+    runs
 }
 
 pub(crate) struct Cell {
@@ -91,7 +107,10 @@ impl Cells {
         enclosed: bool,
         input: Option<&super::Input>,
     ) {
-        let mut runs = upright_digit_runs(s, digits).peekable();
+        let apart = input.map_or(&[][..], |i| &i.apart);
+        let numbers = apart.iter().any(|a| a.whole).then(|| apart_numbers(s, digits, apart));
+        let plain = numbers.is_none().then(|| upright_digit_runs(s, digits)).into_iter().flatten();
+        let mut runs = numbers.into_iter().flatten().chain(plain).peekable();
         let cells = &mut self.0;
         cells.clear();
         let mut at = 0;

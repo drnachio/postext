@@ -94,6 +94,22 @@ pub(super) struct Caption {
     pub foot: bool,
 }
 
+/// An object as wide as the page set at its foot while the text ran. It
+/// covers the side column, which may already hold something there.
+#[derive(Clone)]
+pub(super) struct Crossing {
+    pub item: usize,
+    /// The turn it was offered the page at, and its place in the queue.
+    pub at: usize,
+    pub order: (usize, usize),
+    pub kind: Option<Arc<str>>,
+    pub page: usize,
+    pub band: usize,
+    /// Foot of the page before it and with it.
+    pub before: f64,
+    pub foot: f64,
+}
+
 /// Which figures keep their words under them, and where the others start.
 #[derive(Clone, Default)]
 pub(super) struct Verdict {
@@ -154,6 +170,11 @@ struct Stack<'a> {
     boxes: Vec<(usize, usize)>,
     awaiting: Vec<Waiting>,
     captions: Vec<Caption>,
+    /// Objects that cross the column, in the order they came.
+    crossings: std::iter::Peekable<std::slice::Iter<'a, Crossing>>,
+    /// Place of each figure in the text.
+    orders: BTreeMap<usize, (usize, usize)>,
+    limits: Vec<((usize, u32), f64)>,
     verdict: Verdict,
     page: usize,
     band: usize,
@@ -190,6 +211,8 @@ pub(super) struct Sides {
     pub sized: BTreeMap<usize, Arc<Item>>,
     /// Pages that only what is left over at the end of a run opens.
     pub opened: Vec<usize>,
+    /// Depth that the side column has for objects that did not fit over it.
+    pub limits: Vec<((usize, u32), f64)>,
 }
 
 fn boundary(item: &Item) -> bool {
@@ -235,6 +258,9 @@ pub(super) fn stack(
         boxes: vec![],
         awaiting: vec![],
         captions: vec![],
+        crossings: flow.space.crossings.iter().peekable(),
+        orders: asides.iter().map(|a| (a.item, (a.at, a.mention))).collect(),
+        limits: vec![],
         verdict: Verdict::default(),
         page: 0,
         band: 0,
@@ -254,8 +280,17 @@ pub(super) fn stack(
     let last = asides.last().map_or(0, |a| a.at).max(hung.unwrap_or(0));
     let mut index = 0;
     // Whatever follows the last object only matters until it is placed.
-    while a < asides.len() || index <= last || captions.peek().is_some() || !s.captions.is_empty() || !s.idle() {
+    while a < asides.len()
+        || index <= last
+        || captions.peek().is_some()
+        || s.crossings.peek().is_some()
+        || !s.captions.is_empty()
+        || !s.idle()
+    {
         let item = items.get(index).filter(|_| index < regular);
+        // What the item before cited had its turn before a box at this one.
+        let page = s.page;
+        s.cross(|c| c.at < index || c.at == index && c.order.0 < index && c.page <= page);
         while let Some(v) = asides.get(a).filter(|v| v.at == index && !v.cited) {
             s.figures(Fit::Strict, s.page, s.band);
             s.enter(v, item.is_none_or(boundary));
@@ -266,12 +301,13 @@ pub(super) fn stack(
         }
         let Some(item) = item else {
             s.captions.extend(captions);
-            s.close(&mut sides.opened);
+            s.close(usize::MAX, &mut sides.opened);
             break;
         };
         if boundary(item) {
-            s.close(&mut sides.opened);
+            s.close(index, &mut sides.opened);
         } else {
+            s.cross(|c| c.at <= index);
             s.figures(Fit::Strict, s.page, s.band);
         }
         while let Some(v) = asides.get(a).filter(|v| v.at == index) {
@@ -323,6 +359,7 @@ pub(super) fn stack(
         .collect();
     sides.captions = s.verdict;
     sides.excess = s.excess;
+    sides.limits = s.limits;
     (sides.after, sides.lost, sides.sized) = (s.after, s.lost, s.sized);
     sides
 }
@@ -340,7 +377,9 @@ impl Stack<'_> {
             // A band below the first is recorded where it opens.
             let reserved = (self.wide)(page as u32);
             let top = if band == 0 { reserved.head } else { return None };
-            self.columns.insert((page, band), Column::new(top, self.height - reserved.foot));
+            let first = self.flow.space.crossings.iter().find(|c| c.page == page);
+            let foot = first.map_or(reserved.foot, |c| c.before);
+            self.columns.insert((page, band), Column::new(top, self.height - foot));
         }
         self.columns.get_mut(&(page, band)).filter(|c| c.bottom - c.top > 0.5)
     }
@@ -438,7 +477,15 @@ impl Stack<'_> {
         let mut waiting: Vec<Arc<str>> = vec![];
         for item in std::mem::take(&mut self.figures) {
             let hold = self.holds.get(&item).cloned();
-            let free = hold.as_ref().is_none_or(|(kind, from)| *from <= page && !waiting.contains(kind));
+            let free = hold.as_ref().is_none_or(|(kind, from)| {
+                // One across the page that is still to come goes first.
+                let first = |c: &&Crossing| {
+                    c.kind.as_ref() == Some(kind) && self.orders.get(&item).is_some_and(|o| c.order < *o)
+                };
+                *from <= page
+                    && !waiting.contains(kind)
+                    && !self.crossings.clone().take_while(|c| c.page <= page).any(|c| first(&c))
+            });
             if !free || !self.set(item, page, band, None, fit) {
                 self.figures.push(item);
                 waiting.extend(hold.map(|h| h.0));
@@ -446,12 +493,40 @@ impl Stack<'_> {
         }
     }
 
-    fn advance(&mut self, slice: &Slice) {
-        while self.page < slice.page {
+    fn turn_to(&mut self, page: usize) {
+        while self.page < page {
             self.page += 1;
             (self.band, self.column, self.y) = (0, 0, 0.);
             self.open(self.page);
         }
+    }
+
+    /// The objects across the page that are due take the foot of the side
+    /// column, if what stands in it leaves them room.
+    fn cross(&mut self, due: impl Fn(&Crossing) -> bool) {
+        while let Some(c) = self.crossings.next_if(|c| due(c)) {
+            self.turn_to(c.page);
+            let later = |i: &usize| self.orders.get(i).is_some_and(|o| *o > c.order);
+            let (later, sooner) = std::mem::take(&mut self.figures).into_iter().partition(later);
+            self.figures = sooner;
+            self.figures(Fit::Strict, self.page, self.band);
+            self.figures.extend::<Vec<_>>(later);
+            let held =
+                c.before > 0. || (self.wide)(c.page as u32).head > 0. || self.out.iter().any(|p| p.page == c.page);
+            let least = if held { super::seats::LEAST_TEXT * self.grid } else { 0. };
+            let bottom = self.height - c.foot;
+            let Some(column) = self.side(c.page, c.band) else { continue };
+            let free = column.bottom - column.foot - least;
+            if column.bottom - bottom > free + EPS {
+                self.limits.push(((c.item, c.page as u32), free));
+            } else {
+                column.bottom = bottom.max(column.top);
+            }
+        }
+    }
+
+    fn advance(&mut self, slice: &Slice) {
+        self.turn_to(slice.page);
         self.hang(slice);
         self.mark(slice);
         let style = &self.items[slice.item].style;
@@ -520,8 +595,9 @@ impl Stack<'_> {
 
     /// The end of a run of text. What still waits takes the room its pages
     /// have left, and then pages of its own.
-    fn close(&mut self, opened: &mut Vec<usize>) {
+    fn close(&mut self, index: usize, opened: &mut Vec<usize>) {
         self.settle();
+        self.cross(|c| c.at <= index);
         self.figures(Fit::Strict, self.page, self.band);
         while let Some(&(item, from)) = self.boxes.first() {
             let free = (from + 1..=self.page)

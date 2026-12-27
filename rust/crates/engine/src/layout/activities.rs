@@ -4,7 +4,7 @@ use super::{Content, Display, Item, Plan, design::Label, objects::paragraph_line
 use crate::utf16::Utf16 as _;
 use crate::{
     Alignment, BlockId, CancellationToken, Color, Composer, Error, ParagraphStyle, ParsedChapter, PathElement as P,
-    Point, Rect, Result, WritingMode,
+    Point, Rect, Result,
     exercises::{AnswerBox, Exercise, Grid, Inks, Kind, Layer, Paper, Pen, ems},
     paint::circle,
     vdt::{Cell, LineRole, Object, PlacedLine, Role, Table},
@@ -14,6 +14,7 @@ use std::{collections::BTreeSet, sync::Arc};
 use unicode_segmentation::UnicodeSegmentation;
 
 mod divided;
+mod turned;
 
 const MAX_CELLS: usize = 100_000;
 
@@ -180,13 +181,25 @@ impl Sheet {
             lines: first..self.lines.len(),
         });
     }
-    fn finish(self, block: BlockId, e: &Exercise) -> Item {
+    fn finish(mut self, block: BlockId, e: &Exercise) -> Item {
+        // Drawn parts reserve whole thousandths of a point.
+        let depth = if self.height > 0. {
+            (((self.height / self.point * 1000. + 0.5).floor() / 1000.) * self.point).max(0.1)
+        } else {
+            0.
+        };
+        let mut bounds = Rect::new(self.left, 0., self.width, self.height);
+        if self.style.writing.vertical() {
+            self.turn(depth);
+            let area = Rect::new(0., 0., depth, self.width);
+            bounds = self.style.writing.physical(area, 0., 0., self.width, self.height);
+        }
         let answer =
             AnswerBox { id: self.area, exercise: e.start, kind: e.kind, ink: self.accent, layers: self.layers.into() };
         let t = Table {
             answer: Some(Arc::new(answer)),
             part: None,
-            bounds: Rect::new(self.left, 0., self.width, self.height),
+            bounds,
             rows: self.rows,
             columns: self.columns,
             header_rows: 0,
@@ -218,12 +231,7 @@ impl Sheet {
                 aside: false,
                 object: Some(Arc::new(Object::Table(t))),
                 lines: self.lines.into(),
-                // Drawn parts reserve whole thousandths of a point.
-                depth: if self.height > 0. {
-                    (((self.height / self.point * 1000. + 0.5).floor() / 1000.) * self.point).max(0.1)
-                } else {
-                    0.
-                },
+                depth,
             }),
         }
     }
@@ -313,8 +321,7 @@ impl Drawing<'_, '_> {
             return Err(Error::Limit("printed exercise cells"));
         }
         let mut style = (*self.plan.styles.body).clone();
-        let mirror = style.rtl;
-        style.writing = WritingMode::Horizontal;
+        let mirror = style.rtl && !style.writing.vertical();
         style.first_indent = 0.;
         style.indent = 0.;
         style.inset = 0.;

@@ -4,7 +4,7 @@
 //! text is measured or divided.
 use super::{GlyphRun, Line};
 use crate::markup::{Attributes, Inline, Span, Text};
-use crate::style::annotations::{Annotations, BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE};
+use crate::style::annotations::{Annotations, BOOK, DOTS, FOLD, MARK, MARK_STYLE, NAME, SIDE, SLANTED};
 use crate::style::highlight::{DotShape, Dots, LineShape, MarkStyle, over};
 use crate::style::links::LinkLook;
 use crate::utf16::Utf16 as _;
@@ -195,8 +195,11 @@ fn number(attrs: &Attributes, key: &str) -> Option<u32> {
 
 /// Whether the emphasis of a run is set with dots on its East Asian
 /// characters.
+///
+/// The italics that a style gives a caption are not emphasis: they slant.
 pub(crate) fn dotted(style: &ParagraphStyle, span: &Span) -> bool {
     span.marks.italic
+        && !span.attrs.contains_key(SLANTED)
         && style.annotations.as_ref().is_some_and(|a| a.dotted)
         && matches!(span.role, Inline::Text | Inline::Link(_) | Inline::Mark(_) | Inline::Code)
 }

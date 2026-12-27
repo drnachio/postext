@@ -16370,8 +16370,8 @@ The comparison also found faults of the layout, now corrected:
 
 | Cases | Same tree as 1.x |
 | --- | --- |
-| stored chapters | 2,142 of 2,209 |
-| chapters of the published books, with their faces, pictures and music | 372 of 431 |
+| stored chapters | 2,144 of 2,209 |
+| chapters of the published books, with their faces, pictures and music | 373 of 431 |
 | the same for the Spanish editions of the cookbook | 185 of 222 |
 
 ADR 409 has the differences that are kept. The others are listed in #2702. The comparison found these faults of the layout, now corrected:
@@ -16402,7 +16402,7 @@ the folders in `apps/web/public/cookbook`, and most causes are decisions of ADR 
 | Script noted on a space or a digit, and the turn of a digit without ink of its own | `gojuon-index`, `chinese-name-index`, `tebeo-album-page` (zh), `pepper-and-carrot-page` (ja, zh), `katakana-majiri-proclamation` |
 | Labels of a figure on vertical pages and across the fold | `children-textbook-pages` (ar, ja, zh) |
 | Titles of ideographs that 1.x crops | `zhuyin-vertical-reader`, `kanbun-kundoku` |
-| Warnings: marks that 1.x takes from the bounds of the face, and a picture moved by a rule of the page | `bulaq-framed-page`, `arabic-research-article`, the shared design in Arabic, `corporate-fifth-ink-report` |
+| Warnings: marks that 1.x takes from the bounds of the face, and a picture moved by a rule of the page | `bulaq-framed-page`, `arabic-research-article`, the shared design in Arabic |
 | Extent of ink, height of a mark, or a highlight that takes in the hyphen | `qasida-diwan-page`, `arabic-novel-right-bound`, `vertical-notes-and-sidenotes`, `proper-name-marks`, `colour-coded-study-highlights` |
 | `jukugo` of a reading in verse | `haiku-and-tanka` |
 | Axes of a variable face in the head of a table, and its kerning, which the stored trees have without the correction of #2767. The printed pages are the same | `variable-font-axes` |
@@ -16441,6 +16441,16 @@ ADR 413 has the rules and the differences that are kept. The comparison found th
 - `**pOH\***` and `***x** y*` lost an asterisk or their emphasis;
 - in the contents, a title cut between two ideographs lost its space, and the leader ran through a wide folio;
 - a design text that asks to be cut at its box was painted whole.
+
+The whole books that differed most were compared again on 27 December (ADR 453). `don-quijote#en` (148 pages) and
+`corporate-fifth-ink-report` have no page that differs. The guide has the page counts of 1.x in every edition compared: 7 pages differ in
+some value in Arabic, 3 in Russian, 3 in Greek, 22 in Japanese and 21 in Chinese.
+
+#### Content in the frames of composed pages (#2786)
+
+141 kinds of content were set in 27 kinds of frame: linked, turned, scaled, vertical, read from the right, in columns and with automatic
+height. Of these 3,807 pages, 3,587 have the tree of 1.x, up from 2,817, and so have 1,224 of 1,400 frames with content chosen at random.
+ADR 454 gives the causes of the others. Edits in these pages give the same pages as a new composition.
 
 ### Vector plates against librsvg (#2454)
 

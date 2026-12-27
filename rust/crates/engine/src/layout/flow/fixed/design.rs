@@ -170,6 +170,11 @@ pub(in crate::layout) struct Format {
     /// The frame that the story goes on to has lines of the same length, so
     /// a group of columns can be divided between both.
     pub(super) even: bool,
+    /// The story goes on to a frame, of any width.
+    pub(super) onward: bool,
+    /// The depth of a column of the page. A box that is longer can always be
+    /// divided.
+    pub(super) full: f64,
     // Nothing fits on the first attempt. Move once, then allow shrink or
     // visible overflow on the receiving copy instead of forwarding forever.
     pub(super) deferred: bool,
@@ -242,6 +247,15 @@ impl Format {
         self.dress.slot.map(|i| &styles.settings["calloutStyles"][i]["lists"])
     }
 
+    /// What a group of columns takes from the frame that holds it: the gap,
+    /// the settings of its words and those of its lists.
+    pub fn columns<'a>(&self, styles: &'a Styles) -> (f64, Option<&'a Value>, Option<&'a Value>) {
+        let own = self.dress.slot.map(|i| &styles.settings["calloutStyles"][i]);
+        let em = self.body.text.size;
+        let gap = own.map(|s| dim(&s["columnGap"], styles.page.dpi, em, 1.5 * em).max(0.));
+        (gap.unwrap_or(1.5 * em), own.map(|s| &s["body"]), self.lists(styles))
+    }
+
     pub fn read(styles: &Styles, f: &Value, named: Option<&str>, width: Rect, linked: bool) -> Result<Self> {
         let dress = Dress::new(styles, f, named);
         let look = dress.settings(styles);
@@ -286,6 +300,7 @@ impl Format {
                 _ => padding.left += w,
             }
         }
+        let em = body.text.size;
         let min_lines = base.and_then(|v| v["splitMinLines"].as_u64()).unwrap_or(2).clamp(1, 1_000_000) as usize;
         let child_min = (styles.settings["layout"]["boxChildSplitMinLines"].as_u64().unwrap_or(2).clamp(1, 1_000_000)
             as usize)
@@ -298,6 +313,8 @@ impl Format {
             deferred: false,
             whole: false,
             even: false,
+            onward: false,
+            full: styles.page.writing.depth(styles.page.content_area(0)),
             split_columns: styles.settings["layout"]["flowColumns"] != false,
             scale: 1.,
             measure: 0.,
@@ -305,7 +322,7 @@ impl Format {
             padding,
             mirror: page.mirrored_flow && !writing.vertical(),
             count: if linked { 1 } else { (f["columns"].as_f64().unwrap_or(1.) as usize).clamp(1, 6) },
-            gap: px(&f["columnGap"], styles.body.text.leading),
+            gap: px(&f["columnGap"], base.map_or(1.5 * em, |s| px(&s["columnGap"], 1.5 * em))),
             direction,
             body,
             dress,

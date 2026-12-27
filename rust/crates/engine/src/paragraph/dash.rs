@@ -64,6 +64,19 @@ pub(super) fn protected(text: &[u16], at: usize) -> bool {
         || (text[at - 1] == 0x2013 && sides(text, at).is_some_and(|(a, b)| number(a) && number(b)))
 }
 
+/// Unicode also divides a word after a hyphen beside a sign, as in `->` or
+/// `-x`, and after `!`, `?`, `|` or an ellipsis. The words of an alphabet
+/// stay whole there.
+pub(super) fn closed(text: &[u16], at: usize) -> bool {
+    let next = text.get(at..).and_then(|t| char::decode_utf16(t.iter().copied()).next()?.ok());
+    let Some(next) = next.filter(|&c| matches!(u32::from(c), 0..=0xdff | 0x1e00..=0x2e7f)) else { return false };
+    match text[at - 1] {
+        0x2d => !(letter(next) && last(&text[..at - 1]).is_some_and(letter)),
+        0x21 | 0x3f | 0x7c | 0x2026 => true,
+        _ => false,
+    }
+}
+
 /// Some divisions add no glyph. A typed hyphen is the only one
 /// carrying the hard-hyphen flag. A legacy greedy dash between
 /// letters is still legal when the optimal dash option is off.

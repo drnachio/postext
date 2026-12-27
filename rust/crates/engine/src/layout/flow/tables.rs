@@ -109,7 +109,7 @@ impl Flow {
                 return Ok(false);
             }
             self.open_band(plan, seats, (index, Row::Line(start)), out);
-            let other = others.and_then(|o| o.at(index, self.cursor.col_index));
+            let other = others.and_then(|o| o.at(index, (self.cursor.page_index, self.cursor.col_index)));
             let item = other.map_or(&items[index], |o| o);
             let table = divided(item, config).unwrap_or(table);
             if self.cursor.page_index as usize >= plan.max_pages {

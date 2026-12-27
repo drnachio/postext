@@ -43,7 +43,7 @@ fn excerpt<'a>(words: impl Iterator<Item = &'a str>) -> Option<String> {
             break;
         }
     }
-    (!out.is_empty()).then(|| out.chars().take(40).collect::<String>().trim_end().to_owned())
+    (!out.is_empty()).then(|| out.chars().take(40).collect())
 }
 
 fn allows(design: &Value) -> bool {
@@ -91,7 +91,7 @@ impl<'a> Sheet<'a> {
             let map = laid.maps[sheet.half.unwrap_or(0).min(1)];
             for frame in sheet.frames.iter().filter(|f| f.facing.is_none()) {
                 let Some(order) = laid.template.frame_index(&frame.name) else { continue };
-                let ink = ink::frame(view.document(), page, frame, map);
+                let ink = ink::frame(view.document(), page, frame, map, false);
                 pieces.push(Piece { page, frame, design: &laid.template.frames()[order], order, ink });
             }
         }

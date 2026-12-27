@@ -87,7 +87,7 @@ impl<'a> Wrapped<'a> {
                 offsets: label.offsets[*at..*at + first.len_utf16()].into(),
                 ..Default::default()
             };
-            let mut line = mark.row(worker, &face, &mark.text, 0, f64::MAX)?;
+            let mut line = mark.row(worker, &face, &mark.text, 0, super::OPEN)?;
             let editable = mark.attach(Arc::make_mut(&mut line), 0);
             room = line.natural + dim(&self.initial["gap"], style.dpi, style.text.size, 0.).max(0.);
             initial = Some(Initial { row: Row { line, editable, lead: 0. }, line: beside });

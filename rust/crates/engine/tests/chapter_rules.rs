@@ -4,7 +4,9 @@
 //! `migration/openers/chapter-rules.mjs` writes the reference from 1.x.
 #[path = "../examples/support/placed.rs"]
 mod placed;
-use postext_engine::{CONFIG_VERSION, Chapter, Diagnostic, Engine, FontDescriptor, OpenOptions, Snapshot};
+use postext_engine::{
+    CONFIG_VERSION, Chapter, Diagnostic, Engine, FontDescriptor, OpenOptions, Rect, Snapshot, vdt::HeadingContent,
+};
 use serde_json::{Value, json};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../packages/postext-cli/fonts/");
@@ -115,6 +117,39 @@ fn float_findings(book: &Snapshot) -> Vec<Value> {
     book.diagnostics().iter().filter(told).map(row).collect()
 }
 
+/// The titles with a design in the frames of composed pages, on the axes of
+/// their frame, with the elements in the order of their ids.
+fn frame_titles(book: &Snapshot) -> Vec<Value> {
+    let rect = |r: Rect| json!([r.x, r.y, r.width, r.height]);
+    let mut rows = vec![];
+    for page in book.pages() {
+        for frame in page.composed.iter().flat_map(|c| c.frames.iter()) {
+            let axes = frame.exchange_content_on(&book.styles().page, page.trim);
+            for i in frame.fragments.clone() {
+                let Some(band) = page.heading_band(i) else { continue };
+                let lines = &page.fragments[i].lines;
+                let mut elements: Vec<_> = band
+                    .elements
+                    .iter()
+                    .filter_map(|e| {
+                        let words: Vec<_> = match &e.content {
+                            HeadingContent::Text { lines: own, .. } => lines[own.clone()].iter().collect(),
+                            HeadingContent::Box(_) | HeadingContent::Rule(_) | HeadingContent::Image(_) => vec![],
+                            _ => return None,
+                        };
+                        let words: Vec<_> = words.iter().map(|l| l.text()).collect();
+                        Some((e.id.clone(), json!([*e.id, rect(axes.bounds(e.bounds)), words])))
+                    })
+                    .collect();
+                elements.sort_by(|a, b| a.0.cmp(&b.0));
+                let elements: Vec<_> = elements.into_iter().map(|e| e.1).collect();
+                rows.push(json!([page.index, *frame.name, frame.scale, rect(axes.bounds(band.bounds)), elements]));
+            }
+        }
+    }
+    rows
+}
+
 fn compare(cases: &[Value]) -> Vec<String> {
     let engine = engine();
     let mut failed = vec![];
@@ -130,7 +165,11 @@ fn compare(cases: &[Value]) -> Vec<String> {
         let placed = OpenOptions::default()
             .from_parts(manifest, vec![chapter], Default::default())
             .and_then(|doc| engine.compose(&doc))
-            .map(|book| (placed::chapters(&book), float_findings(&book)));
+            .map(|book| {
+                let mut placed = placed::chapters(&book);
+                placed["titles"] = frame_titles(&book).into();
+                (placed, float_findings(&book))
+            });
         // Some cases set Chinese in Latin faces. Only this engine says so.
         // 1.x lists these with its content findings, and the comparison of
         // the document trees has them. The stored list does not.

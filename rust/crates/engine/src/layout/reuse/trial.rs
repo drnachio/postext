@@ -1,9 +1,9 @@
 //! A paragraph set with a line more or a line fewer, to fill a column.
-use super::Trial;
 use crate::{
-    CancellationToken, Composer, Measures, Paragraph, ParagraphStyle, Result, Statistics, Styles, layout::opening,
-    markup::Text, paragraph::mostly_joining,
+    CancellationToken, Composer, Line, Measures, Paragraph, ParagraphStyle, Result, Statistics, Styles,
+    layout::opening, markup::Text, paragraph::mostly_joining,
 };
+use std::sync::Arc;
 
 /// The paragraph to set again, as it stands.
 pub(in crate::layout) struct Tried<'a> {
@@ -14,29 +14,56 @@ pub(in crate::layout) struct Tried<'a> {
     pub opening: Option<&'a opening::Rule>,
 }
 
-fn ratio(line: &crate::Line) -> Option<f64> {
-    line.required_space_ratio()
+/// What a paragraph may take to have the lines asked for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::layout) struct Limits {
+    /// Largest tracking, in thousandths of an em.
+    pub tracking: f64,
+    /// The loosest line, by its word spaces.
+    widest: f64,
+    /// How many lines may be too loose to be justified, when they do not
+    /// count as loose ones.
+    ragged: Option<usize>,
 }
 
-impl Trial {
-    /// Largest tracking and loosest line.
-    pub fn limits(styles: &Styles, text: &Text, style: &ParagraphStyle, paragraph: &Paragraph) -> [f64; 2] {
+impl Limits {
+    pub fn new(styles: &Styles, text: &Text, style: &ParagraphStyle, paragraph: &Paragraph) -> Self {
         let settings = &styles.settings["headings"]["balancing"];
-        let max = if settings["trackParagraphs"] == false || mostly_joining(&text.value) {
+        let tracking = if settings["trackParagraphs"] == false || mostly_joining(&text.value) {
             0.
         } else {
             settings["maxTracking"].as_f64().unwrap_or(10.).clamp(0., 100.)
         };
         // With short columns to fill, no line may be looser than the
-        // loosest that the paragraph already has.
-        let tight = settings["fillShortColumns"] == true;
-        let widest = if tight {
-            paragraph.lines.iter().filter(|l| !l.last).filter_map(|l| ratio(l)).fold(style.max_space, f64::max)
+        // loosest that the paragraph already has, and no more lines than
+        // now may give up their justification.
+        let (widest, ragged) = if settings["fillShortColumns"] == true {
+            let (loosest, ragged) = profile(&paragraph.lines);
+            (loosest.max(style.max_space), Some(ragged))
         } else {
-            style.max_space
+            (style.max_space, None)
         };
-        [max, widest + 1e-9]
+        Self { tracking, widest: widest + 1e-9, ragged }
     }
+
+    fn allow(&self, lines: &[Arc<Line>]) -> bool {
+        match self.ragged {
+            Some(most) => {
+                let (loosest, ragged) = profile(lines);
+                loosest <= self.widest && ragged <= most
+            }
+            None => lines.iter().all(|l| l.last || l.required_space_ratio().is_none_or(|r| r <= self.widest)),
+        }
+    }
+}
+
+/// The loosest justified line, and how many lines are too loose for that.
+fn profile(lines: &[Arc<Line>]) -> (f64, usize) {
+    let lines = lines.iter().filter(|l| !l.last);
+    lines.fold((0., 0), |(loosest, ragged), l| match l.ragged_space_ratio {
+        Some(_) => (loosest, ragged + 1),
+        None => (l.space_ratio.map_or(loosest, |r| r.max(loosest)), ragged),
+    })
 }
 
 impl Tried<'_> {
@@ -47,7 +74,7 @@ impl Tried<'_> {
         worker: &mut Composer,
         stats: &mut Statistics,
         cancel: &CancellationToken,
-        ([max, widest], width): ([f64; 2], f64),
+        (limits, width): (Limits, f64),
         extra: i8,
     ) -> Result<Option<Paragraph>> {
         if self.text.value.contains('\t') {
@@ -76,14 +103,15 @@ impl Tried<'_> {
             stats.measured += 1;
             if candidate.lines.len() as i32 == target
                 && !candidate.runt
-                && candidate.lines.iter().all(|l| !l.overfull && (l.last || ratio(l).is_none_or(|r| r <= widest)))
+                && candidate.lines.iter().all(|l| !l.overfull)
+                && limits.allow(&candidate.lines)
             {
                 return Ok(Some(candidate));
             }
-            if rung >= max {
+            if rung >= limits.tracking {
                 return Ok(None);
             }
-            rung = (rung + 5.).min(max);
+            rung = (rung + 5.).min(limits.tracking);
         }
     }
 }

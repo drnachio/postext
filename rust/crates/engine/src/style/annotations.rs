@@ -21,6 +21,8 @@ pub(crate) const MARK: &str = "postext/mark";
 pub(crate) const MARK_STYLE: &str = "postext/mark-style";
 /// Shape, fill and side of the emphasis marks.
 pub(crate) const DOTS: &str = "postext/dots";
+/// Words whose italics are not those of the manuscript.
+pub(crate) const SLANTED: &str = "postext/slanted";
 /// Position, shape and side of a line beside the text.
 pub(crate) const SIDE: &str = "postext/side";
 pub(crate) const NAME: &str = "postext/name";

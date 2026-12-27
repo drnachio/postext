@@ -300,7 +300,8 @@ pub(super) fn text(
         } else if line.writing.vertical() {
             area.y + l.exchange_baseline(fonts)
         } else {
-            l.baseline()
+            // A level frame of a vertical page is moved, not turned.
+            area.y + (l.baseline() - l.bounds.y)
         };
         let mut row = Record::default();
         // A line can start further along than its box. On the axes of a page
@@ -398,7 +399,7 @@ fn designed(
         let design = written.iter().find(|d| d["id"] == *e.id).unwrap_or(&serde_json::Value::Null);
         let drawn = icon(e) && design.is_null();
         let parts = match &e.content {
-            HeadingContent::Text { lines: range, panel, cut: lost, clip, .. } => {
+            HeadingContent::Text { origin, lines: range, panel, cut: lost, clip, .. } => {
                 let mut out = Record::default();
                 let lines = &lines[range.clone()];
                 look(&mut out, sheet.book, e.base.as_deref());
@@ -406,6 +407,10 @@ fn designed(
                 out.some("box", panel.as_deref().map(|p| ink::frame(p, axes)));
                 letters(&mut out, sheet, design, lines.first());
                 cut(&mut out, "heading", Some(&e.id), lost.as_deref().filter(|_| title));
+                // An initial has no direction of its own.
+                if *origin == HeadingText::Initial {
+                    out.0.shift_remove("direction");
+                }
                 if drawn {
                     out.0.shift_remove("direction");
                     out.flag("artifact", &*e.id == "label-icon");
@@ -519,15 +524,30 @@ fn written(
     let around = place.and_then(|at| {
         let from = ends().rfind(|&i| bare(&shown[..i]).len() == at)?;
         let to = ends().find(|&i| bare(&shown[..i]).len() == at + words.len())?;
-        (ink(&shown[from..to]) == ink(&title.value)).then_some((from, to))
+        let own = ink(&shown[from..to]);
+        let upper = || crate::paragraph::capitalized(&title.value).ok().filter(|t| t.utf16_len() == title.units());
+        let words =
+            if own == ink(&title.value) { title.value.to_string() } else { upper().filter(|t| own == ink(t))? };
+        Some((from, to, words))
     });
-    if let Some((from, to)) = around.filter(|_| !numbered && own != words) {
+    if let Some((from, to, words)) = around.filter(|_| !numbered && own != words) {
         let units = |s: &str| s.utf16_len();
-        let (before, after) = (units(&shown[..from]), units(&shown[to..]));
+        // The title can end where a line does, with no space painted there.
+        let broken = |at: usize| {
+            let mut line = 0;
+            let ends = printed.iter().any(|l| {
+                line += l.len();
+                line == at
+            });
+            ends && (1..shown.len()).contains(&at) && !shown[..at].ends_with(char::is_whitespace)
+        };
+        let space = |at| if broken(at) { " " } else { "" };
+        let (head, tail) = ([&shown[..from], space(from)].concat(), [space(to), &shown[to..]].concat());
+        let (before, after) = (units(&head), units(&tail));
         let mut map = vec![span.start.utf16; before];
         map.extend(line::Words::new(Some(title)).map(0, base.start.utf16, origin));
         map.resize(map.len() + after, span.end.utf16);
-        let shown = [&shown[..from], &title.value, &shown[to..]].concat();
+        let shown = [head, words, tail].concat();
         out["sourceMap"] = map.into();
         out["sourceText"] = shown.into();
         if before > 0 {
@@ -582,7 +602,9 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
     let page = sheet.page;
     if let Some((elements, lines)) = page.part_back.as_deref() {
         let blocks = elements.iter().flat_map(|e| pieces(sheet, e, lines, sheet.axes));
-        return Some(json!({"bbox":rect(page.trim),"blocks":blocks.map(Value::from).collect::<Vec<_>>()}));
+        return Some(
+            json!({"bbox":rect(sheet.axes.bounds(page.trim)),"blocks":blocks.map(Value::from).collect::<Vec<_>>()}),
+        );
     }
     let band = page.part_band.as_deref()?;
     let f = &page.fragments[band.fragment];
@@ -601,7 +623,7 @@ pub(super) fn part(sheet: Sheet<'_>) -> Option<Value> {
         list
     };
     let blocks: Vec<_> = band.elements.iter().flat_map(element).map(Value::from).collect();
-    Some(json!({"bbox":rect(page.trim),"blocks":blocks}))
+    Some(json!({"bbox":rect(sheet.axes.bounds(page.trim)),"blocks":blocks}))
 }
 
 /// The outline of the letters of a text, or the dots that they are set in.

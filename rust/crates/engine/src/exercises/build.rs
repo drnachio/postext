@@ -549,7 +549,8 @@ impl Exercise {
         if self.kind == Kind::Sort || bank && gaps {
             *area += 2;
         }
-        self.key = keys.join(" · ");
+        let arabic = self.kind == Kind::Order && s.lang() == "ar";
+        self.key = keys.join(if arabic { "؛ " } else { " · " });
         self.keys = keys;
         let read = |b: &Block| self.reads(b, s);
         let unanswered = match self.kind {

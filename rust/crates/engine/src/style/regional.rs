@@ -5,7 +5,7 @@ use crate::{
     language::tag::{Parts, normalized, parts, undivided},
     merge_config,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::sync::OnceLock;
 
 fn present(v: &Value) -> Option<&str> {
@@ -198,12 +198,28 @@ pub(crate) fn text_locale<'a>(config: &'a Value, fallback: &'a str) -> &'a str {
         .unwrap_or(fallback)
 }
 
-pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str) -> Result<&'a str> {
+/// A section that is not a group of settings. The page, its text and its
+/// titles must be one. Any other keeps its default, as an unknown value does.
+pub(super) fn sections(full: &mut Value) -> Result<()> {
     for section in ["page", "bodyText", "headings", "cjk"] {
         if !full[section].is_object() && !full[section].is_null() {
             return Err(Error::Configuration(format!("expected {section} settings")));
         }
     }
+    let restore = |own: &mut Value, defaults: &Value| {
+        for (key, value) in defaults.as_object().into_iter().flatten() {
+            if value.is_object() && !own[key].is_object() && !own[key].is_null() {
+                own[key] = value.clone();
+            }
+        }
+    };
+    restore(full, super::defaults());
+    let hyphenation = json!({"hyphenation":super::defaults()["bodyText"]["hyphenation"]});
+    restore(&mut full["bodyText"], &hyphenation);
+    Ok(())
+}
+
+pub(super) fn resolve<'a>(full: &mut Value, config: &'a Value, fallback: &'a str) -> Result<&'a str> {
     let hyphen = &config["bodyText"]["hyphenation"];
     let locale = text_locale(config, fallback);
     let requested = present(&hyphen["tag"]).or_else(|| present(&hyphen["locale"])).unwrap_or(locale);

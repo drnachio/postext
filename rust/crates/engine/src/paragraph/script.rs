@@ -169,6 +169,45 @@ pub(super) fn fragment(ctx: &Context<'_>, word: &Piece, piece: &mut Piece, initi
     }
 }
 
+/// Whether a word without letters takes its script from the letters of a
+/// code or a chip. The kernel only knows the direction of those.
+pub(super) fn labelled(worker: &mut Typesetter, ctx: &Context<'_>) -> bool {
+    let input = ctx.input;
+    let units = &input.units;
+    if input.inline.is_empty() || !ctx.style.script_context || ctx.style.writing.vertical() {
+        return false;
+    }
+    let mut projected = units.clone();
+    if !postext_measure::rich::project_inline_direction(&mut projected, &input.inline) {
+        return false;
+    }
+    let mut printed = ScriptResolver::new(units, fallback(ctx));
+    let mut kernel = ScriptResolver::new(&projected, fallback(ctx));
+    let mut found = vec![];
+    let mut at = 0;
+    let ends = input.inline.iter().map(|w| (w.start as usize, (w.start + w.len) as usize));
+    for (end, next) in ends.chain([(units.len(), units.len())]) {
+        for word in units[at.min(end)..end].split_inclusive(|&u| is_breaking_space_u16(u)) {
+            let from = at;
+            at += word.len();
+            let to = at - usize::from(is_breaking_space_u16(word[word.len() - 1]));
+            if from < to && is_letterless_u16(&units[from..to]) {
+                let differs = [false, true].map(|odd| printed.resolve(from, to, odd) != kernel.resolve(from, to, odd));
+                if differs != [false; 2] {
+                    found.push((from, differs));
+                }
+            }
+        }
+        at = next;
+    }
+    if found.is_empty() || mask(worker, ctx) == 0 {
+        return false;
+    }
+    let mut levels = super::direction::Cache::default();
+    let levels = levels.paragraph(ctx);
+    found.iter().any(|&(at, differs)| differs[usize::from(levels[at] & 1 != 0)])
+}
+
 /// The doubled marks of a word without letters stand on their own.
 pub(super) fn divided(input: &super::Input, unit: super::general::Unit) -> Vec<super::general::Unit> {
     let from = unit.piece.units.start;

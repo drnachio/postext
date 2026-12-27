@@ -454,6 +454,9 @@ pub(super) fn write(
                 out.set("tex", equation.authored());
                 if let Some(line) = out.0.get_mut("lines").and_then(|l| l.as_array_mut()?.first_mut()) {
                     line["text"] = "".into();
+                    if let Some(sign) = line["segments"].as_array_mut().and_then(|s| s.first_mut()?.as_object_mut()) {
+                        sign.shift_remove("rtl");
+                    }
                 }
             }
         }
@@ -594,6 +597,7 @@ pub(super) fn write(
     }
     if let Some(c) = &f.callout {
         out.set("designOverlay", slot::boxed(sheet, f, c));
+        let framed = frame.is_some();
         let mut frame = Record::default();
         frame.set("styleId", c.style.as_ref());
         // The fragments of the box, without those of its opening line.
@@ -606,7 +610,7 @@ pub(super) fn write(
             frame.set("part", part).set("continued", !f.last);
         }
         out.set("callout", frame);
-        if let Some((start, end)) = box_source(book, page, f, c) {
+        if let Some((start, end)) = box_source(book, page, f, c, framed || f.parent.is_some()) {
             out.set("sourceStart", start).set("sourceEnd", end);
         }
     }
@@ -695,25 +699,55 @@ fn made(book: &Snapshot, f: &Fragment, kind: &GeneratedKind, span: &SourceRange)
     }
 }
 
-/// The passage of a box: whole where the first of its blocks starts and
-/// where the last one ends, and that of its blocks at the other breaks.
-fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout) -> Option<(usize, usize)> {
-    let whole = book.source(f.block)?;
+/// The fence that closes a box, or its only block.
+fn closing(book: &Snapshot, begin: BlockId) -> Option<BlockId> {
     let mut open = 0;
-    let mut close = None;
-    for index in f.block.index.. {
-        let block = BlockId { index, ..f.block };
+    for index in begin.index.. {
+        let block = BlockId { index, ..begin };
         match book.block(block)?.kind {
             BlockKind::Begin(_) => open += 1,
             BlockKind::End(_) => open -= 1,
             _ => (),
         }
         if open == 0 {
-            close = Some(block);
-            break;
+            return Some(block);
         }
     }
-    let close = close?;
+    None
+}
+
+/// Where the first words start in a part of a box that goes on, however deep
+/// they stand in it.
+fn first_words(book: &Snapshot, page: &Page, c: &Callout) -> Option<crate::Offset> {
+    let first = page.fragments[c.children.clone()].iter().min_by_key(|f| f.block)?;
+    match &first.callout {
+        Some(inner) if first.first_line > 0 && !inner.children.is_empty() => first_words(book, page, inner),
+        _ => Some(book.source(first.block)?.start),
+    }
+}
+
+/// The passage of a box: whole where the first of its blocks starts and
+/// where the last one ends, and that of its blocks at the other breaks.
+///
+/// A box inside another one, or in the frame of a page, always opens and ends
+/// at the words that its part holds.
+fn box_source(book: &Snapshot, page: &Page, f: &Fragment, c: &Callout, inner: bool) -> Option<(usize, usize)> {
+    let whole = book.source(f.block)?;
+    let close = closing(book, f.block)?;
+    if inner {
+        let start = if f.first_line == 0 { whole.start } else { first_words(book, page, c)? };
+        let end = if f.last {
+            book.source(close)?.end
+        } else {
+            let parts = page.fragments[c.children.clone()].iter().filter(|p| f.block < p.block && p.block < close);
+            let ends = parts.filter_map(|p| {
+                let shut = p.callout.is_some() && p.last;
+                book.source(shut.then(|| closing(book, p.block)).flatten().unwrap_or(p.block))
+            });
+            ends.map(|s| s.end).max_by_key(|at| at.utf16)?
+        };
+        return Some((start.utf16, end.utf16));
+    }
     let within = page.fragments[c.children.clone()].iter().map(|f| f.block);
     let within: Vec<_> = within.filter(|&b| f.block < b && b < close).collect();
     // The fences of a passage are blocks of the box, though they print nothing.
@@ -1024,6 +1058,11 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
     let mut lines = 0.;
     // A break of the page or of the column takes the space before it.
     let mut broken = false;
+    let set = |index| match book.block(BlockId { index, ..f.block }).map(|b| &b.kind) {
+        Some(BlockKind::Directive(n)) => !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering"),
+        Some(BlockKind::Begin(_) | BlockKind::End(_)) | None => false,
+        Some(_) => true,
+    };
     for index in (0..f.block.index).rev() {
         let Some(block) = book.block(BlockId { index, ..f.block }) else { break };
         match &block.kind {
@@ -1033,13 +1072,6 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
             }
             BlockKind::Directive(name) if name.as_ref() == "pagebreak" => {
                 // A break that opens the text comes before nothing.
-                let set = |index| match book.block(BlockId { index, ..f.block }).map(|b| &b.kind) {
-                    Some(BlockKind::Directive(n)) => {
-                        !matches!(n.as_ref(), "pagebreak" | "columnbreak" | "space" | "numbering")
-                    }
-                    Some(BlockKind::Begin(_) | BlockKind::End(_)) | None => false,
-                    Some(_) => true,
-                };
                 out.flag("pageBreakBefore", (0..index).any(set));
                 broken = true;
             }
@@ -1049,7 +1081,8 @@ fn before(out: &mut Record, book: &Snapshot, f: &Fragment) {
             _ => break,
         }
     }
-    if lines > 0. {
+    // Room asked for before all text is above nothing.
+    if lines > 0. && (0..f.block.index).any(set) {
         out.set("spaceBefore", lines);
     }
 }
@@ -1169,7 +1202,7 @@ fn named(out: &mut Record, sheet: Sheet<'_>, f: &Fragment, names: &Names) {
 /// The type of the resource that a row of a list stands for. A title has
 /// the type of the row under it.
 fn listed(book: &Snapshot, f: &Fragment) -> Option<String> {
-    let rows = book.locations(f.block).iter().filter_map(|l| book.fragment(*l));
+    let rows = book.locations(f.block).iter().filter_map(|l| book.fragment(*l)).chain([f]);
     let mut rows = rows.skip_while(|r| !std::ptr::eq(*r, f)).filter_map(|r| r.contents_entry());
     let (target, key) = rows.find_map(|e| Some((e.target, e.resource.as_deref()?)))?;
     let doc = book.document();

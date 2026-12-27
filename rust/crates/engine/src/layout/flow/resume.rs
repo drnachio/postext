@@ -54,7 +54,7 @@ pub(super) fn eligible(plan: &Plan<'_>, work: &Working<'_>, items: &[Item]) -> O
         || !plan.outline.sections.is_empty()
         || furniture::depends_on_total(styles)
         || furniture::marks::used(styles)
-        || items.iter().any(|i| matches!(&i.content,Content::Designed(d)if d.depends_on_total))
+        || items.iter().any(super::Item::counts_pages)
     {
         return None;
     }
@@ -201,6 +201,7 @@ pub(in crate::layout) fn resume(
     let plan = Geometry {
         start: 0,
         chapters: &[],
+        exercises: None,
         rows: super::RowOrigin::Paragraph,
         styles,
         max_pages,

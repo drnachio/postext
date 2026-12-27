@@ -72,12 +72,15 @@ fn point(v: &Value) -> Option<Point> {
 }
 
 impl<'a> Look<'a> {
-    fn new(plan: &Plan<'_>, styles: &'a [Value], id: Option<&str>) -> Result<Self> {
+    fn new(plan: &Plan<'_>, styles: &'a [Value], id: Option<&str>, around: Option<&str>) -> Result<Self> {
         let main = plan.main;
         let dpi = main.page.dpi;
         let settings = id.and_then(|id| styles.iter().find(|s| s["id"] == id)).unwrap_or(&Value::Null);
         let borrowed = settings["paragraphStyle"].as_str().and_then(|id| main.named.get(id));
-        let mut style = main.body.as_ref().clone();
+        // The words of a figure start from those of the box that holds it.
+        let own = around.and_then(|id| array(&main.settings["calloutStyles"]).iter().find(|s| s["id"] == id));
+        let style = own.filter(|s| s["body"].is_object());
+        let mut style = style.map_or_else(|| Ok(main.body.as_ref().clone()), |s| main.callout_body(&s["body"]))?;
         let mut pitch = PITCH;
         if let Some(p) = borrowed {
             style.text = p.text.clone();
@@ -319,6 +322,8 @@ struct Setter<'a, 'b> {
     worker: &'a mut Composer,
     styles: &'a [Value],
     fold: Option<Fold>,
+    /// The style of the box or the frame that holds the picture.
+    around: Option<Arc<str>>,
 }
 
 impl Setter<'_, '_> {
@@ -349,7 +354,7 @@ impl Setter<'_, '_> {
             |p: Point| Point::new(whole.x + p.x * whole.width, whole.y + p.y * whole.height) - image.bounds.origin();
         let away = point(&spec["labelAt"]);
         let named = label.style.as_deref().or(spec["style"].as_str());
-        let look = Look::new(self.plan, self.styles, named)?;
+        let look = Look::new(self.plan, self.styles, named, self.around.as_deref())?;
         let vertical = match spec["writingMode"].as_str() {
             Some(mode) => mode == "vertical-rl",
             None => look.settings["writingMode"] == "vertical-rl",
@@ -456,6 +461,16 @@ impl Setter<'_, '_> {
     }
 }
 
+/// The style of the nearest box around a fragment, or that of its frame.
+fn holder(sheet: &Option<Arc<crate::ComposedPage>>, fragments: &[crate::Fragment], at: usize) -> Option<Arc<str>> {
+    let outer = |i: &usize| fragments.get(*i).and_then(|f| f.parent);
+    let boxed = std::iter::successors(outer(&at), outer).find_map(|i| fragments[i].callout.as_ref());
+    if let Some(boxed) = boxed {
+        return Some(boxed.style.clone());
+    }
+    sheet.as_ref()?.frames.iter().find(|f| f.fragments.contains(&at))?.style.clone()
+}
+
 /// Set the labels of every picture of a page that is ready.
 pub(super) fn set(plan: &Plan<'_>, worker: &mut Composer, page: &mut Page, fold: Option<Fold>) -> Result<()> {
     if plan.chapters.iter().all(|c| c.labels.is_none()) {
@@ -475,9 +490,10 @@ pub(super) fn set(plan: &Plan<'_>, worker: &mut Composer, page: &mut Page, fold:
         return Ok(());
     }
     let styles = plan.main.templates().label_styles();
-    let mut setter = Setter { plan, worker, styles: &styles, fold };
+    let mut setter = Setter { plan, worker, styles: &styles, fold, around: None };
     let fragments = Arc::make_mut(&mut page.fragments);
     for (i, (owner, labels)) in found {
+        setter.around = holder(&page.composed, fragments, i);
         let f = &mut fragments[i];
         let axes = f.transform;
         let Some(Object::Image(image)) = f.object.as_mut().map(Arc::make_mut) else { continue };

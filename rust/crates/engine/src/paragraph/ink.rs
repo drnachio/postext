@@ -1,4 +1,5 @@
 mod edges;
+mod joined;
 mod marks;
 pub(crate) mod orientation;
 mod painted;
@@ -289,7 +290,8 @@ impl Ink {
             script,
             form,
         };
-        if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)) {
+        let sides = if form == Form::Ordinary { joined::Sides::of(ctx, piece, part) } else { Default::default() };
+        if let Some(g) = self.words.get(&key).and_then(|words| words.get(s)).filter(|_| sides.is_empty()) {
             return Ok(g.clone());
         }
         let mut options = ShapeOptions {
@@ -307,6 +309,10 @@ impl Ink {
         }
         if matches!(form, Form::FullWidth | Form::Vertical) {
             options.features.push((*b"fwid", 1));
+        }
+        if !sides.is_empty() {
+            sides.shape(worker, (part, s), &options, &mut self.scratch)?;
+            return Ok(Arc::from(&self.scratch[..]));
         }
         let glyphs: Arc<[ShapedGlyph]> = if direction != RunDirection::RightToLeft && super::canvas::may_cut(s) {
             let mut all = Vec::new();

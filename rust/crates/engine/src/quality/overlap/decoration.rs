@@ -51,7 +51,7 @@ impl Sheet<'_> {
         let own = self.pieces.iter().filter(|p| p.page.index == page.index && !allows(p.design));
         for piece in own.filter(|_| !texts.is_empty()) {
             // Read again on the page, where the decoration stands.
-            let ink = ink::frame(self.view.document(), page, piece.frame, Transform::IDENTITY);
+            let ink = ink::frame(self.view.document(), page, piece.frame, Transform::IDENTITY, true);
             for (e, id, over, words) in &texts {
                 // Two texts on each other read as neither. A fill or a
                 // picture hides only what is painted before it.

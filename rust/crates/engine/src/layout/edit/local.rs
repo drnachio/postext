@@ -5,7 +5,7 @@ use super::{Damage, Edit};
 use crate::{
     Block, BlockId, BlockKind, Document, Error, Inline, Offset, Paragraph, ParsedChapter, Position, Result, Session,
     Snapshot, Source, Statistics,
-    layout::{Measured, SheetPlan, Trial, Tried, links, measure::check_equations, outline::needs_math_lookup},
+    layout::{Limits, Measured, SheetPlan, Trial, Tried, links, measure::check_equations, outline::needs_math_lookup},
     runtime::Job,
     sequence::Sequence,
     vdt::{ChapterIndex, Entry, Influence, LineRole, Role},
@@ -370,7 +370,7 @@ impl Change {
             return Ok(());
         }
         let Some(stood) = stood(old, self.id, record) else { return Ok(()) };
-        let limits = Trial::limits(old.styles(), &now.text, &now.style, &now.paragraph);
+        let limits = Limits::new(old.styles(), &now.text, &now.style, &now.paragraph);
         let mut stats = Statistics::default();
         for (extra, kept, slot) in [(1, &record.longer, &now.longer), (-1, &record.shorter, &now.shorter)] {
             let Some(trial) = kept.get() else { continue };

@@ -99,7 +99,9 @@ pub(super) fn quoted(map: &mut [usize], book: &Snapshot, span: SourceRange) {
     let source: Vec<u16> = source.unwrap_or_default().encode_utf16().collect();
     let stop = |from: usize| source.iter().skip(from).position(|&c| c == u16::from(b'\n')).map(|n| from + n);
     let empty = |at: usize| {
-        let line = &source[at..stop(at).unwrap_or(source.len())];
+        // The space can stand at either end of the empty line.
+        let start = source[..at].iter().rposition(|&c| c == u16::from(b'\n')).map_or(0, |n| n + 1);
+        let line = &source[start..stop(at).unwrap_or(source.len())];
         let (first, rest) = line.split_first()?;
         (*first == u16::from(b'>') && String::from_utf16_lossy(rest).trim().is_empty()).then_some(())
     };
@@ -322,7 +324,7 @@ fn verse(
     words: &Words<'_>,
     style: &ParagraphStyle,
 ) -> Option<Value> {
-    let block = book.block(f.block).filter(|b| b.verse)?;
+    let block = book.block(f.block).filter(|b| b.verse && placed.role == LineRole::Body)?;
     let model = block.model.as_ref().filter(|m| m["paired"] == false)?;
     let row = |text: &Text, at: usize| {
         let units = text.value.encode_utf16().take(at);
@@ -357,9 +359,19 @@ fn verse(
             let w = &model["lines"][row(text, l.line.plain.start)];
             w[0].as_f64() == Some(0.) && w[1] != true
         };
-        let start = f.lines.iter().find(level).map_or(0., |l| l.line.offset);
-        out.set("indent", placed.line.offset - start);
-        out.flag("stepped", written[1] == true && own > 0);
+        let edge = |l: &PlacedLine| if style.rtl { -l.line.offset - l.line.advance } else { l.line.offset };
+        let stepped = written[1] == true && own > 0;
+        // The part of a stanza in a frame may have no such line.
+        let step = crate::layout::Verse::resolve(book.styles(), block, style).and_then(|v| match v.settings {
+            crate::paragraph::verse::VerseSettings::Lines(s) => Some(s.indent_step),
+            _ => None,
+        });
+        let base = f.lines.iter().find(level).map(edge);
+        let indent = match (base, step, written[0].as_f64()) {
+            (None, Some(step), Some(n)) if written[1] != true => n * step,
+            _ => edge(placed) - base.unwrap_or(0.),
+        };
+        out.set("indent", indent).flag("stepped", stepped);
     }
     let last = model["last"] != true && f.last && f.lines.last().is_some_and(|l| std::ptr::eq(l, placed));
     out.flag("stanzaEnd", last).flag("empty", written[2] == true);

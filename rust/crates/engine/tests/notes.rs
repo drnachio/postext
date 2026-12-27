@@ -236,3 +236,27 @@ fn mode_upright_digit_limits_are_shared_by_text_and_notes() {
         assert_eq!(styles.note.cjk["uprightDigits"], expected);
     }
 }
+
+/// The text of a note stands elsewhere, so the items above and below it are
+/// one list, also when an edit brings the second one.
+#[test]
+fn a_note_written_between_two_items_does_not_end_their_list() {
+    let source = |last: &str| format!("Text.\n\n- One[^a]\n- Two\n\n[^a]: A note.\n\n{last}\n");
+    let below = |v: &Snapshot| {
+        let tops: Vec<f64> = v.page(0).unwrap().fragments.iter().map(|f| f.bounds.y).collect();
+        tops[3] - tops[2]
+    };
+    let config = || json!({"layout":{"layoutType":"single"}});
+    let e = engine();
+    let (list, text) = (e.compose(&book(&source("- Six"), config())), e.compose(&book(&source("Six"), config())));
+    near(below(&list.unwrap()), 50.);
+    let gap = below(&text.unwrap());
+    assert!(gap > 50.1, "{gap}");
+    let mut session = e.session(book(&source("Six"), config())).unwrap();
+    let view = session.compose().unwrap();
+    let at = source("").trim_end().len() + 2;
+    let view = session.edit(Edit::new(&view, 0, at..at, "- ")).unwrap().snapshot;
+    near(below(&view), 50.);
+    let view = session.edit(Edit::new(&view, 0, at..at + 2, "")).unwrap().snapshot;
+    near(below(&view), gap);
+}

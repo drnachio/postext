@@ -18,7 +18,10 @@ use super::{Content, Control, Geometry, Item, Job, Plan};
 use crate::{
     BlockId, Column, Diagnostic, Error, Fragment, PageStyle, Result,
     composed::{PagePlan, PageSource, Side},
-    layout::scopes::{Local, Palette},
+    layout::{
+        headings::{Entry, Kept},
+        scopes::{Local, Palette},
+    },
     vdt::ComposedPage,
 };
 pub(in crate::layout) use design::Format;
@@ -157,6 +160,21 @@ pub(super) struct Sheet {
     pub style: PageStyle,
     pub fragments: Arc<[Fragment]>,
     pub columns: Arc<[Column]>,
+    /// The titles with a design, by fragment.
+    titles: Box<[Kept]>,
+}
+
+impl Sheet {
+    pub fn titles(&self) -> Vec<Entry<'_>> {
+        self.titles.iter().map(Kept::entry).collect()
+    }
+}
+
+impl Set {
+    /// Whether a title of its text prints the number of pages.
+    pub fn counts_pages(&self) -> bool {
+        self.pages.iter().flat_map(|s| s.titles.iter()).any(|t| t.entry().prepared.depends_on_total)
+    }
 }
 
 impl Prepared {
@@ -317,6 +335,9 @@ impl Prepared {
                     .then(|| f["name"].as_str().and_then(|name| template.containing_chain(name).first().copied()))
                     .flatten(),
             };
+            let named = template.settings()["overflowTemplate"].is_string();
+            let sends = f["overflow"]["continueIn"].as_str().is_some_and(|rule| named || rule != "next-page");
+            formats[k].onward = next.is_some() || sends;
             formats[k].even = next.is_some_and(|n| (formats[n].measure - formats[k].measure).abs() < 1e-8);
         }
         Ok((page, formats))
@@ -412,7 +433,10 @@ impl Prepared {
             }
         }
         trials.receive(start, &mut self, &mut stories, job)?;
-        for (s, story) in stories.iter().enumerate() {
+        for (s, story) in stories.iter_mut().enumerate() {
+            let k = self.plan.template.frame_index(&self.plan.stories[s].head);
+            let titled = k.is_some_and(|k| self.formats[k].title_depth() > 0.);
+            fit::lead(story, titled);
             if story.is_empty() {
                 // A whitespace-only manuscript paragraph owns a range
                 // even without a line. A query (e.g. empty contents)
@@ -436,13 +460,14 @@ impl Prepared {
                     self.blank_text.insert(s, [first, authored.next_back().unwrap_or(first)]);
                 }
             }
-            if story.iter().any(|it|matches!(&it.content,Content::Display(d) if matches!(d.object.as_deref(),Some(crate::vdt::Object::Image(_))))) {
+            if story.iter().any(pictures::pictured) {
                 self.pictures.push(s);
             }
         }
         let geometry = Geometry {
             start: 0,
             chapters: plan.chapters,
+            exercises: Some(plan.exercises),
             rows: super::RowOrigin::Frame,
             styles: plan.styles,
             max_pages: plan.max_pages,

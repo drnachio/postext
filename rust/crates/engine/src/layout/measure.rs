@@ -17,6 +17,7 @@ use crate::{
     style::PageBreak,
     vdt::{Generated, GeneratedKind, LineRole, Role},
 };
+use postext_measure::cjk::classes::is_cjk_code_point;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -124,6 +125,30 @@ fn place_attributes(style: &mut Arc<ParagraphStyle>, b: &Block, body: f64) {
     }
     if let Some(fill) = fill {
         s.fill = fill;
+    }
+}
+
+/// The indents of a heading in a box or in a frame count in characters of
+/// its text.
+fn count_in(style: &mut Arc<ParagraphStyle>, b: &Block, styles: &crate::Styles, body: f64) {
+    let BlockKind::Heading(n) = b.kind else { return };
+    let ratio = body / styles.body.text.size;
+    if (ratio - 1.).abs() < 1e-9 || style.inset <= 0. && style.first_indent <= 0. {
+        return;
+    }
+    let base = &styles.settings["headings"];
+    let level = base["levels"].as_array().and_then(|l| l.iter().find(|v| v["level"] == n)).unwrap_or(base);
+    let named = crate::math::numbering::heading_style(b, &styles.settings).map(|(_, v)| v);
+    let relative = |key: &str| {
+        let own = named.map(|v| &v[key]).filter(|v| !v.is_null()).unwrap_or(&level[key]);
+        own["unit"] == "em"
+    };
+    let s = Arc::make_mut(style);
+    if relative("indent") {
+        s.inset *= ratio;
+    }
+    if relative("firstLineIndent") {
+        s.first_indent *= ratio;
     }
 }
 
@@ -259,6 +284,11 @@ fn resource_measure(scopes: &[(inset::Scope, Lists)], width: f64) -> objects::Me
     }
 }
 
+/// Whether anything is printed among these.
+fn followed(list: &[Item]) -> bool {
+    list.iter().any(|i| !matches!(i.content, Content::Control(_)))
+}
+
 fn control(plan: &Plan<'_>, id: BlockId, b: &Block, name: &str, leading: f64) -> Option<Item> {
     let attr = |key: &str| b.attrs.get(key).map(String::as_str);
     let command = match name {
@@ -330,7 +360,7 @@ pub(super) fn note(
         |pos| pos == "inline",
     );
     let gap = if settings["numberGap"] == "em" {
-        if b.text.value.chars().chain(n.chars()).any(|c| matches!(c,'\u{3040}'..='\u{9fff}'|'\u{ac00}'..='\u{d7a3}')) {
+        if b.text.value.chars().chain(n.chars()).any(|c| is_cjk_code_point(u32::from(c), false)) {
             '\u{3000}'
         } else {
             '\u{2003}'
@@ -413,6 +443,16 @@ fn frame_body<'a>(
     index: usize,
 ) -> &'a Arc<ParagraphStyle> {
     page.and_then(|p| p.format(index)).map_or(&plan.styles.body, |f| &f.body)
+}
+
+/// The settings that the innermost box, or the frame, has for its words.
+fn frame_words<'a>(
+    plan: &Plan<'a>,
+    scopes: &'a [(inset::Scope, Lists)],
+    frame: Option<&super::flow::fixed::Format>,
+) -> Option<&'a serde_json::Value> {
+    let own = || frame.and_then(|f| f.columns(plan.styles).1);
+    scopes.last().map(|(s, _)| s.text.as_ref()).or_else(own)
 }
 
 /// Set the text and the objects of the book in the measures of its pages.
@@ -552,9 +592,15 @@ fn walk(
         let mut margins = Margins::default();
         let mut lists = Lists::default();
         let mut scopes: Vec<(inset::Scope, Lists)> = Vec::new();
+        // How many boxes and groups are open around each group that does not
+        // divide its columns again.
+        let mut flat: Vec<usize> = vec![];
         let mut notes = vec![];
-        // The figures that the text of a box names first. They stand outside.
+        // The figures that the text of a box or of a frame names first. They
+        // stand outside.
         let mut leaving = vec![];
+        // Those of a composed page follow the first text after it.
+        let mut due = None;
         // Those of the chapter end wait for the sheets that they stand on.
         let mut ends = door.map(|d| d.ends.clone()).unwrap_or_default();
         let gathered = plan.styles.settings["footnotes"]["placement"] == "chapterEnd";
@@ -581,7 +627,12 @@ fn walk(
             if let Some(page) = active.take_if(|p| last.is_some_and(|i| p.ends_comic(i))) {
                 let trials = super::flow::fixed::Trials::new(plan, &mut routes, work, worker, stats);
                 page.finish_comic(plan, &mut list, diagnostics, job, trials)?;
+                due = Some(list.len());
                 lists.active = None;
+            }
+            if active.is_none() && scopes.is_empty() && due.is_some_and(|n| followed(&list[n..])) {
+                list.append(&mut leaving);
+                due = None;
             }
             let scoped;
             // What a box holds has the text of the book, as the box itself.
@@ -615,11 +666,19 @@ fn walk(
             };
             let id = BlockId { chapter, index };
             last = Some(index);
+            // A frame can run its text the other way. What leaves the frame,
+            // its notes and the figures it cites, goes the way of the page.
+            let outer = story;
+            let mode = active.as_ref().and_then(|p| p.format(index)).map(|f| f.body.writing);
+            let turned = mode.filter(|m| *m != story.styles.page.writing);
+            let turned = turned.map(|m| (story.styles.turned(m), story.main.turned(m)));
+            let turned = turned.as_ref().map(|(styles, main)| Plan { styles, main, ..*story });
+            let story = turned.as_ref().unwrap_or(story);
             // Another section starts here, or something that takes whole pages.
             if spill.is_some_and(|s| s.stops(plan, id)) {
                 list.append(&mut notes);
                 if matches!(c.block(index).map(|b| &b.kind), Some(BlockKind::Heading(1))) && scopes.is_empty() {
-                    end_notes(plan, worker, &mut ends, sheets.room.measure, (work, stats), None, &mut list)?;
+                    end_notes(plan, worker, &mut ends, sheets.room.main, (work, stats), None, &mut list)?;
                 }
                 return Ok(Some(sheets.runs(list)));
             }
@@ -644,7 +703,8 @@ fn walk(
                 printed::Step::Part(Part::Text(p)) => {
                     let body = frame_body(plan, active.as_ref(), index);
                     let scope = scopes.last().map(|(s, _)| s);
-                    let style = source.styled(&p, scope.map(|s| s.text.as_ref()), story.styles)?;
+                    let frame = active.as_ref().and_then(|p| p.format(index));
+                    let style = source.styled(&p, frame_words(plan, &scopes, frame), story.styles)?;
                     let style = printed::spaced(&p, style, scope.map_or(body, |s| &s.body));
                     print = Some((style, p.generated));
                     let mut block = p.block(c.block(index).ok_or(Error::InvalidPosition)?);
@@ -687,6 +747,7 @@ fn walk(
             if matches!(&b.kind,BlockKind::Begin(s) if &**s=="part")
                 && let Some(&end) = plan.outline.parts.get(&id)
             {
+                let coloured = palette.clone();
                 let colours = super::parts::palette(b.attrs.get("palette").map_or("", String::as_str));
                 let colours = Some(colours).filter(|p| !p.is_empty());
                 if palette != colours {
@@ -702,15 +763,26 @@ fn walk(
                 // paired outer fence in the main flow opens a sheet.
                 if active.is_none() && scopes.is_empty() {
                     // A divider stands above every heading level.
-                    section = None;
+                    let before = section.take();
                     local = scope(chapter, None, palette.as_ref())?;
+                    let door = sheets.waits(&local.sheet).then(|| Door {
+                        id,
+                        section: before,
+                        palette: coloured,
+                        seen: seen.clone(),
+                        called: seen_notes.clone(),
+                        ends: ends.clone(),
+                        ordinal: source.ordinal(),
+                    });
                     sheets.enter(&local.sheet, true, &mut list, &mut notes);
+                    sheets.leave(door);
                     if part_scope.is_none() {
                         let styles = local.design.part_body()?;
                         let sheet = Arc::new(styles.page.clone());
                         part_scope = Some(Arc::new((styles, sheet)));
                     }
                     let (_, sheet) = part_scope.as_deref().unwrap();
+                    list.append(&mut leaving);
                     list.push(Item::control(id, Control::Part(sheet.clone()), plan.styles));
                     part_end = Some(end);
                     lists.active = None;
@@ -729,6 +801,7 @@ fn walk(
                 && let Some(mut page) = fixed.at(index, b, (palette.as_ref(), section.as_deref()))?
             {
                 if scopes.is_empty() {
+                    list.append(&mut leaving);
                     page.start = list.len();
                     page.opening = Some(Opening { local: local.clone(), ordinal: source.ordinal() });
                     active = Some(page);
@@ -750,6 +823,7 @@ fn walk(
                 let sheet = &Plan { styles, main: styles, ..*plan };
                 let trials = super::flow::fixed::Trials::new(sheet, &mut routes, work, worker, stats);
                 page.finish(sheet, &mut list, diagnostics, job, trials)?;
+                due = Some(list.len());
                 if !plan.main_measure
                     && notes.is_empty()
                     && ends.is_empty()
@@ -793,7 +867,7 @@ fn walk(
             }
             if matches!(b.kind, BlockKind::Heading(1)) && !ends.is_empty() {
                 let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
-                end_notes(story, worker, &mut ends, sheets.room.measure, kept, hands, &mut list)?;
+                end_notes(story, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
             }
             let mut width = width;
             if frame.is_none() && scopes.is_empty() && part_end.is_none() {
@@ -802,9 +876,7 @@ fn walk(
                         local.text.of_in(b, &local.text.body).break_before,
                         PageBreak::Page | PageBreak::Odd | PageBreak::Even
                     );
-                sheets.enter(&local.sheet, turns, &mut list, &mut notes);
                 if sheets.waits(&local.sheet) {
-                    let ordinal = source.ordinal();
                     let door = Door {
                         id,
                         section: before,
@@ -812,15 +884,20 @@ fn walk(
                         seen: seen.clone(),
                         called: seen_notes.clone(),
                         ends: ends.clone(),
-                        ordinal,
+                        ordinal: source.ordinal(),
                     };
-                    sheets.turn(&local.sheet, &mut list, &mut notes, door);
+                    sheets.enter(&local.sheet, turns, &mut list, &mut notes);
+                    if sheets.waits(&local.sheet) {
+                        sheets.turn(&local.sheet, &mut list, &mut notes, door);
+                    } else {
+                        sheets.leave(Some(door));
+                    }
                 }
                 width = sheets.room.measure;
             }
             let plan = entered.as_ref().filter(|_| part_end.is_none() && frame.is_none()).unwrap_or(story);
             let measure = frame.map_or(width, |f| f.measure);
-            let column_measure = measure;
+            let column_measure = if frame.is_some() { width } else { measure };
             let measure = scopes.last().map_or(measure, |(s, _)| s.measure());
             #[cfg(feature = "csl")]
             if authored {
@@ -838,6 +915,19 @@ fn walk(
             let semantic = role(b);
             let mut generated = None;
             match &b.kind {
+                // Columns do not have columns of their own, unless a box is
+                // between them.
+                BlockKind::Begin(name)
+                    if name.as_ref() == "columns"
+                        && scopes.last().map_or(frame.is_some_and(|f| f.count > 1), |(s, _)| s.is_group()) =>
+                {
+                    flat.push(scopes.len());
+                    continue;
+                }
+                BlockKind::End(name) if name.as_ref() == "columns" && flat.last() == Some(&scopes.len()) => {
+                    flat.pop();
+                    continue;
+                }
                 BlockKind::Begin(name)
                     if name.as_ref() == "columns"
                         // A frame holds its groups as a box does.
@@ -852,7 +942,7 @@ fn walk(
                         plan,
                         b,
                         id,
-                        measure,
+                        (measure, frame),
                         list.len(),
                         scopes.last().map(|(s, _)| s),
                         scopes.len() > 1,
@@ -869,7 +959,7 @@ fn walk(
                         scope.close(&mut list, Some(index));
                         lists = outer;
                     }
-                    if scopes.is_empty() {
+                    if scopes.is_empty() && active.is_none() {
                         list.append(&mut leaving);
                     }
                     continue;
@@ -878,13 +968,15 @@ fn walk(
                     if scopes.len() >= 64 {
                         return Err(Error::Limit("callout nesting"));
                     }
-                    let width = if scopes.is_empty() { measure } else { measure.min(sheets.room.wide) };
+                    // A frame can be wider than the text of its page.
+                    let inner = !scopes.is_empty() && frame.is_none();
+                    let width = if inner { measure.min(sheets.room.wide) } else { measure };
                     let scope = inset::Scope::open(
                         plan,
                         worker,
                         b,
                         id,
-                        (width, scopes.is_empty() && frame.is_none()),
+                        (width, scopes.is_empty() && frame.is_none(), frame.is_some()),
                         list.len(),
                         diagnostics,
                     )?;
@@ -905,7 +997,7 @@ fn walk(
                         scope.close(&mut list, Some(index));
                         lists = outer;
                     }
-                    if scopes.is_empty() {
+                    if scopes.is_empty() && active.is_none() {
                         list.append(&mut leaving);
                     }
                     continue;
@@ -914,7 +1006,7 @@ fn walk(
                     let mut passage = Passage::new(original);
                     let outer = Passage::innermost(&names).map(|(c, _)| c);
                     passage.container =
-                        Container::open(plan.styles, b, enclosing, outer, scopes.last().map(|(s, _)| s.text.as_ref()))?;
+                        Container::open(plan.styles, b, enclosing, outer, frame_words(plan, &scopes, frame))?;
                     if let Some(c) = &passage.container
                         && frame.is_none()
                         && scopes.is_empty()
@@ -991,6 +1083,11 @@ fn walk(
                         // the text around it as they are.
                         let idle = matches!(&item.content, Content::Control(Control::Number(n))
                             if n.start.is_none() && n.format.is_none());
+                        let breaks = matches!(&item.content, Content::Control(Control::Break { target, .. })
+                            if *target != PageBreak::Column);
+                        if breaks && active.is_none() && scopes.is_empty() {
+                            list.append(&mut leaving);
+                        }
                         if !idle {
                             list.push(item);
                         }
@@ -1018,7 +1115,7 @@ fn walk(
                             let room = super::glossary::Room {
                                 width: measure,
                                 body: enclosing,
-                                frame: scopes.last().map(|(s, _)| s.text.as_ref()),
+                                frame: frame_words(plan, &scopes, frame),
                                 flowing: frame.is_none() && scopes.is_empty(),
                                 flush: opens_flush(plan, chapter, index, b, &list, alone(&scopes)),
                             };
@@ -1117,7 +1214,9 @@ fn walk(
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
                     let title = plan.outline.styled(id, b, plan.labels, &style, worker, &mut vec![])?;
-                    let room = if style.span { sheets.room.wide } else { measure };
+                    // One across the page keeps the measure of the column that opens it.
+                    let across = style.span && frame.is_none() && scopes.is_empty();
+                    let room = if across { sheets.room.main } else { measure };
                     let anchor = super::Anchor::new(title, b.length.utf16, &style, room, worker)?;
                     list.push(Item {
                         skip: 0.,
@@ -1139,7 +1238,15 @@ fn walk(
             {
                 Arc::make_mut(&mut style).first_indent = 0.;
             } else if matches!(b.kind, BlockKind::Heading(_)) {
-                place_attributes(&mut style, b, plan.styles.body.text.size);
+                let body = if frame.is_none() && scopes.is_empty() { &plan.styles.body } else { enclosing };
+                count_in(&mut style, b, plan.styles, body.text.size);
+                place_attributes(&mut style, b, body.text.size);
+            }
+            // The frames of a composed page are fitted by trials. No rule moves
+            // the breaks of their text.
+            if frame.is_some() && (style.stacks.is_some() || style.spaces != Default::default()) {
+                let s = Arc::make_mut(&mut style);
+                (s.stacks, s.spaces) = (None, Default::default());
             }
             if plan.styles.settings["math"]["keepWithLeadIn"] == true
                 && c.block(index + 1).is_some_and(|p| matches!(p.kind, BlockKind::Math(_)))
@@ -1171,6 +1278,7 @@ fn walk(
                             .map(|(scope, _)| &scope.lists)
                             .or_else(|| frame.and_then(|f| f.lists(plan.styles))),
                         area: source.area_next(),
+                        held: !scopes.is_empty() || frame.is_some(),
                     },
                     Arc::make_mut(&mut style),
                     job,
@@ -1183,7 +1291,15 @@ fn walk(
                 Arc::make_mut(&mut style).span = false;
             }
             let listing = if matches!(b.kind, BlockKind::Code(_)) {
-                let scope = inset::Scope::open(plan, worker, b, id, (measure, false), list.len(), diagnostics)?;
+                let scope = inset::Scope::open(
+                    plan,
+                    worker,
+                    b,
+                    id,
+                    (measure, false, frame.is_some()),
+                    list.len(),
+                    diagnostics,
+                )?;
                 style = scope.body.clone();
                 Some(scope)
             } else {
@@ -1293,7 +1409,7 @@ fn walk(
                         Some(Stanza { text, length: n.length.utf16, rows: super::verse::rows(n) })
                     };
                     let stanzas = (index..index + count).filter_map(stanza).collect();
-                    let poem = Poem { stanzas, settings: verse.settings };
+                    let poem = Poem { stanzas, settings: verse.settings, again: Default::default() };
                     match &mut hands {
                         Some(crew) => crew.poem(first, poem, poem_style.clone(), width),
                         None => work.poem(first, poem, (&poem_style, width), worker, stats)?,
@@ -1344,8 +1460,11 @@ fn walk(
             if paragraph.lines.is_empty() && !waits {
                 continue;
             }
+            // Only a heading of the text itself takes whole lines of the grid.
             if let Some(lines) = style.line_span
                 && matches!(b.kind, BlockKind::Heading(_))
+                && scopes.is_empty()
+                && frame.is_none()
                 && super::headings::Head::resolve(&plan.styles.settings, b, &style).is_none()
             {
                 let band = line_band(worker, &plan.styles.body, &paragraph, &style, lines)?;
@@ -1359,11 +1478,10 @@ fn walk(
             if !waits {
                 check_known(plan, id, &paragraph, &style, clean, diagnostics)?;
             }
-            // A box gives the design the measure of the heading, whatever
-            // its span.
-            let boxed = !scopes.is_empty();
+            // A box or a frame gives the design the measure of the heading,
+            // whatever its span.
+            let boxed = !scopes.is_empty() || frame.is_some();
             let content = if matches!(b.kind, BlockKind::Heading(_))
-                && frame.is_none()
                 && (boxed || part_end.is_none())
                 && let Some(head) = super::headings::Head::resolve(&plan.styles.settings, b, &style)
             {
@@ -1382,6 +1500,11 @@ fn walk(
             } else {
                 Content::Text { paragraph, kind, marker, generated }
             };
+            let settles = due.is_some() && active.is_none() && scopes.is_empty();
+            let sheet = matches!(style.break_before, PageBreak::Page | PageBreak::Odd | PageBreak::Even);
+            if settles && sheet {
+                list.append(&mut leaving);
+            }
             list.push(Item {
                 skip: 0.,
                 id,
@@ -1390,6 +1513,10 @@ fn walk(
                 anchor: b.attrs.get("id").map(|s| s.as_str().into()),
                 content,
             });
+            if settles {
+                list.append(&mut leaving);
+                due = None;
+            }
             if let Some(scope) = listing {
                 scope.close(&mut list, Some(index));
             }
@@ -1400,13 +1527,16 @@ fn walk(
                         if let Some((key, resource)) = plan.outline.cited_float(plan.doc, key)
                             && fresh(&mut seen, key)
                         {
-                            let leaves = frame.is_none() && !scopes.is_empty();
+                            // A box, a group and a frame hold only what is
+                            // put in them.
+                            let leaves = frame.is_some() || !scopes.is_empty();
                             let slot = if leaves {
                                 objects::Measure::Column(column_measure)
                             } else {
                                 resource_measure(&scopes, measure)
                             };
-                            let object = objects::cited(plan, worker, id, key, resource, slot, frame)?;
+                            let from = if frame.is_some() { outer } else { plan };
+                            let object = objects::cited(from, worker, id, key, resource, slot, None)?;
                             if leaves {
                                 leaving.extend(object)
                             } else {
@@ -1430,6 +1560,7 @@ fn walk(
                         };
                         let link = plan.outline.links.call(id, i);
                         let calm = frame.is_none() && active.is_none();
+                        let from = if frame.is_some() { outer } else { plan };
                         for key in plan.outline.note_key(id, i, &span.role).into_iter().chain(link) {
                             let hands = crew.as_mut().filter(|_| calm);
                             if !seen_notes.insert((chapter, key.clone())) {
@@ -1438,7 +1569,7 @@ fn walk(
                             if gathered {
                                 ends.push((key.clone(), id));
                             } else if let Some(item) =
-                                note(plan, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
+                                note(from, worker, key, id, width, Some((&mut *work, &mut *stats)), hands)?
                             {
                                 notes.push(item)
                             }
@@ -1470,7 +1601,7 @@ fn walk(
         if !ends.is_empty() {
             let set = Plan { styles: &local.text, main: &local.design, ..*plan };
             let (kept, hands) = ((&mut *work, &mut *stats), crew.as_mut());
-            end_notes(&set, worker, &mut ends, sheets.room.measure, kept, hands, &mut list)?;
+            end_notes(&set, worker, &mut ends, sheets.room.main, kept, hands, &mut list)?;
         }
         if spill.is_some() || plan.only.is_some_and(|o| o.ends(chapter, &mut list)) {
             sheets.within(list.len());

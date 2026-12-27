@@ -1,7 +1,8 @@
 //! Mid-page page-wide headings close the preceding band above their
 //! top margin. Keep the two edges distinct through physical placement.
 use super::{
-    Content, Control, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Role, floats,
+    Content, Control, FIT_EPS, Flow, FlowCursor, FlowRunConfig, Geometry, Item, PageBreak, Pagination, Role, Slice,
+    floats,
 };
 
 use postext_layout::paginate::{BLOCK_F64_STRIDE, FlowRemainder, SLICE_F64_STRIDE, paginate_flow_run};
@@ -11,6 +12,20 @@ pub(super) struct Boundary {
     pub bottom: f64,
     pub top: f64,
     pub reservation: Option<f64>,
+    /// The hidden title that opens the band below.
+    pub hidden: Option<usize>,
+}
+
+impl Pagination {
+    /// The boundary that this slice stands under, when it is a hidden title.
+    pub(super) fn opened(&self, s: &Slice) -> Option<&Boundary> {
+        let mut here = self.boundaries.range((s.page, 0)..(s.page + 1, 0)).map(|(_, b)| b);
+        here.find(|b| b.hidden == Some(s.item) && (b.top - s.y).abs() < 0.02)
+    }
+    /// Whether the slice begins a band of its page.
+    pub(super) fn opens(&self, s: &Slice) -> bool {
+        s.wide && !s.floating || self.opened(s).is_some()
+    }
 }
 
 pub(super) fn space_after(items: &[Item]) -> f64 {
@@ -23,6 +38,48 @@ pub(super) fn space_after(items: &[Item]) -> f64 {
         }
     }
     sum
+}
+
+/// Whether something follows `last` in the text, and whether it is a title.
+/// The text of a part or of a composed page counts, as does a directive.
+pub(super) fn ahead(plan: &Geometry<'_>, last: &Item, next: Option<&Item>) -> Option<bool> {
+    let next = next?;
+    match &next.content {
+        Content::Control(Control::Part(_) | Control::EndPart | Control::PageFence | Control::Sheets(_)) => {
+            let chapter = plan.chapters.get(last.id.chapter)?;
+            let mut rest = (last.id.index + 1..).map_while(|i| chapter.block(i));
+            let block = rest.find(|b| !matches!(b.kind, crate::BlockKind::Begin(_) | crate::BlockKind::End(_)))?;
+            Some(matches!(block.kind, crate::BlockKind::Heading(_)))
+        }
+        Content::Control(Control::Break { manual: false, .. }) => None,
+        Content::Control(_) => Some(false),
+        _ => Some(matches!(next.role, Role::Heading(_))),
+    }
+}
+
+/// A title across the page that may stand under the text of its page. A
+/// hidden one takes no room there once the band is open.
+pub(super) struct Banded {
+    depth: f64,
+    before: f64,
+    after: f64,
+}
+
+pub(super) fn banded(item: &Item) -> Option<Banded> {
+    match &item.content {
+        Content::Designed(head) if item.style.span && !head.start_page => {
+            Some(Banded { depth: head.depth, before: item.style.before, after: item.style.after })
+        }
+        Content::HeadingAnchor(anchor) => {
+            item.style.opens_band.map(|(before, after)| Banded { depth: anchor.depth, before, after })
+        }
+        _ => None,
+    }
+}
+
+/// An item that leaves the columns above it to go across the page.
+pub(super) fn opens_band(item: &Item) -> bool {
+    item.style.span || item.style.opens_band.is_some()
 }
 
 impl Flow {
@@ -43,7 +100,7 @@ impl Flow {
             .iter()
             .take(4096)
             .take_while(|n| {
-                matches!(n.role, Role::Heading(_)) && !n.style.span && n.style.break_before == PageBreak::Auto
+                matches!(n.role, Role::Heading(_)) && !opens_band(n) && n.style.break_before == PageBreak::Auto
             })
             .count();
         let title = &items[0];
@@ -61,7 +118,7 @@ impl Flow {
         let probe = count
             + usize::from(following.get(count).is_some_and(|next| {
                 next.splittable()
-                    && !next.style.span
+                    && !opens_band(next)
                     && next.style.break_before == PageBreak::Auto
                     && next.lines() < next.style.widows.saturating_add(next.style.orphans)
             }));
@@ -106,9 +163,9 @@ impl Flow {
         out: &mut Pagination,
     ) -> crate::Result<()> {
         let item = &items[0];
-        let Content::Designed(head) = &item.content else { return Ok(()) };
+        let Some(Banded { depth, before, after }) = banded(item) else { return Ok(()) };
         let page = self.cursor.page_index;
-        if !item.style.span || head.start_page || out.parts.contains_key(&(page as usize)) {
+        if out.parts.contains_key(&(page as usize)) {
             return Ok(());
         }
         let mut last = None::<f64>;
@@ -122,16 +179,26 @@ impl Flow {
                 break;
             }
         }
-        let Some(last) = last else { return Ok(()) };
         let grid = cfg.baseline_grid;
         let snap = |y: f64| ((y - 0.01) / grid).ceil() * grid;
         let group = self.group(page);
         let offset = group.offset(page, 0, true);
+        let Some(last) = last else {
+            // Only pictures stand above it. It leaves them if its text does.
+            let limit = offset + group.available(page, 0, true, cfg.col_height);
+            if offset > 0.
+                && item.style.keep_next
+                && self.keep_headings(plan, items, first, cfg, limit - self.top - offset).is_some()
+            {
+                self.page(PageBreak::Page, false, cfg.cols_per_page, out);
+            }
+            return Ok(());
+        };
         let bottom = snap(last.max(self.top + offset));
-        let top = snap(bottom + self.cursor.owed(true).max(item.style.before));
+        let top = snap(bottom + self.cursor.owed(true).max(before));
         let limit = offset + group.available(page, 0, true, cfg.col_height);
         let body = &plan.styles.body;
-        let title = head.depth + item.style.after;
+        let title = depth + after;
         let min_lines = body.widows.max(1);
         let waiting = self.balance
             && self.live.waiting()
@@ -146,7 +213,8 @@ impl Flow {
         // A later keep can remove the heading from the band it just
         // opened. The closed columns and empty receivers remain visible.
         let key = (page as usize, self.band);
-        out.boundaries.insert(key, Boundary { bottom, top, reservation: None });
+        out.boundaries
+            .insert(key, Boundary { bottom, top, reservation: None, hidden: (!item.style.span).then_some(first) });
         // A cap is offered at a visit to a particular band. If the
         // preceding cut brings the title onto this sheet, the first
         // trial belonged to a different visit and cannot be reused.
@@ -156,7 +224,7 @@ impl Flow {
             && let Some(previous) = out.caps.get(&key)
             && previous.natural > bottom + FIT_EPS
         {
-            let at = snap(snap(previous.natural) + self.cursor.owed(true).max(item.style.before));
+            let at = snap(snap(previous.natural) + self.cursor.owed(true).max(before));
             prior = Some(at);
             self.deferred_cap = at + title + min_lines as f64 * grid > limit + FIT_EPS
                 || self.keep_headings(plan, items, first, cfg, limit - at).is_some();
@@ -165,6 +233,7 @@ impl Flow {
             && let Some(next) = items.get(1)
             && !matches!(next.role, Role::Heading(_))
         {
+            let title = item.height() + item.style.after;
             let below = if item.style.snap || plan.styles.settings["bodyText"]["snapTopToGrid"] == true {
                 snap(title)
             } else {
@@ -196,7 +265,7 @@ impl Flow {
                 {
                     self.deferred_cap = false;
                     if let Some(band) = out.boundaries.get_mut(&key) {
-                        band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
+                        band.reservation = Some(snap(top + item.height()).min(cfg.col_height));
                     }
                     self.page(PageBreak::Page, false, cfg.cols_per_page, out);
                     return Ok(());
@@ -213,7 +282,7 @@ impl Flow {
             && let Some(spacing) = self.keep_headings(plan, items, first, cfg, limit - top)
         {
             if let Some(band) = out.boundaries.get_mut(&key) {
-                band.reservation = Some(snap(top + head.depth).min(cfg.col_height));
+                band.reservation = Some(snap(top + item.height()).min(cfg.col_height));
             }
             if spacing > 0. {
                 out.heading_space.insert((key.0, key.1 + 1, 0), spacing);
@@ -221,8 +290,15 @@ impl Flow {
             self.page(PageBreak::Page, false, cfg.cols_per_page, out);
             return Ok(());
         }
-        self.top = top - offset;
         self.cursor = FlowCursor { page_index: page, ..FlowCursor::default() };
+        self.top = top - offset;
+        if !item.style.span {
+            // Nothing is drawn across the page. The columns go on here.
+            self.top = top;
+            self.band += 1;
+            (self.opener_above, self.opener_keeps) = (false, false);
+            self.live.enter(seats, page, self.band, self.top, false);
+        }
         Ok(())
     }
 }

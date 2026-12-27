@@ -4,7 +4,7 @@ use super::{
     Content, Item, Job, Prepared, fit,
     groups::{Boxes, Sizing},
 };
-use crate::{Document, Result, layout::Display};
+use crate::{Document, Result};
 mod neighbours;
 pub(super) use neighbours::{Groups, Trial};
 
@@ -13,18 +13,36 @@ pub(super) fn picture_depth(story: &[Item]) -> f64 {
         .iter()
         .filter_map(|it| match &it.content {
             Content::Display(d) => d.picture_height(),
+            Content::Inset(frame) => frame.pictures(),
             _ => None,
         })
         .sum()
 }
 
+/// Whether a block is a picture, or a group of columns that holds one. The
+/// pictures in a box keep their size.
+pub(super) fn pictured(item: &Item) -> bool {
+    match &item.content {
+        Content::Display(d) => matches!(d.object.as_deref(), Some(crate::vdt::Object::Image(_))),
+        Content::Inset(frame) => frame.pictures().is_some(),
+        _ => false,
+    }
+}
+
+/// Make a picture, or those of a group of columns, smaller.
+fn shrink(content: &mut Content, doc: &Document, measure: f64, mirror: bool, scale: f64) {
+    match content {
+        Content::Display(d) => d.reduce_picture(doc, measure, mirror, scale),
+        Content::Inset(frame) => *frame = std::sync::Arc::new(frame.reduced(doc, mirror, scale)),
+        _ => (),
+    }
+}
+
 /// Make the pictures of a story smaller, from an item on.
 pub(super) fn reduce(items: &mut [Item], doc: &Document, measure: f64, mirror: bool, scale: f64) {
     for item in items {
-        if let Content::Display(d) = &mut item.content
-            && d.picture_height().is_some()
-        {
-            d.reduce_picture(doc, measure, mirror, scale);
+        if picture_depth(std::slice::from_ref(item)) > 0. {
+            shrink(&mut item.content, doc, measure, mirror, scale);
         }
     }
 }
@@ -41,11 +59,11 @@ fn steps(minimum: f64, images: f64, extra: f64) -> f64 {
 // pictures. Only capture displays that actually changed. The source,
 // object, lines, runs and glyphs are shared by these shallow clones.
 #[derive(Default)]
-pub(super) struct Originals(Vec<(usize, usize, Display)>);
+pub(super) struct Originals(Vec<(usize, usize, Content)>);
 impl Originals {
     pub fn restore(self, stories: &mut [Vec<Item>]) {
-        for (story, at, d) in self.0 {
-            stories[story][at].content = Content::Display(d);
+        for (story, at, content) in self.0 {
+            stories[story][at].content = content;
         }
     }
 }
@@ -54,18 +72,37 @@ pub(super) struct Fitter<'a> {
     pub doc: &'a Document,
     pub em: f64,
     pub originals: Option<Originals>,
+    /// The pictures of each frame as they were, by their place in its story.
+    pub full: std::collections::BTreeMap<usize, Vec<(usize, Content)>>,
 }
 impl Fitter<'_> {
+    /// A story that goes on takes its pictures back at their size.
+    pub fn enlarge(
+        &mut self,
+        format: &super::Format,
+        (k, at, inset): (usize, fit::Cursor, f64),
+        story: &mut [Item],
+        sizing: &mut Sizing,
+    ) {
+        let Some(full) = self.full.remove(&k) else { return };
+        for (i, content) in full {
+            story[i].content = content;
+        }
+        sizing.pictures.remove(&k);
+        if let Some(turn) = &mut sizing.turn {
+            turn.clear_extent(k);
+        }
+        sizing.heights[k] = fit::tail_height(story, format, at, format.scale) + inset;
+    }
+
     fn place(&mut self, input: &Prepared, k: usize, s: usize, from: fit::Cursor, story: &mut [Item], scale: f64) {
         let format = &input.formats[k];
         for (index, it) in story.iter_mut().enumerate().skip(from.item) {
-            if let Content::Display(d) = &mut it.content
-                && d.picture_height().is_some()
-            {
+            if picture_depth(std::slice::from_ref(it)) > 0. {
                 if let Some(originals) = &mut self.originals {
-                    originals.0.push((s, index, d.clone()));
+                    originals.0.push((s, index, it.content.clone()));
                 }
-                d.reduce_picture(self.doc, format.measure, input.page.mirrored_flow, scale);
+                shrink(&mut it.content, self.doc, format.measure, input.page.mirrored_flow, scale);
             }
         }
     }
@@ -100,7 +137,7 @@ impl Fitter<'_> {
                 (s, k, fit::Cursor::default(), 0.)
             };
             let format = &input.formats[k];
-            if boxes.skip(k) || sizing.hidden(k) || format.body.writing.vertical() || format.count != 1 {
+            if boxes.skip(k) || sizing.hidden(k) || format.body.writing.vertical() {
                 continue;
             }
             let f = &template.frames()[k];
@@ -109,6 +146,9 @@ impl Fitter<'_> {
             }
             let natural = sizing.heights[k];
             if let Some(&Some(g)) = template.picture_groups().get(k) {
+                if format.count != 1 {
+                    continue;
+                }
                 let images = picture_depth(&stories[s][at.item..]) * format.scale;
                 if images > 0. {
                     peers.include(g, k, s, at, natural, images);
@@ -159,7 +199,31 @@ impl Fitter<'_> {
         if images <= 0. {
             return;
         }
-        let scale = steps(min, images, short(boxes));
+        // The columns of a frame or of a group are filled again at each size.
+        let grouped = story[at.item..].iter().any(|it| matches!(it.content, Content::Inset(_)) && pictured(it));
+        let scale = if grouped || format.count > 1 {
+            let room = natural - short(boxes) + 0.5;
+            let fits = |s: &f64| {
+                let mut trial = story.to_vec();
+                reduce(&mut trial[at.item..], self.doc, format.measure, input.page.mirrored_flow, *s);
+                fit::tail_height(&trial, format, at, format.scale) + inset <= room
+            };
+            let sizes = super::trials::scales(min);
+            // The smallest size comes first, and is kept when none fits.
+            let (mut lo, mut hi) = (0, sizes.len().saturating_sub(1));
+            if sizes.last().is_some_and(fits) {
+                while lo < hi {
+                    let at = (lo + hi) / 2;
+                    if fits(&sizes[at]) { hi = at } else { lo = at + 1 }
+                }
+            }
+            sizes.get(hi).copied().unwrap_or(min)
+        } else {
+            steps(min, images, short(boxes))
+        };
+        let full =
+            story.iter().enumerate().skip(at.item).filter(|(_, it)| picture_depth(std::slice::from_ref(it)) > 0.);
+        self.full.insert(k, full.map(|(i, it)| (i, it.content.clone())).collect());
         self.place(input, k, s, at, story, scale);
         sizing.pictures.insert(k, (scale, k));
         if let Some(turn) = &mut sizing.turn {

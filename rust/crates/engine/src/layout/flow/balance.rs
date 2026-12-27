@@ -7,7 +7,12 @@ use super::{Content, FlowRunConfig, FlowRunOutput, Item, Role, SLICE_F64_STRIDE,
 //
 // Level text without a grid line above the foot of the page keeps its
 // columns whole: no other cut is tried.
-pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, heads: &[f64], crowded: bool) -> Option<Option<f64>> {
+pub(super) fn level(
+    initial: &FlowRunOutput,
+    cfg: FlowRunConfig,
+    (heads, owed): (&[f64], &[f64]),
+    crowded: bool,
+) -> Option<Option<f64>> {
     let grid = cfg.baseline_grid;
     if grid <= 0. {
         return None;
@@ -26,6 +31,7 @@ pub(super) fn level(initial: &FlowRunOutput, cfg: FlowRunConfig, heads: &[f64], 
         bottoms[column] = bottoms[column].max(y + depths[3]);
         painted = painted.max(y + depths[2]);
     }
+    bottoms.iter_mut().zip(owed).for_each(|(b, o)| *b += o);
     let tallest = bottoms.iter().copied().fold(0., f64::max);
     let smallest = bottoms.iter().copied().fold(f64::INFINITY, f64::min);
     let cut = ((painted.max(tallest) - 0.01) / grid).ceil() * grid;
@@ -61,6 +67,10 @@ pub(super) fn protects(item: &Item, split: bool, changes_column: bool) -> bool {
 // when these differ.
 pub(super) struct Columns<'a> {
     pub heads: &'a [f64],
+    /// The space each column keeps over titles that left it.
+    pub owed: &'a [f64],
+    /// A title across the page stands over the first column.
+    pub titled: bool,
     pub first_offset: f64,
     pub widths: Option<&'a [f64]>,
 }
@@ -164,7 +174,7 @@ pub(super) fn cap(
     columns_at: Columns,
     visit: Visit,
 ) -> Option<f64> {
-    let Columns { heads: initial_heads, first_offset, widths } = columns_at;
+    let Columns { heads: initial_heads, owed, titled, first_offset, widths } = columns_at;
     let page = initial.cursor.page_index;
     let reserved = reservations.extra;
     let depth = |lines: usize| lines as f64 * grid - origin;
@@ -176,6 +186,7 @@ pub(super) fn cap(
     // The title ends between grid lines only in the first column.
     let occupied =
         first_offset + initial.slices_f64.as_chunks::<SLICE_F64_STRIDE>().0.iter().map(|d| d[1] + d[3]).sum::<f64>();
+    let occupied = occupied + owed.iter().sum::<f64>();
     // A trailing cut must leave the entire foot reservation
     // below it, even in a column with room left under the last line.
     let max = ((config.col_height - reservations.foot + origin + 0.01) / grid).floor() as usize;
@@ -194,6 +205,7 @@ pub(super) fn cap(
             let c = loc[3] as usize;
             used[c] = used[c].max(initial_heads[c] + d[0] + d[3]);
         }
+        used.iter_mut().zip(owed).for_each(|(u, o)| *u += o);
         let feet = (reserved - initial_heads.iter().sum::<f64>()).max(0.);
         used.iter().zip(widths).map(|(u, w)| u * w).sum::<f64>() / widths.iter().sum::<f64>() + feet / columns as f64
     });
@@ -214,6 +226,11 @@ pub(super) fn cap(
             return false;
         }
         let slices = buf.slices_u32.as_chunks::<{ super::SLICE_U32_STRIDE }>().0;
+        // An object under the title follows it there.
+        let followed = outcome.heads.first().is_some_and(|&head| head > 0.);
+        if titled && !followed && slices.first().is_some_and(|s| s[3] != 0) {
+            return false;
+        }
         // The trailing-band coordinator counts only visible text
         // columns after seating the pictures. A cut with a single
         // remaining receiver cannot be delivered.
@@ -232,10 +249,10 @@ pub(super) fn cap(
             let item = &items[entry[0] as usize];
             let ends = slices.get(i + 1).is_none_or(|next| next[3] != entry[3]);
             let inked = (matches!(item.role, Role::ListItem(_))
-                || matches!(item.role, Role::Paragraph) && item.style.snap)
+                || matches!(item.role, Role::Paragraph | Role::Quote | Role::Note(_)) && item.style.snap)
                 && ends
                 || matches!(item.content, Content::Inset(_))
-                || matches!(item.role, Role::Heading(_));
+                || matches!(item.role, Role::Heading(_) | Role::Formula | Role::Score);
             outcome.heads[entry[3] as usize] + s[0] + if inked { s[2] } else { s[3] } <= cap + 0.01
         })
     };

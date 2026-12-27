@@ -26,6 +26,8 @@ impl Position {
     // cut takes effect. Do not round a balance by adding to used.
     fn trim(&self, depth: f64) -> f64 {
         match self.remaining {
+            // Under a cut the last block may take more than there is.
+            Some(free) if free < 0. && (self.previous_depth - depth).abs() < 1e-6 => free,
             Some(free) if self.previous_depth != depth => (free - (self.previous_depth - depth)).max(0.),
             Some(free) => free,
             None => depth,
@@ -141,6 +143,7 @@ impl<'a> Bands<'a> {
     // Resolve the flow cursor once in the physical band. Keep the
     // solver's logical heights intact for remaining space and trials.
     pub fn fragment(&mut self, geometry: &Geometry<'_>, item: &Item, s: &Slice, frame: Rect) -> Fragment {
+        self.enter(item, s);
         let selected = self.layout.stream(s);
         let place = |slice: &Slice, area: Rect| super::placed_fragment(geometry, item, slice, area, None, selected);
         if s.wide || s.floating {
@@ -218,6 +221,25 @@ impl<'a> Bands<'a> {
         let row = (s.y - top) + cut;
         let y = if top == 0. { row } else { (base + top + row) - base };
         place(&Slice { y, ..s.clone() }, frame)
+    }
+
+    /// A hidden title across the page closes the columns above it.
+    fn enter(&mut self, item: &Item, s: &Slice) {
+        if item.style.opens_band.is_none() {
+            return;
+        }
+        let Some(&cut) = self.layout.boundaries.get(&(self.page, self.band)) else { return };
+        if s.y < cut.top - 0.01 {
+            return;
+        }
+        if !self.layout.space.owners.is_empty() {
+            self.closed.push(self.columns.len());
+        }
+        self.emit(Some(cut.bottom));
+        self.band += 1;
+        self.start = cut.top;
+        self.opener = None;
+        self.used.fill(Position { bottom: self.start, ..Position::default() });
     }
 
     fn head(&self, column: usize) -> f64 {

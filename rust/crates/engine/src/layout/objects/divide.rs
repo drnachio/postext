@@ -142,9 +142,12 @@ impl Divided {
             Some(Frame::Turn { clockwise, full_slot, offset, extent, .. }) => {
                 Some(Frame::Turn { clockwise, full_slot, offset, extent, height: depth })
             }
+            Some(Frame::Upright { offset, width, extent, share, ignored, .. }) => {
+                Some(Frame::Upright { offset, width, height: depth, extent, share, ignored })
+            }
             other => other,
         };
-        let turned = matches!(frame, Some(Frame::Turn { .. }));
+        let turned = matches!(frame, Some(Frame::Turn { .. } | Frame::Upright { .. }));
         let display = Display {
             columns: whole.columns,
             frame,
@@ -240,10 +243,22 @@ impl Divided {
     }
 }
 
+/// How far the rows of a turned or an upright table run across the page, and
+/// the room they have there.
+pub(in crate::layout) fn across(item: &Item) -> Option<(f64, f64)> {
+    match &item.content {
+        Content::Display(Display {
+            frame: Some(Frame::Turn { height, extent, .. } | Frame::Upright { height, extent, .. }),
+            ..
+        }) => Some((*height, *extent)),
+        _ => None,
+    }
+}
+
 /// The depth of a table without its rows.
 fn around(item: &Item) -> f64 {
     let Content::Display(d) = &item.content else { return 0. };
-    let depth = if let Some(Frame::Turn { height, .. }) = d.frame { height } else { d.depth };
+    let depth = across(item).map_or(d.depth, |(height, _)| height);
     let Some(Object::Table(table)) = d.object.as_deref() else { return depth };
     depth - table.bounds.height
 }

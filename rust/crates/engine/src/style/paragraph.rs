@@ -306,6 +306,10 @@ pub struct ParagraphStyle {
     pub(crate) rows: Option<super::Rows>,
     /// Span the full available page width.
     pub span: bool,
+    /// A title across the page opens one.
+    pub(crate) span_opens: bool,
+    /// The space around a hidden title that opens a band of the page.
+    pub(crate) opens_band: Option<(f64, f64)>,
     /// Hidden blocks retain semantic information.
     pub hidden: bool,
     /// Minimum lines left at the bottom of a frame.
@@ -578,6 +582,8 @@ impl ParagraphStyle {
             rows: None,
             span: v["span"] == "page",
             hidden: v["hidden"] == true,
+            span_opens: v["spanBreak"] != false,
+            opens_band: None,
             orphans: if v["avoidOrphans"] == false {
                 1
             } else {
@@ -761,6 +767,7 @@ impl ParagraphStyle {
         if let Some(span) = v["span"].as_str() {
             p.span = matches!(span, "page" | "all" | "full")
         }
+        p.span_opens = flag(&v["spanBreak"], p.span_opens);
         if let Some(b) = v["hyphenation"]["enabled"].as_bool() {
             p.hyphenate = b
         }

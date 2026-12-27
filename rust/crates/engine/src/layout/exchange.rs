@@ -18,6 +18,8 @@ pub(crate) struct Exchange {
     ends: BTreeMap<Arc<str>, usize>,
     /// The block that cites a floated object before the object is declared.
     citing: BTreeMap<usize, usize>,
+    /// The first and the last block of every composed page.
+    pages: Vec<(usize, usize)>,
 }
 
 impl Exchange {
@@ -55,11 +57,16 @@ impl Exchange {
     }
 
     /// The block that a fragment counts with. A floated object is asked for
-    /// where the text first names it.
+    /// where the text first names it, or where the composed page ends that
+    /// names it in a frame.
     pub fn home(&self, f: &Fragment) -> usize {
         let index = f.block.index;
-        let citing = self.citing.get(&index).filter(|_| f.floating && f.object.is_some() && f.generated.is_none());
-        citing.copied().unwrap_or(index)
+        if !f.floating || f.object.is_none() || f.generated.is_some() {
+            return index;
+        }
+        let index = self.citing.get(&index).copied().unwrap_or(index);
+        let page = self.pages.partition_point(|&(first, _)| first <= index).checked_sub(1).map(|i| self.pages[i].1);
+        page.filter(|&last| index < last).unwrap_or(index)
     }
 
     fn record(&mut self, index: usize, cursor: usize) {
@@ -141,6 +148,15 @@ impl Exchange {
             let mut wrap = false;
             let mut closes = false;
             let mut outer_group = false;
+            match &b.kind {
+                BlockKind::Begin(k) if k.as_ref() == "composedPage" => order.pages.push((i, i)),
+                BlockKind::End(k) if k.as_ref() == "composedPage" => {
+                    if let Some(page) = order.pages.last_mut() {
+                        page.1 = i;
+                    }
+                }
+                _ => (),
+            }
             match &b.kind {
                 BlockKind::Begin(k) if matches!(k.as_ref(), "callout" | "composedPage") => boxes += 1,
                 BlockKind::End(k) if matches!(k.as_ref(), "callout" | "composedPage") => {
@@ -226,6 +242,7 @@ impl Exchange {
             && order.lists.is_empty()
             && order.ends.is_empty()
             && order.citing.is_empty()
+            && order.pages.is_empty()
         {
             return None;
         }

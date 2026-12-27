@@ -341,7 +341,8 @@ fn painted(p: &Page, axes: Transform) -> Vec<Value> {
         }
     };
     for (i, f) in p.fragments.iter().enumerate() {
-        if let Some(band) = p.heading_band(i) {
+        // 1.x lists the titles of the columns alone.
+        if let Some(band) = p.heading_band(i).filter(|_| p.composed.is_none()) {
             elements("heading", &band.elements);
         }
         if let Some(art) = f.callout.as_ref().and_then(|c| c.art.as_deref()) {
