@@ -57,6 +57,20 @@ fn list(v: &Value) -> Vec<String> {
         text(v).map_or_else(Vec::new, |s| vec![s.into_owned()])
     }
 }
+/// The authors of an article as they are read, "Ada Lovelace" for an author
+/// written as "Lovelace, Ada".
+pub(super) fn article_authors(article: &Value) -> Vec<String> {
+    let name = |p: &Value| {
+        let n = &p["name"];
+        if let Some(s) = p["collab"].as_str().or_else(|| n["literal"].as_str()) {
+            return s.to_owned();
+        }
+        let parts = ["given", "family", "suffix"].map(|k| n[k].as_str().unwrap_or_default().trim());
+        parts.into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ")
+    };
+    let all = article["authors"].as_array().into_iter().flatten();
+    all.map(name).filter(|s| !s.is_empty()).collect()
+}
 fn uuid(name: &str) -> String {
     format!("urn:uuid:{}", Uuid::new_v5(&Uuid::NAMESPACE_URL, name.as_bytes()))
 }
@@ -87,6 +101,21 @@ fn valid_stamp(s: &str) -> bool {
     };
     is_day(n(0, 4), n(5, 2), n(8, 2)) && n(11, 2) < 24 && n(14, 2) < 60 && n(17, 2) < 60
 }
+/// Whether the rights to mine the text are reserved, by TDMRep, and the
+/// address of the policy of the publisher. None when a book says neither.
+pub(super) fn reservation(tdm: &Value) -> Option<(bool, &str)> {
+    let v = if tdm.is_object() { &tdm["reservation"] } else { tdm };
+    let written = v.as_str().map(str::trim);
+    let yes = v == true || v == 1 || written == Some("1");
+    if !yes && v != false && v != 0 && written != Some("0") {
+        return None;
+    }
+    let policy = tdm["policy"]
+        .as_str()
+        .map(str::trim)
+        .filter(|p| yes && (p.starts_with("https://") || p.starts_with("http://")) && super::book::external(p));
+    Some((yes, policy.unwrap_or_default()))
+}
 /// Whether the calendar has this day.
 pub(super) fn is_day(year: usize, month: usize, day: usize) -> bool {
     let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
@@ -98,6 +127,28 @@ pub(super) fn is_day(year: usize, month: usize, day: usize) -> bool {
         _ => 0,
     };
     (1..=9999).contains(&year) && (1..=days).contains(&day)
+}
+/// A language tag as it is written: `en-GB`, `sr-Latn`.
+fn canonical(tag: &str) -> String {
+    let mut out = String::with_capacity(tag.len());
+    let mut special = false;
+    for (i, part) in tag.trim().split(['-', '_']).enumerate() {
+        if i > 0 {
+            out.push('-');
+        }
+        let part = part.to_ascii_lowercase();
+        let letters = part.bytes().all(|c| c.is_ascii_alphabetic());
+        match part.get(1..) {
+            Some(rest) if i > 0 && !special && letters && part.len() == 4 => {
+                out.push_str(&part[..1].to_ascii_uppercase());
+                out.push_str(rest);
+            }
+            _ if i > 0 && !special && letters && part.len() == 2 => out.push_str(&part.to_ascii_uppercase()),
+            _ => out.push_str(&part),
+        }
+        special |= part.len() == 1;
+    }
+    out
 }
 impl Metadata {
     /// Resolve an edition's metadata. A missing modification time is
@@ -117,7 +168,8 @@ impl Metadata {
             }
         };
         let title = pick(&self.title, &[&fm["title"], &article["title"]], d.name());
-        let language = pick(&self.language, &[&d.config()["locale"], &fm["lang"]], d.locale()).replace('_', "-");
+        let language = pick(&self.language, &[&d.config()["locale"], &fm["lang"]], d.locale());
+        let language = canonical(&language);
         if language.is_empty()
             || language.split('-').any(|s| s.is_empty() || s.len() > 8 || !s.bytes().all(|c| c.is_ascii_alphanumeric()))
         {
@@ -126,11 +178,16 @@ impl Metadata {
         let mut creators = self.creators.clone();
         let mut subjects = self.subjects.clone();
         if creators.is_empty() {
-            creators = [&article["authors"], &fm["author"], &fm["authors"], &meta["authors"]]
-                .into_iter()
-                .map(list)
-                .find(|v| !v.is_empty())
-                .unwrap_or_default()
+            if article["authors"].is_array() {
+                creators = article_authors(&super::scholarly::article_metadata(fm).0);
+            }
+            if creators.is_empty() {
+                creators = [&article["authors"], &fm["author"], &fm["authors"], &meta["authors"]]
+                    .into_iter()
+                    .map(list)
+                    .find(|v| !v.is_empty())
+                    .unwrap_or_default()
+            }
         }
         if subjects.is_empty() {
             subjects = list(&fm["keywords"]);
@@ -184,11 +241,9 @@ impl Metadata {
                 ],
                 "",
             ),
-            description: pick(
-                &self.description,
-                &[&fm["description"], &fm["abstract"], &article["abstract"], &meta["description"]],
-                "",
-            ),
+            // What the project says of itself, for a shelf of samples, is no
+            // description of the book.
+            description: pick(&self.description, &[&fm["description"], &fm["abstract"], &article["abstract"]], ""),
         })
     }
 }

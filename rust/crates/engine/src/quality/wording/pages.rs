@@ -80,7 +80,7 @@ pub(super) fn text(w: &Value) -> Option<String> {
         "frameOutsideArea" => outside(w),
         "frameContinuationLimit" => format!(
             "Frame \"{}\" of template \"{}\" went on to {} added pages, the most a composed page may add, and \
-             is still {} mm short — the rest is cut at the frame's foot; give the frame there more room, or \
+             is still {} mm short — the rest is printed past the frame's foot; give the frame there more room, or \
              shorten the text",
             f("frame"),
             f("template"),
@@ -160,7 +160,7 @@ fn overflow(w: &Value) -> String {
          text",
     );
     format!(
-        "{} is {} mm short of its content{steps} — the rest is cut at the frame's foot{fixes}",
+        "{} is {} mm short of its content{steps} — the rest is printed past the frame's foot{fixes}",
         frame(w),
         s(w, "overflowMm")
     )

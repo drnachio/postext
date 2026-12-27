@@ -4,135 +4,18 @@ use super::{
     inline::{Words, leave_link, passage},
     nest::{address, space},
     opening::Piece,
+    parted::{field, parted},
     web::{Stretch, divided},
 };
 use crate::{
     GlyphRun, Page, Result, WritingMode,
-    markup::Text,
-    paragraph::Line,
     runtime::Job,
-    source::byte_of,
-    utf16::Utf16 as _,
+    style::annotations::OKURI,
     vdt::{LineRole, Object, Role},
 };
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::fmt::Write;
-
-/// The runs of a line, one for each run of the text. Words joined to a link
-/// are shaped with it, so one run of glyphs can have the letters of both.
-fn parted<'a>(
-    l: &Line,
-    runs: Vec<&'a GlyphRun>,
-    text: &Text,
-    whole: impl Fn(&GlyphRun) -> bool,
-) -> Vec<Cow<'a, GlyphRun>> {
-    let mut out = Vec::with_capacity(runs.len());
-    // Places in the line, in bytes and units, and what the units count from.
-    let (mut byte, mut unit) = (0, 0);
-    let first = l.plain.start.saturating_sub(usize::from(l.repeated_hyphen));
-    for r in runs {
-        unit += l.text.get(byte..r.text.start).map_or(0, |s| s.utf16_len());
-        byte = byte.max(r.text.start);
-        let end = (first + unit + l.text[r.text.clone()].utf16_len()).min(l.plain.end);
-        let start = first + unit;
-        // A run of a word joined to others names the first run of the word.
-        let at = text.spans.partition_point(|s| s.range.end <= start);
-        let spans = text.spans.get(at..).unwrap_or_default();
-        let named = r.span.map(|j| j as usize);
-        let exact = named.is_none_or(|j| j > at || j == at && spans.first().is_none_or(|s| s.range.end >= end));
-        let glyphs = &l.glyphs[r.glyphs.clone()];
-        let source = || glyphs.iter().min_by_key(|g| g.cluster).map(|g| g.source_start as usize);
-        if exact
-            || spans.is_empty()
-            || r.chip.is_some()
-            || r.equation.is_some()
-            || whole(r)
-            || source() != text.original(start)
-        {
-            out.push(Cow::Borrowed(r));
-            continue;
-        }
-        let (mut from, mut unit) = (r.text.start, start);
-        for (n, span) in spans.iter().enumerate() {
-            let last = span.range.end >= end || n + 1 == spans.len();
-            let to = if last {
-                Some(r.text.end)
-            } else {
-                byte_of(&l.text[from..r.text.end], span.range.end - unit).map(|b| from + b)
-            };
-            let Some(to) = to else { break };
-            let stop = if last { usize::MAX } else { span.range.end };
-            if to > from {
-                let mut part = r.clone();
-                part.text = from..to;
-                part.span = Some((at + n) as u32);
-                let inside = glyphs
-                    .iter()
-                    .filter(|g| first + (g.cluster as usize) < stop && first + g.cluster_end as usize > unit);
-                let (a, b) = inside.fold((f64::MAX, f64::MIN), |(a, b), g| (a.min(g.pen), b.max(g.pen + g.advance)));
-                if a <= b {
-                    (part.start, part.advance) = (a, b - a);
-                }
-                out.push(Cow::Owned(part));
-            }
-            if last {
-                break;
-            }
-            (from, unit) = (to, span.range.end);
-        }
-    }
-    out
-}
-
-// An aligned field has a physical origin even when the previous field
-// uses another font. Preserve DOM order for selection and let the SVG
-// supply the visible ink. Clip a detached opening to its own slice.
-fn field(out: &mut String, piece: &Piece<'_>, runs: &[Cow<'_, GlyphRun>], separator: bool) -> Result<()> {
-    let b = piece.bounds;
-    let origin = piece.line.origin();
-    if let [run] = runs
-        && run.chip.is_some()
-        && let Some(ink) = run.ink
-        && b.width > 0.
-        && b.height > 0.
-    {
-        let area = ink.translate(origin);
-        write!(
-            out,
-            r#"<span class="pt-object" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%;">"#,
-            N((area.x - b.x) * 100. / b.width),
-            N((area.y - b.y) * 100. / b.height),
-            N(area.width * 100. / b.width),
-            N(area.height * 100. / b.height)
-        )?;
-        return Ok(());
-    }
-    if piece.line.line.writing.vertical() && b.height > 0. {
-        let top = runs.iter().map(|r| origin.y + r.start).fold(b.bottom(), f64::min).max(b.y);
-        let bottom = runs.iter().map(|r| origin.y + r.start + r.advance).fold(b.y, f64::max).min(b.bottom());
-        write!(
-            out,
-            r#"<span class="pt-field" style="position:absolute;left:0;top:{}%;height:{}%;">"#,
-            N((top - b.y) * 100. / b.height),
-            N((bottom - top).max(0.) * 100. / b.height)
-        )?;
-        return Ok(());
-    }
-    let x = origin.x;
-    let left = runs.iter().map(|r| x + r.start).fold(b.right(), f64::min).max(b.x);
-    let right = runs.iter().map(|r| x + r.start + r.advance).fold(b.x, f64::max).min(b.right());
-    let percent = |n: f64| N(n * 100. / b.width);
-    // Keep the literal tab in the text, with no browser-defined advance.
-    let tab = if separator { "tab-size:0;" } else { "" };
-    write!(
-        out,
-        r#"<span class="pt-field" style="position:absolute;left:{}%;width:{}%;top:0;{tab}">"#,
-        percent(left - b.x),
-        percent((right - left).max(0.))
-    )?;
-    Ok(())
-}
 
 /// What the text of a page has already said.
 pub(super) struct Seen<'a> {
@@ -143,12 +26,31 @@ pub(super) struct Seen<'a> {
     pub paths: &'a mut svg::Definitions,
 }
 
+/// Hides the marks around the bleed of a sheet, which are for the printer.
+fn unmarked(p: &Page) -> String {
+    if p.bleed.x <= 0. || p.bleed.y <= 0. {
+        return String::new();
+    }
+    let share = |v: f64, all: f64| N(100. * v / all);
+    format!(";clip-path:inset({}% {}%)", share(p.bleed.y, p.bounds.height), share(p.bleed.x, p.bounds.width))
+}
+
 impl Reader<'_> {
     pub(super) fn viewport(&self, p: &Page) -> (f64, f64) {
         // Match the reading-system viewport. Its width is integral, and
         // defines the scale applied to both axes before rounding the height.
-        let width = (96. * p.bounds.width / self.book.view.styles().page.dpi).round().max(1.);
-        (width, (p.bounds.height * (width / p.bounds.width)).round().max(1.))
+        let area = self.shown(p);
+        let width = (96. * area.width / self.book.view.styles().page.dpi).round().max(1.);
+        (width, (area.height * (width / area.width)).round().max(1.))
+    }
+    /// The part of a sheet that a page has: in an EPUB, the finished page
+    /// without its bleed and the marks around it.
+    pub(super) fn shown(&self, p: &Page) -> crate::Rect {
+        if self.epub { p.trim } else { p.bounds }
+    }
+    /// From the units of the sheet to the pixels of the viewport.
+    pub(super) fn zoom(&self, p: &Page) -> f64 {
+        self.viewport(p).0 / self.shown(p).width
     }
     pub(super) fn line_copy(
         &self,
@@ -160,16 +62,12 @@ impl Reader<'_> {
     ) -> Result<()> {
         let Piece { line, ref range, bounds: r, after, design, linked } = piece;
         let l = &line.line;
-        let item = &self.book.items[i];
+        let read = self.book.items.get(i).map(|item| &item.read);
         let x = |n: f64| N(100. * n / p.bounds.width);
         let y = |n: f64| N(100. * n / p.bounds.height);
         let dir = if l.rtl { "rtl" } else { "ltr" };
         let size = l.runs.first().map_or(l.height * 0.8, |r| r.size);
-        let em = if self.epub {
-            format!("{}px", N(self.viewport(p).0 * size / p.bounds.width))
-        } else {
-            format!("{}cqw", x(size))
-        };
+        let em = if self.epub { format!("{}px", N(self.zoom(p) * size)) } else { format!("{}cqw", x(size)) };
         out.push_str("<span ");
         self.web_line(out, &seen.block, line.role, l)?;
         let named = out.len();
@@ -188,7 +86,7 @@ impl Reader<'_> {
             _ => (),
         }
         out.push_str("\">");
-        let text = design.or_else(|| item.read.line_text(line.role).filter(|_| line.role != LineRole::Marker));
+        let text = design.or_else(|| read?.line_text(line.role).filter(|_| line.role != LineRole::Marker));
         let fields = !l.tabs().is_empty() && r.width > 0.;
         let boxes = l.runs.iter().any(|r| r.chip.is_some());
         let origin = line.origin();
@@ -264,7 +162,7 @@ impl Reader<'_> {
                 // The mark of the words has them as they show.
                 let mut set = String::new();
                 if own {
-                    let scale = self.viewport(p).0 / p.bounds.width;
+                    let scale = self.zoom(p);
                     seen.paths.set(&mut set, a, origin, r.origin(), scale)?;
                 }
                 // The words of a page in HTML have places of their own.
@@ -296,6 +194,10 @@ impl Reader<'_> {
                         )?;
                     if let Some(chip) = a.chip.as_deref() {
                         super::objects::fixed(self, out, chip)?;
+                        let reading = super::objects::reading(span);
+                        if !reading.is_empty() {
+                            write!(out, "<span class=\"pt-who\">{}</span>", Xml(&reading))?;
+                        }
                     } else if words && !divided(Some(span)) {
                         out.push_str(&set);
                     } else {
@@ -304,6 +206,10 @@ impl Reader<'_> {
                     }
                     if call {
                         out.push_str("</a>")
+                    }
+                    // Kana that stand beside a character are read after it.
+                    if let Some(kana) = span.attrs.get(OKURI).filter(|_| runs.get(k).is_none_or(|r| r.span != a.span)) {
+                        write!(out, "<span class=\"pt-who\">{}</span>", Xml(kana))?;
                     }
                 } else if let Some(chip) = a.chip.as_deref() {
                     super::objects::fixed(self, out, chip)?;
@@ -323,29 +229,12 @@ impl Reader<'_> {
             write!(out, "{}", Xml(&line.text()[range.clone()]))?
         }
         out.push_str("</span>");
-        if line.role == LineRole::Initial {
-            write!(out, "{}", Xml(item.read.initial_separator()))?;
+        if line.role == LineRole::Initial
+            && let Some(read) = read
+        {
+            write!(out, "{}", Xml(read.initial_separator()))?;
         }
         out.push_str(after);
-        Ok(())
-    }
-    /// The links of the running heads lie over the picture of the page.
-    fn running_links(&self, out: &mut String, page: &crate::Page) -> Result<()> {
-        for el in page.running.iter() {
-            let Some(href) = self.book.running_action(el).and_then(|d| self.resolve(d)) else { continue };
-            let x = |n: f64| N(100. * n / page.bounds.width);
-            let y = |n: f64| N(100. * n / page.bounds.height);
-            write!(
-                out,
-                r#"<a href="{}" aria-label="{}" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%"></a>"#,
-                Xml(&href),
-                Xml(&self.book.running_label(page, el)),
-                x(el.bounds.x),
-                y(el.bounds.y),
-                x(el.bounds.width),
-                y(el.bounds.height)
-            )?;
-        }
         Ok(())
     }
     pub(super) fn sheet(
@@ -366,7 +255,7 @@ impl Reader<'_> {
                 N(w),
                 N(p.bounds.width),
                 N(p.bounds.height)
-            )
+            ) + &unmarked(p)
         };
         if self.web.is_some() {
             self.web_page(out, n)?;
@@ -376,6 +265,13 @@ impl Reader<'_> {
         }
         write!(out, r#" data-page-label="{}" style="{style}">"#, Xml(&p.label))?;
         self.page_mark(out, n)?;
+        let whole = self.epub && p.trim != p.bounds;
+        if whole {
+            // The sheet stands behind the finished page, which cuts it.
+            let zoom = self.zoom(p);
+            let [x, y, w, h] = [-p.trim.x, -p.trim.y, p.bounds.width, p.bounds.height].map(|v| N(v * zoom));
+            write!(out, r#"<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px">"#)?;
+        }
         if let Some(svg) = paths.drawn.take() {
             write!(out, r#"<div class="art" aria-hidden="true">{svg}</div>"#)?;
         } else if self.epub {
@@ -390,6 +286,7 @@ impl Reader<'_> {
         // A block can have several fragments on a page, as the answers of an
         // exercise beside its text. The first one is its destination.
         let mut named = BTreeSet::new();
+        let mut titled = Default::default();
         let mut fragments: Vec<_> = p
             .fragments
             .iter()
@@ -400,6 +297,7 @@ impl Reader<'_> {
             .collect();
         // The notes at the foot of a page are read after all its text.
         fragments.sort_by_key(|&(i, _, f)| (matches!(f.role, Role::Note(_)), i, f.first_line));
+        self.running_copy(out, p, &mut seen, true)?;
         for (i, at, f) in fragments {
             job.cancel.check()?;
             let place = crate::vdt::Location { page: n, fragment: at };
@@ -407,6 +305,16 @@ impl Reader<'_> {
             if let Some(page) = self.book.section_page(i) {
                 self.section(out, i, page, Some(&mut seen))?;
                 continue;
+            }
+            let mut head = self.frame_pieces(place, &mut titled);
+            head.extend(self.made_title(place));
+            if !head.is_empty() {
+                out.push_str("<p>");
+                for piece in head {
+                    // The words are of the frame, not of the item in it.
+                    self.line_copy(out, usize::MAX, p, piece, &mut seen)?;
+                }
+                out.push_str("</p>\n");
             }
             let item = &self.book.items[i];
             let tag = match f.role {
@@ -444,28 +352,24 @@ impl Reader<'_> {
             if let Some(obj) = f.object.as_deref() {
                 match obj {
                     Object::Image(img) if !img.decorative => {
-                        if let Some(url) = img.video_link() {
-                            let area = f.transform.bounds(img.bounds);
-                            let x = |n| N(100. * n / p.bounds.width);
-                            let y = |n| N(100. * n / p.bounds.height);
-                            let alt = self.book.alternative(img);
-                            let label = if alt.trim().is_empty() { url } else { alt };
-                            write!(
-                                out,
-                                r#"<a href="{}" aria-label="{}" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%"></a>"#,
-                                Xml(url),
-                                Xml(label),
-                                x(area.x),
-                                y(area.y),
-                                x(area.width),
-                                y(area.height)
-                            )?;
+                        if super::video::address(view.document(), img, self.medium).is_some() {
+                            let r = f.transform.bounds(img.bounds);
+                            let [x, w] = [r.x, r.width].map(|n| N(100. * n / p.bounds.width));
+                            let [y, h] = [r.y, r.height].map(|n| N(100. * n / p.bounds.height));
+                            let place = format!("position:absolute;left:{x}%;top:{y}%;width:{w}%;height:{h}%");
+                            self.film(out, img, None, &(place + ";object-fit:cover"))?;
+                        } else if let Some(url) = img.video_link() {
+                            self.picture_area(out, p, (img, f.transform), url)?;
                         } else if super::diagrams::stepped(img, Some(self.medium)) {
                             self.steps(out, i, img, Some((p, f.transform)))?;
                         } else {
                             if !self.web_picture(out, p, img, seen.paths)? {
                                 let alt = Xml(self.book.alternative(img));
                                 write!(out, "<span role=\"img\" aria-label=\"{alt}\"></span>")?;
+                            }
+                            let link = self.book.picture_link(Some(item.read.block), img);
+                            if let Some(url) = link.and_then(|d| self.resolve(d)) {
+                                self.picture_area(out, p, (img, f.transform), &url)?;
                             }
                             self.page_links(out, p, img, f.transform)?;
                         }
@@ -489,7 +393,7 @@ impl Reader<'_> {
                                 let name = if c.header { "th" } else { "td" };
                                 write!(out, "<{name} colspan=\"{}\" rowspan=\"{}\"", c.column_span, c.row_span)?;
                                 if c.header {
-                                    out.push_str(if row < t.header_rows { " scope=\"col\"" } else { " scope=\"row\"" })
+                                    out.push_str(super::figures::scope(t, c));
                                 }
                                 out.push('>');
                                 if let Some(img) = c.image.as_deref()
@@ -501,6 +405,12 @@ impl Reader<'_> {
                                         r#"<span role="img" aria-label="{}"></span>"#,
                                         Xml(self.book.alternative(img))
                                     )?;
+                                }
+                                let own = c.image.as_deref();
+                                if let Some((img, link)) = own.and_then(|m| Some((m, self.book.picture_link(None, m)?)))
+                                    && let Some(url) = self.resolve(link)
+                                {
+                                    self.picture_area(out, p, (img, f.transform), &url)?;
                                 }
                                 for l in &f.lines[c.lines.clone()] {
                                     self.line_copy(out, i, p, l.into(), &mut seen)?
@@ -548,18 +458,27 @@ impl Reader<'_> {
             if linked {
                 out.push_str("</a>");
             }
+            // The code beside a note opens its address too.
+            if let Some(code) = f.generated.as_ref().and_then(|g| g.code.as_ref()).filter(|_| f.first_line == 0) {
+                let area = crate::Rect { x: code.offset, y: 0., width: code.side, height: code.side };
+                let area = f.transform.bounds(area.translate(f.bounds.origin()));
+                super::figures::link_area(out, p, area, &code.text, &code.text)?;
+            }
             if matches!(f.role, Role::Note(_)) && f.last {
                 self.backlinks(out, i)?
             }
             writeln!(out, "</{tag}>")?
         }
-        self.running_links(out, p)?;
+        self.running_copy(out, p, &mut seen, false)?;
         out.push_str("</div>");
         let mut rest = String::new();
-        seen.paths.rest(&mut rest, w / p.bounds.width)?;
+        seen.paths.rest(&mut rest, self.zoom(p))?;
         out.insert_str(art, &rest);
         if self.answers() {
             self.fixed_controls(out, p)?
+        }
+        if whole {
+            out.push_str("</div>");
         }
         out.push_str("</div>\n");
         Ok(())

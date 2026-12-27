@@ -131,7 +131,28 @@ pub(super) struct Cutting {
     pushed: bool,
 }
 
+/// A band that nothing comes back to.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct Closed {
+    key: Option<(usize, usize)>,
+    cut: Option<f64>,
+    flags: [bool; 5],
+}
+
+impl From<Closed> for Cutting {
+    fn from(Closed { key, cut, flags }: Closed) -> Self {
+        let [settled, short, fresh, spilled, pushed] = flags;
+        Self { key, start: None, search: None, cut, settled, short, fresh, spilled, pushed }
+    }
+}
+
 impl Cutting {
+    /// The band, once no cut is sought for it.
+    pub fn closed(&self) -> Option<Closed> {
+        let flags = [self.settled, self.short, self.fresh, self.spilled, self.pushed];
+        self.search.is_none().then_some(Closed { key: self.key, cut: self.cut, flags })
+    }
+
     /// A band whose start was not kept.
     pub fn unknown(key: (usize, usize)) -> Self {
         Self { key: Some(key), ..Self::default() }

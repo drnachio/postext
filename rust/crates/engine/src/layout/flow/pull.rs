@@ -29,9 +29,18 @@ pub(super) struct Pulled {
 }
 
 impl Pulled {
-    /// The figures brought back stay, those named on these pages at least.
-    pub fn held(&self, floats: &Floats, items: &[Item], flow: &Pagination, pages: impl Fn(usize) -> bool) -> bool {
-        self.back.is_empty() || !off(floats, items, flow).iter().any(|o| self.back.contains(&o.item) && pages(o.page))
+    /// The figures brought back stay.
+    pub fn held(&self, floats: &Floats, items: &[Item], flow: &Pagination) -> bool {
+        self.lost(floats, items, flow).is_empty()
+    }
+
+    /// The pages of `flow` that name a figure brought back and no longer
+    /// hold it.
+    pub fn lost(&self, floats: &Floats, items: &[Item], flow: &Pagination) -> Vec<usize> {
+        if self.back.is_empty() {
+            return vec![];
+        }
+        off(floats, items, flow).into_iter().filter(|o| self.back.contains(&o.item)).map(|o| o.page).collect()
     }
 }
 
@@ -68,7 +77,7 @@ fn improves(
     last(next) <= last(best)
         && landings(next).iter().all(|(item, page)| was.get(item).is_none_or(|old| page <= old))
         && best.caps.iter().all(|(key, cut)| cut.closing || next.caps.contains_key(key))
-        && floats.lost_heads(items, next, |_| true).is_empty()
+        && floats.lost_heads(items, next).is_empty()
         && !now.iter().any(|o| back.contains(&o.item))
         && now.len() < before
 }
@@ -177,9 +186,10 @@ impl Round<'_, '_, '_, '_> {
         let styles = self.plan.styles;
         let sheet = &styles.page;
         let frames = sheet.frames(0, styles.body.rtl);
-        let on_page = |s: &&Slice| s.page == page && !s.floating && s.item <= upto && s.lines.len() > 1;
+        let on_page = |s: &&Slice| !s.floating && s.item <= upto && s.lines.len() > 1;
         let mut seen = BTreeSet::new();
-        for s in placed.slices.iter().filter(on_page) {
+        let first = placed.slices.partition_point(|s| s.page < page);
+        for s in placed.slices[first..].iter().take_while(|s| s.page == page).filter(on_page) {
             let item = &self.items[s.item];
             if need == 0 {
                 break;
@@ -269,7 +279,7 @@ impl Round<'_, '_, '_, '_> {
         let last = |p: &Pagination| p.slices.last().map_or(0, |s| s.page);
         last(next) <= last(best)
             && best.caps.iter().all(|(key, cut)| cut.closing || next.caps.contains_key(key))
-            && self.floats.lost_heads(self.items, next, |_| true).is_empty()
-            && self.pulled.held(self.floats, self.items, next, |_| true)
+            && self.floats.lost_heads(self.items, next).is_empty()
+            && self.pulled.held(self.floats, self.items, next)
     }
 }

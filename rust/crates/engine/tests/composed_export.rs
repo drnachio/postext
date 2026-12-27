@@ -269,10 +269,11 @@ fn the_title_and_the_tab_shrink_with_the_words_of_their_frame() {
         near(d.size.unwrap(), pt(line.line.runs[0].size * k), 0.06);
         near(d.rect.x + 2., pt(start.x), 0.1);
         near(d.rect.y + 0.8 * d.leading.unwrap(), pt(start.y), 0.1);
-        let i = frames.iter().find(|i| i.text == *line.line.text).unwrap();
-        near(i.rect.x, pt(start.x), 0.01);
-        near(i.rect.y + i.baseline, pt(start.y), 0.01);
     }
+    // InDesign has them at the start of the story of the frame.
+    let first = &panel.label.as_ref().unwrap().line.text;
+    let title = panel.title.iter().map(|l| &*l.line.text).collect::<String>();
+    assert!(frames.iter().any(|i| i.text.starts_with(&format!("{title}{first}How does"))), "{frames:?}");
 }
 
 fn spread(content: &str, options: Value) -> Snapshot {
@@ -430,7 +431,8 @@ fn a_vertical_frame_is_a_vertical_text_frame_in_its_place() {
 
 #[test]
 fn the_decoration_of_a_template_stays_on_its_page() {
-    // The band lies under the running foot, which goes to a master alone.
+    // The band lies under the running foot. Both stand on the page itself,
+    // since no other page repeats them.
     let place = |y: f64| json!({"anchor":{"to":"page","edge":"bottom-left"},"offset":{"x":px(0.),"y":px(y)}});
     let band = json!({"id":"band","kind":"box","style":{"backgroundColor":{"hex":"#ddeeff"}},
         "placement":{"anchor":{"to":"page","edge":"bottom-left"},"size":{"width":px(1000.),"height":px(200.)}}});
@@ -450,12 +452,10 @@ fn the_decoration_of_a_template_stays_on_its_page() {
         names.iter().map(|n| package.text(n).unwrap().unwrap().to_string()).collect::<String>()
     };
     let (masters, spreads) = (part("MasterSpreads/"), part("Spreads/"));
-    assert_eq!(masters.matches("<TextFrame ").count(), 1, "{masters}");
+    assert!(!masters.contains("<TextFrame "), "{masters}");
     assert!(!masters.contains("<Rectangle ") && !masters.contains("<Polygon "));
     assert!(spreads.contains("<Rectangle ") || spreads.contains("<Polygon "));
-    // The band does not take the words of the foot for its own, so the
-    // master has the variable page number.
     let stories = part("Stories/");
-    assert!(stories.contains("<Content>Rivers</Content>"));
-    assert!(stories.contains("<?ACE 18?>") && !stories.contains("<Content>2</Content>"));
+    let foot = stories.split("<Story ").find(|s| s.contains("<Content>Rivers</Content>")).unwrap();
+    assert!(foot.contains("<Content>2</Content>"), "{foot}");
 }

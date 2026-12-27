@@ -189,9 +189,6 @@ impl Writer<'_> {
             r#"<Link Self="{link}" LinkResourceURI="file:{}" StoredState="{state}" LinkClassID="35906" LinkClientID="257" LinkResourceModified="false" ShowInUI="true" CanEmbed="true" CanUnembed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport"/></{tag}></Rectangle>"#,
             Attr(&self.media[file].path)
         )?;
-        if let Some((video, mapping)) = p.controls.as_deref() {
-            self.controls(out, video, *mapping)?;
-        }
         Ok(())
     }
 }

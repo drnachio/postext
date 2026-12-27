@@ -299,7 +299,7 @@ impl Reader<'_> {
                 let Some(&area) = ink.next() else { break };
                 let r = area.translate(placed.offset);
                 let size = if self.epub {
-                    format!("{}px", N(self.viewport(page).0 * block.face.size / page.bounds.width))
+                    format!("{}px", N(self.zoom(page) * block.face.size))
                 } else {
                     format!("{}cqw", share(block.face.size, page.bounds.width))
                 };
@@ -357,7 +357,8 @@ impl Reader<'_> {
     /// The page as high as its document, which has whole pixels.
     pub(super) fn leaf(&self, page: &Page) -> Rect {
         let (width, height) = self.viewport(page);
-        Rect { height: page.bounds.width * height / width, ..page.bounds }
+        let area = self.shown(page);
+        Rect { height: area.width * height / width, ..area }
     }
 
     fn panels(&self, out: &mut String, leaves: &[(usize, &Comic)]) -> Result<()> {

@@ -1,4 +1,4 @@
-use super::super::{ExportOptions, book::Book, media::Asset, xml::Number as N};
+use super::super::{ExportOptions, book::Book, media::Asset, svg, xml::Number as N};
 use crate::style::links::LinkLook;
 use crate::{Diagnostic, Error, Result, WritingMode, vdt::Object};
 use std::collections::{BTreeMap, BTreeSet};
@@ -16,6 +16,8 @@ pub(super) enum Picture {
     Cell(usize, usize, usize),
     /// The art of a comic panel, or its cut-out.
     Panel(usize, usize, bool),
+    /// A box whose design sets its words.
+    Drawn(usize),
 }
 pub(super) struct Assets {
     pub css: String,
@@ -27,6 +29,8 @@ pub(super) struct Assets {
     pub first_panel: BTreeMap<usize, Picture>,
     pub has_pictures: bool,
     pub has_alt: bool,
+    /// The book shows films of any service.
+    pub has_films: bool,
     pub has_fields: bool,
     /// The links of the text have a look of their own.
     pub has_links: bool,
@@ -34,6 +38,9 @@ pub(super) struct Assets {
     pub figures: super::figures::Figures,
     pub directives: super::directives::Directives,
     pub outline: super::outline::Outline,
+    pub verse: super::verse::Numbers,
+    /// The names of the parts without a page, once a row asks for one.
+    pub parts: std::sync::OnceLock<BTreeSet<String>>,
 }
 pub(super) fn family(s: &str) -> String {
     // A quoted CSS string must not be able to close an HTML style tag.
@@ -112,8 +119,10 @@ impl Assets {
         let mut shared = BTreeMap::new();
         let mut symbols = BTreeMap::new();
         let mut heading_files = BTreeSet::new();
+        let mut unnamed = vec![];
         let mut has_pictures = false;
         let mut has_alt = true;
+        let mut has_films = false;
         let mut has_fields = false;
         let mut has_objects = false;
         let mut labels = super::objects::Names::default();
@@ -166,7 +175,7 @@ impl Assets {
                         return Err(Error::Limit("publication bytes"));
                     }
                     if epub {
-                        asset.check_standalone()?;
+                        asset.check_local()?;
                     }
                     symbols.insert(key.into_owned(), files.len());
                     let path = format!("images/figure-{}.{}", files.len() + 1, suffix(asset.mime)?);
@@ -180,9 +189,20 @@ impl Assets {
                         .flatten()
                         .any(super::objects::any);
             }
+            let first = item.read.first;
+            if !fixed && super::frames::drawing(book.view, first) {
+                let at = (item.read.location.page, item.read.location.fragment);
+                let (area, name) = (first.transform.bounds(first.bounds), format!("box{i}"));
+                let mut own = svg::Definitions::default();
+                let drawing = svg::part(book.view, at, area, &name, options.max_bytes, &mut own, cancel)?;
+                images.insert(Picture::Drawn(i), files.len());
+                let path = format!("images/figure-{}.svg", files.len() + 1);
+                files.push(Resource { path, asset: Asset::new("image/svg+xml", drawing.into_bytes().into()) });
+            }
             let mut add = |slot: Picture, picture: Option<&crate::vdt::Image>| -> Result<()> {
                 cancel.check()?;
                 has_pictures = true;
+                has_films |= picture.is_some_and(|img| img.video.is_some());
                 let (key, asset) = if let Some(img) = picture {
                     let key = img.file.as_deref().unwrap_or(&img.id);
                     if !img.decorative && book.alternative(img).trim().is_empty() {
@@ -193,7 +213,9 @@ impl Assets {
                     if fixed {
                         return Ok(());
                     }
-                    if img.video.is_some() {
+                    if img.file.is_some() && super::video::address(book.view.document(), img, medium).is_some() {
+                        ("", Asset::read(book.view.document(), img, None)?)
+                    } else if img.video.is_some() {
                         // A shared still can carry different links, crops or controls.
                         ("", Asset::artwork(book.view.document(), img, None, options.max_bytes)?)
                     } else if let Some(&j) = shared.get(key) {
@@ -222,7 +244,7 @@ impl Assets {
                     return Err(Error::Limit("publication bytes"));
                 }
                 if epub {
-                    asset.check_standalone()?;
+                    asset.check_local()?;
                 }
                 let j = files.len();
                 // Generated vector labels and document file keys are separate namespaces.
@@ -237,11 +259,15 @@ impl Assets {
             if let Some(band) = book.heading(i) {
                 for (index, el) in band.elements.iter().enumerate() {
                     let crate::vdt::HeadingContent::Image(img) = &el.content else { continue };
-                    if img.decorative {
+                    // A picture of a design that nobody describes is there
+                    // for the eye only, but its author hears of it.
+                    if book.alternative(img).trim().is_empty() {
+                        if !img.decorative {
+                            unnamed.push(format!("Image {} has no description", img.id));
+                        }
                         continue;
                     }
-                    // One full plate in reflow, even across a gutter. A
-                    // missing alternative must still reach diagnostics.
+                    // One full plate in reflow, even across a gutter.
                     let file = img.file.as_deref().unwrap_or(&img.id);
                     if fixed || heading_files.insert(file) {
                         add(Picture::Heading(i, index), Some(img))?;
@@ -251,7 +277,9 @@ impl Assets {
             if let Some(page) = book.section_page(i) {
                 for (element, _) in page.section_content() {
                     let index = element.decorations.start;
-                    if let crate::vdt::Decoration::Image(img) = &page.decorations[index] {
+                    if let crate::vdt::Decoration::Image(img) = &page.decorations[index]
+                        && !book.alternative(img).trim().is_empty()
+                    {
                         add(Picture::Section(i, index), Some(img))?;
                     }
                 }
@@ -286,8 +314,10 @@ impl Assets {
         for (&slot, &file) in images.iter().filter(|(slot, _)| matches!(slot, Picture::Panel(..))) {
             first_panel.entry(file).or_insert(slot);
         }
+        diagnostics.extend(unnamed.into_iter().map(|text| Diagnostic::warning("missing-alt", text)));
         let styles = book.view.styles();
         let mut css = String::new();
+        let verse = if fixed { Default::default() } else { super::verse::Numbers::new(book) };
         if fixed {
             css.push_str(include_str!("fixed.css"));
             if !epub {
@@ -400,6 +430,7 @@ impl Assets {
             apparatus.css(&mut css, book)?;
             passages.named(&mut css, book)?;
             marks.css(&mut css, book, medium)?;
+            verse.css(&mut css, book)?;
             book.validate_size(css.len(), options)?;
             let writing = match styles.page.writing {
                 WritingMode::Horizontal => "horizontal-tb",
@@ -418,6 +449,9 @@ impl Assets {
             symbols,
             has_pictures,
             has_alt,
+            has_films,
+            verse,
+            parts: Default::default(),
             has_fields,
             has_links: link.is_some(),
             labels,

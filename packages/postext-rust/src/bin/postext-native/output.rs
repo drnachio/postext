@@ -319,6 +319,9 @@ pub fn written(
     if args.command == "cover" {
         return cover::publish(book, view, args, report);
     }
+    if args.command == "epub" {
+        options.metadata.modified = pdf::made()?;
+    }
     if args.command == "epub" && options.cover.is_none() {
         options.cover = cover::front(book, view, args, report).map(Into::into);
     }

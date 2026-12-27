@@ -12,10 +12,40 @@ const AFTER: [&str; 15] =
 /// be read, and then the book declares no date.
 pub(super) fn w3c(value: &str) -> Option<String> {
     let value = value.trim();
+    // A date in Chinese or Japanese says what each number is. 1.x keeps no
+    // more than its year.
+    if value.contains('年') {
+        return named(value);
+    }
     // A number that is no year of four digits, as the 0 of `date: 0000`,
     // names no date.
     let number = !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit());
     if exact(value) { Some(value.to_owned()) } else { free(value).filter(|_| !number) }
+}
+
+/// The first year of four digits before 年, with the month and the day that
+/// follow it at once. Other numbers, as those of a printing, are not of it.
+fn named(mut value: &str) -> Option<String> {
+    let (mut date, mut rest) = loop {
+        let (before, after) = value.split_once('年')?;
+        let before = before.trim_end();
+        let year = &before[before.trim_end_matches(|c: char| c.is_ascii_digit()).len()..];
+        if exact(year) {
+            break (year.to_owned(), after);
+        }
+        value = after;
+    };
+    for units in [&['月'][..], &['日', '号', '號']] {
+        let text = rest.trim_start();
+        let (n, after) = text.split_at(text.find(|c: char| !c.is_ascii_digit()).unwrap_or(text.len()));
+        let Some(after) = after.trim_start().strip_prefix(units) else { break };
+        let longer = format!("{date}-{n:0>2}");
+        if n.is_empty() || !exact(&longer) {
+            break;
+        }
+        (date, rest) = (longer, after);
+    }
+    Some(date)
 }
 
 fn number(s: &str) -> Option<usize> {
@@ -136,6 +166,12 @@ mod tests {
             ("2026/3/5", "2026-03-05"),
             ("3/5/2026", "2026-03-05"),
             ("March 2026", "2026-03-01"),
+            ("2026年10月14日（水）", "2026-10-14"),
+            ("2026年3月", "2026-03"),
+            ("2026 年 10 月 14 日", "2026-10-14"),
+            ("2025年度版 第2刷", "2025"),
+            ("昭和55年（1980年）3月", "1980"),
+            ("2026年13月1日", "2026"),
             ("14 octobre 2026 (revu)", "2026-10-14"),
         ] {
             assert_eq!(w3c(written).as_deref(), Some(date), "{written}");
@@ -143,7 +179,7 @@ mod tests {
         for none in [
             "",
             "الخميس ١ أكتوبر ٢٠٢٦",
-            "2026年10月14日",
+            "令和8年10月14日",
             "1 de octubre de 2026",
             "14/10/2026",
             "2026-02-30",

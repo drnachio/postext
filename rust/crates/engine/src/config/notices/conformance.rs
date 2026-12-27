@@ -31,7 +31,7 @@ impl Review {
             }
         }
         let (first, second) = (asks("pdfua-1"), asks("pdfua-2"));
-        let press = settings["print"]["standard"].as_str().is_some_and(|name| !name.is_empty() && name != "none");
+        let press = matches!(settings["print"]["standard"].as_str(), Some("pdfx1a" | "pdfx4"));
         if first && second {
             tell("twoPdfUa", "conformance", "pdfua-1".into(), "pdfua-2");
         }

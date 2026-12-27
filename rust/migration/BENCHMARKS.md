@@ -22725,3 +22725,53 @@ The last row fills the cache of word widths, which has a limit of 262,144 words 
 The first WASM call includes the compilation of the module. The two books have different lengths, so the rows do not compare speed. The machine had other builds running: read the times as an order of size. A second set
 of runs gave 4 to 48 ms for WASM, 1,389 to 2,045 ms for the addon, and 71 and
 399 ms for Chrome.
+
+## Balancing a long book on several threads (#2796)
+
+`examples/stage_cost.rs` with the generated books `mixed:100`, `mixed:1000` and `mixed:5000`, first composition of a new
+process, medians in milliseconds. Before and after take turns: nine processes each for the first two books and seven for
+the third. Release build without link-time optimization and with 16 units, rustc 1.99.0, 10 cores of which the engine
+uses eight. The machine had other builds running, with a load of 7 to 14, so read the times against each other.
+
+| Pages | Read | Measure | Place | Whole book | Resident, MB | Heap, MB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100, before | 11 | 60 | 52 | 133 | 110 | 58 |
+| 100, after | 5 | 53 | 31 | 91 | 100 | 52 |
+| 994, before | 112 | 450 | 685 | 1,323 | 737 | 530 |
+| 994, after | 25 | 426 | 283 | 813 | 675 | 502 |
+| 4,959, before | 538 | 2,129 | 3,524 | 6,548 | 3,186 | 2,525 |
+| 4,959, after | 100 | 2,250 | 1,688 | 4,479 | 3,173 | 2,528 |
+
+"Before" already takes the unchanged chapters of a round from the last one. Resident memory includes a PDF. The heap is
+the largest one during the composition, counted in one more process.
+
+The final code, on the same machine with a load of 7 to 11, seven processes for each book, medians in milliseconds. The
+column "Again" is the same composition once more in a process that has the fonts and words in its caches.
+
+| Pages | First page | Read | Measure | Place | Whole book | Again |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 64 | 4 | 45 | 24 | 79 | 60 |
+| 498 | 236 | 12 | 186 | 96 | 324 | 284 |
+| 994 | 421 | 19 | 321 | 179 | 567 | 524 |
+| 4,959 | 2,022 | 84 | 1,510 | 1,186 | 3,035 | 2,997 |
+
+Up to 1,000 pages the time grows a little less than the pages. From 994 to 4,959 pages, five times as many, the whole book
+takes 5.4 times as long and the placing 6.6 times, because the longer book needs 28 rounds of balancing and not 10.
+
+- Of the paragraphs tried a line longer, 74 percent of 549 in the book of 994 pages keep their lines, and 990 of some
+  1,300 settings had another number of lines than the one asked for. The lines are now counted before any letter is
+  placed, and the breaks of the text are prepared once for the three trackings.
+- The columns that will ask for a paragraph are known before the segments propose. From 12,000 UTF-16 units on, the
+  workers try them ahead, one column each. A column that finds its lines among the trials of an earlier revision does not
+  count: in a chapter of 400 pages, 600 edits had started the threads 357 times with nothing to try, and now never do.
+- The columns of pages that a round took from the last one are not read again.
+- The chapters of a book of 64 KiB or more are parsed by the same workers.
+
+**Typing.** `examples/book_edits.rs`, a letter in two books of some 50 pages, of one and of ten chapters, 400 edits a run,
+four runs each: medians of 0.13 to 0.20 ms before and 0.13 to 0.19 ms after. No thread starts for it.
+
+**Memory of a page.** With 994 pages, 479 MB stay on the heap: 972,651 runs of 200 bytes and 2,914,846 glyphs of 56 bytes
+are 75 percent of it. The types stay as they are. Rare fields in a box of their own, `u32` ranges, flags in bits and ink
+without its tag leave a run in 112 bytes, 18 percent less memory in all, and change most of the public fields. A box for
+the rare fields alone saves under 10 percent. The numbers of a glyph need their 50 bytes: `f32` or 16-bit lengths would
+lose values.

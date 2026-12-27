@@ -101,8 +101,12 @@ fn the_pages_of_whole_books_are_laid_out_as_in_1x() {
 /// those that cannot have it.
 #[test]
 fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
-    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/detail-sample.json")).unwrap();
-    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    let mut cases: Vec<Value> = vec![];
+    // The second file has pages as the IDML import writes them.
+    for file in ["detail-sample", "idml-sample"] {
+        let text = std::fs::read_to_string(format!("{ROOT}rust/migration/tree/{file}.json")).unwrap();
+        cases.extend(serde_json::from_str::<Vec<Value>>(&text).unwrap());
+    }
     let mut bad = vec![];
     for case in &cases {
         let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), case["resources"].clone());
@@ -111,7 +115,30 @@ fn the_details_of_a_page_are_written_as_in_the_document_tree_of_1x() {
         tree["wraps"] = all.into_iter().filter(|w| w["kind"] == "textWrap").collect();
         bad.extend(differs(case["key"].as_str().unwrap(), &case["tree"], &tree));
     }
-    assert!(cases.len() >= 20 && bad.is_empty(), "{}", bad.join("\n"));
+    assert!(cases.len() >= 29 && bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A box beside the text takes no room of its column: the notice of a figure
+/// that moved on has the room before it. After a wrapped box in a later column
+/// there is none. The values are those of 1.x.
+#[test]
+fn a_moved_figure_is_told_past_the_boxes_of_the_side_column() {
+    let text = std::fs::read_to_string(format!("{ROOT}rust/migration/openers/chapter-rules.json")).unwrap();
+    let rules: Value = serde_json::from_str(&text).unwrap();
+    let all = rules.as_array().or(rules["cases"].as_array()).unwrap();
+    for (key, room) in [
+        ("side: a wide box right under a page-wide figure", vec![("f1", 170)]),
+        ("side: words beside a figure on a page of its own", vec![("f1", 279)]),
+        ("kinds: notice of a moved figure with the room of an earlier page", vec![]),
+    ] {
+        let case = all.iter().find(|c| c["key"] == key).unwrap();
+        let resources = case.get("resources").cloned().unwrap_or(json!([]));
+        let book = compose(case["markdown"].as_str().unwrap(), case["config"].clone(), resources);
+        let tree = book.document_tree();
+        let told = tree["contentWarnings"].as_array().into_iter().flatten().filter(|w| w["kind"] == "resourceMoved");
+        let told: Vec<_> = told.map(|w| (w["resourceId"].as_str().unwrap(), w["emptyPx"].as_u64().unwrap())).collect();
+        assert_eq!(told, room, "{key}");
+    }
 }
 
 /// Changes one setting of a config, named by its path.

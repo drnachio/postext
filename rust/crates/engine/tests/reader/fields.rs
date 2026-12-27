@@ -17,7 +17,9 @@ fn the_fixed_layer_uses_shaped_field_origins_and_keeps_one_selectable_separator(
     let pages: Vec<_> = files.iter().filter(|(k, _)| k.contains("/pages/") && k.ends_with(".xhtml")).collect();
     assert_eq!(pages.len(), 1);
     let doc = xml(pages[0].1);
-    let rows: Vec<_> = doc.descendants().filter(|n| n.attribute("class") == Some("line")).collect();
+    // The page number is read too, after the text.
+    let body = |n: &roxmltree::Node| !n.ancestors().any(|n| n.attribute("class") == Some("pt-running"));
+    let rows: Vec<_> = doc.descendants().filter(|n| n.attribute("class") == Some("line")).filter(body).collect();
     let expected = ["Café\t12,50", "Pan\t5,60", "Nombre\t", "Plain."];
     assert_eq!(rows.len(), expected.len());
     for (row, want) in rows.iter().zip(expected) {
@@ -39,7 +41,7 @@ fn the_fixed_layer_uses_shaped_field_origins_and_keeps_one_selectable_separator(
     }
     // In HTML each word has its place, and the tab stands between them.
     let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
-    assert_eq!(html.matches(" data-apart=\"\"").count(), expected.len());
+    assert_eq!(html.matches(" data-apart=\"\"").count(), expected.len() + 1);
     let html = super::words::joined(&html);
     assert!(html.contains("Café\t"));
     assert_eq!(html.matches("<a href=\"https://example.net/").count(), 2);

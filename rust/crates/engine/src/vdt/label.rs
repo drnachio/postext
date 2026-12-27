@@ -143,7 +143,11 @@ impl PictureLabel {
             if l.line.runs.iter().all(|r| r.chip.is_none()) {
                 out.push_str(l.text());
             } else {
-                for run in l.line.runs.iter().filter(|r| !r.is_leader()) {
+                // The runs stand as they are painted, which is not the order
+                // of the words in a line from right to left.
+                let mut runs: Vec<_> = l.line.runs.iter().filter(|r| !r.is_leader()).collect();
+                runs.sort_by_key(|r| r.text.start);
+                for run in runs {
                     match run.chip.as_deref() {
                         Some(chip) => match (chip.alt.as_deref(), &chip.label) {
                             (Some(alt), _) if !alt.is_empty() => out.extend(["[", alt, "]"]),

@@ -82,7 +82,12 @@ pub(super) fn write(sheet: Sheet<'_>, composed: &ComposedPage, names: &block::Na
     let decoration = slot::running(sheet, "decoration", |s| matches!(s, DecorationSource::Template { .. }));
     if !decoration.is_empty() {
         // It is drawn on the page itself. That of a spread goes on to the fold.
-        let mut area = page.content;
+        let settings = composed.backdrop.as_ref().map(|back| &back.template.settings()["area"]);
+        let mut area = match settings.and_then(|area| area.as_str()) {
+            Some("trim") => page.trim,
+            Some("bleed") => page.bleed,
+            _ => page.content,
+        };
         if let Some(side) = out.0.get("spread") {
             let (from, to) = if side == "left" { (area.x, page.bleed.right()) } else { (page.bleed.x, area.right()) };
             area = Rect::new(from, area.y, to - from, area.height);
@@ -225,7 +230,10 @@ pub(super) fn filled(
     out.set("callout", json!({"styleId":frame.style.as_deref().unwrap_or(FRAME)}));
     out.set("designOverlay", json!({"bbox":drawn,"blocks":overlay}));
     let mut blocks = vec![out.into()];
-    let within = Sheet { frame: sheet.frame.filter(|_| back.is_none()), ..sheet };
+    // What goes back to the axes of the frame is at its own size already. The
+    // frame still tells how its text is written.
+    let own_size = back.and(sheet.frame).map(|frame| ComposedFrame { scale: 1., ..frame.clone() });
+    let within = Sheet { frame: own_size.as_ref().or(sheet.frame), ..sheet };
     let shown = frame.fragments.clone().map(|n| first + n).filter(|&at| !block::columns(&page.fragments[at]));
     let shown: Vec<_> = shown.collect();
     for (n, &at) in shown.iter().enumerate() {

@@ -94,7 +94,7 @@ impl Reader<'_> {
                 out,
                 r#"<div id="{id}-target" class="target-mag-parent" aria-hidden="true"><div class="target-mag" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;">"#
             )?;
-            out.push_str(&svg::comic(self.book.view, n, area, &id, self.options.max_bytes, shared, cancel)?);
+            out.push_str(&svg::part(self.book.view, (n, 0), area, &id, self.options.max_bytes, shared, cancel)?);
             out.push_str("</div></div>");
         }
         Ok(())

@@ -116,7 +116,7 @@ same as in 1.x. The last column says what is missing or was not checked.
 | Braille, BRF and PEF: UEB, Spanish and French | Yes | Yes | 3,240 translations equal to 1.x | PEF not checked with its schema. Comics and scores are left out, with a warning |
 | Formulas in Nemeth braille | Yes, from a speech engine | Yes, from the code of 2022 | Every difference with 1.x has a rule | [No certified transcriber](https://github.com/drnachio/postext/issues/2773) has read the rules. A proof tree stays as TeX |
 | Comics in facsimile Word and in IDML | No | Yes | Tests | Sound effects are upright in both, and have no halo in Word |
-| SVG pictures with scripts | Written, without a notice | In PDF, images and fixed pages | Tests | Reflowable EPUB and courses, and IDML, stop with an error. Word leaves the picture out, with a warning |
+| SVG pictures with scripts | Written, without a notice | In PDF, images and fixed HTML | Tests | EPUB, courses and IDML stop with an error. Word leaves the picture out, with a warning |
 
 **When a PDF profile cannot be met.** An unknown value of `--pdfa`, `--pdfua` or `--pdfx` ends the command with status 2
 and no file. In the settings of the book, an unknown PDF/A or PDF/UA profile is left out with a warning, and an unknown

@@ -152,7 +152,8 @@ fn table(v: &Value) -> Vec<Ink> {
 /// and preflight operations using the same style sheet.
 #[derive(Clone, Debug)]
 pub struct PrintPolicy {
-    /// Selected PDF standard. A value of "none" does not request CMYK.
+    /// Selected PDF standard, "none" for a name that is not known. That
+    /// value does not request CMYK.
     pub standard: String,
     /// Output profile identifier, or "custom".
     pub profile: String,
@@ -193,7 +194,7 @@ impl PrintPolicy {
             .or_else(|| custom.and_then(|_| p["customProfile"]["inkLimit"].as_f64()))
             .unwrap_or(300.);
         let mut policy = Self {
-            standard: p["standard"].as_str().unwrap_or("none").into(),
+            standard: p["standard"].as_str().filter(|s| matches!(*s, "pdfx1a" | "pdfx4")).unwrap_or("none").into(),
             profile: if press.is_some() || custom.is_some() { profile } else { "fogra39" }.into(),
             ink_limit: p["inkLimit"].as_f64().unwrap_or(limit),
             rich_black: (b["richBlack"] != false).then(|| inks(&b["richBlackColor"], [0.6, 0.4, 0.4, 1.])),

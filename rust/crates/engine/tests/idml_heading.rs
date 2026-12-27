@@ -91,7 +91,9 @@ fn plate_rule_and_panel_can_point_to_other_pages_or_urls() -> Result<()> {
     let layout = Layout::from_snapshot(&view)?;
     let file = layout.export(&input::options(&f, "book.idml"), &CancellationToken::new(), |_| {})?;
     let data = xml(&file.bytes);
-    assert_eq!(data.matches("<Rectangle ").count(), 3);
+    // The box of a text is the ground of its own frame.
+    assert_eq!(data.matches("<Rectangle ").count(), 2);
+    assert_eq!(data.matches(r#"FillColor="Color/R=204 G=221 B=238""#).count(), 1);
     assert_eq!(data.matches("<HyperlinkPageItemSource ").count(), 3);
     assert!(data.contains(r#"DestinationURL="https://example.org/plate""#));
     assert!(data.contains(r#"DestinationURL="https://example.org/panel""#));

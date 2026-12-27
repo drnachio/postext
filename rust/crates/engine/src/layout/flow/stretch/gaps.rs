@@ -2,107 +2,18 @@
 //! and the places in it that could take them.
 use super::{Boxes, Policy};
 use crate::{
-    layout::flow::{BTreeMap, Content, Cut, Geometry, Item, Pagination, Slice, balance::Adjustable},
+    layout::flow::{Content, Cut, Geometry, Item, Pagination, Slice, balance::Adjustable},
     vdt::{GeneratedKind, Role},
 };
-use std::ops::RangeInclusive;
+use std::sync::Arc;
 
 mod ends;
+mod segment;
 use ends::{Break, forced, leaves, left};
+pub(super) use segment::{Candidate, GROWN, Gap, Key, Kind, Known, Segment};
+use segment::{Open, Wide};
 
 const EPS: f64 = 0.01;
-
-/// Where an adjustment goes: an item, and how many pieces of it stand before
-/// the one that is lowered. It follows the piece when the text above moves.
-/// A picture that grows is addressed as piece [`GROWN`].
-pub(super) type Key = (usize, u32);
-
-pub(super) const GROWN: u32 = u32::MAX;
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum Kind {
-    Heading(u8),
-    List,
-    Display,
-    /// Under a float, and the float itself when it covers more columns.
-    Float(Option<Wide>),
-    /// A box that ends the column, and the room under it.
-    Box(f64),
-    Loose,
-    /// A picture with a safe area, and the lines that it can still take.
-    Picture(f64),
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Wide {
-    pub slice: usize,
-    pub under: usize,
-}
-
-#[derive(Clone, Copy, Debug)]
-pub(super) struct Candidate {
-    pub key: Key,
-    pub kind: Kind,
-    pub item: usize,
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Gap {
-    pub page: usize,
-    pub column: usize,
-    /// The measure of a part page.
-    pub measure: Option<f64>,
-    pub lines: usize,
-    pub candidates: Vec<Candidate>,
-}
-
-type Shape = BTreeMap<(usize, usize, usize), Vec<(usize, bool)>>;
-
-/// Pages between two forced breaks. No line moves across either.
-#[derive(Clone, Debug)]
-pub(super) struct Segment {
-    pub pages: RangeInclusive<usize>,
-    /// The last page with text. Only objects that wait stand after it.
-    pub text: usize,
-    pub gaps: Vec<Gap>,
-    pub shape: Shape,
-    pub rounds: usize,
-    pub done: bool,
-}
-
-impl Segment {
-    pub fn empty(&self) -> usize {
-        self.gaps.iter().map(|g| g.lines).sum()
-    }
-    /// Whether both hold the same pages of text, with no more pages after them.
-    pub fn stands(&self, next: &Self) -> bool {
-        self.pages.start() == next.pages.start() && self.text == next.text && next.pages.end() <= self.pages.end()
-    }
-    pub fn box_room(&self) -> f64 {
-        let rooms = self.gaps.iter().flat_map(|g| &g.candidates);
-        rooms.filter_map(|c| if let Kind::Box(px) = c.kind { Some(px) } else { None }).sum()
-    }
-    pub fn settled(&self) -> bool {
-        self.empty() == 0 && self.box_room() <= super::BOX_EPS
-    }
-    /// The boxes that take the room below them, among sorted `keys`.
-    pub fn frames(&self, keys: &[Key]) -> Vec<Key> {
-        let boxes = self.gaps.iter().flat_map(|g| &g.candidates).filter(|c| matches!(c.kind, Kind::Box(_)));
-        let mut found: Vec<Key> = boxes.map(|c| c.key).filter(|k| keys.binary_search(k).is_ok()).collect();
-        found.sort_unstable();
-        found.dedup();
-        found
-    }
-    /// The first page and column that hold other content in `next`.
-    pub fn divergence(&self, next: &[Self]) -> Option<(usize, usize)> {
-        self.shape
-            .iter()
-            .find(|(place, blocks)| {
-                next.iter().find(|s| s.pages.contains(&place.0)).and_then(|s| s.shape.get(place)) != Some(blocks)
-            })
-            .map(|(place, _)| (place.0, place.2))
-    }
-}
 
 struct Column<'a> {
     band: usize,
@@ -125,19 +36,36 @@ fn hidden(item: &Item) -> bool {
     item.style.hidden || matches!(item.content, Content::HeadingAnchor(_))
 }
 
-pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], placed: &Pagination) -> Vec<Segment> {
+/// The segments of `placed`. `known` spares reading the pages that have not
+/// changed since another placement.
+pub(super) fn collect(
+    plan: &Geometry<'_>,
+    policy: &Policy,
+    items: &[Item],
+    placed: &Pagination,
+    known: &Known<'_>,
+) -> Vec<Segment> {
     let body: Vec<&Slice> = placed.slices.iter().filter(|s| !s.floating).collect();
     let mut out = vec![];
-    let mut open = Segment { pages: 0..=0, text: 0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false };
+    let mut open = Open::default();
     let mut first = 0;
     let adjustable = Adjustable::read(plan.styles);
     let mut start = 0;
     while start < body.len() {
         let page = body[start].page;
+        if open.shape.is_empty()
+            && let Some(same) = known.at(page)
+        {
+            // The blank pages before it can be others.
+            out.push(Segment { pages: first..=same.text, rounds: 0, ..same.clone() });
+            first = same.text + 1;
+            start += body[start..].partition_point(|s| s.page < first);
+            continue;
+        }
         let end = start + body[start..].partition_point(|s| s.page == page);
         let more = end < body.len();
         let flows = more
-            && forced(body[end - 1], body[end], items) != Break::Page
+            && forced(plan, body[end - 1], body[end], items) != Break::Page
             && !left(body[end], items)
             && !leaves(
                 plan,
@@ -150,13 +78,10 @@ pub(super) fn collect(plan: &Geometry<'_>, policy: &Policy, items: &[Item], plac
         let sheet = Sheet { plan, policy, items, placed, page, flows, adjustable };
         sheet.read(&body[start..end], body.get(end).copied(), &mut open);
         if !flows {
-            open.pages = first..=page;
-            open.text = page;
+            let Open { gaps, shape } = std::mem::take(&mut open);
+            let (gaps, shape) = (Arc::new(gaps), Arc::new(shape));
+            out.push(Segment { pages: first..=page, text: page, gaps, shape, rounds: 0, done: false });
             first = page + 1;
-            out.push(std::mem::replace(
-                &mut open,
-                Segment { pages: 0..=0, text: 0, gaps: vec![], shape: Shape::new(), rounds: 0, done: false },
-            ));
         }
         start = end;
     }
@@ -183,7 +108,7 @@ struct Sheet<'a> {
 }
 
 impl Sheet<'_> {
-    fn read(&self, body: &[&Slice], next: Option<&Slice>, out: &mut Segment) {
+    fn read(&self, body: &[&Slice], next: Option<&Slice>, out: &mut Open) {
         let page = self.page;
         let columns = self.columns(body);
         let first = self.placed.slices.partition_point(|s| s.page < page);
@@ -210,7 +135,9 @@ impl Sheet<'_> {
         let grid = styles.body.text.leading;
         let depth = style.writing.depth(style.content_area(0));
         let across = |sheet: &crate::PageStyle| sheet.writing.measure(sheet.content_area(0));
-        let count = if part.is_some() { 1 } else { style.frames(0, styles.body.rtl).len() };
+        // A column that figures fill whole is none to end level with.
+        let open = |column: &usize| self.placed.space.area(page as u32, *column as u32, depth).1 > 0.5;
+        let count = if part.is_some() { 1 } else { (0..style.frames(0, styles.body.rtl).len()).filter(open).count() };
         let dropped = styles.settings["footnotes"]["chapterEndAlign"] != "text";
         let last_band = body.iter().filter(|s| self.placed.opens(s)).count();
         for (at, c) in columns.iter().enumerate() {
@@ -252,7 +179,7 @@ impl Sheet<'_> {
             }
             let after = body.iter().find(|s| s.item > c.tail().item && !s.wide).copied();
             let after = if last { next } else { after };
-            if after.is_some_and(|n| forced(c.tail(), n, self.items) == Break::Column) {
+            if after.is_some_and(|n| forced(self.plan, c.tail(), n, self.items) == Break::Column) {
                 continue;
             }
             // The tail of a list keeps its margin and its grid line below
@@ -268,14 +195,21 @@ impl Sheet<'_> {
             {
                 spare = spare.max(limit - self.ink(c) + room);
             }
+            // The margin of a box at the foot of its column ends there.
+            let low = |k: &Column<'_>| match self.items[k.tail().item].content {
+                Content::Inset(_) => k.used.min(limit.max(self.ink(k))),
+                _ => k.used,
+            };
             if (cut.is_some() || !self.flows)
-                && let Some(level) = beside(&|k| k.used)
+                && let Some(level) = beside(&low)
             {
                 // Such a band ends with its tallest column.
                 spare = spare.max(limit - c.used).min((level - c.used).max(0.));
             }
             // What the notes leave above them is not always room under the cut.
-            if noted && cut.is_some_and(|cut| c.used + ((spare + EPS) / grid).floor() * grid > cut.depth + EPS) {
+            // There a paragraph takes lines of a note, not of the text.
+            let line = self.items[c.tail().item].height().min(grid);
+            if noted && cut.is_some_and(|cut| c.used + ((spare + EPS) / grid).floor() * line > cut.depth + EPS) {
                 continue;
             }
             // Its lines are broken for the place where they stand.
@@ -297,7 +231,7 @@ impl Sheet<'_> {
             }
             let page_floats = floats.iter().map(|f| f.1);
             self.pictures(c, page_floats, (top, foot), closing, &mut gap);
-            self.places(c, over.as_deref(), first, closing, &mut gap);
+            self.places(c, over.as_deref(), closing, &mut gap);
             out.gaps.push(gap);
         }
     }
@@ -369,8 +303,10 @@ impl Sheet<'_> {
     }
 
     /// Whether nothing in sight stands above the last item of the column.
+    /// A box beside the text is no block of the text.
     fn alone(&self, c: &Column<'_>) -> bool {
-        !c.titled && c.slices[..c.slices.len() - 1].iter().all(|s| hidden(&self.items[s.item]))
+        let above = &c.slices[..c.slices.len() - 1];
+        !c.titled && above.iter().all(|s| hidden(&self.items[s.item]) || self.beside_text(s))
     }
 
     /// The last column of a section ends where its text ends. A box there
@@ -452,7 +388,7 @@ impl Sheet<'_> {
         }
     }
 
-    fn places(&self, c: &Column<'_>, over: Option<&[(usize, &Slice)]>, first: usize, closing: bool, gap: &mut Gap) {
+    fn places(&self, c: &Column<'_>, over: Option<&[(usize, &Slice)]>, closing: bool, gap: &mut Gap) {
         let mut visible = c.titled;
         for (i, s) in c.slices.iter().enumerate() {
             let item = &self.items[s.item];
@@ -490,7 +426,7 @@ impl Sheet<'_> {
                 && !closing
                 && let Some(floats) = over.filter(|floats| self.lowered(floats, s))
             {
-                add((s.item, self.piece(s)), Kind::Float(self.wide(c, first, floats)));
+                add((s.item, self.piece(s)), Kind::Float(self.wide(c, floats)));
             } else if heading.is_none()
                 && fresh
                 && let Some(prev) = prev
@@ -562,7 +498,7 @@ impl Sheet<'_> {
     }
 
     /// The lowest float over this column that also stands over another one.
-    fn wide(&self, c: &Column<'_>, first: usize, floats: &[(usize, &Slice)]) -> Option<Wide> {
+    fn wide(&self, c: &Column<'_>, floats: &[(usize, &Slice)]) -> Option<Wide> {
         let count = self.plan.styles.page.frames(0, self.plan.styles.body.rtl).len();
         let head = c.slices[0].y;
         floats
@@ -571,7 +507,7 @@ impl Sheet<'_> {
                 let (_, across) = self.items[f.item].floats()?;
                 let span = if f.wide { 0..count } else { f.column..(f.column + across.max(1)).min(count) };
                 (span.len() > 1 && span.contains(&c.index) && f.y + f.depth <= head + 0.5)
-                    .then(|| (f.y + f.depth, Wide { slice: first + i, under: span.len() }))
+                    .then(|| (f.y + f.depth, Wide { slice: (self.page, i), under: span.len() }))
             })
             .max_by(|a, b| a.0.total_cmp(&b.0))
             .map(|(_, w)| w)

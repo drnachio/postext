@@ -265,7 +265,12 @@ fn receive(
             trials.remeasure(story, run.start, format.measure, receiver, same_width, job)?;
             run.unread = None;
         }
-        run.top = trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?;
+        // A story that the page before held nothing of begins here.
+        run.top = if run.start == super::super::Cursor::default() {
+            None
+        } else {
+            trials.mark(styles, format, &design.frames()[k], true, req.page + 1, req.mark.as_deref())?
+        };
         let inset = run.top.as_ref().map_or(0., |p| p.paragraph.depth);
         if format.count != 1 {
             run.unread = None;

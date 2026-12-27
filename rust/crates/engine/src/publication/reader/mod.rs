@@ -17,6 +17,7 @@ mod figures;
 mod fixed;
 mod flow;
 mod formulas;
+mod frames;
 mod heading;
 mod inline;
 mod kindle;
@@ -31,11 +32,17 @@ mod nest;
 mod numbered;
 mod objects;
 mod opening;
+mod opf;
 mod outline;
+mod parted;
+mod pull;
+mod running;
 mod section;
 mod symbols;
 mod text;
+mod verse;
 pub(super) mod versions;
+mod video;
 mod web;
 pub(super) mod weight;
 
@@ -109,6 +116,10 @@ impl Reader<'_> {
     // Generated titles retain emphasis but cannot contain authored
     // anchors. Keep one link around all the fragments on this page.
     fn contents_link(&self, out: &mut String, i: usize) -> Result<bool> {
+        if let Some(part) = self.part_link(i) {
+            write!(out, r#"<a class="pt-toc-link" href="{}">"#, Xml(&part))?;
+            return Ok(true);
+        }
         let Some(target) = self.book.contents_target(i).filter(|&t| self.included(t)) else {
             return Ok(false);
         };
@@ -167,7 +178,9 @@ impl Reader<'_> {
     /// The start of an HTML page, up to what a version of the book has.
     fn open(&self, s: &mut String, css: &str, practice: bool) -> Result<()> {
         let m = &self.book.meta;
-        s.push_str(&self.root(&m.title));
+        // The pages have the name of the project, as in 1.x.
+        let own = self.fixed && self.options.metadata.title.trim().is_empty();
+        s.push_str(&self.root(if own { self.book.view.document().name() } else { &m.title }));
         s.push_str(r#"<meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="generator" content="Postext"/>"#);
         for creator in &m.creators {
             write!(s, "<meta name=\"author\" content=\"{}\"/>", Xml(creator))?
@@ -212,7 +225,7 @@ impl Reader<'_> {
         if self.fixed {
             write!(s, "<details><summary>{}</summary>", Xml(&self.book.meta.title))?
         }
-        self.navigation(s)?;
+        self.navigation(s, false)?;
         if self.fixed {
             s.push_str("</details>")
         } else {

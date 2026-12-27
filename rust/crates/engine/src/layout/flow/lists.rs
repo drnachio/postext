@@ -2,9 +2,12 @@
 //! keep one more of them at the foot of its column takes it from the
 //! space between the items (`headings.balancing.shrinkListSpacing`).
 use super::{
-    BLK_FLAG_LIST, BLK_FLAG_LIST_GIVES, BLK_FLAG_LIST_OPENS, Content, FlowCursor, Geometry, Item, Role, Slice,
+    BLK_FLAG_LIST, BLK_FLAG_LIST_GIVES, BLK_FLAG_LIST_OPENS, Content, FIT_EPS, FlowCursor, FlowFrame, FlowRunOutput,
+    Geometry, Item, Role, SLICE_F64_STRIDE, SLICE_U32_STRIDE, Slice,
 };
 use crate::{BlockKind, markup::Inline};
+use postext_layout::paginate::ColumnTurn;
+use std::cell::Cell;
 
 pub(super) fn give(styles: &crate::Styles) -> bool {
     let v = &styles.settings["headings"]["balancing"];
@@ -68,6 +71,58 @@ pub(super) fn gap(plan: &Geometry<'_>, item: &Item, next: Option<&Item>) -> Opti
         return None;
     }
     if next.style.snap_top == Some(true) { Some(Gap::Kept) } else { boxed.then_some(Gap::Given) }
+}
+
+/// The depth of a block without the space that the list under it added.
+pub(super) fn own(item: &Item, geo: &[f64; SLICE_F64_STRIDE], grid: f64) -> f64 {
+    if item.style.snap { super::panels::snap(geo[0] + geo[2] + item.style.after, grid) - geo[0] } else { geo[2] }
+}
+
+/// Take that space from the text at the foot of a column, whose list went
+/// to the next one: a closing band is not cut for it.
+pub(super) fn part(plan: &Geometry<'_>, items: &[Item], out: &mut FlowRunOutput, grid: f64) {
+    let places = out.slices_u32.as_chunks::<SLICE_U32_STRIDE>().0;
+    let depths = out.slices_f64.as_chunks_mut::<SLICE_F64_STRIDE>().0;
+    for (pair, geo) in places.windows(2).zip(depths) {
+        let [at, next] = [pair[0], pair[1]];
+        let (index, below) = (at[0] as usize, next[0] as usize);
+        if (at[2], at[3]) != (next[2], next[3])
+            && index + 1 == below
+            && gap(plan, &items[index], items.get(below)) == Some(Gap::Kept)
+        {
+            geo[3] = geo[3].min(own(&items[index], geo, grid));
+        }
+    }
+}
+
+/// The items that open a list under a box of their run, whose space above
+/// holds what brings the box to the grid. The items after them can take all
+/// of it, but they themselves no more than their own margin.
+pub(super) struct Lent<'a> {
+    pub items: &'a [usize],
+    pub grid: f64,
+    pub frames: &'a [FlowFrame],
+    /// The depth of the columns of the first page and of the others.
+    pub depths: [f64; 2],
+    /// What the column asked about offers, and where its text ends with the
+    /// margin that it owes.
+    pub at: Cell<(f64, f64)>,
+}
+
+impl Lent<'_> {
+    pub fn gives(&self, item: &Item, turn: ColumnTurn, section: u32) -> bool {
+        let line = item.height();
+        if self.items.binary_search(&turn.block).is_err() || line <= 0. {
+            return true;
+        }
+        let (offered, used) = self.at.get();
+        let frame = self.frames.iter().find(|f| (f.page, f.column) == (turn.page, turn.column));
+        let depth = self.depths[usize::from(turn.page != section)];
+        let depth = frame.map_or(depth, |f| f.height.min(depth)).min(offered);
+        let room = depth - super::panels::snap(used, self.grid) - item.style.before;
+        let lines = ((room + FIT_EPS) / line).floor().max(0.) + 1.;
+        lines * line - room <= item.style.before + FIT_EPS
+    }
 }
 
 /// The depth of a slice that has to stand in its column. An item that moved

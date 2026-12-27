@@ -7,7 +7,7 @@ use crate::{
 };
 use std::sync::Arc;
 
-/// Content that is cut at the foot of a frame.
+/// Content that passes the foot of a frame, where it is printed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OversetNotice {
     /// Zero-based physical page.

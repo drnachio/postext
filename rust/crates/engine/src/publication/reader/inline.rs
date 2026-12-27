@@ -2,6 +2,7 @@ use super::super::book::Destination;
 use super::{
     Reader, Xml,
     formulas::Place,
+    nav::Name,
     nest::{self, address},
 };
 use crate::{
@@ -68,6 +69,10 @@ pub(super) fn passage(
         Inline::Mark(name) if !nested && matches!(name.as_ref(), "rtl" | "ltr") => write!(out, "<bdi dir=\"{name}\">")?,
         _ => (),
     }
+    let tongue = s.passage_language().filter(|_| !nested).map(Xml);
+    if let Some(tag) = &tongue {
+        write!(out, "<span lang=\"{tag}\" xml:lang=\"{tag}\">")?;
+    }
     let ruby = if let Inline::Ruby(reading, _) = &s.role { Some(reading) } else { None };
     // The bases of one word share an element.
     let whole = ruby.is_some() && !nested;
@@ -99,6 +104,9 @@ pub(super) fn passage(
     }
     if whole {
         out.push_str("</ruby>");
+    }
+    if tongue.is_some() {
+        out.push_str("</span>");
     }
     if !nested && matches!(&s.role,Inline::Mark(name) if matches!(name.as_ref(),"rtl"|"ltr")) {
         out.push_str("</bdi>")
@@ -150,6 +158,27 @@ impl Link {
         matches!(self, Self::Reference | Self::Web) && !matches!(span.role, Inline::Reference(_))
     }
 }
+/// The full-width space that the page leaves after a question or an
+/// exclamation of Japanese, in place of any space that the author has there.
+fn question_spaces(words: &str, after: Option<char>) -> Option<String> {
+    use postext_measure::cjk::classes::{CjkClass, cjk_class_of, is_question_mark};
+    let asks = |c: char| u16::try_from(c as u32).is_ok_and(is_question_mark);
+    if !words.contains(asks) {
+        return None;
+    }
+    let mut out = String::with_capacity(words.len() + 6);
+    let mut chars = words.chars().peekable();
+    while let Some(c) = chars.next() {
+        out.push(c);
+        let Some(next) = chars.peek().copied().or(after).filter(|_| asks(c)) else { continue };
+        let closes = cjk_class_of(next as u32, false) == CjkClass::Closing;
+        if !asks(next) && !closes && !matches!(next, '\u{3000}' | '\n' | '\u{2028}') {
+            out.push('\u{3000}');
+            chars.next_if_eq(&' ');
+        }
+    }
+    Some(out)
+}
 pub(super) fn leave_link(out: &mut String, open: &mut Option<&str>) {
     if open.take().is_some() {
         out.push_str("</a>");
@@ -161,6 +190,17 @@ impl Reader<'_> {
             Destination::Item(i) => self.included(i).then(|| self.link(i)),
             Destination::Url(url) => Some(url.to_owned()),
         }
+    }
+    /// The page of a mark of the index whose block begins on a page before it.
+    fn marked_page(&self, url: &str) -> Option<String> {
+        let key = url.strip_prefix('#').filter(|k| k.starts_with("index-mark-"))?;
+        let view = self.book.view;
+        let n = view.reference_location(key)?.page;
+        let first = self.book.items[self.book.target(key)?].read.id;
+        let first = view.locations(first).first()?.page;
+        let part = if self.fixed { n } else { *self.book.pages.get(n)? };
+        let numbered = self.numbered_pages().any(|p| p.index == n);
+        (first < n && numbered).then(|| self.href(part, &format!("page-{}", n + 1)))
     }
     pub(super) fn open_link(&self, out: &mut String, i: usize, k: usize, span: &Span, identify: bool) -> Result<bool> {
         let id = self.book.items[i].read.id;
@@ -181,7 +221,8 @@ impl Reader<'_> {
                 // The start of the document, wherever the reader is.
                 "#" => Some(url.to_owned()),
                 _ => self
-                    .web_place(url)
+                    .marked_page(url)
+                    .or_else(|| self.web_place(url))
                     .or_else(|| self.numbered_line(url))
                     .or_else(|| self.resolve(self.book.destination(url)?)),
             }),
@@ -227,6 +268,10 @@ impl Reader<'_> {
     }
     pub(super) fn page_mark(&self, out: &mut String, page: usize) -> Result<()> {
         let label = self.book.view.page(page).map_or("", |p| &*p.label);
+        if label.is_empty() {
+            // Its number is all that it says.
+            return Ok(());
+        }
         write!(
             out,
             "<span id=\"page-{}\" role=\"doc-pagebreak\"{} aria-label=\"{}\"></span>",
@@ -310,6 +355,7 @@ impl Reader<'_> {
         // The link of the run, and its start tag when it leads somewhere.
         let (mut link, mut tag) = (None::<nest::Linked>, String::new());
         let mut words = nest::Words::default();
+        let stops = style.cjk["spaceAfterQuestion"] == true;
         let mut next = 0;
         for (j, (span, text)) in t.runs().enumerate() {
             let from = next;
@@ -416,10 +462,14 @@ impl Reader<'_> {
                         let words = &text[start..end];
                         if j == 0 && caption && span.replacement == Some(0..0) {
                             out.push_str("<span class=\"pt-label\">");
-                            let words = super::figures::label_words(words);
-                            marked(out, span, words, hard, self.place(i), !self.fixed)?;
-                            out.push_str("</span>");
+                            let label = super::figures::label_words(words);
+                            marked(out, span, label, hard, self.place(i), !self.fixed)?;
+                            // Words copied from the page stay apart.
+                            out.push_str(if label.len() < words.len() { "</span> " } else { "</span>" });
                         } else {
+                            let after = t.value[next - text.len() + end..].chars().next();
+                            let spaced = question_spaces(words, after).filter(|_| !self.fixed && stops && !one);
+                            let words = spaced.as_deref().unwrap_or(words);
                             let mut from = 0;
                             for (a, b) in if self.fixed { vec![] } else { nest::link_cells(style, span, words) } {
                                 if a > from {
@@ -495,6 +545,7 @@ impl Reader<'_> {
         passage(out, span, Words::Set(&set), hard, self.place(i), true)
     }
     pub(super) fn backlinks(&self, out: &mut String, i: usize) -> Result<()> {
+        let back = self.names()[Name::Back as usize];
         for b in &self.book.items[i].backlinks {
             let part = if self.fixed { self.book.call_page(b.item, b.span) } else { self.part(b.item) };
             if !self.included(b.item) {
@@ -505,7 +556,7 @@ impl Reader<'_> {
                 continue;
             }
             let target = self.href(part, &format!("ref-{}-{}", b.item, b.span));
-            write!(out, " <a href=\"{target}\" role=\"doc-backlink\" aria-label=\"Back to text\">↩︎</a>")?
+            write!(out, " <a href=\"{target}\" role=\"doc-backlink\" aria-label=\"{back}\">↩︎</a>")?
         }
         Ok(())
     }

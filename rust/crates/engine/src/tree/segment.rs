@@ -119,6 +119,13 @@ impl Spaces {
     }
 }
 
+/// Whether two pieces differ in nothing but their words and their width.
+fn alike(a: &Record, b: &Record) -> bool {
+    let (a, b) = (a.0.fields(), b.0.fields());
+    let own = |key: &str| matches!(key, "text" | "width");
+    a.len() == b.len() && a.iter().all(|(key, v)| own(key) || b.iter().any(|(k, other)| k == key && other == v))
+}
+
 /// The spaces of a run that part words. Those of a label that is never divided
 /// are letters, and so is the one before the number of an entry.
 fn free(line: &Line, run: &GlyphRun, text: Option<&Text>, entry: bool, marks: &Marks<'_>) -> usize {
@@ -643,6 +650,19 @@ pub(super) fn write(
             segment.flag("stacked", shares);
             let rule = line.tabs().iter().find(|t| tab && t.offset == from).and_then(ruled);
             let Some([before, rule, after]) = rule else {
+                // The characters of two scripts that a face sets apart are
+                // one piece under the same marks.
+                let same = n > 0 && runs[n - 1].span == run.span && runs[n - 1].text.end == run.text.start;
+                if same
+                    && line.cells
+                    && segment.0.contains_key("cjkMarks")
+                    && let Some(last) = out.last_mut().filter(|last| alike(last, &segment))
+                {
+                    let text = last.0["text"].as_str().unwrap_or_default().to_owned() + piece;
+                    let whole = last.0["width"].as_f64().unwrap_or_default() + width;
+                    last.set("text", text).set("width", whole);
+                    continue;
+                }
                 // The letters of a word join over a change of style.
                 let touches = |r: &&GlyphRun| r.text.start == run.text.end && !run.space && !r.space;
                 // Those of small capitals are measured alone in 1.x.
@@ -650,7 +670,9 @@ pub(super) fn write(
                     let i = t.spans.partition_point(|s| s.range.end <= from);
                     t.spans.get(i).filter(|s| s.range.start <= from)
                 });
-                let small = small.is_some_and(|s| s.marks.small_caps);
+                let small = small.is_some_and(|s| {
+                    s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if &**name == "smallcaps")
+                });
                 let part = (!small && (joined.is_some() || at == ends && runs.get(n + 1).is_some_and(touches)))
                     .then(|| Word::new(out.len(), from..stop, &segment))
                     .flatten();

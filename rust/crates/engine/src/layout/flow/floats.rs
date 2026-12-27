@@ -20,7 +20,7 @@ use crate::{
 pub(super) use asks::ROUNDS as HEAD_ROUNDS;
 pub(super) use groups::Group;
 pub(super) use pads::{Pads, ROUNDS as PAD_ROUNDS, same as same_pads};
-pub(super) use seats::{Insets, Live, Mark, Outcome, Seats, runs};
+pub(super) use seats::{Carried, Insets, Live, Mark, Outcome, Pages, Seats, runs};
 use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq)]
@@ -95,17 +95,22 @@ pub(super) struct Space {
     /// Depth of the objects at the foot of those columns, which the text
     /// went beside: it counts as used.
     pub(super) ends: BTreeMap<(u32, usize, u32), f64>,
+    /// How far a box that heads such a column stands below its text, which
+    /// took back the band of a figure over the box.
+    pub(super) sunk: BTreeMap<(u32, usize, u32), f64>,
     /// Columns that keep no text under an object, whatever is left of them.
     full: std::collections::BTreeSet<(u32, u32)>,
     /// Pages that open a run of text after a break.
     opened: std::collections::BTreeSet<u32>,
-    /// Entries of the queue set at the head of the page that names them.
+    /// Objects set at the head of the page that names them.
     headed: std::collections::BTreeSet<usize>,
     /// Where each object of the text columns starts.
     landings: BTreeMap<usize, pads::Landing>,
     /// Figures that the page naming them had no room for, with that page
     /// and what it lacked.
     short: BTreeMap<usize, (u32, f64)>,
+    /// The same by page, with the figure.
+    lacking: std::collections::BTreeSet<(u32, usize)>,
 }
 impl Space {
     pub(super) fn short(&self, item: usize) -> Option<(u32, f64)> {
@@ -269,8 +274,13 @@ fn numbered(plan: &crate::layout::Plan<'_>, item: &Item) -> Option<Arc<str>> {
     item.anchor.as_ref().and_then(|key| plan.doc.resource(key)).map(|r| Arc::from(r.type_id()))
 }
 
+/// An object that no entry of the queue sets.
+const NO_ENTRY: u32 = u32::MAX;
+
 pub(super) struct Floats {
     queue: Vec<Pending>,
+    /// The entry of each object after the text, or `NO_ENTRY`.
+    entries: Vec<u32>,
     notes: notes::Notes,
     regular: usize,
     asides: Vec<side::Aside>,
@@ -437,9 +447,15 @@ impl Floats {
         let margins = (0..items.len()).filter(|&i| side::margin(&items[i]).is_some()).collect();
         let page = &plan.styles.page;
         let layout = &plan.styles.settings["layout"];
+        let mut entries = vec![NO_ENTRY; items.len() - regular];
+        for (at, entry) in queue.iter().enumerate() {
+            entries[entry.item - regular] = at as u32;
+        }
+        debug_assert!(queue.is_sorted_by_key(|f| (f.anchor, !f.before)));
         let share = layout["maxTopFraction"].as_f64().filter(|v| *v > 0. && *v <= 1.);
         Self {
             queue,
+            entries,
             regular,
             notes,
             asides,
@@ -472,12 +488,30 @@ impl Floats {
             true => (e.anchor, true, e.mention, e.item),
             false => (e.anchor + usize::from(!e.before), false, 0, e.item),
         };
+        // Those of each kind, in that order, with the last page that takes one
+        // of them so far.
+        let mut kinds: BTreeMap<&str, Vec<_>> = BTreeMap::new();
+        if self.asides.iter().any(|a| a.kind.is_some()) {
+            for e in &self.queue {
+                if let (Some(kind), Some(&page)) = (&e.kind, landed.get(&e.item)) {
+                    kinds.entry(kind).or_default().push((queued(e), page));
+                }
+            }
+        }
+        for own in kinds.values_mut() {
+            own.sort_unstable();
+            let mut last = 0;
+            for (_, page) in own {
+                last = last.max(*page);
+                *page = last;
+            }
+        }
         let numbered = self.asides.iter().filter_map(|a| Some((a, a.kind.clone()?)));
         let hold = |(a, kind): (&side::Aside, Arc<str>)| {
             let own = (a.at, a.cited, if a.cited { a.mention } else { 0 }, a.item);
-            let before = self.queue.iter().filter(|e| e.kind.as_ref() == Some(&kind) && queued(e) < own);
-            let last = before.filter_map(|e| landed.get(&e.item)).max();
-            (a.item, (kind, last.copied().unwrap_or(0)))
+            let same = kinds.get(&*kind).map_or(&[][..], |k| k);
+            let last = same[..same.partition_point(|e| e.0 < own)].last().map_or(0, |e| e.1);
+            (a.item, (kind, last))
         };
         numbered.map(hold).collect()
     }
@@ -490,6 +524,18 @@ impl Floats {
         let grid = plan.styles.body.text.leading;
         let height = style.writing.depth(style.content_area(0));
         debug_assert!(flow.slices.iter().filter(|s| s.item < self.regular).is_sorted_by_key(|s| s.item));
+        debug_assert!(flow.slices.is_sorted_by_key(|s| s.page));
+        let mut sheets = pins::Sheets::new(plan, items, flow, previous, (self.regular, height, grid));
+        // The first page of each chapter.
+        let mut chapters: Option<BTreeMap<usize, &Slice>> = None;
+        let first = |chapters: &mut Option<BTreeMap<_, _>>, chapter: usize| {
+            let all = chapters.get_or_insert_with(|| {
+                let mut all = BTreeMap::new();
+                flow.slices.iter().for_each(|s| _ = all.entry(items[s.item].id.chapter).or_insert(s));
+                all
+            });
+            all.get(&chapter).copied()
+        };
         for entry in &self.queue {
             let item = &items[entry.item];
             if !pins::pinned(item) {
@@ -500,9 +546,9 @@ impl Floats {
                 .checked_sub(1)
                 .and_then(|i| flow.slices.get(i))
                 .filter(|s| !entry.before && s.item == entry.anchor && items[s.item].id.chapter == item.id.chapter);
-            let first = || flow.slices.iter().find(|s| items[s.item].id.chapter == item.id.chapter);
             let opener = || flow.text_from(self.regular, at).filter(|s| s.item == entry.anchor);
-            let page = anchor.or_else(opener).or_else(first).map_or(0, |s| s.page as u32);
+            let page =
+                anchor.or_else(opener).or_else(|| first(&mut chapters, item.id.chapter)).map_or(0, |s| s.page as u32);
             let next = if entry.before { entry.anchor } else { entry.anchor + 1 };
             let closing = items[..self.regular].get(next).is_none_or(|i| {
                 i.id.chapter != item.id.chapter
@@ -513,8 +559,7 @@ impl Floats {
             let alone =
                 entry.before && flow.text_from(self.regular, flow.reach(self.regular, entry.anchor, false)).is_none();
             let page = if alone && flow.requested_pages > 0 { flow.requested_pages as u32 - 1 } else { page };
-            let sheets = pins::Sheets { plan, items, flow, regular: self.regular, height, grid };
-            sheets.fasten(&mut space, previous, page, &pins::Request { item: entry.item, anchor, closing });
+            sheets.fasten(&mut space, page, &pins::Request { item: entry.item, anchor, closing });
         }
         if style.has_float_side() {
             let wide = |page| flow.space.beside.get(&page).copied().unwrap_or_default();
@@ -551,8 +596,8 @@ impl Floats {
             space.captions.follow(&previous.captions);
             // Text after the end of a run starts past the pages that
             // only its side column fills.
-            let shared = |page: &usize| flow.space.placed.iter().any(|s| s.page == *page);
-            for page in sides.opened.into_iter().filter(|p| !shared(p)) {
+            let taken = flow.space.placed.iter().map(|s| s.page).collect::<std::collections::BTreeSet<_>>();
+            for page in sides.opened.into_iter().filter(|p| !taken.contains(p)) {
                 let page = page as u32;
                 let open = previous.unread.get(&page).copied().unwrap_or_else(|| flow.space.slot(page, 0));
                 space.unread.insert(page, open);
@@ -581,6 +626,9 @@ impl Floats {
         let still = self.asides.is_empty()
             && self.margins.is_empty()
             && !self.queue.iter().any(|e| pins::pinned(&items[e.item]));
+        if let Some(f) = fit.as_mut().filter(|_| !still) {
+            f.kept = None;
+        }
         let mut base = Space::default();
         self.describe(items, &base.captions);
         let mut body = self.pass(plan, items, &base, job, fit.as_mut())?;
@@ -589,6 +637,9 @@ impl Floats {
             if let Some(f) = &mut fit
                 && f.fit(items, &body.space.placed, &self.slots)?
             {
+                if let Some(kept) = f.kept.take() {
+                    kept.forget();
+                }
                 self.describe(items, &base.captions);
                 body = self.pass(plan, items, &base, job, fit.as_mut())?;
                 continue;

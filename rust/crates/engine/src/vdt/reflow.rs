@@ -48,7 +48,7 @@ pub enum ReflowChange {
         /// Share of its size.
         scale: f64,
     },
-    /// What does not fit is cut at the foot.
+    /// What does not fit is printed past the foot.
     Overflow {
         /// Its height.
         excess: f64,

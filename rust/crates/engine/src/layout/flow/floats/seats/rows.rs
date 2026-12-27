@@ -99,7 +99,7 @@ impl Live {
         SHARES.iter().find_map(|share| {
             let item = cropped(item, -shrink * share, false)?;
             let seat = self.seat_in(seats, &item, slot, over_box);
-            self.fits(seats, slot, &seat, over_box).then_some((Shown::Smaller(item), seat))
+            self.fits(seats, &item, slot, &seat, over_box).then_some((Shown::Smaller(item), seat))
         })
     }
 

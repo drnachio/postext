@@ -21,6 +21,15 @@ use std::{
     fmt::Write,
 };
 
+/// What a header cell names: its column, or its row when it opens one.
+pub(super) fn scope(t: &Table, c: &Cell) -> &'static str {
+    match (c.row < t.header_rows, c.column) {
+        (true, _) => r#" scope="col""#,
+        (_, 0) => r#" scope="row""#,
+        _ => "",
+    }
+}
+
 /// How the caption and the cells of an object are set.
 #[derive(Default)]
 pub(super) struct Look {
@@ -402,6 +411,20 @@ impl Reader<'_> {
         Ok(())
     }
 
+    /// A link over a picture of a page.
+    pub(super) fn picture_area(
+        &self,
+        out: &mut String,
+        page: &crate::Page,
+        picture: (&crate::vdt::Image, crate::Transform),
+        url: &str,
+    ) -> Result<()> {
+        let (img, transform) = picture;
+        let alt = self.book.alternative(img);
+        let label = if alt.trim().is_empty() { url } else { alt };
+        link_area(out, page, transform.bounds(img.bounds), url, label)
+    }
+
     /// A listing: the lines as written, with their numbers and callouts.
     pub(super) fn listing(&self, out: &mut String, i: usize, block: &Block, breaks: &[(usize, usize)]) -> Result<()> {
         let styles = self.book.view.styles();
@@ -488,4 +511,21 @@ impl Reader<'_> {
 /// of its own needs no break after it.
 pub(super) fn label_words(text: &str) -> &str {
     text.trim_end_matches('\u{2028}')
+}
+
+/// A link over a part of the drawing of a page.
+pub(super) fn link_area(out: &mut String, page: &crate::Page, area: crate::Rect, url: &str, label: &str) -> Result<()> {
+    let x = |n| N(100. * n / page.bounds.width);
+    let y = |n| N(100. * n / page.bounds.height);
+    write!(
+        out,
+        r#"<a href="{}" aria-label="{}" style="position:absolute;left:{}%;top:{}%;width:{}%;height:{}%"></a>"#,
+        Xml(url),
+        Xml(label),
+        x(area.x),
+        y(area.y),
+        x(area.width),
+        y(area.height)
+    )?;
+    Ok(())
 }

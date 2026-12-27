@@ -408,7 +408,12 @@ mod tests {
             list.production(&case["config"]);
             list.cover(&case["config"]);
             list.versions(&case["config"]);
-            list.conformance(&case["config"]);
+            // 1.x takes an unknown standard for PDF/X here, and here it is none.
+            let mut own = case["config"].clone();
+            if own["print"]["standard"] == "x4" {
+                own["print"]["standard"] = json!("pdfx4");
+            }
+            list.conformance(&own);
             let found: Vec<_> = list.0.iter().map(SettingNotice::exchange).collect();
             let mut expected = case["notices"].as_array().unwrap().clone();
             for notice in &mut expected {

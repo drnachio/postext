@@ -10,7 +10,7 @@ impl Live {
             return;
         }
         let page = self.sheet.page.unwrap_or(0);
-        for (&entry, &(_, column)) in seats.heads.iter().filter(|(_, slot)| slot.0 == page) {
+        for &(_, entry, column) in seats.heads_of(page) {
             let s = &self.sheet;
             let queued = s.waiting.iter().position(|w| w.entry == entry);
             // It has a place already, or its citation came before.
@@ -41,6 +41,7 @@ impl Live {
             }
             self.seat(seats, &w, slot, seat, Shown::Whole);
             self.sheet.headed.push(entry);
+            self.sheet.space.headed.insert(seats.queue[entry].item);
             if let Some(at) = queued {
                 self.sheet.waiting.remove(at);
             }
@@ -51,7 +52,7 @@ impl Live {
     fn follows(&self, seats: &Seats<'_>, entry: usize) -> bool {
         let s = &self.sheet;
         let kind = &seats.queue[entry].kind;
-        let placed = |e: usize| (e < s.asked || s.headed.contains(&e)) && s.waiting.iter().all(|w| w.entry != e);
-        (0..entry).all(|e| seats.queue[e].kind != *kind || placed(e))
+        let waits = |e: usize| e < entry && seats.queue[e].kind == *kind;
+        !s.waiting.iter().any(|w| waits(w.entry)) && !(s.asked..entry).any(|e| waits(e) && !s.headed.contains(&e))
     }
 }

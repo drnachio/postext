@@ -150,6 +150,15 @@ pub(super) fn publish(
         mut file, book, pages, fonts, mut inks, dies, tags, images, shadings, forms, log: mut warnings, ..
     } = out;
     log.append(&mut warnings);
+    if target.whole_text() {
+        for face in fonts.missing() {
+            let message = format!("{face}, and the standard asked for allows no missing glyph");
+            if target.strict {
+                return Err(Error::Export(format!("PDF conformance: {message}")));
+            }
+            log.push(Diagnostic::warning("pdfConformanceConflict", message));
+        }
+    }
     let font = fonts.write(&mut file, target.part == 1, job.cancel)?;
     inks.finish(&mut file, &shadings, dies.any(), log)?;
     let pictures = images.write(&mut file)?;

@@ -7,10 +7,9 @@ use super::{
     Writer,
     markup::{Attr, attr},
 };
-use crate::utf16::Utf16 as _;
 use crate::{
-    BlockId, Snapshot,
-    markup::{self, Outline, Scope, review, versions},
+    Snapshot,
+    markup::{Outline, Scope, review, versions},
 };
 use indexmap::IndexMap;
 use serde_json::Value;
@@ -62,6 +61,8 @@ struct Chapter {
     /// Disjoint ranges of the body, in order.
     parts: Vec<(Range<usize>, Option<Arc<Mark>>)>,
     variables: Vec<Arc<Printed>>,
+    /// Where the body starts, in UTF-16 units.
+    front: usize,
 }
 
 /// What a book says about its versions, for its stories and the design map.
@@ -77,13 +78,11 @@ pub(super) struct Plan {
     follow: Vec<String>,
 }
 
-/// The place of a fragment in the text of its chapter.
+/// The conditions around a block.
 #[derive(Clone)]
-pub(super) struct Place<'a> {
-    pub text: &'a markup::Text,
-    start: usize,
+pub(super) struct Place {
     chapter: usize,
-    /// The conditions of the whole block, for the words that it generates.
+    /// Those of the whole block, for the words that it generates.
     pub whole: Option<Arc<Mark>>,
 }
 
@@ -196,9 +195,9 @@ impl<'a> Reader<'a> {
         Some(mark.clone())
     }
 
-    fn chapter(&mut self, body: &str) {
+    fn chapter(&mut self, body: &str, front: usize) {
         let found = versions::read(body, self.config);
-        let mut chapter = Chapter::default();
+        let mut chapter = Chapter { front, ..Default::default() };
         for part in found.parts {
             let mark = self.mark(&part.when);
             paint(&mut chapter.parts, part.range, mark);
@@ -264,52 +263,33 @@ impl Plan {
             }
         }
         for index in 0..view.document().chapter_count() {
-            let front = view.chapter(index).map_or(0, |c| c.front.body.utf8);
+            let front = view.chapter(index).map(|c| c.front.body).unwrap_or_default();
             let source = view.document().chapter(index).map(|c| c.source.text());
-            reader.chapter(source.as_deref().and_then(|s| s.get(front..)).unwrap_or_default())
+            reader.chapter(source.as_deref().and_then(|s| s.get(front.utf8..)).unwrap_or_default(), front.utf16)
         }
         let plan = reader.plan;
         let used = |c: &Chapter| !c.parts.is_empty() || !c.variables.is_empty();
         (plan.chapters.iter().any(used) || !plan.follow.is_empty()).then_some(plan)
     }
 
-    /// The place of a block with a condition or a variable.
-    pub fn place<'a>(&self, view: &'a Snapshot, id: BlockId) -> Option<Place<'a>> {
-        let chapter = self.chapters.get(id.chapter)?;
-        let parsed = view.chapter(id.chapter)?;
-        let range = parsed.range(id.index)?;
-        let front = parsed.front.body.utf16;
-        let (start, end) = (range.start.utf16.checked_sub(front)?, range.end.utf16.checked_sub(front)?);
-        let part = chapter.parts.partition_point(|p| p.0.end <= start);
-        let part = chapter.parts.get(part).filter(|p| p.0.start < end.max(start + 1));
-        let variable = chapter.variables.partition_point(|v| v.range.end <= start);
-        if part.is_none() && chapter.variables.get(variable).is_none_or(|v| v.range.start >= end) {
-            return None;
-        }
-        let whole = part.filter(|p| p.0.start <= start && p.0.end + 1 >= end).and_then(|p| p.1.clone());
-        Some(Place { text: &parsed.block(id.index)?.text, start, chapter: id.chapter, whole })
+    /// The conditions of a block from its range in the chapter.
+    pub fn place(&self, chapter: usize, start: usize, end: usize) -> Option<Place> {
+        let own = self.chapters.get(chapter)?;
+        let (start, end) = (start.checked_sub(own.front)?, end.checked_sub(own.front)?);
+        let part = own.parts.partition_point(|p| p.0.end <= start);
+        let whole = own.parts.get(part).filter(|p| p.0.start <= start && p.0.end + 1 >= end).and_then(|p| p.1.clone());
+        Some(Place { chapter, whole })
     }
 
-    /// Cut a run of the text of a block where its conditions change.
-    pub fn cuts(&self, place: &Place<'_>, line: &crate::Line, run: &crate::GlyphRun) -> Vec<Cut> {
+    /// Cut a run where its conditions change. `map` has the place in the
+    /// chapter of each unit of its text, or -1.
+    pub fn cuts(&self, place: &Place, text: &str, map: &[i64]) -> Vec<Cut> {
         let Some(chapter) = self.chapters.get(place.chapter) else { return vec![] };
         let mut out: Vec<Cut> = Vec::new();
-        let mut units = line.text.get(..run.text.start).map_or(0, |s| s.utf16_len()) as u32;
-        let mut glyphs: Vec<_> = line
-            .run_glyphs(run)
-            .into_iter()
-            .flatten()
-            .filter(|g| g.cluster_end > g.cluster)
-            .map(|g| (g.cluster, g.source_start as usize + place.start))
-            .collect();
-        glyphs.sort_unstable();
-        let mut glyphs = glyphs.into_iter().peekable();
-        for (at, c) in line.run_text(run).unwrap_or_default().char_indices() {
-            let mut source = None;
-            while let Some((_, n)) = glyphs.next_if(|g| g.0 <= units) {
-                source = Some(n);
-            }
-            units += c.len_utf16() as u32;
+        let mut unit = 0;
+        for (at, c) in text.char_indices() {
+            let source = map.get(unit).and_then(|n| usize::try_from(*n).ok()?.checked_sub(chapter.front));
+            unit += c.len_utf16();
             let Some(source) = source else { continue };
             let part = chapter.parts.partition_point(|p| p.0.end <= source);
             let mark = chapter.parts.get(part).filter(|p| p.0.start <= source).and_then(|p| p.1.clone());
@@ -320,6 +300,9 @@ impl Plan {
                 let at = if out.is_empty() { 0 } else { at };
                 out.push(Cut { at, mark, variable })
             }
+        }
+        if out.is_empty() && place.whole.is_some() {
+            out.push(Cut { at: 0, mark: place.whole.clone(), variable: None });
         }
         if out.iter().all(|c| c.mark.is_none() && c.variable.is_none()) { vec![] } else { out }
     }

@@ -227,7 +227,8 @@ impl Writer<'_> {
             let table = self.table(&r["table"]["model"])?;
             let place = super::references::Address::Resource(key, "note");
             let foot = match r["note"].as_str().filter(|n| !n.is_empty()) {
-                Some(note) => node("table-wrap-foot", node("p", self.snippet_at(note, "<break/>", place)?)),
+                // A paragraph cannot hold a break, so each line is one.
+                Some(note) => node("table-wrap-foot", node("p", self.snippet_at(note, "</p><p>", place)?)),
                 None => String::new(),
             };
             v += &words(self)?;

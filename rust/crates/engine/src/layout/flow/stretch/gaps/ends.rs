@@ -8,7 +8,7 @@ pub(super) enum Break {
     Page,
 }
 
-pub(super) fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
+pub(super) fn forced(plan: &Geometry<'_>, last: &Slice, next: &Slice, items: &[Item]) -> Break {
     if last.item >= next.item {
         return Break::None;
     }
@@ -24,6 +24,7 @@ pub(super) fn forced(last: &Slice, next: &Slice, items: &[Item]) -> Break {
                 result = Break::Column;
             }
             Content::Control(Control::Break { target: PageBreak::Column, .. }) => (),
+            _ if crate::layout::flow::runs_on(plan, item) => (),
             Content::Control(
                 Control::Break { .. }
                 | Control::PageFence

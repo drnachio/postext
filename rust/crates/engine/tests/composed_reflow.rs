@@ -78,3 +78,29 @@ fn a_pinned_frame_keeps_its_height() {
     assert_eq!(view.pages().next().unwrap().composed.as_ref().unwrap().frames[0].rect.height, 24.);
     assert_eq!(view.overset_notices().len(), 1);
 }
+
+/// Room asked for at the end of a story is no text that a frame has lost.
+#[test]
+fn blank_room_at_the_end_of_a_story_is_no_overflow() {
+    let frames = json!([
+        {"name":"a","width":px(300.),"height":px(48.),"placement":at(60., 60.),"next":"b"},
+        {"name":"b","width":px(300.),"height":px(200.),"placement":at(380., 60.)}]);
+    let view = page(json!([template("p", frames)]), &[("a", "One line.\n\n:::space{lines=3}")]);
+    assert!(view.overset_notices().is_empty());
+    let tree = view.document_tree();
+    let blocks = |i: usize| tree["pages"][0]["composed"]["frames"][i]["blockIds"].as_array().unwrap().len();
+    // The frame counts as one of its blocks.
+    assert_eq!((blocks(0), blocks(1)), (2, 0));
+}
+
+/// A figure in a group of columns gets smaller like one of the frame, and
+/// the frame says so.
+#[test]
+fn a_smaller_picture_in_a_group_of_columns_is_told() {
+    let frames = json!([{"name":"a","width":px(300.),"height":px(100.),"placement":at(60., 60.)}]);
+    let story = format!(":::columns{{count=2}}\n::resource{{id=\"bee\"}}\n\nOne line.\n:::\n\n{STORY}");
+    let view = page(json!([template("p", frames)]), &[("a", &story)]);
+    let log = view.page_reflow(0).unwrap();
+    assert!(log.events.iter().any(|e| matches!(e.change, ReflowChange::Pictures { .. })), "{:?}", log.events);
+    assert!(view.overset_notices()[0].steps.contains(&FitStep::Pictures));
+}

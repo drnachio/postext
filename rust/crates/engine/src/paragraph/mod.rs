@@ -52,6 +52,7 @@ mod ruby;
 mod script;
 mod segments;
 mod shorten;
+pub(crate) use shorten::Inputs as Prepared;
 pub(crate) mod spaces;
 mod spread;
 pub use ruby::{Kunten, Reading, ReadingRun, RubyPosition};
@@ -283,6 +284,14 @@ impl Composer {
     pub fn fonts(&self) -> &FontLibrary {
         self.worker.fonts()
     }
+    /// Another worker with the same faces and dictionaries, for a thread.
+    pub(crate) fn beside(&self) -> Self {
+        Self::with_languages(self.fonts().clone(), self.dictionaries().clone())
+    }
+    /// The same as [Self::languages] for reading. What is set stays valid.
+    pub(crate) fn dictionaries(&self) -> &Languages {
+        &self.languages
+    }
     /// Mutable access for attaching or preloading dictionaries.
     pub fn languages(&mut self) -> &mut Languages {
         self.labels = None;
@@ -331,6 +340,45 @@ impl Composer {
         measures: &Measures<'_>,
     ) -> Result<Paragraph> {
         self.keep(kept::Key { text, length, style, measures, kind: Kind::Text, more: [None; 2] })
+    }
+    /// The paragraph that [Self::again] gives, when it has `count` lines and
+    /// the last one is not too short. Lines in another number are divided and
+    /// not drawn. `inputs` belongs to one text with one style, in which only
+    /// the tracking changes from one call to the next.
+    pub(crate) fn exactly(
+        &mut self,
+        count: usize,
+        (text, length): (&Text, usize),
+        style: &ParagraphStyle,
+        measures: &Measures<'_>,
+        inputs: &mut Option<Prepared>,
+    ) -> Result<Option<Paragraph>> {
+        // Lines that are not drawn would pass for none at all.
+        if count == 0 {
+            return Ok(None);
+        }
+        let closes = style.justify_breaks && text.value.contains(forced::BREAKS);
+        if style.fill.is_some() || style.tighten.is_some() || closes {
+            let set = self.again(text, length, style, measures)?;
+            return Ok(Some(set).filter(|p| p.lines.len() == count && !p.runt));
+        }
+        let key = kept::Key { text, length, style, measures, kind: Kind::Text, more: [None; 2] };
+        if let Some(p) = self.kept.paragraphs.get(&key) {
+            return Ok(Some(p).filter(|p| p.lines.len() == count && !p.runt));
+        }
+        if self.kept.declined.get(&key) == Some(count) {
+            return Ok(None);
+        }
+        if let Some(inputs) = inputs {
+            inputs.turn(text, style);
+        }
+        let goal = Setting::Shorter(shorten::Profile::exactly(count), inputs.as_mut());
+        let set = self.setting(text, length, style, measures, goal)?;
+        match &set {
+            Some(p) => self.kept.paragraphs.keep(&key, p.clone()),
+            None => self.kept.declined.keep(&key, count),
+        }
+        Ok(set)
     }
     pub(crate) fn contents_look(&mut self, look: kept::Look) -> usize {
         self.kept.look(look)
@@ -477,19 +525,11 @@ impl Composer {
         let mut rung = 0.0;
         let mut m = measures.clone();
         m.looseness = -1;
-        // Inline objects, leaders, reading text and formulae can depend
-        // on this trial's tracking or use the worker for another label.
-        let reusable = !text.value.contains('\t')
-            && text.spans.iter().all(|span| {
-                matches!(span.role, crate::Inline::Text | crate::Inline::Link(_))
-                    && (span.attrs.is_empty() || !span.attrs.contains_key(crate::style::annotations::FOLD))
-            });
-        let mut inputs = reusable.then(shorten::Inputs::default);
-        let sensitive = !text.value.is_ascii() || text.value.contains('/');
+        let mut inputs = Prepared::of(text);
         loop {
             attempt.text.tracking = style.text.tracking - rung / 1000.0 * style.text.size;
-            if sensitive && let Some(cache) = &mut inputs {
-                cache.set_plain(plain_words(text, &attempt));
+            if let Some(cache) = &mut inputs {
+                cache.turn(text, &attempt);
             }
             if let Some(mut candidate) =
                 self.setting(text, length, &attempt, &m, Setting::Shorter(goal, inputs.as_mut()))?

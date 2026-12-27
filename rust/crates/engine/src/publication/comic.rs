@@ -48,14 +48,6 @@ impl<'a> Lettering<'a> {
     pub fn color(&self) -> Result<Color> {
         colour(&self.block.color)
     }
-    /// The ground behind letters without a balloon, and its width.
-    pub fn halo(&self) -> Result<Option<(Color, f64)>> {
-        let style = &self.balloon().style;
-        if style.outline.halo <= 0. {
-            return Ok(None);
-        }
-        Ok(Some((colour(style.halo_color.as_deref().unwrap_or("#ffffff"))?, style.outline.halo)))
-    }
     pub fn lines(&self) -> impl Iterator<Item = &'a LetterLine> {
         self.block.lines.iter().filter(|line| !line.text.trim().is_empty())
     }
@@ -80,7 +72,7 @@ fn outline(path: &Arc<[PathElement]>, color: Color, width: f64, dash: Arc<[f64]>
 /// A picture in its place. The part that a straight panel shows is a crop
 /// of the file, which can be moved later. Any other shape is cut in a
 /// drawing around it.
-fn picture(
+pub(super) fn picture(
     view: &Snapshot,
     art: &PlacedPicture,
     image: &Image,

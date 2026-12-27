@@ -1,13 +1,14 @@
-//! The comic of a page on its own, seen from one of its panels.
+//! One part of a page on its own: a comic seen from one of its panels, or a
+//! box that its design sets.
 use super::{Definitions, GlyphCache, N, Writer, Xml};
 use crate::{CancellationToken, Command, Error, Medium, Owner, Rect, Result, Snapshot};
 use std::fmt::Write;
 
-/// Draws `area` of the page as large as its box, with the comic and nothing
-/// else. The names inside start with `name`.
-pub(in crate::publication) fn comic(
+/// Draws `area` of the page as large as its box, with one of its fragments
+/// and nothing else. The names inside start with `name`.
+pub(in crate::publication) fn part(
     view: &Snapshot,
-    page: usize,
+    (page, fragment): (usize, usize),
     area: Rect,
     name: &str,
     max_bytes: usize,
@@ -35,13 +36,13 @@ pub(in crate::publication) fn comic(
         #[cfg(feature = "pdf")]
         frames: Default::default(),
     };
-    // Open groups inside the comic, which is the first part of its page.
+    // Open groups inside the fragment.
     let mut inside = 0;
     let drawn = view.paint_for(Medium::Epub, page, Some(area), |op| {
         cancel.check()?;
         match &op {
             Command::Push(group) => {
-                let own = matches!(group.owner, Owner::Fragment(_, at) if at.page == page && at.fragment == 0);
+                let own = matches!(group.owner, Owner::Fragment(_, at) if at.page == page && at.fragment == fragment);
                 if inside == 0 && !own {
                     return Ok(());
                 }

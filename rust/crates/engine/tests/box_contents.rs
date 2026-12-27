@@ -250,7 +250,8 @@ fn the_text_a_design_sets_is_read_in_every_format() {
     let callout = page.fragments.iter().find_map(|f| f.callout.as_ref()).unwrap();
     assert_eq!(&*callout.art.as_ref().unwrap().printed, "Soft wax\nand honey");
     let html = String::from_utf8(v.export(Format::HtmlReflowable).unwrap().bytes).unwrap();
-    assert!(html.contains("<p>Soft wax</p>") && html.contains("<p>and honey</p>"), "{html}");
+    // As in 1.x, the box is its drawing, with the words for whoever cannot see it.
+    assert!(html.contains("pt-callout-drawing") && html.contains("alt=\"Soft wax · and honey\""), "{html}");
     let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
     assert!(html.contains("role=\"img\"") && html.contains("Soft wax"));
     #[cfg(feature = "pdf")]

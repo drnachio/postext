@@ -147,8 +147,8 @@ impl Writer<'_> {
             .and_then(|name| self.config["paragraphStyles"].as_array()?.iter().find(|p| p["id"] == name));
         let setting = |key: &str| own.and_then(|v| v.get(key)).unwrap_or(&body[key]);
         let px = |v: &serde_json::Value| pixels(v, design.dpi, design.text.size).unwrap_or_default();
-        let measure = (width / scale - design.indent - design.inset).max(0.);
-        let position = |p: f64| (design.indent + p) * scale * self.k;
+        let measure = (width / scale - design.inset - design.end_inset.unwrap_or(0.)).max(0.);
+        let position = |p: f64| (design.inset + p) * scale * self.k;
         let mut out = Vec::new();
         let mut last: f64 = 0.;
         for tab in setting("tabStops").as_array().into_iter().flatten() {

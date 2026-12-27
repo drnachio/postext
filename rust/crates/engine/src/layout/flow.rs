@@ -15,6 +15,7 @@ mod floats;
 mod groups;
 mod heading;
 mod joints;
+mod kept;
 mod lead;
 mod leaves;
 mod leftover;
@@ -306,6 +307,12 @@ fn runs_on(plan: &Geometry<'_>, item: &Item) -> bool {
         && plan.styles.settings["parts"]["breakAfter"]["enabled"] == false
 }
 
+/// Whether the text stops before this item, the break that a part owes
+/// after its end included.
+fn halts(plan: &Geometry<'_>, item: &Item) -> bool {
+    stops(item) || matches!(item.content, Content::Control(Control::EndPart)) && !runs_on(plan, item)
+}
+
 fn ends_band(rest: &[Item]) -> bool {
     rest.iter().find(|i| !spaces(i)).is_none_or(|next| {
         matches!(
@@ -348,7 +355,7 @@ fn follows_closely(plan: &Geometry<'_>, before: &Item, item: &Item) -> bool {
 
 /// The heads of the columns beside the one that holds a spanning opener,
 /// when a heading follows that opener. Distances from the band's top.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 struct UnderOpener {
     page: u32,
     band: usize,
@@ -387,6 +394,8 @@ struct Flow {
     joined: Vec<(usize, u32)>,
     groups: Vec<FlowGroup>,
     spaces: Vec<FlowSpace>,
+    /// The lists of the run whose space above is told whole ([lists::Gap]).
+    lent: Vec<usize>,
     output: FlowRunOutput,
     live: floats::Live,
     /// The run starts again at the head of a page its first item opened.
@@ -535,6 +544,7 @@ impl Flow {
         self.joined.clear();
         self.groups.clear();
         self.spaces.clear();
+        self.lent.clear();
         let body = &plan.styles.settings["bodyText"];
         let shrinks = lists::give(plan.styles);
         let headings = &plan.styles.settings["headings"];
@@ -572,8 +582,7 @@ impl Flow {
             let skip = if i > 0 { item.skip } else { 0. };
             // A lever never lowers a resource set in the text. Its gap is
             // the float gap, whatever ends above it.
-            let embedded = matches!(&item.content, Content::Display(d) if d.floating.is_none() && d.wrap.is_some());
-            let extra = if inline || embedded { 0. } else { plan.levers.above(offset + i) };
+            let extra = if embedded(item) { 0. } else { plan.levers.above(offset + i) };
             let extra = if over == Some(lists::Gap::Given) { extra + style.before } else { extra };
             let longer = plan.levers.longer(offset + i);
             let below = next.map_or(0., |n| n.skip);
@@ -661,6 +670,12 @@ impl Flow {
             }
             if shrinks {
                 flags |= lists::flags(plan, item);
+                // The kernel would keep the space over an item that opens on
+                // the grid. Here only the box above stands on it.
+                if over == Some(lists::Gap::Given) {
+                    flags &= !BLK_FLAG_LIST_OPENS;
+                    self.lent.push(i);
+                }
             }
             // The threshold is in body lines. Even a one-line successor
             // needs the configured room after a heading in mid-column.
@@ -995,6 +1010,13 @@ impl Flow {
                     turns: turns.as_deref_mut(),
                     rewinds: record.then_some(&mut *undone),
                     column: &column,
+                    lent: lists::Lent {
+                        items: &self.lent,
+                        grid: cfg.baseline_grid,
+                        frames: &frames,
+                        depths: [first.col_height, following.col_height],
+                        at: Cell::default(),
+                    },
                 },
             );
         };
@@ -1037,8 +1059,11 @@ impl Flow {
             }
             return Err(Error::Layout("flow kernel could not advance".into()));
         }
+        if lists::give(plan.styles) {
+            lists::part(plan, items, &mut self.output, config.baseline_grid);
+        }
         // The page a title opens leaves a level band behind too.
-        let ends = self.closing || next.is_some_and(self::stops);
+        let ends = self.closing || next.is_some_and(|n| halts(plan, n));
         if !wide
             && opening.is_none()
             && cfg.cols_per_page > 1
@@ -1268,11 +1293,7 @@ impl Flow {
             let first = loc[6] & SLICE_FLAG_FIRST_IN_COL != 0;
             let last = slots.get(at + 1).is_none_or(|n| (n[2], n[3]) != (loc[2], loc[3]));
             let bare = above.is_some() && !matches!(item.content, Content::Inset(_));
-            let own = if item.style.snap {
-                panels::snap(geo[0] + geo[2] + item.style.after, config.baseline_grid) - geo[0]
-            } else {
-                geo[2]
-            };
+            let own = lists::own(item, geo, config.baseline_grid);
             let foot = if bare || above.is_some() && last { own } else { geo[3] };
             let depth = match &item.content {
                 Content::Designed(head) => {
@@ -1322,6 +1343,12 @@ impl Flow {
                     *out.gaps.entry(key).or_default() += charge;
                 }
             }
+            let sunk = if first && matches!(item.content, Content::Inset(_)) && item.wrap().is_some() {
+                let band = if p == section as usize { self.band } else { 0 };
+                self.live.space(loc[2]).sunk.get(&(loc[2], band, loc[3])).copied().unwrap_or(0.)
+            } else {
+                0.
+            };
             let mut before = geo[1] + std::mem::take(&mut under).filter(|_| start == 0 && !first).unwrap_or(0.);
             if shrinks && at == 0 && start == 0 && !first {
                 before = lists::owed(
@@ -1343,7 +1370,7 @@ impl Flow {
                     }
                 },
                 y: {
-                    let origin = top + geo[0] + group.offset(loc[2], loc[3], wide);
+                    let origin = top + geo[0] + group.offset(loc[2], loc[3], wide) + sunk;
                     if isolated {
                         floats::isolated_foot(&items[index], cfg, plan.styles.page.content_area(p).y)
                             .map_or(origin, |foot| origin.max(foot))
@@ -1417,7 +1444,7 @@ impl Flow {
 }
 
 fn placement(plan: &Geometry<'_>, items: &[Item], job: &Job<'_>) -> Result<Pagination> {
-    placement_with(plan, items, &floats::Seats::none(plan), job, None)
+    placement_with(plan, items, &floats::Seats::none(plan), job, None, None)
 }
 
 fn run_config(plan: &Geometry<'_>) -> FlowRunConfig {
@@ -1448,6 +1475,11 @@ fn inline(item: &Item) -> bool {
         && !matches!(item.role, Role::Score)
 }
 
+/// A resource set in the text, with lines beside it or not. No lever lowers it.
+fn embedded(item: &Item) -> bool {
+    inline(item) || matches!(&item.content, Content::Display(d) if d.floating.is_none() && d.wrap.is_some())
+}
+
 /// The gap under a resource set in the text, if it has one.
 fn gap_below(plan: &Geometry<'_>) -> Option<f64> {
     (plan.styles.settings["layout"]["inlineResourceGap"] != "above").then_some(plan.styles.body.text.leading)
@@ -1474,6 +1506,7 @@ fn placement_with(
     seats: &floats::Seats<'_>,
     job: &Job<'_>,
     mut turns: Option<&mut turns::Turns<'_>>,
+    kept: Option<&mut kept::Kept>,
 ) -> Result<Pagination> {
     let page = &plan.styles.page;
     let config = run_config(plan);
@@ -1504,13 +1537,14 @@ fn placement_with(
     if plan.joint.goes_on || items.first().is_some_and(|i| matches!(i.content, Content::Control(Control::PageFence))) {
         flow.live.bring(seats);
     }
+    let mut reuse = kept.map(|kept| seats.reuse(kept));
     loop {
         job.cancel.check()?;
         if flow.escaped() {
             let (at, row) = flow.retry(&mut out);
             (i, again, skipped) = (at, Some(row), None);
         }
-        if again.is_none() && items.get(i).map_or(!plan.joint.broken, stops) {
+        if again.is_none() && items.get(i).map_or(!plan.joint.broken, |n| halts(plan, n)) {
             let verdict = flow.settle(plan, seats, items, (i, cuts::End::Stop), &mut out);
             if matches!(verdict, cuts::Verdict::Again) {
                 let (at, row) = flow.restart(&mut out);
@@ -1532,7 +1566,7 @@ fn placement_with(
             }
             flow.leave(target, force, columns, &mut out);
         }
-        let Some(item) = next else { break };
+        let Some(mut item) = next else { break };
         let resumed = again.take();
         if let Content::Control(c) = &item.content {
             match c {
@@ -1645,6 +1679,14 @@ fn placement_with(
                 flow.close(plan, seats, i)?;
             }
             flow.page(item.style.break_before, item.style.force_separator, columns, &mut out)
+        }
+        if resumed.is_none()
+            && let Some(reuse) = &mut reuse
+        {
+            let next = reuse.pass(&mut flow, seats, items, i, &mut out, turns.as_deref_mut());
+            if next != i {
+                (i, item, skipped, headed) = (next, &items[next], None, None);
+            }
         }
         if resumed.is_none() && plan.opens_page(items, i) {
             flow.live.titled(seats, flow.cursor.page_index);
@@ -1932,14 +1974,16 @@ fn placed_fragment(
                 && slice.lines.start == 0
             {
                 let line = &marker.line;
-                let start = if item.style.rtl && !writing.vertical() {
-                    bounds.width - line.offset - line.natural
-                } else {
-                    // Beside a picture or a hole it goes past it, with the text.
-                    let own = item.style.inset + item.style.first_indent;
-                    let past = paragraph.lines.first().map_or(0., |l| l.offset - own);
-                    line.offset + if matches!(item.role, Role::ListItem(_)) && past > 0.01 { past } else { 0. }
-                };
+                // Beside a picture or a hole it goes past it, with the text.
+                let own = item.style.inset + item.style.first_indent;
+                let across = item.style.rtl && !writing.vertical();
+                let past = paragraph.lines.first().map_or(0., |l| {
+                    let start = if across { bounds.width - l.offset - l.measure } else { l.offset };
+                    start - own
+                });
+                let past = if matches!(item.role, Role::ListItem(_)) && past > 0.01 { past } else { 0. };
+                let start = line.offset + past;
+                let start = if across { bounds.width - start - line.natural } else { start };
                 let area = writing.physical(bounds, start, marker.shift, line.natural, line.height);
                 lines.push(PlacedLine::new(area, line.clone(), LineRole::Marker));
             }
@@ -2316,6 +2360,7 @@ fn place(
         stats,
         original: &mut original,
         keep: Default::default(),
+        kept: None,
     };
     let mut fit = fit;
     let mut levers = stretch::Levers::none();

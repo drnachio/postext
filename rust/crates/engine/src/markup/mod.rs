@@ -161,6 +161,11 @@ impl Parser {
         Self::default()
     }
 
+    /// A reader that gives the same as this one, for a thread.
+    pub(crate) fn beside(&self) -> Self {
+        Self { footnoted: self.footnoted.clone(), ..Self::default() }
+    }
+
     /// Parse a caption, short title or table cell with the chapter's inline rules.
     /// Source positions are relative to the beginning of the snippet.
     pub fn snippet(raw: &str, config: &Value) -> Text {

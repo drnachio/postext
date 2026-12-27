@@ -184,7 +184,7 @@ options!(Image {
     format: text "format";
     /// Resolution (default 150).
     dpi: real "dpi";
-    /// JPEG and WebP quality, 1 to 100.
+    /// JPEG quality, 1 to 100. A WebP has no loss and ignores it.
     quality: count "quality";
     /// The page as printed: trim, bleed and print colours.
     print_preview: switch "print-preview";
@@ -201,7 +201,7 @@ options!(Images {
     format: text "format";
     /// Resolution (default 150).
     dpi: real "dpi";
-    /// JPEG and WebP quality, 1 to 100.
+    /// JPEG quality, 1 to 100. A WebP has no loss and ignores it.
     quality: count "quality";
     /// The pages as printed: trim, bleed and print colours.
     print_preview: switch "print-preview";

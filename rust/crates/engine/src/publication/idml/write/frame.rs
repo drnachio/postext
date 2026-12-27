@@ -105,11 +105,16 @@ pub(super) fn scale(t: &mut Text, c: Point, s: f64) {
     }
 }
 
+/// The name of the paragraph styles in a frame.
+pub(super) fn style_name(f: &Frame) -> String {
+    f.style_id.clone().unwrap_or_else(|| super::shapes::frame_name(&f.name).to_owned())
+}
+
 pub(super) fn prepared<'a>(t: &'a Text, frame: Option<&Frame>, turned: bool) -> Entry<'a> {
     let mut e = Entry::new(t);
     if let Some(f) = frame {
         e.frame = f.id.clone();
-        e.style = Some(f.style_id.clone().unwrap_or_else(|| super::shapes::frame_name(&f.name).to_owned()));
+        e.style = Some(style_name(f));
         if let Some(s) = f.scale.filter(|s| s.is_finite() && *s > 0. && (s - 1.).abs() > 1e-9) {
             e.scale = s;
             let t = e.text.to_mut();

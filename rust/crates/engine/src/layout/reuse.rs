@@ -132,6 +132,15 @@ impl Measured {
         let set = Self::new(self.text.clone(), self.length, self.style.clone(), width, paragraph);
         Self { poem: self.poem.clone(), ..set.with_opening(self.opening.clone()) }
     }
+    /// Whether these are its lines, in its style.
+    pub(super) fn stands(&self, paragraph: &Paragraph, style: &Arc<ParagraphStyle>) -> bool {
+        Arc::ptr_eq(&self.paragraph.lines, &paragraph.lines)
+            && (Arc::ptr_eq(&self.style, style) || self.style == *style)
+    }
+    /// The paragraph with a line more or a line less.
+    pub(super) fn trial(&self, extra: i8) -> &OnceLock<Box<Trial>> {
+        if extra > 0 { &self.longer } else { &self.shorter }
+    }
     /// Whether it was set from this input.
     fn answers(&self, input: &Input, opening: Option<&Arc<super::opening::Rule>>) -> bool {
         self.length == input.length

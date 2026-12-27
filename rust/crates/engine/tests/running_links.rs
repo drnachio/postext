@@ -40,8 +40,8 @@ fn a_running_head_opens_its_address_in_every_output() {
     assert!(svg.contains(r#"<a xlink:href="https://example.org/1" aria-label="The press">"#));
     assert!(!svg.contains("javascript:"));
     let html = output(Format::Html);
-    assert!(html.contains(r#"<a href="https://example.org/2" aria-label="The press" style="#));
-    assert!(html.contains(r#"aria-label="First" style="#));
+    assert!(html.contains(r#"<a href="https://example.org/2" aria-label="The press"><span aria-hidden="true" style="#));
+    assert!(html.contains(r#"aria-label="First"><span aria-hidden="true" style="#));
 }
 
 #[cfg(feature = "pdf")]

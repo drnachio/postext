@@ -3,15 +3,20 @@
 //! long. Each round is placed again and kept only where it leaves fewer
 //! empty lines. The pages between two forced breaks are judged on their own.
 use super::{
-    BTreeMap, Content, Cut, Diagnostic, FlowHead, Geometry, Item, Pagination, Result, floats::Floats, pull::Pulled,
+    BTreeMap, Content, Cut, Diagnostic, FlowHead, Geometry, Item, Pagination, Result,
+    floats::Floats,
+    kept::{Kept, Marks},
+    pull::Pulled,
     turns::Fitting,
 };
 use crate::{BlockId, Paragraph, runtime::Job, vdt::Influence};
-use std::{collections::BTreeSet, ops::Range};
+use std::{cell::OnceCell, collections::BTreeSet, ops::Range};
 
+mod ahead;
 mod gaps;
 mod propose;
 use gaps::{Candidate, GROWN, Key, Kind, Segment};
+use propose::Trial;
 
 /// Rounds in which one run of pages can try something new.
 const ROUNDS: usize = 10;
@@ -24,6 +29,9 @@ const BOX_EPS: f64 = 0.5;
 pub(super) struct Levers {
     /// White above a piece of an item, in layout units.
     lines: BTreeMap<Key, f64>,
+    /// The formulas among those. They only move under an object that heads
+    /// their column.
+    formulas: BTreeSet<usize>,
     /// Depth of the lines that some paragraphs run long.
     longer: BTreeMap<usize, f64>,
     /// Cuts to reuse. Without them each closing band looks for its own.
@@ -44,6 +52,7 @@ impl Levers {
     pub const fn none() -> Self {
         Self {
             lines: BTreeMap::new(),
+            formulas: BTreeSet::new(),
             longer: BTreeMap::new(),
             caps: None,
             asked: BTreeMap::new(),
@@ -52,9 +61,9 @@ impl Levers {
             crops: BTreeSet::new(),
         }
     }
-    /// Room above an item where it begins.
+    /// Room above an item where it begins, under others of its column.
     pub fn above(&self, item: usize) -> f64 {
-        self.piece(item, 0)
+        if self.formulas.contains(&item) { 0. } else { self.piece(item, 0) }
     }
     /// Room above a piece of an item, `piece` others standing before it.
     pub fn piece(&self, item: usize, piece: u32) -> f64 {
@@ -95,8 +104,11 @@ impl Levers {
                 Some((i, more as f64 * items[i].height()))
             })
             .collect();
-        let moves = |&(&(item, _), _): &(&Key, &f64)| items[item].role != crate::vdt::Role::Formula;
+        // No lever moves a resource of the text down.
+        let moves = |&(&(item, _), _): &(&Key, &f64)| !super::embedded(&items[item]);
         self.lines = applied.lines.iter().filter(moves).map(|(&key, n)| (key, n * grid)).collect();
+        let formula = |&i: &usize| items[i].role == crate::vdt::Role::Formula;
+        self.formulas = self.lines.keys().map(|k| k.0).filter(formula).collect();
     }
 }
 
@@ -166,14 +178,14 @@ struct Applied {
     grown: BTreeMap<usize, (f64, Box<crate::layout::Display>)>,
 }
 
-/// What one segment asks of the next placement.
-#[derive(Default)]
-struct Trial {
-    lines: Vec<Key>,
-    /// Paragraphs offered, tried or not, and the lines asked of each.
-    offered: Vec<(usize, i8)>,
-    won: Vec<(usize, i8)>,
-    failed: Vec<(usize, i8)>,
+/// The placement of a round, as its segments judge it.
+struct After<'a> {
+    placed: &'a Pagination,
+    found: &'a [Segment],
+    /// The segments before this one stand on the pages of the last round.
+    level: bool,
+    /// Pages that lost a float they had with its citation.
+    gone: &'a OnceCell<BTreeSet<usize>>,
 }
 
 #[derive(Default)]
@@ -206,6 +218,10 @@ struct Driver<'r, 'a, 'b, 'p, 'j> {
     // The items or the placement at hand belong to a refused round.
     stale: bool,
     exhausted: bool,
+    kept: Kept,
+    /// The last placement that was read, and what was found in it.
+    found: (Marks, Vec<Segment>),
+    ahead: ahead::Ahead,
 }
 
 /// What balancing did to a run.
@@ -234,7 +250,7 @@ pub(super) fn balance(
     if grid <= 0. {
         return Ok(Outcome::default());
     }
-    let segments = gaps::collect(round.plan, &policy, round.items, placed);
+    let segments = gaps::collect(round.plan, &policy, round.items, placed, &gaps::Known::default());
     // The column that such a box leaves can still fill up without the cut.
     let exits = placed.caps.values().any(|c| c.exit.is_some());
     // A band that its cut left level can have been short before it.
@@ -242,10 +258,10 @@ pub(super) fn balance(
     if !exits && segments.iter().all(Segment::settled) {
         return Ok(Outcome::default());
     }
-    for gap in segments.iter().flat_map(|s| &s.gaps) {
+    for gap in segments.iter().flat_map(|s| s.gaps.iter()) {
         influence.extend(gap.candidates.iter().map(|c| (round.items[c.item].id, Influence::Offered)));
     }
-    if !exits && segments.iter().flat_map(|s| &s.gaps).all(|g| g.candidates.is_empty()) {
+    if !exits && segments.iter().flat_map(|s| s.gaps.iter()).all(|g| g.candidates.is_empty()) {
         return Ok(Outcome::default());
     }
     let (pads, crops) = (given.pads.clone(), given.crops.clone());
@@ -260,6 +276,9 @@ pub(super) fn balance(
         read: BTreeMap::new(),
         stale: false,
         exhausted: false,
+        kept: Kept::default(),
+        found: Default::default(),
+        ahead: ahead::Ahead::default(),
     };
     driver.settle(placed)?;
     let moved = !driver.applied.lines.is_empty() || !driver.applied.loose.is_empty();
@@ -274,6 +293,12 @@ pub(super) fn balance(
     }
     influence.append(&mut read);
     Ok(Outcome { moved, exhausted, levers: Some(levers) })
+}
+
+/// Visit the keys whose value is not the same in both.
+fn changed<K: Ord>(a: &BTreeMap<K, f64>, b: &BTreeMap<K, f64>, mut visit: impl FnMut(&K)) {
+    a.iter().filter(|(k, v)| b.get(k) != Some(v)).for_each(|(k, _)| visit(k));
+    b.keys().filter(|k| !a.contains_key(k)).for_each(visit);
 }
 
 /// The paragraphs that are not set as they were measured first.
@@ -309,6 +334,7 @@ impl Driver<'_, '_, '_, '_, '_> {
         }
         self.levers.open = false;
         self.levers.caps = None;
+        self.kept.forget();
         let idle = self.applied.lines.is_empty() && self.applied.loose.is_empty();
         match given.filter(|_| idle && !self.stale) {
             Some(cut) => *placed = cut,
@@ -335,17 +361,19 @@ impl Driver<'_, '_, '_, '_, '_> {
     }
 
     fn reset(&mut self, placed: &Pagination) {
-        self.segments = gaps::collect(self.on.plan, &self.policy, self.on.items, placed);
+        self.segments = self.collect(placed);
     }
 
     /// Set the pictures to the lines they have at hand.
     fn grow(&mut self) {
         let Applied { lines, grown, .. } = &mut self.applied;
+        let kept = &mut self.kept;
         let wanted = |item: usize| lines.get(&(item, GROWN)).copied().unwrap_or(0.);
         let items = &mut *self.on.items;
         grown.retain(|&i, (now, before)| {
             let keep = wanted(i) == *now;
             if !keep {
+                kept.change(i);
                 items[i].content = Content::Display((**before).clone());
             }
             keep
@@ -362,6 +390,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 *d = (*whole).clone();
             }
             if let Some(next) = d.picture_fit.as_ref().and_then(|fit| fit.grow(d, rows, grid)) {
+                kept.change(i);
                 grown.insert(i, (rows, Box::new(std::mem::replace(d, next))));
             }
         }
@@ -371,22 +400,29 @@ impl Driver<'_, '_, '_, '_, '_> {
         self.grow();
         let round = &mut *self.on;
         round.job.cancel.check()?;
+        let lines = std::mem::take(&mut self.levers.lines);
+        let longer = std::mem::take(&mut self.levers.longer);
         self.levers.set(&self.applied, round.items, round.plan.styles.body.text.leading);
+        changed(&lines, &self.levers.lines, |key| self.kept.change(key.0));
+        changed(&longer, &self.levers.longer, |&item| self.kept.change(item));
         self.notes.clear();
         round.fit.keep = kept(&round.pulled, &self.applied);
         let plan = Geometry { levers: &self.levers, ..*round.plan };
-        round.floats.place(&plan, round.items, round.job, &mut self.notes, Some(round.fit.again()))
+        let fit = Fitting { kept: Some(&mut self.kept), ..round.fit.again() };
+        round.floats.place(&plan, round.items, round.job, &mut self.notes, Some(fit))
     }
 
     fn rounds(&mut self, placed: &mut Pagination) -> Result<()> {
         let grid = self.on.plan.styles.body.text.leading;
         self.levers.caps = Some(placed.caps.clone());
+        self.kept.forget();
         let mut ended = false;
         for _ in 0..DOCUMENT_ROUNDS {
             // Lines set for a side column. A trial puts others in their place.
             let set = !self.on.fit.original.is_empty();
             let accepted = std::mem::take(&mut self.applied.lines);
             let mut lines = accepted.clone();
+            self.ahead(&lines, grid)?;
             let mut trials = Vec::with_capacity(self.segments.len());
             for at in 0..self.segments.len() {
                 let trial = if self.segments[at].done { None } else { self.propose(at, &mut lines, grid)? };
@@ -403,7 +439,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 None
             } else {
                 let next = self.place()?;
-                let found = gaps::collect(self.on.plan, &self.policy, self.on.items, &next);
+                let found = self.collect(&next);
                 Some((next, found))
             };
             let proposed = std::mem::replace(&mut self.applied.lines, accepted);
@@ -412,11 +448,13 @@ impl Driver<'_, '_, '_, '_, '_> {
                 let pairs = || self.segments.iter().zip(found);
                 pairs().position(|(a, b)| a.pages != b.pages).unwrap_or(pairs().len())
             });
+            let gone = OnceCell::new();
             let mut kept = 0;
             let mut refused = 0;
             for (at, trial) in trials.into_iter().enumerate() {
                 let Some(trial) = trial else { continue };
-                let after = next.as_ref().map(|(p, found)| (p, found.as_slice(), at <= level));
+                let after =
+                    next.as_ref().map(|(placed, found)| After { placed, found, level: at <= level, gone: &gone });
                 if self.judge(at, trial, &proposed, after) {
                     kept += 1;
                 } else {
@@ -438,13 +476,7 @@ impl Driver<'_, '_, '_, '_, '_> {
     }
 
     /// Keep or refuse the share of one segment in the round just placed.
-    fn judge(
-        &mut self,
-        at: usize,
-        trial: Trial,
-        proposed: &BTreeMap<Key, f64>,
-        next: Option<(&Pagination, &[Segment], bool)>,
-    ) -> bool {
+    fn judge(&mut self, at: usize, trial: Trial, proposed: &BTreeMap<Key, f64>, next: Option<After<'_>>) -> bool {
         let Trial { lines, offered, won, failed } = trial;
         for &(i, n) in &failed {
             self.fail(i, n);
@@ -452,15 +484,15 @@ impl Driver<'_, '_, '_, '_, '_> {
         let s = &self.segments[at];
         // An earlier segment that changed its pages moved this one. The
         // round says nothing about its own levers.
-        let aligned = next.is_none_or(|(_, found, level)| found.len() > at && level);
+        let aligned = next.as_ref().is_none_or(|n| n.found.len() > at && n.level);
         let framed = s.frames(&lines);
         let only_frames = !lines.is_empty() && framed.len() == lines.len() && offered.is_empty();
         let mut divergent = None;
-        if aligned && let Some((placed, found, _)) = next {
-            divergent = s.divergence(&found[at..]);
-            let after = &found[at];
+        if aligned && let Some(next) = next {
+            divergent = s.divergence(&next.found[at..]);
+            let after = &next.found[at];
             // Objects alone on the last page may find room on those before it.
-            if s.stands(after) && self.held(s, placed) {
+            if s.stands(after) && self.held(s, &next) {
                 let (old, new) = (s.empty(), after.empty());
                 // A box that settles onto the last line closes less than
                 // a line, which the count does not see.
@@ -486,6 +518,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 && let Content::Text { paragraph, .. } = &mut self.on.items[*i].content
             {
                 *paragraph = reset.paragraph;
+                self.kept.change(*i);
                 self.on.fit.original.remove(i);
             }
         }
@@ -511,10 +544,19 @@ impl Driver<'_, '_, '_, '_, '_> {
 
     /// The cuts of the segment still hold their bands, and so do the
     /// sheets that a float shares with its citation.
-    fn held(&self, s: &Segment, placed: &Pagination) -> bool {
-        self.levers.caps.iter().flatten().all(|(key, _)| !s.pages.contains(&key.0) || placed.caps.contains_key(key))
-            && self.on.floats.lost_heads(self.on.items, placed, |page| s.pages.contains(&page)).is_empty()
-            && self.on.pulled.held(self.on.floats, self.on.items, placed, |page| s.pages.contains(&page))
+    fn held(&self, s: &Segment, next: &After<'_>) -> bool {
+        let placed = next.placed;
+        // The pages are those of a sheet, and no segment shares one: what a
+        // former segment put back says nothing about the pages of this one.
+        let gone = next.gone.get_or_init(|| {
+            let heads = self.on.floats.lost_heads(self.on.items, placed);
+            let mut pages: BTreeSet<usize> = heads.into_iter().map(|h| h.1).collect();
+            pages.extend(self.on.pulled.lost(self.on.floats, self.on.items, placed));
+            pages
+        });
+        let own = (*s.pages.start(), 0)..=(*s.pages.end(), usize::MAX);
+        self.levers.caps.iter().all(|caps| caps.range(own.clone()).all(|(key, _)| placed.caps.contains_key(key)))
+            && gone.range(s.pages.clone()).next().is_none()
     }
 
     fn fail(&mut self, item: usize, lines: i8) {

@@ -481,8 +481,10 @@ pub(super) fn write(
         _ => {
             faces(&mut out, book, style, matches!(kind, "paragraph" | "listItem" | "code"));
             out.set("textAlign", align(style.align));
-            // Its own direction, where the page reads the other way.
-            if !style.writing.vertical() && style.rtl != (sheet.axes.0[0] < 0.) {
+            // Its own direction, where the page reads the other way. Boxes and
+            // frames do not tell that of their text.
+            let own = frame.is_none() && f.parent.is_none();
+            if own && !style.writing.vertical() && style.rtl != (sheet.axes.0[0] < 0.) {
                 out.set("direction", if style.rtl { "rtl" } else { "ltr" });
             }
         }
@@ -1021,6 +1023,11 @@ fn marker(out: &mut Record, sheet: Sheet<'_>, f: &Fragment) {
         _ => "ordered",
     };
     out.set("listKind", kind);
+    if matches!(book.block(f.block).map(|b| &b.kind), Some(BlockKind::ListItem(ListKind::Task(true), ..)))
+        && book.styles().completed_task().0
+    {
+        out.set("strikethroughText", true);
+    }
     let Some(placed) = f.lines.iter().find(|l| l.role == LineRole::Marker) else { return };
     let line = &placed.line;
     let bounds = axes.bounds(placed.bounds);

@@ -64,7 +64,8 @@ fn pictures(epub: &Publication) -> Vec<String> {
         .collect();
     for part in text.split("../images/").skip(1) {
         let name = &part[..part.find('"').unwrap()];
-        assert!(shown.contains(&name), "{name} {shown:?}");
+        // The page of the cover shows the picture of the cover.
+        assert!(name == "cover.jpg" || shown.contains(&name), "{name} {shown:?}");
     }
     assert!(shown.iter().all(|name| text.contains(&format!("href=\"images/{name}\""))));
     shown.iter().map(|name| name.rsplit_once('.').unwrap().1.to_owned()).collect()

@@ -24,6 +24,7 @@ const LONG: &str = "postext/long";
 pub(super) enum Kind {
     Mark,
     Isolate,
+    Language,
     Title,
     Note,
     Kunten,
@@ -60,6 +61,7 @@ pub(super) struct Rules<'a> {
 /// What has no place in the source stands inside the rest.
 const LAST: usize = usize::MAX;
 const STYLED: usize = LAST - 4;
+const TONGUE: usize = LAST - 5;
 
 fn number(s: &str) -> usize {
     s.parse().unwrap_or(0)
@@ -87,6 +89,10 @@ impl<'a> Rules<'a> {
             }
             if let Some((side, at)) = get(ISOLATE).and_then(|v| v.split_once('/')) {
                 out.push(level(number(at), Kind::Isolate, side.into()));
+            }
+            if let Some(tag) = span.passage_language() {
+                let at = out.iter().find(|l| l.kind == Kind::Isolate).map_or(TONGUE, |l| l.at);
+                out.push(level(at, Kind::Language, tag.into()));
             }
             if let Some(ids) = get(BOOK)
                 && let Some(rules) = rules
@@ -370,8 +376,15 @@ impl<'a> Level<'a> {
     fn placed(&self) -> bool {
         matches!(
             self.kind,
-            Kind::Mark | Kind::Isolate | Kind::Title | Kind::Note | Kind::Kunten | Kind::Name | Kind::Side
-        ) && self.at < STYLED
+            Kind::Mark
+                | Kind::Isolate
+                | Kind::Language
+                | Kind::Title
+                | Kind::Note
+                | Kind::Kunten
+                | Kind::Name
+                | Kind::Side
+        ) && self.at < TONGUE
     }
 }
 
@@ -383,6 +396,7 @@ impl Level<'_> {
         match self.kind {
             Kind::Mark => write!(out, "<mark{}>", self.class())?,
             Kind::Isolate => write!(out, "<bdi dir=\"{}\">", self.value)?,
+            Kind::Language => write!(out, "<span lang=\"{0}\" xml:lang=\"{0}\">", super::Xml(&self.value))?,
             Kind::Ruby => write!(out, "<ruby{}>", self.class())?,
             Kind::Term => out.push_str("<dfn>"),
             Kind::Short => write!(out, "<abbr title=\"{}\">", super::Xml(&self.value))?,

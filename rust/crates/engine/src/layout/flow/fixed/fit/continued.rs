@@ -319,14 +319,18 @@ pub(super) fn paginate(
                         slot.from = Some(id(input, k, generation - 1));
                     } else {
                         slot.to = Some(id(input, k, generation + 1));
-                        let top = trials.mark(
-                            geometry.styles,
-                            format,
-                            &design.frames()[k],
-                            true,
-                            input.at + generation + 1,
-                            None,
-                        )?;
+                        let top = if at == Cursor::default() {
+                            None
+                        } else {
+                            trials.mark(
+                                geometry.styles,
+                                format,
+                                &design.frames()[k],
+                                true,
+                                input.at + generation + 1,
+                                None,
+                            )?
+                        };
                         let inset = top.as_ref().map_or(0., |p| p.paragraph.depth);
                         let unread = run.unread.filter(|_| format.scale == 1.).map(|u| u.advance(story, slot));
                         heights[k] = unread.map_or_else(

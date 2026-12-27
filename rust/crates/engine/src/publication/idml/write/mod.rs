@@ -4,7 +4,6 @@
 //! comparing the writer independently of pagination.
 mod colors;
 mod conditions;
-mod controls;
 mod defaults;
 mod dies;
 mod fields;

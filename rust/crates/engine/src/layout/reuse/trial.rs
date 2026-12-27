@@ -1,7 +1,9 @@
 //! A paragraph set with a line more or a line fewer, to fill a column.
 use crate::{
     CancellationToken, Composer, Line, Measures, Paragraph, ParagraphStyle, Result, Statistics, Styles,
-    layout::opening, markup::Text, paragraph::mostly_joining,
+    layout::opening,
+    markup::Text,
+    paragraph::{Prepared, mostly_joining},
 };
 use std::sync::Arc;
 
@@ -95,14 +97,22 @@ impl Tried<'_> {
             self.paragraph.lines.len()
         };
         measures.looseness = target - optimum as i32;
+        let Ok(count) = usize::try_from(target) else { return Ok(None) };
+        let mut inputs = Prepared::of(self.text);
         let mut rung = 0.;
         loop {
             cancel.check()?;
             style.text.tracking = base + sign * rung / 1000. * style.text.size;
-            let candidate = opening::set(worker, self.text, self.units, &style, &measures, self.opening)?;
+            // Most trials give other lines than those asked for. Without an
+            // initial that is known before any letter is shaped.
+            let candidate = if self.opening.is_some() {
+                let set = opening::set(worker, self.text, self.units, &style, &measures, self.opening)?;
+                Some(set).filter(|p| p.lines.len() == count && !p.runt)
+            } else {
+                worker.exactly(count, (self.text, self.units), &style, &measures, &mut inputs)?
+            };
             stats.measured += 1;
-            if candidate.lines.len() as i32 == target
-                && !candidate.runt
+            if let Some(candidate) = candidate
                 && candidate.lines.iter().all(|l| !l.overfull)
                 && limits.allow(&candidate.lines)
             {

@@ -87,6 +87,16 @@ fn stood(frame: &Frame, out: &mut Vec<f64>) {
     }
 }
 
+/// Whether an item has text to set smaller. A picture, a table or a box with
+/// nothing else has none.
+pub(super) fn worded(item: &Item) -> bool {
+    match &item.content {
+        Content::Display(_) | Content::Control(_) => false,
+        Content::Inset(frame) => frame.items().any(worded),
+        _ => true,
+    }
+}
+
 impl Trials<'_, '_> {
     /// Whether everything from here on can take another width.
     pub(super) fn pliable(&self, items: &[Item]) -> bool {
@@ -96,11 +106,9 @@ impl Trials<'_, '_> {
         items.iter().all(|item| supple(item) || own(item.id))
     }
 
-    /// Whether a story has text to set smaller, before `from` or after it. A
-    /// picture alone has none.
+    /// Whether a story has text to set smaller, before `from` or after it.
     pub(super) fn shrinks(&self, items: &[Item], from: usize) -> bool {
-        let mut words = items.iter().filter(|item| !matches!(item.content, Content::Display(_) | Content::Control(_)));
-        words.next().is_some() && items.get(from..).is_some_and(|rest| self.pliable(rest))
+        items.iter().any(worded) && items.get(from..).is_some_and(|rest| self.pliable(rest))
     }
 
     /// The design of a heading at another width, with the lines of its title

@@ -48,6 +48,8 @@ struct Template {
 #[derive(Default)]
 pub(super) struct FurniturePlan {
     pub taken: Vec<bool>,
+    /// The page has a running head or foot, on a master or not.
+    set: bool,
     keys: BTreeSet<String>,
     roles: BTreeSet<String>,
     items: Vec<Template>,
@@ -56,6 +58,7 @@ impl FurniturePlan {
     pub fn new(page: &Sheet, config: &Value, active: bool, titles: &mut HashSet<String>) -> Self {
         let mut plan = Self { taken: vec![false; page.items.len()], ..Default::default() };
         let Some(start) = page.start.filter(|_| active) else { return plan };
+        plan.set = true;
         let mut groups = vec![Vec::new(); page.blocks.len()];
         for (i, it) in page.items.iter().enumerate().skip(start) {
             if let Some(j) = page.blocks.iter().position(|b| inside(b.bbox, it.center())) {
@@ -84,10 +87,10 @@ impl FurniturePlan {
                         titles.insert(own);
                     }
                 }
-                replace = Some((
-                    content,
-                    el["align"].as_str().filter(|s| matches!(*s, "left" | "right" | "center")).map(str::to_owned),
-                ));
+                // The text of a running head is centred unless it says more.
+                let align = el["align"].as_str().unwrap_or("center");
+                let align = matches!(align, "left" | "right" | "center").then(|| align.to_owned());
+                replace = Some((content, align));
             }
             plan.keys.insert(name.clone());
             plan.roles.insert(el["pages"].as_str().unwrap_or("all").to_owned());
@@ -138,9 +141,11 @@ fn assign(ids: &mut Ids, plans: &[FurniturePlan], left: &[bool], facing: bool) -
         return masters;
     }
     let mut pairs = HashMap::<_, usize>::new();
-    for i in 1..plans.len() {
-        if left[i - 1] && !left[i] {
-            *pairs.entry((&plans[i - 1].keys, &plans[i].keys)).or_default() += 1
+    // Openers and blanks have no furniture, and do not part two pages.
+    let set = (0..plans.len()).filter(|&i| plans[i].set).collect::<Vec<_>>();
+    for w in set.windows(2) {
+        if left[w[0]] && !left[w[1]] {
+            *pairs.entry((&plans[w[0]].keys, &plans[w[1]].keys)).or_default() += 1
         }
     }
     let mut removed = HashSet::new();

@@ -3,7 +3,7 @@ use super::super::{
     media::{Asset, identify},
     svg,
 };
-use super::{N, Reader, Xml, assets::suffix, controls, lighten::change, weight::EpubPicture};
+use super::{N, Reader, assets::suffix, controls, lighten::change, opf::Files, weight::EpubPicture};
 use crate::{CancellationToken, Error, Result, Stage, parallel, runtime::Job};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -29,161 +29,6 @@ impl Reader<'_> {
         asset.check_standalone()?;
         Ok(Some(asset))
     }
-    fn opf(
-        &self,
-        cover: Option<&Asset>,
-        plates: &BTreeMap<String, Asset>,
-        drawn: &BTreeSet<usize>,
-        holds: &[Vec<&str>],
-        regions: bool,
-    ) -> Result<String> {
-        let m = &self.book.meta;
-        // A comic turns its pages the way it is read, in any language.
-        let comic = if self.fixed { super::comic::direction(self.book.view) } else { None };
-        let right = self.book.view.styles().page.right_binding;
-        let right = comic.map_or(right, |d| d == crate::comics::Direction::Rtl);
-        let progression = if right { "rtl" } else { "ltr" };
-        let mut opf = format!(
-            r##"<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="{}" dir="{}">
-<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-<dc:identifier id="book-id">{}</dc:identifier>
-<dc:title id="title">{}</dc:title><meta refines="#title" property="title-type">main</meta>
-<dc:language>{}</dc:language><meta property="dcterms:modified">{}</meta>
-"##,
-            Xml(&m.language),
-            self.direction(),
-            Xml(&m.identifier),
-            Xml(&m.title),
-            Xml(&m.language),
-            m.modified
-        );
-        if !m.subtitle.is_empty() {
-            write!(
-                opf,
-                r##"<dc:title id="subtitle">{}</dc:title><meta refines="#subtitle" property="title-type">subtitle</meta>"##,
-                Xml(&m.subtitle)
-            )?
-        }
-        for (k, v) in [("creator", &m.creators), ("subject", &m.subjects)] {
-            for s in v {
-                writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
-            }
-        }
-        let date = super::date::w3c(&m.date).unwrap_or_default();
-        for (k, s) in
-            [("description", &m.description), ("date", &date), ("publisher", &m.publisher), ("rights", &m.rights)]
-        {
-            if !s.is_empty() {
-                writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
-            }
-        }
-        let mut prop = |k: &str, s: &str| writeln!(opf, "<meta property=\"{k}\">{}</meta>", Xml(s));
-        prop("schema:accessMode", "textual")?;
-        if self.fixed || self.assets.has_pictures {
-            prop("schema:accessMode", "visual")?
-        }
-        if self.assets.has_alt {
-            prop("schema:accessModeSufficient", "textual")?
-        }
-        for kind in
-            ["structuralNavigation", "tableOfContents", "readingOrder", "pageNavigation", "printPageNumbers", "ARIA"]
-        {
-            prop("schema:accessibilityFeature", kind)?
-        }
-        if self.assets.has_pictures && self.assets.has_alt {
-            prop("schema:accessibilityFeature", "alternativeText")?
-        }
-        let (mathml, described) = self.formulas.written(holds);
-        for kind in [("MathML", mathml), ("latex", mathml), ("describedMath", described)] {
-            if kind.1 {
-                prop("schema:accessibilityFeature", kind.0)?
-            }
-        }
-        if self.fixed {
-            prop("rendition:layout", "pre-paginated")?;
-            prop("rendition:orientation", "auto")?;
-            prop("rendition:spread", "auto")?;
-        } else {
-            prop("schema:accessibilityFeature", "displayTransformability")?
-        }
-        prop("schema:accessibilityHazard", "unknown")?;
-        prop(
-            "schema:accessibilitySummary",
-            if self.fixed {
-                "Fixed pages with a separate text layer, logical reading order and navigation by page and heading."
-            } else {
-                "Reflowable chapters with navigation by heading and print page."
-            },
-        )?;
-        if comic.is_some() && right && !self.book.view.styles().page.writing.vertical() {
-            // Kindle takes the progression from this.
-            opf.push_str("<meta name=\"primary-writing-mode\" content=\"horizontal-rl\"/>")
-        }
-        self.comic_metadata(&mut opf)?;
-        if cover.is_some() {
-            opf.push_str("<meta name=\"cover\" content=\"cover-image\"/>")
-        }
-        opf.push_str(
-            r#"</metadata><manifest>
-<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
-<item id="style" href="styles/book.css" media-type="text/css"/>
-"#,
-        );
-        if regions {
-            opf.push_str(
-                "<item id=\"regions\" href=\"regions.xhtml\" media-type=\"application/xhtml+xml\" properties=\"data-nav\"/>\n",
-            )
-        }
-        if let Some(img) = cover {
-            writeln!(
-                opf,
-                r#"<item id="cover-image" href="images/cover.{}" media-type="{}" properties="cover-image"/>"#,
-                suffix(img.mime)?,
-                img.mime
-            )?
-        }
-        for (i, r) in self.assets.files.iter().enumerate() {
-            writeln!(opf, r#"<item id="a{i}" href="{}" media-type="{}"/>"#, r.path, r.asset.mime)?
-        }
-        #[cfg(feature = "pdf")]
-        for (i, (path, mime, _)) in self.live.iter().flat_map(|l| l.files()).enumerate() {
-            writeln!(opf, r#"<item id="f{i}" href="{path}" media-type="{mime}"/>"#)?
-        }
-        for (i, (name, asset)) in plates.iter().enumerate() {
-            writeln!(opf, r#"<item id="p{i}" href="images/{name}" media-type="{}"/>"#, asset.mime)?
-        }
-        if holds.iter().flatten().any(|name| *name == "scripted") {
-            opf.push_str(
-                "<item id=\"exercises\" href=\"scripts/exercises.js\" media-type=\"application/javascript\"/>\n",
-            );
-        }
-        for (i, names) in holds.iter().enumerate() {
-            let properties =
-                if names.is_empty() { String::new() } else { format!(r#" properties="{}""#, names.join(" ")) };
-            writeln!(
-                opf,
-                r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"{properties}/>"#,
-                self.path(i)
-            )?;
-            if self.fixed && !drawn.contains(&i) {
-                writeln!(opf, r#"<item id="g{i}" href="art/page-{}.svg" media-type="image/svg+xml"/>"#, i + 1)?
-            }
-        }
-        writeln!(opf, "</manifest><spine toc=\"ncx\" page-progression-direction=\"{progression}\">")?;
-        for i in 0..self.count() {
-            if self.fixed {
-                let side =
-                    if self.book.view.styles().page.recto(i) == (progression == "ltr") { "right" } else { "left" };
-                writeln!(opf, "<itemref idref=\"s{i}\" properties=\"page-spread-{side}\"/>")?
-            } else {
-                writeln!(opf, "<itemref idref=\"s{i}\"/>")?
-            }
-        }
-        opf.push_str("</spine></package>\n");
-        Ok(opf)
-    }
     pub(super) fn package(&self, job: &mut Job<'_>) -> Result<(Vec<u8>, Vec<EpubPicture>)> {
         let mut zip = Container::new(self.options.max_bytes)?;
         zip.add("mimetype", &b"application/epub+zip"[..], 0)?;
@@ -198,7 +43,7 @@ impl Reader<'_> {
         }
         let mut nav = self.root(&self.book.meta.title);
         nav.push_str("</head><body>");
-        self.navigation(&mut nav)?;
+        self.navigation(&mut nav, cover.is_some())?;
         nav.push_str("</body></html>");
         zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
         zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
@@ -215,7 +60,8 @@ impl Reader<'_> {
                 &format!("OEBPS/images/cover.{}", suffix(asset.mime)?),
                 &asset.bytes,
                 if asset.mime == "image/svg+xml" { 6 } else { 0 },
-            )?
+            )?;
+            zip.add(&format!("OEBPS/{}", self.cover_path()), self.cover_page(asset)?.into_bytes(), 9)?
         }
         for r in &self.assets.files {
             job.cancel.check()?;
@@ -231,7 +77,7 @@ impl Reader<'_> {
         let mut plates = BTreeMap::new();
         let mut drawn = BTreeSet::new();
         let mut holds = vec![];
-        let mut scripted = false;
+        let (mut scripted, mut coordinated) = (false, false);
         let pages: Vec<_> = (0..self.count()).collect();
         let workers = parallel::workers();
         let cancel = job.cancel;
@@ -256,6 +102,7 @@ impl Reader<'_> {
                     drawn.insert(i);
                 }
                 scripted |= part.scripted;
+                coordinated |= part.coordinated;
                 holds.push(properties(&part.text));
                 svg::gather(&mut plates, part.plates)?;
                 zip.add(&format!("OEBPS/{}", self.path(i)), part.text, 9)?;
@@ -269,15 +116,30 @@ impl Reader<'_> {
         if scripted {
             zip.add("OEBPS/scripts/exercises.js", controls::script(false), 9)?
         }
+        if coordinated {
+            zip.add("OEBPS/scripts/videos.js", super::video::SCRIPT, 9)?
+        }
+        let films = self.films();
+        for film in &films {
+            if let Some(id) = &film.file {
+                zip.add(&format!("OEBPS/{}", film.href), &self.book.view.document().file(id)?, 0)?
+            }
+        }
         let regions = if self.fixed { self.regions()? } else { None };
         if let Some(regions) = &regions {
             zip.add("OEBPS/regions.xhtml", regions.as_bytes(), 9)?
         }
-        zip.add(
-            "OEBPS/content.opf",
-            self.opf(cover.as_ref(), &plates, &drawn, &holds, regions.is_some())?.into_bytes(),
-            9,
-        )?;
+        let files = Files {
+            cover: cover.as_ref(),
+            plates: &plates,
+            drawn: &drawn,
+            holds: &holds,
+            regions: regions.is_some(),
+            exercises: scripted,
+            films: &films,
+            coordinated,
+        };
+        zip.add("OEBPS/content.opf", self.opf(&files)?.into_bytes(), 9)?;
         changes.extend(self.lighter.iter().flat_map(|l| l.changes()));
         Ok((zip.finish(job.cancel)?, changes))
     }
@@ -321,6 +183,7 @@ impl Reader<'_> {
             s.push_str(r#"<script src="../scripts/exercises.js" defer="defer"></script>"#);
             part.scripted = true;
         }
+        let head = s.len();
         s.push_str("</head><body");
         self.enlarged_body(&mut s, i)?;
         s.push('>');
@@ -331,6 +194,10 @@ impl Reader<'_> {
         }
         s.push_str(&records);
         s.push_str("</body></html>\n");
+        if super::video::coordinated(&s) {
+            s.insert_str(head, r#"<script src="../scripts/videos.js"></script>"#);
+            part.coordinated = true;
+        }
         part.text = s;
         Ok(part)
     }
@@ -351,6 +218,7 @@ fn properties(text: &str) -> Vec<&'static str> {
         .into_iter()
         .filter(|(name, _)| has(name))
         .map(|(_, declared)| declared)
+        .chain(text.contains("<video src=\"http").then_some("remote-resources"))
         .collect()
 }
 
@@ -363,4 +231,6 @@ struct Part {
     plates: Vec<(String, Asset)>,
     /// It has exercises to answer.
     scripted: bool,
+    /// It has films that stop the others.
+    coordinated: bool,
 }

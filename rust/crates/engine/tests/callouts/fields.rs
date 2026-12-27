@@ -207,9 +207,10 @@ fn idml_and_fixed_html_expose_one_copy_of_each_field() {
     let bytes = v.export(Format::Idml).unwrap().bytes;
     let book = idml::Document::read(&bytes).unwrap();
     let stories = book.stories.values().map(|s| s.plain_text()).collect::<Vec<_>>();
-    assert!(stories[0].trim() == "STRAßE COAST" && stories[1].trim() == "Plan Á", "{stories:?}");
+    // As in 1.x, a box is one story with a paragraph for each field.
+    let rows = stories.iter().flat_map(|s| s.lines()).collect::<Vec<_>>();
     for word in ["Plan Á", "STRAßE COAST", "Inside."] {
-        assert_eq!(stories.iter().filter(|s| s.trim() == word).count(), 1, "{stories:?}");
+        assert_eq!(rows.iter().filter(|s| s.trim() == word).count(), 1, "{stories:?}");
     }
 }
 

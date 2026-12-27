@@ -4,6 +4,7 @@ use super::super::{Geometry, Item, Pagination, Slice};
 use super::{Band, Space};
 use crate::Rect;
 use crate::layout::Content;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Whether an object stands at a point of its page.
 pub(super) fn pinned(item: &Item) -> bool {
@@ -41,9 +42,25 @@ pub(super) struct Sheets<'a> {
     pub regular: usize,
     pub height: f64,
     pub grid: f64,
+    previous: &'a Space,
+    /// Where the last round had each box.
+    stood: BTreeSet<(usize, usize)>,
+    /// What is fastened on each page.
+    taken: BTreeMap<usize, Vec<Slice>>,
 }
 
-impl Sheets<'_> {
+impl<'a> Sheets<'a> {
+    pub(super) fn new(
+        plan: &'a Geometry<'a>,
+        items: &'a [Item],
+        flow: &'a Pagination,
+        previous: &'a Space,
+        (regular, height, grid): (usize, f64, f64),
+    ) -> Self {
+        let stood = previous.placed.iter().filter(|s| pinned(&items[s.item])).map(|s| (s.item, s.page)).collect();
+        Self { plan, items, flow, regular, height, grid, previous, stood, taken: BTreeMap::new() }
+    }
+
     /// The flow frames and the text area of a page, in the same axes.
     fn columns(&self, page: u32) -> (Vec<Rect>, Rect) {
         let style = &self.plan.styles.page;
@@ -103,7 +120,7 @@ impl Sheets<'_> {
             }
         }
         let area = Rect { y: frame.y - content.y, ..frame };
-        free &= !space.placed.iter().any(|s| {
+        free &= !self.taken.get(&(page as usize)).into_iter().flatten().any(|s| {
             let place = space.pinned.get(&s.item).map(|&(x, width)| (content.x + x, width));
             let (x, width) = place.unwrap_or_else(|| {
                 if s.wide {
@@ -114,12 +131,12 @@ impl Sheets<'_> {
                 let first = columns[s.column];
                 (first.x.min(last.x), first.right().max(last.right()) - first.x.min(last.x))
             });
-            s.page == page as usize && Rect::new(x, s.y, width, s.depth).intersects(area)
+            Rect::new(x, s.y, width, s.depth).intersects(area)
         });
         let end = request.anchor.map_or(0, |a| self.flow.reach(self.regular, a.item, true));
-        free &= !self.flow.slices[..end].iter().any(|s| {
-            s.wide && s.page == page as usize && Rect::new(content.x, s.y, content.width, s.depth).intersects(area)
-        });
+        let start = self.flow.slices.partition_point(|s| s.page < page as usize).min(end);
+        let own = self.flow.slices[start..end].iter().take_while(|s| s.page == page as usize);
+        free &= !own.into_iter().any(|s| s.wide && Rect::new(content.x, s.y, content.width, s.depth).intersects(area));
         Zone { frame: Rect { x: frame.x - content.x, ..area }, cuts, free }
     }
 
@@ -138,10 +155,11 @@ impl Sheets<'_> {
 
     /// Fasten the box on the page of the text it follows, or on the next
     /// one when it would cover what is already set there.
-    pub(super) fn fasten(&self, space: &mut Space, previous: &Space, page: u32, request: &Request<'_>) {
+    pub(super) fn fasten(&mut self, space: &mut Space, page: u32, request: &Request<'_>) {
+        let previous = self.previous;
         // The room it asked for sent the text it follows to the next page.
         let tried = previous.refused.contains(&(request.item, page.saturating_sub(1)))
-            || previous.placed.iter().any(|s| s.item == request.item && request.closing && s.page + 1 == page as usize);
+            || request.closing && page > 0 && self.stood.contains(&(request.item, page as usize - 1));
         let home = if tried { page - 1 } else { page };
         let refused = tried || previous.refused.contains(&(request.item, page));
         if refused {
@@ -172,7 +190,7 @@ impl Sheets<'_> {
         let column = zone.cuts.first().map_or(0, |&(c, _)| c as usize);
         let Content::Inset(inset) = &self.items[request.item].content else { unreachable!() };
         space.pinned.insert(request.item, (zone.frame.x, zone.frame.width));
-        space.placed.push(Slice {
+        let slice = Slice {
             item: request.item,
             page: target as usize,
             column,
@@ -183,7 +201,9 @@ impl Sheets<'_> {
             before: 0.,
             grid_end: false,
             floating: true,
-        });
+        };
+        self.taken.entry(slice.page).or_default().push(slice.clone());
+        space.placed.push(slice);
     }
 
     /// Text after the box goes on where the box is: on the next page.

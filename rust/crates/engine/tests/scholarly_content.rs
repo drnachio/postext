@@ -176,3 +176,23 @@ fn the_indexes_of_a_book_are_in_alphabetical_order() {
     let at = |part: &str| xml.find(part).unwrap_or_else(|| panic!("{part}\n{xml}"));
     assert!(at("<term>z") < at("<term>y") && at("<term>y") < at("<term>x"), "{xml}");
 }
+
+#[test]
+fn a_note_of_several_lines_and_calligraphic_letters_are_valid() {
+    let resources = json!([{"id":"t","kind":"table","typeId":"table","note":"One.\\\\Two.",
+        "table":{"model":{"rows":[[{"content":"a\nb"}]]}}}]);
+    let xml = export(Format::Jats, "en", &["$\\mathcal{A}$\n\n::resource{id=\"t\"}\n"], json!({}), resources);
+    // 1.x writes a break here, which no paragraph can have.
+    has(&xml, "<table-wrap-foot><p>One.</p><p>Two.</p></table-wrap-foot>");
+    has(&xml, "<td>a<break/>b</td>");
+    has(&xml, " mathvariant=\"script\">A</mml:mi>");
+    assert!(!xml.contains("=\"-tex-"), "{xml}");
+}
+
+#[test]
+fn a_proof_and_a_script_without_a_base_are_valid() {
+    let text = "${}^{14}C$ $^2$ $\\begin{prooftree}\\AxiomC{A}\\UnaryInfC{B}\\end{prooftree}$\n";
+    let xml = export(Format::Jats, "en", &[text], json!({}), json!([]));
+    has(&xml, "<mml:msup><mml:mrow></mml:mrow><mml:mn>2</mml:mn></mml:msup>");
+    assert!(!xml.contains(" semantics="), "{xml}");
+}

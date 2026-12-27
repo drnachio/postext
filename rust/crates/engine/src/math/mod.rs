@@ -149,6 +149,14 @@ impl Node {
                         write!(out, " {k}=\"{}\"", DoubleQuoted(&v))?
                     }
                 }
+                // The DTD of JATS has a list of variants, and it has no place
+                // for the notes of the reader of proofs.
+                #[cfg(feature = "publication")]
+                Writing::Prefixed if v.starts_with("-tex-") || *k == "semantics" => {
+                    if let Some(v) = schema::value(k, v) {
+                        write!(out, " {k}=\"{}\"", DoubleQuoted(&v))?
+                    }
+                }
                 _ => write!(out, " {k}=\"{}\"", DoubleQuoted(v))?,
             }
         }
@@ -162,8 +170,8 @@ impl Node {
         }
         for child in &self.children {
             #[cfg(feature = "publication")]
-            if how == Writing::Valid && schema::counts(self.name) && child.name == "mi" && child.text.is_empty() {
-                out.write_str("<mrow></mrow>")?;
+            if how != Writing::Plain && schema::counts(self.name) && child.name == "mi" && child.text.is_empty() {
+                write!(out, "<{prefix}mrow></{prefix}mrow>")?;
                 continue;
             }
             child.xml(out, how)?

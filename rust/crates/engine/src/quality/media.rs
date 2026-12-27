@@ -250,18 +250,31 @@ impl Snapshot {
     }
 
     /// Whether only boxes set beside the text or floated stand between two
-    /// blocks of it.
-    fn follows(&self, last: BlockId, next: BlockId) -> bool {
+    /// blocks of it. Text runs on from a wrapped box, so one in a later column
+    /// took the room that the first block left. A box of the side column or a
+    /// floated one takes none.
+    fn follows(&self, (page, last): (usize, &Fragment), next: BlockId) -> bool {
         let mut depth = 0;
-        (last.index + 1..next.index).all(|index| {
+        (last.block.index + 1..next.index).all(|index| {
             let id = BlockId { index, ..next };
-            match self.block(id).map(|b| &b.kind) {
-                Some(BlockKind::Begin(_)) => {
+            let Some(block) = self.block(id) else { return depth > 0 };
+            match &block.kind {
+                BlockKind::Begin(_) => {
                     depth += 1;
-                    let apart = |f: &Fragment| f.floating && f.callout.is_some();
-                    depth > 1 || self.locations(id).iter().any(|l| self.fragment(*l).is_some_and(apart))
+                    let wrapped = block.attrs.contains_key("wrap");
+                    depth > 1
+                        || self.locations(id).iter().any(|l| {
+                            self.fragment(*l).is_some_and(|f| {
+                                let aside = || {
+                                    let column = self.page(l.page).and_then(|p| p.columns.get(f.column));
+                                    column.is_some_and(|c| c.reserved_for_floats)
+                                };
+                                let stays = !wrapped || l.page == page && f.column == last.column || aside();
+                                f.floating && f.callout.is_some() && stays
+                            })
+                        })
                 }
-                Some(BlockKind::End(_)) => {
+                BlockKind::End(_) => {
                     depth -= 1;
                     depth >= 0
                 }
@@ -313,7 +326,7 @@ impl Snapshot {
                 // A zero-width placement immediately follows its
                 // paragraph or box and has no separate source index.
                 if source.start != source.end
-                    && (!self.follows(last.block, f.block)
+                    && (!self.follows((origin.index, last), f.block)
                         || !self.block(f.block).is_some_and(|b| matches!(b.kind, BlockKind::Resource(_))))
                 {
                     continue;

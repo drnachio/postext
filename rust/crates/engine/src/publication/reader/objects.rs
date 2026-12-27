@@ -105,7 +105,7 @@ impl Reader<'_> {
         let style = self.book.view.paragraph_style(self.book.items[i].read.id).unwrap_or(&self.book.view.styles().body);
         match &**name {
             "swatch" => sample(out, span, style)?,
-            "chip" => self.label(out, i, span, label, style)?,
+            "chip" => read_over(out, span, |out| self.label(out, i, span, label, style))?,
             "icon" => self.symbol(out, span, label, style)?,
             "conum" => callout(out, label, style, false, None)?,
             _ => return Ok(false),
@@ -140,6 +140,27 @@ impl Reader<'_> {
         out.push_str("</span>");
         Ok(())
     }
+}
+
+/// The readings that print has over a label.
+pub(super) fn reading(span: &Span) -> String {
+    let value = span.attrs.get(crate::exercises::print::READINGS);
+    let value = value.and_then(|v| serde_json::from_str::<serde_json::Value>(v).ok());
+    let rows = value.as_ref().and_then(|v| v[1].as_array()).into_iter().flatten();
+    rows.filter_map(|r| r[2].as_str()).collect::<Vec<_>>().join(" ")
+}
+
+/// A label with its readings. They ask for the word where the label is a
+/// blank.
+pub(super) fn read_over(out: &mut String, span: &Span, label: impl FnOnce(&mut String) -> Result<()>) -> Result<()> {
+    let reading = reading(span);
+    if reading.is_empty() {
+        return label(out);
+    }
+    out.push_str("<ruby>");
+    label(out)?;
+    write!(out, "<rt>{}</rt></ruby>", Xml(&reading))?;
+    Ok(())
 }
 
 fn field(out: &mut String, attrs: &crate::markup::Attributes, empty: bool) -> Result<()> {

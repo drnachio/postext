@@ -181,6 +181,8 @@ struct Stack<'a> {
     column: usize,
     y: f64,
     out: Vec<Placed>,
+    /// The pages of `out`.
+    filled: BTreeSet<usize>,
     excess: Vec<(usize, f64)>,
     after: BTreeMap<usize, usize>,
     lost: BTreeSet<usize>,
@@ -268,6 +270,7 @@ pub(super) fn stack(
         column: 0,
         y: 0.,
         out: vec![],
+        filled: BTreeSet::new(),
         excess: vec![],
         after: BTreeMap::new(),
         lost: BTreeSet::new(),
@@ -378,7 +381,9 @@ impl Stack<'_> {
             // A band below the first is recorded where it opens.
             let reserved = (self.wide)(page as u32);
             let top = if band == 0 { reserved.head } else { return None };
-            let first = self.flow.space.crossings.iter().find(|c| c.page == page);
+            let crossings = &self.flow.space.crossings;
+            debug_assert!(crossings.is_sorted_by_key(|c| c.page));
+            let first = crossings.get(crossings.partition_point(|c| c.page < page)).filter(|c| c.page == page);
             let foot = first.map_or(reserved.foot, |c| c.before);
             self.columns.insert((page, band), Column::new(top, self.height - foot));
         }
@@ -512,8 +517,7 @@ impl Stack<'_> {
             self.figures = sooner;
             self.figures(Fit::Strict, self.page, self.band);
             self.figures.extend::<Vec<_>>(later);
-            let held =
-                c.before > 0. || (self.wide)(c.page as u32).head > 0. || self.out.iter().any(|p| p.page == c.page);
+            let held = c.before > 0. || (self.wide)(c.page as u32).head > 0. || self.filled.contains(&c.page);
             let least = if held { super::seats::LEAST_TEXT * self.grid } else { 0. };
             let bottom = self.height - c.foot;
             let Some(column) = self.side(c.page, c.band) else { continue };
@@ -683,6 +687,7 @@ impl Stack<'_> {
         self.sized.extend(small.map(|small| (item, small)));
         let c = self.side(page, band).expect("side column");
         c.foot = (y + depth + below).min(bottom);
+        self.filled.insert(page);
         self.out.push(Placed { item, page, band, y, depth });
         true
     }

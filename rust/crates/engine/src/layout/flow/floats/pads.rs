@@ -80,10 +80,9 @@ impl Floats {
     /// The white that the figures of `flow`, set with that of `now`, need.
     pub(in crate::layout::flow) fn level(&self, items: &[Item], flow: &Pagination, now: &Pads) -> Pads {
         let mut bands: BTreeMap<(u32, usize), Vec<(&Slice, Landing)>> = BTreeMap::new();
-        let pinned = |item: usize| self.queue.iter().any(|e| e.item == item && e.ask.pin.is_some());
         for s in flow.slices.iter().filter(|s| s.floating && s.lines.start == 0) {
             if let Some(at) = flow.space.landings.get(&s.item).filter(|l| l.alone && l.page == s.page as u32)
-                && !pinned(s.item)
+                && self.entry(s.item).is_none_or(|e| e.ask.pin.is_none())
             {
                 bands.entry((at.page, at.band)).or_default().push((s, *at));
             }

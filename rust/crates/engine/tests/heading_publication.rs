@@ -160,7 +160,8 @@ fn readers_skip_decorative_pictures_and_report_content_without_descriptions() ->
             assert_eq!(r.diagnostics.iter().any(|d| d.code == "missing-alt"), !decorative);
         }
         let flow = output(&view, Format::HtmlReflowable)?;
-        assert_eq!(flow.contains("<figure><img "), !decorative);
+        // A picture without words to say stays out of the flow.
+        assert!(!flow.contains("<figure><img "));
     }
     Ok(())
 }

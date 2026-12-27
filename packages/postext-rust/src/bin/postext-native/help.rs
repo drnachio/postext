@@ -142,6 +142,10 @@ pub fn read() -> Help {
     pef.options.push(plain("duplex", None, "Emboss both sides of the sheet"));
     add("brf", pef);
     for command in &mut help.commands {
+        // The WebP of 1.x can lose detail, and that of this program does not.
+        for own in command.options.iter_mut().filter(|o| o.name == "quality") {
+            own.help = "JPEG quality (default 90). A WebP has no loss and ignores it".into();
+        }
         for (name, arg, text) in extras(&command.name) {
             if !command.options.iter().any(|o| o.name == name) {
                 command.options.push(plain(name, arg, text));

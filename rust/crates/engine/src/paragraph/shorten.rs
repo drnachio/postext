@@ -1,7 +1,8 @@
-//! Quality gates for an automatic one-line reduction. Every nonempty
-//! measured row contributes exactly one line, including an authored end.
+//! Quality gates for a paragraph that has to end in a given number of
+//! lines. Every nonempty measured row contributes exactly one line,
+//! including an authored end.
 use super::{Line, Paragraph, Result, forced};
-use crate::Alignment;
+use crate::{Alignment, ParagraphStyle, markup::Text};
 use postext_measure::rich::Measured;
 use std::sync::Arc;
 
@@ -48,6 +49,11 @@ impl Profile {
         goal.count -= 1;
         goal.widest = max_space.max(goal.widest) + 1e-9;
         goal
+    }
+
+    /// Any lines, as long as there are `count` of them.
+    pub fn exactly(count: usize) -> Self {
+        Self { count, ragged: usize::MAX, widest: f64::INFINITY }
     }
 
     fn accepts(self, lines: impl Iterator<Item = Spacing>, runt: bool) -> bool {
@@ -126,16 +132,37 @@ pub(super) fn set(
 /// cold key and never assume the worker still holds the natural input.
 /// Keep at most two other segments even for a long sequence of breaks.
 #[derive(Default)]
-pub(super) struct Inputs {
+pub(crate) struct Inputs {
     plain: bool,
+    /// The setting of the text decides which breaks it has.
+    sensitive: bool,
     current: Option<usize>,
     others: Vec<(usize, super::Input)>,
 }
 
 impl Inputs {
+    /// None for a text whose inline objects, leaders, readings or formulae
+    /// can depend on the tracking, or use the worker for another label.
+    pub fn of(text: &Text) -> Option<Self> {
+        let reusable = !text.value.contains('\t')
+            && text.spans.iter().all(|span| {
+                matches!(span.role, crate::Inline::Text | crate::Inline::Link(_))
+                    && (span.attrs.is_empty() || !span.attrs.contains_key(crate::style::annotations::FOLD))
+            });
+        let sensitive = !text.value.is_ascii() || text.value.contains('/');
+        reusable.then(|| Self { sensitive, ..Self::default() })
+    }
+
+    /// The next trial has this style.
+    pub(super) fn turn(&mut self, text: &Text, style: &ParagraphStyle) {
+        if self.sensitive {
+            self.set_plain(super::plain_words(text, style));
+        }
+    }
+
     // At zero tracking an otherwise plain passage can use different
     // slash opportunities, fixed spaces and CJK boundaries.
-    pub fn set_plain(&mut self, plain: bool) {
+    fn set_plain(&mut self, plain: bool) {
         if plain != self.plain {
             self.plain = plain;
             self.current = None;
@@ -143,7 +170,7 @@ impl Inputs {
         }
     }
 
-    pub fn select(&mut self, at: usize, active: &mut super::Input) -> bool {
+    pub(super) fn select(&mut self, at: usize, active: &mut super::Input) -> bool {
         let Some(previous) = self.current.replace(at) else {
             return false;
         };
@@ -160,5 +187,36 @@ impl Inputs {
             self.others.push((previous, std::mem::take(active)));
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Inputs;
+    use crate::{Composer, FontDescriptor, FontLibrary, Measures, Styles, markup::Text};
+
+    #[test]
+    fn a_paragraph_is_given_only_in_the_lines_asked_for() {
+        let mut fonts = FontLibrary::default();
+        let font = include_bytes!("../../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+        fonts.register(FontDescriptor::new("EB Garamond"), font.to_vec()).unwrap();
+        let mut worker = Composer::new(fonts);
+        let mut style = Styles::resolve(&serde_json::json!({}), "en").unwrap().body.as_ref().clone();
+        style.tighten = None;
+        let words = "The river carries fine sand along the bank where the older houses stand. ";
+        for (text, lines) in [("A few words", 1), (words.repeat(6).trim_end(), 0)] {
+            let text = Text::plain(text, 0);
+            let measures = Measures::uniform(&700.);
+            let whole = worker.again(&text, text.units(), &style, &measures).unwrap();
+            assert!(!whole.runt && (lines == 0 || whole.lines.len() == lines), "{} lines", whole.lines.len());
+            // Another worker has nothing at hand.
+            for mut worker in [worker.beside(), worker.beside()] {
+                let mut inputs = Inputs::of(&text);
+                for count in [0, whole.lines.len() + 1, whole.lines.len(), whole.lines.len() - 1, 0] {
+                    let set = worker.exactly(count, (&text, text.units()), &style, &measures, &mut inputs).unwrap();
+                    assert!(set.as_ref() == (count == whole.lines.len()).then_some(&whole), "{count}");
+                }
+            }
+        }
     }
 }

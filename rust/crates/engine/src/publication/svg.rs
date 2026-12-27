@@ -24,7 +24,7 @@ pub(super) mod leave;
 mod letter;
 pub(super) mod plates;
 mod still;
-pub(super) use comic::comic;
+pub(super) use comic::part;
 pub(super) use labels::labels;
 pub(super) use still::still;
 
@@ -217,6 +217,8 @@ impl Gallery {
         let (name, asset) = match self.known.entry(key) {
             Entry::Occupied(known) => known.into_mut(),
             Entry::Vacant(place) => {
+                // A package names every file that it takes from elsewhere.
+                asset.check_local()?;
                 let asset = self.lighter.as_ref().and_then(|l| l.picture(&asset)).unwrap_or(asset);
                 let sum = postext_compress::crc32(&asset.bytes);
                 let name = format!("plate-{sum:08x}-{}.{}", asset.bytes.len(), super::reader::suffix(asset.mime)?);

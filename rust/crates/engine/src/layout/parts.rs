@@ -4,7 +4,7 @@ mod art;
 mod number;
 use super::{Content, Control, Item, Plan};
 use crate::utf16::Utf16 as _;
-use crate::{Block, BlockId, Error, Page, Part, Result, Styles};
+use crate::{Block, BlockId, Error, Page, Part, Result, Styles, vdt::Role};
 #[cfg(feature = "publication")]
 pub(super) use art::row_look;
 pub(super) use art::{Opening, design_rows, verso};
@@ -27,6 +27,19 @@ pub(super) fn owes(styles: &Styles, list: &[Item]) -> bool {
             Some(item) => matches!(item.content, Content::Control(Control::EndPart)),
             None => styles.start.after_part,
         }
+}
+
+/// Where a part ends in the text so far. The titles at its end belong to what
+/// follows them, unless a break parts them.
+pub(super) fn end(styles: &Styles, list: &[Item]) -> usize {
+    if styles.settings["parts"]["breakAfter"]["enabled"] != false {
+        return list.len();
+    }
+    let titles = |i: &&Item| matches!(i.role, Role::Heading(_)) && i.style.keep_next;
+    let at = list.len() - list.iter().rev().take_while(titles).count();
+    // A part with nothing but titles keeps them.
+    let alone = at.checked_sub(1).is_none_or(|i| matches!(list[i].content, Content::Control(Control::Part(_))));
+    if alone { list.len() } else { at }
 }
 
 pub(crate) fn hidden(styles: &Styles, b: &Block) -> bool {

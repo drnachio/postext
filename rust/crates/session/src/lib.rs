@@ -44,7 +44,14 @@ pub const INVALID: u32 = 3;
 /// Zero means exhaustion. Instances of a WASM module have separate stores.
 pub fn next_id() -> u32 {
     static NEXT: AtomicU32 = AtomicU32::new(1);
-    NEXT.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).unwrap_or(0)
+    let mut id = NEXT.load(Ordering::Relaxed);
+    while let Some(next) = id.checked_add(1) {
+        match NEXT.compare_exchange_weak(id, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(id) => return id,
+            Err(other) => id = other,
+        }
+    }
+    0
 }
 
 /// Result of a single protocol request.

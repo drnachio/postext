@@ -18,11 +18,13 @@ impl Writer<'_> {
             .as_deref()
             .filter(|_| t.border_width_px > 0. && rules != "none")
             .and_then(|v| self.colors.paint(v));
+        let ends = [c.col == 0, c.col + c.col_span >= t.column_edges.len() - 1];
+        let [left, right] = if t.rtl { [ends[1], ends[0]] } else { ends };
         for (edge, outer) in [
             ("Top", c.row == 0),
-            ("Left", c.col == 0),
+            ("Left", left),
             ("Bottom", c.row + c.row_span >= t.row_edges.len() - 1),
-            ("Right", c.col + c.col_span >= t.column_edges.len() - 1),
+            ("Right", right),
         ] {
             let on = rules == "grid"
                 || (rules == "horizontal" && matches!(edge, "Top" | "Bottom"))
@@ -120,8 +122,9 @@ impl Writer<'_> {
         }
         let id = self.ids.next();
         let story_id = self.ids.next();
+        let direction = if t.rtl { "RightToLeft" } else { "LeftToRight" };
         let mut xml = format!(
-            r#"<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/NormalParagraphStyle" SpaceBefore="0" SpaceAfter="0" LeftIndent="0" FirstLineIndent="0"><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Table Self="{id}" HeaderRowCount="0" FooterRowCount="0" BodyRowCount="{rows}" ColumnCount="{cols}" AppliedTableStyle="TableStyle/$ID/[No table style]" TableDirection="LeftToRightDirection" SpaceBefore="0" SpaceAfter="0" TopBorderStrokeWeight="0" LeftBorderStrokeWeight="0" BottomBorderStrokeWeight="0" RightBorderStrokeWeight="0">"#
+            r#"<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/$ID/NormalParagraphStyle" SpaceBefore="0" SpaceAfter="0" LeftIndent="0" FirstLineIndent="0"><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Table Self="{id}" HeaderRowCount="0" FooterRowCount="0" BodyRowCount="{rows}" ColumnCount="{cols}" AppliedTableStyle="TableStyle/$ID/[No table style]" TableDirection="{direction}Direction" SpaceBefore="0" SpaceAfter="0" TopBorderStrokeWeight="0" LeftBorderStrokeWeight="0" BottomBorderStrokeWeight="0" RightBorderStrokeWeight="0">"#
         );
         for (i, pair) in t.row_edges.windows(2).enumerate() {
             let h = N(((pair[1] - pair[0]) * self.k).max(0.5));

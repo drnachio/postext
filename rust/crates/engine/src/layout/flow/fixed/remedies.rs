@@ -169,13 +169,14 @@ impl Review<'_, '_, '_, '_> {
         }
         let holds =
             |i: usize, test: &dyn Fn(&Item) -> bool| self.story(i).is_some_and(|s| self.stories[s].iter().any(test));
-        let picture = |it: &Item| matches!(it.content, Content::Display(_));
-        let text = |it: &Item| !matches!(it.content, Content::Display(_) | Content::Control(_));
+        let picture = |it: &Item| fit::pictured(it, 0..fit::count(it));
         let pictures = fit["scaleImages"] != false
             && fit["imageMinScale"].as_f64().is_none_or(|v| v < 1.)
             && (holds(k, &picture) || peers.iter().any(|&i| holds(i, &picture)));
         let stack = settings.is_some_and(|g| g["kind"] != "grid") && group.is_some_and(|s| s.frames.len() > 1);
-        let shrink = fit["shrinkText"] != false && fit["minScale"].as_f64().unwrap_or(0.9) < 1. && holds(k, &text);
+        let shrink = fit["shrinkText"] != false
+            && fit["minScale"].as_f64().unwrap_or(0.9) < 1.
+            && holds(k, &super::remake::worded);
         // A module goes on as its track says, and a cell as its main frame.
         let track = module.map(|m| &design.groups()[m.root]).filter(|g| fit::off_page(&self.input.source, g));
         let main = item.and_then(|cell| design.frame(cell["frames"][0].as_str()?));

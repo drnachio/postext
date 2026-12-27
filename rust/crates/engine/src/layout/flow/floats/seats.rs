@@ -10,6 +10,7 @@ mod beside;
 mod desk;
 mod heads;
 mod holes;
+mod kept;
 mod rows;
 
 use super::super::{FIT_EPS, FlowCursor, stretch};
@@ -34,6 +35,7 @@ const PATIENCE: u8 = 3;
 pub(in crate::layout::flow) use beside::{Insets, runs};
 pub(in crate::layout::flow) use desk::Lines;
 pub(in crate::layout::flow) use holes::Holes;
+pub(in crate::layout::flow) use kept::{Carried, Pages};
 
 pub(in crate::layout::flow) struct Seats<'a> {
     queue: &'a [Pending],
@@ -59,8 +61,12 @@ pub(in crate::layout::flow) struct Seats<'a> {
     /// Lines run beside some object.
     alongside: bool,
     holes: Option<&'a Holes>,
-    /// Floats that head a page, with it and their column.
-    heads: &'a std::collections::BTreeMap<usize, (u32, usize)>,
+    /// Floats that head a page, by it, with their entry and column.
+    heads: Vec<(u32, usize, usize)>,
+    /// The entry of each object, numbered as `objects`.
+    entries: &'a [u32],
+    /// The slices of `base` by their page, where notes ask for them.
+    fixed: Vec<(usize, usize)>,
     share: f64,
     levers: &'a stretch::Levers,
     row: bool,
@@ -89,9 +95,18 @@ impl<'a> Seats<'a> {
             base,
             floats.alongside,
         );
+        let mut heads = floats.heads.set.iter().map(|(&e, &(page, column))| (page, e, column)).collect::<Vec<_>>();
+        heads.sort_unstable();
+        let mut fixed = vec![];
+        if !floats.notes.is_empty() {
+            fixed.extend(base.placed.iter().enumerate().map(|(i, s)| (s.page, i)));
+            fixed.sort_unstable();
+        }
         Self {
             holes: floats.holes.as_ref(),
-            heads: &floats.heads.set,
+            heads,
+            entries: &floats.entries,
+            fixed,
             share: floats.share,
             row: floats.row,
             pull: floats.pulls,
@@ -129,7 +144,9 @@ impl<'a> Seats<'a> {
             under_opener: layout["floatsUnderOpener"] != false,
             spares_openers: layout["openerFloats"] == "avoid",
             holes: None,
-            heads: const { &std::collections::BTreeMap::new() },
+            heads: vec![],
+            entries: &[],
+            fixed: vec![],
             share: 1.,
             levers: plan.levers,
             row: false,
@@ -139,6 +156,24 @@ impl<'a> Seats<'a> {
             mirrored: style.mirrored_flow,
             hug: layout["hugClosingFloats"] != false && !style.writing.vertical() && !style.has_float_side(),
         }
+    }
+
+    /// The entry of the queue that sets an object.
+    fn entry_of(&self, item: usize) -> Option<usize> {
+        let entry = *self.entries.get(item.checked_sub(self.regular)?)?;
+        (entry != super::NO_ENTRY).then_some(entry as usize)
+    }
+
+    /// The entries that head a page, with their columns.
+    fn heads_of(&self, page: u32) -> &[(u32, usize, usize)] {
+        let start = self.heads.partition_point(|h| h.0 < page);
+        &self.heads[start..start + self.heads[start..].partition_point(|h| h.0 == page)]
+    }
+
+    /// What the base sets on a page, in its order.
+    fn fixed_on(&self, page: usize) -> impl Iterator<Item = &'a Slice> + '_ {
+        let start = self.fixed.partition_point(|f| f.0 < page);
+        self.fixed[start..].iter().take_while(move |f| f.0 == page).map(|f| &self.base.placed[f.1])
     }
 
     fn object(&self, entry: usize) -> &'a Item {
@@ -331,7 +366,7 @@ struct Sheet {
     waiting: Vec<Waiting>,
     /// Entries of the queue that already asked.
     asked: usize,
-    /// Those set at the head of the page that names them.
+    /// Those set at the head of the page that names them before they asked.
     headed: Vec<usize>,
     /// The author ended the page.
     broken: bool,
@@ -474,6 +509,8 @@ pub(in crate::layout::flow) struct Live {
     sheet: Sheet,
     /// The finished pages.
     done: Space,
+    /// The finished pages one by one, where another placement can use them.
+    log: Option<Vec<(u32, Space)>>,
     /// The state before the open page received anything.
     entry: Option<Box<Sheet>>,
     /// A whole page is too short for the rule and one line of a note.
@@ -498,14 +535,21 @@ impl Live {
     pub fn reopen(&mut self) {
         if let Some(sheet) = self.entry.take() {
             // The page before it is finished, and stays so.
-            self.done.cut_from(sheet.page.map_or(0, |p| p + 1));
+            self.cut_from(sheet.page.map_or(0, |p| p + 1));
             self.sheet = *sheet;
         }
     }
 
     fn restore(&mut self, sheet: Sheet) {
-        self.done.cut_from(sheet.page.map_or(0, |p| p + u32::from(sheet.closed)));
+        self.cut_from(sheet.page.map_or(0, |p| p + u32::from(sheet.closed)));
         self.sheet = sheet;
+    }
+
+    fn cut_from(&mut self, page: u32) {
+        self.done.cut_from(page);
+        if let Some(log) = &mut self.log {
+            while log.pop_if(|(at, _)| *at >= page).is_some() {}
+        }
     }
 
     /// Where the space of a page is recorded.
@@ -533,7 +577,8 @@ impl Live {
 
     /// Item `index` names the object at the head of a column.
     pub fn head_named_by(&self, seats: &Seats<'_>, column: usize, index: usize) -> bool {
-        let named = |s: &Slice| seats.queue.iter().any(|e| e.item == s.item && e.cited() && e.gate == index);
+        let entry = |s: &Slice| seats.entry_of(s.item).map(|e| &seats.queue[e]);
+        let named = |s: &Slice| entry(s).is_some_and(|e| e.cited() && e.gate == index);
         self.sheet.space.placed.iter().any(|s| s.column == column && named(s))
     }
 
@@ -551,7 +596,6 @@ impl Live {
         self.leave_beside(None);
         let last = std::mem::take(&mut self.sheet.space);
         self.done.absorb(last);
-        self.done.headed = self.sheet.headed.iter().copied().collect();
         for (key, band) in &seats.base.bands {
             self.done.bands.entry(*key).or_insert(*band);
         }
@@ -626,8 +670,14 @@ impl Live {
         self.leave_beside(None);
         let first = self.sheet.page.is_none();
         let closed = std::mem::take(&mut self.sheet.space);
+        if let Some((log, page)) = self.log.as_mut().zip(self.sheet.page).filter(|_| !self.sheet.closed) {
+            log.push((page, closed.clone()));
+        }
         self.done.absorb(closed);
         self.sheet.closed = true;
+        // Those that had their turn are not asked again.
+        let asked = self.sheet.asked;
+        self.sheet.headed.retain(|&entry| entry >= asked);
         self.entry = Some(Box::new(self.sheet.clone()));
         let s = &mut self.sheet;
         s.page = Some(page);
@@ -662,7 +712,7 @@ impl Live {
         if seats.notes.is_empty() {
             return;
         }
-        for slice in seats.base.placed.iter().filter(|k| k.page == page as usize) {
+        for slice in seats.fixed_on(page as usize) {
             self.call(seats, seats.notes.held(slice.item), None);
         }
         if !part {
@@ -907,13 +957,13 @@ impl Live {
         slots
     }
 
-    fn fits(&self, seats: &Seats<'_>, slot: Slot, seat: &Seat, on_cut: bool) -> bool {
+    fn fits(&self, seats: &Seats<'_>, item: &Item, slot: Slot, seat: &Seat, on_cut: bool) -> bool {
         (slot.from..slot.to).all(|c| {
             let column = &self.sheet.columns[c];
             if let Some(cut) = self.sheet.cut.filter(|_| !slot.top && !on_cut) {
                 return seat.edge >= cut - 0.01;
             }
-            if !slot.top && self.sheet.passing && !self.clear_of_beside(c, seat.edge) {
+            if !slot.top && !self.clear_of_beside(item, c, seat) {
                 return false;
             }
             let free = self.free(seats, c);
@@ -984,7 +1034,7 @@ impl Live {
                 let item = &*w.at(seats, slot, self.sheet.page);
                 if let Some(item) = self.row_crop(seats, item, slot) {
                     let seat = self.seat_in(seats, &item, slot, over_box);
-                    if self.fits(seats, slot, &seat, over_box)
+                    if self.fits(seats, &item, slot, &seat, over_box)
                         && seat.need <= limit + 0.01
                         && !next.is_some_and(|next| self.starves(seats, slot, &seat, next, cursor))
                     {
@@ -1002,7 +1052,7 @@ impl Live {
                         (shown, seat) = (Shown::Smaller(item), at);
                     }
                 }
-                if !self.fits(seats, slot, &seat, over_box) {
+                if !self.fits(seats, item, slot, &seat, over_box) {
                     let less = self.pulled(seats, &w, slot, item, over_box);
                     (shown, seat) = less.or_else(|| self.head_of_table(seats, &w, slot))?;
                 }
@@ -1113,7 +1163,7 @@ impl Live {
 
     fn heads_page(&self, seats: &Seats<'_>) -> bool {
         let page = self.sheet.page.unwrap_or(0);
-        seats.heads.values().any(|slot| slot.0 == page) && !self.sheet.space.opened.contains(&page)
+        !seats.heads_of(page).is_empty() && !self.sheet.space.opened.contains(&page)
     }
 
     /// The least loaded columns that share an edge.
@@ -1547,8 +1597,9 @@ impl Live {
 
     /// Whether an object stands between two items or is named there.
     pub fn holds(&self, seats: &Seats<'_>, from: usize, to: usize) -> bool {
-        let stands = |e: &Pending| !e.precedes(from) && (e.precedes(to) || to == seats.regular);
-        seats.active && seats.queue.iter().any(stands)
+        // The queue is in the order of the text.
+        let before = |index: usize| seats.queue.partition_point(|e| e.precedes(index));
+        seats.active && before(from) < if to == seats.regular { seats.queue.len() } else { before(to) }
     }
 
     /// Everything asked for before item `index` is free, and is offered the
@@ -1604,8 +1655,8 @@ impl Live {
 
     /// The objects of the open page. A table counts where it starts.
     pub fn here(&self, seats: &Seats<'_>) -> Vec<usize> {
-        let seated = |item: usize| seats.queue.iter().position(|e| e.item == item);
-        self.sheet.space.placed.iter().filter(|s| s.lines.start == 0).filter_map(|s| seated(s.item)).collect()
+        let whole = self.sheet.space.placed.iter().filter(|s| s.lines.start == 0);
+        whole.filter_map(|s| seats.entry_of(s.item)).collect()
     }
 
     pub fn outcome(&self, seats: &Seats<'_>, homes: &[usize], columns: u32) -> Outcome {
@@ -1671,6 +1722,7 @@ impl Space {
                 self.landings.remove(&s.item);
             }
             self.noted.remove(&s.item);
+            self.headed.remove(&s.item);
         }
         self.bands.split_off(&(page, 0));
         self.local.split_off(&(page, 0, 0));
@@ -1682,34 +1734,43 @@ impl Space {
         self.shaped.split_off(&(page, 0, 0));
         self.under.split_off(&(page, 0, 0));
         self.ends.split_off(&(page, 0, 0));
-        self.short.retain(|_, s| s.0 < page);
+        self.sunk.split_off(&(page, 0, 0));
+        for (_, item) in self.lacking.split_off(&(page, 0)) {
+            self.short.remove(&item);
+        }
         while self.words.pop_if(|c| c.page >= page as usize).is_some() {}
     }
 
-    /// Add a finished page.
+    /// Add a finished page. What it holds goes in one by one: joining two
+    /// maps would go through all the pages before it.
     fn absorb(&mut self, mut page: Space) {
-        self.bands.append(&mut page.bands);
-        self.local.append(&mut page.local);
-        self.foot_changes.append(&mut page.foot_changes);
-        self.beside.append(&mut page.beside);
+        self.bands.extend(page.bands);
+        self.local.extend(page.local);
+        self.foot_changes.extend(page.foot_changes);
+        self.beside.extend(page.beside);
         self.crossings.append(&mut page.crossings);
-        self.opened.append(&mut page.opened);
-        self.full.append(&mut page.full);
-        self.shaped.append(&mut page.shaped);
-        self.under.append(&mut page.under);
-        self.ends.append(&mut page.ends);
+        self.opened.extend(page.opened);
+        self.full.extend(page.full);
+        self.shaped.extend(page.shaped);
+        self.under.extend(page.under);
+        self.ends.extend(page.ends);
+        self.sunk.extend(page.sunk);
         self.placed.append(&mut page.placed);
         self.words.append(&mut page.words);
-        self.lifted.append(&mut page.lifted);
-        self.sized.append(&mut page.sized);
-        for (item, at) in std::mem::take(&mut page.landings) {
+        self.lifted.extend(page.lifted);
+        self.sized.extend(page.sized);
+        for (item, at) in page.landings {
             self.landings.entry(item).or_insert(at);
         }
-        for (item, lack) in std::mem::take(&mut page.short) {
-            self.short.entry(item).or_insert(lack);
+        for (item, lack) in page.short {
+            if let std::collections::btree_map::Entry::Vacant(place) = self.short.entry(item) {
+                place.insert(lack);
+                self.lacking.insert((lack.0, item));
+            }
         }
-        self.parts.append(&mut page.parts);
-        self.owners.append(&mut page.owners);
-        self.noted.append(&mut page.noted);
+        self.parts.extend(page.parts);
+        self.owners.extend(page.owners);
+        self.noted.extend(page.noted);
+        self.headed.extend(page.headed);
     }
 }

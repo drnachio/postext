@@ -1,6 +1,6 @@
 //! Header design destinations use the book's logical anchors even when
 //! the text is repeated on several lines or followed by a generated label.
-use super::{Book, external};
+use super::{Book, external, words};
 use crate::vdt::{HeadingBand, HeadingContent, HeadingElement, Role, RunningElement};
 
 pub(in crate::publication) enum Destination<'a> {
@@ -18,6 +18,26 @@ impl<'a> Book<'a> {
         self.view.page(at.page)?.heading_band(at.fragment).filter(|b| b.advanced)
     }
 
+    /// Whether a heading is the other half of a spread: its design prints no
+    /// words, and goes on with the picture of the heading before it, which has
+    /// the same title.
+    pub fn spread_half(&self, item: usize) -> bool {
+        let files = |i| {
+            self.heading(i).into_iter().flat_map(|b| b.elements.iter()).filter_map(|el| match &el.content {
+                HeadingContent::Image(img) if !img.decorative => img.file.as_deref(),
+                _ => None,
+            })
+        };
+        let Some(band) = self.heading(item).filter(|_| files(item).next().is_some()) else { return false };
+        if band.elements.iter().any(|el| matches!(el.content, HeadingContent::Text { .. })) {
+            return false;
+        }
+        let title = |i: usize| self.items[i].read.text.map(|t| words(&t.value));
+        let headings = |&i: &usize| matches!(self.items[i].read.first.role, Role::Heading(_));
+        let Some(before) = (0..item).rev().find(headings) else { return false };
+        title(before) == title(item) && files(item).all(|file| files(before).any(|f| f == file))
+    }
+
     pub fn destination<'b>(&self, href: &'b str) -> Option<Destination<'b>> {
         if href.starts_with('#') {
             let written = || unescaped(href).and_then(|key| self.target(&key));
@@ -25,6 +45,20 @@ impl<'a> Book<'a> {
         } else {
             external(href).then_some(Destination::Url(href))
         }
+    }
+
+    /// Where a picture leads: to what the place that shows it says, or else
+    /// its resource. A film leads to its own page.
+    pub fn picture_link(&self, place: Option<&'a crate::Block>, img: &'a crate::vdt::Image) -> Option<Destination<'a>> {
+        if img.video.is_some() {
+            return img.video_link().map(Destination::Url);
+        }
+        let own = place.filter(|b| matches!(b.kind, crate::BlockKind::Resource(_))).and_then(|b| b.attrs.get("link"));
+        let link = own.map(|s| s.as_str()).or_else(|| {
+            let spec = self.view.document().resource(&img.id)?.metadata();
+            spec["link"].as_str()
+        });
+        self.destination(link?.trim())
     }
 
     pub fn heading_action<'b>(&self, el: &'b HeadingElement) -> Option<Destination<'b>> {

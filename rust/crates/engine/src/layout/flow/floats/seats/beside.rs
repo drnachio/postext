@@ -35,6 +35,8 @@ pub(super) struct Beside {
     /// Place and depth of its band on the page.
     y: f64,
     depth: f64,
+    /// Where the object itself ends on the page.
+    foot: f64,
     wrap: Arc<Wrap>,
     bands: Bands,
     /// A box, which is no block of the text.
@@ -44,7 +46,7 @@ pub(super) struct Beside {
 
 impl Beside {
     pub fn hole(column: usize, (y, depth): (f64, f64), wrap: Arc<Wrap>, bands: Bands) -> Self {
-        Self { column, y, depth, wrap, bands, boxed: false, state: State::Hole }
+        Self { column, y, depth, foot: y + depth, wrap, bands, boxed: false, state: State::Hole }
     }
 
     pub fn column(&self) -> usize {
@@ -53,6 +55,11 @@ impl Beside {
 
     pub fn pierces(&self, column: usize) -> bool {
         self.column == column && self.state == State::Hole
+    }
+
+    /// Whether its band stands in a stretch of the page.
+    pub fn meets(&self, (from, to): (f64, f64)) -> bool {
+        self.y + self.depth > from + 0.01 && self.y < to - 0.01
     }
 }
 
@@ -93,11 +100,12 @@ impl Live {
         let column = slot.from;
         let Some((wrap, bands)) = seats.wraps(item, y, column).filter(|_| slot.to - slot.from == 1) else { return };
         let (y, state) = if slot.top { (y, State::Head(need)) } else { (self.edge(seats, column), State::Foot(need)) };
-        self.sheet.beside.push(Beside { column, y, depth: need, wrap, bands, boxed: false, state });
+        let foot = y + item.height();
+        self.sheet.beside.push(Beside { column, y, depth: need, foot, wrap, bands, boxed: false, state });
     }
 
     /// Where the text of a column must end, from the head of the page.
-    fn edge(&self, seats: &Seats<'_>, column: usize) -> f64 {
+    pub(super) fn edge(&self, seats: &Seats<'_>, column: usize) -> f64 {
         self.sheet.height.unwrap_or(seats.height) - self.sheet.columns[column].foot
     }
 
@@ -110,7 +118,8 @@ impl Live {
         let end = top + item.height() + wrap.gap - 0.01;
         let depth = if seats.grid > 0. { (end / seats.grid).ceil() * seats.grid } else { used }.max(used) - top;
         let boxed = matches!(item.content, super::Content::Inset(_));
-        self.sheet.beside.push(Beside { column, y, depth, wrap, bands, boxed, state: State::Under(used) });
+        let foot = y + item.height();
+        self.sheet.beside.push(Beside { column, y, depth, foot, wrap, bands, boxed, state: State::Under(used) });
     }
 
     /// The turn of an item in a column, before the objects that wait take
@@ -123,26 +132,31 @@ impl Live {
         let column = cursor.col_index as usize;
         let origin = self.sheet.top + self.sheet.columns[column].head;
         let depth = self.depth(seats, cursor.col_index, false);
+        // It needs room enough, or it would stand past the foot. What is
+        // not divided needs its whole height.
+        let whole = !matches!(item.content, super::Content::Text { .. }) || matches!(item.role, Role::Heading(_));
+        let room = if cut {
+            0.
+        } else if whole {
+            item.height() * item.lines().max(1) as f64
+        } else {
+            item.height().min(LEAST_ROOM * item.style.text.leading)
+        };
         for b in &mut self.sheet.beside {
             let State::Under(used) = b.state else { continue };
-            if item.skip > 0. || b.column != column || (cursor.used_height - used).abs() >= 0.01 {
+            // Room that the author asked for keeps the text under the object.
+            let beside = text && item.skip <= 0.;
+            let first = b.boxed && cursor.blocks_in_col == 1;
+            if b.column != column || (cursor.used_height - used).abs() >= 0.01 || item.skip > 0. && !first {
                 continue;
             }
-            // It needs room enough, or it would stand past the foot. What is
-            // not divided needs its whole height.
-            let whole = !matches!(item.content, super::Content::Text { .. }) || matches!(item.role, Role::Heading(_));
-            let room = if cut {
-                0.
-            } else if whole {
-                item.height() * item.lines().max(1) as f64
-            } else {
-                item.height().min(LEAST_ROOM * item.style.text.leading)
-            };
-            let foot = if text { b.y } else { b.y + b.depth } - origin;
-            if b.boxed && cursor.blocks_in_col == 1 && foot + room <= depth {
+            let foot = if beside { b.y } else { b.y + b.depth } - origin;
+            // Under a box that is no block of the text, that room stands at
+            // the head of the column, and is lost there.
+            if first && foot + room <= depth {
                 self.sheet.unread = self.sheet.page.map(|page| (page, self.sheet.band, column));
             }
-            if text {
+            if beside {
                 cursor.used_height = b.y - origin;
                 (cursor.pending_spacing, cursor.exact_spacing) = (0., None);
                 b.state = State::OpenHead;
@@ -157,6 +171,10 @@ impl Live {
         self.sheet.beside.retain(|b| !matches!(b.state, State::Under(_)));
         if !text || item.skip > 0. {
             self.clear_beside(seats, cursor);
+            // A hole under the box can take the room that was there.
+            if self.sheet.unread.is_some_and(|u| u.2 == column) && cursor.used_height + room > depth {
+                self.sheet.unread = None;
+            }
         }
     }
 
@@ -173,10 +191,22 @@ impl Live {
     }
 
     /// Whether an object at the foot of a column stands clear of those that
-    /// the text ran beside.
-    pub(super) fn clear_of_beside(&self, column: usize, edge: f64) -> bool {
-        let meets = |b: &Beside| b.column == column && b.state == State::OpenHead && edge < b.y + b.depth - 0.01;
+    /// the text ran, or runs, beside. Two of them may share lines from both
+    /// sides of the column.
+    pub(super) fn clear_of_beside(&self, item: &Item, column: usize, seat: &super::Seat) -> bool {
+        let meets = |b: &Beside| {
+            let apart = item.wrap().is_some_and(|w| w.end != b.wrap.end);
+            let under =
+                if self.sheet.passing { seat.edge < b.y + b.depth - 0.01 } else { !apart && seat.y < b.foot - 0.01 };
+            b.column == column && b.state == State::OpenHead && under
+        };
         !self.sheet.beside.iter().any(meets)
+    }
+
+    /// Whether the last block of a column is an object that the next text
+    /// can run beside.
+    pub fn over(&self, column: u32) -> bool {
+        self.sheet.beside.iter().any(|b| b.column == column as usize && matches!(b.state, State::Under(_)))
     }
 
     /// Whether nothing but boxes that lines may run beside stands over the
@@ -268,6 +298,7 @@ impl Live {
     pub fn open_beside(&mut self, seats: &Seats<'_>, cursor: &FlowCursor) {
         let Some(page) = self.sheet.page.filter(|_| seats.alongside) else { return };
         let column = cursor.col_index as usize;
+        let boxed = self.sheet.beside.iter().any(|b| b.boxed && b.column == column);
         for b in std::mem::take(&mut self.sheet.beside) {
             if b.column != column || !matches!(b.state, State::Head(_) | State::Foot(_)) {
                 self.sheet.beside.push(b);
@@ -282,6 +313,9 @@ impl Live {
                         continue;
                     }
                     self.sheet.columns[column].head -= need;
+                    if boxed {
+                        *self.sheet.space.sunk.entry((page, self.sheet.band, column as u32)).or_default() += need;
+                    }
                     State::OpenHead
                 }
                 State::Foot(need) => {

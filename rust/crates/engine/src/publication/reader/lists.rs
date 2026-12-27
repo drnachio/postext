@@ -17,20 +17,15 @@ fn units(s: &str) -> usize {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum List {
     Contents,
+    /// Figures, tables or films, by the name that EPUB has for the list.
+    Resources(&'static str),
     Glossary,
 }
 
 impl List {
-    pub fn of(f: &Fragment) -> Option<Self> {
-        match f.generated.as_ref()?.kind {
-            GeneratedKind::Contents(_) => Some(Self::Contents),
-            GeneratedKind::Glossary(_) => Some(Self::Glossary),
-            _ => None,
-        }
-    }
     pub fn close(self) -> &'static str {
         match self {
-            Self::Contents => "</ol></nav>\n",
+            Self::Contents | Self::Resources(_) => "</ol></nav>\n",
             Self::Glossary => "</dl></section>\n",
         }
     }
@@ -47,10 +42,52 @@ pub(super) fn class(f: &Fragment) -> Option<&'static str> {
     }
 }
 
+/// The name that EPUB has for a list of a type of resources, or none.
+fn resources(kind: &str) -> &'static str {
+    match kind {
+        "table" => "lot",
+        "video" => "lov",
+        "figure" | "picture" | "illustration" | "plate" | "map" | "photo" => "loi",
+        _ => "",
+    }
+}
+
 impl Reader<'_> {
+    /// The list that has an item in one of its rows.
+    pub(super) fn list_of(&self, i: usize) -> Option<List> {
+        match &self.book.items[i].read.first.generated.as_ref()?.kind {
+            GeneratedKind::Contents(entry) => Some(match &entry.resource {
+                Some(id) => List::Resources(self.resource_list(entry, id)),
+                // The heading of the chapter of some figures is one more row.
+                None => self.neighbour(i).map_or(List::Contents, List::Resources),
+            }),
+            GeneratedKind::Glossary(_) => Some(List::Glossary),
+            _ => None,
+        }
+    }
+    /// The type of the first resource after a row of the same list.
+    fn neighbour(&self, i: usize) -> Option<&'static str> {
+        let own = self.book.items[i].read.id;
+        let same = self.book.items.get(i + 1..)?.iter().take_while(|item| item.read.id == own);
+        same.filter_map(|item| item.read.first.contents_entry())
+            .find_map(|entry| Some(self.resource_list(entry, entry.resource.as_deref()?)))
+    }
+    /// The type is that of the resource, or of the table that stands in the
+    /// text where the row leads.
+    fn resource_list(&self, entry: &ContentsEntry, id: &str) -> &'static str {
+        let view = self.book.view;
+        let doc = view.document();
+        let block = view.chapter(entry.target.chapter).and_then(|c| c.block(entry.target.index));
+        let own = block.filter(|b| matches!(&b.kind, crate::BlockKind::Resource(key) if **key == *id));
+        let spec = own.and_then(|b| doc.block_resource(b));
+        let of = |v: &serde_json::Value| resources(v["typeId"].as_str().unwrap_or("figure"));
+        spec.as_deref().map(of).or_else(|| doc.resource(id).map(|r| of(r.metadata()))).unwrap_or_default()
+    }
     pub(super) fn list_start(&self, out: &mut String, list: List) -> Result<()> {
         match list {
             List::Contents => out.push_str("<nav role=\"doc-toc\" class=\"pt-toc\"><ol>"),
+            List::Resources("") => out.push_str("<nav class=\"pt-toc pt-list\"><ol>"),
+            List::Resources(kind) => write!(out, "<nav{} class=\"pt-toc pt-list\"><ol>", self.kind(kind))?,
             List::Glossary => {
                 write!(out, "<section{} role=\"doc-glossary\" class=\"pt-glossary\">", self.kind("glossary"))?;
                 out.push_str("<dl class=\"pt-gls\">\n");

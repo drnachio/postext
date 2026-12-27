@@ -40,6 +40,8 @@ pub(super) struct Citation {
 pub(super) struct Notes {
     /// Those called in the text, in its order, and then those of objects.
     pub list: Vec<Citation>,
+    /// Those of objects by the item of the text that each goes with.
+    gated: Vec<(usize, usize)>,
     /// How many the text calls.
     pub text: usize,
     /// First items of the chapters after the first one.
@@ -54,7 +56,7 @@ pub(super) struct Notes {
 
 impl Notes {
     pub const fn none() -> Self {
-        Self { list: Vec::new(), text: 0, chapters: Vec::new(), head: 0., spread: false, before: 0 }
+        Self { list: Vec::new(), gated: Vec::new(), text: 0, chapters: Vec::new(), head: 0., spread: false, before: 0 }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -69,7 +71,20 @@ impl Notes {
 
     /// Notes called in an object.
     pub fn held(&self, item: usize) -> impl Iterator<Item = usize> + '_ {
-        (self.text..self.list.len()).filter(move |&n| self.list[n].at == item)
+        let objects = &self.list[self.text..];
+        let start = self.text + objects.partition_point(|n| n.at < item);
+        (start..self.list.len()).take_while(move |&n| self.list[n].at == item)
+    }
+
+    /// Notes of the text and of its objects that go with the items of a
+    /// range, by their place in the list.
+    pub fn gated(&self, items: Range<usize>) -> Vec<usize> {
+        let of = |index: usize| self.gated.partition_point(|n| n.0 < index);
+        let mut out = self.called(items.clone()).collect::<Vec<_>>();
+        let text = out.len();
+        out.extend(self.gated[of(items.start)..of(items.end)].iter().map(|n| n.1));
+        out[text..].sort_unstable();
+        out
     }
 }
 
@@ -221,6 +236,10 @@ impl Notes {
         }
         self.list.sort_by_key(|n| (n.at, n.item));
         self.text = self.list.partition_point(|n| n.at < regular);
+        // A note goes with the very item of the text that calls it.
+        debug_assert!(self.list[..self.text].iter().all(|n| n.gate == n.at));
+        self.gated = (self.text..self.list.len()).map(|n| (self.list[n].gate, n)).collect();
+        self.gated.sort_unstable();
         self.chapters = (1..regular).filter(|&i| items[i].id.chapter != items[i - 1].id.chapter).collect();
     }
 

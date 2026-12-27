@@ -60,7 +60,7 @@ impl Reader<'_> {
                 let at = map.apply(Point::new(r.x, r.y));
                 let size = line.line.runs.first().map_or(line.line.height * 0.8, |r| r.size);
                 let size = if self.epub {
-                    format!("{}px", N(self.viewport(page).0 * size / sheet.width))
+                    format!("{}px", N(self.zoom(page) * size))
                 } else {
                     format!("{}cqw", share(size, sheet.width))
                 };

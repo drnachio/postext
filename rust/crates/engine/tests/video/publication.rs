@@ -143,9 +143,12 @@ fn repeated_stills_keep_their_own_watch_addresses() -> Result<()> {
     }
     let view = engine.compose(&doc)?;
     let epub = files(&view.export(Format::Epub)?.bytes);
-    let svgs = epub.iter().filter(|(k, _)| k.ends_with(".svg")).map(|(_, data)| data).collect::<Vec<_>>();
-    assert_eq!(svgs.len(), 2);
-    assert_ne!(svgs[0], svgs[1]);
+    // Each film plays from its own address and has a link to it.
+    let text = String::from_utf8_lossy(&epub["OEBPS/text/chapter-001.xhtml"]);
+    for address in ["https://example.test/sea.mp4?m=4&amp;n=9", "https://example.test/another.mp4"] {
+        assert_eq!(text.matches(&format!("<video src=\"{address}\"")).count(), 1, "{text}");
+        assert_eq!(text.matches(&format!("<a href=\"{address}\"")).count(), 1, "{text}");
+    }
     Ok(())
 }
 

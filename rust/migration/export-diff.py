@@ -3,7 +3,8 @@
 
   python3 rust/migration/export-diff.py FORMAT NATIVE OUT [options]
 
-FORMAT is jats, bits, brf, docx, html, epub, idml or scorm. NATIVE is the
+FORMAT is jats, bits, brf, docx, html, epub (printed pages), epub-flow,
+idml or scorm. NATIVE is the
 postext-native binary, and OUT a folder for the results. The books are
 those of the Cookbook, without their covers and designs, and with
 --presets those of apps/web/public/presets.
@@ -28,6 +29,8 @@ with it.
 import argparse, difflib, io, json, os, re, signal, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import reading_facts
 
 ROOT = Path(__file__).resolve().parents[2]
 BUN = os.environ.get("BUN", os.path.expanduser("~/.bun/bin/bun"))
@@ -61,13 +64,16 @@ READERS = {
     "jats": ("xml", lines),
     "bits": ("xml", lines),
     "brf": ("brf", lines),
-    "html": ("html", markup),
+    "html": ("html", reading_facts.pair),
     "docx": ("docx", package),
-    "epub": ("epub", package),
+    "epub": ("epub", reading_facts.pair),
+    "epub-flow": ("epub", reading_facts.pair),
     "idml": ("idml", package),
     "scorm": ("zip", package),
 }
 EXACT = {"jats", "bits", "brf"}
+# Words of the command for a format that is an option of another one.
+COMMANDS = {"epub-flow": ("epub", "--layout", "reflowable")}
 
 
 def run(command, seconds):
@@ -91,7 +97,7 @@ def export(command, fmt, book, target, seconds):
     folder = target.with_name(target.name + ".tmp")
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"book.{READERS[fmt][0]}"
-    err = run([*command, fmt, str(book), "-o", str(out), "--offline"], seconds)
+    err = run([*command, *COMMANDS.get(fmt, (fmt,)), str(book), "-o", str(out), "--offline"], seconds)
     data = out.read_bytes() if out.exists() else b"ERR " + err[:300]
     target.write_bytes(data)
     for f in sorted(folder.rglob("*"), reverse=True):
@@ -111,7 +117,8 @@ def compare(name, book, a):
     if x == y:
         return "same", []
     read = READERS[a.format][1]
-    d = list(difflib.unified_diff(read(x), read(y), "1.x", "native", lineterm="", n=2))
+    sides = read(x, y, a.format) if read is reading_facts.pair else (read(x), read(y))
+    d = list(difflib.unified_diff(*sides, "1.x", "native", lineterm="", n=2))
     if not d and a.format not in EXACT:
         return "same", []
     diff.write_text("\n".join(d) + "\n")

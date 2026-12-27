@@ -46,6 +46,7 @@ impl<'a> Fonts<'a> {
                     text: BTreeMap::new(),
                     decoration: BTreeMap::new(),
                     silent: BTreeSet::new(),
+                    missing: None,
                     space: OnceCell::new(),
                     readings: Readings::default(),
                 })
@@ -87,6 +88,7 @@ impl<'a> Fonts<'a> {
             text: BTreeMap::new(),
             decoration: BTreeMap::new(),
             silent: BTreeSet::new(),
+            missing: None,
             space: OnceCell::new(),
             readings: Readings::default(),
         };
@@ -118,6 +120,31 @@ impl<'a> Fonts<'a> {
         let side = super::file::Num(100. * scale);
         writeln!(data, "BT /Task{} {side} Tf 1 0 0 -1 0 {side} Tm <{code}> Tj ET", task.weight)?;
         Ok(())
+    }
+    /// What each face lacks among the characters that the pages show, in words.
+    pub fn missing(&self) -> impl Iterator<Item = String> + '_ {
+        const LISTED: usize = 12;
+        self.text.values().chain(self.fields.values()).filter_map(|font| {
+            let (face, missing) = (font.face.descriptor(), font.missing.as_ref()?);
+            let mut text = format!("\"{}\" {}", face.family, face.weight);
+            text.push_str(if face.italic { " italic" } else { "" });
+            // Some part of a cluster, whose text the other parts have.
+            if missing.is_empty() {
+                return Some(text + " has no glyph for part of a sign");
+            }
+            let count = missing.len();
+            let _ = write!(text, " has no glyph for {count} character{} (", if count == 1 { "" } else { "s" });
+            for (n, &c) in missing.iter().take(LISTED).enumerate() {
+                text.push_str(if n == 0 { "" } else { " " });
+                let _ = if c.is_whitespace() || c.is_control() || matches!(c, '\u{e000}'..='\u{f8ff}' | '\u{f0000}'..) {
+                    write!(text, "U+{:04X}", u32::from(c))
+                } else {
+                    write!(text, "{c}")
+                };
+            }
+            text.push_str(if count > LISTED { " …)" } else { ")" });
+            Some(text)
+        })
     }
     pub fn write(self, file: &mut File, old: bool, cancel: &CancellationToken) -> Result<Ref> {
         let mut resources = String::from("<<");
@@ -189,6 +216,9 @@ pub(super) struct Font<'a> {
     decoration: BTreeMap<u16, Vec<u16>>,
     /// Glyphs shown without a character of their own.
     silent: BTreeSet<u16>,
+    /// The characters shown as the glyph that stands for a missing one, once
+    /// that glyph is shown.
+    missing: Option<BTreeSet<char>>,
     space: OnceCell<Option<u16>>,
     readings: Readings,
 }
@@ -243,6 +273,10 @@ impl Font<'_> {
     /// TrueType fonts forbidding subsetting retain the original GIDs.
     pub fn cid(&mut self, gid: u16, text: &[u16]) -> u16 {
         let cid = self.remap(gid);
+        if gid == 0 {
+            let read = char::decode_utf16(text.iter().copied()).flatten();
+            self.missing.get_or_insert_default().extend(read);
+        }
         if !text.is_empty() && text.len() <= 256 {
             if !self.text.contains_key(&cid) {
                 let text = if self.is_space(gid) { &[32] } else { text };

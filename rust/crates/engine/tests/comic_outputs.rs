@@ -216,22 +216,26 @@ fn indesign_has_a_frame_for_each_balloon() {
     };
     let words = |files: &BTreeMap<String, String>| -> Vec<String> {
         let story = |s: &String| -> String {
-            s.split("<Content>").skip(1).map(|s| s.split("</Content>").next().unwrap()).collect()
+            let words = s.replace("<Br/>", "<Content>|</Content>");
+            words.split("<Content>").skip(1).map(|s| s.split("</Content>").next().unwrap()).collect()
         };
         files.iter().filter(|(name, _)| name.starts_with("Stories/")).map(|(_, s)| story(s)).collect()
     };
     let files = write(PAGE);
     let stories = words(&files);
-    for balloon in ["Cloudy\u{2028}&amp;\u{2028}calm.", "Hush.", "Meanwhile.", "At last.", "WHAM!"] {
+    // The lines of a balloon that are not as long are paragraphs.
+    for balloon in ["Cloudy|&amp;|calm.", "Hush.", "Meanwhile.", "At last.", "WHAM!"] {
         assert!(stories.iter().any(|s| s == balloon), "{balloon} {stories:?}");
     }
-    // A straight panel crops the picture itself. One that is turned over is
-    // drawn with its cut.
+    // A straight panel crops the picture itself, also one that is turned over.
     let links = |files: &BTreeMap<String, String>, kind: &str| -> usize {
         files.iter().filter(|(name, _)| name.starts_with("Spreads/")).map(|(_, s)| count(s, kind)).sum()
     };
     assert_eq!((links(&files, "Links/port.png"), links(&files, ".svg\"")), (1, 0));
-    assert_eq!(links(&write(STRIP), "Links/postext-vector-1.svg"), 1);
+    let strip = write(STRIP);
+    assert_eq!((links(&strip, "Links/port.png"), links(&strip, "Links/starboard.png")), (2, 1));
+    assert_eq!((links(&strip, ".svg\""), links(&strip, "<Image Self")), (0, 3));
+    assert_eq!(links(&strip, " ItemTransform=\"-1.8 0 0 1.8 "), 1);
     // The document opens again with the words of its balloons.
     let made = book(PAGE, json!({})).export(Format::Idml).unwrap();
     let options = idml::import::Options { layout: Some(idml::import::Layout::Pages), ..Default::default() };

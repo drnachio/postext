@@ -205,7 +205,17 @@ impl<'a> Book<'a> {
                 .and_then(|i| i.read.text)
                 .map(|t| words(&t.value))
                 .filter(|s| !s.is_empty())
-                .or_else(|| (!chapter.title.trim().is_empty()).then(|| words(&chapter.title)))
+                .or_else(|| {
+                    // The title that the chapter prints, before its name in
+                    // the project.
+                    let front = crate::markup::front::read(0, &chapter.source.text(), &mut vec![]);
+                    let own = front.metadata["title"].as_str().map(words);
+                    // A file without a title has a number in English, which
+                    // is no name in a book of another language.
+                    let made = |s: &str| !meta.language.starts_with("en") && *s == *format!("Chapter {}", c + 1);
+                    let name = || Some(words(&chapter.title)).filter(|s| !s.is_empty() && !made(s));
+                    own.filter(|s| !s.is_empty()).or_else(name)
+                })
                 .unwrap_or_else(|| words(&meta.title));
             titles.push(name);
             chapters.push(start..end);
@@ -226,7 +236,9 @@ impl<'a> Book<'a> {
                     index += 1;
                     offset = 0;
                 }
-                next = Some((index, offset));
+                // The marks follow one another as the pages do: a plate can
+                // stand in the text after the words of the next page.
+                next = Some(next.map_or((index, offset), |later: (usize, usize)| later.min((index, offset))));
             }
             if let Some((n, at)) = next.or_else(|| (!items.is_empty()).then(|| (items.len() - 1, 0))) {
                 let item = &mut items[n];
@@ -280,7 +292,10 @@ impl<'a> Book<'a> {
         }
     }
     pub fn contents_target(&self, i: usize) -> Option<usize> {
-        let loc = self.view.contents_destination(self.items[i].read.first)?;
+        let row = self.items[i].read.first;
+        // The heading of a chapter in a list of figures names no place.
+        let own = || self.view.locations(row.contents_entry()?.target).first().copied();
+        let loc = self.view.contents_destination(row).or_else(own)?;
         self.locate(self.view.fragment(loc)?, loc).filter(|&t| t != i)
     }
     /// Bold and italic of the labels of references.

@@ -237,6 +237,8 @@ pub(super) struct Table {
     pub rules: Option<String>,
     pub frame_radii: Vec<f64>,
     pub rotate: f64,
+    /// Its first column is the one at the right.
+    pub rtl: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -259,9 +261,6 @@ pub(super) struct Picture {
     #[serde(skip)]
     pub link: Option<super::sections::Target>,
     pub rect: Rect,
-    /// External display traces already carry their own controls.
-    #[serde(skip)]
-    pub controls: Option<Box<(Arc<crate::vdt::Video>, crate::Transform)>>,
     pub file_id: String,
     pub pdf_file_id: Option<String>,
     pub original: Option<String>,

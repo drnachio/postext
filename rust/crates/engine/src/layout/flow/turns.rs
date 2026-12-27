@@ -1,7 +1,7 @@
 //! Text in a main column and a side column can cross the same boundary
 //! several times. Change the measure at the cursor that really receives
 //! the text, including a retry after a keep or a balance trial.
-use super::{Content, Geometry, Item, Job, Pagination, Plan, Slice, fixed, floats, others, placement_with};
+use super::{Content, Geometry, Item, Job, Pagination, Plan, Slice, fixed, floats, kept::Kept, others, placement_with};
 use crate::{
     CancellationToken, Composer, Error, Measures, Paragraph, Result, Statistics,
     layout::{Measured, Working},
@@ -33,6 +33,8 @@ pub(super) struct Fitting<'a, 'p> {
     /// Paragraphs that balancing set a line longer or shorter, and the
     /// measure they were set at.
     pub keep: BTreeMap<usize, f64>,
+    /// The placement before, when this one changes a few of its items.
+    pub kept: Option<&'a mut Kept>,
 }
 
 impl<'p> Fitting<'_, 'p> {
@@ -47,6 +49,7 @@ impl<'p> Fitting<'_, 'p> {
             stats: self.stats,
             original: self.original,
             keep: self.keep.clone(),
+            kept: None,
         }
     }
     pub fn fit(&mut self, items: &mut [Item], proposals: &[Slice], slots: &floats::widths::Slots) -> Result<bool> {
@@ -68,9 +71,12 @@ pub(super) fn place(
     let uniform = widths.iter().all(|w| (w - widths[0]).abs() <= WIDTH_TOLERANCE);
     let uneven = page.side.is_some() && page.side_text && !uniform;
     let part = others::taken(plan.styles, items);
-    let Some(fit) = fit.filter(|_| uneven || part.is_some() || guard.is_some() || seats.beside()) else {
-        return placement_with(plan, items, seats, job, None);
-    };
+    let sets = uneven || part.is_some() || guard.is_some() || seats.beside();
+    let Some(fit) = fit else { return placement_with(plan, items, seats, job, None, None) };
+    let kept = fit.kept.as_deref_mut();
+    if !sets {
+        return placement_with(plan, items, seats, job, None, kept);
+    }
     for (index, prior) in std::mem::take(fit.original) {
         let item = &mut items[index];
         if let Content::Text { paragraph, .. } = &mut item.content {
@@ -99,7 +105,7 @@ pub(super) fn place(
         sent: None,
         failure: None,
     };
-    let result = placement_with(plan, items, seats, job, Some(&mut turns))?;
+    let result = placement_with(plan, items, seats, job, Some(&mut turns), kept)?;
     turns.check()?;
     // Exchange each winning proposal for the previous measurement.
     // The next reservation pass can reset just these paragraphs.
@@ -191,7 +197,9 @@ impl<'a> Turns<'a> {
 
     /// The measure of the column that receives the text.
     fn width(&self, t: ColumnTurn) -> f64 {
-        if self.others.part.get() == Some(t.page) { self.part } else { self.widths[t.column as usize] }
+        // A part page as wide as every column has no measure of its own.
+        let part = self.others.part.get() == Some(t.page) && self.part.is_finite();
+        if part { self.part } else { self.widths[t.column as usize] }
     }
 
     pub fn columns(&self) -> u32 {
@@ -202,6 +210,15 @@ impl<'a> Turns<'a> {
     pub fn forget(&mut self, index: usize) {
         self.proposals.split_off(&index);
         self.shaped.split_off(&index);
+    }
+
+    /// The paragraphs that some items have broken again.
+    pub fn broken(&self, items: std::ops::Range<usize>) -> BTreeMap<usize, Paragraph> {
+        self.proposals.range(items).map(|(&i, p)| (i, p.clone())).collect()
+    }
+
+    pub fn restore(&mut self, broken: &BTreeMap<usize, Paragraph>) {
+        self.proposals.extend(broken.iter().map(|(&i, p)| (i, p.clone())));
     }
 
     /// The item at the measure of the wide column, if it stands there.

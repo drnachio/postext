@@ -1,22 +1,37 @@
 //! One round of adjustments for the columns of a segment that end short.
-use super::{Boxes, Driver, Reset, Trial, gaps::*};
+use super::{
+    Boxes, Driver, Reset,
+    ahead::{Ask, Source, Wanted},
+    gaps::*,
+};
 use crate::{
     Paragraph, Result,
     layout::{
         flow::{BTreeMap, Content},
         reuse,
     },
-    vdt::{Influence, Role},
+    vdt::Influence,
 };
-use std::sync::{Arc, OnceLock};
+use std::collections::BTreeSet;
 
-struct Run {
-    gap: usize,
+/// What one segment asks of the next placement.
+#[derive(Default)]
+pub(super) struct Trial {
+    pub lines: Vec<Key>,
+    /// Paragraphs offered, tried or not, and the lines asked of each.
+    pub offered: Vec<(usize, i8)>,
+    pub won: Vec<(usize, i8)>,
+    pub failed: Vec<(usize, i8)>,
+}
+
+/// What is left of a gap after the white that goes before any text.
+pub(super) struct Run {
+    pub gap: usize,
     remaining: f64,
     headings: Vec<Key>,
 }
 
-type Lines = BTreeMap<Key, f64>;
+pub(super) type Lines = BTreeMap<Key, f64>;
 
 impl Driver<'_, '_, '_, '_, '_> {
     /// One line at a time over `keys`, until the gap is full or each of
@@ -64,12 +79,11 @@ impl Driver<'_, '_, '_, '_, '_> {
             .flat_map(|g| &g.candidates)
             .filter_map(|c| lines.get(&c.key).map(|n| (c.key, *n)))
             .collect();
-        let gaps = std::mem::take(&mut self.segments[at].gaps);
+        let gaps = self.segments[at].gaps.clone();
         let trial = self.offer(&gaps, lines, grid);
         let mut keys: Vec<Key> = gaps.iter().flat_map(|g| &g.candidates).map(|c| c.key).collect();
         keys.sort_unstable();
         keys.dedup();
-        self.segments[at].gaps = gaps;
         let mut trial = trial?;
         keys.retain(|k| lines.get(k).copied().unwrap_or(0.) > before.get(k).copied().unwrap_or(0.));
         trial.lines = keys;
@@ -80,7 +94,8 @@ impl Driver<'_, '_, '_, '_, '_> {
         Ok(Some(trial))
     }
 
-    fn offer(&mut self, gaps: &[Gap], lines: &mut Lines, grid: f64) -> Result<Trial> {
+    /// The white that each gap takes before a paragraph is set again.
+    pub(super) fn spaces(&self, gaps: &[Gap], lines: &mut Lines, grid: f64) -> Vec<Run> {
         let mut runs = Vec::with_capacity(gaps.len());
         for (index, gap) in gaps.iter().enumerate() {
             let mut remaining = gap.lines as f64;
@@ -116,13 +131,20 @@ impl Driver<'_, '_, '_, '_, '_> {
         if self.policy.float > 0. {
             self.under_floats(gaps, &mut runs, lines);
         }
+        runs
+    }
+
+    /// The lines that the paragraphs of a gap have to give.
+    pub(super) fn rest(&self, gap: &Gap, run: &Run, grid: f64, lines: &mut Lines) -> f64 {
+        let boxed = self.policy.boxes == Boxes::Last && self.frame(gap, gap.lines as f64 - run.remaining, grid, lines);
+        if boxed { 0. } else { run.remaining }
+    }
+
+    fn offer(&mut self, gaps: &[Gap], lines: &mut Lines, grid: f64) -> Result<Trial> {
         let mut trial = Trial::default();
-        for run in runs {
+        for run in self.spaces(gaps, lines, grid) {
             let gap = &gaps[run.gap];
-            let mut remaining = run.remaining;
-            if self.policy.boxes == Boxes::Last && self.frame(gap, gap.lines as f64 - remaining, grid, lines) {
-                remaining = 0.;
-            }
+            let remaining = self.rest(gap, &run, grid, lines);
             if remaining <= 0. {
                 continue;
             }
@@ -139,7 +161,7 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// that fills its column. Otherwise all of them move together.
     fn under_floats(&self, gaps: &[Gap], runs: &mut [Run], lines: &mut Lines) {
         let cap = self.policy.float;
-        let mut groups: BTreeMap<usize, (usize, Vec<(usize, Key)>)> = BTreeMap::new();
+        let mut groups: BTreeMap<_, (usize, Vec<(usize, Key)>)> = BTreeMap::new();
         for (index, run) in runs.iter_mut().enumerate() {
             let mut narrow = vec![];
             for c in &gaps[run.gap].candidates {
@@ -183,41 +205,8 @@ impl Driver<'_, '_, '_, '_, '_> {
     /// it has the lines it needs. Failing that, try one a line shorter: the
     /// split after it can then take a line that the widow rule held back.
     fn paragraphs(&mut self, gap: &Gap, remaining: usize, trial: &mut Trial) -> Result<bool> {
-        // Those that brought a figure back keep their lines.
-        let tight: Vec<usize> = self.on.pulled.tight.keys().copied().collect();
-        let all = || {
-            let loose = gap.candidates.iter().filter(|c| c.kind == Kind::Loose).map(|c| c.item);
-            loose.filter(|i| !tight.contains(i))
-        };
-        let changed = all().filter(|i| self.applied.loose.contains_key(i)).count();
-        let need = self.policy.loose.saturating_sub(changed).min(remaining);
-        let width = gap.measure.unwrap_or_else(|| {
-            let page = &self.on.fit.plan.styles.page;
-            page.writing.measure(page.frames(0, self.on.fit.plan.styles.body.rtl)[gap.column])
-        });
-        if need > 0 {
-            let picks: Vec<_> =
-                all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.loose.contains(i)).collect();
-            if self.attempt((&picks, width), 1, need, trial)? {
-                return Ok(true);
-            }
-        }
-        if self.policy.tight && !all().any(|i| self.applied.loose.get(&i).is_some_and(|r| r.lines < 0)) {
-            let picks: Vec<_> =
-                all().filter(|i| !self.applied.loose.contains_key(i) && !self.refused.tight.contains(i)).collect();
-            return self.attempt((&picks, width), -1, 1, trial);
-        }
-        Ok(false)
-    }
-
-    fn attempt(
-        &mut self,
-        (picks, width): (&[usize], f64),
-        extra: i8,
-        mut need: usize,
-        trial: &mut Trial,
-    ) -> Result<bool> {
-        for &item in picks {
+        let Some(Wanted { picks, width, extra, mut need }) = self.wanted(gap, remaining) else { return Ok(false) };
+        for item in picks {
             trial.offered.push((item, extra));
             if need == 0 {
                 continue;
@@ -228,6 +217,7 @@ impl Driver<'_, '_, '_, '_, '_> {
                 let base = self.on.fit.original.remove(&item);
                 let Content::Text { paragraph, .. } = &mut self.on.items[item].content else { continue };
                 let former = std::mem::replace(paragraph, setting);
+                self.kept.change(item);
                 self.applied.loose.insert(item, Reset { lines: extra, width, paragraph: base.unwrap_or(former) });
                 trial.won.push((item, extra));
                 need -= 1;
@@ -235,7 +225,30 @@ impl Driver<'_, '_, '_, '_, '_> {
                 trial.failed.push((item, extra));
             }
         }
-        Ok(!picks.is_empty())
+        Ok(true)
+    }
+
+    /// The paragraphs of a gap that nothing has decided about.
+    pub(super) fn wanted(&self, gap: &Gap, remaining: usize) -> Option<Wanted> {
+        // Those that brought a figure back keep their lines.
+        let loose: Vec<usize> = gap.texts().filter(|i| !self.on.pulled.tight.contains_key(i)).collect();
+        let all = || loose.iter().copied();
+        let changed = all().filter(|i| self.applied.loose.contains_key(i)).count();
+        let need = self.policy.loose.saturating_sub(changed).min(remaining);
+        let ask = |need, extra, refused: &BTreeSet<usize>| {
+            let picks: Vec<_> = all().filter(|i| !self.applied.loose.contains_key(i) && !refused.contains(i)).collect();
+            let width = || {
+                gap.measure.unwrap_or_else(|| {
+                    let page = &self.on.fit.plan.styles.page;
+                    page.writing.measure(page.frames(0, self.on.fit.plan.styles.body.rtl)[gap.column])
+                })
+            };
+            (need > 0 && !picks.is_empty()).then(|| Wanted { picks, width: width(), extra, need })
+        };
+        ask(need, 1, &self.refused.loose).or_else(|| {
+            let tight = self.policy.tight && !all().any(|i| self.applied.loose.get(&i).is_some_and(|r| r.lines < 0));
+            ask(usize::from(tight), -1, &self.refused.tight)
+        })
     }
 
     /// The first setting on the tracking ladder with the lines asked for,
@@ -243,46 +256,21 @@ impl Driver<'_, '_, '_, '_, '_> {
     fn measure(&mut self, index: usize, extra: i8, width: f64) -> Result<Option<Paragraph>> {
         let round = &mut *self.on;
         let fit = &mut round.fit;
-        let (plan, styles) = (fit.plan, fit.plan.styles);
         let item = &round.items[index];
-        let Some(b) = plan.chapters[item.id.chapter].block(item.id.index) else { return Ok(None) };
-        let entry = item.closing_text();
-        let Content::Text { paragraph, generated, .. } = &item.content else { return Ok(None) };
-        if b.verse || generated.is_some() && entry.is_none() {
-            return Ok(None);
-        }
-        // A note is set with its number, which its block does not have.
-        let known = fit.work.measured[item.id.chapter][item.id.index].as_deref();
-        let numbered = known.filter(|_| matches!(item.role, Role::Note(_)) && entry.is_none());
-        let text = entry.map(|e| &e.text).or(numbered.map(|r| &r.text)).cloned();
-        let text = text.unwrap_or_else(|| plan.outline.text(item.id, b, plan.labels, plan.exercises, &mut vec![]));
-        let units = if entry.is_some() { text.units() } else { b.length.utf16 };
-        // An edit elsewhere leaves this paragraph and its trials as they were.
-        let limits = reuse::Limits::new(styles, &text, &item.style, paragraph);
-        let source = known.filter(|_| entry.is_none());
-        let record = source.filter(|r| {
-            Arc::ptr_eq(&r.paragraph.lines, &paragraph.lines)
-                && (Arc::ptr_eq(&r.style, &item.style) || r.style == item.style)
-        });
+        let Some(ask) = Ask::new(Source::new(fit.plan, fit.work), item, (extra, width)) else { return Ok(None) };
         self.read.entry(item.id).or_insert(Influence::Offered);
-        let kept = record.map(|r| if extra > 0 { &r.longer } else { &r.shorter });
-        if let Some(trial) = kept.and_then(OnceLock::get)
-            && trial.limits == limits
-            && trial.width == width
-        {
+        if let Some(trial) = ask.known() {
             return Ok(trial.paragraph.clone());
         }
-        let of = reuse::Tried {
-            text: &text,
-            units,
-            style: &item.style,
-            paragraph,
-            opening: source.and_then(|r| r.opening.as_deref()),
+        let found = if let Some((found, measured)) = self.ahead.take(index, &ask) {
+            fit.stats.measured += measured;
+            found
+        } else {
+            ask.set(fit.worker, fit.stats, round.job.cancel)?
         };
-        let found = of.set(fit.worker, fit.stats, round.job.cancel, (limits, width), extra)?;
         // Other limits only miss the record. They never replace it.
-        let trial = Box::new(reuse::Trial { limits, width, paragraph: found.clone() });
-        if kept.is_none_or(|kept| kept.set(trial).is_err()) {
+        let trial = Box::new(reuse::Trial { limits: ask.limits, width, paragraph: found.clone() });
+        if ask.slot.is_none_or(|slot| slot.set(trial).is_err()) {
             self.read.insert(item.id, Influence::Pinned);
         }
         Ok(found)

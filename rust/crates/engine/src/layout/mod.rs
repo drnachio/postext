@@ -89,8 +89,8 @@ pub(crate) use verse::Verse;
 pub(crate) use verse::rows as verse_rows;
 
 use crate::{
-    BlockId, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle, ParsedChapter, Result,
-    Session, Snapshot, Stage, Statistics, Styles,
+    BlockId, CancellationToken, Diagnostic, Document, Error, Line, Offset, Page, Paragraph, ParagraphStyle,
+    ParsedChapter, Result, Session, Snapshot, Stage, Statistics, Styles, parallel,
     runtime::Job,
     sequence::Sequence,
     style::PageBreak,
@@ -518,6 +518,21 @@ fn compose_reusing(
     result?.ok_or_else(|| Error::Layout("the notes of a margin are set once".into()))
 }
 
+/// The chapters of a book, read by several workers. Empty when one of them
+/// takes no longer, and without those that a cancellation left.
+fn read_ahead(session: &Session, doc: &Document, cancel: &CancellationToken) -> Vec<Option<Result<ParsedChapter>>> {
+    /// Bytes under which threads cost more than they give.
+    const ENOUGH: usize = 1 << 16;
+    let workers = session.options.workers();
+    let chapters: Vec<usize> = (0..doc.chapter_count()).collect();
+    let length = |c: &usize| doc.chapter(*c).map_or(0, |c| c.source.len().utf8);
+    if workers < 2 || chapters.len() < 2 || chapters.iter().map(length).sum::<usize>() < ENOUGH {
+        return vec![];
+    }
+    let parser = || session.parser.beside();
+    parallel::map(&chapters, workers, parser, |parser, &c| (!cancel.is_cancelled()).then(|| parser.chapter(doc, c)))
+}
+
 /// Nothing when the document must be composed again with the notes of
 /// `beside`.
 fn compose_pages(
@@ -534,6 +549,7 @@ fn compose_pages(
     initial.extend(session.styles.side_warnings());
     crate::style::PageStyle::column_warnings(doc.config(), &mut initial);
     folios::settings(doc, &session.styles, &mut initial);
+    let mut read = if revision.is_none() { read_ahead(session, doc, job.cancel) } else { vec![] }.into_iter();
     for c in 0..doc.chapter_count() {
         job.send(Stage::Parse, c, Some(doc.chapter_count()))?;
         let chapter = if let Some(update) = &revision
@@ -548,7 +564,8 @@ fn compose_pages(
             stats.parsed_blocks += 1;
             parsed
         } else {
-            let chapter = session.parser.chapter(doc, c)?;
+            let ahead = read.next().flatten();
+            let chapter = ahead.unwrap_or_else(|| session.parser.chapter(doc, c))?;
             stats.parsed_blocks += chapter.len();
             stats.parsed_chapters += 1;
             Arc::new(chapter)

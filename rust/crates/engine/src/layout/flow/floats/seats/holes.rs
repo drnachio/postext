@@ -82,13 +82,16 @@ impl Live {
         }
     }
 
-    /// The text comes to a column. One with a hole keeps its own length.
+    /// The text comes to a column. One with a hole beside its text keeps its
+    /// own length. What a float covers is not beside the text.
     pub fn reach(&mut self, seats: &Seats<'_>, column: u32) {
         if seats.holes.is_none() {
             return;
         }
+        let Some(c) = self.sheet.columns.get(column as usize) else { return };
+        let room = (self.sheet.top + c.head, self.edge(seats, column as usize));
         if let Some(page) = self.sheet.page
-            && self.sheet.beside.iter().any(|b| b.pierces(column as usize))
+            && self.sheet.beside.iter().any(|b| b.pierces(column as usize) && b.meets(room))
         {
             self.sheet.space.shaped.insert((page, self.sheet.band, column));
         }

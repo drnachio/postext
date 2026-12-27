@@ -91,17 +91,6 @@ impl Answers<'_> {
     }
 }
 
-fn slot(out: &mut String, id: usize, key: &str, label: &str, position: &str) -> Result<()> {
-    write!(out, r#"<span class="pt-ex-slot{position}" data-pt-ex="{id}" data-pt-slot="{}">"#, Xml(key))?;
-    // A placed control lies over printed words. It keeps them for its name.
-    if position.is_empty() || label.is_empty() {
-        write!(out, "{}</span>", Xml(label))?;
-    } else {
-        write!(out, r#"<span class="pt-name">{}</span></span>"#, Xml(label))?;
-    }
-    Ok(())
-}
-
 /// Whether the answers of a text are chips of print.
 fn printed(t: &Text) -> bool {
     t.spans.iter().any(|s| s.attrs.contains_key(crate::exercises::print::SLOT))
@@ -139,6 +128,22 @@ fn turned(rect: Rect, map: Transform) -> String {
 }
 
 impl Reader<'_> {
+    fn slot(&self, out: &mut String, id: usize, key: &str, label: &str, position: &str) -> Result<()> {
+        write!(out, r#"<span class="pt-ex-slot{position}" data-pt-ex="{id}" data-pt-slot="{}">"#, Xml(key))?;
+        let mut label = Xml(label).to_string();
+        if !label.is_empty() && label.bytes().all(|b| b == b'_') {
+            // The line to write on is read as a blank.
+            let name = words(&self.book.meta.language)["exercise"]["blank"].as_str().unwrap_or("blank");
+            label = format!(r#"<span role="img" aria-label="{}">{label}</span>"#, Xml(name));
+        }
+        // A placed control lies over printed words. It keeps them for its name.
+        if position.is_empty() || label.is_empty() {
+            write!(out, "{label}</span>")?;
+        } else {
+            write!(out, r#"<span class="pt-name">{label}</span></span>"#)?;
+        }
+        Ok(())
+    }
     /// Whether the exercises are written for the script.
     pub(super) fn answers(&self) -> bool {
         #[cfg(feature = "course")]
@@ -273,18 +278,28 @@ impl Reader<'_> {
         Ok(())
     }
     pub(in crate::publication::reader) fn exercise_end(&self, out: &mut String, e: &Exercise) -> Result<()> {
-        let d = &self.book.view.exercises().digital;
-        if d.interactive && d.answers == AnswerPolicy::Include && !e.key.is_empty() {
-            let label = words(&self.book.meta.language)["exercise"]["showSolution"].as_str().unwrap_or("Show solution");
-            writeln!(
-                out,
-                r#"<details class="pt-ex-static" data-pt-ex="{}"><summary>{}</summary><p>{}</p></details>"#,
-                e.id,
-                Xml(label),
-                Xml(&e.key)
-            )?;
-        }
+        self.exercise_key(out, e, "")?;
         out.push_str("</div>\n");
+        Ok(())
+    }
+    /// The answers and the worked solution, for a reader without scripts.
+    fn exercise_key(&self, out: &mut String, e: &Exercise, position: &str) -> Result<()> {
+        let d = &self.book.view.exercises().digital;
+        let mut lines = std::iter::once(&e.key).chain(&e.solution).filter(|s| !s.trim().is_empty()).peekable();
+        if !d.interactive || d.answers != AnswerPolicy::Include || lines.peek().is_none() {
+            return Ok(());
+        }
+        let label = words(&self.book.meta.language)["exercise"]["showSolution"].as_str().unwrap_or("Show solution");
+        write!(
+            out,
+            r#"<details class="pt-ex-static{position}" data-pt-ex="{}"><summary>{}</summary>"#,
+            e.id,
+            Xml(label)
+        )?;
+        for line in lines {
+            write!(out, "<p>{}</p>", Xml(line))?;
+        }
+        out.push_str("</details>\n");
         Ok(())
     }
     pub(in crate::publication::reader) fn exercise_marker(
@@ -299,11 +314,13 @@ impl Reader<'_> {
             return Ok(any);
         }
         for s in &e.slots {
-            if s.area.is_some() || matches!(s.kind, SlotKind::Pair | SlotKind::Cell | SlotKind::Word) {
+            // The words to sort stand in their bank. Their group is the answer.
+            let apart = matches!(s.kind, SlotKind::Pair | SlotKind::Cell | SlotKind::Word | SlotKind::Category);
+            if s.area.is_some() || apart {
                 continue;
             }
             for p in s.places.iter().filter(|p| p.block == id && p.span.is_none()) {
-                slot(out, e.id, &p.key, &p.label, "")?;
+                self.slot(out, e.id, &p.key, &p.label, "")?;
                 out.push(' ');
                 any = true;
             }
@@ -324,12 +341,20 @@ impl Reader<'_> {
         if printed(t) {
             let Some(key) = span.attrs.get(crate::exercises::print::SLOT) else { return Ok(false) };
             let places = e.slots.iter().flat_map(|s| s.places.iter().map(move |p| (s.kind, p)));
-            let Some((kind, p)) = places.into_iter().find(|(_, p)| p.key == **key) else { return Ok(false) };
+            let Some((kind, p)) = places.into_iter().find(|(_, p)| p.key == **key) else {
+                // One box for the sign of a true or false statement. The
+                // letter in the brackets of a question is not an answer.
+                let one = e.slots.iter().any(|s| s.kind == SlotKind::TrueFalse && s.key == **key);
+                if one {
+                    self.slot(out, e.id, key, "", "")?;
+                }
+                return Ok(one);
+            };
             // A chip to choose keeps its own sign. A blank takes the answer
             // of the reader, whatever print has in it.
             let sign = matches!(kind, SlotKind::Choice | SlotKind::TrueFalse);
             if !sign {
-                slot(out, e.id, &p.key, &p.label, "")?;
+                super::objects::read_over(out, span, |out| self.slot(out, e.id, &p.key, &p.label, ""))?;
                 return Ok(true);
             }
             write!(out, r#"<span class="pt-ex-slot" data-pt-ex="{}" data-pt-slot="{}">"#, e.id, Xml(&p.key))?;
@@ -359,7 +384,7 @@ impl Reader<'_> {
                 } else {
                     offset = text.len()
                 }
-                slot(out, e.id, &p.key, &p.label, "")?;
+                self.slot(out, e.id, &p.key, &p.label, "")?;
                 any = true;
             }
             if !first {
@@ -432,7 +457,11 @@ impl Reader<'_> {
             out.push_str("\"/>")
         }
         out.push_str("</svg>");
-        for c in t.cells.iter().filter(|c| !c.content.is_empty()) {
+        let mut last = None;
+        for (operation, c) in e.read(a.id, &t.cells).into_iter().filter(|(_, c)| !c.content.is_empty()) {
+            if last.replace(operation).is_some_and(|n| n != operation) {
+                out.push(' ');
+            }
             let b = c.bounds;
             write!(
                 out,
@@ -460,24 +489,31 @@ impl Reader<'_> {
         }
         // Retain layout pixels inside the layer. The same transform covers
         // controls, ink and runtime-generated hit targets at any player zoom.
-        let (w, h) = self.viewport(p);
+        let zoom = self.zoom(p);
         write!(
             out,
             r#"<div class="pt-board" style="width:{}px;height:{}px;transform:scale({},{})">"#,
             N(p.bounds.width),
             N(p.bounds.height),
-            N(w / p.bounds.width),
-            N(h / p.bounds.height)
+            N(zoom),
+            N(zoom)
         )?;
         for (_, (e, r)) in visible {
             self.exercise_group(out, e, &placed(r))?;
             out.push_str("</div>");
+            // Under the last part of its box.
+            if self.epub && view.locations(e.start).last().is_none_or(|at| at.page == p.index) {
+                let size = view.styles().body.text.size * 0.7;
+                let look = format!(";height:auto;z-index:2;font:400 {}px/1.3 sans-serif;background:#fff", N(size));
+                let under = Rect::new(r.x, r.bottom(), r.width, 0.);
+                self.exercise_key(out, e, &(placed(under) + &look))?;
+            }
             for f in view.fields(e.start)? {
                 if f.location.page != p.index || f.slot.area.is_some() || f.slot.kind == SlotKind::Pair {
                     continue;
                 }
                 let name = f.slot.places.iter().find(|p| p.key == f.key).map_or("", |p| p.label.as_str());
-                slot(out, e.id, f.key, name, &format!("{};font-size:{}px", placed(f.bounds), N(f.size)))?;
+                self.slot(out, e.id, f.key, name, &format!("{};font-size:{}px", placed(f.bounds), N(f.size)))?;
             }
         }
         let body = view.styles().body.text.size;
@@ -495,7 +531,7 @@ impl Reader<'_> {
                     )?;
                 } else {
                     let size = body.min(r.bounds.height * 0.72).max(8.);
-                    slot(out, e.id, &r.key, "", &format!("{position};font-size:{}px", N(size)))?;
+                    self.slot(out, e.id, &r.key, "", &format!("{position};font-size:{}px", N(size)))?;
                 }
             }
         }

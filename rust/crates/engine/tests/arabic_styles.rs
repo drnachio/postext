@@ -75,6 +75,27 @@ fn only_the_letters_of_other_scripts_are_slanted() {
     }
 }
 
+/// A numeral or a mark has no letter of another script: it goes with the
+/// words beside it.
+#[test]
+fn a_numeral_among_arabic_words_stands_upright() {
+    let italic = json!({"bodyText":{"emphasis":"italic"}});
+    for text in ["*كلمة \u{2163}* هنا", "*\u{2163} كلمة* هنا"] {
+        let view = book(text, italic.clone());
+        assert!(!run(&lines(&view), "\u{2163}").italic, "{text}");
+    }
+    let view = book("*page \u{2163}* هنا", italic);
+    assert!(run(&lines(&view), "page").italic);
+}
+
+/// Small capitals are measured apart from the rest of their word, as in 1.x.
+#[test]
+fn small_capitals_part_the_segments_of_a_word() {
+    let view = book("**ور**:smallcaps[د]**ة** نص", json!({}));
+    let texts: Vec<_> = segments(&view, 0).iter().map(|s| s["text"].as_str().unwrap().to_owned()).collect();
+    assert_eq!(texts, ["ور", "د", "ة", " ", "نص"]);
+}
+
 #[test]
 fn the_files_have_upright_arabic_letters() {
     let italic = json!({"bodyText":{"emphasis":"italic"}});

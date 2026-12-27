@@ -2,12 +2,80 @@
 //! retain line geometry above the hidden SVG, while flow text is unbroken.
 use super::{Reader, Xml, assets::Picture, fixed::Seen, inline::leave_link, nest::link_runs, opening::Piece};
 use crate::{
-    Error, Page, Result,
-    vdt::{Decoration, SectionContent},
+    BlockKind, Error, Page, Result,
+    publication::book::words,
+    vdt::{Decoration, Role, SectionContent},
 };
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
+
+/// A part that has no page of its own.
+pub(super) struct OpenPart {
+    pub key: String,
+    pub number: String,
+    pub title: String,
+}
+impl OpenPart {
+    pub fn label(&self) -> String {
+        words(&format!("{} {}", self.number, self.title))
+    }
+}
 
 impl Reader<'_> {
+    /// The parts of a chapter that open with the text after them, by the
+    /// item that they precede. The pages of a book tell them in their
+    /// running heads only, so the flowing text needs a title.
+    pub(super) fn part_titles(&self, chapter: usize) -> BTreeMap<usize, Vec<OpenPart>> {
+        let mut out = BTreeMap::<_, Vec<_>>::new();
+        let view = self.book.view;
+        let Some(text) = view.chapter(chapter).filter(|_| self.epub && !self.fixed) else { return out };
+        let mut open = vec![];
+        // A later part precedes a later item.
+        let mut rest = self.book.chapters[chapter].clone();
+        for (index, block) in text.blocks().enumerate() {
+            match &block.kind {
+                BlockKind::Begin(name) if &**name == "part" => open.push((index, block)),
+                BlockKind::End(name) if &**name == "part" => {
+                    let Some((start, part)) = open.pop() else { continue };
+                    if !open.is_empty() || !crate::layout::part_hidden(view.styles(), part) {
+                        continue;
+                    }
+                    let after = |&i: &usize| {
+                        let read = &self.book.items[i].read;
+                        read.id.index > index && !matches!(read.first.role, Role::Note(_)) && self.included(i)
+                    };
+                    let Some(item) = rest.clone().find(after) else { break };
+                    rest.start = item;
+                    let attr = |key: &str| part.attrs.get(key).map(|v| v.trim().to_owned()).unwrap_or_default();
+                    let key = format!("part-{}-{}", chapter + 1, start + 1);
+                    let part = OpenPart { key, number: attr("number"), title: attr("title") };
+                    // Nothing to say, and nothing to list.
+                    if !part.label().is_empty() {
+                        out.entry(item).or_default().push(part);
+                    }
+                }
+                _ => (),
+            }
+        }
+        out
+    }
+    /// Where a row of the contents finds the title of such a part.
+    pub(super) fn part_link(&self, i: usize) -> Option<String> {
+        let target = self.book.items[i].read.first.contents_entry().filter(|e| e.level == 0)?.target;
+        let key = format!("part-{}-{}", target.chapter + 1, target.index + 1);
+        let all = || {
+            let parts = (0..self.book.chapters.len()).flat_map(|c| self.part_titles(c).into_values().flatten());
+            parts.map(|part| part.key).collect()
+        };
+        self.assets.parts.get_or_init(all).contains(&key).then(|| self.href(target.chapter, &key))
+    }
+    pub(super) fn part_title(&self, out: &mut String, part: &OpenPart) -> Result<()> {
+        write!(out, "<h1 id=\"{}\" class=\"pt-part-title\">", part.key)?;
+        if !part.number.is_empty() {
+            write!(out, "<span class=\"pt-part-number\">{}</span> ", Xml(&part.number))?;
+        }
+        writeln!(out, "{}</h1>", Xml(&words(&part.title)))?;
+        Ok(())
+    }
     pub(super) fn section(
         &self,
         out: &mut String,
@@ -24,9 +92,15 @@ impl Reader<'_> {
         }
         for (element, content) in page.section_content() {
             self.book.validate_size(out.len(), self.options)?;
+            if let (SectionContent::Figure(_), Some(Decoration::Image(image))) =
+                (content, page.decorations.get(element.decorations.start))
+                && self.book.alternative(image).trim().is_empty()
+            {
+                continue;
+            }
             let (tag, text) = match content {
                 SectionContent::Heading(level, text) => {
-                    let tag = self.assets.outline.tag(i, *level);
+                    let tag = self.assets.outline.tag(i, *level, &text.value);
                     (tag, Some(text))
                 }
                 SectionContent::Paragraph(text) => ("p", Some(text)),

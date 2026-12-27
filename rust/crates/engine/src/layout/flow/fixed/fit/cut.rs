@@ -1,29 +1,82 @@
 //! Apply frame cuts after reserving the continuation furniture. Look
 //! only as far as the minimum on each side, even for book-length stories.
-use super::{Content, Contents, Cursor, Item, count};
+use super::{Content, Contents, Cursor, Item, Piece, count};
 use crate::layout::{Control, cuts::Rules};
 use crate::{style::PageBreak, vdt::Role};
 use serde_json::Value;
+use std::ops::Range;
 
-fn holds(mut pieces: impl Iterator<Item = (bool, usize)>, min: usize, between: bool) -> bool {
+/// What a block counts on one side of a cut: the blocks in it that are never
+/// divided, and its lines of text.
+#[derive(Clone, Copy, Default)]
+struct Weight {
+    objects: usize,
+    lines: usize,
+}
+
+fn holds(mut pieces: impl Iterator<Item = Weight>, min: usize, between: bool) -> bool {
     let mut total = 0;
-    pieces.any(|(object, lines)| {
-        total += if object { 1 } else { lines };
-        (between && object) || total >= min
+    pieces.any(|w| {
+        total += w.objects + w.lines;
+        (between && w.objects > 0) || total >= min
     })
 }
 fn object(item: &Item) -> bool {
     matches!(item.content, Content::Inset(_) | Content::Display(_)) || matches!(item.role, Role::Formula)
 }
-/// The lines that a cut counts from one on. A title with a design moves
-/// whole, and counts with the lines of its text.
-fn lines(item: &Item, from: usize) -> usize {
+/// The weight of some rows of a block. A title with a design moves whole, and
+/// counts with the lines of its text. A group of columns has no weight of its
+/// own, and counts with what it holds.
+fn weight(item: &Item, rows: Range<usize>) -> Weight {
     match &item.content {
-        Content::Designed(title) => title.paragraph.lines.len().max(1),
-        _ => count(item).saturating_sub(from),
+        Content::Designed(title) => Weight { objects: 0, lines: title.paragraph.lines.len().max(1) },
+        Content::Inset(frame) if frame.is_group() => {
+            frame.pieces(super::rows(frame, rows).into()).fold(Weight::default(), |sum, piece| {
+                let part = weight(piece.item, piece.rows.lines());
+                Weight { objects: sum.objects + part.objects, lines: sum.lines + part.lines }
+            })
+        }
+        _ if object(item) => Weight { objects: 1, lines: 0 },
+        _ => Weight { objects: 0, lines: rows.len() },
     }
 }
+fn rest(item: &Item, from: usize) -> Weight {
+    weight(item, from.min(count(item))..count(item))
+}
 impl Contents {
+    /// Room asked for at the end of a story is not lost text. When only that
+    /// room passes the foot, the last lines go on with it, as in 1.x. Without
+    /// a cut that allows it the text stays, and the room ends with the frame.
+    pub(super) fn blank(
+        &mut self,
+        story: &[Item],
+        start: Cursor,
+        at: &mut Cursor,
+        room: f64,
+        format: &super::super::Format,
+        settings: &Value,
+    ) {
+        if self.idle <= 0. || at.item < story.len() || self.used <= room + super::EPS {
+            return;
+        }
+        let Some(last) = self.pieces.last() else { return };
+        let (text, end) = (self.used - self.idle, last.item + 1);
+        if story[end..].iter().any(|item| !matches!(item.content, Content::Control(Control::Skip(_)))) {
+            return;
+        }
+        let whole = std::mem::take(&mut self.pieces);
+        let mut shorter = Self { pieces: whole.iter().map(Piece::copy).collect(), used: text, ..Self::default() };
+        let mut cut = Cursor { item: end, line: 0 };
+        shorter.guard(story, start, &mut cut, format, settings);
+        if shorter.pieces.is_empty() {
+            (self.pieces, self.used) = (whole, text);
+        } else {
+            *self = shorter;
+            *at = cut;
+        }
+        self.idle = 0.;
+    }
+
     pub(super) fn guard(
         &mut self,
         story: &[Item],
@@ -48,15 +101,8 @@ impl Contents {
             if !between && object(&story[at.item]) {
                 return;
             }
-            let left = self.pieces.iter().rev().map(|p| {
-                let item = &story[p.item];
-                let n = if matches!(item.content, Content::Designed(_)) { lines(item, 0) } else { p.lines.len() };
-                (object(item), n)
-            });
-            let right = story[at.item..].iter().enumerate().map(|(i, it)| {
-                let skip = if i == 0 { at.line } else { 0 };
-                (object(it), lines(it, skip))
-            });
+            let left = self.pieces.iter().rev().map(|p| weight(&story[p.item], p.lines.clone()));
+            let right = story[at.item..].iter().enumerate().map(|(i, it)| rest(it, if i == 0 { at.line } else { 0 }));
             if (!between || rules.allow(story[start.item..=last.item].iter(), story[last.item + 1..].iter()))
                 && holds(left, min, between)
                 && holds(right, min, between)
@@ -70,7 +116,8 @@ impl Contents {
                 let later = story[last.item + 1..]
                     .iter()
                     .take(min)
-                    .map(|it| if object(it) { 1 } else { lines(it, 0) })
+                    .map(|it| rest(it, 0))
+                    .map(|w| w.objects + w.lines)
                     .fold(0usize, usize::saturating_add);
                 let leave = format.child_min.max(min.saturating_sub(later));
                 if last.lines.len() >= leave + format.child_min {

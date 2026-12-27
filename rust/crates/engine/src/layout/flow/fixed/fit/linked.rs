@@ -189,8 +189,9 @@ impl Trials<'_, '_> {
 }
 
 /// The chains whose boxes follow their text: a frame with a height of its
-/// content takes what the frames before it left, and the last frame can grow
-/// up to its greatest height. Says whether the page has any.
+/// content takes what the frames before it left, at the size that the text
+/// has in the end, and the last frame can grow up to its greatest height.
+/// Says whether the page has any.
 pub(super) fn follow(
     input: &Prepared,
     geometry: &super::Geometry<'_>,
@@ -216,7 +217,7 @@ pub(super) fn follow(
         let mut grows = f["pin"] != true && f["height"].is_object() && px(&f["maxHeight"]) > h + 0.5;
         let auto = |k: usize| design.frames()[k]["height"] == "auto";
         if story.is_empty()
-            || !(grows || rest.iter().any(|&k| auto(k)))
+            || !(grows || chain.iter().any(|&k| auto(k)))
             || input.received.contains_key(&s)
             || chain.iter().any(|&k| boxes.skip(k))
         {
@@ -243,7 +244,7 @@ pub(super) fn follow(
                 measured.ensure(&mut story, at, measure, None, |items, from| {
                     trials.resize(items, from, measure, (search.pictures(), input.page.mirrored_flow), job)
                 })?;
-                if p > 0 && (auto(k) || sizing.grown.contains_key(&k)) {
+                if auto(k) || p > 0 && sizing.grown.contains_key(&k) {
                     let height = if at.item < story.len() { super::tail_height(&story, format, at, scale) } else { 0. };
                     if (sizing.heights[k] - height).abs() > 1e-8 {
                         sizing.heights[k] = height;

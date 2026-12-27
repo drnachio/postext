@@ -183,3 +183,17 @@ fn one_ink_reaches_its_own_plate() {
     });
     assert!(marked);
 }
+
+#[test]
+fn a_package_holds_no_picture_that_asks_for_a_file_outside() {
+    let text = "# One\n\n![Map](map.svg)";
+    let far = illustration(r#"<image href="https://example.com/a.png" width="9" height="9"/>"#, text, json!({}));
+    for format in [Format::EpubFixed, Format::Epub] {
+        let Err(Error::Unsupported(message)) = far.export(format) else { panic!("{format:?}") };
+        assert!(message.ends_with(": resources/map.svg"), "{message}");
+    }
+    // A browser loads nothing for a picture of a page.
+    far.export(Format::Html).unwrap();
+    let near = illustration(&format!("<style>@media print{{path{{fill:red}}}}</style>{PLATE}"), text, json!({}));
+    near.export(Format::EpubFixed).unwrap();
+}

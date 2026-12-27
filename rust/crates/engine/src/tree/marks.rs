@@ -117,6 +117,7 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
     const MARK: usize = 4;
     const CONTENTS: usize = 5;
     let mut out: Vec<(Turn, Value)> = vec![];
+    let pages: std::collections::BTreeSet<&str> = book.pages().filter_map(|p| p.stable_id()).collect();
     for (key, target) in book.reference_targets() {
         let id = target.block;
         let (ReferenceKind::Heading(_) | ReferenceKind::Anchor, Some(block)) = (&target.kind, book.block(id)) else {
@@ -132,6 +133,17 @@ pub(super) fn anchors(book: &Snapshot) -> Vec<Value> {
         let titled = matches!(target.kind, ReferenceKind::Heading(_));
         // A title is a destination there by the name its author gave it only.
         if titled && block.attrs.get("id").is_none_or(|id| id.as_str() != key) {
+            continue;
+        }
+        // A page with a template is a destination of its own, given below.
+        let page = |i: &usize| {
+            let block = book.chapter(id.chapter).and_then(|c| c.block(*i));
+            block.is_some_and(|b| {
+                matches!(&b.kind, BlockKind::Begin(name) if &**name == "composedPage")
+                    && b.attrs.get("id").is_some_and(|id| id == key)
+            })
+        };
+        if pages.contains(key) && (0..=id.index).rev().any(|i| page(&i)) {
             continue;
         }
         let base = book.source(id).map_or(0, |s| s.start.utf16) as i64;

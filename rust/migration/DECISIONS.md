@@ -12658,6 +12658,7 @@ Status: accepted (2026-12-27), #2795 and #2680.
   from left to right.
 - In the text of a design each stretch of one direction is measured and shaped alone.
 - With `shrinkListSpacing`, a list under a box gives back what brings the box to the grid, and its own top margin.
+  The first item gives back no more than its own margin. A closing band is not cut for the space over a list that went to the next column.
 
 **Not copied.** 1.x measures a word of two faces in the face of its longest run, and stretches or squeezes the rest. It lets the reader slant
 Arabic. It lets a list rise over the lower padding of the box above, and takes the grid rule of a list from the item being set and not from
@@ -12667,3 +12668,134 @@ the item that opens it.
 
 **Checked.** Widths and depths with `hb-shape` on the same faces. Of the random chapters with lists, 394 of 400 and 283 of 300 agree, up from
 286 and 215.
+
+## 462. InDesign files and courses follow the content of 1.x
+
+Status: accepted (2026-12-27), #2791.
+
+- The writer of InDesign files reads the document tree of the engine and applies the rules of 1.x to stories, frames, styles, swatches,
+  pictures and masters. A running head goes to a master only on pages without composed frames, flows or vertical writing.
+- A course is made by the reader that also makes HTML and EPUB, and uses the script of 1.x for its exercises.
+- The clues of a crossword are read under their direction, and a title that prints nothing is read with its number. This holds for courses,
+  EPUB, HTML and tagged PDF.
+- A box whose design sets its words is a picture, with the words as its description.
+- A table that reads right to left counts its columns from the right. 1.x puts its first column at the left.
+- A fixed course has every page of the book, blank ones included.
+
+**Not copied.** 1.x writes internal links of InDesign files as web addresses that lead nowhere, makes empty rows and columns 0.5 pt wide,
+numbers cells outside the table, takes the side of a page without its offset, and prints the answers of blanks in the book of the pupil.
+
+**Different on purpose.** A course has one document for each chapter, with the title of its part inside, and 1.x makes a file for each part.
+A continuation mark stands in a frame of its own.
+
+**Checked.** Of 556 public books, 278 InDesign files have the content of 1.x, and 442 when its dead links, narrow rows and page sides are
+left out. Before, 2 of 400 did. 390 reflowable courses are the same, and none was. In fixed courses the hidden text for reading differs on
+purpose, and 443 books differ in nothing else.
+
+## 463. HTML and EPUB files say what those of 1.x say
+
+Status: accepted (2026-12-27), #2791.
+
+A comparison of bytes cannot show which differences matter. `rust/migration/reading_facts.py` reads both files and compares them by subject:
+metadata, order of files, navigation, headings, text, links and targets, names of pictures, languages, directions and page marks.
+
+- The contents hold only headings and parts. A book without headings has one entry, its title. A part without words has none.
+- A page has its running heads, the back of its part pages, and the readings beside its words. A film in the flow has a link, and one that
+  the book carries has the words alone.
+- A design picture without a description stays out of the flow and gives a warning.
+- Dates in Japanese and Chinese are written as ISO dates only when the month and the day follow the year.
+
+**Different on purpose.** Pages are read in the order of the manuscript and not of painting. The outline of pages has the headings that
+span them. Rows of contents, numbers of the index and areas of pictures are links. The mark of a page stands before its first item, also a
+figure. Icons, swatches and scores have a name, and Arabic pages declare their direction.
+
+**Checked.** EPUBCheck finds no fault in 1,154 files of 577 books. Among 410 books in English and Spanish, 160 HTML files and 192 flowing
+EPUB files have no difference, and none had before. No fixed EPUB is the same, because 1.x leaves out headings and declares less.
+
+## 464. Word files and braille follow the content of 1.x
+
+Status: accepted (2026-12-27), #2791. Adds to ADR 431, and changes ADR 048 on faces for preview and print.
+
+- A Word file embeds the faces that its words use, and no others. Faces whose licence allows preview and print are embedded with a note.
+- Styles, lists and captions have the names and values of 1.x. The colours of a part reach its headings, links and labels.
+- In the facsimile each text of the opening of a part has a box where the page prints it. A text box is never narrower than its words.
+- In the map that brings edits back, the title of a part leads to its fence, and the sides of a match to their items. Answer keys, word
+  banks and second copies of a title lead nowhere, because an edit there has no single place.
+- In braille a text without cells keeps its line. A citation in a heading, a caption, a box title or a cell is written as in the source.
+  The command writes the date of the day in a PEF file, and the library reads no clock.
+
+**Not copied.** 1.x prints tables, diagrams and links as source in Word, loses vertical designs and writes frames across the spine twice. In
+braille it counts from 1 in a book that continues a longer one, and writes nothing for a reference to a heading or a formula.
+
+**The same in both, and not solved.** Braille leaves out citations in running text and the list of references.
+
+**Checked.** Each book compared comes back from Word unchanged, except two facsimiles over the size limits of the reader. 351 of 400 braille
+files have the bytes of 1.x, and 194 of 218 in other editions.
+
+## 465. A publication that breaks its own standard says so
+
+Status: accepted (2026-12-27), #2448 and #2791.
+
+- Each line of the note of a table is a paragraph in JATS and BITS, and the variants of MathJax become those of the schema. 1.x writes files
+  that the DTDs refuse. The 591 public books are valid in JATS Archiving and in BITS.
+- An unknown `print.standard` counts as none in the export, the checks before it and the notices. 1.x gives the same warning, and then
+  writes a file that claims PDF/X-4 and lacks part of it.
+- A picture that asks for a file outside stops every EPUB and course. 1.x stores it. HTML has no check, because a browser loads nothing
+  from outside for such a picture.
+- A sign without a glyph is a `pdfConformanceConflict` with PDF/A-2, 3 and 4 and with PDF/UA, and stops the export when `onConflict` is
+  `error`. PDF/A-1 has no rule about it.
+- The option `quality` applies to JPEG. WebP files are lossless.
+
+## 466. A long book is balanced on several threads
+
+Status: accepted (2026-12-27), #2796.
+
+- A round of balancing takes from the last one the chapters whose stretch did not change.
+- Before a round, the columns that will ask for a looser or tighter paragraph are known. The workers try those paragraphs, one column each,
+  and the segments then propose one after another. The pages do not depend on the number of threads.
+- No thread starts for less than 12,000 UTF-16 units of text to try, so typing starts none.
+- The chapters of a new book of 64 KiB or more are parsed by the same workers.
+- `GlyphRun` and `Glyph` keep their fields. A smaller form would save 18 percent of the memory of a page by calculation, and break the
+  public types.
+
+**Not solved.** Placing 4,959 pages takes 6.5 times as long as placing 994, because a longer book needs more rounds. The memory of a long book
+did not change.
+
+## 467. Random chapters with wraps, holes, parts, notes and frames
+
+Status: accepted (2026-12-27), #2444 and #2474.
+
+- A figure at the foot leaves free the wrapped object above it and the text beside that object.
+- The space of `---` or `:::space` after a wrapped object that heads a column is lost, as at the head of any column.
+- A hole that a figure covers does not count as a shape of the column, so the levers work there.
+- Titles that follow one another at the head of a column that a figure made short go on together if the column does not hold them all.
+- In a level closing band the margin of a box at the foot of a column ends at the cut. The lines of notes count with their own height.
+- A part page as wide as the columns has no measure of its own. Before, a chapter with text beside a wrapped object on such a page was not
+  composed.
+- In text from right to left the mark of a list item goes past the wrapped object with its text.
+- The first automatic frame of a chain takes the height of its text at the final size.
+- A story that begins on a later page, because the first frame held nothing, does not say that it comes from another page.
+- A frame that holds only pictures, tables and boxes with them has no text to make smaller.
+- In the document tree, pictures and tables of a vertical frame with smaller text have their place inside that frame.
+- The notice of a moved resource looks only at the room of the column just before it.
+- The lines of a group of columns count for the least lines on each side of a cut between frames. Empty room at the end of a story is no
+  lost text.
+- The levers move a formula under an object that heads its column, and no figure of the text. They work on a part page with text after the
+  part.
+- With `parts.breakAfter` off, a title after the end of a part is outside the part.
+- A smaller picture in a group of columns is told in the log of the frame. The warnings of a frame that is too small say that the text is
+  printed past its foot, which is what happens.
+
+**Not copied.** 1.x sets boxes over holes when they do not start in that column, prints figures at the foot over wrapped boxes, leaves a title
+alone before a wrapped box, turns a table inside a box of vertical text against its own guide, sets captions from the left in frames that read
+from the right, keeps the measure of the first frame for code and verse in a narrower one, and makes the text of a story smaller on a page
+from which it can go on.
+
+**Still different.** A wrapped narrow box that does not touch a hole still goes under it and can pass the foot. A box can stand over a hole at
+the edge of its column. A picture without room under a hole passes the foot. An upright table can be wider than its column inside
+`:::columns` of vertical text. A closing box after a covered hole can be 1.6 px lower than in 1.x, without a known cause.
+
+**Checked.** Seven kinds of 200 random chapters with three seeds. With the first seed 1179 of 1400 agree, from 1163 after the first of two
+rounds of these changes. In two
+chapters of the other seeds the engines no longer agree, because 1.x prints a figure over a wrapped box. Of 431 public chapters 392 agree, as
+before. In 27 runs of 200 chapters with four edits each, an edited chapter equals a fresh one.

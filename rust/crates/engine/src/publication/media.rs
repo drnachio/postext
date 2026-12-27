@@ -158,58 +158,75 @@ pub(super) fn identify(bytes: &[u8]) -> Option<&'static str> {
 // local paint servers, local reuse and ordinary embedded bitmap images.
 impl Asset {
     pub fn check_standalone(&self) -> Result<()> {
+        self.check(true, 0)
+    }
+    /// The same for a picture inside a page: it can move and have links, but
+    /// it asks for nothing outside of the book.
+    pub fn check_local(&self) -> Result<()> {
+        self.check(false, 0)
+    }
+    fn check(&self, still: bool, depth: usize) -> Result<()> {
         if self.mime != "image/svg+xml" {
             return Ok(());
         }
         let text = std::str::from_utf8(&self.bytes).map_err(|_| Error::Export("SVG encoding".into()))?;
-        let options = roxmltree::ParsingOptions { allow_dtd: false, nodes_limit: 1_000_000, ..Default::default() };
+        let options = roxmltree::ParsingOptions { allow_dtd: !still, nodes_limit: 1_000_000, ..Default::default() };
         let doc = roxmltree::Document::parse_with_options(text, options)
             .map_err(|e| Error::Export(format!("invalid SVG: {e}")))?;
         if doc.root_element().tag_name().name() != "svg" {
             return Err(Error::Export("invalid SVG root".into()));
         }
-        let unsupported = || Error::Unsupported("active or externally linked SVG".into());
+        let unsupported = || {
+            let name = self.file.as_ref().map_or_else(String::new, |file| format!(": {file}"));
+            Error::Unsupported(format!("active or externally linked SVG{name}"))
+        };
         for node in doc.descendants() {
-            if node.is_pi() {
+            // A drawing program leaves its own notes, which nothing reads.
+            if node.pi().is_some_and(|pi| still || pi.target == "xml-stylesheet") {
                 return Err(unsupported());
             }
             if !node.is_element() {
                 continue;
             }
             let tag = node.tag_name().name().to_ascii_lowercase();
-            if tag.starts_with("animate")
+            let moves = tag.starts_with("animate") || matches!(tag.as_str(), "set" | "discard");
+            if moves && (still || node.attribute("attributeName").is_some_and(|name| name.trim().ends_with("href")))
+                || still && tag == "foreignobject"
                 || matches!(
                     tag.as_str(),
-                    "script"
-                        | "foreignobject"
-                        | "set"
-                        | "discard"
-                        | "iframe"
-                        | "object"
-                        | "embed"
-                        | "link"
-                        | "audio"
-                        | "video"
-                        | "handler"
-                        | "listener"
+                    "script" | "iframe" | "object" | "embed" | "link" | "audio" | "video" | "handler" | "listener"
                 )
             {
                 return Err(unsupported());
             }
             if tag == "style" {
                 let content = node.children().filter(|n| n.is_text()).filter_map(|n| n.text()).collect::<String>();
-                if !local_css(&content) {
+                if !local_css(&content, still) {
                     return Err(unsupported());
                 }
             }
             for attr in node.attributes() {
                 let name = attr.name().to_ascii_lowercase();
                 let value = attr.value().trim();
-                if name.starts_with("on") || matches!(name.as_str(), "src" | "base") {
+                if name.starts_with("on") || matches!(name.as_str(), "src" | "srcset" | "poster" | "base") {
                     return Err(unsupported());
                 }
                 if name == "href"
+                    && tag == "image"
+                    && let Some(data) = value.strip_prefix("data:image/svg+xml;base64,")
+                {
+                    let bytes = STANDARD.decode(data).map_err(|e| Error::Export(format!("invalid SVG: {e}")))?;
+                    if depth >= 8 {
+                        return Err(Error::Limit("SVG nesting"));
+                    }
+                    let inner = Self { file: self.file.clone(), ..Self::new("image/svg+xml", bytes.into()) };
+                    inner.check(still, depth + 1)?;
+                    continue;
+                }
+                if name == "href"
                     && !value.starts_with('#')
+                    // A link of the reader's, which nothing loads.
+                    && (still || tag != "a")
                     && !(tag == "image"
                         && ["png", "jpeg", "webp", "gif"]
                             .iter()
@@ -230,7 +247,11 @@ impl Asset {
                         | "marker-start"
                         | "marker-mid"
                         | "marker-end"
-                ) && !local_css(value)
+                        | "from"
+                        | "to"
+                        | "by"
+                        | "values"
+                ) && !local_css(value, still)
                 {
                     return Err(unsupported());
                 }
@@ -240,10 +261,11 @@ impl Asset {
     }
 }
 /// Whether a style sheet needs nothing from outside. The only rule with an
-/// at sign that it can have is a face whose file it holds.
-fn local_css(s: &str) -> bool {
+/// at sign that a still picture can have is a face whose file it holds.
+fn local_css(s: &str, still: bool) -> bool {
     let lower = s.to_ascii_lowercase();
-    if s.contains('\\') || s.contains("/*") || lower.replace("@font-face", "").contains('@') {
+    let active = s.contains("/*") || lower.replace("@font-face", "").contains('@');
+    if s.contains('\\') || ["@import", "image-set("].iter().any(|s| lower.contains(s)) || still && active {
         return false;
     }
     let mut css = lower.as_str();
@@ -254,7 +276,8 @@ fn local_css(s: &str) -> bool {
         let target = target.trim().trim_matches(['\'', '"']);
         let face =
             ["data:font/", "data:application/font", "data:application/x-font", "data:application/vnd.ms-opentype"];
-        if !target.starts_with('#') && !face.iter().any(|kind| target.starts_with(kind)) {
+        let held = !still && target.starts_with("data:image/") && !target.starts_with("data:image/svg");
+        if !target.starts_with('#') && !held && !face.iter().any(|kind| target.starts_with(kind)) {
             return false;
         }
         css = rest
@@ -288,5 +311,41 @@ mod tests {
         Asset::svg("<svg><style>@font-face{font-family:A;src:url(data:font/woff2;base64,AA/+)}</style></svg>")
             .check_standalone()
             .unwrap();
+        // One picture inside another, as a comic cuts its art.
+        for (body, fine) in [("<path/>", true), ("<image href='https://example.com/a.png'/>", false)] {
+            let mut whole = String::from("<svg><image href=\"");
+            Asset::svg(&format!("<svg>{body}</svg>")).append_url(&mut whole);
+            let whole = Asset::svg(&(whole + "\"/></svg>"));
+            assert_eq!((whole.check_standalone().is_ok(), whole.check_local().is_ok()), (fine, fine), "{body}");
+        }
+    }
+    #[test]
+    fn a_picture_in_a_page_moves_but_asks_for_nothing_outside() {
+        for body in [
+            "<style>/* a */@media print{g{fill:red}}</style>",
+            "<animate attributeName='x' to='4'/>",
+            "<a href='https://example.com'><path/></a>",
+            "<metadata><?xpacket begin='' id='a'?></metadata>",
+            "<switch><foreignObject requiredExtensions='a'/><path/></switch>",
+            "<style>g{background:url(data:image/png;base64,AA)}</style>",
+        ] {
+            let art = Asset::svg(&format!("<svg>{body}</svg>"));
+            assert!(art.check_standalone().is_err(), "{body}");
+            art.check_local().unwrap();
+        }
+        for body in [
+            "<image href='https://example.com/a.png'/>",
+            "<use href='other.svg#a'/>",
+            "<set attributeName='href' to='https://example.com/a.png'/>",
+            "<animate attributeName='fill' values='red;url(https://example.com/a.svg#b)'/>",
+            "<foreignObject><img srcset='https://example.com/a.png'/></foreignObject>",
+            "<?xml-stylesheet href='other.css'?>",
+            "<style>@import 'other.css';</style>",
+            "<style>svg{background:image-set('https://example.com/a.png' 1x)}</style>",
+            "<path style='fill:url(https://example.com/a.svg#b)'/>",
+            "<script/>",
+        ] {
+            assert!(Asset::svg(&format!("<svg>{body}</svg>")).check_local().is_err(), "{body}");
+        }
     }
 }

@@ -886,7 +886,7 @@ impl Exercise {
                         order.iter().map(|&j| parts[j]).collect::<Vec<_>>().join(" / ")
                     });
                     keys.push(format!("{} {sentence}", s.num(i + 1)));
-                    slot.accept.push(sentence);
+                    slot.accept.extend(Some(sentence).filter(|s| !s.is_empty()));
                 }
             }
             *area += 1;

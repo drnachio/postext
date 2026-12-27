@@ -62,6 +62,11 @@ impl Target {
             "1.7"
         }
     }
+    /// Whether the standard asked for allows no glyph that stands for a
+    /// missing one. The first part of PDF/A says nothing of it.
+    pub fn whole_text(&self) -> bool {
+        self.part > 1 || self.ua > 0
+    }
     pub fn classic(&self) -> bool {
         self.version() == "1.4"
     }
@@ -79,10 +84,9 @@ impl Target {
             Ok(())
         };
         let press = match print.standard.as_str() {
-            "none" | "" => None,
             "pdfx4" => Some("PDF/X-4"),
             "pdfx1a" => Some("PDF/X-1a:2003"),
-            other => return Err(Error::Unsupported(format!("PDF print standard {other}"))),
+            _ => None,
         };
         let space = if press.is_some() {
             ColorSpace::Cmyk

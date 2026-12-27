@@ -299,8 +299,9 @@ impl Reader<'_> {
                 false,
             )?;
             let units = s.line.text[..s.text.start].utf16_len();
-            return self.web_word(out, s, s.text.start, units..units + text.utf16_len(), &inner);
+            return self.web_word(out, s, s.text.start, units..units + text.utf16_len(), &inner, None);
         }
+        let tongue = span.and_then(Span::passage_language);
         let mut unit = s.line.text[..s.text.start].utf16_len();
         let mut rest = text;
         while !rest.is_empty() {
@@ -314,7 +315,7 @@ impl Reader<'_> {
             if blank {
                 write!(out, "{}", Xml(word))?;
             } else {
-                self.web_word(out, s, at, units, &Xml(word).to_string())?;
+                self.web_word(out, s, at, units, &Xml(word).to_string(), tongue)?;
             }
         }
         Ok(())
@@ -327,6 +328,7 @@ impl Reader<'_> {
         at: usize,
         units: std::ops::Range<usize>,
         inner: &str,
+        tongue: Option<&str>,
     ) -> Result<()> {
         let Some((from, to)) = extent(s.line, s.runs, &units) else {
             out.push_str(inner);
@@ -343,6 +345,9 @@ impl Reader<'_> {
             return Ok(());
         }
         out.push_str("<span");
+        if let Some(tag) = tongue {
+            write!(out, " lang=\"{}\"", Xml(tag))?;
+        }
         let run = s.runs.iter().find(|r| r.text.end > at).or(s.runs.last());
         let first = s.line.runs.first();
         #[cfg(feature = "pdf")]

@@ -4,6 +4,7 @@ mod manifest;
 mod player;
 mod selection;
 use super::super::{
+    book::words as words_of,
     container::Container,
     course::{CourseItem, CourseLayout, ScormVersion},
     svg,
@@ -103,11 +104,18 @@ pub(in crate::publication) fn publish(
     let items = if let Some(items) = &cfg.items {
         items
     } else {
-        default = book
-            .titles
-            .iter()
-            .enumerate()
-            .map(|(chapter, title)| CourseItem::Unit { title: title.clone(), chapter, range: None })
+        // A chapter is named by its first heading, and not by the title of
+        // the part that it opens.
+        let own = |items: Range<usize>| {
+            let mut own = book.items[items].iter().filter(|i| i.outline_level().is_some_and(|n| n > 0));
+            own.find_map(|i| i.read.text).map(|t| words_of(&t.value)).filter(|s| !s.is_empty())
+        };
+        let named = book.chapters.iter().cloned().zip(&book.titles).enumerate();
+        default = named
+            .map(|(chapter, (items, title))| {
+                let title = own(items).unwrap_or_else(|| title.clone());
+                CourseItem::Unit { title, chapter, range: None }
+            })
             .collect::<Vec<_>>();
         &default
     };
@@ -167,7 +175,9 @@ pub(in crate::publication) fn publish(
             if file.asset.mime.starts_with("image/") && file.asset.mime != "image/svg+xml" { 0 } else { 6 },
         )?
     }
-    let cover = if !fixed { reader.cover()? } else { None };
+    // The picture of the project is not a page of its course.
+    let cover = if !fixed && options.cover.is_some() { reader.cover()? } else { None };
+    let outline = reader.toc();
     if let Some(img) = &cover {
         let path = format!("content/images/cover.{}", super::assets::suffix(img.mime)?);
         asset(&path, &img.bytes, 0)?;
@@ -199,7 +209,12 @@ pub(in crate::publication) fn publish(
         let parts = if fixed { unit.pages.clone() } else { unit.chapter..unit.chapter + 1 };
         for n in parts {
             job.cancel.check()?;
-            let mut s = reader.root(&unit.title);
+            let title = if fixed {
+                format!("{} ({})", reader.book.meta.title, reader.page_label(n))
+            } else {
+                unit.title.clone()
+            };
+            let mut s = reader.root(&title);
             if fixed {
                 let p = view.page(n).ok_or(Error::InvalidPosition)?;
                 let (w, h) = reader.viewport(p);
@@ -235,7 +250,7 @@ pub(in crate::publication) fn publish(
             zip.add(&path, s, 9)?;
             sco.paths.push(path);
         }
-        let launch = reader.launch(unit, &mut sco, passing)?;
+        let launch = reader.launch(unit, &mut sco, &outline, passing)?;
         zip.add(&sco.launch, launch, 9)?;
         scos.push(sco);
         job.send(Stage::Export, scos.len(), Some(total))?

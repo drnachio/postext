@@ -113,11 +113,11 @@ pub(in crate::layout) struct Crew {
 
 impl Crew {
     /// None when there is one worker alone.
-    pub fn new(worker: &mut Composer, workers: usize, cancel: &CancellationToken) -> Option<Self> {
+    pub fn new(worker: &Composer, workers: usize, cancel: &CancellationToken) -> Option<Self> {
         let helpers = workers.checked_sub(1).filter(|n| *n > 0 && !cfg!(target_family = "wasm"))?;
         Some(Self {
             fonts: worker.fonts().clone(),
-            languages: worker.languages().clone(),
+            languages: worker.dictionaries().clone(),
             cancel: cancel.clone(),
             helpers,
             shared: Arc::default(),

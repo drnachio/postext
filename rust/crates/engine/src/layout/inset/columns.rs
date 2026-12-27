@@ -226,6 +226,11 @@ impl Frame {
             || self.items().any(|item| matches!(&item.content, crate::layout::Content::Inset(inner) if inner.grouped()))
     }
 
+    /// Whether it is a group of columns, and not a box.
+    pub(in crate::layout) fn is_group(&self) -> bool {
+        self.group.is_some()
+    }
+
     pub(in crate::layout) fn transparent_group(&self) -> bool {
         self.group.as_ref().is_some_and(|g| g.inside)
     }

@@ -160,7 +160,7 @@ pub struct ExportOptions {
     pub kindle_panel_view: bool,
     /// Raster output resolution in dots per inch. Defaults to 150.
     pub dpi: f64,
-    /// JPEG quality from 1 to 100.
+    /// JPEG quality from 1 to 100. PNG and WebP have no loss and ignore it.
     pub quality: u8,
     /// Limit on output or input pixels per decoded image.
     pub max_pixels: u64,

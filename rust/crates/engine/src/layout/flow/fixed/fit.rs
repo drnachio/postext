@@ -31,11 +31,18 @@ struct Piece {
     y: f64,
     height: f64,
 }
+impl Piece {
+    fn copy(&self) -> Self {
+        Self { lines: self.lines.clone(), ..*self }
+    }
+}
 #[derive(Default)]
 struct Contents {
     pieces: Vec<Piece>,
     used: f64,
     marks: Vec<(f64, Mark)>,
+    /// Room asked for under the last block, as part of `used`.
+    idle: f64,
 }
 #[derive(Default)]
 struct BoxContent {
@@ -89,6 +96,18 @@ fn rows(frame: &crate::layout::inset::Frame, range: Range<usize>) -> Range<usize
     let all = frame.rows();
     range.start.min(all)..range.end.min(all)
 }
+/// Whether some rows of a block show a picture that a frame can make smaller:
+/// a figure of the story, on its own or in a group of columns.
+pub(super) fn pictured(item: &Item, rows: Range<usize>) -> bool {
+    match &item.content {
+        Content::Display(_) => true,
+        Content::Inset(frame) if frame.is_group() => {
+            frame.pieces(self::rows(frame, rows).into()).any(|p| pictured(p.item, p.rows.lines()))
+        }
+        _ => false,
+    }
+}
+
 // Share the pending space between neighboring blocks in both the
 // fit probe and final placement. Negative pulls survive a zero margin.
 pub(super) fn spacing(after: f64, before: f64) -> f64 {
@@ -244,7 +263,9 @@ fn fill(
     }
     if *at == until && until.item < story.len() && !out.pieces.is_empty() {
         out.used -= idle;
+        idle = 0.;
     }
+    out.idle = idle;
     out
 }
 
@@ -327,6 +348,7 @@ impl BoxContent {
                 if force {
                     break;
                 }
+                laid.blank(story, from, at, room, format, settings);
                 laid.guard(story, from, at, format, settings);
                 if !laid.pieces.is_empty() || *at != from || from.item >= story.len() {
                     break;
@@ -501,7 +523,7 @@ fn collect(
                 }
                 let start = at;
                 let settings = &geometry.styles.settings;
-                let top = if (came.is_some() || leaf > 0) && start == first {
+                let top = if (came.is_some() || leaf > 0) && start == first && start != Cursor::default() {
                     trials.as_deref_mut().ok_or(Error::InvalidPosition)?.mark(
                         geometry.styles,
                         format,

@@ -65,29 +65,9 @@ fn article(book: &Book<'_>, m: &mut Metadata) -> Value {
         return Value::Null;
     }
     let a = article_metadata(front).0;
-    if let Some(authors) = a["authors"].as_array() {
-        let names = authors
-            .iter()
-            .map(|p| {
-                if let Some(s) = p["collab"].as_str() {
-                    return s.to_owned();
-                }
-                let n = &p["name"];
-                if let Some(s) = n["literal"].as_str() {
-                    return s.to_owned();
-                }
-                ["given", "family", "suffix"]
-                    .iter()
-                    .map(|k| text(&n[*k]))
-                    .filter(|s| !s.is_empty())
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            })
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>();
-        if !names.is_empty() {
-            m.creators = names
-        }
+    let names = super::super::metadata::article_authors(&a);
+    if !names.is_empty() {
+        m.creators = names
     }
     if m.rights.is_empty() {
         m.rights = text(&a["license"]["type"]).to_owned()
@@ -147,13 +127,10 @@ fn extra(s: &mut String, schemas: &mut String, article: &Value, tdm: &Value) -> 
     if !license.is_empty() {
         writeln!(s, "<xmpRights:WebStatement>{}</xmpRights:WebStatement>", Xml(license))?
     }
-    let v = if tdm.is_object() { &tdm["reservation"] } else { tdm };
-    let yes = v == true || v == 1 || text(v) == "1";
-    if yes || v == false || v == 0 || text(v) == "0" {
+    if let Some((yes, policy)) = super::super::metadata::reservation(tdm) {
         writeln!(s, "<tdm:reservation>{}</tdm:reservation>", u8::from(yes))?;
-        let p = text(&tdm["policy"]);
-        if yes && (p.starts_with("https://") || p.starts_with("http://")) && super::super::book::external(p) {
-            writeln!(s, "<tdm:policy>{}</tdm:policy>", Xml(p))?;
+        if !policy.is_empty() {
+            writeln!(s, "<tdm:policy>{}</tdm:policy>", Xml(policy))?;
         }
         extension(schemas, "tdm", TDM, "W3C TDMRep", &[("reservation", "Integer"), ("policy", "URL")])?;
     }

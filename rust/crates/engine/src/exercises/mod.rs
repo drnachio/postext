@@ -289,6 +289,10 @@ impl Exercise {
         let place = |c: &crate::vdt::Cell| grid.map_or(0, |g| g.operation(c.row, c.column));
         let mut out: Vec<_> = cells.iter().map(|c| (place(c), c)).collect();
         out.sort_by_key(|(place, _)| *place);
+        // The digits of a number run from left to right in Arabic too.
+        if grid.is_some_and(|g| g.rtl && g.kind == Kind::Arithmetic) {
+            out.sort_by(|(p, a), (q, b)| (p, a.row).cmp(&(q, b.row)).then(a.bounds.x.total_cmp(&b.bounds.x)));
+        }
         out
     }
     /// Exercise-local part of the answer storage key.

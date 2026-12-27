@@ -118,8 +118,12 @@ impl Writer<'_> {
             let leading = head.line_height * self.k;
             let align = alignment(&t.lines, false);
             let design = self.paragraph_design(t);
-            let base = design.map(|s| s.indent * e.scale);
+            let base = design.map(|s| (s.inset + s.indent) * e.scale);
             let mut format = edge.indent(&t.lines, base, false, self.k);
+            // Alone in its column, a paragraph does not show what it leaves
+            // free at the end.
+            let end = design.filter(|s| self.joins.is_some() && !s.rtl).and_then(|s| s.end_inset);
+            format.right = format.right.max(end.unwrap_or(0.) * e.scale * self.k);
             format.after =
                 design.map_or_else(|| self.heading_after(e, items.get(i + 1)), |s| s.after * e.scale * self.k);
             format.tabs = tabs;

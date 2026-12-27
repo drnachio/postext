@@ -130,6 +130,49 @@ fn conflicting_targets_and_unsupported_unembedded_fonts_are_errors() {
 
 #[test]
 #[cfg(feature = "pdf")]
+fn a_print_standard_that_is_not_known_is_none() {
+    let export = |name: &str| {
+        let v = view("Page.", json!({"print":{"standard":name},"pdfGeneration":{"conformance":["pdfa-4"]}}));
+        let asked: Vec<_> = postext_engine::config::setting_notices(v.document().config())
+            .into_iter()
+            .map(|n| (n.kind, n.path))
+            .collect();
+        (asked, v.export(Format::Pdf).unwrap())
+    };
+    let ((none, plain), (told, pdf)) = (export("none"), export("pdfx9"));
+    assert!(none.is_empty());
+    // No other notice speaks of the standard as if it applied.
+    assert_eq!(told, [("unknownConfigValue", "print.standard".to_owned())]);
+    assert!(pdf.diagnostics.is_empty() && inspect(&pdf.bytes).contains("pdfaid:part"));
+    assert!(!inspect(&pdf.bytes).contains("GTS_PDFX") && pdf.bytes.len() == plain.bytes.len());
+}
+
+#[test]
+#[cfg(feature = "pdf")]
+fn a_missing_glyph_is_a_conflict_with_an_archival_standard() {
+    let export = |text: &str, targets: Value, conflict: &str| {
+        view(text, json!({"pdfGeneration":{"conformance":targets,"archive":{"onConflict":conflict}}}))
+            .export(Format::Pdf)
+    };
+    let told = |text: &str, targets: Value| {
+        let found = export(text, targets, "fix").unwrap().diagnostics;
+        let found: Vec<_> = found.into_iter().filter(|d| d.code == "pdfConformanceConflict").collect();
+        found.into_iter().map(|d| d.message).collect::<Vec<_>>()
+    };
+    let text = "Snow \u{2744} and \u{732b}.";
+    for target in ["pdfa-2b", "pdfa-4", "pdfua-1", "pdfua-2"] {
+        let [message] = &told(text, json!([target]))[..] else { panic!("{target}") };
+        assert!(message.starts_with("\"EB Garamond\" 400 has no glyph for 2 characters (\u{2744} \u{732b})"));
+        assert!(matches!(export(text, json!([target]), "error"), Err(Error::Export(m)) if m.contains("\u{2744}")));
+        assert!(told("Snow.", json!([target])).is_empty());
+        export("Snow.", json!([target]), "error").unwrap();
+    }
+    // The first part of PDF/A has no rule about it.
+    assert!(told(text, json!([])).is_empty() && told(text, json!(["pdfa-1b"])).is_empty());
+}
+
+#[test]
+#[cfg(feature = "pdf")]
 fn appearance_streams_and_viewer_code_have_separate_policies() {
     let v = view(
         r#"Price :chip[12.25]{style="field" field="row.price" format="currency"}.

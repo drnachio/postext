@@ -31,6 +31,12 @@ struct Rest {
 }
 
 impl Desk {
+    /// The page that notes waited for last, when none waits now.
+    pub fn idle(&self) -> Option<u32> {
+        let Self { pending, deferred, until, carry } = self;
+        (pending.is_empty() && deferred.is_empty() && carry.is_empty()).then_some(*until)
+    }
+
     fn holds(&self, n: usize) -> bool {
         self.pending.iter().any(|p| p.0 == n) || self.deferred.contains(&n) || self.carry.iter().any(|c| c.note == n)
     }
@@ -407,7 +413,7 @@ impl Live {
             return None;
         }
         let first = notes.chapters.partition_point(|&c| c < index).checked_sub(1).map_or(0, |i| notes.chapters[i]);
-        self.call(seats, (0..notes.list.len()).filter(|&n| (first..index).contains(&notes.list[n].gate)), None);
+        self.call(seats, notes.gated(first..index), None);
         let column = if self.sheet.page == Some(cursor.page_index) { cursor.col_index as usize } else { 0 };
         self.strand(seats, Some(column));
         let desk = &mut self.sheet.desk;

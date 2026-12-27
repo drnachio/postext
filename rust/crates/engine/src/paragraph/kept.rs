@@ -173,6 +173,8 @@ pub(super) type Row = (Option<Arc<Line>>, Vec<Range<usize>>);
 #[derive(Default)]
 pub(super) struct Kept {
     pub paragraphs: Store<Paragraph>,
+    /// Settings that did not give so many lines.
+    pub declined: Store<usize>,
     pub rows: Store<Row>,
     pub contents: Store<(Paragraph, Option<Arc<str>>)>,
     looks: Vec<Look>,

@@ -96,6 +96,13 @@ impl Plan {
                 end = end.max(loc.page + 1);
             }
         }
+        if range.is_none() {
+            // A whole chapter has its blank pages and those with no text.
+            for (page, _) in book.pages.iter().enumerate().filter(|(_, own)| **own == chapter) {
+                first = first.min(page);
+                end = end.max(page + 1);
+            }
+        }
         if first >= end {
             return Ok(None);
         }

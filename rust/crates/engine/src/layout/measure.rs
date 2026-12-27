@@ -805,7 +805,8 @@ fn walk(
                 }
             }
             if part_end == Some(index) {
-                list.push(Item::control(id, Control::EndPart, plan.styles));
+                let at = super::parts::end(plan.styles, &list);
+                list.insert(at, Item::control(id, Control::EndPart, plan.styles));
                 lists.active = None;
                 part_end = None;
                 names.pop();

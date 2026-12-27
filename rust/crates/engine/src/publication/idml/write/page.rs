@@ -1,6 +1,6 @@
 use super::{
     Writer,
-    frame::{Placement, prepared, turn},
+    frame::{Placement, prepared, style_name, turn},
     geometry::{Guides, Space},
     input::{Frame, Item, Rectangle, Sheet, Text},
     masters::FurniturePlan,
@@ -81,6 +81,8 @@ impl Writer<'_> {
             let from = entries.len();
             for &t in members.get(f.id.as_str()).into_iter().flatten() {
                 let mut e = prepared(t, Some(f), page.vertical);
+                // A chain is one story, with the paragraph styles of its first frame.
+                e.style = Some(style_name(frames[0]));
                 e.carry = from == entries.len()
                     && t.key().is_some()
                     && entries.last().is_some_and(|p| p.text.key() == t.key());

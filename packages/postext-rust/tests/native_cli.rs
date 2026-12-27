@@ -108,6 +108,16 @@ fn first_running_use_precedes_a_later_paragraph_request() {
 }
 
 #[test]
+fn the_help_says_that_a_webp_ignores_the_quality() {
+    let tmp = tempdir().unwrap();
+    for command in ["image", "images", "cover"] {
+        let help = run(tmp.path(), &[command, "--help"], b"").stdout;
+        let help = String::from_utf8(help).unwrap();
+        assert!(help.contains("A WebP has no loss and ignores it"), "{help}");
+    }
+}
+
+#[test]
 fn command_clients_read_the_binary_payload_and_json_trailer() {
     let tmp = tempdir().unwrap();
     let dir = tmp.path();

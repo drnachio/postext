@@ -37,7 +37,7 @@ fn task_box(out: &mut String, task: crate::TaskMark) -> Result<()> {
     Ok(())
 }
 
-fn close(out: &mut String, stack: &mut Vec<&'static str>, depth: usize) {
+pub(super) fn close(out: &mut String, stack: &mut Vec<&'static str>, depth: usize) {
     while stack.len() > depth {
         let tag = stack.pop().unwrap();
         out.push_str(if tag == "ol" { "</li></ol>" } else { "</li></ul>" });
@@ -106,8 +106,7 @@ impl Reader<'_> {
                 let tag = if c.header { "th" } else { "td" };
                 write!(out, "<{tag}")?;
                 if c.header {
-                    let scope = if row < t.header_rows { "col" } else { "row" };
-                    write!(out, " scope=\"{scope}\"")?
+                    out.push_str(super::figures::scope(t, c));
                 }
                 if c.column_span > 1 {
                     write!(out, " colspan=\"{}\"", c.column_span)?
@@ -126,6 +125,10 @@ impl Reader<'_> {
                         super::N(100. * ratio),
                         super::N(100. * margin)
                     )?;
+                    let link = self.book.picture_link(None, img).and_then(|d| self.resolve(d));
+                    if let Some(url) = &link {
+                        write!(out, r#"<a href="{}">"#, Xml(url))?;
+                    }
                     self.picture(
                         out,
                         Picture::Cell(i, c.row, c.column),
@@ -133,6 +136,9 @@ impl Reader<'_> {
                         img.decorative,
                         img.crop.map(|r| (r, img.bounds)),
                     )?;
+                    if link.is_some() {
+                        out.push_str("</a>");
+                    }
                     out.push_str("</div>");
                 }
                 if let Some(rich) = &c.rich_text {
@@ -189,11 +195,14 @@ impl Reader<'_> {
         if above {
             self.figcaption(out, i, false)?;
         }
+        let doc = self.book.view.document();
+        let film = matches!(obj, Object::Image(img) if super::video::address(doc, img, self.medium).is_some());
         let link = match obj {
-            Object::Image(img) => img.video_link(),
+            Object::Image(img) if !film => self.book.picture_link(Some(item.read.block), img),
             _ => None,
-        };
-        if let Some(url) = link {
+        }
+        .and_then(|d| self.resolve(d));
+        if let Some(url) = &link {
             write!(out, r#"<a href="{}">"#, Xml(url))?;
         }
         self.picture_width(out, i)?;
@@ -205,6 +214,10 @@ impl Reader<'_> {
             self.open_labels(out, img);
         }
         match obj {
+            Object::Image(img) if film => {
+                let still = self.assets.images.get(&Picture::Block(i)).map(|&n| &self.assets.files[n].path);
+                self.film(out, img, still.map(|path| format!("../{path}")).as_deref(), "width:100%;height:auto")?;
+            }
             Object::Image(img) if super::diagrams::stepped(img, Some(self.medium)) => self.steps(out, i, img, None)?,
             Object::Image(img) if self.has_node_links(img) => {
                 // A picture that is cut is a block, as wide as its figure.
@@ -317,7 +330,7 @@ impl Reader<'_> {
                 super::boxes::classes(out, &self.book, i, frame)?;
             }
             if b.verse {
-                out.push_str("verse");
+                out.push_str(if self.assets.verse.any(i) { "verse pt-numbered" } else { "verse" });
             } else if let Some(cap) = cap {
                 out.push_str("pt-has-dropcap");
                 if cap.lines > cap.sink {
@@ -356,12 +369,13 @@ impl Reader<'_> {
         let mut frames = Vec::new();
         let mut written: Option<(crate::BlockId, List)> = None;
         let mut previous = None;
-        // The notes go after the text of the chapter, wherever they are
-        // defined in it.
+        // The notes go after the text, wherever they are defined in it.
         let note = |&i: &usize| matches!(self.book.items[i].read.first.role, Role::Note(_));
         let chapter = self.book.chapters[n].clone();
+        let mut parts = self.part_titles(n);
+        let (mut titled, mut made, boxes) = (Default::default(), None, self.boxes(n));
         for i in chapter.clone().filter(|i| !note(i)).chain(chapter.filter(note)) {
-            if !self.included(i) {
+            if !self.included(i) || self.spread_half(out, i)? {
                 continue;
             }
             job.cancel.check()?;
@@ -369,15 +383,27 @@ impl Reader<'_> {
             let item = &self.book.items[i];
             let f = item.read.first;
             let block = item.read.block;
-            let around = List::of(f).map(|list| (item.read.id, list));
+            let around = self.list_of(i).map(|list| (item.read.id, list));
             if let Some((_, last)) = written.filter(|_| written != around) {
                 out.push_str(last.close());
                 written = None;
             }
+            self.leave_made(out, &mut stack, &mut made, Some(i));
             while frames.last().is_some_and(|id| Some(*id) != item.read.parent) {
                 close(out, &mut stack, 0);
                 frames.pop();
                 out.push_str("</aside>\n");
+            }
+            for part in parts.remove(&i).into_iter().flatten() {
+                close(out, &mut stack, 0);
+                self.part_title(out, &part)?;
+            }
+            let from = out.len();
+            self.frame_title(out, item.read.location, &mut titled)?;
+            if out.len() > from {
+                let title = out.split_off(from);
+                close(out, &mut stack, 0);
+                out.push_str(&title);
             }
             if self.answers() {
                 let current = self.book.view.exercises().at(item.read.id);
@@ -392,6 +418,7 @@ impl Reader<'_> {
                     previous = current;
                 }
             }
+            self.enter_made(out, &mut stack, &mut made, i)?;
             let is_list = f.object.is_none() && matches!(f.role, Role::ListItem(_));
             if !is_list {
                 close(out, &mut stack, 0)
@@ -413,19 +440,20 @@ impl Reader<'_> {
                 continue;
             }
             if let Some(frame) = &f.callout {
-                write!(out, "<aside role=\"note\"")?;
+                write!(out, "<aside{}", boxes.get(&i).map_or(r#" role="note""#, |b| b.role()))?;
                 self.attributes(out, i)?;
                 out.push('>');
                 // These are plain fields on the opening directive. Use
                 // the first frame's spelling, including style capitals.
                 // The logical item never contains a continuation suffix.
+                let drawn = self.drawn_box(out, i)?;
                 self.box_icon(out, frame)?;
                 let mut pages = Some(&item.breaks);
                 let mut open = |out: &mut String, class: &str| -> Result<()> {
                     write!(out, "<p class=\"pt-callout-{class}\">")?;
                     pages.take().into_iter().flatten().try_for_each(|&(_, page)| self.page_mark(out, page))
                 };
-                if !frame.header.is_empty() {
+                if !frame.header.is_empty() && !drawn {
                     open(out, "title")?;
                     for (j, row) in frame.header.iter().enumerate() {
                         if j > 0 {
@@ -443,14 +471,14 @@ impl Reader<'_> {
                     }
                     out.push_str("</p>\n");
                 }
-                if let Some(tab) = &frame.label {
+                if let Some(tab) = frame.label.as_ref().filter(|_| !drawn) {
                     open(out, "label")?;
                     writeln!(out, "{}</p>", Xml(tab.line.text()))?;
                 }
                 for &(_, page) in pages.into_iter().flatten() {
                     self.page_mark(out, page)?;
                 }
-                for text in frame.art.iter().flat_map(|art| art.printed.lines()) {
+                for text in frame.art.iter().filter(|_| !drawn).flat_map(|art| art.printed.lines()) {
                     writeln!(out, "<p>{}</p>", Xml(text))?;
                 }
                 frames.push(item.read.id);
@@ -458,7 +486,7 @@ impl Reader<'_> {
             }
             let mut end = "";
             let tag = match f.role {
-                Role::Heading(level) => self.assets.outline.tag(i, level),
+                Role::Heading(level) => self.assets.outline.tag(i, level, &t.value),
                 Role::Quote => {
                     out.push_str("<blockquote>");
                     end = "</blockquote>";
@@ -535,9 +563,15 @@ impl Reader<'_> {
                 && !matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..))
                 && let Some(marker) = f.lines.iter().find(|line| line.role == crate::vdt::LineRole::Marker)
             {
-                write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&marker.line.accessible_text()))?;
+                let words = marker.line.accessible_text();
+                // The mark of an item can be a chip of its text.
+                if !words.trim().is_empty() {
+                    write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&words))?;
+                }
             }
-            self.inline(out, i, t, &item.breaks, true)?;
+            if !self.verse(out, i, t)? {
+                self.inline(out, i, t, &item.breaks, true)?;
+            }
             if decorated {
                 out.push_str("</span>");
             }
@@ -551,6 +585,7 @@ impl Reader<'_> {
         if let Some((_, last)) = written {
             out.push_str(last.close());
         }
+        self.leave_made(out, &mut stack, &mut made, None);
         close(out, &mut stack, 0);
         for _ in frames {
             out.push_str("</aside>\n");
