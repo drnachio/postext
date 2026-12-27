@@ -76,7 +76,7 @@ pub(super) fn passage(
         write!(out, "<{t}>")?
     }
     match &s.role {
-        _ if let Some(set) = set => out.push_str(set),
+        _ if set.is_some() => out.push_str(set.unwrap_or_default()),
         Inline::Math(tex) => math(out, tex, if text == "\u{fffc}" { tex } else { text })?,
         Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,

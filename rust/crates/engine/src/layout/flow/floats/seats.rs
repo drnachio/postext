@@ -1117,7 +1117,10 @@ impl Live {
         }
         // The rows of a turned table run across the page.
         let turned = |item: &Item| match &item.content {
-            Content::Display(d) if let Some(Frame::Turn { height, extent, .. }) = d.frame => Some((height, extent)),
+            Content::Display(d) => match d.frame {
+                Some(Frame::Turn { height, extent, .. }) => Some((height, extent)),
+                _ => None,
+            },
             _ => None,
         };
         let depth = turned(item).map_or_else(

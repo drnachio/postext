@@ -89,14 +89,11 @@ pub(crate) fn stands_flush(
     while let Some(p) = at.checked_sub(1).and_then(|i| c.block(i)) {
         at -= 1;
         match &p.kind {
-            BlockKind::End(name)
-                if inset::boxed(name)
-                    && let Some(start) = gone(at) =>
-            {
-                at = start;
-            }
+            BlockKind::End(name) => match inset::boxed(name).then(|| gone(at)).flatten() {
+                Some(start) => at = start,
+                None => closed += 1,
+            },
             BlockKind::Directive(name) => space |= name.as_ref() == "space",
-            BlockKind::End(_) => closed += 1,
             BlockKind::Begin(_) if closed > 0 => closed -= 1,
             BlockKind::Begin(name) => boxed |= name.as_ref() == "callout" || group && name.as_ref() == "columns",
             BlockKind::Resource(key) if doc.block_resource(p).is_some_and(|v| !objects::inline(doc, key, &v)) => {}

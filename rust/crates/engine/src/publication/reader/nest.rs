@@ -363,8 +363,8 @@ impl<'a> Level<'a> {
 }
 
 impl Level<'_> {
-    fn class(&self) -> impl std::fmt::Display + '_ {
-        std::fmt::from_fn(|f| if self.value.is_empty() { Ok(()) } else { write!(f, " class=\"{}\"", self.value) })
+    fn class(&self) -> String {
+        if self.value.is_empty() { String::new() } else { format!(" class=\"{}\"", self.value) }
     }
     fn start(&self, out: &mut String) -> Result<()> {
         match self.kind {

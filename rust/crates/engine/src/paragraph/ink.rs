@@ -821,17 +821,15 @@ impl Ink {
                 let added = ctx.input.bracket(p.units.start);
                 let span = ctx.text.spans.get(i).filter(|s| added.is_none() && s.range.contains(&at));
                 let font = &style.text;
+                let label = ctx.label.filter(|&(end, _)| at < end);
+                let own = |s| ctx.input.character(style, s).and_then(|c| c.color);
                 let plain_color = match span {
-                    _ if let Some((end, color)) = ctx.label
-                        && at < end =>
-                    {
-                        color
-                    }
+                    _ if label.is_some() => label.map_or(font.color, |l| l.1),
                     _ if p.space => font.color,
                     _ if added.is_some_and(|b| b.place != Place::Text) => {
                         style.annotations.as_ref().and_then(|a| a.fold.color).unwrap_or(font.color)
                     }
-                    Some(s) if let Some(color) = ctx.input.character(style, s).and_then(|c| c.color) => color,
+                    Some(s) if own(s).is_some() => own(s).unwrap_or(font.color),
                     Some(s) if matches!(s.role, Inline::Reference(_)) => font.reference_color,
                     Some(s) if s.marks.bold || (s.marks.italic && style.emphasis == crate::Emphasis::Bold) => {
                         font.bold_color

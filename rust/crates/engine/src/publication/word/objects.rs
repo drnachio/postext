@@ -193,8 +193,10 @@ impl Writer<'_> {
                 let (text, props) = badge(look, glyph, value);
                 Object { text, style: String::new(), props: if plain { String::new() } else { props } }
             }
-            "chip" if let Some(name) = answers(span) => self.answer(name, value, span)?,
             "chip" => {
+                if let Some(name) = answers(span) {
+                    return self.answer(name, value, span);
+                }
                 let words = chip::label_text(value).value.trim().replace('\u{2028}', " ");
                 let v = chip::pick(span, own);
                 self.label(&words, v, &chip::LabelStyle::new(v, &self.styles.body))?

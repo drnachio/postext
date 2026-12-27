@@ -103,6 +103,11 @@ pub struct Source {
     original: Option<Arc<str>>,
 }
 
+/// The start of the character at a byte, or the end of the text.
+pub(crate) fn boundary(text: &str, at: usize) -> usize {
+    (0..=at.min(text.len())).rev().find(|&n| text.is_char_boundary(n)).unwrap_or(0)
+}
+
 impl Source {
     /// Preserve the source exactly, including a BOM or CRLF.
     pub fn new(text: impl Into<Arc<str>>) -> Self {
@@ -112,7 +117,7 @@ impl Source {
             if start == data.len() {
                 return None;
             }
-            let end = data.floor_char_boundary((start + CHUNK).min(data.len()));
+            let end = boundary(&data, start + CHUNK);
             let range = start..end;
             start = end;
             let len = Offset::len_of(&data[range.clone()]);

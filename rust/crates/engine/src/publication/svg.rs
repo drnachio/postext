@@ -328,14 +328,17 @@ impl Writer<'_> {
         self.depth += 1;
         if self.standalone && self.link_depth.is_none() {
             match group.owner {
-                Owner::Video(img) if let Some(url) = img.video_link() => {
-                    let alt = img.alternative(self.view.document());
-                    let name = if alt.trim().is_empty() { url } else { alt };
-                    write!(s, r#"<a xlink:href="{}" aria-label="{}">"#, Xml(url), Xml(name))?;
-                    self.link_depth = Some(self.depth);
+                Owner::Video(img) => {
+                    if let Some(url) = img.video_link() {
+                        let alt = img.alternative(self.view.document());
+                        let name = if alt.trim().is_empty() { url } else { alt };
+                        write!(s, r#"<a xlink:href="{}" aria-label="{}">"#, Xml(url), Xml(name))?;
+                        self.link_depth = Some(self.depth);
+                    }
                 }
-                Owner::HeadingElement(el, _) if let Some(href) = el.href.as_deref() => {
-                    if let Some(href) = address(self.view, self.page, href, el.bounds) {
+                Owner::HeadingElement(el, _) => {
+                    let href = el.href.as_deref();
+                    if let Some(href) = href.and_then(|h| address(self.view, self.page, h, el.bounds)) {
                         write!(s, r#"<a xlink:href="{}""#, Xml(&href))?;
                         if !matches!(&el.content, crate::vdt::HeadingContent::Text { .. })
                             && !matches!(&el.content, crate::vdt::HeadingContent::Image(img) if !img.decorative)
@@ -346,8 +349,9 @@ impl Writer<'_> {
                         self.link_depth = Some(self.depth);
                     }
                 }
-                Owner::SectionElement(el, i) if let Some(href) = el.href.as_deref() => {
-                    if let Some(href) = address(self.view, self.page, href, el.bounds) {
+                Owner::SectionElement(el, i) => {
+                    let href = el.href.as_deref();
+                    if let Some(href) = href.and_then(|h| address(self.view, self.page, h, el.bounds)) {
                         write!(s, r#"<a xlink:href="{}""#, Xml(&href))?;
                         if i > el.decorations.start {
                             // A further line of the same link.

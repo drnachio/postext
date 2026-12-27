@@ -455,10 +455,13 @@ impl Reader<'_> {
                     end = "</blockquote>";
                     "p"
                 }
-                Role::ListItem(_) if let BlockKind::ListItem(ref kind, level, number) = block.kind => {
-                    list(out, &mut stack, kind, level, number)?;
-                    "li"
-                }
+                Role::ListItem(_) => match block.kind {
+                    BlockKind::ListItem(ref kind, level, number) => {
+                        list(out, &mut stack, kind, level, number)?;
+                        "li"
+                    }
+                    _ => "p",
+                },
                 Role::Code => {
                     self.listing(out, i, block, &item.breaks)?;
                     continue;

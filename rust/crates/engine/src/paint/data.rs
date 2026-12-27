@@ -109,7 +109,7 @@ fn reflect(c: Option<Point>, p: Point) -> Point {
 pub fn parse_path_data(d: &str) -> Result<Vec<PathElement>, PathError> {
     const MAX_DATA: usize = 65_536;
     if d.len() > MAX_DATA {
-        return Err(PathError { at: d.floor_char_boundary(MAX_DATA), reason: "Path data too long" });
+        return Err(PathError { at: crate::source::boundary(d, MAX_DATA), reason: "Path data too long" });
     }
     let mut sc = Scan { s: d, i: 0 };
     let mut out = Vec::new();
