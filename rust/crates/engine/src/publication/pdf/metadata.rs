@@ -40,6 +40,14 @@ pub(super) fn language(tag: &str) -> String {
     }
     result
 }
+/// Whether a tag has the form that a reader accepts in /Lang. One written in
+/// the text can be anything.
+pub(super) fn is_language(tag: &str) -> bool {
+    tag.trim().split(['-', '_']).enumerate().all(|(i, part)| {
+        let known = |b: &u8| b.is_ascii_alphabetic() || i > 0 && b.is_ascii_digit();
+        (1..=8).contains(&part.len()) && part.as_bytes().iter().all(known)
+    })
+}
 
 /// Compare source and publication spellings without allocating per block.
 pub(super) fn same_language(a: &str, b: &str) -> bool {

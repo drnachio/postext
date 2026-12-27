@@ -150,7 +150,8 @@ fn readers_skip_decorative_pictures_and_report_content_without_descriptions() ->
         let view = e.compose(&d)?;
         let b = view.export(Format::Pdf)?;
         let pdf = String::from_utf8_lossy(&b.bytes);
-        assert_eq!(pdf.contains("/S /Figure"), !decorative);
+        // PDF/UA has no figure without a description. The warning tells it.
+        assert!(!pdf.contains("/S /Figure"));
         assert_eq!(b.diagnostics.iter().any(|d| d.code == "pdfMissingAlt"), !decorative);
         for mode in [Format::Html, Format::HtmlReflowable, Format::EpubFixed, Format::Epub] {
             let r = view.export(mode)?;

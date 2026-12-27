@@ -13,6 +13,8 @@ struct Stream<'a, 'b> {
     view: &'a Snapshot,
     visible: Rect,
     links: Option<LinkLook>,
+    /// Send the runs of a line in the order of its text.
+    logical: bool,
     send: &'b mut dyn FnMut(Command<'a>) -> Result<()>,
 }
 impl<'a> Stream<'a, '_> {
@@ -165,7 +167,9 @@ impl<'a> Stream<'a, '_> {
             }
             (self.send)(Command::Pop)?;
         }
-        for run in line.line.runs.iter() {
+        let order = self.order(line);
+        for i in 0..line.line.runs.len() {
+            let run = &line.line.runs[order.as_ref().map_or(i, |order| order[i])];
             if let Some(equation) = run.equation.as_deref() {
                 let transform = equation
                     .placement(run.start, line.line.baseline, line.line.writing.vertical())
@@ -219,6 +223,31 @@ impl<'a> Stream<'a, '_> {
             }
         }
         (self.send)(Command::Pop)
+    }
+    /// Where the runs of a line go in the order of its text. A file with a
+    /// text layer keeps the words as they were written.
+    fn order(&self, line: &PlacedLine) -> Option<Vec<usize>> {
+        let runs = &line.line.runs;
+        if !self.logical || runs.iter().all(|r| r.level == 0) {
+            return None;
+        }
+        let mut order: Vec<usize> = (0..runs.len()).collect();
+        order.sort_by_key(|&i| (runs[i].text.start, runs[i].text.end));
+        // The parts of one right-to-left word, such as a letter in another
+        // ink, stay from left to right, as the glyphs of each part do.
+        let whole = |run: &crate::GlyphRun| {
+            run.rtl()
+                && !run.script_size
+                && run.chip.is_none()
+                && run.equation.is_none()
+                && !line.text()[run.text.clone()].contains(char::is_whitespace)
+        };
+        let joined = |&a: &usize, &b: &usize| {
+            let (a, b) = (&runs[a], &runs[b]);
+            whole(a) && whole(b) && a.level == b.level && a.hyperlink_span() == b.hyperlink_span()
+        };
+        order.chunk_by_mut(joined).for_each(|word| word.reverse());
+        Some(order)
     }
     /// Bands and lines that go with the letters.
     fn marks(&mut self, marks: &'a [crate::LineMark], origin: Point) -> Result<()> {
@@ -749,7 +778,7 @@ impl Snapshot {
             return Ok(());
         };
         let links = LinkLook::read(&self.styles().settings, Medium::Screen);
-        Stream { view: self, visible: area, links, send: &mut visit }.labels(image, Transform::IDENTITY)
+        Stream { view: self, visible: area, links, logical: false, send: &mut visit }.labels(image, Transform::IDENTITY)
     }
 
     /// What a frame of a composed page holds, without its box, cut at the
@@ -766,7 +795,7 @@ impl Snapshot {
         group.clip = Some(p.bounds);
         visit(Command::Push(group))?;
         let links = LinkLook::read(&self.styles().settings, Medium::Screen);
-        let mut stream = Stream { view: self, visible: p.bounds, links, send: &mut visit };
+        let mut stream = Stream { view: self, visible: p.bounds, links, logical: false, send: &mut visit };
         if let Some(panel) = &frame.panel {
             stream.lettering(frame, panel)?;
         }
@@ -791,8 +820,13 @@ impl Snapshot {
         let mut group = Group::new(Owner::Page(page));
         group.clip = Some(visible);
         visit(Command::Push(group))?;
-        let mut stream =
-            Stream { view: self, visible, links: LinkLook::read(&self.styles().settings, medium), send: &mut visit };
+        let mut stream = Stream {
+            view: self,
+            visible,
+            links: LinkLook::read(&self.styles().settings, medium),
+            logical: medium == Medium::Pdf,
+            send: &mut visit,
+        };
         if p.cut_lines.is_some() {
             let mut group = Group::new(Owner::Bleed);
             group.clip = Some(p.bleed);

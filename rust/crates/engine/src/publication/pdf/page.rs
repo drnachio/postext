@@ -1,9 +1,11 @@
 mod layers;
 mod letters;
 mod opening;
+mod tongues;
 use super::{
     Output,
     file::{Num, Ref, refs, string},
+    navigation::contents_target,
     path, shading,
 };
 use crate::{
@@ -68,6 +70,7 @@ struct Page<'a> {
     // clusters than its base, and uses an unrelated local character map.
     label: Vec<u16>,
     ruby: Vec<(Option<usize>, Option<usize>)>,
+    tongues: tongues::Tongues,
     row: usize,
     // Use one marked content reference for adjacent runs belonging
     // to the same semantic node, including a hyperlink across words.
@@ -116,6 +119,7 @@ impl<'a> Output<'a> {
             units: vec![],
             label: vec![],
             ruby: vec![],
+            tongues: Default::default(),
             row: 0,
             open_tag: None,
             negative: self.target.negative.then_some(sheet.bleed),
@@ -335,7 +339,7 @@ impl<'a> Output<'a> {
                 }
                 if self.target.press.is_none()
                     && let Some(i) = p.state.item
-                    && let Some(target) = self.book.contents_target(i)
+                    && let Some(target) = contents_target(&self.book, i)
                 {
                     // One rectangle for this physical occurrence, including
                     // its marker, wrapped title, leader, folio and subtitle.
@@ -384,6 +388,7 @@ impl<'a> Output<'a> {
                             None => self.tags.line(i, line.role),
                         };
                     }
+                    self.tongues(p, line);
                 }
                 if let Some(task) = line.line.task {
                     // Paint both paths as one selectable character in the Lbl.
@@ -475,13 +480,6 @@ impl<'a> Output<'a> {
                     p.state.tag = self.tags.swatch(p.state.tag, p.id, &rect, &chip.accessible_name())?;
                     p.state.grouped_ink = true;
                     self.tags.begin(&mut p.data, p.state.tag, p.index, p.id)?;
-                } else if let Some(label) = &chip.label
-                    && p.state.tag.is_some()
-                    && label.line.runs.iter().any(|r| r.rtl())
-                {
-                    // A mixed-direction label can paint its digits first.
-                    // Give the structure reader its full logical value.
-                    p.state.tag = self.tags.actual(p.state.tag, chip.text(), "");
                 }
             }
             Owner::Printed(text, area) => {
@@ -781,7 +779,8 @@ impl<'a> Output<'a> {
         let Some(action) = action else { return };
         let node = if figure.is_some() { self.tags.enclosing_link(figure) } else { self.tags.heading_link(item) };
         p.state.item = None;
-        p.state.tag = figure.or(node);
+        // A picture without a description is an ornament, also in a link.
+        p.state.tag = if image { figure } else { node };
         p.links.push(Link {
             node,
             span: usize::MAX,

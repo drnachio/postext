@@ -1,8 +1,11 @@
 //! Map the shaped glyph ids to compact CIDs in first-paint order. Preserve
 //! the original Unicode cluster separately from the font's nominal cmap.
+mod clusters;
 use super::file::{File, Ref, name};
 use crate::{CancellationToken, Error, FontFace, FontId, Result};
+pub(super) use clusters::{shared, show};
 use postext_shaping::ttf_parser::{Face, GlyphId};
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 use std::fmt::Write;
 use subsetter::GlyphRemapper;
@@ -42,6 +45,8 @@ impl<'a> Fonts<'a> {
                     mapper: GlyphRemapper::new(),
                     text: BTreeMap::new(),
                     decoration: BTreeMap::new(),
+                    silent: BTreeSet::new(),
+                    space: OnceCell::new(),
                     readings: Readings::default(),
                 })
             }
@@ -81,6 +86,8 @@ impl<'a> Fonts<'a> {
             mapper: GlyphRemapper::new(),
             text: BTreeMap::new(),
             decoration: BTreeMap::new(),
+            silent: BTreeSet::new(),
+            space: OnceCell::new(),
             readings: Readings::default(),
         };
         // The entire cmap stays in the embedded SFNT. Give fill software
@@ -180,8 +187,15 @@ pub(super) struct Font<'a> {
     mapper: GlyphRemapper,
     text: BTreeMap<u16, Vec<u16>>,
     decoration: BTreeMap<u16, Vec<u16>>,
+    /// Glyphs shown without a character of their own.
+    silent: BTreeSet<u16>,
+    space: OnceCell<Option<u16>>,
     readings: Readings,
 }
+/// What a glyph without a character reads as: COMBINING GRAPHEME JOINER,
+/// which changes neither the text nor how its letters join. A span or another
+/// glyph has the text. PDF/A and PDF/UA ask a value for every glyph shown.
+const NO_CHARACTER: u16 = 0x34f;
 fn tag(mut ordinal: usize) -> String {
     let mut tag = String::with_capacity(7);
     for _ in 0..6 {
@@ -214,18 +228,28 @@ impl Font<'_> {
         let compact = self.mapper.remap(gid);
         if self.subset { compact } else { gid }
     }
+    /// The glyph of the word space always reads as one. A joiner or a fixed
+    /// space can have the same glyph and be shown first.
+    fn is_space(&self, gid: u16) -> bool {
+        *self.space.get_or_init(|| self.sfnt.glyph_index(' ').map(|g| g.0).filter(|&g| g != 0)) == Some(gid)
+    }
     pub fn matches_mapping(&self, gid: u16, text: &[u16]) -> bool {
         if text.is_empty() || text.len() > 256 {
             return false;
         }
         let cid = if self.subset { self.mapper.get(gid) } else { Some(gid) };
-        cid.and_then(|k| self.text.get(&k)).is_none_or(|prior| prior == text)
+        cid.and_then(|k| self.text.get(&k)).map_or_else(|| !self.is_space(gid) || text == [32], |prior| prior == text)
     }
     /// TrueType fonts forbidding subsetting retain the original GIDs.
     pub fn cid(&mut self, gid: u16, text: &[u16]) -> u16 {
         let cid = self.remap(gid);
         if !text.is_empty() && text.len() <= 256 {
-            self.text.entry(cid).or_insert_with(|| text.to_vec());
+            if !self.text.contains_key(&cid) {
+                let text = if self.is_space(gid) { &[32] } else { text };
+                self.text.insert(cid, text.to_vec());
+            }
+        } else {
+            self.silent.insert(cid);
         }
         cid
     }
@@ -345,6 +369,9 @@ impl Font<'_> {
         let desc = file.add(&descriptor)?;
         for (cid, units) in self.decoration {
             self.text.entry(cid).or_insert(units);
+        }
+        for cid in std::mem::take(&mut self.silent) {
+            self.text.entry(cid).or_insert_with(|| vec![NO_CHARACTER]);
         }
         let unicode = file.stream("", Self::unicode(&self.text)?.as_bytes(), true)?;
         // PDF vertical position and displacement in thousandths of

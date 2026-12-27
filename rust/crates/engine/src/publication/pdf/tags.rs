@@ -1,9 +1,13 @@
 //! Structure order comes from the logical book. Marked-content ids are
 //! assigned separately in each page's paint order. Entries in the reverse
 //! index point to their direct owner, including annotation objects.
+mod drawn;
+mod write;
+
 use super::{
-    file::{File, Ref, name, refs, string, utf16},
-    metadata::{language, same_language},
+    file::{File, Ref, string, utf16},
+    metadata::{is_language, language, same_language},
+    navigation::contents_target,
     settings::{FormulaMarkup, Target},
 };
 use crate::{
@@ -118,7 +122,7 @@ impl Tags {
                     t.labels.insert(i, label);
                 }
                 let reference = t.child(Some(row), "Reference");
-                let node = if let Some(dest) = book.contents_target(i).filter(|_| target.press.is_none()) {
+                let node = if let Some(dest) = contents_target(book, i).filter(|_| target.press.is_none()) {
                     targets.push((row, dest));
                     t.child(Some(reference), "Link")
                 } else {
@@ -219,18 +223,20 @@ impl Tags {
                     if img.decorative {
                         continue;
                     }
+                    let alt = book.alternative(img);
+                    if alt.trim().is_empty() {
+                        // A picture of a design is an ornament unless its
+                        // author describes it.
+                        log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", img.id)));
+                        continue;
+                    }
                     let owner = if target.press.is_none() && book.heading_action(el).is_some() {
                         t.child(Some(parent), "Link")
                     } else {
                         parent
                     };
                     let figure = t.child(Some(owner), "Figure");
-                    let alt = book.alternative(img);
-                    if alt.trim().is_empty() {
-                        log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", img.id)));
-                    } else {
-                        write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
-                    }
+                    write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
                     t.heading_images.insert((i, index), figure);
                 }
             }
@@ -263,14 +269,8 @@ impl Tags {
             if f.callout.is_some() {
                 frames.insert(read.id, node);
             }
-            // An implicit body language can come from the line breaker's
-            // dictionary. Only an authored passage or a change of style
-            // should override what the publication says to a reader.
-            if !f.language.is_empty()
-                && !same_language(&f.language, &book.meta.language)
-                && (read.block.language.is_some() || !same_language(&f.language, &book.view.styles().locale))
-            {
-                let lang = string(&language(&f.language));
+            if let Some(spoken) = spoken(book, i) {
+                let lang = string(&language(spoken));
                 for child in &mut t.nodes[item_nodes] {
                     write!(child.attrs, " /Lang {lang}")?;
                 }
@@ -300,8 +300,14 @@ impl Tags {
                         .map_or(tex.as_ref(), |e| e.formula.tex())
                 }
                 if alt.trim().is_empty() {
-                    log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)))
-                } else {
+                    log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)));
+                    if kind == "Figure" {
+                        // Its caption with the number, or its name.
+                        alt = f.caption.as_ref().map_or("", |c| c.value.trim());
+                        alt = if alt.is_empty() { &item.key } else { alt };
+                    }
+                }
+                if !alt.trim().is_empty() {
                     write!(t.nodes[node].attrs, " /Alt <FEFF{}>", utf16(alt))?
                 }
             }
@@ -337,15 +343,15 @@ impl Tags {
                         && !img.decorative
                     {
                         let figure = t.child(Some(cell), "Figure");
-                        let alt = book.alternative(img);
+                        let mut alt = book.alternative(img);
                         if alt.trim().is_empty() {
                             log.push(Diagnostic::warning(
                                 "pdfMissingAlt",
                                 format!("missing alternative for {}", img.id),
                             ));
-                        } else {
-                            write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
+                            alt = &img.id;
                         }
+                        write!(t.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(alt))?;
                         t.cell_images.insert((i, c.row, c.column), figure);
                     }
                     t.cells.insert((i, c.row, c.column), cell);
@@ -381,15 +387,15 @@ impl Tags {
                 }
                 SectionContent::Paragraph(_) => self.child(Some(parent), "P"),
                 SectionContent::Figure(alt) => {
-                    let node = self.child(Some(parent), "Figure");
                     if alt.trim().is_empty() {
                         log.push(Diagnostic::warning(
                             "pdfMissingAlt",
                             format!("missing alternative for {}", element.config_path()),
                         ));
-                    } else {
-                        write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(alt))?;
+                        continue;
                     }
+                    let node = self.child(Some(parent), "Figure");
+                    write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(alt))?;
                     node
                 }
             };
@@ -402,56 +408,6 @@ impl Tags {
     }
     pub fn destination(&self, item: usize) -> Option<Ref> {
         self.destinations.get(self.item(item).unwrap_or(0)).copied()
-    }
-    // Allocate structure in panel reading order. Paint order moves
-    // foreground images and effects above the remaining panel content.
-    fn comic(&mut self, item: usize, root: usize, board: &crate::Comic, log: &mut Vec<Diagnostic>) -> Result<()> {
-        for entry in board.reading_order() {
-            match entry {
-                crate::ComicReading::Illustration(panel) => {
-                    let figure = self.child(Some(root), "Figure");
-                    let alt = panel.alternative();
-                    if matches!(alt, std::borrow::Cow::Owned(_)) {
-                        log.push(Diagnostic::warning(
-                            "pdfMissingAlt",
-                            format!("using a label for comic panel {}", panel.index + 1),
-                        ));
-                    }
-                    write!(self.nodes[figure].attrs, " /Alt <FEFF{}>", utf16(&alt))?;
-                    self.panels.insert((item, panel.index), figure);
-                }
-                crate::ComicReading::Balloon(p, _) => {
-                    let text = p.balloon.plain_text();
-                    if text.is_empty() {
-                        continue;
-                    }
-                    let para = self.child(Some(root), "P");
-                    let node = self.actual(Some(para), &text, "").unwrap();
-                    self.balloons.insert((item, p.panel.index(), p.index), node);
-                }
-            }
-        }
-        Ok(())
-    }
-    /// The words on a picture are read after it, in the order of the
-    /// figure. A key is a list with an item for each row.
-    fn picture(&mut self, item: usize, parent: usize, img: &crate::vdt::Image) {
-        let Some(labels) = img.labels.as_deref().filter(|l| !l.items.is_empty()) else { return };
-        let group = self.child(Some(parent), "Div");
-        for label in labels.items.iter() {
-            if !label.legend {
-                let node = self.child(Some(group), "P");
-                self.picture_labels.insert((item, label.index, 0), node);
-                continue;
-            }
-            let list = self.child(Some(group), "L");
-            self.nodes[list].attrs = " /A << /O /List /ListNumbering /None >>".into();
-            for row in 0..label.lines.len() {
-                let entry = self.child(Some(list), "LI");
-                let body = self.child(Some(entry), "LBody");
-                self.picture_labels.insert((item, label.index, row), body);
-            }
-        }
     }
     pub fn picture_label(&self, item: usize, label: &crate::PictureLabel, row: usize) -> Option<usize> {
         let row = if label.legend { row } else { 0 };
@@ -514,6 +470,12 @@ impl Tags {
         let text = if separator.is_empty() { string(word) } else { string(&format!("{word}{separator}")) };
         self.nodes[node].attrs = format!(" /ActualText {text}");
         Some(node)
+    }
+    /// Words in another language than their paragraph.
+    pub fn tongue(&mut self, parent: usize, tag: &str) -> usize {
+        let node = self.child(Some(parent), "Span");
+        self.nodes[node].attrs = format!(" /Lang {}", string(&language(tag)));
+        node
     }
     pub fn word_owner(&self, item: usize, unit: u32) -> Option<usize> {
         self.openings.range((item, unit as usize + 1)..=(item, usize::MAX)).next().map(|(_, n)| *n)
@@ -610,155 +572,14 @@ impl Tags {
         self.nodes[n].children.push(Kid::Object(page, object));
         format!(" /StructParent {key}")
     }
-    pub fn write(self, file: &mut File, target: Target, cancel: &CancellationToken) -> Result<Structure> {
-        let mut files = BTreeMap::new();
-        if self.nodes.is_empty() {
-            return Ok(Structure { catalog: String::new(), files });
-        }
-        let root = file.reserve();
-        let mut nodes = self.destinations;
-        nodes.resize_with(self.nodes.len(), || file.reserve());
-        let mut options = String::new();
-        let ns = if target.ua == 2 {
-            let new = file.add("<< /Type /Namespace /NS (http://iso.org/pdf2/ssn) >>")?;
-            let old = file.add("<< /Type /Namespace /NS (http://iso.org/pdf/ssn) >>")?;
-            let math = if self.markup == FormulaMarkup::Structure {
-                Some(file.add("<< /Type /Namespace /NS (http://www.w3.org/1998/Math/MathML) >>")?)
-            } else {
-                None
-            };
-            let space = math.map_or_else(String::new, |math| format!(" {math}"));
-            write!(options, " /Namespaces [{new} {old}{space}]")?;
-            Some((new, old, math))
-        } else {
-            None
-        };
-        for (i, node) in self.nodes.into_iter().enumerate() {
-            cancel.check()?;
-            let parent = node.parent.map_or(root, |p| nodes[p]);
-            let mut s = format!("<< /Type /StructElem /S /{} /P {parent}{}", node.kind, node.attrs);
-            if let Some(Some(f)) = self.figures.get(&i) {
-                let bounds = super::path::bounds(f.rect, f.scale, f.height);
-                write!(s, " /Pg {} /A << /O /Layout /BBox {bounds} /Placement /Block >>", f.page)?;
-            }
-            if let Some((new, old, _)) = ns {
-                let space =
-                    if matches!(node.kind, "BlockQuote" | "Code" | "TOC" | "TOCI" | "Reference") { old } else { new };
-                write!(s, " /NS {space}")?;
-            }
-            let formula = self.formulas.get(&i);
-            // The markup comes before the ink that it reads.
-            let math = match (formula, ns) {
-                (Some(formula), Some((_, _, Some(space)))) => Some(elements(file, formula, nodes[i], space)?),
-                _ => None,
-            };
-            if let Some(formula) = formula.filter(|_| self.markup == FormulaMarkup::Associated) {
-                let name = format!("formula-{}.mml", files.len() + 1);
-                let spec = super::attachments::formula(file, &name, &formula.mathml())?;
-                write!(s, " /AF [{spec}]")?;
-                files.insert(name, spec);
-            }
-            if math.is_some() || !node.children.is_empty() {
-                s.push_str(" /K [");
-                if let Some(math) = math {
-                    write!(s, " {math}")?
-                }
-                for kid in node.children {
-                    match kid {
-                        Kid::Element(n) => write!(s, " {}", nodes[n])?,
-                        Kid::Content(p, id) => write!(s, " << /Type /MCR /Pg {p} /MCID {id} >>")?,
-                        Kid::Object(p, id) => write!(s, " << /Type /OBJR /Pg {p} /Obj {id} >>")?,
-                    }
-                }
-                s.push_str(" ]");
-            }
-            s.push_str(" >>");
-            file.write(nodes[i], &s)?;
-        }
-        let mut numbers = Vec::with_capacity(self.content.len() + self.objects.len());
-        for content in self.content {
-            let parents = content.into_iter().map(|n| nodes[n]).collect::<Vec<_>>();
-            numbers.push(file.add(&refs(&parents))?);
-        }
-        numbers.extend(self.objects.into_iter().map(|n| nodes[n]));
-        let parent_tree = number_tree(file, &numbers)?;
-        if !self.ids.is_empty() {
-            let mut names = String::from("<< /Names [");
-            for (name, node) in self.ids {
-                write!(names, " {} {}", string(&name), nodes[node])?
-            }
-            names.push_str(" ] >>");
-            write!(options, " /IDTree {}", file.add(&names)?)?;
-        }
-        file.write(
-            root,
-            &format!(
-                "<< /Type /StructTreeRoot /K [{}] /ParentTree {parent_tree} /ParentTreeNextKey {}{options} >>",
-                nodes[0],
-                numbers.len()
-            ),
-        )?;
-        Ok(Structure { catalog: format!(" /StructTreeRoot {root} /MarkInfo << /Marked true >>"), files })
-    }
 }
-/// The presentation of a formula as elements of the MathML namespace. They
-/// own no ink, so the text of a token is its replacement text.
-fn elements(file: &mut File, formula: &Formula, parent: Ref, space: Ref) -> Result<Ref> {
-    fn element(file: &mut File, node: &crate::math::Node, parent: Ref, space: Ref) -> Result<Ref> {
-        let id = file.reserve();
-        let kids = node.children().iter().map(|kid| element(file, kid, id, space)).collect::<Result<Vec<_>>>()?;
-        let mut s = format!("<< /Type /StructElem /S /{} /P {parent} /NS {space}", node.name());
-        if !kids.is_empty() {
-            write!(s, " /K {}", refs(&kids))?
-        }
-        if matches!(node.name(), "mi" | "mn" | "mo" | "mtext" | "ms") {
-            write!(s, " /ActualText {}", string(node.text()))?
-        }
-        let mut attrs = node.attributes().peekable();
-        if attrs.peek().is_some() {
-            write!(s, " /A << /O /NSO /NS {space}")?;
-            attrs.try_for_each(|(key, value)| write!(s, " {} {}", name(key), string(value)))?;
-            s.push_str(" >>")
-        }
-        s.push_str(" >>");
-        file.write(id, &s)?;
-        Ok(id)
-    }
-    let id = file.reserve();
-    let root = element(file, formula.root(), id, space)?;
-    let block =
-        if formula.display() { format!(" /A << /O /NSO /NS {space} /display (block) >>") } else { String::new() };
-    file.write(id, &format!("<< /Type /StructElem /S /math /P {parent} /NS {space} /K [{root}]{block} >>"))?;
-    Ok(id)
-}
-/// Keep the reverse index bounded on books with thousands of pages.
-fn number_tree(file: &mut File, entries: &[Ref]) -> Result<Ref> {
-    const WIDTH: usize = 64;
-    let mut level = Vec::new();
-    for (i, chunk) in entries.chunks(WIDTH).enumerate() {
-        let start = i * WIDTH;
-        let end = start + chunk.len() - 1;
-        let mut s = String::from("<< /Nums [");
-        for (j, id) in chunk.iter().enumerate() {
-            write!(s, " {} {id}", start + j)?
-        }
-        s.push_str(" ]");
-        if entries.len() > WIDTH {
-            write!(s, " /Limits [{start} {end}]")?
-        }
-        s.push_str(" >>");
-        level.push((start, end, file.add(&s)?));
-    }
-    while level.len() > 1 {
-        let mut next = Vec::new();
-        for group in level.chunks(WIDTH) {
-            let start = group[0].0;
-            let end = group[group.len() - 1].1;
-            let kids = refs(&group.iter().map(|g| g.2).collect::<Vec<_>>());
-            let limits = if level.len() > WIDTH { format!(" /Limits [{start} {end}]") } else { String::new() };
-            next.push((start, end, file.add(&format!("<< /Kids {kids}{limits} >>"))?))
-        }
-        level = next;
-    }
-    if let Some((_, _, id)) = level.pop() { Ok(id) } else { file.add("<< /Nums [] >>") }
+
+/// The language that the elements of a block name. An implicit body language
+/// can come from the line breaker's dictionary. Only an authored passage or a
+/// change of style should override what the publication says to a reader.
+pub(super) fn spoken<'a>(book: &Book<'a>, i: usize) -> Option<&'a str> {
+    let read = book.items[i].read;
+    let own = &*read.first.language;
+    let authored = read.block.language.is_some() || !same_language(own, &book.view.styles().locale);
+    (is_language(own) && authored && !same_language(own, &book.meta.language)).then_some(own)
 }

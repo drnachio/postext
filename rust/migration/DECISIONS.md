@@ -12137,3 +12137,36 @@ following ones.
 **Cost.** An edit in a chapter with such a section usually composes the chapter again, and in the worst case the book. A book that
 alternates sections on every page takes about four times as long as a plain one of the same length. A page that starts with the rest of a
 note, or of parallel columns inside a box, keeps the earlier sheets for one page more.
+
+## 441. Text from right to left in a tagged PDF is written in its own order
+
+Status: accepted (2026-12-27), #2776.
+
+The native writer put one ActualText around each right-to-left run and wrote the runs as they are painted, from left to right. Poppler,
+PDFium and Acrobat turn such a replacement round (#2417). The marks of a cluster had no Unicode value, so PDF/A and PDF/UA checks failed.
+
+**Decision.**
+
+- The runs of a line with both directions are written in the order of the text. Inside a word the glyphs go from left to right, also when it
+  is set in several styles.
+- Each glyph has its own characters in `/ToUnicode`. A glyph that adds none maps to U+034F, and the glyph of the space always reads as a
+  space. No private code points are used.
+- ActualText covers one cluster, and only where the map does not read back, a mark is raised or a kashida was added. The same holds for the
+  left-to-right words of these lines.
+- Only the PDF asks the paint stream for this order. The screen, SVG and rasters keep the visual one.
+- Words in another language than their paragraph are a Span with `/Lang`, inside the link when they belong to one. A tag that names no
+  language is not written.
+- A picture of a design without a description is an artifact, and the warning stays. A chapter in a list of figures or tables links and refers
+  to its heading.
+- A comic balloon with right-to-left words is read from its glyphs. Sound effects and the other balloons keep a replacement text.
+
+**Differences with 1.x.** A passage names its language on its paragraph, which 1.x does not do. 1.x writes a language tag as it was typed,
+and a parenthesis in it gives a file that veraPDF cannot read.
+
+**Checked.** In 99 public books, and in the 53 that failed before, veraPDF accepts PDF/A-2u, PDF/A-4, PDF/UA-1 and PDF/UA-2, except for the
+guide: it sets U+25CF and U+25CB in a face that lacks them, as in 1.x. In an Arabic book of 2,700 pages Poppler finds 831,487 of the 832,097
+words that it finds in the file of 1.x; before, it found 24,483. That file is 12 % smaller and takes the same time. The painted pages are the
+same to one level of 255 at 100 dpi.
+
+**Cost.** A rotated or vertical run from right to left still has one replacement for the whole run, and Poppler turns it round. The contents
+lists have no space between the title and the page number, which 1.x has.

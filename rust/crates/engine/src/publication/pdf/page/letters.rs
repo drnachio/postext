@@ -5,6 +5,7 @@
 use super::super::{
     Output,
     file::{Num, Ref, string},
+    fonts,
 };
 use super::{Link, Page};
 use crate::{Error, LetterInk, Letters, PlacedLine, Rect, Result, source::byte_of, vdt::LineRole};
@@ -87,6 +88,10 @@ impl<'a> Output<'a> {
             let rect = line.line.code_index(r.run).and_then(|n| line.code_bounds(n)).map_or(rect, |b| rect.union(b));
             let rect = p.state.map.bounds(rect);
             p.area(Link { node, span, item: i, rect, target, text: r.text.to_string(), row: p.row });
+        }
+        // A link with words in two languages is one element, with a Span in it.
+        if !p.state.nested {
+            node = self.tongue(p, node, r.run);
         }
 
         if !p.state.nested
@@ -177,7 +182,10 @@ impl<'a> Output<'a> {
         }
         let units = if p.state.annotation { &p.label } else { &p.units };
         let vertical = p.state.vertical && r.run.rotation == 0 && !r.run.combined;
-        self.paint_reading(&mut p.data, units, r, reading, vertical)?;
+        // The words of a line with both directions are read glyph by glyph.
+        let line = p.state.line.filter(|_| !p.state.annotation);
+        let mixed = r.run.level > 0 || line.is_some_and(|l| l.line.runs.iter().any(|run| run.level > 0));
+        self.paint_reading(&mut p.data, units, r, reading, (vertical, mixed))?;
         Ok(())
     }
 }
@@ -191,7 +199,8 @@ impl<'a> Output<'a> {
         units: &[u16],
         r: Letters<'_>,
     ) -> Result<Ref> {
-        self.paint_reading(data, units, r, Reading::Original, false)
+        let mixed = r.run.level > 0;
+        self.paint_reading(data, units, r, Reading::Original, (false, mixed))
     }
     /// Letters drawn once more, which nobody reads.
     pub(super) fn paint_detached(
@@ -201,7 +210,7 @@ impl<'a> Output<'a> {
         r: Letters<'_>,
         vertical: bool,
     ) -> Result<()> {
-        self.paint_reading(data, units, r, Reading::Detached, vertical).map(|_| ())
+        self.paint_reading(data, units, r, Reading::Detached, (vertical, false)).map(|_| ())
     }
     fn paint_reading(
         &mut self,
@@ -209,7 +218,7 @@ impl<'a> Output<'a> {
         units: &[u16],
         r: Letters<'_>,
         reading: Reading<'_>,
-        vertical: bool,
+        (vertical, mixed): (bool, bool),
     ) -> Result<Ref> {
         let face = self.book.view.fonts().get(r.run.font).ok_or_else(|| Error::InvalidFont("PDF run face".into()))?;
         let font = self.fonts.select(&mut self.file, r.run.font, face)?;
@@ -218,6 +227,8 @@ impl<'a> Output<'a> {
                 .get(g.cluster as usize..g.cluster_end as usize)
                 .ok_or_else(|| Error::Export("invalid glyph cluster in PDF".into()))
         };
+        let turned = mixed && !vertical && r.run.rotation == 0 && r.run.scale.x > 0.;
+        let turned = turned && matches!(&reading, Reading::Original);
         let mut replacement = !matches!(&reading, Reading::Original)
             || r.run.rtl()
             || r.glyphs.windows(2).any(|g| g[0].cluster == g[1].cluster);
@@ -277,6 +288,12 @@ impl<'a> Output<'a> {
         } else {
             writeln!(data, "BT /F{} {} Tf", r.run.font.index(), Num(r.run.size * self.scale))?;
         }
+        if turned {
+            fonts::show(data, font, &r, units, self.scale)?;
+            data.push_str("ET\nQ\n");
+            return Ok(font.id);
+        }
+        let own = fonts::shared(font, &r, units)?;
         // A reading supplied by a CMap needs no second copy. Restoring
         // text by ActualText alone must happen after Tf, otherwise
         // consumers can infer a line break from the previous font size.
@@ -286,6 +303,7 @@ impl<'a> Output<'a> {
         // encode horizontal spacing, including kerning and justification.
         // Leave raised marks and rotations on independent text matrices.
         let mut glyphs = r.glyphs;
+        let mut shown = 0;
         while let Some(first) = glyphs.first() {
             let [a, b, c, d, mut x, mut y] = r.placement(first).0;
             if vertical {
@@ -308,7 +326,11 @@ impl<'a> Output<'a> {
             glyphs = rest;
             data.push_str(if n > 1 { "[<" } else { "<" });
             for (i, glyph) in row.iter().enumerate() {
-                let logical = text(glyph)?;
+                let logical = match &own {
+                    Some(own) => &own[shown],
+                    None => text(glyph)?,
+                };
+                shown += 1;
                 replacement |= !font.matches_mapping(glyph.id, logical);
                 let cid = font.cid(glyph.id, logical);
                 if let Reading::Leader(line) = &reading

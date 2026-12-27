@@ -4,7 +4,7 @@ use super::{
     Output,
     file::{Ref, string},
 };
-use crate::{Page, Result, math::numbering::heading_style};
+use crate::{Page, Result, math::numbering::heading_style, publication::book::Book};
 use std::fmt::Write;
 
 fn code(p: &Page) -> Option<&'static str> {
@@ -145,4 +145,14 @@ impl Output<'_> {
         }
         Ok(result)
     }
+}
+
+/// Where a row of a list goes. The head of a group in a list of figures or
+/// tables goes to its chapter.
+pub(super) fn contents_target(book: &Book<'_>, i: usize) -> Option<usize> {
+    book.contents_target(i).or_else(|| {
+        let entry = book.items[i].read.first.contents_entry().filter(|e| e.resource.is_none())?;
+        let at = *book.view.locations(entry.target).first()?;
+        book.locate(book.view.fragment(at)?, at).filter(|&target| target != i)
+    })
 }
