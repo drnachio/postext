@@ -1,6 +1,7 @@
 // Compare every page of the counter and forced separator controls before
 // comparing hosts. Start each document from its in-memory project parts.
 import {strict as assert} from 'node:assert';
+import {isDeepStrictEqual} from 'node:util';
 
 const familyNames=['Amiri','EB Garamond','Open Sans'];
 const fonts=['Regular','Bold'].flatMap((suffix,i)=>
@@ -29,6 +30,7 @@ export function counterCases(cases,data,fixture){
     }
   }
   return reference=>{
+    const faults=[];
     for(const {group,key,observed} of controls){
       const name=group+'-'+key;
       const records=reference[name];
@@ -56,12 +58,16 @@ export function counterCases(cases,data,fixture){
           if(role!=='caption')sources.push([role,p.index,f.source.start.utf16,f.source.end.utf16]);
         }
       }
-      for(const [role,rows] of Object.entries(stories))assert.deepEqual(rows,observed[role],name+' '+role);
+      for(const [role,rows] of Object.entries(stories)){
+        if(!isDeepStrictEqual(rows,observed[role]))
+          faults.push(name+' '+role+': '+JSON.stringify(rows.slice(0,2))+' for '+JSON.stringify(observed[role].slice(0,2)));
+      }
       assert.deepEqual(sources.sort(),[...observed.sources].sort(),name+' sources');
       if(group==='chapter-breaks' && key==='heading-even-always-odd'){
         const renamed=headers(records.slice(-5));
         assert.deepEqual(renamed,observed.pages.map(([label,txt])=>[label,txt.replace('Beta','Delta')]),name);
       }
     }
+    if(faults.length)throw Error(faults.join('\n'));
   };
 }

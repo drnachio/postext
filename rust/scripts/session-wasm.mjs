@@ -1,0 +1,94 @@
+// Builds the session module, postext_session.wasm, with the pinned
+// toolchain and without the names of the folders of this machine in it:
+//
+//   node rust/scripts/session-wasm.mjs OUT.wasm [--features idml-import] [--repeat]
+//
+// It prints the SHA-256 and the size. --repeat takes two copies of the
+// sources, in folders with names of different lengths, builds each from
+// nothing and fails when the two modules differ. The copies and their
+// targets are in the target folder and are removed at the end. The module
+// is what cargo writes, without the names of the functions: wasm-opt is not
+// run on it.
+// CARGO_BUILD_JOBS and CARGO_NET_OFFLINE work as for cargo.
+
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const args = process.argv.slice(2);
+const repeat = args.includes('--repeat');
+const at = args.indexOf('--features');
+const features = at < 0 ? [] : args[at + 1].split(',').filter(Boolean);
+const out = args.find((a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1));
+if (!out) throw new Error('usage: session-wasm.mjs OUT.wasm [--features a,b] [--repeat]');
+
+const pinned = /channel = "(.+)"/.exec(readFileSync(join(root, 'rust/rust-toolchain.toml'), 'utf8'))[1];
+const say = (cmd, flags) => execFileSync(cmd, flags, { cwd: join(root, 'rust'), encoding: 'utf8' }).trim();
+const version = say('rustc', ['-V']);
+if (!version.startsWith(`rustc ${pinned} `)) throw new Error(`rust-toolchain.toml pins ${pinned}, and this is ${version}`);
+const sysroot = say('rustc', ['--print', 'sysroot']);
+const cargoHome = resolve(process.env.CARGO_HOME || join(homedir(), '.cargo'));
+
+/** Build from the checkout `from` in the folder `target`. */
+function build(from, target) {
+  const flags = [
+    `--remap-path-prefix=${cargoHome}=/cargo`,
+    `--remap-path-prefix=${sysroot}=/rust`,
+    `--remap-path-prefix=${from}=/postext`,
+  ];
+  const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: '0', CARGO_ENCODED_RUSTFLAGS: flags.join('\x1f') };
+  delete env.RUSTFLAGS;
+  // Settings of the machine that change what the compiler writes.
+  for (const key of Object.keys(env)) if (key.startsWith('CARGO_PROFILE_')) delete env[key];
+  env.CARGO_PROFILE_RELEASE_STRIP = 'symbols';
+  execFileSync('cargo', ['build', '--locked', '--release', '--target', 'wasm32-unknown-unknown', '-p', 'postext-session',
+    ...(features.length ? ['--features', features.join(',')] : [])], { cwd: join(from, 'rust'), stdio: 'inherit', env });
+  return readFileSync(join(target, 'wasm32-unknown-unknown/release/postext_session.wasm'));
+}
+
+const targets = resolve(root, 'rust', process.env.CARGO_TARGET_DIR || 'target');
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+let bytes;
+if (repeat) {
+  const work = join(targets, 'session-wasm');
+  rmSync(work, { recursive: true, force: true });
+  try {
+    // Both are copied before the first build: the checkout may change.
+    const copies = ['a', 'another-folder'].map((name) => join(work, name));
+    const parts = ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates', 'bench', 'tools'].map((p) => `rust/${p}`);
+    for (const part of [...parts, 'packages/postext/icc', 'packages/postext-cli/fonts']) {
+      mkdirSync(dirname(join(copies[0], part)), { recursive: true });
+      cpSync(join(root, part), join(copies[0], part), { recursive: true, filter: (p) => !/[\\/](target|node_modules)$/.test(p) });
+    }
+    cpSync(copies[0], copies[1], { recursive: true });
+    const built = copies.map((copy) => {
+      const wasm = build(copy, join(copy, 'target'));
+      rmSync(join(copy, 'target'), { recursive: true, force: true });
+      writeFileSync(out, wasm);
+      console.log(`${sha(wasm)}  ${wasm.length} bytes`);
+      return wasm;
+    });
+    bytes = built[0];
+    if (!built[0].equals(built[1])) {
+      writeFileSync(`${out}.first`, built[0]);
+      throw new Error(`the two builds differ: compare ${out}.first and ${out}`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+} else {
+  bytes = build(root, targets);
+  writeFileSync(out, bytes);
+}
+for (const [what, path] of [['the checkout', root], ['the cargo home', cargoHome], ['the toolchain', sysroot]]) {
+  if (bytes.includes(path)) throw new Error(`the module has the path of ${what}`);
+}
+console.log(JSON.stringify({
+  toolchain: version, features: ['ffi', 'pdf', ...features], builds: repeat ? 2 : 1, sha256: sha(bytes),
+  raw: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length, brotli: brotliCompressSync(bytes).length,
+}));

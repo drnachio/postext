@@ -59,8 +59,7 @@ export function boxCases(cases,data,fixture,checks) {
         const findings=records[5].filter(d=>d.code.startsWith('calloutStyleExtends'));
         assert.deepEqual(findings.map(d=>d.code),issues.map(([code])=>code),name);
         for(const [i,[,path,value,suggestion]] of issues.entries()){
-          const ptr=path.replace(/^calloutStyles\[(\d+)\]\.extends$/,'/calloutStyles/$1/extends');
-          for(const field of [ptr,value,suggestion].filter(Boolean)){
+          for(const field of [path,value,suggestion].filter(Boolean)){
             assert.ok(findings[i].message.includes(field),name+' '+field);
           }
         }

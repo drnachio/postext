@@ -3,9 +3,10 @@
 import {strict as assert} from 'node:assert';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
+import {isDeepStrictEqual} from 'node:util';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {pathToFileURL,fileURLToPath} from 'node:url';
+import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {calloutCases} from './openers/session-fields.mjs';
 import {columnCases} from './openers/session-columns.mjs';
@@ -19,12 +20,13 @@ import {checkReadingApi} from './composed/session-readings.mjs';
 import {keyCases,checkKeyApi} from './config/session.mjs';
 import {checkDivisionApi} from './composed/session-word-cuts.mjs';
 import {frameCases,checkFrameApi} from './composed/session-frames.mjs';
+import {treeCases,checkTreeApi} from './tree/session-cases.mjs';
+import {replayRust} from './session-rust.mjs';
+import {entry,SessionLibrary,SessionError} from './session-client.mjs';
 
-const require=createRequire(new URL('../../packages/postext-cli/package.json',import.meta.url));
-const entry=pathToFileURL(require.resolve('postext/session'));
-const {SessionLibrary,SessionError}=await import(entry);
+const require=createRequire(import.meta.url);
 const [wasmPath,addonPath,pythonPath,sharedPath,...flags]=process.argv.slice(2);
-if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--browser] [--idml-import] [--mixed-pdf new-file.pdf]');
+if (!sharedPath) throw Error('Usage: session-diff.mjs module.wasm addon.node python3-path shared-library [--rust replay-program] [--browser] [--idml-import] [--mixed-pdf new-file.pdf]');
 const wasm=readFileSync(wasmPath);
 const module=await WebAssembly.compile(wasm);
 assert.deepEqual(WebAssembly.Module.imports(module),[]);
@@ -233,16 +235,17 @@ const checkFrames=frameCases(cases,data,fixture);
 const checkPredictions=previewCases(cases,data,fixture);
 const admission=flags.includes('--idml-import')?await import('./idml/session-cases.mjs'):null;
 admission?.addImports(data,cases,font,header);
+// After every other group, for it also takes the trees of a part of them.
+const checkTrees=treeCases(cases,data,font);
 const suite={cases,inputs:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,Buffer.from(v).toString('base64')]))};
 const reference=replay(addon,suite);
-checkCounters(reference);
-checkDesigns(reference);
-checkCallouts(reference);
-checkColumns(reference);
-checkSide(reference);
-checkFrames(reference);
-checkPredictions(reference);
-checkKeys(reference);
+// A reply that is not the one of 1.x must not hide a difference between
+// the hosts. It is told at the end, and the run fails.
+const faults=[];
+for(const check of [checkCounters,checkDesigns,checkCallouts,checkColumns,checkSide,checkFrames,checkPredictions,checkKeys]){
+  try{check(reference);}catch(error){faults.push(error);}
+}
+const treeFailures=checkTrees(reference);
 for (const {key,pages,restarts,configWarnings,warnings} of folios){
   const records=reference['folio-'+key];
   assert.equal(records[2].pages,pages.length,key);
@@ -308,8 +311,7 @@ for (const index of [9,12]){
 assert.ok(cascade[10].length>0);
 assert.deepEqual(cascade[11].damage.map(d=>d.page),[0]);
 const scriptPdf=decode(cascade[13]);
-// Read this writer's indirect streams. The tagged text and the
-// character map are independent checks of the Arabic run.
+// Read this writer's indirect streams.
 const objects=scriptPdf.toString('latin1');
 function streams(pattern){
   return Array.from(objects.matchAll(pattern),([,id])=>{
@@ -324,7 +326,11 @@ function streams(pattern){
 const maps=streams(/\/ToUnicode (\d+) 0 R/g);
 for (const code of ['0645','672C','3002']) assert.ok(maps.some(m=>m.includes('> <'+code+'>')),code);
 const content=streams(/\/Contents (\d+) 0 R/g);
-assert.ok(content.some(s=>s.includes('/ActualText <FEFF062706440633064406270645>')));
+// The glyphs of the Arabic word go from left to right, each with its letter.
+const letters=maps.map(m=>new Map(Array.from(m.matchAll(/^<(\w{4})> <(\w+)>$/gm),([,id,to])=>[id,to])));
+const shown=content.flatMap(s=>Array.from(s.matchAll(/\[(<.*>)\] TJ/g),([,row])=>
+  Array.from(row.matchAll(/<(\w+)>/g),([,ids])=>ids.match(/.{4}/g)).flat()));
+assert.ok(shown.some(ids=>letters.some(map=>ids.map(id=>map.get(id)).reverse().join('')==='062706440633064406270645')));
 const pdfCapture=flags.indexOf('--mixed-pdf');
 if(pdfCapture>=0)writeFileSync(flags[pdfCapture+1],scriptPdf,{flag:'wx'});
 const labelPdf=decode(reference.tasks[7]);
@@ -445,6 +451,7 @@ assert.equal(reference.edit[14].failure,'stale-revision');
 assert.equal(reference.book[15].failure,'unsupported');
 for(const [group,items] of Object.entries(reference)){
   for(const [i,v] of items.entries()) {
+    if (treeFailures.has(group+' '+i)) continue;
     if (group === 'video-art' && ((i === 9 && v?.failure === 'stale-revision') ||
         (i === 11 && v?.failure === 'invalid-position'))) continue;
     if (group === 'bundle-media' && i === 4 && v?.failure === 'resource') continue;
@@ -458,8 +465,11 @@ for(const [group,items] of Object.entries(reference)){
   }
 }
 
+// Threads that measure ahead count their work twice. The rest is equal.
+const uncounted=v=>v?.statistics?{...v,statistics:{...v.statistics,measured:null,reusedParagraphs:null}}:v;
 function compare(name,candidate){
   let requests=0,total=0;
+  const counts=[];
   assert.deepEqual(Object.keys(candidate),Object.keys(reference));
   for (const [group,items] of Object.entries(reference)) {
     const actual=candidate[group];
@@ -467,16 +477,22 @@ function compare(name,candidate){
     for(const [i,value] of items.entries()){
       requests++;
       if (value?.base64) {
+        assert.ok(actual[i]?.base64!==undefined,name+' '+group+' '+i+' protocol difference');
         const a=Buffer.from(value.base64,'base64'),b=Buffer.from(actual[i].base64,'base64');
         total+=a.length;
         assert.ok(a.equals(b),name+' '+group+' '+i+' raw response differs');
       }else {
-        assert.deepEqual(actual[i],value,name+' '+group+' '+i+' protocol difference');
+        if(isDeepStrictEqual(actual[i],value))continue;
+        assert.deepEqual(uncounted(actual[i]),uncounted(value),name+' '+group+' '+i+' protocol difference');
+        counts.push(group+' '+i);
       }
     }
   }
-  console.log(name, Object.keys(cases).length,'sessions,',requests,'replies,',total,'binary bytes, 0 differences');
+  console.log(name, Object.keys(cases).length,'sessions,',requests,'replies,',total,'binary bytes,',counts.length,'differences');
+  if(counts.length)faults.push(Error(name+' counts measured or reusedParagraphs in another way: '+counts.join(', ')));
 }
+const program=flags.indexOf('--rust');
+if(program>=0)compare('Rust',replayRust(resolve(flags[program+1]),suite,data));
 compare('WASM',replay(web,suite));
 
 const script=fileURLToPath(new URL('./session-ffi.py',import.meta.url));
@@ -494,6 +510,7 @@ for(const library of [web,addon]){
   checkPredictionApi(library,fixture);
   checkDivisionApi(library,fixture);
   checkKeyApi(library,face);
+  await checkTreeApi(library,face,title);
   for(const [mode,expected] of [['nearest',0],['css',1]]) {
     const s=library.session();
     try {
@@ -560,3 +577,5 @@ if(flags.includes('--browser')){
   compare('Chrome',chrome);
   compare('Web Worker',worker);
 }
+for(const error of faults)console.error(error.message);
+if(faults.length)throw Error(faults.length+' faults');

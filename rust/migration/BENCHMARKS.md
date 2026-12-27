@@ -22692,3 +22692,36 @@ the book takes 998 MiB of heap and 1,168 MiB of resident memory once composed
 (2.4 s), 1,171 MiB after the walk and 1,174 MiB after 101 edits. The
 composition is 99.6 percent of it, and neither the walk nor the edits make it
 grow by more than 6 MiB.
+
+## The session module: same bytes, size, memory and cancelled jobs (#2450)
+
+**Build.** `node rust/scripts/session-wasm.mjs OUT.wasm --features idml-import --repeat` copies the sources to two folders with names of different lengths and builds each from nothing with rustc 1.99.0 (b940084d7). Both modules have the SHA-256 `921845d510e0fa6f657dc3f12ddf9e1062d35b2a37c73ea7e54107aab2521766`. They have no local path in them.
+
+| Features `ffi`, `pdf`, `idml-import` | Raw | gzip -9 | brotli 11 |
+| --- | ---: | ---: | ---: |
+| As cargo writes it, without function names (published form) | 23,730,725 | 10,046,510 | 7,709,557 |
+| After `wasm-opt -O3` (2 min 53 s, not used) | 21,966,722 | 9,855,706 | 7,575,000 |
+
+Of the raw module, 18,719,258 bytes are code and 4,994,633 are data. An earlier build of the same sources with function names was 25,539,200 bytes.
+
+**Memory.** `node --expose-gc rust/migration/session-memory.mjs FILE` makes 10,000 edits in four books and opens 34 sessions in all. 9,600 edits stay in their paragraph and 400 go to the end of the book. Pages, tree changes, HTML and PDF are asked for on the way. There are 20 samples.
+
+| Run | WASM memory | Addon, whole process |
+| --- | ---: | ---: |
+| 10,000 edits | 37.1 MiB in all samples | 139 to 157 MiB over three runs |
+| 40,000 edits | 37.1 MiB in all samples | 140 MiB at first, 160 to 161 MiB from edit 10,000 on |
+| 1,000,000 edits, a new word each time (`--new-words`) | 84.6 and 86.5 MiB in two runs, level from edit 350,000 on | 82 to 133 MiB, up and down, in one run |
+
+The last row fills the cache of word widths, which has a limit of 262,144 words in a session. Closing the session frees it. One growth without limit was removed: a session kept each edit since the last `treeChanges`. It now keeps 1,024, and then the reader has the whole tree.
+
+**Cancelled jobs.** `node --expose-gc rust/migration/session-cancel.mjs FILE [--browser]` ends eight workers, each after a fifth of its composition.
+
+| Host | Whole composition | From `terminate()` to the end of the thread | Process memory after each job |
+| --- | ---: | ---: | ---: |
+| WASM in a Node worker, 157 pages | 2,000 ms | 4 to 40 ms | 262 to 264 MiB |
+| Addon in a Node worker, 2,500 pages | 2,730 ms | 1,960 to 2,696 ms | 2,104 to 2,168 MiB |
+| Web Worker in Chrome, one job | not measured | 138 ms | not measured |
+
+The first WASM call includes the compilation of the module. The two books have different lengths, so the rows do not compare speed. The machine had other builds running: read the times as an order of size. A second set
+of runs gave 4 to 48 ms for WASM, 1,389 to 2,045 ms for the addon, and 71 and
+399 ms for Chrome.

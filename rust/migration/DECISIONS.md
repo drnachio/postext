@@ -12081,3 +12081,24 @@ too. `math_reference` keeps the answers of 1.x for 854 cases, with their Word eq
 
 **Cost.** Proof trees are refused (#2782). Input that 1.x rejects, such as a bare `&` inside `\text`, is now rejected here too. The
 unnumbered `multline` keeps the width of 80 em of 1.x (#2781).
+
+## 439. A long job is cancelled by ending its worker
+
+Status: accepted (2026-12-27), #2450.
+
+Protocol 1 has no command to cancel. A call through the bindings is synchronous, and the thread that made it cannot ask for anything else before it returns. So a job that may be cancelled has a worker of its own, and ending the worker cancels it.
+
+| Host | What ends a job | When |
+| --- | --- | --- |
+| WASM, in a browser or in a Node worker | `worker.terminate()` | At once, inside the call |
+| Node addon in a worker | `worker.terminate()` | When the call returns. No result is delivered |
+| Python and C | The end of the process of the job | At once |
+| Rust | The `CancellationToken` of `compose_with` | At the next check of the engine |
+
+- The sessions of that worker, their fonts and their memory go with it. Sessions of other threads go on, also with the same compiled module.
+- A cancelled job leaves nothing to continue from. The session that a reader edits must not be in a worker that the application may end.
+- Node cannot stop native code. The addon works on until its call returns, but it does not hold the other threads. An application that must stop at once uses the WASM module or a process.
+
+**Not chosen.** A `px_cancel` that another thread can call would need a list of tokens shared by all threads and a new function in the ABI. A browser could not call it, because each worker has its own instance of the module. Calls that return in parts would make every client keep the state of a job. Either can be added later as an optional function, without a new protocol number.
+
+`rust/migration/session-cancel.mjs` checks the contract on WASM, on the addon and in Chrome. Python and C processes are not part of the check.

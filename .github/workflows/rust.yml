@@ -183,10 +183,11 @@ jobs:
           cargo test --locked -p postext-native --features session
           cargo clippy --locked -p postext-session -p postext-native --all-features --all-targets -- -D warnings
           cargo test --locked -p postext-session --test protocol
-          cargo build --locked --release -p postext-session --features idml-import --target wasm32-unknown-unknown
           cargo build --locked --release -p postext-native --features session-idml
           cp target/release/libpostext_native.so "$RUNNER_TEMP/postext-session.node"
-          cargo build --locked --release -p postext-session --features idml-import
+          cargo build --locked --release -p postext-session --features idml-import --lib --example replay
+      - name: Build the session module twice from nothing and compare the bytes
+        run: node rust/scripts/session-wasm.mjs "$RUNNER_TEMP/postext_session.wasm" --features idml-import --repeat
       - name: Replay line-break costs and repeated edge rules
         run: |
           cases="$RUNNER_TEMP/line-breaks.jsonl"
@@ -216,9 +217,17 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -m pip install pytest
           PYTHONPATH=packages/postext-python/src POSTEXT_SESSION_LIBRARY="$PWD/rust/target/release/libpostext_session.so" \
             "$RUNNER_TEMP/venv/bin/python" -m pytest -q packages/postext-python/tests/test_session.py
+      - name: End workers in the middle of a composition
+        run: |
+          CHROME="$(command -v google-chrome)" node --expose-gc rust/migration/session-cancel.mjs "$RUNNER_TEMP/postext_session.wasm" --browser
+          node --expose-gc rust/migration/session-cancel.mjs "$RUNNER_TEMP/postext-session.node"
+      - name: Reach a plateau of memory over 10,000 edits
+        run: |
+          node --expose-gc rust/migration/session-memory.mjs "$RUNNER_TEMP/postext_session.wasm"
+          node --expose-gc rust/migration/session-memory.mjs "$RUNNER_TEMP/postext-session.node"
       - name: Compare JSON fields and raw files in N-API, WASM, Python, Chrome and a module worker
         run: |
           CHROME="$(command -v google-chrome)" node rust/migration/session-diff.mjs \
-            rust/target/wasm32-unknown-unknown/release/postext_session.wasm \
+            "$RUNNER_TEMP/postext_session.wasm" \
             "$RUNNER_TEMP/postext-session.node" "$(command -v python3)" \
-            rust/target/release/libpostext_session.so --browser --idml-import
+            rust/target/release/libpostext_session.so --rust rust/target/release/examples/replay --browser --idml-import

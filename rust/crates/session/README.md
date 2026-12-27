@@ -175,6 +175,20 @@ node --expose-gc rust/migration/session-cancel.mjs postext_session.wasm --browse
 node --expose-gc rust/migration/session-cancel.mjs postext-session.node
 ```
 
+### Memory of a long session
+
+Edits do not add to the memory of a session, and closing it gives all of
+it back. WebAssembly memory never gets smaller, but the next session uses
+what a closed one left. The caches that new text fills have limits. The
+largest keeps the widths of 262,144 words at most: with a new word in each
+of 1,000,000 edits the module stays under 90 MiB. `session-memory.mjs` checks
+both.
+
+```sh
+node --expose-gc rust/migration/session-memory.mjs postext_session.wasm
+node --expose-gc rust/migration/session-memory.mjs postext_session.wasm 1000000 --new-words
+```
+
 ### Retained compact archives
 
 A library reporting `compactVdt: 1` accepts a saved PVDT v1 document

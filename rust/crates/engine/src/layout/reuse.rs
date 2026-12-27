@@ -88,6 +88,14 @@ impl Measured {
         }
         super::opening::set(worker, &self.text, self.length, style, measures, self.opening.as_deref())
     }
+    /// Whether it was set from this input.
+    fn answers(&self, input: &Input, opening: Option<&Arc<super::opening::Rule>>) -> bool {
+        self.length == input.length
+            && self.width == input.width
+            && (Arc::ptr_eq(&self.style, &input.style) || self.style == input.style)
+            && self.opening.as_ref() == opening
+            && self.text == input.text
+    }
     pub(super) fn with_opening(mut self, opening: Option<Arc<super::opening::Rule>>) -> Self {
         if self.paragraph.initial().is_some() && opening.as_ref().is_some_and(|cap| cap.has_small_caps()) {
             self.plain_greedy = false;
@@ -122,6 +130,8 @@ pub(super) struct Working<'a> {
     /// Blocks of the edited chapter that have another place in it.
     pub moved: Option<Moved>,
     pub measured: Vec<Vec<Option<Arc<Measured>>>>,
+    /// What several workers set in a walk that one of them makes again.
+    pub ready: Vec<Vec<Option<Arc<Measured>>>>,
     /// How many workers can set paragraphs at the same time.
     pub workers: usize,
     pub influence: BTreeMap<BlockId, crate::vdt::Influence>,
@@ -199,6 +209,7 @@ impl<'a> Working<'a> {
             callout_overflows: Vec::new(),
             sheets: Default::default(),
             workers: 1,
+            ready: Vec::new(),
             measured: chapters.iter().map(|c| vec![None; c.len()]).collect(),
             influence: BTreeMap::new(),
             unreserved: false,
@@ -213,6 +224,11 @@ impl<'a> Working<'a> {
     /// For a few chapters of the book, which ask for their room.
     pub fn part(chapters: &[Arc<ParsedChapter>], previous: &'a Snapshot) -> Self {
         Self { measured: vec![Vec::new(); chapters.len()], ..Self::new(&[], Some(previous)) }
+    }
+
+    /// The record of a block among those of the walk that is made again.
+    fn ready(&self, id: BlockId) -> Option<&Arc<Measured>> {
+        self.ready.get(id.chapter)?.get(id.index)?.as_ref()
     }
 
     /// Whether neither this composition nor the last one has set the poem.
@@ -251,7 +267,16 @@ impl<'a> Working<'a> {
             records
         } else {
             stats.measured += poem.stanzas.len();
-            Measured::poem(poem, style, width, worker)?
+            let kept = self.ready(first).and_then(|r| r.poem.as_ref()).filter(|p| ***p == poem);
+            let same = |r: &&Arc<Measured>| {
+                r.width == width
+                    && r.style == *style
+                    && r.poem.as_ref().zip(kept).is_some_and(|(a, b)| Arc::ptr_eq(a, b))
+            };
+            match ids.clone().map(|id| self.ready(id).filter(same).cloned()).collect() {
+                Some(records) => records,
+                None => Measured::poem(poem, style, width, worker)?,
+            }
         };
         for (id, record) in ids.zip(records) {
             self.measured[id.chapter][id.index] = Some(record);
@@ -281,6 +306,12 @@ impl<'a> Working<'a> {
         if let Some(known) = self.known(id, &input, stats, opening.as_ref(), listing.as_ref()) {
             return Ok(known);
         }
+        if let Some(record) = self.ready(id).filter(|r| r.answers(&input, opening.as_ref())).cloned() {
+            stats.measured += 1;
+            let paragraph = record.paragraph.clone();
+            self.measured[id.chapter][id.index] = Some(record);
+            return Ok(paragraph);
+        }
         let Input { text, length, style, width } = input;
         let paragraph = if let Some(opts) = &listing {
             worker.listing(opts, &style, width)?
@@ -306,11 +337,7 @@ impl<'a> Working<'a> {
         let before = self.before(id);
         let slot = &mut self.measured[id.chapter][id.index];
         let record = slot.as_ref().or_else(|| self.previous?.entry(before)?.measured.as_ref())?;
-        let same = record.length == input.length
-            && record.width == input.width
-            && (Arc::ptr_eq(&record.style, &input.style) || record.style == input.style)
-            && record.opening.as_ref() == opening
-            && record.text == input.text
+        let same = record.answers(input, opening)
             && listing.is_none_or(|opt| {
                 slot.is_some() || self.previous.and_then(|v| v.block(before)).is_some_and(|b| b == opt.block)
             });

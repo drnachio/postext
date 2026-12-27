@@ -54,6 +54,7 @@ fn several_workers_give_the_pages_of_one() {
         assert!((0..one.page_count()).all(|n| one.page(n) == several.page(n)));
         assert_eq!(tree(&one), tree(&several));
         assert_eq!(one.findings(), several.findings());
+        assert_eq!(one.statistics(), several.statistics());
         assert_eq!(one.diagnostics().iter().any(|d| d.code == "missing-glyphs"), !extra.is_empty());
     }
 }

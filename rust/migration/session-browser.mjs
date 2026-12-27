@@ -7,9 +7,8 @@ import {pathToFileURL} from 'node:url';
 const require=createRequire(new URL('../../packages/postext-viewer/package.json',import.meta.url));
 const puppeteer=await import(pathToFileURL(require.resolve('puppeteer-core')).href);
 
-export async function inBrowser(suite,wasm,entry) {
-  const script=readFileSync(entry,'utf8');
-  const fixture=readFileSync(new URL('./session-cases.mjs',import.meta.url),'utf8');
+/** Run `use` on an empty page of a new browser. */
+async function onPage(use) {
   const executablePath=process.env.CHROME??(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':
     process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/google-chrome');
   const browser=await puppeteer.default.launch({executablePath,headless:true});
@@ -25,9 +24,17 @@ export async function inBrowser(suite,wasm,entry) {
       else void req.abort();
     });
     await page.goto(origin);
+    return await use(page);
+  } finally {await browser.close();}
+}
+
+export async function inBrowser(suite,wasm,entry) {
+  const script=readFileSync(entry,'utf8');
+  const fixture=readFileSync(new URL('./session-cases.mjs',import.meta.url),'utf8');
+  return onPage(page=>
     // Keep every authored own key on the trip into the page. A JavaScript
     // object literal treats "__proto__" specially, unlike the JSON input.
-    return await page.evaluate(async({script,fixture,wasm,encoded})=>{
+    page.evaluate(async({script,fixture,wasm,encoded})=>{
       const suite=JSON.parse(encoded);
       const moduleUrl=text=>URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
       const api=moduleUrl(script);
@@ -61,6 +68,53 @@ export async function inBrowser(suite,wasm,entry) {
         worker.terminate();
         for (const url of [api,runner,workerSource]) URL.revokeObjectURL(url);
       }
-    },{script,fixture,wasm:wasm.toString('base64'),encoded:JSON.stringify(suite)});
-  } finally {await browser.close();}
+    },{script,fixture,wasm:wasm.toString('base64'),encoded:JSON.stringify(suite)}));
+}
+
+/** End a module worker in the middle of a composition. The browser lists
+ *  its workers, so the thread is known to be gone. */
+export async function cancelInBrowser(wasm,entry,font,text,config) {
+  const input={script:readFileSync(entry,'utf8'),wasm:wasm.toString('base64'),font:font.toString('base64'),text,config};
+  return onPage(async page=>{
+    await page.evaluate(async({script,wasm,font,text,config})=>{
+      const raw=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+      const url=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
+      const api=url(script);
+      const module=await WebAssembly.compile(raw(wasm));
+      const {SessionLibrary}=await import(api);
+      const open=text=>`const s=(await SessionLibrary.fromWasm(data.module)).session();
+        s.registerFont(data.font,{family:"EB Garamond"});s.open(${text},{config:data.config});`;
+      const job=url(`import {SessionLibrary} from "${api}";
+        self.onmessage=async({data})=>{${open('data.text')}self.postMessage("composing");self.postMessage(s.compose().pages);};`);
+      const own=(await SessionLibrary.fromWasm(module)).session();
+      own.registerFont(raw(font),{family:'EB Garamond'});
+      own.open('One word here.',{config});
+      own.compose();
+      const worker=new Worker(job,{type:'module'});
+      window.job={own,worker,replies:[]};
+      await new Promise((done,fail)=>{
+        worker.onerror=e=>fail(Error(e.message));
+        worker.onmessage=({data})=>{window.job.replies.push(data);done();};
+        worker.postMessage({module,font:raw(font),text,config});
+      });
+    },input);
+    const running=page.workers().length;
+    const ended=await page.evaluate(async()=>{
+      const {own,worker,replies}=window.job;
+      await new Promise(done=>setTimeout(done,300));
+      own.edit({chapter:0,start:0,end:3,text:'Two'});
+      worker.terminate();
+      own.edit({chapter:0,start:0,end:3,text:'One'});
+      return {replies,text:own.page(0).fragments[0].lines[0].text,revision:own.revision};
+    });
+    const start=performance.now();
+    while(page.workers().length>0){
+      if(performance.now()-start>10000)throw Error('the worker did not end in 10 s');
+      await new Promise(done=>setTimeout(done,10));
+    }
+    const ms=Math.round(performance.now()-start);
+    if(running!==1||ended.replies.join()!=='composing'||ended.text!=='One word here.'||ended.revision!==2)
+      throw Error('cancelled worker: '+JSON.stringify({running,ended}));
+    return {endedMs:ms};
+  });
 }

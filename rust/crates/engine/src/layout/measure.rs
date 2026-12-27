@@ -393,6 +393,7 @@ pub(super) fn all(
     let crew = if plan.only.is_none() { crew::Crew::new(worker, work.workers, job.cancel) } else { None };
     if crew.is_some() {
         let ends = (diagnostics.len(), work.media.len(), work.callout_overflows.len());
+        let before = (*stats, work.measured.clone());
         let walked = walk(plan, worker, diagnostics, stats, work, job, (crew, None));
         if let Ok(Some(runs)) = walked {
             return Ok(runs);
@@ -403,9 +404,13 @@ pub(super) fn all(
         work.media.truncate(ends.1);
         work.callout_overflows.truncate(ends.2);
         work.sheets.clear();
+        // It also counts the work, as if it had set the paragraphs itself.
+        *stats = before.0;
+        work.ready = std::mem::replace(&mut work.measured, before.1);
     }
-    let runs = walk(plan, worker, diagnostics, stats, work, job, (None, None))?;
-    Ok(runs.unwrap_or_default())
+    let runs = walk(plan, worker, diagnostics, stats, work, job, (None, None));
+    work.ready.clear();
+    Ok(runs?.unwrap_or_default())
 }
 
 /// Set again what a composed page holds, at the measures that it has now. The

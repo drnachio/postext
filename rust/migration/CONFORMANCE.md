@@ -16704,3 +16704,35 @@ The job `engine` of `rust.yml` runs `cargo test --locked -p postext-engine
 --all-features`, where the comparisons of the renderer are, and the damaged
 files for 30 s a reader, first with the fixed seeds and then with those of the
 run.
+
+## Trees and closed documents on every host (#2450)
+
+[session-diff.mjs](session-diff.mjs) now asks for `documentTree`, `pageTree`, `treeChanges` and `closeDocument`, with their failures: before a composition, a page that does not exist, an old revision and a closed document. It also takes the tree of 141 other books of the suite. A Rust program without a foreign interface (`examples/replay.rs`, flag `--rust`) answers the same requests.
+
+All hosts were built from the sources of the commit that adds this section, on 27 December 2026. Node 24.22.1, Chrome 159, Python 3.14.3, Apple M4.
+
+| Host | Sessions | Replies | Binary bytes | Replies that differ from the addon |
+| --- | ---: | ---: | ---: | ---: |
+| Rust | 1,726 | 15,837 | 5,300,040 | 0 |
+| Python | 1,726 | 15,837 | 5,300,040 | 0 |
+| WASM in Node | 1,726 | 15,837 | 5,300,040 | 0 |
+| Chrome | 1,726 | 15,837 | 5,300,040 | 0 |
+| Web Worker | 1,726 | 15,837 | 5,300,040 | 0 |
+
+An earlier run had 19 different replies on WebAssembly, only in `statistics.measured` and `statistics.reusedParagraphs`. When several threads set a book and one of them has to walk it again to report a finding, the second walk counted those paragraphs as reused. It now counts as one worker does, and `workers.rs` compares the counters of one worker and of five. Three replies differed from 1.x, in the two spaces after a heading number in Amiri. They are equal since e0ca8e5314.
+
+Two checks followed accepted changes of the engine: the path of a setting is written as in 1.x (`calloutStyles[1].extends`), and a joined tab is read from the outline of its box (ADR 353). The stored references of 1.x are not changed.
+
+**JavaScript codec.** The same run decodes 143 books composed in it with `decodeCompactValue` (1,128 blocks, 896,685 bytes). For each book, the page of `pageTree` is the one of the tree, and what the JavaScript encoder writes decodes to the same value. A tree put together from `treeChanges` is equal to the new `documentTree`. `NativeLayout`, which keeps its pages, gives the document of a new `NativeLayout` after each of three edits, on the addon and on WASM.
+
+```sh
+node rust/scripts/session-wasm.mjs session.wasm --features idml-import --repeat
+cd rust
+cargo build --locked --release -p postext-session -p postext-native \
+  --features postext-session/idml-import,postext-native/session-idml --lib --example replay
+cd ..
+node rust/migration/session-diff.mjs session.wasm session.node "$(which python3)" libpostext_session.dylib \
+  --rust replay --browser --idml-import
+```
+
+`POSTEXT_LETTER_DIST` can name another build of `packages/postext`. For this run the programs had no link-time optimization. The 47 tests of the session pass.

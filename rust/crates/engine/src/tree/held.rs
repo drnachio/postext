@@ -85,6 +85,10 @@ fn numbered<'a>(book: &'a Snapshot, f: &Fragment) -> Option<&'a str> {
     Some(book.reference_target(id)?.number.as_ref())
 }
 
+/// The edits kept between two readings. After more of them the reader has
+/// the whole tree, so one that never comes back costs no memory.
+const EDITS: usize = 1024;
+
 impl HeldTree {
     /// The tree that a reader took from this snapshot.
     pub fn new(shown: &Snapshot) -> Self {
@@ -100,8 +104,14 @@ impl HeldTree {
     /// order.
     pub fn edited(&mut self, update: &Update) {
         if update.reflow != crate::Reflow::Unchanged {
-            self.wide |= !inside(&self.last, update.before) || !inside(&update.snapshot, update.after);
-            self.edits.push(Move { before: update.before, after: update.after });
+            self.wide |= self.edits.len() == EDITS
+                || !inside(&self.last, update.before)
+                || !inside(&update.snapshot, update.after);
+            if self.wide {
+                self.edits.clear();
+            } else {
+                self.edits.push(Move { before: update.before, after: update.after });
+            }
         }
         self.last = update.snapshot.clone();
     }
@@ -113,7 +123,8 @@ impl HeldTree {
     /// The reader has this tree from now on.
     ///
     /// The whole tree, without `moves`, is for a book of several chapters
-    /// and for an edit of a fence, of attributes or of the number of blocks.
+    /// and for an edit of a fence, of attributes or of the number of blocks,
+    /// and after more than 1,024 edits.
     pub fn update(&mut self, now: &Snapshot) -> serde_json::Value {
         self.changes(now).into()
     }

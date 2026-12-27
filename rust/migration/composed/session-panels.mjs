@@ -6,6 +6,22 @@ import {cases as fit} from './ribbonfit.mjs';
 
 const near=(x,y,n)=>assert.ok(Math.abs(x-y)<1e-6,n+' '+x+' vs '+y);
 
+// A joined tab is in the outline of its box (ADR 353): the corners beyond
+// the box, and the two where they leave it.
+function tabOf(surfaces){
+  for(const {bounds:[x,y,w,h],outline} of surfaces){
+    const at=outline.filter(p=>p[0]!=='Z').map(p=>p.slice(-2));
+    const beyond=p=>p&&(p[0]<x-1e-6||p[0]>x+w+1e-6||p[1]<y-1e-6||p[1]>y+h+1e-6);
+    const own=at.filter((p,i)=>beyond(p)||beyond(at[i-1])||beyond(at[i+1]));
+    if(own.length>0){
+      const [xs,ys]=[0,1].map(k=>own.map(p=>p[k]));
+      const [left,top]=[Math.min(...xs),Math.min(...ys)];
+      return [left,top,Math.max(...xs)-left,Math.max(...ys)-top];
+    }
+  }
+  return surfaces.at(-1).bounds;
+}
+
 function checkFrame(f,[slot,scale,x,y,tab,labels,titles],config,name){
   assert.equal(f.name,slot,name);
   near(f.scale,scale,name);
@@ -15,7 +31,7 @@ function checkFrame(f,[slot,scale,x,y,tab,labels,titles],config,name){
   const inline=(a,b,w)=>vertical?b-top:mirror?left+width-a-w:a-left;
   const block=(a,b,w)=>vertical?left+width-a-w:b-top;
   if(tab){
-    const [a,b,w,h]=f.panel.surfaces.at(-1).bounds;
+    const [a,b,w,h]=tabOf(f.panel.surfaces);
     near(inline(a,b,w),(tab.x-x)*scale,name);
     near(block(a,b,w),(tab.y-y)*scale,name);
     near(vertical?h:w,tab.width*scale,name);
