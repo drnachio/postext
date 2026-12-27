@@ -35,6 +35,7 @@ impl Issue {
                 "a ::::page is never closed by a fence of as many colons".into()
             }
             "unclosedContainer" => "a ::: block is never closed".into(),
+            "unclosedMath" => "a $ opens maths that never closes".into(),
             code => code.into(),
         }
     }
@@ -257,7 +258,7 @@ impl Extra {
             return Some(end);
         }
         if options.has(OPT_GFM) {
-            if t.starts_with('[') && gfm::definition(t).is_some() {
+            if t.starts_with('[') && gfm::definition(line).is_some() {
                 return Some(i + 1);
             }
             if (t.contains('|') || t.get(..6).is_some_and(|p| p.eq_ignore_ascii_case("table:")))

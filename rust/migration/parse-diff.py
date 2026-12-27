@@ -3,6 +3,7 @@ import argparse
 import collections
 import itertools
 import json
+import re
 import sys
 
 KEYS = ("type", "text", "sourceStart", "sourceEnd", "resourceId", "level", "tex",
@@ -31,6 +32,93 @@ def runs(block):
             merged.pop()
         merged.append(mark)
     return merged
+
+
+def bases(text):
+    """The words of a text without the readings written in it."""
+    return re.sub(r"\{([^{}|]+)\|[^{}]*\}", r"\1", text)
+
+
+def chip(text):
+    """The words of a chip, or the right answer of an exercise, without marks."""
+    parts = re.sub(r"[*_^~\s\\]", "", bases(text)).split("|")
+    return next((p[1:-1] for p in parts if p.startswith("(") and p.endswith(")")), parts[0])
+
+
+def inline(block):
+    """What the runs of a text say besides their words: links, references, formulas, notes, styles."""
+    if "sourceStart" in block and "inline" in block:
+        out = [tuple(x) for x in block["inline"]]
+    else:
+        out = []
+        places = block.get("sourceMap", [])
+        for c in block.get("inlineCode", []):
+            shown = [i for i, at in enumerate(places) if c["start"] <= at < c["end"]]
+            if shown:
+                out.append((shown[0], shown[-1] + 1, "code", ""))
+        end = 0
+        for span in block.get("spans", []):
+            start = end
+            end += len(span["text"].encode("utf-16-le", "surrogatepass")) // 2
+            for link in span.get("links", []):
+                if link.get("href"):
+                    out.append((start + link["start"], start + link["end"], "link", link["href"]))
+            for key, name, field in (("ref", "ref", "resourceId"), ("footnote", "note", "id"), ("math", "math", "tex"),
+                                     ("citation", "cite", "raw"), ("ruby", "ruby", "text"), ("charStyle", "style", "style"),
+                                     ("swatch", "swatch", "color")):
+                if span.get(key):
+                    out.append((start, end, name, span[key].get(field)))
+            if span.get("script"):
+                out.append((start, end, "script", span["script"]))
+            if span.get("smallCaps"):
+                out.append((start, end, "smallcaps", ""))
+            if span.get("chip"):
+                out.append((start, end, "chip", "".join(s["text"] for s in span["chip"]["spans"])))
+    # A chip keeps its words as written here, and in runs in 1.x. The number of a
+    # line of code gets its link later here. Code that crosses a line end is code
+    # only here.
+    out = [(a, b, k, chip(v) if k == "chip" else v) for a, b, k, v in out if not (k == "link" and v.startswith("#lst:"))]
+    merged = []
+    for start, end, kind, value in sorted(out, key=lambda x: (x[2], x[0], x[1])):
+        if merged and merged[-1][2:] == [kind, value] and merged[-1][1] == start and kind in ("link", "code", "style", "smallcaps"):
+            merged[-1][1] = end
+        else:
+            merged.append([start, end, kind, value])
+    return merged
+
+
+def marks(block, name):
+    """The entries of the index, or the names of the places, that a block holds."""
+    if "sourceMap" in block and "spans" not in block or "annotations" in block or "spans" not in block:
+        return sorted(a[2].get("term") or bases(a[1]) for a in block.get("annotations", []) if a[0] == name)
+    key = {"index": "indexMarks", "anchor": "anchorMarks"}[name]
+    return sorted(m["anchorId"] if name == "anchor" else "!".join(m["path"]) for m in block.get(key, []))
+
+
+def accepted(left, right, totals):
+    """Undo in the native blocks two forms given on purpose: an ornament read as a group around
+    a paragraph (ADR 327), and the fixed space after a dash that opens a line of dialogue."""
+    out = []
+    i = 0
+    rules = {x["sourceStart"]: x for x in left if x["type"] == "directive"}
+    while i < len(right):
+        at = right[i].get("sourceStart")
+        group = right[i:i + 3]
+        if (at in rules and [b["type"] for b in group] == ["containerStart", "paragraph", "containerEnd"]
+                and all(b.get("sourceStart") == at for b in group)):
+            out.append(rules[at])
+            totals["ornaments"] += 1
+            i += 3
+            continue
+        out.append(right[i])
+        i += 1
+    if len(left) == len(out):
+        for x, y in zip(left, out):
+            a, b = x.get("text", ""), y.get("text", "")
+            if a != b and a[1:2] == " " and b == a[0] + "\xa0" + a[2:] and a[0] in "–—":
+                y["text"] = a
+                totals["dialogueSpaces"] += 1
+    return out
 
 
 def excerpt(x, y):
@@ -74,6 +162,7 @@ def main():
             continue
         totals["chapters"] += 1
         left, right = a["blocks"], b.get("blocks", [])
+        right = accepted(left, right, totals)
         totals["referenceBlocks"] += len(left)
         totals["nativeBlocks"] += len(right)
         def record(key, expect, actual, i=None):
@@ -106,7 +195,16 @@ def main():
             record("readError", None, b["error"])
             continue
         record("contentOffset", a["contentOffset"], b["contentOffset"])
-        record("issues", [issue.get("code", issue.get("kind")) for issue in a["issues"]], b["issues"])
+        # 1.x reports these two apart from the parser. It says nothing when a block of
+        # references, a table of contents or the like is never closed. This engine does.
+        expected = [issue.get("code", issue.get("kind")) for issue in a["issues"]]
+        found = [s for s in b["issues"] if s not in ("invalidFrontmatter", "glossaryUndefinedTerm")]
+        for code in set(found):
+            extra = found.count(code) - expected.count(code)
+            if code == "unclosedContainer" and extra > 0:
+                totals["containersOnlyNative"] += extra
+                expected += [code] * extra
+        record("issues", sorted(expected), sorted(found))
         if len(left) != len(right):
             pos = next((j for j, (x, y) in enumerate(zip(left, right))
                         if x["type"] != y["type"] or x.get("sourceStart") != y.get("sourceStart")), min(len(left), len(right)))
@@ -122,6 +220,8 @@ def main():
                 totals["maps"] += 1
                 record("sourceMap", x["sourceMap"], y.get("sourceMap", []), i)
             record("emphasis", runs(x), runs(y), i)
+            record("inline", inline(x), inline(y), i)
+            record("indexMarks", marks(x, "index"), marks(y, "index"), i)
     print(json.dumps({"compared": dict(totals), "differentChapters": len(affected),
                       "differences": dict(mismatches.most_common())}, indent=2))
     if detail:

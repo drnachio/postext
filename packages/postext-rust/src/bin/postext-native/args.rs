@@ -53,7 +53,7 @@ enum Kind {
 
 fn option(command: &str, key: &str) -> Option<Kind> {
     use Kind::*;
-    if matches!(key, "json" | "quiet" | "color" | "verbose" | "offline" | "help") {
+    if matches!(key, "json" | "quiet" | "color" | "verbose" | "offline" | "help" | "version") {
         return Some(Flag);
     }
     if matches!(key, "report-format" | "report-file" | "path-prefix") {
@@ -64,7 +64,8 @@ fn option(command: &str, key: &str) -> Option<Kind> {
     }
     if command == "import-idml" {
         return match key {
-            "document" | "layout" | "conditions" | "changes" | "links" | "font-dir" | "locale" | "name" => Some(Value),
+            "document" | "layout" | "conditions" | "changes" | "links" | "font-dir" | "locale" | "name"
+            | "cache-dir" => Some(Value),
             "report" | "hidden" | "pasteboard" | "non-printing" | "masters" | "auto-thumbnail" | "force" => Some(Flag),
             _ => None,
         };
@@ -292,7 +293,7 @@ impl Args {
             };
             out.values.entry(key.to_owned()).or_default().push(value);
         }
-        if out.flag("help") {
+        if out.flag("help") || out.flag("version") {
             return Ok(out);
         }
         if command == "import-idml" {

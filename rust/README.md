@@ -22,9 +22,12 @@ parallel. See the [dependency inventory](migration/AUDIT.md) and
 | `crates/colorlut` | Tetrahedral 3D RGB LUT separation (CMYK) and soft-proofing (sRGB) |
 | `crates/compress` | Zero-dependency DEFLATE (RFC 1951), zlib (RFC 1950), and PKZIP codec |
 | `crates/diagrams` | Mermaid, DOT and D2 diagrams: readers, themes, graph layout and SVG drawing. Only the independent engine uses it |
+| `crates/engine` | The native book engine: projects, layout, edits, findings and publications in process ([guide](crates/engine/README.md)) |
+| `crates/session` | Sessions of that engine for C, Python, Node and WebAssembly ([guide](crates/session/README.md)) |
 | `crates/core_maths` | Std-backed `CoreFloat` shim keeping `libm` out of the legacy `postext-wasm` kernel. The independent engine uses `pxfm` for [lettering](migration/DECISIONS.md#241--preserve-side-selection-at-a-sampled-vertex-2605-2587). |
 | `crates/wasm` | The unified WebAssembly module (`postext-wasm`): a C ABI over linear memory (no binding generator) plus `wuff` WOFF2 decoding |
 | `crates/native` | Native Node N-API addon (`postext-native`) with Rayon chapter & batch parallelism and transparent WASM fallback |
+| `tools/package-sdk` | Stages the public Rust package with the workspace crates that it needs |
 | `bench` | Replays corpora recorded from real books against the Rust engine, natively |
 
 ## Toolchain

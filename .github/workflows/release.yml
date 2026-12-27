@@ -810,6 +810,8 @@ jobs:
             packages/postext-cli/fonts
             packages/postext/icc
             packages/postext/src/__tests__/fixtures/bidi
+            packages/postext/src/__tests__/raster/fixtures
+            packages/postext/src/jats/__fixtures__
             packages/postext-pdf/src/__tests__/fixtures
             docs/examples/open-bundle
             rust
@@ -847,6 +849,10 @@ jobs:
           cargo run --locked --manifest-path ../../rust/Cargo.toml -p postext-package-sdk -- "$RUNNER_TEMP/sdk"
           cd "$RUNNER_TEMP/sdk"
           cargo package
+          # crates.io takes no more than 10 MiB.
+          size=$(stat -c %s "${CARGO_TARGET_DIR:-target}"/package/postext-*.crate)
+          echo "$size bytes"
+          test "$size" -lt 10485760
           cargo test --all-features --all-targets
           cargo test --all-features --doc
       - uses: rust-lang/crates-io-auth-action@v1

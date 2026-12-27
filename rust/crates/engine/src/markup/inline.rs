@@ -72,8 +72,10 @@ pub(super) fn read_lines(
     let mut annotations = vec![];
     let mut start = offset;
     let mut previous = None;
-    let lines = raw.split_inclusive('\n');
-    for source in lines {
+    // The lines of a paragraph are one text, so that a mark may close on
+    // another line. The words of a balloon are read line by line.
+    let mut joined = (!opts.balloon && raw.trim_end().contains(['\n', '\r'])).then(Joined::default);
+    for source in raw.split_inclusive('\n').flat_map(returns) {
         let line = source.trim_end_matches(['\n', '\r']);
         // The list scanner has already removed the marker and leading
         // indentation. Keep an authored final tab and character spaces
@@ -91,10 +93,26 @@ pub(super) fn read_lines(
         let lead = line.find(t).unwrap_or_default();
         let begin = start + units(&line[..lead]);
         if let Some((at, hard, glue)) = previous {
-            if hard {
-                builder.plain(if opts.config["bodyText"]["hardLineBreaks"] == false { " " } else { "\u{2028}" }, at);
-            } else if !(glue && t.starts_with(east) || t.is_empty() || builder.is_empty() || builder.ends_with(' ')) {
-                builder.plain(" ", at);
+            let (empty, spaced) = match &joined {
+                Some(j) => (j.text.is_empty(), j.text.ends_with(' ')),
+                None => (builder.is_empty(), builder.ends_with(' ')),
+            };
+            let kept = opts.config["bodyText"]["hardLineBreaks"] != false;
+            let between = if hard {
+                if kept { "\u{2028}" } else { " " }
+            } else if joined.is_none() && glue && t.starts_with(east) || t.is_empty() || empty || spaced {
+                ""
+            } else {
+                " "
+            };
+            match &mut joined {
+                Some(j) => {
+                    if between == " " {
+                        j.joints.push(j.units);
+                    }
+                    j.push(between, at)
+                }
+                None => builder.plain(between, at),
             }
         }
         let mut hard = opts.space_breaks && line.ends_with("  ") && !t.is_empty();
@@ -113,12 +131,68 @@ pub(super) fn read_lines(
             item.attrs.insert("breaks".to_owned(), value);
             t = words.trim_end();
         }
-        append_line(&mut builder, &mut annotations, t, begin, opts, context, isolates.as_deref_mut());
+        if let Some(j) = &mut joined {
+            j.lines.push(j.units);
+            j.push(t, begin);
+        } else {
+            append_line(&mut builder, &mut annotations, t, begin, opts, context, &[], isolates.as_deref_mut());
+        }
         previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
+    if let Some(j) = joined {
+        append_line(&mut builder, &mut annotations, &j.text, 0, opts, context, &j.lines, isolates.as_deref_mut());
+        let drop = builder.join_lines(&j.joints);
+        for s in isolates.into_iter().flatten().filter(|_| !drop.is_empty()) {
+            let kept = |at: usize| at - drop.partition_point(|&d| d < at);
+            s.range = kept(s.range.start)..kept(s.range.end);
+        }
+        builder.relocate(&j.pieces);
+        opts.dollar.set(opts.dollar.get().map(|at| j.original(at as i64) as usize));
+        for mark in &mut annotations {
+            let length = mark.range.end - mark.range.start;
+            mark.range.start = j.original(mark.range.start);
+            mark.range.end = if length > 0 { j.original(mark.range.end - 1) + 1 } else { mark.range.start };
+            mark.anchor = j.original(mark.anchor);
+        }
+    }
     item.text = builder.finish_inline();
     item.annotations = annotations.into();
+}
+
+/// A carriage return with no line feed after it also ends a line.
+fn returns(line: &str) -> impl Iterator<Item = &str> {
+    let end = line.trim_end_matches(['\n', '\r']).len();
+    let cut = line[..end].rfind('\r').map_or(0, |i| i + 1);
+    line[..cut].split_inclusive('\r').chain(std::iter::once(&line[cut..]))
+}
+
+/// The lines of a block as one text.
+#[derive(Default)]
+struct Joined {
+    text: String,
+    units: usize,
+    /// Where each piece starts in the text, and in the source.
+    pieces: Vec<(usize, usize)>,
+    /// Where each line starts in the text.
+    lines: Vec<usize>,
+    /// The spaces of the text that stand for a line end.
+    joints: Vec<usize>,
+}
+
+impl Joined {
+    fn push(&mut self, piece: &str, at: usize) {
+        if !piece.is_empty() {
+            self.pieces.push((self.units, at));
+            self.text.push_str(piece);
+            self.units += units(piece);
+        }
+    }
+
+    fn original(&self, at: i64) -> i64 {
+        let i = self.pieces.partition_point(|p| p.0 as i64 <= at).saturating_sub(1);
+        self.pieces.get(i).map_or(at, |p| at - p.0 as i64 + p.1 as i64)
+    }
 }
 
 /// Keep all authored spaces in a design label. Only its marking
@@ -126,12 +200,12 @@ pub(super) fn read_lines(
 /// can turn this into another document block.
 pub(super) fn design(raw: &str) -> super::Text {
     let mut out = Builder::new(raw.len());
-    append_line(&mut out, &mut vec![], raw, 0, &Options::new(&serde_json::Value::Null), Context::Design, None);
+    append_line(&mut out, &mut vec![], raw, 0, &Options::new(&serde_json::Value::Null), Context::Design, &[], None);
     out.finish()
 }
 
 pub(super) fn append(out: &mut Builder, annotations: &mut Vec<Annotation>, raw: &str, at: usize, opts: &Options<'_>) {
-    append_line(out, annotations, raw, at, opts, Context::Snippet, None);
+    append_line(out, annotations, raw, at, opts, Context::Snippet, &[], None);
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -142,6 +216,7 @@ enum Context {
     Snippet,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn append_line(
     out: &mut Builder,
     annotations: &mut Vec<Annotation>,
@@ -149,10 +224,11 @@ fn append_line(
     at: usize,
     opts: &Options<'_>,
     context: Context,
+    starts: &[usize],
     isolates: Option<&mut Vec<super::Isolate>>,
 ) {
-    let mut reader =
-        Reader { out, annotations, isolates, opts, context, fuel: raw.len().saturating_mul(48).saturating_add(1024) };
+    let fuel = raw.len().saturating_mul(48).saturating_add(1024);
+    let mut reader = Reader { out, annotations, isolates, opts, context, starts, fuel };
     reader.scan(raw, at, &Format::default(), 0);
 }
 
@@ -163,6 +239,8 @@ struct Reader<'a, 'b> {
     opts: &'a Options<'b>,
     // Titles and resource fields permit a break immediately before a word.
     context: Context,
+    /// Where the lines of a joined text start.
+    starts: &'a [usize],
     fuel: usize,
 }
 
@@ -330,7 +408,29 @@ fn delimiter<'a>(
     {
         return Some((&s[..1], &s[1..3 + end], 4 + end));
     }
-    let marker = &s[..count];
+    let end = closing(rest, &s[..count], budget)?;
+    Some((&s[..count], &rest[..end], 2 * count + end))
+}
+
+/// Emphasis that a run of asterisks opens with only some of them. The rest are
+/// text at its start, and the last number says how many: `***a**` is a star and
+/// a bold a.
+fn uneven<'a>(s: &'a str, before: Option<char>, budget: &mut usize) -> Option<(&'a str, &'a str, usize, usize)> {
+    let run = s.bytes().take_while(|&b| b == b'*').count();
+    let rest = &s[run..];
+    let inner = rest.chars().next().filter(|c| !c.is_whitespace())?;
+    if run < 2 || before == Some('*') || !flanks(before, Some(inner)) {
+        return None;
+    }
+    (1..=(run - 1).min(3)).rev().find_map(|count| {
+        let end = closing(rest, &s[..count], budget)?;
+        Some((&s[..count], &s[count..run + end], run + end + count, run - count))
+    })
+}
+
+/// Where the text of an emphasis opened by `marker` ends in `rest`.
+fn closing(rest: &str, marker: &str, budget: &mut usize) -> Option<usize> {
+    let (first, count) = (marker.chars().next()?, marker.len());
     let mut last = 0;
     for (end, _) in rest.match_indices(marker) {
         *budget = budget.checked_sub(end - last + 1)?;
@@ -364,7 +464,7 @@ fn delimiter<'a>(
         if count == 1 && matches!(first, '_' | '*') && (body.contains("**") || body.contains("__")) {
             return None;
         }
-        return Some((marker, body, 2 * count + end));
+        return Some(end);
     }
     *budget = budget.saturating_sub(rest.len() - last);
     None
@@ -470,21 +570,29 @@ impl Reader<'_, '_> {
                         };
                         if let Some(end) = end
                             && end > 1
-                            && !tail[..end].contains('\n')
+                            && !tail[..end].contains(['\n', '\u{2028}'])
                         {
                             let tex = &tail[1..end];
-                            self.object(
-                                "\u{fffc}",
-                                at..at + units(&tail[..=end]),
-                                Inline::Math(tex.into()),
-                                f,
-                                Attributes::new(),
-                            );
+                            // Only the readers link a formula. In print it
+                            // has no address, as in 1.x.
+                            let mut attrs = Attributes::new();
+                            address(f, &mut attrs);
+                            let role = Inline::Math(tex.into());
+                            self.object("\u{fffc}", at..at + units(&tail[..=end]), role, f, attrs);
                             size = Some(end + 1);
+                        } else if !self.opts.prices && matches!(self.context, Context::Body | Context::Heading) {
+                            let first = self.opts.dollar.get().unwrap_or(at);
+                            self.opts.dollar.set(Some(first.min(at)));
                         }
                     }
-                    '\\' => size = self.backslash(tail, at, f, pos == 0),
-                    '[' => size = self.bracket(tail, at, f, depth),
+                    '\\' => size = self.backslash(tail, at, f, pos == 0 || self.starts.binary_search(&at).is_ok()),
+                    '!' if tail.starts_with("![") => {
+                        size = self.picture(tail);
+                        if size.is_some() && tail.trim_end().len() == size.unwrap_or(0) {
+                            self.out.trim_space();
+                        }
+                    }
+                    '[' => size = self.bracket(tail, before, at, f, depth),
                     ':' if before != Some(':') => size = self.mark(tail, at, f, depth),
                     '{' => size = self.ruby(tail, at, f),
                     '@' if self.opts.balloon
@@ -532,19 +640,9 @@ impl Reader<'_, '_> {
                         }
                     }
                     '<' if self.opts.has(postext_parse::arena::OPT_GFM) => {
-                        if let Some(end) = self.find(tail, '>') {
-                            let url = &tail[1..end];
-                            if !url.contains(char::is_whitespace)
-                                && (url.contains("://") || url.contains('@') && url.contains('.'))
-                            {
-                                let target = if url.contains('@') && !url.contains(':') {
-                                    format!("mailto:{url}")
-                                } else {
-                                    url.to_owned()
-                                };
-                                self.out.push(url, at + 1, &f.marks, Inline::Link(target.into()), &f.attrs, None);
-                                size = Some(end + 1);
-                            }
+                        if let Some((url, target, len)) = gfm::autolink(tail) {
+                            self.out.push(url, at + 1, &f.marks, Inline::Link(target.into()), &f.attrs, None);
+                            size = Some(len);
                         }
                     }
                     '*' | '_' | '~' | '^' | '+' => {
@@ -568,12 +666,21 @@ impl Reader<'_, '_> {
                         } else if c == '~' && (tail.starts_with("~\\eqref{") || tail.starts_with("~\\ref{")) {
                             self.emit("\u{a0}", at, f);
                             size = Some(1);
-                        } else if let Some((marker, body, len)) = if self.opts.balloon {
-                            let before =
-                                if before == Some(c) && raw[..pos - 1].ends_with('\\') { None } else { before };
-                            balloon::delimiter(tail, before, self.opts.has(OPT_PLUS_UNDERLINE), &mut self.fuel)
-                        } else {
-                            delimiter(tail, before, self.opts.has(OPT_PLUS_UNDERLINE), &mut self.fuel)
+                        } else if let Some((marker, body, len, literals)) = {
+                            // An escaped mark is a sign beside the run, not part of it.
+                            let escaped = before == Some(c) && raw[..pos - 1].ends_with('\\');
+                            let plus = self.opts.has(OPT_PLUS_UNDERLINE);
+                            if self.opts.balloon {
+                                let before = before.filter(|_| !escaped);
+                                balloon::delimiter(tail, before, plus, &mut self.fuel).map(|(marker, body, len)| {
+                                    (marker, body, len, body.bytes().take_while(|&b| b == c as u8).count())
+                                })
+                            } else {
+                                let before = if escaped { Some('\u{e100}') } else { before };
+                                delimiter(tail, before, plus, &mut self.fuel)
+                                    .map(|(marker, body, len)| (marker, body, len, 0))
+                                    .or_else(|| uneven(tail, before, &mut self.fuel).filter(|_| c == '*'))
+                            }
                         } {
                             let mut inner = f.clone();
                             match marker {
@@ -585,12 +692,12 @@ impl Reader<'_, '_> {
                                 }
                                 "~~" => inner.marks.strike = true,
                                 "++" => inner.marks.underline = true,
-                                "^" => inner.role = Inline::Mark("sup".into()),
-                                "~" => inner.role = Inline::Mark("sub".into()),
+                                "^" | "~" => {
+                                    address(f, &mut inner.attrs);
+                                    inner.role = Inline::Mark(if c == '^' { "sup" } else { "sub" }.into());
+                                }
                                 _ => (),
                             }
-                            let literals =
-                                if self.opts.balloon { body.bytes().take_while(|&b| b == c as u8).count() } else { 0 };
                             if literals > 0 {
                                 self.emit(&body[..literals], at, &inner);
                             }
@@ -606,7 +713,7 @@ impl Reader<'_, '_> {
             } else {
                 let mut end = c.len_utf8();
                 for (i, ch) in tail.char_indices().skip(1) {
-                    if " \t\x60$\\[:{@<*_~^+".contains(ch) {
+                    if " \t\x60$\\[:{@<*_~^+".contains(ch) || tail[i..].starts_with("![") {
                         break;
                     }
                     end = i + ch.len_utf8();
@@ -645,6 +752,11 @@ impl Reader<'_, '_> {
             return Some(n);
         }
         let next = t[1..].chars().next()?;
+        // The mark of a picture written as text.
+        if t.starts_with("\\![") {
+            self.emit("!", at + 1, f);
+            return Some(2);
+        }
         // The colon of a directive written as text.
         if next == ':' && t[2..].starts_with(|c: char| c.is_ascii_alphabetic()) {
             self.emit(":", at + 1, f);
@@ -657,7 +769,19 @@ impl Reader<'_, '_> {
         None
     }
 
-    fn bracket(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
+    /// The end of a picture written inside a sentence, which 1.x leaves out.
+    /// Only a picture alone on its line is set.
+    fn picture(&mut self, t: &str) -> Option<usize> {
+        let end = 1 + close(&t[1..], '[', ']', &mut self.fuel)?;
+        let suffix = &t[end + 1..];
+        let stop = match gfm::target(suffix.strip_prefix('(').map(|_| suffix)?) {
+            Some((_, stop)) => stop,
+            None => self.find(suffix, ')')? + 1,
+        };
+        Some(end + 1 + stop)
+    }
+
+    fn bracket(&mut self, t: &str, before: Option<char>, at: usize, f: &Format, depth: u8) -> Option<usize> {
         let end = close(t, '[', ']', &mut self.fuel)?;
         let text = &t[1..end];
         let suffix = &t[end + 1..];
@@ -681,19 +805,45 @@ impl Reader<'_, '_> {
             self.object("\u{e1a6}", at..at + units(&t[..=end]), Inline::Footnote(id.into()), f, Attributes::new());
         } else if let Some((role, attrs)) = cross_reference(text) {
             self.object("\u{2063}", at..at + units(&t[..=end]), role, f, attrs);
-        } else if suffix.starts_with('(') || suffix.starts_with('[') && self.opts.has(postext_parse::arena::OPT_GFM) {
-            let (a, b) = if suffix.starts_with('(') { ('(', ')') } else { ('[', ']') };
-            let stop = close(suffix, a, b, &mut self.fuel)?;
-            let raw = &suffix[1..stop];
-            let url = if a == '(' {
-                raw.split_whitespace().next()?.trim_matches(['<', '>'])
+        } else if suffix.starts_with('(') && !text.is_empty()
+            || self.opts.has(postext_parse::arena::OPT_GFM)
+                && !matches!(before, Some(':' | '!' | ']'))
+                && !suffix.starts_with('{')
+                && !self.opts.links.is_empty()
+                && !text.starts_with('[')
+                && !text.trim().is_empty()
+                && (suffix.starts_with('[') || self.opts.links.contains_key(&gfm::key(text)))
+        {
+            // `[words](url)`, `[words][id]`, `[id][]` or `[id]`. An address
+            // that is not well formed ends at the first `)` and leads nowhere.
+            let (url, stop) = if suffix.starts_with('(') {
+                match gfm::target(suffix) {
+                    Some((url, stop)) if !url.is_empty() => (Some(url), stop),
+                    _ => (None, self.find(suffix, ')').filter(|&i| i > 1)? + 1),
+                }
             } else {
-                self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()
+                let (raw, stop) = if suffix.starts_with('[') {
+                    let stop = close(suffix, '[', ']', &mut self.fuel)?;
+                    (&suffix[1..stop], stop + 1)
+                } else {
+                    ("", 0)
+                };
+                (Some(self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()), stop)
+            };
+            let Some(url) = url else {
+                self.scan(text, at + 1, f, depth + 1);
+                return Some(end + 1 + stop);
             };
             let mut inner = f.clone();
-            inner.role = Inline::Link(url.into());
+            // Raised words stay raised in a link.
+            match &f.role {
+                Inline::Mark(name) if matches!(&**name, "sup" | "sub") => {
+                    inner.attrs.insert("href".into(), url.into());
+                }
+                _ => inner.role = Inline::Link(url.into()),
+            }
             self.scan(text, at + 1, &inner, depth + 1);
-            return Some(end + stop + 2);
+            return Some(end + 1 + stop);
         } else if suffix.starts_with("{#")
             && let Some(stop) = self.find(suffix, '}')
         {
@@ -780,10 +930,21 @@ impl Reader<'_, '_> {
                 || matches!(name, "chip" | "conum")
                 || !matches!(name, "tcy" | "upright" | "sideways") && !balloon::compact_ruby(&t[n..]));
         let blob = if has_attrs {
-            let end = close(&t[n..], '{', '}', &mut self.fuel)?;
-            let blob = &t[n + 1..n + end];
-            n += end + 1;
-            Some(blob)
+            match close(&t[n..], '{', '}', &mut self.fuel) {
+                Some(end) => {
+                    let blob = &t[n + 1..n + end];
+                    n += end + 1;
+                    Some(blob)
+                }
+                // A brace that never closes is text after the words.
+                None if text.is_some() => {
+                    let end = self.find(&t[n..], '}');
+                    let from = n;
+                    n += end.map_or(0, |end| end + 1);
+                    end.map(|end| &t[from + 1..from + end])
+                }
+                None => return None,
+            }
         } else {
             None
         };
@@ -935,6 +1096,20 @@ mod tests {
         assert_eq!(read("**a *b*** c"), "a b c");
         assert_eq!(read("***a*** b"), "a b");
         assert_eq!(read("**a** b **c**"), "a b c");
+    }
+
+    #[test]
+    fn asterisks_left_over_are_text_of_the_emphasis() {
+        let read = |raw: &str| {
+            let text = Parser::snippet(raw, &Value::Null);
+            let marks = text.spans.iter().map(|s| (s.range.end, s.marks.bold, s.marks.italic)).collect::<Vec<_>>();
+            (text.value.to_string(), marks)
+        };
+        assert_eq!(read("***a**"), ("*a".into(), vec![(2, true, false)]));
+        assert_eq!(read("**a*"), ("*a".into(), vec![(2, false, true)]));
+        assert_eq!(read("****a****"), ("*a*".into(), vec![(3, true, true)]));
+        assert_eq!(read(r"\***a**"), ("*a".into(), vec![(1, false, false), (2, true, false)]));
+        assert_eq!(read("** a**").0, "** a**");
     }
 
     #[test]

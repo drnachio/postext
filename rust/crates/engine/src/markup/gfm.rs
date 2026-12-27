@@ -6,22 +6,139 @@ pub(crate) fn key(label: &str) -> String {
     label.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
+/// A link definition alone on its line: `[label]: url`, with at most a
+/// quoted title after it. Anything else there is text.
 pub(super) fn definition(line: &str) -> Option<(String, String)> {
-    let line = line.trim_start().strip_prefix('[')?;
-    if line.starts_with(['^', '@']) {
+    let start = line.trim_start_matches(' ');
+    if line.len() - start.len() > 3 {
         return None;
     }
-    let (label, url) = line.split_once("]:")?;
-    if label.is_empty() || label.contains(['[', ']']) {
+    let rest = start.strip_prefix('[')?;
+    let end = until(rest, ']').filter(|&i| i > 0)?;
+    let label = &rest[..end];
+    if label.starts_with(['^', '@']) || label.trim().is_empty() {
         return None;
     }
-    let url = url.split_whitespace().next()?.trim_matches(['<', '>']);
-    Some((key(label), url.to_owned()))
+    let rest = rest[end + 1..].strip_prefix(':')?.trim_start_matches([' ', '\t']);
+    let (url, rest) = match rest.strip_prefix('<').and_then(|s| s.split_once('>')) {
+        Some((url, rest)) if !url.contains('<') && blank_before(rest) => (url, rest),
+        _ => {
+            let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+            (rest.get(..end).filter(|s| !s.is_empty())?, &rest[end..])
+        }
+    };
+    let title = rest.trim_matches([' ', '\t']);
+    let whole = match title.chars().next() {
+        None => true,
+        Some(open @ ('"' | '\'' | '(')) => {
+            let close = if open == '(' { ')' } else { open };
+            let body = &title[1..];
+            until(body, close).is_some_and(|i| i + 1 == body.len() && (open != '(' || !unescaped(body, '(')))
+        }
+        Some(_) => false,
+    };
+    whole.then(|| (key(label), url.to_owned()))
+}
+
+/// The address of `(address "title")` at the start of `t`, and the length of
+/// the whole. Its parentheses balance, unless it stands in angle brackets.
+pub(super) fn target(t: &str) -> Option<(&str, usize)> {
+    let spaces = |s: &str| s.len() - s.trim_start_matches([' ', '\t', '\n', '\u{2028}']).len();
+    let mut i = 1 + spaces(&t[1..]);
+    let url = if let Some(rest) = t[i..].strip_prefix('<') {
+        let end =
+            until(rest, '>').filter(|&n| !rest[..n].contains(['\n', '\u{2028}']) && !unescaped(&rest[..n], '<'))?;
+        i += end + 2;
+        &rest[..end]
+    } else {
+        let start = i;
+        let mut depth = 0;
+        let mut chars = t[i..].char_indices();
+        i = t.len();
+        while let Some((n, c)) = chars.next() {
+            match c {
+                '\\' => {
+                    chars.next();
+                    continue;
+                }
+                '(' => depth += 1,
+                ')' if depth > 0 => depth -= 1,
+                ')' | '\0'..=' ' | '\u{7f}' | '\u{2028}' => {
+                    i = start + n;
+                    break;
+                }
+                _ => (),
+            }
+        }
+        if depth > 0 {
+            return None;
+        }
+        &t[start..i]
+    };
+    let gap = spaces(&t[i..]);
+    i += gap;
+    if gap > 0
+        && let Some(quote @ ('"' | '\'' | '(')) = t[i..].chars().next()
+    {
+        i += 1 + until(&t[i + 1..], if quote == '(' { ')' } else { quote })? + 1;
+        i += spaces(&t[i..]);
+    }
+    t[i..].starts_with(')').then_some((url, i + 1))
+}
+
+fn blank_before(rest: &str) -> bool {
+    rest.is_empty() || rest.starts_with([' ', '\t'])
+}
+
+/// Where `end` first stands in `s` without a backslash before it.
+fn until(s: &str, end: char) -> Option<usize> {
+    let mut chars = s.char_indices();
+    while let Some((i, c)) = chars.next() {
+        if c == '\\' {
+            chars.next();
+        } else if c == end {
+            return Some(i);
+        }
+    }
+    None
+}
+
+fn unescaped(s: &str, c: char) -> bool {
+    until(s, c).is_some()
+}
+
+/// An address in angle brackets at the start of `t`: what it prints, where it
+/// leads and its length.
+pub(super) fn autolink(t: &str) -> Option<(&str, String, usize)> {
+    let end = t.find(['>', ' ', '\t', '\n', '\u{2028}']).filter(|&i| t[i..].starts_with('>'))?;
+    let url = &t[1..end];
+    if url.contains(|c: char| c == '<' || c.is_whitespace()) {
+        return None;
+    }
+    let scheme = url.split_once(':').is_some_and(|(name, _)| {
+        (2..=32).contains(&name.len())
+            && name.starts_with(|c: char| c.is_ascii_alphabetic())
+            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b"+.-".contains(&b))
+    });
+    if scheme {
+        return Some((url, url.to_owned(), end + 1));
+    }
+    let (name, host) = url.split_once('@')?;
+    let named =
+        !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b".!#$%&'*+/=?^_\x60{|}~-".contains(&b));
+    let hosted = host.split('.').all(|part| {
+        (1..=63).contains(&part.len())
+            && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            && !part.starts_with('-')
+            && !part.ends_with('-')
+    });
+    (named && hosted).then(|| (url, format!("mailto:{url}"), end + 1))
 }
 
 pub(crate) fn definitions(src: &str) -> Links {
     let mut links = Links::new();
     let mut marker = "";
+    let mut maths = false;
     for line in src.lines() {
         let t = line.trim_start();
         if !marker.is_empty() {
@@ -30,7 +147,9 @@ pub(crate) fn definitions(src: &str) -> Links {
             }
         } else if let Some((m, _, _)) = super::extended::fence(line) {
             marker = m;
-        } else if let Some((k, url)) = definition(line) {
+        } else if line.trim() == "$$" {
+            maths = !maths;
+        } else if !maths && let Some((k, url)) = definition(line) {
             links.entry(k).or_insert(url);
         }
     }

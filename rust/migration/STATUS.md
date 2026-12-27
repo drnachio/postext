@@ -1,11 +1,25 @@
 # Native engine verification
 
-[Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Current design](DECISIONS.md) · [Initial audit of 1.149.1](AUDIT.md)
+[Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
-Use the Rust API directly in an application today for a workload you
-can validate. Existing hosts still have independent code paths. The
-checks below describe particular inputs, versions and fields. They do
-not authorize a host switch or certify a publication.
+State of `develop` on 26 December 2026. 1.x is still the default in every
+package. The native engine runs where a program asks for it:
+
+- in Rust, with the [engine](../crates/engine/README.md) or the [SDK](../../packages/postext-rust/README.md);
+- as the command `postext-native`;
+- in Node, Python, C and WebAssembly, with a [session](../crates/session/README.md);
+- in the layout worker of `postext`, with `engine: 'native'`
+  ([ADR 410](DECISIONS.md#410-the-native-engine-in-the-layout-worker)).
+
+A check below speaks for its inputs, versions and fields, and for no others.
+
+## The criterion
+
+Set by the owner on 26 December 2026: **the native engine must behave as
+1.x, except where the old behaviour is a fault that the new one
+corrects.** A difference that corrects a fault stays, with a decision that
+explains it. Any other difference is work to do. A stored result of 1.x is
+never edited to hide one.
 
 ## Try it without a JavaScript installation
 
@@ -14,232 +28,112 @@ the [SDK example](../../packages/postext-rust/examples/native.rs).
 
 ```sh
 cd packages/postext-rust
-cargo run --locked --no-default-features --features publication,bundled-fonts,pdf --example native
+cargo run --no-default-features --features publication,bundled-fonts,pdf --example native
 ```
 
-Cargo needs its packages on disk or access to the package registry at
-build time. Add `--offline` once the dependencies are cached. The
-binary itself accepts no path to a CLI. It opens Markdown and an
-in-memory project, reports page progress, places a caret, previews and
-commits an edit, reads selections in both revisions, paints, checks
-the result and exports in memory. See the [engine guide](../crates/engine/README.md)
-for a consumer that registers its own faces, supplies resources and
-inspects glyphs and page damage. The `download` feature belongs to the
-older command client. An application can omit it.
+Cargo needs its packages on disk or the package registry at build time. The
+`Cargo.lock` of this package is not in the repository, so the first build
+writes one. The example opens Markdown and a project in memory, places a
+caret, previews and commits an edit, reads selections, paints, checks and
+exports. It starts no other program. The `download` feature, which it leaves
+out, adds the download of fonts and of the 1.x executable.
 
-With the bundled faces the sample reports `smallProcessText` on the
-first page. The blue page number uses three inks at 8 pt. Inspect
-`issue.check` for the text, color, size and ink count. The print
-report and the PDF writer's diagnostics cover different checks.
+## Phases
 
-## Read the evidence by phase
-
-| Phase | Verified path | Evidence still needed for replacement |
+| Phase | Verified | Pending |
 | --- | --- | --- |
-| [0 · Inventory](https://github.com/drnachio/postext/issues/2442) | The [dependency ledger](AUDIT.md#kernel-ledger) separates native entry points from host orchestration. [Baselines](BENCHMARKS.md) record the exercised hosts and inputs. | Refresh the ledger at cutover. Compare the same operation on each host, including resource and binding costs. |
-| [1 · Input](https://github.com/drnachio/postext/issues/2443) | [Typed comic scripts](CONFORMANCE.md#comic-source-binding-and-inline-correspondence-2587), [compact media checks](CONFORMANCE.md#compact-project-media-2598), [602 archives and 11 folders](CONFORMANCE.md#project-and-language-selection), 2,445 editions and 3,479 chapters. The [parser](CONFORMANCE.md#structured-markdown) matches the selected structural and source fields. | The archive corpus has no parser issues. Check malformed input, recovery, diagnostics, uncommon directives and migration behavior separately. |
-| [2 · Layout](https://github.com/drnachio/postext/issues/2444) | [Flow](CONFORMANCE.md#composed-publication), [books](CONFORMANCE.md#multi-chapter-layout-and-illustration-slots), [notes](CONFORMANCE.md#footnotes-endnotes-and-scripts), [mixed CJK and RTL](CONFORMANCE.md#mixed-cjk-and-rtl-lines), [folios](CONFORMANCE.md#folio-and-page-identity), [design roles and ordered running elements](CONFORMANCE.md#selecting-and-exposing-page-design-roles-2585), [resource labels](CONFORMANCE.md#resource-catalog-resolution-2552), [placed reference targets and exported links](CONFORMANCE.md#named-resource-destinations-in-the-vdt-and-publications-2582), [running picture size and local fitting](CONFORMANCE.md#ordinary-picture-fitting-in-running-flow-2595), [stacks and spreads](CONFORMANCE.md#pictures-in-a-stack-or-on-a-spread-2551), [dedicated sheets](CONFORMANCE.md#page-wide-illustrations-and-physical-media-edges-2586), [upright and turned pictures](CONFORMANCE.md#upright-pictures-and-both-quarter-turns-2588), [posters and release](CONFORMANCE.md#poster-geometry-and-float-release-2593), [video controls and artwork](CONFORMANCE.md#placed-video-artwork-and-static-publication-2594), [chapter separators](CONFORMANCE.md#chapter-separators-and-running-titles), [equations](CONFORMANCE.md#equation-placement-and-paint-adr-056), [named pages](CONFORMANCE.md#placed-frame-regression-set), [modules and grids](CONFORMANCE.md#repeated-captions-and-row-fit-2489), [inherited boxes](CONFORMANCE.md#inherited-box-declarations-and-publication-defaults-2493), [paragraph initials](CONFORMANCE.md#font-declarations-and-paragraph-initials-2507-2504), [fitted titles and tabs](CONFORMANCE.md#fitted-tabs-titles-and-directional-insets-2503), [float placement across breaks](CONFORMANCE.md#a-float-before-or-after-a-manual-break-2597), [headings above pictures](CONFORMANCE.md#keeping-a-heading-above-an-illustration-2596), [pictures and exclusions](CONFORMANCE.md#picture-destinations-and-story-exclusions-2500-2502-2479), [split paragraphs](CONFORMANCE.md#resuming-inside-a-paragraph-beside-an-obstacle-2514), [threaded magazines](CONFORMANCE.md#threaded-magazine-editions-2515), [short final columns](CONFORMANCE.md#short-final-columns-and-continuation-space-2516-2517), [continuations](CONFORMANCE.md#sending-a-story-to-another-template-2477), [printed notices](CONFORMANCE.md#printed-continuation-labels-2490), [generated contents and linked measures](CONFORMANCE.md#contents-rows-and-linked-measures-2494-2495), [aligned fields](CONFORMANCE.md#native-aligned-fields-and-tab-stops-2518), [reading layers](CONFORMANCE.md#read-aligned-text-in-a-publication-2523-2518) and [terminal overset](CONFORMANCE.md#terminal-continuation-checks-2491) run in Rust. | See the [680 vertical and horizontal controls](CONFORMANCE.md#original-upright-forms-combined-numbers-and-vertical-alternates-2574) and the remaining Unicode and origin differences. Compare every frame and its resources with actual fonts. Keep writing directions, book convergence, missing faces and unsupported layouts visible. |
-| [3 · Editing](https://github.com/drnachio/postext/issues/2445) | [8,626 geometry checks](CONFORMANCE.md#interactive-geometry), [comic panel grids](CONFORMANCE.md#comic-split-expressions-and-physical-panels-2587), [panel artwork](CONFORMANCE.md#comic-frame-and-artwork-controls-2587), [page identity](../crates/engine/README.md#read-a-folio) and [bidirectional PVDT v1 archive tests](CONFORMANCE.md#rust-pvdt-v1-interchange). Native page and glyph queries borrow snapshots. | An archive round trip tests the codec. A fresh composition must also match positions, links, sources and reading order across scripts. |
-| [4 · Updates](https://github.com/drnachio/postext/issues/2446) | [In-flow revision](BENCHMARKS.md#native-revision-66a8dfb21), [isolated school sheet](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474) and [linked frame](BENCHMARKS.md#retained-edits-in-both-linked-frames-2499) tests cover 100, 500, 1,000 and 5,000 pages. [Natural reflow across columns and pages](CONFORMANCE.md#editing-ordinary-paragraphs-across-columns-and-pages-2580) checks split paragraphs, rollback and reverse locations. [Resumed pagination](CONFORMANCE.md#resuming-a-change-of-page-count-2583) handles growth, shrinkage and a delayed return to stable flow. [Alternating heads and folios](CONFORMANCE.md#retaining-headers-folios-and-column-rules-2584) reuse the unchanged prefix. [Field and link edits](BENCHMARKS.md#isolated-fields-colours-and-link-targets-after-2576) verify every other page remains shared. [Chapter edits](BENCHMARKS.md#chapter-separators-and-local-changes) also check damage and page removal in a 299-page book. The [shorter-line comparison](BENCHMARKS.md#a-sweep-of-the-415-shorter-settings-in-25-books) times 415 searches with actual book inputs on Rust, TypeScript, WASM and Node native. | Measure edits that change later notes, section references, running designs inherited across chapters and numbering. Report provisional and converged results separately. |
-| [5 · Drawing](https://github.com/drnachio/postext/issues/2447) | [382 shaped lines and 30 rules](CONFORMANCE.md#display-lists) agree at 0.01 px with real font measurement. [Physical images](CONFORMANCE.md#physical-image-output) and region queries exercise rendering without a GPU. | Check clipping, rotations, custom markers, vector and raster pixels, color and accessibility. An estimated marker width still differs from shaped ink. |
-| [6 · Publication](https://github.com/drnachio/postext/issues/2448) | See [PDF](CONFORMANCE.md#rust-pdf-writer), [registration](CONFORMANCE.md#registration-and-archival-output-2590), [EPUB and HTML](CONFORMANCE.md#reading-formats), [labels and colour keys](CONFORMANCE.md#reflowable-labels-and-colour-keys-2577), [fixed names and links](CONFORMANCE.md#fixed-names-and-activation-areas-2578), [first-word extraction](CONFORMANCE.md#reading-detached-initials-in-publications-2509), [Word](CONFORMANCE.md#named-word-imports-and-returned-reviews), [IDML](CONFORMANCE.md#native-idml-production), [picture descriptions](CONFORMANCE.md#picture-names-and-custom-descriptions-in-idml-2592), [editable IDML posters](CONFORMANCE.md#editable-poster-geometry-in-idml-2600), [course](CONFORMANCE.md#course-packages), [scholarly](CONFORMANCE.md#native-jats-bits-and-delivery-packages) and [Braille](CONFORMANCE.md#nemeth-structural-controls-after-formula-geometry) evidence. | Keep validation, text, semantics, print reproduction and accessibility as separate gates. See the review list below. |
-| [7 · Integration](https://github.com/drnachio/postext/issues/2449) | The [SDK checkout and extracted package](CONFORMANCE.md#package-check-after-inline-predictions) have run with an empty executable search path. The [native command](../../packages/postext-rust/README.md) calls the same engine. | Verify each command, flag and error contract before changing defaults. Recheck the staged Cargo archive after any change to the crate graph. |
-| [8 · Bindings](https://github.com/drnachio/postext/issues/2450) | [Media notices](CONFORMANCE.md#media-notices-across-revisions-and-clients-2589) locate a reference, a label or the space left by an object. [Retained sessions](../crates/session/README.md) use the Rust engine in WASM, a browser, a worker, a Node native addon and Python. [Raw IDML admission](CONFORMANCE.md#direct-idml-opening-in-retained-sessions) is opt-in. The [cross-host replay](CONFORMANCE.md#ordinary-picture-fitting-in-running-flow-2595) includes 1,579 sessions and 14,457 replies with compact media and video checks. Positioned predictions, page designs and content findings are available on request. | A passing protocol transcript covers those operations only. The original TypeScript document builder, Python command wrappers and public CLI still require independent checks. |
-| [9 · Adoption](https://github.com/drnachio/postext/issues/2451) | [CI configuration](../../.github/workflows/rust.yml) declares the SDK and cross-runtime jobs. [Reproduction commands](CONFORMANCE.md) preserve failures. | Require actual green builds on the target systems, versioned consumer tests, exception review and a tested rollback before retiring any path. |
+| 0 · Inventory ([#2442](https://github.com/drnachio/postext/issues/2442), closed) | [Ledger of the running paths](AUDIT.md#kernel-ledger) and [baselines](BENCHMARKS.md) of 1.149.1 | The review of the ledger at the change of default belongs to #2451 |
+| 1 · Input ([#2443](https://github.com/drnachio/postext/issues/2443)) | [602 archives and 11 folders](CONFORMANCE.md#project-and-language-selection), [compact media](CONFORMANCE.md#compact-project-media-2598) and [books that continue a longer one](DECISIONS.md#389-a-book-may-go-on-from-a-longer-one). On 19 December 2026 the [parser](CONFORMANCE.md#structured-markdown) gave the blocks of 1.x in 3,479 chapters | That parser comparison has to run again: later decisions fill fields and fix spaces as the text is read (ADR 327 and 334). Malformed input, uncommon directives and old rule versions need their own checks |
+| 2 · Layout ([#2444](https://github.com/drnachio/postext/issues/2444)) | [Document trees](CONFORMANCE.md#the-document-trees-of-the-public-chapters-2702) equal to those of 1.x in 2,141 of 2,209 stored cases, 372 of 431 public chapters and 185 of 222 Spanish ones. The same in 104 of 147 chapters of [whole books](CONFORMANCE.md#whole-books-with-their-own-faces) and in 12,012 of 12,811 cases of [one setting](CONFORMANCE.md#one-setting-at-a-time-2727). [Variable fonts](CONFORMANCE.md#variable-fonts-2726) have the lines of 1.x in 35 cases. The table of the first comparison gives the cause of each public chapter that differs | Named styles through a section ([#2624](https://github.com/drnachio/postext/issues/2624)) and short columns with a drop cap ([#2619](https://github.com/drnachio/postext/issues/2619)), both being finished. TeX and chemistry ([#2770](https://github.com/drnachio/postext/issues/2770)). The checklists of [#2474](https://github.com/drnachio/postext/issues/2474) (composed pages) and [#2680](https://github.com/drnachio/postext/issues/2680) (public books) |
+| 3 · Page tree ([#2445](https://github.com/drnachio/postext/issues/2445)) | [8,626 geometry checks](CONFORMANCE.md#interactive-geometry), the [PVDT v1 codec](CONFORMANCE.md#rust-pvdt-v1-interchange) in both directions, and new compositions written as the 1.x tree ([ADR 366](DECISIONS.md#366-a-composed-book-as-the-document-tree-of-1x), 408, 409) | Review of the checklist of the issue: positions, selections and hit tests in every script and in turned frames |
+| 4 · Edits ([#2446](https://github.com/drnachio/postext/issues/2446)) | An edit composes [its chapter](DECISIONS.md#363-an-edit-composes-its-chapter-not-the-book) or [the chapters it reaches](DECISIONS.md#365-a-structural-edit-composes-the-chapters-that-it-reaches), and gives the pages of a new composition. Books of 100 to 5,000 pages were timed | An edit in one long balanced chapter is over 16 ms at p95 ([ADR 427](DECISIONS.md#427-balancing-goes-on-reading-its-whole-chapter)), and so is a title in a book of 200 chapters. The checklist of the issue has to be reviewed |
+| 5 · Drawing ([#2447](https://github.com/drnachio/postext/issues/2447)) | [Display list](CONFORMANCE.md#display-lists), [images without a GPU](CONFORMANCE.md#physical-image-output) and [3,144 printed pages](CONFORMANCE.md#printed-pages-of-the-public-books-2764) of 591 books compared as pictures: 406 books are the same, and each of the other titles has its cause. Tests cover clips, turned frames, markers and colour | Time and memory of a viewport that goes through 5,000 pages: no result is recorded yet. The tests that need the `raster` feature have not run in a workflow |
+| 6 · Publication ([#2448](https://github.com/drnachio/postext/issues/2448)) | [PDF](CONFORMANCE.md#rust-pdf-writer), with [vector figures that agree with librsvg](CONFORMANCE.md#vector-plates-against-librsvg-2454), at most 0.72 % of the pixels apart, and [print plates](CONFORMANCE.md#pictures-plates-and-special-inks-of-a-print-pdf-2729). [HTML and EPUB](CONFORMANCE.md#reading-formats), [Word](CONFORMANCE.md#paragraphs-changed-in-word-2719), [IDML](CONFORMANCE.md#native-idml-production), [courses](CONFORMANCE.md#course-packages), [JATS and BITS](CONFORMANCE.md#native-jats-bits-and-delivery-packages), and [Nemeth braille](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) with a rule for each difference | Print masters of pictures ([#2771](https://github.com/drnachio/postext/issues/2771)), links in HTML and EPUB ([#2772](https://github.com/drnachio/postext/issues/2772)) and the size of fixed EPUBs in Arabic, 117 MB against 38 ([#2731](https://github.com/drnachio/postext/issues/2731)). **Two checks need a person:** a certified braille transcriber ([#2773](https://github.com/drnachio/postext/issues/2773)) and InDesign ([#2774](https://github.com/drnachio/postext/issues/2774)). Native files have not been opened in Microsoft Word |
+| 7 · Cargo and command ([#2449](https://github.com/drnachio/postext/issues/2449)) | The [test suite of the 1.x command](command-suite.sh) runs on the native one: 114 of 116 tests pass, and [ADR 388](DECISIONS.md#388-the-tests-of-the-1x-command-run-on-the-native-one) explains the other two | The package staged from f877ce3f70 did not compile, because three files named the engine by its workspace name. With those lines corrected the staged source compiles. [`cargo package` and the test of a consumer](sdk-check.py) have to run again, and so do the workflows on each system |
+| 8 · Hosts ([#2450](https://github.com/drnachio/postext/issues/2450)) | [1,583 sessions and 14,519 replies](CONFORMANCE.md#inspect-a-reserved-side-column-2670-2450) are the same in Node, WebAssembly, Chrome, a worker and Python. In the [layout worker](CONFORMANCE.md#the-native-engine-in-the-layout-worker-2725), 423 of 423 public chapters keep the pages of a new layout after edits | The documents that the worker still gives to 1.x (next table). Replay the sessions on the current commit |
+| 9 · Adoption ([#2451](https://github.com/drnachio/postext/issues/2451)) | [Workflows](../../.github/workflows/rust.yml) for four systems and for the sessions are written | They have not run on the native engine: they start with a pull request, and none has been opened since the engine began. Then the review of the kept differences, the tests of consumers and a rehearsed way back |
+
+## What the native engine refuses or leaves to 1.x
+
+Checked in the code on 26 December 2026. In the worker, the whole document
+goes to the TypeScript engine, and `engineReason` in the statistics says why.
+Two engines never share one document.
+
+| Where | Case | What happens |
+| --- | --- | --- |
+| Layout worker, `nativeObstacle` | A chapter that takes something from the rest of its book: `continuation`, `outline`, `citations`, `laterPageIds` or `chapters` | 1.x lays it out. A whole book opened as a project does not need this, and `start` in its manifest works |
+| | The editing layout (`editing`) | 1.x lays it out |
+| | Scores without the music engine | 1.x lays it out. The worker starts that engine by itself, and a `NativeLayout` needs `initMusicEngine()` first |
+| Layout worker, `nativeBuild` | A family without a font file | 1.x lays it out, because the canvas can measure it |
+| | Any error of the session | 1.x lays it out, and the message is the reason |
+| Command | `--validate` in `pdf`, `cover` and `build` | Unknown option, exit status 2. The native program starts no other one: run veraPDF on the file |
+| | `html --switcher` | It works. The markup is not that of 1.x: words have no `<span>` of their own, and shared files have other names |
+| Formulas | TeX that the native reader lacks, such as `\hbar`, `\ell` or most of `\ce` | The source is printed, with a warning ([#2770](https://github.com/drnachio/postext/issues/2770)) |
+| PDF | A picture with a print master (`svg.pdfFile`) | The SVG is drawn instead ([#2771](https://github.com/drnachio/postext/issues/2771), in progress) |
+| EPUB | The panel view of Kindle (`kindlePanelView`) | Not written ([ADR 385](DECISIONS.md#385-comics-in-html-epub-word-and-indesign)). It has no issue of its own |
+
+## Differences with 1.x that are kept
+
+Each decision has its own list and the reasons. Earlier decisions that only
+mention a difference in passing may be missing here. Before the default changes,
+#2451 has to read them against the criterion above.
+
+| Subject | Decisions |
+| --- | --- |
+| The document tree and the public chapters | [391](DECISIONS.md#391-the-tree-of-a-composed-page-describes-its-frames-in-their-own-coordinates), [406](DECISIONS.md#406-repeated-hyphens-whole-labels-and-named-places), [408](DECISIONS.md#408-where-the-document-tree-differs-from-that-of-1x), [409](DECISIONS.md#409-the-document-trees-of-the-public-chapters) |
+| Whole books, and one setting at a time | [413](DECISIONS.md#413-the-pages-of-whole-books), [415](DECISIONS.md#415-settings-are-compared-one-at-a-time) |
+| Text, marks and sections | 327, 328, 337, 345, 346, 347, 349, [407](DECISIONS.md#407-justified-texts-of-a-design) |
+| Notes, indexes, tables and boxes | 330, 331, 338, 340, 342 |
+| Figures, holes in the leaves and columns | 336, 341, 343, 344, [348](DECISIONS.md#348--holes-through-the-leaves-2688), [404](DECISIONS.md#404-give-a-figure-the-place-its-author-asks-for), [405](DECISIONS.md#405-figures-around-openers-page-wide-boxes-and-closing-columns) |
+| Labels, diagrams, exercises and comics | [375](DECISIONS.md#375-one-diagram-is-drawn-by-composing-a-page-of-its-own), [387](DECISIONS.md#387-the-labels-of-a-figure-on-its-picture), [421](DECISIONS.md#421-exercises-wider-than-their-box-and-typed-spaces-between-words), [428](DECISIONS.md#428-a-slip-in-a-comic-script-does-not-stop-the-book), [429](DECISIONS.md#429-links-and-steps-of-a-diagram-on-a-screen) |
+| Findings and frames of composed pages | [360](DECISIONS.md#360-overlaps-on-composed-pages-are-read-from-the-pages), [370](DECISIONS.md#370-one-list-of-findings-in-the-words-of-1x), [373](DECISIONS.md#373-findings-about-comics-exercises-marks-and-the-places-of-a-page), [390](DECISIONS.md#390-what-a-composed-page-changed-and-what-a-frame-still-needs), [392](DECISIONS.md#392-a-story-of-a-frame-can-hold-pictures-and-boxes-and-still-be-fitted) |
+| PDF, plates and pictures | [417](DECISIONS.md#417-print-pictures-keep-the-values-of-their-file), [420](DECISIONS.md#420-a-missing-picture-leaves-a-grey-area-and-the-export-goes-on), [424](DECISIONS.md#424-printed-pages-are-compared-as-pictures). The colours of vector figures in 1.x are a fault ([#2768](https://github.com/drnachio/postext/issues/2768)) |
+| Covers and command | [368](DECISIONS.md#368-the-native-command-works-on-several-books-versions-and-files-at-once), [369](DECISIONS.md#369-a-print-cover-is-a-document-that-the-engine-composes-as-any-other), [388](DECISIONS.md#388-the-tests-of-the-1x-command-run-on-the-native-one) (its note on the network is replaced by [423](DECISIONS.md#423-the-native-command-downloads-the-fonts-of-a-book)) |
+| HTML and EPUB that reflow | [354](DECISIONS.md#354-the-icon-of-a-label-tab-is-a-drawing-of-its-box-and-a-tint-is-a-color-of-the-picture), [355](DECISIONS.md#355-a-reflowable-publication-writes-the-rules-of-the-boxes-that-it-uses), [356](DECISIONS.md#356-rules-of-the-text-tables-captions-and-code-in-reflowable-publications), [357](DECISIONS.md#357-notes-generated-lists-and-marks-in-the-text-keep-their-structure-in-reflowable-books), [422](DECISIONS.md#422-words-of-svg-figures-as-outlines-in-html-and-epub), [430](DECISIONS.md#430-marks-of-the-text-in-reflowable-books-and-in-word) |
+| Facsimile Word and InDesign | [353](DECISIONS.md#353--boxes-drawn-with-their-own-shape-2692-2689), [358](DECISIONS.md#358-word-and-idml-place-a-composed-frame-as-its-page-does), [385](DECISIONS.md#385-comics-in-html-epub-word-and-indesign), [389](DECISIONS.md#389-a-book-may-go-on-from-a-longer-one) |
+| Word | 394 to 402, listed in [Conformance](CONFORMANCE.md#designed-chapters-of-the-public-books-2679), and [403](DECISIONS.md#403-the-import-of-a-word-file-changes-whole-paragraphs-of-the-source) for the import |
+| Nemeth braille | [431](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) |
+
+ADR 385 and 417 also name parts that are missing and correct nothing: the
+panel view of Kindle and the print masters. They are pending work.
 
 ## Read a latency result
 
-For an isolated change in the middle of the [5,000-page school fixture](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474),
-p50 / p95 / p99 fell from 689.7659 / 720.7166 / 794.6239 ms to
-0.0343 / 0.0373 / 0.0391 ms. The latter case parses and replaces
-one sheet while retaining its neighbours. Even the test that changes
-the number of lines stays on that sheet. These results validate local
-work for this workload on an Apple M4 with 32 GiB. Keep 4, 8 and
-16 ms as hypotheses for other edit classes. Include affected pages,
-allocations and time to convergence alongside wall time.
+p50 / p95 / p99 in ms on an Apple M4 with 32 GiB. Each row links its method.
+A result is for that kind of edit only.
 
-A [complete 871-unit paragraph](BENCHMARKS.md#searching-for-a-shorter-setting-with-a-checked-limit-2550)
-with three attempts to remove a short final line takes 1.6017 /
-1.6585 / 1.7063 ms after the change, down from 20.7084 / 21.9145 /
-27.9684 ms. This case measures only the paragraph decision and
-final ink. The [interactive controls](CONFORMANCE.md#inline-text-comparisons-in-ci-2451)
-independently compare sources, stops, selections and paint.
+| Edit | Time |
+| --- | --- |
+| [One sheet that stands alone](BENCHMARKS.md#isolated-frame-edits-in-a-long-textbook-2446-2474), 5,000 pages | 0.0343 / 0.0373 / 0.0391 |
+| [A word in balanced columns](BENCHMARKS.md#letters-in-balanced-columns-2701), 320 pages in one chapter | 0.15 / 21.42 / 21.94 |
+| [A sentence, the same book](BENCHMARKS.md#a-sentence-in-a-long-chapter-2026-12-26-2701) | 15.74 / 21.90 / 22.64 |
+| [A clause](BENCHMARKS.md#sentences-in-books-of-many-chapters-2701), 2,399 pages in 200 chapters | 0.76 / 2.51 / 4.93 |
+| [A title](BENCHMARKS.md#edits-that-change-blocks-titles-or-sheets-2701), 2,443 pages in 200 chapters with contents | 19.93 / 21.65 / 21.80 |
 
-On [continuously flowing text](BENCHMARKS.md#height-changes-in-ordinary-flow-after-2580)
-at 5,000 pages the native median for a change that moves text
-to the next sheet fell from 23.2206 to 0.0297 ms. The same change
-takes 0.0428 ms in a retained WASM session and 0.0338 ms via Node.
-After [resuming from the prefix](BENCHMARKS.md#growing-and-shrinking-the-end-of-a-book-after-2583),
-a new line moving the last 2,500 sheets takes 3.3061 ms in Rust,
-down from 18.9634 ms. Its first changed sheet arrives at 0.0603 ms.
-A change at the very end takes 0.0270 ms. One that settles after
-12 pages takes 0.0678 ms. This case uses ordinary text with no
-running matter. With [alternating heads and folios](BENCHMARKS.md#running-matter-during-a-height-change-after-2584),
-the last-page change takes 0.0266 ms and retains 4,999 sheets.
-Printing the total on every page raises the time to 40.270 ms.
-A middle edit with two columns takes 6.130 ms in Rust and
-13.323 ms through WASM.
+In the [layout worker](BENCHMARKS.md#both-engines-in-the-layout-worker-of-a-browser-2725)
+of a browser, the median letter took 2.5 to 6.5 ms with the native engine and
+12.3 to 44.5 ms with the TypeScript one, in five chapters. 4, 8 and 16 ms are
+goals and not promises.
 
-## Review before changing a default
+## Before changing a default
 
-- Use the original font registrations before an explicitly substituted
-  run. Keep both reports. A second run helps distinguish changes in
-  shaping from changes in position.
-- [Recovered page fences](CONFORMANCE.md#recovered-prose-keeps-its-own-pages-2618)
-  keep unassigned text separate from the next paragraph and respect
-  the page limit at the last delimiter. All 112 sequences and 266
-  column records match. A [separate ordinary-text comparison](CONFORMANCE.md#ordinary-pages-and-design-reservations-before-migration-2614-2617-2618)
-  found four guide states with outstanding heading and body differences.
-  [The archive survey](CONFORMANCE.md#advanced-heading-use-in-projects-2617)
-  counts 1,521 advanced heading placements. The [native heading
-  API](../crates/engine/README.md#query-and-edit-a-designed-heading)
-  exposes slot geometry and editable text. [Short columns](CONFORMANCE.md#short-column-recovery-below-designed-titles-2625)
-  agree in 264 states. The [full archive projection](CONFORMANCE.md#placed-heading-bands-and-source-ownership-2617-2623)
-  still differs in 86 of 142 states. [Mid-page bands](CONFORMANCE.md#two-sides-of-a-mid-page-cut-2626)
-  match in 384 states. The [separate keep tests](CONFORMANCE.md#title-keeps-inset-children-and-pending-figures-2626)
-  exercise subheadings, insets and nearby figures. Continue to verify
-  the guide, variable styles and chapters with the actual font set.
-- The [designed title publication](CONFORMANCE.md#resolved-destinations-and-reading-order-2627)
-  covers PDF, HTML and EPUB. [Word stories](CONFORMANCE.md#expanded-styled-and-neutral-word-stories-2628)
-  keep generated numbering separate from manuscript edits. The
-  [IDML test](CONFORMANCE.md#the-paragraph-frame-keeps-its-measure-2634)
-  compares paragraph properties and local overrides inside the frames.
-  Run all three checks when changing layout or source ownership.
-- When recovering earlier Word submissions, keep the original manuscript
-  and compare the changed fields before saving. Older readers could
-  [write across fields](CONFORMANCE.md#edit-independent-word-heading-fields-2630)
-  or [merge conflicting edits](CONFORMANCE.md#resolve-repeated-prints-as-one-source-field-2632).
-  An early Rust preview also lost text under some hidden bookmarks.
-  [The replay after the fix](CONFORMANCE.md#reader-replay-after-the-hidden-title-fix-2633)
-  covers 9,492 submissions. It does not repair previously saved edits.
-- Keep both the manuscript and the resource catalog from before a Word
-  review. Older facsimiles could route a local caption change to a
-  [different source](CONFORMANCE.md#review-a-figure-in-its-original-chapter-2643).
-  Verify [punctuation in listings](CONFORMANCE.md#return-a-literal-word-listing-2648)
-  and the [first line after a callout title](CONFORMANCE.md#return-a-callout-property-to-its-owner-2646)
-  in prior imports. Older readers could also replace the first or last
-  character of a [run-in statement or proof](CONFORMANCE.md#statement-corrections-after-2650)
-  when only a generated label changed. Check both ends of those
-  paragraphs and adjacent list markers in saved returns. Check
-  [mixed-case titles](CONFORMANCE.md#word-corrections-in-capitals-2651)
-  for unintended capitals around a corrected letter too.
-  Check the [italic markup](CONFORMANCE.md#direct-and-inherited-italic-in-a-word-return-2663)
-  of links, lists, quotes and words in slanted paragraphs. Applying
-  even an untouched old facsimile could remove stars or add new
-  ones. If an editor removed only the italic tag in a legacy file,
-  confirm that removal against the original before publishing.
-  Native [editable callouts](CONFORMANCE.md#editable-word-callouts-2644)
-  have separate evidence from the positioned page writer.
-  [Editable section checks](CONFORMANCE.md#editable-word-sections-after-92c69bad0-2649)
-  cover 66 printed pairs in LibreOffice. A styled heading
-  inside a box still loses its artwork on fixed Word pages.
-  [Closing signs](CONFORMANCE.md#a-proof-mark-alone-on-its-line-in-word-2664)
-  retain their measured edge in horizontal text. Inspect the printed
-  output when fonts are substituted. A re-saved DOCX can preserve
-  all the text while a page hides the end of a paragraph.
-  Check the first and last words of each [continued Word
-  paragraph](CONFORMANCE.md#protecting-a-continued-word-paragraph-2667)
-  in earlier imports. Saving alone could remove the space between
-  pages. Use Markdown to request a join across text boxes.
-  Treat [`unfitted-line-prefix`](CONFORMANCE.md#callout-titles-and-prefix-fit-on-paper-2665)
-  as a reason to check generated prefixes and hyphenated lines.
-  [`unfitted-body-lines`](CONFORMANCE.md#fixed-body-warning-after-2668)
-  flags possible reflow in a multi-line text box.
-  Supply true bold metrics and embed the fonts where licensed.
-  [Mirrored body frames](CONFORMANCE.md#right-to-left-measures-on-paper-after-2666)
-  now honor the right inset. Eleven of 33 controls print fewer
-  characters with substituted fonts even when the review file
-  imports cleanly. Check the target application's print output
-  before publication ([#2668](https://github.com/drnachio/postext/issues/2668)).
-- [Local columns](CONFORMANCE.md#read-and-edit-an-authored-column-group-2622)
-  carry their own ranges, rules and child geometry. The
-  [closing sheet](CONFORMANCE.md#fit-consecutive-groups-on-the-closing-sheet-2622-2637)
-  compares 768 states with one or more groups. The separate
-  local-column set counts four note rows differently. The
-  independent note projection agrees on all four. Preserve each
-  [first caller](CONFORMANCE.md#first-visible-caller-on-each-reserved-note-2671)
-  when an inset splits. Older 1.x output could use the next
-  paragraph's index, overlap notes with the last group or
-  [place a long definition above the PDF page](CONFORMANCE.md#long-definitions-before-2674).
-  Check the first printed words of each note and follow the
-  actual links in previously produced files. Both PDF profiles
-  accepted the clipped examples. [Continuation checks](CONFORMANCE.md#continuing-oversized-notes-2674)
-  compare every note line before and after splitting. Regenerate
-  affected PDFs and review any change in pagination or numbering.
-- Recheck [reading order](CONFORMANCE.md#reading-formats) and labels,
-  including nine recorded reader differences after [the note fix](CONFORMANCE.md#reading-a-note-exactly-once-2527).
-  [Physical PDF checks](CONFORMANCE.md#physical-pdf-text-and-graphic-origins-2526)
-  now match 57 full pages at three densities. Twelve vector pages
-  and one opening page still differ in their respective controls.
-  Track [PDF paint](https://github.com/drnachio/postext/issues/2454)
-  and [screen reader tests](https://github.com/drnachio/postext/issues/2417)
-  independently of PDF file validation.
-- [Package and XML checks](CONFORMANCE.md#native-idml-production)
-  do not prove [InDesign reopening](CONFORMANCE.md#optional-indesign-round-trip).
-  Keep a failed or missing external report visible.
-- Keep the existing host, its fixture digests and its dependencies
-  available until consumers pass in both modes. During the opt-in
-  period, fall back by selecting the existing public entry point and
-  opening the last saved document in a fresh session. Never carry a
-  session handle, revision token or mutable cache across backends.
-  Request approval for any proposed exception before counting it as
-  a pass.
-
-* #2587 now projects the uncut art onto both physical sheets, reconstructs
-  the compatibility join, transfers a local strip into physical page
-  coordinates, and exposes native clip and border paths and standalone
-  or inline SVG. The [spread and drawing checks](results/comics-sheets-direct.json)
-  cover 34 pairs, 75 strip placements and 6,630 SVG pictures against
-  both existing hosts. Native callers can query all frames even when the
-  joined interchange view omits right-only descriptors. The
-  [lettering controls](CONFORMANCE.md#dialogue-and-lettering-parity-2587-2601-2603-2604)
-  now compare 6,108 spoken and display items through candidate
-  generation in native Rust and bare WASM. The same targets agree on
-  [108 styles and 96 fitted contours](CONFORMANCE.md#balloon-bodies-and-connectors-2587-2605)
-  from measured ink, including 480 tails and 96 joins. For #2606 the
-  [native and bare module searches](CONFORMANCE.md#dialogue-ranking-and-arithmetic-2587-2606)
-  reproduce every score, line and ordering for 5,837 alternatives
-  using the original advances. [Font-backed replays](CONFORMANCE.md#registered-dialogue-advances-2587-2606)
-  independently reproduce all 9,037 of those advances. Both targets
-  [set 628 alternatives](CONFORMANCE.md#typeset-dialogue-alternatives-2587-2606)
-  with the expected visual runs, 30 readings and 2,096 ink rectangles.
-  [Native and WASM paint](CONFORMANCE.md#drawing-from-selected-lettering-2587-2606)
-  agree on 3,296 requests and 18,559 shaped glyphs, including 342
-  missing characters from deliberately limited test faces. For #2607
-  [native panels and selected glyphs](CONFORMANCE.md#panels-from-logical-text-and-registered-faces-2607-2587)
-  match all 152 original outputs, 205 placement decisions and
-  5,884 positioned glyphs starting at styled text. One unused
-  alternative differs in its last digits from the original hosts.
-  [Direct integration](../crates/engine/README.md#compose-and-retain-a-complete-panel)
-  retains the logical input, selected paths and text. For #2608
-  [complete illustrated sheets](CONFORMANCE.md#complete-illustrated-sheets-2608-2587)
-  match between direct Rust and bare WebAssembly for 562 jobs, 586
-  sheets and 3,610 balloons. The original hosts match completely
-  for 560 jobs. Two original power evaluations account for twelve
-  different coordinates. The [fitted size correction](CONFORMANCE.md#decimal-sizes-on-fitted-sheets-2609)
-  separately preserves the original and corrected JS measurement
-  results. [Sheet composition](../crates/engine/README.md#compose-all-lettering-on-a-page)
-  handles the cast, obstacles and physical projection of spreads.
-  [Native book flow](CONFORMANCE.md#authored-comic-pages-in-a-book-2611)
-  places single pages and facing spreads. The two original book hosts
-  and both Rust targets agree on all 47 book projections. The
-  [book example](../crates/engine/README.md#read-comic-pages-from-a-book)
-  edits a script and locates individual glyphs. The [drawing checks](CONFORMANCE.md#physical-paint-and-reading-order-for-comic-pages-2612)
-  cover the native display list, clipping, reading order, visible
-  regions, SVG, CPU pixels and tagged PDF. The single observed
-  right-leaf rounding difference stays in the strict comparison.
-  [In-flow strips](CONFORMANCE.md#strips-inside-ordinary-text-2613)
-  now share figure numbering, captions, columns, float reservations,
-  retained edits and the native paint and tagged PDF paths. All
-  172 strip projections agree between the direct Rust and bare
-  module. The 1.x hosts match 154, with six missing-face cases and
-  twelve vertical-extension cases kept separate. The [SDK example](../crates/engine/README.md#find-a-strip-in-running-text)
-  distinguishes local, flow and physical coordinates. A [column
-  check](CONFORMANCE.md#column-geometry-around-atomic-strips-2613-2615)
-  now matches all 362 physical slots, including the space released
-  under a span. [Protected pictures](CONFORMANCE.md#protected-picture-and-column-flow-2615-2616)
-  use available whole rows and keep the authored safe area. Across
-  198 states the visible source and figure assignments agree. Caption
-  and body arithmetic and two host convergence flags remain visible
-  in the strict comparisons. The [text panels of comics](DECISIONS.md#386-the-markdown-of-the-text-panels-of-comics)
-  are set as in 1.x. Interactive integration and complete publication and preflight support remain open.
+- Run the [workflows](../../.github/workflows/rust.yml) and get them green.
+- Compare with the font files of the book. With other faces the lines are others.
+- Keep reports that failed or are missing in sight. Valid XML does not
+  prove that [InDesign opens a file](CONFORMANCE.md#optional-indesign-round-trip),
+  and a valid PDF does not prove how a screen reader reads it. The readers
+  were tried with files of 1.x ([#2417](https://github.com/drnachio/postext/issues/2417),
+  closed as a limit of the readers).
+- Look at Word files on paper or in the target program. With other fonts, a
+  page can hide [the end of a paragraph](CONFORMANCE.md#fixed-body-warning-after-2668).
+- Keep the manuscript and the catalog of resources from before a Word review.
+  Older readers of these files could write a correction
+  [in another field](CONFORMANCE.md#edit-independent-word-heading-fields-2630),
+  [in another source](CONFORMANCE.md#review-a-figure-in-its-original-chapter-2643)
+  or [with other emphasis](CONFORMANCE.md#direct-and-inherited-italic-in-a-word-return-2663).
+- Regenerate PDFs of older 1.x versions with long notes in groups of columns:
+  a definition could be printed [outside the page](CONFORMANCE.md#long-definitions-before-2674).
+- Keep the 1.x engine, its stored results and its dependencies until the
+  consumers pass with both. To go back, choose the 1.x entry point and open the
+  last saved document in a new session. A handle, a revision or a cache never
+  goes from one engine to the other.

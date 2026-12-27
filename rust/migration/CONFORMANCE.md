@@ -63,16 +63,19 @@ count separately. The following comparisons are exact.
 - Original block limits and every entry of the displayed UTF-16 source map.
 - Intervals of bold, italic, underline and strike, including the host's nested
   decoration ranges. Runs are joined only across identical emphasis.
-- Parser issue codes in order, where produced. This corpus is well formed
-  and exercises very few error cases. Native tests cover malformed input.
+- Links with their addresses, references, formulas, note calls, citations,
+  readings, chips, scripts, named styles, small capitals, colour samples, code
+  and the entries of the index.
+- Parser issue codes. `invalidFrontmatter` and `glossaryUndefinedTerm` are left
+  out, because 1.x reports them apart from the parser.
 
 For a new example, pipe its original Markdown to
 `POSTEXT_ENGINE=wasm node rust/migration/inspect-parse.mjs`. An optional first
 argument supplies a JSON configuration. Keep the published reference fixed
-while diagnosing a change. The comparison omits internal container ids, exact
-inline payloads and link destinations, glossary and index metadata, attribute
-token positions, code marker details, math interpretation, page layout and
-specialized graphical objects. It cannot certify any of those capabilities.
+while diagnosing a change. The comparison omits internal container ids,
+glossary metadata, attribute token positions, code marker details, math
+interpretation, page layout and specialized graphical objects. It cannot
+certify any of those capabilities.
 
 The first native pass exposed discrepancies in 373 chapters, with 55
 different block counts. A leading invisible index mark could turn a callout
@@ -84,11 +87,49 @@ The comparison also reads underline and strike intervals from the host's
 nested link records. Treating them only as top-level text styles had
 reported differences where the host actually applied the same decoration.
 
-On 2026-12-19, all 3,479 chapters paired in order with 140,865 corresponding
-blocks and 140,865 matching UTF-16 maps. The fields above had zero observed
-differences. The reference included no parser issues. The native tests also
-exercise 2,500 generated delimiter and Unicode sequences and check scalar
-alignment against the original input. No reference output was updated.
+On 2026-12-27, all 3,479 chapters paired in order with 140,865 blocks and
+140,865 matching UTF-16 maps, with zero differences in the fields above. The
+comparator undoes two forms given on purpose, and counts them: an ornament read
+as a group around its paragraph (ADR 327, 144 times) and the fixed space after
+the dash of a dialogue (ADR 334, 259 times). The native tests also exercise
+2,500 generated delimiter and Unicode sequences. No reference output was
+updated.
+
+### Text wrapped by its author, and text with faults
+
+The public books keep each paragraph on one line, so for a week the comparison
+did not see that marks across a line end were printed as typed (#2775). Two
+scripts make harder text from the same chapters. Both have a fixed result.
+
+```sh
+python3 rust/migration/wrapped-cases.py < "$out/reference" > "$out/wrapped"
+python3 rust/migration/damaged-cases.py < "$out/reference" > "$out/damaged"
+```
+
+Read them with `parse-host.mjs` and `parse_probe`, and compare as above.
+
+| Text | Chapters | Differ | What is left |
+| --- | ---: | ---: | --- |
+| Wrapped at 60 letters, or between two Chinese or Japanese characters | 1,269 | 22 for text and positions | An `:index[…]` or a `[words]{#id}` cut by the line end: 1.x prints the mark, this engine reads it. The place of a formula cut by a line end is its last character here |
+| One to three faults in each chapter | 1,458 | 25 for text and blocks | Pairs of marks that no rule covers, such as a doubled backtick inside bold |
+
+Inline code that crosses a line end is code here, as in CommonMark. 1.x loses
+the code style. This engine also reports a list of references or a table of
+contents that is never closed (41 times in the text with faults). 1.x says
+nothing.
+
+This work corrected, besides the marks across lines: a line such as `[Note]:
+several words`, which was taken for a link definition and vanished; links
+written `[id]`; addresses in angle brackets; addresses with parentheses, titles
+or spaces; pictures inside a sentence, which are left out as in 1.x; a directive
+whose attributes never close; and the line ends between Chinese quotation marks.
+
+### Projects saved by older versions
+
+`rust/migration/stamp-cases.py` writes 9,832 small projects over every version
+of the rules, and every one gets the same settings as in 1.x. 667 of them are
+stored in `old-stamps.json` for `tests/old_stamps.rs`. The first run had found
+wrong settings for dashes, hard breaks and diagrams.
 
 ## Fonts and language boundaries
 
@@ -261,8 +302,9 @@ a three-pixel antialiasing margin. It rejects nested SVG image lookups
 instead of requesting files. The plain SVG output keeps embedded
 artwork in a data URL used as an image. The default page writer exposes
 outlines, not an editable font file. Color-font paint programs are
-available through the visitor. These writers currently use monochrome
-outlines. Bitmap-only glyphs need separate coverage.
+available through the visitor. `COLR` and SVG colour fonts are drawn in
+all outputs since ADR 424. `CBDT` and `sbix` fonts keep the outline.
+Bitmap-only glyphs need separate coverage.
 
 Visual inspection of the first bundle render caught incorrect chapter
 boundaries, reference abbreviations and float placement. These are
@@ -1337,9 +1379,10 @@ python3 rust/migration/pdf-paint.py "$out/wasm" "$out/candidate" --exact-pixels
   emitted a missing image for 84 and 88. The Rust writer keeps both.
   On the 23 specified interior samples, the largest channel error
   against independent color calculations was 3/255 (limit 4).
-  These points cannot certify the entire surface. Keep
-  [#2454](https://github.com/drnachio/postext/issues/2454) open for
-  host behavior, alpha, gradients and unresolved pixel differences.
+  These points cannot certify the entire surface. The later
+  [comparison with librsvg](#vector-plates-against-librsvg-2454)
+  covers whole plates and closed #2454. The other colours are a fault of 1.x
+  ([#2768](https://github.com/drnachio/postext/issues/2768)).
 
 ### Editable Word manuscripts
 
@@ -16476,3 +16519,94 @@ The 591 books take 45 s of the native command, added up, and more than 850 s of 
 
 The documents that `NativeLayout` returns after 6 edits are those of a new layout in 423 of 423 public chapters. The other 8 stay with
 the TypeScript engine, for the reasons that `nativeObstacle` gives.
+
+## Files checked by outside tools
+
+### Validators on the native outputs (#2448)
+
+Executable built from the working tree at f877ce3f70 (other uncommitted changes were in the tree) with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS.
+
+```sh
+JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/validators /path/to/postext-native
+```
+
+The script writes each of the 591 public books that have chapters four times and keeps one line for each book. Run it again to go on. `ONLY`, `EVERY`, `CHECK`, `OFFLINE` and `KEEP` are explained at its head. The full run takes much longer than a minute; eight books take about one.
+
+| Check | Files | Pass |
+| --- | ---: | ---: |
+| PDF/A-2u | 591 | 570 |
+| PDF/UA-1 | 591 | 540 |
+| PDF/A-4 | 591 | 590 |
+| PDF/UA-2 | 591 | 538 |
+| EPUB fixed, no error or warning | 591 | 557 |
+| EPUB reflowable, no error or warning | 591 | 530 |
+
+485 books pass all six. The other 106 were written with the 1.x command and validated in the same way ([counts](results/validators/1.x-same-books.json)).
+
+| Fault | Books | Of them, only in the native output |
+| --- | ---: | ---: |
+| A mark glyph has no Unicode value (2u 6.2.11.7.2, UA-1 7.21.7, UA-2 8.4.5.8) | 20 | 20 |
+| Figure without alternate text, UA-1 7.3 | 30 | 27 |
+| The same, UA-2 8.2.5.28.2 | 30 | 30 |
+| Entry of a list of figures without Ref (UA-2 8.2.5.8) | 2 | 2 |
+| .notdef glyph (the guide, signs that Geist lacks) | 1 | 0 |
+| EPUB date not in W3C form (OPF-053, a warning), in both layouts | 34 | 34 |
+| Reflowable EPUB: `svg` not declared for a chapter (OPF-014) | 23 | 23 |
+| Reflowable EPUB: page break inside `<ruby>` (RSC-005) | 4 | 4 |
+
+The fixed EPUBs have warnings and no errors. On these 106 books 1.x has faults that the native output does not: ActualText with private code points in 4 PDF/A-4 files, untagged content in school-atlas-labelled-maps (ar), glyph widths, a glyph without Unicode and a misplaced Caption in the guide, a table of contents out of reading order (NAV-011) in 2 books, and parse errors (RSC-005) in 3 fixed EPUBs. The 1.x command was not run on the 485 books that pass. The recipe `thesis-deposit-pdfa` attaches its source and refuses conflicts, so the run writes it with `onConflict=fix`. With its own targets it passes PDF/A-3u and PDF/UA-1 in both languages.
+
+The jobs `epubcheck` and `verapdf` of ci.yml now check eight recipes written by the native command (48 checks, all pass locally with `OFFLINE=1`). The job `native` builds the command only when the hash of its sources changes. None of the eight is Arabic, because those fail today.
+
+### Mixed directions in the native PDF (#2417)
+
+```sh
+bun=packages/postext-cli/node_modules/.bin/bun
+$bun rust/migration/bidi-publication.ts write "$out/books"
+# for each of the four books, with both commands: pdf BOOK --offline --pdfua 1 -o DIR/NAME.pdf
+$bun rust/migration/bidi-publication.ts compare "$out/1.x" "$out/rust"
+```
+
+The specimens are the texts of the 1.x suite `bidiTagging.test.ts`, in Amiri and IBM Plex Sans Arabic, in an English and in an Arabic book. The Hebrew letters are merged into the Arabic face, so that the choice of faces plays no part. They are not the file of the reporter. [Results](results/validators/bidi.ndjson):
+
+| | 1.x | Native |
+| --- | --- | --- |
+| Paragraphs and cells read back as written | 4 of 4 | 0 of 4 |
+| PDF/UA-1 in veraPDF | 4 of 4 | 0 of 4 (3 or 4 glyphs without Unicode in each) |
+| Distinct right-to-left words that Poppler does not find, without the vocalised Arabic paragraph | 0 | 18 |
+| ActualText | 20 spans (Amiri) or 69 (Plex), 3 characters at most | 80 to 87 spans, whole words, up to 14 characters |
+| Order of the words of a right-to-left line in the content | logical | from left to right on the page |
+| Language of a run inside a paragraph | Span with /Lang | none, only the paragraph has one |
+
+Poppler gives none of the 20 distinct words of the vocalised Arabic paragraph as written, from either writer.
+
+The cells of the table, their order and the scope of the headers agree. MuPDF 1.27.2.3 reads the words reversed in the one native file tried (Amiri, English book). The whole-word ActualText is the form that #2417 tested and did not ship, since PDFium, Poppler and Acrobat reverse it. This is part of #2776.
+
+### JATS, BITS, PEF and Word
+
+`postext-native jats` on `packages/postext/src/jats/__fixtures__/article.md` in the tag sets publishing, archiving and authoring, and `bits` on the fixture book, are valid with `xmllint --noout --nonet --dtdvalid` against the JATS 1.4 (MathML 3) and BITS 2.2 DTDs that the CI job uses. The four files equal those of the 1.x command byte for byte.
+
+The repository has no copy of the PEF schema and none was downloaded. 40 native PEF files (one book of 15, 520 pages) are well formed, have the expected root, one `dc:format` and one `dc:identifier`, only braille cells, and no row or page longer than the volume states. That is not a schema validation.
+
+The Word file of `history-essay-chicago-notes` (en) was saved again by LibreOffice headless (1,127,660 to 24,021 bytes) and read with `import-docx FILE BOOK --dry-run`: 0 applied, 0 in conflict, 0 rejected. After one word was changed in the saved file, the import gave exactly that edit, in the right paragraph.
+
+### What is checked of PDF/X
+
+**veraPDF does not validate PDF/X.** The profiles offered are PDF/X-1a:2003 and PDF/X-4. `press-check.ts --books FOLDER postext-native` writes the 591 books in both and reads them back: 591 of 591 pass in each ([counts](results/validators/press.json)). This is our own reading of the rules, not a certificate. That run did not check that each file is of the standard asked for. The script does now, and 10 of 10 books pass in each.
+
+- Checked by the preflight of the engine, on the pages and not on the file: resolution of pictures, RGB pictures and whether they are converted, CMYK pictures of another profile (X-1a), total ink, thin rules, small text in several inks, spot inks (names, alternates, conflicts, white, order), white that overprints, plates of the job, safe zone, trim, mixed page sizes, die-cuts.
+- Checked by `press-check.ts`, on the file: header version, Info and XMP identification, Trapped, file identifier, no encryption, one GTS_PDFX output intent with a CMYK output profile of an allowed version, TrimBox, BleedBox and MediaBox inside each other, no ArtBox, fonts embedded, no RGB without a profile (X-1a: no RGB at all), no transparency in X-1a, a blending space for the pages of X-4, no annotation inside the bleed, no form or action, filters, no OPI, alternate pictures or outside files, no PostScript, no transfer curves, no layers in X-1a, the layer configuration of X-4, one alternate for each ink.
+- Left to a press preflight tool: the colour of every operator in the nested contents, overprint and rendering intents as the RIP sees them, the font programs (glyphs, widths, CMaps) in these files, the ICC data beyond its header, the JPEG and JPEG 2000 streams, whether the profile and the named printing condition are the right ones for the press, and every rule not named above.
+
+### The staged Cargo package (2026-12-26, #2449)
+
+The package that `postext-package-sdk` stages from f877ce3f70 did not compile. `src/font_cache.rs`, `src/music.rs` and `src/music/text.rs` named the engine `postext_engine`, and the stager replaces that name only in `src/lib.rs`, where the engine becomes the module `engine`. The three files now use `crate::engine`.
+
+```sh
+(cd rust && cargo run --offline -p postext-package-sdk -- "$out/sdk")
+cd "$out/sdk"
+cargo check --offline --no-default-features --features cli \
+  --config "patch.crates-io.postext-verovio.path=\"$root/packages/postext-verovio\""
+```
+
+Before the change it gives 3 errors E0432. After it, the staged source compiles with `--features cli`, without features and with `--all-features`. `cargo package` and `sdk-check.py` were not run again.

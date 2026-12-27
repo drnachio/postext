@@ -20,10 +20,10 @@ mod path;
 mod text;
 mod times;
 
-use host::{Toolkit, Verovio};
-use postext_engine::{
+use crate::engine::{
     CancellationToken, EngravedSystem, Engraving, FontLibrary, Progress, Result, ScoreRequest, Session, Snapshot,
 };
+use host::{Toolkit, Verovio};
 use serde_json::json;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};

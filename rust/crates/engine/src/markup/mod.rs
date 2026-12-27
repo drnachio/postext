@@ -83,6 +83,10 @@ struct Options<'a> {
     exercise: usize,
     config: &'a Value,
     links: Links,
+    /// Where the block being read opens a formula and does not close it.
+    dollar: std::cell::Cell<Option<usize>>,
+    /// The same for the chapter, up to the end of each block.
+    unclosed: std::cell::RefCell<Vec<(usize, usize)>>,
 }
 
 impl<'a> Options<'a> {
@@ -117,6 +121,8 @@ impl<'a> Options<'a> {
             config,
             links: Links::new(),
             exercise: 0,
+            dollar: Default::default(),
+            unclosed: Default::default(),
         }
     }
 
@@ -300,6 +306,9 @@ impl Parser {
                 found.name = decode::DIRECTIVES.get(issue[3] as usize).map(|name| Arc::from(*name));
             }
             extra.issues.push(found);
+        }
+        for (start, end) in options.unclosed.take() {
+            extra.issues.push(extended::Issue::new("unclosedMath", start, end));
         }
         extra.finish(&cursor, &mut blocks);
         quotes::resolve(&mut blocks, config);

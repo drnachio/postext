@@ -301,3 +301,85 @@ fn a_block_after_a_line_of_the_review_keeps_its_own_start() {
     }
     assert_eq!(texts, 4);
 }
+
+/// The words of the first block, and what its marked spans say.
+fn first(md: &str) -> (String, Vec<String>) {
+    let parsed = Document::markdown(md).parse(0).unwrap();
+    let text = &parsed.block(0).unwrap().text;
+    let said = |s: &postext_engine::markup::Span| {
+        let words = text.value.encode_utf16().skip(s.range.start).take(s.range.len()).collect::<Vec<_>>();
+        let words = String::from_utf16(&words).unwrap();
+        match (s.hyperlink(), s.marks.bold, &s.role) {
+            (Some(url), ..) => Some(format!("{words}>{url}")),
+            (_, true, _) => Some(format!("{words}!")),
+            (_, _, Inline::Code) => Some(format!("{words}#")),
+            _ => None,
+        }
+    };
+    (text.value.to_string(), text.spans.iter().filter_map(said).collect())
+}
+
+#[test]
+fn a_mark_may_open_on_one_line_and_close_on_another() {
+    for (md, text, said) in [
+        ("One **two\nthree** four.", "One two three four.", "two three!"),
+        ("One [two\nthree](u) four.", "One two three four.", "two three>u"),
+        ("One `two\nthree` four.", "One two three four.", "two three#"),
+        ("One **two\r\nthree** four.", "One two three four.", "two three!"),
+        ("他说**“你\n好！”**\n“再见”", "他说“你好！”“再见”", "“你好！”!"),
+    ] {
+        assert_eq!(first(md), (text.into(), vec![said.to_owned()]), "{md}");
+    }
+    // Positions still lead to the source.
+    let md = "One **two\nthree** four.";
+    let parsed = Document::markdown(md).parse(0).unwrap();
+    let text = &parsed.block(0).unwrap().text;
+    let shown = text.value.find("three").unwrap();
+    assert_eq!(text.original(shown), md.find("three"));
+    // An item and a heading are one line, and a hard break stays.
+    assert_eq!(first("One\\\n**two\nthree**").0, "One\u{2028}two three");
+}
+
+#[test]
+fn a_dollar_that_never_closes_is_reported_where_it_stands() {
+    let md = "Good.\n\nCosts\nof $x + 1 and more.";
+    let source = Source::new(md);
+    let parsed = Parser::new().read(0, &source, &json!({})).unwrap();
+    let found: Vec<_> = parsed.diagnostics.iter().map(|d| d.code).collect();
+    assert_eq!(found, ["unclosedMath"]);
+    assert!(Document::markdown("Costs $5 and $6.").parse(0).unwrap().diagnostics.is_empty());
+}
+
+#[test]
+fn a_link_definition_is_alone_on_its_line() {
+    // Several words after the colon are text and never vanish.
+    assert_eq!(first("[Note]: several words of text").0, "[Note]: several words of text");
+    let with = |s: &str| first(&format!("{s}\n\n[id]: http://u 'Title'\n\n[Foo Bar]: <http://v>"));
+    for (md, text, said) in [
+        ("a [id] b", "a id b", "id>http://u"),
+        ("a [id][] b", "a id b", "id>http://u"),
+        ("a [foo  bar] b", "a foo bar b", "foo bar>http://v"),
+        ("a [w][id] b", "a w b", "w>http://u"),
+        ("wow![id] b <ab:c>", "wow![id] b ab:c", "ab:c>ab:c"),
+    ] {
+        assert_eq!(with(md), (text.into(), vec![said.to_owned()]), "{md}");
+    }
+}
+
+#[test]
+fn addresses_that_are_not_well_formed_leave_the_words() {
+    for (md, text, said) in [
+        ("a [b](File:A_(b).jpg) c", "a b c", Some("b>File:A_(b).jpg")),
+        ("a [b](u \"t (x\") c", "a b c", Some("b>u")),
+        ("a [b](u v) c", "a b c", None),
+        ("a [b]() c", "a [b]() c", None),
+        ("a [](u) c", "a [](u) c", None),
+        // A picture inside a sentence is not set, and a note after a cry is.
+        ("a ![b](u) c", "a c", None),
+        ("Death![^n]\n\n[^n]: x", "Death!\u{e1a6}", None),
+        // A brace that never closes is text after the words.
+        (":chip[A]{style", "\u{e1a0}{style", None),
+    ] {
+        assert_eq!(first(md), (text.into(), said.map(str::to_owned).into_iter().collect()), "{md}");
+    }
+}

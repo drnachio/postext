@@ -1,5 +1,5 @@
 //! Print a projection for differential tests only. No engine call needs JSON.
-use postext_engine::{BlockKind, ParsedChapter, Parser, Source, markup::ListKind};
+use postext_engine::{BlockKind, Inline, ParsedChapter, Parser, Source, markup::ListKind};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use std::time::Instant;
@@ -58,8 +58,41 @@ fn project(chapter: &ParsedChapter, index: usize) -> Value {
                 .map(|s| (s.range.end, s.marks.bold, s.marks.italic, s.marks.underline, s.marks.strike))
                 .collect::<Vec<_>>()
         );
+        r["inline"] = json!(b.text.spans.iter().flat_map(inline).collect::<Vec<_>>());
+    }
+    if !b.annotations.is_empty() {
+        r["annotations"] = json!(b.annotations.iter().map(|a| (&a.name, &a.label, &a.attrs)).collect::<Vec<_>>());
     }
     r
+}
+
+/// What a span says besides its words, as `[start, end, kind, value]`.
+fn inline(s: &postext_engine::markup::Span) -> Vec<Value> {
+    let mut out = vec![];
+    let mut add = |kind: &str, value: &str| out.push(json!([s.range.start, s.range.end, kind, value]));
+    match &s.role {
+        Inline::Code => add("code", ""),
+        Inline::Reference(id) => add("ref", id),
+        Inline::Footnote(id) => add("note", id),
+        Inline::Math(tex) => add("math", tex),
+        Inline::Citation(raw) => add("cite", raw),
+        Inline::Ruby(rt, _) => add("ruby", rt),
+        // The field of an exercise is a chip in 1.x.
+        Inline::Object(kind, label) if matches!(&**kind, "chip" | "gap" | "conum") => add("chip", label),
+        Inline::Object(kind, _) => add(kind, s.attrs.get("color").map_or("", |c| c)),
+        Inline::Mark(name) if matches!(&**name, "sub" | "sup") => add("script", name),
+        _ => (),
+    }
+    if let Some(url) = s.hyperlink() {
+        add("link", url);
+    }
+    if let Some(style) = &s.marks.character {
+        add("style", style);
+    }
+    if s.marks.small_caps || matches!(&s.role, Inline::Mark(name) if &**name == "smallcaps") {
+        add("smallcaps", "");
+    }
+    out
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

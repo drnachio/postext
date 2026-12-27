@@ -3,7 +3,7 @@
 //! missing settings, except when an old value needs a unit conversion.
 use super::Chapter;
 use super::manifest::array;
-use super::signals::{Signals, cjk, has_string};
+use super::signals::{Signals, cjk};
 use serde_json::{Value, json};
 
 fn put(root: &mut Value, path: &str, value: impl Into<Value>) {
@@ -197,7 +197,7 @@ fn early(c: &mut Value, v: u64, s: &Signals, styles: bool) {
         }
     }
     if v < 10 {
-        if s.line_verse || (s.plain_verse && c["bodyText"]["verse"]["layout"] != "bayt") {
+        if s.line_verse || (s.auto_verse && c["bodyText"]["verse"]["layout"] != "bayt") {
             put(c, "bodyText.verse.tighten", false);
         }
         design(c, v);
@@ -215,7 +215,7 @@ fn early(c: &mut Value, v: u64, s: &Signals, styles: bool) {
         if s.circled {
             put(c, "cjk.circledNumbers", "western");
         }
-        if s.cjk || has_string(c, |s| s.chars().any(cjk)) {
+        if s.cjk || c.to_string().contains(cjk) {
             put(c, "cjk.composeDesignText", false);
         }
         if s.embedded {
@@ -303,7 +303,7 @@ pub(super) fn apply(c: &mut Value, version: u64, chapters: &[Chapter]) {
     if version < 17 && styles {
         put(c, "bodyText.paragraphStylesInBoxes", "document");
     }
-    if version < 18 && (s.marks || has_string(c, |s| s.contains(":mark["))) {
+    if version < 18 && (s.marks || c.to_string().contains(":mark[")) {
         put(c, "markStyles", json!([{"id":"mark","name":"Mark"}]));
         each(c, "/markStyles", |style| put(style, "borderRadius", json!({"value":0.2,"unit":"em"})));
     }

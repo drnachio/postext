@@ -10780,8 +10780,8 @@ look for the markup of the 1.x writer: a `<span>` for each word, and the name
 of the resource in that of its file. The native page has other markup for
 the same versions, and shares its files too.
 
-Two differences stay. The native command does not use the network unless
-`--no-offline` asks for it, and it has no `--validate`.
+Two differences stay. The native command has no `--validate`, because it starts no other program. Its use of the network is now that of 1.x (ADR 423). The four
+tests that waited for other work pass since ADR 389, 390 and 393: 114 of 116 pass, and the two that fail read the markup of `--switcher`.
 
 ## 389. A book may go on from a longer one
 
@@ -11392,7 +11392,8 @@ prints each case that was equal before.
 Status: accepted (2026-12-26), #2702. Adds to ADR 408.
 
 The 431 chapters of the published books are compared with their trees of 1.x, in their own faces, with their pictures and their music
-drawn by the host (`migration/tree/scores.mjs`). 377 trees are equal. Of the 2,209 stored chapters, 2,141 are.
+drawn by the host (`migration/tree/scores.mjs`). 377 trees are equal. A later comparison gives 372, with the
+causes in CONFORMANCE.md, "The document trees of the public chapters". Of the 2,209 stored chapters, 2,141 are.
 
 **Names.** A block is `block-{chapter}-{index}`, its continuation adds `-cont-{page}-{fragment}`, and a row that the book makes is
 `made-{page}-{fragment}`. The name depends on the block and its place, and not on how many were written before, so that the pages can
@@ -11922,3 +11923,30 @@ with their rules in `results/braille/nemeth-*.json`, and `nemeth-diff.py` fails 
 **Limits.** No certified transcriber has reviewed these rules. Labels of braces are written in line, the click letter is taken as a parallel
 sign, and Cyrillic cells come from *World Braille Usage*: these are interpretations. Not done, as in 1.x: spacing around shapes, single
 letters in a series, and the bar of "such that".
+
+## 432. The lines of a paragraph are read as one text
+
+Status: accepted (2026-12-27), #2443 and #2775.
+
+The inline reader took each source line on its own, so a mark that opened on one line and closed on the next was printed as typed. The public
+books keep a paragraph on one line and did not show it.
+
+- The lines of a block are joined before the marks are read, and the positions are then taken back to the source. The words of a balloon are
+  still read line by line, because each line there is a line of the balloon.
+- The space of a line end goes when the characters beside it are Chinese or Japanese, by the rule of 1.x (CSS Text 3, 4.1.3). It is decided
+  on the text without marks.
+- Links, link definitions and addresses follow the grammar of 1.x. An address that is not well formed leaves its words without a link.
+- A `$` that never closes is reported as `unclosedMath`, as in 1.x.
+
+**Kept differences.** An index mark, an anchor or inline code that a line end cuts is read here; 1.x prints the first two as text and drops the
+style of the third. `***x** y*` is read as in CommonMark. An unclosed list of references or table of contents is reported.
+
+The settings that a project saved under older rules gets come from the same content tests as in 1.x, one for one (`project/signals`).
+
+## 433. The criterion for differences with 1.x
+
+Status: accepted by the owner (2026-12-26), #2441.
+
+The native engine must behave as 1.x, except where the old behaviour is a fault that the new one corrects. A difference that corrects a fault
+stays, and a decision explains it. Any other difference is pending work, also when an earlier decision recorded it as kept. The kept
+differences are read against this rule in #2451 before the default changes. Stored results of 1.x are never edited to hide a difference.

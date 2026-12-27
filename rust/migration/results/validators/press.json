@@ -1,0 +1,14 @@
+{
+ "books": 591,
+ "totals": {
+  "x1a": {
+   "files": 591,
+   "passed": 591
+  },
+  "x4": {
+   "files": 591,
+   "passed": 591
+  }
+ },
+ "rules": {}
+}

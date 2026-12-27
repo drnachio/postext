@@ -5,7 +5,9 @@ for borrowed native data, cancellation tokens, custom providers and progress.
 This crate translates a small set of commands for callers that cannot borrow Rust
 types. Each handle owns a document, its current composition and its caches. No
 layout rule lives in a binding. The session interface is opt-in during migration.
-The existing JavaScript exports, kernel WASM and Python command client are unchanged.
+The defaults of the JavaScript packages and of the Python command client are unchanged.
+`postext` can also [lay out with a session](#pages-for-the-renderers-of-postext) when
+a program asks for it.
 
 With `capabilities().unknownConfigKeys`, call
 `session.unknownConfigKeys(config)` from TypeScript or
@@ -36,6 +38,14 @@ rules with `native` in place of `session`. Copy it to a file ending in `.node`.
 The WASM file is `target/wasm32-unknown-unknown/release/postext_session.wasm`.
 It imports nothing. Compile it once and instantiate it on each worker. A worker
 owns its own sessions and can pass copies of pages or binary results back to the UI.
+
+For a module to publish, use the script. It takes the pinned toolchain only
+and leaves the names of local folders out. With `--repeat` it builds two
+copies of the sources from nothing and fails when the bytes differ.
+
+```sh
+node rust/scripts/session-wasm.mjs postext_session.wasm --features idml-import --repeat
+```
 
 `raster` adds CPU image codecs, `course` adds SCORM, `bundled-fonts` embeds
 offline faces and `press-profiles` embeds the ICC catalog. `session-full` opts
@@ -137,6 +147,34 @@ and non-reentrant. Use a worker for long work. Revision guards prevent stale
 commits. They cannot interrupt a running call. The native Rust API exposes
 cooperative cancellation and progress while composing or exporting.
 
+### Cancel a long job
+
+Protocol 1 has no command to cancel. Give each job that may be cancelled a
+worker of its own, and end the worker.
+
+```ts
+const worker = new Worker(jobUrl, { type: 'module' }); // opens, composes, posts the result
+cancelButton.onclick = () => worker.terminate();
+```
+
+| Host | What ends a job | When |
+| --- | --- | --- |
+| WASM in a browser or a Node worker | `worker.terminate()` | At once, in the middle of the call |
+| Node add-on in a worker | `worker.terminate()` | When the call returns. No result is delivered, and other threads are not held up |
+| Python, C | End the process of the job. A thread cannot be ended | At once |
+| Rust | A `CancellationToken` given to `compose_with` of the [engine](../engine/README.md) | At the next check |
+
+The sessions of the worker, their fonts and their memory go with it.
+Sessions of other workers and of the page are not touched, even of the
+same module. A cancelled job leaves nothing to continue from: start another
+worker. Keep a session that a reader edits out of the workers that you may
+end. To check a build of either kind:
+
+```sh
+node --expose-gc rust/migration/session-cancel.mjs postext_session.wasm --browser
+node --expose-gc rust/migration/session-cancel.mjs postext-session.node
+```
+
 ### Retained compact archives
 
 A library reporting `compactVdt: 1` accepts a saved PVDT v1 document
@@ -222,8 +260,9 @@ revision of the last reading. The answer then has `moves`, a list of
 `{at, delta}`: in the pages kept, a place in the source from `at` on, in
 UTF-16 units, is now `delta` further, for each move in order. An answer
 without `moves` is a whole tree. That happens after an edit of a fence, of
-attributes or of the number of blocks, in a book of several chapters, and
-when `since` is not the last revision read.
+attributes or of the number of blocks, in a book of several chapters,
+after more than 1,024 edits, and when `since` is not the last revision
+read.
 
 `NativeLayout` of `postext` does all of this from the arguments of
 `buildDocument`. It keeps its fonts from one document to the next, and
@@ -236,7 +275,7 @@ import { NativeLayout, nativeObstacle } from 'postext';
 
 const layout = new NativeLayout(await SessionLibrary.fromWasm(bytes));
 layout.registerFont(font, { family: 'EB Garamond', weight: 400 });
-if (!nativeObstacle(content, config)) draw(layout.document(content, config));
+if (!nativeObstacle(content)) draw(layout.document(content, config));
 ```
 
 The layout worker of `postext` does the same out of the page:

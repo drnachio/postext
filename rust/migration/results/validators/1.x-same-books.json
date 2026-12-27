@@ -1,0 +1,132 @@
+{
+ "commit": "f877ce3f7088ebed670d35820e405bddc733b5d5",
+ "executable": "44910a10dd7466e5",
+ "tools": [
+  "veraPDF 1.28.0",
+  "EPUBCheck v5.4.0"
+ ],
+ "books": 106,
+ "checks": {
+  "2u": {
+   "files": 106,
+   "passed": 105
+  },
+  "4": {
+   "files": 106,
+   "passed": 101
+  },
+  "fixed": {
+   "files": 106,
+   "passed": 101
+  },
+  "reflowable": {
+   "files": 106,
+   "passed": 104
+  },
+  "ua1": {
+   "files": 106,
+   "passed": 101
+  },
+  "ua2": {
+   "files": 106,
+   "passed": 100
+  }
+ },
+ "rules": {
+  "2u 6.2.11.5-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "Glyph width 500 in the embedded font program is not consistent with the Widths entry of the font dictionary (value 1000)"
+  },
+  "2u 6.2.11.7.2-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The glyph can not be mapped to Unicode"
+  },
+  "2u 6.2.11.8-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The document contains a reference to the .notdef glyph"
+  },
+  "4 6.2.10.5-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "Glyph width 500 in the embedded font program is not consistent with the Widths entry of the font dictionary (value 1000)"
+  },
+  "4 6.2.10.8-1": {
+   "files": 4,
+   "first": "cookbook/chinese-exercise-book/zh/chinese-exercise-book.postext",
+   "at": "The ActualText entry contains Unicode PUA (Private Use Area) code points"
+  },
+  "4 6.2.10.9-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The document contains a reference to the .notdef glyph"
+  },
+  "fixed NAV-011": {
+   "files": 2,
+   "first": "cookbook/broadsheet-six-columns/en/broadsheet-six-columns.postext",
+   "at": "OEBPS/nav.xhtml:15 \"toc\" nav must be in reading order; link target \"OEBPS/pages/page-0001.xhtml#h-1-3\" is before the previous link’s target in document order."
+  },
+  "fixed RSC-005": {
+   "files": 3,
+   "first": "bundles/postext-guide.postext",
+   "at": "OEBPS/pages/page-0003.xhtml:19 Error while parsing file: element \"a\" missing required attribute \"href\""
+  },
+  "reflowable NAV-011": {
+   "files": 2,
+   "first": "cookbook/broadsheet-six-columns/en/broadsheet-six-columns.postext",
+   "at": "OEBPS/nav.xhtml:39 \"toc\" nav must be in reading order; link target \"OEBPS/text/chapter-001.xhtml#h-15\" is before the previous link’s target in document order."
+  },
+  "ua1 7.1-3": {
+   "files": 1,
+   "first": "cookbook/school-atlas-labelled-maps/ar/school-atlas-labelled-maps.postext",
+   "at": "Content is neither marked as Artifact nor tagged as real content"
+  },
+  "ua1 7.21.7-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The glyph can not be mapped to Unicode"
+  },
+  "ua1 7.21.8-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The document contains a reference to the .notdef glyph"
+  },
+  "ua1 7.3-1": {
+   "files": 4,
+   "first": "bundles/postext-guide.postext",
+   "at": "Figure structure element neither has an alternate description nor a replacement text"
+  },
+  "ua2 8.2.2-1": {
+   "files": 1,
+   "first": "cookbook/school-atlas-labelled-maps/ar/school-atlas-labelled-maps.postext",
+   "at": "Content is neither marked as Artifact nor tagged as real content"
+  },
+  "ua2 8.2.5.27-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "Structure element 27 0 obj contains Caption as its 420 child instead of first or last one"
+  },
+  "ua2 8.4.3-2": {
+   "files": 4,
+   "first": "cookbook/chinese-exercise-book/zh/chinese-exercise-book.postext",
+   "at": "The ActualText entry contains Unicode PUA (Private Use Area) code points"
+  },
+  "ua2 8.4.5.8-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The glyph can not be mapped to Unicode"
+  },
+  "ua2 8.4.5.9-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "The document contains a reference to the .notdef glyph"
+  },
+  "ua2 Table 5. Document-Caption-1": {
+   "files": 1,
+   "first": "bundles/postext-guide.postext",
+   "at": "<Document> contains <Caption>"
+  }
+ }
+}

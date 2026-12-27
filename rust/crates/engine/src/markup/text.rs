@@ -1,3 +1,4 @@
+mod lines;
 mod reading;
 use super::model::Jump;
 use super::{Attributes, Inline, Marks, Span, Text};
@@ -98,9 +99,55 @@ impl Builder {
     /// The last code space is visible before a following run, but
     /// collapses at the end of a block, including nested emphasis.
     pub(super) fn finish_inline(mut self) -> Text {
+        if self.spans.last().is_some_and(|s| s.role == Inline::Code) {
+            self.trim_space();
+        }
+        self.finish()
+    }
+
+    /// Take the source positions of a text made of `pieces`, each given by
+    /// where it starts in that text and in the source.
+    pub(super) fn relocate(&mut self, pieces: &[(usize, usize)]) {
+        let place = |at: usize| {
+            let i = pieces.partition_point(|p| p.0 <= at).saturating_sub(1);
+            (pieces.get(i).map_or(at, |p| at - p.0 + p.1), pieces.get(i + 1).map_or(usize::MAX, |p| p.0))
+        };
+        let runs = std::mem::take(&mut self.jumps);
+        let first = Jump { display: 0, original: self.first as u32, escaped: false, reading: false };
+        let ends = runs.iter().map(|j| j.display as usize).chain([self.units]).collect::<Vec<_>>();
+        let mut next = None;
+        for (run, end) in [first].iter().chain(&runs).zip(ends) {
+            let (mut display, mut at) = (run.display as usize, run.original as usize);
+            let mut reading = run.reading;
+            while display < end {
+                let (original, limit) = place(at);
+                if next.is_none() {
+                    self.first = original;
+                } else if next != Some(original) || reading {
+                    let (display, original) = (display as u32, original as u32);
+                    self.jumps.push(Jump { display, original, escaped: run.escaped, reading });
+                }
+                let n = (end - display).min(limit - at);
+                (display, at, reading) = (display + n, at + n, false);
+                next = Some(original + n);
+            }
+        }
+        for range in self.spans.iter_mut().filter_map(|s| s.replacement.as_mut()) {
+            *range = place(range.start).0..place(range.end.max(1) - 1).0 + 1;
+        }
+    }
+
+    pub fn plain(&mut self, text: &str, at: usize) {
+        self.push(text, at, &Marks::default(), Inline::Text, &Attributes::new(), None);
+    }
+
+    pub fn ends_with(&self, c: char) -> bool {
+        self.value.ends_with(c)
+    }
+    /// Take back the space that ends the text.
+    pub(super) fn trim_space(&mut self) {
         if self.value.ends_with(' ')
             && let Some(s) = self.spans.last_mut()
-            && s.role == Inline::Code
         {
             self.value.pop();
             self.units -= 1;
@@ -112,16 +159,8 @@ impl Builder {
                 self.jumps.pop();
             }
         }
-        self.finish()
     }
 
-    pub fn plain(&mut self, text: &str, at: usize) {
-        self.push(text, at, &Marks::default(), Inline::Text, &Attributes::new(), None);
-    }
-
-    pub fn ends_with(&self, c: char) -> bool {
-        self.value.ends_with(c)
-    }
     pub fn is_empty(&self) -> bool {
         self.value.is_empty()
     }

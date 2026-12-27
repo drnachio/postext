@@ -129,13 +129,53 @@ jobs:
           path: .ci-passed
           key: passed-test-${{ matrix.name }}${{ matrix.checks && '-checked' || '' }}-${{ steps.hash.outputs.hash }}
 
+  # The native command (packages/postext-rust), whose files the EPUBCheck and
+  # veraPDF jobs also check (#2448). It is kept under the hash of what it is
+  # built from, so a run that does not touch the Rust engine builds nothing
+  # and takes a few seconds. `samples` is that hash with this file (it names
+  # the books), the script and the books of the check.
+  native:
+    name: Native command
+    needs: lockfile
+    runs-on: ubuntu-latest
+    outputs:
+      binary: ${{ steps.hash.outputs.binary }}
+      samples: ${{ steps.hash.outputs.samples }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: hash
+        env:
+          BINARY: ${{ hashFiles('rust/Cargo.*', 'rust/crates/**', 'packages/postext-rust/Cargo.*', 'packages/postext-rust/src/**', 'packages/postext-verovio/**', 'packages/postext-cli/fonts/**', 'packages/postext/icc/**', '!**/target/**', '!**/node_modules/**') }}
+          SAMPLES: ${{ hashFiles('.github/workflows/ci.yml', 'rust/migration/native-validators.py', 'apps/web/public/cookbook/*/en/*.postext') }}
+        run: |
+          echo "binary=$BINARY" >> "$GITHUB_OUTPUT"
+          echo "samples=$BINARY-$SAMPLES" >> "$GITHUB_OUTPUT"
+      - id: built
+        uses: actions/cache/restore@v4
+        with:
+          path: .native
+          key: native-command-${{ runner.os }}-${{ steps.hash.outputs.binary }}
+          lookup-only: true
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          (cd packages/postext-rust && cargo build --locked --release --features cli --bin postext-native)
+          mkdir -p .native && cp packages/postext-rust/target/release/postext-native .native/
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .native
+          key: native-command-${{ runner.os }}-${{ steps.hash.outputs.binary }}
+
   # W3C EPUBCheck on postext-epub's sample books (src/epubcheck.test.ts,
   # skipped by `pnpm test`): fixed and reflowable, with and without a
   # cover, must pass with no errors or warnings. The runner's Java runs the
-  # official release.
+  # official release. Then the same on eight Cookbook recipes as the native
+  # command writes them, with a marker of their own.
   epubcheck:
     name: EPUBCheck
-    needs: lockfile
+    needs: [lockfile, native]
     runs-on: ubuntu-latest
     env:
       EPUBCHECK: '1'
@@ -152,9 +192,16 @@ jobs:
           path: .ci-passed
           key: passed-epubcheck-${{ steps.hash.outputs.hash }}
           lookup-only: true
+      - id: native
+        if: ${{ !inputs.full }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-passed-native
+          key: passed-epubcheck-native-${{ needs.native.outputs.samples }}
+          lookup-only: true
 
-      - name: EPUBCheck
-        if: steps.passed.outputs.cache-hit != 'true'
+      - name: Install EPUBCheck
+        if: steps.passed.outputs.cache-hit != 'true' || steps.native.outputs.cache-hit != 'true'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/epubcheck.zip" https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip
           unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP/epubcheck"
@@ -162,8 +209,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin"
           printf '#!/bin/sh\nexec java -jar "%s" "$@"\n' "$JAR" > "$RUNNER_TEMP/bin/epubcheck"
           chmod +x "$RUNNER_TEMP/bin/epubcheck"
-          export PATH="$RUNNER_TEMP/bin:$PATH"
-          epubcheck --version
+          "$RUNNER_TEMP/bin/epubcheck" --version
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: EPUBCheck
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: |
           pnpm turbo run build --filter=postext-epub...
           pnpm --filter postext-epub epubcheck
 
@@ -175,16 +226,40 @@ jobs:
           path: .ci-passed
           key: passed-epubcheck-${{ steps.hash.outputs.hash }}
 
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .native
+          key: native-command-${{ runner.os }}-${{ needs.native.outputs.binary }}
+          fail-on-cache-miss: true
+      - name: Samples of the native command
+        if: steps.native.outputs.cache-hit != 'true'
+        env:
+          CHECK: epub
+          JOBS: 2
+          OFFLINE: '1'
+          ONLY: recipe-card/en/,exam-paper/en/,fillable-order-form/en/,course-notes-accessible-maths/en/,novel-footnotes-column-foot/en/,comic-epub-guided-view/en/,code-listings-and-keycaps/en/,names-and-subjects-indexes/en/
+        run: python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+      - if: steps.native.outputs.cache-hit != 'true'
+        run: mkdir -p .ci-passed-native && echo ok > .ci-passed-native/hash
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-passed-native
+          key: passed-epubcheck-native-${{ needs.native.outputs.samples }}
+
   # veraPDF on postext-pdf's tagged and archival files (#1962): every PDF/A
   # target and combination of src/__tests__/pdfaConformance.test.ts, PDF/A-1b
   # and 1a with flattened transparency (pdfa1Conformance.test.ts, #1994), and the
   # PDF/UA-1 checks of the other VERAPDF tests (skipped by `pnpm test`). The
   # runner's Java installs the pinned release headless, as Homebrew does.
   # Poppler gives the mixed-direction suite (bidiTagging.test.ts, #2412) its
-  # `pdftotext` word check.
+  # `pdftotext` word check. Then PDF/A-2u, PDF/UA-1, PDF/A-4 and PDF/UA-2 on
+  # eight Cookbook recipes as the native command writes them, with a marker
+  # of their own.
   verapdf:
     name: veraPDF
-    needs: lockfile
+    needs: [lockfile, native]
     runs-on: ubuntu-latest
     env:
       VERAPDF: '1'
@@ -201,17 +276,28 @@ jobs:
           path: .ci-passed
           key: passed-verapdf-${{ steps.hash.outputs.hash }}
           lookup-only: true
+      - id: native
+        if: ${{ !inputs.full }}
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-passed-native
+          key: passed-verapdf-native-${{ needs.native.outputs.samples }}
+          lookup-only: true
 
-      - name: veraPDF
-        if: steps.passed.outputs.cache-hit != 'true'
+      - name: Install veraPDF
+        if: steps.passed.outputs.cache-hit != 'true' || steps.native.outputs.cache-hit != 'true'
         run: |
           command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
           curl -fsSL -o "$RUNNER_TEMP/verapdf.zip" https://software.verapdf.org/rel/1.28/verapdf-greenfield-1.28.2-installer.zip
           unzip -q "$RUNNER_TEMP/verapdf.zip" -d "$RUNNER_TEMP/verapdf-installer"
           JAR=$(find "$RUNNER_TEMP/verapdf-installer" -name 'verapdf-izpack-installer-*.jar' | head -1)
           java -DINSTALL_PATH="$RUNNER_TEMP/verapdf" -jar "$JAR" -options-system
-          export PATH="$RUNNER_TEMP/verapdf:$PATH"
-          verapdf --version
+          "$RUNNER_TEMP/verapdf/verapdf" --version
+          echo "$RUNNER_TEMP/verapdf" >> "$GITHUB_PATH"
+
+      - name: veraPDF
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: |
           pnpm turbo run build --filter=postext-pdf...
           pnpm --filter postext-pdf verapdf
 
@@ -222,6 +308,28 @@ jobs:
         with:
           path: .ci-passed
           key: passed-verapdf-${{ steps.hash.outputs.hash }}
+
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .native
+          key: native-command-${{ runner.os }}-${{ needs.native.outputs.binary }}
+          fail-on-cache-miss: true
+      - name: Samples of the native command
+        if: steps.native.outputs.cache-hit != 'true'
+        env:
+          CHECK: pdf
+          JOBS: 2
+          OFFLINE: '1'
+          ONLY: recipe-card/en/,exam-paper/en/,fillable-order-form/en/,course-notes-accessible-maths/en/,novel-footnotes-column-foot/en/,comic-epub-guided-view/en/,code-listings-and-keycaps/en/,names-and-subjects-indexes/en/
+        run: python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+      - if: steps.native.outputs.cache-hit != 'true'
+        run: mkdir -p .ci-passed-native && echo ok > .ci-passed-native/hash
+      - if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .ci-passed-native
+          key: passed-verapdf-native-${{ needs.native.outputs.samples }}
 
   # JATS (#1964): `postext jats` writes the fixture article of postext/jats
   # in every tag set, and xmllint validates each file against the official
@@ -454,7 +562,7 @@ jobs:
   ci:
     name: Build & Check
     if: always()
-    needs: [lockfile, release-scripts, test, epubcheck, verapdf, jats, wasm, web-build, checks, cli-windows]
+    needs: [lockfile, release-scripts, test, native, epubcheck, verapdf, jats, wasm, web-build, checks, cli-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

@@ -194,6 +194,8 @@ fn stdin_without_files_or_path_and_explicit_option_failures() {
         let report = json(run(dir, &args, text), 2);
         assert!(report["error"].is_string());
     }
+    let version = run(dir, &["import-idml", "--version"], b"");
+    assert!(version.status.success() && version.stdout.starts_with(b"postext "));
     let missing = json(run(dir, &["info", "missing.md", "--json"], b""), 1);
     assert!(missing["error"].as_str().unwrap().contains("missing.md"));
     assert!(fs::read_dir(dir).unwrap().next().is_none());
@@ -756,10 +758,12 @@ fn idml_import_accepts_command_clients_and_reopens_a_native_book() {
         ["--changes", "drop"],
         ["--document", "absent.idml"],
         ["-o", "-"],
+        ["--cache-dir", ""],
     ] {
         let rec = json(run(dir, &["import-idml", "-", "--json", pair[0], pair[1]], &bytes), 2);
         assert!(rec["outputs"].as_array().unwrap().is_empty());
     }
+    json(run(dir, &["import-idml", "-", "--json", "--cache-dir", "cache", "-o", "cached.postext"], &bytes), 0);
     json(run(dir, &["import-idml", "-", "--json", "-o", "broken.postext"], b"bad"), 1);
     assert!(!dir.join("broken.postext").exists());
 }

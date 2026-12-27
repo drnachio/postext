@@ -1,7 +1,7 @@
 //! Widths of the words of a score: in the face they are set in, and in the
 //! one that Verovio spaces them by.
 use super::times::{ADVANCES, PAIRS};
-use postext_engine::{FontLibrary, ShapeOptions, Typesetter};
+use crate::engine::{FontLibrary, ShapeOptions, Typesetter};
 
 /// Width of a text in Times New Roman, in ems. None with a character that
 /// the table lacks.

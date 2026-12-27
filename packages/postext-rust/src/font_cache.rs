@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use postext_engine::{Document, FontDescriptor, FontLibrary};
+use crate::engine::{Document, FontDescriptor, FontLibrary};
 use serde_json::Value;
 
 /// A weight, and whether the face is an italic.
@@ -225,8 +225,8 @@ impl FontCache {
 #[cfg(feature = "download")]
 mod fetch {
     use super::{CachedFamily, Cut, FontCache, key, slug};
+    use crate::engine::{FontDescriptor, FontLibrary};
     use crate::error::{Error, Result};
-    use postext_engine::{FontDescriptor, FontLibrary};
     use serde_json::{Map, Value, json};
     use std::io::{Read, Write};
     use std::path::Path;

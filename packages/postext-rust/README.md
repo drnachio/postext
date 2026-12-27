@@ -168,12 +168,15 @@ cut gives `faceSubstituted`. Metadata cannot add a face or change
 geometry. Without an explicit root the executable skips this check.
 
 The commands are `info`, `check`, `config`, `design`, `build`, `diff`,
-`join`, `pack`, `unpack`, `image`, `images`, `pdf`, `html`, `epub`,
-`cover`, `scorm`, `jats`, `bits`, `docx`, `import-docx`, `idml`,
-`import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
+`diagram`, `fonts`, `join`, `pack`, `unpack`, `image`, `images`, `pdf`,
+`html`, `epub`, `cover`, `scorm`, `jats`, `bits`, `docx`, `import-docx`,
+`idml`, `import-idml`, `brf` and `pef`. Single pages support SVG, PNG, JPEG
 and lossless WebP. HTML and EPUB default to fixed pages. SCORM defaults
-to reflowable 2004. See `--help` for options. The native command set is
-under development. It rejects unsupported flags with exit status 2. A
+to reflowable 2004. See `--help` for options. The 24 commands of
+1.x are here, and `scorm` and `pef` besides. The option `--validate` is not here, because it starts
+veraPDF and this program starts no other one, and the markup of
+`html --switcher` is different. The command rejects unknown options with
+exit status 2. A
 failed operation returns 1. A problem selected by `--strict` or
 `--fail-on` returns 3 and retains the output. For machine use, `--json`
 prints the command report. When combined with `-o -`, the report follows
@@ -376,8 +379,10 @@ or PNG. The settings are those of `epubGeneration`. From Rust read
 `Publication::weight`.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
-executable with the compatible command clients. Their default still
-selects the established CLI, which supports the wider command set.
+executable with the compatible command clients. Their default is
+still the 1.x command. Of the 116 tests of that command that can run on
+another program, 114 pass on this one. The other two read the markup of
+`html --switcher`.
 Native publication and quality coverage are recorded in the
 [conformance log](https://github.com/drnachio/postext/blob/develop/rust/migration/CONFORMANCE.md).
 

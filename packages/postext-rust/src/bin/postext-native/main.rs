@@ -214,6 +214,11 @@ fn main() -> ExitCode {
         Ok(args) if args.flag("help") => {
             return screen(Some(command));
         }
+        Ok(args) if args.flag("version") => {
+            let v = env!("CARGO_PKG_VERSION");
+            println!("postext {v} (engine {v})");
+            return ExitCode::SUCCESS;
+        }
         Ok(args) => {
             terminal::set_color(args.get("color").map(|v| v == "true"));
             report = report.aloud(args);

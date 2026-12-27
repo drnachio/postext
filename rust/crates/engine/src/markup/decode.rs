@@ -132,6 +132,9 @@ pub(super) fn block(cursor: &Cursor<'_>, options: &Options<'_>, arena: &ChapterA
             (cursor.slice(ta, tb)?, ta.saturating_sub(a) as usize)
         };
         inline::read(&mut item, raw, offset, options);
+        if let Some(at) = options.dollar.take() {
+            options.unclosed.borrow_mut().push((a as usize + at, b as usize));
+        }
     } else if flags & BFLAG_PLAIN_IDENTITY != 0 {
         item.text = Text::plain(cursor.slice(ta, tb)?, ta.saturating_sub(a) as usize);
     } else if row[7] > 0 {
