@@ -1,0 +1,1395 @@
+d	(	md	(
+d	)	md	)
+d	.	md	
+d	/	md	/
+d	<	md	⟨
+d	>	md	⟩
+d	[	md	[
+d	\Arrowvert	md	‖
+d	\Downarrow	md	⇓
+d	\Uparrow	md	⇑
+d	\Updownarrow	md	⇕
+d	\Vert	md	‖	texClass=0
+d	\\	md	\
+d	\arrowvert	md	⏐
+d	\backslash	md	\
+d	\bracevert	md	⎪
+d	\downarrow	md	↓
+d	\gt	md	⟩
+d	\lVert	md	‖	texClass=4
+d	\langle	md	⟨
+d	\lbrace	md	{
+d	\lbrack	md	[
+d	\lceil	md	⌈
+d	\lfloor	md	⌊
+d	\lgroup	md	⟮
+d	\llcorner	md	⌞
+d	\lmoustache	md	⎰
+d	\lparen	md	(
+d	\lrcorner	md	⌟
+d	\lt	md	⟨
+d	\lvert	md	|	texClass=4
+d	\rVert	md	‖	texClass=5
+d	\rangle	md	⟩
+d	\rbrace	md	}
+d	\rbrack	md	]
+d	\rceil	md	⌉
+d	\rfloor	md	⌋
+d	\rgroup	md	⟯
+d	\rmoustache	md	⎱
+d	\rparen	md	)
+d	\rvert	md	|	texClass=5
+d	\ulcorner	md	⌜
+d	\uparrow	md	↑
+d	\updownarrow	md	↕
+d	\urcorner	md	⌝
+d	\vert	md	|	texClass=0
+d	\{	md	{
+d	\|	md	‖	texClass=0
+d	\}	md	}
+d	]	md	]
+d	|	md	|	texClass=0
+e	Bmatrix	Array	␀	\{	\}	c
+e	Bmatrix*	MtMatrix	␀	\{	\}
+e	Bsmallmatrix	MtSmallMatrix	␀	\{	\}	c
+e	Bsmallmatrix*	MtSmallMatrix	␀	\{	\}
+e	CD	CD
+e	Vmatrix	Array	␀	\Vert	\Vert	c
+e	Vmatrix*	MtMatrix	␀	\Vert	\Vert
+e	Vsmallmatrix	MtSmallMatrix	␀	\Vert	\Vert	c
+e	Vsmallmatrix*	MtSmallMatrix	␀	\Vert	\Vert
+e	align	EqnArray	␀	true	true	rl	0em 2em
+e	align*	EqnArray	␀	false	true	rl	0em 2em
+e	alignat	AlignAt	␀	true	true
+e	alignat*	AlignAt	␀	false	true
+e	aligned	AmsEqnArray	␀	␀	␀	rl	0em 2em	.5em	D
+e	alignedat	AlignAt	␀	false	false
+e	array	AlignedArray
+e	bmatrix	Array	␀	[	]	c
+e	bmatrix*	MtMatrix	␀	[	]
+e	bsmallmatrix	MtSmallMatrix	␀	[	]	c
+e	bsmallmatrix*	MtSmallMatrix	␀	[	]
+e	cases	Array	␀	\{	.	ll	␀	.2em	T
+e	cases*	Cases	␀	{	
+e	crampedsubarray	Array	␀	␀	␀	␀	0em	0.1em	S'	1
+e	dcases	Array	␀	\{		ll	␀	.2em	D
+e	dcases*	Cases	␀	{		D
+e	drcases	Array	␀		\}	ll	␀	.2em	D
+e	drcases*	Cases	␀		}	D
+e	empheq	!Empheq	empheq
+e	eqnarray	EqnArray	␀	true	true	rcl	0em 0.278em	.5em
+e	eqnarray*	EqnArray	␀	false	true	rcl	0em 0.278em	.5em
+e	equation	Equation	␀	true
+e	equation*	Equation	␀	false
+e	flalign	FlalignArray	␀	true	false	true	rlc	auto auto fit
+e	flalign*	FlalignArray	␀	false	false	true	rlc	auto auto fit
+e	gather	EqnArray	␀	true	true	c
+e	gather*	EqnArray	␀	false	true	c
+e	gathered	AmsEqnArray	␀	␀	␀	c	␀	.5em	D
+e	lgathered	AmsEqnArray	␀	␀	␀	l	␀	.5em	D
+e	matrix	Array	␀	␀	␀	c
+e	matrix*	MtMatrix	␀	␀	␀
+e	multline	Multline	␀	true
+e	multline*	Multline	␀	false
+e	multlined	MtMultlined
+e	numcases	!NumCases	cases
+e	pmatrix	Array	␀	(	)	c
+e	pmatrix*	MtMatrix	␀	(	)
+e	prooftree	BussProoftree	␀	false
+e	psmallmatrix	MtSmallMatrix	␀	(	)	c
+e	psmallmatrix*	MtSmallMatrix	␀	(	)
+e	rcases	Array	␀		\}	ll	␀	.2em
+e	rcases*	Cases	␀		}
+e	rgathered	AmsEqnArray	␀	␀	␀	r	␀	.5em	D
+e	smallmatrix	Array	␀	␀	␀	c	0.333em	.2em	S	1
+e	smallmatrix*	MtSmallMatrix	␀	␀	␀
+e	split	EqnArray	␀	false	false	rl	0em
+e	spreadlines	SpreadLines	true
+e	subarray	Array	␀	␀	␀	␀	0em	0.1em	S	1
+e	subnumcases	!NumCases	cases
+e	vmatrix	Array	␀	\vert	\vert	c
+e	vmatrix*	MtMatrix	␀	\vert	\vert
+e	vsmallmatrix	MtSmallMatrix	␀	\vert	\vert	c
+e	vsmallmatrix*	MtSmallMatrix	␀	\vert	\vert
+e	xalignat	XalignAt	␀	true	true
+e	xalignat*	XalignAt	␀	false	true
+e	xxalignat	XalignAt	␀	false	false
+m	 	Macro	\text{ }
+m	!	Spacer	-0.16666666666666666
+m	#	m7	#
+m	$	m7	$
+m	%	m7	%
+m	&	m7	&
+m	,	Spacer	0.16666666666666666
+m	:	Spacer	0.2222222222222222
+m	;	Spacer	0.2777777777777778
+m	>	Spacer	0.2222222222222222
+m	AXC	BussAxiom
+m	Aboxed	Aboxed
+m	And	m7	&
+m	ArrowBetweenLines	ArrowBetweenLines
+m	Arrowvert	md	‖
+m	Axiom	BussAxiomF
+m	AxiomC	BussAxiom
+m	BIC	BussInference	2
+m	Bbb	MathFont	double-struck
+m	Bbbk	mi	k	mathvariant=double-struck
+m	Big	MakeBig	0	1.15
+m	Bigg	MakeBig	0	1.75
+m	Biggl	MakeBig	4	1.75
+m	Biggm	MakeBig	3	1.75
+m	Biggr	MakeBig	5	1.75
+m	Bigl	MakeBig	4	1.15
+m	Bigm	MakeBig	3	1.15
+m	Bigr	MakeBig	5	1.15
+m	BinaryInf	BussInferenceF	2
+m	BinaryInfC	BussInference	2
+m	Box	mi	◻
+m	Bra	Macro	{\left\langle {#1} \right\vert}	1
+m	Braket	Braket	⟨	⟩	true	Infinity
+m	Bumpeq	mo	≎
+m	Cap	mo	⋒
+m	Colonapprox	Relation	::\approx
+m	Coloneq	Relation	::-
+m	Coloneqq	Relation	::=	⩴
+m	Colonsim	Relation	::\sim
+m	Cup	mo	⋓
+m	DeclareMathOperator	HandleDeclareOp
+m	DeclarePairedDelimiter	DeclarePairedDelimiter
+m	DeclarePairedDelimiterX	DeclarePairedDelimiterX
+m	DeclarePairedDelimiterXPP	DeclarePairedDelimiterXPP
+m	DeclarePairedDelimiters	DeclarePairedDelimiter
+m	DeclarePairedDelimitersX	DeclarePairedDelimiterX
+m	DeclarePairedDelimitersXPP	DeclarePairedDelimiterXPP
+m	Delta	m7	Δ
+m	Diamond	mi	◊
+m	Doteq	mo	≑
+m	Downarrow	md	⇓
+m	Eqcolon	Relation	-::
+m	Eqqcolon	Relation	=::
+m	Finv	mi	Ⅎ
+m	Game	mi	⅁
+m	Gamma	m7	Γ
+m	Huge	SetSize	2.49
+m	Im	mi	ℑ	mathvariant=normal
+m	Join	mo	⋈
+m	Ket	Macro	{\left\vert {#1} \right\rangle}	1
+m	Ketbra	Macro	{\left\vert {#1} \right\rangle\left\langle {#2} \right\vert}	2
+m	LARGE	SetSize	1.73
+m	LL	BussLabel	left
+m	LaTeX	Macro	L\kern-.325em\raise.21em{\scriptstyle{A}}\kern-.17em\TeX
+m	Lambda	m7	Λ
+m	Large	SetSize	1.44
+m	LeftLabel	BussLabel	left
+m	Leftarrow	mo	⇐
+m	Leftrightarrow	mo	⇔
+m	Lleftarrow	mo	⇚
+m	Longleftarrow	mo	⟸
+m	Longleftrightarrow	mo	⟺
+m	Longrightarrow	mo	⟹
+m	Lsh	mo	↰
+m	MTFlushSpaceAbove	FlushSpaceAbove
+m	MTFlushSpaceBelow	FlushSpaceBelow
+m	MTThinColon	CenterColon	true	true	true
+m	MoveEqLeft	Macro	\hspace{#1em}&\hspace{-#1em}	1	2
+m	Newextarrow	NewExtArrow
+m	Omega	m7	Ω
+m	Phi	m7	Φ
+m	Pi	m7	Π
+m	Pr	NamedOp
+m	Psi	m7	Ψ
+m	QuaternaryInf	BussInferenceF	4
+m	QuaternaryInfC	BussInference	4
+m	QuinaryInf	BussInferenceF	5
+m	QuinaryInfC	BussInference	5
+m	RL	BussLabel	right
+m	Re	mi	ℜ	mathvariant=normal
+m	RightLabel	BussLabel	right
+m	Rightarrow	mo	⇒
+m	Rrightarrow	mo	⇛
+m	Rsh	mo	↱
+m	Rule	Rule
+m	S	mi	§	mathvariant=normal
+m	Set	Braket	{	}	true	1
+m	Sigma	m7	Σ
+m	Space	Rule	blank
+m	Subset	mo	⋐
+m	Supset	mo	⋑
+m	TIC	BussInference	3
+m	TeX	Macro	T\kern-.14em\lower.5ex{E}\kern-.115em X
+m	Theta	m7	Θ
+m	Tiny	SetSize	0.6
+m	TrinaryInf	BussInferenceF	3
+m	TrinaryInfC	BussInference	3
+m	UIC	BussInference	1
+m	UnaryInf	BussInferenceF	1
+m	UnaryInfC	BussInference	1
+m	Uparrow	md	⇑
+m	Updelta	mn	Δ
+m	Updownarrow	md	⇕
+m	Upgamma	mn	Γ
+m	Uplambda	mn	Λ
+m	Upomega	mn	Ω
+m	Upphi	mn	Φ
+m	Uppi	mn	Π
+m	Uppsi	mn	Ψ
+m	Upsigma	mn	Σ
+m	Upsilon	m7	Υ
+m	Uptheta	mn	Θ
+m	Upupsilon	mn	Υ
+m	Upxi	mn	Ξ
+m	Vdash	mo	⊩
+m	Vert	md	‖	texClass=0
+m	Vvdash	mo	⊪
+m	Xi	m7	Ξ
+m	\	CrLaTeX
+m	_	m7	_
+m	above	Over
+m	abovewithdelims	Over
+m	acute	Accent	00B4
+m	adjustlimits	MacroWithTemplate	\mathop{{#1}\vphantom{{#3}}}_{{#2}\vphantom{{#4}}}\mathop{{#3}\vphantom{{#1}}}_{{#4}\vphantom{{#2}}}	4	␀	_	␀	_
+m	aleph	mi	ℵ	mathvariant=normal
+m	alpha	mi	α
+m	alwaysDashedLine	BussSetLine	dashed	true
+m	alwaysNoLine	BussSetLine	none	true
+m	alwaysRootAtBottom	BussRootAtTop	false
+m	alwaysRootAtTop	BussRootAtTop	true
+m	alwaysSingleLine	BussSetLine	solid	true
+m	alwaysSolidLine	BussSetLine	solid	true
+m	amalg	mo	⨿
+m	angle	mi	∠	mathvariant=normal
+m	approx	mo	≈
+m	approxeq	mo	≊
+m	arccos	NamedFn
+m	arccosec	Macro	\operatorname{arccosec}
+m	arcctg	Macro	\operatorname{arcctg}
+m	arcsec	Macro	\operatorname{arcsec}
+m	arcsin	NamedFn
+m	arctan	NamedFn
+m	arctg	Macro	\operatorname{arctg}
+m	arg	NamedFn
+m	array	Matrix
+m	arrowvert	md	⏐
+m	ast	mo	∗
+m	asymp	mo	≍
+m	atop	Over
+m	atopwithdelims	Over
+m	backepsilon	mo	∍
+m	backprime	mi	‵	variantForm=true
+m	backsim	mo	∽
+m	backsimeq	mo	⋍
+m	backslash	mi	∖	mathvariant=normal
+m	bar	Accent	00AF
+m	barwedge	mo	⊼
+m	bbFont	SetFont	double-struck
+m	bbox	BBox
+m	bcancel	Cancel	downdiagonalstrike
+m	because	mo	∵
+m	begin	BeginEnd
+m	beta	mi	β
+m	beth	mi	ℶ
+m	between	mo	≬
+m	bf	SetFont	bold
+m	big	MakeBig	0	0.85
+m	bigcap	mo	⋂	texClass=1	movesupsub=true
+m	bigcirc	mo	◯
+m	bigcup	mo	⋃	texClass=1	movesupsub=true
+m	bigg	MakeBig	0	1.45
+m	biggl	MakeBig	4	1.45
+m	biggm	MakeBig	3	1.45
+m	biggr	MakeBig	5	1.45
+m	bigl	MakeBig	4	0.85
+m	bigm	MakeBig	3	0.85
+m	bigodot	mo	⨀	texClass=1	movesupsub=true
+m	bigoplus	mo	⨁	texClass=1	movesupsub=true
+m	bigotimes	mo	⨂	texClass=1	movesupsub=true
+m	bigr	MakeBig	5	0.85
+m	bigsqcup	mo	⨆	texClass=1	movesupsub=true
+m	bigstar	mi	★
+m	bigtimes	Macro	\mathop{\Large\kern-.1em\boldsymbol{\times}\kern-.1em}
+m	bigtriangledown	mo	▽
+m	bigtriangleup	mo	△
+m	biguplus	mo	⨄	texClass=1	movesupsub=true
+m	bigvee	mo	⋁	texClass=1	movesupsub=true
+m	bigwedge	mo	⋀	texClass=1	movesupsub=true
+m	binom	Genfrac	(	)	0	
+m	blacklozenge	mi	⧫
+m	blacksquare	mi	◼
+m	blacktriangle	mi	▴
+m	blacktriangledown	mi	▾
+m	blacktriangleleft	mo	◂
+m	blacktriangleright	mo	▸
+m	bmod	Macro	\mmlToken{mo}[lspace="thickmathspace" rspace="thickmathspace"]{mod}
+m	boldsymbol	Boldsymbol
+m	bot	mi	⊥	mathvariant=normal
+m	bowtie	mo	⋈
+m	boxdot	mo	⊡
+m	boxed	Macro	\fbox{$\displaystyle{#1}$}	1
+m	boxminus	mo	⊟
+m	boxplus	mo	⊞
+m	boxtimes	mo	⊠
+m	bra	Macro	{\langle {#1} \vert}	1
+m	brace	Over	{	}
+m	bracevert	md	⎪
+m	brack	Over	[	]
+m	braket	Braket	⟨	⟩	false	Infinity
+m	breve	Accent	02D8
+m	buildrel	BuildRel
+m	bullet	mo	∙
+m	bumpeq	mo	≏
+m	cal	SetFont	-tex-calligraphic
+m	cancel	Cancel	updiagonalstrike
+m	cancelto	CancelTo
+m	cap	mo	∩
+m	cases	Matrix	{		left left	␀	.1em	␀	true
+m	cdot	mo	⋅
+m	cdotp	mo	⋅	texClass=6
+m	cdots	mo	⋯
+m	ce	Machine	ce
+m	cellcolor	TableColor	cell
+m	celsius	mu	℃
+m	centerOver	CenterOver
+m	centercolon	CenterColon	true	true
+m	centerdot	mo	⋅	variantForm=true
+m	centernot	Macro	\centerOver{#1}{{⧸}}	1
+m	cfrac	CFrac
+m	ch	Macro	\operatorname{ch}
+m	check	Accent	02C7
+m	checkmark	mi	✓
+m	chi	mi	χ
+m	choose	Over	(	)
+m	circ	mo	∘
+m	circeq	mo	≗
+m	circlearrowleft	mo	↺
+m	circlearrowright	mo	↻
+m	circledR	mi	®
+m	circledS	mi	Ⓢ	mathvariant=normal
+m	circledast	mo	⊛
+m	circledcirc	mo	⊚
+m	circleddash	mo	⊝
+m	clap	MtLap	c
+m	class	Class
+m	clubsuit	mi	♣	mathvariant=normal
+m	colon	mo	:	texClass=6
+m	colonapprox	Relation	:\approx
+m	coloneq	Relation	:-
+m	coloneqq	Relation	:=	≔
+m	colonsim	Relation	:\sim
+m	color	Color
+m	colorbox	ColorBox
+m	columncolor	TableColor	col
+m	complement	mi	∁
+m	cong	mo	≅
+m	coprod	mo	∐	texClass=1	movesupsub=true
+m	cos	NamedFn
+m	cosec	Macro	\operatorname{cosec}
+m	cosh	NamedFn
+m	cot	NamedFn
+m	coth	NamedFn
+m	cr	Cr
+m	cramped	Cramped
+m	crampedclap	MathLap	c	true
+m	crampedllap	MathLap	l	true
+m	crampedrlap	MathLap	r	true
+m	crampedsubstack	Macro	\begin{crampedsubarray}{c}#1\end{crampedsubarray}	1
+m	csc	NamedFn
+m	cssId	Id
+m	ctg	Macro	\operatorname{ctg}
+m	cth	Macro	\operatorname{cth}
+m	cup	mo	∪
+m	curlyeqprec	mo	⋞
+m	curlyeqsucc	mo	⋟
+m	curlyvee	mo	⋎
+m	curlywedge	mo	⋏
+m	curvearrowleft	mo	↶
+m	curvearrowright	mo	↷
+m	dagger	mo	†
+m	daleth	mi	ℸ
+m	dashedLine	BussSetLine	dashed	false
+m	dashleftarrow	mo	⇠
+m	dashrightarrow	mo	⇢
+m	dashv	mo	⊣
+m	dbinom	Genfrac	(	)	0	0
+m	dblcolon	Relation	::	∷
+m	ddagger	mo	‡
+m	ddddot	Accent	20DC
+m	dddot	Accent	20DB
+m	ddot	Accent	00A8
+m	ddots	mo	⋱
+m	def	MacroDef
+m	definecolor	DefineColor
+m	deg	NamedFn
+m	degree	mu	°
+m	delta	mi	δ
+m	det	NamedOp
+m	dfrac	Genfrac				0
+m	diagdown	mi	╲
+m	diagup	mi	╱
+m	diamond	mo	⋄
+m	diamondsuit	mi	♢	mathvariant=normal
+m	digamma	mi	ϝ
+m	dim	NamedFn
+m	displaylines	Matrix	␀	␀	center	␀	.5em	D
+m	displaystyle	SetStyle	D	true	0
+m	div	mo	÷
+m	divideontimes	mo	⋇
+m	divsymbol	mo	÷
+m	dot	Accent	02D9
+m	doteq	mo	≐
+m	doteqdot	mo	≑
+m	dotplus	mo	∔
+m	dots	Dots
+m	dotsb	mo	⋯
+m	dotsc	mo	…
+m	dotsi	mo	⋯
+m	dotsm	mo	⋯
+m	dotso	mo	…
+m	doublebarwedge	mo	⩞
+m	doublecap	mo	⋒
+m	doublecup	mo	⋓
+m	downarrow	md	↓
+m	downdownarrows	mo	⇊
+m	downharpoonleft	mo	⇃
+m	downharpoonright	mo	⇂
+m	ell	mi	ℓ
+m	empheqbigl	EmpheqDelim
+m	empheqbiglVert	EmpheqMO	‖
+m	empheqbiglangle	EmpheqMO	⟨
+m	empheqbiglbrace	EmpheqMO	{
+m	empheqbiglbrack	EmpheqMO	[
+m	empheqbiglceil	EmpheqMO	⌈
+m	empheqbiglfloor	EmpheqMO	⌊
+m	empheqbiglparen	EmpheqMO	(
+m	empheqbiglvert	EmpheqMO	|
+m	empheqbigr	EmpheqDelim
+m	empheqbigrVert	EmpheqMO	‖
+m	empheqbigrangle	EmpheqMO	⟩
+m	empheqbigrbrace	EmpheqMO	}
+m	empheqbigrbrack	EmpheqMO	]
+m	empheqbigrceil	EmpheqMO	⌉
+m	empheqbigrfloor	EmpheqMO	⌋
+m	empheqbigrparen	EmpheqMO	)
+m	empheqbigrvert	EmpheqMO	|
+m	empheql	EmpheqDelim
+m	empheqlVert	EmpheqMO	‖
+m	empheqlangle	EmpheqMO	⟨
+m	empheqlbrace	EmpheqMO	{
+m	empheqlbrack	EmpheqMO	[
+m	empheqlceil	EmpheqMO	⌈
+m	empheqlfloor	EmpheqMO	⌊
+m	empheqlparen	EmpheqMO	(
+m	empheqlvert	EmpheqMO	|
+m	empheqr	EmpheqDelim
+m	empheqrVert	EmpheqMO	‖
+m	empheqrangle	EmpheqMO	⟩
+m	empheqrbrace	EmpheqMO	}
+m	empheqrbrack	EmpheqMO	]
+m	empheqrceil	EmpheqMO	⌉
+m	empheqrfloor	EmpheqMO	⌋
+m	empheqrparen	EmpheqMO	)
+m	empheqrvert	EmpheqMO	|
+m	emptyset	mi	∅	mathvariant=normal
+m	enclose	Enclose
+m	end	BeginEnd
+m	enspace	Spacer	0.5
+m	epsilon	mi	ϵ
+m	eqalign	Matrix	␀	␀	right left	0.278em	.5em	D
+m	eqalignno	Matrix	␀	␀	right left	0.278em	.5em	D	␀	right
+m	eqcirc	mo	≖
+m	eqcolon	Relation	-:	∹
+m	eqqcolon	Relation	=:	≕
+m	eqref	HandleRef	true
+m	eqsim	mo	≂
+m	eqslantgtr	mo	⪖
+m	eqslantless	mo	⪕
+m	equiv	mo	≡
+m	eta	mi	η
+m	eth	mi	ð	mathvariant=normal
+m	exists	mi	∃	mathvariant=normal
+m	exp	NamedFn
+m	fCenter	BussFCenter
+m	fallingdotseq	mo	≒
+m	fbox	FBox
+m	fcolorbox	FColorBox
+m	flat	mi	♭	mathvariant=normal
+m	forall	mi	∀	mathvariant=normal
+m	frac	Genfrac				
+m	frak	SetFont	fraktur
+m	framebox	FrameBox
+m	frown	mo	⌢
+m	gamma	mi	γ
+m	gcd	NamedOp
+m	ge	mo	≥
+m	genfrac	Genfrac
+m	geq	mo	≥
+m	geqq	mo	≧
+m	geqslant	mo	⩾
+m	gets	mo	←
+m	gg	mo	≫
+m	ggg	mo	⋙
+m	gggtr	mo	⋙
+m	gimel	mi	ℷ
+m	gnapprox	mo	⪊
+m	gneq	mo	⪈
+m	gneqq	mo	≩
+m	gnsim	mo	⋧
+m	grave	Accent	0060
+m	gt	mo	>
+m	gtrapprox	mo	⪆
+m	gtrdot	mo	⋗
+m	gtreqless	mo	⋛
+m	gtreqqless	mo	⪌
+m	gtrless	mo	≷
+m	gtrsim	mo	≳
+m	gvertneqq	mo	≩	variantForm=true
+m	hat	Accent	005E
+m	hbar	mi	ℏ	variantForm=true
+m	hbox	HBox	0
+m	hdashline	HLine	dashed
+m	heartsuit	mi	♡	mathvariant=normal
+m	hfil	HFill
+m	hfill	HFill
+m	hfilll	HFill
+m	hline	HLine	solid
+m	hom	NamedFn
+m	hookleftarrow	mo	↩
+m	hookrightarrow	mo	↪
+m	hphantom	Phantom	0	1
+m	href	Href
+m	hskip	Hskip
+m	hslash	mi	ℏ
+m	hspace	Hskip
+m	huge	SetSize	2.07
+m	idotsint	MultiIntegral	\int\cdots\int
+m	iff	Macro	\;\Longleftrightarrow\;
+m	iiiint	mo	⨌	texClass=1
+m	iiint	mo	∭	texClass=1
+m	iint	mo	∬	texClass=1
+m	imath	mi	ı
+m	impliedby	Macro	\;\Longleftarrow\;
+m	implies	Macro	\;\Longrightarrow\;
+m	in	mo	∈
+m	inf	NamedOp
+m	infty	mi	∞	mathvariant=normal
+m	injlim	NamedOp	inj&thinsp;lim
+m	int	mo	∫	texClass=1
+m	intercal	mo	⊺
+m	intop	mo	∫	texClass=1	movesupsub=true	movablelimits=true
+m	iota	mi	ι
+m	it	SetFont	-tex-mathit
+m	jmath	mi	ȷ
+m	kappa	mi	κ
+m	ker	NamedFn
+m	kern	Hskip
+m	ket	Macro	{\vert {#1} \rangle}	1
+m	ketbra	Macro	{\vert {#1} \rangle\langle {#2} \vert}	2
+m	lVert	md	‖	texClass=4
+m	label	HandleLabel
+m	lambda	mi	λ
+m	land	mo	∧
+m	langle	md	⟨
+m	large	SetSize	1.2
+m	lbrace	md	{
+m	lbrack	md	[
+m	lceil	md	⌈
+m	ldotp	mo	.	texClass=6
+m	ldots	mo	…
+m	le	mo	≤
+m	leadsto	mo	⇝
+m	left	LeftRight
+m	leftarrow	mo	←
+m	leftarrowtail	mo	↢
+m	leftharpoondown	mo	↽
+m	leftharpoonup	mo	↼
+m	leftleftarrows	mo	⇇
+m	leftrightarrow	mo	↔
+m	leftrightarrows	mo	⇆
+m	leftrightharpoons	mo	⇋
+m	leftrightsquigarrow	mo	↭
+m	leftroot	MoveRoot	leftRoot
+m	leftthreetimes	mo	⋋
+m	leq	mo	≤
+m	leqalignno	Matrix	␀	␀	right left	0.278em	.5em	D	␀	left
+m	leqq	mo	≦
+m	leqslant	mo	⩽
+m	lessapprox	mo	⪅
+m	lessdot	mo	⋖
+m	lesseqgtr	mo	⋚
+m	lesseqqgtr	mo	⪋
+m	lessgtr	mo	≶
+m	lesssim	mo	≲
+m	let	Let
+m	lfloor	md	⌊
+m	lg	NamedFn
+m	lgroup	md	⟮
+m	lhd	mo	⊲
+m	lim	NamedOp
+m	liminf	NamedOp	lim&thinsp;inf
+m	limits	Limits	1
+m	limsup	NamedOp	lim&thinsp;sup
+m	ll	mo	≪
+m	llap	Lap
+m	llcorner	md	⌞
+m	lll	mo	⋘
+m	llless	mo	⋘
+m	lmoustache	md	⎰
+m	ln	NamedFn
+m	lnapprox	mo	⪉
+m	lneq	mo	⪇
+m	lneqq	mo	≨
+m	lnot	mi	¬	mathvariant=normal
+m	lnsim	mo	⋦
+m	log	NamedFn
+m	longLeftrightharpoons	Macro	\stackrel{\textstyle\vphantom{{-}}{\rightharpoonup}}{\smash{{\leftharpoondown}\!\!{-}}}
+m	longRightleftharpoons	Macro	\stackrel{\textstyle{-}\!\!{\rightharpoonup}}{\smash{\leftharpoondown}}
+m	longleftarrow	mo	⟵
+m	longleftrightarrow	mo	⟷
+m	longleftrightarrows	Macro	\stackrel{\longrightarrow}{\smash{\longleftarrow}\Rule{0px}{.25em}{0px}}
+m	longmapsto	mo	⟼
+m	longrightarrow	mo	⟶
+m	longrightleftharpoons	Macro	\stackrel{\textstyle{-}\!\!{\rightharpoonup}}{\smash{{\leftharpoondown}\!\!{-}}}
+m	looparrowleft	mo	↫
+m	looparrowright	mo	↬
+m	lor	mo	∨
+m	lower	RaiseLower
+m	lozenge	mi	◊
+m	lparen	md	(
+m	lrcorner	md	⌟
+m	lt	mo	<
+m	ltimes	mo	⋉
+m	lvert	md	|	texClass=4
+m	lvertneqq	mo	≨	variantForm=true
+m	maltese	mi	✠
+m	mapsto	mo	↦
+m	mathbb	MathFont	double-struck
+m	mathbf	MathFont	bold
+m	mathbfcal	MathFont	-tex-bold-calligraphic
+m	mathbffrak	MathFont	bold-fraktur
+m	mathbfit	MathFont	bold-italic
+m	mathbfscr	MathFont	bold-script
+m	mathbfsf	MathFont	bold-sans-serif
+m	mathbfsfit	MathFont	sans-serif-bold-italic
+m	mathbfsfup	MathFont	bold-sans-serif
+m	mathbfup	MathFont	bold
+m	mathbin	TeXAtom	2
+m	mathcal	MathFont	-tex-calligraphic
+m	mathchoice	MathChoice
+m	mathclap	MathLap	c	false
+m	mathclose	TeXAtom	5
+m	mathfrak	MathFont	fraktur
+m	mathinner	TeXAtom	7
+m	mathit	MathFont	-tex-mathit
+m	mathllap	MathLap	l	false
+m	mathmakebox	MathMakeBox
+m	mathmbox	MathMBox
+m	mathnormal	MathFont	
+m	mathop	TeXAtom	1
+m	mathopen	TeXAtom	4
+m	mathord	TeXAtom	0
+m	mathpunct	TeXAtom	6
+m	mathrel	TeXAtom	3
+m	mathring	Accent	02DA
+m	mathrlap	MathLap	r	false
+m	mathrm	MathFont	normal
+m	mathscr	MathFont	script
+m	mathsf	MathFont	sans-serif
+m	mathsfit	MathFont	sans-serif-italic
+m	mathsfup	MathFont	sans-serif
+m	mathstrut	Macro	\vphantom{(}
+m	mathtip	Mathtip
+m	mathtoolsset	SetOptions
+m	mathtt	MathFont	monospace
+m	mathup	MathFont	normal
+m	matrix	Matrix
+m	max	NamedOp
+m	mbox	HBox	0
+m	measuredangle	mi	∡
+m	mho	mi	℧
+m	micro	mu	µ
+m	mid	mo	∣
+m	middle	LeftRight
+m	min	NamedOp
+m	minCDarrowheight	minCDarrowheight
+m	minCDarrowwidth	minCDarrowwidth
+m	mit	SetFont	italic
+m	mkern	Hskip
+m	mmlToken	MmlToken
+m	mod	Macro	\mathchoice{\kern18mu}{\kern12mu}{\kern12mu}{\kern12mu}\mmlToken{mi}{mod}\,\,#1	1
+m	models	mo	⊨
+m	moveleft	MoveLeftRight
+m	moveright	MoveLeftRight
+m	mp	mo	∓
+m	mskip	Hskip
+m	mspace	Hskip
+m	mu	mi	μ
+m	multimap	mo	⊸
+m	nLeftarrow	mo	⇍
+m	nLeftrightarrow	mo	⇎
+m	nRightarrow	mo	⇏
+m	nVDash	mo	⊯
+m	nVdash	mo	⊮
+m	nabla	mi	∇	mathvariant=normal
+m	natural	mi	♮	mathvariant=normal
+m	ncong	mo	≇
+m	ndownarrow	NArrow	↓	.25em
+m	ne	mo	≠
+m	nearrow	mo	↗
+m	neg	mi	¬	mathvariant=normal
+m	negmedspace	Spacer	-0.2222222222222222
+m	negthickspace	Spacer	-0.2777777777777778
+m	negthinspace	Spacer	-0.16666666666666666
+m	neq	mo	≠
+m	newcommand	NewCommand
+m	newenvironment	NewEnvironment
+m	newline	CrLaTeX	true
+m	newtagform	NewTagForm	false
+m	nexists	mi	∄
+m	ngeq	mo	≱
+m	ngeqq	mo	≱	variantForm=true
+m	ngeqslant	mo	⪈	variantForm=true
+m	ngtr	mo	≯
+m	ni	mo	∋
+m	nleftarrow	mo	↚
+m	nleftrightarrow	mo	↮
+m	nleq	mo	≰
+m	nleqq	mo	≰	variantForm=true
+m	nleqslant	mo	⪇	variantForm=true
+m	nless	mo	≮
+m	nmid	mo	∤
+m	noLine	BussSetLine	none	false
+m	nobreakspace	Tilde
+m	nolimits	Limits	0
+m	nonscript	Nonscript
+m	nonumber	HandleNoTag
+m	normalsize	SetSize	1
+m	not	Not
+m	notChar	mo	⧸
+m	notag	HandleNoTag
+m	notin	mo	∉
+m	nparallel	mo	∦
+m	nprec	mo	⊀
+m	npreceq	mo	⋠	variantForm=true
+m	nrightarrow	mo	↛
+m	nshortmid	mo	∤	variantForm=true
+m	nshortparallel	mo	∦	variantForm=true
+m	nsim	mo	≁
+m	nsubseteq	mo	⊈
+m	nsubseteqq	mo	⊈	variantForm=true
+m	nsucc	mo	⊁
+m	nsucceq	mo	⋡	variantForm=true
+m	nsupseteq	mo	⊉
+m	nsupseteqq	mo	⊉	variantForm=true
+m	ntriangleleft	mo	⋪
+m	ntrianglelefteq	mo	⋬
+m	ntriangleright	mo	⋫
+m	ntrianglerighteq	mo	⋭
+m	nu	mi	ν
+m	nuparrow	NArrow	↑	.06em
+m	nvDash	mo	⊭
+m	nvdash	mo	⊬
+m	nwarrow	mo	↖
+m	odot	mo	⊙	largeop=false
+m	ohm	mu	Ω
+m	oint	mo	∮	texClass=1
+m	oldstyle	SetFont	-tex-oldstyle
+m	omega	mi	ω
+m	omicron	mi	ο
+m	ominus	mo	⊖	largeop=false
+m	operatorname	HandleOperatorName
+m	oplus	mo	⊕	largeop=false
+m	ordinarycolon	CenterColon	false
+m	oslash	mo	⊘	largeop=false
+m	otimes	mo	⊗	largeop=false
+m	over	Over
+m	overbrace	UnderOver	23DE	1
+m	overbracket	UnderOverBracket
+m	overleftarrow	UnderOver	2190
+m	overleftrightarrow	UnderOver	2194
+m	overline	UnderOver	2015
+m	overparen	UnderOver	23DC
+m	overrightarrow	UnderOver	2192
+m	overset	Overset
+m	overunderset	Overunderset
+m	overwithdelims	Over
+m	owns	mo	∋
+m	parallel	mo	∥
+m	partial	mi	∂	mathvariant=italic
+m	perp	mo	⊥
+m	perthousand	mu	‰
+m	phantom	Phantom
+m	phi	mi	ϕ
+m	pi	mi	π
+m	pitchfork	mo	⋔
+m	pm	mo	±
+m	pmatrix	Matrix	(	)
+m	pmb	Macro	\rlap{#1}\kern1px{#1}	1
+m	pmod	Macro	\pod{\mmlToken{mi}{mod}\kern 6mu #1}	1
+m	pod	Macro	\mathchoice{\kern18mu}{\kern8mu}{\kern8mu}{\kern8mu}(#1)	1
+m	prec	mo	≺
+m	precapprox	mo	⪷
+m	preccurlyeq	mo	≼
+m	preceq	mo	⪯
+m	precnapprox	mo	⪹
+m	precneqq	mo	⪵
+m	precnsim	mo	⋨
+m	precsim	mo	≾
+m	prescript	Prescript
+m	prime	mi	′	variantForm=true
+m	prod	mo	∏	texClass=1	movesupsub=true
+m	projlim	NamedOp	proj&thinsp;lim
+m	propto	mo	∝
+m	psi	mi	ψ
+m	pu	Machine	pu
+m	qquad	Spacer	2
+m	quad	Spacer	1
+m	rVert	md	‖	texClass=5
+m	raise	RaiseLower
+m	rangle	md	⟩
+m	rbrace	md	}
+m	rbrack	md	]
+m	rceil	md	⌉
+m	ref	HandleRef
+m	refeq	HandleRef
+m	renewcommand	NewCommand
+m	renewenvironment	NewEnvironment
+m	renewtagform	NewTagForm	true
+m	restriction	mo	↾
+m	rfloor	md	⌋
+m	rgroup	md	⟯
+m	rhd	mo	⊳
+m	rho	mi	ρ
+m	right	LeftRight
+m	rightarrow	mo	→
+m	rightarrowtail	mo	↣
+m	rightharpoondown	mo	⇁
+m	rightharpoonup	mo	⇀
+m	rightleftarrows	mo	⇄
+m	rightleftharpoons	mo	⇌	variantForm=true
+m	rightrightarrows	mo	⇉
+m	rightsquigarrow	mo	⇝
+m	rightthreetimes	mo	⋌
+m	risingdotseq	mo	≓
+m	rlap	Lap
+m	rm	SetFont	normal
+m	rmoustache	md	⎱
+m	root	Root
+m	rootAtBottom	BussRootAtTop	false
+m	rootAtTop	BussRootAtTop	true
+m	rowcolor	TableColor	row
+m	rparen	md	)
+m	rtimes	mo	⋊
+m	rule	rule
+m	rvert	md	|	texClass=5
+m	scr	SetFont	script
+m	scriptscriptstyle	SetStyle	SS	false	2
+m	scriptsize	SetSize	0.7
+m	scriptstyle	SetStyle	S	false	1
+m	searrow	mo	↘
+m	sec	NamedFn
+m	set	Braket	{	}	false	1
+m	setminus	mo	∖
+m	sf	SetFont	sans-serif
+m	sh	Macro	\operatorname{sh}
+m	sharp	mi	♯	mathvariant=normal
+m	shortmid	mo	∣	variantForm=true
+m	shortparallel	mo	∥	variantForm=true
+m	shortvdotswithin	ShortVDotsWithin
+m	shoveleft	HandleShove	left
+m	shoveright	HandleShove	right
+m	sideset	SideSet
+m	sigma	mi	σ
+m	sim	mo	∼
+m	simeq	mo	≃
+m	sin	NamedFn
+m	singleLine	BussSetLine	solid	false
+m	sinh	NamedFn
+m	skew	Macro	{{#2{#3\mkern#1mu}\mkern-#1mu}{}}	3
+m	small	SetSize	0.85
+m	smallfrown	mo	⌢	variantForm=true
+m	smallint	mo	∫	largeop=false
+m	smallsetminus	mo	∖	variantForm=true
+m	smallsmile	mo	⌣	variantForm=true
+m	smash	Smash
+m	smile	mo	⌣
+m	solidLine	BussSetLine	solid	false
+m	space	Tilde
+m	spadesuit	mi	♠	mathvariant=normal
+m	sphericalangle	mi	∢
+m	splitdfrac	SplitFrac	true
+m	splitfrac	SplitFrac	false
+m	sqcap	mo	⊓
+m	sqcup	mo	⊔
+m	sqrt	Sqrt
+m	sqsubset	mo	⊏
+m	sqsubseteq	mo	⊑
+m	sqsupset	mo	⊐
+m	sqsupseteq	mo	⊒
+m	square	mi	◻
+m	stackbin	Macro	\mathbin{\mathop{#2}\limits^{#1}}	2
+m	stackrel	Macro	\mathrel{\mathop{#2}\limits^{#1}}	2
+m	star	mo	⋆
+m	strut	Strut
+m	style	Style
+m	subset	mo	⊂
+m	subseteq	mo	⊆
+m	subseteqq	mo	⫅
+m	subsetneq	mo	⊊
+m	subsetneqq	mo	⫋
+m	substack	Macro	\begin{subarray}{c}#1\end{subarray}	1
+m	succ	mo	≻
+m	succapprox	mo	⪸
+m	succcurlyeq	mo	≽
+m	succeq	mo	⪰
+m	succnapprox	mo	⪺
+m	succneqq	mo	⪶
+m	succnsim	mo	⋩
+m	succsim	mo	≿
+m	sum	mo	∑	texClass=1	movesupsub=true
+m	sup	NamedOp
+m	supset	mo	⊃
+m	supseteq	mo	⊇
+m	supseteqq	mo	⫆
+m	supsetneq	mo	⊋
+m	supsetneqq	mo	⫌
+m	surd	mo	√
+m	swarrow	mo	↙
+m	symbb	MathFont	double-struck
+m	symbf	MathFont	bold
+m	symbfcal	MathFont	-tex-bold-calligraphic
+m	symbffrak	MathFont	bold-fraktur
+m	symbfit	MathFont	bold-italic
+m	symbfscr	MathFont	bold-script
+m	symbfsf	MathFont	bold-sans-serif
+m	symbfsfit	MathFont	sans-serif-bold-italic
+m	symbfsfup	MathFont	bold-sans-serif
+m	symbfup	MathFont	bold
+m	symcal	MathFont	-tex-calligraphic
+m	symfrak	MathFont	fraktur
+m	symit	MathFont	italic
+m	symnormal	MathFont	
+m	symrm	MathFont	normal
+m	symscr	MathFont	script
+m	symsf	MathFont	sans-serif
+m	symsfit	MathFont	sans-serif-italic
+m	symsfup	MathFont	sans-serif
+m	symtt	MathFont	monospace
+m	symup	MathFont	normal
+m	tag	HandleTag
+m	tan	NamedFn
+m	tanh	NamedFn
+m	tau	mi	τ
+m	tbinom	Genfrac	(	)	0	1
+m	text	HBox
+m	textacutedbl	textInsert	˝
+m	textasciiacute	textInsert	´
+m	textasciibreve	textInsert	˘
+m	textasciicaron	textInsert	ˇ
+m	textasciicircum	textInsert	^
+m	textasciidieresis	textInsert	¨
+m	textasciimacron	textInsert	¯
+m	textasciitilde	textInsert	~
+m	textasteriskcentered	textInsert	*
+m	textbackslash	textInsert	\
+m	textbaht	textInsert	฿
+m	textbar	textInsert	|
+m	textbardbl	textInsert	‖
+m	textbf	HBox	␀	bold
+m	textbigcircle	textInsert	◯
+m	textblank	textInsert	␢
+m	textborn	textInsert	*
+m	textbraceleft	textInsert	{
+m	textbraceright	textInsert	}
+m	textbrokenbar	textInsert	¦
+m	textbullet	textInsert	•
+m	textcelsius	textInsert	℃
+m	textcent	textInsert	¢
+m	textcentoldstyle	textInsert	¢	-tex-oldstyle
+m	textcircledP	textInsert	℗
+m	textclap	MtLap	c
+m	textcolonmonetary	textInsert	₡
+m	textcolor	TextColor
+m	textcompwordmark	textInsert	‌
+m	textcopyleft	textInsert	🄯
+m	textcopyright	textInsert	©
+m	textcurrency	textInsert	¤
+m	textdagger	textInsert	†
+m	textdaggerdbl	textInsert	‡
+m	textdegree	textInsert	°
+m	textdied	textInsert	†
+m	textdiscount	textInsert	⁒
+m	textdiv	textInsert	÷
+m	textdivorced	textInsert	⚮
+m	textdollar	textInsert	$
+m	textdollaroldstyle	textInsert	$	-tex-oldstyle
+m	textdong	textInsert	₫
+m	textdownarrow	textInsert	↓
+m	texteightoldstyle	textInsert	8	-tex-oldstyle
+m	textellipsis	textInsert	…
+m	textemdash	textInsert	—
+m	textendash	textInsert	–
+m	textestimated	textInsert	℮
+m	texteuro	textInsert	€
+m	textexclamdown	textInsert	¡
+m	textfiveoldstyle	textInsert	5	-tex-oldstyle
+m	textflorin	textInsert	ƒ
+m	textfouroldstyle	textInsert	4	-tex-oldstyle
+m	textfractionsolidus	textInsert	⁄
+m	textgravedbl	textInsert	˵
+m	textgreater	textInsert	>
+m	textguarani	textInsert	₲
+m	textinterrobang	textInsert	‽
+m	textinterrobangdown	textInsert	⸘
+m	textit	HBox	␀	italic
+m	textlangle	textInsert	〈
+m	textlbrackdbl	textInsert	⟦
+m	textleftarrow	textInsert	←
+m	textless	textInsert	<
+m	textlira	textInsert	₤
+m	textllap	MtLap	l
+m	textlnot	textInsert	¬
+m	textlquill	textInsert	⁅
+m	textmarried	textInsert	⚭
+m	textmho	textInsert	℧
+m	textminus	textInsert	−
+m	textmu	textInsert	µ
+m	textmusicalnote	textInsert	♪
+m	textnaira	textInsert	₦
+m	textnineoldstyle	textInsert	9	-tex-oldstyle
+m	textnormal	HBox
+m	textnumero	textInsert	№
+m	textohm	textInsert	Ω
+m	textonehalf	textInsert	½
+m	textoneoldstyle	textInsert	1	-tex-oldstyle
+m	textonequarter	textInsert	¼
+m	textonesuperior	textInsert	¹
+m	textopenbullet	textInsert	◦
+m	textordfeminine	textInsert	ª
+m	textordmasculine	textInsert	º
+m	textparagraph	textInsert	¶
+m	textperiodcentered	textInsert	·
+m	textpertenthousand	textInsert	‱
+m	textperthousand	textInsert	‰
+m	textpeso	textInsert	₱
+m	textpm	textInsert	±
+m	textquestiondown	textInsert	¿
+m	textquotedblleft	textInsert	“
+m	textquotedblright	textInsert	”
+m	textquoteleft	textInsert	‘
+m	textquoteright	textInsert	’
+m	textrangle	textInsert	〉
+m	textrbrackdbl	textInsert	⟧
+m	textrecipe	textInsert	℞
+m	textreferencemark	textInsert	※
+m	textregistered	textInsert	®
+m	textrightarrow	textInsert	→
+m	textrlap	MtLap	r
+m	textrm	HBox	␀	normal
+m	textrquill	textInsert	⁆
+m	textsection	textInsert	§
+m	textservicemark	textInsert	℠
+m	textsevenoldstyle	textInsert	7	-tex-oldstyle
+m	textsf	HBox	␀	sans-serif
+m	textsixoldstyle	textInsert	6	-tex-oldstyle
+m	textsterling	textInsert	£
+m	textstyle	SetStyle	T	false	0
+m	textsurd	textInsert	√
+m	textthreeoldstyle	textInsert	3	-tex-oldstyle
+m	textthreequarters	textInsert	¾
+m	textthreesuperior	textInsert	³
+m	texttildelow	textInsert	˷
+m	texttimes	textInsert	×
+m	texttip	Macro	\mathtip{#1}{\text{#2}}	2
+m	texttrademark	textInsert	™
+m	texttt	HBox	␀	monospace
+m	texttwooldstyle	textInsert	2	-tex-oldstyle
+m	texttwosuperior	textInsert	²
+m	textunderscore	textInsert	_
+m	textup	HBox	␀	normal
+m	textuparrow	textInsert	↑
+m	textvisiblespace	textInsert	␣
+m	textwon	textInsert	₩
+m	textyen	textInsert	¥
+m	textzerooldstyle	textInsert	0	-tex-oldstyle
+m	tfrac	Genfrac				1
+m	tg	Macro	\operatorname{tg}
+m	th	Macro	\operatorname{th}
+m	therefore	mo	∴
+m	theta	mi	θ
+m	thickapprox	mo	≈	variantForm=true
+m	thicksim	mo	∼	variantForm=true
+m	thinspace	Spacer	0.16666666666666666
+m	tilde	Accent	007E
+m	times	mo	×
+m	tiny	SetSize	0.5
+m	to	mo	→	accent=false
+m	toggle	Toggle
+m	top	mi	⊤	mathvariant=normal
+m	triangle	mi	△	mathvariant=normal
+m	triangledown	mi	▽	variantForm=true
+m	triangleleft	mo	◃
+m	trianglelefteq	mo	⊴
+m	triangleq	mo	≜
+m	triangleright	mo	▹
+m	trianglerighteq	mo	⊵
+m	tripledash	Macro	\vphantom{-}\raise2mu{\kern2mu\tiny\text{-}\kern1mu\text{-}\kern1mu\text{-}\kern2mu}
+m	tt	SetFont	monospace
+m	twoheadleftarrow	mo	↞
+m	twoheadrightarrow	mo	↠
+m	ulcorner	md	⌜
+m	underbrace	UnderOver	23DF	1
+m	underbracket	UnderOverBracket
+m	underleftarrow	UnderOver	2190
+m	underleftrightarrow	UnderOver	2194
+m	underline	UnderOver	2015
+m	underparen	UnderOver	23DD
+m	underrightarrow	UnderOver	2192
+m	underset	Underset
+m	unicode	Unicode
+m	unlhd	mo	⊴
+m	unrhd	mo	⊵
+m	upalpha	mn	α
+m	uparrow	md	↑
+m	upbeta	mn	β
+m	upchi	mn	χ
+m	updelta	mn	δ
+m	updownarrow	md	↕
+m	upepsilon	mn	ϵ
+m	upeta	mn	η
+m	upgamma	mn	γ
+m	upharpoonleft	mo	↿
+m	upharpoonright	mo	↾
+m	upiota	mn	ι
+m	upkappa	mn	κ
+m	uplambda	mn	λ
+m	uplus	mo	⊎
+m	upmu	mn	μ
+m	upnu	mn	ν
+m	upomega	mn	ω
+m	upomicron	mn	ο
+m	upphi	mn	ϕ
+m	uppi	mn	π
+m	uppsi	mn	ψ
+m	uprho	mn	ρ
+m	uproot	MoveRoot	upRoot
+m	upsigma	mn	σ
+m	upsilon	mi	υ
+m	uptau	mn	τ
+m	uptheta	mn	θ
+m	upuparrows	mo	⇈
+m	upupsilon	mn	υ
+m	upvarepsilon	mn	ε
+m	upvarphi	mn	φ
+m	upvarpi	mn	ϖ
+m	upvarrho	mn	ϱ
+m	upvarsigma	mn	ς
+m	upvartheta	mn	ϑ
+m	upxi	mn	ξ
+m	upzeta	mn	ζ
+m	urcorner	md	⌝
+m	usetagform	UseTagForm
+m	vDash	mo	⊨	variantForm=true
+m	varDelta	mi	Δ	mathvariant=italic
+m	varGamma	mi	Γ	mathvariant=italic
+m	varLambda	mi	Λ	mathvariant=italic
+m	varOmega	mi	Ω	mathvariant=italic
+m	varPhi	mi	Φ	mathvariant=italic
+m	varPi	mi	Π	mathvariant=italic
+m	varPsi	mi	Ψ	mathvariant=italic
+m	varSigma	mi	Σ	mathvariant=italic
+m	varTheta	mi	Θ	mathvariant=italic
+m	varUpsilon	mi	Υ	mathvariant=italic
+m	varXi	mi	Ξ	mathvariant=italic
+m	varepsilon	mi	ε
+m	varinjlim	Macro	\mathop{\underrightarrow{\mmlToken{mi}{lim}}}
+m	varkappa	mi	ϰ
+m	varliminf	Macro	\mathop{\underline{\mmlToken{mi}{lim}}}
+m	varlimsup	Macro	\mathop{\overline{\mmlToken{mi}{lim}}}
+m	varnothing	mi	∅	variantForm=true
+m	varphi	mi	φ
+m	varpi	mi	ϖ
+m	varprojlim	Macro	\mathop{\underleftarrow{\mmlToken{mi}{lim}}}
+m	varpropto	mo	∝	variantForm=true
+m	varrho	mi	ϱ
+m	varsigma	mi	ς
+m	varsubsetneq	mo	⊊	variantForm=true
+m	varsubsetneqq	mo	⫋	variantForm=true
+m	varsupsetneq	mo	⊋	variantForm=true
+m	varsupsetneqq	mo	⫌	variantForm=true
+m	vartheta	mi	ϑ
+m	vartriangle	mo	△	variantForm=true
+m	vartriangleleft	mo	⊲
+m	vartriangleright	mo	⊳
+m	vcenter	TeXAtom	8
+m	vdash	mo	⊢
+m	vdots	mo	⋮
+m	vdotswithin	VDotsWithin
+m	vec	Accent	2192
+m	vee	mo	∨
+m	veebar	mo	⊻
+m	verb	Verb
+m	vert	md	|	texClass=0
+m	vphantom	Phantom	1	0
+m	wedge	mo	∧
+m	widehat	Accent	005E	1
+m	widetilde	Accent	007E	1
+m	wp	mi	℘	mathvariant=normal
+m	wr	mo	≀
+m	xLeftarrow	xArrow	8656	12	7
+m	xLeftrightarrow	xArrow	8660	12	12
+m	xLeftrightharpoons	xArrow	8652	5	7
+m	xRightarrow	xArrow	8658	7	12
+m	xRightleftharpoons	xArrow	8652	5	7
+m	xcancel	Cancel	updiagonalstrike downdiagonalstrike
+m	xhookleftarrow	xArrow	8617	10	5
+m	xhookrightarrow	xArrow	8618	5	10
+m	xi	mi	ξ
+m	xleftarrow	xArrow	8592	10	5
+m	xleftharpoondown	xArrow	8637	10	5
+m	xleftharpoonup	xArrow	8636	10	5
+m	xleftrightarrow	xArrow	8596	6	6
+m	xleftrightharpoons	xArrow	8651	10	10
+m	xlongequal	xArrow	61	7	7
+m	xmapsto	xArrow	8614	10	10
+m	xmathstrut	XMathStrut
+m	xrightarrow	xArrow	8594	5	10
+m	xrightharpoondown	xArrow	8641	5	10
+m	xrightharpoonup	xArrow	8640	5	10
+m	xrightleftharpoons	xArrow	8652	5	7
+m	xtofrom	xArrow	8644	12	12
+m	xtwoheadleftarrow	xArrow	8606	17	13
+m	xtwoheadrightarrow	xArrow	8608	12	16
+m	yen	mi	¥
+m	zeta	mi	ζ
+m	{	md	{
+m	|	Bar
+m	}	md	}
+m	 	Tilde
+n	<	≮
+n	=	≠
+n	>	≯
+n	~	≁
+n	←	↚
+n	→	↛
+n	↔	↮
+n	⇐	⇍
+n	⇒	⇏
+n	⇔	⇎
+n	∃	∄
+n	∈	∉
+n	∋	∌
+n	∣	∤
+n	∥	∦
+n	∼	≁
+n	≃	≄
+n	≅	≇
+n	≈	≉
+n	≍	≭
+n	≡	≢
+n	≤	≰
+n	≥	≱
+n	≲	≴
+n	≳	≵
+n	≶	≸
+n	≷	≹
+n	≺	⊀
+n	≻	⊁
+n	≼	⋠
+n	≽	⋡
+n	⊂	⊄
+n	⊃	⊅
+n	⊆	⊈
+n	⊇	⊉
+n	⊑	⋢
+n	⊒	⋣
+n	⊢	⊬
+n	⊨	⊭
+n	⊩	⊮
+n	⊫	⊯
+n	⊲	⋪
+n	⊳	⋫
+n	⊴	⋬
+n	⊵	⋭
+t	 	SelfQuote
+t	!	Spacer	-0.16666666666666666
+t	"	Accent	¨
+t	#	SelfQuote
+t	$	SelfQuote
+t	%	SelfQuote
+t	&	SelfQuote
+t	'	Accent	´
+t	(	Math
+t	,	Spacer	0.16666666666666666
+t	.	Accent	˙
+t	:	Spacer	0.2222222222222222
+t	;	Spacer	0.2777777777777778
+t	=	Accent	¯
+t	>	Spacer	0.2222222222222222
+t	Bbb	Macro	{\bbFont #1}	1
+t	Huge	SetSize	2.49
+t	LARGE	SetSize	1.73
+t	Large	SetSize	1.44
+t	Rule	Rule
+t	S	Insert	§
+t	Space	Rule	blank
+t	Tiny	SetSize	0.6
+t	\	SelfQuote
+t	^	Accent	^
+t	_	SelfQuote
+t	`	Accent	`
+t	bbFont	SetFont	double-struck
+t	bf	SetFont	bold
+t	cal	SetFont	-tex-calligraphic
+t	class	CheckAutoload
+t	color	CheckAutoload
+t	colorbox	CheckAutoload
+t	cssId	CheckAutoload
+t	dagger	Insert	†
+t	ddagger	Insert	‡
+t	emph	Emph
+t	enspace	Spacer	0.5
+t	eqref	HandleRef	true
+t	fcolorbox	CheckAutoload
+t	frak	SetFont	fraktur
+t	href	CheckAutoload
+t	hskip	Hskip
+t	hspace	Hskip
+t	huge	SetSize	2.07
+t	it	SetFont	-tex-mathit
+t	kern	Hskip
+t	large	SetSize	1.2
+t	mit	SetFont	italic
+t	mkern	Hskip
+t	mskip	Hskip
+t	mspace	Hskip
+t	negthinspace	Spacer	-0.16666666666666666
+t	normalsize	SetSize	1
+t	oldstyle	SetFont	-tex-oldstyle
+t	qquad	Spacer	2
+t	quad	Spacer	1
+t	ref	HandleRef	false
+t	rm	SetFont	normal
+t	rule	rule
+t	scr	SetFont	script
+t	scriptsize	SetSize	0.7
+t	sf	SetFont	sans-serif
+t	small	SetSize	0.85
+t	style	CheckAutoload
+t	textbf	Macro	{\bf #1}	1
+t	textcolor	CheckAutoload
+t	textit	Macro	{\it #1}	1
+t	textnormal	Macro	{\rm #1}	1
+t	textrm	Macro	{\rm #1}	1
+t	textsf	Macro	{\sf #1}	1
+t	texttt	Macro	{\tt #1}	1
+t	textup	Macro	{\rm #1}	1
+t	thinspace	Spacer	0.16666666666666666
+t	tiny	SetSize	0.5
+t	tt	SetFont	monospace
+t	u	Accent	˘
+t	unicode	CheckAutoload
+t	v	Accent	ˇ
+t	{	SelfQuote
+t	}	SelfQuote
+t	~	Accent	~
+t	‘	Accent	`
+t	’	Accent	´

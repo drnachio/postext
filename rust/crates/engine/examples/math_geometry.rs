@@ -66,8 +66,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let t = Instant::now();
                 b.paths(|fill, e| {
                     let fill = match fill {
-                        MathFill::Error => "red",
-                        _ => "currentColor",
+                        MathFill::Error => "red".into(),
+                        MathFill::Rgb([r, g, b]) => format!("#{r:02x}{g:02x}{b:02x}"),
+                        _ => "currentColor".into(),
                     };
                     paths.push(json!({"d":path(e),"fill":fill}));
                 });

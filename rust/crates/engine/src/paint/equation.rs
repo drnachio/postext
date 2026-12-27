@@ -36,6 +36,7 @@ impl EquationInk<'_> {
             let color = match fill {
                 MathFill::Foreground => self.run.color,
                 MathFill::Error => Color::rgb(255, 0, 0),
+                MathFill::Rgb([r, g, b]) => Color::rgb(r, g, b),
             };
             if let Some(path) = path {
                 return visit(color, EquationPart::Contours(path));

@@ -1,5 +1,5 @@
 //! Modified expressions, fractions, radicals, cancellation and rows.
-use super::{Last, Node, Writer, alone, any, function, relation};
+use super::{Last, Node, Writer, alone, any, barless, function, relation};
 
 /// The mark at one side of an expression, in one or more signs.
 fn mark(n: &Node) -> Option<&'static str> {
@@ -29,7 +29,7 @@ fn unknown(n: &Node) -> bool {
 }
 /// The order of a fraction. One inside a script does not count (13.1).
 fn nested(n: &Node) -> usize {
-    let add = usize::from(n.name() == "mfrac" && n.attribute("linethickness") != Some("0"));
+    let add = usize::from(n.name() == "mfrac" && !barless(n));
     let inner = if matches!(n.name(), "msup" | "msub" | "msubsup") { &n.children()[..1] } else { n.children() };
     add + inner.iter().map(nested).max().unwrap_or_default()
 }
@@ -46,9 +46,11 @@ fn measure(n: &Node) -> bool {
 impl Writer {
     pub fn fraction(&mut self, node: &Node) -> Option<()> {
         let children = node.children();
-        if node.attribute("linethickness") == Some("0") {
-            // The native grammar creates a barless fraction
-            // only for a binomial inside its own parentheses.
+        if barless(node) {
+            // Only a binomial inside its own parentheses has a notation.
+            if self.last != Last::Open || !self.out.ends_with('(') {
+                return None;
+            }
             self.visit(&children[0])?;
             self.put("%");
             return self.visit(&children[1]);
@@ -139,6 +141,10 @@ impl Writer {
                 _ => break,
             }
             base = alone(&children[0]);
+        }
+        // A style around one sign, as the arrows of a reaction have.
+        if let Some(only) = Some(base).filter(|n| n.name() == "mstyle" && n.children().len() == 1) {
+            base = alone(&only.children()[0]);
         }
         if under.iter().chain(&over).any(|n| unknown(n)) {
             return None;

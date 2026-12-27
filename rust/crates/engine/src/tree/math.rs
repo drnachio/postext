@@ -10,7 +10,11 @@ pub(super) fn write(e: &Equation, color: Option<Color>) -> Value {
     let mut svg = String::new();
     layout.paths(|fill, path| {
         let d = data(path);
-        let fill = if fill == MathFill::Error { "red" } else { "currentColor" };
+        let fill = match fill {
+            MathFill::Foreground => "currentColor".into(),
+            MathFill::Error => "red".into(),
+            MathFill::Rgb([r, g, b]) => hex(Color::rgb(r, g, b)),
+        };
         let _ = write!(svg, "<path d=\"{d}\" fill=\"{fill}\"/>");
         paths.push(json!({"d":d,"fill":fill}));
     });

@@ -34,6 +34,11 @@ pub(super) fn transcribe(tex: &str) -> Option<String> {
     nemeth(&Formula::parse(tex, false).ok()?).ok()
 }
 
+/// Two parts one above the other, without a bar between them.
+fn barless(n: &Node) -> bool {
+    n.name() == "mfrac"
+        && n.attribute("linethickness").is_some_and(|v| v.trim_end_matches(char::is_alphabetic).parse() == Ok(0.))
+}
 fn alone(mut node: &Node) -> &Node {
     while node.name() == "mrow" && node.children().len() == 1 {
         node = &node.children()[0]

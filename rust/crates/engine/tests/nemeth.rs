@@ -41,6 +41,22 @@ fn signs_that_the_speech_engine_loses_are_written() {
 }
 
 #[test]
+fn reactions_and_named_commands_are_written() {
+    check(&[
+        (r"\ce{SO4^2- + Ba^2+ -> BaSO4 v}", ",S,O4^2-\"+,BA^2+ $333O ,BA,S,O4 $%33O"),
+        (r"\ce{^{227}_{90}Th+}", ";90^227\",TH^+"),
+        (r"\ce{CuSO4.5H2O}", ",CU,S,O4*5,H2,O"),
+        (r"\xrightarrow{f}", "\"$33O<F]"),
+        (r"|x|+\|x\|", "\\X\\+\\\\X\\\\"),
+        (r"{n\choose k}", "(N%K)"),
+    ]);
+    // Two lines without a bar have no notation outside a binomial.
+    for tex in [r"{a\atop b}", r"{n\brack k}", r"\left(x+{a\atop b}\right)"] {
+        assert_eq!(cells(tex), None, "{tex}");
+    }
+}
+
+#[test]
 fn text_keeps_its_numbers_and_periods() {
     check(&[
         // A period was read as the digit 4.

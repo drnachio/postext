@@ -1,32 +1,68 @@
 //! Bounded, native TeX expressions. The presentation tree can be read by
 //! semantic publishers, assistive clients and the braille transcriber.
 //! No font, graphics service, macro interpreter or filesystem is required.
-mod chemistry;
 mod drawing;
-mod faces;
 mod font;
 mod macros;
 pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
 pub use macros::Macros;
 pub mod numbering;
-mod parser;
-mod symbols;
-mod tables;
+mod tex;
 
 use crate::{Error, Result, xml::DoubleQuoted};
 use std::fmt::{Display, Formatter, Write};
 
-// TeX's delimiter class is independent of the visible glyph. In
-// particular, \big(, \bigl( and \bigr( can have the same MathML.
+// What TeX knows of an element and MathML does not say. The class of a
+// row depends on its place, so it is settled once, by the reader.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) enum Fence {
-    #[default]
-    None,
-    Open,
-    Close,
-    Middle,
-    Left,
-    Right,
+pub(crate) struct Tex {
+    /// Atom class: ord, op, bin, rel, open, close, punct, inner, vcenter.
+    pub class: i8,
+    /// Class of the element by itself, before its neighbours change it. In
+    /// particular, \big(, \bigl( and \bigr( can have the same MathML.
+    pub own: i8,
+    /// Class of the atom before it. Negative when there is none.
+    pub prev: i8,
+    pub level: u8,
+    /// Bits of the operator table, or the two accent sides of limits.
+    pub flags: u8,
+    /// Bits of this list.
+    pub marks: u16,
+    /// Child on the way to the operator the element is built on, plus one.
+    pub core: u16,
+    /// Place of a cell: center, left, right, then baseline, top, bottom, center.
+    pub align: [u8; 2],
+}
+impl Tex {
+    // Accents of limits, next to the operator bits.
+    pub const OVER: u8 = 64;
+    pub const UNDER: u8 = 128;
+    /// The atom before it or this one is in a script size.
+    pub const SCRIPT: u16 = 1;
+    pub const DISPLAY: u16 = 2;
+    pub const CRAMPED: u16 = 4;
+    /// A braced atom, which MathML writes as a row.
+    pub const ATOM: u16 = 8;
+    /// Rows without the usual height of a line.
+    pub const RAGGED: u16 = 16;
+    /// The second design of a sign.
+    pub const VARIANT: u16 = 32;
+    /// A mark of no width over its base.
+    pub const ACCENT: u16 = 64;
+    /// A mark that takes the accent designs.
+    pub const ABOVE: u16 = 128;
+    pub const PRIMES: u16 = 256;
+    /// A sign without spaces, though no attribute says so.
+    pub const FLAT: u16 = 512;
+    /// The outermost element built on one operator.
+    pub const TOP: u16 = 1024;
+    /// A fraction between its own delimiters.
+    pub const DELIMITED: u16 = 2048;
+    /// Corner scripts all set to the left.
+    pub const LEFT: u16 = 4096;
+    pub fn is(&self, mark: u16) -> bool {
+        self.marks & mark != 0
+    }
 }
 
 /// One element of the presentation tree. Element and attribute names are
@@ -34,14 +70,11 @@ pub(crate) enum Fence {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Node {
     name: &'static str,
-    // TeX distinguishes an explicit operator from a multi-letter
-    // identifier even when they have the same presentation MathML.
-    operator: bool,
-    pub(crate) fence: Fence,
-    // Side labels do not change the interchange MathML of a row.
-    tagged: bool,
-    // A font command around this node no longer changes its face.
-    settled: bool,
+    pub(crate) tex: Tex,
+    // Several elements in the place of one, without a row of their own.
+    inferred: bool,
+    // A side label does not change the interchange MathML of a row.
+    label: Option<Box<Node>>,
     text: String,
     attrs: Vec<(&'static str, String)>,
     children: Vec<Node>,
@@ -50,10 +83,9 @@ impl Node {
     fn token(name: &'static str, text: impl Into<String>) -> Self {
         Self {
             name,
-            fence: Fence::None,
-            operator: false,
-            tagged: false,
-            settled: false,
+            tex: Tex::default(),
+            inferred: false,
+            label: None,
             text: text.into(),
             attrs: vec![],
             children: vec![],
@@ -62,19 +94,8 @@ impl Node {
     fn group(name: &'static str, children: Vec<Self>) -> Self {
         Self { children, ..Self::token(name, "") }
     }
-    fn settled(mut self) -> Self {
-        self.settled = true;
-        self
-    }
-    fn delimiter(mut self, fence: Fence) -> Self {
-        self.fence = fence;
-        self
-    }
     fn row(children: Vec<Self>) -> Self {
         Self::group("mrow", children)
-    }
-    fn one(mut children: Vec<Self>) -> Self {
-        if children.len() == 1 { children.pop().unwrap() } else { Self::row(children) }
     }
     fn attr(mut self, key: &'static str, value: impl Into<String>) -> Self {
         self.attrs.push((key, value.into()));
@@ -101,6 +122,10 @@ impl Node {
         self.attrs.iter().map(|(k, v)| (*k, v.as_str()))
     }
     fn xml(&self, out: &mut Formatter<'_>, prefix: &str) -> std::fmt::Result {
+        // An identifier without a letter only keeps a place for scripts.
+        if self.name == "mi" && self.text.is_empty() {
+            return Ok(());
+        }
         write!(out, "<{prefix}{}", self.name)?;
         for (k, v) in &self.attrs {
             write!(out, " {k}=\"{}\"", DoubleQuoted(v))?
@@ -152,7 +177,10 @@ impl Formula {
         if tex.len() > 65_536 {
             return Err(Error::Limit("formula length"));
         }
-        let (root, labels, unknown) = parser::parse(tex, display, recover)?;
+        let tex::Read { root, labels, unknown } = tex::read(tex, display)?;
+        if let Some(name) = unknown.first().filter(|_| !recover) {
+            return Err(Error::Unsupported(format!("TeX command {name}")));
+        }
         Ok(Self { tex: tex.to_owned(), display, root, labels, unknown })
     }
     /// Uninterpreted commands in the order first encountered. Always

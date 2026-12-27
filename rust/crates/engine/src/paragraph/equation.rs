@@ -52,14 +52,20 @@ impl Equation {
             line_height: (!display).then_some(style.text.leading),
             measure: display.then_some(measure),
         };
-        let expanded = math.macros.expand(tex)?;
+        // A formula past a limit keeps its source, like one with an error.
+        // It never stops the document around it.
+        let (expanded, endless) = match math.macros.expand(tex) {
+            Ok(text) => (text, None),
+            Err(e) => (tex.into(), Some(e)),
+        };
         let written = (expanded != tex).then(|| Arc::from(tex));
-        let measured = Formula::inspect(&expanded, display).and_then(|formula| {
+        let read = endless.map_or_else(|| Formula::inspect(&expanded, display), Err);
+        let measured = read.and_then(|formula| {
             let layout = formula.layout(options)?;
             Ok(Self { formula, written: written.clone(), layout, fallback: vec![], error: None })
         });
         match measured {
-            Err(e @ crate::Error::Unsupported(_)) => {
+            Err(e @ (crate::Error::Unsupported(_) | crate::Error::Limit(_))) => {
                 let formula = Formula::literal(&expanded, display);
                 let layout = formula.layout(options)?;
                 Ok(Self { formula, written, layout, fallback: vec![], error: Some(Arc::from(e.to_string())) })

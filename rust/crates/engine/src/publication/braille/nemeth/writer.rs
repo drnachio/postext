@@ -286,7 +286,7 @@ impl Writer {
         let base = &children[0];
         let hidden = phantom(base);
         let before = self.last;
-        if hidden || (base.name() == "mrow" && base.children().is_empty()) {
+        if hidden || (matches!(base.name(), "mrow" | "mi") && base.children().is_empty() && base.text().is_empty()) {
             // A left script, or a count of the chemistry notation.
             if self.level != self.scripts {
                 self.reach()

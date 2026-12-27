@@ -21,6 +21,18 @@ Maintainers can regenerate these data with node rust/migration/tex-data.mjs
 from the repository root using the locked development dependencies.
 The Cargo build only reads the checked-in data.
 
+Commands and chemistry rules
+macros.tsv lists the command, delimiter and environment tables of
+mathjax-full 3.2.2, copyright (c) 2009-2022 The MathJax Consortium.
+chemistry.tsv lists the patterns and transitions of mhchemparser 4.2.1,
+https://github.com/mhchem/mhchemParser, copyright (c) 2015-2023 Martin
+Hensel. Both are under the Apache License, Version 2.0. They were changed
+in form only: one sorted row of text for each entry, with the names of the
+functions that the Rust reader implements. The reader in src/math/tex and
+the drawing in src/math/drawing follow the steps of the same two projects
+and were written again in Rust. Regenerate both tables with
+node rust/migration/tex-macros.mjs.
+
 Cyrillic extension, Postext #1747
 The same packed Cyrillic data used by packages/postext/src/math/cyrillicGlyphs.ts
 is decoded at regeneration time. Its 384 entries come from

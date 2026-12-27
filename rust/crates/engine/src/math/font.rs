@@ -35,6 +35,7 @@ pub(super) struct Variant(pub u8);
 impl Variant {
     pub const NORMAL: Self = Self(0);
     pub const ITALIC: Self = Self(2);
+    pub const ALTERNATIVE: Self = Self(23);
     pub fn named(name: &str) -> Option<Self> {
         NAMES.iter().position(|n| *n == name).map(|i| Self(i as u8))
     }

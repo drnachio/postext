@@ -1,10 +1,15 @@
 //! Group consecutive MathML atoms into editable delimiters, functions
 //! and large operators. Operands borrow nodes from the presentation tree.
 use super::{Error, Node, Result, Writer, accents};
-use crate::math::Fence;
 
+const OP: i8 = 1;
+const OPEN: i8 = 4;
+const CLOSE: i8 = 5;
+const INNER: i8 = 7;
+
+/// The only element inside elements that just group.
 pub(super) fn unwrap(mut n: &Node) -> &Node {
-    while matches!(n.name(), "math" | "mrow" | "mstyle") && n.children().len() == 1 {
+    while matches!(n.name(), "math" | "mrow" | "mstyle" | "mpadded") && n.children().len() == 1 {
         n = &n.children()[0]
     }
     n
@@ -26,36 +31,38 @@ fn big(n: &Node) -> bool {
 
 fn function(n: &Node, apply: bool) -> bool {
     let head = nucleus(n);
-    (apply || head.operator_name()) && head.text().len() >= 2 && head.text().bytes().all(|c| c.is_ascii_alphabetic())
+    let text = head.text();
+    matches!(head.name(), "mi" | "mo")
+        && (apply || head.tex.own == OP)
+        && text.len() >= 2
+        && text.bytes().all(|c| c.is_ascii_alphabetic())
 }
 
+fn empty(n: &Node) -> bool {
+    n.name() == "mrow" && n.children().iter().all(empty)
+}
+
+/// The class of a sign by itself, not of an expression that holds one.
+fn class(n: &Node) -> i8 {
+    let n = unwrap(n);
+    if n.name() == "mo" { n.tex.own } else { -1 }
+}
+
+/// Delimiters that grow with what they hold.
 fn fences(node: &Node) -> Option<(&str, &[Node], &str)> {
-    if node.name() != "mrow" {
+    if node.name() != "mrow" || node.tex.own != INNER {
         return None;
     }
     let [first, inner @ .., last] = node.children() else { return None };
-    let (a, b) = (unwrap(first), unwrap(last));
-    if a.name() != "mo"
-        || b.name() != "mo"
-        || a.attribute("stretchy") == Some("false")
-        || b.attribute("stretchy") == Some("false")
-    {
-        return None;
-    }
-    if a.fence == Fence::Left && b.fence == Fence::Right {
-        return Some((a.text(), inner, b.text()));
-    }
-    // A sized operator is paired by its explicit TeX class. A binomial
-    // uses two ordinary sized parentheses around its rule-less fraction.
-    if (a.attribute("minsize").is_some() || b.attribute("minsize").is_some())
-        && !matches!(inner,[one] if one.name()=="mfrac"&&one.attribute("linethickness")==Some("0"))
-    {
-        return None;
-    }
-    let sides = a.fence_depth() == 1 && (b.fence_depth() == -1 || b.text().is_empty())
-        || a.text().is_empty() && b.fence_depth() == -1
-        || a.text() == b.text() && matches!(a.text(), "|" | "‖" | "∣" | "∥" | "");
-    sides.then_some((a.text(), inner, b.text()))
+    (first.name() == "mo" && last.name() == "mo").then_some((first.text(), inner, last.text()))
+}
+
+/// A sign that grows between two parts of a delimited group. TeX leaves an
+/// empty atom on both sides of it.
+fn divides(inner: &[Node], i: usize) -> bool {
+    inner[i].name() == "mo"
+        && i.checked_sub(1).and_then(|p| inner.get(p)).is_some_and(empty)
+        && inner.get(i + 1).is_some_and(empty)
 }
 
 // Sized TeX parentheses can delimit an entire term even when their
@@ -66,30 +73,45 @@ fn fences(node: &Node) -> Option<(&str, &[Node], &str)> {
 struct Atom<'a> {
     node: &'a Node,
     span: usize,
+    /// One opens, minus one closes, until the row is paired.
+    side: i8,
 }
 
 fn expand<'a>(out: &mut Vec<Atom<'a>>, row: &'a [Node]) {
+    let start = out.len();
     for n in row {
+        let own = n.tex.own;
+        if n.name() == "mrow" && matches!(own, OPEN | CLOSE) {
+            if empty(n) {
+                continue;
+            }
+            let node = unwrap(n);
+            if node.name() == "mo" {
+                out.push(Atom { node, span: 1, side: if own == OPEN { 1 } else { -1 } });
+                continue;
+            }
+        }
         if match n.name() {
             "math" => true,
-            "mrow" => fences(n).is_none(),
+            "mrow" => own != INNER,
             "mstyle" => n.attribute("displaystyle").is_none(),
             "mpadded" => !accents::padded(n),
             _ => false,
         } {
             expand(out, n.children())
         } else {
-            out.push(Atom { node: n, span: 1 })
+            out.push(Atom { node: n, span: 1, side: 0 })
         }
     }
+    pair(&mut out[start..]);
 }
 
 fn pair(atoms: &mut [Atom<'_>]) {
     let mut opens = Vec::new();
     for i in 0..atoms.len() {
-        match atoms[i].node.fence {
-            Fence::Open => opens.push(i),
-            Fence::Close => {
+        match std::mem::take(&mut atoms[i].side) {
+            1 => opens.push(i),
+            -1 => {
                 if let Some(j) = opens.pop() {
                     atoms[j].span = i + 1 - j
                 }
@@ -99,20 +121,30 @@ fn pair(atoms: &mut [Atom<'_>]) {
     }
 }
 
-fn bracketed(nodes: &[Atom<'_>]) -> Option<usize> {
-    let head = nodes.first()?;
-    if head.span > 1 {
-        return Some(head.span);
+impl Atom<'_> {
+    fn class(&self) -> i8 {
+        if self.span == 1 { class(self.node) } else { -1 }
     }
-    if head.node.fence_depth() != 1 {
+    fn separates(&self) -> bool {
+        matches!(self.class(), 2 | 3 | 6)
+    }
+    fn depth(&self) -> i32 {
+        match self.class() {
+            OPEN => 1,
+            CLOSE => -1,
+            _ => 0,
+        }
+    }
+}
+
+fn bracketed(nodes: &[Atom<'_>]) -> Option<usize> {
+    if nodes.first()?.depth() != 1 {
         return None;
     }
     let mut depth = 0i32;
     let mut at = 0;
     while let Some(atom) = nodes.get(at) {
-        if atom.span == 1 {
-            depth += i32::from(atom.node.fence_depth())
-        }
+        depth += atom.depth();
         at += atom.span;
         if depth == 0 {
             return Some(at);
@@ -122,36 +154,29 @@ fn bracketed(nodes: &[Atom<'_>]) -> Option<usize> {
 }
 
 fn argument(nodes: &[Atom<'_>]) -> usize {
-    let Some((head, rest)) = nodes.split_first() else { return 0 };
+    let Some(head) = nodes.first().filter(|a| !a.separates()) else { return 0 };
     if let Some(size) = bracketed(nodes) {
         return size;
     }
-    if head.node.separates_terms() {
-        return 0;
-    }
-    if head.node.name() == "mi" {
+    if head.span == 1 && unwrap(head.node).name() == "mi" {
+        let rest = &nodes[1..];
         if let Some(size) = bracketed(rest) {
             return 1 + size;
         }
-        if rest.first().is_some_and(|a| fences(a.node).is_some()) {
-            return 2;
+        if let Some(next) = rest.first().filter(|a| a.span > 1 || fences(a.node).is_some()) {
+            return 1 + next.span;
         }
     }
-    1
+    head.span
 }
 
 fn term(nodes: &[Atom<'_>]) -> usize {
     let mut depth = 0;
     let mut at = 0;
-    while let Some(atom) = nodes.get(at) {
-        if atom.span == 1 {
-            if atom.node.separates_terms() {
-                return at;
-            }
-            depth += i32::from(atom.node.fence_depth());
-            if depth < 0 {
-                return at;
-            }
+    while let Some(atom) = nodes.get(at).filter(|a| !a.separates()) {
+        depth += atom.depth();
+        if depth < 0 {
+            break;
         }
         at += atom.span;
     }
@@ -162,7 +187,6 @@ impl Writer {
     pub(super) fn row(&mut self, children: &[Node], display: bool) -> Result<()> {
         let mut nodes = Vec::with_capacity(children.len());
         expand(&mut nodes, children);
-        pair(&mut nodes);
         self.emit(&nodes, display)
     }
 
@@ -192,16 +216,18 @@ impl Writer {
                 self.emit(&group[1..atom.span - 1], display)?;
                 self.out.push_str("</m:e></m:d>");
             } else if let Some((left, inner, right)) = fences(n) {
-                let mid = |n: &Node| n.fence == Fence::Middle;
-                let sep = inner.iter().find(|c| mid(c)).map(Node::text);
-                if inner.iter().any(|c| mid(c) && Some(c.text()) != sep) {
+                let marks: Vec<_> = (0..inner.len()).filter(|i| divides(inner, *i)).collect();
+                let sep = marks.first().map(|i| inner[*i].text());
+                if marks.iter().any(|i| Some(inner[*i].text()) != sep) {
                     return Err(Error::Unsupported("mixed Office Math separators".into()));
                 }
                 self.open(left, sep, right)?;
-                for part in inner.split(mid) {
+                let mut at = 0;
+                for end in marks.into_iter().chain([inner.len()]) {
                     self.out.push_str("<m:e>");
-                    self.row(part, display)?;
+                    self.row(&inner[at..end], display)?;
                     self.out.push_str("</m:e>");
+                    at = end + 1
                 }
                 self.out.push_str("</m:d>");
             } else if big(n) {

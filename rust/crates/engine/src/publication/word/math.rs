@@ -109,6 +109,7 @@ pub(super) fn fingerprint(node: roxmltree::Node<'_, '_>) -> Result<String> {
 }
 
 mod accents;
+mod corners;
 mod rows;
 mod table;
 mod tokens;
@@ -181,6 +182,8 @@ impl Writer {
             }
             "mtable" => self.table(node)?,
             "munder" | "mover" | "munderover" => self.under_over(node, display)?,
+            "mmultiscripts" => self.corners(node, display)?,
+            "none" => (),
             "menclose" => self.enclose(node, display)?,
             "mpadded" | "mphantom" => self.phantom(node, display)?,
             other => return Err(Error::Unsupported(format!("Office Math element {other}"))),

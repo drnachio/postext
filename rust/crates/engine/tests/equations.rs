@@ -22,6 +22,19 @@ fn near(a: f64, b: f64) {
     assert!((a - b).abs() < 0.005, "{a} != {b}")
 }
 #[test]
+fn a_formula_past_a_limit_keeps_its_source_and_the_document() {
+    let deep = format!("{}x{}", "\\sqrt{".repeat(60), "}".repeat(60));
+    for tex in ["\\def\\a{\\a}\\a", "\\def\\a{x\\a\\a}\\a", &deep, "\\boom"] {
+        let v = view(&format!("Before ${tex}$ after.\n\nMore."), json!({"macros":{"boom":"\\boom\\boom"}}));
+        let eqs = formulas(&v);
+        assert_eq!(eqs.len(), 1);
+        assert_eq!(eqs[0].authored(), tex);
+        assert!(eqs[0].error.is_some());
+        assert!(v.diagnostics().iter().any(|d| d.code == "math-error"));
+        assert_eq!(v.pages().flat_map(Page::lines).last().unwrap().1.text(), "More.");
+    }
+}
+#[test]
 fn inline_and_display_objects_preserve_authored_positions() {
     let s = "Écrire $\\vec{A}$ ici.\n\n$$\\frac{a}{b}$$\n\nAfter.";
     let v = view(s, json!({}));

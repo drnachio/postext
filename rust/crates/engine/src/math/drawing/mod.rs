@@ -2,16 +2,24 @@
 //! Dimensions are em internally. Ink transforms are in thousandths
 //! of an em and y-up until the client requests page-space contours.
 mod atoms;
+mod boxes;
+mod color;
+mod enclose;
+mod fraction;
+mod length;
 mod scripts;
 mod stretch;
+mod strokes;
 mod table;
 
 use super::{
-    Formula, Node,
+    Formula, Node, Tex,
     font::{self, Glyph, Variant},
 };
 use crate::{Error, Point, Rect, Result, paint::PathElement};
-use std::sync::Arc;
+use boxes::{Boxed, Core};
+use length::length;
+use std::{cell::Cell, sync::Arc};
 
 /// Constraints for a formula. Dimensions are document pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -38,6 +46,8 @@ pub enum MathFill {
     Foreground,
     /// Unrecognized source retained by [Formula::inspect].
     Error,
+    /// A colour given in the formula, as red, green and blue.
+    Rgb([u8; 3]),
 }
 
 /// A character outside the bundled TeX alphabet. The reference renderer
@@ -85,9 +95,9 @@ impl MathLayout {
     /// Text for which the drawing client must supply a fallback font.
     /// These characters are excluded from [Self::paths].
     pub fn fallback_text(&self) -> impl Iterator<Item = MathText> + '_ {
-        self.ink.iter().filter_map(|i| match i.shape {
+        self.ink.iter().filter_map(|i| match &i.shape {
             Shape::Text(scalar, variant) => Some(MathText {
-                scalar,
+                scalar: *scalar,
                 variant: font::NAMES[variant.0 as usize],
                 origin: Point::new(i.origin.x, -i.origin.y),
                 em: i.factor.y * 1000.,
@@ -127,15 +137,16 @@ impl MathLayout {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 enum Shape {
     Group(usize),
     Outline(Glyph),
     Rule([i32; 4]),
-    Strike(Point),
+    /// Contours in thousandths of an em, y-up.
+    Path(Arc<[PathElement]>),
     Text(char, Variant),
 }
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 struct Ink {
     // A unit square with an explicit scale stands for a rule.
     shape: Shape,
@@ -150,34 +161,27 @@ impl Ink {
         let map = |p: Point| {
             Point::new(coord(self.origin.x + p.x * self.factor.x), coord(-self.origin.y - p.y * self.factor.y))
         };
-        if let Shape::Outline(g) = self.shape {
-            v.extend(g.outline().map(|p| match p {
-                Move(p) => Move(map(p)),
-                Line(p) => Line(map(p)),
-                Quad(a, b) => Quad(map(a), map(b)),
-                Cubic(a, b, c) => Cubic(map(a), map(b), map(c)),
-                Close => Close,
-            }));
-        } else if let Shape::Strike(end) = self.shape {
-            let len = end.x.hypot(end.y);
-            let normal = Point::new(-end.y * 33.5 / len, end.x * 33.5 / len);
-            let snap = |p: Point| Point::new(fixed(p.x, 1000.), fixed(p.y, 1000.));
-            v.extend([
-                Move(map(snap(normal))),
-                Line(map(snap(end + normal))),
-                Line(map(snap(end - normal))),
-                Line(map(snap(Point::ZERO - normal))),
-                Close,
-            ]);
-        } else if let Shape::Rule(q) = self.shape {
-            let [x, y, w, h] = q.map(|v| v as f64 / 10.);
-            v.extend([
-                Move(map(Point::new(x, y))),
-                Line(map(Point::new(x + w, y))),
-                Line(map(Point::new(x + w, y + h))),
-                Line(map(Point::new(x, y + h))),
-                Close,
-            ]);
+        let place = |p| match p {
+            Move(p) => Move(map(p)),
+            Line(p) => Line(map(p)),
+            Quad(a, b) => Quad(map(a), map(b)),
+            Cubic(a, b, c) => Cubic(map(a), map(b), map(c)),
+            Close => Close,
+        };
+        match &self.shape {
+            Shape::Outline(g) => v.extend(g.outline().map(place)),
+            Shape::Path(path) => v.extend(path.iter().copied().map(place)),
+            Shape::Rule(q) => {
+                let [x, y, w, h] = q.map(|v| v as f64 / 10.);
+                v.extend([
+                    Move(map(Point::new(x, y))),
+                    Line(map(Point::new(x + w, y))),
+                    Line(map(Point::new(x + w, y + h))),
+                    Line(map(Point::new(x, y + h))),
+                    Close,
+                ])
+            }
+            Shape::Group(_) | Shape::Text(..) => {}
         }
     }
 }
@@ -185,7 +189,7 @@ impl Ink {
 // MathJax serializes local transforms to decimal hundredths of a
 // hundredth of an em, before composing matrices. Resolve binary values
 // just below a decimal tie in the same direction as Number.toFixed.
-fn fixed(n: f64, unit: f64) -> f64 {
+pub(super) fn fixed(n: f64, unit: f64) -> f64 {
     let x = n.abs();
     let t = x * unit;
     let v = if t.fract() == 0.5 && x.mul_add(unit, -t) < 0. { t.floor() } else { t.round() };
@@ -199,197 +203,166 @@ fn ex(v: f64, em: f64) -> f64 {
     if units.abs() < 0.001 { 0. } else { fixed(units, 1000.) * (em * 0.442) }
 }
 
+/// More glyphs than any formula has. A row of delimiters is measured twice,
+/// which adds up when such rows are nested.
+const WORK: u32 = 400_000;
+
+/// Size a delimiter has to reach, set by the outermost element around it.
 #[derive(Clone, Copy)]
-struct Style {
-    column: &'static str,
+struct Stretch {
+    vertical: bool,
+    /// Height and depth to cover, or one length.
+    size: [f64; 2],
+    pair: bool,
+    /// The sign was measured before it grew, and keeps those measures.
+    settled: bool,
+}
+#[derive(Clone, Copy)]
+struct Style<'a> {
     em: f64,
-    display: bool,
-    level: u8,
-    cramped: bool,
+    /// Size of the text around it, one in the main size.
+    scale: f64,
+    /// Size asked for by a command.
+    asked: f64,
     variant: Option<Variant>,
     fill: MathFill,
+    /// Nothing but rows around it, so that a table can take the measure.
+    page: bool,
+    work: &'a Cell<u32>,
 }
-impl Style {
-    fn size(self) -> f64 {
-        if self.level == 0 { 1. } else { (1. / 2_f64.sqrt()).powi(self.level.min(2) as i32).max(8. / self.em) }
+impl Style<'_> {
+    fn size(self, level: u8) -> f64 {
+        let step = if level == 0 { 1. } else { (1. / 2_f64.sqrt()).powi(level.min(2) as i32).max(8. / self.em) };
+        step * self.asked
     }
-    fn script(self, cramped: bool) -> Self {
-        Self { level: self.level.saturating_add(1), display: false, cramped: cramped || self.cramped, ..self }
+    fn child(self, n: &Node) -> Result<Boxed> {
+        self.layout(n, None)
     }
-    fn child(self, n: &Node, style: Self) -> Result<Boxed> {
-        let mut b = style.layout(n)?;
-        b.rescale(style.size() / self.size());
-        Ok(b)
-    }
-    fn layout(self, n: &Node) -> Result<Boxed> {
+    fn layout(self, n: &Node, grow: Option<Stretch>) -> Result<Boxed> {
         let mut style = self;
+        let token = matches!(n.name, "mi" | "mo" | "mn" | "mtext");
         if let Some(v) = n.attribute("mathvariant") {
             style.variant = Some(Variant::named(v).ok_or_else(|| Error::Unsupported(format!("math variant {v}")))?)
         }
-        if n.attribute("mathcolor") == Some("red") {
-            style.fill = MathFill::Error
+        if let Some(v) = n.attribute("mathsize").filter(|_| token || n.name == "mstyle") {
+            style.asked = length(v, 1., 1., self.em)
         }
-        match n.name() {
-            "mi" | "mo" | "mn" | "mtext" => style.token(n, false),
-            "mrow" | "mtd" => style.row(&n.children),
-            "mspace" => Ok(Boxed {
-                w: length(n, "width", 0.)?,
-                h: length(n, "height", 0.)?,
-                d: length(n, "depth", 0.)?,
-                ..Boxed::default()
-            }),
-            "mstyle" => {
-                let mut next = style;
-                if let Some(v) = n.attribute("displaystyle") {
-                    next.display = v == "true";
-                }
-                if let Some(v) = n.attribute("scriptlevel") {
-                    next.level = v.parse().unwrap_or(next.level);
-                }
-                let mut q = next.row(&n.children)?;
-                q.rescale(length(n, "mathsize", 1.)? * next.size() / style.size());
-                Ok(q)
+        if let Some(v) = n.attribute("mathcolor") {
+            let source = self.fill == MathFill::Error || n.text.starts_with('\\');
+            style.fill = if v == "red" && n.name == "mtext" && source {
+                MathFill::Error
+            } else {
+                color::read(v).map_or(style.fill, MathFill::Rgb)
             }
-            "msup" | "msub" | "msubsup" => style.scripts(n),
-            "mover" | "munder" | "munderover" => style.limits(n),
-            "mfrac" => style.fraction(n),
-            "msqrt" | "mroot" => style.sqrt(n),
-            "mtable" => style.table(n),
+        }
+        if !n.inferred {
+            style.scale = style.size(n.tex.level)
+        }
+        let alone = n.children.len() == 1 && (n.name == "mstyle" || n.tex.is(Tex::ATOM));
+        let page = self.page && (alone || n.name == "mrow" && !n.tex.is(Tex::ATOM));
+        style.page = page || self.page && n.name == "mtable";
+        let mut b = match n.name {
+            _ if token => style.token(n, grow)?,
+            "mrow" => style.atom(n, grow)?,
+            "mstyle" | "mtd" | "merror" => style.row(&n.children, grow)?,
             "mphantom" => {
-                let mut b = style.row(&n.children)?;
+                let mut b = style.row(&n.children, grow)?;
                 b.ink.clear();
-                Ok(b)
+                b
             }
-            "menclose" if n.attribute("notation") == Some("updiagonalstrike") => {
-                let body = style.row(&n.children)?;
-                let mut b = Boxed { w: body.w + 0.534, h: body.h + 0.267, d: body.d + 0.267, ..Boxed::default() };
-                b.put(body, 0.267, 0.);
-                b.ink.push(Ink {
-                    shape: Shape::Strike(Point::new(pos(b.w - 0.067), pos(b.h + b.d - 0.067))),
-                    origin: Point::new(33.5, pos(0.0335 - b.d)),
-                    factor: Point::new(1., 1.),
-                    fill: style.fill,
-                });
-                Ok(b)
+            "mspace" => {
+                let get = |key| n.attribute(key).map_or(0., |v| style.length(v, 0.));
+                Boxed { w: get("width"), h: get("height"), d: get("depth"), ..Boxed::empty() }
             }
-            "mpadded" => {
-                let mut b = style.row(&n.children)?;
-                b.w = length(n, "width", b.w)?;
-                b.h = length(n, "height", b.h)?;
-                b.d = length(n, "depth", b.d)?;
-                Ok(b)
+            "msup" | "msub" | "msubsup" => style.scripts(n, grow)?,
+            "mover" | "munder" | "munderover" => style.limits(n, grow)?,
+            "mmultiscripts" => style.corners(n, grow)?,
+            "mfrac" => style.fraction(n)?,
+            "msqrt" | "mroot" => style.root(n)?,
+            "mtable" => style.table(n)?,
+            "mpadded" => style.padded(n, grow)?,
+            "menclose" => style.enclosed(n)?,
+            "maction" => match n.children.first() {
+                Some(first) => {
+                    let mut b = Boxed::empty();
+                    b.append(style.layout(first, grow)?);
+                    b.clean()
+                }
+                None => Boxed::empty().clean(),
+            },
+            "none" | "mprescripts" => Boxed::empty().clean(),
+            _ => return Err(Error::Unsupported(format!("formula element {}", n.name))),
+        };
+        b.scale = style.scale;
+        b.ratio = style.scale / self.scale;
+        style.space(n, &mut b);
+        style.ground(n, &mut b);
+        Ok(b)
+    }
+    fn length(self, text: &str, whole: f64) -> f64 {
+        length(text, whole, self.scale, self.em)
+    }
+    // A braced group may be set on the axis. It passes on what a script
+    // needs to know of the only element in it.
+    fn atom(self, n: &Node, grow: Option<Stretch>) -> Result<Boxed> {
+        let mut b = self.row(&n.children, grow)?;
+        if n.tex.class == 8 && n.tex.is(Tex::ATOM) {
+            let up = (b.h + b.d) / 2. + 0.25 - b.h;
+            b.h += up;
+            b.d -= up;
+            b.transform(Point::new(0., pos(up)), 1.);
+            b.core = None;
+        }
+        Ok(b)
+    }
+    fn padded(self, n: &Node, grow: Option<Stretch>) -> Result<Boxed> {
+        let b = self.row(&n.children, grow)?;
+        let size = |key: &str, own: Option<f64>| {
+            let text = n.attribute(key).unwrap_or("");
+            if text.is_empty() {
+                return own.unwrap_or(0.);
             }
-            _ => Err(Error::Unsupported(format!("formula element {}", n.name()))),
+            let named = [("width", b.w), ("height", b.h), ("depth", b.d)];
+            let first = named.into_iter().filter_map(|(k, v)| Some((text.find(k)?, v))).min_by_key(|p| p.0);
+            let whole = first.map_or(own.unwrap_or(0.), |p| p.1);
+            let v = self.length(text, whole);
+            let v = if text.starts_with(['+', '-']) && own.is_some() { v + whole } else { v };
+            if own.is_some() { v.max(0.) } else { v }
+        };
+        let [w, h, d] = [("width", b.w), ("height", b.h), ("depth", b.d)].map(|(k, v)| size(k, Some(v)));
+        let (mut x, y) = (size("lspace", None), size("voffset", None));
+        let less = (w - b.w).min(0.);
+        match n.attribute("data-align") {
+            Some("right") => x += w - b.w - less,
+            Some("center") => x += (w - b.w - less) / 2.,
+            _ => {}
         }
+        let core = b.core();
+        let mut out = Boxed { w, h, d, core: Some(core), ..Boxed::empty() };
+        out.draw(b, x, y);
+        Ok(out)
     }
-}
-fn length(n: &Node, key: &str, default: f64) -> Result<f64> {
-    let Some(s) = n.attribute(key) else { return Ok(default) };
-    s.strip_suffix("em")
-        .unwrap_or(s)
-        .parse::<f64>()
-        .ok()
-        .filter(|v| v.abs() < 1e5)
-        .ok_or_else(|| Error::Unsupported(format!("math length {s}")))
-}
-
-#[derive(Default)]
-struct Boxed {
-    w: f64,
-    h: f64,
-    d: f64,
-    ic: f64,
-    sk: f64,
-    single: bool,
-    large: bool,
-    label_y: Vec<f64>,
-    accent_below: bool,
-    accent_above: bool,
-    ink: Vec<Ink>,
-}
-impl Boxed {
-    fn put(&mut self, mut b: Self, x: f64, y: f64) {
-        self.w = self.w.max(x + b.w);
-        self.h = self.h.max(y + b.h);
-        self.d = self.d.max(b.d - y);
-        let at = Point::new(pos(x), pos(y));
-        b.transform(at, 1.);
-        if self.ink.is_empty() {
-            self.ink = b.ink;
-        } else {
-            self.ink.extend(b.ink);
+    // A background and the border of a box, both under the contents.
+    fn ground(self, n: &Node, b: &mut Boxed) {
+        let mut back = n.attribute("mathbackground").and_then(color::read);
+        let mut under = vec![];
+        if let Some(css) = n.attribute("style") {
+            let edge = enclose::Edge::read(css, |v| length(v, 1., b.ratio, self.em));
+            back = back.or(edge.back);
+            let [top, right, bottom, left] = edge.room();
+            b.w += left + right;
+            b.h += top;
+            b.d += bottom;
+            b.dx += left;
+            under = edge.draw(b, self.fill)
         }
-    }
-    fn rescale(&mut self, s: f64) {
-        if s == 1. {
-            return;
+        if let Some(c) = back.filter(|_| n.name != "mtd" && n.name != "mtr") {
+            let mut ground = Boxed::default();
+            ground.rule(-b.dx, -b.d, b.w, b.h + b.d, MathFill::Rgb(c));
+            ground.ink.append(&mut under);
+            under = ground.ink
         }
-        self.w *= s;
-        self.h *= s;
-        self.d *= s;
-        self.ic *= s;
-        self.sk *= s;
-        self.single = false;
-        self.transform(Point::ZERO, fixed(s, 1000.));
-    }
-    // A group follows its children. When travelling backwards the
-    // transform at a parent is known before any of its descendants.
-    // This preserves the rounding of nested SVG transforms, without
-    // repeatedly translating all the ink in a subtree.
-    fn transform(&mut self, origin: Point, scale: f64) {
-        if self.ink.is_empty() || origin == Point::ZERO && scale == 1. {
-            return;
-        }
-        let n = self.ink.len();
-        let last = &mut self.ink[n - 1];
-        if (n == 1 || matches!(last.shape,Shape::Group(count) if count+1==n)) && last.origin == Point::ZERO {
-            last.origin = origin;
-            last.factor.x *= scale;
-            last.factor.y *= scale;
-        } else {
-            self.ink.push(Ink {
-                origin,
-                factor: Point::new(scale, scale),
-                shape: Shape::Group(n),
-                fill: MathFill::Foreground,
-            });
-        }
-    }
-    fn flatten(&mut self) {
-        let mut stack: Vec<(usize, Point, f64)> = Vec::new();
-        for (i, p) in self.ink.iter_mut().enumerate().rev() {
-            while stack.last().is_some_and(|(start, ..)| *start > i) {
-                stack.pop();
-            }
-            if let Some((_, at, s)) = stack.last() {
-                p.origin.x = at.x + p.origin.x * s;
-                p.origin.y = at.y + p.origin.y * s;
-                p.factor.x *= s;
-                p.factor.y *= s;
-            }
-            if let Shape::Group(n) = p.shape {
-                stack.push((i - n, p.origin, p.factor.x));
-            }
-        }
-        self.ink.retain(|p| !matches!(p.shape, Shape::Group(_)));
-    }
-    fn scale_ink(&mut self, x: f64, y: f64) {
-        for i in &mut self.ink {
-            i.origin.x *= x;
-            i.factor.x *= x;
-            i.origin.y *= y;
-            i.factor.y *= y;
-        }
-    }
-    fn rule(&mut self, x: f64, y: f64, w: f64, h: f64, fill: MathFill) {
-        if w > 0. && h > 0. {
-            self.ink.push(Ink {
-                shape: Shape::Rule([x, y, w, h].map(|v| (pos(v) * 10.).round() as i32)),
-                origin: Point::ZERO,
-                factor: Point::new(1., 1.),
-                fill,
-            });
-        }
+        b.below(under)
     }
 }
 
@@ -403,16 +376,18 @@ impl Formula {
         {
             return Err(Error::Layout("invalid formula constraints".into()));
         }
+        let work = Cell::new(0);
         let style = Style {
-            column: "center",
             em,
-            display: self.display,
-            level: 0,
-            cramped: false,
+            scale: 1.,
+            asked: 1.,
             variant: None,
-            fill: MathFill::Foreground,
+            fill: if self.root.name == "mrow" { MathFill::Foreground } else { MathFill::Error },
+            page: true,
+            work: &work,
         };
-        let mut b = style.layout(&self.root)?;
+        let mut b =
+            if self.root.name == "mrow" { style.row(&self.root.children, None) } else { style.child(&self.root) }?;
         b.flatten();
         let w = b.w.max(em / 1000.);
         let h = (b.h + b.d).max(em / 1000.);
@@ -420,11 +395,17 @@ impl Formula {
             return Err(Error::Limit("formula dimensions"));
         }
         let height = ex(h, em);
-        if !self.labels.is_empty() {
-            return style.tagged(b, &self.labels, measure);
-        }
         let cap = line_height.unwrap_or(0.);
-        let scale = if !self.display && cap > 0. && height > cap { cap / height } else { 1. };
+        let fit = |height: f64| if !self.display && cap > 0. && height > cap { cap / height } else { 1. };
+        if !b.labels.is_empty() {
+            let mut out = table::tagged(b, em, measure)?;
+            out.scale = fit(out.height());
+            for v in [&mut out.width, &mut out.ascent, &mut out.depth] {
+                *v *= out.scale
+            }
+            return Ok(out);
+        }
+        let scale = fit(height);
         let ascent = (height - ex(b.d, em)) * scale;
         Ok(MathLayout {
             width: ex(w, em) * scale,

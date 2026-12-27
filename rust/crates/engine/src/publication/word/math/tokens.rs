@@ -2,8 +2,32 @@
 use super::{Node, Result, Writer, Xml};
 use std::fmt::Write;
 
+/// Width in ems. Physical lengths are at a text size of ten points.
+fn width(s: &str) -> f64 {
+    let named = ["veryverythin", "verythin", "thin", "medium", "thick", "verythick", "veryverythick"];
+    if let Some(i) = s.strip_suffix("mathspace").and_then(|s| named.iter().position(|n| *n == s)) {
+        return (i + 1) as f64 / 18.;
+    }
+    let s = s.trim();
+    let digits = s.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+    let Ok(n) = digits.trim_end().parse::<f64>() else { return 0. };
+    let inch = 72.27;
+    n * match &s[digits.len()..] {
+        "" | "em" => 1.,
+        "ex" => 0.43,
+        "pt" => 0.1,
+        "px" => 1. / 16.,
+        "mu" => 1. / 18.,
+        "cm" => inch / 25.4,
+        "mm" => inch / 254.,
+        "in" => inch / 10.,
+        "pc" => 1.2,
+        "bp" => inch / 720.,
+        _ => 0.,
+    }
+}
 fn space(s: &str) -> &'static str {
-    let n = s.trim().trim_end_matches("em").parse::<f64>().unwrap_or_default();
+    let n = width(s);
     if n <= 0.05 {
         return "";
     }

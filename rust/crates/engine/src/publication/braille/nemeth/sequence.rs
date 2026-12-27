@@ -1,5 +1,5 @@
 //! Siblings in order: enclosed lists, decimal commas, systems and spaces.
-use super::{Last, Node, Writer, alone, any, function, is_shape, relation, shape, sign, signs};
+use super::{Last, Node, Writer, alone, any, barless, function, is_shape, relation, shape, sign, signs};
 
 fn opens(s: &str) -> bool {
     matches!(s, "(" | "[" | "{" | "⟨" | "⌊" | "⌈")
@@ -164,6 +164,11 @@ impl Writer {
                         _ => self.operator(n, next)?,
                     }
                 }
+                // Without a bar only the parentheses of a binomial tell the
+                // two parts from the line around them.
+                _ if barless(n) && next.is_none_or(|n| n.text() != ")") => {
+                    return None;
+                }
                 _ => self.visit(n)?,
             }
             if self.last == Last::Function {
@@ -183,6 +188,10 @@ impl Writer {
         let text = n.text();
         if n.attribute("movablelimits") == Some("true") {
             return self.limits(text);
+        }
+        // The same two bars are a relation or the sides of a norm.
+        if text == "∥" && n.tex.class != 3 {
+            return self.symbol('‖', false);
         }
         if let Some(sign) = relation(text) {
             self.relate(sign);

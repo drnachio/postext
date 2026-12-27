@@ -1,0 +1,218 @@
+tex	empty	0			copy
+tex	\ce{(...)}	0			write␟{	ce	write␟}
+tex	\pu{(...)}	0			write␟{	pu	write␟}
+tex	else	0			copy
+ce	empty	*			output
+ce	else	0|1|2		rc	beginsWithBond=false
+ce	oxidation$	0			oxidation-output
+ce	CMT	r	rt		rdt=
+ce	CMT	rd	rdt		rqt=
+ce	arrowUpDown	0|1|2|as	1		sb=false	output	operator
+ce	uprightEntities	0|1|2	1		o=	output
+ce	orbital	0|1|2|3	o		o=
+ce	->	0|1|2|3	r		r=
+ce	->	a|as	r		output	r=
+ce	->	*	r		output	r=
+ce	+	3	0		sb=false	output	operator
+ce	+	o	d		d= kv
+ce	+	d|D	d		d=
+ce	+	q	qd		d=
+ce	+	qd|qD	qd		d=
+ce	+	dq	d		output	d=
+ce	amount	0|2	a		a=
+ce	pm-operator	0|1|2|a|as	0		sb=false	output	operator␟\pm
+ce	operator	0|1|2|a|as	0		sb=false	output	operator
+ce	-$	o|q	qd		charge or bond	output
+ce	-$	d	d		d=
+ce	-$	D	3		output	bond␟-
+ce	-$	q	qd		d=
+ce	-$	qd	qd		d=
+ce	-$	qD|dq	3		output	bond␟-
+ce	-9	3|o	3		output	insert␟hyphen
+ce	- orbital overlap	o	2		output	insert␟hyphen
+ce	- orbital overlap	d	2		output	insert␟hyphen
+ce	-	3			bond␟-
+ce	-	0|1|2	3		output␟1	beginsWithBond=true	bond␟-
+ce	-	a	2		output	insert␟hyphen
+ce	-	as	3		output␟2	bond␟-
+ce	-	b			b=
+ce	-	o	2		- after o/d␟false
+ce	-	q	2		- after o/d␟false
+ce	-	d|qd|dq	2		- after o/d␟true
+ce	-	D|qD|p	3		output	bond␟-
+ce	amount2	1|3	a		a=
+ce	letters	0|1|2|3|a|as|b|p|bp|o	o		o=
+ce	letters	q|dq	o		output	o=
+ce	letters	d|D|qd|qD	o		o after d
+ce	digits	o	q		q=
+ce	digits	d|D	dq		q=
+ce	digits	q	o		output	o=
+ce	digits	a	o		o=
+ce	space A	b|p|bp		
+ce	space	0			sb=false
+ce	space	a	as	
+ce	space	1|2			sb=true
+ce	space	r|rt|rd|rdt|rdq	0		output
+ce	space	*	1		output	sb=true
+ce	1st-level escape	1|2			output	insert+p1␟1st-level escape
+ce	1st-level escape	*	0		output	insert+p1␟1st-level escape
+ce	[(...)]	r|rt	rd		rd=
+ce	[(...)]	rd|rdt	rdq		rq=
+ce	...	o|d|D|dq|qd|qD	3		output	bond␟...
+ce	...	*	1		output␟1	insert␟ellipsis
+ce	. __* 	*	1		output	insert␟addition compound
+ce	state of aggregation $	*	1		output	state of aggregation
+ce	{[(	a|as|o	2		o=	output	parenthesisLevel++
+ce	{[(	0|1|2|3	2		o=	output	parenthesisLevel++
+ce	{[(	*	2		output	o=	output	parenthesisLevel++
+ce	)]}	0|1|2|3|b|p|bp|o	o		o=	parenthesisLevel--
+ce	)]}	a|as|d|D|q|qd|qD|dq	o		output	o=	parenthesisLevel--
+ce	, 	*	0		output	comma
+ce	^_	*		
+ce	^{(...)}|^($...$)	0|1|2|as	b		b=
+ce	^{(...)}|^($...$)	p	bp		b=
+ce	^{(...)}|^($...$)	3|o	D		d= kv
+ce	^{(...)}|^($...$)	q	qD		d=
+ce	^{(...)}|^($...$)	d|D|qd|qD|dq	D		output	d=
+ce	^a|^\x{}{}|^\x{}|^\x|'	0|1|2|as	b		b=
+ce	^a|^\x{}{}|^\x{}|^\x|'	p	bp		b=
+ce	^a|^\x{}{}|^\x{}|^\x|'	3|o	d		d= kv
+ce	^a|^\x{}{}|^\x{}|^\x|'	q	qd		d=
+ce	^a|^\x{}{}|^\x{}|^\x|'	d|qd|D|qD			d=
+ce	^a|^\x{}{}|^\x{}|^\x|'	dq	d		output	d=
+ce	_{(state of aggregation)}$	d|D|q|qd|qD|dq	q		output	q=
+ce	_{(...)}|_($...$)|_9|_\x{}{}|_\x{}|_\x	0|1|2|as	p		p=
+ce	_{(...)}|_($...$)|_9|_\x{}{}|_\x{}|_\x	b	bp		p=
+ce	_{(...)}|_($...$)|_9|_\x{}{}|_\x{}|_\x	3|o	q		q=
+ce	_{(...)}|_($...$)|_9|_\x{}{}|_\x{}|_\x	d|D	dq		q=
+ce	_{(...)}|_($...$)|_9|_\x{}{}|_\x{}|_\x	q|qd|qD|dq	q		output	q=
+ce	=<>	0|1|2|3|a|as|o|q|d|D|qd|qD|dq	3		output␟2	bond
+ce	#	0|1|2|3|a|as|o	3		output␟2	bond␟#
+ce	{}^	*	1		output␟1	insert␟tinySkip
+ce	{}	*	1		output␟1
+ce	{...}	0|1|2|3|a|as|b|p|bp	o		o=
+ce	{...}	o|d|D|q|qd|qD|dq	o		output	o=
+ce	$...$	a			a=
+ce	$...$	0|1|2|3|as|b|p|bp|o	o		o=
+ce	$...$	as|o			o=
+ce	$...$	q|d|D|qd|qD|dq	o		output	o=
+ce	\bond{(...)}	*	3		output␟2	bond
+ce	\frac{(...)}	*	3		output␟1	frac-output
+ce	\overset{(...)}	*	3		output␟2	overset-output
+ce	\underset{(...)}	*	3		output␟2	underset-output
+ce	\underbrace{(...)}	*	3		output␟2	underbrace-output
+ce	\color{(...)}{(...)}	*	3		output␟2	color-output
+ce	\color{(...)}	*			output␟2	color0-output
+ce	\ce{(...)}	*	3		output␟2	ce
+ce	\,	*	1		output␟1	copy
+ce	\pu{(...)}	*	3		output	write␟{	pu	write␟}
+ce	\x{}{}|\x{}|\x	0|1|2|3|a|as|b|p|bp|o|c0	3		o=	output
+ce	\x{}{}|\x{}|\x	*	3		output	o=	output
+ce	others	*	3		output␟1	copy
+ce	else2	a	o	r	a to o
+ce	else2	as	1	r	output	sb=true
+ce	else2	r|rt|rd|rdt|rdq	0	r	output
+ce	else2	*	3		output	copy
+a	empty	*		
+a	1/2$	0			1/2
+a	else	0	1	r
+a	${(...)}$__$(...)$	*	1		tex-math tight
+a	,	*			insert␟commaDecimal
+a	else2	*			copy
+o	empty	*		
+o	1/2$	0			1/2
+o	else	0	1	r
+o	letters	*			rm
+o	\ca	*			insert␟circa
+o	\pu{(...)}	*			write␟{	pu	write␟}
+o	\x{}{}|\x{}|\x	*			copy
+o	${(...)}$__$(...)$	*			tex-math
+o	{(...)}	*			write␟{	text	write␟}
+o	else2	*			copy
+text	empty	*			output
+text	{...}	*			text=
+text	${(...)}$__$(...)$	*			tex-math
+text	\greek	*			output	rm
+text	\pu{(...)}	*			output	write␟{	pu	write␟}
+text	\,|\x{}{}|\x{}|\x	*			output	copy
+text	else	*			text=
+pq	empty	*		
+pq	state of aggregation $	*			state of aggregation
+pq	i$	0	!f	r
+pq	(KV letters),	0	0		rm
+pq	formula$	0	f	r
+pq	1/2$	0			1/2
+pq	else	0	!f	r
+pq	${(...)}$__$(...)$	*			tex-math
+pq	{(...)}	*			text
+pq	a-z	f			tex-math
+pq	letters	*			rm
+pq	-9.,9	*			9,9
+pq	,	*			insert+p1␟comma enumeration S
+pq	\color{(...)}{(...)}	*			color-output
+pq	\color{(...)}	*			color0-output
+pq	\ce{(...)}	*			ce
+pq	\pu{(...)}	*			write␟{	pu	write␟}
+pq	\,|\x{}{}|\x{}|\x	*			copy
+pq	else2	*			copy
+bd	empty	*		
+bd	x$	0	!f	r
+bd	formula$	0	f	r
+bd	else	0	!f	r
+bd	-9.,9 no missing 0	*			9,9
+bd	.	*			insert␟electron dot
+bd	a-z	f			tex-math
+bd	x	*			insert␟KV x
+bd	letters	*			rm
+bd	'	*			insert␟prime
+bd	${(...)}$__$(...)$	*			tex-math
+bd	{(...)}	*			text
+bd	\color{(...)}{(...)}	*			color-output
+bd	\color{(...)}	*			color0-output
+bd	\ce{(...)}	*			ce
+bd	\pu{(...)}	*			write␟{	pu	write␟}
+bd	\,|\x{}{}|\x{}|\x	*			copy
+bd	else2	*			copy
+oxidation	empty	*			roman-numeral
+oxidation	pm-operator	*			o=+p1␟\pm
+oxidation	else	*			o=
+tex-math	empty	*			output
+tex-math	\ce{(...)}	*			output	ce
+tex-math	\pu{(...)}	*			output	write␟{	pu	write␟}
+tex-math	{...}|\,|\x{}{}|\x{}|\x	*			o=
+tex-math	else	*			o=
+tex-math tight	empty	*			output
+tex-math tight	\ce{(...)}	*			output	ce
+tex-math tight	\pu{(...)}	*			output	write␟{	pu	write␟}
+tex-math tight	{...}|\,|\x{}{}|\x{}|\x	*			o=
+tex-math tight	-|+	*			tight operator
+tex-math tight	else	*			o=
+9,9	empty	*		
+9,9	,	*			comma
+9,9	else	*			copy
+pu	empty	*			output
+pu	space$	*			output	space
+pu	{[(|)]}	0|a			copy
+pu	(-)(9)^(-9)	0	a		number^
+pu	(-)(9.,9)(e)(99)	0	a		enumber
+pu	space	0|a		
+pu	pm-operator	0|a	0		operator␟\pm
+pu	operator	0|a	0		copy
+pu	//	d	/		o=
+pu	/	d	/		o=
+pu	{...}|else	0|d	d		d=
+pu	{...}|else	a	d		space	d=
+pu	{...}|else	/|q	q		q=
+pu-2	empty	*			output
+pu-2	*	*	0		output	cdot
+pu-2	\x	*			rm=
+pu-2	space	*	0		output	space
+pu-2	^{(...)}|^(-1)	1			^(-1)
+pu-2	-9.,9	0	0		rm=
+pu-2	-9.,9	1	0		^(-1)
+pu-2	{...}|else	*	1		rm=
+pu-9,9	empty	0			output-0
+pu-9,9	empty	o			output-o
+pu-9,9	,	0	o		output-0	comma
+pu-9,9	.	0	o		output-0	copy
+pu-9,9	else	*			text=

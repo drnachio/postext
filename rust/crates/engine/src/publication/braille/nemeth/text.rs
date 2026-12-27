@@ -173,6 +173,9 @@ impl Writer {
         let text = node.text();
         let letters: Vec<char> = text.chars().collect();
         let variant = node.attribute("mathvariant").unwrap_or_default();
+        if letters.is_empty() {
+            return Some(());
+        }
         let one = letters.len() == 1;
         // A typeform indicator affects the next letter only (7.2.1), or
         // one word in italic or bold type (7.3.2).

@@ -12055,3 +12055,29 @@ composes a chapter alone after an edit. It reaches the same pages by another way
 - `Statistics` tells the passes and the work of each composition, and whether the passes reached a fixed point.
 
 **Cost.** A pass that is made for nothing is not found by a comparison. The measurements of [BENCHMARKS.md](BENCHMARKS.md) find it.
+
+## 438. Formulas are read and measured with the steps of MathJax
+
+Status: accepted (2026-12-27), #2770.
+
+The first native reader covered a small grammar. In a list of 428 formulas it refused 158, among them common commands and most of `\ce`.
+Adding commands one by one would not give the spaces and sizes of 1.x.
+
+- The reader repeats the steps of MathJax 3.2.2, which 1.x runs: the same stack of items, the same passes over the finished tree and the
+  same classes of atoms. The drawing repeats the way MathJax measures its elements. No JavaScript is run and there is no new dependency.
+- The names of commands, delimiters and environments, and the rules of mhchem, are two text tables that
+  [tex-macros.mjs](tex-macros.mjs) writes.
+- The tree keeps, beside the MathML, what TeX knows of each element. The equations of Word need it to pair brackets and to find the end of
+  a sum.
+- Input length, nodes, nesting and drawn glyphs have limits. A formula past one of them, or that cannot be read, keeps its source in red
+  with a `math-error` warning, and the rest of the document is set.
+- Where 1.x loses ink or moves it out of its box, the native drawing stays. These are the borders of `\fcolorbox`, `\bbox`,
+  `\underbracket` and `\overbracket`, a root with a long index, `\mathtip` and `\texttip`, and a bar or bracket alone in a script.
+
+All 983 formulas of the public books, recipes and guides have the MathML, the size and the drawing of 1.x, except one that 1.x refuses
+too. `math_reference` keeps the answers of 1.x for 854 cases, with their Word equations. In 21,317 damaged formulas, of which 1.x refuses
+15,742, 9 have other MathML and 1 is refused here alone. In a release build the 983 formulas are read in 16 ms and measured in 23 ms;
+1.x takes 1,531 and 3,588 ms.
+
+**Cost.** Proof trees are refused (#2782). Input that 1.x rejects, such as a bare `&` inside `\text`, is now rejected here too. The
+unnumbered `multline` keeps the width of 80 em of 1.x (#2781).

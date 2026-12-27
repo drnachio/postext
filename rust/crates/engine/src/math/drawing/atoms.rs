@@ -1,5 +1,4 @@
 use super::*;
-use crate::math::Fence;
 
 // TeX atom classes. A negative space remains active in script styles.
 const ORD: i8 = 0;
@@ -10,7 +9,7 @@ const OPEN: i8 = 4;
 const CLOSE: i8 = 5;
 const PUNCT: i8 = 6;
 const INNER: i8 = 7;
-const SPACE: i8 = -1;
+const VCENTER: i8 = 8;
 fn glue(a: i8, b: i8, script: bool) -> f64 {
     let units = match (a, b) {
         (ORD | OP | CLOSE | INNER, OP) | (OP, ORD) => -3,
@@ -23,159 +22,148 @@ fn glue(a: i8, b: i8, script: bool) -> f64 {
     };
     if script && units > 0 { 0. } else { units.abs() as f64 / 18. }
 }
-fn operator(n: &Node) -> (i8, u8) {
-    let Some(c) = n.text.chars().next() else { return (ORD, 0) };
-    for form in 0..3 {
-        if let Some(data) = font::operator(form, c) {
-            return data;
-        }
-    }
-    (ORD, 0)
+/// The spaces a MathML operator has when only one of them is given.
+fn usual(op: &Node) -> [f64; 2] {
+    let script = op.tex.level > 0;
+    let units = match op.tex.class {
+        // The relations with spaces of their own.
+        REL if op.text == ":" => [2., 3.],
+        REL if matches!(&*op.text, "⌢" | "⌣" | "\u{338}") => [5., 5.],
+        OP => [2., 3.],
+        BIN => [5., 5.],
+        REL => [6., 6.],
+        PUNCT => [1., 4.],
+        _ => [1., 1.],
+    };
+    units.map(|u| match u / 18. {
+        v if !script => v,
+        v if v < 2. / 18. => 0.,
+        _ => 2. / 18.,
+    })
 }
-fn class(n: &Node) -> i8 {
-    match n.fence {
-        Fence::Open | Fence::Left => return OPEN,
-        Fence::Close | Fence::Right => return CLOSE,
-        _ => {}
-    }
-    match n.name() {
-        "mo" if n.attribute("movablelimits") == Some("true") => OP,
-        "mo" => match n.attribute("fence") {
-            Some("true") => match n.text.as_str() {
-                "(" | "[" | "{" | "⌈" | "⌊" | "⟨" => OPEN,
-                ")" | "]" | "}" | "⌉" | "⌋" | "⟩" => CLOSE,
-                _ => ORD,
-            },
-            _ => operator(n).0,
-        },
-        "mrow" | "mstyle" if n.operator => OP,
-        "mi" if n.operator || super::super::symbols::function(&n.text) => OP,
-        "mspace" => SPACE,
-        "mrow"
-            if n.children.len() == 1
-                && n.children[0].name == "mo"
-                && (n.children[0].attribute("minsize").is_some() || n.children[0].text == "⟶") =>
-        {
-            class(&n.children[0])
-        }
-        "mstyle" if n.children.len() == 1 => class(&n.children[0]),
-        "mrow"
-            if n.children.len() > 1
-                && n.children.first().is_some_and(|c| {
-                    c.name == "mo"
-                        && c.attribute("stretchy") != Some("false")
-                        && (c.attribute("fence") == Some("true") || operator(c).0 == OPEN)
-                }) =>
-        {
-            INNER
-        }
-        "msub" | "msup" | "msubsup" | "munderover" | "mover" | "munder" => {
-            match n.children.first().map_or(ORD, class) {
-                INNER => ORD,
-                c => c,
+impl Node {
+    /// The operator this element is built on. Fractions never grow.
+    pub(super) fn operator(&self, grows: bool) -> Option<&Self> {
+        let mut n = self;
+        while n.name != "mo" {
+            if n.tex.core == 0 || grows && n.name == "mfrac" {
+                return None;
             }
+            n = n.children.get(n.tex.core as usize - 1)?
         }
-        _ => ORD,
+        Some(n)
+    }
+    fn spaced(&self) -> Option<&Self> {
+        let set = |n: &&Self| n.tex.is(Tex::FLAT) || n.attribute("lspace").is_some() || n.attribute("rspace").is_some();
+        self.operator(false).filter(set)
     }
 }
-impl Style {
-    pub(super) fn row(self, children: &[Node]) -> Result<Boxed> {
-        self.row_start(children, false)
+impl Style<'_> {
+    pub(super) fn space(self, n: &Node, b: &mut Boxed) {
+        let atom = |c: i8| if c == VCENTER { ORD } else { c };
+        // Measuring a table forgets the space before it, also in 1.x.
+        if n.name != "mtable" && n.tex.prev >= 0 && n.tex.class >= 0 && n.spaced().is_none() {
+            b.l = glue(atom(n.tex.prev), atom(n.tex.class), n.tex.is(Tex::SCRIPT))
+        }
     }
-    pub(super) fn row_start(self, children: &[Node], aligned: bool) -> Result<Boxed> {
-        if let [only] = children
-            && !aligned
-        {
-            return self.layout(only);
+    /// Elements one after the other. Delimiters grow to the others.
+    pub(super) fn row(self, children: &[Node], grow: Option<Stretch>) -> Result<Boxed> {
+        let mut boxes = self.grown(children, true, grow)?;
+        let mut out = Boxed::empty();
+        if let ([_], [only]) = (children, &boxes[..]) {
+            let mut core = only.core();
+            core.scale *= only.ratio;
+            // A sign that could grow counts as a box, not as a letter.
+            core.char &= stretch::reach(&children[0], true).is_none();
+            out.core = Some(core)
         }
-        let mut classes = Vec::with_capacity(children.len());
-        let mut prev = None;
-        for (i, n) in children.iter().enumerate() {
-            let mut k = class(n);
-            if k != SPACE {
-                if let Some(j) = prev {
-                    let a = classes[j];
-                    if a == BIN && matches!(k, REL | CLOSE | PUNCT) {
-                        classes[j] = ORD;
-                    }
-                    if k == BIN && matches!(a, OP | BIN | REL | OPEN | PUNCT) {
-                        k = ORD;
-                    }
-                } else if k == BIN && !aligned {
-                    k = ORD;
+        if children.len() > 1 {
+            let mut before = 0.;
+            for (n, b) in children.iter().zip(&mut boxes) {
+                if let Some(op) = n.spaced().filter(|_| n.tex.is(Tex::TOP)) {
+                    let flat = op.tex.is(Tex::FLAT).then_some(0.);
+                    let usual = usual(op);
+                    let side = |key, usual| {
+                        let given = op.attribute(key).map(|v| length(v, 1., b.scale, self.em));
+                        given.or(flat).map_or(usual, |v| v.max(0.))
+                    };
+                    b.r = side("rspace", usual[1]);
+                    b.l = (side("lspace", usual[0]) - before).max(0.)
                 }
-                prev = Some(i);
+                before = if n.tex.core == 0 { 0. } else { b.r }
             }
-            classes.push(k);
         }
-        if let Some(j) = prev
-            && classes[j] == BIN
-        {
-            classes[j] = ORD;
+        for b in boxes {
+            out.append(b)
         }
-        let mut boxes = children.iter().map(|n| self.layout(n)).collect::<Result<Vec<_>>>()?;
-        self.fences(children, &mut boxes)?;
-        let mut out = Boxed::default();
-        let mut prev = if aligned { ORD } else { SPACE };
-        let mut fraction = false;
-        let mut x = 0.;
-        let mut h = f64::NEG_INFINITY;
-        let mut d = h;
-        for ((b, k), n) in boxes.into_iter().zip(classes).zip(children) {
-            let mut left = 0.;
-            if k != SPACE {
-                // A fraction has no explicit atom class. A following operator
-                // resolves it to ORD, other atoms see no previous class.
-                if !fraction || n.name == "mo" {
-                    left = glue(prev, k, self.level > 0);
-                }
-                fraction = n.name == "mfrac";
-                prev = if k == INNER && n.name == "mrow" { CLOSE } else { k };
-            }
-            let w = b.w;
-            h = h.max(b.h);
-            d = d.max(b.d);
-            out.put(b, x + left, 0.);
-            // Accumulate the complete advance of each atom exactly once.
-            x += left + w;
-        }
-        out.w = x;
-        if !children.is_empty() {
-            out.h = h;
-            out.d = d;
-        }
-        Ok(out)
+        Ok(out.clean())
     }
-    pub(super) fn token(self, n: &Node, accent: bool) -> Result<Boxed> {
-        let single = n.text.chars().count() == 1;
-        let mut variant =
-            self.variant.unwrap_or(if n.name == "mi" && single { Variant::ITALIC } else { Variant::NORMAL });
-        let flags = if n.name == "mo" { operator(n).1 } else { 0 };
-        if n.attribute("minsize").is_some()
-            && let Some(delim) = n.text.chars().next().and_then(font::delimiter)
-            && delim.vertical
-        {
-            return self.vertical(delim, length(n, "minsize", 0.)?, true, true);
+    pub(super) fn token(self, n: &Node, grow: Option<Stretch>) -> Result<Boxed> {
+        let mut chars = n.text.chars();
+        let single = chars.next().filter(|_| chars.next().is_none());
+        let accent = n.tex.is(Tex::ACCENT);
+        let raised = |c: char| matches!(c as u32, 0x300..=0x36f | 0x1ab0..=0x1abe | 0x1dc0..=0x1dff | 0x20d0..=0x20ef);
+        let mut variant = self.variant.unwrap_or(Variant::NORMAL);
+        if n.name == "mi" && self.variant.is_none() && n.text.chars().skip(1).all(raised) {
+            variant = Variant::ITALIC
         }
-        if n.name == "mo" && n.text == "⇌" {
-            variant = Variant::size(5);
+        if n.tex.is(Tex::VARIANT) {
+            variant = Variant::ALTERNATIVE
         }
-        let large = flags & 1 != 0;
+        let large = n.name == "mo" && n.tex.flags & 1 != 0;
         if large {
-            variant = Variant::size(if self.display { 2 } else { 1 })
+            variant = Variant::size(if n.tex.is(Tex::DISPLAY) { 2 } else { 1 })
         }
-        let mut t = Boxed { single: single && n.name != "mtext", large, ..Boxed::default() };
-        if !n.text.is_empty() {
-            t.h = f64::NEG_INFINITY;
-            t.d = f64::NEG_INFINITY;
+        // A sign of its own size, or one that has to reach a length.
+        let sign = |vertical| if n.name == "mo" && n.tex.flags & 2 != 0 { sign(single, vertical) } else { None };
+        let own = || n.attribute("minsize").is_some();
+        let across = Stretch { vertical: true, size: [0.; 2], pair: false, settled: false };
+        let grown = match grow {
+            Some(g) => sign(g.vertical).map(|d| (d, g)),
+            None => sign(true).filter(|_| own()).map(|d| (d, across)),
+        };
+        if let Some((d, g)) = grown {
+            let mut b = self.stretched(n, d, g)?;
+            if g.settled && !b.built {
+                let natural = self.token(n, None)?;
+                (b.w, b.h, b.d, b.ic, b.sk, b.core) =
+                    (natural.w, natural.h, natural.d, natural.ic, natural.sk, natural.core)
+            }
+            return Ok(b);
         }
-        for c in n.text.chars() {
-            let c = match c {
-                '\u{a0}' => ' ',
-                '-' if matches!(n.name, "mo" | "mn") => '−',
-                '→' if accent => '⃗',
-                _ => c,
-            };
+        let mut t = self.text(n, variant)?;
+        if accent {
+            t.transform(Point::new(pos(-t.w / 2.), 0.), 1.);
+            t.w = 0.
+        }
+        t.core = Some(Core { char: single.is_some() && n.name != "mtext", large, ..t.core() });
+        Ok(t)
+    }
+    fn text(self, n: &Node, variant: Variant) -> Result<Boxed> {
+        let mut t = Boxed::empty();
+        let count = n.text.chars().count();
+        for (i, c) in n.text.chars().enumerate() {
+            self.letter(&mut t, remap(n, c, i, count), variant)?
+        }
+        if count > 1 {
+            t.sk = 0.
+        }
+        let mut t = t.clean();
+        if matches!(n.name, "mi" | "mo") {
+            t.w += t.ic
+        } else {
+            (t.ic, t.sk) = (0., 0.)
+        }
+        if n.name == "mo" && n.tex.flags & 4 != 0 {
+            let up = (t.d - t.h) / 2. + 0.25;
+            t.h += up;
+            t.d -= up;
+            t.transform(Point::new(0., pos(up)), 1.)
+        }
+        Ok(t)
+    }
+    fn letter(self, t: &mut Boxed, chars: Remapped, variant: Variant) -> Result<()> {
+        for c in chars {
             let Some(g) = variant.get(c) else {
                 let wide = matches!(c as u32,0x1100..=0x115f|0x2329|0x232a|0x2e80..=0x303e|0x3040..=0x3247|
                     0x3250..=0x4dbf|0x4e00..=0xa4c6|0xa960..=0xa97c|0xac00..=0xd7a3|0xf900..=0xfaff|
@@ -197,35 +185,19 @@ impl Style {
             let [h, d, w, ic, sk] = g.metrics();
             t.h = t.h.max(h);
             t.d = t.d.max(d);
-            self.draw(&mut t, g, variant, 0)?;
+            self.draw(t, g, variant, 0)?;
             t.w += w;
             t.ic = ic;
-            t.sk = if single { sk } else { 0. };
+            t.sk = sk
         }
-        if matches!(n.name, "mi" | "mo") {
-            t.w += t.ic;
-        }
-        if n.attribute("symmetric") == Some("true") || flags & 4 != 0 && n.attribute("symmetric") != Some("false") {
-            let delta = (t.d - t.h) * 0.5 + 0.25;
-            t.h += delta;
-            t.d -= delta;
-            for g in &mut t.ink {
-                g.origin.y += pos(delta)
-            }
-        }
-        if accent {
-            for g in &mut t.ink {
-                g.origin.x += pos(-t.w / 2.)
-            }
-            t.w = 0.;
-        }
-        Ok(t)
+        Ok(())
     }
     pub(super) fn glyph(self, v: Variant, c: char) -> Result<Glyph> {
         v.get(c).ok_or_else(|| Error::Unsupported(format!("math glyph U+{:04X} in variant {}", c as u32, v.0)))
     }
     pub(super) fn draw(self, t: &mut Boxed, g: Glyph, variant: Variant, depth: usize) -> Result<()> {
-        if depth > 4 {
+        self.work.set(self.work.get() + 1);
+        if depth > 4 || self.work.get() > WORK {
             return Err(Error::Limit("formula glyph substitution"));
         }
         if let Some(alias) = g.alias() {
@@ -247,25 +219,60 @@ impl Style {
         Ok(())
     }
 }
+pub(super) fn sign(c: Option<char>, vertical: bool) -> Option<&'static font::Delimiter> {
+    c.and_then(font::delimiter).filter(|d| d.vertical == vertical)
+}
 
-// Keep the operator table and its fallback rules in one place. The
-// publication writer uses the same classes to delimit argument groups.
-#[cfg(feature = "publication")]
-impl Node {
-    pub(crate) fn operator_name(&self) -> bool {
-        matches!(self.name(), "mo" | "mi") && class(self) == OP
+type Remapped = std::iter::Chain<std::option::IntoIter<char>, std::str::Chars<'static>>;
+// Quotes are primes, a hyphen is a minus and accents have their own signs.
+fn remap(n: &Node, c: char, at: usize, count: usize) -> Remapped {
+    let one = |c: char| Some(c).into_iter().chain("".chars());
+    if n.tex.is(Tex::PRIMES) {
+        return one(match c {
+            '"' | '\u{201d}' | '\u{201e}' => '\u{2033}',
+            '\'' | '\u{2019}' | '\u{201a}' => '\u{2032}',
+            '`' | '\u{2018}' | '\u{201b}' => '\u{2035}',
+            '\u{201c}' | '\u{201f}' => '\u{2036}',
+            c => c,
+        });
     }
-    pub(crate) fn separates_terms(&self) -> bool {
-        self.name() == "mo" && matches!(class(self), BIN | REL | PUNCT)
+    if n.name == "mo" && count == 1 && n.tex.is(Tex::ABOVE) {
+        let text = match c as u32 {
+            0x300 => "ˋ",
+            0x301 => "ˊ",
+            0x302 => "ˆ",
+            0x303 => "˜",
+            0x304 => "ˉ",
+            0x306 => "˘",
+            0x307 => "˙",
+            0x308 => "¨",
+            0x30a => "˚",
+            0x30c => "ˇ",
+            0x2192 => "\u{20d7}",
+            0x2032 => "'",
+            0x2033 => "''",
+            0x2034 => "'''",
+            0x2035 => "`",
+            0x2036 => "``",
+            0x2037 => "```",
+            0x2057 => "''''",
+            0x20d0 => "\u{21bc}",
+            0x20d1 => "\u{21c0}",
+            0x20d6 | 0x20ee => "\u{2190}",
+            0x20e1 => "\u{2194}",
+            0x20f0 => "*",
+            0x20db => "...",
+            0x20dc => "....",
+            0x20ec => "\u{21c1}",
+            0x20ed => "\u{21bd}",
+            0x20ef => "\u{2192}",
+            _ => return one(c),
+        };
+        return None.into_iter().chain(text.chars());
     }
-    pub(crate) fn fence_depth(&self) -> i8 {
-        if self.name() != "mo" {
-            return 0;
-        }
-        match class(self) {
-            OPEN => 1,
-            CLOSE => -1,
-            _ => 0,
-        }
-    }
+    one(match c {
+        '-' if n.name == "mo" && count == 1 || n.name == "mn" && at == 0 => '−',
+        '\u{a0}' => ' ',
+        c => c,
+    })
 }

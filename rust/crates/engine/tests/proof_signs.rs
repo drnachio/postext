@@ -33,13 +33,16 @@ fn tags_expose_visible_content_without_losing_source_or_reinterpreting_plain_tex
         (r"a+1\tag*{A $\blacksquare$}", "A\u{a0}◼"),
         (r"a+1\tag*{$ \Box $}", "◻"),
         (r"a+1\tag*{A}", "A"),
-        (r"a+1\tag*{\$\square\$}", r"\$\square\$"),
-        (r"a+1\tag*{A$}", "A$"),
+        (r"a+1\tag*{A\$}", "A$"),
     ] {
         let f = Formula::parse(tex, true).unwrap();
         assert_eq!(f.tex(), tex);
         assert_eq!(f.labels(), [label]);
         assert!(f.mathml().contains(&format!(">{tex}</annotation>")));
+    }
+    // A sign of mathematics in the words of a tag is an error, as in 1.x.
+    for tex in [r"a+1\tag*{\$\square\$}", r"a+1\tag*{A$}"] {
+        assert!(Formula::parse(tex, true).is_err());
     }
 }
 

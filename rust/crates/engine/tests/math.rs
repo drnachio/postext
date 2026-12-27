@@ -39,7 +39,7 @@ fn unknown_commands_are_inert_and_explicit() {
     assert!(f.mathml().contains(r#"<mtext mathcolor="red">\input</mtext>"#));
     let g = Formula::parse(r"\boxed{x}+\cancel{y}", false).unwrap();
     assert_eq!(g.unsupported(), ["menclose"]);
-    let escaped = Formula::parse("\\text{<span>\u{7} & \"a\"}", false).unwrap().mathml();
+    let escaped = Formula::parse("\\text{<span>\u{7} \\& \"a\"}", false).unwrap().mathml();
     assert!(!escaped.contains("<span>"));
     assert!(!escaped.contains('\u{7}'));
     assert!(escaped.contains("&lt;span&gt;"));
