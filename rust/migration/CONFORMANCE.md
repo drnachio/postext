@@ -16663,8 +16663,11 @@ and the books give 4,026 edits with 4 unlike it. The totals of the ADRs were
 9,043 and 4,019; they depend on the blocks that the engine finds. The 9 edits
 were one fault, all in the school atlas (English and Arabic): the retained
 sheet of a composed page was set again without the labels of its pictures.
-Since 27 December such a page takes the usual way, and both replays, of 13,045
-edits, have no difference. `a_text_beside_the_picture_keeps_its_labels` in
+Since 27 December such a page takes the usual way, and both replays have no
+difference. They have 14,840 edits now, because one in eight writes a space and
+a letter at the end of a block, as a writer does. That space used to cost a
+layout of the chapter: only two spaces can be a line break, so one is read with
+its paragraph (0.3 ms at the median, `trailing_space.rs`). `a_text_beside_the_picture_keeps_its_labels` in
 `figure_labels.rs` covers the fault.
 
 ```sh

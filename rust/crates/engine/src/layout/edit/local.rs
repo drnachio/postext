@@ -120,7 +120,9 @@ fn self_contained(raw: &str, item: bool) -> bool {
         && !raw.starts_with([' ', '\t', '#', '~'])
         && !raw.starts_with("$$")
         && !raw.starts_with("---")
-        && !raw.ends_with([' ', '\t'])
+        // Two spaces can be a line break. One is what a writer leaves between
+        // two words.
+        && !raw.strip_suffix(' ').unwrap_or(raw).ends_with([' ', '\t'])
 }
 
 pub(super) fn prepare(

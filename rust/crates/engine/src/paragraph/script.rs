@@ -1,7 +1,7 @@
 //! Resolve letterless pieces once. Measurement uses script markers,
 //! final shaping receives an ISO 15924 tag and the original source.
 use super::{Context, ink::Piece};
-use crate::Typesetter;
+use crate::{Result, Typesetter};
 use postext_measure::rich::tokenize::{
     HAN_MARKS, NATIVE_FONT_SLOTS, SC_ARAB, SC_CYRL, SC_GREK, SC_HANI, SC_HEBR, SC_LATN, SC_NONE, ScriptResolver,
     doubled_cuts, is_breaking_space_u16, is_letterless_u16, measure_script_text_width, needs_bidi_u16,
@@ -95,6 +95,20 @@ pub(super) fn needs_context(text: &[u16]) -> bool {
                 && word_piece_script_u16(word) != SC_NONE
                 && word.split_inclusive(joint).any(is_letterless_u16))
     })
+}
+
+impl super::Composer {
+    /// Whether a text goes the way of formatted text because its face draws
+    /// a word without letters otherwise in each script.
+    pub(crate) fn reads_script(&mut self, text: &str, style: &crate::ParagraphStyle) -> Result<bool> {
+        if !style.script_context || style.writing.vertical() || !needs_context(&text.encode_utf16().collect::<Vec<_>>())
+        {
+            return Ok(false);
+        }
+        let mut stacks = super::faces::Stacks::default();
+        let faces = super::faces::Faces::new(&mut self.worker, style, &[], &mut stacks)?;
+        Ok(sensitive(&mut self.worker, &faces.specs[0]))
+    }
 }
 
 pub(super) fn mask(worker: &mut Typesetter, ctx: &Context<'_>) -> u8 {

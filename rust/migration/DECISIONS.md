@@ -12040,3 +12040,18 @@ difference with the PDF is about the same for both. EPUBCheck reports nothing.
 
 **Cost.** A reader without `::before` (Amazon's table for KF8 says so), or one that does not load the font, does not show the letters. An
 export without embedded fonts keeps the outlines. Only Chrome was tried.
+
+## 437. The passes of the engine are not compared with those of 1.x
+
+Status: accepted (2026-12-27), #2444.
+
+The issue asked to compare the passes of both engines, besides the pages. 1.x composes a book again until its contents, references and
+floats stand still. The native engine finds much of that before it places anything, keeps the paragraphs that no page touches, and
+composes a chapter alone after an edit. It reaches the same pages by another way, so the number of passes and their order have to differ.
+
+- The comparison is of the result: words, places of glyphs, line and page breaks, what a chapter hands to the next one, and findings.
+  Each public chapter, book and stored case is written as the document tree of 1.x and compared field by field.
+- False convergence shows without 1.x. An edited book has to equal the same book composed from nothing, and with one worker or several.
+- `Statistics` tells the passes and the work of each composition, and whether the passes reached a fixed point.
+
+**Cost.** A pass that is made for nothing is not found by a comparison. The measurements of [BENCHMARKS.md](BENCHMARKS.md) find it.

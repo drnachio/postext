@@ -109,12 +109,22 @@ fn main() -> Result<()> {
     for item in ["README.md", "LICENSE", "src", "examples", "tests"] {
         copy(&folder.join(item), &dest.join(item), None)?
     }
+    // The tests read a face of the command from the folder beside theirs.
+    for entry in fs::read_dir(dest.join("tests"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|s| s == "rs") {
+            let text = fs::read_to_string(&path)?;
+            fs::write(&path, text.replace("\"../../postext-cli/fonts/", "\"../packages/postext-cli/fonts/"))?;
+        }
+    }
     for path in [
         "rust/crates/engine/data",
         "packages/postext/icc",
         "packages/postext-cli/fonts",
         "packages/postext/src/__tests__/fixtures/bidi",
-        "packages/postext/src/__tests__/raster/fixtures/src.png",
+        "packages/postext/src/__tests__/raster/fixtures",
+        "rust/migration/config/notice-cases.json",
+        "rust/migration/review/cases.json",
         "packages/postext/src/jats/__fixtures__/resources",
         "packages/postext/src/jats/__fixtures__/article.md",
         "packages/postext/src/jats/__fixtures__/article.publishing.xml",

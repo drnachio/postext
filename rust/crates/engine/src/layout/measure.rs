@@ -1055,7 +1055,7 @@ fn walk(
             }
             if style.hidden {
                 if matches!(b.kind, BlockKind::Heading(_)) {
-                    let title = plan.outline.styled(id, b, plan.labels, &style, &mut vec![]);
+                    let title = plan.outline.styled(id, b, plan.labels, &style, worker, &mut vec![])?;
                     list.push(Item {
                         skip: 0.,
                         id,
@@ -1159,7 +1159,7 @@ fn walk(
             } else if inside && let Some(text) = source.passage(root, plan, id, &mut style, worker, diagnostics)? {
                 text
             } else {
-                plan.outline.styled(id, b, plan.labels, &style, diagnostics)
+                plan.outline.styled(id, b, plan.labels, &style, worker, diagnostics)?
             };
             explained::cite(&mut text, c, index, &style, plan);
             if matches!(b.kind, BlockKind::Diagram(_))

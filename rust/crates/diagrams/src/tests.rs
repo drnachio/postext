@@ -7,8 +7,9 @@ use serde_json::json;
 fn cases(name: &str) -> Vec<Value> {
     let folder = std::env::var("DIAGRAM_CASES").unwrap_or(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/cases").into());
     let Ok(text) = std::fs::read_to_string(format!("{folder}/{name}.json")) else {
-        // Sources broken at random are too many to store.
-        assert_eq!(name, "fuzzed", "no cases in {folder}");
+        // Sources broken at random are too many to store, and the published
+        // crate, which has a limit of size, carries none of the sets.
+        assert!(name == "fuzzed" || env!("CARGO_PKG_NAME") == "postext", "no cases in {folder}");
         return vec![];
     };
     let only = std::env::var("DIAGRAM_ONLY").unwrap_or_default();

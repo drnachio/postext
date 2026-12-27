@@ -92,7 +92,7 @@ impl fmt::Display for SettingNotice {
 /// reported by the composed document.
 ///
 /// ```
-#[doc = concat!(" use postext_engine::config::setting_notices;")]
+/// use postext_engine::config::setting_notices;
 /// let config = serde_json::json!({"lineNumbers":{"restart":"pages"}});
 /// let notice = &setting_notices(&config)[0];
 /// assert_eq!(notice.path, "lineNumbers.restart");

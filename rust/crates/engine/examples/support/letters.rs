@@ -78,22 +78,31 @@ pub(super) fn probe(engine: &Engine, doc: Document, count: usize) -> Result<Valu
             4 => ("parting", "\n\n".to_owned()),
             5 => ("sheet", " and some more words".repeat(260)),
             6 => ("removal", String::new()),
+            // A writer who goes on at the end of the block.
+            1 => ("tail", " ".to_owned()),
             _ => ("letter", "e".to_owned()),
         };
-        let place = range.start + offset..range.start + offset;
-        let edit = Edit::new(&view, at, if i % 8 == 6 { range } else { place }, &text);
-        let now = Instant::now();
-        let update = session.edit(edit)?;
-        let ms = now.elapsed().as_secs_f64() * 1e3;
-        view = update.snapshot;
-        let how = match update.reflow {
-            Reflow::Unchanged => "unchanged",
-            Reflow::Paragraph => "paragraph",
-            Reflow::Region => "region",
-            _ => "publication",
+        let place = match i % 8 {
+            6 => range,
+            1 => range.end..range.end,
+            _ => range.start + offset..range.start + offset,
         };
-        let wrong = same(&view, &engine.compose(view.document())?);
-        out.push(json!([kind, what, how, ms, wrong, index]));
+        let next = (what == "tail").then(|| (place.end + 1..place.end + 1, "e"));
+        for (place, text) in std::iter::once((place, text.as_str())).chain(next) {
+            let edit = Edit::new(&view, at, place, text);
+            let now = Instant::now();
+            let update = session.edit(edit)?;
+            let ms = now.elapsed().as_secs_f64() * 1e3;
+            view = update.snapshot;
+            let how = match update.reflow {
+                Reflow::Unchanged => "unchanged",
+                Reflow::Paragraph => "paragraph",
+                Reflow::Region => "region",
+                _ => "publication",
+            };
+            let wrong = same(&view, &engine.compose(view.document())?);
+            out.push(json!([kind, what, how, ms, wrong, index]));
+        }
     }
     Ok(json!({"pages":pages,"edits":out}))
 }

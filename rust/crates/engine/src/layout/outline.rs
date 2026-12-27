@@ -962,15 +962,16 @@ impl Outline {
         b: &Block,
         labels: &Labels,
         style: &crate::ParagraphStyle,
+        worker: &mut crate::Composer,
         diagnostics: &mut Vec<Diagnostic>,
-    ) -> Text {
+    ) -> crate::Result<Text> {
         if let Some(prefix) = self.spaced.get(&id) {
             let text = self.prefixed(id, b, labels, None, Some(prefix), &mut vec![]);
-            if !crate::paragraph::plain_words(&text, style) {
-                return text;
+            if !crate::paragraph::plain_words(&text, style) || worker.reads_script(&text.value, style)? {
+                return Ok(text);
             }
         }
-        self.printed(id, b, labels, diagnostics)
+        Ok(self.printed(id, b, labels, diagnostics))
     }
 
     pub fn text(

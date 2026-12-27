@@ -5,11 +5,7 @@ use crate::color::srgb_profile_bytes;
 /// saved by a system tool and compressed again by libtiff.
 macro_rules! fixture {
     ($name:literal) => {
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../packages/postext/src/__tests__/raster/fixtures/",
-            $name
-        ))
+        include_bytes!(concat!("../../../../../../packages/postext/src/__tests__/raster/fixtures/", $name))
     };
 }
 fn open(bytes: &[u8]) -> Result<Original> {
