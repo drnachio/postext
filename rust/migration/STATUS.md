@@ -1,6 +1,6 @@
 # Native engine verification
 
-[Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
+[Programme and exit criteria](README.md) · [Tracker](https://github.com/drnachio/postext/issues/2441) · [Decisions](DECISIONS.md) · [Conformance](CONFORMANCE.md) · [Composition](COMPOSITION.md) · [Measurements](BENCHMARKS.md) · [Initial audit of 1.149.1](AUDIT.md)
 
 State of `develop` on 27 December 2026. 1.x is still the default in every
 package. The native engine runs where a program asks for it:

@@ -186,14 +186,14 @@ pub(super) fn set<'a, L>(
 
 /// In ragged text a word whose first syllable does not fit is divided again
 /// as a whole from the start of the line. A very long one keeps the
-/// syllables it has.
+/// syllables it has. The syllables are returned for the rest of the word.
 pub(super) fn rejoin(
     worker: &mut super::Typesetter,
     ink: &mut Ink,
     ctx: &Context<'_>,
     tokens: &mut Vec<super::general::Unit>,
     start: usize,
-) -> Result<()> {
+) -> Result<Vec<super::general::Unit>> {
     const LONGEST: usize = 256;
     let from = tokens[start].piece.units.start;
     let mut last = start;
@@ -205,13 +205,15 @@ pub(super) fn rejoin(
         && tokens[last].piece.joins(&next.piece, ctx.input)
     {
         if next.piece.units.end - from > LONGEST {
-            return Ok(());
+            return Ok(Vec::new());
         }
         last += 1;
     }
+    let mut parts = Vec::new();
     if last > start {
         let end = &tokens[last];
         let (to, after) = (end.piece.units.end, end.end);
+        parts.extend_from_slice(&tokens[start..=last]);
         let word = &mut tokens[start];
         word.piece.units.end = to;
         word.piece.cuts.clear();
@@ -219,5 +221,29 @@ pub(super) fn rejoin(
         word.piece.width = ink.measure(worker, ctx, &word.piece)?;
         tokens.drain(start + 1..=last);
     }
+    Ok(parts)
+}
+
+/// The rest of a word cut by `rejoin` has its syllables again.
+pub(super) fn reopen(
+    worker: &mut super::Typesetter,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    tokens: &mut Vec<super::general::Unit>,
+    start: usize,
+    mut parts: Vec<super::general::Unit>,
+) -> Result<()> {
+    let from = tokens[start].piece.units.start;
+    parts.retain(|part| part.piece.units.end > from);
+    if parts.len() < 2 {
+        return Ok(());
+    }
+    if parts[0].piece.units.start < from {
+        let mut first = tokens[start].piece.clone();
+        first.units.end = parts[0].piece.units.end;
+        first.width = ink.measure(worker, ctx, &first)?;
+        parts[0].piece = first;
+    }
+    tokens.splice(start..=start, parts);
     Ok(())
 }

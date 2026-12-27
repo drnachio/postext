@@ -17,6 +17,7 @@ pub(super) struct Segmentation<'a> {
     pub direction: &'a mut super::direction::Cache,
 }
 
+#[derive(Clone)]
 pub(super) struct Unit {
     pub piece: Piece,
     pub end: Option<bool>,
@@ -664,8 +665,9 @@ pub(super) fn set(
         let mut hyphen = false;
         let mark_overflows =
             !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
+        let mut parts = Vec::new();
         if (z == start || mark_overflows) && split_words && by_words && ctx.style.zone.is_some() {
-            super::forced::rejoin(worker, ink, ctx, &mut tokens, start)?;
+            parts = super::forced::rejoin(worker, ink, ctx, &mut tokens, start)?;
         }
         if (z == start || mark_overflows)
             && split_words
@@ -685,6 +687,10 @@ pub(super) fn set(
             division = cut.division;
             pieces.push(cut.head);
             tokens[start].piece = cut.rest;
+            // A line no wider than the zone takes no dictionary break.
+            if ctx.style.zone.is_some_and(|zone| widths.at(n + 1).0 > zone) {
+                super::forced::reopen(worker, ink, ctx, &mut tokens, start, parts)?;
+            }
         } else {
             if z < tokens.len() {
                 if let Some((end, h, chosen)) = last {

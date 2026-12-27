@@ -20,7 +20,12 @@ import { wasmSourcesHash } from './sourcesHash.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cargoHome = resolve(process.env.CARGO_HOME || resolve(homedir(), '.cargo'));
+// With the component rust-src, rustc writes where the standard library is on
+// this computer. Without it, the address of its commit.
+const rustc = (...args) => execFileSync('rustc', args, { cwd: root, encoding: 'utf8' });
+const commit = /^commit-hash: (\w+)$/m.exec(rustc('-vV'))[1];
 const remapFlags = [
+  `--remap-path-prefix=${rustc('--print', 'sysroot').trim()}/lib/rustlib/src/rust=/rustc/${commit}`,
   `--remap-path-prefix=${cargoHome}=/cargo`,
   `--remap-path-prefix=${root}=/postext/rust`,
 ];
