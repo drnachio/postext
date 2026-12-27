@@ -16561,7 +16561,7 @@ The script writes each of the 591 public books that have chapters four times and
 
 The fixed EPUBs have warnings and no errors. On these 106 books 1.x has faults that the native output does not: ActualText with private code points in 4 PDF/A-4 files, untagged content in school-atlas-labelled-maps (ar), glyph widths, a glyph without Unicode and a misplaced Caption in the guide, a table of contents out of reading order (NAV-011) in 2 books, and parse errors (RSC-005) in 3 fixed EPUBs. The 1.x command was not run on the 485 books that pass. The recipe `thesis-deposit-pdfa` attaches its source and refuses conflicts, so the run writes it with `onConflict=fix`. With its own targets it passes PDF/A-3u and PDF/UA-1 in both languages.
 
-The jobs `epubcheck` and `verapdf` of ci.yml now check eight recipes written by the native command (48 checks, all pass locally with `OFFLINE=1`). The job `native` builds the command only when the hash of its sources changes. None of the eight is Arabic, because those fail today.
+The jobs `epubcheck` and `verapdf` of ci.yml now check eight recipes written by the native command (48 checks, all pass locally with `OFFLINE=1`). The job `native` builds the command only when the hash of its sources changes. A ninth, `arabic-workbook-rtl`, is in Arabic. It downloads its faces, since the command has none of its own for that script.
 
 ### Mixed directions in the native PDF (#2417)
 
@@ -16572,20 +16572,9 @@ $bun rust/migration/bidi-publication.ts write "$out/books"
 $bun rust/migration/bidi-publication.ts compare "$out/1.x" "$out/rust"
 ```
 
-The specimens are the texts of the 1.x suite `bidiTagging.test.ts`, in Amiri and IBM Plex Sans Arabic, in an English and in an Arabic book. The Hebrew letters are merged into the Arabic face, so that the choice of faces plays no part. They are not the file of the reporter. [Results](results/validators/bidi.ndjson):
+The specimens are the texts of the 1.x suite `bidiTagging.test.ts`, in Amiri and IBM Plex Sans Arabic, in an English and in an Arabic book. The Hebrew letters are merged into the Arabic face, so that the choice of faces plays no part. They are not the file of the reporter.
 
-| | 1.x | Native |
-| --- | --- | --- |
-| Paragraphs and cells read back as written | 4 of 4 | 0 of 4 |
-| PDF/UA-1 in veraPDF | 4 of 4 | 0 of 4 (3 or 4 glyphs without Unicode in each) |
-| Distinct right-to-left words that Poppler does not find, without the vocalised Arabic paragraph | 0 | 18 |
-| ActualText | 20 spans (Amiri) or 69 (Plex), 3 characters at most | 80 to 87 spans, whole words, up to 14 characters |
-| Order of the words of a right-to-left line in the content | logical | from left to right on the page |
-| Language of a run inside a paragraph | Span with /Lang | none, only the paragraph has one |
-
-Poppler gives none of the 20 distinct words of the vocalised Arabic paragraph as written, from either writer.
-
-The cells of the table, their order and the scope of the headers agree. MuPDF 1.27.2.3 reads the words reversed in the one native file tried (Amiri, English book). The whole-word ActualText is the form that #2417 tested and did not ship, since PDFium, Poppler and Acrobat reverse it. This is part of #2776.
+On 27 December 2026, after decision 441, the four native files give their paragraphs and cells as written, with the language of each run. Poppler finds every right-to-left word outside the vocalised paragraph, and veraPDF accepts PDF/UA-1 and PDF/A-2u. Before that change none of the four did ([results of that day](results/validators/bidi.ndjson)). Poppler gives none of the 20 distinct words of the vocalised Arabic paragraph as written, from either writer.
 
 ### JATS, BITS, PEF and Word
 
@@ -16736,3 +16725,26 @@ node rust/migration/session-diff.mjs session.wasm session.node "$(which python3)
 ```
 
 `POSTEXT_LETTER_DIST` can name another build of `packages/postext`. For this run the programs had no link-time optimization. The 47 tests of the session pass.
+
+## Untidy manuscripts and MathML
+
+```sh
+cd rust
+cargo test --locked -p postext-engine --all-features --test stray_spaces --test marks_side_by_side --test mathml --test note_calls
+cd ..
+node rust/migration/parse-host.mjs < CASES > "$out/1.x"
+rust/target/release/examples/parse_probe < CASES > "$out/rust"
+python3 rust/migration/parse-diff.py "$out/1.x" "$out/rust"
+```
+
+| Manuscripts | Cases | Read as 1.x reads them |
+| --- | ---: | ---: |
+| One odd space beside a mark ([stray-spaces.json](stray-spaces.json), #2787) | 414 | 412 |
+| Damaged at random (`damaged-cases.py`, #2787) | 5,000 | 4,709 |
+| MathML, stored ([cases.json](mathml/cases.json), #2788) | 260 | 260 |
+
+None stops the book. Decisions 446, 449 and 450 have the kept differences. `mathml/cases.ts` writes the stored cases from 1.x.
+
+## The findings of whole books and of small ones (#2680)
+
+[findings/replay.mjs](findings/replay.mjs) asks 1.x for the findings of each public book, whole and by chapter, and [replay.py](findings/replay.py) compares them with those that `document_tree` writes. On 27 December 2026, 893 of 1,032 cases of the Cookbook, the documentation and the guide have the same list, 595 of 617 of the showcase and 895 of 973 small layouts. Decision 447 has the reasons for the rest. `samples.json` and `layouts.json` are stored and tested, and cover 138 of the 140 kinds with `books.json`.

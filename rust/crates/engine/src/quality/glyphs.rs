@@ -3,7 +3,7 @@ use super::running::printable;
 use crate::{
     FontId, FontLibrary, Snapshot, SourceRange,
     paragraph::{GlyphRun, Line},
-    vdt::{Decoration, Fragment, Object, Page},
+    vdt::{Comic, ComposedFrame, Decoration, Fragment, Object, Page},
 };
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -60,8 +60,12 @@ impl Scan<'_> {
         if run.space || whole {
             return;
         }
+        self.words(run, &line.text[run.text.clone()], out);
+    }
+
+    fn words(&mut self, run: &GlyphRun, text: &str, out: &mut Lost) {
         let key = Asked { font: run.asked, weight: run.weight, italic: run.italic };
-        for c in line.text[run.text.clone()].chars().filter(|&c| printable(c)) {
+        for c in text.chars().filter(|&c| printable(c)) {
             if self.has(run.asked, c) {
                 continue;
             }
@@ -115,6 +119,22 @@ impl Scan<'_> {
         out
     }
 
+    fn frame(&mut self, frame: &ComposedFrame) -> Lost {
+        let mut out = vec![];
+        let panel = frame.panel.iter().flat_map(|p| p.label.iter().chain(p.title.iter()));
+        for l in panel.chain(frame.marks.iter()) {
+            self.line(&l.line, &mut out);
+        }
+        out
+    }
+
+    /// The lettering of a comic.
+    fn comic(&mut self, comic: &Comic, out: &mut Lost) {
+        for draw in comic.balloons().flat_map(|(_, ink)| ink.commands()) {
+            self.words(&draw.run, draw.text(), out);
+        }
+    }
+
     fn margins(&mut self, page: &Page) -> Lost {
         let mut out = vec![];
         for d in page.decorations.iter() {
@@ -136,7 +156,9 @@ impl Snapshot {
             Some((a, b)) if a.start.utf16 <= b.end.utf16 => (a.start, b.end),
             _ => return self.fragment_source(f).or_else(|| self.source(f.block)),
         };
-        Some(SourceRange { chapter: f.block.chapter, start, end })
+        // An item starts at its mark.
+        let whole = self.source(f.block).filter(|_| f.is_listed() && f.first_line == 0);
+        Some(SourceRange { chapter: f.block.chapter, start: whole.map_or(start, |s| s.start), end })
     }
 
     /// The paragraphs that set characters their face lacks, apart for each
@@ -160,8 +182,15 @@ impl Snapshot {
         for page in self.pages() {
             let mut blocks: Vec<_> = page.fragments.iter().filter(|f| !f.hidden).collect();
             blocks.sort_by_key(|f| f.floating);
-            for f in blocks {
-                let lost = scan.fragment(f);
+            let mut found: Vec<_> = blocks.into_iter().map(|f| (f, scan.fragment(f))).collect();
+            // The title of a frame and its marks are with its first text.
+            for frame in page.composed.iter().flat_map(|c| c.frames.iter()).filter(|frame| frame.facing.is_none()) {
+                let Some(f) = page.fragments.get(frame.fragments.clone()).and_then(<[Fragment]>::first) else {
+                    continue;
+                };
+                found.push((f, scan.frame(frame)));
+            }
+            for (f, lost) in found {
                 if lost.is_empty() {
                     continue;
                 }
@@ -194,6 +223,11 @@ impl Snapshot {
                 }
                 faces.add(lost, source, page.index);
             }
+            let mut lettering = vec![];
+            for comic in page.comic().into_iter().chain(page.strips().map(|(_, comic)| comic)) {
+                scan.comic(comic, &mut lettering);
+            }
+            faces.add(lettering, None, page.index);
             faces.add(scan.margins(page), None, page.index);
         }
         (places, faces.finish(fonts, family))

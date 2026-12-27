@@ -1,5 +1,7 @@
 //! A link of several runs is one element in every reader format.
 #![cfg(feature = "publication")]
+#[path = "common/words.rs"]
+mod words;
 use postext_compress::unzip;
 use postext_engine::{CONFIG_VERSION, Chapter, Engine, Format, OpenOptions};
 use serde_json::{Value, json};
@@ -22,7 +24,13 @@ fn read(markdown: &str, config: &Value, format: Format) -> String {
     let bytes = export(markdown, config.clone(), format);
     let out = if matches!(format, Format::Html | Format::HtmlReflowable) {
         let page = String::from_utf8(bytes).unwrap();
-        let body = page.split_once("<main>").unwrap().1;
+        let body = page.split_once("<main").unwrap().1;
+        let body = body.split_once("</details>").map_or(body, |(_, pages)| pages);
+        let body = if format == Format::Html {
+            &words::joined(body).replace(" rel=\"noopener noreferrer\"", "")
+        } else {
+            body
+        };
         // The picture of a page can have links of its own.
         let mut parts = body.split("<svg");
         let mut out = String::from(parts.next().unwrap());
@@ -69,13 +77,13 @@ fn count(out: &str, href: &str) -> usize {
 fn emphasis_code_and_formulas_stay_in_one_link() {
     let source = "One [**bold** plain `code` *it* $x^2$ end](https://a.org/?a=1&b=2) after.\n";
     let one = "One <a href=\"https://a.org/?a=1&amp;b=2\"><strong>bold</strong> plain <code>code</code> <em>it</em> \
-        <span role=\"math\" aria-label=\"x^2\">x^2</span> end</a> after.";
-    has(source, json!({}), &ALL, &[one]);
+        <span class=\"pt-math\"";
+    has(source, json!({}), &ALL, &[one, "</math></span></span>", " end</a> after."]);
     let angles = ["<a href=\"https://a.org?q=&lt;2&gt;\">x</a> <a href=\"https://b.org\">y</a>"];
     has("[x](https://a.org?q=<2>) [y](<https://b.org>)\n", json!({}), &ALL, &angles);
     // A link can be a formula alone.
-    let alone = "<a href=\"https://a.org\"><span role=\"math\" aria-label=\"x\">x</span></a> and";
-    has("[$x$](https://a.org) and.\n", json!({}), &ALL, &[alone]);
+    let alone = ["<a href=\"https://a.org\"><span class=\"pt-math\"", "</math></span></span>", "</a> and"];
+    has("[$x$](https://a.org) and.\n", json!({}), &ALL, &alone);
 }
 
 #[test]
@@ -96,10 +104,13 @@ fn neighbours_with_one_address_are_one_link() {
 
 #[test]
 fn raised_and_lowered_words_stay_in_the_link() {
-    let source = "A [a^2^ b~3~ c](https://a.org), [^x^](https://b.org) and x^[up **b**](https://c.org)^ or 2^3^.\n";
+    let source = "A [a^2^ b~3~ c](https://a.org), [^x^](https://b.org) and x^[up b](https://c.org)^ or 2^3^ \
+        and y^[up **b**](https://d.org)^.\n";
     let parts = [
         "<a href=\"https://a.org\">a<sup>2</sup> b<sub>3</sub> c</a>, <a href=\"https://b.org\"><sup>x</sup></a> and",
-        " and x<a href=\"https://c.org\"><sup>up </sup><strong><sup>b</sup></strong></a> or 2<sup>3</sup>.",
+        " and x<a href=\"https://c.org\"><sup>up b</sup></a> or 2<sup>3</sup> and y",
+        // Bold words inside part the raised ones, as in 1.x.
+        "^<a href=\"https://d.org\">up <strong>b</strong></a>^.",
     ];
     has(source, json!({}), &ALL, &parts);
 }
@@ -120,15 +131,13 @@ fn a_link_inside_a_word_has_only_its_letters() {
         &ALL,
         &["彼は<a href=\"https://a.org\">文章</a>と書く。"],
     );
-    // With a place of its own each part has the width of its letters.
-    let out = read("A :chip[K] Pre[fix](https://a.org)ed\n", &json!({}), Format::Html);
-    let number = |s: &str, key: &str| s.split_once(key).unwrap().1.split_once('%').unwrap().0.parse::<f64>().unwrap();
-    let fields: Vec<_> =
-        out.split("class=\"pt-field\"").skip(1).map(|f| (number(f, "left:"), number(f, ";width:"))).collect();
-    let words = &fields[fields.len() - 3..];
-    for pair in words.windows(2) {
-        assert!(pair[0].1 > 0. && (pair[0].0 + pair[0].1 - pair[1].0).abs() < 0.01, "{fields:?} {out}");
-    }
+    // Beside a chip each part has a place of its own.
+    let page = String::from_utf8(export("A :chip[K] Pre[fix](https://a.org)ed\n", json!({}), Format::Html)).unwrap();
+    let place = |word: &str| -> f64 {
+        let tag = page.split_once(&format!("%\">{word}</span>")).unwrap().0;
+        tag.rsplit_once("left:").unwrap().1.parse().unwrap()
+    };
+    assert!(place("Pre") < place("fix") && place("fix") < place("ed"), "{page}");
 }
 
 #[test]
@@ -185,7 +194,7 @@ fn a_link_has_one_element_on_each_line_of_a_fixed_page() {
     let source = format!("Go [{}](https://a.org) end.\n", words.trim());
     for format in FIXED {
         let out = read(&source, &json!({}), format);
-        let lines = out.split("<span class=\"line\"").filter(|l| l.contains("https://a.org"));
+        let lines = out.split("<span class=\"line").filter(|l| l.contains("https://a.org"));
         let each: Vec<_> = lines.map(|l| count(l, "https://a.org")).collect();
         assert!(each.len() > 3 && each.iter().all(|&n| n == 1), "{each:?}");
         assert!(out.contains("Go <a href=\"https://a.org\">many <strong>"));

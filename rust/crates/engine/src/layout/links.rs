@@ -178,6 +178,20 @@ impl Links {
         self.notes.get(&(chapter, key.clone())).map(|n| n.record.clone())
     }
 
+    /// The empty note of a call that nothing defines, the `rank`th note of the
+    /// book. It shows the number, so that the reader sees what is missing.
+    pub fn missing(&self, key: &Arc<str>, rank: usize, b: &Block) -> Arc<Generated> {
+        Arc::new(Generated {
+            ordinal: ORDINAL + self.notes.len() + 1 + rank,
+            kind: GeneratedKind::CitationNote(key.clone()),
+            design: None,
+            text: Text::plain("", 0),
+            code: None,
+            before: false,
+            source: 0..b.length.utf16,
+        })
+    }
+
     /// The code beside a note `width` wide, unless the address exceeds the
     /// capacity of a symbol.
     pub fn code(

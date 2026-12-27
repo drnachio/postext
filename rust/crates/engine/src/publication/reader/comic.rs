@@ -36,6 +36,14 @@ impl Kind {
             Self::Sound => "pt-comic-sfx",
         }
     }
+    /// The class and the kind of a balloon over its page in HTML.
+    fn web(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Speech => ("pt-comic-balloon", "speech"),
+            Self::Caption => ("pt-comic-caption", "caption"),
+            Self::Sound => ("pt-comic-sfx", "sfx"),
+        }
+    }
     /// The term for a region of an EPUB.
     fn region(self) -> &'static str {
         match self {
@@ -50,15 +58,21 @@ fn colour(value: &str) -> Result<Color> {
     Color::from_hex(value).ok_or_else(|| Error::Layout(format!("invalid comic ink {value}")))
 }
 
-/// The box of a panel or a balloon as a part of the page. What is past the
+/// The box of a panel or a balloon in percent of the page. What is past the
 /// edge of the page does not count.
-fn region(b: Rect, page: Rect) -> Option<String> {
+pub(super) fn share(b: Rect, page: Rect) -> Option<Rect> {
     let b = Rect { x: b.x - page.x, y: b.y - page.y, ..b };
     let cut = |v: f64, all: f64| (100. * v / all).clamp(0., 100.);
     let (x, y) = (cut(b.x, page.width), cut(b.y, page.height));
     let (w, h) = (cut(b.right(), page.width) - x, cut(b.bottom(), page.height) - y);
+    (w > 0. && h > 0.).then_some(Rect { x, y, width: w, height: h })
+}
+
+/// That box as an address.
+fn region(b: Rect, page: Rect) -> Option<String> {
+    let r = share(b, page)?;
     let n = |v: f64| N((v * 100.).round() / 100.);
-    (w > 0. && h > 0.).then(|| format!("#xywh=percent:{},{},{},{}", n(x), n(y), n(w), n(h)))
+    Some(format!("#xywh=percent:{},{},{},{}", n(r.x), n(r.y), n(r.width), n(r.height)))
 }
 
 /// The direction in which most of the comic pages are read.
@@ -231,7 +245,11 @@ impl Reader<'_> {
         for entry in board.reading_order() {
             match entry {
                 ComicReading::Illustration(panel) => {
-                    write!(out, r#"<span role="img" aria-label="{}"></span>"#, Xml(&panel.alternative()))?
+                    out.push_str("<span");
+                    if self.web.is_some() {
+                        write!(out, r#" class="pt-comic-panel" data-panel="{}""#, panel.index)?;
+                    }
+                    write!(out, r#" role="img" aria-label="{}"></span>"#, Xml(&panel.alternative()))?
                 }
                 ComicReading::Balloon(placed, _) => self.balloon(out, page, placed)?,
             }
@@ -245,9 +263,20 @@ impl Reader<'_> {
         if b.plain_text().is_empty() || own.width <= 0. || own.height <= 0. {
             return Ok(());
         }
-        out.push_str("<p>");
+        let mut who = "pt-who";
+        if self.web.is_some() {
+            who = "pt-who pt-comic-speaker";
+            let (class, kind) = Kind::of(b).web();
+            write!(out, r#"<p class="{class}" data-balloon="{}" data-kind="{kind}""#, Xml(&b.id))?;
+            if let Some(id) = b.speaker.as_deref() {
+                write!(out, " data-speaker=\"{}\"", Xml(id))?;
+            }
+            out.push('>');
+        } else {
+            out.push_str("<p>");
+        }
         if let Some(name) = self.speaker(b) {
-            write!(out, r#"<span class="pt-who">{}: </span>"#, Xml(name))?;
+            write!(out, r#"<span class="{who}">{}: </span>"#, Xml(name))?;
         }
         let share = |v: f64, all: f64| N(100. * v / all);
         write!(
@@ -325,9 +354,15 @@ impl Reader<'_> {
         Ok(Some(s))
     }
 
+    /// The page as high as its document, which has whole pixels.
+    pub(super) fn leaf(&self, page: &Page) -> Rect {
+        let (width, height) = self.viewport(page);
+        Rect { height: page.bounds.width * height / width, ..page.bounds }
+    }
+
     fn panels(&self, out: &mut String, leaves: &[(usize, &Comic)]) -> Result<()> {
         let area = |n: usize, b: Rect| {
-            let part = region(b, self.book.view.page(n)?.bounds)?;
+            let part = region(b, self.leaf(self.book.view.page(n)?))?;
             Some(format!(r#"<a href="{}{part}"></a>"#, self.path(n)))
         };
         let count = leaves.iter().flat_map(|(_, b)| &b.sheet().panels).map(|p| p.index + 1).max().unwrap_or(0);

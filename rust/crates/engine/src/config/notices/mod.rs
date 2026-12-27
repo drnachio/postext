@@ -32,6 +32,8 @@ pub struct SettingNotice {
     pub used: String,
     /// A close spelling among the known words.
     pub suggestion: Option<String>,
+    /// The figure whose anchor has the setting.
+    pub resource: Option<String>,
 }
 
 impl SettingNotice {
@@ -41,7 +43,7 @@ impl SettingNotice {
         value: impl Into<String>,
         used: impl Into<String>,
     ) -> Self {
-        Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None }
+        Self { kind, path: path.into(), value: value.into(), used: used.into(), suggestion: None, resource: None }
     }
 
     /// The record hosts exchange. Native callers read the fields.
@@ -52,6 +54,9 @@ impl SettingNotice {
         if let Some(word) = &self.suggestion {
             record["suggestion"] = Value::from(word.as_str());
         }
+        if let Some(id) = &self.resource {
+            record["resourceId"] = Value::from(id.as_str());
+        }
         record
     }
 }
@@ -60,6 +65,7 @@ impl From<&crate::composed::Issue> for SettingNotice {
     fn from(issue: &crate::composed::Issue) -> Self {
         let mut notice = Self::new(issue.kind, issue.path.as_str(), issue.value.as_str(), issue.used.as_str());
         notice.suggestion.clone_from(&issue.suggestion);
+        notice.resource.clone_from(&issue.resource_id);
         notice
     }
 }

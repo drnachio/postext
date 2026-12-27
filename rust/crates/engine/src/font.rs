@@ -8,7 +8,9 @@ mod bundled;
 
 pub(crate) mod collection;
 pub(crate) mod color;
+mod custom;
 pub(crate) mod instances;
+mod licence;
 pub use collection::FontCollection;
 
 use crate::{Error, Result};

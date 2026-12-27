@@ -148,7 +148,12 @@ explicit `--font-dir` directories and the families in the font cache that
 it shares with the 1.x command. A family that is in none of them is downloaded from Google Fonts or
 Fontsource to that cache, once, as in 1.x. `--offline` uses the cache
 alone, and a download that fails is a `fontDownload` warning: the book is
-set in another face. `postext-native fonts Alegreya` or
+set in another face. Google Fonts and Fontsource carry families with an open
+licence, so EPUB, HTML and Word files get their faces, as in 1.x. A face from
+`--font-dir` or `--system-fonts` goes with them when the file itself names the
+SIL Open Font License, Apache 2.0 or the Ubuntu licence. Otherwise it is
+left out with a `font-withheld` warning, like any family that `customFonts`
+marks with `"redistributable": false`. `postext-native fonts Alegreya` or
 `postext-native fonts book.postext` fills the cache before a build
 without network access. A build without the `download` feature never uses
 the network. Use `--fonts` to include additional faces
@@ -377,6 +382,11 @@ Kindle store keeps for its delivery (`--marketplace com|co.uk|de|...`).
 them again at `--image-quality`, and `--convert-webp` turns WebP into JPEG
 or PNG. The settings are those of `epubGeneration`. From Rust read
 `Publication::weight`.
+
+A book with either `--marketplace` or `--convert-webp` is taken as one for
+Kindle. The Arabic letters of its fixed pages are then outlines, which take
+more room. Without them they are shown by styles that Kindle and readers
+based on old Adobe software do not have, and the command says so.
 
 Use `Postext::with_binary(path)` or set `POSTEXT_BIN` to exercise this
 executable with the compatible command clients. Their default is

@@ -135,7 +135,11 @@ impl Page {
 fn source(page: &Page, key: &str, doc: &Document, chapters: &[Arc<ParsedChapter>]) -> Option<SourceRange> {
     let c = page.composed.as_ref()?;
     let range = chapters.get(c.first.chapter)?.range(c.first.index)?;
-    let Some(units) = c.sources.get(key) else { return Some(range) };
+    let Some(units) = c.sources.get(key) else {
+        // The whole page, up to its closing fence.
+        let last = chapters.get(c.last.chapter).and_then(|p| p.range(c.last.index));
+        return Some(SourceRange { end: last.map_or(range.end, |r| r.end), ..range });
+    };
     let source = &doc.chapter(range.chapter)?.source;
     Some(SourceRange {
         chapter: range.chapter,

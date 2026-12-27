@@ -1,4 +1,6 @@
 //! Source-owned headings and page-local running designs (#2571).
+#[path = "common/words.rs"]
+mod words;
 use postext_engine::{
     Chapter, Document, Edit, Engine, FontDescriptor, Snapshot,
     paint::Command,
@@ -451,7 +453,7 @@ fn publication_keeps_illustrated_lessons_and_omits_decorative_pictures() {
     );
     for mode in [Format::Html, Format::HtmlReflowable] {
         let html = String::from_utf8(view.export(mode).unwrap().bytes).unwrap();
-        let body = html.split_once("<body").unwrap().1;
+        let body = words::joined(html.split_once("<body").unwrap().1);
         assert_eq!(body.matches("<h1 ").count(), 1);
         assert!(body.contains("<strong>water</strong>"), "{body}");
         assert!(body.contains("A map of currents"));

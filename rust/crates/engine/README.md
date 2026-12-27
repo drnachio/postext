@@ -2001,13 +2001,21 @@ Set `embed_fonts: false` to rely on the reader's fonts. Review
 used as alternative descriptions. Standalone SVG assets must be static
 and self-contained. Active SVG, external references and DTDs can cause a
 structured error. Page artwork uses positioned glyph outlines and obeys
-outline embedding policy. In a fixed EPUB, upright Chinese and Japanese
+outline embedding policy. The words of a drawing are outlines too. A line
+of a diagram with a character that no face of the book has stays as text,
+for a face of the reader. In a fixed EPUB, upright Chinese and Japanese
 letters are text in subsets of the book's fonts instead, if the fonts are
 redistributable and may be subset. Arabic and other letters from right to
 left are glyphs of such a font as the engine shaped them, under private
 codes that styles take from an attribute. No program finds these codes in
-the text of the page. A reader without `::before` needs an export with
-`embed_fonts: false`. A separate layer carries logical
+the text of the page. A program without `::before` would show no letters:
+Kindle and readers based on old Adobe software. An export with
+`kindle_panel_view` keeps the outlines of these letters. So does a book with
+any of these settings, which only that store needs: `epubGeneration.images.convertWebp`; a fee of the store in
+`epubGeneration.delivery` (`marketplace`, `ratePerMb`, `royaltyRate`,
+`vatRate` or `listPrices`); or a print version with a `kdp-` binding. Any
+other book that uses the codes says so in the `epub.lettersInStyles` note.
+`embed_fonts: false` always keeps outlines. A separate layer carries logical
 text, tables, page breaks, reading order, notes and hyperlinks. The HTML output does
 not include the interactive TypeScript viewer. See the [comparison and
 remaining gaps](../../migration/CONFORMANCE.md#reading-formats).

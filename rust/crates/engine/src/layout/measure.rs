@@ -315,9 +315,11 @@ pub(super) fn note(
     kept: Option<(&mut Working<'_>, &mut Statistics)>,
     crew: Option<&mut crew::Crew>,
 ) -> Result<Option<Item>> {
-    let Some(&target) = plan.outline.notes.get(&(id.chapter, key.clone())) else { return Ok(None) };
+    let name = (id.chapter, key.clone());
+    let Some(n) = plan.outline.note_numbers.get(&name) else { return Ok(None) };
+    let known = plan.outline.notes.get(&name).copied();
+    let target = known.unwrap_or(id);
     let b = plan.chapters[target.chapter].block(target.index).unwrap();
-    let n = &plan.outline.note_numbers[&(id.chapter, key.clone())];
     let settings = &plan.styles.settings["footnotes"];
     let mut style = plan.styles.note.clone();
     let inline = settings["noteNumberPosition"].as_str().map_or_else(
@@ -341,6 +343,8 @@ pub(super) fn note(
     #[cfg(not(feature = "csl"))]
     let generated: Option<Arc<crate::vdt::Generated>> = None;
     let generated = generated.or_else(|| plan.outline.links.note(id.chapter, key));
+    let missing = || plan.outline.links.missing(key, plan.outline.note_numbers.range(..&name).count(), b);
+    let generated = generated.or_else(|| known.is_none().then(missing));
     let resolved = generated
         .as_ref()
         .map_or_else(|| plan.outline.text(target, b, plan.labels, plan.exercises, &mut vec![]), |g| g.text.clone());

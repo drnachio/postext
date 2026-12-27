@@ -19,6 +19,7 @@ mod xml;
 use crate::{CancellationToken, Companion, Error, Format, Result};
 pub use checks::check;
 pub use metadata::article_metadata;
+pub(crate) use metadata::read as read_article;
 use serde_json::Value;
 
 fn validate_path(path: &str) -> Result<()> {
@@ -228,6 +229,7 @@ impl Record {
             files: self.assets,
             diagnostics,
             weight: None,
+            names: Default::default(),
         }
     }
     /// Produce one deterministic delivery package. A supplied PDF is

@@ -28,7 +28,41 @@
   "unknownTableStyle",
   "pageFenceLength",
   "chapterStyleUnknown",
-  "partStyleMidChapter"
+  "partStyleMidChapter",
+  "codeCallout",
+  "unknownResourceId",
+  "condition",
+  "articleMetadata",
+  "invalidFrontmatter",
+  "unknownDirective",
+  "malformedEmbed",
+  "unknownParagraphStyle",
+  "unknownCalloutType",
+  "columnsFlowUnknown",
+  "templateUnknown",
+  "slotUnknown",
+  "lookUnknown",
+  "moduleUnknown",
+  "moduleAsPage",
+  "moduleNested",
+  "moduleNameRejected",
+  "rotateIgnoredVertical",
+  "tabInVerticalText",
+  "comicUnknownSpeaker",
+  "comicAnchorOutsideSafeArea",
+  "paperAttributeInvalid",
+  "dieCutUnknown",
+  "unknownChipStyle",
+  "unknownCharacterStyle",
+  "unknownMarkStyle",
+  "unknownHeadingStyle",
+  "figureWordsShared",
+  "undefinedFootnote",
+  "unusedFootnote",
+  "videoWithoutPoster",
+  "videoWithoutUrl",
+  "videoUrlInvalid",
+  "math"
  ],
  "samples": [
   {
@@ -112,6 +146,13 @@
    "text": "T :ref{año=1 id=\"é=1\"} and `x :swatch{ß=1}` :chip[a\\]b]{ñ＝2} :chip{é=1} :mark[a]{é=1}\n",
    "config": {},
    "findings": [
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "é=1",
+     "usage": "ref",
+     "sourceStart": 2,
+     "sourceEnd": 22
+    },
     {
      "kind": "attributeKeyInvalid",
      "key": "año",
@@ -804,6 +845,12 @@
      "text": "kerning",
      "sourceStart": 28,
      "sourceEnd": 35
+    },
+    {
+     "kind": "unusedFootnote",
+     "id": "1",
+     "sourceStart": 59,
+     "sourceEnd": 72
     },
     {
      "kind": "glossaryUnmarkedUse",
@@ -1681,6 +1728,12 @@
      "ascii": "{…}",
      "sourceStart": 9,
      "sourceEnd": 12
+    },
+    {
+     "kind": "unusedFootnote",
+     "id": "1",
+     "sourceStart": 15,
+     "sourceEnd": 22
     }
    ]
   },
@@ -1899,6 +1952,1870 @@
    "text": "```\n::section{style=x}\n```\n\n:::part\nU\n:::\n\nT\n",
    "config": {},
    "findings": []
+  },
+  {
+   "text": "```js {callouts}\nx; // (1)\ny; // (3)\n```\n\n1. One\n2. Two\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "codeCallout",
+     "problem": "orphanItem",
+     "number": 2,
+     "lang": "js",
+     "sourceStart": 0,
+     "sourceEnd": 40
+    },
+    {
+     "kind": "codeCallout",
+     "problem": "missingItem",
+     "number": 3,
+     "lang": "js",
+     "sourceStart": 0,
+     "sourceEnd": 40
+    }
+   ]
+  },
+  {
+   "text": "```js {callouts=\"1,9\"}\nx;\ny;\n```\n\n1. One\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "codeCallout",
+     "problem": "lineOutOfRange",
+     "line": 9,
+     "lang": "js",
+     "sourceStart": 0,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": "```js {callouts}\nx; // (2)\ny; // (1)\n```\n\n1. One\n2. Two\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "codeCallout",
+     "problem": "outOfOrder",
+     "number": 1,
+     "lang": "js",
+     "sourceStart": 0,
+     "sourceEnd": 40
+    }
+   ]
+  },
+  {
+   "text": "See :ref{#none} and :ref{#gone}.\n\n![Alt]{#x}\n\n::resource{id=\"lost\"}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "none",
+     "usage": "ref",
+     "sourceStart": 4,
+     "sourceEnd": 15
+    },
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "gone",
+     "usage": "ref",
+     "sourceStart": 20,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "lost",
+     "usage": "embed",
+     "sourceStart": 46,
+     "sourceEnd": 67
+    }
+   ]
+  },
+  {
+   "text": "See :ref{#f}.\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "f",
+     "typeId": "figure",
+     "kind": "svg",
+     "caption": "As in :ref{#lost}, :chip[a]{style=zz} and :span[b]{style=yy} :mark[c]{style=xx}.",
+     "svg": {
+      "fileId": "f.svg",
+      "width": 40,
+      "height": 20
+     },
+     "note": ":ref{#lost} :ref{#gone}"
+    }
+   ],
+   "findings": [
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "lost",
+     "usage": "ref",
+     "inResource": "f",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "unknownChipStyle",
+     "style": "zz",
+     "inResource": "f",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "unknownCharacterStyle",
+     "style": "yy",
+     "inResource": "f",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "unknownMarkStyle",
+     "style": "xx",
+     "inResource": "f",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "gone",
+     "usage": "ref",
+     "inResource": "f",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    }
+   ]
+  },
+  {
+   "text": "See :ref{#t}.\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "t",
+     "typeId": "table",
+     "kind": "table",
+     "caption": "",
+     "table": {
+      "model": {
+       "rows": [
+        [
+         {
+          "content": "a :ref{#lost}"
+         },
+         {
+          "content": ":chip[a]{style=zz}"
+         }
+        ],
+        [
+         {
+          "content": "b"
+         },
+         {
+          "content": "c"
+         }
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "lost",
+     "usage": "ref",
+     "inResource": "t",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "unknownChipStyle",
+     "style": "zz",
+     "inResource": "t",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    }
+   ]
+  },
+  {
+   "text": "See :ref{#t} and :ref{#u}.\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "t",
+     "typeId": "table",
+     "kind": "table",
+     "caption": "",
+     "table": {
+      "model": {
+       "rows": [
+        [
+         {
+          "content": "a"
+         },
+         {
+          "content": "b"
+         }
+        ],
+        [
+         {
+          "content": "c"
+         }
+        ]
+       ]
+      },
+      "styleId": "none"
+     }
+    },
+    {
+     "id": "u",
+     "typeId": "table",
+     "kind": "table",
+     "caption": "",
+     "table": {
+      "model": {
+       "rows": [
+        [
+         {
+          "content": "a",
+          "colSpan": 2
+         },
+         {
+          "content": "b"
+         }
+        ],
+        [
+         {
+          "content": "c"
+         },
+         {
+          "content": "d"
+         }
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "unknownTableStyle",
+     "styleId": "none",
+     "resourceId": "t",
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "raggedTableGrid",
+     "resourceId": "t",
+     "reason": "missingCells",
+     "row": 1,
+     "col": 1,
+     "count": 1,
+     "sourceStart": 4,
+     "sourceEnd": 12
+    },
+    {
+     "kind": "raggedTableGrid",
+     "resourceId": "u",
+     "reason": "spanOverlap",
+     "row": 0,
+     "col": 1,
+     "count": 1,
+     "sourceStart": 17,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": "::resource{#a\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "malformedEmbed",
+     "name": "resource",
+     "sourceStart": 0,
+     "sourceEnd": 13
+    }
+   ]
+  },
+  {
+   "text": "::resource{id=}\n\n::resource\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "malformedEmbed",
+     "name": "resource",
+     "sourceStart": 0,
+     "sourceEnd": 15
+    },
+    {
+     "kind": "malformedEmbed",
+     "name": "resource",
+     "sourceStart": 17,
+     "sourceEnd": 27
+    }
+   ]
+  },
+  {
+   "text": "::video{id=\"v\"}\n\n:::nothing\nWords.\n:::\n\n::none{a=1}\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "malformedEmbed",
+     "name": "video",
+     "sourceStart": 0,
+     "sourceEnd": 15
+    },
+    {
+     "kind": "unknownDirective",
+     "name": "nothing",
+     "sourceStart": 17,
+     "sourceEnd": 27
+    },
+    {
+     "kind": "malformedEmbed",
+     "name": "none",
+     "sourceStart": 40,
+     "sourceEnd": 51
+    }
+   ]
+  },
+  {
+   "text": "Text :var{product} and :var{missing}.\n\n:::when{teacher}\nOne.\n:::\n\n:::when{nobody}\nTwo.\n:::\n",
+   "config": {
+    "conditions": {
+     "axes": {
+      "audience": {
+       "values": [
+        "student",
+        "teacher"
+       ]
+      },
+      "region": {
+       "values": [
+        "eu",
+        "us"
+       ]
+      }
+     },
+     "variants": {
+      "teacher": {
+       "audience": "teacher"
+      }
+     },
+     "active": "teacher"
+    },
+    "variables": {
+     "product": "Lantern",
+     "phone": {
+      "$by": "region",
+      "eu": "900",
+      "us": "800"
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "condition",
+     "problem": "variableUndefined",
+     "name": "missing",
+     "sourceStart": 23,
+     "sourceEnd": 36
+    },
+    {
+     "kind": "condition",
+     "problem": "unknownValue",
+     "value": "nobody",
+     "text": "nobody",
+     "sourceStart": 66,
+     "sourceEnd": 81
+    },
+    {
+     "kind": "condition",
+     "problem": "neverShown",
+     "text": "nobody",
+     "sourceStart": 66,
+     "sourceEnd": 81
+    }
+   ]
+  },
+  {
+   "text": ":::when{audience=student}\nOne.\n\n:::when\nTwo.\n:::\n\nCall :var{phone}.\n",
+   "config": {
+    "conditions": {
+     "axes": {
+      "audience": {
+       "values": [
+        "student",
+        "teacher"
+       ]
+      },
+      "region": {
+       "values": [
+        "eu",
+        "us"
+       ]
+      }
+     },
+     "variants": {
+      "teacher": {
+       "audience": "teacher"
+      }
+     },
+     "active": "teacher"
+    },
+    "variables": {
+     "product": "Lantern",
+     "phone": {
+      "$by": "region",
+      "eu": "900",
+      "us": "800"
+     }
+    }
+   },
+   "findings": [
+    {
+     "kind": "condition",
+     "problem": "neverShown",
+     "text": "audience=student",
+     "sourceStart": 0,
+     "sourceEnd": 25
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: [a\n---\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "invalidFrontmatter",
+     "message": "expected \",\" or \"]\" in flow sequence (3:1)",
+     "sourceStart": 0,
+     "sourceEnd": 18
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: a\n  bad: b: c\n---\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "invalidFrontmatter",
+     "message": "bad indentation of a mapping entry (3:3)",
+     "sourceStart": 0,
+     "sourceEnd": 29
+    }
+   ]
+  },
+  {
+   "text": "---\n- a\n- b\n---\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  doi: nope\n  authors:\n    - name: A B\n      orcid: 0000-0002-1825-0098\n      affiliations: [x]\n      roles: [Cook]\n---\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "articleMetadata",
+     "code": "doi",
+     "path": "article.doi",
+     "value": "nope",
+     "message": "\"nope\" is not a DOI (10.prefix/suffix)",
+     "sourceStart": 29,
+     "sourceEnd": 33
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "orcid",
+     "path": "article.authors.0.orcid",
+     "value": "0000-0002-1825-0098",
+     "message": "\"0000-0002-1825-0098\" is not a valid ORCID iD (format or check digit)",
+     "sourceStart": 74,
+     "sourceEnd": 93
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "affiliationUndeclared",
+     "path": "article.authors.0.affiliations",
+     "value": "x",
+     "message": "affiliation \"x\" is not declared in article.affiliations",
+     "sourceStart": 115,
+     "sourceEnd": 116
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "creditRole",
+     "path": "article.authors.0.roles",
+     "value": "Cook",
+     "message": "\"Cook\" is not a CRediT role",
+     "sourceStart": 132,
+     "sourceEnd": 136
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  received: May 3\n  journal:\n    issn: 1234-5678\n---\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "articleMetadata",
+     "code": "shape",
+     "path": "article.journal.title",
+     "message": "journal needs a title",
+     "sourceStart": 13,
+     "sourceEnd": 21
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "issn",
+     "path": "article.journal.issn.print",
+     "value": "1234-5678",
+     "message": "\"1234-5678\" is not a valid ISSN (NNNN-NNNC)",
+     "sourceStart": 61,
+     "sourceEnd": 70
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  authors: 3\n---\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  doi: 10.1000/x\n  received: 2020-02-31\n  accepted: 2020-13\n---\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  doi: 10\n  authors:\n    - collab: 5\n    - name: {given: 1, family: 2}\n      orcid: 0000\n      email: 7\n---\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "articleMetadata",
+     "code": "doi",
+     "path": "article.doi",
+     "value": "10",
+     "message": "\"10\" is not a DOI (10.prefix/suffix)",
+     "sourceStart": 29,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "orcid",
+     "path": "article.authors.1.orcid",
+     "value": "0",
+     "message": "\"0\" is not a valid ORCID iD (format or check digit)",
+     "sourceStart": 30,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "articleMetadata",
+     "code": "email",
+     "path": "article.authors.1.email",
+     "value": "7",
+     "message": "\"7\" is not an e-mail address",
+     "sourceStart": 124,
+     "sourceEnd": 125
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: T\narticle:\n  doi: \"\"\n---\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "---\ntitle: a\ntitle: b\n---\n\nText.\n",
+   "config": {},
+   "findings": []
+  },
+  {
+   "text": "# A {style=\"nope\"}\n\n:::paragraphs{style=\"gone\"}\nWords.\n:::\n\n:::callout{type=\"lost\"}\nBox.\n:::\n\n:::callout{style=\"other\"}\nBox.\n:::\n\nA :chip[a]{style=\"zz\"} :span[b]{style=\"yy\"} :mark[c]{style=\"xx\"} :chip[d].\n",
+   "config": {
+    "calloutStyles": [
+     {
+      "id": "main"
+     },
+     {
+      "id": "other"
+     }
+    ],
+    "headingStyles": [
+     {
+      "id": "h"
+     }
+    ],
+    "paragraphStyles": [
+     {
+      "id": "p"
+     }
+    ],
+    "chipStyles": [
+     {
+      "id": "c"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "unknownHeadingStyle",
+     "style": "nope",
+     "level": 1,
+     "sourceStart": 0,
+     "sourceEnd": 16
+    },
+    {
+     "kind": "unknownParagraphStyle",
+     "style": "gone",
+     "sourceStart": 20,
+     "sourceEnd": 47
+    },
+    {
+     "kind": "unknownCalloutType",
+     "type": "lost",
+     "sourceStart": 60,
+     "sourceEnd": 83
+    },
+    {
+     "kind": "unknownCalloutType",
+     "type": "other",
+     "attribute": "style",
+     "sourceStart": 94,
+     "sourceEnd": 119
+    },
+    {
+     "kind": "unknownChipStyle",
+     "style": "zz",
+     "sourceStart": 132,
+     "sourceEnd": 152
+    },
+    {
+     "kind": "unknownCharacterStyle",
+     "style": "yy",
+     "sourceStart": 159,
+     "sourceEnd": 173
+    },
+    {
+     "kind": "unknownMarkStyle",
+     "style": "xx",
+     "sourceStart": 174,
+     "sourceEnd": 194
+    }
+   ]
+  },
+  {
+   "text": ":::callout{type=\"\"}\nBox.\n:::\n\n:::callout{type=\"\" style=\"x\"}\nBox.\n:::\n",
+   "config": {
+    "calloutStyles": [
+     {
+      "id": "main"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "unknownCalloutType",
+     "type": "",
+     "sourceStart": 0,
+     "sourceEnd": 19
+    },
+    {
+     "kind": "unknownCalloutType",
+     "type": "",
+     "sourceStart": 30,
+     "sourceEnd": 59
+    }
+   ]
+  },
+  {
+   "text": ":::verse{style=\"nope\"}\nOne line\nand two\n\nAnd three\n:::\n\n## B {#b style=\"nope\"}\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownParagraphStyle",
+     "style": "nope",
+     "sourceStart": 0,
+     "sourceEnd": 22
+    },
+    {
+     "kind": "unknownHeadingStyle",
+     "style": "nope",
+     "level": 2,
+     "sourceStart": 56,
+     "sourceEnd": 76
+    }
+   ]
+  },
+  {
+   "text": ":::columns{count=2 flow=\"snail\"}\nWords.\n:::\n\nText.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "columnsFlowUnknown",
+     "value": "snail",
+     "sourceStart": 0,
+     "sourceEnd": 32
+    }
+   ]
+  },
+  {
+   "text": ":::paper{color=\"nope\" weight=x}\nWords.\n:::\n\n:::diecut{die=\"gone\"}\nMore.\n:::\n",
+   "config": {
+    "dieCuts": {
+     "shapes": [
+      {
+       "id": "arch",
+       "shape": "arch"
+      }
+     ]
+    }
+   },
+   "findings": [
+    {
+     "kind": "paperAttributeInvalid",
+     "key": "color",
+     "value": "nope",
+     "sourceStart": 0,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "paperAttributeInvalid",
+     "key": "weight",
+     "value": "x",
+     "sourceStart": 0,
+     "sourceEnd": 31
+    },
+    {
+     "kind": "dieCutUnknown",
+     "die": "gone",
+     "known": [],
+     "sourceStart": 44,
+     "sourceEnd": 65
+    }
+   ]
+  },
+  {
+   "text": ":::diecut\nMore.\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "dieCutUnknown",
+     "die": "",
+     "known": [],
+     "sourceStart": 0,
+     "sourceEnd": 9
+    }
+   ]
+  },
+  {
+   "text": "Text[^a] and[^b].\n\n[^b]: Note.\n\n[^c]: Nobody.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "undefinedFootnote",
+     "id": "a",
+     "sourceStart": 4,
+     "sourceEnd": 8
+    },
+    {
+     "kind": "unusedFootnote",
+     "id": "c",
+     "sourceStart": 32,
+     "sourceEnd": 45
+    }
+   ]
+  },
+  {
+   "text": "[^a]: Nobody.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unusedFootnote",
+     "id": "a",
+     "sourceStart": 0,
+     "sourceEnd": 13
+    }
+   ]
+  },
+  {
+   "text": ":::figure{resource=\"f\"}\n::caption[One]\n:::\n\nText.\n\n:::figure{resource=\"f\"}\n::caption[Two]\n::note[N]\n:::\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "f",
+     "typeId": "figure",
+     "kind": "svg",
+     "caption": "",
+     "svg": {
+      "fileId": "f.svg",
+      "width": 40,
+      "height": 20
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "figureWordsShared",
+     "resourceId": "f",
+     "words": [
+      "caption",
+      "note"
+     ],
+     "sourceStart": 85,
+     "sourceEnd": 88
+    }
+   ]
+  },
+  {
+   "text": "::resource{id=\"a\"}\n\nSee :ref{#b}, :ref{#c} and :ref{#d}.\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "a",
+     "typeId": "figure",
+     "kind": "video",
+     "caption": "",
+     "video": {
+      "source": "file"
+     }
+    },
+    {
+     "id": "b",
+     "typeId": "figure",
+     "kind": "video",
+     "caption": "",
+     "video": {
+      "source": "youtube",
+      "url": "https://example.test/x"
+     }
+    },
+    {
+     "id": "c",
+     "typeId": "figure",
+     "kind": "video",
+     "caption": "",
+     "video": {
+      "source": "vimeo",
+      "url": ""
+     }
+    },
+    {
+     "id": "d",
+     "typeId": "figure",
+     "kind": "video",
+     "caption": "",
+     "video": {
+      "source": "file",
+      "url": "https://example.test/x.mp4",
+      "poster": {
+       "fileId": "p.png"
+      }
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "videoWithoutPoster",
+     "resourceId": "a",
+     "sourceStart": 0,
+     "sourceEnd": 18
+    },
+    {
+     "kind": "videoWithoutUrl",
+     "resourceId": "a",
+     "sourceStart": 0,
+     "sourceEnd": 18
+    },
+    {
+     "kind": "videoWithoutPoster",
+     "resourceId": "b",
+     "sourceStart": 24,
+     "sourceEnd": 32
+    },
+    {
+     "kind": "videoUrlInvalid",
+     "resourceId": "b",
+     "url": "https://example.test/x",
+     "sourceStart": 24,
+     "sourceEnd": 32
+    },
+    {
+     "kind": "videoWithoutPoster",
+     "resourceId": "c",
+     "sourceStart": 34,
+     "sourceEnd": 42
+    },
+    {
+     "kind": "videoUrlInvalid",
+     "resourceId": "c",
+     "url": "",
+     "sourceStart": 34,
+     "sourceEnd": 42
+    }
+   ]
+  },
+  {
+   "text": "甲 :tab 乙。\n\n見:ref{#f}與:ref{#g}。\n",
+   "config": {
+    "locale": "ja",
+    "layout": {
+     "writingMode": "vertical-rl"
+    }
+   },
+   "resources": [
+    {
+     "id": "f",
+     "typeId": "figure",
+     "kind": "svg",
+     "caption": "",
+     "svg": {
+      "fileId": "f.svg",
+      "width": 40,
+      "height": 20
+     },
+     "placement": {
+      "position": "top",
+      "rotate": "cw"
+     }
+    },
+    {
+     "id": "g",
+     "typeId": "figure",
+     "kind": "svg",
+     "caption": "",
+     "svg": {
+      "fileId": "g.svg",
+      "width": 40,
+      "height": 20
+     },
+     "placement": {
+      "position": "here",
+      "rotate": "cw"
+     }
+    }
+   ],
+   "findings": [
+    {
+     "kind": "tabInVerticalText",
+     "sourceStart": 2,
+     "sourceEnd": 6
+    },
+    {
+     "kind": "rotateIgnoredVertical",
+     "resourceId": "f",
+     "sourceStart": 12,
+     "sourceEnd": 20
+    }
+   ]
+  },
+  {
+   "text": "::::page{template=\"none\"}\nWords.\n::::\n",
+   "config": {
+    "pageTemplates": [
+     {
+      "id": "poster",
+      "frames": [
+       {
+        "name": "title",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 40,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     },
+     {
+      "id": "blocks",
+      "frames": [
+       {
+        "name": "top",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true,
+        "takes": "h1"
+       }
+      ],
+      "groups": [
+       {
+        "name": "body",
+        "modules": true,
+        "placement": {
+         "anchor": {
+          "to": "#top",
+          "edge": "below"
+         },
+         "size": {
+          "width": "fill",
+          "height": "fill"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "role": "module",
+      "frames": [
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     }
+    ],
+    "frameLooks": [
+     {
+      "id": "pill"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "templateUnknown",
+     "template": "none",
+     "fenceIndex": 0,
+     "sourceStart": 19,
+     "sourceEnd": 23
+    }
+   ]
+  },
+  {
+   "text": "::::page{template=\"poster\"}\n:::frame{slot=\"titel\"}\nMore.\n:::\n\n:::frame{slot=\"text\" look=\"pil\"}\nMore.\n:::\n::::\n",
+   "config": {
+    "pageTemplates": [
+     {
+      "id": "poster",
+      "frames": [
+       {
+        "name": "title",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 40,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     },
+     {
+      "id": "blocks",
+      "frames": [
+       {
+        "name": "top",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true,
+        "takes": "h1"
+       }
+      ],
+      "groups": [
+       {
+        "name": "body",
+        "modules": true,
+        "placement": {
+         "anchor": {
+          "to": "#top",
+          "edge": "below"
+         },
+         "size": {
+          "width": "fill",
+          "height": "fill"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "role": "module",
+      "frames": [
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     }
+    ],
+    "frameLooks": [
+     {
+      "id": "pill"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "slotUnknown",
+     "template": "poster",
+     "slot": "titel",
+     "fenceIndex": 0,
+     "sourceStart": 43,
+     "sourceEnd": 48
+    },
+    {
+     "kind": "lookUnknown",
+     "template": "poster",
+     "frame": "text",
+     "look": "pil",
+     "suggestion": "pill",
+     "fenceIndex": 0,
+     "sourceStart": 89,
+     "sourceEnd": 92
+    }
+   ]
+  },
+  {
+   "text": "::::page{template=\"box\"}\nA.\n::::\n",
+   "config": {
+    "pageTemplates": [
+     {
+      "id": "poster",
+      "frames": [
+       {
+        "name": "title",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 40,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     },
+     {
+      "id": "blocks",
+      "frames": [
+       {
+        "name": "top",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true,
+        "takes": "h1"
+       }
+      ],
+      "groups": [
+       {
+        "name": "body",
+        "modules": true,
+        "placement": {
+         "anchor": {
+          "to": "#top",
+          "edge": "below"
+         },
+         "size": {
+          "width": "fill",
+          "height": "fill"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "role": "module",
+      "frames": [
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     }
+    ],
+    "frameLooks": [
+     {
+      "id": "pill"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "moduleAsPage",
+     "template": "box",
+     "fenceIndex": 0,
+     "sourceStart": 19,
+     "sourceEnd": 22
+    }
+   ]
+  },
+  {
+   "text": "::::page{template=\"blocks\"}\n# T\n\n:::module{template=\"box\" name=\"one\"}\n:::module{template=\"box\"}\nB.\n:::\n:::\n\n:::module{template=\"box\" name=\"one\"}\nC.\n:::\n\n:::module{template=\"bax\" name=\"a.b\"}\nD.\n:::\n::::\n",
+   "config": {
+    "pageTemplates": [
+     {
+      "id": "poster",
+      "frames": [
+       {
+        "name": "title",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       },
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 40,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     },
+     {
+      "id": "blocks",
+      "frames": [
+       {
+        "name": "top",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true,
+        "takes": "h1"
+       }
+      ],
+      "groups": [
+       {
+        "name": "body",
+        "modules": true,
+        "placement": {
+         "anchor": {
+          "to": "#top",
+          "edge": "below"
+         },
+         "size": {
+          "width": "fill",
+          "height": "fill"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "role": "module",
+      "frames": [
+       {
+        "name": "text",
+        "width": {
+         "value": 100,
+         "unit": "mm"
+        },
+        "height": {
+         "value": 30,
+         "unit": "mm"
+        },
+        "placement": {
+         "anchor": {
+          "to": "container",
+          "edge": "top-left"
+         },
+         "offset": {
+          "x": {
+           "value": 0,
+           "unit": "mm"
+          },
+          "y": {
+           "value": 0,
+           "unit": "mm"
+          }
+         }
+        },
+        "optional": true
+       }
+      ]
+     }
+    ],
+    "frameLooks": [
+     {
+      "id": "pill"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "kind": "moduleNested",
+     "template": "blocks",
+     "module": "box",
+     "fenceIndex": 0,
+     "sourceStart": 90,
+     "sourceEnd": 93
+    },
+    {
+     "kind": "moduleNameRejected",
+     "template": "blocks",
+     "module": "box",
+     "name": "one",
+     "used": "box[2]",
+     "reason": "taken",
+     "fenceIndex": 0,
+     "sourceStart": 139,
+     "sourceEnd": 142
+    },
+    {
+     "kind": "moduleUnknown",
+     "template": "blocks",
+     "module": "bax",
+     "name": "bax[1]",
+     "reason": "unknown",
+     "fenceIndex": 0,
+     "sourceStart": 173,
+     "sourceEnd": 176
+    },
+    {
+     "kind": "moduleNameRejected",
+     "template": "blocks",
+     "module": "bax",
+     "name": "a.b",
+     "used": "bax[1]",
+     "reason": "invalid",
+     "fenceIndex": 0,
+     "sourceStart": 184,
+     "sourceEnd": 187
+    }
+   ]
+  },
+  {
+   "text": ":::page\n::panel{art=f}\nana{at=\"#x\"}: Hi\nleo: Ho\n:::\n",
+   "config": {},
+   "resources": [
+    {
+     "id": "f",
+     "typeId": "figure",
+     "kind": "svg",
+     "caption": "",
+     "svg": {
+      "fileId": "f.svg",
+      "width": 40,
+      "height": 20
+     },
+     "safeArea": {
+      "x": 0.3,
+      "y": 0.3,
+      "width": 0.2,
+      "height": 0.2
+     },
+     "anchors": [
+      {
+       "id": "x",
+       "x": 0.9,
+       "y": 0.9
+      },
+      {
+       "id": "ana",
+       "x": 0.4,
+       "y": 0.4
+      }
+     ]
+    }
+   ],
+   "findings": [
+    {
+     "kind": "comicAnchorOutsideSafeArea",
+     "resourceId": "f",
+     "anchorId": "x",
+     "sourceStart": 20,
+     "sourceEnd": 21
+    },
+    {
+     "kind": "comicUnknownSpeaker",
+     "speaker": "leo",
+     "sourceStart": 40,
+     "sourceEnd": 43
+    }
+   ]
+  },
+  {
+   "text": "A <math><mi>x</mrow></math> and <math><apply><ci>y</ci></apply></math>.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "</mrow> closes <mi>",
+     "sourceStart": 2,
+     "sourceEnd": 27
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlContentOnly",
+     "name": "apply",
+     "text": "\\textcolor{red}{\\text{apply}}",
+     "sourceStart": 32,
+     "sourceEnd": 70
+    }
+   ]
+  },
+  {
+   "text": "😀 `<math><mi>x</mrow></math>` <mml:math><mi>y</mi>\n\n<math display=\"block\" id=\"q\">\n<mstack><mfoo><mi>a</mi></mfoo><ci>b</ci></mstack>\n</math>\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "<mml:math> is never closed",
+     "sourceStart": 31,
+     "sourceEnd": 40
+    },
+    {
+     "kind": "gfmConverted",
+     "construct": "autolink",
+     "sourceStart": 31,
+     "sourceEnd": 41
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlElement",
+     "name": "mstack",
+     "text": "a\\textcolor{red}{\\text{ci}}",
+     "sourceStart": 53,
+     "sourceEnd": 141
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlElement",
+     "name": "mfoo",
+     "text": "a\\textcolor{red}{\\text{ci}}",
+     "sourceStart": 53,
+     "sourceEnd": 141
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlContentOnly",
+     "name": "ci",
+     "text": "a\\textcolor{red}{\\text{ci}}",
+     "sourceStart": 53,
+     "sourceEnd": 141
+    }
+   ]
+  },
+  {
+   "text": "<math><mi>x</mrow></math>\n",
+   "config": {
+    "markdown": {
+     "mathml": false
+    }
+   },
+   "findings": []
+  },
+  {
+   "text": "# T\n\n<math display=\"block\" id=\"t\"><mi>x</mi></math>\n\n<math display=\"block\" id=\"t\"><mi>y</mi></math>\n\n<math><mi>z</mi></math> \\eqref{t} and \\eqref{u}.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "duplicateAnchor",
+     "anchorId": "t",
+     "sourceStart": 53,
+     "sourceEnd": 99
+    },
+    {
+     "kind": "unknownResourceId",
+     "resourceId": "u",
+     "usage": "ref",
+     "sourceStart": 139,
+     "sourceEnd": 148
+    }
+   ]
+  },
+  {
+   "text": "| a | b |\n|---|---|\n| <math><mi>x</math> | <math><mfoo/><mfoo/></math> |\n\n:::callout\n- <math><cn>1</cn></math>\n:::\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "</math> closes <mi>",
+     "sourceStart": 22,
+     "sourceEnd": 40
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlElement",
+     "name": "mfoo",
+     "text": "",
+     "sourceStart": 43,
+     "sourceEnd": 70
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlContentOnly",
+     "name": "cn",
+     "text": "\\textcolor{red}{\\text{cn}}",
+     "sourceStart": 87,
+     "sourceEnd": 110
+    }
+   ]
+  },
+  {
+   "text": "---\ntitle: <math>\n---\n\n:::when{output=html}\n<math><mi>x</math>\n:::\n\n<math><mrow a=\"1></mrow></math> <math>\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "</math> closes <mi>",
+     "sourceStart": 44,
+     "sourceEnd": 62
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "</mrow> closes <math>",
+     "sourceStart": 68,
+     "sourceEnd": 99
+    },
+    {
+     "kind": "math",
+     "problem": "mathmlInvalid",
+     "name": "<math> is never closed",
+     "sourceStart": 100,
+     "sourceEnd": 105
+    }
+   ]
   }
  ]
 }

@@ -185,6 +185,13 @@ pub(super) fn prepare(
     if !self_contained(&raw, item) {
         return Ok(None);
     }
+    // Code keeps a variable as it is written, and it can open in one block
+    // and close in another.
+    let varies = |s: &str| s.contains(":var{") || s.contains(":when[");
+    let code = before.contains('`') || raw.contains('`');
+    if varies(&before) || varies(&raw) || code && varies(&next.text()) {
+        return Ok(None);
+    }
     let Some(new) = alone(&raw)? else { return Ok(None) };
     let new = match &prose {
         Some(prose) => prose.accept(&new),

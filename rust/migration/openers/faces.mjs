@@ -38,6 +38,8 @@ const cli=process.env.POSTEXT_FACES==='cli';
 // the pinned faces of their families.
 const own=process.env.POSTEXT_BOOK_FACES?JSON.parse(readFileSync(process.env.POSTEXT_BOOK_FACES,'utf8')):[];
 const replaced=new Set(own.map(f=>f.family));
+// The faces loaded, for a host that also paints with them.
+export const loaded=[];
 for(const face of own)face.file=isAbsolute(face.file)?face.file:join(root,face.file);
 for(const face of [...(cli?faces.filter(f=>f.origin==='cli'):[...faces,...published]).filter(f=>!replaced.has(f.family)),...own]){
   const path=own.includes(face)?face.file:face.origin==='cli'?new URL('../../../packages/postext-cli/fonts/'+face.file,import.meta.url):join(cache,face.file);
@@ -47,6 +49,7 @@ for(const face of [...(cli?faces.filter(f=>f.origin==='cli'):[...faces,...publis
     assert.equal(bytes.length,face.bytes,face.file);
     assert.equal(hash(bytes),face.sha256,face.file);
   }
+  loaded.push({...face,bytes});
   // `range` has the weights of a variable face, and `variations` the
   // families that fontVariations makes from it.
   if(face.variations)p.noteFontInstances(face.family,bytes);
@@ -67,6 +70,7 @@ for(const face of JSON.parse(readFileSync(new URL('comic-faces.json',import.meta
   const bytes=readFileSync(new URL('../../../'+face.file,import.meta.url));
   assert.equal(hash(bytes),face.sha256,face.file);
   const sfnt=await fonts.decompressWoff2(bytes);
+  loaded.push({...face,bytes:sfnt});
   registerStrikeout(face.family,face.weight,face.style,sfnt);
   assert(fonts.noteMeasuredFace(face.family,face.weight,face.style,sfnt),face.file);
 }

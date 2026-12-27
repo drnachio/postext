@@ -122,7 +122,7 @@ fn links_reach_their_own_row_and_ids_stay_unique() {
         let mut ids = values(" id=\"");
         let links = values("href=\"#");
         assert!(links.iter().all(|l| ids.contains(l)), "{format:?}");
-        let mut rows: Vec<_> = links.iter().filter(|l| l.starts_with("gls")).collect();
+        let mut rows: Vec<_> = links.iter().filter(|l| l.trim_start_matches("pt-a-").starts_with("gls")).collect();
         rows.sort();
         rows.dedup();
         assert_eq!(rows.len(), 2, "{format:?}");

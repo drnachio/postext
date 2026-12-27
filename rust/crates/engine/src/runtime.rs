@@ -287,6 +287,7 @@ impl Engine {
             project.add_fallbacks(&self.fonts);
             project
         };
+        fonts.declare(document.config(), &mut diagnostics);
         fonts.add_variations(&styles.settings);
         fonts.set_dpi(styles.page.dpi);
         fonts.set_fallback(self.fonts.fallback());

@@ -1,6 +1,7 @@
 use super::super::book::Destination;
 use super::{
     Reader, Xml,
+    formulas::Place,
     nest::{self, address},
 };
 use crate::{
@@ -9,42 +10,43 @@ use crate::{
 };
 use std::fmt::Write;
 
-pub(super) fn math(out: &mut String, tex: &str, value: &str) -> Result<()> {
-    write!(out, "<span role=\"math\" aria-label=\"{}\">{}</span>", Xml(tex), Xml(value))?;
-    Ok(())
-}
-
 /// The words of a passage: as they are, or already written with their places.
 #[derive(Clone, Copy)]
 pub(super) enum Words<'a> {
     Plain(&'a str),
     Set(&'a str),
 }
-/// `references` are the marks the labels of references add to their own.
 /// A `nested` run stands in the elements of its passages.
 pub(super) fn marked(
     out: &mut String,
     s: &Span,
     text: &str,
     hard: bool,
-    references: (bool, bool),
+    place: Place<'_, '_>,
     nested: bool,
 ) -> Result<()> {
-    passage(out, s, Words::Plain(text), hard, references, nested)
+    passage(out, s, Words::Plain(text), hard, place, nested)
 }
 pub(super) fn passage(
     out: &mut String,
     s: &Span,
     text: Words<'_>,
     hard: bool,
-    references: (bool, bool),
+    place: Place<'_, '_>,
     nested: bool,
 ) -> Result<()> {
     let (text, set) = match text {
         Words::Plain(text) => (text, None),
         Words::Set(set) => ("", Some(set)),
     };
-    let (bold, italic) = if matches!(s.role, Inline::Reference(_)) { references } else { (false, false) };
+    if let Inline::Math(tex) = &s.role
+        && text == "\u{fffc}"
+    {
+        return place.formula(out, tex);
+    }
+    // The labels of references have marks of their own.
+    let (bold, italic) =
+        if matches!(s.role, Inline::Reference(_)) { place.reader.book.references() } else { (false, false) };
     let mut tags = vec![];
     if s.marks.bold || bold {
         tags.push("strong")
@@ -77,7 +79,6 @@ pub(super) fn passage(
     }
     match &s.role {
         _ if set.is_some() => out.push_str(set.unwrap_or_default()),
-        Inline::Math(tex) => math(out, tex, if text == "\u{fffc}" { tex } else { text })?,
         Inline::Object(k, _) if k.as_ref() == "gap" => write!(out, "{}", Xml(text))?,
         Inline::Object(_, alt) if !alt.is_empty() => write!(out, "{}", Xml(alt))?,
         _ if hard && text.contains(['\n', '\u{2028}']) => {
@@ -165,12 +166,25 @@ impl Reader<'_> {
         let id = self.book.items[i].read.id;
         let mut note = false;
         let target = match &span.role {
-            Inline::Reference(key) => self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p)),
+            Inline::Reference(key) => self
+                .web_place(key)
+                .or_else(|| self.numbered_line(key))
+                .or_else(|| self.book.target(key).filter(|&p| self.included(p)).map(|p| self.link(p))),
             Inline::Footnote(key) => {
                 note = true;
                 self.book.note(id.chapter, key).filter(|&p| self.included(p)).map(|p| self.link(p))
             }
-            _ => address(span).and_then(|url| self.book.destination(url)).and_then(|d| self.resolve(d)),
+            Inline::Object(kind, n) if &**kind == "conum" && address(span).is_none() => {
+                self.book.cited(i, span, n).and_then(|key| self.numbered_line(&key))
+            }
+            _ => address(span).and_then(|url| match url {
+                // The start of the document, wherever the reader is.
+                "#" => Some(url.to_owned()),
+                _ => self
+                    .web_place(url)
+                    .or_else(|| self.numbered_line(url))
+                    .or_else(|| self.resolve(self.book.destination(url)?)),
+            }),
         };
         let Some(url) = target else { return Ok(false) };
         write!(out, "<a href=\"{}\"", Xml(&url))?;
@@ -178,6 +192,9 @@ impl Reader<'_> {
             let class = if self.assets.has_links && kind.styled(span) { "link" } else { kind.class() };
             if !class.is_empty() {
                 write!(out, " class=\"{class}\"")?;
+            }
+            if kind == Link::Web && self.web.is_some() {
+                out.push_str(" rel=\"noopener noreferrer\"");
             }
         }
         if note {
@@ -227,7 +244,7 @@ impl Reader<'_> {
         breaks: &[(usize, usize)],
         hard: bool,
     ) -> Result<()> {
-        self.runs(out, i, t, 0, breaks, hard)
+        self.runs(out, i, t, None, breaks, hard)
     }
     /// Some of the text of an item, with the marks of the pages that start
     /// before the text at `next`.
@@ -244,15 +261,16 @@ impl Reader<'_> {
         *breaks = rest;
         let here: Vec<_> = here.iter().map(|&(at, page)| (at.saturating_sub(range.start), page)).collect();
         let first = t.spans.partition_point(|s| s.range.end <= range.start);
-        self.runs(out, i, &t.part(range), first, &here, true)
+        self.runs(out, i, &t.part(range), Some(first), &here, true)
     }
-    /// `first` is the number of the first run in the text of the item.
+    /// `first` is the number of the first run in the text of the item, for
+    /// some of that text.
     fn runs(
         &self,
         out: &mut String,
         i: usize,
         t: &Text,
-        first: usize,
+        first: Option<usize>,
         breaks: &[(usize, usize)],
         hard: bool,
     ) -> Result<()> {
@@ -279,6 +297,10 @@ impl Reader<'_> {
             written = cap.exchange_plain.end;
         }
         let own = read.text.is_some_and(|value| std::ptr::eq(value, t));
+        // A note leads back to the calls of this text. The cells of a table
+        // would repeat their names.
+        let named = own || first.is_some();
+        let first = first.unwrap_or(0);
         let style = nest::style_of(&self.book, i, own);
         let rules = nest::Rules { style };
         let authored = (own && read.first.generated.is_none()).then_some(read.block);
@@ -303,11 +325,27 @@ impl Reader<'_> {
             if written != 0 && span.range.end <= written {
                 continue;
             }
-            while let Some(&&(at, page)) = marks.peek()
-                && at <= span.range.start
-            {
-                self.page_mark(out, page)?;
-                marks.next();
+            let word = words.of(t, span);
+            // A formula or an object is one thing, and so is a word with its
+            // reading: the page mark goes after it.
+            let one = matches!(span.role, Inline::Ruby(..) | Inline::Math(_) | Inline::Object(..));
+            if marks.peek().is_some_and(|b| b.0 <= span.range.start) {
+                // It stands in the passages that go on after it.
+                if !self.fixed {
+                    levels.clear();
+                    rules.levels(span, word, &mut levels)?;
+                    if let Some(l) = link.as_ref().filter(|_| !tag.is_empty()) {
+                        l.insert(&mut levels, continued == Some(l.at));
+                    }
+                    nest.stay(out, &levels)?;
+                }
+                while let Some(&&(at, page)) = marks.peek()
+                    && at <= span.range.start
+                    && !nest.reading()
+                {
+                    self.page_mark(out, page)?;
+                    marks.next();
+                }
             }
             if self.answers() {
                 // A control cannot stand in a link.
@@ -331,23 +369,38 @@ impl Reader<'_> {
                 if limit > unit || span.range.is_empty() {
                     levels.clear();
                     if !self.fixed {
-                        rules.levels(span, words.of(t, span), &mut levels)?;
+                        rules.levels(span, word, &mut levels)?;
                     }
                     if let Some(l) = link.as_ref().filter(|_| !tag.is_empty()) {
                         l.insert(&mut levels, self.fixed || continued == Some(l.at));
                     }
+                    let past = nest.leaves_link(&levels);
                     nest.enter(out, &levels, &tag)?;
-                    let own = address(span).is_none() && self.open_link(out, i, k, span, true)?;
+                    // Emphasis that goes on after a link starts at its word.
+                    if past
+                        && (span.marks.bold || span.marks.italic)
+                        && !span.marks.underline
+                        && !span.marks.strike
+                        && matches!(span.role, Inline::Text)
+                        && limit > unit + 1
+                        && text[start..].starts_with(' ')
+                    {
+                        out.push(' ');
+                        start += 1;
+                        unit += 1;
+                    }
+                    let own = address(span).is_none() && self.open_link(out, i, k, span, named)?;
                     let note = own && matches!(span.role, Inline::Footnote(_));
                     if note {
                         out.push_str("<sup>")
                     }
                     while let Some(&&(at, page)) = marks.peek()
                         && at < limit
+                        && !one
                     {
                         let len = super::opening::byte(&text[start..], at.saturating_sub(unit))?;
                         if len > 0 {
-                            marked(out, span, &text[start..start + len], hard, self.book.references(), !self.fixed)?
+                            marked(out, span, &text[start..start + len], hard, self.place(i), !self.fixed)?
                         }
                         self.page_mark(out, page)?;
                         marks.next();
@@ -364,21 +417,21 @@ impl Reader<'_> {
                         if j == 0 && caption && span.replacement == Some(0..0) {
                             out.push_str("<span class=\"pt-label\">");
                             let words = super::figures::label_words(words);
-                            marked(out, span, words, hard, self.book.references(), !self.fixed)?;
+                            marked(out, span, words, hard, self.place(i), !self.fixed)?;
                             out.push_str("</span>");
                         } else {
                             let mut from = 0;
                             for (a, b) in if self.fixed { vec![] } else { nest::link_cells(style, span, words) } {
                                 if a > from {
-                                    marked(out, span, &words[from..a], hard, self.book.references(), true)?;
+                                    marked(out, span, &words[from..a], hard, self.place(i), true)?;
                                 }
                                 out.push_str("<span class=\"pt-tcy\">");
-                                marked(out, span, &words[a..b], hard, self.book.references(), true)?;
+                                marked(out, span, &words[a..b], hard, self.place(i), true)?;
                                 out.push_str("</span>");
                                 from = b;
                             }
                             if from == 0 || from < words.len() {
-                                marked(out, span, &words[from..], hard, self.book.references(), !self.fixed)?;
+                                marked(out, span, &words[from..], hard, self.place(i), !self.fixed)?;
                             }
                         }
                     }

@@ -7,6 +7,8 @@ mod macros;
 pub use drawing::{MathFill, MathLayout, MathOptions, MathText};
 pub use macros::Macros;
 pub mod numbering;
+#[cfg(feature = "publication")]
+mod schema;
 mod tex;
 
 use crate::{Error, Result, xml::DoubleQuoted};
@@ -126,23 +128,57 @@ impl Node {
     pub fn attributes(&self) -> impl Iterator<Item = (&'static str, &str)> {
         self.attrs.iter().map(|(k, v)| (*k, v.as_str()))
     }
-    fn xml(&self, out: &mut Formatter<'_>, prefix: &str) -> std::fmt::Result {
+    fn xml(&self, out: &mut Formatter<'_>, how: Writing) -> std::fmt::Result {
         // An identifier without a letter only keeps a place for scripts.
         if self.name == "mi" && self.text.is_empty() {
             return Ok(());
         }
+        let prefix = how.prefix();
         write!(out, "<{prefix}{}", self.name)?;
         for (k, v) in &self.attrs {
-            write!(out, " {k}=\"{}\"", DoubleQuoted(v))?
+            match how {
+                #[cfg(feature = "publication")]
+                Writing::Valid => {
+                    if let Some(v) = schema::value(k, v) {
+                        write!(out, " {k}=\"{}\"", DoubleQuoted(&v))?
+                    }
+                }
+                _ => write!(out, " {k}=\"{}\"", DoubleQuoted(v))?,
+            }
+        }
+        #[cfg(feature = "publication")]
+        if let Some((k, v)) = schema::missing(self).filter(|_| how == Writing::Valid) {
+            write!(out, " {k}=\"{v}\"")?
         }
         out.write_char('>')?;
         if !self.text.is_empty() {
             write!(out, "{}", DoubleQuoted(&self.text))?
         }
         for child in &self.children {
-            child.xml(out, prefix)?
+            #[cfg(feature = "publication")]
+            if how == Writing::Valid && schema::counts(self.name) && child.name == "mi" && child.text.is_empty() {
+                out.write_str("<mrow></mrow>")?;
+                continue;
+            }
+            child.xml(out, how)?
         }
         write!(out, "</{prefix}{}>", self.name)
+    }
+}
+
+/// Who reads the MathML.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Writing {
+    Plain,
+    /// In the namespace that JATS and BITS use.
+    Prefixed,
+    /// Only what the schema of MathML has.
+    #[cfg(feature = "publication")]
+    Valid,
+}
+impl Writing {
+    fn prefix(self) -> &'static str {
+        if self == Self::Prefixed { "mml:" } else { "" }
     }
 }
 
@@ -228,25 +264,31 @@ impl Formula {
     }
     /// MathML with the TeX source preserved as a semantic annotation.
     pub fn mathml(&self) -> String {
-        Markup(self, false).to_string()
+        Markup(self, Writing::Plain).to_string()
     }
     /// MathML in the mml namespace used by JATS and BITS.
     pub fn prefixed_mathml(&self) -> String {
-        Markup(self, true).to_string()
+        Markup(self, Writing::Prefixed).to_string()
+    }
+    /// MathML for a document that is checked against the schema, without the
+    /// values that only MathJax knows.
+    #[cfg(feature = "publication")]
+    pub fn valid_mathml(&self) -> String {
+        Markup(self, Writing::Valid).to_string()
     }
 }
-struct Markup<'a>(&'a Formula, bool);
+struct Markup<'a>(&'a Formula, Writing);
 impl Display for Markup<'_> {
     fn fmt(&self, out: &mut Formatter<'_>) -> std::fmt::Result {
-        let prefix = if self.1 { "mml:" } else { "" };
-        let attr = if self.1 { ":mml" } else { "" };
+        let prefix = self.1.prefix();
+        let attr = if self.1 == Writing::Prefixed { ":mml" } else { "" };
         let display = if self.0.display { " display=\"block\"" } else { "" };
         let tex = DoubleQuoted(&self.0.tex);
         write!(
             out,
             "<{prefix}math xmlns{attr}=\"http://www.w3.org/1998/Math/MathML\"{display} alttext=\"{tex}\"><{prefix}semantics>"
         )?;
-        self.0.root.xml(out, prefix)?;
+        self.0.root.xml(out, self.1)?;
         write!(
             out,
             "<{prefix}annotation encoding=\"application/x-tex\">{tex}</{prefix}annotation></{prefix}semantics></{prefix}math>"

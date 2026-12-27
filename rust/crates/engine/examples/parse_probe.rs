@@ -1,5 +1,5 @@
 //! Print a projection for differential tests only. No engine call needs JSON.
-use postext_engine::{BlockKind, Inline, ParsedChapter, Parser, Source, markup::ListKind};
+use postext_engine::{BlockKind, Inline, ParsedChapter, Parser, Source, SourceRange, markup::ListKind};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use std::time::Instant;
@@ -118,6 +118,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     row["contentOffset"] = parsed.front.body.utf16.into();
                     row["blocks"] = Value::Array((0..parsed.len()).map(|i| project(&parsed, i)).collect());
                     row["issues"] = json!(parsed.diagnostics.iter().map(|d| d.code).collect::<Vec<_>>());
+                    let body = parsed.front.body.utf16;
+                    let place =
+                        |r: &SourceRange| (r.start.utf16 as i64 - body as i64, r.end.utf16 as i64 - body as i64);
+                    let places = parsed.diagnostics.iter().filter_map(|d| Some((d.code, place(d.source.as_ref()?))));
+                    row["places"] = json!(places.map(|(code, (a, b))| json!([code, a, b])).collect::<Vec<_>>());
                 }
                 Err(e) => {
                     errors += 1;

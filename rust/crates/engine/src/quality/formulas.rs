@@ -5,6 +5,12 @@ use std::{collections::BTreeSet, sync::Arc};
 /// Languages that formulas can be spoken in.
 const SPOKEN: &[&str] = &["en", "es", "ca", "fr", "de", "it", "da", "nb", "nn", "sv", "af", "hi", "ko"];
 
+/// Whether 1.x can read formulas aloud in a language.
+pub(crate) fn spoken(locale: &str) -> bool {
+    let base = locale.split(['-', '_']).next().unwrap_or_default().to_lowercase();
+    SPOKEN.contains(&if base == "no" { "nb" } else { &base })
+}
+
 /// What is wrong with a formula, or with how it is to be read aloud.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -53,8 +59,7 @@ impl Snapshot {
         }
         if math["altText"] == "speech" {
             let locale = math["speech"]["locale"].as_str().unwrap_or(self.document().locale());
-            let base = locale.split(['-', '_']).next().unwrap_or_default().to_lowercase();
-            if !SPOKEN.contains(&if base == "no" { "nb" } else { &base }) {
+            if !spoken(locale) {
                 out.push(FormulaNotice { problem: Unspoken, name: locale.into(), tex: None, source: None, page: 0 });
             }
         }

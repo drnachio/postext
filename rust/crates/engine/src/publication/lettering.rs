@@ -137,7 +137,8 @@ impl Asset {
                     .iter()
                     .all(|w| w.families.first().is_some_and(|n| brought.iter().any(|b| b.eq_ignore_ascii_case(n)))))
             && !["<animate", "<set", "<script", "<foreignObject", "<a "].iter().any(|tag| svg.contains(tag))
-            && let Some(bytes) = outlined(view, &self.bytes, svg, None)
+            && let Some(bytes) =
+                partly(view, svg).map(|s| s.into_bytes().into()).or_else(|| outlined(view, &self.bytes, svg, None))
         {
             return Self { bytes, ..self };
         }
@@ -150,7 +151,9 @@ impl Asset {
 #[cfg_attr(not(feature = "raster"), allow(unused_variables))]
 pub(super) fn inside(view: &Snapshot, svg: &str, name: &str) -> String {
     #[cfg(feature = "raster")]
-    {
+    let partly = partly(view, svg);
+    #[cfg(feature = "raster")]
+    if partly.is_none() {
         // The names of the groups are all that is kept of them.
         let named = svg.replace("data-pt-step=\"", "id=\"step-");
         if let Some(bytes) = outlined(view, named.as_bytes(), &named, Some(format!("{name}-")))
@@ -160,9 +163,81 @@ pub(super) fn inside(view: &Snapshot, svg: &str, name: &str) -> String {
             return drawn.replacen("<svg", "<svg aria-hidden=\"true\"", 1);
         }
     }
+    #[cfg(feature = "raster")]
+    let svg = partly.as_deref().unwrap_or(svg);
     // The rules of the page are stronger than the attributes of the words.
     let svg = svg.replace(" font-weight=\"", " style=\"font-weight:");
     svg.replacen("<svg", "<svg aria-hidden=\"true\"", 1)
+}
+
+/// Whether some face can draw a character, or it needs none.
+#[cfg(feature = "raster")]
+fn drawable(view: &Snapshot, c: char) -> bool {
+    // Joiners, marks of direction and variation selectors.
+    let unseen = matches!(c, '\u{ad}' | '\u{61c}' | '\u{180b}'..='\u{180f}' | '\u{e0100}'..='\u{e01ef}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{fe00}'..='\u{fe0f}' | '\u{feff}');
+    unseen || c.is_whitespace() || c.is_control() || view.fonts().iter().any(|(_, face)| face.covers(c))
+}
+
+/// A drawing with a line that no face of the book can draw whole. That line
+/// stays as text, for a face of the reader, and the others become outlines.
+/// None for any other drawing, and for one whose lines take their look from
+/// what is around them. The drawings of the engine do not.
+#[cfg(feature = "raster")]
+fn partly(view: &Snapshot, svg: &str) -> Option<String> {
+    // A map can have thousands of names, and each test opens the faces.
+    let mut known = BTreeMap::new();
+    let mut lines = vec![];
+    let mut at = 0;
+    while let Some(start) = svg[at..].find("<text").map(|n| at + n) {
+        let end = start + svg[start..].find("</text>")? + "</text>".len();
+        let (tag, words) = svg[start..end - "</text>".len()].split_once('>')?;
+        let whole = ["font-family", "font-size", "fill"].iter().all(|name| tag.contains(&format!(" {name}=\"")));
+        if !whole
+            || [" id=", " class=", " style="].iter().any(|name| tag.contains(name))
+            || words.contains('<')
+            || words.contains("&#")
+            // A gradient or a clip is another part of the drawing.
+            || tag.contains("url(")
+        {
+            return None;
+        }
+        lines.push((start..end, words.chars().all(|c| *known.entry(c).or_insert_with(|| drawable(view, c)))));
+        at = end;
+    }
+    let around = |tag: &str| {
+        let tag = tag.split_once('>').map_or(tag, |t| t.0).trim();
+        tag.is_empty() || tag.starts_with("data-pt-step=") || tag.starts_with("transform=") && !tag.contains(' ')
+    };
+    if lines.iter().all(|(_, drawn)| *drawn)
+        || ["<style", "<clipPath"].iter().any(|t| svg.contains(t))
+        || !svg.split("<g").skip(1).all(around)
+    {
+        return None;
+    }
+    let head = svg[svg.find("<svg")?..].split_once('>')?.0;
+    let mut own = format!("{head}>");
+    for (n, (line, _)) in lines.iter().enumerate().filter(|(_, l)| l.1) {
+        own.push_str(&format!("<g id=\"line-{n}\">{}</g>", &svg[line.clone()]));
+    }
+    own.push_str("</svg>");
+    let bytes = outlined(view, own.as_bytes(), &own, None)?;
+    let drawn = std::str::from_utf8(&bytes).ok()?;
+    let tree = roxmltree::Document::parse(drawn).ok()?;
+    let groups: BTreeMap<&str, &str> =
+        tree.descendants().filter_map(|n| Some((n.attribute("id")?, &drawn[n.range()]))).collect();
+    let mut out = String::with_capacity(svg.len() + drawn.len());
+    let mut at = 0;
+    for (n, (line, whole)) in lines.into_iter().enumerate() {
+        out.push_str(&svg[at..line.start]);
+        at = line.end;
+        let name = format!("line-{n}");
+        match groups.get(&*name) {
+            Some(group) if whole => out.push_str(&group.replacen(&format!(" id=\"{name}\""), "", 1)),
+            _ => out.push_str(&svg[line]),
+        }
+    }
+    out.push_str(&svg[at..]);
+    Some(out)
 }
 
 #[cfg(feature = "raster")]

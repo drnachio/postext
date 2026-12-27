@@ -600,7 +600,9 @@ pub(super) fn write(
         let boxes = |l: &&Location| book.fragment(**l).is_some_and(|f| f.callout.is_some());
         let parts: Vec<_> = book.locations(f.block).iter().filter(boxes).collect();
         let place = Location { page: page.index, fragment: at };
-        if let Some(part) = parts.iter().position(|l| **l == place).filter(|_| parts.len() > 1) {
+        // 1.x counts the parts of a box of the column, not of one inside it.
+        let own = !out.0.contains_key("calloutPath");
+        if let Some(part) = parts.iter().position(|l| **l == place).filter(|_| own && parts.len() > 1) {
             frame.set("part", part).set("continued", !f.last);
         }
         out.set("callout", frame);
@@ -1069,14 +1071,19 @@ fn gutter(book: &Snapshot, id: BlockId) -> Option<Value> {
     Some(json!({"gap":gap,"fontString":face(book, run),"color":hex(run.color)}))
 }
 
-/// How the rows that are too long for a listing were set. Those of a listing
-/// with smaller letters are not counted: nothing tells them from the others.
+/// How the rows that are too long for a listing were set.
 pub(super) fn fit(book: &Snapshot, id: BlockId) -> Option<Value> {
-    let mode = book.styles().settings["codeStyle"]["overflow"].as_str().unwrap_or("wrap");
+    // Any other word is read as none.
+    let mode = book.styles().settings["codeStyle"]["overflow"].as_str();
+    let mode = mode.filter(|m| matches!(*m, "shrink" | "clip")).unwrap_or("wrap");
+    if mode == "shrink" {
+        let (scale, count) = rows(book, id).find_map(|l| l.line.listing.as_ref()?.shrunk)?;
+        return Some(json!({"mode":mode,"lines":count,"scale":scale}));
+    }
     let long =
         |l: &&PlacedLine| l.line.listing.as_ref().is_some_and(|r| r.wrapped && !r.continued || r.clipped.is_some());
     let count = rows(book, id).filter(long).count();
-    (count > 0 && mode != "shrink").then(|| json!({"mode":mode,"lines":count,"scale":1}))
+    (count > 0).then(|| json!({"mode":mode,"lines":count,"scale":1}))
 }
 
 /// The names that a paragraph has: its style, and the entry that it is.

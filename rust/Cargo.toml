@@ -37,6 +37,11 @@ opt-level = "s"
 [profile.release.package.brotli-decompressor]
 opt-level = "s"
 
+# The shaper is a port of C code and counts on numbers that wrap, as they do
+# in a release: a damaged font has ranges of glyphs that end before they start.
+[profile.dev.package.rustybuzz]
+overflow-checks = false
+
 # Benchmarks keep symbols for profilers.
 [profile.bench]
 inherits = "release"

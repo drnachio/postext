@@ -188,7 +188,14 @@ impl<'a> Manuscript<'a> {
             Format::Brf | Format::Pef => {
                 let edition = self.braille_with(options, job)?;
                 let bytes = edition.encode(format, options)?;
-                Ok(Publication { format, bytes, files: vec![], diagnostics: edition.diagnostics, weight: None })
+                Ok(Publication {
+                    format,
+                    bytes,
+                    files: vec![],
+                    diagnostics: edition.diagnostics,
+                    weight: None,
+                    names: Default::default(),
+                })
             }
             _ => Err(Error::Unsupported("this format requires a composed snapshot".into())),
         }

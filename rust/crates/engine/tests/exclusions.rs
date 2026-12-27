@@ -39,7 +39,7 @@ fn book_mode(frames: Vec<Value>, picture: Option<Value>, rtl: bool, mode: &str) 
             "textAlign":"left","snapToGrid":false,"hyphenation":{"enabled":false}},
         "pageTemplates":[{"id":"p","area":"trim","frames":frames}]
     });
-    let last = if picture.is_some() { "\n\n::resource{id=pic slot=mask}" } else { "" };
+    let last = if picture.is_some() { "\n\n::resource{id=\"pic\" slot=mask}" } else { "" };
     let text = format!("::::page{{template=p}}\n:::frame{{slot=body}}\n{TEXT}\n:::{last}\n::::");
     let manifest = json!({"id":"water","name":"Water","version":2,"locale":"en","configVersion":CONFIG_VERSION,
         "chapters":[{"file":"sample.md","title":"Sample"}],"config":config,"resources":picture.into_iter().collect::<Vec<_>>()});
@@ -215,8 +215,8 @@ fn the_outline_of_a_transparent_picture_is_traced_from_its_file() {
         }
         let manifest = json!({"id":"water","name":"Water","version":2,"locale":"en","configVersion":CONFIG_VERSION,
             "chapters":[{"file":"sample.md","title":"Sample"}],"config":plain.config(),"resources":[pic]});
-        let text = text.replace("\n::::", "\n\n::resource{id=pic slot=mask}\n::::").replacen(
-            "\n\n::resource{id=pic slot=mask}\n::::page",
+        let text = text.replace("\n::::", "\n\n::resource{id=\"pic\" slot=mask}\n::::").replacen(
+            "\n\n::resource{id=\"pic\" slot=mask}\n::::page",
             "\n::::page",
             1,
         );

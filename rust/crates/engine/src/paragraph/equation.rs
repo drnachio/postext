@@ -44,7 +44,7 @@ pub struct Equation {
     pub error: Option<Arc<str>>,
 }
 impl Equation {
-    fn new(tex: &str, style: &ParagraphStyle, measure: f64) -> Result<Self> {
+    pub(crate) fn new(tex: &str, style: &ParagraphStyle, measure: f64) -> Result<Self> {
         let math = &style.math;
         let display = math.display;
         let options = MathOptions {

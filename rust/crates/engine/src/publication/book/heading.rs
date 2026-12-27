@@ -145,7 +145,7 @@ impl<'a> Book<'a> {
 }
 
 /// A place whose letters are written as in an address, `#cap%C3%ADtulo`.
-fn unescaped(href: &str) -> Option<String> {
+pub(super) fn unescaped(href: &str) -> Option<String> {
     let mut parts = href.split('%');
     let mut out = parts.next()?.as_bytes().to_vec();
     let mut any = false;

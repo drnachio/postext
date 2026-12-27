@@ -69,3 +69,24 @@ fn a_face_that_nobody_has_is_reported_once() {
         assert_eq!(lost(&v.export(format).unwrap()), expected, "{format:?}");
     }
 }
+
+#[cfg(feature = "raster")]
+#[test]
+fn only_the_lines_without_a_face_stay_as_text() {
+    let line = |n: usize, fill: &str, words: &str| {
+        format!(r##"<text x="{n}" y="25" font-family="'EB Garamond'" font-size="9" fill="{fill}">{words}</text>"##)
+    };
+    let drawn = |body: &str| drawing(&view(body).export(Format::Html).unwrap());
+    let one = drawn(&(line(1, "#123456", "Hive") + &line(2, "#000", "漢字")));
+    assert_eq!(one.matches("<text").count(), 1);
+    assert!(one.contains("漢字") && one.contains("#123456") && one.contains("<path"), "{one}");
+    // What a line takes from the rest of the drawing is not lost.
+    let gradient = r##"<defs><linearGradient id="warm"><stop stop-color="#fa0"/></linearGradient></defs>"##;
+    let all = drawn(&(gradient.to_owned() + &line(1, "url(#warm)", "Hive") + &line(2, "#000", "漢字")));
+    assert!(!all.contains("<text") && all.to_lowercase().contains("#ffaa00"), "{all}");
+    // Each character is looked up once, and not once for each name of a map.
+    let map: String = (0..4000).map(|n| line(n, "#000", "A long name of a place in the map 漢字")).collect();
+    let start = std::time::Instant::now();
+    assert_eq!(drawn(&map).matches("<text").count(), 4000);
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+}

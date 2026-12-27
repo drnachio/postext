@@ -1,5 +1,5 @@
 use super::{Reader, Xml};
-use crate::Result;
+use crate::{Result, publication::book::words};
 use std::fmt::Write;
 
 pub(super) struct Target {
@@ -57,7 +57,8 @@ impl Reader<'_> {
                 let item = &self.book.items[i];
                 let Some(level) = item.outline_level() else { continue };
                 let Some(t) = item.read.text else { continue };
-                if t.value.trim().is_empty() {
+                let title = words(&t.value);
+                if title.is_empty() {
                     continue;
                 }
                 found = true;
@@ -73,11 +74,7 @@ impl Reader<'_> {
                 }
                 under_part |= level == 0;
                 stack.push(level);
-                out.push(Target {
-                    level: stack.len(),
-                    title: t.value.split_whitespace().collect::<Vec<_>>().join(" "),
-                    href: self.nav_link(self.part(i), &item.key),
-                });
+                out.push(Target { level: stack.len(), title, href: self.nav_link(self.part(i), &item.key) });
             }
             if !found && !range.is_empty() {
                 let i = range.start;
@@ -89,11 +86,16 @@ impl Reader<'_> {
                 })
             }
         }
-        if out.is_empty() && !self.fixed && !self.book.items.is_empty() {
+        // A list without entries is not valid, not even for an empty book.
+        if out.is_empty() && self.count() > 0 {
             out.push(Target {
                 title: self.book.meta.title.clone(),
                 level: 1,
-                href: if self.epub { self.path(0) } else { "#chapter-1".into() },
+                href: match (self.epub, self.fixed) {
+                    (true, _) => self.path(0),
+                    (_, true) => "#page-1".into(),
+                    _ => "#chapter-1".into(),
+                },
             });
         }
         out
@@ -128,7 +130,7 @@ impl Reader<'_> {
                 self.path(0)
             )?;
         }
-        if self.book.view.page_count() > 0 && !self.book.items.is_empty() {
+        if self.book.view.page_count() > 0 && self.count() > 0 {
             write!(
                 out,
                 "<nav{} id=\"page-list\" hidden=\"hidden\" role=\"doc-pagelist\"><h2>{pages}</h2><ol>",

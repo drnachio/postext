@@ -117,18 +117,27 @@ pub fn fonts(dir: &str, mut add: impl FnMut(&str, FontDescriptor, Arc<[u8]>) -> 
     Ok(())
 }
 
+/// A face from a folder outside the book. A publication can carry it when the
+/// file names an open licence and the book does not keep the family to itself.
+fn outside(doc: &Document, face: FontDescriptor, data: &Arc<[u8]>) -> FontDescriptor {
+    let mut fonts = doc.config()["customFonts"].as_array().into_iter().flatten();
+    let own = |name: &str| name.trim().eq_ignore_ascii_case(&face.family);
+    let closed = fonts.any(|font| font["redistributable"] == false && font["name"].as_str().is_some_and(own));
+    if closed { face } else { face.with_stated_licence(data.clone()) }
+}
+
 /// The engine of a run, with the fonts that `doc` can ask for.
 pub fn engine(args: &Args, doc: &Document) -> Result<Engine> {
     let mut library = postext::engine::FontLibrary::new();
     library.set_matching(postext::engine::FontMatching::Css);
     for dir in args.list("font-dir") {
         fonts(dir, |_, desc, data| {
-            library.register(desc, data)?;
+            library.register(outside(doc, desc, &data), data)?;
             Ok(())
         })?;
     }
     if args.flag("system-fonts") {
-        system_fonts::add(&mut library, &doc.font_families());
+        system_fonts::add(&mut library, doc);
     }
     crate::fonts::add(args, doc, &mut library)?;
     library.add_fallbacks(&postext::engine::FontLibrary::bundled()?);

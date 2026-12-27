@@ -101,6 +101,10 @@ impl Reader<'_> {
                             }
                             leading = false;
                         }
+                        if let Some(eq) = &run.equation {
+                            self.formula(out, eq, run.size)?;
+                            continue;
+                        }
                         // A superscript and subscript have the same size.
                         // Their positions are on opposite sides of the baseline.
                         let script =

@@ -112,7 +112,7 @@ fn a_page_in_the_text_has_its_panels_and_then_their_words() {
     assert!(text(&epub.bytes, "OEBPS/content.opf").contains("properties=\"svg\""));
     assert!(!members(&epub.bytes).contains_key("OEBPS/regions.xhtml"));
     let html = String::from_utf8(book(PAGE, json!({})).export(Format::Html).unwrap().bytes).unwrap();
-    ordered(&html, &["pt-who\">Alexandra: </span>", "Cloudy </span>", "Meanwhile.", "At last.", "WHAM!"]);
+    ordered(&html, &["pt-comic-speaker\">Alexandra: </span>", "Cloudy </span>", "Meanwhile.", "At last.", "WHAM!"]);
 }
 
 #[test]
@@ -238,4 +238,61 @@ fn indesign_has_a_frame_for_each_balloon() {
     let read = idml::Document::read(&made.bytes).unwrap().import(&options).unwrap();
     let source: String = read.chapters.iter().map(|c| &*c.markdown).collect();
     assert!(["calm.", "Hush.", "Meanwhile.", "At last.", "WHAM!"].iter().all(|w| source.contains(w)), "{source}");
+}
+
+/// A book with the panel view of Kindle: its parts and its package.
+fn enlarged(text: &str, over: Value) -> (BTreeMap<String, String>, String) {
+    let options = ExportOptions { kindle_panel_view: true, ..Default::default() };
+    let out = book(text, over).export_with(Format::EpubFixed, &options, &CancellationToken::new(), |_| {}).unwrap();
+    let mut all = members(&out.bytes);
+    let opf = all.remove("OEBPS/content.opf").unwrap();
+    (all, opf)
+}
+
+#[test]
+fn the_panel_view_of_kindle_has_an_area_and_a_copy_for_each_panel() {
+    let (all, opf) = enlarged(PAGE, json!({}));
+    let page = all.values().find(|t| t.contains("app-amzn-magnify")).unwrap();
+    for (panel, ordinal) in [(0, 1), (1, 2)] {
+        let n = page.split_once("targetId&quot;:&quot;mag-").unwrap().1.split('-').next().unwrap();
+        let target = format!("mag-{n}-{panel}-target");
+        let link = format!(
+            r#"<a class="app-amzn-magnify" data-app-amzn-magnify="{{&quot;targetId&quot;:&quot;{target}&quot;,&quot;ordinal&quot;:{ordinal}}}"></a></div><div id="{target}" class="target-mag-parent" aria-hidden="true"><div class="target-mag" style="#
+        );
+        assert_eq!(count(page, &link), 1, "{link}");
+    }
+    assert_eq!(count(page, r#"class="pt-mag-tap" style="position:absolute;left:"#), 2);
+    let xml = roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() };
+    let tree = roxmltree::Document::parse_with_options(page, xml).unwrap();
+    let mut names = std::collections::BTreeSet::new();
+    assert!(tree.descendants().filter_map(|n| n.attribute("id")).all(|id| names.insert(id)), "a name twice");
+    for word in page.split("url(#").skip(1).chain(page.split("href=\"#").skip(1)) {
+        let id = word.split([')', '"']).next().unwrap();
+        assert!(names.contains(id), "nothing has the name {id}");
+    }
+    let css = &all["OEBPS/styles/book.css"];
+    assert!(css.contains(".target-mag-parent{display:none}"));
+    for meta in [
+        r#"name="book-type" content="comic""#,
+        r#"name="fixed-layout" content="true""#,
+        r#"name="original-resolution" content=""#,
+        r#"name="RegionMagnification" content="true""#,
+    ] {
+        assert_eq!(count(&opf, meta), 1, "{meta}");
+    }
+}
+
+#[test]
+fn a_panel_across_a_spread_is_enlarged_on_the_page_that_is_read_first() {
+    let (all, _) = enlarged(SPREAD, json!({}));
+    let taps: Vec<_> = all.values().map(|t| count(t, "pt-mag-tap")).filter(|n| *n > 0).collect();
+    assert_eq!(taps.iter().sum::<usize>(), 3, "{taps:?}");
+}
+
+#[test]
+fn only_a_book_that_asks_for_it_and_has_a_comic_has_the_panel_view() {
+    let plain = members(&book(PAGE, json!({})).export(Format::EpubFixed).unwrap().bytes);
+    assert!(plain.values().all(|t| !t.contains("amzn") && !t.contains("target-mag") && !t.contains("RegionMag")));
+    let (all, opf) = enlarged("Only words.", json!({}));
+    assert!(!opf.contains("RegionMagnification") && all.values().all(|t| !t.contains("target-mag")));
 }

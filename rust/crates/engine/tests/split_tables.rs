@@ -130,3 +130,23 @@ fn indesign_stories_have_the_rows_of_each_place() {
     assert_eq!(xml.matches("<Row ").count(), ROWS + parts(&view).len());
     once(&xml, "InDesign");
 }
+
+#[test]
+fn cells_after_the_cut_keep_their_marks_on_the_page() {
+    use postext_engine::Chapter;
+    let rows: String = (1..=ROWS).map(|n| format!("| [tide](https://1.org/{n}.) | `code{n}.` |\n")).collect();
+    let manifest = json!({"version":1,"id":"t","name":"T","locale":"en","configVersion":CONFIG_VERSION,"markdown":"a.md",
+        "config":{"layout":{"layoutType":"single"},"tableStyle":{"overflow":"split"}}});
+    let chapter = Chapter::new("a.md", "", format!("Before.\n\n| A | B |\n|---|---|\n{rows}\nAfter."));
+    let view = compose(&OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap());
+    assert!(parts(&view).len() > 1);
+    let html = String::from_utf8(view.export(Format::Html).unwrap().bytes).unwrap();
+    let html = html.split_once("<main").unwrap().1;
+    let epub = view.export(Format::EpubFixed).unwrap().bytes;
+    for (name, text) in [("html", html), ("epub", &story(&epub, ".xhtml"))] {
+        for n in 1..=ROWS {
+            assert!(text.contains(&format!("href=\"https://1.org/{n}.\"")), "{name} link {n}");
+        }
+        assert!(text.matches("<code").count() >= ROWS, "{name} code");
+    }
+}

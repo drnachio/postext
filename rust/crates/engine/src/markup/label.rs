@@ -1,6 +1,6 @@
 //! The words that a figure sets on its picture, one `::label` line or one
 //! `:::label` fence each. The points they stand at belong to the resource.
-use super::{At, BlockKind, Options, Text, extended, inline, text::Builder};
+use super::{At, BlockKind, Options, Text, edges, extended, inline, text::Builder};
 use crate::Point;
 use postext_parse::utf16::LineSpan;
 use std::{collections::BTreeMap, ops::Range, sync::Arc};
@@ -52,17 +52,55 @@ impl FigureLabel {
 fn site(raw: &str) -> LabelSite {
     let number = |s: &str| {
         let digits = |s: &str| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit());
-        let s = s.trim();
+        let s = edges::trim(s);
         let (whole, part) = s.split_once('.').unwrap_or((s, "0"));
         let plain = digits(whole.strip_prefix('-').unwrap_or(whole)) && digits(part);
         s.parse::<f64>().ok().filter(|_| plain).map(|n| n / 100.)
     };
     let point = || {
-        let (x, y) = raw.trim().strip_suffix('%')?.split_once('%')?;
-        y.starts_with(char::is_whitespace).then_some(())?;
+        let (x, y) = edges::trim(raw).strip_suffix('%')?.split_once('%')?;
+        y.starts_with(edges::space).then_some(())?;
         Some(Point::new(number(x)?, number(y)?))
     };
-    point().map_or_else(|| LabelSite::Anchor(raw.trim().into()), LabelSite::Point)
+    point().map_or_else(|| LabelSite::Anchor(edges::trim(raw).into()), LabelSite::Point)
+}
+
+/// The attributes of the line `:::label{…}`, already trimmed.
+pub(super) fn fence(t: &str) -> Option<&str> {
+    match t.strip_prefix(":::label")? {
+        "" => Some(""),
+        rest => rest.strip_prefix('{')?.strip_suffix('}').filter(|s| !s.contains('}')),
+    }
+}
+
+/// The words of one line of a label, without the mark of a hard break. It
+/// says no more than the end of the line does.
+fn words(raw: &str) -> Range<usize> {
+    let lead = raw.len() - edges::trim_start(raw).len();
+    let mut body = edges::trim_end(raw);
+    if body.ends_with('\\') && !body.ends_with("\\\\") {
+        body = edges::trim_end(&body[..body.len() - 1]);
+    }
+    lead..body.len().max(lead)
+}
+
+/// The line that closes the label opened at line `k`, if it has any words.
+pub(super) fn end(src: &str, lines: &[LineSpan], k: usize) -> Option<usize> {
+    let n = lines[k + 1..].iter().position(|l| edges::closes(l.slice(src)))?;
+    let own = &lines[k + 1..k + 1 + n];
+    own.iter().any(|l| !words(l.slice(src)).is_empty()).then_some(k + 1 + n)
+}
+
+/// `::label[TEXT]{…}` alone on its line: the bytes of its words and its
+/// attributes.
+pub(super) fn parts(line: &str) -> Option<(Range<usize>, &str)> {
+    let t = edges::trim_start(line);
+    t.strip_prefix("::label[")?;
+    let open = line.len() - t.len() + "::label".len();
+    let line = edges::trim_end(line);
+    let mut fuel = line.len();
+    let end = open + inline::close(&line[open..], '[', ']', &mut fuel)?;
+    Some((open + 1..end, edges::braces(&line[end + 1..])?.unwrap_or_default()))
 }
 
 struct Reader<'a, 'b> {
@@ -83,10 +121,10 @@ impl Reader<'_, '_> {
 
     fn finish(&self, out: Builder, blob: &str, words: Range<usize>, source: Range<usize>) -> FigureLabel {
         let attrs = extended::attrs(blob);
-        let leader = |s: &String| !matches!(s.trim().to_lowercase().as_str(), "none" | "false" | "off");
+        let leader = |s: &String| !matches!(edges::trim(s).to_lowercase().as_str(), "none" | "false" | "off");
         FigureLabel {
             site: site(attrs.get("at").map_or("", String::as_str)),
-            style: attrs.get("style").map(|s| s.trim()).filter(|s| !s.is_empty()).map(Arc::from),
+            style: attrs.get("style").map(|s| edges::trim(s)).filter(|s| !s.is_empty()).map(Arc::from),
             leader: attrs.get("leader").map(leader),
             text: out.finish(),
             words,
@@ -97,48 +135,33 @@ impl Reader<'_, '_> {
     /// `::label[TEXT]{…}` alone on its line.
     fn line(&self, line: LineSpan) -> Option<FigureLabel> {
         let raw = line.slice(self.src);
-        let lead = raw.len() - raw.trim_start().len();
-        let body = raw.trim_end();
-        let open = lead + "::label".len();
-        let mut fuel = body.len();
-        let close = open + inline::close(body.get(open..)?, '[', ']', &mut fuel)?;
-        let rest = body[close + 1..].trim();
-        let blob = match rest {
-            "" => "",
-            _ => rest.strip_prefix('{')?.strip_suffix('}').filter(|s| !s.contains('}'))?,
-        };
-        let mut out = Builder::new(close - open);
-        self.append(&mut out, line, open + 1..close);
-        let words = self.at(line, open + 1)..self.at(line, close);
-        Some(self.finish(out, blob, words, self.at(line, lead)..self.at(line, body.len())))
+        let (own, blob) = parts(raw)?;
+        let mut out = Builder::new(own.len());
+        self.append(&mut out, line, own.clone());
+        let words = self.at(line, own.start)..self.at(line, own.end);
+        let lead = raw.len() - edges::trim_start(raw).len();
+        Some(self.finish(out, blob, words, self.at(line, lead)..self.at(line, edges::trim_end(raw).len())))
     }
 
-    /// The lines between `:::label{…}` and its `:::`. A mark of a hard break
-    /// at the end of a line says no more than the end of the line does.
-    fn lines(&self, fence: LineSpan, lines: &[LineSpan], end: LineSpan) -> Option<FigureLabel> {
+    /// The lines between `:::label{…}` and its `:::`.
+    fn lines(&self, fence: LineSpan, blob: &str, lines: &[LineSpan], end: LineSpan) -> Option<FigureLabel> {
         let mut out = Builder::new(64);
         let mut words: Option<Range<usize>> = None;
         for &line in lines {
-            let raw = line.slice(self.src);
-            let lead = raw.len() - raw.trim_start().len();
-            let mut body = raw.trim_end();
-            if body.ends_with('\\') && !body.ends_with("\\\\") {
-                body = body[..body.len() - 1].trim_end();
-            }
-            if body.len() <= lead {
+            let own = self::words(line.slice(self.src));
+            if own.is_empty() {
                 continue;
             }
             if let Some(words) = &words {
                 out.plain("\n", words.end);
             }
-            self.append(&mut out, line, lead..body.len());
-            let start = words.map_or(self.at(line, lead), |w| w.start);
-            words = Some(start..self.at(line, body.len()));
+            let (from, to) = (self.at(line, own.start), self.at(line, own.end));
+            self.append(&mut out, line, own);
+            words = Some(words.map_or(from, |w| w.start)..to);
         }
         let raw = fence.slice(self.src);
-        let from = self.at(fence, raw.len() - raw.trim_start().len());
-        let to = self.at(end, end.slice(self.src).trim_end().len());
-        let blob = raw.trim().strip_prefix(":::label")?.trim().trim_start_matches('{').trim_end_matches('}');
+        let from = self.at(fence, raw.len() - edges::trim_start(raw).len());
+        let to = self.at(end, end.slice(self.src).len());
         Some(self.finish(out, blob, words?, from..to))
     }
 }
@@ -150,20 +173,18 @@ pub(super) fn read(src: &str, lines: &[LineSpan], options: &Options<'_>) -> Vec<
     if !lines.iter().any(|l| l.slice(src).contains("::label")) {
         return found;
     }
-    let options = Options { icons: true, prices: true, ..Options::new(options.config) };
+    let options = Options::snippet(options.config);
     let reader = Reader { src, base: lines[0].u16_start, options };
-    let mut at = 1;
-    while let Some(&line) = lines.get(at) {
-        let t = line.slice(src).trim();
-        at += 1;
-        if t == ":::label" || t.starts_with(":::label{") {
-            let closes = |l: &LineSpan| l.slice(src).trim() == ":::";
-            let Some(n) = lines[at..].iter().position(closes) else { break };
-            found.extend(reader.lines(line, &lines[at..at + n], lines[at + n]));
-            at += n + 1;
-        } else if t.starts_with("::label[") {
+    let mut k = 1;
+    while let Some(&line) = lines.get(k) {
+        let blob = fence(edges::trim(line.slice(src)));
+        if let Some((blob, end)) = blob.zip(blob.and_then(|_| end(src, lines, k))) {
+            found.extend(reader.lines(line, blob, &lines[k + 1..end], lines[end]));
+            k = end;
+        } else {
             found.extend(reader.line(line));
         }
+        k += 1;
     }
     found
 }

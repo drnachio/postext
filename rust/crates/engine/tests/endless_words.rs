@@ -17,8 +17,12 @@ fn a_file_pasted_in_the_text_is_set_in_time() {
         ("macros", format!("{{#map width=5{macros}}} and more words.")),
         ("letters", format!("Then {plain} and more words.")),
         ("marked", format!("Then **{data}** and *more* words.")),
+        ("numbers", format!("Then tw:val={} and more words.", "\"99999999999\"w:val=".repeat(240))),
+        ("brackets", format!("Then {} and more words.", ":index[".repeat(260))),
+        ("accents", format!("Then {} and more words.", "é-".repeat(3000))),
+        ("khmer", format!("Then {} and more words.", "ស".repeat(4000))),
     ] {
-        for locale in ["en", "ca"] {
+        for locale in ["en", "ca", "ar"] {
             let chapter = Chapter::new("a.md", "A", text.as_str());
             let doc = Document::book("A", locale, vec![chapter], json!({"locale": locale})).unwrap();
             let start = Instant::now();
@@ -26,7 +30,10 @@ fn a_file_pasted_in_the_text_is_set_in_time() {
             let time = start.elapsed();
             println!("{name} {locale}: {time:?}, {} pages", view.pages().count());
             assert!(time < Duration::from_secs(20), "{name} {locale}: {time:?}");
-            assert!(view.pages().count() > 1, "{name} {locale}");
+            assert!(
+                matches!(name, "brackets" | "numbers" | "accents" | "khmer") || view.pages().count() > 1,
+                "{name} {locale}"
+            );
         }
     }
 }

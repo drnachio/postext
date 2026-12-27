@@ -14,7 +14,8 @@ impl Chip {
         if let Some(alt) = &self.alt {
             return Cow::Borrowed(alt);
         }
-        let label = self.text();
+        // A formula in the box has its TeX as its name.
+        let label = self.label.as_ref().map_or(Cow::Borrowed(""), |l| l.line.accessible_text());
         let fallback = || {
             self.attrs
                 .get("tooltip")
@@ -24,7 +25,7 @@ impl Chip {
                 .or_else(|| self.attrs.get(crate::exercises::print::BLANK).map(String::as_str))
                 .unwrap_or_default()
         };
-        Cow::Borrowed(if label.is_empty() { fallback() } else { label })
+        if label.is_empty() { Cow::Borrowed(fallback()) } else { label }
     }
 }
 

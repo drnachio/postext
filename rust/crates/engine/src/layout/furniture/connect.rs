@@ -86,12 +86,20 @@ impl Ends<'_> {
                 None
             }
             Aim::Unknown(resource, known) => {
+                let owner = resource.as_deref().unwrap_or_default().to_owned();
                 let picture = resource.map_or_else(|| format!("frame {name}"), |r| format!("{r} in frame {name}"));
-                let known = if known.is_empty() { "none".into() } else { known.join(", ") };
-                self.issues.push(Diagnostic::warning(
-                    "labelAnchorUnknown",
-                    format!("connector {id} looks for {anchor} on {picture}, which has {known}"),
-                ));
+                let names = if known.is_empty() { "none".into() } else { known.join(", ") };
+                let message = format!("connector {id} looks for {anchor} on {picture}, which has {names}");
+                let mut found = Diagnostic::warning("labelAnchorUnknown", message)
+                    .with("resourceId", owner)
+                    .with("anchor", anchor)
+                    .with("known", known)
+                    .with("connector", id)
+                    .with("frame", name);
+                if let Some(locale) = self.doc.config()["locale"].as_str().filter(|s| !s.is_empty()) {
+                    found = found.with("locale", locale);
+                }
+                self.issues.push(found);
                 None
             }
         }

@@ -8,6 +8,7 @@ mod controls;
 #[cfg(feature = "course")]
 pub(super) mod course;
 mod css;
+mod date;
 mod diagrams;
 mod directives;
 mod epub;
@@ -15,8 +16,10 @@ mod fields;
 mod figures;
 mod fixed;
 mod flow;
+mod formulas;
 mod heading;
 mod inline;
+mod kindle;
 mod labels;
 pub(super) mod lighten;
 mod lists;
@@ -25,6 +28,7 @@ pub(super) mod live;
 mod marks;
 mod nav;
 mod nest;
+mod numbered;
 mod objects;
 mod opening;
 mod outline;
@@ -32,15 +36,17 @@ mod section;
 mod symbols;
 mod text;
 pub(super) mod versions;
+mod web;
 pub(super) mod weight;
 
 use super::{
-    ExportOptions, Format,
+    ExportOptions, Format, Publication,
     book::Book,
+    files::FileNames,
     svg,
     xml::{Number as N, Xml},
 };
-use crate::{Diagnostic, Error, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
+use crate::{Diagnostic, Medium, Result, Snapshot, Stage, runtime::Job, style::rtl};
 use assets::Assets;
 pub(super) use assets::suffix;
 pub(super) use diagrams::stepped;
@@ -52,11 +58,14 @@ pub(super) struct Reader<'a> {
     book: Book<'a>,
     options: &'a ExportOptions,
     assets: Assets,
+    formulas: formulas::Formulas<'a>,
     fixed: bool,
     epub: bool,
     medium: Medium,
     /// The exercises are answered in the publication.
     practice: bool,
+    /// The structure of the pages in HTML.
+    web: Option<web::Web>,
     /// Writes the pictures of an EPUB again.
     lighter: Option<Arc<Lighter>>,
     /// The faces that set the pages.
@@ -91,7 +100,7 @@ impl Reader<'_> {
             let path = self.path(to);
             format!("{}#{id}", path.rsplit('/').next().unwrap())
         } else {
-            format!("#{id}")
+            format!("#{}", web::encoded(id))
         }
     }
     fn part(&self, item: usize) -> usize {
@@ -110,7 +119,7 @@ impl Reader<'_> {
         self.href(self.part(item), &self.book.items[item].key)
     }
     fn nav_link(&self, part: usize, id: &str) -> String {
-        if self.epub { format!("{}#{id}", self.path(part)) } else { format!("#{id}") }
+        if self.epub { format!("{}#{id}", self.path(part)) } else { self.href(part, id) }
     }
     fn direction(&self) -> &'static str {
         if rtl(&self.book.meta.language) { "rtl" } else { "ltr" }
@@ -139,15 +148,21 @@ impl Reader<'_> {
         }
         self.book.validate_size(out.len(), self.options)
     }
-    fn html(&self, job: &mut Job<'_>) -> Result<Vec<u8>> {
+    fn html(&self, job: &mut Job<'_>, files: &mut FileNames) -> Result<Vec<u8>> {
         let mut s = String::new();
         self.open(&mut s, &self.assets.css, self.practice)?;
-        self.inside(&mut s, job)?;
+        s.push_str(self.around().0);
+        self.inside(&mut s, job, files)?;
+        s.push_str(self.around().1);
         if self.practice {
             s.push_str(&controls::element(&controls::script(false), self.fixed));
         }
         s.push_str("</body></html>\n");
         Ok(s.into_bytes())
+    }
+    /// The element that has all of a version of the book.
+    fn around(&self) -> (&'static str, &'static str) {
+        if self.fixed { ("<main class=\"postext-book\">", "</main>") } else { ("", "") }
     }
     /// The start of an HTML page, up to what a version of the book has.
     fn open(&self, s: &mut String, css: &str, practice: bool) -> Result<()> {
@@ -162,7 +177,7 @@ impl Reader<'_> {
         }
         write!(s, "<style>{css}")?;
         if self.fixed {
-            s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}details{max-width:44em;margin:auto;padding:1em;font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main{display:block;margin:0}.sheet{width:100%;box-shadow:none}}");
+            s.push_str("body{background:#e8e8e8}main{display:grid;justify-items:center;row-gap:1.2em;margin:1.2em auto}.pt-doc{display:contents}.sheet{width:min(100%,var(--width));background:white;box-shadow:0 2px 6px #0002}main>details{box-sizing:border-box;width:100%;padding:1em max(1em,50% - 22em);font:1rem/1.5 system-ui,sans-serif}@media print{body{background:white}details{display:none}main,.pt-doc{display:block;margin:0}.sheet{width:100%;box-shadow:none}}");
             if self.options.side_by_side {
                 // A book bound on the right runs to the left.
                 let turned = self.book.view.styles().page.right_binding != (self.direction() == "rtl");
@@ -175,6 +190,8 @@ impl Reader<'_> {
         }
         if practice {
             s.push_str(controls::CSS);
+        }
+        if practice && !self.fixed {
             s.push_str(".pt-doc{display:contents}@media print{.pt-doc{display:block}}");
         }
         s.push_str("</style></head><body>");
@@ -191,53 +208,69 @@ impl Reader<'_> {
         Ok(())
     }
     /// The navigation and the pages of the book.
-    fn inside(&self, s: &mut String, job: &mut Job<'_>) -> Result<()> {
+    fn inside(&self, s: &mut String, job: &mut Job<'_>, files: &mut FileNames) -> Result<()> {
         if self.fixed {
             write!(s, "<details><summary>{}</summary>", Xml(&self.book.meta.title))?
         }
         self.navigation(s)?;
         if self.fixed {
             s.push_str("</details>")
+        } else {
+            s.push_str("<main>");
         }
-        s.push_str("<main>");
         let mut paths = svg::Definitions::default();
         // The exercises of a chapter answer to the records beside them.
+        let divided = self.practice || self.fixed;
         let mut open = None;
         for n in 0..self.count() {
             let chapter = if self.fixed { self.page_chapter(n) } else { n };
-            if self.practice && open.is_none_or(|(c, _)| c != chapter) {
+            if divided && open.is_none_or(|(c, _)| c != chapter) {
                 if let Some((_, from)) = open.replace((chapter, n)) {
-                    self.exercise_records(s, from, from..n)?;
+                    self.records(s, from, n)?;
                     s.push_str("</div>");
                 }
-                s.push_str("<div class=\"pt-doc\">");
+                if self.fixed {
+                    self.web_chapter(s)?;
+                } else {
+                    s.push_str("<div class=\"pt-doc\">");
+                }
             }
             self.body(n, s, job, &mut paths)?;
             job.send(Stage::Export, n + 1, Some(self.count()))?
         }
         if let Some((_, from)) = open {
-            self.exercise_records(s, from, from..self.count())?;
+            self.records(s, from, self.count())?;
             s.push_str("</div>");
         }
-        s.push_str("</main>");
+        if !self.fixed {
+            s.push_str("</main>");
+            for file in &self.assets.files {
+                files.add(&file.asset, file.asset.file.as_deref());
+            }
+        }
+        files.merge(paths.files);
+        Ok(())
+    }
+    fn records(&self, s: &mut String, from: usize, to: usize) -> Result<()> {
+        if self.practice {
+            self.exercise_records(s, from, from..to)?;
+        }
         Ok(())
     }
 }
-pub(super) fn export(
-    view: &Snapshot,
-    format: Format,
-    options: &ExportOptions,
-    job: &mut Job<'_>,
-    diagnostics: &mut Vec<Diagnostic>,
-) -> Result<(Vec<u8>, Option<Box<weight::EpubWeight>>)> {
-    let writer = reader(view, format, options, job, diagnostics)?;
+pub(super) fn export(view: &Snapshot, options: &ExportOptions, job: &mut Job<'_>, out: &mut Publication) -> Result<()> {
+    let writer = reader(view, out.format, options, job, &mut out.diagnostics)?;
     if !writer.epub {
-        return Ok((writer.html(job)?, None));
+        let mut writers = [writer];
+        web::dress(&mut writers, options, &mut out.names);
+        out.bytes = writers[0].html(job, &mut out.names)?;
+        return Ok(());
     }
     let (bytes, pictures) = writer.package(job)?;
     let settings = &view.document().config()["epubGeneration"]["delivery"];
-    let weight = weight::EpubWeight::new(&bytes, settings, pictures, diagnostics)?;
-    Ok((bytes, Some(Box::new(weight))))
+    out.weight = Some(Box::new(weight::EpubWeight::new(&bytes, settings, pictures, &mut out.diagnostics)?));
+    out.bytes = bytes;
+    Ok(())
 }
 fn reader<'a>(
     view: &'a Snapshot,
@@ -248,12 +281,15 @@ fn reader<'a>(
 ) -> Result<Reader<'a>> {
     let fixed = matches!(format, Format::EpubFixed | Format::Html);
     let epub = matches!(format, Format::Epub | Format::EpubFixed);
-    let book = Book::new(view, options, job.cancel)?;
-    if book.items.is_empty() && epub {
-        return Err(Error::Export("EPUB needs at least one reading item".into()));
+    let mut book = Book::new(view, options, job.cancel)?;
+    let web = (fixed && !epub).then(|| web::Web::new(&mut book));
+    if epub && book.chapters.is_empty() {
+        return Err(crate::Error::Export("an EPUB needs a chapter".into()));
     }
     let medium = if epub { Medium::Epub } else { Medium::Html };
     let mut assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
+    let formulas = formulas::Formulas::new(view, medium, diagnostics);
+    formulas.css(&mut assets.css, fixed);
     let lighter = if epub { Lighter::new(view.document().config(), options, diagnostics) } else { None };
     if let Some(lighter) = &lighter {
         assets.lighten(lighter)?;
@@ -263,15 +299,24 @@ fn reader<'a>(
     #[cfg(feature = "pdf")]
     if let Some(live) = &live {
         assets.css.push_str(&live.css());
+        if live.needs_styles() {
+            let text = "the letters of the lines from right to left are shown by styles, which Kindle and readers \
+                        based on old Adobe software do not have. A setting for Kindle, such as \
+                        epubGeneration.delivery.marketplace, writes them as outlines";
+            let severity = crate::Severity::Info;
+            diagnostics.push(Diagnostic { severity, ..Diagnostic::warning("epub.lettersInStyles", text) });
+        }
     }
     Ok(Reader {
         book,
         options,
         assets,
+        formulas,
         fixed,
         epub,
         medium,
         practice: Reader::practice(view),
+        web,
         lighter,
         #[cfg(feature = "pdf")]
         live,

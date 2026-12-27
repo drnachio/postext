@@ -39,6 +39,10 @@ impl Diagnostic {
         Self { code, severity: Severity::Warning, message: message.into(), source: None, page: None, details: None }
     }
 
+    pub(crate) fn info(code: &'static str, message: impl Into<String>) -> Self {
+        Self { severity: Severity::Info, ..Self::warning(code, message) }
+    }
+
     /// Name one thing that the message is about.
     pub(crate) fn with(mut self, key: &str, value: impl Into<Value>) -> Self {
         Arc::make_mut(self.details.get_or_insert_default()).insert(key.into(), value.into());

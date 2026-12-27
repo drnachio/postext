@@ -3,6 +3,8 @@
 #![cfg(all(feature = "raster", feature = "pdf", feature = "course"))]
 #[path = "common/pages.rs"]
 mod pages;
+#[path = "common/words.rs"]
+mod words;
 
 use postext_compress::unzip;
 use postext_engine::{
@@ -88,7 +90,7 @@ fn nodes_have_links_on_a_page_of_html() {
     assert_eq!((&*all[1]["aria-label"], &*all[1]["title"]), ("Reader", "Back"));
     assert!(!all[1].contains_key("target") && !all[1].contains_key("rel"));
     let target = all[1]["href"].strip_prefix('#').unwrap();
-    assert!(text.contains(&format!("<h1 id=\"{target}\"")), "{target}");
+    assert!(text.contains(&format!(" id=\"{target}\"><span class=\"line pt-line")), "{target}");
     assert_eq!(all[2]["href"], "guide.html");
 
     // The link lies over its node.
@@ -234,7 +236,11 @@ fn a_place_can_be_written_as_in_an_address() {
         assert_eq!(names(&all)[1], ("Four", "https://example.org/?q=a%20b"));
         assert_eq!((all.len(), &*all[0]["aria-label"]), (2, "One"));
         let target = &all[0]["href"];
-        assert!(text.contains(&format!("<h1 id=\"{}\"", &target[1..])), "{target}");
+        // An address has the letters of the place in codes.
+        let place = if format == Format::Html { "pt-a-mi-capítulo" } else { &target[1..] };
+        assert!(text.contains(&format!(" id=\"{place}\"")), "{target}");
+        assert_eq!(format == Format::Html, target == "#pt-a-mi-cap%C3%ADtulo");
+        let text = words::joined(&text);
         assert!(text.contains(&format!("<a href=\"{target}\" class=\"pt-ref\">there")));
     }
 }
@@ -264,4 +270,51 @@ fn links_follow_a_drawing_that_is_turned_or_cut() {
     }
     let whole = html(&placed(json!({"plate":"bleed","size":"page"}), sequence), Format::Html);
     assert!(!whole.contains("<input type=\"radio\"") && whole.contains("<image "));
+}
+
+#[test]
+fn words_that_no_face_can_draw_are_text() {
+    let graph = "```mermaid\nflowchart LR\n  A[Reader] --> B[漢字 & ☃]\n```\n";
+    let sequence = "```mermaid\nsequenceDiagram\n  Ana->>Ben: Hello\n  Ben->>Ana: 漢字\n```\n";
+    let steps = json!({"diagrams":{"stepReveal":true}});
+    let plain = |s: &str| s.replace("&amp;", "&");
+    let words = |s: &str| {
+        let list = s.split("<text ").skip(1).map(|t| t.split_once('>').unwrap().1.split_once("</text>").unwrap().0);
+        list.map(plain).collect::<Vec<_>>()
+    };
+    // The drawing of a page or of a chapter, wherever it is.
+    let drawings = |text: &str| {
+        let mut all = text.to_owned();
+        for part in text.split("data:image/svg+xml;base64,").skip(1) {
+            let data = part.split('"').next().unwrap();
+            all += std::str::from_utf8(&decoded(data)).unwrap();
+        }
+        all
+    };
+    let view = book(graph, json!({}));
+    for format in [Format::Html, Format::HtmlReflowable] {
+        let all = drawings(&html(&view, format));
+        assert_eq!(words(&all), ["漢字 & ☃"], "{format:?}");
+        assert!(all.contains("font-family=\"'EB Garamond'\""));
+    }
+    for format in [Format::Epub, Format::EpubFixed] {
+        let all = members(&view.export(format).unwrap().bytes);
+        let found: Vec<_> = all.iter().filter(|(name, _)| name.ends_with(".svg")).flat_map(|(_, s)| words(s)).collect();
+        assert_eq!(found, ["漢字 & ☃"], "{format:?}");
+    }
+    // The steps of a sequence stay in their groups.
+    for format in [Format::Html, Format::HtmlReflowable] {
+        let all = html(&book(sequence, steps.clone()), format);
+        assert_eq!(words(&all), ["漢字"], "{format:?}");
+        assert!(all.contains("data-pt-step=\"1\"") && all.contains("data-pt-step=\"2\""));
+        assert!(!all.contains("id=\"line-"));
+    }
+    // With all their glyphs, the words are outlines as before.
+    let all = drawings(&html(&book(&graph.replace("漢字 & ☃", "Press"), json!({})), Format::HtmlReflowable));
+    assert!(words(&all).is_empty());
+}
+
+fn decoded(data: &str) -> Vec<u8> {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.decode(data).unwrap()
 }

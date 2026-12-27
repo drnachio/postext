@@ -12,6 +12,10 @@ use crate::{
     vdt::{Decoration, HeadingContent, Image, LineRole, Page, ReferenceKind, Role},
 };
 
+mod sheets;
+mod text;
+use {sheets::*, text::*};
+
 fn notice(kind: &str, source: Option<SourceRange>, page: Option<usize>) -> Record {
     let mut out = Record::default();
     out.set("kind", kind);
@@ -39,6 +43,7 @@ fn listed(d: &Diagnostic) -> bool {
         "gfm-image-unresolved",
         "glyphFallback",
         "invalidDefinitions",
+        "invalidFrontmatter",
         "math-unknown-macro",
         "missing-resource",
         "partStyleMidChapter",
@@ -58,16 +63,17 @@ fn listed(d: &Diagnostic) -> bool {
 
 /// The pages whose designs [drawn] looks into.
 pub(super) fn marked(book: &Snapshot, names: &super::block::Names) -> impl Iterator<Item = Value> {
+    let misfit = |l: &crate::Line| l.word_divided.is_some() || l.word_overflow && !l.number_overflow;
     let clamped = |i: &Image| i.slices.as_ref().is_some_and(|s| s.clamped.is_some());
     let shown = move |page: &&Page| {
         let bands = page.heading_bands.iter().flat_map(|b| b.elements.iter());
         let art = page.fragments.iter().filter_map(|f| f.callout.as_ref()?.art.as_ref());
         let words = page.fragments.iter().flat_map(|f| f.lines.iter()).chain(art.clone().flat_map(|a| a.lines.iter()));
         page.decorations.iter().any(|d| match d {
-            Decoration::Text(l) => l.line.word_divided.is_some(),
+            Decoration::Text(l) => misfit(&l.line),
             Decoration::Image(i) => clamped(i),
             _ => false,
-        }) || words.into_iter().any(|l| l.line.word_divided.is_some())
+        }) || words.into_iter().any(|l| misfit(&l.line))
             || bands.chain(art.flat_map(|a| a.elements.iter())).any(|e| match &e.content {
                 HeadingContent::Image(i) => clamped(i),
                 _ => false,
@@ -111,333 +117,6 @@ impl Snapshot {
     }
 }
 
-/// The figure or table whose words have the fault.
-fn object(item: &mut Record, name: &str, role: LineRole) {
-    let part = match role {
-        LineRole::Caption => "caption",
-        LineRole::ResourceNote => "note",
-        LineRole::Cell(row, column) => {
-            item.set("cell", json!({"row":row,"col":column}));
-            "cell"
-        }
-        _ => return,
-    };
-    item.set("resourceId", name).set("part", part);
-}
-
-fn lines(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.line_notices().into_iter().map(|n| {
-        let mut item = notice(n.fault.code(), n.source, Some(n.page));
-        let edge = |start: bool| if start { "start" } else { "end" };
-        let mut lines = Value::from(n.lines);
-        match n.fault {
-            LineFault::Stack { start, text } | LineFault::OperatorBreak { start, text } => {
-                item.set("edge", edge(start)).set("text", text);
-            }
-            LineFault::CitationBreak { text } | LineFault::WordTie { text } => {
-                item.set("text", text);
-            }
-            LineFault::HyphenLadder { most } => {
-                let count = lines.as_array().map_or(0, Vec::len);
-                item.set("max", most).set("text", lines);
-                lines = count.into();
-            }
-            LineFault::LastWordDivided { word } => {
-                item.set("word", word);
-                lines = Value::Null;
-            }
-        }
-        if !lines.is_null() {
-            item.set("lines", lines);
-        }
-        if let Some((name, role)) = n.object {
-            object(&mut item, &name, role);
-        }
-        item.into()
-    })
-}
-
-/// The names that lead nowhere.
-fn names(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.name_notices().into_iter().map(|n| {
-        use NameProblem::*;
-        let mut item = notice(n.problem.code(), Some(n.source), n.page);
-        let key = match n.problem {
-            UnknownEmbed | UnknownReference | HereNotEmbedded | ListCaptionMissing | ListCaptionLonger => "resourceId",
-            UndefinedNote | UnusedNote => "id",
-            UnknownTableStyle => "styleId",
-            RaggedTable { .. } => "resourceId",
-            _ => "style",
-        };
-        let within = if n.problem == UnknownTableStyle { "resourceId" } else { "inResource" };
-        item.set(key, n.name.as_ref()).some(within, n.within.as_deref());
-        match n.problem {
-            UnknownReference => _ = item.set("usage", "ref"),
-            UnknownEmbed => _ = item.set("usage", if n.within.is_some() { "cellImage" } else { "embed" }),
-            UnknownHeadingStyle(level) => _ = item.set("level", level),
-            RaggedTable { missing, row, column, count } => {
-                item.set("reason", if missing { "missingCells" } else { "spanOverlap" });
-                item.set("row", row).set("col", column).set("count", count);
-            }
-            // The place where it is only cited is in the text, not on a page.
-            HereNotEmbedded => _ = item.0.shift_remove("pageIndex"),
-            ListCaptionMissing | ListCaptionLonger => {
-                if let Some(ReferenceKind::Resource(kind)) = book.reference_target(&n.name).map(|t| &t.kind) {
-                    item.set("typeId", kind.as_ref());
-                }
-            }
-            _ => (),
-        }
-        item.into()
-    })
-}
-
-/// Listings with rows that are longer than their box.
-fn listings(book: &Snapshot) -> impl Iterator<Item = Value> {
-    let parts = book.pages().flat_map(|p| p.fragments.iter().map(move |f| (p.index, f)));
-    let first = parts.filter(|(_, f)| f.role == Role::Code && f.first_line == 0 && f.generated.is_none());
-    first.filter_map(move |(page, f)| {
-        let fit = super::block::fit(book, f.block)?;
-        let BlockKind::Code(info) = &book.block(f.block)?.kind else { return None };
-        let own = || f.lines.iter().filter(|l| l.role == LineRole::Body);
-        let mut source = book.exchange_line_source(f, own().next()?)?;
-        source.end = book.exchange_line_source(f, own().next_back()?)?.end;
-        let mut item = notice("codeOverflow", Some(source), Some(page));
-        item.set("mode", fit["mode"].clone()).set("lines", fit["lines"].clone());
-        let lang = info.split(|c: char| c.is_whitespace() || c == '{').next().filter(|l| !l.is_empty());
-        item.some("lang", lang);
-        Some(item.into())
-    })
-}
-
-/// Forms of Markdown set in another way, and listings with their marks.
-fn written(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.written_notices().into_iter().map(|n| {
-        let problem = n.form.problem();
-        let code = match n.form {
-            Written::InlineImage(_) => "gfmInlineImage",
-            _ if problem.is_some() => "codeCallout",
-            _ => "gfmConverted",
-        };
-        let mut item = notice(code, Some(n.source), n.page);
-        item.some("problem", problem).some("lang", n.language.as_deref());
-        match n.form {
-            Written::SectionBreak => _ = item.set("construct", "break"),
-            Written::Autolink => _ = item.set("construct", "autolink"),
-            Written::ReferenceLink => _ = item.set("construct", "referenceLink"),
-            Written::MarkWithoutItem(n) | Written::ItemWithoutMark(n) | Written::MarkOutOfOrder(n) => {
-                item.set("number", n);
-            }
-            Written::InlineImage(address) => _ = item.set("src", address.as_ref()),
-            Written::MarkPastEnd(line) => _ = item.set("line", line),
-            _ => (),
-        }
-        item.into()
-    })
-}
-
-/// A number without a fraction as an integer, as JavaScript writes it.
-fn number(v: f64) -> Value {
-    if v.fract() == 0. && v.abs() < 1e15 { json!(v as i64) } else { json!(v) }
-}
-
-/// The language that the settings name.
-fn locale(book: &Snapshot) -> Option<String> {
-    book.styles().settings["locale"].as_str().filter(|s| !s.is_empty()).map(str::to_owned)
-}
-
-/// Words on pictures that cannot be set as written.
-fn labels(book: &Snapshot) -> impl Iterator<Item = Value> {
-    let locale = locale(book);
-    book.label_notices().into_iter().map(move |n| {
-        let mut item = notice(n.concern.code(), Some(n.source), Some(n.page));
-        item.set("resourceId", n.resource.as_ref()).some("locale", locale.as_deref());
-        match n.concern {
-            LabelConcern::UnknownAnchor { anchor, known } => {
-                item.set("anchor", anchor.as_ref());
-                item.set("known", known.iter().map(|n| n.as_ref()).collect::<Vec<_>>());
-            }
-            LabelConcern::Overflow { text, anchor, percent, scale } => {
-                item.set("text", text.as_ref()).some("anchor", anchor.as_deref());
-                item.set("widthPct", number(percent)).set("scale", number(scale));
-            }
-            LabelConcern::Overlap { text, anchor, with, count } => {
-                item.set("text", text.as_ref()).some("anchor", anchor.as_deref());
-                match with {
-                    LabelNeighbour::Label { text, anchor } => {
-                        item.set("with", text.as_ref()).some("withAnchor", anchor.as_deref());
-                    }
-                    LabelNeighbour::Symbol(n) => _ = item.set("with", format!("symbol {n}")).set("withSymbol", n),
-                }
-                item.set("count", count);
-            }
-            LabelConcern::Unlabelled { anchor, style } => {
-                item.set("anchor", anchor.as_ref()).set("style", style.as_ref());
-            }
-        }
-        item.into()
-    })
-}
-
-/// Comic pages that cannot be shown as written.
-fn comics(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.comic_notices().into_iter().map(|n| {
-        let mut item = notice(n.concern.code(), Some(n.source), n.page);
-        match n.concern {
-            ComicConcern::SplitSyntax { message } => item.set("message", message.as_ref()),
-            ComicConcern::SplitOverflow { total } => item.set("total", total),
-            ComicConcern::PanelCount { panels, cells } => item.set("panels", panels).set("cells", cells),
-            ComicConcern::StrayText { text } => item.set("text", text.as_ref()),
-            ComicConcern::UnknownBalloonStyle { style } => item.set("style", style.as_ref()),
-            ComicConcern::UnknownArt { resource } => item.set("resourceId", resource.as_ref()),
-            ComicConcern::AnchorOutsideSafeArea { resource, anchor } => {
-                item.set("resourceId", resource.as_ref()).set("anchorId", anchor.as_ref())
-            }
-            ComicConcern::UnknownSpeaker { speaker } => item.set("speaker", speaker.as_ref()),
-            ComicConcern::UnknownBox { panel, style } => {
-                item.set("reason", "unknownBox").set("panel", panel).set("style", style.as_ref())
-            }
-            ComicConcern::TextOverflow { panel, tenths } => {
-                item.set("reason", "textOverflow").set("panel", panel).set("overflowMm", f64::from(tenths) / 10.)
-            }
-            ComicConcern::Letterbox { resource, panel } => {
-                item.set("resourceId", resource.as_ref()).set("panel", panel)
-            }
-            ComicConcern::BalloonOverflow { panel, reasons, fallbacks } => {
-                item.set("panel", panel).set("reasons", reasons).set("fallbacks", fallbacks)
-            }
-        };
-        item.into()
-    })
-}
-
-/// Names and marks of the text that lead nowhere.
-fn marks(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.mark_notices().into_iter().map(|n| {
-        let mut item = notice(n.problem.code(), Some(n.source), n.page);
-        match n.problem {
-            MarkProblem::InvalidAttribute(key) | MarkProblem::UnknownCitation(key) => {
-                item.set("key", key.as_ref());
-            }
-            MarkProblem::DuplicateAnchor(id) => _ = item.set("anchorId", id.as_ref()),
-            MarkProblem::UnresolvedImage { file, resource } => {
-                item.set("src", file.as_ref()).set("resourceId", resource.as_ref());
-            }
-            MarkProblem::UnmarkedUse { id, text } => _ = item.set("id", id.as_ref()).set("text", text.as_ref()),
-            MarkProblem::UnreadableGlossary(message) => {
-                item.set("problem", "unreadable").set("message", message.as_ref());
-            }
-            MarkProblem::UnnamedEntry => _ = item.set("problem", "noId"),
-            MarkProblem::DuplicateEntry(id) => _ = item.set("problem", "duplicateId").set("id", id.as_ref()),
-            MarkProblem::UnreadableReferences(message) => _ = item.set("message", message.as_ref()),
-            MarkProblem::FullwidthMarkup { typed, ascii } => {
-                item.set("typed", typed.as_ref()).set("ascii", ascii.as_ref());
-            }
-            MarkProblem::UnknownChapterStyle { style, part } => {
-                item.set("style", style.as_ref()).set("source", if part { "part" } else { "frontmatter" });
-            }
-            MarkProblem::StyleMidChapter { style, section } => {
-                item.set("style", style.as_ref()).some("source", section.then_some("section"));
-            }
-            _ => (),
-        }
-        item.into()
-    })
-}
-
-/// Short lists whose items stand in more than one column.
-fn short_lists(book: &Snapshot) -> Vec<Value> {
-    let body = &book.styles().settings["bodyText"];
-    if !matches!(body["shortListSplit"].as_str(), Some("warn" | "avoid")) {
-        return vec![];
-    }
-    let most = body["shortListMaxItems"].as_u64().unwrap_or(3) as usize;
-    let mut out = vec![];
-    for (chapter, blocks) in (0..).map_while(|n| Some((n, book.chapter(n)?))) {
-        let mut items = vec![];
-        for index in 0..=blocks.len() {
-            match blocks.block(index).map(|b| &b.kind) {
-                Some(BlockKind::ListItem(..)) => items.push(BlockId { chapter, index }),
-                Some(BlockKind::Begin(_) | BlockKind::End(_)) => (),
-                _ => out.extend(divided_list(book, &std::mem::take(&mut items), most)),
-            }
-        }
-    }
-    out
-}
-
-fn divided_list(book: &Snapshot, items: &[BlockId], most: usize) -> Option<Value> {
-    let (first, last) = items.first().zip(items.last()).filter(|_| items.len() <= most)?;
-    // The items of a box are not looked at.
-    let places = |id: &BlockId| {
-        let places = book.locations(*id).iter().filter_map(|l| {
-            let f = book.fragment(*l)?;
-            let text = matches!(f.role, Role::ListItem(_)) && f.parent.is_none() && !f.floating;
-            (text && book.page(l.page)?.composed.is_none()).then_some((l.page, f.column))
-        });
-        places.collect::<Vec<_>>()
-    };
-    let page = places(first).first()?.0;
-    let mut columns: Vec<_> = items.iter().flat_map(places).collect();
-    columns.sort_unstable();
-    columns.dedup();
-    let source = SourceRange { end: book.source(*last)?.end, ..book.source(*first)? };
-    let mut item = notice("shortListSplit", Some(source), Some(page));
-    item.set("items", items.len());
-    (columns.len() > 1).then(|| item.into())
-}
-
-/// Exercises that cannot be used as written.
-fn exercises(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.exercise_notices().into_iter().map(|n| {
-        let mut item = notice(n.concern.code(), Some(n.source), n.page);
-        match n.concern {
-            ExerciseConcern::UnknownType(name) => _ = item.set("type", name.as_ref()),
-            ExerciseConcern::UnknownStyle(name) => _ = item.set("style", name.as_ref()),
-            ExerciseConcern::UnreadItem(text) => _ = item.set("text", text.as_ref()),
-            ExerciseConcern::NoAnswer(kind) => _ = item.set("exerciseKind", kind),
-            ExerciseConcern::WordUnplaced(word) => _ = item.set("word", word.as_ref()),
-            ExerciseConcern::Overflow(o) => {
-                item.set("part", if o.area { "area" } else { "grid" });
-                item.set("overflowPt", o.tenths as f64 / 10.);
-                item.set("exerciseKind", o.kind).set("ordinal", o.ordinal);
-                if !o.number.is_empty() {
-                    item.set("number", o.number.as_ref());
-                }
-            }
-            _ => (),
-        }
-        item.into()
-    })
-}
-
-/// Exercises laid over a composed page.
-fn overlays(book: &Snapshot) -> impl Iterator<Item = Value> {
-    book.overlays().1.into_iter().map(|n| {
-        let mut item = notice(n.concern.code(), Some(n.source), n.page);
-        if let Some((template, index)) = &n.template {
-            item.set("template", template.as_ref()).set("fenceIndex", *index);
-        }
-        match &n.concern {
-            OverlayConcern::Outside { exercise, anchor } => {
-                item.set("exercise", *exercise).some("anchor", anchor.as_deref());
-            }
-            OverlayConcern::UnknownFrame { frame, slot, known } => {
-                item.set("frame", frame.as_ref()).some("slot", slot.as_deref());
-                item.set("known", known.iter().map(|n| n.as_ref()).collect::<Vec<_>>());
-            }
-            OverlayConcern::NoRegion { slot } => _ = item.set("slot", slot.as_ref()),
-            OverlayConcern::OutOfPage { slot, excess_mm } => {
-                item.set("slot", slot.as_ref()).set("excessMm", *excess_mm);
-            }
-            OverlayConcern::Shared { slot, with, area_mm2 } => {
-                item.set("slot", slot.as_ref()).set("withSlot", with.as_ref()).set("overlapMm2", *area_mm2);
-            }
-        }
-        item.into()
-    })
-}
-
 /// The diagnostics that 1.x reports under the same name.
 const KINDS: &[&str] = &[
     "afterText",
@@ -460,6 +139,7 @@ const KINDS: &[&str] = &[
     "labelAnchorUnknown",
     "lineNumberOverlap",
     "lookUnknown",
+    "math",
     "moduleAsPage",
     "moduleNameRejected",
     "moduleNested",
@@ -484,168 +164,6 @@ const KINDS: &[&str] = &[
     "wordDividedBySyllable",
 ];
 
-/// The designs of a page, with the template that a decoration belongs to.
-fn designs(page: &Value) -> impl Iterator<Item = (&Value, Option<&Value>)> {
-    let columns = page["columns"].as_array().into_iter().flatten();
-    let blocks = columns.flat_map(|c| c["blocks"].as_array()).chain(page["floats"].as_array()).flatten();
-    let composed = page.get("composed");
-    [(&page["header"], None), (&page["openerBand"], None)]
-        .into_iter()
-        .chain(composed.map(|c| (&c["decoration"], Some(c))))
-        .chain(blocks.map(|b| (&b["designOverlay"], None)))
-        .chain([(&page["footer"], None)])
-}
-
-/// What the designs of the pages show: pictures whose insets do not fit and
-/// words that had to be divided.
-fn drawn(pages: &[Value], out: &mut Vec<Value>) {
-    let mut seen = std::collections::BTreeSet::new();
-    for page in pages {
-        for (design, composed) in designs(page) {
-            for item in design["blocks"].as_array().into_iter().flatten() {
-                if let Some(clamped) = item.get("sliceClamped") {
-                    let name = item.get("elementId").unwrap_or(&item["fileId"]);
-                    if seen.insert(format!("{} {name} {}", page["index"], item["configPath"])) {
-                        let mut row = Record::default();
-                        row.set("kind", "imageSliceClamped").set("element", name.clone());
-                        row.some("elementPath", item.get("configPath").cloned());
-                        row.0.extend(clamped.as_object().cloned().unwrap_or_default());
-                        for key in ["template", "fenceIndex"] {
-                            row.some(key, composed.and_then(|c| c.get(key)).cloned());
-                        }
-                        row.set("pageIndex", page["index"].clone());
-                        out.push(row.into());
-                    }
-                }
-                for line in item["lines"].as_array().into_iter().flatten() {
-                    let kind = match line["wordDivided"].as_str() {
-                        Some("character") => "wordDividedByCharacter",
-                        Some(_) => "wordDividedBySyllable",
-                        None => continue,
-                    };
-                    if composed.is_none() && seen.insert(format!("{kind} {}", line["text"])) {
-                        let mut row = Record::default();
-                        row.set("kind", kind).set("text", line["text"].clone());
-                        for key in ["sourceStart", "sourceEnd"] {
-                            row.some(key, item.get(key).cloned());
-                        }
-                        row.set("pageIndex", page["index"].clone());
-                        out.push(row.into());
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// What meets on a composed page.
-fn overlaps(book: &Snapshot) -> impl Iterator<Item = Value> {
-    let locale = locale(book);
-    let notices = book.overlap_notices();
-    notices.into_iter().map(move |n| {
-        let mut item = notice(n.code(), n.source, Some(n.page));
-        item.set("template", n.template.as_ref()).set("fenceIndex", n.fence);
-        item.some("frame", n.frame.as_deref()).some("configPath", n.path.as_deref());
-        let proposed = matches!(n.overlap, Overlap::Covered { .. } | Overlap::Outside { .. });
-        match n.overlap {
-            Overlap::Covered { by, by_path, area, text, picture } => {
-                item.set("coveredBy", by.as_ref()).set("coveredByPath", by_path.as_ref()).set("overlapMm2", area);
-                item.some("text", text).some("picture", picture.as_deref());
-            }
-            Overlap::Outside { past, excess, sides } => {
-                let (past, target) = match past {
-                    FrameEdge::Trim => ("trim", None),
-                    FrameEdge::Bleed => ("bleed", None),
-                    FrameEdge::Frame(name) => ("frame", Some(name)),
-                    FrameEdge::Group(name) => ("group", Some(name)),
-                };
-                item.set("past", past).some("target", target.as_deref()).set("excessMm", excess);
-                let mut each = Record::default();
-                for (name, side) in ["top", "right", "bottom", "left"].into_iter().zip(sides) {
-                    each.some(name, side);
-                }
-                item.set("sides", each);
-            }
-            Overlap::Decoration { element, element_path, words, text, area } => {
-                item.set("element", element.as_ref()).set("elementPath", element_path);
-                item.set("decorationText", words).some("text", text).set("overlapMm2", area);
-            }
-            Overlap::Elements { element, element_path, other, other_path, area, direction, distance, distance_pt } => {
-                item.set("element", element.as_ref()).set("elementPath", element_path);
-                item.set("withElement", other.as_ref()).set("withElementPath", other_path).set("overlapMm2", area);
-                item.set("displacementMm", distance).set("displacementPt", distance_pt).set("direction", direction);
-            }
-        }
-        item.some("locale", locale.as_deref());
-        if proposed {
-            item.set("proposals", n.changes.iter().map(change).collect::<Vec<_>>());
-        }
-        item.into()
-    })
-}
-
-fn oversets(book: &Snapshot) -> impl Iterator<Item = Value> {
-    let locale = locale(book);
-    book.overset_notices().into_iter().map(move |n| {
-        let mut item = notice("frameOverflow", n.source, Some(n.page));
-        item.set("template", n.template.as_ref()).set("frame", n.frame.as_ref()).set("fenceIndex", n.fence);
-        item.set("overflowMm", n.excess).set("configPath", n.path.as_ref()).some("locale", locale.as_deref());
-        item.set("stepsTried", n.steps.iter().map(|s| s.code()).collect::<Vec<_>>());
-        item.set("scale", n.scale).some("imageScale", n.pictures);
-        let changes = n.changes.iter().map(|c| fit(c, n.source, n.template_source));
-        item.set("proposals", changes.collect::<Vec<_>>());
-        item.into()
-    })
-}
-
-fn fit(c: &FitChange, text: Option<SourceRange>, fence: Option<SourceRange>) -> Value {
-    let mm = |value: &f64| json!({"value":value,"unit":"mm"});
-    let at = |mut v: Value, source: Option<SourceRange>| {
-        if let Some(s) = source {
-            v["sourceStart"] = s.start.utf16.into();
-            v["sourceEnd"] = s.end.utf16.into();
-        }
-        v
-    };
-    match c {
-        FitChange::Text { path, scale, also, word } => {
-            let mut v = json!({"kind":"allowShrink","path":path.as_ref(),"value":scale});
-            if let Some(path) = also {
-                v["also"] = json!([{"path":path.as_ref(),"value":true}]);
-            }
-            if let Some(whole) = word {
-                v["word"] = if *whole { "whole" } else { "divided" }.into();
-            }
-            v
-        }
-        FitChange::Highest { path, height } => json!({"kind":"raiseMax","path":path.as_ref(),"value":mm(height)}),
-        FitChange::Lowest { path, height, frame } => {
-            json!({"kind":"lowerMin","path":path.as_ref(),"value":mm(height),"frame":frame.as_ref()})
-        }
-        FitChange::Continue { path } => {
-            json!({"kind":"continueNextPage","path":path.as_ref(),"value":"next-page"})
-        }
-        FitChange::Template { id } => at(json!({"kind":"useTemplate","value":id.as_ref()}), fence),
-        FitChange::Shorter { characters } => at(json!({"kind":"shortenText","value":characters}), text),
-    }
-}
-
-fn change(c: &OverlapChange) -> Value {
-    let mm = |value: &f64| json!({"value":value,"unit":"mm"});
-    match c {
-        OverlapChange::Layer { path, value } => json!({"kind":"layer","path":path,"value":value}),
-        OverlapChange::Push { path } => json!({"kind":"exclude","path":path,"value":"push"}),
-        OverlapChange::Move { frame, dx, dy } => json!({"kind":"move","frame":frame.as_ref(),"dxMm":dx,"dyMm":dy}),
-        OverlapChange::MaxHeight { path, value } => json!({"kind":"maxHeight","path":path,"value":mm(value)}),
-        OverlapChange::ContinueNextPage { path } => {
-            json!({"kind":"continueNextPage","path":path,"value":"next-page"})
-        }
-        OverlapChange::MinHeight { path, value, frame } => {
-            json!({"kind":"minHeight","path":path,"value":mm(value),"frame":frame.as_ref()})
-        }
-    }
-}
-
 pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
     let mut out: Vec<Value> = vec![];
     for (i, d) in book.diagnostics().iter().enumerate() {
@@ -660,7 +178,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         item.0.extend((&n.fields()).into());
         out.push(item.into());
     }
-    drawn(pages, &mut out);
+    drawn(book, pages, &mut out);
     out.extend(oversets(book));
     out.extend(overlaps(book));
     for n in book.design_text_notices() {
@@ -781,7 +299,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         }
         let page = d.page.or_else(|| {
             // What is on no page has a source in the text around it.
-            let source = d.source.filter(|_| d.code != "unplaced")?;
+            let source = d.source.filter(|_| !matches!(d.code, "unplaced" | "paragraphCitedInNote"))?;
             let at = crate::Position { chapter: source.chapter, byte: source.start.utf8 };
             book.page_with(book.block_at(at)?, source.start.utf16)
         });
@@ -791,10 +309,13 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         {
             let text = matches!(line.role, LineRole::Body | LineRole::Generated);
             // The words of a drawn title are among the designs above.
-            if d.code.starts_with("wordDivided")
-                && out[..drawn]
-                    .iter()
-                    .any(|v| v["kind"] == d.code && v["text"] == line.text() && v["pageIndex"] == at.location.page)
+            if (d.code.starts_with("wordDivided") || d.code == "unbreakableWordOverflow")
+                && out[..drawn].iter().any(|v| {
+                    v["kind"] == d.code
+                        && v["text"] == line.text()
+                        && v["pageIndex"] == at.location.page
+                        && v.get("sourceStart").is_some()
+                })
             {
                 continue;
             }
@@ -807,7 +328,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
                 // Only a number is reported in the words of a table.
                 continue;
             }
-            if let Some(source) = book.exchange_line_source(f, line).filter(|_| text) {
+            if let Some(source) = book.exchange_line_source(f, line).filter(|s| text && s.start != s.end) {
                 item.set("sourceStart", source.start.utf16).set("sourceEnd", source.end.utf16);
             }
             if d.code == "raggedLine" {
@@ -815,6 +336,15 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
             }
         }
         d.details.iter().for_each(|m| item.0.extend(m.as_ref().into()));
+        if d.code == "unknownCalloutType"
+            && let Some(source) = d.source
+            && let Some(id) = book.block_at(crate::Position { chapter: source.chapter, byte: source.start.utf8 })
+            && let Some(attrs) = book.block(id).map(|b| &b.attrs)
+        {
+            let kind = attrs.get("type");
+            item.some("type", kind.or_else(|| attrs.get("style")).cloned());
+            item.some("attribute", kind.is_none().then_some("style"));
+        }
         out.push(item.into());
     }
     for n in book.formula_notices() {
@@ -851,6 +381,7 @@ pub(super) fn write(book: &Snapshot, pages: &[Value]) -> Vec<Value> {
         lost(&mut item, n);
         out.push(item.into());
     }
+    super::order::sort(book, &mut out);
     out
 }
 

@@ -18,6 +18,8 @@ use super::{
 };
 use crate::{Error, Point, Rect, Result, paint::PathElement};
 use boxes::{Boxed, Core};
+#[cfg(feature = "publication")]
+pub(super) use color::read as rgb;
 use length::length;
 use std::{cell::Cell, sync::Arc};
 

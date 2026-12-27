@@ -1,11 +1,6 @@
 //! Conditional text is a view of one immutable source. Keep a sparse map
 //! for edited regions, and borrow all ordinary chapters unchanged.
-use super::{
-    Annotation, At, BlockKind,
-    conditions::Scope,
-    delta,
-    extended::{attrs, fence},
-};
+use super::{Annotation, At, BlockKind, code::fence, conditions::Scope, delta, edges, extended::attrs};
 use crate::{Offset, Result, Source};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -152,6 +147,7 @@ fn is_text(kind: &BlockKind) -> bool {
 mod anchors;
 pub(crate) mod faults;
 pub(crate) mod glossary;
+pub(crate) mod mathml;
 pub(crate) mod review;
 pub(crate) mod unmarked;
 pub(crate) mod versions;
@@ -320,15 +316,40 @@ pub(super) fn read<'a>(
     config: &'a Value,
     context: Option<(&crate::Document, usize)>,
     notes: &glossary::Footnoted,
+    formulas: bool,
 ) -> Projection<'a> {
     let mut p = conditions(body, config);
     if glossary::has_uses(&p.text) {
         glossary::expand(&mut p, &config["glossary"], context, notes);
     }
+    // The value of a variable can hold a formula too.
+    if formulas && super::mathml::found(&p.text) {
+        mathml::expand(&mut p);
+    }
     if p.text.contains(":index") || p.text.contains(":anchor{") || p.text.contains("]{#") {
         anchors::extract(&mut p, config["codeStyle"]["blocks"] != false);
     }
+    blank(&mut p);
     p
+}
+
+/// Take the lines `::section{…}` for blank ones.
+fn blank(p: &mut Projection<'_>) {
+    let lines = edges::sections(&p.text);
+    if lines.is_empty() {
+        return;
+    }
+    let text = std::mem::take(&mut p.text);
+    let mut out = Writer::default();
+    let mut from = 0;
+    for line in lines {
+        out.push(&text[from..line.start], out.units, false);
+        out.push(&" ".repeat(units(&text[line.clone()])), out.units, false);
+        from = line.end;
+    }
+    out.push(&text[from..], out.units, false);
+    p.text = text;
+    p.install(out);
 }
 
 fn conditions<'a>(body: &'a str, config: &'a Value) -> Projection<'a> {
@@ -383,9 +404,10 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
             };
             let rest = t.trim_start_matches(':');
             let n = t.len() - rest.len();
-            let name = rest.trim_start().split(['{', ' ', '\t']).next().unwrap_or("");
+            let (_, name, inner) = review::container(t).unwrap_or_default();
             let blob = t.strip_suffix('}').and_then(|s| s.rsplit_once('{')).map_or("", |(_, x)| x);
-            if n >= 3 && matches!(name, "when" | "otherwise") {
+            if matches!(name, "when" | "otherwise") {
+                let blob = inner.unwrap_or_default();
                 if name == "otherwise" && last.is_none() {
                     scope.stray(place());
                 }
@@ -436,8 +458,7 @@ fn project<'a>(body: &'a str, config: &'a Value, scope: &Scope<'a>) -> Projectio
                 {
                     terms.section(heading, own.take());
                 }
-                if n >= 3
-                    && !name.is_empty()
+                if !name.is_empty()
                     && !matches!(
                         name,
                         "pagebreak"

@@ -320,8 +320,7 @@ impl<'a> Nest<'a> {
     /// Leave the passages that the next run is not in and enter its own.
     /// `tag` is the start tag of its link.
     pub fn enter(&mut self, out: &mut String, next: &[Level<'a>], tag: &str) -> Result<()> {
-        let same = self.open.iter().zip(next).take_while(|(a, b)| a == b).count();
-        self.leave(out, same)?;
+        let same = self.stay(out, next)?;
         for l in &next[same..] {
             if l.kind == Kind::Link {
                 out.push_str(tag);
@@ -331,6 +330,20 @@ impl<'a> Nest<'a> {
             self.open.push(l.clone());
         }
         Ok(())
+    }
+    /// Leave the passages that the next run is not in. Return how many stay.
+    pub fn stay(&mut self, out: &mut String, next: &[Level<'a>]) -> Result<usize> {
+        let same = self.open.iter().zip(next).take_while(|(a, b)| a == b).count();
+        self.leave(out, same)?;
+        Ok(same)
+    }
+    /// Whether the next run is just past a link and in nothing else.
+    pub fn leaves_link(&self, next: &[Level<'a>]) -> bool {
+        next.is_empty() && self.open.iter().any(|l| l.kind == Kind::Link)
+    }
+    /// Whether a word is open whose reading is not complete.
+    pub fn reading(&self) -> bool {
+        self.open.iter().any(|l| l.kind == Kind::Ruby)
     }
     /// Close passages until only `keep` are open.
     pub fn leave(&mut self, out: &mut String, keep: usize) -> Result<()> {

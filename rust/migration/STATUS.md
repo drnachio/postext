@@ -67,9 +67,8 @@ Two engines never share one document.
 | Layout worker, `nativeBuild` | A family without a font file | 1.x lays it out, because the canvas can measure it |
 | | Any error of the session | 1.x lays it out, and the message is the reason |
 | Command | `--validate` in `pdf`, `cover` and `build` | Unknown option, exit status 2. The native program starts no other one: run veraPDF on the file |
-| | `html --switcher` | It works. The markup is not that of 1.x: words have no `<span>` of their own, and shared files have other names |
 | Formulas | More than about 18 inferences one above another in a proof tree (21 without labels) | The source is printed, with a warning ([ADR 442](DECISIONS.md#442-proof-trees-are-balanced-with-measured-widths-as-in-mathjax)) |
-| EPUB | The panel view of Kindle (`kindlePanelView`) | Not written ([ADR 385](DECISIONS.md#385-comics-in-html-epub-word-and-indesign)). It has no issue of its own |
+| HTML, EPUB and courses | `math.altText: speech` | A formula is named by its TeX, with the warning `math.speech` ([#2789](https://github.com/drnachio/postext/issues/2789)) |
 
 ## Differences with 1.x that are kept
 
@@ -93,8 +92,6 @@ mention a difference in passing may be missing here. Before the default changes,
 | Word | 394 to 402, listed in [Conformance](CONFORMANCE.md#designed-chapters-of-the-public-books-2679), and [403](DECISIONS.md#403-the-import-of-a-word-file-changes-whole-paragraphs-of-the-source) for the import |
 | Nemeth braille | [431](DECISIONS.md#431-nemeth-braille-follows-the-code-and-not-the-speech-engine-of-1x) |
 
-ADR 385 and 417 also name parts that are missing and correct nothing: the
-panel view of Kindle and the print masters. They are pending work.
 
 ## Read a latency result
 

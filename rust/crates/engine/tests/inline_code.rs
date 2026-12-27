@@ -269,6 +269,7 @@ fn styled_and_plain_internal_examples_reach_the_heading() {
         let name = format!("c{}b{}", id.chapter + 1, id.index + 1);
         for fmt in [Format::Html, Format::HtmlReflowable] {
             let html = String::from_utf8(v.export(fmt).unwrap().bytes).unwrap();
+            let name = if fmt == Format::Html { "pt-a-method" } else { &name };
             assert!(html.contains(&format!("id=\"{name}\"")));
             assert!(html.contains(&format!("href=\"#{name}\"")));
         }

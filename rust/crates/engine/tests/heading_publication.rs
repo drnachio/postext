@@ -68,7 +68,9 @@ fn the_link_is_one_placed_area_and_one_accessible_owner_per_element() -> Result<
             assert_eq!(pdf.matches("https://example.org/lantern").count(), 1);
         }
         let fixed = output(&view, Format::Html)?;
-        assert!(fixed.contains(r##"<a href="#c1b4" aria-label="First light">"##));
+        let mut links = fixed.split("<a href=\"#").filter_map(|s| s.split_once('"'));
+        let place = links.find(|(_, rest)| rest.starts_with(" aria-label=\"First light\">")).unwrap().0;
+        assert!(fixed.contains(&format!("id=\"{place}\"")), "{place}");
         assert!(fixed.contains(r#"<a href="https://example.org/lantern" aria-label="Cape Verde">"#));
         let copy = fixed.split_once("class=\"copy\"").unwrap().1;
         assert_eq!(copy.matches("aria-label=\"Brass lantern\"").count(), 1);
@@ -221,7 +223,7 @@ fn a_wrapped_design_action_uses_one_link_and_keeps_all_selectable_lines() -> Res
     assert!(lines.len() > 1);
     let html = output(&v, Format::Html)?;
     let link = html.split_once(r#"<a href="https://example.org/lantern""#).unwrap().1.split_once("</a>").unwrap().0;
-    assert_eq!(link.matches("class=\"line\"").count(), lines.len());
+    assert_eq!(link.matches("class=\"line pt-line").count(), lines.len());
     assert_eq!(output(&v, Format::Pdf)?.matches("/Subtype /Link").count(), 3);
     Ok(())
 }

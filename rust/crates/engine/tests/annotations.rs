@@ -149,7 +149,7 @@ fn a_note_folds_in_a_line_of_any_script() {
     assert!(noted[0].runs.iter().any(|r| r.size == 10.));
     assert!(noted[0].advance < plain[0].advance * 1.6, "{} {}", noted[0].advance, plain[0].advance);
     // The author's own attributes with the same names mean nothing.
-    let own = lines(&view("She :underline[said]{warichu=1 book=2 kunten=3} here", "en", 600., json!({})));
+    let own = lines(&view("She :mark[said]{warichu=1 book=2 kunten=3} here", "en", 600., json!({})));
     assert!(own[0].runs.iter().all(|r| r.size == 20.));
     assert_eq!(own[0].text.as_ref(), "She said here");
 }

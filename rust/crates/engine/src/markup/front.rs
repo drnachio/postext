@@ -92,9 +92,8 @@ pub(super) fn yaml(text: &str) -> std::result::Result<Value, String> {
             Some((Value::Array(a), _)) => a.push(next),
             Some((Value::Object(map), key)) => {
                 if let Some(key) = key.take() {
-                    if map.insert(key, next).is_some() {
-                        return Err(problem("duplicate field"));
-                    }
+                    // Of a key written twice the last one is read.
+                    map.insert(key, next);
                 } else if let Value::String(s) = next {
                     *key = Some(s);
                 } else {

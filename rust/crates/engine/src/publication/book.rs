@@ -1,13 +1,20 @@
 //! Borrow the native reading order once. All targets use the same
 //! destinations, cross-chapter labels and note backlinks.
 mod heading;
+mod numbered;
 use super::{ExportOptions, Metadata};
 use crate::{
     BlockId, BlockKind, CancellationToken, Error, Inline, ReadingItem, Result, Snapshot,
     vdt::{Fragment, Location, Object, Role, passages::Passage},
 };
 pub(super) use heading::Destination;
+pub(super) use numbered::Numbers;
 use std::{collections::BTreeMap, ops::Range};
+/// The words of a title on one line. A formula or a chip has none, and its
+/// place would show as a box in a list of contents.
+pub(super) fn words(title: &str) -> String {
+    title.replace(['\u{fffc}', '\u{e1a0}'], " ").split_whitespace().collect::<Vec<_>>().join(" ")
+}
 pub(super) struct Item<'a> {
     pub read: ReadingItem<'a>,
     pub key: String,
@@ -44,6 +51,7 @@ pub(super) struct Book<'a> {
     // The ordinal belongs to one generating directive. A bibliography
     // and a contents list can also share the same source address.
     generated: BTreeMap<(BlockId, u8, usize), usize>,
+    listings: numbered::Listings,
     pictures: BTreeMap<Location, usize>,
     calls: BTreeMap<(usize, usize), usize>,
     notes: BTreeMap<(usize, &'a str), usize>,
@@ -180,11 +188,11 @@ impl<'a> Book<'a> {
                 .iter()
                 .find(|i| matches!(i.read.first.role, Role::Heading(_)))
                 .and_then(|i| i.read.text)
-                .map(|t| t.value.as_ref())
-                .filter(|s| !s.trim().is_empty())
-                .or_else(|| (!chapter.title.trim().is_empty()).then_some(&*chapter.title))
-                .unwrap_or(&meta.title);
-            titles.push(name.split_whitespace().collect::<Vec<_>>().join(" "));
+                .map(|t| words(&t.value))
+                .filter(|s| !s.is_empty())
+                .or_else(|| (!chapter.title.trim().is_empty()).then(|| words(&chapter.title)))
+                .unwrap_or_else(|| words(&meta.title));
+            titles.push(name);
             chapters.push(start..end);
             start = end;
         }
@@ -241,6 +249,7 @@ impl<'a> Book<'a> {
             pictures,
             calls,
             generated,
+            listings: Default::default(),
         })
     }
     pub fn call_page(&self, item: usize, span: usize) -> usize {
@@ -274,7 +283,7 @@ impl<'a> Book<'a> {
             return self.locate(self.view.fragment(at)?, at);
         }
         // Generated objects can have private anchors outside the outline.
-        self.objects.get(key.trim_start_matches('#')).copied()
+        self.objects.get(key.trim_start_matches('#')).copied().or_else(|| self.explanation(key))
     }
     pub fn note(&self, chapter: usize, key: &str) -> Option<usize> {
         self.notes.get(&(chapter, key)).copied()
@@ -301,7 +310,7 @@ impl<'a> Book<'a> {
     }
 }
 /// Restrict active links to external communications and navigation.
-pub(super) fn external(s: &str) -> bool {
+pub(crate) fn external(s: &str) -> bool {
     let Some((scheme, rest)) = s.split_once(':') else { return false };
     if rest.is_empty() || s.bytes().any(|b| b.is_ascii_control() || b == b'\\') {
         return false;

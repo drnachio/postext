@@ -201,7 +201,6 @@ pub(super) struct Passages {
     depth: [usize; 2],
     quotes: bool,
     verse: bool,
-    formulas: bool,
     flush: bool,
     links: BTreeSet<Link>,
 }
@@ -214,7 +213,6 @@ impl Passages {
             *depth = (*depth).max(usize::from((*level).max(1)));
         }
         self.quotes |= matches!(item.first.role, Role::Quote);
-        self.formulas |= matches!(item.first.role, Role::Formula);
         self.verse |= item.block.verse;
         self.flush |= flush(book, i);
         for text in [item.text, item.first.caption.as_deref()].into_iter().flatten() {
@@ -365,10 +363,6 @@ impl Passages {
         if self.verse {
             out.push_str(".chapter p.verse{text-indent:0;padding-inline-start:0;text-align:start;hyphens:manual;");
             out.push_str("margin-block-end:1em}\n");
-        }
-        if self.formulas {
-            out.push_str(".chapter .pt-math-display{text-align:center;text-indent:0;padding-inline-start:0;");
-            out.push_str("margin:.5em 0;overflow-x:auto}\n");
         }
         if self.flush {
             out.push_str(".pt-flush{text-indent:0!important}\n");

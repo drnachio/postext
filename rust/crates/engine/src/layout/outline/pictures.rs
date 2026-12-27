@@ -177,6 +177,7 @@ impl InNotes {
                         "paragraphCitedInNote",
                         format!("a note is the only citation of {key}, which needs a paragraph in the body"),
                     )
+                    .with("resourceId", key.as_ref())
                     .at(range),
                 );
             }

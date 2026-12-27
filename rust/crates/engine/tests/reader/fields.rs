@@ -37,8 +37,11 @@ fn the_fixed_layer_uses_shaped_field_origins_and_keeps_one_selectable_separator(
             assert!(rule.contains("position:absolute") && rule.contains("tab-size:0"));
         }
     }
+    // In HTML each word has its place, and the tab stands between them.
     let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
-    assert_eq!(html.matches("class=\"pt-field\"").count(), 8);
+    assert_eq!(html.matches(" data-apart=\"\"").count(), expected.len());
+    let html = super::words::joined(&html);
+    assert!(html.contains("Café\t"));
     assert_eq!(html.matches("<a href=\"https://example.net/").count(), 2);
     assert!(html.contains("<em>12,50</em>"));
     assert!(!html.contains("<em>.</em>"));

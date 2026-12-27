@@ -178,10 +178,11 @@ impl Reader<'_> {
     pub(super) fn practice(view: &crate::Snapshot) -> bool {
         view.exercises().digital.interactive && !view.exercises().all().is_empty()
     }
-    /// The chapter of a page. A page without text belongs to the one before.
+    /// The chapter of a page.
     pub(super) fn page_chapter(&self, n: usize) -> usize {
         let chapter = |n| Some(self.book.view.page(n)?.fragments.first()?.block.chapter);
-        (0..=n).rev().find_map(chapter).unwrap_or(0)
+        // An empty page goes with the opening after it, as in 1.x.
+        (n..self.book.view.page_count()).find_map(chapter).or_else(|| (0..n).rev().find_map(chapter)).unwrap_or(0)
     }
     /// The exercises of a page or a chapter.
     fn scope(&self, n: usize) -> Answers<'_> {
@@ -361,7 +362,7 @@ impl Reader<'_> {
             write!(out, r#"<span class="pt-ex-slot" data-pt-ex="{}" data-pt-slot="{}">"#, e.id, Xml(&p.key))?;
             let empty = matches!(&span.role, crate::Inline::Object(_, label) if label.trim().is_empty());
             if !empty && !self.inline_object(out, i, span)? {
-                super::inline::marked(out, span, text, false, self.book.references(), true)?;
+                super::inline::marked(out, span, text, false, self.place(i), true)?;
             }
             out.push_str("</span>");
             return Ok(true);

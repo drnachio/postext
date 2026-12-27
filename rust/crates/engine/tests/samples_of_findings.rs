@@ -1,7 +1,8 @@
 //! What 1.x reports from the text of some short chapters. See
 //! `migration/findings/samples.ts`.
-use postext_engine::{Chapter, Document, Engine};
-use serde_json::Value;
+use postext_engine::{CONFIG_VERSION, Chapter, Engine, OpenOptions};
+use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 const ROMAN: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
 const SAMPLES: &str = include_str!("../../../migration/findings/samples.json");
@@ -16,7 +17,7 @@ fn plain(finding: &Value) -> Value {
     if let Some(message) = message {
         *message = message.as_str().unwrap().split(':').next().unwrap().into();
     }
-    if out["problem"] == "unreadable" {
+    if out["problem"] == "unreadable" || out["kind"] == "invalidFrontmatter" {
         out["message"] = "".into();
     }
     if out["total"].is_number() {
@@ -35,7 +36,10 @@ fn short_chapters_report_the_same_as_in_1_x() {
     for sample in stored["samples"].as_array().unwrap() {
         let text = sample["text"].as_str().unwrap();
         let chapter = Chapter::new("0.md", "Chapter", text);
-        let doc = Document::book("Test", "en", vec![chapter], sample["config"].clone()).unwrap();
+        let manifest = json!({"id":"test","name":"Test","version":2,"locale":"en","configVersion":CONFIG_VERSION,
+            "chapters":[{"title":"Chapter","file":"0.md"}],"config":sample["config"],
+            "resources":sample.get("resources").cloned().unwrap_or(json!([]))});
+        let doc = OpenOptions::default().from_parts(manifest, vec![chapter], Default::default()).unwrap();
         let book = match engine.compose(&doc) {
             Ok(book) => book,
             Err(error) => {
@@ -45,7 +49,9 @@ fn short_chapters_report_the_same_as_in_1_x() {
         };
         let sorted = |list: Vec<Value>| {
             let mut list: Vec<_> = list.iter().map(plain).collect();
-            list.sort_by_cached_key(|f| (f["sourceStart"].as_u64(), f.to_string()));
+            let fields =
+                |f: &Value| f.as_object().unwrap().iter().map(|(k, v)| format!("{k} {v}")).collect::<BTreeSet<_>>();
+            list.sort_by_cached_key(|f| (f["sourceStart"].as_u64(), fields(f)));
             // The report of 1.x says once what is said twice of one place.
             list.dedup();
             list

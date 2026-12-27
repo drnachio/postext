@@ -375,7 +375,10 @@ pub(super) fn emergency(
     let mut rest = piece.clone();
     rest.units.start = end;
     super::script::fragment(ctx, piece, &mut rest, initial);
-    rest.width = ink.measure(worker, ctx, &rest)?;
+    // What is left of an endless word is measured once it is near a line.
+    let left = piece.width - first.width;
+    let endless = rest.units.len() > 1024 && left > 2. * width;
+    rest.width = if endless { left } else { ink.measure(worker, ctx, &rest)? };
     Ok(Some(Split { head: first, rest, division }))
 }
 
@@ -475,7 +478,15 @@ pub(super) fn set(
 ) -> Result<bool> {
     let mut tokens = units(worker, &mut segmentation, ink, ctx, true)?;
     let narrowest = widths.sizes.iter().copied().fold(f64::INFINITY, f64::min);
+    // A paragraph with a word that the dictionary divides is set word by
+    // word, unless it keeps the compounds of postext 1.4. The ragged words
+    // of a drawn part have no zone and are cut between letters.
+    let drawn = ctx.style.hyphenate && ctx.style.align != Alignment::Justify && ctx.style.zone.is_none();
+    let by_words = ctx.input.divided(ctx.style)
+        && !drawn
+        && !(super::keeps_compounds(ctx.style) && super::repeat::compound(&ctx.text.value));
     let plain = !(widths.whole_words && narrowest <= 0.01)
+        && !by_words
         && ctx.input.addresses.is_empty()
         && ctx.input.costs.is_empty()
         && ctx.style.stacks.is_none()
@@ -653,6 +664,9 @@ pub(super) fn set(
         let mut hyphen = false;
         let mark_overflows =
             !plain && z == start + 1 && z < tokens.len() && last.is_none() && tokens[start].end == Some(true);
+        if (z == start || mark_overflows) && split_words && by_words && ctx.style.zone.is_some() {
+            super::forced::rejoin(worker, ink, ctx, &mut tokens, start)?;
+        }
         if (z == start || mark_overflows)
             && split_words
             && let Some(cut) = emergency(

@@ -885,7 +885,9 @@ impl Fragment {
             LineRole::ResourceNote => self.resource_note.as_deref(),
             LineRole::Cell(row, column) => {
                 let Object::Table(table) = self.object.as_deref()? else { return None };
-                table.grid_cell(row, column)?.rich_text.as_deref()
+                // The row can stand in another part of a table that was cut.
+                let whole = || table.part.as_ref()?.whole.grid_cell(row, column);
+                table.grid_cell(row, column).or_else(whole)?.rich_text.as_deref()
             }
             _ => None,
         }

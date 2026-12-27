@@ -179,9 +179,11 @@ impl VisualDocument {
         out.extend(styles.side_column_issues().iter().chain(styles.callout_issues()).map(Into::into));
         let own =
             |c: &serde_json::Value| ["pageTemplates", "labelStyles", "frameLooks"].iter().any(|k| c.get(k).is_some());
-        if own(settings) || own(&settings["htmlViewer"]["overrides"]) {
+        let resources: Vec<_> = self.document().resources().iter().map(|r| r.metadata().clone()).collect();
+        let marked = resources.iter().any(|r| r["anchors"].as_array().is_some_and(|a| !a.is_empty()));
+        if marked || own(settings) || own(&settings["htmlViewer"]["overrides"]) {
             let page = &styles.page;
-            let issues = styles.templates().validate_with(&[], page.dpi, styles.body.text.size);
+            let issues = styles.templates().validate_with(&resources, page.dpi, styles.body.text.size);
             // Unknown keys are among the notices of the document.
             out.extend(issues.iter().filter(|issue| issue.kind != "unknownConfigKey").map(Into::into));
         }

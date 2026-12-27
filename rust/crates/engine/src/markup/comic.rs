@@ -16,12 +16,12 @@ pub(super) fn panel(outer: &Cursor<'_>, range: Range<usize>, config: &serde_json
     let raw = outer.slice(range.start as u32, range.end as u32)?;
     // Where the input has more bytes than the white space, in UTF-16 units.
     let mut lost = vec![];
-    let mut blocks = read(outer, &blank(raw, &mut lost, false), config)?;
+    let mut blocks = read(&blank(raw, &mut lost, false), config)?;
     let across = |at: &Offset, b: &super::Block, p: usize| at.utf16 < p && at.utf16 + b.length.utf16 >= p;
     if lost.iter().any(|&(p, _)| blocks.iter().any(|(at, b)| across(at, b, p))) {
         // Within a listing the line has to keep its bytes too.
         lost.clear();
-        blocks = read(outer, &blank(raw, &mut lost, true), config)?;
+        blocks = read(&blank(raw, &mut lost, true), config)?;
     }
     for (at, _) in &mut blocks {
         at.utf8 += lost.iter().take_while(|(p, _)| *p <= at.utf16).map(|(_, n)| n).sum::<usize>();
@@ -59,19 +59,15 @@ fn blank(raw: &str, lost: &mut Vec<(usize, usize)>, bytes: bool) -> String {
     text
 }
 
-fn read(outer: &Cursor<'_>, text: &str, config: &serde_json::Value) -> Result<Vec<At>> {
+fn read(text: &str, config: &serde_json::Value) -> Result<Vec<At>> {
     let mut parser = Parser::new();
     let mut options = Options::new(config);
     let mut extra = extended::Extra::default();
-    let Parser { scanner, arena, units, .. } = &mut parser;
-    if options.has(postext_parse::arena::OPT_GFM) && text.contains("]:") {
-        options.links = super::gfm::definitions(outer.text);
-    }
-    if !scanner.parse(text, options.flags, arena)
-        && !scanner.parse_extended(text, options.flags, arena, |lines, i| extra.consume(text, lines, i, &options))
-    {
+    // A text panel reads its own definitions of links only.
+    if !parser.scan(text, &mut options, &mut extra) {
         return Err(Error::Unsupported("unresolved Markdown in a text panel".into()));
     }
+    let Parser { arena, units, .. } = &mut parser;
     let cursor = Cursor::new(text, units);
     let mut blocks = rows(&cursor, &mut options, arena, &mut extra, |_, _| Ok(()))?;
     extra.finish(&cursor, &mut blocks);

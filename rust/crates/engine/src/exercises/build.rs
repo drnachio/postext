@@ -341,6 +341,8 @@ pub(super) fn visible_text(b: &Block) -> String {
         .runs()
         .map(|(s, text)| match &s.role {
             Inline::Object(k, inner) if &**k == "gap" => options(inner).0.into_iter().next().unwrap_or_default(),
+            // Its source stands for a formula where only text can be.
+            Inline::Math(tex) if text == "\u{fffc}" => tex.to_string(),
             _ => text.to_owned(),
         })
         .collect::<String>()

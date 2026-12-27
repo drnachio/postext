@@ -34,7 +34,7 @@ impl Reader<'_> {
         cover: Option<&Asset>,
         plates: &BTreeMap<String, Asset>,
         drawn: &BTreeSet<usize>,
-        scripted: &BTreeSet<usize>,
+        holds: &[Vec<&str>],
         regions: bool,
     ) -> Result<String> {
         let m = &self.book.meta;
@@ -70,8 +70,9 @@ impl Reader<'_> {
                 writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
             }
         }
+        let date = super::date::w3c(&m.date).unwrap_or_default();
         for (k, s) in
-            [("description", &m.description), ("date", &m.date), ("publisher", &m.publisher), ("rights", &m.rights)]
+            [("description", &m.description), ("date", &date), ("publisher", &m.publisher), ("rights", &m.rights)]
         {
             if !s.is_empty() {
                 writeln!(opf, "<dc:{k}>{}</dc:{k}>", Xml(s))?
@@ -93,6 +94,12 @@ impl Reader<'_> {
         if self.assets.has_pictures && self.assets.has_alt {
             prop("schema:accessibilityFeature", "alternativeText")?
         }
+        let (mathml, described) = self.formulas.written(holds);
+        for kind in [("MathML", mathml), ("latex", mathml), ("describedMath", described)] {
+            if kind.1 {
+                prop("schema:accessibilityFeature", kind.0)?
+            }
+        }
         if self.fixed {
             prop("rendition:layout", "pre-paginated")?;
             prop("rendition:orientation", "auto")?;
@@ -113,6 +120,7 @@ impl Reader<'_> {
             // Kindle takes the progression from this.
             opf.push_str("<meta name=\"primary-writing-mode\" content=\"horizontal-rl\"/>")
         }
+        self.comic_metadata(&mut opf)?;
         if cover.is_some() {
             opf.push_str("<meta name=\"cover\" content=\"cover-image\"/>")
         }
@@ -146,23 +154,12 @@ impl Reader<'_> {
         for (i, (name, asset)) in plates.iter().enumerate() {
             writeln!(opf, r#"<item id="p{i}" href="images/{name}" media-type="{}"/>"#, asset.mime)?
         }
-        if !scripted.is_empty() {
+        if holds.iter().flatten().any(|name| *name == "scripted") {
             opf.push_str(
                 "<item id=\"exercises\" href=\"scripts/exercises.js\" media-type=\"application/javascript\"/>\n",
             );
         }
-        for i in 0..self.count() {
-            let svg = !self.fixed
-                && self.book.chapters[i].clone().any(|k| {
-                    let first = self.book.items[k].read.first;
-                    self.included(k)
-                        && (first.lines.iter().any(|l| l.line.task.is_some())
-                            || super::comic::drawn(first.object.as_deref())
-                            || super::labels::drawn(first.object.as_deref()))
-                });
-            let drawn = drawn.contains(&i);
-            let names = [(svg || drawn, "svg"), (scripted.contains(&i), "scripted")];
-            let names: Vec<_> = names.into_iter().filter(|n| n.0).map(|n| n.1).collect();
+        for (i, names) in holds.iter().enumerate() {
             let properties =
                 if names.is_empty() { String::new() } else { format!(r#" properties="{}""#, names.join(" ")) };
             writeln!(
@@ -170,7 +167,7 @@ impl Reader<'_> {
                 r#"<item id="s{i}" href="{}" media-type="application/xhtml+xml"{properties}/>"#,
                 self.path(i)
             )?;
-            if self.fixed && !drawn {
+            if self.fixed && !drawn.contains(&i) {
                 writeln!(opf, r#"<item id="g{i}" href="art/page-{}.svg" media-type="image/svg+xml"/>"#, i + 1)?
             }
         }
@@ -205,7 +202,13 @@ impl Reader<'_> {
         nav.push_str("</body></html>");
         zip.add("OEBPS/nav.xhtml", nav.into_bytes(), 9)?;
         zip.add("OEBPS/toc.ncx", self.ncx()?.into_bytes(), 9)?;
-        let css = if self.practice { &format!("{}\n{}", self.assets.css, controls::CSS) } else { &self.assets.css };
+        let mut css = self.assets.css.clone();
+        if self.practice {
+            write!(css, "\n{}", controls::CSS)?;
+        }
+        if self.enlarges() {
+            css.push_str(super::kindle::CSS);
+        }
         zip.add("OEBPS/styles/book.css", css.as_bytes(), 9)?;
         if let Some(asset) = &cover {
             zip.add(
@@ -227,7 +230,8 @@ impl Reader<'_> {
         // by several workers and go into the book in their order.
         let mut plates = BTreeMap::new();
         let mut drawn = BTreeSet::new();
-        let mut scripted = BTreeSet::new();
+        let mut holds = vec![];
+        let mut scripted = false;
         let pages: Vec<_> = (0..self.count()).collect();
         let workers = parallel::workers();
         let cancel = job.cancel;
@@ -251,9 +255,8 @@ impl Reader<'_> {
                 } else if self.fixed {
                     drawn.insert(i);
                 }
-                if part.scripted {
-                    scripted.insert(i);
-                }
+                scripted |= part.scripted;
+                holds.push(properties(&part.text));
                 svg::gather(&mut plates, part.plates)?;
                 zip.add(&format!("OEBPS/{}", self.path(i)), part.text, 9)?;
                 job.send(Stage::Export, i + 1, Some(self.count()))?
@@ -263,7 +266,7 @@ impl Reader<'_> {
             let level = if asset.mime == "image/svg+xml" { 6 } else { 0 };
             zip.add(&format!("OEBPS/images/{name}"), &asset.bytes, level)?
         }
-        if !scripted.is_empty() {
+        if scripted {
             zip.add("OEBPS/scripts/exercises.js", controls::script(false), 9)?
         }
         let regions = if self.fixed { self.regions()? } else { None };
@@ -272,7 +275,7 @@ impl Reader<'_> {
         }
         zip.add(
             "OEBPS/content.opf",
-            self.opf(cover.as_ref(), &plates, &drawn, &scripted, regions.is_some())?.into_bytes(),
+            self.opf(cover.as_ref(), &plates, &drawn, &holds, regions.is_some())?.into_bytes(),
             9,
         )?;
         changes.extend(self.lighter.iter().flat_map(|l| l.changes()));
@@ -318,13 +321,37 @@ impl Reader<'_> {
             s.push_str(r#"<script src="../scripts/exercises.js" defer="defer"></script>"#);
             part.scripted = true;
         }
-        s.push_str("</head><body>");
+        s.push_str("</head><body");
+        self.enlarged_body(&mut s, i)?;
+        s.push('>');
         self.body(i, &mut s, job, shared)?;
+        if self.fixed {
+            self.enlarged_panels(&mut s, i, shared, cancel)?;
+            part.plates.extend(shared.close_page());
+        }
         s.push_str(&records);
         s.push_str("</body></html>\n");
         part.text = s;
         Ok(part)
     }
+}
+
+/// What the package has to declare of a document: just what its markup has,
+/// whoever wrote it.
+fn properties(text: &str) -> Vec<&'static str> {
+    // `<` is an entity in the words. A prefix can come before the name.
+    let has = |name: &str| {
+        text.match_indices(name).any(|(at, _)| {
+            let ends = text[at + name.len()..].starts_with([' ', '\n', '\t', '\r', '>', '/']);
+            let before = text[..at].trim_end_matches(|c: char| c == ':' || c.is_ascii_alphanumeric());
+            ends && before.ends_with('<') && (before.len() == at || text[..at].ends_with(':'))
+        })
+    };
+    [("svg", "svg"), ("math", "mathml"), ("script", "scripted")]
+        .into_iter()
+        .filter(|(name, _)| has(name))
+        .map(|(_, declared)| declared)
+        .collect()
 }
 
 /// A page or a chapter of the book.

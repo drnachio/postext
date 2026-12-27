@@ -219,3 +219,44 @@ fn chinese_in_a_line_from_right_to_left_is_text() {
     assert!(page.contains("class=\"v v") && page.contains(">私先生</span>"), "{page}");
     assert!(!text(&files, "art/page-1").contains("<use "));
 }
+
+#[test]
+fn a_book_for_kindle_keeps_its_outlines() {
+    // That format has no `::before`, and nothing would show the letters.
+    let price = json!({"delivery":{"marketplace":"co.uk"}});
+    let print = json!({"versions":[{"id":"a","name":"A","binding":"kdp-paperback-cream"}]});
+    let other = json!({"versions":[{"id":"a","name":"A","binding":"lulu-paperback"}]});
+    for (key, own, kindle) in [
+        ("epubGeneration", price, true),
+        ("epubGeneration", json!({"images":{"convertWebp":true}}), true),
+        ("epubGeneration", json!({"delivery":{"report":false,"warnAboveMb":3},"images":{"optimize":true}}), false),
+        ("production", print, true),
+        ("production", other, false),
+    ] {
+        let view = compose_text(
+            |c| {
+                c["bodyText"]["fontFamily"] = json!("Amiri, Noto Serif JP");
+                c[key] = own.clone();
+            },
+            true,
+            "قال سليم 私先生 لعلي\n",
+        );
+        let out = view.export(Format::EpubFixed).unwrap();
+        let files: Files =
+            unzip(&out.bytes, 0).unwrap().into_iter().map(|m| (String::from_utf8(m.name).unwrap(), m.data)).collect();
+        assert_eq!(files.keys().any(|n| n.contains("shapes-")), !kindle, "{own}");
+        assert_eq!(text(&files, "/page-0").contains("data-g"), !kindle);
+        assert_eq!(text(&files, "art/page-1").contains("<use "), kindle);
+        assert_eq!(out.diagnostics.iter().any(|d| d.code == "epub.lettersInStyles"), !kindle);
+        let panels = ExportOptions { kindle_panel_view: true, ..ExportOptions::default() };
+        let out = view.export_with(Format::EpubFixed, &panels, &CancellationToken::default(), |_| ()).unwrap();
+        assert!(
+            !unzip(&out.bytes, 0)
+                .unwrap()
+                .iter()
+                .any(|m| m.name.ends_with(b".ttf") && m.name.windows(7).any(|w| w == b"shapes-"))
+        );
+        // The letters that are text of the page stay so.
+        assert!(text(&files, "/page-0").contains(">私先生</span>"));
+    }
+}

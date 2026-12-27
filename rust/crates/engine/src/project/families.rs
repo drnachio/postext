@@ -176,7 +176,7 @@ impl Document {
         }
         let own = out.clone();
         for font in config["customFonts"].as_array().into_iter().flatten() {
-            let used = font["family"].as_str().is_some_and(|name| own.iter().any(|s| s.eq_ignore_ascii_case(name)));
+            let used = font["name"].as_str().is_some_and(|name| own.iter().any(|s| s.eq_ignore_ascii_case(name)));
             if let Some(name) = font["fallback"].as_str().filter(|_| used) {
                 add(&mut out, name);
             }
@@ -203,7 +203,7 @@ mod tests {
                 "bodyText": {"fontFamily": "'Mine', serif"},
                 "headings": {"fontFamily": "Own@onum"},
                 "header": {"enabled": false, "elements": [{"kind": "text", "fontFamily": "Off"}]},
-                "customFonts": [{"family": "mine", "fallback": "Open"}, {"family": "Other", "fallback": "Unused"}],
+                "customFonts": [{"name": "mine", "fallback": "Open"}, {"name": "Other", "fallback": "Unused"}],
             }))
             .unwrap();
         let names = book.font_families();

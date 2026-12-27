@@ -69,14 +69,19 @@ impl Fences {
         if cuts {
             let die = b.attrs.get("die").map(|d| d.trim()).unwrap_or_default();
             if super::shape(styles, die).is_none() {
-                self.warn("dieCutUnknown", format!("the die \"{die}\" has no shape: nothing is cut"), source);
+                let known: Vec<_> = super::shapes(styles).map(|(id, _)| id).collect();
+                let message = format!("the die \"{die}\" has no shape: nothing is cut");
+                let warning = Diagnostic::warning("dieCutUnknown", message).with("die", die).with("known", known);
+                self.warn(warning, source);
             }
             under.die = Some(die.into());
         } else {
             let mut paper = under.paper.as_deref().cloned().unwrap_or_default();
             for (key, value) in b.attrs.iter() {
                 if !field(&mut paper, key, value, styles) {
-                    self.warn("paperAttributeInvalid", format!("the paper takes no {key}=\"{value}\""), source);
+                    let message = format!("the paper takes no {key}=\"{value}\"");
+                    let warning = Diagnostic::warning("paperAttributeInvalid", message);
+                    self.warn(warning.with("key", key.as_str()).with("value", value.as_str()), source);
                 }
             }
             under.paper = Some(Arc::new(paper));
@@ -85,8 +90,7 @@ impl Fences {
         self.change(id);
     }
 
-    fn warn(&mut self, code: &'static str, message: String, source: Option<SourceRange>) {
-        let mut warning = Diagnostic::warning(code, message);
+    fn warn(&mut self, mut warning: Diagnostic, source: Option<SourceRange>) {
         warning.source = source;
         self.warnings.push(warning);
     }

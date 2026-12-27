@@ -347,6 +347,11 @@ impl Reader<'_> {
             self.kind("chapter"),
             Xml(&self.book.titles[n])
         )?;
+        if n == 0 && self.book.items.is_empty() {
+            for page in 0..self.book.view.page_count() {
+                self.page_mark(out, page)?
+            }
+        }
         let mut stack = vec![];
         let mut frames = Vec::new();
         let mut written: Option<(crate::BlockId, List)> = None;
@@ -476,15 +481,17 @@ impl Reader<'_> {
                     out.push_str("</p></aside>\n");
                     continue;
                 }
-                Role::Navigation => "div",
+                Role::Navigation | Role::Formula => "div",
                 _ => "p",
             };
             write!(out, "<{tag}")?;
             self.attributes(out, i)?;
-            if matches!(f.role, Role::Formula) && !t.spans.iter().any(|s| matches!(s.role, crate::Inline::Math(_))) {
-                write!(out, " role=\"math\" aria-label=\"{}\"", Xml(&t.value))?
-            }
             out.push('>');
+            if let Some(tex) = super::formulas::source(&self.book, i) {
+                item.breaks.iter().try_for_each(|&(_, page)| self.page_mark(out, page))?;
+                writeln!(out, "<code>{}</code></{tag}>", Xml(tex))?;
+                continue;
+            }
             let has_control = f.generated.is_none() && self.answers() && self.exercise_marker(out, item.read.id, t)?;
             let mut decorated = false;
             if is_list
@@ -499,7 +506,7 @@ impl Reader<'_> {
                     if let Some(task) = marker.line.task {
                         task_box(out, task)?;
                     } else {
-                        write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(marker.text()))?;
+                        write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&marker.line.accessible_text()))?;
                     }
                 } else {
                     write!(out, r#"<span class="pt-lbl">{}</span> "#, if done { '☑' } else { '☐' })?
@@ -524,7 +531,7 @@ impl Reader<'_> {
                 && !matches!(block.kind, BlockKind::ListItem(ListKind::Task(_), ..))
                 && let Some(marker) = f.lines.iter().find(|line| line.role == crate::vdt::LineRole::Marker)
             {
-                write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(marker.text()))?;
+                write!(out, r#"<span class="pt-lbl">{}</span> "#, Xml(&marker.line.accessible_text()))?;
             }
             self.inline(out, i, t, &item.breaks, true)?;
             if decorated {

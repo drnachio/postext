@@ -122,7 +122,7 @@ pub(super) fn passages(item: &Item, rows: Option<Span>, visit: &mut impl FnMut(B
 /// Take the called notes out of the text. Their items go to `extra`.
 pub(super) fn take(items: &mut Vec<Item>, plan: &Plan<'_>, extra: &mut Vec<Item>) -> Notes {
     let settings = &plan.styles.settings["footnotes"];
-    if plan.outline.notes.is_empty() || settings["placement"] == "chapterEnd" {
+    if plan.outline.note_numbers.is_empty() || settings["placement"] == "chapterEnd" {
         return Notes::none();
     }
     let mut list = Vec::new();

@@ -64,9 +64,10 @@ impl Reader<'_> {
                 } else {
                     format!("{}cqw", share(size, sheet.width))
                 };
+                let class = if self.web.is_some() { "line pt-figure-label" } else { "line" };
                 write!(
                     out,
-                    r#"<span class="line" dir="{}" style="left:{}%;top:{}%;width:{}%;height:{}%;font-size:{size}{}"#,
+                    r#"<span class="{class}" dir="{}" style="left:{}%;top:{}%;width:{}%;height:{}%;font-size:{size}{}"#,
                     if line.line.rtl { "rtl" } else { "ltr" },
                     share(at.x, sheet.width),
                     share(at.y, sheet.height),

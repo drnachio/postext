@@ -212,7 +212,13 @@ impl Numbers {
                     self.value = self.value.saturating_add(1);
                     let first = std::mem::take(&mut self.fresh) && self.first;
                     if self.value % interval == 0 || first {
-                        let source = plan.chapters[f.block.chapter].range(f.block.index);
+                        let whole = plan.chapters[f.block.chapter].range(f.block.index);
+                        let source = whole.and_then(|whole| {
+                            let text = &plan.doc.chapter(f.block.chapter)?.source;
+                            let at = |units: usize| text.at_utf16(whole.start.utf16 + units).ok();
+                            let (start, end) = (at(l.line.source.start)?, at(l.line.source.end)?);
+                            Some(SourceRange { start, end, ..whole })
+                        });
                         pending.push(Pending { value: self.value, column, baseline: l.baseline(), source });
                     }
                 }
@@ -309,6 +315,7 @@ impl Numbers {
             let taken = |f: &Fragment| (f.floating || f.callout.is_some()) && f.page_bounds().intersects(bounds);
             if beside.is_some() && page.fragments.iter().any(taken) {
                 let mut d = Diagnostic::warning("lineNumberOverlap", format!("line number {} meets a float", p.value));
+                d = d.with("number", &*l.text);
                 d.source = p.source;
                 d.page = Some(page.index);
                 findings.push(d);

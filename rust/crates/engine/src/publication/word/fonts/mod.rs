@@ -288,11 +288,19 @@ impl Writer<'_> {
                 private.insert(name.to_lowercase(), (name, f["fallback"].as_str()));
             }
         }
+        let mut withheld = BTreeSet::new();
         for (_, face) in library.iter() {
             cancel.check()?;
             let d = face.descriptor();
             let key = d.family.to_lowercase();
-            if !d.redistributable || !wanted.contains(&key) || private.contains_key(&key) {
+            if !wanted.contains(&key) || private.contains_key(&key) {
+                continue;
+            }
+            if !d.redistributable {
+                if withheld.insert(key) {
+                    let message = format!("{} omitted from publication", d.family);
+                    self.warnings.push(Diagnostic::warning("font-withheld", message));
+                }
                 continue;
             }
             self.fonts.register(&d.family, face, &names, self.options.max_bytes, &mut self.warnings)?;

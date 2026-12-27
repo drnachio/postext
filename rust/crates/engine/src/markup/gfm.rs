@@ -1,14 +1,27 @@
-use super::{BlockKind, Links, Options};
-use postext_parse::utf16::LineSpan;
+use super::{BlockKind, Links, Options, edges};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+mod table;
+pub(super) use table::{false_table, table};
+
+/// The definitions of links of a text, the first one for each label.
+#[derive(Default)]
+pub(super) struct Definitions {
+    pub links: Links,
+    /// The titles of those that have one.
+    pub titles: BTreeMap<String, String>,
+    /// The lines that hold one.
+    pub lines: Vec<u32>,
+}
 
 pub(crate) fn key(label: &str) -> String {
-    label.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+    label.split(edges::space).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 /// A link definition alone on its line: `[label]: url`, with at most a
 /// quoted title after it. Anything else there is text.
-pub(super) fn definition(line: &str) -> Option<(String, String)> {
+fn definition(line: &str) -> Option<(String, &str, &str)> {
     let start = line.trim_start_matches(' ');
     if line.len() - start.len() > 3 {
         return None;
@@ -16,14 +29,14 @@ pub(super) fn definition(line: &str) -> Option<(String, String)> {
     let rest = start.strip_prefix('[')?;
     let end = until(rest, ']').filter(|&i| i > 0)?;
     let label = &rest[..end];
-    if label.starts_with(['^', '@']) || label.trim().is_empty() {
+    if label.starts_with(['^', '@']) || edges::trim(label).is_empty() {
         return None;
     }
     let rest = rest[end + 1..].strip_prefix(':')?.trim_start_matches([' ', '\t']);
     let (url, rest) = match rest.strip_prefix('<').and_then(|s| s.split_once('>')) {
         Some((url, rest)) if !url.contains('<') && blank_before(rest) => (url, rest),
         _ => {
-            let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+            let end = rest.find(edges::space).unwrap_or(rest.len());
             (rest.get(..end).filter(|s| !s.is_empty())?, &rest[end..])
         }
     };
@@ -37,17 +50,23 @@ pub(super) fn definition(line: &str) -> Option<(String, String)> {
         }
         Some(_) => false,
     };
-    whole.then(|| (key(label), url.to_owned()))
+    whole.then(|| (key(label), url, title.get(1..title.len().saturating_sub(1)).unwrap_or_default()))
 }
 
 /// The address of `(address "title")` at the start of `t`, and the length of
 /// the whole. Its parentheses balance, unless it stands in angle brackets.
 pub(super) fn target(t: &str) -> Option<(&str, usize)> {
+    target_read(t, &mut 0)
+}
+
+/// The same, with how much of the text it took to know it.
+fn target_read<'a>(t: &'a str, read: &mut usize) -> Option<(&'a str, usize)> {
     let spaces = |s: &str| s.len() - s.trim_start_matches([' ', '\t', '\n', '\u{2028}']).len();
     let mut i = 1 + spaces(&t[1..]);
     let url = if let Some(rest) = t[i..].strip_prefix('<') {
-        let end =
-            until(rest, '>').filter(|&n| !rest[..n].contains(['\n', '\u{2028}']) && !unescaped(&rest[..n], '<'))?;
+        let end = until(rest, '>');
+        *read = end.unwrap_or(t.len());
+        let end = end.filter(|&n| !rest[..n].contains(['\n', '\u{2028}']) && !unescaped(&rest[..n], '<'))?;
         i += end + 2;
         &rest[..end]
     } else {
@@ -70,6 +89,7 @@ pub(super) fn target(t: &str) -> Option<(&str, usize)> {
                 _ => (),
             }
         }
+        *read = i;
         if depth > 0 {
             return None;
         }
@@ -80,10 +100,24 @@ pub(super) fn target(t: &str) -> Option<(&str, usize)> {
     if gap > 0
         && let Some(quote @ ('"' | '\'' | '(')) = t[i..].chars().next()
     {
-        i += 1 + until(&t[i + 1..], if quote == '(' { ')' } else { quote })? + 1;
+        let end = until(&t[i + 1..], if quote == '(' { ')' } else { quote });
+        *read = end.map_or(t.len(), |end| i + end);
+        i += 1 + end? + 1;
         i += spaces(&t[i..]);
     }
     t[i..].starts_with(')').then_some((url, i + 1))
+}
+
+/// Whether the address of a link or a picture starts before `end`.
+pub(super) fn addressed(text: &str, end: usize, fuel: &mut usize) -> bool {
+    text[..end].match_indices("](").any(|(i, _)| {
+        let mut read = 0;
+        let found = *fuel > 0
+            && !text[..i].ends_with('\\')
+            && target_read(&text[i + 1..], &mut read).is_some_and(|(url, _)| !url.is_empty());
+        *fuel = fuel.saturating_sub(read);
+        found
+    })
 }
 
 fn blank_before(rest: &str) -> bool {
@@ -110,11 +144,8 @@ fn unescaped(s: &str, c: char) -> bool {
 /// An address in angle brackets at the start of `t`: what it prints, where it
 /// leads and its length.
 pub(super) fn autolink(t: &str) -> Option<(&str, String, usize)> {
-    let end = t.find(['>', ' ', '\t', '\n', '\u{2028}']).filter(|&i| t[i..].starts_with('>'))?;
-    let url = &t[1..end];
-    if url.contains(|c: char| c == '<' || c.is_whitespace()) {
-        return None;
-    }
+    let end = 1 + t[1..].find(|c: char| matches!(c, '<' | '>') || c.is_whitespace())?;
+    let url = t[end..].starts_with('>').then(|| &t[1..end])?;
     let scheme = url.split_once(':').is_some_and(|(name, _)| {
         (2..=32).contains(&name.len())
             && name.starts_with(|c: char| c.is_ascii_alphabetic())
@@ -136,24 +167,42 @@ pub(super) fn autolink(t: &str) -> Option<(&str, String, usize)> {
 }
 
 pub(crate) fn definitions(src: &str) -> Links {
-    let mut links = Links::new();
-    let mut marker = "";
+    defined(src).links
+}
+
+/// Read the definitions outside listings and display formulas. Any fence of
+/// the same character closes a listing here, as in 1.x.
+pub(super) fn defined(src: &str) -> Definitions {
+    let mut found = Definitions::default();
+    if !src.contains("]:") {
+        return found;
+    }
+    let mut code = None;
     let mut maths = false;
-    for line in src.lines() {
-        let t = line.trim_start();
-        if !marker.is_empty() {
-            if t.starts_with(marker) && t.trim_end_matches(char::is_whitespace).chars().all(|c| marker.starts_with(c)) {
-                marker = "";
+    for (n, line) in src.split('\n').enumerate() {
+        let line = line.strip_suffix('\r').unwrap_or(line);
+        let t = line.trim_start_matches(' ');
+        let fence = ["\x60\x60\x60", "~~~"].into_iter().find(|f| line.len() - t.len() <= 3 && t.starts_with(f));
+        if fence.is_some() {
+            if code.is_none() {
+                code = fence;
+            } else if code == fence {
+                code = None;
             }
-        } else if let Some((m, _, _)) = super::extended::fence(line) {
-            marker = m;
-        } else if line.trim() == "$$" {
+        } else if code.is_some() {
+        } else if edges::trim(line) == "$$" {
             maths = !maths;
-        } else if !maths && let Some((k, url)) = definition(line) {
-            links.entry(k).or_insert(url);
+        } else if !maths && let Some((label, url, title)) = definition(line) {
+            found.lines.push(n as u32);
+            if !found.links.contains_key(&label) {
+                if !title.is_empty() {
+                    found.titles.insert(label.clone(), title.to_owned());
+                }
+                found.links.insert(label, url.to_owned());
+            }
         }
     }
-    links
+    found
 }
 
 pub(super) fn hash(source: &str) -> String {
@@ -165,198 +214,16 @@ pub(super) fn hash(source: &str) -> String {
     format!("{h:08x}{n:x}")
 }
 
+/// Whether a name can stand after `#` in the braces at the end of a line.
+fn named(id: &str) -> bool {
+    !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || b"_:.-".contains(&b))
+}
+
+/// The name in the braces that end the line of an image.
 fn label(text: &str) -> (&str, Option<&str>) {
-    if let Some((prefix, id)) = text.strip_suffix('}').and_then(|s| s.rsplit_once("{#"))
-        && !id.is_empty()
-        && id.chars().all(|c| c.is_alphanumeric() || "_:.-".contains(c))
-    {
-        return (prefix.trim_end(), Some(id));
-    }
-    (text, None)
-}
-
-fn caption(text: &str) -> Option<(&str, Option<&str>)> {
-    let (tag, words) = text.split_once(':')?;
-    if tag.eq_ignore_ascii_case("table") { Some(label(words.trim())) } else { None }
-}
-
-fn cells(text: &str) -> Option<Vec<String>> {
-    let mut parts = vec![];
-    let mut part = String::new();
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c == '\\'
-            && let Some(escaped) = chars.next()
-        {
-            if escaped != '|' {
-                part.push('\\');
-            }
-            part.push(escaped);
-        } else if c == '|' {
-            parts.push(part.trim().to_owned());
-            part.clear();
-        } else {
-            part.push(c);
-        }
-    }
-    if parts.is_empty() {
-        return None;
-    }
-    if !part.is_empty() || !text.ends_with('|') {
-        parts.push(part.trim().to_owned());
-    }
-    if text.starts_with('|') {
-        parts.remove(0);
-    }
-    Some(parts)
-}
-
-// A link contributes its label to the intrinsic column weight. Keep
-// the destination in the authored cell, but do not reserve its length
-// on the page. Consume each bracketed region at most once.
-fn visible(line: &str) -> String {
-    let mut out = String::with_capacity(line.len());
-    let mut rest = line;
-    while let Some(open) = rest.find('[') {
-        let label = &rest[open + 1..];
-        let Some((words, after)) = label.split_once(']') else { break };
-        let Some(target) = after.strip_prefix('(') else {
-            out.push_str(&rest[..rest.len() - after.len()]);
-            rest = after;
-            continue;
-        };
-        let Some((_, suffix)) = target.split_once(')') else { break };
-        let before = &rest[..open];
-        out.push_str(before.strip_suffix('!').unwrap_or(before));
-        out.push_str(words);
-        rest = suffix;
-    }
-    out.push_str(rest);
-    let mut remaining = out.chars().count();
-    out.retain(|c| {
-        remaining -= 1;
-        !matches!(c, '*' | '_' | '\x60' | '~') && (c != '\\' || remaining == 0)
-    });
-    out
-}
-
-fn weight(cells: impl Iterator<Item = String>) -> f64 {
-    let (mut longest, mut word) = (0, 0);
-    for line in cells {
-        let visible = visible(&line);
-        for part in visible.split('\n') {
-            longest = longest.max(part.trim().chars().count());
-            for token in part.split_whitespace() {
-                word = word.max(token.chars().count());
-            }
-        }
-    }
-    (word + 5) as f64 + longest.min(30).saturating_sub(word) as f64 * 0.5
-}
-
-fn model_cell(raw: &str) -> String {
-    let mut result = String::new();
-    let mut from = 0;
-    for (i, _) in raw.match_indices('<') {
-        if i < from {
-            continue;
-        }
-        let Some((tag, _)) = raw[i + 1..].split_once('>') else { break };
-        if tag.trim_end_matches('/').trim_end().eq_ignore_ascii_case("br") {
-            result.push_str(raw[from..i].trim_end());
-            result.push('\n');
-            from = i + 2 + tag.len();
-            from = raw.len() - raw[from..].trim_start().len();
-        }
-    }
-    result.push_str(&raw[from..]);
-    result
-}
-
-fn block_start(s: &str) -> bool {
-    s.starts_with('>')
-        || s.starts_with("::")
-        || s.starts_with("$$")
-        || s.starts_with("~~~")
-        || s.starts_with("\x60\x60\x60")
-        || s.starts_with('#') && s.trim_start_matches('#').starts_with(char::is_whitespace)
-}
-
-pub(super) fn table(src: &str, lines: &[LineSpan], i: usize) -> Option<(BlockKind, Value, usize)> {
-    let line = |k| lines.get(k).map(|l: &LineSpan| l.slice(src).trim()).unwrap_or("");
-    let mut cap = caption(line(i));
-    let header = if cap.is_some() { i + 1 + usize::from(line(i + 1).is_empty()) } else { i };
-    if !line(header).contains('|') || !line(header + 1).contains('-') || block_start(line(header)) {
-        return None;
-    }
-    let headings = cells(line(header))?;
-    let rules = cells(line(header + 1))?;
-    if rules.is_empty()
-        || headings.len() != rules.len()
-        || !rules.iter().all(|s| {
-            let core = s.strip_prefix(':').unwrap_or(s);
-            let core = core.strip_suffix(':').unwrap_or(core);
-            !core.is_empty() && core.bytes().all(|b| b == b'-')
-        })
-    {
-        return None;
-    }
-    let mut data = vec![headings];
-    let mut end = header + 2;
-    while end < lines.len() && !block_start(line(end)) && caption(line(end)).is_none() {
-        let Some(mut row) = cells(line(end)) else {
-            break;
-        };
-        // Ragged plain text must not amplify into an unbounded rectangle.
-        if (data.len() + 1).saturating_mul(rules.len()) > 1_000_000 {
-            return None;
-        }
-        row.resize(rules.len(), String::new());
-        data.push(row);
-        end += 1;
-    }
-    let source = (header..end).map(line).collect::<Vec<_>>().join("\n");
-    if cap.is_none() {
-        let after = end + usize::from(line(end).is_empty());
-        if let Some(next) = caption(line(after)) {
-            cap = Some(next);
-            end = after + 1;
-        }
-    }
-    let (words, id) = cap.unwrap_or_default();
-    let id = id.map(str::to_owned).unwrap_or_else(|| format!("gfm-table-{}", hash(&source)));
-    let rows: Vec<Vec<_>> = data
-        .iter()
-        .enumerate()
-        .map(|(r, row)| {
-            row.iter()
-                .enumerate()
-                .map(|(c, cell)| {
-                    let mut v = json!({"content":model_cell(cell)});
-                    if r == 0 {
-                        v["isHeader"] = true.into();
-                    }
-                    let rule = &rules[c];
-                    match (rule.starts_with(':'), rule.ends_with(':')) {
-                        (true, true) => v["align"] = "center".into(),
-                        (true, false) => v["align"] = "left".into(),
-                        (false, true) => v["align"] = "right".into(),
-                        _ => (),
-                    }
-                    v
-                })
-                .collect()
-        })
-        .collect();
-    let widths: Vec<_> = (0..rules.len()).map(|i| weight(data.iter().map(|row| model_cell(&row[i])))).collect();
-    let mut model = json!({"id":id,"kind":"table","typeId":"unnumbered","table":{"model":{"rows":rows,"headerRowCount":1,"columnWidths":widths}}});
-    if words.is_empty() {
-        model["placement"] = json!({"position":"here"});
-    } else {
-        model["typeId"] = "table".into();
-        model["caption"] = words.into();
-    }
-    Some((BlockKind::Resource(id.into()), model, end))
+    let braces = text.strip_suffix('}').and_then(|s| s.rsplit_once('{')).filter(|(_, id)| !id.contains('}'));
+    let id = braces.and_then(|(_, id)| edges::trim(id).strip_prefix('#')).filter(|id| named(id));
+    braces.zip(id).map_or((text, None), |((prefix, _), id)| (edges::trim_end(prefix), Some(id)))
 }
 
 /// Text with the character after each backslash alone.
@@ -444,21 +311,32 @@ fn image_at(text: &str) -> Option<(&str, &str, &str)> {
 
 /// The address and the title of a destination.
 fn destination(text: &str) -> (String, Option<String>) {
-    let text = text.trim();
+    let text = edges::trim(text);
     let (file, rest) = match text.strip_prefix('<') {
         Some(inner) => inner.split_once('>').unwrap_or((inner, "")),
-        None => text.split_once(char::is_whitespace).unwrap_or((text, "")),
+        None => text.split_once(edges::space).unwrap_or((text, "")),
     };
-    let rest = rest.trim();
-    let title = rest
+    let title = edges::trim(rest)
         .strip_prefix(['"', '\'', '('])
         .and_then(|s| s.strip_suffix(['"', '\'', ')']))
-        .map(|s| plain(s).trim().to_owned())
+        .map(|s| edges::trim(&plain(s)).to_owned())
         .filter(|s| !s.is_empty());
     (plain(file), title)
 }
 
-pub(super) fn image(source: &str, options: &Options<'_>) -> Option<(BlockKind, Value)> {
+/// The words and the label of `![words][label]`.
+fn referring(text: &str) -> Option<(&str, &str)> {
+    let words = text.strip_prefix("![")?;
+    let end = until(words, ']')?;
+    let label = words[end + 1..].strip_prefix('[')?;
+    until(label, ']').filter(|&n| n + 1 == label.len()).map(|n| (&words[..end], &label[..n]))
+}
+
+pub(super) fn image(
+    source: &str,
+    options: &Options<'_>,
+    titles: &BTreeMap<String, String>,
+) -> Option<(BlockKind, Value)> {
     let (original, name) = label(source);
     let mut href = None;
     let (alt, file, title) = if let Some(inner) = original.strip_prefix('[').filter(|s| s.starts_with("![")) {
@@ -468,19 +346,19 @@ pub(super) fn image(source: &str, options: &Options<'_>) -> Option<(BlockKind, V
         href = Some(destination(&link[..end]).0);
         let (file, title) = destination(address);
         (alt, file, title)
-    } else if let Some((alt, address, "")) = image_at(original) {
+    } else if let Some((alt, label)) = referring(original) {
+        let label = key(if label.is_empty() { alt } else { label });
+        (alt, options.links.get(&label)?.clone(), titles.get(&label).cloned())
+    } else {
+        let (alt, address, _) = image_at(original).filter(|(.., rest)| rest.is_empty())?;
         let (file, title) = destination(address);
         (alt, file, title)
-    } else {
-        let (alt, rest) = original.strip_prefix("![")?.split_once(']')?;
-        let label = rest.strip_prefix('[')?.strip_suffix(']')?;
-        (alt, options.links.get(&key(if label.is_empty() { alt } else { label }))?.clone(), None)
     };
     if file.is_empty() {
         return None;
     }
     let id = name.map(str::to_owned).unwrap_or_else(|| format!("gfm-image-{}", hash(source)));
-    let mut model = json!({"id":id,"kind":"image","typeId":"unnumbered","file":file,"alt":plain(alt).trim(),"placement":{"position":"here"}});
+    let mut model = json!({"id":id,"kind":"image","typeId":"unnumbered","file":file,"alt":edges::trim(&plain(alt)),"placement":{"position":"here"}});
     if let Some(href) = href {
         model["link"] = href.into();
     }

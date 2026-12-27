@@ -205,6 +205,9 @@ def main():
                 totals["containersOnlyNative"] += extra
                 expected += [code] * extra
         record("issues", sorted(expected), sorted(found))
+        if "places" in b:
+            places = [[i["kind"], i["sourceStart"], i["sourceEnd"]] for i in a["issues"]]
+            record("issuePlaces", [], [p for p in places if p not in b["places"]])
         if len(left) != len(right):
             pos = next((j for j, (x, y) in enumerate(zip(left, right))
                         if x["type"] != y["type"] or x.get("sourceStart") != y.get("sourceStart")), min(len(left), len(right)))

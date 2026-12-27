@@ -1,12 +1,16 @@
 //! Inline reader for runs the compact arena leaves to its caller. Every
 //! transformation emits its source position at the same time as the text.
 mod balloon;
+mod crossing;
+mod pairs;
+mod whole;
 use super::{Annotation, Attributes, Block, BlockKind, Inline, Marks, Options, extended::attrs, gfm, text::Builder};
 use crate::style::annotations;
 use postext_parse::arena::OPT_PLUS_UNDERLINE;
 use postext_parse::edges::{is_ruby_base_char, trim_line};
 use postext_parse::utf16::utf16_len;
 use std::ops::Range;
+use whole::Within;
 
 fn units(s: &str) -> usize {
     utf16_len(s.as_bytes()) as usize
@@ -137,7 +141,11 @@ pub(super) fn read_lines(
         } else {
             append_line(&mut builder, &mut annotations, t, begin, opts, context, &[], isolates.as_deref_mut());
         }
-        previous = Some((break_at.unwrap_or(begin + units(t)), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
+        // The space between two lines is the first plain one after the words.
+        let odd = &source[lead + t.len()..];
+        let odd = odd.find([' ', '\t', '\u{a0}', if opts.balloon { '\r' } else { '\n' }]).map_or("", |i| &odd[..i]);
+        let end = begin + units(t) + units(odd);
+        previous = Some((break_at.unwrap_or(end), hard, t.trim_end_matches(['*', '_']).ends_with(east)));
         start += units(source);
     }
     if let Some(j) = joined {
@@ -228,8 +236,26 @@ fn append_line(
     isolates: Option<&mut Vec<super::Isolate>>,
 ) {
     let fuel = raw.len().saturating_mul(48).saturating_add(1024);
-    let mut reader = Reader { out, annotations, isolates, opts, context, starts, fuel };
-    reader.scan(raw, at, &Format::default(), 0);
+    let mut reader = Reader {
+        out,
+        annotations,
+        isolates,
+        opts,
+        context,
+        starts,
+        fuel,
+        links: None,
+        pieces: Default::default(),
+        unclosed: false,
+    };
+    if let Some((text, links)) = reader.crossed(raw) {
+        reader.links = Some(links);
+        reader.pieces = reader.pieces(&text);
+        reader.scan(&text, at, &Format::default(), 0);
+    } else {
+        reader.pieces = reader.pieces(raw);
+        reader.scan(raw, at, &Format::default(), 0);
+    }
 }
 
 struct Reader<'a, 'b> {
@@ -242,6 +268,11 @@ struct Reader<'a, 'b> {
     /// Where the lines of a joined text start.
     starts: &'a [usize],
     fuel: usize,
+    /// The links of a text whose emphasis crosses them.
+    links: Option<crossing::Links>,
+    pieces: whole::Pieces,
+    /// Whether a formula did not end.
+    unclosed: bool,
 }
 
 /// Find the end of one bracketed expression, respecting quoted delimiters,
@@ -360,18 +391,29 @@ fn delimiter<'a>(
     s: &'a str,
     before: Option<char>,
     plus: bool,
+    pieces: Within<'_>,
     budget: &mut usize,
-) -> Option<(&'a str, &'a str, usize)> {
+) -> Option<(&'a str, &'a str, usize, usize)> {
     let first = s.chars().next()?;
     let count = s.bytes().take_while(|&b| b == first as u8).take(4).count();
-    let valid = match first {
-        '*' | '_' => count <= 3,
-        '~' => count <= 2,
-        '^' => count == 1,
-        '+' => plus && count == 2,
-        _ => false,
-    };
-    if !valid || s.len() <= count || before == Some(first) {
+    if matches!(first, '~' | '+' | '^') {
+        if count == 2
+            && before != Some(first)
+            && (first == '~' || first == '+' && plus)
+            && let Some(end) = pairs::struck(&s[2..], first, pieces.after(2), budget)
+        {
+            return Some((&s[..2], &s[2..2 + end], end + 4, 0));
+        }
+        let end = Some(first).filter(|c| *c != '+').and_then(|_| pairs::raised(s, before, pieces, budget))?;
+        if parted(&s[1..], end, pieces.after(1), budget) {
+            return None;
+        }
+        let body = &s[1..1 + end];
+        // A sign like it at the start of the words is text.
+        let signs = body.len() - body.trim_start_matches(first).len();
+        return Some((&s[..1], body, end + 2, signs));
+    }
+    if !matches!(first, '*' | '_') || count > 3 || s.len() <= count || before == Some(first) {
         return None;
     }
     let rest = &s[count..];
@@ -384,21 +426,13 @@ fn delimiter<'a>(
     if first == '_' && before.is_some_and(|c| c.is_alphanumeric() && !east(c)) {
         return None;
     }
-    if first == '~'
-        && count == 1
-        && before.is_some_and(|c| {
-            c.is_ascii_digit() && rest.starts_with(|n: char| n.is_ascii_digit()) || east(c) && rest.starts_with(east)
-        })
-    {
-        return None;
-    }
     if count == 3
         && !rest.contains(&s[..count])
         && let Some(k) = rest.find(&s[..2])
         && k > 1
         && rest[..k].contains(first)
     {
-        return Some((&s[..2], &s[2..3 + k], 5 + k));
+        return Some((&s[..2], &s[2..3 + k], 5 + k, 0));
     }
     if first == '*'
         && count == 3
@@ -406,36 +440,69 @@ fn delimiter<'a>(
         && let Some(k) = rest.find("**").filter(|&k| k > 0 && !rest[..k].contains('*'))
         && let Some(end) = lone_star(rest, k + 2)
     {
-        return Some((&s[..1], &s[1..3 + end], 4 + end));
+        return Some((&s[..1], &s[1..3 + end], 4 + end, 0));
     }
-    let end = closing(rest, &s[..count], budget)?;
-    Some((&s[..count], &rest[..end], 2 * count + end))
+    let end = closing(rest, &s[..count], pieces.after(count), budget)?;
+    Some((&s[..count], &rest[..end], 2 * count + end, 0))
 }
 
 /// Emphasis that a run of asterisks opens with only some of them. The rest are
 /// text at its start, and the last number says how many: `***a**` is a star and
 /// a bold a.
-fn uneven<'a>(s: &'a str, before: Option<char>, budget: &mut usize) -> Option<(&'a str, &'a str, usize, usize)> {
+fn uneven<'a>(
+    s: &'a str,
+    before: Option<char>,
+    pieces: Within<'_>,
+    budget: &mut usize,
+) -> Option<(&'a str, &'a str, usize, usize)> {
+    if before == Some('*') {
+        return None;
+    }
     let run = s.bytes().take_while(|&b| b == b'*').count();
     let rest = &s[run..];
     let inner = rest.chars().next().filter(|c| !c.is_whitespace())?;
-    if run < 2 || before == Some('*') || !flanks(before, Some(inner)) {
+    if run < 2 || !flanks(before, Some(inner)) {
         return None;
     }
     (1..=(run - 1).min(3)).rev().find_map(|count| {
-        let end = closing(rest, &s[..count], budget)?;
+        let end = closing(rest, &s[..count], pieces.after(run), budget)?;
         Some((&s[..count], &s[count..run + end], run + end + count, run - count))
     })
 }
 
+/// Whether an emphasis opens before `end`. It is read before a raised or
+/// lowered text, and parts the one around it.
+fn parted(rest: &str, end: usize, pieces: Within<'_>, budget: &mut usize) -> bool {
+    let mut at = 0;
+    while let Some(next) = rest[at..end].find(['*', '_']) {
+        let i = at + next;
+        let before = rest[..i].chars().next_back();
+        at = i + 1;
+        if !pieces.holds(i)
+            && before != Some('\\')
+            && delimiter(&rest[i..], before, false, pieces.after(i), budget).is_some()
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Where the text of an emphasis opened by `marker` ends in `rest`.
-fn closing(rest: &str, marker: &str, budget: &mut usize) -> Option<usize> {
+fn closing(rest: &str, marker: &str, pieces: Within<'_>, budget: &mut usize) -> Option<usize> {
     let (first, count) = (marker.chars().next()?, marker.len());
-    let mut last = 0;
+    let (mut last, mut past) = (0, 0);
     for (end, _) in rest.match_indices(marker) {
         *budget = budget.checked_sub(end - last + 1)?;
         last = end;
+        if end < past || pieces.holds(end) {
+            continue;
+        }
         let words = &rest[..end];
+        // Only the first mark of a run is looked at.
+        if words.ends_with(first) {
+            continue;
+        }
         // The last asterisks of a run close it. The ones before them are
         // text, or close an emphasis inside.
         let more = if first == '*' { rest[end + count..].bytes().take_while(|&b| b == b'*').count() } else { 0 };
@@ -445,7 +512,7 @@ fn closing(rest: &str, marker: &str, budget: &mut usize) -> Option<usize> {
         let body = &rest[..end];
         let tail = &rest[end + count..];
         if words.is_empty()
-            || !escaped && words.ends_with(['\\', first])
+            || !escaped && words.ends_with('\\')
             || words.ends_with(char::is_whitespace)
             || tail.starts_with(first)
         {
@@ -458,11 +525,18 @@ fn closing(rest: &str, marker: &str, budget: &mut usize) -> Option<usize> {
         if first == '*' && !flanks(tail.chars().next(), inner) {
             continue;
         }
-        if first == '^' && matches!(body, "_" | "o" | "O") {
+        if count == 1 && matches!(first, '_' | '*') && (pieces.shows(body, "**") || pieces.shows(body, "__")) {
             return None;
         }
-        if count == 1 && matches!(first, '_' | '*') && (body.contains("**") || body.contains("__")) {
-            return None;
+        // A pair that opens strong words closes nothing.
+        if first == '*'
+            && (count, more) == (1, 1)
+            && flanks(inner, tail.chars().next())
+            && !tail.starts_with(char::is_whitespace)
+            && closing(tail, "**", pieces.after(end + count), budget).is_some()
+        {
+            past = end + count;
+            continue;
         }
         return Some(end);
     }
@@ -471,6 +545,14 @@ fn closing(rest: &str, marker: &str, budget: &mut usize) -> Option<usize> {
 }
 
 impl Reader<'_, '_> {
+    /// Where the formula that starts here ends. The address of a link or a
+    /// picture has none, and none goes over it.
+    fn formula(&mut self, tail: &str) -> Option<usize> {
+        let end = if self.opts.prices { formula(tail, &mut self.fuel) } else { close(tail, '$', '$', &mut self.fuel) };
+        end.filter(|&end| end > 1 && !tail[..end].contains(['\n', '\u{2028}']))
+            .filter(|&end| !gfm::addressed(tail, end, &mut self.fuel))
+    }
+
     fn object(&mut self, mark: &str, range: Range<usize>, role: Inline, format: &Format, mut attrs: Attributes) {
         attrs.extend(annotations::inherited(&format.attrs));
         self.out.push(mark, range.start, &format.marks, role, &attrs, Some(range));
@@ -480,9 +562,9 @@ impl Reader<'_, '_> {
         self.out.push(s, at, &f.marks, f.role.clone(), &f.attrs, None);
     }
 
-    fn scan(&mut self, raw: &str, mut at: usize, f: &Format, depth: u8) {
+    fn scan(&mut self, raw: &str, mut at: usize, base: &Format, depth: u8) {
         if depth >= 24 || self.fuel == 0 {
-            self.emit(raw, at, f);
+            self.literal(raw, at, base);
             return;
         }
         let mut pos = 0;
@@ -490,6 +572,14 @@ impl Reader<'_, '_> {
             let tail = &raw[pos..];
             let before = raw[..pos].chars().next_back();
             let c = tail.chars().next().unwrap();
+            let skipped = self.skipped();
+            if let Some(mark) = self.edge(c) {
+                at += mark + self.skipped() - skipped;
+                pos += c.len_utf8();
+                continue;
+            }
+            let own = self.within(base);
+            let f = own.as_ref().unwrap_or(base);
             let mut size = None;
             if self.fuel > 0 {
                 match c {
@@ -501,9 +591,13 @@ impl Reader<'_, '_> {
                             size = Some(2);
                         }
                     }
-                    _ if self.context == Context::Design && !"*_~^".contains(c) => (),
-                    ' ' => {
-                        let after = tail.trim_start_matches(' ');
+                    _ if self.context == Context::Design
+                        && !"*_~^".contains(c)
+                        && ![":tcy[", ":upright[", ":sideways["].iter().any(|m| tail.starts_with(m)) => {}
+                    // The spaces of a title are one, and a tab is a space there.
+                    ' ' | '\t' | '\u{c}' if c != '\t' || self.context == Context::Heading => {
+                        let title = self.context == Context::Heading;
+                        let after = tail.trim_start_matches(|c| matches!(c, ' ' | '\u{c}') || title && c == '\t');
                         size = Some(tail.len() - after.len());
                         if !self.out.is_empty()
                             && !(self.opts.balloon && (self.out.ends_with('\u{2028}') || after.starts_with('\u{2028}')))
@@ -562,16 +656,9 @@ impl Reader<'_, '_> {
                         self.emit("$$", at, f);
                         size = Some(2);
                     }
-                    '$' => {
-                        let end = if self.opts.prices {
-                            formula(tail, &mut self.fuel)
-                        } else {
-                            close(tail, '$', '$', &mut self.fuel)
-                        };
-                        if let Some(end) = end
-                            && end > 1
-                            && !tail[..end].contains(['\n', '\u{2028}'])
-                        {
+                    // One that nothing closes ends the formulas of the text.
+                    '$' if !self.unclosed => {
+                        if let Some(end) = self.formula(tail) {
                             let tex = &tail[1..end];
                             // Only the readers link a formula. In print it
                             // has no address, as in 1.x.
@@ -583,17 +670,19 @@ impl Reader<'_, '_> {
                         } else if !self.opts.prices && matches!(self.context, Context::Body | Context::Heading) {
                             let first = self.opts.dollar.get().unwrap_or(at);
                             self.opts.dollar.set(Some(first.min(at)));
+                            self.unclosed = true;
                         }
                     }
                     '\\' => size = self.backslash(tail, at, f, pos == 0 || self.starts.binary_search(&at).is_ok()),
                     '!' if tail.starts_with("![") => {
                         size = self.picture(tail);
-                        if size.is_some() && tail.trim_end().len() == size.unwrap_or(0) {
+                        // The space before a mark is not the mark's to take.
+                        if depth == 0 && size.is_some() && tail.trim_end().len() == size.unwrap_or(0) {
                             self.out.trim_space();
                         }
                     }
                     '[' => size = self.bracket(tail, before, at, f, depth),
-                    ':' if before != Some(':') => size = self.mark(tail, at, f, depth),
+                    ':' if directed(tail, before) => size = self.mark(tail, at, f, depth),
                     '{' => size = self.ruby(tail, at, f),
                     '@' if self.opts.balloon
                         && !before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '\\')) =>
@@ -605,8 +694,7 @@ impl Reader<'_, '_> {
                     }
                     '@' if !self.opts.balloon
                         && !before.is_some_and(|v| {
-                            (v.is_alphanumeric() && !crate::citations::east(v))
-                                || matches!(v, '_' | '\\' | '@' | ']' | '-')
+                            (v.is_alphanumeric() && !crate::citations::east(v)) || matches!(v, '_' | '\\')
                         }) =>
                     {
                         let token = tail
@@ -617,7 +705,9 @@ impl Reader<'_, '_> {
                         if let Some((role, attrs)) = cross_reference(token) {
                             self.object("\u{2063}", at..at + units(token), role, f, attrs);
                             size = Some(token.len());
-                        } else if let Some(key) = crate::citations::key(&tail[1..]) {
+                        } else if !matches!(before, Some('@' | ']' | '-'))
+                            && let Some(key) = crate::citations::key(&tail[1..])
+                        {
                             let mut end = key.len() + 1;
                             let rest = &tail[end..];
                             if let Some(after) =
@@ -677,12 +767,12 @@ impl Reader<'_, '_> {
                                 })
                             } else {
                                 let before = if escaped { Some('\u{e100}') } else { before };
-                                delimiter(tail, before, plus, &mut self.fuel)
-                                    .map(|(marker, body, len)| (marker, body, len, 0))
-                                    .or_else(|| uneven(tail, before, &mut self.fuel).filter(|_| c == '*'))
+                                let pieces = self.pieces.within(tail);
+                                delimiter(tail, before, plus, pieces, &mut self.fuel)
+                                    .or_else(|| uneven(tail, before, pieces, &mut self.fuel).filter(|_| c == '*'))
                             }
                         } {
-                            let mut inner = f.clone();
+                            let mut inner = base.clone();
                             match marker {
                                 "**" | "__" => inner.marks.bold = true,
                                 "*" | "_" => inner.marks.italic = true,
@@ -693,13 +783,13 @@ impl Reader<'_, '_> {
                                 "~~" => inner.marks.strike = true,
                                 "++" => inner.marks.underline = true,
                                 "^" | "~" => {
-                                    address(f, &mut inner.attrs);
+                                    address(base, &mut inner.attrs);
                                     inner.role = Inline::Mark(if c == '^' { "sup" } else { "sub" }.into());
                                 }
                                 _ => (),
                             }
                             if literals > 0 {
-                                self.emit(&body[..literals], at, &inner);
+                                self.literal(&body[..literals], at, &inner);
                             }
                             self.scan(&body[literals..], at + marker.len() + literals, &inner, depth + 1);
                             size = Some(len);
@@ -713,7 +803,7 @@ impl Reader<'_, '_> {
             } else {
                 let mut end = c.len_utf8();
                 for (i, ch) in tail.char_indices().skip(1) {
-                    if " \t\x60$\\[:{@<*_~^+".contains(ch) || tail[i..].starts_with("![") {
+                    if " \t\u{c}\x60$\\[:{@<*_~^+".contains(ch) || tail[i..].starts_with("![") || self.at_edge(ch) {
                         break;
                     }
                     end = i + ch.len_utf8();
@@ -721,7 +811,7 @@ impl Reader<'_, '_> {
                 self.emit(&tail[..end], at, f);
                 end
             };
-            at += units(&tail[..take]);
+            at += units(&tail[..take]) + self.skipped() - skipped;
             pos += take;
         }
     }
@@ -781,11 +871,50 @@ impl Reader<'_, '_> {
         Some(end + 1 + stop)
     }
 
+    /// Whether `[words](url)`, `[words][id]`, `[id][]` or `[id]` starts here.
+    fn leads(&self, text: &str, suffix: &str, before: Option<char>) -> bool {
+        suffix.starts_with('(') && !text.is_empty()
+            || self.opts.has(postext_parse::arena::OPT_GFM)
+                && !matches!(before, Some(':' | '!' | ']'))
+                && !suffix.starts_with('{')
+                && !self.opts.links.is_empty()
+                && !text.starts_with('[')
+                && !text.trim().is_empty()
+                && (suffix.starts_with('[') || self.opts.links.contains_key(&gfm::key(text)))
+    }
+
+    /// The address of a link and its length. One that is not well formed ends
+    /// at the first `)` and leads nowhere.
+    fn address<'s>(&mut self, text: &str, suffix: &'s str) -> Option<(Option<&'s str>, usize)>
+    where
+        Self: 's,
+    {
+        if suffix.starts_with('(') {
+            return Some(match gfm::target(suffix) {
+                Some((url, stop)) if !url.is_empty() => (Some(url), stop),
+                _ => (None, self.find(suffix, ')').filter(|&i| i > 1)? + 1),
+            });
+        }
+        let (raw, stop) = if suffix.starts_with('[') {
+            let stop = close(suffix, '[', ']', &mut self.fuel)?;
+            (&suffix[1..stop], stop + 1)
+        } else {
+            ("", 0)
+        };
+        Some((Some(self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()), stop))
+    }
+
+    /// The note that `[^id]` calls here, where calls are read.
+    fn call<'s>(&self, t: &'s str) -> Option<&'s str> {
+        let read = self.opts.calls && matches!(self.context, Context::Body | Context::Snippet);
+        t.strip_prefix("[^").filter(|_| read)?.split_once(']').map(|(id, _)| id).filter(|id| valid_id(id))
+    }
+
     fn bracket(&mut self, t: &str, before: Option<char>, at: usize, f: &Format, depth: u8) -> Option<usize> {
         let end = close(t, '[', ']', &mut self.fuel)?;
         let text = &t[1..end];
         let suffix = &t[end + 1..];
-        if self.opts.exercise > 0
+        if self.opts.exercise.get()
             && let Some(inner) = text.strip_prefix('[').and_then(|s| s.strip_suffix(']'))
         {
             let mut used = end + 1;
@@ -799,50 +928,17 @@ impl Reader<'_, '_> {
             self.object("\u{e1a0}", at..at + units(&t[..used]), Inline::Object("gap".into(), inner.into()), f, props);
             return Some(used);
         }
-        if !self.opts.balloon
-            && let Some(id) = text.strip_prefix('^').filter(|s| valid_id(s))
-        {
+        if let Some(id) = self.call(t) {
             self.object("\u{e1a6}", at..at + units(&t[..=end]), Inline::Footnote(id.into()), f, Attributes::new());
         } else if let Some((role, attrs)) = cross_reference(text) {
             self.object("\u{2063}", at..at + units(&t[..=end]), role, f, attrs);
-        } else if suffix.starts_with('(') && !text.is_empty()
-            || self.opts.has(postext_parse::arena::OPT_GFM)
-                && !matches!(before, Some(':' | '!' | ']'))
-                && !suffix.starts_with('{')
-                && !self.opts.links.is_empty()
-                && !text.starts_with('[')
-                && !text.trim().is_empty()
-                && (suffix.starts_with('[') || self.opts.links.contains_key(&gfm::key(text)))
-        {
-            // `[words](url)`, `[words][id]`, `[id][]` or `[id]`. An address
-            // that is not well formed ends at the first `)` and leads nowhere.
-            let (url, stop) = if suffix.starts_with('(') {
-                match gfm::target(suffix) {
-                    Some((url, stop)) if !url.is_empty() => (Some(url), stop),
-                    _ => (None, self.find(suffix, ')').filter(|&i| i > 1)? + 1),
-                }
-            } else {
-                let (raw, stop) = if suffix.starts_with('[') {
-                    let stop = close(suffix, '[', ']', &mut self.fuel)?;
-                    (&suffix[1..stop], stop + 1)
-                } else {
-                    ("", 0)
-                };
-                (Some(self.opts.links.get(&gfm::key(if raw.is_empty() { text } else { raw }))?.as_str()), stop)
-            };
+        } else if self.leads(text, suffix, before) {
+            let (url, stop) = self.address(text, suffix)?;
             let Some(url) = url else {
                 self.scan(text, at + 1, f, depth + 1);
                 return Some(end + 1 + stop);
             };
-            let mut inner = f.clone();
-            // Raised words stay raised in a link.
-            match &f.role {
-                Inline::Mark(name) if matches!(&**name, "sup" | "sub") => {
-                    inner.attrs.insert("href".into(), url.into());
-                }
-                _ => inner.role = Inline::Link(url.into()),
-            }
-            self.scan(text, at + 1, &inner, depth + 1);
+            self.scan(text, at + 1, &crossing::linked(f, url), depth + 1);
             return Some(end + 1 + stop);
         } else if suffix.starts_with("{#")
             && let Some(stop) = self.find(suffix, '}')
@@ -872,7 +968,7 @@ impl Reader<'_, '_> {
     fn ruby(&mut self, t: &str, at: usize, f: &Format) -> Option<usize> {
         let end = self.find(t, '}')?;
         let (base, rt) = t[1..end].split_once('|')?;
-        if base.is_empty() || !base.chars().all(is_ruby_base_char) || rt.trim().is_empty() || rt.contains('{') {
+        if base.is_empty() || !base.chars().any(is_ruby_base_char) || rt.trim().is_empty() || rt.contains('{') {
             return None;
         }
         let start = self.out.reading_start();
@@ -881,10 +977,22 @@ impl Reader<'_, '_> {
         Some(end + 1)
     }
 
+    /// The attributes in the braces after the words of a mark. Braces that
+    /// never close are text.
+    fn blob<'s>(&mut self, t: &'s str, name: &str) -> Option<&'s str> {
+        let end = self.find(t, '}')?;
+        let blob = &t[1..end];
+        (!blob.contains(['\n', '\u{2028}']) && !(annotated(name) && blob.contains('{'))).then_some(blob)
+    }
+
     fn mark(&mut self, t: &str, at: usize, f: &Format, depth: u8) -> Option<usize> {
         let rest = t[1..].trim_start_matches(|c: char| c.is_ascii_alphabetic());
         let name = &t[1..t.len() - rest.len()];
         if name == "tab" && !rest.starts_with('{') {
+            // `:tab` before a letter is text.
+            if rest.starts_with(char::is_alphabetic) {
+                return None;
+            }
             self.object("\t", at..at + 4, Inline::Mark(name.into()), f, Attributes::new());
             return Some(4);
         }
@@ -919,35 +1027,27 @@ impl Reader<'_, '_> {
         }
         let mut n = name.len() + 1;
         let text = if rest.starts_with('[') {
-            let end = close(rest, '[', ']', &mut self.fuel)?;
+            let end = if matches!(name, "chip" | "conum" | "index") {
+                pairs::label(rest, name != "index", &mut self.fuel)?
+            } else {
+                close(rest, '[', ']', &mut self.fuel)?
+            };
             n += end + 1;
             Some(&rest[1..end])
         } else {
             None
         };
+        // Some marks take no attributes, and a word with its reading after the
+        // words of a mark is text.
         let has_attrs = t[n..].starts_with('{')
-            && (!self.opts.balloon
-                || matches!(name, "chip" | "conum")
-                || !matches!(name, "tcy" | "upright" | "sideways") && !balloon::compact_ruby(&t[n..]));
-        let blob = if has_attrs {
-            match close(&t[n..], '{', '}', &mut self.fuel) {
-                Some(end) => {
-                    let blob = &t[n + 1..n + end];
-                    n += end + 1;
-                    Some(blob)
-                }
-                // A brace that never closes is text after the words.
-                None if text.is_some() => {
-                    let end = self.find(&t[n..], '}');
-                    let from = n;
-                    n += end.map_or(0, |end| end + 1);
-                    end.map(|end| &t[from + 1..from + end])
-                }
-                None => return None,
-            }
-        } else {
-            None
-        };
+            && !matches!(name, "tcy" | "upright" | "sideways" | "smallcaps" | "underline")
+            && !((self.opts.balloon && !matches!(name, "chip" | "conum") || annotated(name))
+                && balloon::compact_ruby(&t[n..]));
+        let blob = if has_attrs { self.blob(&t[n..], name) } else { None };
+        if has_attrs && blob.is_none() && text.is_none() {
+            return None;
+        }
+        n += blob.map_or(0, |blob| blob.len() + 2);
         let mut props = blob.map(attrs).unwrap_or_default();
         if matches!(name, "chip" | "swatch" | "conum" | "icon") {
             // Reserve href for an enclosing Markdown link. The object
@@ -1017,7 +1117,10 @@ impl Reader<'_, '_> {
                 match name {
                     "underline" => inner.marks.underline = true,
                     "ruby" => {
-                        let rt = inner.attrs.get("rt")?;
+                        let Some(rt) = inner.attrs.get("rt") else {
+                            self.scan(body, inner_at, f, depth + 1);
+                            return Some(n);
+                        };
                         let start = self.out.reading_start();
                         // Prevent the base from merging with preceding text.
                         let base = Format {
@@ -1057,6 +1160,17 @@ impl Reader<'_, '_> {
         }
         Some(n)
     }
+}
+
+/// Whether a mark can start at this colon. Only the marks that print nothing
+/// do not follow another colon.
+fn directed(tail: &str, before: Option<char>) -> bool {
+    before != Some(':') || !tail.starts_with(":index") && !tail.starts_with(":anchor")
+}
+
+/// A mark on words that can have a reading of their own after it.
+fn annotated(name: &str) -> bool {
+    matches!(name, "dots" | "name" | "book" | "ruby" | "warichu" | "ltr" | "rtl" | "sideline" | "kunten" | "span")
 }
 
 /// Words and objects in a mark keep the address of the link around it. One that

@@ -54,18 +54,25 @@ pub(crate) fn clear_url<'a>(mut text: &'a str, prefixes: &[&str]) -> &'a str {
 pub(crate) fn doi(t: &str) -> &str {
     clear_url(t, &["doi:", "http://doi.org/", "https://doi.org/", "http://dx.doi.org/", "https://dx.doi.org/"])
 }
+/// The DOI of an article or, without one, that of its front matter.
+pub(crate) fn own_doi(article: &Value, other: &Value) -> String {
+    let text = Some(scalar(&article["doi"])).filter(|t| !t.is_empty()).unwrap_or_else(|| scalar(other));
+    doi(&text).to_owned()
+}
 pub(crate) fn person(v: &Value) -> Option<Value> {
     let mut name = json!({});
     if v.is_object() {
-        let family = first(v, &["family", "surname", "last"]);
+        let first = |keys: &[&str]| keys.iter().map(|k| scalar(&v[*k])).find(|t| !t.is_empty()).unwrap_or_default();
+        let family = first(&["family", "surname", "last"]);
         if !family.is_empty() {
             name["family"] = family.into();
-            set(&mut name, "given", first(v, &["given", "given-names", "first"]));
-            set(&mut name, "suffix", s(&v["suffix"]));
+            set(&mut name, "given", first(&["given", "given-names", "first"]));
+            set(&mut name, "suffix", first(&["suffix"]));
             return Some(name);
         }
     }
-    let raw = if v.is_string() { s(v) } else { s(&v["literal"]) };
+    let raw = scalar(if v.is_object() { &v["literal"] } else { v });
+    let raw = raw.as_str();
     if raw.is_empty() {
         return None;
     }
@@ -177,7 +184,7 @@ impl<'a> Front<'a> {
         let journal = &a["journal"];
         let title = || if journal.is_string() { s(journal).to_owned() } else { scalar(&journal["title"]) };
         let abbreviated = || Some(scalar(&journal["abbrev"])).filter(|s| !s.is_empty()).unwrap_or_else(title);
-        let doi = || doi(s(selected(&a["doi"], self.value("doi"))));
+        let doi = || own_doi(a, self.value("doi"));
         match name {
             "authors" => self.authors(a).into(),
             "affiliations" => affiliations(a).into(),
@@ -187,7 +194,7 @@ impl<'a> Front<'a> {
                     let Some(name) = named(author) else { continue };
                     out.push_str(if out.is_empty() { "" } else { "; " });
                     out.push_str(&name);
-                    let email = s(&author["email"]);
+                    let email = scalar(&author["email"]);
                     if !email.is_empty() {
                         let _ = write!(out, ", {email}");
                     }

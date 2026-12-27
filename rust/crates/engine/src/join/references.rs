@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn references_are_those_that_the_reader_sees() {
-        let text = "---\ntitle: a\n---\n\nVéase :ref{id=\"a\"}, :ref{kind=\"id=x\" #b} y \\ref{c}.\n\n```\n:ref{id=\"a\"}\n```\n\n::resource{id=\"d\"}\n\n::resource{ id=“a” }\n";
+        let text = "---\ntitle: a\n---\n\nVéase :ref{id=\"a\"}, :ref{kind=\"id=x\" #b} y \\ref{c}.\n\n```\n:ref{id=\"a\"}\n```\n\n::resource{id=\"d\"}\n\n:ref{ id=“a” }\n";
         let found: Vec<_> = references(text).unwrap().into_iter().map(|r| &text[r]).collect();
         assert_eq!(found, ["a", "b", "c", "d", "a"]);
         let next = renamed(text, "a", "larger").unwrap().unwrap();

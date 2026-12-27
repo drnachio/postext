@@ -1,8 +1,8 @@
 //! Figure words are authored in Markdown and shared by references to
 //! the same project resource within this chapter.
-use super::{At, Attributes, BlockId, BlockKind, FigureLabel, Options, ParsedChapter, extended, inline, label};
+use super::{At, Attributes, BlockId, BlockKind, FigureLabel, Options, ParsedChapter, edges, extended, inline, label};
 use crate::{Diagnostic, ResourceField, Result, Source, SourceRange};
-use postext_parse::{attrs::scan_directive_attrs, utf16::LineSpan};
+use postext_parse::utf16::LineSpan;
 use std::{collections::BTreeMap, ops::Range, sync::Arc};
 
 /// One raw Markdown field of a figure, before shaping or numbering.
@@ -101,16 +101,62 @@ fn word(src: &str, line: LineSpan, base: u32, bytes: Range<usize>) -> FigureWord
     FigureWord { text: line.slice(src)[bytes].into(), source, short: None, verbatim: true }
 }
 
+/// The last line of the figure whose fence is line `i`, and whether it closes
+/// it. Any line but a word, a label and a blank one ends an open figure.
+pub(super) fn extent(src: &str, lines: &[LineSpan], i: usize) -> (usize, bool) {
+    let mut last = i;
+    let mut k = i + 1;
+    while let Some(l) = lines.get(k) {
+        let line = l.slice(src);
+        let t = edges::trim(line);
+        if edges::closes(line) {
+            return (k, true);
+        }
+        if t.is_empty() {
+            k += 1;
+            continue;
+        }
+        let end = label::fence(t).and_then(|_| label::end(src, lines, k));
+        if end.is_none() && worded(line).is_none() && label::parts(line).is_none() {
+            break;
+        }
+        last = end.unwrap_or(k);
+        k = last + 1;
+    }
+    (last, false)
+}
+
+/// The field of a line, the bytes of its words and the short form of a caption.
+type Worded<'a> = (&'a str, Range<usize>, Option<Arc<str>>);
+
+/// A line `::alt[…]`, `::caption[…]` or `::note[…]`.
+fn worded(line: &str) -> Option<Worded<'_>> {
+    let t = edges::trim_start(line);
+    let (kind, _) = t.strip_prefix("::")?.split_once('[')?;
+    if !matches!(kind, "alt" | "caption" | "note") {
+        return None;
+    }
+    let open = line.len() - t.len() + 2 + kind.len();
+    let line = edges::trim_end(line);
+    let mut fuel = line.len();
+    let end = open + inline::close(&line[open..], '[', ']', &mut fuel)?;
+    let blob = edges::braces(&line[end + 1..])?;
+    if blob.is_some() && kind != "caption" {
+        return None;
+    }
+    let short = blob.and_then(|blob| extended::attrs(blob).remove("short")).map(Arc::from);
+    Some((kind, open + 1..end, short))
+}
+
 pub(super) fn read(src: &str, lines: &[LineSpan], attrs: &Attributes, options: &Options<'_>) -> Option<Arc<Figure>> {
     let first = lines[0];
     let base = first.u16_start;
     let mut group = FigureWords::default();
-    let raw = first.slice(src).trim_end();
+    let raw = edges::trim_end(first.slice(src));
     if let Some((head, blob)) = raw.split_once('{')
         && let Some(blob) = blob.strip_suffix('}')
     {
-        let mut tokens = Vec::new();
-        scan_directive_attrs(blob, &mut tokens);
+        let tokens = extended::tokens(blob);
         for token in tokens.into_iter().filter(|t| t.has_value) {
             let field = &blob[token.key_start..token.key_end];
             if matches!(field, "alt" | "caption" | "note") {
@@ -119,40 +165,21 @@ pub(super) fn read(src: &str, lines: &[LineSpan], attrs: &Attributes, options: &
             }
         }
     }
-    let mut label = false;
-    for &line in &lines[1..] {
+    let mut k = 1;
+    while let Some(&line) = lines.get(k) {
         let raw = line.slice(src);
-        let t = raw.trim();
-        if label {
-            label = t != ":::";
-            continue;
-        }
-        if t == ":::label" || t.starts_with(":::label{") {
-            label = true;
-            continue;
-        }
-        let Some((kind, _)) = t.strip_prefix("::").and_then(|s| s.split_once('[')) else { continue };
-        if !matches!(kind, "alt" | "caption" | "note") {
-            continue;
-        }
-        let open = 2 + kind.len();
-        let mut fuel = t.len();
-        let Some(n) = inline::close(&t[open..], '[', ']', &mut fuel) else { continue };
-        let rest = t[open + n + 1..].trim();
-        let field = if rest.is_empty() {
-            None
-        } else if kind == "caption"
-            && let Some(blob) = rest.strip_prefix('{').and_then(|s| s.strip_suffix('}'))
-            && !blob.contains('}')
+        if label::fence(edges::trim(raw)).is_some()
+            && let Some(end) = label::end(src, lines, k)
         {
-            extended::attrs(blob).remove("short").map(Arc::from)
-        } else {
+            k = end + 1;
             continue;
-        };
-        let offset = raw.len() - raw.trim_start().len() + open;
-        let mut value = word(src, line, base, offset + 1..offset + n);
-        value.short = field;
-        group.set(kind, value);
+        }
+        k += 1;
+        if let Some((kind, words, short)) = worded(raw) {
+            let mut value = word(src, line, base, words);
+            value.short = short;
+            group.set(kind, value);
+        }
     }
     if let Some(caption) = &mut group.caption
         && caption.short.is_none()
@@ -206,6 +233,8 @@ pub(super) fn bind(blocks: &mut [At], chapter: usize, source: &Source, issues: &
                     "figureWordsShared",
                     format!("The first figure for {key} takes precedence over the later {}.", lost.join(", ")),
                 )
+                .with("resourceId", &**key)
+                .with("words", lost)
                 .at(SourceRange { chapter, start, end }),
             );
         }

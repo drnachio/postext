@@ -85,8 +85,10 @@ fn valid_stamp(s: &str) -> bool {
         let v = &s[start..start + len];
         if v.bytes().all(|c| c.is_ascii_digit()) { v.parse::<usize>().unwrap_or(10000) } else { 10000 }
     };
-    let year = n(0, 4);
-    let month = n(5, 2);
+    is_day(n(0, 4), n(5, 2), n(8, 2)) && n(11, 2) < 24 && n(14, 2) < 60 && n(17, 2) < 60
+}
+/// Whether the calendar has this day.
+pub(super) fn is_day(year: usize, month: usize, day: usize) -> bool {
     let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
     let days = match month {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
@@ -95,7 +97,7 @@ fn valid_stamp(s: &str) -> bool {
         2 => 28,
         _ => 0,
     };
-    (1..=9999).contains(&year) && (1..=days).contains(&n(8, 2)) && n(11, 2) < 24 && n(14, 2) < 60 && n(17, 2) < 60
+    (1..=9999).contains(&year) && (1..=days).contains(&day)
 }
 impl Metadata {
     /// Resolve an edition's metadata. A missing modification time is

@@ -289,7 +289,10 @@ impl Assets {
         let styles = book.view.styles();
         let mut css = String::new();
         if fixed {
-            css.push_str(include_str!("fixed.css"))
+            css.push_str(include_str!("fixed.css"));
+            if !epub {
+                css.push_str(include_str!("web.css"));
+            }
         } else {
             if options.embed_fonts {
                 let mut used = BTreeSet::new();

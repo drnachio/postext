@@ -12193,3 +12193,197 @@ and negative spaces so that each line is only as wide as it needs to be.
 **Cost.** The nesting limit of formulas allows 21 inferences one above another, or about 18 with labels and tall premises. A higher tree
 keeps its source with a warning. Raising the limit would need more stack for every formula. Spaces are always measured at 16 px per em, so
 lengths in px can leave a part slightly off its line at other sizes. In 1.x that measure depends on the formula drawn before.
+
+## 443. The package of an EPUB says what is in it, and a book for Kindle keeps its outlines
+
+Status: accepted (2026-12-27), #2776 and #2772. Adds to decision 436.
+
+- `dc:date` is a W3C date or is absent. A date in words is read as `Date.parse` does, for the day it names. 1.x wrote the day before east of
+  Greenwich.
+- `svg`, `mathml` and `scripted` are read from the markup of each document, as in 1.x, and no longer from the kinds of block it holds.
+- A page mark never cuts a word with its reading, a formula or an inline object. It goes after it, and after the passages that end there.
+- An empty book has one page, with its mark and an entry in the contents.
+- A line of a diagram with a character that no face of the book has stays as text, for a face of the reader. The other lines are outlines.
+- Letters from right to left are outlines, and not private codes shown by `::before`, in a book for Kindle. 1.x has no setting with that
+  name, so any of these is taken as the sign: `kindle_panel_view`, `epubGeneration.images.convertWebp`, a fee setting in
+  `epubGeneration.delivery`, or a print version with a `kdp-` binding. The options `--marketplace` and `--convert-webp` set two of them.
+- Any other book that uses the codes reports the note `epub.lettersInStyles`. It does not fail `--strict`.
+- The titles in the contents leave out the codes of formulas and chips. A call of a note in a cell does not repeat an id.
+
+EPUBCheck 5.4.0 reports nothing for the 591 public books, fixed and reflowable. That run left out the fonts of the Arabic books that were
+looked at, so the private codes were checked on Alf layla.
+
+**Cost.** For Kindle, Alf layla takes 117.1 MB and not 33.1 MB. A book sold only on paper by KDP also gets the larger file. In a line that
+stays as text, the words that the book could draw also use a face of the reader.
+
+## 444. Links of code numbers, the panel view of Kindle and links that emphasis crosses
+
+Status: accepted (2026-12-27), #2777 and #2772. Replaces the last point of decision 385.
+
+- The number beside a line of code leads to the item that explains it, in HTML and EPUB, fixed and reflowable. The link is hidden from
+  assistive technology and is not a tab stop, as in 1.x: the number is read at the item. A mention (`:conum`) and an address such as
+  `#lst:name-3` lead to the line. This needs a listing with a name, and the item has no link back, as in 1.x. In fixed pages these links are
+  empty boxes over the drawing.
+- A mention inside a link or a note also leads to its line, in the PDF too.
+- The EPUBs of 1.x lose these links: the fixed one writes them without an address, and the reflowable one leads only to the page. That is a
+  fault, and every native format has them.
+- The panel view is the export option `kindle_panel_view`, off by default and without an option in the command, as in 1.x. Each panel has an
+  area to touch and a hidden copy of the comic, as large as fits. A panel across a spread has them on the page that is read first. The
+  package gets the four metadata entries of 1.x.
+- Regions are percentages of the page in whole pixels, because that is the size a reading system uses.
+- A link to `#` stays a link in HTML and EPUB. The PDF has none, as in 1.x.
+- Emphasis can start inside a link and end after it, or the reverse. The parser then puts marks in place of the brackets of the link, reads
+  the emphasis over the whole line and gives each run its link. Source positions stay exact and the time stays linear.
+
+Six comic recipes have the areas, targets and metadata of 1.x, and the links of the three recipes with code numbers are the same.
+
+**Cost.** A comic page grows by a copy of its drawing for each panel, which is why the option is off. The panel view was checked with
+EPUBCheck and against 1.x, and not on a Kindle.
+
+## 445. Fixed HTML has the structure of 1.x over the drawn page
+
+Status: accepted (2026-12-27), #2449. Replaces what decisions 380 and 388 say about the markup of the switcher.
+
+A program or a style sheet written for the HTML of 1.x must work with the native output.
+
+- The ink stays an SVG drawing, hidden from assistive technology. The transparent text over it has the names of 1.x: `pt-page` with `pt-p-N`
+  and `data-page`, `pt-block` with `data-block-id`, `pt-line` with `data-block`, the ids `pt-a-`, `pt-res-` and `pt-fn-`, and one span for
+  each word.
+- Elements are those of the content (`p`, `h1`, `figure`) and not `div`, so the outline of the document is real. A selector that names `div`
+  fails.
+- A word in a line whose widths are all known stays in the flow of the line and is moved to its ink, because a browser finds a phrase only
+  among words in the flow. Other lines have `data-apart`, and their words are placed one by one, as in 1.x. A right-to-left word is placed
+  by its right end.
+- The `line-height` of a line puts the baseline of the text on that of the ink, from the metrics of the face that the page carries.
+- Faces for this text are subsets, one for each family, weight and slant, shared by all the versions. Only faces that may be redistributed
+  are written. Joining scripts use a font of the system.
+- A picture is an `img` if nothing lies over it or cuts it. If not, it stays in the drawing.
+- Files shared by the versions take the names of 1.x, from the names of the resources and faces.
+
+The 116 tests of the 1.x command pass on the native one.
+
+A box, a listing or a table takes a new block number after each cut, and what is in a box inside another counts with the outer one, as in 1.x.
+In a project of loose files, a picture beside the page has the name of its resource. Two resources with the same bytes share one file.
+
+**Not taken from 1.x.** Mirrored pages (`pt-flow`), the ids of MathJax, the gaps in the numbers that discarded attempts leave, places in pixels (pages scale, decision 379), and hyphens and
+kashidas in copied text.
+
+**Cost.** `index.html` grows by 4 to 13 % in the books measured, and is larger than that of 1.x because the outlines are in the page. The
+single file of a small book is smaller, because its faces are subsets.
+
+## 446. Calls of notes outside the running text, and the licence of downloaded fonts
+
+Status: accepted (2026-12-27), #2783.
+
+The native reader took `[^id]` for the call of a note in every inline text. In a cell, a caption or a label nothing resolves that call, and
+an internal character reached the page and the files. In 1.x only the running text has calls. Separately, the native command withheld every
+font of the shared cache, so EPUB, HTML and Word lost their text fonts.
+
+- Calls are read in body text, lists, quotations, verse and exercises. Cells, captions, notes of a resource, figure labels, chips, balloons
+  and affixes print the characters. Headings and design texts never read calls. 1.x leaves its internal character in a figure label.
+- Formulas, code, calls and references are read before the emphasis around them, as in 1.x. A raised or lowered text does not cross another
+  mark of its own kind.
+- The words of a cell keep their links, code and formulas after a cut of the table.
+- A family of Google Fonts can go into a publication, since that catalogue has only open licences. A family that only Fontsource has needs an
+  open licence in its record or in the font file.
+- A face from `--font-dir` or `--system-fonts` goes in only when the file names the SIL Open Font License, Apache 2.0 or the Ubuntu licence.
+  1.x embeds these faces without asking. The native command stays stricter, because a font of unknown licence must not be handed on.
+- `redistributable: false` in `customFonts` wins over all of these, also for the faces of the program. A family without files is set in the
+  faces of its `fallback`, with the note `fontStandIn`.
+
+**Consequences.** EPUB, HTML and Word files of books with library fonts carry them and are larger. A program that registers its own fonts
+keeps full control: `FontDescriptor::inspect` does not change, and `with_stated_licence` is a separate step.
+
+## 447. The findings of a book keep the names, values and order of 1.x
+
+Status: accepted (2026-12-27), #2680. Adds to decision 370.
+
+- The order is by chapter. In a chapter, the findings of the text come first, by position, and then those of the finished pages in fixed
+  groups. Findings of the whole book are told with its last chapter. The groups are one table in `src/tree/order.rs`.
+- Three stored references hold what 1.x says: `books.json` (published books), `samples.json` (findings of the text) and `layouts.json` (small
+  books, in the faces of the command). Together they cover 138 of the 140 kinds. The other two depend on the host: `citationsUnavailable`
+  needs an engine without citations, and `fontFallback` the font set of a browser. A generator writes each reference, and nobody edits one.
+- `findings/replay.mjs` and `replay.py` compare both engines on every published book, whole and by chapter. They are run by hand.
+
+**Kept differences.** A missing character names the face that draws it. A finding has a source range where 1.x gives none. An empty caption
+points at the line that places the figure. Room for Arabic marks is measured on outlines and not on painted pixels, up to 0.22 em apart. A word of a design is
+divided at its written hyphen before a letter is cut. Characters in chips, comics and readings are checked too.
+
+**Faults of 1.x that are not copied.** The end of the range of `[@id]`, the page of a floated table made from text, the empty range of an
+arithmetic grid, and the overflow of a number in a narrow column.
+
+## 448. Formulas of the publications to read are drawings with MathML beside them
+
+Status: accepted (2026-12-27), #2784.
+
+The native writers gave a formula as its TeX source, so a reader saw `\frac{a}{b}`. 1.x gives a drawing for the eye and MathML for assistive
+technology.
+
+- One module, `publication/reader/formulas.rs`, writes the formulas of EPUB, HTML and course packages. It takes the formula laid out for
+  print and writes its outlines as SVG in em units, so it follows the size and colour of the text. The MathML beside it is hidden from the
+  eye. In fixed pages the ink stays in the picture of the page. `math.output` and `math.altText` choose the form, with the markup and the
+  class names of 1.x. A course follows the setting of the EPUB.
+- MathJax writes values that the schema of EPUB does not have, and EPUBCheck also rejects them in the books of 1.x. `math/schema.rs` changes
+  each one to the nearest valid value, or leaves it out. The MathML of JATS and BITS keeps the form of 1.x.
+- A link in a formula follows the rule for links in the text, so scripts and local names are left out. An empty formula writes nothing.
+- The answer key of an exercise names a formula by its TeX.
+
+**Faults of 1.x that are not copied.** `math.fontSizeScale` is lost in displays, links on formulas are lost, the reference to an equation
+leads to the page, an element stays empty when maths is off, a formula that cannot be read is a black box, and a formula in a chip of a fixed
+page is its source.
+
+**Checked.** The 21 public books with formulas have the formulas and the MathML of 1.x, except for the values above and spoken names.
+EPUBCheck reports nothing for them in both layouts.
+
+**Kept difference.** With `math.altText: speech`, 1.x names a formula in words. The native engine gives the TeX and the warning
+`math.speech`; #2789 has that work. Nobody has yet looked at these files in a reading system.
+
+## 449. MathML in the text becomes TeX before the text is parsed
+
+Status: accepted (2026-12-27), #2788.
+
+A pass between the glossary and the marks replaces each `<math>` element with `$…$` or `$$…$$`, as in 1.x. From there it is a formula like
+any other: one parser, one drawing and one numbering.
+
+- The pass is one more layer of the text projection. A formula keeps the place of its whole element, so an edit, a selection or a finding
+  points at the markup of the author. The formula can come from the value of a variable, because the pass runs after conditions and
+  variables.
+- The converter is a small strict XML reader and a writer of TeX, with no new dependency. Markup that is not well formed stays as text.
+- The findings `mathmlInvalid`, `mathmlContentOnly` and `mathmlElement` come from the text as written, with its hidden versions, as in 1.x.
+- `markdown.mathml` turns the reading off. It is on by default. Titles in the contents, and captions and cells of manifest resources, are
+  not read, as in 1.x.
+- An element nested more than 200 deep stays as text. The reader does not go back over the text, so its time grows with the length.
+
+**Differences with 1.x.** A hexadecimal `mathcolor` is written in the RGB model; 1.x writes a model that its own TeX reader refuses, and the
+formula prints as an error. An entity number that is no character stays as written, where 1.x stops. A formula that ends the document has its
+real end. JATS and Word have the formulas that come from a variable, which 1.x leaves out.
+
+**Checked.** In 100,000 generated and damaged texts the TeX, the places and the problems are those of 1.x, except where 1.x itself stops. 260
+cases are in `migration/mathml/cases.json`. In 325,000 random edits the pages were those of a new composition.
+
+**Cost.** The drawing has the differences of the TeX engine (decision 438). Content MathML is reported and not converted.
+
+## 450. Untidy and damaged manuscripts are read as in 1.x
+
+Status: accepted (2026-12-27), #2787.
+
+The native reader refused or changed manuscripts with odd spaces or with marks that nothing closes. Some ended the book with "unresolved
+Markdown construct", and some words took many seconds to set.
+
+- One module, `markup/edges.rs`, defines white space as JavaScript does: that of Unicode, without U+0085 and with U+FEFF. Every line that
+  opens or closes a construction uses it. The shared parsing kernel, which 1.x also uses, does not change.
+- A mark that nothing closes stays in the text as written. It never stops the book.
+- The call of a note without a definition sets the area of the notes with an empty note, as in 1.x.
+- A word with many letters and many places to break (more than 120,000 when multiplied) is measured in parts, so that the time no longer
+  grows with the square of its length. Its kerning can differ slightly from 1.x.
+- A debug build of this workspace lets the numbers of the shaping library wrap, as a release does, because a damaged font stopped it there.
+  An application that builds the crate in debug needs the same setting.
+
+**Faults of 1.x that are not copied.** It loses the underscores of `a _ b _ c`, a citation after `_`, and words when links, citations and
+marks are nested. A lone carriage return in a line keeps it from reading a heading.
+
+**Checked.** 412 of 414 documents with odd spaces give the blocks of 1.x (`migration/stray-spaces.json`), and 4,709 of 5,000 damaged
+manuscripts. No public chapter that was equal has changed.
+
+**Cost.** A very long Arabic word with slashes or hyphens still takes time in the square of its length (6,000 letters, 1.8 s), in the shared
+kernel. A comic panel with hundreds of balloons takes some seconds in a debug build, since its search must give the places of 1.x.

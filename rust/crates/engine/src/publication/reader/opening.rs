@@ -59,7 +59,7 @@ impl Reader<'_> {
             let a = byte(text, range.start.saturating_sub(span.range.start))?;
             let b = byte(text, range.end.min(span.range.end) - span.range.start)?;
             let link = !outer && self.enter_link(out, &mut open, (i, k), span, true)?;
-            marked(out, span, &text[a..b], true, self.book.references(), false)?;
+            marked(out, span, &text[a..b], true, self.place(i), false)?;
             if link {
                 out.push_str("</a>");
             }

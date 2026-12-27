@@ -1,6 +1,6 @@
 //! Balloon snippets use a different inline grammar from running
 //! prose. Keep source positions while matching its precedence rules.
-use super::{Attributes, Inline, cross_reference, east};
+use super::{Attributes, Inline, cross_reference, east, is_ruby_base_char};
 
 pub(super) fn reference(s: &str) -> Option<(Inline, Attributes, usize)> {
     let token = s[1..].split(|c: char| !(c.is_alphanumeric() || "_.:-".contains(c))).next()?;
@@ -18,10 +18,9 @@ pub(super) fn reference(s: &str) -> Option<(Inline, Attributes, usize)> {
 }
 
 pub(super) fn compact_ruby(s: &str) -> bool {
-    s[1..]
-        .split_once('}')
-        .and_then(|(body, _)| body.split_once('|'))
-        .is_some_and(|(base, label)| !base.is_empty() && !label.is_empty() && !base.contains(['{', '=']))
+    s[1..].split_once('}').and_then(|(body, _)| body.split_once('|')).is_some_and(|(base, label)| {
+        base.chars().any(is_ruby_base_char) && !label.is_empty() && !base.contains(['{', '='])
+    })
 }
 
 use unicode_properties::{GeneralCategory, GeneralCategoryGroup, UnicodeGeneralCategory};
@@ -167,13 +166,17 @@ pub(super) fn delimiter<'a>(
         b'*' => stars(s, before, fuel)?,
         b'~' | b'^' => {
             if s.starts_with("~~")
-                && let Some(strike) = super::delimiter(s, before, plus, fuel)
+                && let Some((mark, words, len, _)) = super::delimiter(s, before, plus, Default::default(), fuel)
+                && mark == "~~"
             {
-                return Some(strike);
+                return Some((mark, words, len));
             }
             (1, script(s, before, fuel)?)
         }
-        _ => return super::delimiter(s, before, plus, fuel),
+        _ => {
+            return super::delimiter(s, before, plus, Default::default(), fuel)
+                .map(|(mark, words, len, _)| (mark, words, len));
+        }
     };
     Some((&s[..width], &s[width..end - width], end))
 }

@@ -433,6 +433,7 @@ impl Reader<'_> {
         out.push('>');
         let mut breaks = breaks.iter().peekable();
         let mut at = 0;
+        let numbers = self.book.numbers(i);
         let base = styles.code.text.color;
         for (n, row) in rows.iter().enumerate() {
             if n > 0 {
@@ -447,6 +448,7 @@ impl Reader<'_> {
             if let Some(number) = row.number {
                 write!(out, "<span class=\"pt-code-num\" aria-hidden=\"true\">{number:>width$}</span>")?;
             }
+            self.number_places(out, i, numbers, n, "");
             out.push_str(if row.highlight { "<mark class=\"pt-code-hl\">" } else { "" });
             for &(words, color, bold, italic) in &row.runs {
                 let plain = (color, bold, italic) == (base, false, false) || words.trim().is_empty();
@@ -470,7 +472,8 @@ impl Reader<'_> {
             out.push_str(if row.highlight { "</mark>" } else { "" });
             for n in &row.callouts {
                 out.push(' ');
-                super::objects::callout(out, &n.to_string(), &styles.body, true)?;
+                let link = self.explanation(numbers, *n);
+                super::objects::callout(out, &n.to_string(), &styles.body, true, link.as_deref())?;
             }
         }
         for &(_, page) in breaks {

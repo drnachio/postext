@@ -1,5 +1,5 @@
 use super::ink::{Context, Ink, LineSpec, Piece};
-use super::{Line, Widths};
+use super::{Input, Line, Widths};
 use crate::{Alignment, Error, Result, Typesetter};
 use postext_measure::rich::{
     NativeBreaks, RichParagraphMeasurer, RichParams,
@@ -8,9 +8,23 @@ use postext_measure::rich::{
 use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
-/// Whether a word is longer than any address: a file written in the text.
-fn endless(units: &[u16]) -> bool {
-    units.len() > 2048 && units.split(|u| !(0x21..0x7f).contains(u)).any(|word| word.len() > 2048)
+/// Whether a word is longer than any address, a file written in the text,
+/// or has so many breaks that its parts take as long to measure: hundreds of
+/// marks one after another. Chinese and Japanese have no words here, and the
+/// scripts of Southeast Asia, without spaces either, have very long ones.
+fn endless(input: &Input) -> bool {
+    let joined = |u: &u16| matches!(u, 0x21..=0x7e | 0xa1..=0x1fff | 0x200b..=0x2027 | 0x2030..=0x205e | 0x2060);
+    let mut from = 0;
+    input.units.len() > 256
+        && input.units.split(|u| !joined(u)).any(|word| {
+            let start = from;
+            from += word.len() + 1;
+            let before = |at: usize| input.breaks.partition_point(|b| (b.at as usize) < at);
+            word.len() > 2048
+                || word.len() > 256
+                    && word.len() * (before(start + word.len()) - before(start)) > 120_000
+                    && !word.iter().any(|u| (0xe00..0x1100).contains(u) || (0x1780..0x1800).contains(u))
+        })
 }
 
 pub(super) fn set(
@@ -112,7 +126,7 @@ pub(super) fn set(
     let undivided = !contextual && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
     // The parts of a word are measured from its start, in the square of its
     // length. Those of a pasted file are measured one by one.
-    let endless = !contextual && endless(&input.units);
+    let endless = !contextual && endless(input);
     options.own_pieces &= !(undivided && p.optimal || endless);
     let retain = !input.character_spaces.is_empty();
     let isolates = super::direction::isolates(ctx);

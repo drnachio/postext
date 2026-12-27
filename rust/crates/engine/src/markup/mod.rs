@@ -5,6 +5,7 @@ use crate::utf16::Utf16 as _;
 pub(crate) use callouts::reads as reads_callouts;
 #[cfg(feature = "csl")]
 mod cited;
+mod code;
 mod comic;
 mod conditions;
 mod container;
@@ -15,6 +16,7 @@ pub(crate) use conditions::Scope;
 pub(crate) use rewrite::{faults, review, versions};
 mod customs;
 mod decode;
+pub(crate) mod edges;
 mod extended;
 pub(crate) use extended::{properties as line_attributes, tokens as attribute_tokens};
 mod figure;
@@ -23,6 +25,7 @@ mod gfm;
 pub(crate) use gfm::{definitions as link_definitions, key as link_label};
 mod inline;
 mod label;
+pub(crate) mod mathml;
 mod model;
 pub(crate) mod part;
 mod quotes;
@@ -37,6 +40,7 @@ pub(crate) use runs::Runs;
 pub(crate) use strip::Strip;
 mod text;
 pub(crate) use text::Fragment;
+mod verse;
 
 use crate::sequence::Sequence;
 use crate::{Diagnostic, Document, Error, Offset, Result, Source, SourceRange};
@@ -63,7 +67,7 @@ pub(crate) fn design_text(value: &str) -> Text {
 
 pub(crate) fn inline_affix(value: &str) -> Text {
     let mut out = text::Builder::new(value.len());
-    inline::append(&mut out, &mut vec![], value, 0, &Options::new(&Value::Null));
+    inline::append(&mut out, &mut vec![], value, 0, &Options { calls: false, ..Options::new(&Value::Null) });
     out.finish()
 }
 
@@ -80,7 +84,11 @@ struct Options<'a> {
     /// A `$` opens a formula only before a letter or sign, and closes it only
     /// after one and with no digit next, so that prices stay text.
     prices: bool,
-    exercise: usize,
+    /// Read `[^id]` as the call of a note. A caption, a cell, a label and the
+    /// words of a design keep it as written.
+    calls: bool,
+    /// Whether the text being read is an exercise's own, where `[[…]]` is a gap.
+    exercise: std::cell::Cell<bool>,
     config: &'a Value,
     links: Links,
     /// Where the block being read opens a formula and does not close it.
@@ -118,12 +126,18 @@ impl<'a> Options<'a> {
             fragment: false,
             icons: false,
             prices: false,
+            calls: true,
             config,
             links: Links::new(),
-            exercise: 0,
+            exercise: Default::default(),
             dollar: Default::default(),
             unclosed: Default::default(),
         }
+    }
+
+    /// The words of a resource, which are not part of the running text.
+    fn snippet(config: &'a Value) -> Self {
+        Self { icons: true, prices: true, calls: false, ..Self::new(config) }
     }
 
     fn has(&self, flag: u32) -> bool {
@@ -151,7 +165,7 @@ impl Parser {
     /// Source positions are relative to the beginning of the snippet.
     pub fn snippet(raw: &str, config: &Value) -> Text {
         let mut item = Block::new(BlockKind::Paragraph, Offset::default());
-        inline::read_snippet(&mut item, raw, &Options { icons: true, prices: true, ..Options::new(config) });
+        inline::read_snippet(&mut item, raw, &Options::snippet(config));
         item.text.mark_escapes(raw);
         item.text
     }
@@ -161,6 +175,7 @@ impl Parser {
         let mut options = Options::new(&Value::Null);
         options.space_breaks = false;
         options.balloon = true;
+        options.calls = false;
         let mut isolates = Vec::new();
         inline::read_lines(&mut item, raw, 0, &options, true, Some(&mut isolates));
         item.text.mark_escapes(raw);
@@ -172,7 +187,7 @@ impl Parser {
     /// line break. Preserve whitespace and UTF-16 offsets, including
     /// indentation on list items and the second unit of CRLF.
     pub fn cell(raw: &str, config: &Value) -> Text {
-        let options = Options { icons: true, prices: true, ..Options::new(config) };
+        let options = Options::snippet(config);
         let mut builder = text::Builder::new(raw.len());
         let mut start = 0;
         let mut annotations = Vec::new();
@@ -228,6 +243,22 @@ impl Parser {
         self.read_with_book(chapter, source, options, None)
     }
 
+    /// Find the blocks. A chapter with a construct that the scanner does not
+    /// know has every line offered to the reader of the extended grammar.
+    fn scan(&mut self, input: &str, options: &mut Options<'_>, extra: &mut extended::Extra) -> bool {
+        if !input.contains("::bank") && self.scanner.parse(input, options.flags, &mut self.arena) {
+            return true;
+        }
+        if options.has(OPT_GFM) {
+            extra.links = gfm::defined(input);
+            options.links = std::mem::take(&mut extra.links.links);
+        }
+        let scanned = edges::scanned(input, options.flags);
+        let (flags, options) = (options.flags, &*options);
+        self.scanner
+            .parse_extended(&scanned, flags, &mut self.arena, |lines, i| extra.consume(input, lines, i, options))
+    }
+
     fn read_with_book(
         &mut self,
         chapter: usize,
@@ -249,7 +280,13 @@ impl Parser {
             }
         }
         let body = &text[front.body.utf8..];
-        let projected = rewrite::read(body, config, book.map(|d| (d, chapter)), &self.footnoted);
+        let formulas = !options.fragment && mathml::asked(config);
+        let projected = rewrite::read(body, config, book.map(|d| (d, chapter)), &self.footnoted, formulas);
+        if formulas && mathml::found(body) {
+            for problem in rewrite::mathml::problems(body) {
+                issues.push(problem.diagnostic(chapter, source, front.body.utf8)?);
+            }
+        }
         for (range, id) in &projected.undefined {
             let at = |n| source.at_utf16(front.body.utf16 + n);
             let place = SourceRange { chapter, start: at(range.start)?, end: at(range.end)? };
@@ -258,18 +295,14 @@ impl Parser {
         }
         let input = projected.text.as_ref();
         let mut extra = extended::Extra::default();
-        let extended = input.contains("::bank")
-            || input.contains("::section")
-            || !self.scanner.parse(input, options.flags, &mut self.arena);
-        if extended {
-            if options.has(OPT_GFM) && input.contains("]:") {
-                options.links = gfm::definitions(input);
-            }
-            if !self.scanner.parse_extended(input, options.flags, &mut self.arena, |lines, i| {
-                extra.consume(input, lines, i, &options)
-            }) {
-                return Err(Error::Unsupported(format!("unresolved Markdown construct in chapter {chapter}")));
-            }
+        if !self.scan(input, &mut options, &mut extra) {
+            return Err(Error::Unsupported(format!("unresolved Markdown construct in chapter {chapter}")));
+        }
+        for line in edges::sections(body) {
+            let place = |byte: usize| source.at_byte(front.body.utf8 + byte);
+            let place = SourceRange { chapter, start: place(line.start)?, end: place(line.end)? };
+            let issue = extended::Issue::new("partStyleMidChapter", 0, 0);
+            issues.push(Diagnostic::warning(issue.code, issue.message()).at(place));
         }
         let cursor = Cursor::new(input, &mut self.units);
         let mut comics = Vec::new();
@@ -369,18 +402,23 @@ fn rows(
     mut extension: impl FnMut(usize, &mut Vec<At>) -> Result<()>,
 ) -> Result<Vec<At>> {
     let mut blocks = Vec::with_capacity(arena.block_count() as usize);
+    // Whether each open exercise, solution and hint is an exercise.
+    let mut asked = vec![];
     for row in arena.blocks_u32.as_chunks::<BLOCK_STRIDE>().0 {
         let first = blocks.len();
         if row[0] == BLK_EXTENSION {
             if let Some(items) = extra.items.remove(&row[11]) {
                 for (_, b) in &items {
                     match &b.kind {
-                        BlockKind::Begin(name) if &**name == "exercise" => options.exercise += 1,
-                        BlockKind::End(name) if &**name == "exercise" => {
-                            options.exercise = options.exercise.saturating_sub(1)
+                        BlockKind::Begin(name) if matches!(&**name, "exercise" | "solution" | "hint") => {
+                            asked.push(&**name == "exercise")
                         }
-                        _ => (),
+                        BlockKind::End(name) if matches!(&**name, "exercise" | "solution" | "hint") => {
+                            asked.pop();
+                        }
+                        _ => continue,
                     }
+                    options.exercise.set(asked.last() == Some(&true));
                 }
                 blocks.extend(items);
             }

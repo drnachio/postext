@@ -16,12 +16,15 @@ use std::collections::{BTreeMap, btree_map::Entry};
 use std::fmt::{self, Write};
 use std::sync::Arc;
 
+mod comic;
 pub(super) mod facing;
 mod labels;
 #[cfg(feature = "pdf")]
 pub(super) mod leave;
 mod letter;
+pub(super) mod plates;
 mod still;
+pub(super) use comic::comic;
 pub(super) use labels::labels;
 pub(super) use still::still;
 
@@ -145,6 +148,10 @@ pub(super) struct Definitions {
     gallery: Option<Gallery>,
     /// The drawing of the next page, when it goes inside the page.
     pub drawn: Option<String>,
+    /// The pictures of the next page that its text has as elements.
+    pub plates: plates::Plates,
+    /// Names for the files of the pictures.
+    pub files: super::files::FileNames,
     /// The faces of the pages, and what this one leaves to its text.
     #[cfg(feature = "pdf")]
     pub left: Option<(Arc<Live>, Left)>,
@@ -664,14 +671,16 @@ impl Writer<'_> {
                 equation_paths(&mut self.body, &mut self.cache, ink, self.max_bytes)?;
                 self.body.push_str("</g>");
             }
-            // The page has it over its drawing, with its steps.
-            Command::Image(i) if !self.copy && self.stepped(i) => {}
-            Command::Image(i) => self.image(
-                i.destination(),
-                Asset::read(self.view.document(), i, self.view.styles().figure_ink())?.lettered(self.view),
-                i.alternative(self.view.document()),
-                i.decorative || i.video.is_some(),
-            )?,
+            // The page has it over its drawing, with its steps or as it is.
+            Command::Image(i) if !self.copy && (self.stepped(i) || self.plated(i)) => {}
+            Command::Image(i) => {
+                let doc = self.view.document();
+                let asset = Asset::read(doc, i, self.view.styles().figure_ink())?.lettered(self.view);
+                if self.medium == Some(Medium::Html) {
+                    self.paths.files.add(&asset, i.artwork_file(doc).ok());
+                }
+                self.image(i.destination(), asset, i.alternative(doc), i.decorative || i.video.is_some())?
+            }
             Command::Vector(r, svg, alt) => self.image(r, Asset::svg(svg).lettered(self.view), alt, false)?,
         }
         if self.body.len().saturating_add(self.defs.len()) > self.max_bytes {
@@ -682,6 +691,10 @@ impl Writer<'_> {
 }
 
 impl Writer<'_> {
+    /// Whether the text over this page has the picture as an element.
+    fn plated(&self, image: &crate::vdt::Image) -> bool {
+        self.paths.plates.contains_key(&plates::address(image))
+    }
     /// Whether the text over this page sets the picture step by step.
     fn stepped(&self, image: &crate::vdt::Image) -> bool {
         use crate::vdt::Object::Image;

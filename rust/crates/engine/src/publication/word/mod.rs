@@ -143,7 +143,14 @@ pub(super) fn publish(
     writer.drawings = flow::local::drawings(source, &mut writer.warnings, job.cancel)?;
     writer.flow(source, &own, job)?;
     let bytes = writer.pack(&source.document().chapters().collect::<Vec<_>>(), job)?;
-    Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings, weight: None })
+    Ok(Publication {
+        format,
+        bytes,
+        files: vec![],
+        diagnostics: writer.warnings,
+        weight: None,
+        names: Default::default(),
+    })
 }
 
 /// Combine independently composed volumes into a single page-faithful
@@ -183,7 +190,14 @@ pub(super) fn placed(volumes: &[Snapshot], options: &ExportOptions, job: &mut Jo
     }
     writer.pages(volumes, job)?;
     let bytes = writer.pack(&chapters, job)?;
-    Ok(Publication { format, bytes, files: vec![], diagnostics: writer.warnings, weight: None })
+    Ok(Publication {
+        format,
+        bytes,
+        files: vec![],
+        diagnostics: writer.warnings,
+        weight: None,
+        names: Default::default(),
+    })
 }
 
 impl<'a> Writer<'a> {

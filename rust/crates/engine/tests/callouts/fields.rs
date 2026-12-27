@@ -201,6 +201,7 @@ fn idml_and_fixed_html_expose_one_copy_of_each_field() {
     let v = engine().compose(&book(SOURCE, config())).unwrap();
     let html = String::from_utf8(v.export(Format::Html).unwrap().bytes).unwrap();
     let copy = html.split_once("<div class=\"copy\">").unwrap().1;
+    let copy = super::words::joined(copy);
     assert_eq!(copy.matches("Plan Á").count(), 1);
     assert_eq!(copy.matches("STRAßE COAST").count(), 1);
     let bytes = v.export(Format::Idml).unwrap().bytes;

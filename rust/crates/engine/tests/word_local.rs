@@ -215,7 +215,9 @@ fn a_drawing_with_letters_needs_the_faces_of_the_book() {
     let face: &[u8] = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
     fonts.register("EB Garamond", face).unwrap();
     let out = file(&doc, Some(&fonts));
-    assert_eq!((drawings(&out), out.diagnostics.len()), (1, 0));
+    // The face draws the picture, but its licence does not let the file have it.
+    let told: Vec<_> = out.diagnostics.iter().map(|d| d.code).collect();
+    assert_eq!((drawings(&out), &*told), (1, &["font-withheld"][..]));
 }
 
 #[cfg(feature = "raster")]

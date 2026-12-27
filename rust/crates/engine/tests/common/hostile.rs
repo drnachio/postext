@@ -52,6 +52,11 @@ impl Random {
     }
 }
 
+/// The numbers that make one input.
+pub fn random(seed: u64) -> Random {
+    Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x5eed)
+}
+
 /// Numbers at the edges of the types that a header may hold.
 const EDGES: &[u32] = &[0, 1, 0x7f, 0x80, 0xff, 0x100, 0x7fff, 0x8000, 0xffff, 0x7fff_ffff, 0x8000_0000, 0xffff_ffff];
 
@@ -118,7 +123,7 @@ pub fn endure(
         let mut done = 0;
         while done < count && start.elapsed() < time {
             let seed = first + done as u64;
-            let input = make(&mut Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x5eed));
+            let input = make(&mut random(seed));
             let file = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("hostile-{name}-{seed}"));
             // An overflow of the stack is not a panic and leaves no message.
             std::fs::write(&file, &input).unwrap();

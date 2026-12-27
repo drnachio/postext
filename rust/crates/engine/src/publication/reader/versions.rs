@@ -1,13 +1,14 @@
 //! One HTML page with several versions of a book. The first is in the page
 //! as in a page of its own, and is read without a script. The others wait
 //! in templates, and the list of a small bar puts them in its place.
-use super::{Reader, Xml, controls, reader};
+use super::{Reader, Xml, controls, reader, web};
 use crate::{
     CancellationToken, Error, Progress, Result, Snapshot, Stage,
     language::tag::{normalized, parts},
-    publication::{ExportOptions, Format, Publication},
+    publication::{ExportOptions, Format, Publication, files::FileNames},
     runtime::Job,
     style::rtl,
+    xml::DoubleQuoted,
 };
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -67,6 +68,8 @@ impl HtmlVersion<'_> {
             own.retain(|d| !diagnostics.contains(d));
             diagnostics.append(&mut own);
         }
+        let mut names = FileNames::default();
+        web::dress(&mut readers, options, &mut names);
         let (faces, looks) = styles(&readers);
         let shared = looks.windows(2).all(|w| w[0] == w[1]);
         let mut bodies = vec![];
@@ -75,7 +78,7 @@ impl HtmlVersion<'_> {
             if !shared {
                 write!(s, "<style>{look}</style>")?;
             }
-            r.inside(&mut s, &mut job)?;
+            r.inside(&mut s, &mut job, &mut names)?;
             bodies.push(s);
         }
         let assets = share(&mut bodies);
@@ -90,18 +93,19 @@ impl HtmlVersion<'_> {
         let direction = if rtl(&main.book.meta.language) { " dir=\"rtl\"" } else { "" };
         write!(
             out,
-            r#"<div class="pt-versions" id="pt-versions" role="group" aria-labelledby="pt-version-label"{direction} hidden="hidden"><label id="pt-version-label" for="pt-version">{}</label><select id="pt-version">"#,
+            r#"<div class="pt-versions" id="pt-versions" role="group" aria-labelledby="pt-version-label"{direction} hidden><label id="pt-version-label" for="pt-version">{}</label><select id="pt-version">"#,
             Xml(words["version"].as_str().unwrap_or("Version"))
         )?;
         for v in versions {
             let selected = if v.name == first.name { " selected" } else { "" };
-            write!(out, r#"<option value="{}"{selected}>{}</option>"#, Xml(v.name), Xml(v.label))?;
+            write!(out, r#"<option value="{}"{selected}>{}</option>"#, Xml(v.name), DoubleQuoted(v.label))?;
         }
         out.push_str(r#"</select></div><div class="pt-version-status" id="pt-version-status" role="status" aria-live="polite"></div>"#);
         for (i, (v, body)) in ordered.iter().zip(bodies).enumerate() {
             main.book.validate_size(out.len() + body.len(), options)?;
             if i == 0 {
-                write!(out, "<div id=\"pt-book\">{body}</div>")?;
+                let (start, end) = if main.fixed { main.around() } else { ("<div id=\"pt-book\">", "</div>") };
+                write!(out, "{start}{body}{end}")?;
             } else {
                 write!(out, "<template data-pt-version=\"{}\">{body}</template>", Xml(v.name))?;
             }
@@ -113,7 +117,7 @@ impl HtmlVersion<'_> {
         }
         out.push_str("</body></html>\n");
         main.book.validate_size(out.len(), options)?;
-        Ok(Publication { format, bytes: out.into_bytes(), files: Vec::new(), diagnostics, weight: None })
+        Ok(Publication { format, bytes: out.into_bytes(), files: Vec::new(), diagnostics, weight: None, names })
     }
 }
 
@@ -136,47 +140,34 @@ fn styles(readers: &[Reader<'_>]) -> (String, Vec<String>) {
     (faces, looks)
 }
 
-/// Write a picture that several versions show only once. The first version
-/// keeps it with a mark in its address, and the others name the mark. A
-/// picture that the first version lacks goes to the data of the page.
+/// Write the pictures of the pages only once. The first version has them
+/// with a mark in their addresses, and the others name the mark. A picture
+/// that the first version lacks goes to the data of the page.
 fn share(bodies: &mut [String]) -> Map<String, Value> {
-    fn addresses(s: &str) -> impl Iterator<Item = (usize, &str)> {
-        s.match_indices("=\"data:").map(|(at, _)| at + 2).filter_map(|at| Some((at, s[at..].split_once('"')?.0)))
-    }
-    let mut owners = BTreeMap::<String, BTreeSet<usize>>::new();
-    for (i, body) in bodies.iter().enumerate() {
-        for (_, url) in addresses(body) {
-            if let Some(set) = owners.get_mut(url) {
-                set.insert(i);
-            } else {
-                owners.insert(url.to_owned(), BTreeSet::from([i]));
-            }
-        }
-    }
-    owners.retain(|_, set| set.len() > 1);
+    let mut numbers = BTreeMap::<String, usize>::new();
     let mut assets = Map::new();
-    let numbers: BTreeMap<&str, usize> = owners.keys().enumerate().map(|(n, url)| (url.as_str(), n)).collect();
-    for (url, set) in &owners {
-        if !set.contains(&0) {
-            assets.insert(numbers[url.as_str()].to_string(), url.as_str().into());
-        }
-    }
-    for (i, body) in bodies.iter_mut().enumerate().filter(|_| !owners.is_empty()) {
+    for (i, body) in bodies.iter_mut().enumerate() {
         let mut out = String::with_capacity(body.len());
-        let mut from = 0;
-        for (start, url) in addresses(body) {
-            let Some(n) = numbers.get(url) else { continue };
-            out.push_str(&body[from..start]);
+        let mut rest = body.as_str();
+        while let Some(at) = rest.find("=\"data:") {
+            let (before, tail) = rest.split_at(at + 2);
+            out.push_str(before);
+            rest = tail;
+            let Some(end) = tail.find('"') else { break };
+            let (url, after) = tail.split_at(end);
+            rest = after;
+            let next = numbers.len();
+            let n = *numbers.entry(url.to_owned()).or_insert(next);
             if i == 0 {
-                out.push_str(url);
-                out.push_str("#pt-asset-");
+                _ = write!(out, "{url}#pt-asset-{n}");
             } else {
-                out.push_str("pt-asset:");
+                if n == next {
+                    assets.insert(n.to_string(), url.into());
+                }
+                _ = write!(out, "pt-asset:{n}");
             }
-            out.push_str(&n.to_string());
-            from = start + url.len();
         }
-        out.push_str(&body[from..]);
+        out.push_str(rest);
         *body = out;
     }
     assets

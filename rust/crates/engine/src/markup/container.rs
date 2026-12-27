@@ -1,7 +1,7 @@
 //! Resolve writable attribute values in a parsed container without
 //! searching for its displayed title. The same text can occur in an
 //! earlier property or in the body of the box.
-use super::{BlockKind, ParsedChapter};
+use super::{BlockKind, ParsedChapter, edges};
 use crate::{Result, Source, SourceRange};
 use postext_parse::attrs::scan_directive_attrs;
 
@@ -19,9 +19,9 @@ impl ParsedChapter {
         let Some(value) = block.attrs.get(key) else { return Ok(None) };
         let Some(range) = self.range(index) else { return Ok(None) };
         let raw = source.slice(range.bytes())?;
-        let Some((head, body)) = raw.trim_end().split_once('{') else { return Ok(None) };
+        let Some((head, body)) = edges::trim_end(&raw).split_once('{') else { return Ok(None) };
         let Some(blob) = body.strip_suffix('}') else { return Ok(None) };
-        let name = head.trim().trim_start_matches(':').trim();
+        let name = edges::trim(edges::trim(head).trim_start_matches(':'));
         if kind.as_ref() != name && !(kind.as_ref() == "composedPage" && name == "page") {
             return Ok(None);
         }

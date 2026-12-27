@@ -58,7 +58,13 @@ pub(super) fn free(face: &FontFace) -> bool {
 }
 
 /// None if the face cannot be embedded or cut.
-pub(super) fn write(face: &FontFace, used: &BTreeMap<char, u16>, down: bool, name: &str, index: usize) -> Option<Face> {
+pub(in crate::publication::reader) fn write(
+    face: &FontFace,
+    used: &BTreeMap<char, u16>,
+    down: bool,
+    name: &str,
+    index: usize,
+) -> Option<Face> {
     if !free(face) {
         return None;
     }

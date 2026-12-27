@@ -5,8 +5,8 @@
 //! the axes.
 use super::{Projection, Run, Segment, Writer};
 use crate::markup::{
+    code::fence,
     conditions::{Outline, Scope},
-    extended::fence,
 };
 use serde_json::{Value, json};
 use std::{borrow::Cow, fmt::Write};
@@ -249,7 +249,7 @@ enum Line {
 }
 
 /// `:::name {attributes}`: colons, name and what the braces hold.
-fn container(t: &str) -> Option<(usize, &str, Option<&str>)> {
+pub(super) fn container(t: &str) -> Option<(usize, &str, Option<&str>)> {
     let rest = t.trim_start_matches(':');
     let colons = t.len() - rest.len();
     let rest = rest.trim_start();

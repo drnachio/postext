@@ -75,7 +75,7 @@ impl Signals {
             self.diagram_input |= input;
         }
         if version < 27 {
-            self.mathml |= mathml(text);
+            self.mathml |= crate::markup::mathml::found(text);
         }
         if version < 26 {
             self.fpage |= lines(text)

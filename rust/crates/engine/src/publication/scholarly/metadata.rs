@@ -2,7 +2,7 @@
 //! visible even if a check digit is wrong. Never invent journal identifiers.
 use super::Finding;
 pub(super) use crate::article::{clear_url, doi, first, list, person, s, scalar, strings};
-use crate::article::{selected, set, yes};
+use crate::article::{own_doi, selected, set, yes};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -11,12 +11,21 @@ fn copy(a: &Value, b: &mut Value, keys: &[&str]) {
         set(b, key, scalar(&a[*key]));
     }
 }
-fn warn(out: &mut Vec<Finding>, path: impl Into<String>, message: impl Into<String>) {
-    out.push(Finding {
-        code: "articleMetadata",
-        message: message.into(),
-        path: Some(format!("article.{}", path.into())),
-    });
+/// A value of the `article` key that is not what it should be.
+#[derive(Debug)]
+pub(crate) struct Issue {
+    /// What is wrong, in one word.
+    pub code: &'static str,
+    /// Its key: `article.authors.0.orcid`.
+    pub path: String,
+    /// The value as read, when there is one.
+    pub value: Option<String>,
+    /// What is wrong.
+    pub message: String,
+}
+fn warn(out: &mut Vec<Issue>, code: &'static str, path: impl AsRef<str>, value: &str, message: impl Into<String>) {
+    let value = Some(value.to_owned()).filter(|v| !v.is_empty());
+    out.push(Issue { code, path: format!("article.{}", path.as_ref()), value, message: message.into() });
 }
 pub(super) fn doi_ok(t: &str) -> bool {
     t.strip_prefix("10.").and_then(|v| v.split_once('/')).is_some_and(|(p, s)| {
@@ -91,7 +100,7 @@ pub(super) fn credit(role: &str) -> &'static str {
         _ => "",
     }
 }
-fn affiliations(a: &Value, out: &mut Vec<Finding>) -> Vec<Value> {
+fn affiliations(a: &Value, out: &mut Vec<Issue>) -> Vec<Value> {
     let mut result = Vec::new();
     for (i, v) in list(&a["affiliations"]).iter().enumerate() {
         if !v.is_string() && !v.is_object() {
@@ -111,7 +120,9 @@ fn affiliations(a: &Value, out: &mut Vec<Finding>) -> Vec<Value> {
         {
             warn(
                 out,
+                "ror",
                 format!("affiliations.{i}.ror"),
+                ror,
                 format!("\"{ror}\" is not a ROR id (https://ror.org/0xxxxxxNN)"),
             );
         }
@@ -119,15 +130,15 @@ fn affiliations(a: &Value, out: &mut Vec<Finding>) -> Vec<Value> {
     }
     result
 }
-fn authors(a: &Value, fm: &Value, affs: &[Value], out: &mut Vec<Finding>) -> Vec<Value> {
+fn authors(a: &Value, fm: &Value, affs: &[Value], out: &mut Vec<Issue>) -> Vec<Value> {
     let known: BTreeSet<_> = affs.iter().map(|f| s(&f["id"])).collect();
     let mut authors = Vec::new();
     for (i, v) in list(&a["authors"]).iter().enumerate() {
-        let collab = s(&v["collab"]);
+        let collab = scalar(&v["collab"]);
         let Some(name) =
             person(selected(&v["name"], v)).or_else(|| (!collab.is_empty()).then(|| json!({"family":collab})))
         else {
-            warn(out, format!("authors.{i}"), "an author needs a name or collab");
+            warn(out, "shape", format!("authors.{i}"), "", "an author needs a name or collab");
             continue;
         };
         let ids = strings(selected(&v["affiliations"], &v["affiliation"]));
@@ -135,7 +146,9 @@ fn authors(a: &Value, fm: &Value, affs: &[Value], out: &mut Vec<Finding>) -> Vec
             if !known.contains(id.as_str()) {
                 warn(
                     out,
+                    "affiliationUndeclared",
                     format!("authors.{i}.affiliations"),
+                    id,
                     format!("affiliation \"{id}\" is not declared in article.affiliations"),
                 );
             }
@@ -154,25 +167,29 @@ fn authors(a: &Value, fm: &Value, affs: &[Value], out: &mut Vec<Finding>) -> Vec
                 _ => k,
             };
             if credit(&k).is_empty() {
-                warn(out, format!("authors.{i}.roles"), format!("\"{r}\" is not a CRediT role"));
+                warn(out, "creditRole", format!("authors.{i}.roles"), &r, format!("\"{r}\" is not a CRediT role"));
             } else {
                 roles.push(k);
             }
         }
         let mut author = json!({"name":name,"roles":roles,"affiliations":ids});
         set(&mut author, "collab", collab);
-        let id = clear_url(s(&v["orcid"]), &["http://orcid.org/", "https://orcid.org/"]).to_uppercase();
-        if !id.is_empty() && !orcid_ok(&id) {
+        let id = scalar(&v["orcid"]);
+        let hosts = ["http://orcid.org/", "https://orcid.org/", "http://www.orcid.org/", "https://www.orcid.org/"];
+        let id = clear_url(&id, &hosts);
+        if !id.is_empty() && !orcid_ok(&id.to_uppercase()) {
             warn(
                 out,
+                "orcid",
                 format!("authors.{i}.orcid"),
+                id,
                 format!("\"{id}\" is not a valid ORCID iD (format or check digit)"),
             );
         }
-        set(&mut author, "orcid", id);
-        let email = s(&v["email"]);
-        if !email.is_empty() && !email_ok(email) {
-            warn(out, format!("authors.{i}.email"), format!("\"{email}\" is not an e-mail address"));
+        set(&mut author, "orcid", id.to_uppercase());
+        let email = scalar(&v["email"]);
+        if !email.is_empty() && !email_ok(&email) {
+            warn(out, "email", format!("authors.{i}.email"), &email, format!("\"{email}\" is not an e-mail address"));
         }
         set(&mut author, "email", email);
         if yes(&v["corresponding"]) {
@@ -192,12 +209,9 @@ fn authors(a: &Value, fm: &Value, affs: &[Value], out: &mut Vec<Finding>) -> Vec
     }
     authors
 }
-fn journal(v: &Value, out: &mut Vec<Finding>) -> Value {
+fn journal(v: &Value, out: &mut Vec<Issue>) -> Value {
     let mut j = json!({"title":s(v)});
     copy(v, &mut j, &["title", "abbrev", "publisher"]);
-    if s(&j["title"]).is_empty() {
-        warn(out, "journal.title", "journal needs a title");
-    }
     if let Some(ids) = v["ids"].as_object() {
         let mut keys = json!({});
         for (k, v) in ids {
@@ -211,15 +225,18 @@ fn journal(v: &Value, out: &mut Vec<Finding>) -> Value {
     for key in ["print", "electronic"] {
         let num = s(&issn[key]);
         if !num.is_empty() && !issn_ok(num) {
-            warn(out, format!("journal.issn.{key}"), format!("\"{num}\" is not a valid ISSN (NNNN-NNNC)"));
+            warn(out, "issn", format!("journal.issn.{key}"), num, format!("\"{num}\" is not a valid ISSN (NNNN-NNNC)"));
         }
+    }
+    if s(&j["title"]).is_empty() {
+        warn(out, "shape", "journal.title", "", "journal needs a title");
     }
     if issn != json!({}) {
         j["issn"] = issn;
     }
     j
 }
-fn publication_data(a: &Value, fm: &Value, result: &mut Value, out: &mut Vec<Finding>) {
+fn publication_data(a: &Value, fm: &Value, result: &mut Value, out: &mut Vec<Issue>) {
     let mut dates = json!({});
     for key in ["received", "revised", "accepted", "published", "epub"] {
         let d = scalar(&a["dates"][key]);
@@ -229,7 +246,7 @@ fn publication_data(a: &Value, fm: &Value, result: &mut Value, out: &mut Vec<Fin
         if valid_date(&d) {
             dates[key] = d.into();
         } else {
-            warn(out, format!("dates.{key}"), format!("\"{d}\" is not an ISO date (YYYY-MM-DD)"));
+            warn(out, "date", format!("dates.{key}"), &d, format!("\"{d}\" is not an ISO date (YYYY-MM-DD)"));
         }
     }
     let date = scalar(&fm["publishDate"]);
@@ -237,9 +254,9 @@ fn publication_data(a: &Value, fm: &Value, result: &mut Value, out: &mut Vec<Fin
         dates["published"] = date.into();
     }
     result["dates"] = dates;
-    let bare = doi(s(selected(&a["doi"], &fm["doi"])));
-    if !bare.is_empty() && !doi_ok(bare) {
-        warn(out, "doi", format!("\"{bare}\" is not a DOI (10.prefix/suffix)"));
+    let bare = own_doi(a, &fm["doi"]);
+    if !bare.is_empty() && !doi_ok(&bare) {
+        warn(out, "doi", "doi", &bare, format!("\"{bare}\" is not a DOI (10.prefix/suffix)"));
     }
     set(result, "doi", bare);
     if a["journal"].is_object() || a["journal"].is_string() {
@@ -270,9 +287,9 @@ fn publication_data(a: &Value, fm: &Value, result: &mut Value, out: &mut Vec<Fin
 /// Resolve the editable article front matter, including fallback keys from
 /// the first chapter. The returned identifiers are normalized for deposit.
 pub fn article_metadata(front: &Value) -> (Value, Vec<Finding>) {
-    let a = &front["article"];
+    let (result, issues) = read(front);
     let mut out = Vec::new();
-    if a.is_null() || a == false {
+    if front["article"].is_null() || front["article"] == false {
         out.push(Finding {
             code: "noArticleMetadata",
             message:
@@ -280,11 +297,21 @@ pub fn article_metadata(front: &Value) -> (Value, Vec<Finding>) {
                     .into(),
             path: None,
         });
-    } else if !a.is_object() {
-        out.push(Finding {
-            code: "articleMetadata",
+    }
+    out.extend(issues.into_iter().map(|i| Finding { code: "articleMetadata", message: i.message, path: Some(i.path) }));
+    (result, out)
+}
+
+/// The article of some front matter, and what is wrong in it.
+pub(crate) fn read(front: &Value) -> (Value, Vec<Issue>) {
+    let a = &front["article"];
+    let mut out = Vec::new();
+    if !a.is_null() && a != false && !a.is_object() {
+        out.push(Issue {
+            code: "shape",
+            path: "article".into(),
+            value: None,
             message: "article must be a map of fields".into(),
-            path: Some("article".into()),
         });
     }
     let affs = affiliations(a, &mut out);

@@ -299,7 +299,9 @@ fn typed_formula_and_label_names_leave_the_author_offsets_alone() {
         let written = String::from_utf8(v.export(format).unwrap().bytes).unwrap();
         assert!(!written.contains(['\u{2064}', '\u{e1a0}', '\u{fffc}']), "{format:?}");
         for label in ["x+1", "a&lt;b"] {
-            assert!(written.contains(&format!("role=\"math\" aria-label=\"{label}\"")), "{format:?} {label}");
+            // The words of a page read the MathML, and a drawing has its name.
+            let name = if format == Format::Svg { "role=\"math\" aria-label" } else { "alttext" };
+            assert!(written.contains(&format!("{name}=\"{label}\"")), "{format:?} {label}");
         }
     }
 }

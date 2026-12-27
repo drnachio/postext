@@ -180,7 +180,13 @@ impl Snapshot {
                     let Some(resource) = resource else { return };
                     let spec = resource.metadata();
                     let placement = &spec["placement"];
-                    let ignored = vertical
+                    // A section can have a writing direction of its own.
+                    let vertical = |id| {
+                        let page = self.page_with(id, 0).and_then(|page| self.page(page));
+                        page.map_or(vertical, |p| p.writing.vertical())
+                    };
+                    let ignored = placement["rotate"].is_string()
+                        && vertical(id)
                         && placement["rotate"].as_str().is_some_and(|s| !s.is_empty())
                         && !matches!(placement["position"].as_str(), Some("here" | "paragraph"));
                     let movie = if turns_only { None } else { resource.video_declaration() };

@@ -138,11 +138,32 @@ const WORDS: &[&str] = &[
     "\u{202e}",
     "\u{301}",
     "\u{ad}",
+    "\u{a0}",
+    "\u{85}",
+    "\u{3000}",
+    "\u{b}",
+    "\u{2028}",
     "😀",
     "漢",
     "ن",
     "&amp;",
     "<b>",
+    "::::page{template=a}\n",
+    "::::\n",
+    ":::page\n",
+    ":::figure{resource=r}\n",
+    "::label[",
+    "::caption[",
+    "::bank[",
+    "::section",
+    "::resource{id=\"r\"}\n",
+    ":::exercise\n",
+    ":::solution\n",
+    ":::verse\n",
+    ":::references\n",
+    ":::terms\n",
+    ":::when{pdf}\n",
+    ":::space\n",
 ];
 const MARKUP: &[&str] = &[
     "<",
@@ -247,45 +268,61 @@ fn written(format: Format) -> Vec<u8> {
         .to_vec()
 }
 
+fn manuscript(random: &mut Random) -> Vec<u8> {
+    let mut text = TEXT.as_bytes().to_vec();
+    // Often a part alone, which reaches deeper into one construction.
+    if random.below(2) == 0 {
+        let parts: Vec<_> = TEXT.split("\n\n").collect();
+        let at = random.below(parts.len());
+        text = parts[at..(at + 1 + random.below(3)).min(parts.len())].join("\n\n").into_bytes();
+    }
+    damage(random, &mut text, WORDS);
+    text
+}
+
+/// Write damaged manuscripts for `migration/parse-host.mjs` and the example
+/// `parse_probe`, whose blocks `migration/parse-diff.py` compares:
+/// `POSTEXT_HOSTILE_WRITE=file cargo test … write_manuscripts -- --ignored`.
+#[test]
+#[ignore = "writes a file"]
+fn write_manuscripts() {
+    let number = |key: &str| std::env::var(key).ok().and_then(|s| s.parse::<u64>().ok());
+    let first = number("POSTEXT_HOSTILE_SEED").unwrap_or(0);
+    let mut lines = String::new();
+    for seed in first..first + number("POSTEXT_HOSTILE_COUNT").unwrap_or(5000) {
+        let text = manuscript(&mut hostile::random(seed));
+        let text = String::from_utf8_lossy(&text);
+        let chapter = json!({"file": seed.to_string(), "markdown": text});
+        lines +=
+            &json!({"file": "damaged", "request": "", "config": {"locale": "en"}, "chapters": [chapter]}).to_string();
+        lines.push('\n');
+    }
+    // Node takes this character for the end of a line.
+    let lines = lines.replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029");
+    std::fs::write(std::env::var("POSTEXT_HOSTILE_WRITE").unwrap(), lines).unwrap();
+}
+
 #[test]
 fn damaged_manuscripts() {
     let engine = engine();
-    endure(
-        "manuscript",
-        400,
-        256,
-        |random| {
-            let mut text = TEXT.as_bytes().to_vec();
-            // Often a part alone, which reaches deeper into one construction.
-            if random.below(2) == 0 {
-                let parts: Vec<_> = TEXT.split("\n\n").collect();
-                let at = random.below(parts.len());
-                text = parts[at..(at + 1 + random.below(3)).min(parts.len())].join("\n\n").into_bytes();
-            }
-            damage(random, &mut text, WORDS);
-            text
-        },
-        move |bytes| {
-            let text = String::from_utf8_lossy(bytes);
-            let source = Source::new(&*text);
-            let parsed = Parser::new().read(0, &source, &json!({"locale": "en"})).unwrap();
-            // Whatever was read lies inside the text and in its order.
-            let mut last = 0;
-            for index in 0..parsed.len() {
-                let range = parsed.range(index).unwrap();
-                assert!(
-                    last <= range.start.utf8
-                        && range.end.utf8 <= source.len().utf8
-                        && range.start.utf8 <= range.end.utf8
-                );
-                assert!(source.at_byte(range.start.utf8).is_ok() && source.at_byte(range.end.utf8).is_ok());
-                last = range.start.utf8;
-            }
-            if let Ok(doc) = Document::book("Book", "en", vec![Chapter::new("a.md", "A", &*text)], json!({})) {
-                let _ = engine.compose(&doc);
-            }
-        },
-    );
+    endure("manuscript", 400, 256, manuscript, move |bytes| {
+        let text = String::from_utf8_lossy(bytes);
+        let source = Source::new(&*text);
+        let parsed = Parser::new().read(0, &source, &json!({"locale": "en"})).unwrap();
+        // Whatever was read lies inside the text and in its order.
+        let mut last = 0;
+        for index in 0..parsed.len() {
+            let range = parsed.range(index).unwrap();
+            assert!(
+                last <= range.start.utf8 && range.end.utf8 <= source.len().utf8 && range.start.utf8 <= range.end.utf8
+            );
+            assert!(source.at_byte(range.start.utf8).is_ok() && source.at_byte(range.end.utf8).is_ok());
+            last = range.start.utf8;
+        }
+        if let Ok(doc) = Document::book("Book", "en", vec![Chapter::new("a.md", "A", &*text)], json!({})) {
+            let _ = engine.compose(&doc);
+        }
+    });
 }
 
 #[test]
@@ -386,4 +423,48 @@ fn damaged_compact_documents() {
             }
         },
     );
+}
+
+/// The tables of a damaged font can name glyphs from 900 to 20. The shaper
+/// takes such a range as it does in a release.
+#[test]
+fn ranges_of_glyphs_that_end_before_they_start() {
+    let mut font = ROMAN.to_vec();
+    let word = |font: &[u8], at: usize| u16::from_be_bytes([font[at], font[at + 1]]);
+    let long = |font: &[u8], at: usize| u32::from_be_bytes(font[at..at + 4].try_into().unwrap()) as usize;
+    let tables: Vec<_> = (0..usize::from(word(&font, 4)))
+        .map(|i| 12 + 16 * i)
+        .filter(|&at| [&b"GSUB"[..], b"GPOS"].contains(&&font[at..at + 4]))
+        .map(|at| long(&font, at + 8)..long(&font, at + 8) + long(&font, at + 12))
+        .collect();
+    assert_eq!(tables.len(), 2);
+    let mut turned = 0;
+    for table in tables {
+        for at in table.clone().step_by(2) {
+            // A coverage in ranges: its format, their number, and for each
+            // one its first glyph, its last glyph and the glyphs before it.
+            let count = usize::from(word(&font, at));
+            if at < table.start + 2 || word(&font, at - 2) != 2 || count == 0 || at + 2 + 6 * count > table.end {
+                continue;
+            }
+            let ranges: Vec<_> =
+                (0..count).map(|i| [0, 2, 4].map(|n| usize::from(word(&font, at + 2 + 6 * i + n)))).collect();
+            let mut before = 0;
+            let coverage = ranges.iter().all(|&[first, last, index]| {
+                let sound = first <= last && index == before;
+                before += (last + 1).saturating_sub(first);
+                sound
+            });
+            if coverage && ranges[0][1] > ranges[0][0] + 16 {
+                font[at + 2..at + 6].rotate_left(2);
+                turned += 1;
+            }
+        }
+    }
+    assert!(turned > 0);
+    let mut engine = Engine::new();
+    engine.register_font("EB Garamond", font).unwrap();
+    let chapter = Chapter::new("a.md", "A", "An office of five affable *waffles*.");
+    let doc = Document::book("A", "en", vec![chapter], json!({})).unwrap();
+    assert_eq!(engine.compose(&doc).unwrap().pages().count(), 1);
 }

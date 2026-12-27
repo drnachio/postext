@@ -63,7 +63,7 @@ fn sample(out: &mut String, span: &Span, style: &ParagraphStyle) -> Result<()> {
 }
 
 /// The number of a listing's callout, as its style draws it in the text.
-pub(super) fn callout(out: &mut String, n: &str, style: &ParagraphStyle, code: bool) -> Result<()> {
+pub(super) fn callout(out: &mut String, n: &str, style: &ParagraphStyle, code: bool, link: Option<&str>) -> Result<()> {
     let look = &style.callout_numbers;
     let glyph = if code {
         look.glyph
@@ -72,7 +72,17 @@ pub(super) fn callout(out: &mut String, n: &str, style: &ParagraphStyle, code: b
     } else {
         Glyph::Plain
     };
-    out.push_str("<span class=\"pt-conum\"");
+    let tag = if link.is_some() { "a" } else { "span" };
+    write!(out, "<{tag} class=\"pt-conum\"")?;
+    if code {
+        // It is read at the item that explains the line.
+        out.push_str(" aria-hidden=\"true\"");
+    }
+    let mut plain = "";
+    if let Some(href) = link {
+        write!(out, " tabindex=\"-1\" href=\"{}\"", Xml(href))?;
+        plain = "text-decoration:none;";
+    }
     if let Some(solid) = glyph.shape() {
         let fill = look.fill.css_hex();
         let ink = look.color.unwrap_or(if solid { Color::WHITE } else { look.fill }).css_hex();
@@ -80,10 +90,12 @@ pub(super) fn callout(out: &mut String, n: &str, style: &ParagraphStyle, code: b
         let radius = if matches!(glyph, Glyph::Circle(_)) { "1em" } else { ".18em" };
         write!(
             out,
-            " style=\"display:inline-block;box-sizing:border-box;min-width:1.4em;padding:0 .22em;text-align:center;font-size:.75em;line-height:1.3;border:.09em solid {fill};border-radius:{radius};background-color:{ground};color:{ink}\""
+            " style=\"{plain}display:inline-block;box-sizing:border-box;min-width:1.4em;padding:0 .22em;text-align:center;font-size:.75em;line-height:1.3;border:.09em solid {fill};border-radius:{radius};background-color:{ground};color:{ink}\""
         )?;
+    } else if link.is_some() {
+        write!(out, " style=\"{plain}color:inherit\"")?;
     }
-    write!(out, ">{}</span>", Xml(&glyph.text(n)))?;
+    write!(out, ">{}</{tag}>", Xml(&glyph.text(n)))?;
     Ok(())
 }
 
@@ -93,15 +105,15 @@ impl Reader<'_> {
         let style = self.book.view.paragraph_style(self.book.items[i].read.id).unwrap_or(&self.book.view.styles().body);
         match &**name {
             "swatch" => sample(out, span, style)?,
-            "chip" => self.label(out, span, label, style)?,
+            "chip" => self.label(out, i, span, label, style)?,
             "icon" => self.symbol(out, span, label, style)?,
-            "conum" => callout(out, label, style, false)?,
+            "conum" => callout(out, label, style, false, None)?,
             _ => return Ok(false),
         }
         Ok(true)
     }
 
-    fn label(&self, out: &mut String, span: &Span, label: &str, style: &ParagraphStyle) -> Result<()> {
+    fn label(&self, out: &mut String, i: usize, span: &Span, label: &str, style: &ParagraphStyle) -> Result<()> {
         let v = chip::pick(span, style);
         let empty = label.trim().is_empty();
         out.push_str("<span class=\"pt-chip");
@@ -122,7 +134,7 @@ impl Reader<'_> {
                 run.marks.italic |= span.marks.italic || v["italic"] == true;
                 run.marks.underline |= span.marks.underline;
                 run.marks.strike |= span.marks.strike;
-                super::inline::marked(out, &run, text, false, self.book.references(), false)?;
+                super::inline::marked(out, &run, text, false, self.place(i), false)?;
             }
         }
         out.push_str("</span>");
@@ -147,7 +159,7 @@ fn field(out: &mut String, attrs: &crate::markup::Attributes, empty: bool) -> Re
 
 /// A fixed sheet already paints this object in its SVG. Give the
 /// transparent selection layer its words and a named hit area only.
-pub(super) fn fixed(out: &mut String, chip: &crate::Chip) -> Result<()> {
+pub(super) fn fixed(reader: &Reader<'_>, out: &mut String, chip: &crate::Chip) -> Result<()> {
     match chip.kind {
         crate::InlineBoxKind::Swatch | crate::InlineBoxKind::Symbol => write!(
             out,
@@ -157,7 +169,9 @@ pub(super) fn fixed(out: &mut String, chip: &crate::Chip) -> Result<()> {
         crate::InlineBoxKind::Label => {
             out.push_str("<span class=\"pt-chip\" dir=\"auto\" style=\"display:inline-block;width:100%;height:100%\"");
             field(out, &chip.attrs, chip.text().is_empty())?;
-            write!(out, ">{}</span>", Xml(chip.text()))?
+            out.push('>');
+            reader.chip_words(out, chip)?;
+            out.push_str("</span>")
         }
     }
     Ok(())

@@ -18,6 +18,7 @@ use crate::{
     publication::pdf::fonts::subset_face,
 };
 use face::{put, put32};
+use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::sync::Arc;
@@ -45,6 +46,22 @@ pub(super) struct Shape {
     x: i16,
     y: i16,
     wide: u16,
+}
+
+/// Whether the book goes to Kindle, whose format has no `::before` (KF8) and
+/// would show no letters. The settings have no switch for it: these are the
+/// ones that only that store needs.
+pub(super) fn for_kindle(config: &Value) -> bool {
+    let settings = &config["epubGeneration"];
+    let fee = ["marketplace", "ratePerMb", "royaltyRate", "vatRate", "listPrices"];
+    let print = &config["production"];
+    let name = |binding: &Value| {
+        let id = binding.as_str().or_else(|| binding["id"].as_str());
+        id.is_some_and(|id| id.starts_with("kdp-"))
+    };
+    settings["images"]["convertWebp"] == true
+        || fee.iter().any(|key| !settings["delivery"][key].is_null())
+        || print["versions"].as_array().is_some_and(|all| all.iter().any(|v| name(&v["binding"])))
 }
 
 /// How often each shape comes, by face.

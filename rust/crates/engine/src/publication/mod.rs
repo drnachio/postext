@@ -2,11 +2,13 @@
 //! outputs preserve the structure of the publication, independently of zoom
 //! level, page boundaries and font rasterization. No files are opened here.
 mod book;
+pub(crate) use book::external;
 pub mod braille;
 mod cells;
 mod comic;
 mod detach;
 mod diagram;
+mod files;
 mod holes;
 pub mod idml;
 pub mod ink;
@@ -152,6 +154,10 @@ pub struct ExportOptions {
     /// Set the pages of an HTML book with fixed pages in rows, as many as
     /// the window has room for. Otherwise they stand one below another.
     pub side_by_side: bool,
+    /// Add the panel view of Kindle to the comic pages of an EPUB with fixed
+    /// pages: an area over each panel that shows it as large as the page. A
+    /// page grows by a copy of its comic for each panel.
+    pub kindle_panel_view: bool,
     /// Raster output resolution in dots per inch. Defaults to 150.
     pub dpi: f64,
     /// JPEG quality from 1 to 100.
@@ -181,6 +187,7 @@ impl Default for ExportOptions {
             beneath: false,
             print_preview: false,
             side_by_side: false,
+            kindle_panel_view: false,
             dpi: 150.0,
             quality: 90,
             max_pixels: 64_000_000,
@@ -225,6 +232,8 @@ pub struct Publication {
     pub diagnostics: Vec<Diagnostic>,
     /// What an EPUB weighs and what a store keeps for its delivery.
     pub weight: Option<Box<EpubWeight>>,
+    /// What the files of an HTML page can be called.
+    names: files::FileNames,
 }
 
 impl Snapshot {
@@ -273,14 +282,19 @@ impl Snapshot {
         buffer: Vec<u8>,
     ) -> Result<Publication> {
         let mut job = Job { cancel, report: &mut report, pass: 1 };
-        let mut output =
-            Publication { format, bytes: buffer, files: Vec::new(), diagnostics: Vec::new(), weight: None };
+        let mut output = Publication {
+            format,
+            bytes: buffer,
+            files: Vec::new(),
+            diagnostics: Vec::new(),
+            weight: None,
+            names: Default::default(),
+        };
         job.send(Stage::Export, 0, None)?;
         output.bytes = match format {
             Format::Html | Format::HtmlReflowable | Format::Epub | Format::EpubFixed => {
-                let (bytes, weight) = reader::export(self, format, options, &mut job, &mut output.diagnostics)?;
-                output.weight = weight;
-                bytes
+                reader::export(self, options, &mut job, &mut output)?;
+                output.bytes
             }
             Format::Brf | Format::Pef | Format::Jats | Format::Bits | Format::Docx | Format::DocxSemantic => {
                 let logical = self.manuscript().publish(format, options, &mut job)?;

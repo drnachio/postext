@@ -279,6 +279,30 @@ fn one_page_has_every_version_and_the_answers_go_to_a_file_of_their_own() {
     assert_eq!(text("k.student.json"), text("k.teacher.json"));
 }
 
+#[test]
+fn a_picture_beside_a_page_has_the_name_of_its_resource() {
+    let tmp = tempdir().unwrap();
+    let dir = tmp.path();
+    fs::create_dir_all(dir.join("pics/sub")).unwrap();
+    let art = |colour: &str| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="20" height="9"><path d="M0 0h20v9z" fill="{colour}"/></svg>"#
+        )
+    };
+    fs::write(dir.join("pics/sub/Old Map.SVG"), art("red")).unwrap();
+    fs::write(dir.join("pics/b.svg"), art("blue")).unwrap();
+    let list = json!([{"id": "The map", "typeId": "figure", "kind": "svg", "file": "sub/Old Map.SVG"},
+        {"id": "the-map", "typeId": "figure", "kind": "svg", "file": "b.svg"}]);
+    fs::write(dir.join("pics/resources.json"), list.to_string()).unwrap();
+    fs::write(dir.join("a.md"), "# A\n\n::resource{id=\"The map\"}\n\n::resource{id=\"the-map\"}\n").unwrap();
+    report(dir, &["html", "a.md", "--resources", "pics", "-o", "out"], 0);
+    let page = fs::read_to_string(dir.join("out/index.html")).unwrap();
+    for (name, colour) in [("resources_the-map.svg", "red"), ("resources_the-map-2.svg", "blue")] {
+        assert!(page.contains(&format!("src=\"assets/{name}\"")), "{name}");
+        assert_eq!(fs::read_to_string(dir.join("out/assets").join(name)).unwrap(), art(colour));
+    }
+}
+
 /// The regular Open Sans under a name that no machine has.
 fn installed(root: &Path) {
     let library = postext::engine::FontLibrary::bundled().unwrap();

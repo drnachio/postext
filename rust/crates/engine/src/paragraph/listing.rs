@@ -81,7 +81,7 @@ fn numbering(block: &Block, cfg: &Value) -> (bool, i64) {
 
 /// The rows with callouts and their numbers. A range of rows is marked
 /// once, on its first one.
-fn marks(block: &Block) -> impl Iterator<Item = (usize, u64)> {
+pub(crate) fn marks(block: &Block) -> impl Iterator<Item = (usize, u64)> {
     let marks = block.model.as_deref().and_then(|m| m["callouts"].as_array()).into_iter().flatten();
     marks
         .filter_map(|m| Some((m["line"].as_u64()? as usize, m["numbers"].as_array()?)))
@@ -322,6 +322,7 @@ struct Setter<'a> {
     worker: &'a mut Composer,
     ctx: Context<'a>,
     policy: Policy<'a>,
+    shrunk: Option<(f64, usize)>,
     output: Vec<Arc<Line>>,
 }
 impl Setter<'_> {
@@ -382,6 +383,7 @@ impl Setter<'_> {
             highlight,
             label: marker,
             callouts,
+            shrunk: self.shrunk,
         }));
         self.output.push(line);
         Ok(())
@@ -483,7 +485,7 @@ impl Composer {
         input.map.extend(0..=text.units() as u32);
         let syntax = Syntax::new(options.block, &options.styles.settings["codeStyle"], style.text.color);
         let mut face = style.clone();
-        let mut scaled = false;
+        let mut shrunk = None;
         loop {
             let mut stacks = super::faces::Stacks::default();
             let faces = Faces::new(&mut self.worker, &face, &[], &mut stacks)?;
@@ -496,25 +498,29 @@ impl Composer {
                 faces: &faces,
             };
             let policy = Policy::new(self, options, &ctx, width, &syntax)?;
-            if policy.scale < 1. && !scaled {
+            if policy.scale < 1. && shrunk.is_none() {
                 let mut at = 0;
                 let mut byte = 0;
                 let mut widest = 0_f64;
+                let mut long = 0;
                 for (k, raw) in text.value.split('\n').enumerate() {
                     options.cancel.check()?;
                     let row = Row::new(self, &ctx, &policy, raw, at, byte)?;
                     byte += raw.len() + 1;
-                    widest = widest.max(row.width + policy.badges.room(k));
+                    let full = row.width + policy.badges.room(k);
+                    widest = widest.max(full);
+                    long += usize::from(full + policy.gutter > width + 0.01);
                     at = row.range.end + 1;
                 }
                 if widest + policy.gutter > width + 0.01 {
                     let scale = (width / (widest + policy.gutter)).clamp(policy.scale, 1.);
-                    face.text.size *= (scale * 1000.).floor() / 1000.;
-                    scaled = true;
+                    let scale = (scale * 1000.).floor() / 1000.;
+                    face.text.size *= scale;
+                    shrunk = Some((scale, long));
                     continue;
                 }
             }
-            let mut setter = Setter { worker: self, ctx, policy, output: vec![] };
+            let mut setter = Setter { worker: self, ctx, policy, shrunk, output: vec![] };
             let mut at = 0;
             let mut byte = 0;
             for (row, raw) in text.value.split('\n').enumerate() {

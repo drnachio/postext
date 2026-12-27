@@ -914,8 +914,10 @@ impl Outline {
     /// references and formula numbers written out.
     pub(super) fn described(&self, text: Text, labels: &Labels) -> Text {
         let mut changes = BTreeMap::new();
-        for (i, span) in text.spans.iter().enumerate() {
+        for (i, (span, words)) in text.runs().enumerate() {
             match &span.role {
+                // A citation that nothing resolved prints as written.
+                Inline::Citation(raw) if words == "\u{e1a9}" => _ = changes.insert(i, raw.to_string()),
                 Inline::Reference(key) => {
                     let own = span.attrs.get("text").filter(|s| !s.is_empty());
                     let label = self.reference_text(key, &span.attrs, |id| labels.get(&id).map(AsRef::as_ref));

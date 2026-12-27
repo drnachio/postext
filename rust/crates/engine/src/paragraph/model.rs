@@ -179,6 +179,9 @@ pub struct ListingLine {
     pub(crate) label: Option<Arc<Line>>,
     /// Numbers of the callouts of this row, after its last part.
     pub(crate) callouts: Arc<[Arc<Line>]>,
+    /// For a listing in smaller letters, their part of the size asked for
+    /// and how many rows are too long without it.
+    pub(crate) shrunk: Option<(f64, usize)>,
 }
 
 /// A standard checkbox drawn without asking a font for U+2610 or U+2611.

@@ -1,6 +1,6 @@
 //! A forced break consumes one source unit. It neither ends a paragraph
 //! nor resets the running line index used by measures and insets.
-use super::ink::{Context, LineSpec, Piece};
+use super::ink::{Context, Ink, LineSpec, Piece};
 use super::{Line, Result};
 use crate::utf16::Utf16 as _;
 use postext_linebreak::adjust_line;
@@ -182,4 +182,42 @@ pub(super) fn set<'a, L>(
         result.record(status);
     }
     Ok(result)
+}
+
+/// In ragged text a word whose first syllable does not fit is divided again
+/// as a whole from the start of the line. A very long one keeps the
+/// syllables it has.
+pub(super) fn rejoin(
+    worker: &mut super::Typesetter,
+    ink: &mut Ink,
+    ctx: &Context<'_>,
+    tokens: &mut Vec<super::general::Unit>,
+    start: usize,
+) -> Result<()> {
+    const LONGEST: usize = 256;
+    let from = tokens[start].piece.units.start;
+    let mut last = start;
+    while tokens[last].end == Some(true)
+        && !ctx.input.authored_break(tokens[last].piece.units.end)
+        && let Some(next) = tokens.get(last + 1)
+        && !next.piece.space
+        && !next.number
+        && tokens[last].piece.joins(&next.piece, ctx.input)
+    {
+        if next.piece.units.end - from > LONGEST {
+            return Ok(());
+        }
+        last += 1;
+    }
+    if last > start {
+        let end = &tokens[last];
+        let (to, after) = (end.piece.units.end, end.end);
+        let word = &mut tokens[start];
+        word.piece.units.end = to;
+        word.piece.cuts.clear();
+        word.end = after;
+        word.piece.width = ink.measure(worker, ctx, &word.piece)?;
+        tokens.drain(start + 1..=last);
+    }
+    Ok(())
 }

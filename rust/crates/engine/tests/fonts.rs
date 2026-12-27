@@ -539,3 +539,51 @@ fn a_base_and_its_mark_must_use_the_same_face_in_the_solver_and_final_run() {
         assert_eq!(p.lines[0].glyphs, other.lines[0].glyphs, "{base}");
     }
 }
+
+#[test]
+fn a_file_that_names_an_open_licence_may_be_handed_on() {
+    use postext_engine::FontDescriptor;
+    let named = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf").as_slice();
+    assert!(FontDescriptor::new("Garamond").with_stated_licence(named).redistributable);
+    // The same file without the words of its licence.
+    let mut silent = named.to_vec();
+    let utf16 = |s: &str| s.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<u8>>();
+    for words in ["scripts.sil.org/OFL", "openfontlicense.org", "SIL Open Font License"] {
+        for words in [utf16(words), words.as_bytes().to_vec()] {
+            let places: Vec<_> =
+                (0..=silent.len() - words.len()).filter(|&i| silent[i..].starts_with(&words)).collect();
+            places.into_iter().for_each(|i| silent[i + 1] = b'x');
+        }
+    }
+    assert!(!FontDescriptor::new("Garamond").with_stated_licence(silent).redistributable);
+    assert!(!FontDescriptor::new("Garamond").with_stated_licence(&b"bad"[..]).redistributable);
+}
+
+#[test]
+#[cfg(feature = "publication")]
+fn a_closed_family_is_left_out_of_every_file_or_set_in_its_fallback() {
+    use postext_engine::{Document, Engine, FontDescriptor, Format};
+    use serde_json::json;
+    let data = include_bytes!("../../../../packages/postext-cli/fonts/EBGaramond-400.ttf");
+    let mut engine = Engine::new();
+    for family in ["Mine", "Open", "Open Sans"] {
+        let mut face = FontDescriptor::new(family);
+        face.redistributable = true;
+        engine.register_font(face, &data[..]).unwrap();
+    }
+    for (family, fallback, code) in [("Mine", None, "font-withheld"), ("Lost", Some("Open"), "fontStandIn")] {
+        let mut own = json!({"name": family, "variants": [], "redistributable": false});
+        own["fallback"] = fallback.into();
+        let config = json!({"bodyText": {"fontFamily": family}, "customFonts": [own]});
+        let view = engine.compose(&Document::markdown("Water.").with_config(config).unwrap()).unwrap();
+        let html = view.export(Format::HtmlReflowable).unwrap();
+        let mut told = view.diagnostics().iter().chain(html.diagnostics.iter());
+        assert!(told.any(|d| d.code == code), "{family}");
+        assert!(!view.diagnostics().iter().any(|d| d.code == "missing-font"), "{family}");
+        let text = String::from_utf8(html.bytes).unwrap();
+        assert_eq!(text.contains(&format!("@font-face{{font-family:\"{family}\"")), fallback.is_some(), "{family}");
+        let word = view.export(Format::Docx).unwrap().diagnostics;
+        let code = if fallback.is_some() { "fontStoodIn" } else { "fontWithheld" };
+        assert!(word.iter().any(|d| d.code == code), "{family} {word:?}");
+    }
+}

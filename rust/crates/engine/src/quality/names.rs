@@ -234,6 +234,25 @@ impl<'a> Review<'a> {
         self.book.source_units(id, start..start + units(&raw[open..end]))
     }
 
+    /// The first line of a block.
+    fn opening(&self, id: BlockId) -> Option<SourceRange> {
+        let mut source = self.book.source(id)?;
+        let text = &self.book.document().chapter(id.chapter)?.source;
+        let rest = text.slice(source.start.utf8..text.len().utf8).ok()?;
+        source.end = source.start + crate::Offset::len_of(rest.split('\n').next()?);
+        Some(source)
+    }
+
+    /// A title up to the end of its style.
+    fn titled(&self, id: BlockId, b: &Block) -> Option<SourceRange> {
+        let mut source = self.opening(id)?;
+        let text = &self.book.document().chapter(id.chapter)?.source;
+        if let Some(style) = crate::composed::attributes(text, source, b).ok()?.get("style") {
+            source.end = style.end;
+        }
+        Some(source)
+    }
+
     fn block(&mut self, id: BlockId, b: &'a Block) {
         let doc = self.book.document();
         match &b.kind {
@@ -247,14 +266,21 @@ impl<'a> Review<'a> {
             BlockKind::Heading(level) => {
                 let style = b.attrs.get("style").filter(|s| !s.is_empty());
                 if let Some(name) = style.filter(|s| !self.declared.headings.contains(s.as_str())) {
-                    let end = b.text.original(b.text.units());
-                    let source = end.and_then(|end| self.book.source_units(id, 0..end));
+                    let source = self.titled(id, b);
                     self.push(NameProblem::UnknownHeadingStyle(*level), name, source, self.book.page_with(id, 0));
                 }
             }
             BlockKind::Begin(kind) if &**kind == "paragraphs" => {
                 if let Some(name) = b.attrs.get("style").filter(|s| !self.declared.paragraphs.contains(s.as_str())) {
-                    self.push(NameProblem::UnknownParagraphStyle, name, self.book.source(id), None);
+                    let page = self.book.page_with(id, 0);
+                    self.push(NameProblem::UnknownParagraphStyle, name, self.book.source(id), page);
+                }
+            }
+            // The first stanza has the attributes of the poem.
+            BlockKind::Paragraph if b.verse && b.model.as_deref().is_some_and(|m| m["stanza"] == 0) => {
+                if let Some(name) = b.attrs.get("style").filter(|s| !self.declared.paragraphs.contains(s.as_str())) {
+                    let page = self.book.page_with(id, 0);
+                    self.push(NameProblem::UnknownParagraphStyle, name, self.opening(id), page);
                 }
             }
             _ => (),
@@ -299,10 +325,11 @@ impl<'a> Review<'a> {
         let doc = self.book.document();
         let spec = r.metadata();
         let model = &spec["table"]["model"]["rows"];
+        let mut table = vec![];
         if let Some(rows) = model.as_array().filter(|_| self.tables.insert((source.chapter, r.id()))) {
             let page = self.book.reference_location(r.id()).map(|at| at.page).or(page);
             let mut push = |problem, name: &str, within| {
-                self.out.push(NameNotice { problem, name: name.into(), within, source, page });
+                table.push(NameNotice { problem, name: name.into(), within, source, page });
             };
             let style =
                 spec["table"]["styleId"].as_str().filter(|s| !s.is_empty() && !self.declared.tables.contains(s));
@@ -314,6 +341,7 @@ impl<'a> Review<'a> {
             }
         }
         if !self.used.insert(r.id()) {
+            self.out.append(&mut table);
             return;
         }
         let cells = spec["table"]["model"]["rows"].as_array().into_iter().flatten().filter_map(Value::as_array);
@@ -322,27 +350,35 @@ impl<'a> Review<'a> {
         let mut seen = BTreeSet::new();
         // The words are printed where the figure stands.
         let page = self.book.reference_location(r.id()).map(|at| at.page).or(page);
-        let mut add = |problem, name: &str| {
+        let mut add = |out: &mut Vec<_>, problem, name: &str| {
             if seen.insert((problem, name.to_owned())) {
                 let within = Some(r.id().into());
-                self.out.push(NameNotice { problem, name: name.into(), within, source, page });
+                out.push(NameNotice { problem, name: name.into(), within, source, page });
             }
         };
-        for text in words.filter_map(Value::as_str).filter(|s| s.contains([':', '[', '@'])) {
-            let text = crate::Parser::snippet(text, doc.config());
-            for (problem, name, _) in self.declared.missing(&text) {
-                add(problem, name);
+        for (i, text) in words.enumerate() {
+            // The table itself comes between its caption and note and its cells.
+            if i == 2 {
+                self.out.append(&mut table);
             }
+            let Some(text) = text.as_str().filter(|s| s.contains([':', '[', '@'])) else { continue };
+            let text = crate::Parser::snippet(text, doc.config());
+            let mut found = self.declared.missing(&text);
             for span in text.spans.iter() {
                 if let Inline::Reference(key) = &span.role
                     && self.book.reference_target(key).is_none()
                 {
-                    add(NameProblem::UnknownReference, key.trim_start_matches('#'));
+                    found.push((NameProblem::UnknownReference, key.trim_start_matches('#'), span.range.start));
                 }
             }
+            found.sort_by_key(|(_, _, at)| *at);
+            for (problem, name, _) in found {
+                add(&mut self.out, problem, name);
+            }
         }
+        self.out.append(&mut table);
         for id in cells.filter_map(|c| c["image"]["resourceId"].as_str()).filter(|id| doc.resource(id).is_none()) {
-            add(NameProblem::UnknownEmbed, id);
+            add(&mut self.out, NameProblem::UnknownEmbed, id);
         }
     }
 
@@ -390,6 +426,19 @@ impl Snapshot {
             (id.index + 1..count).find_map(|index| self.locations(BlockId { index, ..id }).first())
         };
         found.or(places.first()).or_else(after).map(|loc| loc.page)
+    }
+
+    /// A note from its mark, `[^name]:`, to the end of its text.
+    fn note_source(&self, id: BlockId) -> Option<SourceRange> {
+        let source = self.source(id)?;
+        let text = &self.document().chapter(id.chapter)?.source;
+        let before = text.slice(0..source.start.utf8).ok()?;
+        let mark = before.trim_end().ends_with("]:").then(|| before.rfind("[^")).flatten();
+        let start = mark.map_or(source.start, |at| crate::Offset {
+            utf8: at,
+            utf16: source.start.utf16 - before[at..].utf16_len(),
+        });
+        Some(SourceRange { start, ..source })
     }
 
     /// Names of styles, figures and notes that the book does not have, and
@@ -446,7 +495,7 @@ impl Snapshot {
         }
         for (key, id) in &notes {
             if !calls.contains_key(key) {
-                review.push(NameProblem::UnusedNote, &key.1, self.source(*id), None);
+                review.push(NameProblem::UnusedNote, &key.1, self.note_source(*id), self.page_with(*id, 0));
             }
         }
         review.out.sort_by_key(|n| (n.source.chapter, n.source.start.utf16));

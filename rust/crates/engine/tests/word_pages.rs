@@ -7,6 +7,8 @@ mod figures;
 mod proofs;
 #[path = "word_pages/sections.rs"]
 mod sections;
+#[path = "common/words.rs"]
+mod words;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use postext_engine::{
     CONFIG_VERSION, CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, OpenOptions, Snapshot,
@@ -109,7 +111,9 @@ fn captions_keep_inline_marks_and_project_relative_utf16_sources() {
     assert_eq!(caption.original_range(red.range.clone()), Some(5..8));
     for format in DESIGNS {
         let publication = pages.export(format).unwrap();
-        assert!(publication.diagnostics.is_empty(), "{:?}", publication.diagnostics);
+        // The licence of the faces of this test is not known.
+        let known = publication.diagnostics.iter().all(|d| d.code == "font-withheld");
+        assert!(known, "{:?}", publication.diagnostics);
         assert_eq!(pages.export(format).unwrap().bytes, publication.bytes);
         let pkg = Package::new(&publication.bytes);
         assert_eq!(pkg.pictures(), 1);
@@ -422,7 +426,7 @@ fn resource_fields_keep_their_own_rich_text_maps_and_links() {
         for link in ["cell", "caption", "home"] {
             assert_eq!(html.matches(&format!(r#"href="https://{link}.example""#)).count(), 1, "{format:?} {link}");
         }
-        assert!(html.contains("<strong>2026</strong>"), "{format:?}");
+        assert!(words::joined(&html).contains("<strong>2026</strong>"), "{format:?}");
         assert!(!html.contains("**bold**"));
     }
     #[cfg(feature = "pdf")]

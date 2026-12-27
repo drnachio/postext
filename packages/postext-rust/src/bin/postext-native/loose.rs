@@ -122,6 +122,39 @@ impl Project {
         self.resources.push(spec);
         Ok(())
     }
+    /// Gives each picture a file with the name of its resource, as a packed
+    /// book has in 1.x. The files beside a page take their names from it.
+    fn name_by_id(&mut self) {
+        let mut taken = BTreeSet::new();
+        for spec in &mut self.resources {
+            let slug = Chapter::slug(spec["id"].as_str().unwrap_or_default());
+            let slug = if slug.is_empty() { "resource".to_owned() } else { slug };
+            let known = ["file", "poster"].map(|key| (key, spec[key].as_str().map(str::to_owned)));
+            if known.iter().all(|(_, file)| file.is_none()) {
+                continue;
+            }
+            let mut name = slug.clone();
+            for n in 2.. {
+                if taken.insert(name.clone()) {
+                    break;
+                }
+                name = format!("{slug}-{n}");
+            }
+            for (key, file) in known {
+                let Some((file, data)) = file.and_then(|f| self.files.get(&f).cloned().map(|data| (f, data))) else {
+                    continue;
+                };
+                let ext = input::ext(Path::new(&file)).replace("jpeg", "jpg");
+                let ending = if key == "poster" { ".poster" } else { "" };
+                let named = format!("resources/{name}{ending}.{ext}");
+                // Another picture can have this name.
+                if file != named && !self.files.contains_key(&named) {
+                    self.files.insert(named.clone(), data);
+                    spec[key] = named.into();
+                }
+            }
+        }
+    }
     fn collect(&mut self, dir: &str, mut review: Option<&mut crate::Report>) -> Result<()> {
         let tree = input::tree(Path::new(dir), false)?;
         for (name, path) in &tree {
@@ -324,6 +357,9 @@ pub fn build(
         preset["fonts"] = Value::Array(
             families.into_iter().map(|(name, variants)| json!({"name":name,"variants":variants})).collect(),
         );
+    }
+    if args.command == "html" {
+        project.name_by_id();
     }
     if !project.resources.is_empty() {
         preset["resources"] = Value::Array(std::mem::take(&mut project.resources));

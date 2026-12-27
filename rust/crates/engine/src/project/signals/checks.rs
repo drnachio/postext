@@ -290,15 +290,6 @@ pub(super) fn space_break(text: &str) -> bool {
     false
 }
 
-pub(super) fn mathml(text: &str) -> bool {
-    text.match_indices("math").any(|(i, name)| {
-        let left = &text[..i];
-        let prefix = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-');
-        let left = left.strip_suffix(':').map_or(left, |s| s.trim_end_matches(prefix));
-        left.ends_with('<') && text[i + name.len()..].starts_with(|c| matches!(c, '/' | '>') || space(c))
-    })
-}
-
 /// The text after its front matter.
 fn body(text: &str) -> &str {
     let s = text.strip_prefix('\u{feff}').unwrap_or(text);

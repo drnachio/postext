@@ -202,7 +202,9 @@ fn a_page_can_have_every_version_of_a_book() {
         page.detach("assets").unwrap();
         let html = String::from_utf8(page.bytes).unwrap();
         assert!(!html.contains("data:image"));
-        assert_eq!(html.matches(".png#pt-asset-0\"").count(), 1);
+        let pages = html.split_once("<script").unwrap().0;
+        assert!(!pages.contains("#pt-asset-") && !pages.contains("pt-asset:"));
+        assert_eq!(html.matches(".png\"").count(), 2);
 
         let html = String::from_utf8(write(&all, Some("teacher"), format).unwrap().bytes).unwrap();
         assert!(html.contains("<template data-pt-version=\"student\">"));

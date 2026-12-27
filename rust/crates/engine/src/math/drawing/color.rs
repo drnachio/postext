@@ -30,7 +30,7 @@ const NAMES: &str = "\
 
 /// The colour of a name, of hexadecimal digits or of an rgb function.
 /// Anything else leaves the colour around it.
-pub(super) fn read(text: &str) -> Option<[u8; 3]> {
+pub(in crate::math) fn read(text: &str) -> Option<[u8; 3]> {
     let text = text.trim();
     if let Some(digits) = text.strip_prefix('#') {
         return hex(digits);

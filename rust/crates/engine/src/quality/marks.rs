@@ -72,6 +72,19 @@ pub enum MarkProblem {
     },
     /// The page of a comic names a template. A composed page has four colons.
     ShortPageFence,
+    /// Front matter that cannot be read, and why. The chapter has none.
+    UnreadableFrontMatter(Arc<str>),
+    /// A value of the metadata of an article that is not what it should be.
+    ArticleValue {
+        /// What is wrong, in one word: `orcid`, `doi`, `date`…
+        code: &'static str,
+        /// Its key in the front matter: `article.authors.0.orcid`.
+        path: Arc<str>,
+        /// The value.
+        value: Option<Arc<str>>,
+        /// What is wrong.
+        message: Arc<str>,
+    },
 }
 
 impl MarkProblem {
@@ -90,6 +103,8 @@ impl MarkProblem {
             Self::UnknownChapterStyle { .. } => "chapterStyleUnknown",
             Self::StyleMidChapter { .. } => "partStyleMidChapter",
             Self::ShortPageFence => "pageFenceLength",
+            Self::UnreadableFrontMatter(_) => "invalidFrontmatter",
+            Self::ArticleValue { .. } => "articleMetadata",
         }
     }
 }
@@ -243,11 +258,21 @@ fn anchors(chapter: &ParsedChapter, source: impl Fn(Range<usize>) -> String, cal
             }
         }
         match &b.kind {
-            BlockKind::Math(_) => {
+            BlockKind::Math(tex) => {
                 let raw = source(range.bytes());
+                let mut written = vec![];
                 for (part, id) in labels(&raw).filter(|(_, id)| !id.is_empty()) {
                     let at = start + Offset::len_of(&raw[..part.start]).utf16;
                     marks.push((id.into(), at..at + Offset::len_of(&raw[part]).utf16));
+                    written.push(id);
+                }
+                // The name of a formula in MathML is not in TeX there. The
+                // whole block has it.
+                for (_, id) in labels(tex).filter(|(_, id)| !id.is_empty()) {
+                    if !written.contains(&id) {
+                        marks.push((id.into(), start..range.end.utf16));
+                        written.push(id);
+                    }
                 }
             }
             BlockKind::Code(_) if reads_callouts(b, callouts) => {
@@ -333,6 +358,8 @@ impl Snapshot {
             let Some((parsed, own)) = self.chapter(number).zip(self.document().chapter(number)) else { continue };
             let mut found = vec![];
             let text = own.source.text();
+            #[cfg(feature = "publication")]
+            article_values(parsed, &text, &mut found);
             invalid_attributes(parsed, &text, &mut found);
             super::typed::review(self, number, parsed, &text, &mut found);
             let slice = |bytes: Range<usize>| text[bytes.start..bytes.end.min(text.len())].to_owned();
@@ -373,10 +400,14 @@ impl Snapshot {
             }
             #[cfg(feature = "csl")]
             self.unknown_citations(number, &mut found);
-            for d in self.diagnostics().iter().filter(|d| d.code == "unreadableReferences") {
+            for d in self.diagnostics() {
+                let problem = match d.code {
+                    "unreadableReferences" => MarkProblem::UnreadableReferences(d.message.as_str().into()),
+                    "invalidFrontmatter" => MarkProblem::UnreadableFrontMatter(d.message.as_str().into()),
+                    _ => continue,
+                };
                 if let Some(s) = d.source.filter(|s| s.chapter == number) {
-                    let message = d.message.as_str().into();
-                    found.push((MarkProblem::UnreadableReferences(message), s.start.utf16..s.end.utf16));
+                    found.push((problem, s.start.utf16..s.end.utf16));
                 }
             }
             found.sort_by_key(|(_, place)| place.start);
@@ -449,6 +480,35 @@ fn definitions(model: &Value, chapter: usize, entries: &mut BTreeMap<String, (us
         _ => out.push(MarkProblem::UnreadableGlossary("not a map of entries".into())),
     }
     out
+}
+
+/// The values of the `article` key that are wrong, each at its words or, if
+/// they are written in another way, at the key.
+#[cfg(feature = "publication")]
+fn article_values(chapter: &ParsedChapter, text: &str, found: &mut Vec<(MarkProblem, Range<usize>)>) {
+    let issues = crate::publication::scholarly::read_article(&chapter.front.metadata).1;
+    let Some(front) = text.get(..chapter.front.body.utf8).filter(|_| !issues.is_empty()) else { return };
+    let mut at = 0;
+    let key = front.split_inclusive('\n').find_map(|line| {
+        let start = at;
+        at += line.len();
+        let rest = line.strip_prefix("article")?;
+        let space = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+        rest[space..].starts_with(':').then_some(start..start + "article".len() + space + 1)
+    });
+    let from = key.as_ref().map_or(0, |k| k.start);
+    for issue in issues {
+        let own = issue.value.as_deref().and_then(|v| Some((front[from..].find(v)? + from, v.len())));
+        let Some(place) = own.map(|(start, len)| start..start + len).or(key.clone()) else { continue };
+        let units = |byte: usize| Offset::len_of(&front[..byte]).utf16;
+        let problem = MarkProblem::ArticleValue {
+            code: issue.code,
+            path: issue.path.into(),
+            value: issue.value.map(Into::into),
+            message: issue.message.into(),
+        };
+        found.push((problem, units(place.start)..units(place.end)));
+    }
 }
 
 fn invalid_attributes(chapter: &ParsedChapter, text: &str, found: &mut Vec<(MarkProblem, Range<usize>)>) {

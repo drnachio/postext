@@ -1,6 +1,6 @@
 (function () {
   var dataEl = document.getElementById('pt-versions-data');
-  var main = document.getElementById('pt-book');
+  var main = document.querySelector('main.postext-book') || document.getElementById('pt-book');
   var bar = document.getElementById('pt-versions');
   var select = document.getElementById('pt-version');
   var status = document.getElementById('pt-version-status');
@@ -16,8 +16,8 @@
     return null;
   }
   var assetsIn = function (html) {
-    var out = {}, re = /="([^"]+)#pt-asset-(\d+)"/g, m;
-    while ((m = re.exec(html))) out[m[2]] = m[1] + '#pt-asset-' + m[2];
+    var out = {}, re = /data:[^"'#\s)]+#pt-asset-(\d+)/g, m;
+    while ((m = re.exec(html))) out[m[1]] = m[0];
     return out;
   };
   var placeOf = function (src, dst, index, frac) {
@@ -44,7 +44,7 @@
   // not in the page keeps its number.
   function pages() {
     var ids = byName(current).parts, out = [];
-    if (!ids) return main.querySelectorAll('.sheet');
+    if (!ids) return main.querySelectorAll('.pt-doc > .pt-page');
     for (var i = 0; i < ids.length; i++) out.push(document.getElementById(ids[i]));
     return out;
   }
@@ -72,7 +72,7 @@
     for (var i = 0; i < templates.length; i++) if (templates[i].getAttribute('data-pt-version') === name) tpl = templates[i];
     if (!tpl) return null;
     var assets = data.assets || {};
-    var html = tpl.innerHTML.replace(/="pt-asset:(\d+)"/g, function (all, n) { return '="' + (assets[n] || sharedAssets()[n]) + '"'; });
+    var html = tpl.innerHTML.replace(/pt-asset:(\d+)/g, function (all, n) { return assets[n] || sharedAssets()[n] || all; });
     var frag = document.createRange().createContextualFragment(html);
     var out = [];
     for (var c = frag.firstChild; c; c = c.nextSibling) out.push(c);

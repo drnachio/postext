@@ -43,7 +43,7 @@ impl Reader<'_> {
             while stack.last().is_some_and(|&n| n >= level) {
                 stack.pop();
             }
-            toc.push(json!({"label":t.value.split_whitespace().collect::<Vec<_>>().join(" "),
+            toc.push(json!({"label":crate::publication::book::words(&t.value),
                 "doc":doc,"href":format!("{}#{}",sco.paths[doc],item.key),"depth":stack.len()}));
             stack.push(level);
         }

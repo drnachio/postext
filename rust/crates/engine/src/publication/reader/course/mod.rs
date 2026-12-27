@@ -129,15 +129,20 @@ pub(in crate::publication) fn publish(
     }
     let passing = (percent > 0. && digital.answers == AnswerPolicy::Include && digital.interactive)
         .then(|| percent.min(100.) / 100.);
-    let assets = Assets::selected(&book, Medium::Scorm, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
+    let mut assets =
+        Assets::selected(&book, Medium::Scorm, fixed, options, diagnostics, job.cancel, Some(&plan.included))?;
+    let formulas = super::formulas::Formulas::new(view, Medium::Scorm, diagnostics);
+    formulas.css(&mut assets.css, fixed);
     let mut reader = Reader {
         book,
         options,
         assets,
+        formulas,
         fixed,
         epub: true,
         medium: Medium::Scorm,
         practice: true,
+        web: None,
         lighter: None,
         #[cfg(feature = "pdf")]
         live: None,

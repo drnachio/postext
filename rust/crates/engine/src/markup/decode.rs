@@ -1,6 +1,7 @@
 //! Interpret the existing arena once into stable native semantic objects.
 use super::{
-    At, Attributes, Block, BlockKind, Cursor, Inline, ListKind, Marks, Options, Text, delta, inline, text::Builder,
+    At, Attributes, Block, BlockKind, Cursor, Inline, ListKind, Marks, Options, Text, delta, edges, inline,
+    text::Builder,
 };
 use crate::{Error, Result};
 use postext_parse::arena::*;
@@ -97,9 +98,13 @@ pub(super) fn block(cursor: &Cursor<'_>, options: &Options<'_>, arena: &ChapterA
             )
         }
         BLK_RESOURCE => BlockKind::Resource(cursor.slice(ta, tb)?.into()),
-        BLK_MATH_DISPLAY => BlockKind::Math(
-            if flags & BFLAG_TEXT_IN_POOL != 0 { pool(arena, ta, tb)? } else { cursor.slice(ta, tb)? }.into(),
-        ),
+        // The scanner may see other characters in the lines of a formula.
+        BLK_MATH_DISPLAY if flags & BFLAG_TEXT_IN_POOL != 0 => {
+            let lines = cursor.slice(a, b)?.split('\n').skip(1).map(|l| l.strip_suffix('\r').unwrap_or(l));
+            let formula = lines.filter(|l| edges::trim(l) != "$$").collect::<Vec<_>>().join("\n");
+            BlockKind::Math(formula.into())
+        }
+        BLK_MATH_DISPLAY => BlockKind::Math(cursor.slice(ta, tb)?.into()),
         BLK_DIRECTIVE => BlockKind::Directive(DIRECTIVES[meta as usize].into()),
         BLK_CONTAINER_START => BlockKind::Begin(CONTAINERS[(meta >> 24) as usize].into()),
         BLK_CONTAINER_END => BlockKind::End(CONTAINERS[(meta >> 24) as usize].into()),

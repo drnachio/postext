@@ -99,6 +99,32 @@ fn a_family_is_downloaded_once_and_set_offline() {
 }
 
 #[test]
+#[cfg(feature = "publication")]
+fn a_publication_carries_the_open_families_of_the_cache() {
+    use postext::engine::{ExportOptions, Format};
+    let (base, _) = server();
+    let dir = tempfile::tempdir().unwrap();
+    let cache = FontCache::new(dir.path()).services(format!("{base}/api"), format!("{base}/css"));
+    let mut family = cache.look_up("River Serif").unwrap().unwrap();
+    let all = family.cuts();
+    cache.download(&mut family, all).unwrap();
+    for closed in [false, true] {
+        let own = json!([{"name": "river serif", "variants": [], "redistributable": !closed}]);
+        let config = json!({"bodyText": {"fontFamily": "River Serif"}, "customFonts": own});
+        let book = Document::markdown("Water and stone.").with_config(config).unwrap();
+        let mut fonts = FontLibrary::new();
+        assert_eq!(cache.register(&book, &mut fonts), 2);
+        assert!(fonts.iter().all(|(_, face)| face.descriptor().redistributable != closed));
+        let view = Engine::with_fonts(fonts).compose(&book).unwrap();
+        for format in [Format::Epub, Format::HtmlReflowable] {
+            let out = view.export_with(format, &ExportOptions::default(), &Default::default(), |_| ()).unwrap();
+            let withheld = out.diagnostics.iter().any(|d| d.code == "font-withheld");
+            assert_eq!(withheld, closed, "{format:?}");
+        }
+    }
+}
+
+#[test]
 fn what_is_not_a_font_is_not_kept() {
     let (base, _) = server();
     let dir = tempfile::tempdir().unwrap();

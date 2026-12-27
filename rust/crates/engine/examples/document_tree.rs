@@ -13,7 +13,11 @@
 //! the place of the pinned faces of their families.
 //!
 //! With `--scores` it writes instead the music each case waits for, which
-//! `migration/tree/scores.mjs` draws into the cases.
+//! `migration/tree/scores.mjs` draws into the cases. With `--findings` it
+//! writes only what the composition found out about each case.
+//!
+//! A case may be a whole book: `chapters` in the place of `markdown`, each
+//! with its `file`, `title` and `markdown`, and `start` as in a manifest.
 use postext_engine::{
     CONFIG_VERSION, Chapter, Edit, Engine, EngravedSystem, Engraving, FontDescriptor, HeldTree, OpenOptions,
 };
@@ -177,10 +181,28 @@ fn engravings(case: &Value) -> Vec<Engraving> {
     list(&case["engravings"]).iter().map(drawn).collect()
 }
 
+/// The document of a case.
+fn document(case: &Value) -> postext_engine::Result<postext_engine::Document> {
+    let locale = case["locale"].as_str().or_else(|| case["config"]["locale"].as_str()).unwrap_or("en");
+    let resources = case.get("resources").cloned().unwrap_or(json!([]));
+    let one = json!([{"file":"rules.md","title":"Rules","markdown":case["markdown"]}]);
+    let parts = case.get("chapters").unwrap_or(&one).as_array().unwrap();
+    let word = |c: &Value, key: &str| c[key].as_str().unwrap_or_default().to_owned();
+    let listed: Vec<_> = parts.iter().map(|c| json!({"file":word(c, "file"),"title":word(c, "title")})).collect();
+    let mut manifest = json!({"id":"rules","name":"Rules","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
+        "chapters":listed,"config":case["config"],"resources":resources});
+    if let Some(start) = case.get("start") {
+        manifest["start"] = start.clone();
+    }
+    let chapter = |c: &Value| Chapter::new(word(c, "file"), word(c, "title"), word(c, "markdown"));
+    let doc = OpenOptions::default().from_parts(manifest, parts.iter().map(chapter).collect(), Default::default());
+    doc.map(|doc| doc.with_engravings(engravings(case)))
+}
+
 fn main() {
     let mut args: Vec<_> = std::env::args().collect();
-    let scores = args.iter().any(|a| a == "--scores");
-    args.retain(|a| a != "--scores");
+    let [scores, findings] = ["--scores", "--findings"].map(|name| args.iter().any(|a| a == name));
+    args.retain(|a| !a.starts_with("--"));
     let input = std::fs::read_to_string(&args[1]).unwrap();
     let published = args[1].ends_with(".jsonl");
     let cases: Vec<Value> = if published {
@@ -192,14 +214,7 @@ fn main() {
     let engine = if published { library() } else { engine() };
     let chosen = |case: &&Value| args.get(3).is_none_or(|key| case["key"] == key.as_str());
     for case in cases.iter().filter(chosen) {
-        let locale = case["config"]["locale"].as_str().unwrap_or("en");
-        let resources = case.get("resources").cloned().unwrap_or(json!([]));
-        let manifest = json!({"id":"rules","name":"Rules","version":2,"locale":locale,"configVersion":CONFIG_VERSION,
-            "chapters":[{"file":"rules.md","title":"Rules"}],"config":case["config"],"resources":resources});
-        let chapter = Chapter::new("rules.md", "Rules", case["markdown"].as_str().unwrap());
-        let doc = OpenOptions::default()
-            .from_parts(manifest, vec![chapter], Default::default())
-            .map(|doc| doc.with_engravings(engravings(case)));
+        let doc = document(case);
         if let Ok(count) = std::env::var("EDITS") {
             if let Ok(doc) = doc {
                 edits(&engine, case["key"].as_str().unwrap(), doc, count.parse().unwrap());
@@ -218,6 +233,21 @@ fn main() {
                 })
                 .collect();
             writeln!(out, "{}", json!({"key":case["key"],"scores":wanted})).unwrap();
+            continue;
+        }
+        if findings {
+            let list = book.map(|book| {
+                let rows = book.findings().into_iter().map(|f| {
+                    let mut row = f.details;
+                    if let Some(chapter) = f.chapter {
+                        row["chapter"] = chapter.into();
+                    }
+                    row
+                });
+                rows.collect::<Vec<_>>()
+            });
+            let error = list.as_ref().err().map(|e| e.to_string());
+            writeln!(out, "{}", json!({"key":case["key"],"findings":list.ok(),"error":error})).unwrap();
             continue;
         }
         let tree = book.map(|book| book.document_tree());

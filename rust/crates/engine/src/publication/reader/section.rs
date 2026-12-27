@@ -37,7 +37,8 @@ impl Reader<'_> {
                 self.attributes(out, i)?;
             } else {
                 if matches!(content, SectionContent::Heading(..)) {
-                    write!(out, " id=\"{}\"", item.key)?;
+                    self.web_block(out, item.read.location)?;
+                    write!(out, " id=\"{}\"", Xml(&item.key))?;
                 }
                 if let Some(lang) = &item.read.block.language {
                     write!(out, " lang=\"{}\" xml:lang=\"{}\"", Xml(lang), Xml(lang))?;
@@ -65,7 +66,7 @@ impl Reader<'_> {
                         }
                         next += value.len();
                         let own = !inside && self.enter_link(out, &mut open, (i, n), span, false)?;
-                        super::inline::marked(out, span, value, true, self.book.references(), false)?;
+                        super::inline::marked(out, span, value, true, self.place(i), false)?;
                         if own {
                             out.push_str("</a>");
                         }

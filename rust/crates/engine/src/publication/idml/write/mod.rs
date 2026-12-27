@@ -329,7 +329,14 @@ impl Writer<'_> {
             limit,
         };
         let bytes = self.book.package(title, &mut self.ids, &self.links, resources, self.cancel)?;
-        let output = Publication { format: Format::Idml, bytes, files, diagnostics: self.diagnostics, weight: None };
+        let output = Publication {
+            format: Format::Idml,
+            bytes,
+            files,
+            diagnostics: self.diagnostics,
+            weight: None,
+            names: Default::default(),
+        };
         output.check_size(self.limit)?;
         Ok(output)
     }

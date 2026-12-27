@@ -7,7 +7,7 @@
 //! known here and no rules of substitution or spacing. A character that asks
 //! a face for two glyphs, and any run that is not one glyph for each
 //! character, stays as an outline. [shapes] has the letters of Arabic.
-mod face;
+pub(super) mod face;
 mod shapes;
 use super::N;
 use crate::{
@@ -20,7 +20,7 @@ use std::fmt::Write;
 use std::sync::Arc;
 
 /// Height of the em over the baseline, for every face.
-const RISE: f64 = 0.88;
+pub(super) const RISE: f64 = 0.88;
 /// Browsers round the metrics of a face to whole pixels of the text, so it
 /// is set larger than it shows.
 const ZOOM: f64 = 10.;
@@ -35,16 +35,16 @@ font-variant-ligatures:none;text-spacing-trim:space-all;text-autospace:no-autosp
 .copy .v::selection{color:currentColor}\n.rest{pointer-events:none;-webkit-user-select:none;user-select:none}\n";
 
 /// What one face draws, across the page or down it.
-struct Face {
-    glyphs: BTreeMap<char, Cast>,
-    file: String,
-    bytes: Vec<u8>,
+pub(super) struct Face {
+    pub glyphs: BTreeMap<char, Cast>,
+    pub file: String,
+    pub bytes: Vec<u8>,
 }
 #[derive(Clone, Copy)]
-struct Cast {
+pub(super) struct Cast {
     glyph: u16,
     /// Advance across the line, in ems.
-    wide: f64,
+    pub wide: f64,
 }
 
 /// The glyph of each character, by face and direction.
@@ -92,6 +92,7 @@ impl Live {
         if !options.embed_fonts {
             return Ok(None);
         }
+        let kindle = options.kindle_panel_view || shapes::for_kindle(view.document().config());
         let pages: Vec<_> = (0..view.page_count()).collect();
         let found = parallel::map(
             &pages,
@@ -115,7 +116,7 @@ impl Live {
                             for (c, g) in all {
                                 glyphs.entry(c).or_insert(g.id);
                             }
-                        } else if !shapes::count(own.face, line, own.run, &mut counts) {
+                        } else if kindle || !shapes::count(own.face, line, own.run, &mut counts) {
                             return Ok(());
                         }
                         areas.push(area);
@@ -156,6 +157,12 @@ impl Live {
         }
         let shapes = shapes::Shapes::new(view, counts, cancel)?;
         Ok((!faces.is_empty() || !shapes.is_empty()).then_some(Self { faces, shapes }))
+    }
+
+    /// Whether some letters show only where a style can take them from an
+    /// attribute.
+    pub fn needs_styles(&self) -> bool {
+        !self.shapes.is_empty()
     }
 
     pub fn css(&self) -> String {

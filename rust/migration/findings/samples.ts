@@ -14,13 +14,32 @@ const KINDS = [
   'comicUnknownBalloonStyle', 'comicUnknownArt', 'gfmConverted', 'fullwidthMarkup', 'raggedTableGrid',
   'unknownTableStyle', 'pageFenceLength', 'chapterStyleUnknown',
   'partStyleMidChapter',
+  // Kinds that no published book has.
+  'codeCallout', 'unknownResourceId', 'condition', 'articleMetadata', 'invalidFrontmatter', 'unknownDirective',
+  'malformedEmbed', 'unknownParagraphStyle', 'unknownCalloutType', 'columnsFlowUnknown', 'templateUnknown', 'slotUnknown',
+  'lookUnknown', 'moduleUnknown', 'moduleAsPage', 'moduleNested', 'moduleNameRejected', 'rotateIgnoredVertical',
+  'tabInVerticalText', 'comicUnknownSpeaker', 'comicAnchorOutsideSafeArea', 'paperAttributeInvalid', 'dieCutUnknown',
+  'unknownChipStyle', 'unknownCharacterStyle', 'unknownMarkStyle', 'unknownHeadingStyle', 'figureWordsShared',
+  'undefinedFootnote', 'unusedFootnote', 'videoWithoutPoster', 'videoWithoutUrl', 'videoUrlInvalid', 'math',
 ];
 const ex = (attrs: string, body: string) => `:::exercise{${attrs}}\nQ\n\n${body}\n:::\n`;
 const terms = '\n\n:::terms\nkern:\n  term: kerning\npdf:\n  short: PDF/UA\nno:\n  term: text\n  check: no\nx: words\ntwo:\n  term: page  layout\n  plural: $x$\nhan:\n  term: 漢字\nsym:\n  symbol: q\n:::\n';
 const checks = { glossary: { checks: { unmarkedUse: true } } };
 const listing = '```js {#c callouts}\nx; // (1)\ny; // (2)\n```\n\n1. One\n2. Two\n';
 const known = '\n\n:::references\n- id: known\n  title: T\n:::\n';
-const samples: (string | [string, object])[] = [
+const figure = (id: string, more = {}) => ({ id, typeId: 'figure', kind: 'svg', caption: '', svg: { fileId: `${id}.svg`, width: 40, height: 20 }, ...more });
+const video = (id: string, video: object) => ({ id, typeId: 'figure', kind: 'video', caption: '', video });
+const ragged = (id: string, rows: object[][], more = {}) => ({ id, typeId: 'table', kind: 'table', caption: '', table: { model: { rows }, ...more } });
+const table = (id: string, rows: string[][]) => ragged(id, rows.map((r) => r.map((content) => ({ content }))));
+const article = (lines: string) => `---\ntitle: T\narticle:\n${lines}\n---\n\nText.\n`;
+const mm = (value: number) => ({ value, unit: 'mm' });
+const frame = (name: string, y: number, more = {}) => ({ name, width: mm(100), height: mm(30), placement: { anchor: { to: 'container', edge: 'top-left' }, offset: { x: mm(0), y: mm(y) } }, optional: true, ...more });
+const templates = { pageTemplates: [
+  { id: 'poster', frames: [frame('title', 0), frame('text', 40)] },
+  { id: 'blocks', frames: [frame('top', 0, { takes: 'h1' })], groups: [{ name: 'body', modules: true, placement: { anchor: { to: '#top', edge: 'below' }, size: { width: 'fill', height: 'fill' } } }] },
+  { id: 'box', role: 'module', frames: [frame('text', 0)] },
+], frameLooks: [{ id: 'pill' }] };
+const samples: (string | [string, object] | [string, object, object[]])[] = [
   // Names of attributes
   '# T {作者=x}\n\nText.\n', '# T {हिंदी=x}\n\nText.\n', '# T {ⓐ=x Ⅷa=x an\u0303o=x añoé=x}\n\nText.\n',
   'T\n\n:::index{作者=x}\n', '# T :ref{año=1}\n\n# U {"é=1" x="ü=2" ñ ñ =3 _é＝4}\n',
@@ -77,10 +96,54 @@ const samples: (string | [string, object])[] = [
   ['---\nchapterStyle: nope\n---\n:::part{style="gone"}\nTitle\n:::\n\nText.\n\n:::part{style="gone"}\nU\n:::\n\nMore.\n', { chapterStyles: [{ id: 'known', config: {} }] }],
   ['---\nchapterStyle: "known"\n---\n\nText.\n\n:::part{style=known}\nU\n:::\n\n  ::section{style="a b"} \n\nMore.\n\n::section\n\nEnd. ::section{style=x}\n', { chapterStyles: [{ id: 'known', config: {} }] }],
   '---\nchapterStyle: \' x \'\n---\n\nText.\n\n:::part{style=" "}\nU\n:::\n', '```\n::section{style=x}\n```\n\n:::part\nU\n:::\n\nT\n',
+  // Marks of a listing
+  '```js {callouts}\nx; // (1)\ny; // (3)\n```\n\n1. One\n2. Two\n', '```js {callouts="1,9"}\nx;\ny;\n```\n\n1. One\n', '```js {callouts}\nx; // (2)\ny; // (1)\n```\n\n1. One\n2. Two\n',
+  // Figures and references to nothing
+  'See :ref{#none} and :ref{#gone}.\n\n![Alt]{#x}\n\n::resource{id="lost"}\n', ['See :ref{#f}.\n', {}, [figure('f', { caption: 'As in :ref{#lost}, :chip[a]{style=zz} and :span[b]{style=yy} :mark[c]{style=xx}.', note: ':ref{#lost} :ref{#gone}' })]],
+  ['See :ref{#t}.\n', {}, [table('t', [['a :ref{#lost}', ':chip[a]{style=zz}'], ['b', 'c']])]],
+  ['See :ref{#t} and :ref{#u}.\n', {}, [ragged('t', [[{ content: 'a' }, { content: 'b' }], [{ content: 'c' }]], { styleId: 'none' }), ragged('u', [[{ content: 'a', colSpan: 2 }, { content: 'b' }], [{ content: 'c' }, { content: 'd' }]])]],
+  '::resource{#a\n\nText.\n', '::resource{id=}\n\n::resource\n\nText.\n', '::video{id="v"}\n\n:::nothing\nWords.\n:::\n\n::none{a=1}\n\nText.\n',
+  // Conditions
+  ...['Text :var{product} and :var{missing}.\n\n:::when{teacher}\nOne.\n:::\n\n:::when{nobody}\nTwo.\n:::\n', ':::when{audience=student}\nOne.\n\n:::when\nTwo.\n:::\n\nCall :var{phone}.\n'].map((s): [string, object] => [s, {
+    conditions: { axes: { audience: { values: ['student', 'teacher'] }, region: { values: ['eu', 'us'] } }, variants: { teacher: { audience: 'teacher' } }, active: 'teacher' },
+    variables: { product: 'Lantern', phone: { $by: 'region', eu: '900', us: '800' } } }]),
+  // The front matter
+  '---\ntitle: [a\n---\n\nText.\n', '---\ntitle: a\n  bad: b: c\n---\n\nText.\n', '---\n- a\n- b\n---\n\nText.\n',
+  article('  doi: nope\n  authors:\n    - name: A B\n      orcid: 0000-0002-1825-0098\n      affiliations: [x]\n      roles: [Cook]'), article('  received: May 3\n  journal:\n    issn: 1234-5678'), article('  authors: 3'), article('  doi: 10.1000/x\n  received: 2020-02-31\n  accepted: 2020-13'),
+  // Values that YAML reads as numbers, and a key written twice
+  article('  doi: 10\n  authors:\n    - collab: 5\n    - name: {given: 1, family: 2}\n      orcid: 0000\n      email: 7'), article('  doi: ""'), '---\ntitle: a\ntitle: b\n---\n\nText.\n',
+  // Styles
+  ['# A {style="nope"}\n\n:::paragraphs{style="gone"}\nWords.\n:::\n\n:::callout{type="lost"}\nBox.\n:::\n\n:::callout{style="other"}\nBox.\n:::\n\nA :chip[a]{style="zz"} :span[b]{style="yy"} :mark[c]{style="xx"} :chip[d].\n', { calloutStyles: [{ id: 'main' }, { id: 'other' }], headingStyles: [{ id: 'h' }], paragraphStyles: [{ id: 'p' }], chipStyles: [{ id: 'c' }] }],
+  [':::callout{type=""}\nBox.\n:::\n\n:::callout{type="" style="x"}\nBox.\n:::\n', { calloutStyles: [{ id: 'main' }] }],
+  ':::verse{style="nope"}\nOne line\nand two\n\nAnd three\n:::\n\n## B {#b style="nope"}\n',
+  ':::columns{count=2 flow="snail"}\nWords.\n:::\n\nText.\n',
+  // Paper and dies
+  [':::paper{color="nope" weight=x}\nWords.\n:::\n\n:::diecut{die="gone"}\nMore.\n:::\n', { dieCuts: { shapes: [{ id: 'arch', shape: 'arch' }] } }], ':::diecut\nMore.\n:::\n',
+  // Notes
+  'Text[^a] and[^b].\n\n[^b]: Note.\n\n[^c]: Nobody.\n', '[^a]: Nobody.\n',
+  // Two figures that share an entry
+  [':::figure{resource="f"}\n::caption[One]\n:::\n\nText.\n\n:::figure{resource="f"}\n::caption[Two]\n::note[N]\n:::\n', {}, [figure('f')]],
+  // Videos
+  ['::resource{id="a"}\n\nSee :ref{#b}, :ref{#c} and :ref{#d}.\n', {}, [video('a', { source: 'file' }), video('b', { source: 'youtube', url: 'https://example.test/x' }), video('c', { source: 'vimeo', url: '' }), video('d', { source: 'file', url: 'https://example.test/x.mp4', poster: { fileId: 'p.png' } })]],
+  // Vertical text
+  ['甲 :tab 乙。\n\n見:ref{#f}與:ref{#g}。\n', { locale: 'ja', layout: { writingMode: 'vertical-rl' } }, [figure('f', { placement: { position: 'top', rotate: 'cw' } }), figure('g', { placement: { position: 'here', rotate: 'cw' } })]],
+  // Composed pages
+  ...['template="none"}\nWords.', 'template="poster"}\n:::frame{slot="titel"}\nMore.\n:::\n\n:::frame{slot="text" look="pil"}\nMore.\n:::', 'template="box"}\nA.',
+    'template="blocks"}\n# T\n\n:::module{template="box" name="one"}\n:::module{template="box"}\nB.\n:::\n:::\n\n:::module{template="box" name="one"}\nC.\n:::\n\n:::module{template="bax" name="a.b"}\nD.\n:::',
+  ].map((s): [string, object] => [`::::page{${s}\n::::\n`, templates]),
+  // Comics
+  [':::page\n::panel{art=f}\nana{at="#x"}: Hi\nleo: Ho\n:::\n', {}, [figure('f', { safeArea: { x: 0.3, y: 0.3, width: 0.2, height: 0.2 }, anchors: [{ id: 'x', x: 0.9, y: 0.9 }, { id: 'ana', x: 0.4, y: 0.4 }] })]],
+  // Formulas in MathML
+  'A <math><mi>x</mrow></math> and <math><apply><ci>y</ci></apply></math>.\n', '😀 `<math><mi>x</mrow></math>` <mml:math><mi>y</mi>\n\n<math display="block" id="q">\n<mstack><mfoo><mi>a</mi></mfoo><ci>b</ci></mstack>\n</math>\n',
+  ['<math><mi>x</mrow></math>\n', { markdown: { mathml: false } }], '# T\n\n<math display="block" id="t"><mi>x</mi></math>\n\n<math display="block" id="t"><mi>y</mi></math>\n\n<math><mi>z</mi></math> \\eqref{t} and \\eqref{u}.\n',
+  '| a | b |\n|---|---|\n| <math><mi>x</math> | <math><mfoo/><mfoo/></math> |\n\n:::callout\n- <math><cn>1</cn></math>\n:::\n', '---\ntitle: <math>\n---\n\n:::when{output=html}\n<math><mi>x</math>\n:::\n\n<math><mrow a="1></mrow></math> <math>\n',
 ];
 const rows = samples.map((s) => {
-  const [text, config] = typeof s === 'string' ? [s, {}] : s;
-  return { text, config, findings: collectContentWarnings(text, config as any).filter((w) => KINDS.includes(w.kind)) };
+  const [text, config, resources = []] = typeof s === 'string' ? [s, {}] : s;
+  const findings = collectContentWarnings(text, config as any, resources as any)
+    // The tables of the text are made of resources that are not there yet.
+    .filter((w) => KINDS.includes(w.kind) && !(w.kind === 'unknownResourceId' && w.resourceId.startsWith('gfm-')));
+  return { text, config, ...(resources.length > 0 ? { resources } : {}), findings };
 });
 writeFileSync(new URL('samples.json', import.meta.url), `${JSON.stringify({ kinds: KINDS, samples: rows }, null, 1)}\n`);
 console.log(rows.length, 'samples,', rows.reduce((n, r) => n + r.findings.length, 0), 'findings');

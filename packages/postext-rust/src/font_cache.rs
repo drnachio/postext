@@ -1,11 +1,12 @@
 //! The font files that the postext commands keep on this machine, shared
 //! with the 1.x command. Reading them needs no network. With the `download`
 //! feature a cache can also fetch families from Google Fonts and Fontsource.
+mod licence;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::engine::{Document, FontDescriptor, FontLibrary};
+use crate::engine::{Document, FontLibrary};
 use serde_json::Value;
 
 /// A weight, and whether the face is an italic.
@@ -162,7 +163,7 @@ impl FontCache {
         let mut known: BTreeSet<_> = doc.fonts().iter().map(|f| f.family.to_lowercase()).collect();
         known.extend(library.iter().map(|(_, face)| face.descriptor().family.to_lowercase()));
         for font in doc.config()["customFonts"].as_array().into_iter().flatten() {
-            if let (Some(name), Some(_)) = (font["family"].as_str(), font["fallback"].as_str()) {
+            if let (Some(name), Some(_)) = (font["name"].as_str(), font["fallback"].as_str()) {
                 known.insert(name.trim().to_lowercase());
             }
         }
@@ -176,17 +177,20 @@ impl FontCache {
 
     /// Register the downloaded faces of the families that a document names,
     /// and return how many. What the document and the library already have
-    /// is left as it is. The faces depend on the document and on what each
-    /// family ships, not on the other files of the cache. A file that cannot
-    /// be read is left out.
+    /// is left as it is. An EPUB, a web page or a Word file can carry the
+    /// faces with a known open licence, except those of a family that the
+    /// document marks as not redistributable. The faces depend on the document
+    /// and on what each family ships, not on the other files of the cache. A
+    /// file that cannot be read is left out.
     pub fn register(&self, doc: &Document, library: &mut FontLibrary) -> usize {
         let cuts = Self::cuts(doc);
-        let varied = doc.variable_families();
+        let (varied, closed) = (doc.variable_families(), licence::closed(doc));
         let mut count = 0;
         for name in Self::missing(doc, library) {
             let Some(family) = self.family(&name) else { continue };
             let add = |library: &mut FontLibrary, cut: Cut, bytes: Vec<u8>| {
-                let face = FontDescriptor::new(family.name.as_str()).style(cut.0, cut.1);
+                let mut face = family.descriptor(cut, &bytes);
+                face.redistributable &= !closed.contains(&name.to_lowercase());
                 usize::from(library.register(face, Arc::<[u8]>::from(bytes)).is_ok())
             };
             // Axes and named instances need the variable files, which answer
@@ -524,6 +528,10 @@ mod fetch {
         }
         if let Some(files) = files {
             out["files"] = files.into();
+            // Its families do not all have the same licence.
+            if let Some(licence) = data["license"].as_str() {
+                out["license"] = licence.into();
+            }
         }
         out["v"] = VERSION.into();
         out

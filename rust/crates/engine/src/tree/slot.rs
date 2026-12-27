@@ -340,6 +340,8 @@ pub(super) fn text(
             };
             row.set("runs", pieces.into_iter().map(piece).collect::<Vec<_>>());
         }
+        // A single word of a joining script that is wider than its line.
+        row.flag("wordOverflow", line_.word_overflow && !line_.number_overflow);
         row.some("wordDivided", line::divided(line_));
         Value::from(row)
     });

@@ -6,7 +6,7 @@
 //! read once per process, and whole files only for the families that the
 //! book asks for.
 use super::ext;
-use postext::engine::{FontDescriptor, FontLibrary};
+use postext::engine::{Document, FontDescriptor, FontLibrary};
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::fs::{self, File};
@@ -136,9 +136,9 @@ fn index() -> &'static [Entry] {
     })
 }
 
-/// Register the installed files of these families.
-pub fn add(library: &mut FontLibrary, families: &BTreeSet<String>) {
-    let wanted: BTreeSet<_> = families.iter().map(|name| name.to_lowercase()).collect();
+/// Register the installed files of the families that a document names.
+pub fn add(library: &mut FontLibrary, doc: &Document) {
+    let wanted: BTreeSet<_> = doc.font_families().iter().map(|name| name.to_lowercase()).collect();
     for entry in index() {
         if entry.names.as_ref().is_some_and(|names| !names.iter().any(|name| wanted.contains(name))) {
             continue;
@@ -148,7 +148,7 @@ pub fn add(library: &mut FontLibrary, families: &BTreeSet<String>) {
         let Ok(face) = FontDescriptor::inspect(data.clone(), 0) else { continue };
         if wanted.contains(&face.family.to_lowercase()) {
             // A damaged file of the system does not stop the book.
-            let _ = library.register(face, data);
+            let _ = library.register(super::outside(doc, face, &data), data);
         }
     }
 }

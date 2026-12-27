@@ -1,4 +1,6 @@
 #![cfg(feature = "publication")]
+#[path = "common/words.rs"]
+mod words;
 use postext_compress::unzip;
 use postext_engine::{
     CancellationToken, Chapter, Document, Engine, Error, ExportOptions, Format, Metadata, Snapshot, Stage,
@@ -291,7 +293,7 @@ fn two_lists_keep_their_own_ids_and_link_to_the_same_heads_across_chapters() {
     }
     for fmt in [Format::Html, Format::HtmlReflowable] {
         let data = String::from_utf8(v.export(fmt).unwrap().bytes).unwrap();
-        let body = data.split_once("<main>").unwrap().1;
+        let body = data.split_once("<main").unwrap().1;
         let found = body
             .split(r##"class="pt-toc-link" href="#"##)
             .skip(1)

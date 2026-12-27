@@ -146,7 +146,7 @@ jobs:
       - id: hash
         env:
           BINARY: ${{ hashFiles('rust/Cargo.*', 'rust/crates/**', 'packages/postext-rust/Cargo.*', 'packages/postext-rust/src/**', 'packages/postext-verovio/**', 'packages/postext-cli/fonts/**', 'packages/postext/icc/**', '!**/target/**', '!**/node_modules/**') }}
-          SAMPLES: ${{ hashFiles('.github/workflows/ci.yml', 'rust/migration/native-validators.py', 'apps/web/public/cookbook/*/en/*.postext') }}
+          SAMPLES: ${{ hashFiles('.github/workflows/ci.yml', 'rust/migration/native-validators.py', 'apps/web/public/cookbook/*/en/*.postext', 'apps/web/public/cookbook/arabic-workbook-rtl/ar/*.postext') }}
         run: |
           echo "binary=$BINARY" >> "$GITHUB_OUTPUT"
           echo "samples=$BINARY-$SAMPLES" >> "$GITHUB_OUTPUT"
@@ -171,8 +171,8 @@ jobs:
   # W3C EPUBCheck on postext-epub's sample books (src/epubcheck.test.ts,
   # skipped by `pnpm test`): fixed and reflowable, with and without a
   # cover, must pass with no errors or warnings. The runner's Java runs the
-  # official release. Then the same on eight Cookbook recipes as the native
-  # command writes them, with a marker of their own.
+  # official release. Then the same on nine Cookbook recipes as the native
+  # command writes them, one of them in Arabic, with a marker of their own.
   epubcheck:
     name: EPUBCheck
     needs: [lockfile, native]
@@ -239,7 +239,11 @@ jobs:
           JOBS: 2
           OFFLINE: '1'
           ONLY: recipe-card/en/,exam-paper/en/,fillable-order-form/en/,course-notes-accessible-maths/en/,novel-footnotes-column-foot/en/,comic-epub-guided-view/en/,code-listings-and-keycaps/en/,names-and-subjects-indexes/en/
-        run: python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+        # The book in Arabic takes its faces from the catalogue: the command
+        # has none of its own for that script.
+        run: |
+          python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+          OFFLINE= ONLY=arabic-workbook-rtl/ar/ python3 rust/migration/native-validators.py "$RUNNER_TEMP/native-ar" .native/postext-native
       - if: steps.native.outputs.cache-hit != 'true'
         run: mkdir -p .ci-passed-native && echo ok > .ci-passed-native/hash
       - if: steps.native.outputs.cache-hit != 'true'
@@ -255,8 +259,8 @@ jobs:
   # runner's Java installs the pinned release headless, as Homebrew does.
   # Poppler gives the mixed-direction suite (bidiTagging.test.ts, #2412) its
   # `pdftotext` word check. Then PDF/A-2u, PDF/UA-1, PDF/A-4 and PDF/UA-2 on
-  # eight Cookbook recipes as the native command writes them, with a marker
-  # of their own.
+  # nine Cookbook recipes as the native command writes them, one of them in
+  # Arabic, with a marker of their own.
   verapdf:
     name: veraPDF
     needs: [lockfile, native]
@@ -322,7 +326,11 @@ jobs:
           JOBS: 2
           OFFLINE: '1'
           ONLY: recipe-card/en/,exam-paper/en/,fillable-order-form/en/,course-notes-accessible-maths/en/,novel-footnotes-column-foot/en/,comic-epub-guided-view/en/,code-listings-and-keycaps/en/,names-and-subjects-indexes/en/
-        run: python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+        # The book in Arabic takes its faces from the catalogue: the command
+        # has none of its own for that script.
+        run: |
+          python3 rust/migration/native-validators.py "$RUNNER_TEMP/native" .native/postext-native
+          OFFLINE= ONLY=arabic-workbook-rtl/ar/ python3 rust/migration/native-validators.py "$RUNNER_TEMP/native-ar" .native/postext-native
       - if: steps.native.outputs.cache-hit != 'true'
         run: mkdir -p .ci-passed-native && echo ok > .ci-passed-native/hash
       - if: steps.native.outputs.cache-hit != 'true'
