@@ -1,4 +1,5 @@
 //! The lists a book makes of itself, on composed pages.
+#![cfg(feature = "publication")]
 use postext_engine::{
     Chapter, Document, Edit, Engine, Format, Session, Snapshot,
     vdt::{GeneratedKind, Role},

@@ -45,6 +45,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Two hundred test programs with their debug information fill the disk.
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   test:

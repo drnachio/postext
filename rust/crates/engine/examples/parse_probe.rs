@@ -61,7 +61,8 @@ fn project(chapter: &ParsedChapter, index: usize) -> Value {
         r["inline"] = json!(b.text.spans.iter().flat_map(inline).collect::<Vec<_>>());
     }
     if !b.annotations.is_empty() {
-        r["annotations"] = json!(b.annotations.iter().map(|a| (&a.name, &a.label, &a.attrs)).collect::<Vec<_>>());
+        r["annotations"] =
+            json!(b.annotations.iter().map(|a| json!([&*a.name, &*a.label, a.attrs])).collect::<Vec<_>>());
     }
     r
 }

@@ -1,4 +1,5 @@
 //! Running heads and folios that open an address, in every output.
+#![cfg(feature = "publication")]
 use postext_engine::{Document, Engine, Format, Point, Snapshot, vdt::RunningKind};
 use serde_json::{Value, json};
 

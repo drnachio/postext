@@ -1,5 +1,6 @@
 //! Tables with round corners, pictures cut in nine and boxes whose sides
 //! and corners differ, in every output.
+#![cfg(feature = "publication")]
 use postext_engine::{Chapter, Engine, Format, OpenOptions, Snapshot, quality::SliceAxis};
 use serde_json::{Value, json};
 

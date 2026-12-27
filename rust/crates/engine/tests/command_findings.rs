@@ -1,4 +1,5 @@
 //! What the command tells of a book beyond its pages.
+#![cfg(feature = "publication")]
 #[path = "common/pages.rs"]
 mod pages;
 use serde_json::json;

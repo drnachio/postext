@@ -362,7 +362,7 @@ fn affiliations(a: &Value) -> String {
     out
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "publication"))]
 mod tests {
     use super::*;
 

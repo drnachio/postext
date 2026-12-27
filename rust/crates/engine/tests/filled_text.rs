@@ -1,5 +1,6 @@
 //! Text the engine writes or changes before it sets a page: counters in
 //! words, addresses of links in notes, ornaments and references.
+#![cfg(feature = "publication")]
 use postext_engine::{Document, Engine, Snapshot};
 use serde_json::{Value, json};
 

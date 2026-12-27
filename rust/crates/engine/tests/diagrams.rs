@@ -1,4 +1,5 @@
 //! One diagram drawn by itself.
+#![cfg(feature = "publication")]
 use postext_engine::{
     Chapter, Color, Document, Engine, Format,
     diagrams::{DiagramSlot, DiagramSource, DrawOptions, SheetOptions},

@@ -1,5 +1,6 @@
 //! Highlights, underlines, strikes and marks beside characters, and the look
 //! of the links in each output.
+#![cfg(feature = "publication")]
 use postext_engine::{
     Brush, Chapter, Color, Command, Document, Engine, Format, LineMarkKind, Medium, Path, Snapshot, Winding,
 };

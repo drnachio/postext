@@ -1,4 +1,5 @@
 //! What stands beside and inside boxes, listings and exercises.
+#![cfg(feature = "publication")]
 #[path = "common/pages.rs"]
 mod pages;
 use pages::{STORY, px, view};

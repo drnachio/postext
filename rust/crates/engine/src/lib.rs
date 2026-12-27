@@ -2,6 +2,8 @@
 //! original sources. Composition never starts a process.
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+// Some helpers serve the writers only, which are left out of this build.
+#![cfg_attr(not(feature = "publication"), allow(dead_code, unused_imports))]
 
 mod article;
 pub mod citations;

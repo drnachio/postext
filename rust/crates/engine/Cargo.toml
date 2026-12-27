@@ -73,3 +73,11 @@ unicode-properties = { version = "0.1.5", default-features = false, features = [
 unicode-normalization = "0.1"
 unicode-linebreak = "0.1.5"
 yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[[example]]
+name = "cover_sheets"
+required-features = ["publication"]
+
+[[example]]
+name = "painted_pages"
+required-features = ["publication"]

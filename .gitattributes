@@ -1,5 +1,8 @@
+# The same bytes on every system. Tests compare them, and some tables are
+# read by position.
+* text=auto eol=lf
+apps/web/public/presets/*/fonts/*.txt -text
+packages/postext-pdf/src/__tests__/fixtures/bidi/OFL.txt -text
+
 # Generated Cookbook captures (images, PDFs): hide them from diffs
 apps/web/public/cookbook/** -diff
-
-# Byte-addressable records in the pinned CLDR script catalog
-rust/crates/engine/data/scripts.txt text eol=lf

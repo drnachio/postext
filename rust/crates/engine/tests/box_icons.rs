@@ -1,4 +1,5 @@
 //! The icon of a label tab and pictures painted in one color.
+#![cfg(feature = "publication")]
 #[cfg(all(feature = "pdf", feature = "raster"))]
 use postext_engine::vdt::HeadingContent;
 use postext_engine::{Chapter, Engine, Format, OpenOptions, Snapshot};

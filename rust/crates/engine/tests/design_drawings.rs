@@ -1,4 +1,5 @@
 //! Paths, gradients and compositing of designed elements, in every output.
+#![cfg(feature = "publication")]
 use postext_engine::{Document, Engine, Format, Snapshot, vdt::RunningKind};
 use serde_json::Value;
 
