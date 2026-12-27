@@ -172,7 +172,7 @@ impl<'a> Stream<'a, '_> {
             let run = &line.line.runs[order.as_ref().map_or(i, |order| order[i])];
             if let Some(equation) = run.equation.as_deref() {
                 let transform = equation
-                    .placement(run.start, line.line.baseline, line.line.writing.vertical())
+                    .placement(run.start, line.line.seat(equation.formula.display()), line.line.writing.vertical())
                     .then(Transform::translation(origin));
                 if self.visible.intersects(transform.then(mapping).bounds(equation.layout.view_box)) {
                     (self.send)(Command::Equation(super::EquationInk { equation, run, transform }))?;
@@ -276,7 +276,7 @@ impl<'a> Stream<'a, '_> {
     ) -> Result<()> {
         let mut group = Group::new(Owner::Chip(chip, run));
         group.transform = chip
-            .placement(run.start, line.line.baseline, line.line.writing.vertical())
+            .placement(run.start, line.line.seat(false), line.line.writing.vertical())
             .then(Transform::translation(line.origin()));
         (self.send)(Command::Push(group))?;
         self.frame(chip)?;

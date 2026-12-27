@@ -270,8 +270,8 @@ impl PageWriter<'_, '_> {
                 let origin = placed.origin();
                 let vertical = l.writing.vertical();
                 let pen = if vertical { origin.y } else { origin.x } + r.start;
-                let rect =
-                    chip.placement(pen, placed.baseline(), vertical).bounds(chip.bounds()).expand(-chip.border / 2.);
+                let baseline = placed.baseline() + l.seat(false) - l.baseline;
+                let rect = chip.placement(pen, baseline, vertical).bounds(chip.bounds()).expand(-chip.border / 2.);
                 self.shape(
                     rect,
                     0.,
@@ -290,11 +290,11 @@ impl PageWriter<'_, '_> {
                         b.bottom() - chip.border / 2.
                     };
                     let edge = crate::Rect::new(b.x, y, b.width, 0.);
-                    let edge = chip.placement(pen, placed.baseline(), vertical).bounds(edge);
+                    let edge = chip.placement(pen, baseline, vertical).bounds(edge);
                     self.shape(edge, 0., Shape::Rule(chip.stroke, chip.border))?;
                 }
                 if let Some(picture) = &chip.picture {
-                    self.placed_image(picture, false, chip.placement(pen, placed.baseline(), vertical))?;
+                    self.placed_image(picture, false, chip.placement(pen, baseline, vertical))?;
                 }
                 let label = chip.text();
                 let prefix = match span.map(|s| &s.role) {

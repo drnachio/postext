@@ -344,7 +344,8 @@ pub(super) fn note(
     let resolved = generated
         .as_ref()
         .map_or_else(|| plan.outline.text(target, b, plan.labels, plan.exercises, &mut vec![]), |g| g.text.clone());
-    let text = resolved.note(n, gap, !inline);
+    let mut text = resolved.note(n, gap, !inline);
+    explained::cite(&mut text, &plan.chapters[target.chapter], target.index, &style, plan);
     if let Some(dir) = b.attrs.get("dir") {
         Arc::make_mut(&mut style).rtl = dir == "rtl";
     }

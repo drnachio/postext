@@ -62,9 +62,10 @@ pub(super) fn cite(text: &mut Text, chapter: &ParsedChapter, index: usize, style
     if !text.value.contains('\u{e1a0}') || !text.spans.iter().any(|s| number(s).is_some()) {
         return;
     }
+    // A long listing is read for the one number, and not as a whole.
     let named = |i: usize, of: Option<&str>| {
         let id = chapter.block(i)?.attrs.get("id")?.trim();
-        (!id.is_empty() && of.is_none_or(|of| of == id)).then(|| rows(chapter, i)).flatten().map(|rows| (id, rows))
+        (!id.is_empty() && of.is_none_or(|of| of == id) && callouts(chapter, i).is_some()).then_some((i, id))
     };
     for span in Arc::make_mut(&mut text.spans).iter_mut() {
         let Some(n) = number(span) else { continue };
@@ -72,11 +73,16 @@ pub(super) fn cite(text: &mut Text, chapter: &ParsedChapter, index: usize, style
             Some(of) => (0..chapter.len()).rev().find_map(|i| named(i, Some(of))),
             None => (0..index).rev().find_map(|i| named(i, None)),
         };
-        let Some((id, found)) = listing.and_then(|(id, mut rows)| Some((id, rows.remove(&n)?))) else { continue };
-        span.attrs.entry("href".into()).or_insert_with(|| format!("#{id}-{n}"));
+        let Some((at, id)) = listing.filter(|(at, _)| chapter.block(*at).is_some_and(|b| numbers(b).any(|m| m == n)))
+        else {
+            continue;
+        };
+        // Also inside the text of another link.
+        span.attrs.insert("href".into(), format!("#{id}-{n}"));
         if style.callout_numbers.explain != Explain::Lines {
             continue;
         }
+        let found = rows(chapter, at, Some(n)).and_then(|mut rows| rows.remove(&n)).unwrap_or_default();
         let mut label = lines(&found, &plan.styles.locale);
         // German keeps the capital of its nouns.
         if !plan.styles.locale.to_ascii_lowercase().starts_with("de") {
@@ -95,19 +101,27 @@ pub(in crate::layout) fn numbers(code: &Block) -> impl Iterator<Item = u64> {
     marks.flat_map(|mark| mark["numbers"].as_array().into_iter().flatten().filter_map(Value::as_u64))
 }
 
-/// Lines each callout of a listing is about.
-fn rows(chapter: &ParsedChapter, index: usize) -> Option<BTreeMap<u64, Vec<i64>>> {
+/// The callouts of a listing that shows them.
+fn callouts(chapter: &ParsedChapter, index: usize) -> Option<(&Block, &Vec<Value>)> {
     let code = chapter.block(index)?;
-    let marks = match code.kind {
-        BlockKind::Code(_) => code.model.as_deref()?["callouts"].as_array()?,
-        _ => return None,
-    };
+    match code.kind {
+        BlockKind::Code(_) => Some((code, code.model.as_deref()?["callouts"].as_array()?)),
+        _ => None,
+    }
+}
+
+/// Lines each callout of a listing is about, or only those of one number.
+fn rows(chapter: &ParsedChapter, index: usize, only: Option<u64>) -> Option<BTreeMap<u64, Vec<i64>>> {
+    let (code, marks) = callouts(chapter, index)?;
     let first = code.attrs.get("start").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(1);
     let mut rows = BTreeMap::<u64, Vec<i64>>::new();
     for mark in marks {
         let row = mark["line"].as_i64().unwrap_or(0);
         let last = mark["lastLine"].as_i64().unwrap_or(row);
         for n in mark["numbers"].as_array().into_iter().flatten().filter_map(Value::as_u64) {
+            if only.is_some_and(|only| only != n) {
+                continue;
+            }
             rows.entry(n).or_default().extend((row..=last).map(|r| first.saturating_add(r)));
         }
     }
@@ -128,7 +142,7 @@ pub(super) struct Explained {
 impl Explained {
     /// The callouts that a list starting at `index` explains.
     pub fn read(chapter: &ParsedChapter, index: usize) -> Option<Self> {
-        let rows = rows(chapter, index.checked_sub(1)?)?;
+        let rows = rows(chapter, index.checked_sub(1)?, None)?;
         let mut end = index;
         while let Some(b) = chapter.block(end)
             && matches!(b.kind, BlockKind::ListItem(kind, depth, _) if depth > 1 || kind == ListKind::Ordered)

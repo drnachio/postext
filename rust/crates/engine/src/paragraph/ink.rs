@@ -493,6 +493,7 @@ impl Ink {
         let alphabetic_offset = ctx.faces.central_em * style.text.size;
         // A clockwise turn maps positive logical y to decreasing sheet x.
         let sideways_baseline = baseline - alphabetic_offset;
+        let seat = |display: bool| if vertical && !display { sideways_baseline } else { baseline };
         let first = spec.pieces.first().ok_or_else(|| Error::Layout("empty line".into()))?;
         let last = spec.pieces.last().unwrap();
         let end = last.units.end;
@@ -840,9 +841,11 @@ impl Ink {
                 let marked = span.and_then(|_| ctx.input.look(i)).and_then(|d| d.color());
                 let color = marked.filter(|_| !p.space && ctx.label.is_none_or(|l| at >= l.0)).unwrap_or(plain_color);
                 let (weight, italic) = ctx.faces.variant(style, p.slot);
+                // The space before an object starts at the same place.
+                let object = (!p.units.is_empty()).then_some(p.units.start);
                 let mut run = GlyphRun {
-                    chip: ctx.input.chip(p.units.start).cloned(),
-                    equation: ctx.input.equation(p.units.start).cloned(),
+                    chip: object.and_then(|at| ctx.input.chip(at)).cloned(),
+                    equation: object.and_then(|at| ctx.input.equation(at)).cloned(),
                     glyphs: run_start..glyphs.len(),
                     text: bytes.start + part.text.start..bytes.start + part.text.end,
                     font: part.font,
@@ -911,10 +914,11 @@ impl Ink {
                         let square = Arc::make_mut(chip);
                         std::mem::swap(&mut square.left, &mut square.right);
                     }
-                    run.ink = Some(chip.placement(run.start, baseline, vertical).bounds(chip.bounds()));
+                    run.ink = Some(chip.placement(run.start, seat(false), vertical).bounds(chip.bounds()));
                 } else if let Some(eq) = &run.equation {
                     run.color = style.math.color.unwrap_or(color);
-                    run.ink = Some(eq.placement(run.start, baseline, vertical).bounds(eq.layout.view_box));
+                    run.ink =
+                        Some(eq.placement(run.start, seat(eq.formula.display()), vertical).bounds(eq.layout.view_box));
                 } else if !p.space {
                     if added.is_none() && painted::crosses(ctx.text, i, ctx.input.plain(p.units.clone()).end) {
                         let word = painted::Word {

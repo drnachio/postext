@@ -1661,8 +1661,9 @@ impl RowOrigin {
         let opening = super::opening::place(lines, paragraph, style, range.clone(), bounds);
         let mut depth = 0.;
         let place = |row: PlacedLine, d| match self {
-            Self::Paragraph => row.at_row(bounds.y, d),
-            Self::Frame => row,
+            // A number set beside a vertical row is a level line of its own.
+            Self::Paragraph if !writing.vertical() => row.at_row(bounds.y, d),
+            _ => row,
         };
         let reset = writing.vertical() && range.start > 0 && matches!(self, Self::Paragraph) && kind == LineRole::Body;
         let start = range.start;

@@ -87,7 +87,6 @@ impl Composer {
         style.inset = 0.;
         style.end_inset = None;
         style.align = crate::Alignment::Left;
-        style.writing = crate::WritingMode::Horizontal;
         let setting = Setting::Normal { split_words: false, label: None };
         let set = self.setting(&text, 1, &style, &Measures::uniform(&1e8), setting)?;
         set.and_then(|p| p.lines.first().cloned()).ok_or_else(|| crate::Error::Layout("callout number declined".into()))

@@ -223,6 +223,12 @@ impl Line {
         self.baseline + self.alphabetic_offset
     }
 
+    /// The baseline of the boxes and formulas in the text. On a turned line
+    /// it is that of its letters, and not the central axis.
+    pub(crate) fn seat(&self, display: bool) -> f64 {
+        self.baseline - if self.writing.vertical() && !display { self.alphabetic_offset } else { 0. }
+    }
+
     pub(super) fn loose_ratio(align: crate::Alignment, last: bool, ratio: Option<f64>) -> Option<f64> {
         ratio.filter(|&r| align == crate::Alignment::Justify && !last && r > 3.0)
     }

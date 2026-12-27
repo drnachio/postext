@@ -141,7 +141,7 @@ impl crate::PlacedLine {
         self.line.runs.iter().filter_map(move |run| {
             let chip = run.chip.as_ref()?;
             let img = chip.picture.as_deref()?;
-            let at = chip.placement(run.start, self.line.baseline, self.line.writing.vertical());
+            let at = chip.placement(run.start, self.line.seat(false), self.line.writing.vertical());
             Some((at.then(crate::Transform::translation(origin)), img))
         })
     }
