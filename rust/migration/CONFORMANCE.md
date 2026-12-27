@@ -4841,7 +4841,7 @@ identity of the entire page.
 The [session controls](composed/session-contents.mjs) compare
 [207 original entries](baseline/composed/session-contents.ndjson)
 across 67 documents. The extractor first checks both pinned
-1.x digests. See [the reproduction commands](BENCHMARKS.md#contents-queries-before-exposing-destinations-2494).
+1.x digests. See [the reproduction commands](BENCHMARKS.md#contents-queries-before-exposing-destinations-2494-2450).
 Use the same regular, italic, bold and bold italic EB Garamond
 faces. Omitting the bold face changes the leader in the explicit
 chapter numbering control.
@@ -15527,7 +15527,7 @@ The 53 changes to the terminal reference are identified
 cut reference, including its body after the group, did
 not change.
 
-The [reservation pass](../crates/engine/src/layout/flow/floats/notes/pending.rs)
+The [reservation pass](../crates/engine/src/layout/flow/floats/notes.rs)
 tracks the particular slice that first calls each note. It
 tries the origin after the last cut there, then the receiving
 frame. If a body row would fit alone and its pending calls
@@ -16615,3 +16615,89 @@ cargo check --offline --no-default-features --features cli \
 ```
 
 Before the change it gives 3 errors E0432. After it, the staged source compiles with `--features cli`, without features and with `--all-features`. `cargo package` and `sdk-check.py` were not run again.
+
+## Annotations, sequences of edits and damaged inputs
+
+### Annotations (#2445)
+
+`migration/annotations.mjs` asks 1.x for the pieces, marks and carets of 7
+documents (text of marks.test.ts, a mark across two pages, two columns, chips,
+Arabic, vertical Japanese, text of anchors.test.ts) and for the anchors that
+208 edits carry (the cases of anchors.test.ts, Chinese, Arabic, astral
+characters and 200 random rounds). `crates/engine/tests/annotation_ranges.rs`
+compares them within 0.011 px: the pages, the interval of each index mark, the
+ink of each range, and the ranges after each edit are equal. Two differences
+are known. The stroke of a caret in vertical text begins at the other end. A
+downstream caret at the first byte of an `:index[` mark that opens a wrapped
+line stands at the end of the line above, and in 1.x at the mark. 1.x cannot
+nest a chip in an index mark, and the Rust engine reads such a text in the
+same way. The engine gives ranges, ink and the spans of each edit. It has no
+counterpart of `resolveAnchor` or `layoutAnnotations`.
+
+```sh
+POSTEXT_NAMED_FONTS=DIR POSTEXT_LETTER_DIST=DIST POSTEXT_ENGINE=wasm node rust/migration/annotations.mjs rust/migration/annotations.json
+cargo test -p postext-engine --test annotation_ranges
+cargo test -p postext-session --test annotations
+```
+
+### Sequences of edits (#2446)
+
+`crates/engine/tests/edit_sequences.rs` makes edits from a seed and compares
+the pages, findings, destinations, sources and places with a clean
+composition. One test makes 24 edits with 1 and with 5 workers on a text of
+more than 24,000 units, with a text of that size written and removed again in
+one round of eight, and also compares the damage. One makes 16 changes for
+each number of workers, among captions, notes, alternative texts, table cells
+and text edits, and saves and reopens the book after each change of a
+resource. One makes 40 edits for each number of workers with cancelled, stale
+and out-of-range edits among them. `POSTEXT_SEQUENCES=n` multiplies the edits
+and `POSTEXT_SEED=n` changes the places.
+
+### Replays of ADR 361 and 363 (#2446)
+
+`migration/edit-replay.mjs` writes the rows from the public books with 1.x:
+399 archives, without the Spanish editions, give 431 rows of single chapters
+(24 edits asked of each) and 390 rows of books (12 of each). On the tree of 26
+December 2026 the chapters give 9,019 edits with 5 unlike a clean composition,
+and the books give 4,026 edits with 4 unlike it. The totals of the ADRs were
+9,043 and 4,019; they depend on the blocks that the engine finds. The 9 edits
+were one fault, all in the school atlas (English and Arabic): the retained
+sheet of a composed page was set again without the labels of its pictures.
+Since 27 December such a page takes the usual way, and both replays, of 13,045
+edits, have no difference. `a_text_beside_the_picture_keeps_its_labels` in
+`figure_labels.rs` covers the fault.
+
+```sh
+node rust/migration/edit-replay.mjs rows chapters.jsonl
+node rust/migration/edit-replay.mjs rows books.jsonl --books
+cargo build --release --no-default-features --features csl -p postext-engine --example comic_dialogue
+node rust/migration/edit-replay.mjs check chapters.jsonl target/release/examples/comic_dialogue --workers 4
+```
+
+A sample of 60 rows (`--sample 60`) has 1,299 edits and takes about 25 s. It
+does not reach that fault, so the full run, of some ten minutes, is the check
+to use.
+
+### Damaged inputs (#2451)
+
+`hostile_inputs.rs` (engine) and `hostile_commands.rs` (session) read copies
+of valid files that a seed has changed, cut, repeated or truncated. ZIP
+members are damaged inside a valid archive. A panic, an input of more than 60
+s or a heap above the limit of its reader fails the test and leaves the input
+in the temporary folder of the target. Each reader has 12 s. One run in debug
+read 13,562 PVDT documents, 184 projects, 123 manuscripts, 400 Word files and
+200 InDesign files. Most damaged PVDT documents are refused at once: 1,011 of
+18,963 were decoded in another run. The other readers go deeper: 106 of 229
+projects opened and were composed, 327 of 800 Word imports and 41 of 200
+InDesign imports ended, and every manuscript was composed. Another run read 97
+scripts of the session protocol. The slowest input of all the runs took 3.1 s,
+a manuscript with the load average near 45. The largest heap of one input was
+3.9 MiB. `POSTEXT_HOSTILE_SECONDS` sets the time of each reader and
+`POSTEXT_HOSTILE_SEED` the first copy.
+
+### CI
+
+The job `engine` of `rust.yml` runs `cargo test --locked -p postext-engine
+--all-features`, where the comparisons of the renderer are, and the damaged
+files for 30 s a reader, first with the fixed seeds and then with those of the
+run.

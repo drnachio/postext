@@ -222,6 +222,28 @@ fn an_edited_label_is_set_as_in_a_new_book() {
     assert_eq!(labels(&view).len(), 4);
 }
 
+/// A text beside a labelled picture in a composed page. The sheet that
+/// `flow/fixed/retained.rs` repeats has the picture without its labels.
+#[test]
+fn a_text_beside_the_picture_keeps_its_labels() {
+    let engine = pages::engine();
+    let at =
+        |y: f64| json!({"anchor":{"to":"container","edge":"top-left"},"offset":{"x":pages::px(60.),"y":pages::px(y)}});
+    let frames = json!([{"name":"map","width":pages::px(300.),"height":pages::px(200.),"placement":at(60.)},
+        {"name":"key","width":pages::px(300.),"height":pages::px(200.),"placement":at(300.)}]);
+    let over = json!({"labelStyles": styles(), "pageTemplates": [{"id":"p","area":"trim","frames":frames}]});
+    let text = "::::page{template=p}\n:::figure{resource=\"map\" slot=\"map\"}\n::label[Town]{at=\"coast\"}\n:::\n\n\
+        :::frame{slot=key}\nWords to know.\n:::\n::::\n";
+    let mut session = engine.session(pages::document(text, over, &[map()])).unwrap();
+    let mut view = session.compose().unwrap();
+    assert_eq!(labels(&view).len(), 1);
+    let at = text.find(" to know").unwrap();
+    for new in [" that are good", " and many more words that need another line in the frame"] {
+        view = session.edit(Edit::new(&view, 0, at..at, new)).unwrap().snapshot;
+        assert!(view.pages().eq(engine.compose(view.document()).unwrap().pages()), "after {new}");
+    }
+}
+
 #[test]
 fn a_label_follows_the_number_and_the_page_of_what_it_names() {
     let text = MAP.replace("West coast", r#"See :ref{id="bee"} at :ref{id="end" style=page}"#)

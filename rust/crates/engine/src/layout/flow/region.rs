@@ -1,7 +1,12 @@
 //! Prove that a changed line count is confined by two hard boundaries.
 //! Use the normal solver so that spacing, grid and keep rules stay identical.
 use super::{Content, FIT_EPS, Geometry, Item, LineRole, Page, PageBreak, Result, Role, fragment, placement};
-use crate::{BlockId, BlockKind, Snapshot, layout::Measured, runtime::Job, vdt::Influence};
+use crate::{
+    BlockId, BlockKind, Snapshot,
+    layout::Measured,
+    runtime::Job,
+    vdt::{Influence, Object},
+};
 use std::sync::Arc;
 
 /// Page replacements and changed locations in the edited chapter only.
@@ -32,6 +37,13 @@ fn isolated_page(old: &Snapshot, id: BlockId, measured: &Measured, job: &Job<'_>
     let &[loc] = old.locations(id) else { return Ok(None) };
     let Some(page) = old.page(loc.page) else { return Ok(None) };
     if let Some(sheet) = &page.composed {
+        // The words on a picture are set after the page. The sheet that is
+        // kept knows nothing of them.
+        let labelled =
+            |f: &crate::vdt::Fragment| matches!(f.object.as_deref(), Some(Object::Image(i)) if i.labels.is_some());
+        if page.fragments.iter().any(labelled) {
+            return Ok(None);
+        }
         return match old.sheets.get(&sheet.first) {
             Some(crate::layout::SheetPlan::Isolated(plan)) => plan.repeat(old, page, id, measured, job),
             _ => Ok(None),

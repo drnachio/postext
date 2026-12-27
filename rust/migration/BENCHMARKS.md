@@ -22652,3 +22652,43 @@ are compared once in each round. Before that, looking up settings by their name 
 The goal of 16 ms holds for the median of these books and not for their p95. It does hold for chapters of ordinary length, because
 only the edited chapter is composed. The pages before the edit are still placed again: the rounds of balancing read the whole chapter,
 and a proof that a page cannot change would need the reach of each of their decisions.
+
+## A window on a book of 5,000 pages (#2447)
+
+Apple M4, 10 cores, 32 GB, other builds at work (load average 42 to 46 over
+one minute, 50 to 51 over five), so the times are high and the upper
+percentiles vary. Release, thin settings of this check: LTO off and 16 codegen
+units. The window is as wide as a page and has 0.6 of its height, at 96 dpi.
+101 places over the book, and 4 scroll steps of a fifth of the window from
+each one.
+
+```sh
+cargo run --release --features raster --example viewport -- 5000 101
+```
+
+Second of two runs, in ms, p50 / p95 / p99:
+
+| Measure | n | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: | ---: |
+| Lists of the window after a jump | 101 | 0.043 | 0.089 | 0.133 |
+| Lists after a scroll step | 404 | 0.028 | 0.065 | 0.236 |
+| Drawing the window after a jump | 101 | 11.0 | 19.9 | 25.1 |
+| Drawing the part a scroll uncovers | 404 | 8.3 | 19.6 | 28.5 |
+| Drawing the window, empty cache | 101 | 10.7 | 18.1 | 20.9 |
+| Drawing the window, warm cache | 101 | 9.9 | 18.9 | 28.6 |
+| Edit of a word on the page in view | 101 | 0.278 | 0.616 | 2.12 |
+| Drawing the damage of the edit | 101 | 10.5 | 19.1 | 25.2 |
+
+In the first run the lists after a jump took 0.047 / 0.083 / 0.916, drawing
+after a jump 9.4 / 17.0 / 23.3 and the edit 0.293 / 0.721 / 10.6.
+Region visits: 808 in 505 windows. A window has 139 drawing commands at p50
+(458 at p99) and its pages have 489 (559 at p99). Cache reuse: 488 of the 505
+draws added nothing to the cache of the renderer, which holds 220 KiB after
+the walk. A warm cache makes little difference to the time, and the pixels are
+equal with and without it. Damage: one page for each edit, 5.0 percent of the
+page at p50 and 8.1 at p99. Drawing it takes as long as the window, because
+the renderer paints whole tiles of 512 pixels and does not keep them. Memory:
+the book takes 998 MiB of heap and 1,168 MiB of resident memory once composed
+(2.4 s), 1,171 MiB after the walk and 1,174 MiB after 101 edits. The
+composition is 99.6 percent of it, and neither the walk nor the edits make it
+grow by more than 6 MiB.

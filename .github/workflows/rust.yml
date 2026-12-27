@@ -142,6 +142,28 @@ jobs:
           cargo +"$MSRV" check --all-targets --all-features
           cargo +"$MSRV" check --no-default-features
 
+  # The renderer, the readers of other formats and the comparisons with the
+  # stored results of 1.x are behind features that no other job turns on.
+  engine:
+    name: Engine with all its features
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo test --locked -p postext-engine --all-features
+      # The same copies each time, and then those of this run. A failure names
+      # its input, which POSTEXT_HOSTILE_SEED repeats.
+      - name: Read damaged and truncated files
+        env:
+          POSTEXT_HOSTILE_SECONDS: 30
+        run: |
+          cargo test --locked -p postext-engine --all-features --test hostile_inputs -- --nocapture --test-threads 1
+          POSTEXT_HOSTILE_SEED=$((GITHUB_RUN_NUMBER * 1000000)) \
+            cargo test --locked -p postext-engine --all-features --test hostile_inputs -- --nocapture --test-threads 1
+
   sessions:
     name: Compare retained sessions across runtime boundaries
     runs-on: ubuntu-latest
