@@ -115,6 +115,17 @@ impl<'a> Output<'a> {
         if line.line.repeated_hyphen && r.run.text.start == 0 && r.run.text.len() == 1 {
             return self.marked(p, node, r, Reading::Detached);
         }
+        // No glyph stands for the space before the page of a contents row,
+        // which would join the title.
+        let at = r.run.text.start;
+        if r.run.level == 0
+            && at > 0
+            && line.text().as_bytes()[at - 1] == b' '
+            && p.state.item.is_some_and(|i| super::contents_target(&self.book, i).is_some())
+            && !line.line.runs.iter().any(|a| a.text.contains(&(at - 1)))
+        {
+            return self.marked(p, node, r, Reading::Restored(&format!(" {}", r.text)));
+        }
         self.marked(p, node, r, Reading::Original)
     }
     fn opening(

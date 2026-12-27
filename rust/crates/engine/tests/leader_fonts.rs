@@ -63,3 +63,10 @@ fn mixed_leaders_and_ordinary_text_can_use_the_same_font() {
 fn shaped_ligatures_map_to_the_leader_cluster() {
     check("Tea :tab 12", "fi ", &["00660069", "0020"]);
 }
+
+/// Without a space, a title that ends in a figure would run into the page.
+#[test]
+fn the_page_of_a_contents_row_is_read_apart_from_its_title() {
+    // One glyph has the space in the map of the font.
+    check(":::toc\n\n# River 2024", "·", &["00B7", "00200033"]);
+}

@@ -12159,6 +12159,7 @@ PDFium and Acrobat turn such a replacement round (#2417). The marks of a cluster
 - A picture of a design without a description is an artifact, and the warning stays. A chapter in a list of figures or tables links and refers
   to its heading.
 - A comic balloon with right-to-left words is read from its glyphs. Sound effects and the other balloons keep a replacement text.
+- The page number of a contents row is read with a space before it, as in 1.x. No glyph stands for that space.
 
 **Differences with 1.x.** A passage names its language on its paragraph, which 1.x does not do. 1.x writes a language tag as it was typed,
 and a parenthesis in it gives a file that veraPDF cannot read.
@@ -12168,5 +12169,4 @@ guide: it sets U+25CF and U+25CB in a face that lacks them, as in 1.x. In an Ara
 words that it finds in the file of 1.x; before, it found 24,483. That file is 12 % smaller and takes the same time. The painted pages are the
 same to one level of 255 at 100 dpi.
 
-**Cost.** A rotated or vertical run from right to left still has one replacement for the whole run, and Poppler turns it round. The contents
-lists have no space between the title and the page number, which 1.x has.
+**Cost.** A rotated or vertical run from right to left still has one replacement for the whole run, and Poppler turns it round.
