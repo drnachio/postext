@@ -50,7 +50,7 @@ impl Read {
         let mut parser = Parser::new();
         let source = Source::new(markdown);
         let chapter = parser.read(0, &source, config)?;
-        let config = crate::layout::chapter_settings(config, &chapter);
+        let config = crate::layout::chapter_settings(config, &chapter, None);
         Ok(Self { chapter: parser.read(0, &source, &config)?, config })
     }
 

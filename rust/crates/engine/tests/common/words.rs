@@ -1,3 +1,4 @@
+#![cfg(feature = "publication")]
 /// A page of HTML without the elements that give each word its place, to
 /// compare its text and its links with those of the other formats.
 pub fn joined(html: &str) -> String {

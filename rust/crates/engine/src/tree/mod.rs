@@ -158,10 +158,17 @@ impl Snapshot {
         // That of the settings that the first chapter is set with.
         let book = self.styles();
         let own = self.chapter(0).filter(|_| book.settings["chapterStyles"].as_array().is_some_and(|l| !l.is_empty()));
-        let own = own.map(|c| crate::layout::chapter_settings(self.document().config(), c));
+        let start = &book.start;
+        let part = start.part.as_ref().and_then(|p| p.style.as_deref());
+        let own = own.map(|c| crate::layout::chapter_settings(self.document().config(), c, part));
         let own = own.and_then(|c| crate::Styles::resolve(&c, &book.locale).ok());
         out.set("baselineGrid", own.as_ref().unwrap_or(book).body.text.leading);
         out.set("trimOffset", self.page(0).map_or(0., |p| p.trim.x - p.bounds.x)).set("iterationCount", 1);
+        // What the book goes on from.
+        out.some("pageIndexOffset", start.pages.filter(|n| *n > 0));
+        out.some("chapterOrdinalOffset", start.headings.map(|h| h[0]).filter(|n| *n > 0));
+        out.some("partStart", start.part.as_ref().map(|_| Value::from(&start.to_value()["part"])));
+        out.flag("afterPartPage", start.after_part && book.settings["parts"]["page"] != false);
         let first = self.chapter(0);
         let mut metadata = first.map_or_else(|| json!({}), |c| Value::from(&c.front.metadata));
         if let Some((given, own)) = self.document().metadata()["front"].as_object().zip(metadata.as_object_mut()) {

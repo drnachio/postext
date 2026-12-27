@@ -131,10 +131,12 @@ fn styled(config: &Value, style: &Value) -> Value {
     merge_config(config, &own)
 }
 
-/// The settings of a chapter read outside its book.
-pub(crate) fn chapter_settings(config: &Value, chapter: &ParsedChapter) -> Value {
+/// The settings of a chapter read outside its book, after a part in the
+/// chapter style `part`.
+pub(crate) fn chapter_settings(config: &Value, chapter: &ParsedChapter, part: Option<&str>) -> Value {
     let list = config["chapterStyles"].as_array();
-    let style = chosen(chapter, &mut None).and_then(|id| list?.iter().find(|s| s["id"] == id));
+    let mut part = part;
+    let style = chosen(chapter, &mut part).and_then(|id| list?.iter().find(|s| s["id"] == id));
     style.map_or_else(|| config.clone(), |style| styled(config, style))
 }
 

@@ -1,6 +1,6 @@
 {
- "commit": "f877ce3f7088ebed670d35820e405bddc733b5d5",
- "executable": "c9e2d8fe9ad502bc",
+ "commit": "96f97bf6ff2edbff34a31474f815cab38764ac6d",
+ "executable": "89d738f77da50e8b",
  "tools": [
   "veraPDF 1.28.0",
   "EPUBCheck v5.4.0"
@@ -9,7 +9,7 @@
  "checks": {
   "2u": {
    "files": 591,
-   "passed": 570
+   "passed": 590
   },
   "4": {
    "files": 591,
@@ -17,27 +17,22 @@
   },
   "fixed": {
    "files": 591,
-   "passed": 557
+   "passed": 591
   },
   "reflowable": {
    "files": 591,
-   "passed": 530
+   "passed": 591
   },
   "ua1": {
    "files": 591,
-   "passed": 540
+   "passed": 590
   },
   "ua2": {
    "files": 591,
-   "passed": 538
+   "passed": 590
   }
  },
  "rules": {
-  "2u 6.2.11.7.2-1": {
-   "files": 20,
-   "first": "cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
-   "at": "The glyph can not be mapped to Unicode"
-  },
   "2u 6.2.11.8-1": {
    "files": 1,
    "first": "bundles/postext-guide.postext",
@@ -48,55 +43,10 @@
    "first": "bundles/postext-guide.postext",
    "at": "The document contains a reference to the .notdef glyph"
   },
-  "fixed OPF-053": {
-   "files": 34,
-   "first": "cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
-   "at": "OEBPS/content.opf:8 Date value \"الخميس ١ أكتوبر ٢٠٢٦\" does not follow recommended syntax as per http://www.w3.org/TR/NOTE-datetime:[For input string: \"الخميس ١ أكتوبر ٢٠٢٦\"] is not an integer."
-  },
-  "reflowable OPF-014": {
-   "files": 23,
-   "first": "cookbook/arabic-workbook-rtl/ar/arabic-workbook-rtl.postext",
-   "at": "OEBPS/text/chapter-001.xhtml:-1 The property \"svg\" should be declared in the OPF file."
-  },
-  "reflowable OPF-053": {
-   "files": 34,
-   "first": "cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
-   "at": "OEBPS/content.opf:8 Date value \"الخميس ١ أكتوبر ٢٠٢٦\" does not follow recommended syntax as per http://www.w3.org/TR/NOTE-datetime:[For input string: \"الخميس ١ أكتوبر ٢٠٢٦\"] is not an integer."
-  },
-  "reflowable RSC-005": {
-   "files": 4,
-   "first": "cookbook/jukugo-furigana-textbook/en/jukugo-furigana-textbook.postext",
-   "at": "OEBPS/text/chapter-001.xhtml:15 Error while parsing file: element \"ruby\" incomplete; expected text, element \"a\", \"abbr\", \"area\", \"audio\", \"b\", \"bdi\", \"bdo\", \"br\", \"button\", \"canvas\", \"cite\", \"code\", \""
-  },
-  "ua1 7.21.7-1": {
-   "files": 20,
-   "first": "cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
-   "at": "The glyph can not be mapped to Unicode"
-  },
   "ua1 7.21.8-1": {
    "files": 1,
    "first": "bundles/postext-guide.postext",
    "at": "The document contains a reference to the .notdef glyph"
-  },
-  "ua1 7.3-1": {
-   "files": 30,
-   "first": "cookbook/abai-kazakh-anthology/en/abai-kazakh-anthology.postext",
-   "at": "Figure structure element neither has an alternate description nor a replacement text"
-  },
-  "ua2 8.2.5.28.2-1": {
-   "files": 30,
-   "first": "cookbook/abai-kazakh-anthology/en/abai-kazakh-anthology.postext",
-   "at": "Figure structure element neither has an alternate description nor a replacement text"
-  },
-  "ua2 8.2.5.8-1": {
-   "files": 2,
-   "first": "cookbook/lists-of-figures-and-tables/en/lists-of-figures-and-tables.postext",
-   "at": "TOCI in the TOC does not contain the Ref entry, neither directly on the TOCI structure element itself nor on its descendant structure elements"
-  },
-  "ua2 8.4.5.8-1": {
-   "files": 20,
-   "first": "cookbook/arabic-newspaper-two-columns/en/arabic-newspaper-two-columns.postext",
-   "at": "The glyph can not be mapped to Unicode"
   },
   "ua2 8.4.5.9-1": {
    "files": 1,

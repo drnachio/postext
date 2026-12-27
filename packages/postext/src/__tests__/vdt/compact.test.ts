@@ -365,9 +365,11 @@ describe('nativeDocument', () => {
     const config = { layout: { layoutType: 'single' as const } };
     const built = buildDocument({ markdown: '# Title\n\nOne paragraph of text.\n\nAnd another one.' }, config);
     // A session writes neither the configuration nor the flat list of blocks.
-    const { config: _config, blocks, ...tree } = built;
+    const tree: Partial<VDTDocument> = { ...built };
+    delete tree.config;
+    delete tree.blocks;
     const doc = nativeDocument(encodeCompactVdt(tree as VDTDocument), config, { title: 'Book' });
-    expect(doc.blocks.map((b) => b.id)).toEqual(blocks.map((b) => b.id));
+    expect(doc.blocks.map((b) => b.id)).toEqual(built.blocks.map((b) => b.id));
     expect(doc.metadata.title).toBe('Book');
     expect(renderToHtml(doc)).toBe(renderToHtml({ ...built, metadata: doc.metadata }));
   });

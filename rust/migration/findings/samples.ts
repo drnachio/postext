@@ -113,6 +113,7 @@ const samples: (string | [string, object] | [string, object, object[]])[] = [
   // Values that YAML reads as numbers, and a key written twice
   article('  doi: 10\n  authors:\n    - collab: 5\n    - name: {given: 1, family: 2}\n      orcid: 0000\n      email: 7'), article('  doi: ""'), '---\ntitle: a\ntitle: b\n---\n\nText.\n',
   // Styles
+  '# A {style=nope}\n\nWords.\n', '## A *b* {style=\'nope\' x=1}\n\nWords.\n',
   ['# A {style="nope"}\n\n:::paragraphs{style="gone"}\nWords.\n:::\n\n:::callout{type="lost"}\nBox.\n:::\n\n:::callout{style="other"}\nBox.\n:::\n\nA :chip[a]{style="zz"} :span[b]{style="yy"} :mark[c]{style="xx"} :chip[d].\n', { calloutStyles: [{ id: 'main' }, { id: 'other' }], headingStyles: [{ id: 'h' }], paragraphStyles: [{ id: 'p' }], chipStyles: [{ id: 'c' }] }],
   [':::callout{type=""}\nBox.\n:::\n\n:::callout{type="" style="x"}\nBox.\n:::\n', { calloutStyles: [{ id: 'main' }] }],
   ':::verse{style="nope"}\nOne line\nand two\n\nAnd three\n:::\n\n## B {#b style="nope"}\n',

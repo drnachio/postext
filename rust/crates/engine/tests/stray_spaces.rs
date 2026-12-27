@@ -101,6 +101,20 @@ fn a_joined_line_keeps_the_place_of_its_end() {
     assert_eq!((0..3).map(|i| text.original(i).unwrap()).collect::<Vec<_>>(), [2, 4, 7]);
 }
 
+#[test]
+fn an_empty_line_of_a_quotation_leaves_the_break_after_the_words() {
+    for (source, words, places) in [
+        ("> a\n>\n> b", "a b", [2, 3, 8]),
+        ("> a\n>\n>\n> *b*", "a b", [2, 3, 11]),
+        ("> a  \n>  \n> b", "a\u{2028}b", [2, 3, 12]),
+    ] {
+        let chapter = read(source);
+        let text = &chapter.block(0).unwrap().text;
+        assert_eq!(&*text.value, words);
+        assert_eq!([0, 1, 2].map(|i| text.original(i).unwrap()), places, "{source:?}");
+    }
+}
+
 /// The page and the words of each note.
 fn notes(book: &Snapshot) -> Vec<(usize, String)> {
     let fragments = book.pages().flat_map(|p| p.fragments.iter().map(|f| (p.index, f)));

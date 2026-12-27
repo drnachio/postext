@@ -94,6 +94,11 @@ pub(super) fn read_lines(
         if quote && let Some(s) = t.strip_prefix('>') {
             t = s.strip_prefix([' ', '\t', '\u{3000}']).unwrap_or(s);
         }
+        // An empty line of a quotation leaves the break where the words end.
+        if quote && t.is_empty() {
+            start += units(source);
+            continue;
+        }
         let lead = line.find(t).unwrap_or_default();
         let begin = start + units(&line[..lead]);
         if let Some((at, hard, glue)) = previous {

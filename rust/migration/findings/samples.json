@@ -2533,6 +2533,32 @@
    "findings": []
   },
   {
+   "text": "# A {style=nope}\n\nWords.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownHeadingStyle",
+     "style": "nope",
+     "level": 1,
+     "sourceStart": 0,
+     "sourceEnd": 3
+    }
+   ]
+  },
+  {
+   "text": "## A *b* {style='nope' x=1}\n\nWords.\n",
+   "config": {},
+   "findings": [
+    {
+     "kind": "unknownHeadingStyle",
+     "style": "nope",
+     "level": 2,
+     "sourceStart": 0,
+     "sourceEnd": 21
+    }
+   ]
+  },
+  {
    "text": "# A {style=\"nope\"}\n\n:::paragraphs{style=\"gone\"}\nWords.\n:::\n\n:::callout{type=\"lost\"}\nBox.\n:::\n\n:::callout{style=\"other\"}\nBox.\n:::\n\nA :chip[a]{style=\"zz\"} :span[b]{style=\"yy\"} :mark[c]{style=\"xx\"} :chip[d].\n",
    "config": {
     "calloutStyles": [

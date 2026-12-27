@@ -16529,7 +16529,7 @@ the TypeScript engine, for the reasons that `nativeObstacle` gives.
 
 ### Validators on the native outputs (#2448)
 
-Executable built from the working tree at f877ce3f70 (other uncommitted changes were in the tree) with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS.
+Executable built from 96f97bf6ff with `cd packages/postext-rust && cargo build --locked --offline --release --features cli`. veraPDF 1.28 (Homebrew; core 1.28.2), EPUBCheck 5.4.0, Poppler 26.10, LibreOffice 26.8.2.2, macOS.
 
 ```sh
 JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/validators /path/to/postext-native
@@ -16537,16 +16537,18 @@ JOBS=4 python3 rust/migration/native-validators.py rust/migration/results/valida
 
 The script writes each of the 591 public books that have chapters four times and keeps one line for each book. Run it again to go on. `ONLY`, `EVERY`, `CHECK`, `OFFLINE` and `KEEP` are explained at its head. The full run takes much longer than a minute; eight books take about one.
 
-| Check | Files | Pass |
-| --- | ---: | ---: |
-| PDF/A-2u | 591 | 570 |
-| PDF/UA-1 | 591 | 540 |
-| PDF/A-4 | 591 | 590 |
-| PDF/UA-2 | 591 | 538 |
-| EPUB fixed, no error or warning | 591 | 557 |
-| EPUB reflowable, no error or warning | 591 | 530 |
+| Check | Files | Pass, 26 December | Pass, 27 December |
+| --- | ---: | ---: | ---: |
+| PDF/A-2u | 591 | 570 | 590 |
+| PDF/UA-1 | 591 | 540 | 590 |
+| PDF/A-4 | 591 | 590 | 590 |
+| PDF/UA-2 | 591 | 538 | 590 |
+| EPUB fixed, no error or warning | 591 | 557 | 591 |
+| EPUB reflowable, no error or warning | 591 | 530 | 591 |
 
-485 books pass all six. The other 106 were written with the 1.x command and validated in the same way ([counts](results/validators/1.x-same-books.json)).
+590 books pass all six since #2776 was corrected (decisions 441 and 443). The other one is the guide: it sets U+25CF and U+25CB in a face that lacks them, and the PDF of 1.x has the same fault.
+
+On 26 December 485 books passed. The other 106 were written with the 1.x command and validated in the same way ([counts](results/validators/1.x-same-books.json)). These were the faults:
 
 | Fault | Books | Of them, only in the native output |
 | --- | ---: | ---: |

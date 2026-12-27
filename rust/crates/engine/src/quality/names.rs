@@ -243,12 +243,19 @@ impl<'a> Review<'a> {
         Some(source)
     }
 
-    /// A title up to the end of its style.
+    /// A title up to the end of its style. As in 1.x, one without quotes has
+    /// no place, and the title ends with its words.
     fn titled(&self, id: BlockId, b: &Block) -> Option<SourceRange> {
         let mut source = self.opening(id)?;
         let text = &self.book.document().chapter(id.chapter)?.source;
-        if let Some(style) = crate::composed::attributes(text, source, b).ok()?.get("style") {
-            source.end = style.end;
+        let style = crate::composed::attributes(text, source, b).ok()?.remove("style");
+        let quoted = |r: &SourceRange| {
+            let before = text.slice(source.start.utf8..r.start.utf8).is_ok_and(|s| s.ends_with(['"', '\'']));
+            before.then_some(r.end)
+        };
+        match style.as_ref().and_then(quoted) {
+            Some(end) => source.end = end,
+            None => return self.book.source_units(id, 0..b.text.original(b.text.units())?),
         }
         Some(source)
     }

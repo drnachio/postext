@@ -81,6 +81,18 @@ fn the_first_page_falls_on_the_side_that_the_pages_before_leave() {
     assert_eq!(given.with_start(None).start(), None);
 }
 
+#[test]
+fn the_document_tree_tells_what_the_book_goes_on_from() {
+    let engine = pages::engine();
+    let part = json!({"number":"II","title":"Second","palette":{"main":"#aa2200"}});
+    let start = json!({"pageIndexOffset":1,"headings":{"h1":3},"part":part,"afterPartPage":true});
+    let tree = engine.compose(&book(start)).unwrap().document_tree();
+    let names = ["pageIndexOffset", "chapterOrdinalOffset", "partStart", "afterPartPage"];
+    assert_eq!(names.map(|k| tree[k].clone()), [json!(1), json!(3), part, json!(true)]);
+    let tree = engine.compose(&book(json!({"pageIndexOffset":0,"footnoteNumber":2}))).unwrap().document_tree();
+    assert!(names.iter().all(|k| tree.get(k).is_none()));
+}
+
 #[cfg(feature = "publication")]
 #[test]
 fn readers_and_exchange_files_keep_the_side_of_each_page() {

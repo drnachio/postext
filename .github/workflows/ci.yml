@@ -160,7 +160,7 @@ jobs:
         if: steps.built.outputs.cache-hit != 'true'
         run: |
           rustup toolchain install stable --profile minimal && rustup default stable
-          (cd packages/postext-rust && cargo build --locked --release --features cli --bin postext-native)
+          (cd packages/postext-rust && cargo build --release --features cli --bin postext-native)
           mkdir -p .native && cp packages/postext-rust/target/release/postext-native .native/
       - if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -401,6 +401,11 @@ jobs:
   wasm:
     name: WebAssembly line breaker
     runs-on: ubuntu-latest
+    env:
+      # The test programs of the engine fill the disk of the runner with it.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

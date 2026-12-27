@@ -6,16 +6,17 @@ import {readFileSync,writeFileSync,appendFileSync} from 'node:fs';
 import {createCiteprocEngine,STYLES,LOCALES} from '../../../packages/postext-citeproc/dist/index.js';
 const published=process.argv[2].endsWith('.jsonl');
 if(published)process.env.POSTEXT_RECIPE_FACES='1';else process.env.POSTEXT_FACES='cli';
-const {p}=await import('../openers/faces.mjs');
+const {p,load}=await import('../openers/faces.mjs');
+const {bundleStart}=await load('bundle/index');
 await p.initMathEngine();
 p.registerCitationEngine(createCiteprocEngine({styles:STYLES,locales:LOCALES}));
 const input=readFileSync(process.argv[2],'utf8');
 if(published)await p.initMusicEngine();
 const cases=published?input.split('\n').filter(Boolean).map(line=>JSON.parse(line)):JSON.parse(input).cases;
 writeFileSync(process.argv[3],'');
-for(const {key,markdown,config,resources} of cases){
+for(const {key,markdown,config,resources,start} of cases){
   // 1.x stops at some settings that mean nothing.
   let tree=null,error;
-  try{const {config:_,...rest}=p.buildDocument({markdown,resources},config);tree=rest;}catch(e){if(!published)throw e;error=String(e).slice(0,200);}
+  try{const {config:_,...rest}=p.buildDocument({markdown,resources,...(start?{continuation:bundleStart(start)}:{})},config);tree=rest;}catch(e){if(!published)throw e;error=String(e).slice(0,200);}
   appendFileSync(process.argv[3],JSON.stringify({key,tree,error})+'\n');
 }

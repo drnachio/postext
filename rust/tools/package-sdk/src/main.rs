@@ -124,6 +124,7 @@ fn main() -> Result<()> {
         "packages/postext/src/__tests__/fixtures/bidi",
         "packages/postext/src/__tests__/raster/fixtures",
         "rust/migration/config/notice-cases.json",
+        "rust/migration/mathml/cases.json",
         "rust/migration/review/cases.json",
         "packages/postext/src/jats/__fixtures__/resources",
         "packages/postext/src/jats/__fixtures__/article.md",
