@@ -8,6 +8,11 @@ use postext_measure::rich::{
 use postext_measure::rich::{NativeLayout, NativeParagraph, WordAdvance};
 use std::sync::Arc;
 
+/// Whether a word is longer than any address: a file written in the text.
+fn endless(units: &[u16]) -> bool {
+    units.len() > 2048 && units.split(|u| !(0x21..0x7f).contains(u)).any(|word| word.len() > 2048)
+}
+
 pub(super) fn set(
     worker: &mut Typesetter,
     rich: &mut RichParagraphMeasurer,
@@ -105,7 +110,10 @@ pub(super) fn set(
     // by the parts between its other breaks. A slash or a typed U+200B at a
     // line's end divides no word there.
     let undivided = !contextual && (input.whole_compounds || !input.divided(p) && super::plain_words(ctx.text, p));
-    options.own_pieces &= !(undivided && p.optimal);
+    // The parts of a word are measured from its start, in the square of its
+    // length. Those of a pasted file are measured one by one.
+    let endless = !contextual && endless(&input.units);
+    options.own_pieces &= !(undivided && p.optimal || endless);
     let retain = !input.character_spaces.is_empty();
     let isolates = super::direction::isolates(ctx);
     let labels = if options.tracking_per_char > 0. { input.labels() } else { vec![] };
@@ -121,7 +129,8 @@ pub(super) fn set(
         rigid: &input.rigid,
         label: input.label.map(|(at, right)| (at, right, p.indent)),
         stacked: &input.stacked,
-        separate_pieces: undivided && p.optimal
+        separate_pieces: endless
+            || undivided && p.optimal
             // Tracked text and text with an address are measured by whole words.
             || p.text.host_shaping
                 && p.text.tracking == 0.

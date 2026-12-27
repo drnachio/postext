@@ -200,7 +200,9 @@ impl FontCache {
                     continue;
                 }
             }
-            let mut wanted = family.faces(cuts.iter().copied());
+            let wanted = family.faces(cuts.iter().copied());
+            #[cfg(feature = "bundled-fonts")]
+            let mut wanted = wanted;
             // The faces that come with the crate go first.
             #[cfg(feature = "bundled-fonts")]
             if let Ok(bundled) = FontLibrary::bundled() {
