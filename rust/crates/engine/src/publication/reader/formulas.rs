@@ -3,8 +3,10 @@
 use super::super::book::Book;
 use super::{N, Reader, Xml, css::ratio};
 use crate::{
-    BlockId, BlockKind, Diagnostic, Equation, GlyphCache, GlyphRun, Medium, PathElement, Point, Result, Snapshot,
-    math::MathFill, quality::spoken, vdt::Role,
+    BlockId, BlockKind, Equation, GlyphCache, GlyphRun, Medium, PathElement, Point, Result, Snapshot,
+    math::{MathFill, Names},
+    vdt::Role,
+    xml::DoubleQuoted,
 };
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -19,8 +21,7 @@ enum Mode {
 /// The formulas that the pages set, with the size of the text around them.
 pub(super) struct Formulas<'a> {
     mode: Mode,
-    /// A drawing on its own has the TeX as its name.
-    named: bool,
+    names: Names,
     /// By TeX and display: of each block, and the first of all as `None`.
     laid: HashMap<(&'a str, bool), HashMap<Option<BlockId>, &'a GlyphRun>>,
     any: bool,
@@ -34,7 +35,7 @@ pub(super) struct Place<'r, 'a> {
 }
 
 impl<'a> Formulas<'a> {
-    pub fn new(view: &'a Snapshot, medium: Medium, diagnostics: &mut Vec<Diagnostic>) -> Self {
+    pub fn new(view: &'a Snapshot, medium: Medium) -> Self {
         let math = &view.styles().settings["math"];
         let output = if medium == Medium::Html { "html" } else { "epub" };
         let mode = match math["output"][output].as_str() {
@@ -58,14 +59,7 @@ impl<'a> Formulas<'a> {
             }
         }
         any |= !laid.is_empty();
-        // The check of the book tells of a language without rules.
-        let locale = math["speech"]["locale"].as_str().unwrap_or(view.document().locale());
-        if math["altText"] == "speech" && !laid.is_empty() && spoken(locale) {
-            let text = "math.altText asks for spoken formulas, which this version does not write: they are named by \
-                        their TeX";
-            diagnostics.push(Diagnostic::warning("math.speech", text));
-        }
-        Self { mode, named: math["altText"] != "none", laid, any }
+        Self { mode, names: Names::of(view), laid, any }
     }
     /// The formula of a block, or the same one of another.
     fn of(&self, block: BlockId, tex: &str, display: bool) -> Option<(&'a Equation, f64)> {
@@ -73,11 +67,20 @@ impl<'a> Formulas<'a> {
         let run = all.get(&Some(block)).or_else(|| all.get(&None))?;
         Some((run.equation.as_deref()?, run.size))
     }
-    /// Whether some document has formulas as MathML, and some as a drawing
-    /// with a name.
+    /// Whether some document has formulas as MathML, and whether some
+    /// formula is described: in words, or by the name of its drawing.
     pub fn written(&self, texts: &[Vec<&str>]) -> (bool, bool) {
         let has = |name| texts.iter().flatten().any(|n| *n == name);
-        (has("mathml"), !self.laid.is_empty() && self.named && !has("mathml"))
+        let described = || match self.names {
+            Names::None => false,
+            _ if !has("mathml") => !self.laid.is_empty(),
+            Names::Tex => false,
+            Names::Words(..) => {
+                let mut runs = self.laid.values().filter_map(|all| all.get(&None)?.equation.as_deref());
+                runs.any(|eq| self.names.name(eq) != eq.formula.tex())
+            }
+        };
+        (has("mathml"), described())
     }
     /// The rules of the formulas.
     pub fn css(&self, out: &mut String, fixed: bool) {
@@ -137,10 +140,20 @@ impl<'a> Reader<'a> {
     /// Writes a formula. `size` is that of the text around it.
     pub(super) fn formula(&self, out: &mut String, eq: &Equation, size: f64) -> Result<()> {
         // An empty one has no ink, and nothing to say.
-        if eq.formula.tex().trim().is_empty() {
+        let tex = eq.formula.tex();
+        if tex.trim().is_empty() {
             return Ok(());
         }
         let display = eq.formula.display();
+        let name = self.formulas.names.name(eq);
+        let mathml = || {
+            let mathml = eq.formula.valid_mathml();
+            if name.is_empty() || name == tex {
+                return mathml;
+            }
+            let name = format!("alttext=\"{}\"", DoubleQuoted(&name));
+            mathml.replacen(&format!("alttext=\"{}\"", DoubleQuoted(tex)), &name, 1)
+        };
         let mode = match self.formulas.mode {
             _ if eq.error.is_some() => Mode::Drawing,
             // The lines of a page are measured with the drawing.
@@ -155,13 +168,13 @@ impl<'a> Reader<'a> {
             out.push_str("<span class=\"pt-math\">");
         }
         match mode {
-            Mode::MathMl => out.push_str(&eq.formula.valid_mathml()),
+            Mode::MathMl => out.push_str(&mathml()),
             Mode::Both => {
                 self.formula_drawing(out, eq, size)?;
-                write!(out, "<span class=\"pt-sr\">{}</span>", eq.formula.valid_mathml())?;
+                write!(out, "<span class=\"pt-sr\">{}</span>", mathml())?;
             }
-            Mode::Drawing if self.formulas.named => {
-                write!(out, "<span role=\"math\" aria-label=\"{}\">", Xml(eq.formula.tex()))?;
+            Mode::Drawing if !name.is_empty() => {
+                write!(out, "<span role=\"math\" aria-label=\"{}\">", Xml(&name))?;
                 self.formula_drawing(out, eq, size)?;
                 out.push_str("</span>");
             }

@@ -81,3 +81,7 @@ required-features = ["publication"]
 [[example]]
 name = "painted_pages"
 required-features = ["publication"]
+
+[[example]]
+name = "speech_probe"
+required-features = ["publication"]

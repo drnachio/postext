@@ -37,9 +37,9 @@ pub use contents::ContentsNotice;
 pub use designs::DesignTextNotice;
 pub use exercises::{ExerciseConcern, ExerciseNotice, ExerciseOverflow};
 pub use findings::Finding;
-#[cfg(feature = "publication")]
-pub(crate) use formulas::spoken;
 pub use formulas::{FormulaNotice, FormulaProblem};
+#[cfg(feature = "publication")]
+pub(crate) use formulas::{SPOKEN, spoken, spoken_locale};
 pub use furniture::FurnitureNotice;
 pub use glyphs::MissingCharacters;
 pub use interlinear::{InterlinearKind, InterlinearNotice};

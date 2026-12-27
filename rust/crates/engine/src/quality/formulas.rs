@@ -3,12 +3,20 @@ use crate::{Snapshot, SourceRange};
 use std::{collections::BTreeSet, sync::Arc};
 
 /// Languages that formulas can be spoken in.
-const SPOKEN: &[&str] = &["en", "es", "ca", "fr", "de", "it", "da", "nb", "nn", "sv", "af", "hi", "ko"];
+pub(crate) const SPOKEN: [&str; 13] = ["en", "es", "ca", "fr", "de", "it", "da", "nb", "nn", "sv", "af", "hi", "ko"];
 
-/// Whether 1.x can read formulas aloud in a language.
-pub(crate) fn spoken(locale: &str) -> bool {
+/// The language whose rules read formulas aloud in a locale.
+pub(crate) fn spoken(locale: &str) -> Option<&'static str> {
     let base = locale.split(['-', '_']).next().unwrap_or_default().to_lowercase();
-    SPOKEN.contains(&if base == "no" { "nb" } else { &base })
+    let base = if base == "no" { "nb" } else { &base };
+    SPOKEN.into_iter().find(|l| *l == base)
+}
+
+/// The locale that formulas are read aloud in. An empty one is that of the
+/// book.
+pub(crate) fn spoken_locale(view: &Snapshot) -> &str {
+    let locale = view.styles().settings["math"]["speech"]["locale"].as_str();
+    locale.filter(|l| !l.is_empty()).unwrap_or(view.document().locale())
 }
 
 /// What is wrong with a formula, or with how it is to be read aloud.
@@ -58,8 +66,8 @@ impl Snapshot {
             return out;
         }
         if math["altText"] == "speech" {
-            let locale = math["speech"]["locale"].as_str().unwrap_or(self.document().locale());
-            if !spoken(locale) {
+            let locale = spoken_locale(self);
+            if spoken(locale).is_none() {
                 out.push(FormulaNotice { problem: Unspoken, name: locale.into(), tex: None, source: None, page: 0 });
             }
         }

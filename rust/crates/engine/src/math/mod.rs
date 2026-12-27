@@ -9,6 +9,12 @@ pub use macros::Macros;
 pub mod numbering;
 #[cfg(feature = "publication")]
 mod schema;
+#[cfg(feature = "publication")]
+mod speech;
+#[cfg(feature = "publication")]
+pub(crate) use speech::Names;
+#[cfg(feature = "publication")]
+pub use speech::SpeechStyle;
 mod tex;
 
 use crate::{Error, Result, xml::DoubleQuoted};

@@ -288,7 +288,7 @@ fn reader<'a>(
     }
     let medium = if epub { Medium::Epub } else { Medium::Html };
     let mut assets = Assets::new(&book, medium, fixed, options, diagnostics, job.cancel)?;
-    let formulas = formulas::Formulas::new(view, medium, diagnostics);
+    let formulas = formulas::Formulas::new(view, medium);
     formulas.css(&mut assets.css, fixed);
     let lighter = if epub { Lighter::new(view.document().config(), options, diagnostics) } else { None };
     if let Some(lighter) = &lighter {

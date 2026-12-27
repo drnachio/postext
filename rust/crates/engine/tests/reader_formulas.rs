@@ -155,16 +155,6 @@ fn a_long_book_is_written_in_the_time_of_its_length() {
 }
 
 #[test]
-fn a_book_that_asks_for_speech_is_told_that_it_has_none() {
-    let told = |markdown, math| {
-        let out = book(markdown, math).export(Format::Epub).unwrap();
-        out.diagnostics.iter().any(|d| d.code == "math.speech")
-    };
-    assert!(told("A $x$.\n", json!({"altText":"speech"})));
-    assert!(!told("A $x$.\n", json!({})) && !told("A.\n", json!({"altText":"speech"})));
-}
-
-#[test]
 fn mathml_for_a_document_has_only_what_the_schema_has() {
     let valid = |tex| Formula::parse(tex, false).unwrap().valid_mathml();
     let has = |tex, part: &str| assert!(valid(tex).contains(part), "{}", valid(tex));

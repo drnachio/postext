@@ -12335,8 +12335,7 @@ page is its source.
 **Checked.** The 21 public books with formulas have the formulas and the MathML of 1.x, except for the values above and spoken names.
 EPUBCheck reports nothing for them in both layouts.
 
-**Kept difference.** With `math.altText: speech`, 1.x names a formula in words. The native engine gives the TeX and the warning
-`math.speech`; #2789 has that work. Nobody has yet looked at these files in a reading system.
+The names of formulas in words are in decision 451. Nobody has yet looked at these files in a reading system.
 
 ## 449. MathML in the text becomes TeX before the text is parsed
 
@@ -12387,3 +12386,29 @@ manuscripts. No public chapter that was equal has changed.
 
 **Cost.** A very long Arabic word with slashes or hyphens still takes time in the square of its length (6,000 letters, 1.8 s), in the shared
 kernel. A comic panel with hundreds of balloons takes some seconds in a debug build, since its search must give the places of 1.x.
+
+## 451. Formulas are named in words by native rules
+
+Status: accepted (2026-12-27), #2789.
+
+With `math.altText: speech`, 1.x names a formula in words with the Speech Rule Engine 4.1.6, a JavaScript library. The native engine gave the
+TeX and a warning.
+
+- `math/speech` builds the semantic tree of that library from the MathML that the engine already writes, and interprets the rules of the
+  library, which are kept as data. Nobody rewrote them by hand: 14 sets would be hard to check and to update.
+- `migration/math-speech-data.mjs` asks the library for its rules, words and numbers, and packs one section for each of the 13 languages.
+  A section is opened when a formula is first read in its language, so a book without speech never opens the data.
+- ClearSpeak exists for English only. The other languages take MathSpeak, as in 1.x. A language without rules keeps the TeX, and the
+  findings of the book say so. So does a formula that the rules cannot read, or that is nested more than 400 levels.
+- The words go in the `alttext` of the MathML, in the name of a drawing written alone and in the alternative text of a tagged PDF. An EPUB
+  declares `describedMath`.
+
+**Faults of 1.x that are not copied.** Fixed HTML and fixed EPUB never load the speech engine, and the formulas in the cells of a table keep
+the TeX in a PDF before version 2.0. The setting applies there too.
+
+**Checked.** The 1,142 formulas of `math_reference` give the words of 1.x in the 14 sets of language and style (`tests/math_speech`). Two sets
+of 3,518 and 13,152 formulas that nobody used while writing it also agree. The control character U+0085 is the one known difference.
+
+**Cost.** The data adds 328 KB to the archive of crates.io, which has 10,265,542 of its 10,485,760 bytes. The first formula of a language
+takes 0.8 to 2.5 ms, and the next ones 0.1 ms at most on average. MathSpeak takes time in the square of the letters with scripts in one row
+(1,000 letters, 180 ms). The library is under Apache-2.0, and its licence travels with the data. Euro braille is not included.

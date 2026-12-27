@@ -13,7 +13,7 @@ use super::{
 use crate::{
     BlockId, BlockKind, CancellationToken, Diagnostic, Result,
     markup::ListKind,
-    math::Formula,
+    math::{Formula, Names},
     paragraph::Equation,
     publication::book::Book,
     vdt::{LineRole, Object, Role},
@@ -62,6 +62,7 @@ pub(super) struct Tags {
     /// The formulas whose MathML goes in the file.
     formulas: BTreeMap<usize, Formula>,
     markup: FormulaMarkup,
+    names: Names,
 }
 /// The structure of a written file.
 pub(super) struct Structure {
@@ -85,7 +86,8 @@ impl Tags {
         log: &mut Vec<Diagnostic>,
         cancel: &CancellationToken,
     ) -> Result<Self> {
-        let mut t = Self { markup: target.mathml, ..Self::default() };
+        let names = Names::of(book.view);
+        let mut t = Self { markup: target.mathml, names, ..Self::default() };
         if !target.tagged {
             return Ok(t);
         }
@@ -290,16 +292,20 @@ impl Tags {
                 }
             }
             if matches!(kind, "Figure" | "Formula") {
+                let said;
+                let mut unnamed = false;
                 if alt.is_empty()
                     && let BlockKind::Math(tex) = &read.block.kind
                 {
-                    alt = f
-                        .lines
-                        .iter()
-                        .find_map(|line| line.line.display_equation())
-                        .map_or(tex.as_ref(), |e| e.formula.tex())
+                    let equation = f.lines.iter().find_map(|line| line.line.display_equation());
+                    said = equation.map_or(tex.as_ref().into(), |e| names.name(e));
+                    alt = &said;
+                    unnamed = matches!(names, Names::None) && equation.is_some();
                 }
-                if alt.trim().is_empty() {
+                if unnamed {
+                    // The book asks for no names.
+                    t.nodes[node].attrs.push_str(" /Alt <FEFF>")
+                } else if alt.trim().is_empty() {
                     log.push(Diagnostic::warning("pdfMissingAlt", format!("missing alternative for {}", item.key)));
                     if kind == "Figure" {
                         // Its caption with the number, or its name.
@@ -451,7 +457,7 @@ impl Tags {
             // A separate node for each occurrence, including repeated TeX on
             // a single line. Its sibling painted text stays in reading order.
             let node = self.child(Some(parent), "Formula");
-            write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(equation.formula.tex()))?;
+            write!(self.nodes[node].attrs, " /Alt <FEFF{}>", utf16(&self.names.name(equation)))?;
             node
         };
         if self.markup != FormulaMarkup::None && equation.error.is_none() {
